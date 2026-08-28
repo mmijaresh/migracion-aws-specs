@@ -93,7 +93,7 @@ sequenceDiagram
 ## 4. Estructura del Repositorio y Componentes
 
 ```text
-historias-usuario/
+migracion-aws-specs/
 │
 ├── 📁 .gemini/skills/                     # Skills portables de Antigravity
 │   └── 📁 generar-historia-usuario/

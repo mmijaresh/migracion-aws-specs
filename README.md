@@ -37,7 +37,7 @@ flowchart TD
 ## 📁 Estructura del Repositorio
 
 ```text
-historias-usuario/
+migracion-aws-specs/
 │
 ├── 📁 .gemini/skills/                     # Skills portables de Antigravity
 │   └── 📁 generar-historia-usuario/
