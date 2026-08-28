@@ -72,14 +72,21 @@
 ---
 
 ## 7. Referencias Visuales y Capturas (Legacy / Mockups)
+*(Agregue tantas capturas como sean necesarias para ilustrar el requerimiento)*
 
-- **Captura 1 (Sistema Actual - As-Is):**
+- **Referencia Visual 01:**
+  - **Título / Pantalla:** (Ej: Detalle de Sitio y Menú de Acciones en Sistema Antiguo)
   - **Archivo en `02_assets_capturas/`:** `legacy_detalle_sitio_baja.png`
-  - **Comentario / Explicación:** "Captura de la pantalla actual donde se ubica el botón de baja en el menú superior derecho."
+  - **Tipo de Referencia:** `[Sistema Actual - As-Is]` / `[Mockup Propuesto - To-Be]`
+  - **Descripción Funcional de la Imagen:** (Explique qué se visualiza en la captura: botones relevantes, tablas, columnas, estados o formularios que la IA o el desarrollador deban entender).
+  - **Comportamiento / Cambios Requeridos:** (Indique qué debe cambiar, qué se elimina o qué se mantiene de esta pantalla en la nueva plataforma en AWS).
 
-- **Captura 2 (Mockup / Prototipo To-Be):**
+- **Referencia Visual 02:**
+  - **Título / Pantalla:** (Ej: Modal de Confirmación y Justificación de Baja)
   - **Archivo en `02_assets_capturas/`:** `mockup_modal_confirmacion_baja.png`
-  - **Comentario / Explicación:** "Diseño propuesto del modal con campo obligatorio de justificación."
+  - **Tipo de Referencia:** `[Mockup Propuesto - To-Be]`
+  - **Descripción Funcional de la Imagen:** (Detalle los campos nuevos, validaciones en vivo, botones de acción y textos de confirmación).
+  - **Comportamiento / Cambios Requeridos:** (Reglas de habilitación de botones, mensajes de alerta o transiciones visuales).
 
 ---
 
