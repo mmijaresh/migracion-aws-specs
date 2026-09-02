@@ -18,38 +18,43 @@ Se implementó **HU-Factory**, un ecosistema desacoplado basado en la filosofía
 
 ---
 
-## 2. Principios de Diseño y Arquitectura
+## 2. Principios de Diseño y Arquitectura Lean
 
 ```mermaid
 flowchart TD
     subgraph P1["1. Single Source of Truth"]
-        Glosario["00_glosario/glosario-global.md\n(RNs, MSGs, Siglas, Endpoints)"]
+        Glosario["glosario/\n- terminos-generales.md (Siglas)\n- dominios/site.md (Reglas RN-SIT & MSG)"]
+        Contexto["contexto/target-springboot-aws-to-be.md\n(Estándar Técnico Cloud AWS)"]
     end
 
-    subgraph P2["2. Contrato de Entrada Ligero"]
-        Input["01_borradores/US-XXX.md\n(Input Brief estructurado)"]
-        Assets["02_assets_capturas/\n(Pantallas Legacy / Mockups)"]
+    subgraph P2["2. Contrato de Entrada Ligero (Encapsulado)"]
+        Input["borradores/<codigo_historia>/\n- <codigo>-input.md (Brief funcional)\n- assets/ (Capturas y mockups locales)"]
     end
 
-    subgraph P3["3. Motor de Inferencia IA"]
-        Skill["Skill Antigravity\ngenerar-historia-usuario"]
+    subgraph P3["3. Motor de Inferencia IA (Hub Lean)"]
+        Skill["Skill Antigravity\ngenerar-historia-usuario\n- Cruce semántico sin alucinación\n- Deducción de contratos OpenAPI y PostgreSQL\n- Generación Mermaid Nativa"]
     end
 
-    subgraph P4["4. Entregable Estandarizado"]
-        Output["03_historias_generadas/US-XXX.md\n(10 Secciones + Mermaid + Gherkin)"]
+    subgraph P4["4. Doble Entregable Especializado"]
+        HUF["📋 <codigo>-funcional.md y .html\n(Negocio, PO, QA, Testing Gherkin)"]
+        HUT["⚙️ <codigo>-tecnica.md y .html\n(Backend Spring Boot, Frontend Angular, DevOps)"]
     end
 
     P1 --> Skill
     P2 --> Skill
-    Skill --> Output
+    Skill --> HUF
+    Skill --> HUT
 ```
 
 1. **Fuente Única de Verdad (Single Source of Truth):** Todas las Reglas de Negocio (`RN-XXX`) y Mensajes del Sistema (`MSG-XXX`) residen en un catálogo centralizado y versionado.
-2. **Eficiencia Extrema de Tokens (Zero-Bloat):**
-   - Las imágenes de referencia se tratan mediante rutas locales (`./02_assets_capturas/`) consumiendo solo **~5 tokens de ruta**, inspeccionándose únicamente en la corrida atómica de generación.
+2. **Encapsulamiento y Cero Contaminación:** Cada requerimiento de entrada se ubica en su propia carpeta `borradores/<codigo_historia>/` con sus imágenes correspondientes, eliminando carpetas globales donde las evidencias se mezclan.
+3. **Eficiencia Extrema de Tokens (Zero-Bloat):**
+   - Las imágenes de referencia se tratan mediante rutas locales consumiendo solo **~5 tokens de ruta**, inspeccionándose únicamente en la corrida atómica de generación.
    - El contexto de la IA no arrastra historiales previos ni escanea historias ajenas.
-3. **Determinismo y Rigor Funcional:** La IA no inventa reglas; las consulta del catálogo global y las enlaza estrictamente.
-4. **Portabilidad Total:** El sistema es independiente de herramientas propietarias pesadas: funciona sobre Git, Markdown estándar y herramientas de visualización comunes (GitHub, Bitbucket, Confluence, VS Code).
+4. **Doble Especificación Especializada (Separation of Concerns):**
+   - **Historia Funcional:** Para el Product Owner, usuarios clave y equipo de QA/Testing (con criterios BDD Gherkin y flujo operativo visual).
+   - **Historia Técnica:** Para desarrolladores Backend, Frontend, Arquitectura y DevOps (con contratos REST, narrativa paso a paso, matrices de parámetros, DDL relacional y diagramas de secuencia).
+5. **Cero Dependencias Externas (100% Mermaid Nativo):** Todos los diagramas se ejecutan nativamente en el navegador sin dependencias ni herramientas externas pesadas.
 
 ---
 
@@ -60,33 +65,32 @@ El sistema está diseñado para transicionar de forma transparente entre dos fas
 ```mermaid
 sequenceDiagram
     autonumber
-    box "Fase 1: Operación Centralizada (Hoy)"
-    actor Funcional as Analista Funcional (Teams)
+    box "Buzón de Requerimientos"
+    actor Funcional as Analista Funcional / PO
     actor Lead as Arquitecto / Orquestador
     participant IA as Antigravity AI Engine
     end
-    box "Repositorio de Especificaciones"
-    participant Repo as Bitbucket / Git Repo
+    box "Repositorio Git (Docs-as-Code)"
+    participant Repo as Repositorio Central Git
     end
 
-    Funcional->>Lead: Envía borrador estructurado + capturas (Teams/SharePoint)
-    Lead->>Repo: Guarda en 01_borradores/ y 02_assets_capturas/
+    Funcional->>Repo: Deposita carpeta en borradores/<codigo>/ (Input + Assets)
     Lead->>IA: Ejecuta Skill generar-historia-usuario
-    IA->>Repo: Consulta glosario-global.md
-    IA->>Repo: Escribe entregable final en 03_historias_generadas/
-    Lead->>Repo: Commit & Push a Bitbucket
-    Lead->>Funcional: Comparte historia oficial para aprobación / Jira
+    IA->>Repo: Consulta glosario-global.md y target-springboot-aws-to-be.md
+    IA->>Repo: Genera entregable funcional y técnico en historias/<codigo>/
+    Lead->>Repo: Commit & Push
+    Lead->>Funcional: Comparte visores HTML interactivos para aprobación / Jira
 ```
 
 ### Fase 1: Operación Centralizada (Actual)
-- Los analistas funcionales redactan en la plantilla `template-input-brief.md` o envían notas en Teams.
-- El arquitecto/orquestador centraliza las corridas en **Antigravity**.
-- Garantiza **calidad del 100% y gobernanza estricta** antes de que el equipo domine el estándar.
+- Los analistas funcionales redactan en la plantilla concisa y depositan su carpeta en `borradores/<codigo>/`.
+- El arquitecto o lead centraliza las corridas en **Antigravity**.
+- Garantiza **calidad del 100%, apego estricto a las reglas de negocio y contratos técnicos impecables** antes de que el equipo domine el estándar.
 
 ### Fase 2: Autoservicio Distribuido (Futuro Próximo)
-- Cada analista recibe su cliente de **Antigravity IDE**.
-- Como la Skill está embebida en `.gemini/skills/` dentro del repositorio Git, el IDE del analista la reconoce **automáticamente**.
-- El analista ejecuta la generación de forma autónoma desde su máquina con un solo comando.
+- Cada analista y desarrollador cuenta con su entorno de desarrollo con **Antigravity**.
+- Como la Skill está embebida en `.gemini/skills/` dentro del repositorio Git, el entorno la reconoce **automáticamente**.
+- El analista o desarrollador ejecuta la generación de forma autónoma desde su máquina con un solo comando.
 
 ---
 
@@ -99,34 +103,70 @@ migracion-aws-specs/
 │   └── 📁 generar-historia-usuario/
 │       └── 📄 SKILL.md                   # Definición e instrucciones del agente
 │
-├── 📁 00_glosario/                       # Gobernanza de Negocio y Arquitectura
-│   └── 📄 glosario-global.md             # Catálogo de RN, MSG, Siglas y Endpoints
+├── 📁 glosario/                           # Gobernanza de Negocio y Reglas
+│   ├── 📄 terminos-generales.md           # Siglas y Nomenclatura transversal
+│   └── 📁 dominios/                       # Reglas de Negocio agrupadas por Dominio
+│       └── 📄 site.md                     # Dominio Site (Reglas RN-SIT-XXX y Mensajes MSG-XXX)
 │
-├── 📁 01_plantillas_para_funcionales/    # Contratos y formatos
-│   ├── 📄 template-input-brief.md        # Plantilla ligera de levantamiento
-│   └── 📄 plantilla-entregable-10-secciones.md # Estándar de salida
+├── 📁 contexto/              # Arquitectura Base y Sistemas Legados
+│   ├── 📄 target-springboot-aws-to-be.md # Estándar tecnológico AWS / Spring Boot 3
+│   ├── 📄 legacy-sites-inventory-as-is.md # Contexto del sistema origen a migrar
+│   ├── 📄 template-sistema-legacy-as-is.md # Plantilla para nuevos legados
+│   └── 📄 template-sistema-target-to-be.md # Plantilla para arquitecturas destino
 │
-├── 📁 01_borradores/                     # Inputs recibidos pendientes de procesar
-│   └── 📄 US-001-baja-sitio.md
+├── 📁 plantillas/    # Contratos y formatos de entrada
+│   ├── 📄 template-input-brief-avanzado.md # Plantilla de levantamiento exhaustiva
+│   └── 📄 plantilla-entregable-10-secciones.md # Estándar de salida corporativo
 │
-├── 📁 02_assets_capturas/                # Evidencias visuales (Legacy y To-Be)
-│   └── 🖼️ legacy_baja_pantalla.png
+├── 📁 borradores/                     # BUZÓN DE ENTRADA (Inputs por caso)
+│   └── 📁 HU-PO-001/
+│       ├── 📄 HU-PO-001-input.md         # Requerimiento entregado por el funcional
+│       └── 📁 assets/                    # Evidencias y capturas exclusivas del caso
 │
-├── 📁 03_historias_generadas/            # Historias oficiales generadas (10 secciones)
-│   └── 📄 US-001-baja-sitio.md
+├── 📁 historias/            # ENTREGABLES OFICIALES GENERADOS
+│   └── 📁 HU-PO-001/
+│       ├── 📁 assets/                    # Capturas locales de la historia
+│       ├── 📄 HU-PO-001-funcional.md     # HU Funcional Markdown
+│       ├── 🌐 HU-PO-001-funcional.html   # Visor HTML Funcional
+│       ├── 📄 HU-PO-001-tecnica.md       # HU Técnica Markdown
+│       └── 🌐 HU-PO-001-tecnica.html     # Visor HTML Técnico
 │
-├── 📁 docs/                              # Documentación de arquitectura del sistema
-│   └── 📄 ARQUITECTURA_SISTEMA_HISTORIAS_USUARIO.md
+├── 📁 docs/                              # Documentación del Framework y Presentaciones
+│   ├── 📄 ARQUITECTURA_SISTEMA_HISTORIAS_USUARIO.md # Arquitectura del Framework
+│   └── 🌐 presentacion-gerencial-framework-hu-lean.html # Presentación Ejecutiva para Gerencia
 │
-├── 📄 .gitignore
-└── 📄 README.md
+├── 📄 _LEEME_IA.md                       # Protocolo universal de la IA
+└── 📄 README.md                          # Guía principal del repositorio
 ```
 
 ---
 
-## 5. Anatomía del Entregable Final (10 Secciones Oficiales)
+## 5. Anatomía de los Entregables Finales
 
-Cada historia generada por la Skill cumple estrictamente con el siguiente estándar:
+### 5.1 Entregable Funcional (10 Secciones)
+1. **Encabezado y Metadatos:** Código, Épica, Módulo, Prioridad, Story Points estimados.
+2. **Declaración de la Historia:** Formato estándar `Como / Quiero / Para`.
+3. **Solución Propuesta y Alcance Funcional:** Descripción de comportamiento esperado y exclusiones.
+4. **Matriz de Campos de Interfaz / Formulario:** Nombre, Tipo de control, Estado, Obligatorio, Validaciones.
+5. **Reglas de Negocio Aplicables:** Expansión exhaustiva de códigos `RN-XXX`.
+6. **Catálogo de Mensajes del Sistema:** Textos oficiales de éxito y error `MSG-XXX`.
+7. **Evidencias Visuales y Capturas:** Pantallas del sistema actual o mockups To-Be.
+8. **Diagrama de Flujo Operativo:** Diagrama interactivo en Mermaid nativo con controles de zoom.
+9. **Criterios de Aceptación (Gherkin / BDD):** Escenarios `Dado / Cuando / Entonces` listos para QA.
+10. **Criterios de Listo (DoR / DoD Funcional):** Checklists de validación previa y cierre.
+
+### 5.2 Entregable Técnico (11 Secciones)
+1. **Alcance General:** Conciso y delimitado al servicio a construir (sin componentes ajenos).
+2. **Datos de Legado e Infraestructura:** URLs de brokers Kafka MSK, tópicos, bases de datos y buckets S3.
+3. **Tabla de Errores de Conectividad y Salud:** `/actuator/health`, `code` y `message` ante fallos de conexión.
+4. **Narrativa Técnica del Proceso:** Flujo paso a paso con premisas `{Servicio}: code--> {code}:message->{message}` y condicionales explícitos Si/Sino/Error.
+5. **Matriz de Endpoints y Parámetros de Entrada (Request):** Cabeceras, query/path params y multipart.
+6. **Matriz de Parámetros de Salida (Response):** 200, 201 y errores con tipado estricto.
+7. **Payloads JSON y Respuestas de Error:** Estructuras JSON formales con códigos `MSG-ERR-XXX`.
+8. **Matriz de Mapeo y Sincronización:** Mapeo hacia PostgreSQL, S3 y eventos Kafka (`CloudEvents`).
+9. **Modelo de Datos y Persistencia:** Diagrama ERD relacional y DDL PostgreSQL.
+10. **Diagrama de Secuencia:** Flujo E2E reactivo en Mermaid nativo.
+11. **Quality Gates Técnicos:** Definition of Ready (DoR) y Definition of Done (DoD).
 
 ```mermaid
 classDiagram
@@ -166,14 +206,14 @@ Para la integración con Bitbucket / Git corporativo:
 ```ini
 # Política recomendada de CODEOWNERS en el repositorio:
 # Solo Arquitectura / Tech Leads pueden modificar la gobernanza:
-00_glosario/**                      @arquitectos-lideres
+glosario/**                      @arquitectos-lideres
 .gemini/skills/**                   @arquitectos-lideres
-01_plantillas_para_funcionales/**   @arquitectos-lideres
+plantillas/**   @arquitectos-lideres
 
 # Los equipos funcionales operan en carpetas de trabajo:
-01_borradores/**                    @equipo-funcional
+borradores/**                    @equipo-funcional
 02_assets_capturas/**               @equipo-funcional
-03_historias_generadas/**           @equipo-funcional
+historias/**           @equipo-funcional
 ```
 
 ---

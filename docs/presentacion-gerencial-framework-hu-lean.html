@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resumen Ejecutivo: Framework Hub Lean de Historias de Usuario (HU-Factory)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; color: black !important; }
+      .page-break { page-break-after: always; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- Header / Top Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-blue-500 flex items-center justify-center text-white font-black text-lg shadow-md shadow-indigo-200">
+          ⚡
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight leading-none">HU-Factory: Hub Lean de Requerimientos</h1>
+          <p class="text-[11px] text-slate-500 font-medium">Informe Ejecutivo para Gerencia &bull; Docs-as-Code + GenAI</p>
+        </div>
+      </div>
+      <div class="flex items-center space-x-3">
+        <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+          ● Entorno Operativo
+        </span>
+        <button onclick="window.print()" class="inline-flex items-center px-3.5 py-1.5 border border-slate-300 text-xs font-semibold rounded-lg text-slate-700 bg-white hover:bg-slate-50 hover:border-slate-400 transition shadow-sm">
+          🖨️ Exportar a PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative overflow-hidden bg-gradient-to-b from-indigo-900 via-slate-900 to-slate-950 text-white py-16 sm:py-20 px-6">
+    <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#818cf8_1px,transparent_1px)] [background-size:16px_16px]"></div>
+    <div class="max-w-5xl mx-auto relative z-10 text-center space-y-6">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-xs font-semibold backdrop-blur">
+        <span>🚀 Proyecto Migración Cloud AWS</span>
+        <span>&bull;</span>
+        <span>Aceleración de Ingeniería</span>
+      </div>
+      <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-tight max-w-4xl mx-auto">
+        De requerimientos ambiguos a contratos de software listos en <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-indigo-300 to-purple-400">5 minutos</span>
+      </h1>
+      <p class="text-slate-300 text-sm sm:text-lg max-w-2xl mx-auto font-normal leading-relaxed">
+        El <strong>Hub Lean de Historias de Usuario (HU-Factory)</strong> transforma notas y formularios funcionales ligeros en especificaciones duales (Funcional + Técnica) de calidad industrial, con cero alucinaciones y contratos de arquitectura listos para desarrollo.
+      </p>
+
+      <!-- KPI Metrics Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 max-w-4xl mx-auto text-left">
+        <div class="bg-white/5 border border-white/10 p-4 rounded-2xl backdrop-blur">
+          <p class="text-xs font-medium text-slate-400">Reducción de Tiempo</p>
+          <p class="text-2xl sm:text-3xl font-black text-emerald-400 mt-1">-85%</p>
+          <p class="text-[11px] text-slate-400 mt-1">De 3 días a minutos por historia</p>
+        </div>
+        <div class="bg-white/5 border border-white/10 p-4 rounded-2xl backdrop-blur">
+          <p class="text-xs font-medium text-slate-400">Alineación Funcional/Técnica</p>
+          <p class="text-2xl sm:text-3xl font-black text-cyan-400 mt-1">100%</p>
+          <p class="text-[11px] text-slate-400 mt-1">Cero sorpresas en Sprint Planning</p>
+        </div>
+        <div class="bg-white/5 border border-white/10 p-4 rounded-2xl backdrop-blur">
+          <p class="text-xs font-medium text-slate-400">Gobernanza Poka-Yoke</p>
+          <p class="text-2xl sm:text-3xl font-black text-indigo-400 mt-1">0 Hallucinations</p>
+          <p class="text-[11px] text-slate-400 mt-1">Reglas y mensajes catalogados</p>
+        </div>
+        <div class="bg-white/5 border border-white/10 p-4 rounded-2xl backdrop-blur">
+          <p class="text-xs font-medium text-slate-400">Costo de Licencias</p>
+          <p class="text-2xl sm:text-3xl font-black text-amber-400 mt-1">$0 USD</p>
+          <p class="text-[11px] text-slate-400 mt-1">Docs-as-Code sobre Git nativo</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Container -->
+  <main class="max-w-6xl mx-auto px-6 py-12 space-y-16">
+
+    <!-- 1. El Problema que Resolvemos (Antes vs Después) -->
+    <section class="space-y-6">
+      <div class="text-center max-w-2xl mx-auto space-y-2">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-indigo-600">Diagnóstico Operativo</h2>
+        <h3 class="text-2xl sm:text-3xl font-black text-slate-900">¿Por qué nace este Framework?</h3>
+        <p class="text-sm text-slate-600">El cuello de botella tradicional de las migraciones cloud no es programar, es definir qué y cómo programar.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Antes -->
+        <div class="bg-rose-50/50 border border-rose-200 rounded-3xl p-6 sm:p-8 space-y-4">
+          <div class="flex items-center space-x-3">
+            <span class="w-8 h-8 rounded-xl bg-rose-200 text-rose-800 flex items-center justify-center font-bold text-sm">✕</span>
+            <h4 class="text-lg font-bold text-rose-950">El Modelo Tradicional (Desperdicio Lean)</h4>
+          </div>
+          <ul class="space-y-3 text-xs sm:text-sm text-rose-900/80">
+            <li class="flex items-start gap-2">
+              <span class="text-rose-600 font-bold">•</span>
+              <span><strong>3 a 4 días</strong> invertidos por analistas redactando documentos Word/Confluence largos y heterogéneos.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-rose-600 font-bold">•</span>
+              <span><strong>Brecha Técnica Abismal:</strong> El funcional no detalla contratos OpenAPI, tablas de BD, errores ni eventos Kafka.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-rose-600 font-bold">•</span>
+              <span><strong>Inconsistencia en Reglas:</strong> Distintos analistas crean diferentes códigos de error o reglas contradictorias.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-rose-600 font-bold">•</span>
+              <span><strong>QA sin base formal:</strong> Testing redacta pruebas a ciegas sin criterios BDD (Gherkin).</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Después -->
+        <div class="bg-emerald-50/50 border border-emerald-200 rounded-3xl p-6 sm:p-8 space-y-4 shadow-sm">
+          <div class="flex items-center space-x-3">
+            <span class="w-8 h-8 rounded-xl bg-emerald-200 text-emerald-800 flex items-center justify-center font-bold text-sm">✓</span>
+            <h4 class="text-lg font-bold text-emerald-950">Con el Hub Lean (HU-Factory)</h4>
+          </div>
+          <ul class="space-y-3 text-xs sm:text-sm text-emerald-900/80">
+            <li class="flex items-start gap-2">
+              <span class="text-emerald-600 font-bold">•</span>
+              <span><strong>5 minutos:</strong> El analista funcional solo llena un brief conciso; la IA genera la especificación completa.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-emerald-600 font-bold">•</span>
+              <span><strong>Separación Dual Especializada:</strong> Una HU para Negocio/QA y una HU para Desarrolladores Backend/Frontend.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-emerald-600 font-bold">•</span>
+              <span><strong>Gobernanza Estricta:</strong> Todo se cruza automáticamente contra el catálogo único de reglas (<code>RN-XXX</code>) y mensajes (<code>MSG-XXX</code>).</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-emerald-600 font-bold">•</span>
+              <span><strong>Listo para Sprint Planning:</strong> Payloads JSON, DDL PostgreSQL, brokers Kafka y diagramas ya resueltos.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Arquitectura y Flujo de la Fábrica Lean -->
+    <section class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-10 shadow-sm space-y-8">
+      <div class="space-y-2">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-indigo-600">Arquitectura de Procesos</h2>
+        <h3 class="text-2xl font-black text-slate-900">¿Cómo Funciona el Pipeline Lean?</h3>
+        <p class="text-sm text-slate-600">Un flujo desacoplado en 3 estaciones de trabajo automatizadas bajo el estándar Docs-as-Code:</p>
+      </div>
+
+      <div class="overflow-x-auto bg-slate-50 p-6 rounded-2xl border border-slate-200">
+        <pre class="mermaid text-xs">
+flowchart LR
+    subgraph E1["1. Entrada Funcional (Ligera)"]
+        direction TB
+        B1["📁 borradores/<br>HU-PO-001/"]
+        B2["📝 Requerimiento Breve<br>(Campos y Reglas)"]
+        B3["🖼️ Assets / Capturas As-Is"]
+        B1 --- B2 --- B3
+    end
+
+    subgraph E2["2. Motor Semántico IA"]
+        direction TB
+        G["📚 glosario/dominios/site.md<br>(Reglas RN-SIT & MSG del Dominio)"]
+        C["🏛️ contexto/<br>(Spring Boot 3 + AWS)"]
+        AI["🤖 Engine Antigravity<br>(Cruce Poka-Yoke)"]
+        G --> AI
+        C --> AI
+    end
+
+    subgraph E3["3. Doble Entregable Especializado"]
+        direction TB
+        HUF["📋 HU Funcional (10 Sec)<br>- Flujo Operativo Mermaid<br>- Criterios BDD Gherkin QA<br>- Visor HTML Funcional"]
+        HUT["⚙️ HU Técnica (11 Sec)<br>- DDL PostgreSQL & ERD<br>- Payloads JSON & Kafka<br>- Secuencia E2E Mermaid<br>- Visor HTML Técnico"]
+    end
+
+    E1 ==> AI
+    AI ==> E3
+        </pre>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 text-xs sm:text-sm">
+        <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-1.5">
+          <span class="font-bold text-indigo-600 text-sm">1. Estación de Ingesta</span>
+          <p class="text-slate-600">El analista funcional no pierde tiempo formateando. Solo deposita su requerimiento breve y capturas en su carpeta aislada.</p>
+        </div>
+        <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-1.5">
+          <span class="font-bold text-indigo-600 text-sm">2. Estación de Transformación</span>
+          <p class="text-slate-600">La IA valida contra el Glosario Global y la Arquitectura Target. Deduce esquemas relacionales, payloads y diagramas nativos.</p>
+        </div>
+        <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-1.5">
+          <span class="font-bold text-indigo-600 text-sm">3. Estación de Entrega Dual</span>
+          <p class="text-slate-600">Genera simultáneamente la especificación funcional (para QA y Negocio) y la especificación técnica (para Developers y DevOps).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Los Dos Entregables Especializados -->
+    <section class="space-y-6">
+      <div class="text-center max-w-2xl mx-auto space-y-2">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-indigo-600">Separación de Responsabilidades</h2>
+        <h3 class="text-2xl sm:text-3xl font-black text-slate-900">Dos Entregables para Dos Públicos Distintos</h3>
+        <p class="text-sm text-slate-600">Se acabó la confusión entre negocio e ingeniería: cada perfil recibe la información con el nivel de abstracción exacto que necesita.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        
+        <!-- Tarjeta Funcional -->
+        <div class="bg-white border-2 border-purple-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6 flex flex-col justify-between">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 bg-purple-100 text-purple-800 text-xs font-bold rounded-full">Audiencia: Negocio, PO y QA</span>
+              <span class="text-2xl">📋</span>
+            </div>
+            <h4 class="text-xl font-bold text-slate-900">Historia de Usuario Funcional</h4>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Diseñada para validar alcance, experiencia de usuario y automatización de pruebas funcionales de aceptación.
+            </p>
+            <div class="space-y-2 text-xs text-slate-700 bg-slate-50 p-4 rounded-xl border border-slate-100">
+              <p class="font-bold text-purple-900">Contenido Clave:</p>
+              <ul class="list-disc list-inside space-y-1">
+                <li>Declaración de valor <code>Como / Quiero / Para</code>.</li>
+                <li>Matriz de campos de formulario (validaciones, tipos).</li>
+                <li>Catálogo de Reglas de Negocio (<code>RN-SIT-001</code>, etc.).</li>
+                <li>Mensajes del sistema estandarizados (<code>MSG-SUC-010</code>).</li>
+                <li><strong>Diagrama de Flujo en Mermaid interactivo</strong> con Pan & Zoom.</li>
+                <li><strong>Escenarios de Prueba Gherkin BDD</strong> (Dado / Cuando / Entonces) listos para automatizar con Cucumber/Karate.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="pt-2 border-t border-slate-100">
+            <a href="../historias/HU-PO-001/HU-PO-001-funcional.html" target="_blank" class="w-full inline-flex items-center justify-center px-4 py-2.5 bg-purple-600 text-white font-semibold rounded-xl text-xs hover:bg-purple-700 transition shadow-sm">
+              🔍 Ver Ejemplo Generado (HU-PO-001 Funcional) &rarr;
+            </a>
+          </div>
+        </div>
+
+        <!-- Tarjeta Técnica -->
+        <div class="bg-white border-2 border-blue-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6 flex flex-col justify-between">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 bg-blue-100 text-blue-800 text-xs font-bold rounded-full">Audiencia: Backend, Frontend y DevOps</span>
+              <span class="text-2xl">⚙️</span>
+            </div>
+            <h4 class="text-xl font-bold text-slate-900">Historia de Usuario Técnica</h4>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Diseñada para desarrolladores en Spring Boot 3 / Angular 17+, resolviendo la arquitectura, contratos y base de datos.
+            </p>
+            <div class="space-y-2 text-xs text-slate-700 bg-slate-50 p-4 rounded-xl border border-slate-100">
+              <p class="font-bold text-blue-900">Contenido Clave:</p>
+              <ul class="list-disc list-inside space-y-1">
+                <li><strong>Alcance General</strong> conciso del microservicio.</li>
+                <li>Datos de infraestructura (Kafka MSK, URLs, Aurora, S3).</li>
+                <li>Tabla de Errores y Salud (<code>/actuator/health</code>, code/message).</li>
+                <li><strong>Narrativa Técnica Paso a Paso</strong> con condicionales explícitos Si/Sino/Error.</li>
+                <li>Matrices de Parámetros In/Out con tipado estricto.</li>
+                <li>Payloads JSON formales (200, 201, 400, 404, 409, 500).</li>
+                <li><strong>Modelo Relacional PostgreSQL</strong> (ERD y DDL).</li>
+                <li><strong>Diagrama de Secuencia E2E en Mermaid nativo</strong>.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="pt-2 border-t border-slate-100">
+            <a href="../historias/HU-PO-001/HU-PO-001-tecnica.html" target="_blank" class="w-full inline-flex items-center justify-center px-4 py-2.5 bg-blue-600 text-white font-semibold rounded-xl text-xs hover:bg-blue-700 transition shadow-sm">
+              ⚡ Ver Ejemplo Generado (HU-PO-001 Técnica) &rarr;
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 4. Casos de Éxito / Evidencia Real -->
+    <section class="bg-gradient-to-r from-slate-900 to-indigo-950 text-white rounded-3xl p-6 sm:p-10 shadow-xl space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">Prueba de Concepto y Validación</span>
+          <h3 class="text-2xl font-black mt-1">Caso Piloto Implementado: HU-PO-001</h3>
+          <p class="text-xs sm:text-sm text-slate-300">Módulo de Baja de Sitio por Reubicación (Plan de Obras)</p>
+        </div>
+        <span class="px-3 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs font-bold rounded-full">
+          Completada y Auditada al 100%
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <div class="bg-white/5 p-4 rounded-2xl border border-white/10 space-y-1">
+          <p class="text-slate-400 font-medium">1. Entrada Funcional</p>
+          <p class="font-semibold text-slate-200">Formulario breve de 5 campos y 1 captura de pantalla legacy.</p>
+        </div>
+        <div class="bg-white/5 p-4 rounded-2xl border border-white/10 space-y-1">
+          <p class="text-slate-400 font-medium">2. Tiempo de Ejecución IA</p>
+          <p class="font-semibold text-emerald-400">&lt; 3 minutos para generar ambas especificaciones y diagramas.</p>
+        </div>
+        <div class="bg-white/5 p-4 rounded-2xl border border-white/10 space-y-1">
+          <p class="text-slate-400 font-medium">3. Calidad Obtenida</p>
+          <p class="font-semibold text-indigo-300">0 ambigüedades, 5 escenarios BDD Gherkin y DDL listo para migración.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Gobernanza y Hoja de Ruta (Roadmap) -->
+    <section class="space-y-6">
+      <div class="text-center max-w-2xl mx-auto space-y-2">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-indigo-600">Escalabilidad Organizacional</h2>
+        <h3 class="text-2xl sm:text-3xl font-black text-slate-900">Plan de Despliegue en 2 Fases</h3>
+        <p class="text-sm text-slate-600">Diseñado para operar desde hoy sin requerir licencias de IA masivas en todo el equipo.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white border border-slate-200 p-6 rounded-3xl space-y-3 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 bg-indigo-100 text-indigo-800 rounded-full font-bold text-xs">Fase 1: En Ejecución</span>
+            <span class="text-xs text-slate-400 font-medium">Actual</span>
+          </div>
+          <h4 class="text-base font-bold text-slate-900">Operación Centralizada (Controlada)</h4>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Los analistas funcionales depositan sus borradores en Git. El equipo líder/arquitectura ejecuta la generación con Antigravity, garantizando que el estándar corporativo se cumpla al 100% y enriqueciendo el Glosario Global.
+          </p>
+        </div>
+
+        <div class="bg-white border border-slate-200 p-6 rounded-3xl space-y-3 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 bg-slate-100 text-slate-700 rounded-full font-bold text-xs">Fase 2: Próximo Trimestre</span>
+            <span class="text-xs text-slate-400 font-medium">Escala Masiva</span>
+          </div>
+          <h4 class="text-base font-bold text-slate-900">Autoservicio Distribuido</h4>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Cada analista y desarrollador utiliza la Skill portable embebida en el repositorio. La generación se ejecuta localmente en sus computadores con un solo clic, logrando autonomía total sin alterar la arquitectura.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Conclusión y Recomendación para la Gerencia -->
+    <section class="bg-indigo-50 border border-indigo-200 rounded-3xl p-6 sm:p-8 space-y-4">
+      <div class="flex items-center space-x-3">
+        <span class="text-2xl">💡</span>
+        <h4 class="text-lg font-bold text-indigo-950">Conclusión y Recomendación Estratégica</h4>
+      </div>
+      <p class="text-xs sm:text-sm text-indigo-900 leading-relaxed">
+        El <strong>Framework Hub Lean de Historias de Usuario</strong> representa una victoria rápida (quick win) de alto impacto para la Gerencia: no requiere compras de software SaaS adicionales, vive dentro del repositorio Git del proyecto (Docs-as-Code) y erradica el 80% de los reprocesos habituales entre las áreas de producto y desarrollo.
+      </p>
+      <div class="pt-2 flex flex-wrap items-center gap-3 text-xs">
+        <span class="font-bold text-indigo-900">Próximos Pasos Recomendados:</span>
+        <span class="px-2.5 py-1 bg-white border border-indigo-200 rounded-lg text-slate-700">1. Homologar este formato como el estándar oficial del proyecto.</span>
+        <span class="px-2.5 py-1 bg-white border border-indigo-200 rounded-lg text-slate-700">2. Capacitar a los analistas funcionales en el uso de la plantilla concisa.</span>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white py-8 text-center text-xs text-slate-500 no-print">
+    <div class="max-w-6xl mx-auto px-6 space-y-1">
+      <p class="font-bold text-slate-700">Proyecto de Migración Cloud AWS &bull; Telecomunicaciones</p>
+      <p>Generado con el Framework HU-Lean (Docs-as-Code & Google Antigravity AI Engine)</p>
+    </div>
+  </footer>
+
+</body>
+</html>

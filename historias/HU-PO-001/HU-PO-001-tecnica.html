@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-PO-001 (Técnica): Microservicio de Baja de Sitio con Reubicación</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f5f3ff', 100: '#ede9fe', 600: '#7c3aed', 700: '#6d28d9', 900: '#4c1d95' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .mermaid-container {
+      position: relative;
+      width: 100%;
+      height: 480px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 1rem;
+      overflow: hidden;
+    }
+    .mermaid-container svg { width: 100% !important; height: 100% !important; max-width: none !important; }
+    .zoom-controls {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 20;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: #334155;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #7c3aed; border-color: #cbd5e1; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; color: black !important; }
+      .mermaid-container { height: auto !important; overflow: visible !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-700">Especificación Técnica</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Spring Boot 3 + AWS</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-PO-001 (Técnica)</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-PO-001-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">
+          📋 Ver Especificación Funcional
+        </a>
+        <a href="#sec-10" class="inline-flex items-center px-3 py-1.5 border border-brand-300 text-xs font-medium rounded-lg text-brand-700 bg-brand-50 hover:bg-brand-100 transition shadow-sm">
+          📊 Diagrama de Secuencia
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+      <!-- Sidebar Table of Contents -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Técnico</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">1. Alcance General</a>
+            <a href="#sec-2" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">2. Datos de Legado</a>
+            <a href="#sec-3" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">3. Tabla de Errores</a>
+            <a href="#sec-4" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">4. Narrativa del Proceso</a>
+            <a href="#sec-5" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">5. Parámetros de Entrada</a>
+            <a href="#sec-6" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">6. Parámetros de Salida</a>
+            <a href="#sec-7" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">7. Payloads JSON & Errores</a>
+            <a href="#sec-8" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">8. Mapeos de Servicios & Kafka</a>
+            <a href="#sec-9" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">9. Modelo BD (PostgreSQL)</a>
+            <a href="#sec-10" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">10. Diagramas de Arquitectura</a>
+            <a href="#sec-11" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">11. DoR / DoD Técnico</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Header Card -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center gap-2 mb-4">
+            <span class="px-3 py-1 bg-blue-100 text-blue-800 text-xs font-bold rounded-full">HU-PO-001-TECNICA</span>
+            <span class="px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-semibold rounded-full">Spring Boot 3.x / Java 21</span>
+            <span class="px-3 py-1 bg-purple-100 text-purple-800 text-xs font-semibold rounded-full">Angular 17+</span>
+            <span class="px-3 py-1 bg-slate-100 text-slate-700 text-xs font-semibold rounded-full">AWS Cloud</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Especificación Técnica: Microservicio de Baja de Sitio</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">
+            Alcance general, datos de legado y conexión, tabla de errores de conectividad, narrativa del proceso, matrices de parámetros de entrada/salida y mapeos de sincronización.
+          </p>
+        </div>
+
+        <!-- Section 1: Alcance General -->
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Alcance General</h2>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Se desarrollará el servicio que permita la búsqueda de información de sitios en inventario y la creación formal de la solicitud de requerimiento de baja de sitio bajo la casuística de reubicación permanente. El servicio se definirá como:
+          </p>
+          <div class="p-3 bg-slate-900 text-emerald-400 font-mono font-bold text-sm rounded-xl inline-block">
+            ms-sitios-inventory
+          </div>
+        </section>
+
+        <!-- Section 2: Datos de Legado / Conexión -->
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Datos de Legado / Conexión</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+              <tbody class="divide-y divide-slate-200">
+                <tr class="bg-slate-50">
+                  <td class="p-3 font-bold text-slate-900 w-1/4">BackEnd</td>
+                  <td class="p-3 text-slate-700 font-mono">Kafka (Amazon MSK)</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold text-slate-900">URL</td>
+                  <td class="p-3 text-blue-600 font-mono break-all">b-1.msk-cluster-telecom.prod.aws.internal:9092,b-2.msk-cluster-telecom.prod.aws.internal:9092</td>
+                </tr>
+                <tr class="bg-slate-50">
+                  <td class="p-3 font-bold text-slate-900">Tópico</td>
+                  <td class="p-3 text-purple-700 font-mono font-semibold">telecom.sitios.eventos.v1</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 3: Tabla de Errores -->
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Tabla de Errores de Conectividad y Salud</h2>
+          </div>
+
+          <div class="overflow-x-auto border border-blue-600 rounded-xl overflow-hidden shadow-sm">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-blue-600 text-white font-bold">
+                  <th class="p-3 border-r border-blue-500 w-1/2">ms-sitios-inventory</th>
+                  <th colspan="2" class="p-3 text-center">Kafka / Infraestructura</th>
+                </tr>
+                <tr class="bg-blue-50 text-blue-900 font-semibold border-b border-blue-200">
+                  <th class="p-2.5 border-r border-blue-200">Errores contra el broker serán consultados por una url de salud</th>
+                  <th class="p-2.5 border-r border-blue-200 text-center w-20">code</th>
+                  <th class="p-2.5 text-center">message</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-slate-700 bg-white">
+                <tr>
+                  <td class="p-3 border-r border-slate-100">
+                    Se expondrá una url para verificar el estado del broker de kafka <code class="bg-slate-100 text-slate-800 px-1.5 py-0.5 rounded font-mono">/actuator/health/kafka</code>
+                  </td>
+                  <td class="p-3 border-r border-slate-100 text-center font-mono text-rose-600 font-bold">false</td>
+                  <td class="p-3 font-mono text-xs text-rose-700 font-semibold">KAFKA_CONNECTION_FAILURE</td>
+                </tr>
+                <tr class="bg-slate-50">
+                  <td class="p-3 border-r border-slate-100">
+                    Se expondrá una url para verificar el estado de Aurora PostgreSQL <code class="bg-slate-100 text-slate-800 px-1.5 py-0.5 rounded font-mono">/actuator/health/db</code>
+                  </td>
+                  <td class="p-3 border-r border-slate-100 text-center font-mono text-rose-600 font-bold">false</td>
+                  <td class="p-3 font-mono text-xs text-rose-700 font-semibold">DATABASE_CONNECTION_FAILURE</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 4: Narrativa del Proceso -->
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">4</span>
+            <h2 class="text-xl font-bold text-slate-900">4. Narrativa Técnica del Proceso</h2>
+          </div>
+
+          <!-- Premisas y Formato de Errores -->
+          <div class="p-4 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-900 space-y-2">
+            <span class="font-bold block text-sm">📌 Premisas y Formato Estándar de Errores</span>
+            <p>Para la invocación de servicios internos, validaciones de persistencia y publicación en tópicos de Kafka / DLT, se contempla la premisa para el campo <code>errorMessage</code>:</p>
+            <code class="block bg-white p-2 rounded border border-amber-300 font-mono text-amber-950 font-semibold">{Nombre_Servicio_Error}: code--&gt; {code de Respuesta}:message-&gt;{message de Respuesta}</code>
+            <p class="text-[11px] text-amber-800"><em>Ejemplo:</em> <code>ms-sitios-inventory: code--&gt; FAILED_PRECONDITION:message-&gt;El sitio no se encuentra en estado ACTIVO o Propietario diferente de TDP</code></p>
+          </div>
+
+          <!-- Flujo Paso a Paso -->
+          <div class="space-y-4">
+            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider text-brand-600">Flujo Principal y Fases de Ejecución</h3>
+
+            <!-- Fase 1 -->
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-3">
+              <span class="px-2.5 py-1 bg-blue-100 text-blue-800 text-xs font-bold rounded-md">Fase 1: Consulta y Resolución Reactiva de Sitio (GET /busqueda-codigo)</span>
+              <ol class="list-decimal list-inside text-xs text-slate-700 space-y-2 leading-relaxed">
+                <li>El frontend <strong>Angular 17+</strong> envía la petición <code>GET /api/v1/sitios/busqueda-codigo?codigo={codigoUnico}</code> con cabeceras <code>Authorization</code> (JWT) y <code>X-Correlation-Id</code>.</li>
+                <li>El backend <strong>ms-sitios-inventory</strong> valida el formato del query param <code>codigo</code> con regex <code>^[A-Z0-9]+$</code>.
+                  <ul class="list-disc list-inside ml-4 text-slate-600 space-y-1">
+                    <li><strong class="text-rose-600">Si</strong> es inválido: Retorna HTTP <code>400 Bad Request</code> con <code>codigoError=MSG-ERR-012</code> y finaliza la atención.</li>
+                    <li><strong class="text-emerald-600">Sino:</strong> Continúa con el flujo.</li>
+                  </ul>
+                </li>
+                <li>El backend consulta en <strong>Amazon Aurora PostgreSQL</strong>: <code>SELECT s.* FROM sitios s WHERE s.codigo_unico = :codigo;</code></li>
+                <li>El backend valida la existencia del registro:
+                  <ul class="list-disc list-inside ml-4 text-slate-600 space-y-1">
+                    <li><strong class="text-rose-600">Si</strong> no existe en BD: Retorna HTTP <code>404 Not Found</code> con <code>MSG-ERR-040: El sitio no fue encontrado</code> y finaliza.</li>
+                    <li><strong class="text-emerald-600">Sino:</strong> Continúa con el flujo.</li>
+                  </ul>
+                </li>
+                <li>El backend valida la regla <strong>RN-SIT-001</strong> (<code>estado_global IN ('ACTIVO', 'SUSPENDIDO')</code>):
+                  <ul class="list-disc list-inside ml-4 text-slate-600 space-y-1">
+                    <li><strong class="text-rose-600">Si</strong> es diferente de ACTIVO/SUSPENDIDO: Retorna HTTP <code>409 Conflict</code> con <code>MSG-ERR-010</code> y finaliza.</li>
+                    <li><strong class="text-emerald-600">Sino:</strong> Continúa con el flujo.</li>
+                  </ul>
+                </li>
+                <li>El backend valida la regla <strong>RN-SIT-002</strong> (<code>propietario_servicio = 'TDP'</code>):
+                  <ul class="list-disc list-inside ml-4 text-slate-600 space-y-1">
+                    <li><strong class="text-rose-600">Si</strong> es diferente de TDP: Retorna HTTP <code>409 Conflict</code> con <code>MSG-ERR-011</code> y finaliza.</li>
+                    <li><strong class="text-emerald-600">Sino:</strong> Continúa con el flujo.</li>
+                  </ul>
+                </li>
+                <li>El backend consulta servicios en <code>servicios_sitio</code> y retorna HTTP <code>200 OK</code> con los atributos del sitio para autocompletar Angular.</li>
+              </ol>
+            </div>
+
+            <!-- Fase 2 -->
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-3">
+              <span class="px-2.5 py-1 bg-purple-100 text-purple-800 text-xs font-bold rounded-md">Fase 2: Creación de Requerimiento de Baja con Reubicación (POST /requerimientos-baja)</span>
+              <ol class="list-decimal list-inside text-xs text-slate-700 space-y-2 leading-relaxed" start="8">
+                <li>El usuario completa datos, activa <em>Reubicación</em>, adjunta el archivo de sustento y confirma en el modal <code>MSG-CNF-010</code>.</li>
+                <li>Angular envía <code>POST /api/v1/sitios/{sitioId}/requerimientos-baja</code> (multipart/form-data) con parte <code>data</code> y binario <code>sustentoReubicacion</code>.</li>
+                <li>El backend ejecuta validación sintáctica <code>@Valid</code> sobre <code>SolicitudBajaRequestDTO</code>. Si falla retorna HTTP <code>400 Bad Request</code>.</li>
+                <li>El backend valida la regla <strong>RN-SIT-003</strong>:
+                  <ul class="list-disc list-inside ml-4 text-slate-600 space-y-1">
+                    <li><strong class="text-rose-600">Si</strong> <code>esReubicacion = true</code> y el archivo es nulo o vacío: Retorna HTTP <code>400 Bad Request</code> con <code>MSG-ERR-012</code>.</li>
+                    <li><strong class="text-emerald-600">Sino:</strong> Continúa con el flujo.</li>
+                  </ul>
+                </li>
+                <li>El backend valida peso (&le; 10 MB) y extensiones permitidas (<code>.pdf, .doc, .docx, .xls, .xlsx</code>). Si no cumple retorna HTTP <code>400 Bad Request</code>.</li>
+                <li>El backend inicia transacción <code>@Transactional</code> y bloquea el sitio con <code>SELECT ... FOR UPDATE</code>.</li>
+                <li>El backend verifica que no exista requerimiento duplicado en trámite. Si existe retorna HTTP <code>409 Conflict</code>.</li>
+                <li>El backend genera el código correlativo <code>REQ-BAJA-{YYYY}-{codigoUnico}</code>.</li>
+                <li>El backend invoca <strong>Amazon S3</strong> (<code>PutObject</code> en bucket <code>telecom-sitios-sustentos-prod</code> con SSE-S3).
+                  <ul class="list-disc list-inside ml-4 text-slate-600 space-y-1">
+                    <li><strong class="text-rose-600">En caso de Error/Timeout en S3:</strong> Ejecuta rollback transaccional y retorna HTTP <code>500 Internal Server Error</code> con <code>MSG-ERR-001</code>.</li>
+                    <li><strong class="text-emerald-600">Si es exitoso:</strong> Obtiene la <code>s3Uri</code> y continúa.</li>
+                  </ul>
+                </li>
+                <li>El backend inserta el registro en <code>requerimientos_baja</code> con estado <code>PENDIENTE_COMITE</code> y en <code>sustentos_adjuntos</code>.</li>
+                <li>El backend aplica <strong>RN-SIT-004</strong> actualizando la operatividad en <code>sitios</code> a <code>INOPERATIVO</code>.</li>
+                <li>El backend ejecuta el <code>commit</code> transaccional en PostgreSQL.</li>
+                <li>El backend construye el evento CloudEvents v1.0 y lo publica en el tópico <code>telecom.sitios.eventos.v1</code> de <strong>Amazon MSK Kafka</strong>:
+                  <ul class="list-disc list-inside ml-4 text-slate-600 space-y-1">
+                    <li><strong class="text-emerald-600">Si es exitoso:</strong> Continúa con el flujo.</li>
+                    <li><strong class="text-amber-600">En caso de Error en Kafka:</strong> Inserta en la tabla <code>outbox_eventos</code> y en el tópico DLT (<code>telecom.sitios.eventos.v1.dlt</code>) para reintento sin abortar la respuesta al usuario.</li>
+                  </ul>
+                </li>
+                <li>El backend responde HTTP <code>201 Created</code> con <code>codigoSolicitud</code>, <code>operatividad=INOPERATIVO</code>, <code>sustentoUrl</code> y <code>MSG-SUC-010</code>.</li>
+                <li>El frontend despliega el Toast de éxito <code>MSG-SUC-010</code>, cierra el modal y redirige a la Bandeja de Solicitudes.</li>
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 5: Parámetros de Entrada -->
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Matriz de Parámetros de Entrada (Request)</h2>
+          </div>
+
+          <!-- Tabla GET -->
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Endpoint 1: GET /api/v1/sitios/busqueda-codigo</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                    <th class="p-2.5 font-semibold">Parámetro</th>
+                    <th class="p-2.5 font-semibold">Tipo</th>
+                    <th class="p-2.5 font-semibold">Ubicación</th>
+                    <th class="p-2.5 font-semibold">Obligatorio</th>
+                    <th class="p-2.5 font-semibold">Descripción y Validación</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-600">
+                  <tr>
+                    <td class="p-2.5 font-medium text-slate-900">Authorization</td>
+                    <td class="p-2.5">String</td>
+                    <td class="p-2.5">Header</td>
+                    <td class="p-2.5"><span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded text-[11px] font-semibold">Sí</span></td>
+                    <td class="p-2.5">Token JWT Bearer de autenticación.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-medium text-slate-900">X-Correlation-Id</td>
+                    <td class="p-2.5">UUID</td>
+                    <td class="p-2.5">Header</td>
+                    <td class="p-2.5"><span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded text-[11px] font-semibold">Sí</span></td>
+                    <td class="p-2.5">ID de trazabilidad distribuida OpenTelemetry.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-medium text-slate-900">codigo</td>
+                    <td class="p-2.5">String</td>
+                    <td class="p-2.5">Query Param</td>
+                    <td class="p-2.5"><span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded text-[11px] font-semibold">Sí</span></td>
+                    <td class="p-2.5">Código único del sitio a resolver (ej: <code>SM00484</code>).</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Tabla POST -->
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Endpoint 2: POST /api/v1/sitios/{sitioId}/requerimientos-baja (Multipart)</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                    <th class="p-2.5 font-semibold">Parámetro / Campo</th>
+                    <th class="p-2.5 font-semibold">Tipo</th>
+                    <th class="p-2.5 font-semibold">Ubicación</th>
+                    <th class="p-2.5 font-semibold">Obligatorio</th>
+                    <th class="p-2.5 font-semibold">Descripción y Validación</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-600">
+                  <tr>
+                    <td class="p-2.5 font-medium text-slate-900">sitioId</td>
+                    <td class="p-2.5">Long</td>
+                    <td class="p-2.5">Path Param</td>
+                    <td class="p-2.5"><span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded text-[11px] font-semibold">Sí</span></td>
+                    <td class="p-2.5">ID numérico primario del sitio en base de datos.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-medium text-slate-900">data.codigoUnico</td>
+                    <td class="p-2.5">String</td>
+                    <td class="p-2.5">JSON Part</td>
+                    <td class="p-2.5"><span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded text-[11px] font-semibold">Sí</span></td>
+                    <td class="p-2.5">Código del sitio (ej: <code>SM00484</code>). <code>@NotBlank</code>.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-medium text-slate-900">data.esReubicacion</td>
+                    <td class="p-2.5">Boolean</td>
+                    <td class="p-2.5">JSON Part</td>
+                    <td class="p-2.5"><span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded text-[11px] font-semibold">Sí</span></td>
+                    <td class="p-2.5">Flag de reubicación. <code>true</code>.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-medium text-slate-900">data.operatividadGlobal</td>
+                    <td class="p-2.5">String</td>
+                    <td class="p-2.5">JSON Part</td>
+                    <td class="p-2.5"><span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded text-[11px] font-semibold">Sí</span></td>
+                    <td class="p-2.5">Valor forzado a <code>INOPERATIVO</code>.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-medium text-slate-900">data.propietarioValidado</td>
+                    <td class="p-2.5">String</td>
+                    <td class="p-2.5">JSON Part</td>
+                    <td class="p-2.5"><span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded text-[11px] font-semibold">Sí</span></td>
+                    <td class="p-2.5">Debe ser estrictamente <code>TDP</code> (RN-SIT-002).</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-medium text-slate-900">sustentoReubicacion</td>
+                    <td class="p-2.5">Binary File</td>
+                    <td class="p-2.5">Multipart Part</td>
+                    <td class="p-2.5"><span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded text-[11px] font-semibold">Sí</span></td>
+                    <td class="p-2.5">Formatos: <code>.pdf, .doc, .docx, .xls, .xlsx</code>. Máx <strong>10 MB</strong>.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 6: Parámetros de Salida -->
+        <section id="sec-6" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">6</span>
+            <h2 class="text-xl font-bold text-slate-900">6. Matriz de Parámetros de Salida (Response)</h2>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <th class="p-2.5 font-semibold">Campo de Salida</th>
+                  <th class="p-2.5 font-semibold">Tipo</th>
+                  <th class="p-2.5 font-semibold">Obligatorio</th>
+                  <th class="p-2.5 font-semibold">Descripción</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr>
+                  <td class="p-2.5 font-medium text-slate-900">codigoSolicitud</td>
+                  <td class="p-2.5">String</td>
+                  <td class="p-2.5"><span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded text-[11px] font-semibold">Sí</span></td>
+                  <td class="p-2.5">Código correlativo generado (ej: <code>REQ-BAJA-2026-00484</code>).</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-medium text-slate-900">estadoSolicitud</td>
+                  <td class="p-2.5">String</td>
+                  <td class="p-2.5"><span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded text-[11px] font-semibold">Sí</span></td>
+                  <td class="p-2.5">Estado inicial en BD: <code>PENDIENTE_COMITE</code>.</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-medium text-slate-900">operatividad</td>
+                  <td class="p-2.5">String</td>
+                  <td class="p-2.5"><span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded text-[11px] font-semibold">Sí</span></td>
+                  <td class="p-2.5">Estado operativo resultante: <code>INOPERATIVO</code>.</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-medium text-slate-900">sustentoUrl</td>
+                  <td class="p-2.5">String</td>
+                  <td class="p-2.5"><span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded text-[11px] font-semibold">Sí</span></td>
+                  <td class="p-2.5">URI del archivo almacenado en Amazon S3.</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-medium text-slate-900">mensaje</td>
+                  <td class="p-2.5">String</td>
+                  <td class="p-2.5"><span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded text-[11px] font-semibold">Sí</span></td>
+                  <td class="p-2.5">Mensaje de éxito del glosario (<code>MSG-SUC-010</code>).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 7: Payloads JSON y Errores -->
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">7</span>
+            <h2 class="text-xl font-bold text-slate-900">7. Payloads JSON: Request y Respuestas de Error</h2>
+          </div>
+
+          <!-- Response 201 Exitoso -->
+          <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-2">
+            <div class="flex items-center space-x-2">
+              <span class="px-2 py-0.5 bg-blue-600 text-white text-xs font-bold rounded">POST 201 Created</span>
+              <span class="text-xs font-bold text-slate-800">Respuesta Exitosa</span>
+            </div>
+            <pre class="bg-slate-900 text-slate-100 p-3 rounded-lg text-xs overflow-x-auto"><code>{
+  "codigoSolicitud": "REQ-BAJA-2026-00484",
+  "sitioId": 88421,
+  "codigoUnico": "SM00484",
+  "nombreEstacion": "REP_SAN_FERNANDO",
+  "estadoSolicitud": "PENDIENTE_COMITE",
+  "operatividad": "INOPERATIVO",
+  "sustentoUrl": "s3://telecom-sitios-sustentos-prod/2026/09/SM00484_sustento.pdf",
+  "mensaje": "MSG-SUC-010: El requerimiento de baja para el sitio SM00484 - REP_SAN_FERNANDO ha sido creado correctamente.",
+  "fechaRegistro": "2026-09-02T13:55:00Z"
+}</code></pre>
+          </div>
+
+          <!-- Respuestas de Error -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="border border-rose-200 rounded-xl p-3 bg-rose-50/50 space-y-1">
+              <span class="font-bold text-rose-900">400 Bad Request (Falta Sustento / RN-SIT-003)</span>
+              <pre class="bg-slate-900 text-slate-100 p-2.5 rounded-lg overflow-x-auto text-[11px]"><code>{
+  "codigoError": "MSG-ERR-012",
+  "mensaje": "El sustento de reubicación es obligatorio (máx. 10MB).",
+  "detalles": ["Archivo excede 10MB"],
+  "timestamp": "2026-09-02T13:55:00Z"
+}</code></pre>
+            </div>
+
+            <div class="border border-rose-200 rounded-xl p-3 bg-rose-50/50 space-y-1">
+              <span class="font-bold text-rose-900">409 Conflict (Inactivo o No TDP / RN-SIT-001/002)</span>
+              <pre class="bg-slate-900 text-slate-100 p-2.5 rounded-lg overflow-x-auto text-[11px]"><code>{
+  "codigoError": "MSG-ERR-010",
+  "mensaje": "El sitio SM00484 no está en estado ACTIVO o no es TDP.",
+  "timestamp": "2026-09-02T13:55:00Z"
+}</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 8: Mapeos de Servicios y Kafka -->
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Mapeos de Sincronización entre Servicios y Kafka</h2>
+          </div>
+
+          <!-- Mapeo Request -> Persistencia -->
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">8.1 Mapeo de Campos del Request $\rightarrow$ Destinos AWS</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                    <th class="p-2.5 font-semibold">Campo en Request</th>
+                    <th class="p-2.5 font-semibold">Destino AWS</th>
+                    <th class="p-2.5 font-semibold">Tabla / Bucket</th>
+                    <th class="p-2.5 font-semibold">Columna / Clave</th>
+                    <th class="p-2.5 font-semibold">Transformación</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-600">
+                  <tr>
+                    <td class="p-2.5 font-medium text-slate-900">Path.sitioId</td>
+                    <td class="p-2.5">PostgreSQL</td>
+                    <td class="p-2.5"><code>requerimientos_baja</code></td>
+                    <td class="p-2.5"><code>sitio_id</code></td>
+                    <td class="p-2.5">FK directa.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-medium text-slate-900">data.esReubicacion</td>
+                    <td class="p-2.5">PostgreSQL</td>
+                    <td class="p-2.5"><code>requerimientos_baja</code></td>
+                    <td class="p-2.5"><code>es_reubicacion</code></td>
+                    <td class="p-2.5">Booleano (<code>TRUE</code>).</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-medium text-slate-900">sustentoReubicacion</td>
+                    <td class="p-2.5">Amazon S3</td>
+                    <td class="p-2.5"><code>telecom-sitios-sustentos-prod</code></td>
+                    <td class="p-2.5"><code>s3_key</code></td>
+                    <td class="p-2.5"><code>/sustentos/bajas/2026/09/{REQ_ID}.pdf</code></td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-medium text-slate-900">Header.X-User-Id</td>
+                    <td class="p-2.5">PostgreSQL</td>
+                    <td class="p-2.5"><code>requerimientos_baja</code></td>
+                    <td class="p-2.5"><code>usuario_solicitante</code></td>
+                    <td class="p-2.5">Auditoría.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Mapeo Evento Kafka -->
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">8.2 Mapeo hacia el Evento Kafka (telecom.sitios.eventos.v1)</h3>
+            <pre class="bg-slate-900 text-slate-100 p-3.5 rounded-xl text-xs overflow-x-auto"><code>{
+  "specversion": "1.0",
+  "type": "com.telecom.sitios.baja.solicitud_creada",
+  "source": "/servicios/ms-sitios-inventory",
+  "id": "e4b3c2a1-0987-4321-bcde-1234567890ab",
+  "time": "2026-09-02T13:55:00Z",
+  "datacontenttype": "application/json",
+  "data": {
+    "codigoSolicitud": "REQ-BAJA-2026-00484",
+    "sitioId": 88421,
+    "codigoUnico": "SM00484",
+    "nombreEstacion": "REP_SAN_FERNANDO",
+    "esReubicacion": true,
+    "estadoSolicitud": "PENDIENTE_COMITE",
+    "propietarioServicio": "TDP",
+    "s3SustentoUrl": "s3://telecom-sitios-sustentos-prod/2026/09/SM00484_sustento.pdf",
+    "usuarioSolicitante": "integratel_operador"
+  }
+}</code></pre>
+          </div>
+        </section>
+
+        <!-- Section 9: Modelo BD con PanZoom -->
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">9</span>
+              <h2 class="text-xl font-bold text-slate-900">9. Modelo de Datos y Persistencia (Aurora PostgreSQL)</h2>
+            </div>
+            <span class="text-xs text-brand-600 bg-brand-50 px-2 py-0.5 rounded border border-brand-200 no-print">💡 Pan & Zoom disponible</span>
+          </div>
+
+          <div class="mermaid-container" id="erd-container">
+            <div class="zoom-controls">
+              <button class="zoom-btn" onclick="zoomIn('erd-svg')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('erd-svg')" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoom('erd-svg')" title="Restablecer">⟲</button>
+            </div>
+            <pre class="mermaid text-xs" id="erd-svg">
+erDiagram
+    SITIOS ||--o{ REQUERIMIENTOS_BAJA : genera
+    REQUERIMIENTOS_BAJA ||--|{ SUSTENTOS_ADJUNTOS : contiene
+
+    SITIOS {
+        bigint id PK
+        varchar codigo_unico UK
+        varchar nombre_estacion
+        varchar estado_global
+        varchar operatividad_global
+        varchar propietario_servicio
+    }
+
+    REQUERIMIENTOS_BAJA {
+        bigint id PK
+        varchar codigo_solicitud UK
+        bigint sitio_id FK
+        boolean es_reubicacion
+        varchar estado_solicitud
+        text comentarios
+        varchar usuario_solicitante
+        timestamp fecha_creacion
+    }
+
+    SUSTENTOS_ADJUNTOS {
+        bigint id PK
+        bigint requerimiento_id FK
+        varchar tipo_sustento
+        varchar s3_key
+        varchar mime_type
+        bigint peso_bytes
+    }
+            </pre>
+          </div>
+        </section>
+
+        <!-- Section 10: Diagrama de Secuencia -->
+        <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">10</span>
+              <h2 class="text-xl font-bold text-slate-900">10. Diagrama de Secuencia</h2>
+            </div>
+            <span class="text-xs text-brand-600 bg-brand-50 px-2 py-0.5 rounded border border-brand-200 no-print">💡 Secuencia E2E Nativa</span>
+          </div>
+          <div class="overflow-x-auto bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <pre class="mermaid text-xs">
+sequenceDiagram
+    autonumber
+    actor Gestor as Gestor / Frontend (Angular 17+)
+    participant MS as ms-sitios-inventory
+    participant S3 as Amazon S3
+    participant DB as Aurora PostgreSQL
+    participant Kafka as Amazon MSK (Kafka)
+
+    Note over Gestor,MS: Fase 1: Consulta y Resolución de Sitio
+    Gestor->>MS: GET /api/v1/sitios/busqueda-codigo?codigo=SM00484
+    MS->>DB: SELECT * FROM sitios WHERE codigo_unico = 'SM00484'
+    DB-->>MS: Registro sitio (estado: ACTIVO, propietario: TDP)
+    MS-->>Gestor: 200 OK (datos del sitio para autocompletar)
+
+    Note over Gestor,Kafka: Fase 2: Registro de Requerimiento de Baja
+    Gestor->>MS: POST /api/v1/sitios/88421/requerimientos-baja (Multipart: data + PDF)
+    
+    rect rgb(240, 245, 255)
+        Note over MS,S3: 1. Almacenamiento de Sustento
+        MS->>S3: PutObject(bucket, key, fileStream, metadata)
+        S3-->>MS: 200 OK (s3Uri confirmada)
+    end
+
+    rect rgb(240, 255, 245)
+        Note over MS,DB: 2. Transacción Relacional
+        MS->>DB: INSERT INTO requerimientos_baja (codigo, sitio_id, estado='PENDIENTE_COMITE', ...)
+        MS->>DB: UPDATE sitios SET operatividad_global='INOPERATIVO' WHERE id=88421
+        MS->>DB: INSERT INTO sustentos_adjuntos (s3_key, mime_type, ...)
+        DB-->>MS: COMMIT Exitoso
+    end
+
+    rect rgb(255, 245, 240)
+        Note over MS,Kafka: 3. Publicación de Evento Asíncrono
+        MS->>Kafka: Publish telecom.sitios.eventos.v1 (CloudEvents v1.0)
+        alt Publicación Exitosa
+            Kafka-->>MS: ACK RecordMetadata
+        else Timeout / Fallo Kafka
+            MS->>DB: INSERT INTO outbox_eventos (payload, estado='PENDIENTE')
+            MS->>Kafka: Publish telecom.sitios.eventos.v1.dlt
+        end
+    end
+
+    MS-->>Gestor: 201 Created (codigoSolicitud, INOPERATIVO, MSG-SUC-010)
+    Gestor-->>Gestor: Despliega Toast MSG-SUC-010 y redirige a Bandeja
+            </pre>
+          </div>
+        </section>
+
+        <!-- Section 11: Quality Gates y DoR/DoD -->
+        <section id="sec-11" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">11</span>
+            <h2 class="text-xl font-bold text-slate-900">11. Quality Gates y Criterios de Listo (DoR / DoD Técnico)</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-emerald-50 border border-emerald-200 rounded-xl space-y-2">
+              <span class="font-bold text-emerald-900 block text-sm">Definition of Ready (DoR Técnico - Cumplido)</span>
+              <ul class="space-y-1 text-emerald-800 list-disc list-inside">
+                <li>Contratos de API REST OpenAPI (GET / POST) documentados.</li>
+                <li>Códigos HTTP de éxito y error con glosario MSG-ERR-XXX.</li>
+                <li>Estructura de persistencia relacional PostgreSQL y DDL.</li>
+                <li>Especificación CloudEvents v1.0 para tópico MSK.</li>
+              </ul>
+            </div>
+            <div class="p-4 bg-blue-50 border border-blue-200 rounded-xl space-y-2">
+              <span class="font-bold text-blue-900 block text-sm">Definition of Done (DoD Técnico)</span>
+              <ul class="space-y-1 text-blue-800 list-disc list-inside">
+                <li>Endpoints implementados en Spring Boot 3 con Java 21 LTS.</li>
+                <li>Cobertura de pruebas unitarias &ge; 80% (JUnit 5 + Mockito).</li>
+                <li>Trazabilidad distribuida activa con OpenTelemetry.</li>
+                <li>Pipeline CI/CD en GitHub Actions / AWS CodePipeline verde.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">
+    HU-Factory (Docs-as-Code) — Proyecto de Migración AWS &bull; Generado con Google Antigravity AI
+  </footer>
+
+  <script>
+    const panZoomInstances = {};
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', er: { useMaxWidth: false } });
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const svgElements = document.querySelectorAll('.mermaid-container svg');
+        svgElements.forEach((svg) => {
+          const id = svg.id || 'svg-' + Math.random().toString(36).substr(2, 9);
+          svg.id = id;
+          try {
+            panZoomInstances[id] = svgPanZoom(svg, { zoomEnabled: true, controlIconsEnabled: false, fit: true, center: true, minZoom: 0.2, maxZoom: 10 });
+          } catch (e) { console.warn(e); }
+        });
+      }, 600);
+    });
+    function getTarget(id) { const el = document.getElementById(id); return el ? el.querySelector('svg') : null; }
+    function zoomIn(id) { const s = getTarget(id); if (s && panZoomInstances[s.id]) panZoomInstances[s.id].zoomIn(); }
+    function zoomOut(id) { const s = getTarget(id); if (s && panZoomInstances[s.id]) panZoomInstances[s.id].zoomOut(); }
+    function resetZoom(id) { const s = getTarget(id); if (s && panZoomInstances[s.id]) { panZoomInstances[s.id].resetZoom(); panZoomInstances[s.id].center(); } }
+  </script>
+</body>
+</html>

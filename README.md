@@ -1,30 +1,34 @@
-# 📚 HU-Factory: Fábrica Automatizada de Historias de Usuario (Docs-as-Code)
+# 📚 HU-Factory: Hub Lean de Especificación y Generación de Historias de Usuario (Docs-as-Code)
 
 Bienvenido al repositorio central de requerimientos y generación de Historias de Usuario para el proyecto de migración a la nube de **Amazon Web Services (AWS)**.
 
-Este ecosistema implementa la filosofía **Docs-as-Code**, combinando plantillas estandarizadas, un catálogo único de reglas/mensajes y un motor de inferencia semántica potenciado por **Google Antigravity (IA)** para generar especificaciones funcionales y técnicas completas en formato Markdown.
+Este ecosistema implementa la filosofía **Docs-as-Code** y principios **Lean Software Engineering**, combinando contratos de entrada ligeros, una fuente central de verdad (glosario corporativo y arquitectura objetivo) y un motor de inferencia semántica potenciado por **Google Antigravity (IA)** para generar especificaciones funcionales y técnicas separadas, rigurosas y listas para desarrollo.
 
 ---
 
-## 🏛️ Arquitectura del Sistema
+## 🏛️ Arquitectura del Hub Lean
 
 ```mermaid
 flowchart TD
-    subgraph S1["1. Fuente de Verdad Centralizada"]
-        Glosario["📁 00_glosario/glosario-global.md\n- Reglas de Negocio (RN-XXX)\n- Catálogo de Mensajes (MSG-XXX)\n- Siglas y Nomenclatura"]
+    subgraph S1["1. Gobernanza & Fuente de Verdad"]
+        Glosario["📁 glosario/\n- terminos-generales.md (Siglas)\n- dominios/site.md (RN-SIT y MSG)"]
+        Contexto["📁 contexto/\n- target-springboot-aws-to-be.md\n"]
     end
 
-    subgraph S2["2. Ingesta Ligera (Funcionales)"]
-        Brief["📁 01_borradores/US-XXX.md\n(Formulario Input Breve)"]
-        Assets["📁 02_assets_capturas/\n(Capturas Legacy / Mockups)"]
+    subgraph S2["2. Buzón de Ingesta Ligera (Analistas / PO)"]
+        Brief["📁 borradores/<codigo_historia>/\n- <codigo>-input.md (Brief conciso)\n- assets/ (Capturas y mockups del caso)"]
     end
 
-    subgraph S3["3. Motor de Inferencia IA"]
-        Skill["🤖 Antigravity AI Engine\nSkill: generar-historia-usuario\n- Enriquecimiento Semántico\n- Inspección Visual Eficiente\n- Generador de Flujos Mermaid"]
+    subgraph S3["3. Motor de Inferencia y Transformación IA"]
+        Skill["🤖 Antigravity AI Engine\nSkill: generar-historia-usuario\n- Cruce Semántico Poka-Yoke (Cero Alucinación)\n- Inferencia de Contratos REST, DTOs y DDL\n- Generación de Diagramas Mermaid Nativos"]
     end
 
     subgraph S4["4. Entregables Oficiales (Docs-as-Code)"]
-        HU["📁 03_historias_generadas/US-XXX.md\n- 10 Secciones Oficiales\n- Criterios Gherkin (BDD)\n- Diagramas de Flujo Nativos"]
+        subgraph Entregables["📁 historias/<codigo_historia>/"]
+            HUF["📋 <codigo>-funcional.md y .html\n- Declaración y Matriz de Formulario\n- Flujo Operativo en Mermaid\n- Criterios Gherkin BDD para QA"]
+            HUT["⚙️ <codigo>-tecnica.md y .html\n- Alcance General y Conexión Legado\n- Tabla Errores Actuator y Narrativa Paso a Paso\n- Parámetros In/Out, Payloads y Mapeos AWS\n- Modelo PostgreSQL y Secuencia Mermaid"]
+            AssetsOut["🖼️ assets/ (Evidencias locales)"]
+        end
     end
 
     S1 --> Skill
@@ -43,26 +47,37 @@ migracion-aws-specs/
 │   └── 📁 generar-historia-usuario/
 │       └── 📄 SKILL.md                   # Definición e instrucciones de la Skill
 │
-├── 📁 00_glosario/                       # Gobernanza de Negocio y Arquitectura
-│   └── 📄 glosario-global.md             # Catálogo de RN, MSG, Siglas y Endpoints
+├── 📁 glosario/                           # Gobernanza de Negocio y Reglas
+│   ├── 📄 terminos-generales.md           # Siglas y Nomenclatura transversal
+│   └── 📁 dominios/                       # Reglas por Dominio de Negocio
+│       └── 📄 site.md                     # Dominio Site (Reglas RN-SIT y Mensajes)
 │
-├── 📁 01_plantillas_para_funcionales/    # Contratos y formatos
-│   ├── 📄 template-input-brief.md        # Plantilla ligera de levantamiento
-│   └── 📄 plantilla-entregable-10-secciones.md # Estándar de salida
+├── 📁 contexto/                           # Arquitectura Técnica y Stack Cloud AWS
+│   ├── 📄 stack-tecnologico.md            # Matriz oficial del stack (Java 21, Angular 17, Aurora, MSK)
+│   └── 📄 target-springboot-aws-to-be.md  # Arquetipo y convenciones de microservicios Spring Boot 3
 │
-├── 📁 01_borradores/                     # Inputs recibidos pendientes de procesar
-│   └── 📄 US-001-baja-sitio.md
+├── 📁 plantillas/    # Contratos y formatos de entrada
+│   ├── 📄 template-input-brief-avanzado.md # Plantilla de levantamiento exhaustivo
+│   └── 📄 plantilla-entregable-10-secciones.md # Estándar de salida corporativo
 │
-├── 📁 02_assets_capturas/                # Evidencias visuales (Legacy y To-Be)
-│   └── 🖼️ legacy_baja_pantalla.png
+├── 📁 borradores/                     # BUZÓN DE ENTRADA (Inputs por caso)
+│   └── 📁 HU-PO-001/
+│       ├── 📄 HU-PO-001-input.md         # Requerimiento entregado por el funcional
+│       └── 📁 assets/                    # Evidencias y capturas exclusivas del caso
 │
-├── 📁 03_historias_generadas/            # Historias oficiales generadas (10 secciones)
-│   └── 📄 US-001-baja-sitio.md
+├── 📁 historias/            # ENTREGABLES GENERADOS (100% Mermaid)
+│   └── 📁 HU-PO-001/
+│       ├── 📁 assets/                    # Capturas locales de la historia
+│       ├── 📄 HU-PO-001-funcional.md     # HU Funcional Markdown
+│       ├── 🌐 HU-PO-001-funcional.html   # Visor HTML Funcional
+│       ├── 📄 HU-PO-001-tecnica.md       # HU Técnica Markdown
+│       └── 🌐 HU-PO-001-tecnica.html     # Visor HTML Técnico
 │
-├── 📁 docs/                              # Documentación técnica y de arquitectura
-│   └── 📄 ARQUITECTURA_SISTEMA_HISTORIAS_USUARIO.md
+├── 📁 docs/                              # Documentación del Framework y Presentaciones
+│   ├── 📄 ARQUITECTURA_SISTEMA_HISTORIAS_USUARIO.md # Arquitectura del Framework
+│   └── 🌐 presentacion-gerencial-framework-hu-lean.html # Presentación Ejecutiva para Gerencia
 │
-├── 📄 .gitignore                         # Filtros de SO, temporales e IDEs
+├── 📄 _LEEME_IA.md                       # Protocolo universal de la IA
 └── 📄 README.md                          # Guía principal del repositorio
 ```
 
@@ -83,7 +98,7 @@ sequenceDiagram
     end
 
     Funcional->>Lead: Envía borrador estructurado + capturas (Teams/SharePoint)
-    Lead->>Repo: Guarda en 01_borradores/ y 02_assets_capturas/
+    Lead->>Repo: Guarda en borradores/ y 02_assets_capturas/
     Lead->>IA: Ejecuta Skill generar-historia-usuario
     IA->>Repo: Cruza con glosario-global.md y genera US oficial
     Lead->>Repo: Commit & Push a Bitbucket
@@ -91,16 +106,16 @@ sequenceDiagram
 ```
 
 ### 🔹 Fase 1: Operación Centralizada (Actual)
-1. Los analistas completan la ficha `01_plantillas_para_funcionales/template-input-brief.md`.
+1. Los analistas completan la ficha `plantillas/template-input-brief.md`.
 2. Las evidencias y capturas de pantallas actuales se depositan en `02_assets_capturas/`.
 3. El arquitecto / orquestador ejecuta la Skill en **Antigravity**.
-4. La historia final se valida y se versiona en `03_historias_generadas/`.
+4. La historia final se valida y se versiona en `historias/`.
 
 ### 🔹 Fase 2: Autoservicio Distribuido (Futuro Próximo)
 1. Cada analista clona este repositorio en su estación de trabajo con **Antigravity IDE**.
 2. La Skill `.gemini/skills/generar-historia-usuario/` es detectada de forma automática por el agente local.
 3. El analista escribe en su chat:
-   > `Genera la historia de usuario para 01_borradores/US-XXX.md`
+   > `Genera la historia de usuario para borradores/US-XXX.md`
 4. La historia se genera localmente en segundos respetando el glosario global actualizado.
 
 ---
@@ -129,7 +144,7 @@ Cada historia generada por la Skill cuenta con la siguiente estructura corporati
 ## ⚡ Estrategias de Optimización y Gobernanza
 
 - **Consumo Mínimo de Tokens:** Las imágenes se referencian como cadenas de ruta (`~5 tokens`), realizándose inspección visual únicamente en corridas aisladas.
-- **Single Source of Truth:** Ningún analista inventa reglas ni mensajes; se indexan desde `00_glosario/glosario-global.md`.
+- **Single Source of Truth:** Ningún analista inventa reglas ni mensajes; se indexan desde `glosario/glosario-global.md`.
 - **Gobernanza Git (CODEOWNERS):** El glosario y las skills están protegidos bajo revisión obligatoria del equipo de arquitectura.
 
 ---
