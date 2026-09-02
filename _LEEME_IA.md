@@ -35,20 +35,22 @@ migracion-aws-specs/
 │       └── 📄 site.md                        # Dominio Site: Reglas RN-SIT-XXX y Mensajes MSG-XXX
 │
 ├── 📁 plantillas/                            # Contratos de entrada y salida
+│   ├── 📄 plantilla-unificada-docs-as-code.md # Estándar unificado de 5 Secciones con YAML (Para Raúl / Carlos)
 │   ├── 📄 template-input-brief-avanzado.md   # Plantilla de levantamiento exhaustiva para funcionales
-│   └── 📄 plantilla-entregable-10-secciones.md # Estándar corporativo de entrega (10 Secciones)
+│   └── 📄 plantilla-entregable-10-secciones.md # Estándar de salida detallado (10 Secciones)
 │
-├── 📁 borradores/                         # Ingesta de requerimientos funcionales por caso (Inputs)
+├── 📁 borradores/                            # Ingesta de requerimientos funcionales por caso (Inputs)
 │   └── 📁 HU-PO-001/                         # Carpeta aislada por caso de uso
 │       ├── 📄 HU-PO-001-input.md             # Borrador del requerimiento funcional
 │       └── 📁 assets/                        # Capturas y evidencias específicas de este caso
 │
-├── 📁 historias/                # Entregables oficiales separados por caso
+├── 📁 historias/                             # Entregables oficiales separados por caso
 │   └── 📁 HU-PO-001/                         # Carpeta final de la historia generada
 │       ├── 📁 assets/                        # Imágenes y evidencias locales de la historia
-│       ├── 📄 HU-PO-001-funcional.md         # Historia Funcional Markdown
+│       ├── 📄 HU-PO-001.md                   # Entregable Unificado (5 Secciones + YAML para Raúl)
+│       ├── 📄 HU-PO-001-funcional.md         # Historia Funcional Markdown detallada
 │       ├── 🌐 HU-PO-001-funcional.html       # Visor HTML Funcional (Mermaid nativo)
-│       ├── 📄 HU-PO-001-tecnica.md           # Historia Técnica Markdown
+│       ├── 📄 HU-PO-001-tecnica.md           # Historia Técnica Markdown detallada
 │       └── 🌐 HU-PO-001-tecnica.html         # Visor HTML Técnico (Mermaid nativo)
 │
 └── 📁 docs/                                  # Documentos de arquitectura y diseño del sistema

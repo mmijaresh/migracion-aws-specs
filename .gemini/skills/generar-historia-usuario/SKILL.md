@@ -58,10 +58,19 @@ Cada historia debe generarse dentro de su propia carpeta dedicada: `historias/<c
    - 7. Payloads JSON: Request y Respuestas Exitosas (200, 201) y Respuestas de Error (400, 404, 409, 500) con códigos `MSG-ERR-XXX`
    - 8. Matriz de Mapeo y Sincronización entre Servicios, BD, S3 y Kafka
    - 9. Modelo de Datos y Persistencia (PostgreSQL ERD y DDL)
-   - 10. Diagrama de Secuencia (Mermaid nativo)
-   - 11. Quality Gates (DoR / DoD Técnico)
+   - 10. **Diagrama de Secuencia E2E (en Mermaid nativo):** Interacciones entre Angular, API Gateway, Spring Boot, Aurora PostgreSQL, S3 y Kafka MSK.
+   - 11. Quality Gates Técnicos (DoR / DoD Técnico)
 
-3. **Diagramas 100% Nativos en Mermaid:**
+3. **Entregable Unificado para Aprobación (`<codigo_historia>.md`):**
+   - Formato oficial Docs-as-Code de 5 secciones con Frontmatter YAML para el aprobador líder (Raúl), cumpliendo los estándares de Carlos Alvarado (`plantillas/plantilla-unificada-docs-as-code.md`).
+   - 100% Markdown puro (sin HTML/CSS de presentación, sin detalles estéticos de UI, sin redundancias).
+   - 1. Historia de Usuario (Perspectiva PO: Como / Quiero / Para)
+   - 2. Reglas de Negocio (RN categorizadas: Bloqueante, Validación, Transición con códigos MSG)
+   - 3. Especificación Técnica (Perspectiva Desarrollador SDD: Roles/Scopes, Endpoints OpenAPI, Tablas SQL impactadas, Eventos Kafka)
+   - 4. Criterios de Aceptación BDD (Perspectiva QA: Gherkin con etiquetas `@smoke`, `@happy_path`, `@negative`, `@validation`)
+   - 5. Requisitos No Funcionales y Criterios DoR / DoD (NFR SLA $< 300\text{ ms}$ en $p95$, TDD $\ge 85\%$, DoR/DoD)
+
+4. **Diagramas 100% Nativos en Mermaid:**
    - Todos los diagramas (Flujo Operativo en la HU Funcional, Diagrama de Secuencia y Modelo ERD en la HU Técnica) se generan exclusivamente con **Mermaid nativo** embebido en los archivos `.md` y `.html`.
    - NO usar Archify ni generar carpetas auxiliares `diagramas/` para mantener el entorno limpio, portable y autosuficiente.
 
