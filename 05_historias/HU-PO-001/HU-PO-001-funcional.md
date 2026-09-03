@@ -1,4 +1,12 @@
-# HU-PO-001 -- Especificación Funcional: Crear Solicitud de Baja de Sitio con Reubicación
+---
+id: HU-PO-101
+title: "Especificación Funcional: Crear Solicitud de Baja de Sitio con Reubicación"
+domain: site
+status: DoR_Ready
+last_updated: 2026-09-02
+---
+
+# HU-PO-101 -- Especificación Funcional: Crear Solicitud de Baja de Sitio con Reubicación
 
 > **Audiencia:** Product Owners, Analistas Funcionales, Diseñadores UX/UI y Analistas QA.  
 > **Dominio de Negocio:** `Site` (Sites Inventory / Plan de Obras)  

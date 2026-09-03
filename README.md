@@ -58,7 +58,8 @@ migracion-aws-specs/
 │
 ├── 📁 02_contexto/                           # FASE 2: Lineamientos y Arquitectura Cloud AWS Target
 │   ├── 📄 stack-tecnologico.md               # Matriz oficial de tecnologías (Java 21, Spring Boot 3, Aurora, MSK)
-│   └── 📄 target-springboot-aws-to-be.md     # Convenciones del arquetipo de microservicios
+│   ├── 📄 target-springboot-aws-to-be.md     # Convenciones del arquetipo de microservicios
+│   └── 📁 lineamientos_coe/                  # Lineamientos CoE (seguridad, observabilidad, finops, devops, APIs)
 │
 ├── 📁 03_plantillas/                         # FASE 3: Contratos y Estándares de Salida
 │   ├── 📄 plantilla-unificada-docs-as-code.md # Estándar unificado de 5 Secciones con YAML (Aprobación Raúl/Carlos)

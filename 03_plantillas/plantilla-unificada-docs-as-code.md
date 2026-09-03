@@ -1,8 +1,17 @@
 ---
-id: HU-DOM-000
+id: HU-[DOMINIO]-001
 title: Nombre Conciso de la Historia de Usuario
 epic: Sites Inventory / Plan de Obras
+domain: site | fija | mas_despliegue | pangeaco | ticketera
 bounded_context: nombre_contexto_delimitado
+shared_dependencies:
+  - usuarios
+prerequisites:
+  - HU-USR-001
+  - HU-FIJ-001
+applicable_business_rules:
+  - RN-GLO-001
+  - RN-GLO-002
 status: DoR_Ready
 priority: High
 technical_stack:

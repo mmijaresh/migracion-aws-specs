@@ -21,6 +21,14 @@
 | **DLT** | Dead Letter Topic | Tópico Kafka de descarte y reintento de mensajes fallidos |
 | **JWT** | JSON Web Token | Token de autenticación transmitido en cabecera `Authorization` |
 | **MSK** | Amazon Managed Streaming for Apache Kafka | Broker de eventos administrado en AWS |
+| **HubLean** | Framework Hub Lean | Plataforma de orquestación del flujo de obras y generación Docs-as-Code |
+| **GETEC** | Gestión Económica | Área responsable de emisión y atención de Órdenes de Compra (OC) y certificaciones |
+| **EECC** | Empresa Colaboradora | Empresa subcontratada para cotización, diseño y ejecución en campo |
+| **SAP** | SAP (ERP) | Sistema ERP corporativo para registro económico-contable |
+| **RPA** | Robotic Process Automation | Automatizaciones que interconectan HubLean, GETEC y SAP para transacciones |
+| **OC / PO / VR** | Orden de Compra / Posición de Orden / Vale de Reserva | Términos comerciales y de logística de materiales |
+| **MDF** | Main Distribution Frame / Nodo | Central o nodo asociado a una ubicación geográfica |
+| **Infraestructura Cloud** | (AWS, Spring Boot, Angular, JWT, MSK) | Herramientas y frameworks aprobados para la plataforma objetivo |
 
 ---
 
@@ -28,4 +36,12 @@
 
 Las reglas específicas de cada dominio de negocio se encuentran descentralizadas en sus respectivos archivos:
 
-* 🏛️ **Dominio Site:** [`dominios/site.md`](dominios/site.md) (Reglas `RN-SIT-XXX` y Mensajes `MSG-XXX` de inventario y baja de sitios)
+* 🏛️ **Dominio Site:** [`dominios/site.md`](dominios/site.md) (Reglas `RN-SIT-XXX` y Mensajes `MSG-SIT-XXX` de inventario y baja de sitios)
+* 🌐 **Dominio Fija:** [`dominios/fija.md`](dominios/fija.md) (Reglas `RN-FIJ-XXX` y Mensajes `MSG-FIJ-XXX`)
+* ⚙️ **Dominio Más Despliegue:** [`dominios/mas_despliegue.md`](dominios/mas_despliegue.md) (Reglas `RN-MAS-XXX` y Mensajes `MSG-MAS-XXX`)
+* 🛰️ **Dominio Pangeaco:** [`dominios/pangeaco.md`](dominios/pangeaco.md) (Reglas `RN-PAN-XXX` y Mensajes `MSG-PAN-XXX`)
+* 🎫 **Dominio Ticketera:** [`dominios/ticketera.md`](dominios/ticketera.md) (Reglas `RN-TIC-XXX` y Mensajes `MSG-TIC-XXX`)
+* 👥 **Módulo Transversal Usuarios:** [`dominios/usuarios.md`](dominios/usuarios.md) (Roles RBAC, Scopes OAuth2/JWT y políticas de identidad compartidas)
+
+## 3. Términos Compartidos y Cross-Domain
+* Consulte [`terminos-compartidos.md`](terminos-compartidos.md) para términos aplicables a múltiples dominios (ej: `Itemplan`, `Partida`).
