@@ -15,10 +15,10 @@ Cuando el usuario te indique generar una Historia de Usuario (proporcionando la 
 
 ### 1. Lectura de Insumos
 1. **Identificar la ruta del archivo de entrada**:
-   - Por defecto ubicado en `borradores/<nombre_archivo>.md` (o la ruta especificada por el usuario).
+   - Por defecto ubicado en `04_borradores/<nombre_archivo>.md` (o la ruta especificada por el usuario).
    - Lee el archivo utilizando `view_file`.
 2. **Consultar el Dominio en el Glosario**:
-   - Ubicado en `glosario/dominios/<dominio>.md` (ej: `glosario/dominios/site.md` para el dominio **Site**) y `glosario/terminos-generales.md`.
+   - Ubicado en `01_glosario/dominios/<dominio>.md` (ej: `01_glosario/dominios/site.md` para el dominio **Site**) y `01_glosario/terminos-generales.md`.
    - Lee el archivo del dominio correspondiente para validar e identificar las descripciones oficiales de las Reglas de Negocio (`RN-SIT-XXX`), Mensajes del Sistema (`MSG-XXX`) y sistema de origen.
 3. **Inspección de Referencias Visuales:**
    - Si el input contiene imágenes pegadas directamente en el Markdown, enlaces de SharePoint o archivos referenciados, analízalas e inspecciónalas para extraer campos de pantalla, estados, botones y tablas del sistema origen (Legacy).
@@ -27,11 +27,11 @@ Cuando el usuario te indique generar una Historia de Usuario (proporcionando la 
 
 ### 2. Generación de Entregables Especializados (Por Carpeta de Historia)
 
-Cada historia debe generarse dentro de su propia carpeta dedicada: `historias/<codigo_historia>/` conteniendo:
+Cada historia debe generarse dentro de su propia carpeta dedicada: `05_historias/<codigo_historia>/` conteniendo:
 
 1. **Entregable Funcional (`<codigo_historia>-funcional.md` y `.html`):**
    - Para Product Owners, Analistas Funcionales, Diseñadores UX/UI y QA.
-   - ⚠️ **REGLA DE FRONTERA:** NUNCA debe incluir ni tomar en consideración entidades de BD (entities, tablas, DDL, JPA, etc.), ya que ese contexto técnico no existe a nivel funcional. Se alimenta **única y exclusivamente** de la información entregada por el funcional en `borradores/<codigo>/`: campos de interfaz, comportamiento visual, reglas de negocio (`RN-XXX`), mensajes de cara al usuario (`MSG-XXX`) y criterios de aceptación BDD.
+   - ⚠️ **REGLA DE FRONTERA:** NUNCA debe incluir ni tomar en consideración entidades de BD (entities, tablas, DDL, JPA, etc.), ya que ese contexto técnico no existe a nivel funcional. Se alimenta **única y exclusivamente** de la información entregada por el funcional en `04_borradores/<codigo>/`: campos de interfaz, comportamiento visual, reglas de negocio (`RN-XXX`), mensajes de cara al usuario (`MSG-XXX`) y criterios de aceptación BDD.
    - 1. Declaración (Como / Quiero / Para)
    - 2. Descripción del Requerimiento (2.1 Necesidad de negocio, 2.2 Solución y Matriz de campos)
    - 3. Matriz de Reglas de Negocio (`RN-XXX`) y Catálogo de Mensajes (`MSG-XXX`)
@@ -62,7 +62,7 @@ Cada historia debe generarse dentro de su propia carpeta dedicada: `historias/<c
    - 11. Quality Gates Técnicos (DoR / DoD Técnico)
 
 3. **Entregable Unificado para Aprobación (`<codigo_historia>.md`):**
-   - Formato oficial Docs-as-Code de 5 secciones con Frontmatter YAML para el aprobador líder (Raúl), cumpliendo los estándares de Carlos Alvarado (`plantillas/plantilla-unificada-docs-as-code.md`).
+   - Formato oficial Docs-as-Code de 5 secciones con Frontmatter YAML para el aprobador líder (Raúl), cumpliendo los estándares de Carlos Alvarado (`03_plantillas/plantilla-unificada-docs-as-code.md`).
    - 100% Markdown puro (sin HTML/CSS de presentación, sin detalles estéticos de UI, sin redundancias).
    - 1. Historia de Usuario (Perspectiva PO: Como / Quiero / Para)
    - 2. Reglas de Negocio (RN categorizadas: Bloqueante, Validación, Transición con códigos MSG)
@@ -77,6 +77,6 @@ Cada historia debe generarse dentro de su propia carpeta dedicada: `historias/<c
 ---
 
 ### 3. Guardado del Entregable
-- Escribe todos los archivos dentro de: `historias/<codigo_historia>/`.
+- Escribe todos los archivos dentro de: `05_historias/<codigo_historia>/`.
 - Notifica al usuario proporcionando los enlaces directos a los archivos generados.
 

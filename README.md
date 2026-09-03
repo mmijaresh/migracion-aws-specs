@@ -1,39 +1,47 @@
-# 📚 HU-Factory: Hub Lean de Especificación y Generación de Historias de Usuario (Docs-as-Code)
+# 🏛️ Framework Hub Lean de Especificaciones Docs-as-Code (Migración AWS)
 
-Bienvenido al repositorio central de requerimientos y generación de Historias de Usuario para el proyecto de migración a la nube de **Amazon Web Services (AWS)**.
-
-Este ecosistema implementa la filosofía **Docs-as-Code** y principios **Lean Software Engineering**, combinando contratos de entrada ligeros, una fuente central de verdad (glosario corporativo y arquitectura objetivo) y un motor de inferencia semántica potenciado por **Google Antigravity (IA)** para generar especificaciones funcionales y técnicas separadas, rigurosas y listas para desarrollo.
+> **Marco de Trabajo Estandarizado para la Definición, Gobernanza y Autogeneración de Historias de Usuario con Agentes de Inteligencia Artificial.**
 
 ---
 
-## 🏛️ Arquitectura del Hub Lean
+## 🌟 ¿Por qué es un Framework de Trabajo y no una simple herramienta?
+
+Este repositorio **no es un conjunto aislado de plantillas de texto ni un simple generador de documentos**. Es un **Framework de Trabajo Integral (Docs-as-Code & Agentic SDLC)** diseñado para industrializar y garantizar la calidad en la especificación de software durante la migración a AWS, sustentado en **4 pilares fundamentales**:
 
 ```mermaid
 flowchart TD
-    subgraph S1["1. Gobernanza & Fuente de Verdad"]
-        Glosario["📁 glosario/\n- terminos-generales.md (Siglas)\n- dominios/site.md (RN-SIT y MSG)"]
-        Contexto["📁 contexto/\n- target-springboot-aws-to-be.md\n"]
+    subgraph FW["🏛️ FRAMEWORK HUB LEAN (Arquitectura de 4 Pilares)"]
+        direction TB
+        P1["1. Pipeline Secuencial Determinista (01 al 06)\nImpone un orden estricto de precedencia para que ningún analista ni agente de IA se salte fases críticas."]
+        P2["2. Gobernanza & Fuente Única de Verdad (SSOT)\nReglas de Negocio (RN), Mensajes (MSG) y Stack Cloud centralizados que prohíben la invención o alucinación de datos."]
+        P3["3. Motor de Inferencia y Cruce Semántico IA\nOrquestado por AGENTS.md y la Skill de Antigravity para deducir contratos OpenAPI, SQL DDL y eventos Kafka."]
+        P4["4. Entrega Multidimensional Docs-as-Code\nGeneración desacoplada en 3 niveles (Product Owner, Desarrolladores y QA BDD) bajo estándares internacionales (INVEST, IEEE 29148)."]
     end
+```
 
-    subgraph S2["2. Buzón de Ingesta Ligera (Analistas / PO)"]
-        Brief["📁 borradores/<codigo_historia>/\n- <codigo>-input.md (Brief conciso)\n- assets/ (Capturas y mockups del caso)"]
-    end
+### 🔍 Comparativa: Herramienta Aislada vs. Framework Hub Lean
 
-    subgraph S3["3. Motor de Inferencia y Transformación IA"]
-        Skill["🤖 Antigravity AI Engine\nSkill: generar-historia-usuario\n- Cruce Semántico Poka-Yoke (Cero Alucinación)\n- Inferencia de Contratos REST, DTOs y DDL\n- Generación de Diagramas Mermaid Nativos"]
-    end
+| Criterio de Evaluación | Herramienta / Plantilla Convencional | 🏛️ Framework Hub Lean Docs-as-Code |
+| :--- | :--- | :--- |
+| **Orden de Ejecución** | Desordenado; cada analista llena campos a criterio libre y sin orden. | **Pipeline secuencial correlativo (`01` al `06`)** con dependencias estrictas. |
+| **Gobernanza de Reglas** | Las reglas de negocio y mensajes se redactan e inventan en cada historia. | **Fuente Única de Verdad (SSOT)** en `01_glosario/` atada por dominios de negocio. |
+| **Alineación Técnica** | Texto libre sin detalle técnico o con esquemas incompatibles con el backend. | **Alineación 100% al Stack Cloud (`02_contexto/`)**: Java 21, Spring Boot 3, Aurora PostgreSQL y Kafka. |
+| **Comportamiento IA** | La IA alucina datos, mezcla HTML con Markdown o inventa contratos inexistentes. | **Orquestación determinista (`AGENTS.md`)** con Poka-Yoke y validación cruzada. |
+| **Consumo de Equipos** | Documentos pesados en Word/PDF difíciles de versionar o automatizar. | **Docs-as-Code puro**: Versionable en Git, integrable a CI/CD y con visores interactivos. |
 
-    subgraph S4["4. Entregables Oficiales (Docs-as-Code)"]
-        subgraph Entregables["📁 historias/<codigo_historia>/"]
-            HUF["📋 <codigo>-funcional.md y .html\n- Declaración y Matriz de Formulario\n- Flujo Operativo en Mermaid\n- Criterios Gherkin BDD para QA"]
-            HUT["⚙️ <codigo>-tecnica.md y .html\n- Alcance General y Conexión Legado\n- Tabla Errores Actuator y Narrativa Paso a Paso\n- Parámetros In/Out, Payloads y Mapeos AWS\n- Modelo PostgreSQL y Secuencia Mermaid"]
-            AssetsOut["🖼️ assets/ (Evidencias locales)"]
-        end
-    end
+---
 
-    S1 --> Skill
-    S2 --> Skill
-    Skill --> S4
+## 🔄 Pipeline Secuencial de Trabajo (Fases 01 a 06)
+
+Para garantizar la coherencia y que ningún rol se salte pasos, el framework opera bajo una secuencia lineal obligatoria:
+
+```mermaid
+flowchart LR
+    P1["01_glosario<br>(1. Validar RNs y Términos)"] --> P2["02_contexto<br>(2. Consultar Stack y Arquitectura)"]
+    P2 --> P3["03_plantillas<br>(3. Seleccionar Plantilla Oficial)"]
+    P3 --> P4["04_borradores<br>(4. Ingestar Input Funcional)"]
+    P4 --> P5["05_historias<br>(5. Generar Entregables)"]
+    P5 --> P6["06_docs<br>(6. Documentar y Versionar)"]
 ```
 
 ---
@@ -43,118 +51,62 @@ flowchart TD
 ```text
 migracion-aws-specs/
 │
-├── 📁 .gemini/skills/                     # Skills portables de Antigravity
-│   └── 📁 generar-historia-usuario/
-│       └── 📄 SKILL.md                   # Definición e instrucciones de la Skill
+├── 📁 01_glosario/                           # FASE 1: Gobernanza y Fuente de Verdad (RNs y MSGs por Dominio)
+│   ├── 📄 terminos-generales.md              # Siglas y Nomenclatura transversal (AWS, BSS, JWT, MSK)
+│   └── 📁 dominios/                          # Catálogos oficiales por Dominio de Negocio
+│       └── 📄 site.md                        # Dominio Site (Reglas RN-SIT-XXX y Mensajes MSG-XXX)
 │
-├── 📁 glosario/                           # Gobernanza de Negocio y Reglas
-│   ├── 📄 terminos-generales.md           # Siglas y Nomenclatura transversal
-│   └── 📁 dominios/                       # Reglas por Dominio de Negocio
-│       └── 📄 site.md                     # Dominio Site (Reglas RN-SIT y Mensajes)
+├── 📁 02_contexto/                           # FASE 2: Lineamientos y Arquitectura Cloud AWS Target
+│   ├── 📄 stack-tecnologico.md               # Matriz oficial de tecnologías (Java 21, Spring Boot 3, Aurora, MSK)
+│   └── 📄 target-springboot-aws-to-be.md     # Convenciones del arquetipo de microservicios
 │
-├── 📁 contexto/                           # Arquitectura Técnica y Stack Cloud AWS
-│   ├── 📄 stack-tecnologico.md            # Matriz oficial del stack (Java 21, Angular 17, Aurora, MSK)
-│   └── 📄 target-springboot-aws-to-be.md  # Arquetipo y convenciones de microservicios Spring Boot 3
+├── 📁 03_plantillas/                         # FASE 3: Contratos y Estándares de Salida
+│   ├── 📄 plantilla-unificada-docs-as-code.md # Estándar unificado de 5 Secciones con YAML (Aprobación Raúl/Carlos)
+│   ├── 📄 template-input-brief-avanzado.md   # Formato de levantamiento para analistas funcionales
+│   └── 📄 plantilla-entregable-10-secciones.md # Estándar detallado funcional/técnico
 │
-├── 📁 plantillas/    # Contratos y formatos de entrada
-│   ├── 📄 template-input-brief-avanzado.md # Plantilla de levantamiento exhaustivo
-│   └── 📄 plantilla-entregable-10-secciones.md # Estándar de salida corporativo
+├── 📁 04_borradores/                         # FASE 4: Ingesta de Requerimientos Funcionales (Inputs)
+│   └── 📁 HU-PO-001/                         # Buzón aislado por historia
+│       ├── 📄 HU-PO-001-input.md             # Borrador del requerimiento funcional
+│       └── 📁 assets/                        # Evidencias visuales del caso
 │
-├── 📁 borradores/                     # BUZÓN DE ENTRADA (Inputs por caso)
+├── 📁 05_historias/                          # FASE 5: Entregables Oficiales Generados (Outputs)
 │   └── 📁 HU-PO-001/
-│       ├── 📄 HU-PO-001-input.md         # Requerimiento entregado por el funcional
-│       └── 📁 assets/                    # Evidencias y capturas exclusivas del caso
+│       ├── 📄 HU-PO-001.md                   # Entregable Unificado (5 Secciones + YAML para Raúl)
+│       ├── 📄 HU-PO-001-funcional.md         # Especificación Funcional detallada (PO y QA)
+│       ├── 🌐 HU-PO-001-funcional.html       # Visor HTML Funcional interactivo
+│       ├── 📄 HU-PO-001-tecnica.md           # Especificación Técnica detallada (Spring Boot 3)
+│       ├── 🌐 HU-PO-001-tecnica.html         # Visor HTML Técnico con Diagrama de Secuencia E2E
+│       └── 📁 assets/                        # Evidencias locales del entregable
 │
-├── 📁 historias/            # ENTREGABLES GENERADOS (100% Mermaid)
-│   └── 📁 HU-PO-001/
-│       ├── 📁 assets/                    # Capturas locales de la historia
-│       ├── 📄 HU-PO-001-funcional.md     # HU Funcional Markdown
-│       ├── 🌐 HU-PO-001-funcional.html   # Visor HTML Funcional
-│       ├── 📄 HU-PO-001-tecnica.md       # HU Técnica Markdown
-│       └── 🌐 HU-PO-001-tecnica.html     # Visor HTML Técnico
-│
-├── 📁 docs/                              # Documentación del Framework y Presentaciones
+├── 📁 06_docs/                               # FASE 6: Documentación del Framework y Reportes Gerenciales
 │   ├── 📄 ARQUITECTURA_SISTEMA_HISTORIAS_USUARIO.md # Arquitectura del Framework
-│   └── 🌐 presentacion-gerencial-framework-hu-lean.html # Presentación Ejecutiva para Gerencia
+│   └── 🌐 presentacion-gerencial-framework-hu-lean.html # Dashboard Ejecutivo interactivo
 │
-├── 📄 _LEEME_IA.md                       # Protocolo universal de la IA
-└── 📄 README.md                          # Guía principal del repositorio
+├── 📁 .gemini/skills/                        # Motor de Inferencia Portable para Antigravity
+│   └── 📁 generar-historia-usuario/
+│       └── 📄 SKILL.md                       # Instrucciones operativas del agente
+│
+├── 📄 AGENTS.md                              # System Prompt y reglas del orquestador IA (Estándar Carlos Alvarado)
+└── 📄 README.md                              # Guía principal del framework
 ```
 
 ---
 
-## 🔄 Modelo Operativo en 2 Fases
+## 🚀 Guía de Operación Rápida
 
-```mermaid
-sequenceDiagram
-    autonumber
-    box "Fase 1: Operación Centralizada (Hoy)"
-    actor Funcional as Analista Funcional (Teams)
-    actor Lead as Arquitecto / Orquestador
-    participant IA as Antigravity AI Engine
-    end
-    box "Repositorio de Especificaciones"
-    participant Repo as Bitbucket / Git Repo
-    end
+### 1. Ingesta de un Nuevo Requerimiento
+1. Crear una subcarpeta dentro de `04_borradores/` con el código de la historia (ej: `04_borradores/HU-PO-002/`).
+2. Copiar `03_plantillas/template-input-brief-avanzado.md` a `04_borradores/HU-PO-002/HU-PO-002-input.md`.
+3. Guardar las capturas de pantalla o mockups dentro de `04_borradores/HU-PO-002/assets/`.
 
-    Funcional->>Lead: Envía borrador estructurado + capturas (Teams/SharePoint)
-    Lead->>Repo: Guarda en borradores/ y 02_assets_capturas/
-    Lead->>IA: Ejecuta Skill generar-historia-usuario
-    IA->>Repo: Cruza con glosario-global.md y genera US oficial
-    Lead->>Repo: Commit & Push a Bitbucket
-    Lead->>Funcional: Comparte entregable final listo para Jira/Confluence
+### 2. Generación con Agente de IA
+Ejecutar la instrucción al agente de IA (Antigravity):
+```text
+Procesa el borrador 04_borradores/HU-PO-002/HU-PO-002-input.md y genera la suite completa de entregables en 05_historias/HU-PO-002/.
 ```
 
-### 🔹 Fase 1: Operación Centralizada (Actual)
-1. Los analistas completan la ficha `plantillas/template-input-brief.md`.
-2. Las evidencias y capturas de pantallas actuales se depositan en `02_assets_capturas/`.
-3. El arquitecto / orquestador ejecuta la Skill en **Antigravity**.
-4. La historia final se valida y se versiona en `historias/`.
-
-### 🔹 Fase 2: Autoservicio Distribuido (Futuro Próximo)
-1. Cada analista clona este repositorio en su estación de trabajo con **Antigravity IDE**.
-2. La Skill `.gemini/skills/generar-historia-usuario/` es detectada de forma automática por el agente local.
-3. El analista escribe en su chat:
-   > `Genera la historia de usuario para borradores/US-XXX.md`
-4. La historia se genera localmente en segundos respetando el glosario global actualizado.
-
----
-
-## 📋 Estándar Oficial del Entregable (10 Secciones)
-
-Cada historia generada por la Skill cuenta con la siguiente estructura corporativa:
-
-1. **Declaración de la Historia:** Formato estándar *Como / Quiero / Para*.
-2. **Descripción del Requerimiento:**
-   - 2.1 Detalle de la necesidad (contexto, problema y objetivo).
-   - 2.2 Solución funcional (comportamiento, acciones, datos a visualizar, estados).
-3. **Consideraciones:** Expansión determinista de las Reglas de Negocio (`RN-XXX`) catalogadas.
-4. **Consideraciones Técnicas:** Microservicios, endpoints REST/gRPC, tablas y tópicos Kafka/EventBridge.
-5. **Dependencias:** Clasificación en Historias, APIs, configuraciones y bloqueantes.
-6. **Diagramas, Flujos y/o Mockups:**
-   - 6.1 Diagrama de flujo funcional nativo en **Mermaid**.
-   - 6.2 Referencia visual del sistema legado (`As-Is`).
-7. **Prototipos:** Detalle de estados de interfaz (`To-Be`).
-8. **Posibles Escenarios:** Escenario 01 (Happy Path), Escenario 02 (Alternativo/Cancelación) y Escenario 03 (Validación/Error).
-9. **Criterios de Aceptación:** Especificación formal en **Gherkin BDD (`Dado / Cuando / Entonces`)** con validación de mensajes `MSG-XXX`.
-10. **Referencias:** Trazabilidad con Figma, Jira y requerimientos origen.
-
----
-
-## ⚡ Estrategias de Optimización y Gobernanza
-
-- **Consumo Mínimo de Tokens:** Las imágenes se referencian como cadenas de ruta (`~5 tokens`), realizándose inspección visual únicamente en corridas aisladas.
-- **Single Source of Truth:** Ningún analista inventa reglas ni mensajes; se indexan desde `glosario/glosario-global.md`.
-- **Gobernanza Git (CODEOWNERS):** El glosario y las skills están protegidos bajo revisión obligatoria del equipo de arquitectura.
-
----
-
-## 🚀 Conexión con Bitbucket
-
-Para sincronizar este repositorio local con Bitbucket:
-
-```bash
-git remote add origin <URL_DE_TU_REPOSITORIO_BITBUCKET>
-git branch -M main
-git push -u origin main
-```
+### 3. Suite de Entregables Resultante en `05_historias/`
+1. 📄 **`HU-PO-002.md`:** Entregable unificado de 5 secciones con frontmatter YAML para el aprobador líder (Raúl).
+2. 📋 **`HU-PO-002-funcional.md` y `.html`:** Especificación funcional con flujo Mermaid y escenarios BDD Gherkin para Product Owners y QA.
+3. ⚙️ **`HU-PO-002-tecnica.md` y `.html`:** Especificación técnica con endpoints REST, contratos OpenAPI, modelo PostgreSQL y Diagrama de Secuencia E2E en Mermaid.

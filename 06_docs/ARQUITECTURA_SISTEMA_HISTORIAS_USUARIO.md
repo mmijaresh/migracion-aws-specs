@@ -23,12 +23,12 @@ Se implementó **HU-Factory**, un ecosistema desacoplado basado en la filosofía
 ```mermaid
 flowchart TD
     subgraph P1["1. Single Source of Truth"]
-        Glosario["glosario/\n- terminos-generales.md (Siglas)\n- dominios/site.md (Reglas RN-SIT & MSG)"]
-        Contexto["contexto/target-springboot-aws-to-be.md\n(Estándar Técnico Cloud AWS)"]
+        Glosario["01_glosario/\n- terminos-generales.md (Siglas)\n- dominios/site.md (Reglas RN-SIT & MSG)"]
+        Contexto["02_contexto/target-springboot-aws-to-be.md\n(Estándar Técnico Cloud AWS)"]
     end
 
     subgraph P2["2. Contrato de Entrada Ligero (Encapsulado)"]
-        Input["borradores/<codigo_historia>/\n- <codigo>-input.md (Brief funcional)\n- assets/ (Capturas y mockups locales)"]
+        Input["04_borradores/<codigo_historia>/\n- <codigo>-input.md (Brief funcional)\n- assets/ (Capturas y mockups locales)"]
     end
 
     subgraph P3["3. Motor de Inferencia IA (Hub Lean)"]
@@ -47,7 +47,7 @@ flowchart TD
 ```
 
 1. **Fuente Única de Verdad (Single Source of Truth):** Todas las Reglas de Negocio (`RN-XXX`) y Mensajes del Sistema (`MSG-XXX`) residen en un catálogo centralizado y versionado.
-2. **Encapsulamiento y Cero Contaminación:** Cada requerimiento de entrada se ubica en su propia carpeta `borradores/<codigo_historia>/` con sus imágenes correspondientes, eliminando carpetas globales donde las evidencias se mezclan.
+2. **Encapsulamiento y Cero Contaminación:** Cada requerimiento de entrada se ubica en su propia carpeta `04_borradores/<codigo_historia>/` con sus imágenes correspondientes, eliminando carpetas globales donde las evidencias se mezclan.
 3. **Eficiencia Extrema de Tokens (Zero-Bloat):**
    - Las imágenes de referencia se tratan mediante rutas locales consumiendo solo **~5 tokens de ruta**, inspeccionándose únicamente en la corrida atómica de generación.
    - El contexto de la IA no arrastra historiales previos ni escanea historias ajenas.
@@ -74,16 +74,16 @@ sequenceDiagram
     participant Repo as Repositorio Central Git
     end
 
-    Funcional->>Repo: Deposita carpeta en borradores/<codigo>/ (Input + Assets)
+    Funcional->>Repo: Deposita carpeta en 04_borradores/<codigo>/ (Input + Assets)
     Lead->>IA: Ejecuta Skill generar-historia-usuario
     IA->>Repo: Consulta glosario-global.md y target-springboot-aws-to-be.md
-    IA->>Repo: Genera entregable funcional y técnico en historias/<codigo>/
+    IA->>Repo: Genera entregable funcional y técnico en 05_historias/<codigo>/
     Lead->>Repo: Commit & Push
     Lead->>Funcional: Comparte visores HTML interactivos para aprobación / Jira
 ```
 
 ### Fase 1: Operación Centralizada (Actual)
-- Los analistas funcionales redactan en la plantilla concisa y depositan su carpeta en `borradores/<codigo>/`.
+- Los analistas funcionales redactan en la plantilla concisa y depositan su carpeta en `04_borradores/<codigo>/`.
 - El arquitecto o lead centraliza las corridas en **Antigravity**.
 - Garantiza **calidad del 100%, apego estricto a las reglas de negocio y contratos técnicos impecables** antes de que el equipo domine el estándar.
 
@@ -103,27 +103,27 @@ migracion-aws-specs/
 │   └── 📁 generar-historia-usuario/
 │       └── 📄 SKILL.md                   # Definición e instrucciones del agente
 │
-├── 📁 glosario/                           # Gobernanza de Negocio y Reglas
+├── 📁 01_glosario/                           # Gobernanza de Negocio y Reglas
 │   ├── 📄 terminos-generales.md           # Siglas y Nomenclatura transversal
 │   └── 📁 dominios/                       # Reglas de Negocio agrupadas por Dominio
 │       └── 📄 site.md                     # Dominio Site (Reglas RN-SIT-XXX y Mensajes MSG-XXX)
 │
-├── 📁 contexto/              # Arquitectura Base y Sistemas Legados
+├── 📁 02_contexto/              # Arquitectura Base y Sistemas Legados
 │   ├── 📄 target-springboot-aws-to-be.md # Estándar tecnológico AWS / Spring Boot 3
 │   ├── 📄 legacy-sites-inventory-as-is.md # Contexto del sistema origen a migrar
 │   ├── 📄 template-sistema-legacy-as-is.md # Plantilla para nuevos legados
 │   └── 📄 template-sistema-target-to-be.md # Plantilla para arquitecturas destino
 │
-├── 📁 plantillas/    # Contratos y formatos de entrada
+├── 📁 03_plantillas/    # Contratos y formatos de entrada
 │   ├── 📄 template-input-brief-avanzado.md # Plantilla de levantamiento exhaustiva
 │   └── 📄 plantilla-entregable-10-secciones.md # Estándar de salida corporativo
 │
-├── 📁 borradores/                     # BUZÓN DE ENTRADA (Inputs por caso)
+├── 📁 04_borradores/                     # BUZÓN DE ENTRADA (Inputs por caso)
 │   └── 📁 HU-PO-001/
 │       ├── 📄 HU-PO-001-input.md         # Requerimiento entregado por el funcional
 │       └── 📁 assets/                    # Evidencias y capturas exclusivas del caso
 │
-├── 📁 historias/            # ENTREGABLES OFICIALES GENERADOS
+├── 📁 05_historias/            # ENTREGABLES OFICIALES GENERADOS
 │   └── 📁 HU-PO-001/
 │       ├── 📁 assets/                    # Capturas locales de la historia
 │       ├── 📄 HU-PO-001-funcional.md     # HU Funcional Markdown
@@ -131,11 +131,11 @@ migracion-aws-specs/
 │       ├── 📄 HU-PO-001-tecnica.md       # HU Técnica Markdown
 │       └── 🌐 HU-PO-001-tecnica.html     # Visor HTML Técnico
 │
-├── 📁 docs/                              # Documentación del Framework y Presentaciones
+├── 📁 06_docs/                              # Documentación del Framework y Presentaciones
 │   ├── 📄 ARQUITECTURA_SISTEMA_HISTORIAS_USUARIO.md # Arquitectura del Framework
 │   └── 🌐 presentacion-gerencial-framework-hu-lean.html # Presentación Ejecutiva para Gerencia
 │
-├── 📄 _LEEME_IA.md                       # Protocolo universal de la IA
+├── 📄 AGENTS.md                       # Protocolo universal de la IA
 └── 📄 README.md                          # Guía principal del repositorio
 ```
 
@@ -206,14 +206,14 @@ Para la integración con Bitbucket / Git corporativo:
 ```ini
 # Política recomendada de CODEOWNERS en el repositorio:
 # Solo Arquitectura / Tech Leads pueden modificar la gobernanza:
-glosario/**                      @arquitectos-lideres
+01_glosario/**                      @arquitectos-lideres
 .gemini/skills/**                   @arquitectos-lideres
-plantillas/**   @arquitectos-lideres
+03_plantillas/**   @arquitectos-lideres
 
 # Los equipos funcionales operan en carpetas de trabajo:
-borradores/**                    @equipo-funcional
+04_borradores/**                    @equipo-funcional
 02_assets_capturas/**               @equipo-funcional
-historias/**           @equipo-funcional
+05_historias/**           @equipo-funcional
 ```
 
 ---

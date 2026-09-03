@@ -85,7 +85,7 @@ El formulario modal **"CREAR REQUERIMIENTO DE BAJA DE SITIO"** se divide en los 
 
 ## 3. Matriz de Reglas de Negocio y Validaciones
 
-Las siguientes reglas pertenecen al catálogo oficial del dominio **Site** (`glosario/dominios/site.md`):
+Las siguientes reglas pertenecen al catálogo oficial del dominio **Site** (`01_glosario/dominios/site.md`):
 
 | Código Regla | Nombre de la Regla | Tipo / Severidad | Comportamiento Funcional | Mensaje Asociado |
 | :--- | :--- | :---: | :--- | :--- |
