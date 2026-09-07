@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-001 - Especificación Funcional</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 360px; height: 420px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .diagram-content { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1rem }
+    .zoom-toolbar { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1 }
+    .zoom-btn { width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-brand-100 text-brand-700">Especificación Funcional</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-SIT-001 - Especificación Funcional</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-001-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block">1. Declaración</a>
+            <a href="#sec-2" class="block">2. Descripción & Campos</a>
+            <a href="#sec-3" class="block">3. Reglas</a>
+            <a href="#sec-4" class="block">4. Flujo</a>
+            <a href="#sec-7" class="block">7. Criterios Gherkin</a>
+          </nav>
+        </div>
+      </aside>
+
+      <main class="lg:col-span-9 space-y-8">
+
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center gap-2 mb-4">
+            <span class="px-3 py-1 bg-purple-100 text-purple-800 text-xs font-bold rounded-full">HU-SIT-001-FUNCIONAL</span>
+            <span class="px-3 py-1 bg-blue-100 text-blue-800 text-xs font-semibold rounded-full">Sites Inventory</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Administrador de Documentos por Código Único</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Permitir búsqueda, filtrado, creación, descarga y eliminación de documentos asociados a un Código Único.</p>
+        </div>
+
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Declaración de la Historia</h2>
+          </div>
+          <div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="text-xs font-bold uppercase tracking-wider text-brand-600 block mb-1">Como</span>
+              <p class="text-slate-800 font-semibold">Gestor Integratel</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-100 mt-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-brand-600 block mb-1">Quiero</span>
+              <p class="text-slate-800 font-semibold">Gestionar documentos por Código Único para mantener trazabilidad documental.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Descripción del Requerimiento</h2>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 mb-2">Matriz de Campos y Controles</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                    <th class="p-2.5 font-semibold">Campo / Control</th>
+                    <th class="p-2.5 font-semibold">Tipo</th>
+                    <th class="p-2.5 font-semibold">Obligatorio</th>
+                    <th class="p-2.5 font-semibold">Comportamiento</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-600">
+                  <tr>
+                    <td class="p-2.5 font-medium text-slate-900">Código Único</td>
+                    <td class="p-2.5">Input con búsqueda</td>
+                    <td class="p-2.5">Sí</td>
+                    <td class="p-2.5">Resuelve estación, valida formato y propietario.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-medium text-slate-900">Descripción</td>
+                    <td class="p-2.5">Texto</td>
+                    <td class="p-2.5">Opcional</td>
+                    <td class="p-2.5">Metadata libre asociada al documento.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-medium text-slate-900">Archivo</td>
+                    <td class="p-2.5">File Uploader</td>
+                    <td class="p-2.5">Sí (máx 10MB)</td>
+                    <td class="p-2.5">Permite adjuntar PDF/DOC/XLS.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Reglas de Negocio (RN)</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-amber-50 rounded-xl border border-amber-200">
+              <span class="font-bold text-amber-900 block mb-1">RN-SIT-001: Formato Código Único</span>
+              <p class="text-amber-800">El código único debe cumplir el regex `^[A-Z]{2}\d{5}$`.</p>
+            </div>
+            <div class="p-4 bg-amber-50 rounded-xl border border-amber-200">
+              <span class="font-bold text-amber-900 block mb-1">RN-GLO-003: Hitos Documentales</span>
+              <p class="text-amber-800">Metadatos mínimos obligatorios para registrar evidencia documental.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">4</span>
+              <h2 class="text-xl font-bold text-slate-900">4. Flujo Operativo Funcional</h2>
+            </div>
+            <span class="text-xs text-brand-600 bg-brand-50 px-2 py-0.5 rounded border border-brand-200 no-print">💡 Arrastra para mover o usa la rueda del mouse para zoom</span>
+          </div>
+
+          <div class="diagram-viewport" id="flow-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram(1.2)" title="Acercar (Zoom In)">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram(0.8)" title="Alejar (Zoom Out)">-</button>
+              <button class="zoom-btn" onclick="resetDiagram()" title="Restablecer Posición">⟲</button>
+            </div>
+            <div class="diagram-content" id="flow-content">
+              <div class="mermaid" id="flow-mermaid">
+flowchart LR
+  A[Login] --> B[Ir a Plan de Obras]
+  B --> C[Seleccionar Site Inventory]
+  C --> D[Admin Documentos]
+  D --> E[Ingresar Código Único y Filtrar]
+  E --> F[Tabla de Documentos (Descargar / Eliminar / Nuevo Documento)]
+  F --> G[Crear Nuevo Documento -> Guardar]
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">7</span>
+            <h2 class="text-xl font-bold text-slate-900">7. Criterios de Aceptación (Gherkin BDD)</h2>
+          </div>
+          <div class="space-y-3 text-xs">
+            <div class="border border-purple-200 bg-purple-50/40 rounded-xl p-4">
+              <pre class="bg-slate-900 text-slate-100 p-3 rounded-lg overflow-x-auto leading-relaxed"><code>@HU-SIT-001 @happy_path
+Scenario: Crear documento
+  Given el usuario "Gestor Integratel" autenticado
+  When crea un documento válido para "LA00123" y pulsa Guardar
+  Then el documento aparece en la tabla y se muestra mensaje de éxito</code></pre>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">HU-Factory (Docs-as-Code) — Generado</footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+    let scale = 1; let translateX = 0; let translateY = 0; let isDragging = false; let startX = 0; let startY = 0;
+    const viewport = document.getElementById('flow-viewport'); const content = document.getElementById('flow-content');
+    function updateTransform(){ content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
+    function zoomDiagram(factor){ scale = Math.min(Math.max(scale * factor, 0.3), 3.5); updateTransform(); }
+    function resetDiagram(){ scale = 1; translateX = 0; translateY = 0; updateTransform(); }
+    viewport.addEventListener('wheel', (e)=>{ e.preventDefault(); const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9; zoomDiagram(zoomFactor); }, { passive:false });
+    viewport.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zoom-toolbar')) return; isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDragging) return; translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform(); });
+    window.addEventListener('mouseup', ()=>{ isDragging = false; });
+  </script>
+</body>
+</html>
+
+

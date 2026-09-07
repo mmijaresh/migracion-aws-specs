@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-001 - Especificación Técnica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .mermaid-container { position: relative; width: 100%; height: 420px; background: #f8fafc; border:1px solid #e2e8f0; border-radius:1rem; overflow:hidden }
+    .zoom-controls { position:absolute; top:12px; right:12px; z-index:20; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:4px; border-radius:8px }
+    .zoom-btn { width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-weight:bold; background:white; border:1px solid #e2e8f0; border-radius:6px; cursor:pointer }
+    @media print { .no-print{display:none!important} .mermaid-container{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-700">Especificación Técnica</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-SIT-001 - Especificación Técnica</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-001-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Técnico</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block">1. Alcance</a>
+            <a href="#sec-5" class="block">5. Endpoints</a>
+            <a href="#sec-9" class="block">9. Modelo BD</a>
+            <a href="#sec-10" class="block">10. Secuencia</a>
+          </nav>
+        </div>
+      </aside>
+
+      <main class="lg:col-span-9 space-y-8">
+
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center gap-2 mb-4">
+            <span class="px-3 py-1 bg-blue-100 text-blue-800 text-xs font-bold rounded-full">HU-SIT-001-TECNICA</span>
+            <span class="px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-semibold rounded-full">Spring Boot 3 / AWS</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Especificación Técnica: Administrador de Documentos</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Contratos OpenAPI, modelo de persistencia y Diagrama de Secuencia E2E para HU-SIT-001.</p>
+        </div>
+
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Alcance General</h2>
+          </div>
+          <div>
+            <p class="text-sm text-slate-700">Servicio: Administrador de Documentos por <code>Codigo Unico</code> para Sites Inventory. Define endpoints REST para listar, subir, descargar y eliminar documentos; almacenamiento binario en S3 y metadatos en PostgreSQL.</p>
+          </div>
+        </section>
+
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Endpoints y Payloads</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <th class="p-2.5 font-semibold">Endpoint</th>
+                  <th class="p-2.5 font-semibold">Método</th>
+                  <th class="p-2.5 font-semibold">Descripción</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr>
+                  <td class="p-2.5 font-medium text-slate-900">/api/v1/sites/{siteCode}/documents</td>
+                  <td class="p-2.5">GET</td>
+                  <td class="p-2.5">Listar documentos filtrables por página y filtros.</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-medium text-slate-900">/api/v1/sites/{siteCode}/documents</td>
+                  <td class="p-2.5">POST (multipart)</td>
+                  <td class="p-2.5">Crear documento y subir archivo a S3.</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-medium text-slate-900">/api/v1/sites/{siteCode}/documents/{docId}/download</td>
+                  <td class="p-2.5">GET</td>
+                  <td class="p-2.5">Descargar binario desde S3 (presigned URL o proxy).</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-medium text-slate-900">/api/v1/sites/{siteCode}/documents/{docId}</td>
+                  <td class="p-2.5">DELETE</td>
+                  <td class="p-2.5">Eliminar metadato y marcar/limpiar S3 según política.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="mt-4">
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-2 text-xs">
+              <strong>Ejemplo Response 201:</strong>
+              <pre class="bg-slate-900 text-slate-100 p-3 rounded-lg text-xs overflow-x-auto">{
+  "codigoSolicitud": "REQ-DOC-2026-0001",
+  "docId": "a1b2c3d4",
+  "siteCode": "LA00123",
+  "s3Key": "sustentos/LA00123/2026-09-03_doc.pdf",
+  "mensaje": "MSG-SUC-010"
+}</pre>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">9</span>
+              <h2 class="text-xl font-bold text-slate-900">9. Modelo de Datos y Persistencia (PostgreSQL)</h2>
+            </div>
+            <span class="text-xs text-brand-600 bg-brand-50 px-2 py-0.5 rounded border border-brand-200 no-print">💡 Pan & Zoom disponible</span>
+          </div>
+          <div class="mermaid-container" id="erd-container">
+            <div class="zoom-controls">
+              <button class="zoom-btn" onclick="zoomIn('erd-svg')">+</button>
+              <button class="zoom-btn" onclick="zoomOut('erd-svg')">-</button>
+              <button class="zoom-btn" onclick="resetZoom('erd-svg')">⟲</button>
+            </div>
+            <pre class="mermaid text-xs" id="erd-svg">erDiagram
+    SITE_DOCUMENTS {
+        uuid doc_id PK
+        varchar site_code
+        text description
+        varchar s3_key
+        varchar uploader
+        timestamp created_at
+    }
+            </pre>
+          </div>
+        </section>
+
+        <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">10</span>
+              <h2 class="text-xl font-bold text-slate-900">10. Diagrama de Secuencia</h2>
+            </div>
+            <span class="text-xs text-brand-600 bg-brand-50 px-2 py-0.5 rounded border border-brand-200 no-print">💡 Secuencia E2E Nativa</span>
+          </div>
+          <div class="overflow-x-auto bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <pre class="mermaid text-xs">sequenceDiagram
+  participant UI
+  participant API
+  participant Auth as AuthServer
+  participant SIT as SiteInventory
+  participant S3
+  participant DB as Postgres
+
+  UI->>API: POST /sites/LA00123/documents (file, desc)
+  API->>Auth: validate JWT
+  API->>SIT: validate siteCode LA00123 (RN-SIT-001)
+  API->>S3: upload file
+  S3-->>API: upload ok
+  API->>DB: insert metadata into site_documents
+  DB-->>API: insert ok
+  API-->>UI: 201 Created</pre>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">HU-Factory (Docs-as-Code) — Generado</footer>
+
+  <script>
+    const panZoomInstances = {};
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+    window.addEventListener('load', () => { setTimeout(() => { const svgElements = document.querySelectorAll('.mermaid-container svg'); svgElements.forEach((svg) => { const id = svg.id || 'svg-' + Math.random().toString(36).substr(2,9); svg.id = id; try { panZoomInstances[id] = svgPanZoom(svg, { zoomEnabled: true, controlIconsEnabled: false, fit: true, center: true, minZoom: 0.2, maxZoom: 10 }); } catch(e){console.warn(e);} }); }, 600); });
+    function getTarget(id) { const el = document.getElementById(id); return el ? el.querySelector('svg') : null; }
+    function zoomIn(id){ const s = getTarget(id); if (s && panZoomInstances[s.id]) panZoomInstances[s.id].zoomIn(); }
+    function zoomOut(id){ const s = getTarget(id); if (s && panZoomInstances[s.id]) panZoomInstances[s.id].zoomOut(); }
+    function resetZoom(id){ const s = getTarget(id); if (s && panZoomInstances[s.id]) { panZoomInstances[s.id].resetZoom(); panZoomInstances[s.id].center(); } }
+  </script>
+</body>
+</html>
+
+

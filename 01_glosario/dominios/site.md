@@ -2,7 +2,7 @@
 
 > **Dominio Predeterminado (HU Piloto):** `Site`  
 > **Prefijo Oficial de Reglas:** `RN-SIT-XXX`  
-> **Prefijo Oficial de Mensajes:** `MSG-XXX` (Contexto Site)  
+> **Prefijo Oficial de Mensajes:** `MSG-SIT-XXX` (Contexto Site)  
 > **Microservicio Destino en AWS:** `ms-sitios-inventory`  
 > **Nota de Gobernanza:** Este dominio se utiliza como piloto predeterminado para `HU-PO-001`. En las próximas semanas se ajustará según el mapa oficial de dominios corporativos.
 
@@ -21,6 +21,11 @@ El dominio **Site** administra el inventario físico y lógico de estaciones bas
 * **Área Operativa:** Operaciones de Red / Infraestructura (INTEGRATEL).
 * **Usuarios Clave:** Gestores de desmontaje, Comités de revisión técnica y financiera, Analistas de Búsqueda y Saneamiento.
 * **Comportamiento As-Is:** Aplicación web monolítica con formularios modales para tramitar solicitudes de baja, validando la titularidad del operador (`TDP`) y forzando la carga de sustentos técnicos en archivos adjuntos de hasta 10 MB.
+
+### 1.2 Término clave: Código Único
+* **Definición:** Identificador oficial y único de un sitio en el inventario (`Código Único`).
+* **Formato oficial:** 2 letras correspondientes al departamento geográfico + 5 dígitos numéricos (ej: `LA00123`).
+* **Uso:** Campo obligatorio en formularios y en todos los flujos de búsqueda y auditoría. Validar formato y unicidad contra `ms-sitios-inventory`.
 
 ---
 

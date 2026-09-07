@@ -1,4 +1,13 @@
-# HU-PO-001 -- Especificación Técnica: Microservicio de Baja de Sitio con Reubicación
+---
+id: HU-PO-101
+title: "Especificación Técnica: Microservicio de Baja de Sitio con Reubicación"
+domain: site
+service: ms-sitios-inventory
+status: DoR_Ready
+last_updated: 2026-09-02
+---
+
+# HU-PO-101 -- Especificación Técnica: Microservicio de Baja de Sitio con Reubicación
 
 > **Audiencia:** Desarrolladores Backend (Java / Spring Boot), Frontend (Angular), Arquitectos Cloud y DevOps.  
 > **Sistema / Servicio:** `ms-sitios-inventory` (Spring Boot 3.x / Java 21 LTS)  
@@ -255,8 +264,8 @@ Se desarrollará el servicio que permita la búsqueda de información de sitios 
 ### 7.1 Payloads de Consulta (GET)
 
 #### `GET /api/v1/sitios/busqueda-codigo?codigo=SM00484`
+Response 200 OK:
 ```json
-// Response 200 OK:
 {
   "sitioId": 88421,
   "codigoUnico": "SM00484",

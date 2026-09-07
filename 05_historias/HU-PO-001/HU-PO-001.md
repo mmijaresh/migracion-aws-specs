@@ -1,8 +1,9 @@
 ---
-id: HU-PO-001
+id: HU-PO-101
 title: Crear Solicitud de Baja de Sitio con Reubicación en Sites Inventory
 epic: Sites Inventory / Plan de Obras
 bounded_context: baja_sitios_reubicacion
+domain: site
 status: DoR_Ready
 priority: High
 technical_stack:
@@ -13,7 +14,7 @@ technical_stack:
   object_storage: AWS S3
 ---
 
-# HU-PO-001 -- Crear Solicitud de Baja de Sitio con Reubicación en Sites Inventory
+# HU-PO-101 -- Crear Solicitud de Baja de Sitio con Reubicación en Sites Inventory
 
 ## 1. Historia de Usuario (Perspectiva Product Owner)
 * **Como:** Gestor de Desmontaje / Operador de Infraestructura de Red (Módulo HUBLEAN - Site Inventory)
@@ -40,7 +41,7 @@ technical_stack:
 
 ## 4. Criterios de Aceptación BDD (Perspectiva QA)
 
-@HU-PO-001 @smoke @happy_path
+@HU-PO-101 @smoke @happy_path
 Scenario: Creación exitosa de requerimiento de baja con reubicación
   Given el usuario con rol "ROLE_GESTOR_DESMONTAJE" está autenticado en Sites Inventory
   And el sitio con código único "SM00484" existe en estado "ACTIVO" con propietario "TDP"
@@ -52,7 +53,7 @@ Scenario: Creación exitosa de requerimiento de baja con reubicación
   And almacena el sustento en el bucket S3 y emite el evento de dominio a Kafka
   And retorna el código de respuesta HTTP 201 Created con mensaje "MSG-SUC-010"
 
-@HU-PO-001 @negative @validation
+@HU-PO-101 @negative @validation
 Scenario: Bloqueo preventivo inmediato por sitio inactivo o propietario no TDP
   Given el usuario está autenticado en el sistema
   When ingresa el código único "SM99999" correspondiente a un sitio en estado "INACTIVO" o de operador externo
@@ -61,7 +62,7 @@ Scenario: Bloqueo preventivo inmediato por sitio inactivo o propietario no TDP
   And mantiene la acción de guardar permanentemente deshabilitada
   And presenta la alerta informativa "MSG-ERR-010"
 
-@HU-PO-001 @negative @validation
+@HU-PO-101 @negative @validation
 Scenario: Rechazo de carga por sustento mandatorio ausente o archivo que excede 10 MB
   Given el gestor resolvió un sitio válido "SM00484" y activó el switch de reubicación
   When intenta guardar sin haber adjuntado el sustento obligatorio o adjunta un archivo de 15 MB
@@ -69,7 +70,7 @@ Scenario: Rechazo de carga por sustento mandatorio ausente o archivo que excede 
   And presenta el mensaje de error "MSG-ERR-012"
   And no despliega el modal de confirmación
 
-@HU-PO-001 @smoke @happy_path
+@HU-PO-101 @smoke @happy_path
 Scenario: Cancelación voluntaria en el modal de confirmación
   Given el formulario contiene datos válidos y el sustento adjunto cargado
   When el gestor presiona guardar y se despliega el modal "MSG-CNF-010"

@@ -16,6 +16,8 @@ En el contexto de la migración de 3 plataformas legacy hacia una nueva arquitec
 ### Solución Diseñada
 Se implementó **HU-Factory**, un ecosistema desacoplado basado en la filosofía **Docs-as-Code (Documentación como Código)**, apoyado en un motor de transformación semántica potenciado por **Google Antigravity (IA)**, que convierte fichas de levantamiento concisas en especificaciones completas de 10 secciones con diagramas Mermaid nativos y cobertura de pruebas Gherkin.
 
+> Actualización importante: Este documento ha sido actualizado para reflejar la incorporación de tres artefactos solicitados en el PR de cierre: (1) los 12 lineamientos CoE (ubicados en `02_contexto/lineamientos_coe/`), (2) la matriz CSV de procesos y operaciones `02_contexto/matriz_procesos_operaciones.csv` y (3) el script de validación `scripts/validate_hus.py`. Además, el dashboard/visor gerencial está disponible en `06_docs/presentacion-gerencial-framework-hu-lean.html` y se ha referenciado aquí para alinear la documentación arquitectónica con esos componentes.
+
 ---
 
 ## 2. Principios de Diseño y Arquitectura Lean
@@ -108,11 +110,25 @@ migracion-aws-specs/
 │   └── 📁 dominios/                       # Reglas de Negocio agrupadas por Dominio
 │       └── 📄 site.md                     # Dominio Site (Reglas RN-SIT-XXX y Mensajes MSG-XXX)
 │
-├── 📁 02_contexto/              # Arquitectura Base y Sistemas Legados
+└── 📁 02_contexto/              # Arquitectura Base, Sistemas Legados y Gobernanza
 │   ├── 📄 target-springboot-aws-to-be.md # Estándar tecnológico AWS / Spring Boot 3
 │   ├── 📄 legacy-sites-inventory-as-is.md # Contexto del sistema origen a migrar
 │   ├── 📄 template-sistema-legacy-as-is.md # Plantilla para nuevos legados
-│   └── 📄 template-sistema-target-to-be.md # Plantilla para arquitecturas destino
+│   ├── 📄 template-sistema-target-to-be.md # Plantilla para arquitecturas destino
+│   ├── 📄 matriz_procesos_operaciones.csv # Matriz CSV de procesos y operaciones (referencia para componentes y alcances)
+│   └── 📁 lineamientos_coe/     # 12 lineamientos CoE (documentación de gobernanza por área)
+│       ├── CoE Analitica.md
+│       ├── CoE Arquitectura.md
+│       ├── CoE FinOps.md
+│       ├── CoE Observabilidad.md
+│       ├── CoE Seguridad.md
+│       ├── DevOps.md
+│       ├── FastData.md
+│       ├── FrontEnd.md
+│       ├── Gobierno API.md
+│       ├── Integracion.md
+│       ├── Lineamiento DevSecOps.md
+│       └── mobile.md
 │
 ├── 📁 03_plantillas/    # Contratos y formatos de entrada
 │   ├── 📄 template-input-brief-avanzado.md # Plantilla de levantamiento exhaustiva
@@ -133,7 +149,9 @@ migracion-aws-specs/
 │
 ├── 📁 06_docs/                              # Documentación del Framework y Presentaciones
 │   ├── 📄 ARQUITECTURA_SISTEMA_HISTORIAS_USUARIO.md # Arquitectura del Framework
-│   └── 🌐 presentacion-gerencial-framework-hu-lean.html # Presentación Ejecutiva para Gerencia
+│   └── 🌐 presentacion-gerencial-framework-hu-lean.html # Presentación Ejecutiva / Dashboard Gerencial
+├── 📁 scripts/                             # Scripts de apoyo y validación
+│   └── 📄 validate_hus.py                  # Script de validación de HUs (usa la matriz CSV y plantillas)
 │
 ├── 📄 AGENTS.md                       # Protocolo universal de la IA
 └── 📄 README.md                          # Guía principal del repositorio
@@ -215,6 +233,8 @@ Para la integración con Bitbucket / Git corporativo:
 02_assets_capturas/**               @equipo-funcional
 05_historias/**           @equipo-funcional
 ```
+
+---
 
 ---
 
