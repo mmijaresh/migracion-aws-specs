@@ -1,13 +1,18 @@
 ---
-id: HU-PO-101
+id: HU-PO-001
 title: "Especificación Técnica: Microservicio de Baja de Sitio con Reubicación"
 domain: site
+applicable_business_rules:
+  - RN-SIT-001
+  - RN-SIT-002
+  - RN-SIT-003
+  - RN-SIT-004
 service: ms-sitios-inventory
 status: DoR_Ready
 last_updated: 2026-09-02
 ---
 
-# HU-PO-101 -- Especificación Técnica: Microservicio de Baja de Sitio con Reubicación
+# HU-PO-001 -- Especificación Técnica: Microservicio de Baja de Sitio con Reubicación
 
 > **Audiencia:** Desarrolladores Backend (Java / Spring Boot), Frontend (Angular), Arquitectos Cloud y DevOps.  
 > **Sistema / Servicio:** `ms-sitios-inventory` (Spring Boot 3.x / Java 21 LTS)  

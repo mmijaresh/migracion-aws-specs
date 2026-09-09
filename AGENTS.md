@@ -47,17 +47,25 @@ migracion-aws-specs/
 │
 ├── 📁 01_glosario/                           # FASE 1: Fuente Única de Verdad (SSOT)
 │   ├── 📄 terminos-generales.md              # Siglas y Nomenclatura transversal (AWS, BSS, JWT, MSK)
-│   └── 📁 dominios/                          # Catálogos oficiales por Dominio de Negocio
-│       └── 📄 site.md                        # Dominio Site (Reglas RN-SIT-XXX y Mensajes MSG-XXX)
+│   ├── 📄 terminos-compartidos.md            # Conceptos compartidos multi-dominio (Itemplan, Partida)
+│   ├── 📁 dominios/                          # Catálogos oficiales por Dominio (site, fija, mas_despliegue, etc.)
+│   │   ├── 📄 site.md                        # Dominio Site (Alcance, RNs y Mensajes MSG-SIT-XXX)
+│   │   └── 📄 usuarios.md                    # Roles RBAC y Scopes transversales
+│   └── 📁 reglas_negocio/                   # Reglas de Negocio (RN) granulares por Dominio
+│       ├── 📄 globales.md                    # Reglas globales transversales (RN-GLO-XXX)
+│       └── 📄 site.md                        # Reglas del dominio Site (RN-SIT-XXX)
 │
 ├── 📁 02_contexto/                           # FASE 2: Lineamientos y Arquitectura Cloud AWS Target
 │   ├── 📄 stack-tecnologico.md               # Matriz de tecnologías aprobadas (Java 21, Spring Boot 3, Aurora, MSK)
-│   └── 📄 target-springboot-aws-to-be.md     # Convenciones del arquetipo Spring Boot en AWS
+│   ├── 📄 target-springboot-aws-to-be.md     # Convenciones del arquetipo Spring Boot en AWS
+│   └── 📁 lineamientos_coe/                  # Directivas CoE (Gobierno API, Seguridad, DevSecOps, Observabilidad)
 │
 ├── 📁 03_plantillas/                         # FASE 3: Contratos y Estándares de Salida
 │   ├── 📄 plantilla-unificada-docs-as-code.md # Estándar unificado de 5 Secciones con YAML (Para Raúl / Carlos)
 │   ├── 📄 template-input-brief-avanzado.md   # Formato de levantamiento para analistas funcionales
-│   └── 📄 plantilla-entregable-10-secciones.md # Estándar de salida detallado
+│   ├── 📄 plantilla-entregable-10-secciones.md # Estándar de salida detallado
+│   ├── 🌐 plantilla-visor-funcional.html     # Plantilla HTML para visor funcional interactivo
+│   └── 🌐 plantilla-visor-tecnico.html       # Plantilla HTML para visor técnico interactivo
 │
 ├── 📁 04_borradores/                         # FASE 4: Ingesta de Requerimientos Funcionales (Inputs)
 │   └── 📁 HU-PO-001/                         # Carpeta aislada por caso de uso
@@ -73,9 +81,16 @@ migracion-aws-specs/
 │       ├── 📄 HU-PO-001-tecnica.md           # Historia Técnica Markdown detallada
 │       └── 🌐 HU-PO-001-tecnica.html         # Visor HTML Técnico (Mermaid nativo)
 │
-└── 📁 06_docs/                               # FASE 6: Documentación del Framework y Reportes
-    ├── 📄 ARQUITECTURA_SISTEMA_HISTORIAS_USUARIO.md # Arquitectura del Framework
-    └── 🌐 presentacion-gerencial-framework-hu-lean.html # Dashboard Ejecutivo interactivo
+├── 📁 06_docs/                               # FASE 6: Documentación del Framework y Reportes
+│   ├── 📄 ARQUITECTURA_SISTEMA_HISTORIAS_USUARIO.md # Arquitectura del Framework
+│   └── 🌐 presentacion-gerencial-framework-hu-lean.html # Dashboard Ejecutivo interactivo
+│
+├── 📁 scripts/                               # Automatizaciones y Validación CI/CD
+│   └── 🐍 validate_hus.py                    # Validador de frontmatter, dominios y reglas de negocio
+│
+└── 📁 .gemini/skills/                        # Habilidades Portables para Agentes de IA
+    └── 📁 generar-historia-usuario/
+        └── 📄 SKILL.md                       # Protocolo operativo de generación automatizada
 ```
 
 ## 🧭 Directiva de Resolución Semántica (Prioridad de Consulta)
@@ -91,8 +106,8 @@ Nota: La IA **no** debe mezclar terminología de dominios distintos dentro de la
 
 Optimización de contexto y consumo de tokens:
 * Para ahorrar tokens y reducir ruido, la IA **DEBE** preferir la carga selectiva de reglas:
-  - Si el input frontmatter incluye `applicable_business_rules`, cargar únicamente esos identificadores desde `01_glosario/reglas_negocio/` más `globales.md` y el RN del dominio.
-  - Si no hay `applicable_business_rules`, cargar `01_glosario/reglas_negocio/globales.md` y `01_glosario/reglas_negocio/<dominio>.md`.
+  - Si el input frontmatter incluye `applicable_business_rules`, cargar únicamente esos identificadores desde `01_glosario/reglas_negocio/` más `globales.md` y el RN del dominio (`<dominio>.md`).
+  - Si no hay `applicable_business_rules`, cargar `01_glosario/reglas_negocio/globales.md` y `01_glosario/reglas_negocio/<dominio>.md` (ej: `site.md`, `fija.md`, `mas_despliegue.md`, `pangeaco.md`, `ticketera.md`).
   - Evitar cargar la totalidad de `01_glosario/` salvo que sea estrictamente necesario.
 
 ---
