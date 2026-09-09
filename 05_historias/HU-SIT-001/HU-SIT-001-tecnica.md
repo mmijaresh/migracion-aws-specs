@@ -1,8 +1,8 @@
 ---
 id: HU-SIT-001
 title: HU-SIT-001 - Técnica
-domain: site
-bounded_context: administrador_documentos
+domain: sites_inventory
+bounded_context: sites_inventory
 applicable_business_rules:
   - RN-SIT-001
   - RN-GLO-002

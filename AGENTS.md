@@ -46,18 +46,40 @@ flowchart LR
 migracion-aws-specs/
 │
 ├── 📁 01_glosario/                           # FASE 1: Fuente Única de Verdad (SSOT)
-│   ├── 📄 terminos-generales.md              # Siglas y Nomenclatura transversal (AWS, BSS, JWT, MSK)
-│   └── 📁 dominios/                          # Catálogos oficiales por Dominio de Negocio
-│       └── 📄 site.md                        # Dominio Site (Reglas RN-SIT-XXX y Mensajes MSG-XXX)
+│   ├── 📄 terminos-compartidos.md            # Conceptos cross-domain (Itemplan, Baremo, Jerarquía Madre/Hija)
+│   ├── 📄 terminos-generales.md              # Siglas y Nomenclatura transversal (AWS, SAP, BSS, JWT, MSK)
+│   ├── 📁 dominios/                          # Glosarios por Bounded Context y Roles
+│   │   ├── 📄 fija.md                        # Términos del Dominio Fija (PE, PI, Rutas, Sisegos, etc.)
+│   │   ├── 📄 mas_despliegue.md              # Términos del Dominio +Despliegue (Plan Obra 2.1)
+│   │   ├── 📄 pangeaco.md                    # Términos de Compartición y Despliegue PangeaCo
+│   │   ├── 📄 sites_inventory.md             # Términos del Dominio Sites Inventory (B&S, Desmontaje)
+│   │   ├── 📄 ticketera.md                   # Términos de Gestión de Tickets y Averías
+│   │   └── 📄 usuarios.md                    # Catálogo de Actores, Swimlanes, Roles RBAC y Scopes JWT
+│   └── 📁 reglas_negocio/                    # Catálogo Oficial de Reglas de Negocio (RN)
+│       ├── 📄 globales.md                    # Reglas transversales (RN-GLO-001..006)
+│       ├── 📄 fija.md                        # Reglas del Dominio Fija (RN-FIJ-001..020)
+│       ├── 📄 mas_despliegue.md              # Reglas de +Despliegue (RN-MAS-001..008)
+│       ├── 📄 pangeaco.md                    # Reglas PangeaCo (RN-PAN-001..005)
+│       └── 📄 sites_inventory.md             # Reglas Sites Inventory (RN-SIT-001..023)
 │
-├── 📁 02_contexto/                           # FASE 2: Lineamientos y Arquitectura Cloud AWS Target
+├── 📁 02_contexto/                           # FASE 2: Arquitectura Cloud Target, Flujos y Lineamientos
 │   ├── 📄 stack-tecnologico.md               # Matriz de tecnologías aprobadas (Java 21, Spring Boot 3, Aurora, MSK)
-│   └── 📄 target-springboot-aws-to-be.md     # Convenciones del arquetipo Spring Boot en AWS
+│   ├── 📄 target-springboot-aws-to-be.md     # Convenciones del arquetipo Spring Boot en AWS
+│   ├── 📄 matriz_procesos_operaciones.csv    # Matriz operacional de 144 procesos y subtareas
+│   ├── 📁 flujos/                            # Flujos de Procesos Digitalizados (17 diagramas nativos)
+│   │   ├── 📁 fija/                          # 10 flujos (PE, PI, Rutas, Sisegos, Emergencias, Mayorista, etc.)
+│   │   ├── 📁 mas_despliegue/                # Flujos de Obras y Procesos +Despliegue
+│   │   └── 📁 sites_inventory/               # Flujos Desmontaje NR, Reubicación R y B&S (8 fases)
+│   └── 📁 lineamientos_coe/                  # 12 lineamientos de gobernanza y arquitectura CoE
+│       ├── CoE Analitica.md, CoE Arquitectura.md, CoE FinOps.md, CoE Observabilidad.md
+│       ├── CoE Seguridad.md, Lineamiento DevSecOps.md, DevOps.md, FastData.md
+│       └── FrontEnd.md, Gobierno API.md, Integracion.md, mobile.md
 │
 ├── 📁 03_plantillas/                         # FASE 3: Contratos y Estándares de Salida
-│   ├── 📄 plantilla-unificada-docs-as-code.md # Estándar unificado de 5 Secciones con YAML (Para Raúl / Carlos)
+│   ├── 📄 plantilla-unificada-docs-as-code.md # Estándar unificado de 5 Secciones con YAML (Para Aprobadores)
 │   ├── 📄 template-input-brief-avanzado.md   # Formato de levantamiento para analistas funcionales
-│   └── 📄 plantilla-entregable-10-secciones.md # Estándar de salida detallado
+│   ├── 📄 plantilla-visor-funcional.html     # Plantilla visor interactivo HTML funcional
+│   └── 📄 plantilla-visor-tecnico.html       # Plantilla visor interactivo HTML técnico
 │
 ├── 📁 04_borradores/                         # FASE 4: Ingesta de Requerimientos Funcionales (Inputs)
 │   └── 📁 HU-PO-001/                         # Carpeta aislada por caso de uso
@@ -67,7 +89,7 @@ migracion-aws-specs/
 ├── 📁 05_historias/                          # FASE 5: Entregables Oficiales Generados (Outputs)
 │   └── 📁 HU-PO-001/                         # Carpeta final de la historia generada
 │       ├── 📁 assets/                        # Imágenes y evidencias locales de la historia
-│       ├── 📄 HU-PO-001.md                   # Entregable Unificado (5 Secciones + YAML para Raúl)
+│       ├── 📄 HU-PO-001.md                   # Entregable Unificado (5 Secciones + YAML)
 │       ├── 📄 HU-PO-001-funcional.md         # Historia Funcional Markdown detallada
 │       ├── 🌐 HU-PO-001-funcional.html       # Visor HTML Funcional (Mermaid nativo)
 │       ├── 📄 HU-PO-001-tecnica.md           # Historia Técnica Markdown detallada
@@ -75,6 +97,7 @@ migracion-aws-specs/
 │
 └── 📁 06_docs/                               # FASE 6: Documentación del Framework y Reportes
     ├── 📄 ARQUITECTURA_SISTEMA_HISTORIAS_USUARIO.md # Arquitectura del Framework
+    ├── 📄 AUDITORIA_CONSOLIDACION_INSUMOS.md # Informe de auditoría 1 a 1 de insumos
     └── 🌐 presentacion-gerencial-framework-hu-lean.html # Dashboard Ejecutivo interactivo
 ```
 
@@ -82,12 +105,19 @@ migracion-aws-specs/
 
 Cuando la IA necesite resolver ambigüedades o cruces terminológicos, **debe** consultar las fuentes en el siguiente orden de prioridad:
 
-1. `01_glosario/dominios/<dominio_historia>.md` — Reglas y vocabulario del Bounded Context de la historia.
-2. `01_glosario/terminos-compartidos.md` — Conceptos compartidos multi-dominio (ej: `Itemplan`, `Partida`).
-3. `01_glosario/dominios/usuarios.md` — Roles RBAC y scopes que afectan permisos y autorizaciones.
-4. `01_glosario/terminos-generales.md` — Siglas y términos de infraestructura, SAP/RPA y operativos.
+1. `02_contexto/flujos/<dominio>/<flujo>.md` — **Consulta obligatoria de procesos:** Antes de generar o validar una Historia de Usuario, la IA **DEBE** consultar el flujo correspondiente en `02_contexto/flujos/<dominio>/<flujo>.md` para heredar automáticamente la secuencia de estados, compuertas lógicas y actores involucrados.
+2. `01_glosario/dominios/<dominio_historia>.md` — Reglas y vocabulario del Bounded Context de la historia.
+3. `01_glosario/reglas_negocio/<dominio_historia>.md` y `01_glosario/reglas_negocio/globales.md` — Reglas de negocio catalogadas (`RN-XXX`).
+4. `01_glosario/terminos-compartidos.md` — Conceptos compartidos multi-dominio (ej: `Itemplan`, `Partida`, `Jerarquía Madre/Hija`).
+5. `01_glosario/dominios/usuarios.md` — Roles RBAC y scopes que afectan permisos y autorizaciones.
+6. `01_glosario/terminos-generales.md` — Siglas y términos de infraestructura, SAP/RPA y operativos.
 
 Nota: La IA **no** debe mezclar terminología de dominios distintos dentro de la misma historia. Si existe una dependencia cross-domain, crea historias enlazadas y usa `shared_dependencies` en el frontmatter.
+
+- 📌 **Directiva específica Más Despliegue:** Para historias del dominio Más Despliegue (`HU-MAS-XXX`), consultar obligatoriamente `02_contexto/flujos/mas_despliegue/obras_despliegue.md` y `01_glosario/reglas_negocio/mas_despliegue.md` para heredar la máquina de estados y compuertas de OC/Certificación.
+- 📌 **Directiva específica Sites Inventory:** Para historias del dominio Sites Inventory (`HU-SIT-XXX`), consultar obligatoriamente `02_contexto/flujos/sites_inventory/` para asociar si la historia corresponde a Desmontaje NR, Reubicación R o alguna de las 8 fases de B&S, heredando sus reglas `RN-SIT-010` a `RN-SIT-023` y el glosario de `01_glosario/dominios/sites_inventory.md`.
+- 📌 **Directiva específica Fija:** Para historias del dominio Fija (`HU-FIJ-XXX`), consultar obligatoriamente el flujo correspondiente en `02_contexto/flujos/fija/<subflujo>.md` y las reglas `RN-FIJ-010` a `RN-FIJ-020` en `01_glosario/reglas_negocio/fija.md` para mapear de forma exacta las transiciones de estado, integraciones con SMART/SIROPE y requisitos de OC.
+- 📌 **Directiva específica Dashboards y Control de Obra:** Para historias de usuario relacionadas con tableros de control, reportes o dashboards de obras (`HU-FIJ-XXX` o `HU-MAS-XXX`), consultar `02_contexto/modulos/dashboard_control_obra.md` y las reglas `RN-REP-001` a `RN-REP-004`.
 
 Optimización de contexto y consumo de tokens:
 * Para ahorrar tokens y reducir ruido, la IA **DEBE** preferir la carga selectiva de reglas:
@@ -102,14 +132,21 @@ Optimización de contexto y consumo de tokens:
 Cuando se solicite procesar un nuevo requerimiento:
 
 1. **Paso 1 (Ingesta):** Lee el archivo borrador en `04_borradores/<codigo_historia>/<codigo_historia>-input.md` e inspecciona los archivos en `04_borradores/<codigo_historia>/assets/`.
-2. **Paso 2 (Cruce Semántico en `01_glosario/`):** Consulta `01_glosario/dominios/<dominio>.md` (ej: `site.md`) para validar las reglas de negocio (`RN-SIT-XXX`) y mensajes oficiales (`MSG-XXX`).
+2. **Paso 2 (Cruce de Procesos y Semántica):** 
+   - Consulta el flujo del proceso de negocio en `02_contexto/flujos/<dominio>/<flujo>.md` para heredar actores (swimlanes), transiciones y decisiones lógicas.
+   - Consulta `01_glosario/dominios/<dominio>.md` y `01_glosario/reglas_negocio/<dominio>.md` para validar las reglas de negocio (`RN-XXX`) y mensajes oficiales (`MSG-XXX`).
 3. **Paso 3 (Alineación Técnica en `02_contexto/`):** Consulta `02_contexto/stack-tecnologico.md` y `02_contexto/target-springboot-aws-to-be.md` para inferir endpoints OpenAPI, DTOs camelCase, PostgreSQL DDL y eventos Kafka.
-
    - **Revisión de Sugerencias y Normas CoE:** Además de los documentos de arquetipo, la IA **DEBE** consultar, cuando corresponda según la naturaleza técnica del requerimiento, los archivos en `02_contexto/lineamientos_coe/` (por ejemplo: `Gobierno API.md` para contratos REST/OpenAPI; `CoE Seguridad.md` y `Lineamiento DevSecOps.md` para autenticación, autorización, manejo de secretos y políticas de CI/CD; `CoE Observabilidad.md` para métricas, logging y trazabilidad). Si durante la revisión se identifican puntos de atención, riesgos o recomendaciones relevantes, la IA **DEBE** incorporarlos explícitamente en la sección de consideraciones técnicas del entregable (SDD) o notificar al usuario señalando la recomendación y la fuente.
-4. **Paso 4 (Selección de Plantilla en `03_plantillas/`):** Utiliza `03_plantillas/plantilla-unificada-docs-as-code.md` para el entregable ejecutivo y las plantillas detalladas para el desglose funcional/técnico.
+4. **Paso 4 (Selección de Plantilla en `03_plantillas/`):** Utiliza `03_plantillas/plantilla-unificada-docs-as-code.md` para el entregable ejecutivo y las plantillas de visor HTML para la presentación interactiva.
 5. **Paso 5 (Generación en `05_historias/`):** Genera la suite de entregables dentro de `05_historias/<codigo_historia>/`:
    - `05_historias/<codigo>/<codigo>.md`: Entregable unificado de 5 secciones con YAML.
    - `05_historias/<codigo>/<codigo>-funcional.md` y `.html`: Especificación funcional y visor interactivo.
    - `05_historias/<codigo>/<codigo>-tecnica.md` y `.html`: Especificación técnica con diagrama de secuencia E2E y visor interactivo.
    - Copia las evidencias visuales a `05_historias/<codigo>/assets/`.
-6. **Paso 6 (Diagramas Nativos en Mermaid):** Todo diagrama debe estar embebido directamente en sintaxis Mermaid nativa (`flowchart`, `sequenceDiagram`, `erDiagram`). No usar herramientas externas ni crear subcarpetas `diagramas/`.
+6. **Paso 6 (Diagramas Nativos en Mermaid - Reglas Poka-Yoke de Sintaxis):**
+   - Todo diagrama debe estar embebido directamente en sintaxis Mermaid nativa (`flowchart`, `sequenceDiagram`, `erDiagram`). No usar herramientas externas ni crear subcarpetas `diagramas/`.
+   - 🛡️ **Sintaxis Mermaid Poka-Yoke:**
+     * Nodos de inicio/fin en cápsula/estadio: usar siempre `id(["🟢 Texto"])` o `id(["🔴 Texto"])`. **NUNCA** combinar paréntesis y corchetes como `id(([...]))` ya que causa error de parseo léxico (`STADIUMSTART`).
+     * Textos de nodos con caracteres especiales, dos puntos o emojis deben ir **siempre entre comillas dobles**: `id["Texto: Detalle"]`, `decision{"¿Aprobado?"}`.
+     * En subgrafos con etiquetas complejas: usar comillas dobles `subgraph G1 ["1. Integratel"]`.
+

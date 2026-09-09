@@ -2,8 +2,8 @@
 id: HU-SIT-001
 title: Gestión de Documentos por Código Único en Administrador de Documentos
 epic: Sites Inventory / Document Management
-domain: site
-bounded_context: administrador_documentos
+domain: sites_inventory
+bounded_context: sites_inventory
 shared_dependencies:
   - usuarios
 prerequisites: []
