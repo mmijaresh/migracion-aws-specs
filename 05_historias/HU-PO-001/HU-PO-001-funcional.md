@@ -1,7 +1,7 @@
 ---
 id: HU-PO-101
 title: "Especificación Funcional: Crear Solicitud de Baja de Sitio con Reubicación"
-domain: site
+domain: sites_inventory
 status: DoR_Ready
 last_updated: 2026-09-02
 ---
@@ -9,7 +9,7 @@ last_updated: 2026-09-02
 # HU-PO-101 -- Especificación Funcional: Crear Solicitud de Baja de Sitio con Reubicación
 
 > **Audiencia:** Product Owners, Analistas Funcionales, Diseñadores UX/UI y Analistas QA.  
-> **Dominio de Negocio:** `Site` (Sites Inventory / Plan de Obras)  
+> **Dominio de Negocio:** `sites_inventory` (Sites Inventory / Plan de Obras)  
 > **Módulo:** Baja de Sitios  
 > **Estado:** Listo para Refinamiento y Planificación de Sprint (DoR Cumplido)  
 > **Última Actualización:** 2026-09-02  
@@ -93,7 +93,7 @@ El formulario modal **"CREAR REQUERIMIENTO DE BAJA DE SITIO"** se divide en los 
 
 ## 3. Matriz de Reglas de Negocio y Validaciones
 
-Las siguientes reglas pertenecen al catálogo oficial del dominio **Site** (`01_glosario/dominios/site.md`):
+Las siguientes reglas pertenecen al catálogo oficial del dominio **Sites Inventory** (`01_glosario/dominios/sites_inventory.md`):
 
 | Código Regla | Nombre de la Regla | Tipo / Severidad | Comportamiento Funcional | Mensaje Asociado |
 | :--- | :--- | :---: | :--- | :--- |

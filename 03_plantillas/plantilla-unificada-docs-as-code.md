@@ -2,8 +2,8 @@
 id: HU-[DOMINIO]-001
 title: Nombre Conciso de la Historia de Usuario
 epic: Sites Inventory / Plan de Obras
-domain: site | fija | mas_despliegue | pangeaco | ticketera
-bounded_context: nombre_contexto_delimitado
+domain: sites_inventory | fija | mas_despliegue | pangeaco | ticketera
+bounded_context: sites_inventory
 shared_dependencies:
   - usuarios
 prerequisites:

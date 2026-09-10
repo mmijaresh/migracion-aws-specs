@@ -1,21 +1,52 @@
-# Catálogo Central: Reglas de Negocio Globales
+# Catálogo Central: Reglas de Negocio Globales (RN-GLO)
 
-> Archivo centralizado con reglas de negocio aplicables a todo el ecosistema HubLean / Plan de Obras.
+> Archivo centralizado con reglas de negocio transversales aplicables a todo el ecosistema HubLean, Plan de Obras 2.0/2.1 y Site Inventory.
 
 ---
 
-### `RN-GLO-001`: Secuencia obligatoria de estados del Itemplan
-* **Descripción:** El ciclo de vida de un Itemplan debe seguir estrictamente la secuencia: Pre-registro -> Cotización -> Validación Cotización -> Solicitud OC -> Atención OC -> Diseño -> Licencias -> VR (Vale de Reserva) -> Liquidación -> Validación Obra -> Certificación.
-* **Tipo / Severidad:** Regla global / Bloqueante para transiciones de estado.
+### `RN-GLO-001`: Secuencia Obligatoria de Estados del Itemplan
+* **Descripción:** El ciclo de vida de un Itemplan en red fija y despliegue debe seguir estrictamente la secuencia de estados de la máquina de estados: `REGISTRADO` $\rightarrow$ `EN APROBACIÓN` $\rightarrow$ `PDT. OC` $\rightarrow$ `EN OBRA` $\rightarrow$ `PRE-LIQUIDADO` $\rightarrow$ `TERMINADO` $\rightarrow$ `EN CERTIFICACIÓN` $\rightarrow$ `CERTIFICADO`. No se permite el salto arbitrario de etapas.
+* **Tipo / Severidad:** Regla Global / Bloqueante de Transición.
 
-### `RN-GLO-002`: Prerrequisito de Autenticación y Rol Activo
-* **Descripción:** Todas las acciones críticas (Aprobación de cotización, emisión de OC, certificación) requieren autenticación y rol activo en el módulo `usuarios` (ej: `Gestor Integratel`, `EECC`, `GETEC`).
-* **Validación:** El sistema debe verificar `roles` y `scopes` desde el token JWT.
+### `RN-GLO-002`: Prerrequisito de Autenticación y Rol Activo (RBAC / JWT)
+* **Descripción:** Toda operación transaccional (alta de obra, validación de cotización, terminación de liquidación, firma digital y carga masiva de OC) exige la validación previa del token de autenticación JWT y la posesión activa del rol y scope correspondiente según la matriz definida en [`01_glosario/dominios/usuarios.md`](../dominios/usuarios.md).
+* **Tipo / Severidad:** Seguridad / Autenticación y Autorización.
 
-### `RN-GLO-003`: Hitos Documentales Obligatorios
-* **Descripción:** Para avanzar a ejecución, el Itemplan debe contar con `Expediente de Diseño` completo. Para el cierre y certificación debe existir `Expediente de Término` con comprobantes y actas.
+### `RN-GLO-003`: Hitos Documentales y Expedientes Obligatorios
+* **Descripción:** Para avanzar de planificación a ejecución física, el Itemplan debe contar con el `Expediente de Diseño` aprobado (cuando aplique). Para el cierre contable y certificación financiera debe existir el `Expediente de Término` con As-Built, protocolos ATP y comprobantes de liquidación.
+* **Tipo / Severidad:** Calidad Documental / Bloqueante.
 
-### `RN-GLO-004`: Interacción Económica Asíncrona
-* **Descripción:** Todas las transacciones económicas que involucren GETEC / SAP deben realizarse asíncronamente mediante orquestación RPA y mensajería con confirmación de reconciliación (ej: petición -> respuesta confirmada por RPA/SAP).
-* **Tipo / Severidad:** Integración / Resiliencia.
+### `RN-GLO-004`: Interacción Económica Asíncrona (GETEC / SAP / RPA)
+* **Descripción:** Toda transacción de compromiso financiero, modificación de posiciones o registro de pago contable con SAP ERP debe realizarse de forma asíncrona mediante encolamiento de solicitudes en HubLean y reconciliación de respuestas masivas procesadas por GETEC o robots RPA.
+* **Tipo / Severidad:** Integración / Arquitectura Asíncrona.
+
+### `RN-GLO-005`: Circuito Universal Jerárquico de Firmas Digitales
+* **Descripción:** La suscripción del Acta de Certificación en todos los dominios de obra exige el estricto cumplimiento del orden secuencial de cuatro niveles de aprobación:
+  $$\text{Nivel 1: Jefe EECC} \longrightarrow \text{Nivel 2: Supervisor Integratel} \longrightarrow \text{Nivel 3: Jefe TDP} \longrightarrow \text{Nivel 4: Gerente TDP}$$
+  Ningún firmante superior puede suscribir si el nivel previo no ha emitido su firma electrónica.
+* **Tipo / Severidad:** Gobernanza de Aprobaciones / Bloqueante.
+
+### `RN-GLO-006`: Estándar de Archivos y Límites de Carga
+* **Descripción:** Todos los sustentos técnicos, licencias, planos, memorias descriptivas y evidencias de obra adjuntadas en formularios modales deben cumplir estrictamente con los formatos permitidos (`.pdf, .doc, .docx, .xls, .xlsx, .zip, .ppt, .pptx`) y no superar el tamaño máximo individual de **10 MB** (10,485,760 bytes).
+* **Tipo / Severidad:** Validación de Infraestructura / Almacenamiento.
+
+---
+
+## Reglas Específicas de Reportería y Dashboards (RN-REP)
+
+### `RN-REP-001`: Segregación de Vistas por Dominio
+* **Descripción:** El tablero de Situaciones / Control de Obra debe aislar e independizar totalmente la información agregada del dominio Fija respecto a la de +Despliegue mediante pestañas exclusivas, evitando la mezcla de tipologías de obra o presupuestos en los análisis macro.
+* **Tipo / Severidad:** Gobernanza de Datos / Segregación Funcional.
+
+### `RN-REP-002`: Consistencia e Integridad de Agregación
+* **Descripción:** Los montos (S/.) y conteo de obras mostrados en las celdas de la matriz resumen deben coincidir con exactitud matemática con la sumatoria de las filas del reporte detallado exportable en Excel bajo los mismos parámetros de filtrado.
+* **Tipo / Severidad:** Integridad de Datos / Validación de Reportería.
+
+### `RN-REP-003`: Seguridad y Restricción de Visibilidad por Perfil
+* **Descripción:** Los usuarios autenticados con rol de Empresa Colaboradora (`ROLE_EECC`) solo pueden visualizar y filtrar datos correspondientes a su razón social y contratos asignados. Los usuarios de Integratel y TDP poseen permisos para acceder a la vista consolidada multi-contrata.
+* **Tipo / Severidad:** Seguridad / Control de Acceso RBAC.
+
+### `RN-REP-004`: Optimización de Consultas Analíticas (Read-Models)
+* **Descripción:** La vista resumen del dashboard debe alimentarse exclusivamente a partir de modelos de lectura agregados y vistas materializadas (Read-Models en Aurora PostgreSQL) actualizados asíncronamente mediante eventos Kafka, prohibiendo consultas transaccionales pesadas que impacten las operaciones en curso.
+* **Tipo / Severidad:** Arquitectura / Rendimiento y Escalabilidad.
 

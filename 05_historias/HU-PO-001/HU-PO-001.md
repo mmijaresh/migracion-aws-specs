@@ -2,8 +2,8 @@
 id: HU-PO-101
 title: Crear Solicitud de Baja de Sitio con Reubicación en Sites Inventory
 epic: Sites Inventory / Plan de Obras
-bounded_context: baja_sitios_reubicacion
-domain: site
+bounded_context: sites_inventory
+domain: sites_inventory
 status: DoR_Ready
 priority: High
 technical_stack:
@@ -81,5 +81,5 @@ Scenario: Cancelación voluntaria en el modal de confirmación
 ## 5. Requisitos No Funcionales y Criterios DoR / DoD
 * **NFR SLA:** Tiempo de respuesta backend en resolución de sitio $< 300\text{ ms}$ en $p95$. Procesamiento multipart y subida a S3 $< 2\text{ s}$ para archivos de 10 MB.
 * **Cobertura TDD:** Cobertura de pruebas unitarias backend (JUnit 5 / Mockito) y frontend (Jasmine / Karma) $\ge 85\%$. Cero issues bloqueantes en SonarQube.
-* **DoR Checklist:** Reglas `RN-SIT` catalogadas en `01_glosario/dominios/site.md`, contratos API OpenAPI aprobados, esquema PostgreSQL con Flyway definido, alcance delimitado hasta la acción de guardado.
+* **DoR Checklist:** Reglas `RN-SIT` catalogadas en `01_glosario/dominios/sites_inventory.md`, contratos API OpenAPI aprobados, esquema PostgreSQL con Flyway definido, alcance delimitado hasta la acción de guardado.
 * **DoD Checklist:** Pruebas BDD automatizadas ejecutadas en verde, almacenamiento en S3 con cifrado SSE-S3 validado, evento CloudEvents publicado en Kafka MSK, PR aprobado por pares y desplegado en ambiente Staging.

@@ -51,29 +51,36 @@ flowchart LR
 ```text
 migracion-aws-specs/
 │
-├── 📁 01_glosario/                           # FASE 1: Gobernanza y Fuente de Verdad (RNs y MSGs por Dominio)
-│   ├── 📄 terminos-generales.md              # Siglas y Nomenclatura transversal (AWS, BSS, JWT, MSK)
-│   └── 📁 dominios/                          # Catálogos oficiales por Dominio de Negocio
-│       └── 📄 site.md                        # Dominio Site (Reglas RN-SIT-XXX y Mensajes MSG-XXX)
+├── 📁 01_glosario/                           # FASE 1: Gobernanza y SSOT (Términos y Reglas por Dominio)
+│   ├── 📄 terminos-compartidos.md            # Conceptos cross-domain (Itemplan, Baremo, Jerarquía)
+│   ├── 📄 terminos-generales.md              # Siglas y Nomenclatura transversal (AWS, SAP, JWT)
+│   ├── 📁 dominios/                          # Glosarios por Bounded Context (fija, mas_despliegue, site, etc.)
+│   └── 📁 reglas_negocio/                    # Catálogo Oficial de Reglas de Negocio (RN)
 │
-├── 📁 02_contexto/                           # FASE 2: Lineamientos y Arquitectura Cloud AWS Target
+├── 📁 02_contexto/                           # FASE 2: Arquitectura Cloud Target, Flujos y Lineamientos
 │   ├── 📄 stack-tecnologico.md               # Matriz oficial de tecnologías (Java 21, Spring Boot 3, Aurora, MSK)
 │   ├── 📄 target-springboot-aws-to-be.md     # Convenciones del arquetipo de microservicios
-│   └── 📁 lineamientos_coe/                  # Lineamientos CoE (seguridad, observabilidad, finops, devops, APIs)
+│   ├── 📄 matriz_procesos_operaciones.csv    # Matriz operacional de 144 procesos y subtareas
+│   ├── 📁 flujos/                            # Flujos de Procesos Digitalizados (17 diagramas nativos)
+│   │   ├── 📁 fija/                          # 10 flujos (PE, PI, Rutas, Sisegos, Emergencias, etc.)
+│   │   ├── 📁 mas_despliegue/                # Flujos de Obras y Procesos +Despliegue
+│   │   └── 📁 sites_inventory/               # Flujos Desmontaje NR, Reubicación R y B&S
+│   └── 📁 lineamientos_coe/                  # 12 lineamientos CoE (seguridad, APIs, finops, observabilidad)
 │
 ├── 📁 03_plantillas/                         # FASE 3: Contratos y Estándares de Salida
-│   ├── 📄 plantilla-unificada-docs-as-code.md # Estándar unificado de 5 Secciones con YAML (Aprobación Raúl/Carlos)
+│   ├── 📄 plantilla-unificada-docs-as-code.md # Estándar unificado de 5 Secciones con YAML
 │   ├── 📄 template-input-brief-avanzado.md   # Formato de levantamiento para analistas funcionales
-│   └── 📄 plantilla-entregable-10-secciones.md # Estándar detallado funcional/técnico
+│   ├── 📄 plantilla-visor-funcional.html     # Plantilla visor interactivo HTML funcional
+│   └── 📄 plantilla-visor-tecnico.html       # Plantilla visor interactivo HTML técnico
 │
 ├── 📁 04_borradores/                         # FASE 4: Ingesta de Requerimientos Funcionales (Inputs)
-│   └── 📁 HU-PO-001/                         # Buzón aislado por historia
+│   └── 📁 HU-PO-001/                         # Buzón aislado por historia (Input + Assets)
 │       ├── 📄 HU-PO-001-input.md             # Borrador del requerimiento funcional
 │       └── 📁 assets/                        # Evidencias visuales del caso
 │
 ├── 📁 05_historias/                          # FASE 5: Entregables Oficiales Generados (Outputs)
 │   └── 📁 HU-PO-001/
-│       ├── 📄 HU-PO-001.md                   # Entregable Unificado (5 Secciones + YAML para Raúl)
+│       ├── 📄 HU-PO-001.md                   # Entregable Unificado (5 Secciones + YAML)
 │       ├── 📄 HU-PO-001-funcional.md         # Especificación Funcional detallada (PO y QA)
 │       ├── 🌐 HU-PO-001-funcional.html       # Visor HTML Funcional interactivo
 │       ├── 📄 HU-PO-001-tecnica.md           # Especificación Técnica detallada (Spring Boot 3)
@@ -82,13 +89,14 @@ migracion-aws-specs/
 │
 ├── 📁 06_docs/                               # FASE 6: Documentación del Framework y Reportes Gerenciales
 │   ├── 📄 ARQUITECTURA_SISTEMA_HISTORIAS_USUARIO.md # Arquitectura del Framework
+│   ├── 📄 AUDITORIA_CONSOLIDACION_INSUMOS.md # Informe de auditoría 1 a 1 de insumos
 │   └── 🌐 presentacion-gerencial-framework-hu-lean.html # Dashboard Ejecutivo interactivo
 │
 ├── 📁 .gemini/skills/                        # Motor de Inferencia Portable para Antigravity
 │   └── 📁 generar-historia-usuario/
 │       └── 📄 SKILL.md                       # Instrucciones operativas del agente
 │
-├── 📄 AGENTS.md                              # System Prompt y reglas del orquestador IA (Estándar Carlos Alvarado)
+├── 📄 AGENTS.md                              # System Prompt y reglas del orquestador IA
 └── 📄 README.md                              # Guía principal del framework
 ```
 
