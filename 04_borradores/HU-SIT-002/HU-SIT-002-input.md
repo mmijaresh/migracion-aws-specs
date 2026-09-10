@@ -42,7 +42,7 @@ priority: Medium
   *(⚠️ El analista funcional debe confirmar si otros perfiles como Gestor de Energía, Gestor Legal, Gestor de Contratos o Contratistas externos tienen habilitado el acceso a esta ficha según la matriz de permisos de `RN-SIT-005`).*
 - **Acción / Necesidad (Quiero):** Acceder a la información detallada de un sitio específico a partir de la grilla de Códigos Únicos mediante la opción "Ver Detalle", navegando de forma reactiva entre sus pestañas de Información Básica, Torre, Propietario / Infraestructura y Actividades.  
   *(✅ Definido a partir del flujo de operación verificado).*
-- **Valor / Beneficio (Para):** Consultar, auditar y validar los atributos técnicos maestros, datos del soporte estructural e historial de intervenciones del sitio (ej: código `AR00863`) en modo solo lectura, garantizando la integridad de los datos sin riesgo de alteración accidental antes de emitir órdenes de trabajo o aprobaciones de mantenimiento.  
+- **Valor / Beneficio (Para):** Consultar, auditar y validar los atributos técnicos maestros, datos del soporte estructural e historial de intervenciones del sitio (ej: código `TU00112`) en modo solo lectura, garantizando la integridad de los datos sin riesgo de alteración accidental antes de emitir órdenes de trabajo o aprobaciones de mantenimiento.  
   *(✅ Valor operativo y de control de riesgo confirmado).*
 
 ---
@@ -55,16 +55,16 @@ priority: Medium
 - **Paso previo en la operación (Ruta de Acceso) (✅ Entregado):**  
   1. El usuario autenticado accede al módulo de Códigos Únicos (`https://siteinventory.plandeobras.com/uniquecodes/#!`).
   2. Visualiza la grilla general de sitios (con paginación y filtros operativos).
-  3. Identifica el registro objetivo (en la evidencia de sesión: fila 8 correspondiente al sitio `AR00863`).
+  3. Identifica el registro objetivo (en la evidencia de sesión: fila 8 correspondiente al sitio `TU00112`).
   4. Despliega el menú contextual de acciones por fila (icono kebab / tres puntos verticales `⋮`).
-  5. Selecciona la opción **"Ver Detalle"**, la cual ejecuta la redirección hacia la ficha técnica en la ruta `/uniquecodes/{codigo_unico}` (ej: `/uniquecodes/AR00863`).
+  5. Selecciona la opción **"Ver Detalle"**, la cual ejecuta la redirección hacia la ficha técnica en la ruta `/uniquecodes/{codigo_unico}` (ej: `/uniquecodes/TU00112`).
 
 - **Paso posterior en la operación (⚠️ FALTA AGREGAR / POR DEFINIR):**  
   - Tras auditar los bloques de información básica, características de la torre, datos de infraestructura/propietario y bitácora de actividades, el operador puede retornar a la grilla general mediante la barra de navegación/breadcrumb, o bien continuar hacia otros módulos de Sites Inventory (ej: Búsqueda y Saneamiento, Mantenimiento, Cell Inventory, Descomisión / Baja de Sitios o vinculación a una obra en Gestión de Obras).  
   - ⚠️ *El funcional debe definir si la ficha contará con accesos directos ("deep linking") para iniciar trámites derivados sobre el sitio consultado (ej: botón "Solicitar Mantenimiento" o "Iniciar Baja") o si se mantendrá como visor puro de consulta.*
 
 - **Premisa de Estado Operativo y Modo de Visualización (✅ Entregado):**  
-  - El sitio debe encontrarse previamente registrado en el inventario con un Código Único válido (ej: `AR00863`).
+  - El sitio debe encontrarse previamente registrado en el inventario con un Código Único válido (ej: `TU00112`).
   - La visualización de la ficha técnica en esta historia es estrictamente de **solo lectura (consulta)** para este perfil, no admitiendo edición de campos ni reasignación de códigos dentro de esta pantalla.
 
 ---
@@ -97,9 +97,9 @@ La vista de detalle organiza la información en cuatro pestañas horizontales de
 
 #### A. Pestaña 'Información Básica' (Fieldsets de Datos Maestros)
 
-| Campo / Control | Tipo de Control | Modo | Valor de Referencia (AR00863) | ⚠️ Estado / Qué falta definir |
+| Campo / Control | Tipo de Control | Modo | Valor de Referencia (TU00112) | ⚠️ Estado / Qué falta definir |
 | :--- | :--- | :---: | :--- | :--- |
-| **Código Único** | Texto / Badge identificador | Solo lectura | `AR00863` | ✅ Confirmado en grabación. |
+| **Código Único** | Texto / Badge identificador | Solo lectura | `TU00112` | ✅ Confirmado en grabación. |
 | **Nombre Estación** | Campo de texto | Solo lectura | `OCONA_REEM` | ✅ Confirmado en grabación. |
 | **Estado Global** | Badge semántico | Solo lectura | `ACTIVO` | ✅ Confirmado en grabación. |
 | **Operatividad Global** | Badge semántico | Solo lectura | `OPERATIVO` | ✅ Confirmado en grabación. |
@@ -212,19 +212,19 @@ La vista de detalle organiza la información en cuatro pestañas horizontales de
 * **Archivo local:** [`assets/HU-SIT-002-ref01-grilla-accion-ver-detalle.png`](assets/HU-SIT-002-ref01-grilla-accion-ver-detalle.png)  
 * **Tipo de Referencia:** `[Sistema Actual - As-Is]`  
 * **Descripción Funcional (✅ Verificado en evidencia técnica):**  
-  Muestra la grilla general de Códigos Únicos en `/uniquecodes/#!`. En la fila 8 (sitio `AR00863`), se observa el menú contextual desplegado con la opción activa "Ver Detalle", que constituye el punto de entrada a este requerimiento.
+  Muestra la grilla general de Códigos Únicos en `/uniquecodes/#!`. En la fila 1 (sitio `TU00112`), se observa el menú contextual desplegado con la opción activa "Ver Detalle", que constituye el punto de entrada a este requerimiento.
 
 ### Referencia Visual 02: Vista de Información Básica (Fieldsets 1, 2, 3 y 4)
 * **Archivo local:** [`assets/HU-SIT-002-ref02-detalle-informacion-basica.png`](assets/HU-SIT-002-ref02-detalle-informacion-basica.png)  
 * **Tipo de Referencia:** `[Sistema Actual - As-Is]`  
 * **Descripción Funcional (✅ Verificado en evidencia técnica):**  
-  Vista principal de la ficha técnica en `/uniquecodes/AR00863` con la pestaña "Información Básica" activa por defecto, conteniendo los fieldsets de datos generales, ubicación departamental/provincial/distrital, coordenadas geográficas y fechas operativas en modo solo lectura.
+  Vista principal del sitio en `/uniquecodes/TU00112` con la pestaña "Resumen" activa por defecto, conteniendo campos como ubicación departamental/provincial/distrital, coordenadas geográficas y fechas operativas en modo solo lectura.
 
 ### Referencia Visual 03: Vista de Pestaña "Torre"
 * **Archivo local:** [`assets/HU-SIT-002-ref03-detalle-tab-torre.png`](assets/HU-SIT-002-ref03-detalle-tab-torre.png)  
 * **Tipo de Referencia:** `[Sistema Actual - As-Is]`  
 * **Descripción Funcional (✅ Verificado en evidencia técnica):**  
-  Pestaña "Torre" desplegada, mostrando los campos de tipo de estructura, altura en metros, titularidad Integratel/tercero y responsables de instalación y mantenimiento estructural.
+  Pestaña "Torre" desplegada, mostrando los campos como ubicacion de torre, altura de torre, tipo mimetizado, mimetizado.
 
 ### Referencia Visual 04: Vista de Pestaña "Propietario" / Infraestructura
 * **Archivo local:** [`assets/HU-SIT-002-ref04-detalle-tab-propietario.png`](assets/HU-SIT-002-ref04-detalle-tab-propietario.png)  
@@ -236,7 +236,7 @@ La vista de detalle organiza la información en cuatro pestañas horizontales de
 * **Archivo local:** [`assets/HU-SIT-002-ref05-detalle-tab-actividades.png`](assets/HU-SIT-002-ref05-detalle-tab-actividades.png)  
 * **Tipo de Referencia:** `[Sistema Actual - As-Is]`  
 * **Descripción Funcional (✅ Verificado en evidencia técnica):**  
-  Pestaña "Actividades" presentando la tabla cronológica de eventos, órdenes de trabajo y solicitudes de saneamiento asociadas al código `AR00863`.
+  Pestaña "Actividades" presentando la tabla cronológica de eventos, órdenes de trabajo y solicitudes de saneamiento asociadas al código `TU00112`.
 
 ### Referencia Técnica Primaria:
 * **Grabación Chrome DevTools:** `ver_detalle_sitio_informacion_basica.json`  
@@ -246,11 +246,11 @@ La vista de detalle organiza la información en cuatro pestañas horizontales de
 
 ## 7. Referencias Documentales y Trazabilidad
 
-- **URL Sistema Actual (Ficha de Detalle):** `https://siteinventory.plandeobras.com/uniquecodes/AR00863`  
+- **URL Sistema Actual (Ficha de Detalle):** `https://siteinventory.plandeobras.com/uniquecodes/TU00112`  
 - **URL Origen (Grilla General):** `https://siteinventory.plandeobras.com/uniquecodes/#!`  
 - **Grabación Técnica Asociada:** `ver_detalle_sitio_informacion_basica.json` (Chrome DevTools Recording)  
 - **Módulo Legacy:** Sites Inventory / GESOSIS — Unique Codes  
-- **Código de Sitio Utilizado en Prueba:** `AR00863` (Fila 8 de grilla general)  
+- **Código de Sitio Utilizado en Prueba:** `TU00112` (Fila 8 de grilla general)  
 - **Jira / Ticket Origen:** `⚠️ REQ-SIT-002 / JIRA-PENDIENTE` *(Por precisar por el Product Owner)*  
 - **Figma / UX To-Be:** `⚠️ Pendiente de entrega por equipo de UX`  
-- **Trazabilidad Funcional:** Vinculado a Épica `Sites Inventory`, dependiente de la grilla de consulta base `HU-SIT-001`.
+- **Trazabilidad Funcional:** Vinculado al dominio `sites_inventory`, dependiente de la grilla de consulta base `HU-SIT-001`.

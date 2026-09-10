@@ -1,0 +1,327 @@
+---
+id: HU-SIT-003
+title: Creación manual de Código Único de Sitio desde Formulario
+epic: Sites Inventory
+domain: sites_inventory
+bounded_context: sites_inventory
+shared_dependencies:
+  - usuarios
+prerequisites:
+  - HU-SIT-001
+applicable_business_rules:
+  - RN-SIT-001
+  - RN-SIT-002
+  - RN-SIT-006
+  - RN-SIT-012
+  - RN-SIT-013
+  - RN-SIT-014
+  - RN-SIT-015
+  - RN-SIT-016
+  - RN-SIT-017
+  - RN-SIT-018
+status: Draft
+priority: High
+---
+
+# [INPUT BRIEF AVANZADO] Ficha de Levantamiento para Migración de Sistemas
+
+> **Estado del Documento:** Borrador Funcional Traspasado y Auditado  
+> **Dominio Piloto:** `Sites Inventory` (Sites Inventory / Plan de Obras)  
+> **Fecha de Traspaso:** 2026-09-10  
+> **Leyenda de Auditoría:**  
+> - ✅ **[Dato Entregado]:** Información confirmada en la sesión técnica de grabación o especificada en los requerimientos.  
+> - ⚠️ **[FALTA AGREGAR / POR DEFINIR]:** Información omitida, supuestos operativos o inconsistencias que el analista funcional debe precisar.
+
+---
+
+## 1. Identificación del Requerimiento
+
+- **Código / ID de Historia:** `HU-SIT-003`  
+  *(✅ Asignado correlativo consecutivo libre en el dominio `sites_inventory` tras `HU-SIT-001` y `HU-SIT-002`).*
+- **Título de la Historia:** Creación manual de Código Único de Sitio desde Formulario  
+  *(✅ Título descriptivo formal validado contra el alcance técnico de la sesión de grabación).*
+- **Sistema Origen (Legacy):** Sites Inventory / Hublean (URL: `https://siteinventorydev.plandeobras.com/uniquecodes`).  
+  *(✅ Identificado en el flujo operativo y en la traza técnica de navegación).*
+- **Módulo Funcional:** Códigos Únicos (`Sites Inventory / Códigos Únicos`).  
+  *(✅ Módulo verificado en navegación).*
+- **Rol de Usuario (Como):** Usuario del sistema con rol operativo/gestor (ej: Gestor de Operaciones, Gestor de Implementación) que posea el permiso explícito `"crear codigo unico"`.  
+  *(⚠️ El analista funcional debe confirmar la matriz RBAC exhaustiva de perfiles habilitados con este permiso en el módulo de usuarios).*
+- **Acción / Necesidad (Quiero):** Registrar manualmente un nuevo Código Único de Sitio a través de un formulario modal estructurado en tres pestañas (`Resumen`, `Torre` y `Propietario`), completando sus atributos mandatorios.  
+  *(✅ Definido a partir del flujo de operación verificado).*
+- **Valor / Beneficio (Para):** Incorporar de forma inmediata un nuevo sitio al inventario oficial de infraestructura, asignándole ubicación geográfica validada, características físicas de la torre y condiciones contractuales/propietarias para su posterior uso en despliegues y obras.  
+  *(✅ Valor operativo y de negocio confirmado).*
+
+---
+
+## 2. Contexto Operativo y Flujo del Proceso
+
+- **Contexto actual del negocio (✅ Entregado):**  
+  Sites Inventory requiere registrar sitios tanto por flujo automatizado (derivado del proceso de Búsqueda y Saneamiento - B&S) como de manera manual y directa por parte de gestores autorizados para sitios existentes, regularizaciones o nuevas estaciones que no provienen de un flujo previo de B&S. La creación manual permite incorporar estaciones de forma inmediata al inventario con validación de datos maestros.
+
+- **Control de acceso / Precondición de seguridad (✅ Entregado):**  
+  El botón "NUEVO" en la barra de acciones superior de la grilla de Códigos Únicos solo se renderiza y activa si el rol del usuario cuenta con el permiso explícito `crear codigo unico` (ver regla `RN-SIT-012`). Si el usuario carece de dicho permiso, el botón no está disponible en la interfaz.
+
+- **Paso previo en la operación (Ruta de Acceso) (✅ Entregado):**  
+  1. El usuario inicia sesión en la plataforma con credenciales vigentes.
+  2. Ingresa al módulo **"Sites Inventory"**.
+  3. Selecciona el menú de **"Códigos Únicos"** (por defecto es la pantalla inicial).
+  4. Hace clic en el botón primario **"NUEVO"** ubicado en la barra de herramientas superior de la grilla.
+  5. El sistema abre la ventana modal interactiva con el formulario de tres pestañas (`Resumen`, `Torre`, `Propietario`), posicionándose inicialmente en la pestaña `Resumen`.
+
+- **Paso posterior en la operación (✅ Entregado / ⚠️ Por definir):**  
+  - Al completar los datos en las tres pestañas y presionar **"GUARDAR"**, el sistema ejecuta la validación transversal de obligatoriedad y formato. Si no hay errores, persiste el registro, cierra la ventana modal y actualiza la grilla principal mostrando el nuevo Código Único en la primera fila (ej: `CIUDAD_BLANCA_1`), disponible para consultas, filtros y operaciones de obras o mantenimiento.
+  - ⚠️ *El analista funcional debe definir si tras el guardado exitoso la interfaz permanece en la grilla con mensaje toast o si ofrece una opción de redirección directa a la ficha técnica de detalle del sitio recién creado (`/uniquecodes/{codigo_unico}`).*
+
+- **Premisa operativa y de validación (✅ Entregado):**  
+  Todas las validaciones de obligatoriedad se ejecutan de manera transversal en las tres pestañas al presionar el botón "GUARDAR" (ver regla `RN-SIT-018`). No se permite el guardado si existen campos mandatorios vacíos o con formato inválido en cualquiera de las pestañas; en tal caso, se bloquea la persistencia, se emite el mensaje `MSG-SIT-ERR-005` y se destacan en color rojo los controles infractores en cada pestaña respectiva.
+
+---
+
+## 3. Comportamiento de Pantalla y Matriz de Campos
+
+### 3.1 Pantalla de Origen (Grilla Sites Inventory - Barra de Acciones)
+
+| Control en Pantalla | Tipo de Control | ¿Obligatorio? | Comportamiento en el Flujo | ⚠️ Estado / Qué falta definir |
+| :--- | :--- | :---: | :--- | :--- |
+| **Botón "NUEVO"** | Botón de Acción Primario | **Sí** | Se renderiza únicamente si el usuario posee el permiso `crear codigo unico`. Al hacer clic, abre el modal de registro. | ✅ [Dato Entregado] |
+| **Grilla de Sitios** | Tabla de datos paginada | No | Al cerrarse el modal con guardado exitoso, la grilla se refresca automáticamente insertando el nuevo registro al inicio. | ✅ [Dato Entregado] |
+
+---
+
+### 3.2 Modal de Creación - Estructura de Pestañas
+
+El formulario modal se organiza en tres pestañas horizontales de navegación secuencial o libre:
+1. **Pestaña 1 - Resumen:** Agrupa la situación global del sitio, tráfico móvil, datos de la estación general, estación móvil y ubicación geográfica/territorial.
+2. **Pestaña 2 - Torre:** Contiene atributos estructurales, alturas vertical/edificación y tipología de mimetizado.
+3. **Pestaña 3 - Propietario:** Registra los términos contractuales y la matriz de adquisición/titularidad desglosada en cinco componentes.
+
+---
+
+### 3.3 Matriz de Campos - PESTAÑA 1: RESUMEN
+
+#### A. Sección: Situación Sitio
+
+| Campo en Pantalla | Tipo de Control | ¿Obligatorio? | Comportamiento en el Borrador | ⚠️ Estado / Qué falta definir |
+| :--- | :--- | :---: | :--- | :--- |
+| **Estado Global** | Switch Toggle con indicador circular | No | No disponible para edición en creación; se inicializa por defecto en `Inactivo` (indicador circular rojo). Solo editable en modificación posterior. | ✅ [Dato Entregado] |
+| **Operatividad Global** | Switch Toggle | No | No disponible para edición en creación; se inicializa por defecto en `Inoperativo`. Solo editable en modificación posterior. | ✅ [Dato Entregado] |
+
+#### B. Sección: Tráfico Móvil
+
+| Campo en Pantalla | Tipo de Control | ¿Obligatorio? | Comportamiento en el Borrador | ⚠️ Estado / Qué falta definir |
+| :--- | :--- | :---: | :--- | :--- |
+| **Indicador de Tráfico** | Componente visual / Badge | No | Muestra estado visual de presencia de tráfico en el sitio. Informativo. | ✅ [Dato Entregado] |
+
+#### C. Sección: Estación General
+
+| Campo en Pantalla | Tipo de Control | ¿Obligatorio? | Comportamiento en el Borrador | ⚠️ Estado / Qué falta definir |
+| :--- | :--- | :---: | :--- | :--- |
+| **Código único similar** | Switch Toggle | No | Estado inicial: `Inactivo`. Permite referenciar si el sitio replica a otro existente. | ✅ [Dato Entregado] |
+| **Reubicación** | Switch Toggle | No | Estado inicial: `Inactivo`. Indica si la estación proviene de un proceso de reubicación física. | ✅ [Dato Entregado] |
+| **Ran sharing** | Switch Toggle | No | Estado inicial: `Inactivo`. Marca si el sitio comparte equipamiento de radio con otro operador. | ✅ [Dato Entregado] |
+| **Nombre de Estación** | Input Texto (Mayúsculas obligatorias) | **Sí** | Permite digitación directa (ej: `CIUDAD_BLANCA_1`). Cuenta con botón interactivo **"GENERAR NOMBRES"** para sugerir nomenclatura estándar corporativa. | ✅ [Dato Entregado] |
+| **Tipo de estación** | Dropdown Selector | **Sí** | Catálogo oficial de 9 valores: `EBC`, `HBTS`, `CATV`, `CAV`, `ERMO`, `URA`, `LOCA`, `PASIVO`, `RFO`. | ✅ [Dato Entregado] |
+| **Código del MTC** | Input Texto | No | Identificador alfanumérico regulatorio ante el Ministerio de Transportes y Comunicaciones. | ✅ [Dato Entregado] |
+| **Medio Tx** | Dropdown Selector | **Sí** | Catálogo oficial de 4 valores: `FIBRA ÓPTICA`, `SATELITAL`, `MICROONDAS`, `SIN PLAN`. | ✅ [Dato Entregado] |
+| **Fecha de Baja de Sitio** | Datepicker (`DD/MM/YYYY`) | No | Fecha estimada o programada de cese operativo. Deshabilitado o vacío en alta inicial. | ✅ [Dato Entregado] |
+| **Tipo de Adquisición** | Dropdown Selector | **Sí** | Catálogo de 5 opciones: `Propio`, `Torrero`, `OIMR`, `Tercero`, `Operador`. | ✅ [Dato Entregado] |
+| **Propietario Servicio** | Dropdown Selector | **Sí** | Catálogo oficial de razones sociales corporativas (ej: `INTEGRATEL PERU S.A.A.`, `TDP`, etc.). | ✅ [Dato Entregado] |
+
+#### D. Sección: Estación Móvil
+
+| Campo en Pantalla | Tipo de Control | ¿Obligatorio? | Comportamiento en el Borrador | ⚠️ Estado / Qué falta definir |
+| :--- | :--- | :---: | :--- | :--- |
+| **Estado de Requerimiento de Alta** | Dropdown Selector | **Sí** | Catálogo de 8 valores: `Por asignar`, `Asignado`, `En Proceso B&S`, `Finalizado B&S`, `En Proceso de Implementacion`, `Finalizado Implementacion`, `Trunco en B&S`, `Trunco en Implementacion`. | ✅ [Dato Entregado] |
+| **Última Fecha de Tráfico registrado** | Datepicker (`DD/MM/YYYY`) | No | Fecha del último reporte de tráfico cursado en la estación. Opcional en creación. | ✅ [Dato Entregado] |
+| **Fecha Inicial de Puesta en Servicio (P.E.S.)** | Datepicker (`DD/MM/YYYY`) | No | Fecha formal de inicio de operaciones del sitio. Opcional en creación. | ✅ [Dato Entregado] |
+| **Fecha Trunco** | Datepicker (`DD/MM/YYYY`) | No | Registra la fecha en caso de interrupción/desistimiento del requerimiento. Opcional. | ✅ [Dato Entregado] |
+
+#### E. Sección: Ubicación
+
+| Campo en Pantalla | Tipo de Control | ¿Obligatorio? | Comportamiento en el Borrador | ⚠️ Estado / Qué falta definir |
+| :--- | :--- | :---: | :--- | :--- |
+| **Dirección (*)** | Input Texto | **Sí** | Dirección física completa del predio o estación. | ✅ [Dato Entregado] |
+| **Latitud (*)** | Input Texto Numérico Decimal | **Sí** | Coordenada geográfica decimal con separador punto (ej: `-13.123456`). No admite comas (ver `RN-SIT-013`). | ✅ [Dato Entregado] |
+| **Longitud (*)** | Input Texto Numérico Decimal | **Sí** | Coordenada geográfica decimal con separador punto (ej: `-8.12345645`). No admite comas (ver `RN-SIT-013`). | ✅ [Dato Entregado] |
+| **Departamento (*)** | Dropdown Selector | **Sí** | Catálogo nacional oficial de 25 departamentos. Dispara cascada a Provincia. | ✅ [Dato Entregado] |
+| **Provincia (**)** | Dropdown Selector en cascada | **Sí** | Catálogo dependiente del departamento (196 provincias a nivel nacional). | ✅ [Dato Entregado] |
+| **Distrito (**)** | Dropdown Selector en cascada | **Sí** | Catálogo dependiente de la provincia (1,874 distritos a nivel nacional). | ✅ [Dato Entregado] |
+| **Centro Poblado (**)** | Dropdown Selector con Búsqueda integrada | **Sí** | Búsqueda y selección dependiente del distrito (maestro relacional externo de alta volumetría). | ✅ [Dato Entregado] |
+| **Código Ubigeo (**)** | Input Texto (Solo lectura) | No | Autocalculado por el sistema con código oficial INEI de 10 dígitos (ej: `2403010001`) al seleccionar Centro Poblado. | ✅ [Dato Entregado] |
+| **Tipo de zona (**)** | Input Texto (Solo lectura) | No | Autocalculado según el Ubigeo resuelto (`URBANA` / `RURAL`). Bloqueado para edición manual. | ✅ [Dato Entregado] |
+| **M.S.N.M (*)** | Input Numérico Entero | **Sí** | Metros sobre el nivel del mar donde se emplaza el sitio (ej: `10`, `3850`). | ✅ [Dato Entregado] |
+| **¿Alrededor centro penitenciario?** | Switch Toggle | No | Flag informativo con tooltip explicativo sobre potencial inhibición/bloqueo legal de señal. | ✅ [Dato Entregado] |
+
+---
+
+### 3.4 Matriz de Campos - PESTAÑA 2: TORRE
+
+#### Sección: Torre
+
+| Campo en Pantalla | Tipo de Control | ¿Obligatorio? | Comportamiento en el Borrador | ⚠️ Estado / Qué falta definir |
+| :--- | :--- | :---: | :--- | :--- |
+| **Ubicación de torre (*)** | Dropdown Selector | **Sí** | Catálogo de 2 opciones: `INDOOR`, `OUTDOOR`. | ✅ [Dato Entregado] |
+| **Clasificación de torre (**)** | Dropdown Selector | **Sí** | Catálogo de 3 opciones: `GREENFIELD`, `ROOFTOP`, `MOVIL`. | ✅ [Dato Entregado] |
+| **Tipo de torre (**)** | Dropdown Selector | **Sí** | Catálogo oficial de 10 opciones: `Autosoportada`, `Mastil`, `Arriostrada`, `Poste`, `Monopolo`, `Ventada`, `Biposte`, `Fast Site`, `Monoposte`, `Templeteada (riendada)`. | ✅ [Dato Entregado] |
+| **Altura de torre (m) (*)** | Input Numérico Decimal | **Sí** | Altura estructural vertical de la torre expresada en metros (ej: `30.00`). | ✅ [Dato Entregado] |
+| **Altura de edificio (m) (*)** | Input Numérico Decimal | **Sí** | Altura de la edificación o inmueble base. Mandatorio en clasificación `ROOFTOP` (ej: `12.00`). Si es `GREENFIELD`, colocar `0.00`. | ✅ [Dato Entregado] |
+| **Mimetizado tipo (*)** | Dropdown Selector | **Sí** | Catálogo de 5 opciones maestras: `NO REQUIERE`, `2 A 5 METROS`, `5 A 10 METROS`, `MAS DE 10 METROS`, `PROVEEDOR DE INFRAESTRUCTURA PASIVA`. | ✅ [Dato Entregado] |
+| **Mimetizado (*)** | Dropdown Selector en cascada | **Sí** | Depende estrictamente de `Mimetizado tipo` (ver `RN-SIT-016`):<br>- Si `NO REQUIERE` -> Fijo en `NO APLICA`.<br>- Si `2 A 5 METROS` -> *Antenas dentro de cercos perimétricos, integradas en fachadas, dentro de paneles de lamas, dentro de estructuras prismáticas*.<br>- Si `5 A 10 METROS` -> *Antenas mimetizadas con radomos, tanque de agua, fachada, mástiles tubulares y antenas trisector*.<br>- Si `MAS DE 10 METROS` -> *Mimetizaciones naturales, uso de postes y antenas trisector*.<br>- Si `PROVEEDOR DE INFRAESTRUCTURA PASIVA` -> *Tipo iglesia, panel publicitario, tanque elevado, monopolos, tri-tower*. | ✅ [Dato Entregado] |
+
+---
+
+### 3.5 Matriz de Campos - PESTAÑA 3: PROPIETARIO
+
+#### A. Sección: Términos Contractuales
+
+| Campo en Pantalla | Tipo de Control | ¿Obligatorio? | Comportamiento en el Borrador | ⚠️ Estado / Qué falta definir |
+| :--- | :--- | :---: | :--- | :--- |
+| **Tipo de instalación** | Checkboxes múltiples | No | Opciones seleccionables:<br>- `[ ] Instalación en Vía Pública`<br>- `[ ] Instalación Equipos por Torrero` | ✅ [Dato Entregado] |
+| **Tipo de Gerencia** | Dropdown Selector | **Sí** | Catálogo oficial de 2 opciones: `B2B`, `B2C`. | ✅ [Dato Entregado] |
+
+#### B. Sección: Propietario (Matriz por Componente)
+
+##### 1. Componente: Infraestructura
+| Campo en Pantalla | Tipo de Control | ¿Obligatorio? | Comportamiento en el Borrador | ⚠️ Estado / Qué falta definir |
+| :--- | :--- | :---: | :--- | :--- |
+| **Indicativo Renta** | Dropdown Selector | **Sí** | Opciones: `Con renta`, `Sin renta`. | ✅ [Dato Entregado] |
+| **Tipo de Adquisición** | Dropdown Selector | **Sí** | Opciones: `Propio`, `Torrero`, `OIMR`, `Tercero`, `Operador`. | ✅ [Dato Entregado] |
+| **Clasificación tercero** | Dropdown Selector Condicional | Condicional | Se habilita y es obligatorio únicamente si `Tipo de Adquisición = Tercero` (ver `RN-SIT-017`). Opciones: `Persona Natural`, `Persona Jurídica`, `Organismo Gubernamental`, `Sector Defensa`, `Comunidad`. En otro caso permanece deshabilitado/oculto. | ✅ [Dato Entregado] |
+| **Razón Social de la Empresa** | Dropdown Selector | **Sí** | Catálogo oficial de 30 empresas de telecomunicaciones / torreros homologados. | ✅ [Dato Entregado] |
+
+##### 2. Componente: Piso
+| Campo en Pantalla | Tipo de Control | ¿Obligatorio? | Comportamiento en el Borrador | ⚠️ Estado / Qué falta definir |
+| :--- | :--- | :---: | :--- | :--- |
+| **Indicativo Renta** | Dropdown Selector | **Sí** | Opciones: `Con renta`, `Sin renta`. | ✅ [Dato Entregado] |
+| **Tipo de Adquisición** | Dropdown Selector | **Sí** | Opciones: `Propio`, `Torrero`, `OIMR`, `Tercero`, `Operador`. | ✅ [Dato Entregado] |
+| **Clasificación tercero** | Dropdown Selector Condicional | Condicional | Se activa únicamente si `Tipo de Adquisición = Tercero`. Opciones: `Persona Natural`, `Persona Jurídica`, `Organismo Gubernamental`, `Sector Defensa`, `Comunidad`. | ✅ [Dato Entregado] |
+| **Razón Social de la Empresa** | Dropdown Selector | **Sí** | Catálogo oficial de empresas y entidades prediales. | ✅ [Dato Entregado] |
+| **Subarrendamiento** | Switch Toggle | No | Flag booleano que indica si el piso es objeto de contrato de subarriendo. | ✅ [Dato Entregado] |
+
+##### 3. Componente: Servidumbre de Paso
+| Campo en Pantalla | Tipo de Control | ¿Obligatorio? | Comportamiento en el Borrador | ⚠️ Estado / Qué falta definir |
+| :--- | :--- | :---: | :--- | :--- |
+| **Tipo de Adquisición** | Dropdown Selector | No | Opciones: `Propio`, `Torrero`, `OIMR`, `Tercero`, `Operador`. | ✅ [Dato Entregado] |
+| **Clasificación tercero** | Dropdown Selector Condicional | Condicional | Se activa únicamente si `Tipo de Adquisición = Tercero`. Opciones idénticas a componentes previos. | ✅ [Dato Entregado] |
+
+##### 4. Componente: Suministro Eléctrico
+| Campo en Pantalla | Tipo de Control | ¿Obligatorio? | Comportamiento en el Borrador | ⚠️ Estado / Qué falta definir |
+| :--- | :--- | :---: | :--- | :--- |
+| **Tipo de Adquisición** | Dropdown Selector | No | Opciones: `Propio`, `Torrero`, `OIMR`, `Tercero`, `Operador`. | ✅ [Dato Entregado] |
+| **Razón Social de la Empresa** | Dropdown Selector | No | Catálogo de empresas asociadas al suministro. | ✅ [Dato Entregado] |
+| **Empresa suministro eléctrico** | Dropdown Selector | No | Catálogo oficial de 25 concesionarias eléctricas: `Consorcio Villacurí`, `Electro Dunas`, `Electro Oriente`, `Electro Pangoa`, `Electro Puno`, `Electro Sur Este`, `Electro Tocache`, `Electro Ucayali`, `Electrocentro`, `ENOSA`, `Hidrandina`, `ENSA`, `Electrosur`, `San Ramón`, `Chacas`, `Paramonga`, `Utcubamba`, `EGEPSA`, `Enel Distribución Perú`, `Chavimochic`, `Luz del Sur`, `Rioja`, `SEAL`, `Adinelsa`. | ✅ [Dato Entregado] |
+| **N° de Suministro** | Input Texto | No | Número identificador de cliente / suministro ante la concesionaria. | ✅ [Dato Entregado] |
+| **Tarifa** | Dropdown Selector | No | Catálogo de 11 tarifas reguladas: `BT5B`, `BT5`, `BT4`, `MT4`, `MT3`, `BT3`, `MT2`, `BT2`, `CL`, `BT5D`, `BT5A`. | ✅ [Dato Entregado] |
+| **Local S.E.** | Input Texto | No | Identificación de la subestación eléctrica de enlace. | ✅ [Dato Entregado] |
+| **Potencia Contratada** | Input Texto / Numérico | No | Valor de potencia eléctrica contratada en kW o kVA. | ✅ [Dato Entregado] |
+
+##### 5. Componente: Espacio Adicional
+| Campo en Pantalla | Tipo de Control | ¿Obligatorio? | Comportamiento en el Borrador | ⚠️ Estado / Qué falta definir |
+| :--- | :--- | :---: | :--- | :--- |
+| **Indicativo Renta** | Dropdown Selector | No | Opciones: `Con renta`, `Sin renta` (único campo de esta sección). | ✅ [Dato Entregado] |
+
+---
+
+### 3.6 Acciones y Botones del Formulario Modal
+
+| Botón / Acción | Tipo de Control | Comportamiento en Pantalla | ⚠️ Estado / Qué falta definir |
+| :--- | :--- | :--- | :--- |
+| **Botón GUARDAR** | Botón Primario (Submit) | Dispara la validación transversal de las 3 pestañas. Si todo es conforme, envía payload al backend, cierra el modal y emite `MSG-SIT-SUC-001`. Si falla, emite `MSG-SIT-ERR-005` y resalta errores en rojo. | ✅ [Dato Entregado] |
+| **Botón CANCELAR** | Botón Secundario | Cierra el modal sin guardar cambios. | ⚠️ Definir si solicita confirmación antes de descartar datos digitados. |
+
+---
+
+### 3.7 Fuera de Alcance para esta HU
+
+> 🚫 **Exclusiones Explícitas:**  
+> - **Disolución contractual:** Descartado formalmente de la implementación actual.
+> - **Flujo de Búsqueda y Saneamiento (B&S):** La creación de sitios originados desde expedientes TSS/FVT de saneamiento corresponde a un flujo especializado independiente (otra HU).
+> - **Edición posterior de Código Único:** Modificaciones técnicas posteriores, reubicaciones físicas o cambios de tenencia son objeto de sus historias respectivas.
+> - **Definición de Estado Global y Operatividad en creación:** Los campos `Estado Global` y `Operatividad Global` no se definen ni editan en este formulario modal; el sistema los inicializa en `Inactivo` e `Inoperativo` y su alteración solo se permite en la visualización/edición posterior de la ficha técnica.
+
+---
+
+## 4. Reglas de Negocio y Validaciones Aplicables
+
+*(Mapeadas formalmente desde el catálogo del repositorio `01_glosario/reglas_negocio/sites_inventory.md`)*
+
+| Código SSOT | Nombre Oficial de la Regla | Condición Funcional en esta HU | ⚠️ Qué falta precisar por el Funcional |
+| :--- | :--- | :--- | :--- |
+| **`RN-SIT-001`** | **Validación de generación de código único** | El Código Único del sitio se genera automáticamente tomando como base el prefijo departamental de 2 letras y un correlativo numérico consecutivo sin espacios (ej: `AR00864`, `LI00001`). | ✅ Validado. Backend garantiza integridad y secuencialidad. |
+| **`RN-SIT-002`** | **Situación de un código único** | El registro se inicializa obligatoriamente con `Estado Global = Inactivo` y `Operatividad Global = Inoperativo` durante la creación manual. | ✅ Validado. Bloqueado en interfaz durante el alta. |
+| **`RN-SIT-006`** | **Identificación Unívoca de Nombre de Estación** | Todo sitio debe contar con un nombre de estación y código único irrepetibles en el inventario nacional. Si el nombre digitado ya existe, se rechaza la persistencia con `MSG-SIT-ERR-007`. | ✅ Validado. Unicidad obligatoria a nivel de base de datos. |
+| **`RN-SIT-012`** | **Control de Acceso y Permiso de Creación de Código Único** | Solo los usuarios con rol autorizado que posean el permiso explícito `crear codigo unico` tienen visible y activo el botón `NUEVO` en la grilla. *(Ref. técnica: RN-SIT-SEC-001).* | ⚠️ *El funcional debe formalizar el listado exhaustivo de roles asignados a este permiso.* |
+| **`RN-SIT-013`** | **Formato Decimal de Coordenadas Geográficas** | Latitud y Longitud exigen formato numérico decimal con separador de punto (`.`), admitiendo signo negativo (ej: `-13.123456`, `-8.12345645`). El ingreso de comas o caracteres inválidos emite `MSG-SIT-ERR-006`. *(Ref. técnica: RN-SIT-VAL-001).* | ✅ Validado. Verificado en sesión técnica al corregir ingreso con comas. |
+| **`RN-SIT-014`** | **Cascada Jerárquica Geográfica** | La selección opera en estricta dependencia: Provincia depende de Departamento; Distrito depende de Provincia; Centro Poblado depende de Distrito. Cualquier cambio en nivel superior limpia los niveles inferiores. *(Ref. técnica: RN-SIT-GEO-001).* | ✅ Validado. Catálogos oficiales en cascada sincronizada. |
+| **`RN-SIT-015`** | **Autocálculo Territorial de Ubigeo y Tipo de Zona** | Al elegir el Centro Poblado, el sistema autocalcula y fija en modo solo lectura el Código Ubigeo de 10 dígitos (ej: `2403010001`) y el Tipo de Zona (`URBANA` o `RURAL`). *(Ref. técnica: RN-SIT-GEO-002).* | ✅ Validado. Integridad territorial garantizada. |
+| **`RN-SIT-016`** | **Dependencia y Bloqueo de Mimetizado de Torre** | El selector `Mimetizado` depende estrictamente de `Mimetizado tipo`. Si se selecciona `NO REQUIERE`, el campo se bloquea en `NO APLICA`. Para los demás tipos se despliegan sus subcatálogos específicos. *(Ref. técnica: RN-SIT-TOR-001).* | ✅ Validado. Comportamiento en pantalla verificado. |
+| **`RN-SIT-017`** | **Habilitación Condicional de Clasificación de Tercero** | En las secciones de tenencia (Infraestructura, Piso, Servidumbre, Suministro Eléctrico), el selector `Clasificación tercero` se habilita únicamente si `Tipo de Adquisición = Tercero`. En caso contrario, se oculta o deshabilita. *(Ref. técnica: RN-SIT-OWN-001).* | ✅ Validado. Condición visual interactiva comprobada. |
+| **`RN-SIT-018`** | **Validación Integral Multi-pestaña Transversal al Guardar** | Al presionar GUARDAR, el sistema valida síncronamente todos los campos mandatorios de las 3 pestañas (`Resumen`, `Torre`, `Propietario`). Si falta alguno, bloquea persistencia, emite `MSG-SIT-ERR-005` y resalta en rojo los campos omisos en sus pestañas. *(Ref. técnica: RN-SIT-VAL-002).* | ✅ Validado. Verificado en la grabación técnica ante omisión de Medio Tx y Estado de Alta. |
+
+---
+
+## 5. Mensajería Esperada (Catálogo Oficial)
+
+*(Alineado con el catálogo oficial `01_glosario/dominios/sites_inventory.md`)*
+
+### 5.1 Mensajes de Éxito
+- **`MSG-SIT-SUC-001`** *(Homologación formal de `MSG-SUC-001` del brief)*:  
+  *Texto oficial:* `"El Código Único {nombre_estacion} ha sido registrado exitosamente."`  
+  *Contexto de uso:* Desplegado en notificación Toast verde tras completarse la persistencia exitosa del sitio y cerrarse el formulario modal.
+
+### 5.2 Mensajes de Error y Bloqueo
+- **`MSG-SIT-ERR-005`** *(Homologación formal de `MSG-ERR-001` del brief)*:  
+  *Texto oficial:* `"Existen campos obligatorios pendientes de completar. Por favor revise las pestañas del formulario."`  
+  *Contexto de uso:* Desplegado en banner superior del modal al presionar GUARDAR si se detectan campos obligatorios vacíos en cualquiera de las 3 pestañas.
+- **`MSG-SIT-ERR-006`** *(Homologación formal de `MSG-ERR-002` del brief)*:  
+  *Texto oficial:* `"El formato de coordenadas es inválido. Use formato decimal con punto (.) ej. -12.345678."`  
+  *Contexto de uso:* Desplegado al detectar separadores de coma (`,`) o caracteres no numéricos en los campos de Latitud o Longitud.
+- **`MSG-SIT-ERR-007`** *(Homologación formal de `MSG-ERR-003` del brief)*:  
+  *Texto oficial:* `"El nombre de estación o código único ya se encuentra registrado en el inventario."`  
+  *Contexto de uso:* Error devuelto por el backend si se intenta persistir una estación cuyo nombre o código colisiona con un registro existente en la base de datos.
+
+### 5.3 Mensajes Sugeridos Faltantes
+- ⚠️ **`MSG-SIT-CNF-001` (Sugerido por Arquitectura):**  
+  *Texto sugerido:* `"¿Está seguro de que desea salir? Se perderán los datos no guardados en el formulario."`  
+  *Contexto:* Modal de confirmación al presionar "CANCELAR" o la cruz de cierre `✖` habiendo datos digitados.
+
+---
+
+## 6. Evidencias Visuales (Capturas As-Is / Mockups)
+
+### Referencia Técnica Primaria
+* **Grabación Chrome DevTools:** `crear_codigo_unico_manualmente`  
+  *(Fuente de la traza de interacción, secuenciamiento de 3 pestañas, captura de errores por omisión de Medio Tx y Estado de Requerimiento de Alta, corrección de coma decimal y guardado exitoso con refresh de grilla).*
+
+### Referencia Visual 01: Pestaña 'Resumen' con Datos Generales, Operatividad, Coordenadas y Cascada UBIGEO
+* **Archivo local:** [`assets/HU-SIT-003-ref01-formulario-resumen.png`](assets/HU-SIT-003-ref01-formulario-resumen.png)  
+* **Tipo de Referencia:** `[Sistema Actual - As-Is]`  
+* **Descripción Funcional (✅ Verificado en sesión técnica):**  
+  Muestra la pestaña inicial `Resumen` del modal de creación, con los bloques de situación inicial (switches inactivos e inoperativos), campos generales de la estación con botón "GENERAR NOMBRES", estado de requerimiento de alta y el formulario de ubicación territorial con coordenadas y autocompletado de UBIGEO.
+
+### Referencia Visual 02: Pestaña 'Torre' con Alturas, Tipos y Mimetizado
+* **Archivo local:** [`assets/HU-SIT-003-ref02-formulario-torre.png`](assets/HU-SIT-003-ref02-formulario-torre.png)  
+* **Tipo de Referencia:** `[Sistema Actual - As-Is]`  
+* **Descripción Funcional (✅ Verificado en sesión técnica):**  
+  Muestra la pestaña `Torre` con selectores de ubicación (INDOOR/OUTDOOR), clasificación (GREENFIELD/ROOFTOP), catálogo de 10 tipos de soporte estructural, inputs de altura de torre/edificio y la regla de mimetizado condicional.
+
+### Referencia Visual 03: Pestaña 'Propietario' con Matriz de Tenencia y Suministro Eléctrico
+* **Archivo local:** [`assets/HU-SIT-003-ref03-formulario-propietario.png`](assets/HU-SIT-003-ref03-formulario-propietario.png)  
+* **Tipo de Referencia:** `[Sistema Actual - As-Is]`  
+* **Descripción Funcional (✅ Verificado en sesión técnica):**  
+  Muestra la pestaña `Propietario` con los términos contractuales (checkboxes y gerencia B2B/B2C) y el desglose de titularidad por componentes (Infraestructura, Piso, Servidumbre, Suministro Eléctrico con 25 concesionarias y Espacio Adicional).
+
+### Referencia Documental de Selectores
+* **Catálogo Oficial de Selectores:** [`assets/catalogo_selectores_formulario_codigos_unicos.md`](assets/catalogo_selectores_formulario_codigos_unicos.md)  
+  *(Fuente consolidada de valores maestros para los 16 dropdowns y catálogos dependientes del formulario).*
+
+---
+
+## 7. Referencias Documentales y Trazabilidad
+
+- **URL Sistema Actual (Entorno Desarrollo):** `https://siteinventorydev.plandeobras.com/uniquecodes`  
+- **Grabación Técnica Asociada:** `crear_codigo_unico_manualmente` (Chrome DevTools Recording)  
+- **Módulo Legacy:** Sites Inventory / Hublean — Códigos Únicos  
+- **Jira / Ticket Origen:** `⚠️ REQ-SIT-003 / JIRA-PENDIENTE` *(Por precisar por el Product Owner)*  
+- **Figma / UX To-Be:** `⚠️ Pendiente de entrega por equipo de UX para arquetipo Angular 17+`  
+- **Trazabilidad Funcional:** Pertenece al dominio `sites_inventory`, dependiente del listado base `HU-SIT-001` (grilla donde se ubica el botón "NUEVO") y antecedente operativo para la consulta detallada en `HU-SIT-002`.

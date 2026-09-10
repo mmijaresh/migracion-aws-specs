@@ -47,4 +47,48 @@
 * **Descripción:** Todo acceso y visualización de la ficha técnica de un sitio debe quedar registrado en los logs de auditoría interna de la plataforma, capturando identificador de usuario, timestamp, dirección IP, código único consultado y secciones visitadas para fines de trazabilidad operativa y seguridad.
 * **Tipo:** Auditoría y trazabilidad / Seguridad.
 
+### `RN-SIT-012`: Control de Acceso y Permiso de Creación de Código Único
+* **Descripción:** La acción de crear un nuevo sitio mediante el botón "NUEVO" en la barra de acciones superior de la grilla de Códigos Únicos está restringida exclusivamente a usuarios con un rol operativo/gestor que posean el permiso explícito `crear codigo unico`. Si el usuario no cuenta con dicho permiso, el botón "NUEVO" no se renderiza en la interfaz. *(Ref. técnica: RN-SIT-SEC-001).*
+* **Tipo:** Seguridad y Autorización RBAC / Condición de visibilidad.
+
+### `RN-SIT-013`: Formato Decimal de Coordenadas Geográficas
+* **Descripción:** Los campos de coordenadas geográficas `Latitud` y `Longitud` exigen formato numérico decimal con separador de punto (`.`), admitiendo valores con signo negativo (ej: `-13.123456`, `-8.12345645`). No se admiten comas (`,`) ni separadores de miles; de ingresarse un formato incorrecto, el sistema bloquea el guardado y emite el mensaje `MSG-SIT-ERR-006`. *(Ref. técnica: RN-SIT-VAL-001).*
+* **Tipo:** Validación de sintaxis y formato / Formulario y Backend.
+
+### `RN-SIT-014`: Cascada Jerárquica Geográfica
+* **Descripción:** La selección territorial opera bajo estricta dependencia jerárquica en cascada:
+  1. `Provincia` depende del `Departamento` seleccionado (catálogo oficial de 25 departamentos y 196 provincias).
+  2. `Distrito` depende de la `Provincia` seleccionada (1,874 distritos).
+  3. `Centro Poblado` depende del `Distrito` seleccionado, consumiendo el maestro relacional oficial de alta volumetría.
+  Al cambiar un nivel superior en la jerarquía, se limpian y reinicializan automáticamente los selectores subordinados. *(Ref. técnica: RN-SIT-GEO-001).*
+* **Tipo:** Comportamiento funcional en cascada / Integridad referencial.
+
+### `RN-SIT-015`: Autocálculo Territorial de Ubigeo y Tipo de Zona
+* **Descripción:** Al completarse la selección del `Centro Poblado`, el sistema resuelve y autocalcula automáticamente en modo solo lectura:
+  - `Código Ubigeo`: Identificador oficial estandarizado de 10 dígitos numéricos (ej: `2403010001`).
+  - `Tipo de zona`: Clasificación territorial categórica (`URBANA` o `RURAL`) derivada de la cartografía oficial del UBIGEO.
+  El usuario no puede editar manualmente estos valores calculados. *(Ref. técnica: RN-SIT-GEO-002).*
+* **Tipo:** Autocálculo de negocio / Integridad de datos territoriales.
+
+### `RN-SIT-016`: Dependencia y Bloqueo de Mimetizado de Torre
+* **Descripción:** El selector secundario `Mimetizado` depende estrictamente del valor seleccionado en `Mimetizado tipo`:
+  - Si `Mimetizado tipo` = `NO REQUIERE` -> El selector `Mimetizado` se bloquea o fija automáticamente en su única opción válida: `NO APLICA`.
+  - Si `Mimetizado tipo` = `2 A 5 METROS` -> Habilita únicamente: *Antenas dentro de cercos perimétricos, integradas en fachadas, dentro de paneles de lamas, dentro de estructuras prismáticas*.
+  - Si `Mimetizado tipo` = `5 A 10 METROS` -> Habilita únicamente: *Antenas mimetizadas con radomos, tanque de agua, fachada, mástiles tubulares y antenas trisector*.
+  - Si `Mimetizado tipo` = `MAS DE 10 METROS` -> Habilita únicamente: *Mimetizaciones naturales, uso de postes y antenas trisector*.
+  - Si `Mimetizado tipo` = `PROVEEDOR DE INFRAESTRUCTURA PASIVA` -> Habilita únicamente: *Tipo iglesia, panel publicitario, tanque elevado, monopolos, tri-tower*. *(Ref. técnica: RN-SIT-TOR-001).*
+* **Tipo:** Validación condicional / Cascada de infraestructura estructural.
+
+### `RN-SIT-017`: Habilitación Condicional de Clasificación de Tercero
+* **Descripción:** En la pestaña Propietario, en cualquiera de los componentes evaluados (`Infraestructura`, `Piso`, `Servidumbre de Paso`, `Suministro Eléctrico`), el campo selector `Clasificación tercero` se mantiene deshabilitado e inactivo por defecto. Se activa y vuelve visible/mandatorio únicamente cuando el campo `Tipo de Adquisición` del respectivo componente es seleccionado con el valor `Tercero`. Sus opciones son: *Persona Natural, Persona Jurídica, Organismo Gubernamental, Sector Defensa, Comunidad*. Si se selecciona otro tipo de adquisición, el campo se oculta/limpia. *(Ref. técnica: RN-SIT-OWN-001).*
+* **Tipo:** Regla de activación condicional de formulario.
+
+### `RN-SIT-018`: Validación Integral Multi-pestaña Transversal al Guardar
+* **Descripción:** Al presionar el botón "GUARDAR", el sistema ejecuta la validación síncrona de obligatoriedad y formato de todos los campos mandatorios distribuidos a lo largo de las tres pestañas (`Resumen`, `Torre` y `Propietario`). Si existe al menos un campo obligatorio vacío o inválido en cualquier pestaña:
+  1. Se bloquea la persistencia y la llamada al servicio de creación.
+  2. Se emite el mensaje global de alerta `MSG-SIT-ERR-005`.
+  3. Se señalan visualmente con borde rojo y texto de advertencia los controles infractores dentro de cada pestaña respectiva.
+  No se permite el guardado parcial ni inconsistente. *(Ref. técnica: RN-SIT-VAL-002).*
+* **Tipo:** Validación integral de negocio / Bloqueante de persistencia.
+
 
