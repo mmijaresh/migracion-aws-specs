@@ -238,18 +238,13 @@ La vista de detalle organiza la información en cuatro pestañas horizontales de
 * **Descripción Funcional (✅ Verificado en evidencia técnica):**  
   Pestaña "Actividades" presentando la tabla cronológica de eventos, órdenes de trabajo y solicitudes de saneamiento asociadas al código `TU00112`.
 
-### Referencia Técnica Primaria:
-* **Grabación Chrome DevTools:** `ver_detalle_sitio_informacion_basica.json`  
-  *(Fuente de la traza de interacción, llamadas de red y comportamiento SPA).*
-
 ---
 
 ## 7. Referencias Documentales y Trazabilidad
 
 - **URL Sistema Actual (Ficha de Detalle):** `https://siteinventory.plandeobras.com/uniquecodes/TU00112`  
 - **URL Origen (Grilla General):** `https://siteinventory.plandeobras.com/uniquecodes/#!`  
-- **Grabación Técnica Asociada:** `ver_detalle_sitio_informacion_basica.json` (Chrome DevTools Recording)  
-- **Módulo Legacy:** Sites Inventory / GESOSIS — Unique Codes  
+- **Módulo Legacy:** Sites Inventory / HUBLEAN — codigos unicos  
 - **Código de Sitio Utilizado en Prueba:** `TU00112` (Fila 8 de grilla general)  
 - **Jira / Ticket Origen:** `⚠️ REQ-SIT-002 / JIRA-PENDIENTE` *(Por precisar por el Product Owner)*  
 - **Figma / UX To-Be:** `⚠️ Pendiente de entrega por equipo de UX`  

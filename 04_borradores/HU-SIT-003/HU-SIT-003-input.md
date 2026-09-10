@@ -70,7 +70,7 @@ priority: High
 
 - **Paso posterior en la operación (✅ Entregado / ⚠️ Por definir):**  
   - Al completar los datos en las tres pestañas y presionar **"GUARDAR"**, el sistema ejecuta la validación transversal de obligatoriedad y formato. Si no hay errores, persiste el registro, cierra la ventana modal y actualiza la grilla principal mostrando el nuevo Código Único en la primera fila (ej: `CIUDAD_BLANCA_1`), disponible para consultas, filtros y operaciones de obras o mantenimiento.
-  - ⚠️ *El analista funcional debe definir si tras el guardado exitoso la interfaz permanece en la grilla con mensaje toast o si ofrece una opción de redirección directa a la ficha técnica de detalle del sitio recién creado (`/uniquecodes/{codigo_unico}`).*
+  - ⚠️ *El analista funcional debe definir si tras el guardado exitoso la interfaz permanece en la grilla con mensaje toast o si ofrece una opción de redirección directa a la vista de detalle del sitio recién creado (`/uniquecodes/{codigo_unico}`).*
 
 - **Premisa operativa y de validación (✅ Entregado):**  
   Todas las validaciones de obligatoriedad se ejecutan de manera transversal en las tres pestañas al presionar el botón "GUARDAR" (ver regla `RN-SIT-018`). No se permite el guardado si existen campos mandatorios vacíos o con formato inválido en cualquiera de las pestañas; en tal caso, se bloquea la persistencia, se emite el mensaje `MSG-SIT-ERR-005` y se destacan en color rojo los controles infractores en cada pestaña respectiva.
@@ -103,8 +103,8 @@ El formulario modal se organiza en tres pestañas horizontales de navegación se
 
 | Campo en Pantalla | Tipo de Control | ¿Obligatorio? | Comportamiento en el Borrador | ⚠️ Estado / Qué falta definir |
 | :--- | :--- | :---: | :--- | :--- |
-| **Estado Global** | Switch Toggle con indicador circular | No | No disponible para edición en creación; se inicializa por defecto en `Inactivo` (indicador circular rojo). Solo editable en modificación posterior. | ✅ [Dato Entregado] |
-| **Operatividad Global** | Switch Toggle | No | No disponible para edición en creación; se inicializa por defecto en `Inoperativo`. Solo editable en modificación posterior. | ✅ [Dato Entregado] |
+| **Estado Global** | Switch Toggle con indicador circular | No | No disponible para edición en creación; Solo editable en modificación posterior. | ✅ [Dato Entregado] |
+| **Operatividad Global** | Switch Toggle | No | No disponible para edición en creación; Solo editable en modificación posterior. | ✅ [Dato Entregado] |
 
 #### B. Sección: Tráfico Móvil
 
@@ -289,10 +289,6 @@ El formulario modal se organiza en tres pestañas horizontales de navegación se
 
 ## 6. Evidencias Visuales (Capturas As-Is / Mockups)
 
-### Referencia Técnica Primaria
-* **Grabación Chrome DevTools:** `crear_codigo_unico_manualmente`  
-  *(Fuente de la traza de interacción, secuenciamiento de 3 pestañas, captura de errores por omisión de Medio Tx y Estado de Requerimiento de Alta, corrección de coma decimal y guardado exitoso con refresh de grilla).*
-
 ### Referencia Visual 01: Pestaña 'Resumen' con Datos Generales, Operatividad, Coordenadas y Cascada UBIGEO
 * **Archivo local:** [`assets/HU-SIT-003-ref01-formulario-resumen.png`](assets/HU-SIT-003-ref01-formulario-resumen.png)  
 * **Tipo de Referencia:** `[Sistema Actual - As-Is]`  
@@ -320,7 +316,6 @@ El formulario modal se organiza en tres pestañas horizontales de navegación se
 ## 7. Referencias Documentales y Trazabilidad
 
 - **URL Sistema Actual (Entorno Desarrollo):** `https://siteinventorydev.plandeobras.com/uniquecodes`  
-- **Grabación Técnica Asociada:** `crear_codigo_unico_manualmente` (Chrome DevTools Recording)  
 - **Módulo Legacy:** Sites Inventory / Hublean — Códigos Únicos  
 - **Jira / Ticket Origen:** `⚠️ REQ-SIT-003 / JIRA-PENDIENTE` *(Por precisar por el Product Owner)*  
 - **Figma / UX To-Be:** `⚠️ Pendiente de entrega por equipo de UX para arquetipo Angular 17+`  
