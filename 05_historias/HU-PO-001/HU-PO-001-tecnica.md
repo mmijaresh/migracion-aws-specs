@@ -1,7 +1,7 @@
 ---
 id: HU-PO-101
 title: "Especificación Técnica: Microservicio de Baja de Sitio con Reubicación"
-domain: site
+domain: sites_inventory
 service: ms-sitios-inventory
 status: DoR_Ready
 last_updated: 2026-09-02

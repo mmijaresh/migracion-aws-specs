@@ -1,97 +1,82 @@
 ---
 name: generar-historia-usuario
-description: Activar cuando el usuario solicite generar, procesar o estructurar una Historia de Usuario (HU / US) completa en formato Markdown corporativo de 10 secciones a partir de un archivo de borrador/input y el glosario del sistema.
+description: Activar cuando el usuario solicite generar, procesar o estructurar una Historia de Usuario (HU / US) completa en formato Markdown corporativo a partir de un archivo de borrador/input, los flujos de procesos en 02_contexto/flujos/ y el glosario del sistema en 01_glosario/.
 ---
 
-# Habilidad: Generación Automatizada de Historias de Usuario (10 Secciones)
+# Habilidad: Generación Automatizada de Historias de Usuario (Docs-as-Code)
 
-Esta habilidad automatiza la creación de Historias de Usuario de estándar profesional para migraciones a AWS y nuevas arquitecturas de software. Procesa un archivo borrador (`[INPUT BRIEF]` o notas del funcional), consulta el glosario de reglas (`glosario-global.md`), inspecciona capturas visuales referenciadas y genera el entregable final de 10 secciones con diagramas Mermaid y criterios de aceptación en Gherkin.
+Esta habilidad automatiza la creación de Historias de Usuario de estándar profesional para migraciones a AWS y arquitecturas cloud target (Spring Boot 3, Angular 17+, PostgreSQL Aurora, Kafka MSK). Procesa un archivo borrador (`04_borradores/<codigo>/<codigo>-input.md`), consulta el flujo de procesos en `02_contexto/flujos/`, valida las reglas y mensajes en `01_glosario/`, alinea lineamientos técnicos y CoE en `02_contexto/` y genera la suite de entregables en `05_historias/<codigo>/`.
 
 ---
 
 ## Flujo de Trabajo y Reglas de Ejecución
 
-Cuando el usuario te indique generar una Historia de Usuario (proporcionando la ruta de un archivo de input o borrador):
+Cuando el usuario solicite generar una Historia de Usuario:
 
-### 1. Lectura de Insumos
-1. **Identificar la ruta del archivo de entrada**:
-   - Por defecto ubicado en `04_borradores/<nombre_archivo>.md` (o la ruta especificada por el usuario).
+### 1. Ingesta y Cruce Semántico (Paso 1 y 2)
+1. **Identificar y leer el archivo de entrada**:
+   - Ubicación estándar: `04_borradores/<codigo>/<codigo>-input.md` y evidencias en `04_borradores/<codigo>/assets/`.
    - Lee el archivo utilizando `view_file`.
-    - **Lectura del Frontmatter YAML (optimización):** Si el archivo contiene frontmatter YAML (delimitado por `---`), parsea los campos `applicable_business_rules` y `prerequisites`. Usa `applicable_business_rules` como lista prioritaria de reglas a cargar (ver Directiva de Resolución Semántica en `AGENTS.md`).
-2. **Consultar el Dominio en el Glosario (Prioridad de Resolución)**:
-   - Siempre consulta las fuentes en este orden:
-     1. `01_glosario/dominios/<dominio>.md` (ej: `01_glosario/dominios/site.md`) — vocabulario y reglas del Bounded Context.
-     2. `01_glosario/terminos-compartidos.md` — conceptos multídomain (ej: `Itemplan`, `Partida`).
-     3. `01_glosario/dominios/usuarios.md` — roles RBAC y scopes JWT para permisos.
-     4. `01_glosario/terminos-generales.md` — siglas e infraestructura (AWS, SAP, RPA, etc.).
-   - Lee el archivo del dominio correspondiente para validar e identificar las descripciones oficiales de las Reglas de Negocio (`RN-<DOM>-XXX`), Mensajes del Sistema (`MSG-<DOM>-XXX`) y sistema de origen.
-   - Regla estricta: **No mezclar** la terminología exclusiva de un dominio con la de otro. Por ejemplo, no utilizar `Código Único` (Site) como campo operativo principal dentro de historias cuyo dominio es `fija`, `mas_despliegue` o `pangeaco` — en esos dominios el identificador primario es `Itemplan`. Si existe una relación, referencia `relatedSiteCode` desde el `Itemplan` y documenta la dependencia en `shared_dependencies`.
-    - Carga selectiva de reglas (optimización de contexto):
-     * Si el frontmatter contiene `applicable_business_rules`, carga únicamente esos identificadores desde `01_glosario/reglas_negocio/` junto con `globales.md` y el archivo RN del dominio.
-     * Si no existe `applicable_business_rules`, carga `01_glosario/reglas_negocio/globales.md` y `01_glosario/reglas_negocio/<dominio>.md`.
-      * Evita cargar la totalidad del directorio de glosarios cuando no sea necesario para reducir consumo de tokens.
-3. **Alineación Técnica y Lineamientos CoE (opcional/sugerido):**
-   - Después de validar el dominio funcional, y antes de generar la `HU-tecnica.md`, considere consultar `02_contexto/` para alineación técnica (p.ej. `stack-tecnologico.md`, `target-springboot-aws-to-be.md`).
-   - Opcionalmente, según la naturaleza del requerimiento, revise los archivos en `02_contexto/lineamientos_coe/` para extraer recomendaciones específicas del CoE (por ejemplo: `Gobierno API.md` para contratos REST/OpenAPI, `CoE Seguridad.md`/`Lineamiento DevSecOps.md` para autenticación y políticas, `CoE Observabilidad.md` para métricas y logs). Si identifica recomendaciones o riesgos relevantes, inclúyalos en la sección de consideraciones técnicas del entregable y documente la fuente.
-3. **Inspección de Referencias Visuales:**
-   - Si el input contiene imágenes pegadas directamente en el Markdown, enlaces de SharePoint o archivos referenciados, analízalas e inspecciónalas para extraer campos de pantalla, estados, botones y tablas del sistema origen (Legacy).
+   - **Lectura del Frontmatter YAML:** Parsea los campos `domain`, `applicable_business_rules` y `prerequisites`.
+2. **Consulta Obligatoria de Flujos de Procesos (`02_contexto/flujos/`)**:
+   - Antes de redactar la historia, consulta el flujo del proceso correspondiente en `02_contexto/flujos/<dominio>/<flujo>.md`.
+   - Hereda directamente los swimlanes (actores), secuencia de estados (máquina de 8 estados), compuertas de decisión lógica y puntos de integración asíncrona.
+3. **Validación en el Glosario SSOT (`01_glosario/`) - Prioridad de Resolución**:
+   - 1. `02_contexto/flujos/<dominio>/<flujo>.md` — Proceso, actores y transiciones.
+   - 2. `01_glosario/dominios/<dominio>.md` — Términos del Bounded Context.
+   - 3. `01_glosario/reglas_negocio/<dominio>.md` y `01_glosario/reglas_negocio/globales.md` — Reglas de negocio (`RN-XXX`) y mensajes oficiales (`MSG-XXX`).
+   - 4. `01_glosario/terminos-compartidos.md` — Conceptos transversales (`Itemplan`, `Partida`, `Jerarquía Madre/Hija`).
+   - 5. `01_glosario/dominios/usuarios.md` — Roles RBAC y scopes JWT para permisos.
+   - 6. `01_glosario/terminos-generales.md` — Siglas e infraestructura (AWS, SAP, RPA, BSS, etc.).
+   - ⚠️ **Aislamiento de Dominio:** No mezclar terminología de dominios distintos. Si una historia afecta más de un dominio, dividirla o usar `shared_dependencies`.
+4. **Alineación Técnica y Lineamientos CoE (`02_contexto/`)**:
+   - Consulta `02_contexto/stack-tecnologico.md` y `02_contexto/target-springboot-aws-to-be.md` para el diseño de DTOs camelCase, OpenAPI y PostgreSQL DDL.
+   - Consulta los lineamientos aplicables en `02_contexto/lineamientos_coe/` (`Gobierno API.md`, `CoE Seguridad.md`, `Lineamiento DevSecOps.md`, `CoE Observabilidad.md`, etc.) e incorpora sus directivas en las consideraciones técnicas.
 
 ---
 
-### 2. Generación de Entregables Especializados (Por Carpeta de Historia)
+### 2. Generación de la Suite de Entregables (`05_historias/<codigo>/`)
 
-Cada historia debe generarse dentro de su propia carpeta dedicada: `05_historias/<codigo_historia>/` conteniendo:
+Cada historia debe generarse dentro de su carpeta dedicada: `05_historias/<codigo_historia>/`:
 
-1. **Entregable Funcional (`<codigo_historia>-funcional.md` y `.html`):**
-   - Para Product Owners, Analistas Funcionales, Diseñadores UX/UI y QA.
-   - ⚠️ **REGLA DE FRONTERA:** NUNCA debe incluir ni tomar en consideración entidades de BD (entities, tablas, DDL, JPA, etc.), ya que ese contexto técnico no existe a nivel funcional. Se alimenta **única y exclusivamente** de la información entregada por el funcional en `04_borradores/<codigo>/`: campos de interfaz, comportamiento visual, reglas de negocio (`RN-XXX`), mensajes de cara al usuario (`MSG-XXX`) y criterios de aceptación BDD.
-   - 1. Declaración (Como / Quiero / Para)
-   - 2. Descripción del Requerimiento (2.1 Necesidad de negocio, 2.2 Solución y Matriz de campos)
-   - 3. Matriz de Reglas de Negocio (`RN-XXX`) y Catálogo de Mensajes (`MSG-XXX`)
-   - 4. Flujo Operativo y Proceso End-to-End (con Mermaid)
-    - 5. Prototipos y Estados Visuales To-Be
-    - Al generar el archivo HTML funcional (`<codigo_historia>-funcional.html`), el agente **DEBE** usar la plantilla oficial `03_plantillas/plantilla-visor-funcional.html`. Esta plantilla tiene marcadores de posición para las secciones: Declaración, Matriz de campos, Reglas, Flujo Mermaid, Prototipos y Criterios Gherkin. Sustituya únicamente el contenido de esos marcadores manteniendo intacto el CSS y los scripts (Tailwind, Mermaid y Pan & Zoom).
-   - 6. Posibles Escenarios Operativos (Happy Path, Alternativos, Bordes)
-   - 7. Criterios de Aceptación (Gherkin BDD estricto para QA)
-   - 8. Evidencias Visuales y Referencias As-Is
-   - 9. Dependencias Funcionales
-   - 10. Quality Gates (DoR / DoD Funcional)
+1. **Entregable Unificado para Aprobación (`<codigo>.md`):**
+   - Basado en `03_plantillas/plantilla-unificada-docs-as-code.md`.
+   - Frontmatter YAML estructurado (`id`, `title`, `domain`, `applicable_business_rules`, `shared_dependencies`, etc.).
+   - Estructura de 5 Secciones:
+     * 1. Historia de Usuario (Como / Quiero / Para)
+     * 2. Reglas de Negocio (RN categorizadas: Bloqueante, Validación, Transición con códigos MSG)
+     * 3. Especificación Técnica (Roles/Scopes, Endpoints OpenAPI, Tablas SQL impactadas, Eventos Kafka)
+     * 4. Criterios de Aceptación BDD (Gherkin estricto: `@smoke`, `@happy_path`, `@negative`, `@validation`)
+     * 5. Requisitos No Funcionales y Criterios DoR / DoD
 
-2. **Entregable Técnico (`<codigo_historia>-tecnica.md` y `.html`):**
-   - Para Desarrolladores Backend (Java / Spring Boot 3), Frontend (Angular 17+), DevOps y Arquitectura.
-   - 1. **Alcance General:** Definición concisa y directa del servicio a desarrollar para la historia (sin añadir servicios ni componentes ajenos a la funcionalidad).
-   - 2. **Datos de Legado / Conexión / Infraestructura:** Tablas con BackEnd, URLs de bootstrap/hosts, tópicos Kafka y esquemas de BD.
-   - 3. **Tabla de Errores de Conectividad y Salud:** Tabla corporativa (con endpoint de salud `/actuator/health`, `code` y `message` ante fallo de brokers o conectores).
-   - 4. **Narrativa Técnica del Proceso:**
-     - Formato estándar de premisa de error: `{Nombre_Servicio_Error}: code--> {code}:message->{message}`
-     - Flujo Principal paso a paso con condicionales explícitos: **Si [condición] ... Sino: [acción / error]**
-     - Manejo de fallos en llamadas a microservicios, bases de datos o tópicos (inyección a DLT, tabla outbox o rollback transaccional)
-     - Mapeo de variables y salidas de pasos anteriores consumidas en pasos posteriores
-   - 5. Matriz de Endpoints y Parámetros de Entrada (Tabla con Campo, Tipo, Ubicación, Obligatorio, Validaciones)
-   - 6. Matriz de Parámetros de Salida (Tabla con Campo, Tipo, Obligatorio, Descripción)
-   - 7. Payloads JSON: Request y Respuestas Exitosas (200, 201) y Respuestas de Error (400, 404, 409, 500) con códigos `MSG-ERR-XXX`
-   - 8. Matriz de Mapeo y Sincronización entre Servicios, BD, S3 y Kafka
-   - 9. Modelo de Datos y Persistencia (PostgreSQL ERD y DDL)
-    - 10. **Diagrama de Secuencia E2E (en Mermaid nativo):** Interacciones entre Angular, API Gateway, Spring Boot, Aurora PostgreSQL, S3 y Kafka MSK.
-    - Al generar el archivo HTML técnico (`<codigo_historia>-tecnica.html`), el agente **DEBE** usar la plantilla oficial `03_plantillas/plantilla-visor-tecnico.html`. Sustituya los marcadores de posición por: OpenAPI/Endpoints, Tablas DDL/Modelo ERD (Mermaid), Diagrama de Secuencia (Mermaid) y Payloads JSON. Preservar todo el CSS, scripts de Mermaid y los controles de Pan & Zoom.
-   - 11. Quality Gates Técnicos (DoR / DoD Técnico)
+2. **Entregable Funcional Detallado (`<codigo>-funcional.md` y `.html`):**
+   - Para Product Owners, Analistas Funcionales, UX/UI y QA.
+   - ⚠️ **REGLA DE FRONTERA:** NUNCA incluir entidades de BD (entities, tablas, DDL, JPA).
+   - 10 Secciones completas: Declaración, Necesidad y Matriz de campos, Reglas de Negocio, Flujo Operativo Mermaid, Prototipos/Estados To-Be, Escenarios Operativos, Criterios BDD Gherkin, Evidencias visuales As-Is, Dependencias, Quality Gates.
+   - Generar el visor interactivo `<codigo>-funcional.html` utilizando la plantilla oficial `03_plantillas/plantilla-visor-funcional.html`.
 
-3. **Entregable Unificado para Aprobación (`<codigo_historia>.md`):**
-   - Formato oficial Docs-as-Code de 5 secciones con Frontmatter YAML para el aprobador líder (Raúl), cumpliendo los estándares de Carlos Alvarado (`03_plantillas/plantilla-unificada-docs-as-code.md`).
-   - 100% Markdown puro (sin HTML/CSS de presentación, sin detalles estéticos de UI, sin redundancias).
-   - 1. Historia de Usuario (Perspectiva PO: Como / Quiero / Para)
-   - 2. Reglas de Negocio (RN categorizadas: Bloqueante, Validación, Transición con códigos MSG)
-   - 3. Especificación Técnica (Perspectiva Desarrollador SDD: Roles/Scopes, Endpoints OpenAPI, Tablas SQL impactadas, Eventos Kafka)
-   - 4. Criterios de Aceptación BDD (Perspectiva QA: Gherkin con etiquetas `@smoke`, `@happy_path`, `@negative`, `@validation`)
-   - 5. Requisitos No Funcionales y Criterios DoR / DoD (NFR SLA $< 300\text{ ms}$ en $p95$, TDD $\ge 85\%$, DoR/DoD)
+3. **Entregable Técnico Detallado (`<codigo>-tecnica.md` y `.html`):**
+   - Para Backend (Spring Boot 3 / Java 21), Frontend (Angular 17+), DevOps y Arquitectura Cloud.
+   - 11 Secciones: Alcance General, Datos de Infraestructura/Kafka, Tabla de Errores de Salud (`/actuator/health`), Narrativa Técnica con premisas `{Servicio}: code--> {code}:message->{message}`, Matriz de Endpoints y Parámetros, Payloads JSON (200, 400, 404, 409, 500), Matriz de Sincronización S3/Kafka/BD, Modelo de Datos PostgreSQL DDL, Diagrama de Secuencia E2E en Mermaid nativo, Quality Gates Técnicos.
+   - Generar el visor interactivo `<codigo>-tecnica.html` utilizando la plantilla oficial `03_plantillas/plantilla-visor-tecnico.html`.
 
-4. **Diagramas 100% Nativos en Mermaid:**
-   - Todos los diagramas (Flujo Operativo en la HU Funcional, Diagrama de Secuencia y Modelo ERD en la HU Técnica) se generan exclusivamente con **Mermaid nativo** embebido en los archivos `.md` y `.html`.
-   - NO usar Archify ni generar carpetas auxiliares `diagramas/` para mantener el entorno limpio, portable y autosuficiente.
+4. **Copiar Evidencias Visuales:**
+   - Copiar las imágenes de `04_borradores/<codigo>/assets/` a `05_historias/<codigo>/assets/`.
 
 ---
 
-### 3. Guardado del Entregable
-- Escribe todos los archivos dentro de: `05_historias/<codigo_historia>/`.
+### 3. Reglas Poka-Yoke de Diagramas Mermaid Nativo
+
+- 🚫 **Cero herramientas externas:** Todo diagrama debe estar embebido directamente en sintaxis Mermaid nativa (`flowchart`, `sequenceDiagram`, `erDiagram`).
+- 🛡️ **Sintaxis Blindada (Evitar errores de lexer / parse errors):**
+  - **Nodos de inicio y fin:** Usar siempre `id(["🟢 Inicio"])` y `id(["🔴 Fin"])` (forma de estadio con corchete y paréntesis único). **NUNCA** escribir `id(([...]))`.
+  - **Nodos con texto complejo:** Envolver siempre el texto entre comillas dobles: `id["Texto con : o caracteres especiales"]`, `condicion{"¿Aprobado?"}`.
+  - **Subgrafos:** Usar comillas dobles en títulos con espacios o caracteres especiales: `subgraph G1 ["1. Integratel"]`.
+
+---
+
+### 4. Guardado y Notificación
+- Escribe todos los archivos en `05_historias/<codigo_historia>/`.
+- Notifica al usuario proporcionando los enlaces directos en formato Markdown a los archivos generados.historia>/`.
 - Notifica al usuario proporcionando los enlaces directos a los archivos generados.
 

@@ -2,8 +2,8 @@
 id: HU-[DOMINIO]-001
 title: Título provisional de la historia
 epic: Nombre del Dominio / Epic
-domain: site | fija | mas_despliegue | pangeaco | ticketera
-bounded_context: nombre_contexto
+domain: sites_inventory | fija | mas_despliegue | pangeaco | ticketera
+bounded_context: sites_inventory
 shared_dependencies:
   - usuarios
 prerequisites:
@@ -19,7 +19,7 @@ priority: Medium
 # [INPUT BRIEF AVANZADO] Ficha de Levantamiento para Migración de Sistemas
 
 > **Estado del Documento:** Borrador Funcional Traspasado y Auditado  
-> **Dominio Piloto:** `Site` (Sites Inventory / Plan de Obras)  
+> **Dominio Piloto:** `sites_inventory` (Sites Inventory / Plan de Obras)  
 > **Fecha de Traspaso:** YYYY-MM-DD  
 > **Leyenda de Auditoría:**  
 > - ✅ **[Dato Entregado]:** Información que el analista funcional especificó en su borrador.  

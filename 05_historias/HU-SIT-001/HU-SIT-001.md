@@ -1,7 +1,7 @@
 ---
 id: HU-SIT-001
-title: Consulta y Listado de Códigos Únicos en Inventario de Sitios
-epic: Sites Inventory
+title: Gestión de Documentos por Código Único en Administrador de Documentos
+epic: Sites Inventory / Document Management
 domain: sites_inventory
 bounded_context: sites_inventory
 shared_dependencies:

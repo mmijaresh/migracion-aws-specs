@@ -24,39 +24,42 @@ Se implementó **HU-Factory**, un ecosistema desacoplado basado en la filosofía
 
 ```mermaid
 flowchart TD
-    subgraph P1["1. Single Source of Truth"]
-        Glosario["01_glosario/\n- terminos-generales.md (Siglas)\n- dominios/site.md (Reglas RN-SIT & MSG)"]
-        Contexto["02_contexto/target-springboot-aws-to-be.md\n(Estándar Técnico Cloud AWS)"]
+    subgraph P1["1. Single Source of Truth (SSOT)"]
+        Glosario["01_glosario/\n- terminos-compartidos.md\n- terminos-generales.md\n- dominios/ (fija, mas_despliegue, site, etc.)\n- reglas_negocio/ (globales, fija, site, etc.)"]
+        Contexto["02_contexto/\n- flujos/ (17 flujos de procesos nativos)\n- stack-tecnologico.md & target-springboot-aws\n- lineamientos_coe/ (12 guías de arquitectura)\n- matriz_procesos_operaciones.csv"]
     end
 
     subgraph P2["2. Contrato de Entrada Ligero (Encapsulado)"]
-        Input["04_borradores/<codigo_historia>/\n- <codigo>-input.md (Brief funcional)\n- assets/ (Capturas y mockups locales)"]
+        Input["04_borradores/<codigo_historia>/\n- <codigo>-input.md (Brief funcional + YAML)\n- assets/ (Capturas y mockups locales)"]
     end
 
     subgraph P3["3. Motor de Inferencia IA (Hub Lean)"]
-        Skill["Skill Antigravity\ngenerar-historia-usuario\n- Cruce semántico sin alucinación\n- Deducción de contratos OpenAPI y PostgreSQL\n- Generación Mermaid Nativa"]
+        Skill["Skill Antigravity\ngenerar-historia-usuario\n- Cruce semántico sin alucinación\n- Deducción de contratos OpenAPI y PostgreSQL DDL\n- Generación Mermaid Nativa Poka-Yoke"]
     end
 
-    subgraph P4["4. Doble Entregable Especializado"]
-        HUF["📋 <codigo>-funcional.md y .html\n(Negocio, PO, QA, Testing Gherkin)"]
-        HUT["⚙️ <codigo>-tecnica.md y .html\n(Backend Spring Boot, Frontend Angular, DevOps)"]
+    subgraph P4["4. Suite de Entregables Especializados"]
+        HUU["📄 <codigo>.md (Unificado 5 Secciones + YAML)"]
+        HUF["📋 <codigo>-funcional.md y .html\n(Negocio, PO, QA, Testing Gherkin BDD)"]
+        HUT["⚙️ <codigo>-tecnica.md y .html\n(Backend Spring Boot 3, Frontend Angular 17+, DevOps)"]
     end
 
     P1 --> Skill
     P2 --> Skill
+    Skill --> HUU
     Skill --> HUF
     Skill --> HUT
 ```
 
-1. **Fuente Única de Verdad (Single Source of Truth):** Todas las Reglas de Negocio (`RN-XXX`) y Mensajes del Sistema (`MSG-XXX`) residen en un catálogo centralizado y versionado.
+1. **Fuente Única de Verdad (Single Source of Truth):** Todas las Reglas de Negocio (`RN-XXX`), Mensajes del Sistema (`MSG-XXX`) y Flujos de Procesos de Negocio residen en un catálogo centralizado y versionado en `01_glosario/` y `02_contexto/`.
 2. **Encapsulamiento y Cero Contaminación:** Cada requerimiento de entrada se ubica en su propia carpeta `04_borradores/<codigo_historia>/` con sus imágenes correspondientes, eliminando carpetas globales donde las evidencias se mezclan.
 3. **Eficiencia Extrema de Tokens (Zero-Bloat):**
    - Las imágenes de referencia se tratan mediante rutas locales consumiendo solo **~5 tokens de ruta**, inspeccionándose únicamente en la corrida atómica de generación.
-   - El contexto de la IA no arrastra historiales previos ni escanea historias ajenas.
+   - El contexto de la IA no arrastra historiales previos ni escanea historias ajenas; aplica carga selectiva de reglas.
 4. **Doble Especificación Especializada (Separation of Concerns):**
-   - **Historia Funcional:** Para el Product Owner, usuarios clave y equipo de QA/Testing (con criterios BDD Gherkin y flujo operativo visual).
+   - **Historia Funcional:** Para el Product Owner, usuarios clave y equipo de QA/Testing (con criterios BDD Gherkin y flujo operativo visual sin entidades de BD).
    - **Historia Técnica:** Para desarrolladores Backend, Frontend, Arquitectura y DevOps (con contratos REST, narrativa paso a paso, matrices de parámetros, DDL relacional y diagramas de secuencia).
-5. **Cero Dependencias Externas (100% Mermaid Nativo):** Todos los diagramas se ejecutan nativamente en el navegador sin dependencias ni herramientas externas pesadas.
+   - **Entregable Unificado:** Documento ejecutivo de 5 secciones con frontmatter YAML para aprobación formal.
+5. **Cero Dependencias Externas (100% Mermaid Nativo Poka-Yoke):** Todos los diagramas se ejecutan nativamente en el navegador sin dependencias externas, con sintaxis blindada contra errores de parseo léxico.
 
 ---
 
@@ -78,8 +81,8 @@ sequenceDiagram
 
     Funcional->>Repo: Deposita carpeta en 04_borradores/<codigo>/ (Input + Assets)
     Lead->>IA: Ejecuta Skill generar-historia-usuario
-    IA->>Repo: Consulta glosario-global.md y target-springboot-aws-to-be.md
-    IA->>Repo: Genera entregable funcional y técnico en 05_historias/<codigo>/
+    IA->>Repo: Consulta 02_contexto/flujos/ y 01_glosario/ (SSOT)
+    IA->>Repo: Genera suite completa en 05_historias/<codigo>/ (Unificado, Funcional, Técnico + HTMLs)
     Lead->>Repo: Commit & Push
     Lead->>Funcional: Comparte visores HTML interactivos para aprobación / Jira
 ```
@@ -101,60 +104,67 @@ sequenceDiagram
 ```text
 migracion-aws-specs/
 │
-├── 📁 .gemini/skills/                     # Skills portables de Antigravity
+├── 📁 .gemini/skills/                        # Skills portables de Antigravity
 │   └── 📁 generar-historia-usuario/
-│       └── 📄 SKILL.md                   # Definición e instrucciones del agente
+│       └── 📄 SKILL.md                      # Definición e instrucciones de la IA
 │
-├── 📁 01_glosario/                           # Gobernanza de Negocio y Reglas
-│   ├── 📄 terminos-generales.md           # Siglas y Nomenclatura transversal
-│   └── 📁 dominios/                       # Reglas de Negocio agrupadas por Dominio
-│       └── 📄 site.md                     # Dominio Site (Reglas RN-SIT-XXX y Mensajes MSG-XXX)
+├── 📁 01_glosario/                           # FASE 1: Fuente Única de Verdad (SSOT)
+│   ├── 📄 terminos-compartidos.md            # Conceptos cross-domain (Itemplan, Baremo, Jerarquía)
+│   ├── 📄 terminos-generales.md              # Siglas y Nomenclatura transversal (AWS, SAP, JWT)
+│   ├── 📁 dominios/                          # Glosarios por Bounded Context y Roles
+│   │   ├── 📄 fija.md                        # Términos del Dominio Fija (PE, PI, Rutas, Sisegos)
+│   │   ├── 📄 mas_despliegue.md              # Términos del Dominio +Despliegue (Plan Obra 2.1)
+│   │   ├── 📄 pangeaco.md                    # Términos PangeaCo
+│   │   ├── 📄 sites_inventory.md             # Términos Sites Inventory (B&S, Desmontaje)
+│   │   ├── 📄 ticketera.md                   # Términos de Gestión de Tickets
+│   │   └── 📄 usuarios.md                    # Catálogo de Actores, Swimlanes, Roles RBAC y Scopes
+│   └── 📁 reglas_negocio/                    # Catálogo Oficial de Reglas de Negocio (RN)
+│       ├── 📄 globales.md                    # Reglas transversales (RN-GLO-001..006)
+│       ├── 📄 fija.md                        # Reglas Dominio Fija (RN-FIJ-001..020)
+│       ├── 📄 mas_despliegue.md              # Reglas +Despliegue (RN-MAS-001..008)
+│       ├── 📄 pangeaco.md                    # Reglas PangeaCo (RN-PAN-001..005)
+│       └── 📄 sites_inventory.md             # Reglas Sites Inventory (RN-SIT-001..023)
 │
-└── 📁 02_contexto/              # Arquitectura Base, Sistemas Legados y Gobernanza
-│   ├── 📄 target-springboot-aws-to-be.md # Estándar tecnológico AWS / Spring Boot 3
-│   ├── 📄 legacy-sites-inventory-as-is.md # Contexto del sistema origen a migrar
-│   ├── 📄 template-sistema-legacy-as-is.md # Plantilla para nuevos legados
-│   ├── 📄 template-sistema-target-to-be.md # Plantilla para arquitecturas destino
-│   ├── 📄 matriz_procesos_operaciones.csv # Matriz CSV de procesos y operaciones (referencia para componentes y alcances)
-│   └── 📁 lineamientos_coe/     # 12 lineamientos CoE (documentación de gobernanza por área)
-│       ├── CoE Analitica.md
-│       ├── CoE Arquitectura.md
-│       ├── CoE FinOps.md
-│       ├── CoE Observabilidad.md
-│       ├── CoE Seguridad.md
-│       ├── DevOps.md
-│       ├── FastData.md
-│       ├── FrontEnd.md
-│       ├── Gobierno API.md
-│       ├── Integracion.md
-│       ├── Lineamiento DevSecOps.md
-│       └── mobile.md
+├── 📁 02_contexto/                           # FASE 2: Arquitectura Cloud Target y Flujos
+│   ├── 📄 stack-tecnologico.md               # Matriz de tecnologías aprobadas (Java 21, Spring Boot 3)
+│   ├── 📄 target-springboot-aws-to-be.md     # Convenciones del arquetipo Spring Boot en AWS
+│   ├── 📄 matriz_procesos_operaciones.csv    # Matriz operacional de 144 procesos y subtareas
+│   ├── 📁 flujos/                            # Flujos de Procesos Digitalizados (17 diagramas nativos)
+│   │   ├── 📁 fija/                          # 10 flujos (PE, PI, Rutas, Sisegos, Emergencias, etc.)
+│   │   ├── 📁 mas_despliegue/                # Flujos de Obras y Procesos +Despliegue
+│   │   └── 📁 sites_inventory/               # Flujos Desmontaje NR, Reubicación R y B&S
+│   └── 📁 lineamientos_coe/                  # 12 lineamientos de gobernanza y arquitectura CoE
+│       ├── CoE Analitica.md, CoE Arquitectura.md, CoE FinOps.md, CoE Observabilidad.md
+│       ├── CoE Seguridad.md, Lineamiento DevSecOps.md, DevOps.md, FastData.md
+│       └── FrontEnd.md, Gobierno API.md, Integracion.md, mobile.md
 │
-├── 📁 03_plantillas/    # Contratos y formatos de entrada
-│   ├── 📄 template-input-brief-avanzado.md # Plantilla de levantamiento exhaustiva
-│   └── 📄 plantilla-entregable-10-secciones.md # Estándar de salida corporativo
+├── 📁 03_plantillas/                         # FASE 3: Contratos y Estándares de Salida
+│   ├── 📄 plantilla-unificada-docs-as-code.md # Estándar unificado de 5 Secciones con YAML
+│   ├── 📄 template-input-brief-avanzado.md   # Formato de levantamiento para analistas funcionales
+│   ├── 📄 plantilla-visor-funcional.html     # Plantilla visor interactivo HTML funcional
+│   └── 📄 plantilla-visor-tecnico.html       # Plantilla visor interactivo HTML técnico
 │
-├── 📁 04_borradores/                     # BUZÓN DE ENTRADA (Inputs por caso)
-│   └── 📁 HU-PO-001/
-│       ├── 📄 HU-PO-001-input.md         # Requerimiento entregado por el funcional
-│       └── 📁 assets/                    # Evidencias y capturas exclusivas del caso
+├── 📁 04_borradores/                         # FASE 4: Ingesta de Requerimientos Funcionales (Inputs)
+│   └── 📁 HU-PO-001/                         # Carpeta aislada por caso de uso
+│       ├── 📄 HU-PO-001-input.md             # Borrador del requerimiento funcional
+│       └── 📁 assets/                        # Capturas y evidencias específicas de este caso
 │
-├── 📁 05_historias/            # ENTREGABLES OFICIALES GENERADOS
-│   └── 📁 HU-PO-001/
-│       ├── 📁 assets/                    # Capturas locales de la historia
-│       ├── 📄 HU-PO-001-funcional.md     # HU Funcional Markdown
-│       ├── 🌐 HU-PO-001-funcional.html   # Visor HTML Funcional
-│       ├── 📄 HU-PO-001-tecnica.md       # HU Técnica Markdown
-│       └── 🌐 HU-PO-001-tecnica.html     # Visor HTML Técnico
+├── 📁 05_historias/                          # FASE 5: Entregables Oficiales Generados (Outputs)
+│   └── 📁 HU-PO-001/                         # Carpeta final de la historia generada
+│       ├── 📁 assets/                        # Capturas locales de la historia
+│       ├── 📄 HU-PO-001.md                   # Entregable Unificado (5 Secciones + YAML)
+│       ├── 📄 HU-PO-001-funcional.md         # Historia Funcional Markdown detallada
+│       ├── 🌐 HU-PO-001-funcional.html       # Visor HTML Funcional (Mermaid nativo)
+│       ├── 📄 HU-PO-001-tecnica.md           # Historia Técnica Markdown detallada
+│       └── 🌐 HU-PO-001-tecnica.html         # Visor HTML Técnico (Mermaid nativo)
 │
-├── 📁 06_docs/                              # Documentación del Framework y Presentaciones
+├── 📁 06_docs/                               # FASE 6: Documentación del Framework y Reportes
 │   ├── 📄 ARQUITECTURA_SISTEMA_HISTORIAS_USUARIO.md # Arquitectura del Framework
-│   └── 🌐 presentacion-gerencial-framework-hu-lean.html # Presentación Ejecutiva / Dashboard Gerencial
-├── 📁 scripts/                             # Scripts de apoyo y validación
-│   └── 📄 validate_hus.py                  # Script de validación de HUs (usa la matriz CSV y plantillas)
+│   ├── 📄 AUDITORIA_CONSOLIDACION_INSUMOS.md # Informe de auditoría 1 a 1 de insumos
+│   └── 🌐 presentacion-gerencial-framework-hu-lean.html # Dashboard Ejecutivo interactivo
 │
-├── 📄 AGENTS.md                       # Protocolo universal de la IA
-└── 📄 README.md                          # Guía principal del repositorio
+├── 📄 AGENTS.md                              # Protocolo universal de la IA (System Prompt)
+└── 📄 README.md                              # Guía principal del repositorio
 ```
 
 ---
