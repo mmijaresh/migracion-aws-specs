@@ -30,3 +30,10 @@ tmp/
 # Personalizaciones y reglas locales del workspace
 .agents/
 
+# Insumos locales y bases de datos de análisis (consumo interno local)
+insumos/
+**/base_datos/
+**/datos_origen/
+02_contexto/fija/permisos_perfiles/*.json
+
+
