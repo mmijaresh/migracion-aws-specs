@@ -6,8 +6,7 @@ domain: sites_inventory
 bounded_context: sites_inventory
 shared_dependencies:
   - usuarios
-prerequisites:
-  - HU-SIT-001
+prerequisites: []
 applicable_business_rules:
   - RN-SIT-001
   - RN-SIT-002
@@ -19,6 +18,7 @@ applicable_business_rules:
   - RN-SIT-016
   - RN-SIT-017
   - RN-SIT-018
+  - RN-SIT-020
 status: Draft
 priority: High
 ---
@@ -103,8 +103,8 @@ El formulario modal se organiza en tres pestañas horizontales de navegación se
 
 | Campo en Pantalla | Tipo de Control | ¿Obligatorio? | Comportamiento en el Borrador | ⚠️ Estado / Qué falta definir |
 | :--- | :--- | :---: | :--- | :--- |
-| **Estado Global** | Switch Toggle con indicador circular | No | No disponible para edición en creación; Solo editable en modificación posterior. | ✅ [Dato Entregado] |
-| **Operatividad Global** | Switch Toggle | No | No disponible para edición en creación; Solo editable en modificación posterior. | ✅ [Dato Entregado] |
+| **Estado Global** | Switch Toggle con indicador circular (Solo Lectura) | No | Bloqueado para edición manual en creación (solo editable en modificación posterior). Su valor inicial (`Inactivo`/`Activo`) es derivado automáticamente por el sistema según la regla [`RN-SIT-020`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-020-comportamiento-reactivo-y-derivación-de-estados-por-requerimiento-de-alta). | ✅ [Dato Entregado] |
+| **Operatividad Global** | Switch Toggle (Solo Lectura) | No | Bloqueado para edición manual en creación (solo editable en modificación posterior). Su valor inicial (`Inoperativo`/`Operativo`) es derivado automáticamente por el sistema según la regla [`RN-SIT-020`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-020-comportamiento-reactivo-y-derivación-de-estados-por-requerimiento-de-alta). | ✅ [Dato Entregado] |
 
 #### B. Sección: Tráfico Móvil
 
@@ -123,7 +123,7 @@ El formulario modal se organiza en tres pestañas horizontales de navegación se
 | **Tipo de estación** | Dropdown Selector | **Sí** | Catálogo oficial de 9 valores: `EBC`, `HBTS`, `CATV`, `CAV`, `ERMO`, `URA`, `LOCA`, `PASIVO`, `RFO`. | ✅ [Dato Entregado] |
 | **Código del MTC** | Input Texto | No | Identificador alfanumérico regulatorio ante el Ministerio de Transportes y Comunicaciones. | ✅ [Dato Entregado] |
 | **Medio Tx** | Dropdown Selector | **Sí** | Catálogo oficial de 4 valores: `FIBRA ÓPTICA`, `SATELITAL`, `MICROONDAS`, `SIN PLAN`. | ✅ [Dato Entregado] |
-| **Fecha de Baja de Sitio** | Datepicker (`DD/MM/YYYY`) | No | Fecha estimada o programada de cese operativo. Deshabilitado o vacío en alta inicial. | ✅ [Dato Entregado] |
+| **Fecha de Baja de Sitio** | Datepicker (`DD/MM/YYYY`) | No | Fecha estimada o programada de cese operativo. Deshabilitado por defecto en creación; habilitación condicional regulada por la regla [`RN-SIT-020`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-020-comportamiento-reactivo-y-derivación-de-estados-por-requerimiento-de-alta). | ✅ [Dato Entregado] |
 | **Tipo de Adquisición** | Dropdown Selector | **Sí** | Catálogo de 5 opciones: `Propio`, `Torrero`, `OIMR`, `Tercero`, `Operador`. | ✅ [Dato Entregado] |
 | **Propietario Servicio** | Dropdown Selector | **Sí** | Catálogo oficial de razones sociales corporativas (ej: `INTEGRATEL PERU S.A.A.`, `TDP`, etc.). | ✅ [Dato Entregado] |
 
@@ -131,10 +131,12 @@ El formulario modal se organiza en tres pestañas horizontales de navegación se
 
 | Campo en Pantalla | Tipo de Control | ¿Obligatorio? | Comportamiento en el Borrador | ⚠️ Estado / Qué falta definir |
 | :--- | :--- | :---: | :--- | :--- |
-| **Estado de Requerimiento de Alta** | Dropdown Selector | **Sí** | Catálogo de 8 valores: `Por asignar`, `Asignado`, `En Proceso B&S`, `Finalizado B&S`, `En Proceso de Implementacion`, `Finalizado Implementacion`, `Trunco en B&S`, `Trunco en Implementacion`. | ✅ [Dato Entregado] |
-| **Última Fecha de Tráfico registrado** | Datepicker (`DD/MM/YYYY`) | No | Fecha del último reporte de tráfico cursado en la estación. Opcional en creación. | ✅ [Dato Entregado] |
-| **Fecha Inicial de Puesta en Servicio (P.E.S.)** | Datepicker (`DD/MM/YYYY`) | No | Fecha formal de inicio de operaciones del sitio. Opcional en creación. | ✅ [Dato Entregado] |
-| **Fecha Trunco** | Datepicker (`DD/MM/YYYY`) | No | Registra la fecha en caso de interrupción/desistimiento del requerimiento. Opcional. | ✅ [Dato Entregado] |
+| **Estado de Requerimiento de Alta** | Dropdown Selector | **Sí** | Catálogo oficial: `Por asignar`, `Asignado`, `En proceso B&S`, `Finalizado B&S`, `En proceso de implementación`, `Inicio de implementación`, `Finalizado implementación`, `Trunco en B&S`, `Trunco en Implementación`. Controla de forma reactiva la habilitación de fechas y la derivación de estados según [`RN-SIT-020`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-020-comportamiento-reactivo-y-derivación-de-estados-por-requerimiento-de-alta). | ✅ [Dato Entregado] |
+| **Última Fecha de Tráfico registrado** | Datepicker (`DD/MM/YYYY`) | No | Fecha del último reporte de tráfico cursado en la estación. Habilitación reactiva regulada por [`RN-SIT-020`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-020-comportamiento-reactivo-y-derivación-de-estados-por-requerimiento-de-alta). | ✅ [Dato Entregado] |
+| **Fecha Inicial de Puesta en Servicio (P.E.S.)** | Datepicker (`DD/MM/YYYY`) | **Condicional** | Fecha formal de inicio de operaciones del sitio. Habilitación y obligatoriedad condicional reguladas por [`RN-SIT-020`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-020-comportamiento-reactivo-y-derivación-de-estados-por-requerimiento-de-alta). | ✅ [Dato Entregado] |
+| **Fecha Trunco** | Datepicker (`DD/MM/YYYY`) | No | Fecha de desistimiento/trunco del requerimiento. Habilitación condicional para estados de trunco regulada por [`RN-SIT-020`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-020-comportamiento-reactivo-y-derivación-de-estados-por-requerimiento-de-alta). | ✅ [Dato Entregado] |
+
+> ℹ️ **Comportamiento Reactivo y Derivación de Estados:** La lógica de habilitación/bloqueo de controles de fecha, la obligatoriedad condicional de la fecha P.E.S. y la derivación automática de `Estado Global` y `Operatividad Global` se rigen formalmente por la regla canónica [`RN-SIT-020`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-020-comportamiento-reactivo-y-derivación-de-estados-por-requerimiento-de-alta) catalogada en el glosario SSOT.
 
 #### E. Sección: Ubicación
 
@@ -237,53 +239,51 @@ El formulario modal se organiza en tres pestañas horizontales de navegación se
 > - **Disolución contractual:** Descartado formalmente de la implementación actual.
 > - **Flujo de Búsqueda y Saneamiento (B&S):** La creación de sitios originados desde expedientes TSS/FVT de saneamiento corresponde a un flujo especializado independiente (otra HU).
 > - **Edición posterior de Código Único:** Modificaciones técnicas posteriores, reubicaciones físicas o cambios de tenencia son objeto de sus historias respectivas.
-> - **Definición de Estado Global y Operatividad en creación:** Los campos `Estado Global` y `Operatividad Global` no se definen ni editan en este formulario modal;
+> - **Edición manual de Estado Global y Operatividad en creación:** Los controles `Estado Global` y `Operatividad Global` no admiten manipulación manual directa por el usuario en este formulario modal; sus valores son asignados y calculados automáticamente por el sistema según el `Estado de Requerimiento de Alta` y la fecha de puesta en servicio seleccionada (la alternancia manual se reserva para el flujo de edición posterior).
 
 ---
 
 ## 4. Reglas de Negocio y Validaciones Aplicables
 
-*(Mapeadas formalmente desde el catálogo del repositorio `01_glosario/reglas_negocio/sites_inventory.md`)*
+*(La definición canónica de cada regla se gestiona centralizadamente en [`01_glosario/reglas_negocio/sites_inventory.md`](../../01_glosario/reglas_negocio/sites_inventory.md))*
 
-| Código SSOT | Nombre Oficial de la Regla | Condición Funcional en esta HU | ⚠️ Qué falta precisar por el Funcional |
-| :--- | :--- | :--- | :--- |
-| **`RN-SIT-001`** | **Validación de generación de código único** | El Código Único del sitio se genera automáticamente. | ✅ Validado. Backend garantiza integridad y secuencialidad. |
-| **`RN-SIT-002`** | **Situación de un código único** | En el registro estos campos no se visualizan para su interaccion, se generan internamente. |
-| **`RN-SIT-006`** | **Identificación Unívoca de Nombre de Estación** | Todo sitio debe contar con un nombre de estación y código único irrepetibles en el inventario nacional. | ✅ Validado. Unicidad obligatoria a nivel de base de datos. |
-| **`RN-SIT-012`** | **Control de Acceso y Permiso de Creación de Código Único** | Solo los usuarios con permiso especifico. | ⚠️ *El funcional debe formalizar el listado exhaustivo de roles asignados a este permiso.* |
-| **`RN-SIT-013`** | **Formato Decimal de Coordenadas Geográficas** | Validacion posterior  la accion de guardar. | ✅ Validado. Verificado en sesión técnica al corregir ingreso con comas. |
-| **`RN-SIT-014`** | **Cascada Jerárquica Geográfica** | Selección en cascada. | ✅ Validado. Catálogos oficiales en cascada sincronizada. |
-| **`RN-SIT-015`** | **Autocálculo Territorial de Ubigeo y Tipo de Zona** | Campos autocalculados. | ✅ Validado. Integridad territorial garantizada. |
-| **`RN-SIT-016`** | **Dependencia y Bloqueo de Mimetizado de Torre** | Selector dependiente. | ✅ Validado. Comportamiento en pantalla verificado. |
-| **`RN-SIT-017`** | **Habilitación Condicional de Clasificación de Tercero** | Selector dependiente. |
-| **`RN-SIT-018`** | **Validación Integral Multi-pestaña Transversal al Guardar** | Al presionar GUARDAR, se validan todos los campos de todas las pestañas. | ✅ Validado. Verificado en la grabación técnica ante omisión de Medio Tx y Estado de Alta. |
+| Regla Canónica SSOT | Punto de Aplicación / Alcance en esta HU | Estado / Qué falta precisar |
+| :--- | :--- | :--- |
+| **[`RN-SIT-001`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-001-validación-de-generación-de-código-único)** — Generación de Código Único | Aplica en backend al persistir el sitio para generar la nomenclatura departamental correlativa. | ✅ Validado. Integridad backend. |
+| **[`RN-SIT-002`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-002-situacion-de-un-código-único)** — Situación de un Código Único | Define que los atributos de situación (`Estado Global` y `Operatividad Global`) no son editables directamente en el alta. | ✅ Validado. Bloqueado en creación. |
+| **[`RN-SIT-006`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-006-identificación-unívoca-de-nombre-de-estación)** — Identificación Unívoca de Nombre | Valida unicidad en backend sobre el campo `Nombre de Estación` al presionar GUARDAR (emite `MSG-SIT-ERR-007`). | ✅ Validado. Unicidad obligatoria. |
+| **[`RN-SIT-012`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-012-control-de-acceso-y-permiso-de-creación-de-código-único)** — Control de Acceso y Permiso | Gobierna la visibilidad y activación del botón **"NUEVO"** en la barra de acciones de la grilla principal (`HU-SIT-001`). | ⚠️ *Formalizar matriz de roles asignados a este permiso.* |
+| **[`RN-SIT-013`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-013-formato-decimal-de-coordenadas-geográficas)** — Formato Decimal de Coordenadas | Valida formato decimal con punto (`.`) sobre `Latitud` y `Longitud` al presionar GUARDAR (emite `MSG-SIT-ERR-006`). | ✅ Validado. Restricción sin comas. |
+| **[`RN-SIT-014`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-014-cascada-jerárquica-geográfica)** — Cascada Jerárquica Geográfica | Rige la dependencia secuencial de selectores en Ubicación: Departamento $\rightarrow$ Provincia $\rightarrow$ Distrito $\rightarrow$ Centro Poblado. | ✅ Validado. Cascada sincronizada. |
+| **[`RN-SIT-015`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-015-autocálculo-territorial-de-ubigeo-y-tipo-de-zona)** — Autocálculo de Ubigeo y Zona | Resuelve automáticamente en modo solo lectura el código de 10 dígitos y tipo `URBANA`/`RURAL` al elegir Centro Poblado. | ✅ Validado. Integridad territorial. |
+| **[`RN-SIT-016`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-016-dependencia-y-bloqueo-de-mimetizado-de-torre)** — Dependencia de Mimetizado | En pestaña Torre, filtra y condiciona las opciones del selector `Mimetizado` según `Mimetizado tipo`. | ✅ Validado. Cascada estructural. |
+| **[`RN-SIT-017`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-017-habilitación-condicional-de-clasificación-de-tercero)** — Clasificación de Tercero | En pestaña Propietario, activa el selector `Clasificación tercero` únicamente si `Tipo de Adquisición = Tercero`. | ✅ Validado. Habilitación condicional. |
+| **[`RN-SIT-018`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-018-validación-integral-multi-pestaña-transversal-al-guardar)** — Validación Integral Multi-pestaña | Ejecuta validación síncrona transversal de campos mandatorios de las 3 pestañas al presionar GUARDAR (emite `MSG-SIT-ERR-005`). | ✅ Validado. Bloqueo integral. |
+| **[`RN-SIT-020`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-020-comportamiento-reactivo-y-derivación-de-estados-por-requerimiento-de-alta)** — Reactividad por Requerimiento de Alta | Rige la reactividad de campos de fecha (`Tráfico`, `P.E.S.`, `Trunco`, `Baja`) y derivación automática de situación según estado de alta. | ✅ [Dato Entregado] Casuísticas en SSOT. |
 
 ---
 
 ## 5. Mensajería Esperada (Catálogo Oficial)
 
-*(Alineado con el catálogo oficial `01_glosario/dominios/sites_inventory.md`)*
+*(Los textos canónicos se gestionan centralizadamente en [`01_glosario/dominios/sites_inventory.md`](../../01_glosario/dominios/sites_inventory.md#3-catálogo-oficial-de-mensajes))*
 
 ### 5.1 Mensajes de Éxito
-- **`MSG-SIT-SUC-001`** *(Homologación formal de `MSG-SUC-001` del brief)*:  
-  *Texto oficial:* `"El Código Único {nombre_estacion} ha sido registrado exitosamente."`  
-  *Contexto de uso:* Desplegado en notificación Toast verde tras completarse la persistencia exitosa del sitio y cerrarse el formulario modal.
+- **[`MSG-SIT-SUC-001`](../../01_glosario/dominios/sites_inventory.md#31-mensajes-de-éxito-msg-sit-suc)**:  
+  *Contexto de uso:* Notificación Toast verde desplegada tras completarse la persistencia exitosa del sitio y cerrarse el formulario modal.
 
 ### 5.2 Mensajes de Error y Bloqueo
-- **`MSG-SIT-ERR-005`** *(Homologación formal de `MSG-ERR-001` del brief)*:  
-  *Texto oficial:* `"Existen campos obligatorios pendientes de completar. Por favor revise las pestañas del formulario."`  
-  *Contexto de uso:* Desplegado en banner superior del modal al presionar GUARDAR si se detectan campos obligatorios vacíos en cualquiera de las 3 pestañas.
-- **`MSG-SIT-ERR-006`** *(Homologación formal de `MSG-ERR-002` del brief)*:  
-  *Texto oficial:* `"El formato de coordenadas es inválido. Use formato decimal con punto (.) ej. -12.345678."`  
-  *Contexto de uso:* Desplegado al detectar separadores de coma (`,`) o caracteres no numéricos en los campos de Latitud o Longitud.
-- **`MSG-SIT-ERR-007`** *(Homologación formal de `MSG-ERR-003` del brief)*:  
-  *Texto oficial:* `"El nombre de estación o código único ya se encuentra registrado en el inventario."`  
-  *Contexto de uso:* Error devuelto por el backend si se intenta persistir una estación cuyo nombre o código colisiona con un registro existente en la base de datos.
+- **[`MSG-SIT-ERR-005`](../../01_glosario/dominios/sites_inventory.md#32-mensajes-de-error-y-validación-msg-sit-err)**:  
+  *Contexto de uso:* Banner de alerta superior desplegado al presionar GUARDAR si se detectan campos obligatorios vacíos en cualquiera de las 3 pestañas (`RN-SIT-018`).
+- **[`MSG-SIT-ERR-006`](../../01_glosario/dominios/sites_inventory.md#32-mensajes-de-error-y-validación-msg-sit-err)**:  
+  *Contexto de uso:* Desplegado al detectar separadores de coma (`,`) o caracteres no numéricos en los campos de Latitud o Longitud (`RN-SIT-013`).
+- **[`MSG-SIT-ERR-007`](../../01_glosario/dominios/sites_inventory.md#32-mensajes-de-error-y-validación-msg-sit-err)**:  
+  *Contexto de uso:* Error devuelto por el backend si se intenta persistir una estación cuyo nombre o código colisiona con un registro existente en la base de datos (`RN-SIT-006`).
+- **[`MSG-SIT-ERR-008`](../../01_glosario/dominios/sites_inventory.md#32-mensajes-de-error-y-validación-msg-sit-err)**:  
+  *Contexto de uso:* Bloqueo de guardado si se selecciona "Finalizado implementación" sin registrar la Fecha Inicial P.E.S. obligatoria (`RN-SIT-020`).
 
-### 5.3 Mensajes Sugeridos Faltantes
-- ⚠️ **`MSG-SIT-CNF-001` (Sugerido por Arquitectura):**  
-  *Texto sugerido:* `"¿Está seguro de que desea salir? Se perderán los datos no guardados en el formulario."`  
-  *Contexto:* Modal de confirmación al presionar "CANCELAR" o la cruz de cierre `✖` habiendo datos digitados.
+### 5.3 Mensajes de Confirmación Modal
+- **[`MSG-SIT-CNF-001`](../../01_glosario/dominios/sites_inventory.md#33-mensajes-de-confirmación-modal-msg-sit-cnf)**:  
+  *Contexto de uso:* Modal de confirmación al presionar "CANCELAR" o la cruz de cierre `✖` habiendo datos digitados en el formulario.
 
 ---
 

@@ -99,6 +99,30 @@
   No se permite el guardado parcial ni inconsistente. *(Ref. técnica: RN-SIT-VAL-002).*
 * **Tipo:** Validación integral de negocio / Bloqueante de persistencia.
 
+### `RN-SIT-020`: Comportamiento Reactivo y Derivación de Estados por Requerimiento de Alta
+* **Descripción:** En el registro y alta manual de un Código Único de Sitio, el valor seleccionado en el campo `Estado de Requerimiento de Alta` (sección Estación Móvil) determina de forma reactiva y vinculante la habilitación, obligatoriedad de campos de fecha y la situación administrativa/operativa inicial del sitio:
+  1. **Casuística 1 — Estados Preliminares de Gestión y Construcción (`Por asignar`, `Asignado`, `En proceso B&S`, `Finalizado B&S`, `En proceso de implementación`):**
+     - **Campos de fecha:** Se deshabilitan y limpian `"Última fecha de tráfico registrado"`, `"Fecha inicial de puesta en servicio"` y `"Fecha de trunco"`. El campo `"Fecha de baja de sitio"` (sección Estación General) permanece deshabilitado.
+     - **Situación del sitio:** Se inicializa invariablemente como `Estado Global = Inactivo` y `Operatividad Global = Inoperativo`.
+  2. **Casuística 2 — Conclusión de Obra / Puesta en Operación (`Finalizado implementación`):**
+     - **Campos de fecha:** Se habilita `"Última fecha de tráfico registrado"` (opcional) y se habilita `"Fecha inicial de puesta en servicio"` con carácter **estrictamente obligatorio**. Si se intenta guardar sin este campo, el sistema bloquea la persistencia con `MSG-SIT-ERR-008`. Los campos `"Fecha de trunco"` y `"Fecha de baja de sitio"` permanecen deshabilitados.
+     - **Situación del sitio:** Al seleccionar una `Fecha inicial de puesta en servicio` válida, automáticamente el sitio nace con `Estado Global = Activo` y `Operatividad Global = Operativo`.
+  3. **Casuística 3 — Arranque de Implementación (`Inicio de implementación`):**
+     - **Campos de fecha:** Se habilitan en modo opcional `"Última fecha de tráfico registrado"`, `"Fecha inicial de puesta en servicio"` y `"Fecha de baja de sitio"` (sección Estación General). El campo `"Fecha de trunco"` permanece deshabilitado.
+     - **Situación del sitio:** El sitio se inicializa como `Estado Global = Inactivo` y `Operatividad Global = Inoperativo`.
+  4. **Casuística 4 — Desistimiento o Interrupción (`Trunco en B&S`, `Trunco en Implementación`):**
+     - **Campos de fecha:** Se habilita exclusivamente `"Fecha de trunco"` (opcional/condicional). Se deshabilitan `"Última fecha de tráfico registrado"`, `"Fecha inicial de puesta en servicio"` y `"Fecha de baja de sitio"`.
+     - **Situación del sitio:** El sitio se inicializa como `Estado Global = Inactivo` y `Operatividad Global = Inoperativo`.
+
+  | Opción en "Estado de Requerimiento de Alta" | Última Fecha Tráfico Registrado | Fecha Inicial P.E.S. | Fecha Trunco | Fecha Baja de Sitio *(Sec. General)* | Estado Global Resultante | Operatividad Global Resultante |
+  | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+  | **`Por asignar`, `Asignado`, `En proceso B&S`, `Finalizado B&S`, `En proceso de implementación`** | ⛔ Deshabilitado | ⛔ Deshabilitado | ⛔ Deshabilitado | ⛔ Deshabilitado | `Inactivo` | `Inoperativo` |
+  | **`Finalizado implementación`** | 🔓 Habilitado *(Opcional)* | 🔓 **Habilitado (OBLIGATORIO)** | ⛔ Deshabilitado | ⛔ Deshabilitado | `Activo` *(al registrar P.E.S.)* | `Operativo` *(al registrar P.E.S.)* |
+  | **`Inicio de implementación`** | 🔓 Habilitado *(Opcional)* | 🔓 Habilitado *(Opcional)* | ⛔ Deshabilitado | 🔓 Habilitado *(Opcional)* | `Inactivo` | `Inoperativo` |
+  | **`Trunco en B&S` / `Trunco en Implementación`** | ⛔ Deshabilitado | ⛔ Deshabilitado | 🔓 Habilitado *(Opcional)* | ⛔ Deshabilitado | `Inactivo` | `Inoperativo` |
+
+* **Tipo:** Lógica de Transición / Reactividad de Formulario y Validación Backend.
+
 
 ## Reglas del Proceso de Búsqueda y Saneamiento (B&S)
 

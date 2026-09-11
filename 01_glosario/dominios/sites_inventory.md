@@ -101,10 +101,12 @@ La partición funcional incluye:
 | **`MSG-SIT-ERR-005`** | `Existen campos obligatorios pendientes de completar. Por favor revise las pestañas del formulario.` | Error de validación al presionar GUARDAR con campos obligatorios vacíos en cualquiera de las 3 pestañas. |
 | **`MSG-SIT-ERR-006`** | `El formato de coordenadas es inválido. Use formato decimal con punto (.) ej. -12.345678.` | Error de formato al ingresar coordenadas con comas u otros caracteres inválidos. |
 | **`MSG-SIT-ERR-007`** | `El nombre de estación o código único ya se encuentra registrado en el inventario.` | Validación de unicidad backend al intentar guardar una estación con nombre o código existente. |
+| **`MSG-SIT-ERR-008`** | `La Fecha Inicial de Puesta en Servicio (P.E.S.) es obligatoria cuando el estado de requerimiento de alta es 'Finalizado implementación'.` | Validación de obligatoriedad condicional de fecha P.E.S. al guardar formulario (regla RN-SIT-020). |
 
 ### 3.3 Mensajes de Confirmación Modal (`MSG-SIT-CNF`)
 | Código | Texto Oficial del Mensaje | Contexto de Uso |
 | :--- | :--- | :--- |
+| **`MSG-SIT-CNF-001`** | `¿Está seguro de que desea salir? Se perderán los datos no guardados en el formulario.` | Modal de confirmación al presionar "CANCELAR" o el botón de cierre con cambios sin persistir. |
 | **`MSG-SIT-CNF-010`** | `¿Está seguro de que desea dar de baja el sitio {nombre_sitio}? Esta acción suspenderá su operación.` | Modal previo a ejecutar el submit de baja. |
 
 ### 3.4 Mensajes informativos (`MSG-SIT-INF`)

@@ -7,7 +7,7 @@ bounded_context: sites_inventory
 shared_dependencies:
   - usuarios
 prerequisites:
-  - HU-SIT-001
+  - HU-SIT-003
 applicable_business_rules:
   - RN-SIT-005
   - RN-SIT-009
