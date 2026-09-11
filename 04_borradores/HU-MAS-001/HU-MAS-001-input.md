@@ -10,10 +10,12 @@ shared_dependencies:
 prerequisites: []
 applicable_business_rules:
   - RN-MAS-001
+  - RN-MAS-009
+  - RN-MAS-010
+  - RN-MAS-011
   - RN-SIT-001
   - RN-GLO-001
   - RN-GLO-002
-  - RN-MAS-VAL-003
 status: DoR_Draft
 priority: High
 ---
@@ -121,27 +123,28 @@ El formulario se organiza en **4 secciones dinámicas**:
 
 | Código | Nombre de la Regla | Condición Funcional | ⚠️ Qué falta precisar por el Funcional |
 | :--- | :--- | :--- | :--- |
-| **`RN-MAS-001`** | **Campos Mandatorios Registro Obra** | Exige obligatoriamente: `Proyecto`, `Subproyecto`, `Fase`, `Contrato Padre`, `Proveedor`, `Contrato Marco`, `Código Sitio`, `Descripción` y `Fecha Prev. Ejecución`. | ✅ Validado en catálogo oficial. |
-| **`RN-SIT-001`** | **Formato y Existencia de Código Sitio** | El `Código Sitio` debe validar contra regex `^[A-Z]{2}\d{5}$` y existir en `ms-sitios-inventory` en estado `ACTIVO`. | ✅ Validado en catálogo transversal. |
-| **`RN-GLO-001`** | **Secuencia Inicial de Estados** | El registro exitoso inicializa el Itemplan en estado `REGISTRADO` y genera el código correlativo de 12 caracteres. | ✅ Validado en reglas globales. |
-| **`RN-GLO-002`** | **Autorización y Rol Activo** | La acción exige usuario autenticado con rol `ROLE_GESTOR_INTEGRATEL` y scope `mas-despliegue:obras:write`. | ✅ Validado en catálogo de usuarios. |
-| **`RN-MAS-VAL-003`** | **Asociación Condicional a Itemplan Grupal** | Si el checkbox `OC Grupal?` es marcado, el campo `Ítem Plan Grupal` es obligatorio y debe apuntar a un Itemplan Madre preexistente y activo. | ✅ Regla deducida del brief y términos compartidos. |
-| **`RN-MAS-VAL-001`** | **Validación Textual de Descripción** | La descripción de obra no debe contener espacios al inicio o final (trim) ni caracteres especiales susceptibles de inyección. | ✅ Regla deducida del brief. |
-| **`RN-MAS-VAL-002`** | **Imputación Presupuestaria Excluyente** | Si el subproyecto es OPEX, los campos CAPEX no deben enviarse; si es CAPEX, solo aplican PEP 1 y PEP 2. | ✅ Regla deducida del brief. |
+| **`RN-MAS-001`** | **Campos Mandatorios Registro Obra** | Exige obligatoriamente: `Proyecto`, `Subproyecto`, `Fase`, `Contrato Padre`, `Proveedor`, `Contrato Marco`, `Código Sitio`, `Descripción` y `Fecha Prev. Ejecución`. | ✅ Validado en catálogo oficial (`01_glosario/reglas_negocio/mas_despliegue.md`). |
+| **`RN-MAS-009`** | **Normalización y Sanitización de Descripción** | La descripción de obra aplica trim automático, longitud entre 10 y 500 caracteres y sanitización estricta sin caracteres especiales no permitidos. | ✅ Validado en catálogo oficial (`01_glosario/reglas_negocio/mas_despliegue.md`). |
+| **`RN-MAS-010`** | **Imputación Presupuestaria Condicional (OPEX vs CAPEX)** | La imputación de datos contables es mutuamente excluyente: OPEX exige los 8 atributos operativos; CAPEX exige estrictamente PEP 1 y PEP 2. | ✅ Validado en catálogo oficial (`01_glosario/reglas_negocio/mas_despliegue.md`). |
+| **`RN-MAS-011`** | **Asociación Jerárquica Condicional a Itemplan Grupal** | Si el checkbox `¿OC Grupal?` es marcado, el campo `Ítem Plan Grupal` es obligatorio y debe apuntar a un Itemplan Madre preexistente y activo. | ✅ Validado en catálogo oficial (`01_glosario/reglas_negocio/mas_despliegue.md`). |
+| **`RN-SIT-001`** | **Formato y Existencia de Código Sitio** | El `Código Sitio` debe validar contra regex `^[A-Z]{2}\d{5}$` y existir en `ms-sitios-inventory` en estado `ACTIVO`. | ✅ Validado en catálogo transversal (`01_glosario/reglas_negocio/sites_inventory.md`). |
+| **`RN-GLO-001`** | **Secuencia Inicial de Estados** | El registro exitoso inicializa el Itemplan en estado `REGISTRADO` y genera el código correlativo de 12 caracteres. | ✅ Validado en reglas globales (`01_glosario/reglas_negocio/globales.md`). |
+| **`RN-GLO-002`** | **Autorización y Rol Activo** | La acción exige usuario autenticado con rol `ROLE_GESTOR_INTEGRATEL` y scope `mas-despliegue:obras:write`. | ✅ Validado en catálogo de usuarios (`01_glosario/dominios/usuarios.md`). |
 
 ---
 
-## 5. Mensajería Esperada del Sistema
+## 5. Mensajería Esperada del Sistema (Catálogo Homologado)
 
-- **Mensaje de Éxito (`MSG-SUC`):**
+- **Mensajes de Éxito (`MSG-MAS-SUC`):**
   * `MSG-MAS-SUC-001`: *"La obra ha sido registrada exitosamente con el código correlativo {codigo_obra} en estado REGISTRADO."*
-- **Mensajes de Confirmación (`MSG-CNF`):**
+- **Mensajes de Confirmación (`MSG-MAS-CNF`):**
   * `MSG-MAS-CNF-001`: *"¿Está seguro de que desea registrar la obra para el proyecto {proyecto} y sitio {codigo_sitio}?"*
-- **Mensajes de Error y Validación (`MSG-ERR`):**
-  * `MSG-MAS-001`: *"Todos los campos obligatorios del formulario Registro Obra Pin deben ser completados con valores válidos."*
-  * `MSG-MAS-ERR-002`: *"El código de sitio {codigo_sitio} no fue encontrado en Site Inventory o se encuentra inactivo."*
-  * `MSG-MAS-ERR-003`: *"La descripción de la obra no debe contener espacios en los extremos ni caracteres especiales."*
-  * `MSG-MAS-ERR-004`: *"Debe seleccionar un Ítem Plan Grupal válido al marcar la opción de OC Grupal."*
+- **Mensajes de Validación y Error (`MSG-MAS`):**
+  * `MSG-MAS-001`: *"Todos los campos obligatorios del formulario Registro Obra Pin deben ser completados con valores válidos."* (Asociado a `RN-MAS-001`)
+  * `MSG-MAS-009`: *"La descripción de la obra no debe contener espacios en los extremos ni caracteres especiales."* (Asociado a `RN-MAS-009`)
+  * `MSG-MAS-010`: *"Debe completar la totalidad de campos obligatorios requeridos para la modalidad de presupuesto seleccionada (OPEX o CAPEX)."* (Asociado a `RN-MAS-010`)
+  * `MSG-MAS-011`: *"Debe seleccionar un Ítem Plan Grupal válido y activo al marcar la opción de OC Grupal."* (Asociado a `RN-MAS-011`)
+  * `MSG-MAS-012`: *"El código de sitio {codigo_sitio} no fue encontrado en Site Inventory o se encuentra inactivo."* (Asociado a `RN-SIT-001`)
 
 ---
 
