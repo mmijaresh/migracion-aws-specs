@@ -101,3 +101,100 @@
   El sistema bloquea la firma de cualquier nivel superior si el nivel precedente no ha firmado electrónicamente.
 * **Tipo:** Seguridad / Gobernanza de Firmas.
 * **Mensaje:** `MSG-FIJ-020`.
+
+---
+
+## 3. Reglas de Mantenimiento de Maestros y Configuración de Subproyectos
+
+### `RN-FIJ-021`: Normalización, Sanitización y Validación de Texto en Subproyectos
+* **Descripción:** Al registrar o actualizar la denominación de un Subproyecto, el sistema aplica recorte automático de espacios en blanco al inicio y al final (`trim`), valida codificación de caracteres estándar (UTF-8) y restringe caracteres no imprimibles o secuencias malformadas para garantizar interoperabilidad entre plataformas y servicios de búsqueda.
+* **Tipo:** Validación de Entrada / Calidad de Datos.
+* **Mensaje:** `MSG-FIJ-021`.
+
+### `RN-FIJ-022`: Inactivación Lógica y Bloqueo de Edición en Estado Inactivo
+* **Descripción:** Los Subproyectos no se eliminan físicamente del sistema para preservar la integridad histórica y contractual de las obras asociadas. La inactivación requiere confirmación explícita del usuario y transiciona el subproyecto al estado `INACTIVO`. Todo subproyecto en estado `INACTIVO` tiene deshabilitada y oculta la opción de edición de parámetros; para modificar su configuración debe ser previamente reactivado al estado `ACTIVO`.
+* **Tipo:** Ciclo de Vida / Integridad Referencial.
+* **Mensaje:** `MSG-FIJ-022`.
+
+### `RN-FIJ-023`: Control Bloqueante de Cupos de Obra por Fase Anual
+* **Descripción:** Para la fase anual activa (año en curso / 2026 en adelante), el sistema valida en tiempo real la cantidad de obras creadas, excluyendo aquellas canceladas o anuladas. Si la cantidad de obras registradas alcanza o supera el cupo planificado para el subproyecto, se bloquea la creación de nuevas obras hasta que un usuario autorizado amplíe el cupo planificado. Las fases anuales históricas (2017 a 2025) permanecen en modo de solo lectura para auditoría.
+* **Tipo:** Control Presupuestal / Regla Bloqueante.
+* **Mensaje:** `MSG-FIJ-023`.
+
+### `RN-FIJ-024`: Condicionamiento y Exclusión Dinámica de Firma Jefe EECC en Actas
+* **Descripción:** El parámetro de gobernanza de firmas de contratista define el circuito de suscripción del Acta de Certificación:
+  - **Habilitado (Requiere Firma EECC):** La firma del Jefe de la Empresa Colaboradora es obligatoria como Nivel 1 en el flujo jerárquico.
+  - **Deshabilitado (Omite Firma EECC):** El circuito omite el escalón de la contrata e inicia directamente con la revisión y firma del Supervisor de Red Fija de la operadora, manteniendo intacta la jerarquía superior de aprobación.
+* **Tipo:** Gobernanza de Firmas / Flujo Dinámico.
+* **Mensaje:** `MSG-FIJ-024`.
+
+### `RN-FIJ-025`: Auditoría y Trazabilidad Transaccional Delta de Modificaciones
+* **Descripción:** Toda operación de alta, modificación de parámetros o cambio de estado de un subproyecto genera un registro inmutable en la bitácora de auditoría. El registro almacena identificador del subproyecto, marca temporal oficial, usuario responsable, tipo de operación, canal/IP de procedencia y la estructura diferencial (delta) detallando los valores previos y nuevos de cada campo modificado.
+* **Tipo:** Trazabilidad / Auditoría Regulatoria.
+* **Mensaje:** `MSG-FIJ-025`.
+
+### `RN-FIJ-026`: Orquestación y Gobernanza de Banderas de Automatización Operativa
+* **Descripción:** Las banderas de configuración del subproyecto rigen el comportamiento automático de los motores de ejecución:
+  1. **Aprobación Automática de VR:** Permite la aprobación desatendida del Vale de Reserva de materiales sin requerir validación manual de almacén.
+  2. **Adjudicación Automática:** Asigna automáticamente la contratista de campo según la matriz de capacidades y zonificación territorial.
+  3. **Modalidad Paquetizado:** Define si el subproyecto opera bajo el modelo estándar o bajo el modelo paquetizado de actividades.
+  4. **Tipo de Financiamiento (OPEX / CAPEX):** Establece el esquema de imputación contable (Combinatoria presupuestal vs. Código PEP).
+  5. **Atención Robotizada OC:** Habilita el procesamiento automático y desatendido de órdenes de compra mediante agentes RPA en el ERP corporativo.
+  6. **Bypass de Calidad SIROPE:** Determina si el subproyecto requiere o está exento de la verificación de red en SIROPE (`RN-FIJ-029`).
+* **Tipo:** Automatización Operativa / Configuración de Negocio.
+* **Mensaje:** `MSG-FIJ-026`.
+
+### `RN-FIJ-027`: Candado de Protección en Desvinculación de Estaciones con Obras Activas
+* **Descripción:** Durante la edición de un subproyecto, el sistema prohíbe desvincular o remover una estación si existen obras o posiciones de orden de trabajo en curso vinculadas a dicha estación. El sistema notifica al usuario y bloquea la remoción hasta que no existan obras dependientes activas.
+* **Tipo:** Integridad Operativa / Regla Bloqueante.
+* **Mensaje:** `MSG-FIJ-027`.
+
+### `RN-FIJ-028`: Asignación Automática de Partidas por Nivel de Complejidad y Kit de Licencias
+* **Descripción:** Al configurar un subproyecto:
+  1. Según el nivel de complejidad seleccionado (Baja, Media, Alta, Sin Diseño o Genérico), el sistema asocia automáticamente el catálogo estándar de partidas y actividades técnicas correspondientes a dicho baremo.
+  2. Si se incluye la estación de Licencias en el subproyecto, el sistema incorpora de manera automática el kit de partidas estandarizadas de gestión de permisos municipales y gubernamentales.
+* **Tipo:** Automatización de Ingeniería / Regla de Negocio.
+* **Mensaje:** `MSG-FIJ-028`.
+
+### `RN-FIJ-029`: Excepción y Gobierno de Validación de Red en SIROPE
+* **Descripción:** La exigencia de verificación técnica de planta externa en SIROPE (conformidad de empalmes ópticos y niveles de atenuación) se gobierna mediante la política de excepción del subproyecto:
+  - **Requisito Exigible:** El subproyecto exige la validación formal de estados de red en SIROPE como condición previa para liquidar obras.
+  - **Excepción / Bypass Autorizado:** El subproyecto queda formalmente exento de dicha validación, permitiendo avanzar al cierre técnico de forma directa para despliegues especiales o de mantenimiento menor.
+* **Tipo:** Integración de Red / Gobernanza de Calidad.
+* **Mensaje:** `MSG-FIJ-029`.
+
+---
+
+## 4. Reglas de Maestros de Proyectos, Actividades Técnicas y Padrón de Firmantes
+
+### `RN-FIJ-030`: Normalización, Sanitización UTF-8 y Unicidad en Denominación de Proyectos
+* **Descripción:** Al crear o modificar la denominación de un Proyecto en el maestro central, el sistema aplica sanitización obligatoria (`trim` en ambos extremos), valida codificación estándar UTF-8 y rechaza caracteres de control o incompatibles para evitar inconsistencias en consultas multi-plataforma. Asimismo, valida la no existencia previa de otro proyecto activo con la misma denominación normalizada.
+* **Tipo:** Validación de Entrada / Integridad de Datos.
+* **Mensaje:** `MSG-FIJ-030`.
+
+### `RN-FIJ-031`: Parametrización Multi-Atributo de Infraestructura y Gerencia en Proyectos
+* **Descripción:** Todo proyecto debe registrar de forma obligatoria y consistente su asignación a:
+  1. Uno o más **Tipos de Central** (`MDF`, `NODO`, `EBC`).
+  2. Uno o más **Tipos de Label** (`CENTRAL`, `TROBA`).
+  3. Una o más **Gerencias Responsables** dentro del catálogo institucional de 10 gerencias autorizadas.
+  La actualización de estos parámetros se aplica de manera atómica para todas las obras que se creen a partir de la confirmación del cambio.
+* **Tipo:** Configuración de Dominio / Integridad Estructural.
+* **Mensaje:** `MSG-FIJ-031`.
+
+### `RN-FIJ-032`: Matriz Operativa M:N de Actividades Técnicas por Subproyecto
+* **Descripción:** La vinculación entre Subproyectos y Actividades Técnicas de campo opera bajo un modelo de relación múltiple (M:N). Cada asignación permite asociar una tarea estandarizada (ej. Desinstalación Cable Multipar, Desmontaje de Rack/Gabinete, Retiro de Jumper Óptico, Apagado de Equipos, Traslado de Trobas) a un subproyecto específico para gobernar las opciones disponibles en la ejecución operativa. La reasignación o desvinculación actualiza el catálogo disponible sin alterar las actividades ya liquidadas en obras históricas.
+* **Tipo:** Parametrización Operativa / Relación M:N.
+* **Mensaje:** `MSG-FIJ-032`.
+
+### `RN-FIJ-033`: Gobernanza de Firmantes EECC con Segmentación por Ámbitos y Edición Inline
+* **Descripción:** El padrón de firmantes de Empresas Colaboradoras (EECC) autoriza a usuarios específicos de contratistas para suscribir digitalmente Actas de Certificación. Cada firmante debe contar con asignación explícita de Tipo de Planta (`PLANTA EXTERNA` / `PLANTA INTERNA`) y una o más banderas de ámbito operativo:
+  - **Despliegue:** Habilita la firma de actas en obras de repliegue, infraestructura y modernización.
+  - **Operaciones:** Habilita la firma de actas en el circuito de mantenimiento y operación de planta.
+  - **Calidad Red:** Habilita la firma de actas en proyectos de aseguramiento y monitoreo.
+  La interfaz permite edición directa en grilla (inline); al guardar, el sistema valida la coherencia de los ámbitos asignados y actualiza los permisos de firma en tiempo real.
+* **Tipo:** Gobernanza de Seguridad / Autorización de Firmas.
+* **Mensaje:** `MSG-FIJ-033`.
+
+
+
+

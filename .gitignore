@@ -26,3 +26,7 @@ scratch/
 tmp/
 *.tmp
 *.log
+
+# Personalizaciones y reglas locales del workspace
+.agents/
+

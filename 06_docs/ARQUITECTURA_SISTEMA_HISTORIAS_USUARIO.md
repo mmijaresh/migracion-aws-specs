@@ -160,8 +160,8 @@ migracion-aws-specs/
 │
 ├── 📁 06_docs/                               # FASE 6: Documentación del Framework y Reportes
 │   ├── 📄 ARQUITECTURA_SISTEMA_HISTORIAS_USUARIO.md # Arquitectura del Framework
-│   ├── 📄 AUDITORIA_CONSOLIDACION_INSUMOS.md # Informe de auditoría 1 a 1 de insumos
 │   └── 🌐 presentacion-gerencial-framework-hu-lean.html # Dashboard Ejecutivo interactivo
+
 │
 ├── 📄 AGENTS.md                              # Protocolo universal de la IA (System Prompt)
 └── 📄 README.md                              # Guía principal del repositorio

@@ -41,13 +41,39 @@ El dominio **Fija** administra la planificación, ingeniería, despliegue, mante
 * **`Código CL (Carta de Liquidación)`:** Identificador correlativo emitido al validar la cotización en Sisegos, necesario para la facturación a clientes corporativos.
 * **`Baremo`:** Catálogo maestro de precios unitarios contractuales acordados entre TDP y las Empresas Colaboradoras (EECC).
 * **`Acta de Certificación Consolidada`:** Documento digital formal que contiene las 4 firmas jerárquicas requeridas para autorizar el pago a la contratista.
+* **`Soft Delete (Inactivación Lógica):`** Mecanismo de persistencia que marca el registro como inactivo (`INACTIVO`) sin eliminar datos históricos, preservando la integridad referencial y contractual con las obras e Itemplans existentes.
+* **`Costo Unitario MO:`** Tarifa monetaria base por unidad de mano de obra utilizada en la valorización automática de partidas y presupuestos.
+* **`Excepción / Bypass SIROPE:`** Mecanismo de exclusión controlada que exime a determinados subproyectos de la validación técnica de Estados 3 y 4 en SIROPE para viabilizar su liquidación.
+* **`Tipo Central:`** Clasificación del nodo o recinto de red (`MDF`, `NODO`, `EBC` - *pendiente de definición técnica completa*).
+* **`Tipo Label:`** Tipología de jerarquía topológica y rotulado de planta (`CENTRAL`, `TROBA` - *pendiente de definición de topología*).
+* **`Actividad Técnica Operativa:`** Tarea estandarizada de campo asociada a un subproyecto (ej. Desinstalación Cable Multipar, Desmontaje de Rack/Gabinete, Retiro de Jumper Óptico, Apagado de Equipos, Traslado de Trobas).
+* **`Ámbitos de Firma EECC:`** Segmentación de permisos de firma digital para usuarios de contrata:
+  - **`Despliegue:`** Autoriza firma de actas en obras de repliegue, infraestructura y modernización.
+  - **`Operaciones:`** Autoriza firma de actas en mantenimiento y operación continua de planta.
+  - **`Calidad Red:`** Autoriza firma de actas en proyectos de aseguramiento y monitoreo.
+
+### 2.3 Catálogos Maestros de Subproyectos y Proyectos Fija
+* **Catálogo de 28 Estaciones Operativas:**  
+  `1: DISEÑO`, `2: COAXIAL`, `3: OC COAXIAL`, `4: FUENTE`, `5: FO`, `6: OC FO`, `7: ENERGIA`, `8: MULTIPAR`, `9: INST. TROBA`, `10: INTEGRACION TROBA`, `11: PIN`, `12: PART. OPTICA`, `13: UM`, `14: AT. CLIENTE`, `15: FO_ALIM`, `16: FO_DIST`, `17: ODF`, `18: RETIRO_CABLE`, `19: RUTA FO`, `20: LICENCIA`, `21: ADICIONALES_EXTRA`, `22: MANTENIMIENTO`, `23: RUTA COAX`, `24: TRANSPORTE`, `25: POSTE`, `26: INFRAESTRUCTURA`, `27: SIN TAPA`, `28: TAPA DAÑADA`.
+* **Catálogo de 11 Capas de Red:**  
+  `1: CALIDAD Y ACCESO FIJO`, `2: FIJA`, `3: MOVIL`, `4: OBRA PUBLICA`, `5: PLANTA EXTERNA`, `6: REDES IP`, `7: SISTEMAS`, `8: TRANSPORTE`, `9: APAGADO`, `10: O&M`, `11: CALIDAD CORE Y BACKHAUL`.
+* **Catálogo de 10 Promotores de Proyecto:**  
+  `TECNOLOGÍA`, `B2B`, `MAYORISTA`, `CONCESION`, `HFC`, `PLANIFICACION`, `TRANSPORTE`, `FITEL`, `ADMINISTRACION`, `STC`.
+* **Catálogo de 5 Niveles de Complejidad:**  
+  `1: MEDIA`, `2: ALTA`, `3: SIN DISEÑO`, `4: GENÉRICO`, `5: BAJA`.
+* **Catálogo de 6 Factores de Medición:**  
+  `1: UIP`, `2: TROBA`, `3: CTO`, `4: OBRA`, `5: DEPARTAMENTO`, `99: SIN FACTOR DE MEDICION`.
+* **Catálogo de 10 Gerencias Institucionales:**  
+  `1: Despliegue y Modernización`, `2: PEX`, `3: Calidad de Redes`, `4: Proveedores`, `5: Gestión de Redes`, `6: STC Provincias`, `7: STC Lima`, `8: Planta Externa y Despliegue`, `9: Tecnología`, `10: STC y Acceso Fijo`.
+* **Catálogo de 9 Contratistas Homologadas (EECC):**  
+  `COBRA`, `COMFICA`, `DOMINION`, `ERICSSON`, `HF TELECOM`, `HUAWEI`, `INDRA`, `LARI`, `LITEYCA`.
 
 ---
 
 ## 3. Catálogo Oficial de Mensajes del Sistema (`MSG-FIJ`)
 
 | Código | Tipo | Texto Oficial del Mensaje | Regla Asociada | Contexto de Aplicación |
-| :--- | :---: | :--- | :---: | :--- |
+| :--- | :--- | :--- | :--- | :--- |
 | `MSG-FIJ-001` | Error | `El Ítem Plan no existe o no se encuentra en el estado requerido para ejecutar esta acción.` | `RN-FIJ-001` | Transiciones de estado |
 | `MSG-FIJ-002` | Error | `La cotización no ha sido aprobada por el gestor de Integratel; no se puede generar la solicitud de OC.` | `RN-FIJ-002` | Validación de cotización |
 | `MSG-FIJ-003` | Info | `Se ha generado una Solicitud de EDICIÓN OC por diferencia entre el monto liquidado y el monto de la OC inicial.` | `RN-FIJ-003` | Liquidación vs Cotización |
@@ -61,3 +87,76 @@ El dominio **Fija** administra la planificación, ingeniería, despliegue, mante
 | `MSG-FIJ-018` | Info | `El Itemplan Madre financia el expediente de diseño; las obras físicas se ejecutarán en los Itemplans Hijos por tramo.` | `RN-FIJ-018` | Obra Pública |
 | `MSG-FIJ-019` | Error | `Liquidación incompleta: debe conciliar POs, evidencias As-Built, Vales de Reserva y montos antes de terminar la obra.` | `RN-FIJ-019` | Puntos de control liquidación |
 | `MSG-FIJ-020` | Error | `Secuencia de firmas inválida. Se requiere la firma previa del firmante de nivel anterior.` | `RN-FIJ-020` | Bandeja de Firmas Digitales |
+| `MSG-FIJ-021` | Error | `El nombre del subproyecto contiene caracteres inválidos o espacios redundantes. Aplique formato UTF-8 válido.` | `RN-FIJ-021` | Mantenimiento de Subproyectos |
+| `MSG-FIJ-022` | Error | `No se puede editar un subproyecto en estado INACTIVO. Debe reactivarlo previamente para modificar sus parámetros.` | `RN-FIJ-022` | Mantenimiento de Subproyectos |
+| `MSG-FIJ-023` | Error | `Cupo de Itemplan excedido para la fase {fase}. Cantidad registrada ({cant_reg}) ha alcanzado el límite planificado ({cant_plan}).` | `RN-FIJ-023` | Creación de Obras / Cupos Fase |
+| `MSG-FIJ-024` | Info | `Configuración de firmas actualizada: Se omite la firma de Jefe EECC para este subproyecto en el Acta de Certificación.` | `RN-FIJ-024` | Firmas de Certificación |
+| `MSG-FIJ-025` | Info | `Registro de auditoría delta guardado exitosamente para el subproyecto {subproyecto_id}.` | `RN-FIJ-025` | Auditoría de Modificaciones |
+| `MSG-FIJ-026` | Alerta | `Banderas de automatización actualizadas. El comportamiento de VR, Robot OC y adjudicación ha sido reconfigurado.` | `RN-FIJ-026` | Configuración Operativa |
+| `MSG-FIJ-027` | Error | `No se puede eliminar la estacion '{estacionDesc}', ya que existen obras con más de 1 PO asociada.` | `RN-FIJ-027` | Candado de Estaciones con POs |
+| `MSG-FIJ-028` | Info | `Partidas de complejidad y kit de licencias inyectadas automáticamente en el subproyecto.` | `RN-FIJ-028` | Inyección de Partidas |
+| `MSG-FIJ-029` | Info | `Excepción SIROPE actualizada para el subproyecto {subproyecto_id}.` | `RN-FIJ-029` | Bypass SIROPE |
+| `MSG-FIJ-030` | Error | `El nombre del proyecto es obligatorio, debe ser único y contener caracteres válidos en codificación UTF-8.` | `RN-FIJ-030` | Mantenimiento de Proyectos |
+| `MSG-FIJ-031` | Info | `Parámetros de proyecto guardados exitosamente: Tipos de Central, Tipos de Label y Gerencias asociadas actualizadas.` | `RN-FIJ-031` | Configuración de Proyecto |
+| `MSG-FIJ-032` | Info | `Actividad técnica asignada/actualizada correctamente para el subproyecto {subproyecto}.` | `RN-FIJ-032` | Matriz de Actividades |
+| `MSG-FIJ-033` | Info | `Permisos y ámbitos del firmante EECC {usuario} actualizados correctamente.` | `RN-FIJ-033` | Padrón de Firmantes EECC |
+
+---
+
+## 4. Catálogo Oficial de Perfiles Operativos del Dominio Fija (Glosario SSOT)
+
+> **Regla de Frontera:** Define las responsabilidades y atribuciones de negocio de los perfiles funcionales del dominio **Fija**, sin referencias a sintaxis SQL, tablas ni DDL de base de datos.
+
+### 4.1 Gestión y Supervisión (TDP / Integratel)
+* **`TELEFONICA` / `TELEFONICA DUO`:** Usuario corporativo con atribuciones de consulta, seguimiento y aprobación general de obras fijas.
+* **`GESTOR` / `GESTOR DE OBRA`:** Operador responsable del ciclo de vida integral de obras de red fija (alta, asignación, seguimiento, liquidación).
+* **`GESTOR VIP` / `OPERACION VIP`:** Gestor preferencial para proyectos de alta prioridad, cuentas corporativas y clientes VIP.
+* **`JEFE DE OBRA TDP`:** Responsable técnico institucional de Telefónica; aprueba hitos de despliegue y firma técnica en actas.
+* **`GERENTE DE OBRA`:** Nivel directivo de TDP que otorga el cierre formal y firma ejecutiva final del Acta de Certificación.
+* **`OWNER`:** Propietario de proyectos fija con control de cartera y priorización estratégica.
+* **`GESTOR OO.PP`:** Gestor dedicado a interferencias viales, proyectos municipales y obras públicas.
+* **`GESTOR GETEC` / `GESTOR GETEC PLANI`:** Gestor de Gestión Económica y Técnica responsable de emisión y atención de órdenes de compra.
+* **`CONTROLLER CAP` / `CAP` / `ADM CAP`:** Analista financiero de control presupuestal para inversiones de capital (CAPEX).
+* **`GESTOR DE QUIEBRES`:** Especialista en análisis y destrabe de bloqueos presupuestales y operativos (quiebres) que impiden generar OC.
+
+### 4.2 Empresas Colaboradoras (EECC / Contratas)
+* **`EECC` / `EECC DUO` / `EECC INTEGRAL`:** Contratista externa encargada de cotizar partidas de baremo, tramitar licencias y ejecutar obra fija.
+* **`EECC PIN` / `GESTOR EECC PIN`:** Contratista o gestor especializado en proyectos de Planta Interna.
+* **`EECC DISENO`:** Personal técnico de la contrata enfocado en ingeniería de detalle y levantamiento de campo.
+* **`EECC BUSCADOR`:** Personal de campo para prospección técnica de rutas ópticas y predios.
+* **`EECC MANTENIMIENTO`:** Cuadrillas asignadas al mantenimiento preventivo y correctivo de planta externa.
+* **`JEFE DE OBRA EECC`:** Autoridad técnica de la contrata que emite la primera firma de conformidad en el Acta de Certificación.
+* **`JEFE DE CUADRILLA` / `CUADRILLA`:** Personal operativo que lidera las labores de tendido y empalme en vía pública.
+* **`TECNICO` / `TRACKING` / `DESPACHADOR`:** Técnicos de campo, logística y despacho de materiales para ejecución física.
+
+### 4.3 Diseño, Planificación e Ingeniería
+* **`DISENO` / `DISENO MAN. PLANTA` / `DISENO OPERACIONES`:** Ingeniero responsable del diseño de red óptica, validación de trazas y generación de POs de diseño.
+* **`GESTOR SISEGO`:** Operador de cotización y diseño para enlaces corporativos y clientes B2B.
+* **`COTIZADOR RED`:** Especialista en valorización de partidas de baremo de mano de obra y materiales.
+* **`GESTOR LICENCIA` / `GESTOR VR`:** Gestor encargado de permisos municipales y de la gestión de Vales de Reserva de materiales.
+
+### 4.4 Presupuesto, Certificación y Análisis Económico
+* **`PRESUPUESTO` / `GESTOR PRESUPUESTAL` / `GESTOR PRESUPUESTO MANT.`:** Analistas de disponibilidad de fondos, bolsas PEP y aprobación presupuestal.
+* **`GESTOR OPEX`:** Analista de control de gastos operativos y partidas corrientes.
+* **`CERTIFICACION` / `GESTOR CERTIFICACION` / `CERTIFICATION SUPPORT`:** Equipo de auditoría final de liquidación contable y generación de actas.
+* **`ANALISIS_ECONOMICO`:** Analista de rentabilidad, costos unitarios y control de variaciones económicas.
+* **`GESTOR DE PAGOS`:** Responsable del seguimiento a la conformidad de pago a contratas tras certificación formal.
+
+### 4.5 Validación, Inspección y Calidad
+* **`APROBADORES` / `VALIDADOR TDP` / `VALIDADOR DE OBRA` / `VALIDADOR PQT`:** Inspectores encargados de auditar evidencias fotográficas y metrados liquidados.
+* **`INSPECCION` / `INSPECTION TDP` / `INSPECCION2`:** Supervisores de calidad técnica y seguridad de obra.
+* **`GESTOR VALIDADOR` / `VALD MAN PLANTA`:** Gestor de validación técnica de trabajos de mantenimiento y obras paquetizadas.
+
+### 4.6 Averías y Mantenimiento (O&M)
+* **`REGISTRADOR AVERIAS`:** Mesa de ayuda para registro de incidencias y tickets de falla de red.
+* **`GESTOR AVERIAS`:** Coordinador de asignación y despacho de cuadrillas de averías.
+* **`TECNICO AVERIAS`:** Técnico especialista en reparación de cortes y empalmes de fibra óptica.
+* **`GESTOR POSTES`:** Gestor de infraestructura aérea y postes compartidos.
+* **`ADMINISTRADOR MNTTO` / `HUBLEAN MANTENIMIENTO` / `OC MANTENIMIENTO`:** Administradores de contratos y órdenes de compra para O&M.
+
+### 4.7 Cuentas de Servicio, Automatización y Soporte
+* **`ROBOT SAP` / `ROBOT OC` / `LIBERADOR RPA OC` / `SIOM`:** Cuentas de automatización para interfaz con SAP ERP y SIOM.
+* **`ADMINISTRADOR` / `ADMIN HFC` / `SOPORTE` / `SUPPORT CHANNEL`:** Administradores y soporte de plataforma HubLean.
+
+
+
