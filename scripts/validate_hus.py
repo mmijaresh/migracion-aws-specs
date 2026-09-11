@@ -20,7 +20,7 @@ HUS_DIR = os.path.join(ROOT, '05_historias')
 RN_DIR = os.path.join(ROOT, '01_glosario', 'reglas_negocio')
 
 ID_RE = re.compile(r'^HU-[A-Z]+-\d{3,}$')
-ALLOWED_DOMAINS = {'sites_inventory', 'fija', 'mas_despliegue', 'pangeaco', 'ticketera'}
+ALLOWED_DOMAINS = {'sites_inventory', 'fija', 'mas_despliegue', 'pangeaco', 'ticketera', 'usuarios'}
 
 try:
     import yaml
