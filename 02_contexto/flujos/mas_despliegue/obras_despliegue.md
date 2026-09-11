@@ -297,5 +297,5 @@ flowchart TD
 ## 6. Reglas de Negocio Vinculadas
 
 Las validaciones y transiciones de este flujo están estrictamente gobernadas por las reglas del dominio en:
-* [`01_glosario/reglas_negocio/mas_despliegue.md`](../../../01_glosario/reglas_negocio/mas_despliegue.md) (`RN-MAS-001` a `RN-MAS-008`).
+* [`01_glosario/reglas_negocio/mas_despliegue.md`](../../../01_glosario/reglas_negocio/mas_despliegue.md) (`RN-MAS-001` a `RN-MAS-011`).
 * [`01_glosario/dominios/mas_despliegue.md`](../../../01_glosario/dominios/mas_despliegue.md) (Glosario y Mensajes `MSG-MAS-XXX`).

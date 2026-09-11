@@ -62,3 +62,24 @@
   Si las firmas concluyen antes de la edición, la certificación permanece en estado intermedio `PENDIENTE DE EDICIÓN`.
 * **Tipo:** Orquestación / Sincronización de Procesos.
 * **Mensaje Asociado:** `MSG-MAS-008`.
+
+### `RN-MAS-009`: Normalización, Sanitización y Validación de Descripción de Obra
+* **Descripción:** Al registrar o actualizar la descripción de una obra en el módulo `Registro Obra Pin`, el sistema aplica recorte automático de espacios en blanco en ambos extremos (`trim`), valida que la longitud se encuentre entre 10 y 500 caracteres, y rechaza cualquier secuencia que contenga caracteres especiales no permitidos susceptibles de inyección de código o incompatibilidad técnica.
+* **Tipo:** Validación de Entrada / Integridad de Datos.
+* **Comportamiento en Fallo:** El sistema resalta el campo de descripción, bloquea la persistencia y emite el mensaje correspondiente.
+* **Mensaje Asociado:** `MSG-MAS-009`.
+
+### `RN-MAS-010`: Imputación Presupuestaria Condicional y Excluyente (OPEX vs CAPEX)
+* **Descripción:** La captura de datos presupuestarios en el alta de obra se rige de forma mutuamente excluyente por el `Tipo Presupuesto` derivado del Subproyecto:
+  - Si es **`OPEX`**: Se exige obligatoriamente la parametrización de gasto operativo (`SISEGO`, `CECO / PEP`, `CUENTA`, `AREA FUNCIONAL`, `TIPO ESTUDIO`, `SEGMENTO`, `SERVICIO`, `VELOCIDAD`) y se inhibe el envío de datos de inversión.
+  - Si es **`CAPEX`**: Se exige obligatoriamente la imputación de proyectos de inversión (`PEP 1` y `PEP 2`), ocultando e inhibiendo los campos operativos.
+* **Tipo:** Validación Contable / Dinamismo de Formulario.
+* **Comportamiento en Fallo:** El sistema bloquea el envío transaccional si faltan atributos mandatorios de la modalidad activa o si se envían datos cruzados.
+* **Mensaje Asociado:** `MSG-MAS-010`.
+
+### `RN-MAS-011`: Asociación Jerárquica Condicional a Itemplan Grupal (OC Grupal)
+* **Descripción:** Si el usuario activa la casilla de verificación `¿OC Grupal?`, el campo `Ítem Plan Grupal` pasa a ser estrictamente obligatorio y debe vincularse a un Itemplan Madre preexistente que se encuentre activo y homologado en el catálogo. La desactivación del control desvincula la relación jerárquica y limpia el campo dependiente.
+* **Tipo:** Jerarquía de Datos / Consistencia Transaccional.
+* **Comportamiento en Fallo:** El sistema bloquea el registro indicando la obligatoriedad del Itemplan Madre.
+* **Mensaje Asociado:** `MSG-MAS-011`.
+

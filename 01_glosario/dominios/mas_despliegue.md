@@ -63,6 +63,7 @@ stateDiagram-v2
 
 ## 4. Catálogo Oficial de Mensajes del Sistema (`MSG-MAS`)
 
+### 4.1 Mensajes de Validación y Error (`MSG-MAS`)
 | Código | Tipo | Texto Oficial del Mensaje | Regla Asociada | Contexto Operativo |
 | :--- | :---: | :--- | :---: | :--- |
 | `MSG-MAS-001` | Error | `Todos los campos obligatorios del formulario Registro Obra Pin deben ser completados con valores válidos.` | `RN-MAS-001` | Formulario de alta de Itemplan |
@@ -73,3 +74,18 @@ stateDiagram-v2
 | `MSG-MAS-006` | Info | `Se ha generado automáticamente la solicitud de EDICIÓN OC por diferencia de montos entre cotización y liquidación.` | `RN-MAS-006` | Terminación de obra |
 | `MSG-MAS-007` | Error | `No se puede firmar el acta; se requiere la firma previa del firmante de nivel anterior en la secuencia jerárquica.` | `RN-MAS-007` | Bandeja de Firmas Digitales |
 | `MSG-MAS-008` | Alerta | `La certificación se encuentra en espera de atención de la solicitud de Edición de OC en SAP.` | `RN-MAS-008` | Sincronización de certificación |
+| `MSG-MAS-009` | Error | `La descripción de la obra no debe contener espacios en los extremos ni caracteres especiales.` | `RN-MAS-009` | Normalización y sanitización de texto |
+| `MSG-MAS-010` | Error | `Debe completar la totalidad de campos obligatorios requeridos para la modalidad de presupuesto seleccionada (OPEX o CAPEX).` | `RN-MAS-010` | Validación presupuestaria excluyente |
+| `MSG-MAS-011` | Error | `Debe seleccionar un Ítem Plan Grupal válido y activo al marcar la opción de OC Grupal.` | `RN-MAS-011` | Asociación a Itemplan Madre |
+| `MSG-MAS-012` | Error | `El código de sitio {codigo_sitio} no fue encontrado en Site Inventory o se encuentra inactivo.` | `RN-SIT-001` | Consulta e integración con Site Inventory |
+
+### 4.2 Mensajes de Confirmación (`MSG-MAS-CNF`)
+| Código | Tipo | Texto Oficial del Mensaje | Contexto Operativo |
+| :--- | :---: | :--- | :--- |
+| `MSG-MAS-CNF-001` | Confirmación | `¿Está seguro de que desea registrar la obra para el proyecto {proyecto} y sitio {codigo_sitio}?` | Modal previo al guardado formal del Itemplan |
+
+### 4.3 Mensajes de Éxito (`MSG-MAS-SUC`)
+| Código | Tipo | Texto Oficial del Mensaje | Contexto Operativo |
+| :--- | :---: | :--- | :--- |
+| `MSG-MAS-SUC-001` | Éxito | `La obra ha sido registrada exitosamente con el código correlativo {codigo_obra} en estado REGISTRADO.` | Confirmación de persistencia y asignación de correlativo |
+
