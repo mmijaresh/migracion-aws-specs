@@ -45,7 +45,7 @@ priority: High
 - **Módulo Funcional:** Códigos Únicos (`Sites Inventory / Códigos Únicos`).  
   *(✅ Módulo verificado en navegación).*
 - **Rol de Usuario (Como):** Usuario del sistema con rol operativo/gestor (ej: Gestor de Operaciones, Gestor de Implementación) que posea el permiso explícito `"crear codigo unico"`.  
-  *(⚠️ El analista funcional debe confirmar la matriz RBAC exhaustiva de perfiles habilitados con este permiso en el módulo de usuarios).*
+  *(⚠️ El analista funcional debe confirmar la matriz RBAC exhaustiva de roles habilitados con este permiso en el módulo de usuarios).*
 - **Acción / Necesidad (Quiero):** Registrar manualmente un nuevo Código Único de Sitio a través de un formulario modal estructurado en tres pestañas (`Resumen`, `Torre` y `Propietario`), completando sus atributos mandatorios.  
   *(✅ Definido a partir del flujo de operación verificado).*
 - **Valor / Beneficio (Para):** Incorporar de forma inmediata un nuevo sitio al inventario oficial de infraestructura, asignándole ubicación geográfica validada, características físicas de la torre y condiciones contractuales/propietarias para su posterior uso en despliegues y obras.  
@@ -237,7 +237,7 @@ El formulario modal se organiza en tres pestañas horizontales de navegación se
 > - **Disolución contractual:** Descartado formalmente de la implementación actual.
 > - **Flujo de Búsqueda y Saneamiento (B&S):** La creación de sitios originados desde expedientes TSS/FVT de saneamiento corresponde a un flujo especializado independiente (otra HU).
 > - **Edición posterior de Código Único:** Modificaciones técnicas posteriores, reubicaciones físicas o cambios de tenencia son objeto de sus historias respectivas.
-> - **Definición de Estado Global y Operatividad en creación:** Los campos `Estado Global` y `Operatividad Global` no se definen ni editan en este formulario modal; el sistema los inicializa en `Inactivo` e `Inoperativo` y su alteración solo se permite en la visualización/edición posterior de la ficha técnica.
+> - **Definición de Estado Global y Operatividad en creación:** Los campos `Estado Global` y `Operatividad Global` no se definen ni editan en este formulario modal;
 
 ---
 
@@ -247,16 +247,16 @@ El formulario modal se organiza en tres pestañas horizontales de navegación se
 
 | Código SSOT | Nombre Oficial de la Regla | Condición Funcional en esta HU | ⚠️ Qué falta precisar por el Funcional |
 | :--- | :--- | :--- | :--- |
-| **`RN-SIT-001`** | **Validación de generación de código único** | El Código Único del sitio se genera automáticamente tomando como base el prefijo departamental de 2 letras y un correlativo numérico consecutivo sin espacios (ej: `AR00864`, `LI00001`). | ✅ Validado. Backend garantiza integridad y secuencialidad. |
-| **`RN-SIT-002`** | **Situación de un código único** | El registro se inicializa obligatoriamente con `Estado Global = Inactivo` y `Operatividad Global = Inoperativo` durante la creación manual. | ✅ Validado. Bloqueado en interfaz durante el alta. |
-| **`RN-SIT-006`** | **Identificación Unívoca de Nombre de Estación** | Todo sitio debe contar con un nombre de estación y código único irrepetibles en el inventario nacional. Si el nombre digitado ya existe, se rechaza la persistencia con `MSG-SIT-ERR-007`. | ✅ Validado. Unicidad obligatoria a nivel de base de datos. |
-| **`RN-SIT-012`** | **Control de Acceso y Permiso de Creación de Código Único** | Solo los usuarios con rol autorizado que posean el permiso explícito `crear codigo unico` tienen visible y activo el botón `NUEVO` en la grilla. *(Ref. técnica: RN-SIT-SEC-001).* | ⚠️ *El funcional debe formalizar el listado exhaustivo de roles asignados a este permiso.* |
-| **`RN-SIT-013`** | **Formato Decimal de Coordenadas Geográficas** | Latitud y Longitud exigen formato numérico decimal con separador de punto (`.`), admitiendo signo negativo (ej: `-13.123456`, `-8.12345645`). El ingreso de comas o caracteres inválidos emite `MSG-SIT-ERR-006`. *(Ref. técnica: RN-SIT-VAL-001).* | ✅ Validado. Verificado en sesión técnica al corregir ingreso con comas. |
-| **`RN-SIT-014`** | **Cascada Jerárquica Geográfica** | La selección opera en estricta dependencia: Provincia depende de Departamento; Distrito depende de Provincia; Centro Poblado depende de Distrito. Cualquier cambio en nivel superior limpia los niveles inferiores. *(Ref. técnica: RN-SIT-GEO-001).* | ✅ Validado. Catálogos oficiales en cascada sincronizada. |
-| **`RN-SIT-015`** | **Autocálculo Territorial de Ubigeo y Tipo de Zona** | Al elegir el Centro Poblado, el sistema autocalcula y fija en modo solo lectura el Código Ubigeo de 10 dígitos (ej: `2403010001`) y el Tipo de Zona (`URBANA` o `RURAL`). *(Ref. técnica: RN-SIT-GEO-002).* | ✅ Validado. Integridad territorial garantizada. |
-| **`RN-SIT-016`** | **Dependencia y Bloqueo de Mimetizado de Torre** | El selector `Mimetizado` depende estrictamente de `Mimetizado tipo`. Si se selecciona `NO REQUIERE`, el campo se bloquea en `NO APLICA`. Para los demás tipos se despliegan sus subcatálogos específicos. *(Ref. técnica: RN-SIT-TOR-001).* | ✅ Validado. Comportamiento en pantalla verificado. |
-| **`RN-SIT-017`** | **Habilitación Condicional de Clasificación de Tercero** | En las secciones de tenencia (Infraestructura, Piso, Servidumbre, Suministro Eléctrico), el selector `Clasificación tercero` se habilita únicamente si `Tipo de Adquisición = Tercero`. En caso contrario, se oculta o deshabilita. *(Ref. técnica: RN-SIT-OWN-001).* | ✅ Validado. Condición visual interactiva comprobada. |
-| **`RN-SIT-018`** | **Validación Integral Multi-pestaña Transversal al Guardar** | Al presionar GUARDAR, el sistema valida síncronamente todos los campos mandatorios de las 3 pestañas (`Resumen`, `Torre`, `Propietario`). Si falta alguno, bloquea persistencia, emite `MSG-SIT-ERR-005` y resalta en rojo los campos omisos en sus pestañas. *(Ref. técnica: RN-SIT-VAL-002).* | ✅ Validado. Verificado en la grabación técnica ante omisión de Medio Tx y Estado de Alta. |
+| **`RN-SIT-001`** | **Validación de generación de código único** | El Código Único del sitio se genera automáticamente. | ✅ Validado. Backend garantiza integridad y secuencialidad. |
+| **`RN-SIT-002`** | **Situación de un código único** | En el registro estos campos no se visualizan para su interaccion, se generan internamente. |
+| **`RN-SIT-006`** | **Identificación Unívoca de Nombre de Estación** | Todo sitio debe contar con un nombre de estación y código único irrepetibles en el inventario nacional. | ✅ Validado. Unicidad obligatoria a nivel de base de datos. |
+| **`RN-SIT-012`** | **Control de Acceso y Permiso de Creación de Código Único** | Solo los usuarios con permiso especifico. | ⚠️ *El funcional debe formalizar el listado exhaustivo de roles asignados a este permiso.* |
+| **`RN-SIT-013`** | **Formato Decimal de Coordenadas Geográficas** | Validacion posterior  la accion de guardar. | ✅ Validado. Verificado en sesión técnica al corregir ingreso con comas. |
+| **`RN-SIT-014`** | **Cascada Jerárquica Geográfica** | Selección en cascada. | ✅ Validado. Catálogos oficiales en cascada sincronizada. |
+| **`RN-SIT-015`** | **Autocálculo Territorial de Ubigeo y Tipo de Zona** | Campos autocalculados. | ✅ Validado. Integridad territorial garantizada. |
+| **`RN-SIT-016`** | **Dependencia y Bloqueo de Mimetizado de Torre** | Selector dependiente. | ✅ Validado. Comportamiento en pantalla verificado. |
+| **`RN-SIT-017`** | **Habilitación Condicional de Clasificación de Tercero** | Selector dependiente. |
+| **`RN-SIT-018`** | **Validación Integral Multi-pestaña Transversal al Guardar** | Al presionar GUARDAR, se validan todos los campos de todas las pestañas. | ✅ Validado. Verificado en la grabación técnica ante omisión de Medio Tx y Estado de Alta. |
 
 ---
 

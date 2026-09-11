@@ -17,7 +17,7 @@
 * **Tipo:** Validacion backend.
 
 ### `RN-SIT-002`: Situacion de un código único
-* **Descripción:** Un codigo unico tiene el campo `Estado Global` que puede ser `Activo` o `Inactivo` y tambien el campo `Operatividad Global` que puede ser `Operativo` o `Inoperativo`. Un código único puede estar `Activo` e `Inoperativo` lo que indica que la instalación física existe o existen equipos presentes, pero el servicio no está activo en ese momento.  Un código único puede estar  `Activo` e `Operativo` lo que indica que la instalación física existe y el servicio está operativo en ese momento.  Un código único puede estar  `Inactivo` e `Inoperativo` lo que indica que la instalación física no existe y el servicio no está activo en ese momento es decir que se a retirado el sitio por completo. 
+* **Descripción:** Un codigo unico tiene el campo `Estado Global` que puede ser `Activo` o `Inactivo` y tambien el campo `Operatividad Global` que puede ser `Operativo` o `Inoperativo`. Un código único puede estar `Activo` e `Inoperativo` lo que indica que la instalación física existe o existen equipos presentes, pero el servicio no está activo en ese momento.  Un código único puede estar  `Activo` e `Operativo` lo que indica que la instalación física existe y el servicio está operativo en ese momento.  Un código único puede estar  `Inactivo` e `Inoperativo` lo que indica que la instalación física no existe y el servicio no está activo en ese momento es decir que se a retirado el sitio por completo. En el registro de un sitio manualmente, el sitio solo nace como activo y operativo si el estado de requerimiento de alta esta marcado con la opcion de "Finalizado implementacion" y con una fecha puesta en servicio valida.
 * **Tipo:** Validación.
 
 ### `RN-SIT-003`: Sustento Técnico Obligatorio para Reubicación
@@ -35,7 +35,7 @@
 * **Tipo:** Seguridad y Autorización RBAC / Bloqueante.
 
 ### `RN-SIT-006`: Identificación Unívoca de Nombre de Estación
-* **Descripción:** Todo sitio registrado en el inventario debe estar asociada a un Código Único y nombre de estación irrepetible bajo la nomenclatura corporativa oficial.
+* **Descripción:** Todo sitio registrado en el inventario debe estar asociada a un Código Único y nombre de estación irrepetible bajo la nomenclatura corporativa oficial. Si el nombre digitado ya existe, se rechaza la persistencia con `MSG-SIT-ERR-007`.
 
 ### `RN-SIT-007`: Independencia entre Estado Administrativo y Operatividad
 * **Descripción:** La condición administrativa del sitio (`Estado Global`) es independiente de su disponibilidad técnica (`Operatividad Global`). Un sitio formalmente constituido o activo administrativamente puede encontrarse en condición inoperativa debido a mantenimiento, desmontaje en curso, siniestro o suspensión de operaciones.
@@ -56,11 +56,11 @@
 * **Tipo:** Auditoría y trazabilidad / Seguridad.
 
 ### `RN-SIT-012`: Control de Acceso y Permiso de Creación de Código Único
-* **Descripción:** La acción de crear un nuevo sitio mediante el botón "NUEVO" en la barra de acciones superior de la grilla de Códigos Únicos está restringida exclusivamente a usuarios con un rol operativo/gestor que posean el permiso explícito `crear codigo unico`. Si el usuario no cuenta con dicho permiso, el botón "NUEVO" no se renderiza en la interfaz. *(Ref. técnica: RN-SIT-SEC-001).*
+* **Descripción:** La acción de crear un nuevo sitio mediante el botón "NUEVO" en la barra de acciones superior de la grilla de Códigos Únicos está restringida exclusivamente a usuarios con un rol operativo/gestor que posean el permiso explícito `crear codigo unico`. Si el usuario no cuenta con dicho permiso, el botón "NUEVO" no se renderiza en la interfaz.*
 * **Tipo:** Seguridad y Autorización RBAC / Condición de visibilidad.
 
 ### `RN-SIT-013`: Formato Decimal de Coordenadas Geográficas
-* **Descripción:** Los campos de coordenadas geográficas `Latitud` y `Longitud` exigen formato numérico decimal con separador de punto (`.`), admitiendo valores con signo negativo (ej: `-13.123456`, `-8.12345645`). No se admiten comas (`,`) ni separadores de miles; de ingresarse un formato incorrecto, el sistema bloquea el guardado y emite el mensaje `MSG-SIT-ERR-006`. *(Ref. técnica: RN-SIT-VAL-001).*
+* **Descripción:** Los campos de coordenadas geográficas `Latitud` y `Longitud` exigen formato numérico decimal con separador de punto (`.`), admitiendo valores con signo negativo (ej: `-13.123456`, `-8.12345645`). No se admiten comas (`,`) ni separadores de miles; de ingresarse un formato incorrecto, el sistema bloquea el guardado y emite el mensaje `MSG-SIT-ERR-006`.
 * **Tipo:** Validación de sintaxis y formato / Formulario y Backend.
 
 ### `RN-SIT-014`: Cascada Jerárquica Geográfica
@@ -68,14 +68,14 @@
   1. `Provincia` depende del `Departamento` seleccionado (catálogo oficial de 25 departamentos y 196 provincias).
   2. `Distrito` depende de la `Provincia` seleccionada (1,874 distritos).
   3. `Centro Poblado` depende del `Distrito` seleccionado, consumiendo el maestro relacional oficial de alta volumetría.
-  Al cambiar un nivel superior en la jerarquía, se limpian y reinicializan automáticamente los selectores subordinados. *(Ref. técnica: RN-SIT-GEO-001).*
+  Al cambiar un nivel superior en la jerarquía, se limpian y reinicializan automáticamente los selectores subordinados.
 * **Tipo:** Comportamiento funcional en cascada / Integridad referencial.
 
 ### `RN-SIT-015`: Autocálculo Territorial de Ubigeo y Tipo de Zona
 * **Descripción:** Al completarse la selección del `Centro Poblado`, el sistema resuelve y autocalcula automáticamente en modo solo lectura:
   - `Código Ubigeo`: Identificador oficial estandarizado de 10 dígitos numéricos (ej: `2403010001`).
   - `Tipo de zona`: Clasificación territorial categórica (`URBANA` o `RURAL`) derivada de la cartografía oficial del UBIGEO.
-  El usuario no puede editar manualmente estos valores calculados. *(Ref. técnica: RN-SIT-GEO-002).*
+  El usuario no puede editar manualmente estos valores calculados.
 * **Tipo:** Autocálculo de negocio / Integridad de datos territoriales.
 
 ### `RN-SIT-016`: Dependencia y Bloqueo de Mimetizado de Torre

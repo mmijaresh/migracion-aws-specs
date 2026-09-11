@@ -38,8 +38,7 @@ priority: Medium
   *(✅ Identificado en el flujo operativo y en la URL de prueba).*
 - **Módulo Funcional:** Unique Codes / Códigos Únicos (`/uniquecodes/#!` y `/uniquecodes/{codigo_unico}`).  
   *(✅ Módulo verificado en navegación).*
-- **Rol de Usuario (Como):** Gestor de Implementación / Gestor de Operaciones.  
-  *(⚠️ El analista funcional debe confirmar si otros perfiles como Gestor de Energía, Gestor Legal, Gestor de Contratos o Contratistas externos tienen habilitado el acceso a esta ficha según la matriz de permisos de `RN-SIT-005`).*
+  - **Rol de Usuario (Como):** Usuario del sistema con rol operativo/gestor (ej: Gestor de Operaciones, Gestor de Implementación) que posea el permiso explícito `"Visualizar Detalle Codigo Unico"`. *(⚠️ El analista funcional debe confirmar la matriz RBAC exhaustiva de roles habilitados con este permiso en el módulo de usuarios).*
 - **Acción / Necesidad (Quiero):** Acceder a la información detallada de un sitio específico a partir de la grilla de Códigos Únicos mediante la opción "Ver Detalle", navegando de forma reactiva entre sus pestañas de Información Básica, Torre, Propietario / Infraestructura y Actividades.  
   *(✅ Definido a partir del flujo de operación verificado).*
 - **Valor / Beneficio (Para):** Consultar, auditar y validar los atributos técnicos maestros, datos del soporte estructural e historial de intervenciones del sitio (ej: código `TU00112`) en modo solo lectura, garantizando la integridad de los datos sin riesgo de alteración accidental antes de emitir órdenes de trabajo o aprobaciones de mantenimiento.  
@@ -174,10 +173,9 @@ La vista de detalle organiza la información en cuatro pestañas horizontales de
 
 | Código SSOT | Nombre Oficial de la Regla | Condición Funcional en esta HU | ⚠️ Qué falta precisar por el Funcional |
 | :--- | :--- | :--- | :--- |
-| **`RN-SIT-005`** | **Permisos de Acceso, Segregación y Confidencialidad por Empresa** | El usuario debe contar con rol activo con permisos de lectura sobre el inventario (`Sites Inventory`). Los contratistas externos solo pueden consultar sitios de su empresa titular. *(Ref. borrador: RN-SIT-005).* | ⚠️ *Precisar matriz RBAC para perfiles con acceso exclusivo a pestañas específicas si aplicara.* |
-| **`RN-SIT-009`** | **Validación de Existencia de Código Único en Consulta** | Si el parámetro en ruta URL (`/uniquecodes/{codigo_unico}`) no existe en la base de datos o está dado de baja definitiva sin registro disponible, el sistema debe bloquear la carga, emitir `MSG-SIT-ERR-004` y facilitar el regreso al listado general. *(Ref. borrador: RN-SIT-006).* | ✅ Validado. Homologado formalmente a `RN-SIT-009` para evitar colisiones en glosario. |
-| **`RN-SIT-010`** | **Navegación Reactiva y Persistencia de Contexto por Pestañas** | La alternancia entre pestañas (Información Básica, Torre, Propietario, Actividades) debe realizarse sin recargar la página completa (SPA/Microfrontend), manteniendo en memoria el contexto del sitio consultado. *(Ref. borrador: RN-SIT-007).* | ✅ Validado. Homologado formalmente a `RN-SIT-010`. |
-| **`RN-SIT-011`** | **Auditoría de Acceso y Consulta de Ficha Técnica** | Todo acceso y visualización de la ficha técnica de un sitio debe registrarse en los logs de auditoría interna (usuario, timestamp, IP, código consultado y pestañas visualizadas). *(Ref. borrador: RN-SIT-008).* | ⚠️ *Definir si se audita cada cambio de pestaña individual o una única entrada por sesión de consulta.* |
+| **`RN-SIT-005`** | **Permisos de Acceso, Segregación y Confidencialidad por Empresa** | Visualizacion total condicional. | ⚠️ *Precisar matriz RBAC para perfiles con acceso exclusivo a pestañas específicas si aplicara.* |
+| **`RN-SIT-009`** | **Validación de Existencia de Código Único en Consulta** | Si no existe se muestra mensaje. | ✅ Validado. Homologado formalmente a `RN-SIT-009` para evitar colisiones en glosario. |
+| **`RN-SIT-010`** | **Navegación Reactiva y Persistencia de Contexto por Pestañas** | Navegación sin recargar la página completa (SPA/Microfrontend), manteniendo en memoria el contexto del sitio consultado. | ✅ Validado. Homologado formalmente a `RN-SIT-010`. |
 
 ---
 
@@ -185,20 +183,16 @@ La vista de detalle organiza la información en cuatro pestañas horizontales de
 
 *(Alineado con el catálogo oficial `01_glosario/dominios/sites_inventory.md`)*
 
-- **Indicador de Carga / Spinner:** `MSG-SIT-INF-004`  
-  *Texto oficial:* `"Cargando información técnica del sitio..."`  
+- **Mensaje de Carga / Spinner:** `MSG-SIT-INF-004`  
   *Contexto:* Indicador visual reactivo desplegado mientras el microservicio backend responde la trama técnica del sitio.
 
-- **Mensaje de Error (Sitio inexistente):** `MSG-SIT-ERR-004` *(Homologación formal de `MSG-ERR-SIT-001` del borrador)*  
-  *Texto oficial:* `"El sitio con Código Único {codigo_unico} no existe o no se encuentra disponible en el inventario."`  
+- **Mensaje de Error (Sitio inexistente):** `MSG-SIT-ERR-004`  
   *Contexto:* Desplegado cuando el parámetro de ruta en la URL no corresponde a ningún sitio válido en la base de datos.
 
-- **Mensaje de Advertencia / Informativo (Sin actividades registradas):** `MSG-SIT-INF-003` *(Homologación formal de `MSG-INF-SIT-002` del borrador)*  
-  *Texto oficial:* `"No se registran actividades u órdenes de trabajo asociadas a este sitio."`  
+- **Mensaje de Advertencia / Informativo (Sin actividades registradas):** `MSG-SIT-INF-003` 
   *Contexto:* Desplegado en el cuerpo de la pestaña "Actividades" cuando la consulta de bitácora no retorna registros históricos.
 
 - **Mensaje de Error General de Recuperación:** `MSG-SIT-ERR-002`  
-  *Texto oficial:* `"No fue posible recuperar la información del inventario de sitios. Por favor, intente nuevamente."`  
   *Contexto:* Fallo de comunicación o indisponibilidad del servicio de inventario.
 
 - ⚠️ **Mensajes pendientes de definición funcional:**  
