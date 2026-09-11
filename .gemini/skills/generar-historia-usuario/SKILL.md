@@ -75,8 +75,11 @@ Cada historia debe generarse dentro de su carpeta dedicada: `05_historias/<codig
 
 ---
 
-### 4. Guardado y Notificación
-- Escribe todos los archivos en `05_historias/<codigo_historia>/`.
-- Notifica al usuario proporcionando los enlaces directos en formato Markdown a los archivos generados.historia>/`.
-- Notifica al usuario proporcionando los enlaces directos a los archivos generados.
+### 4. Guardado, Matrices por Dominio y Notificación
+1. **Escritura de Entregables:** Escribe todos los archivos de la suite en `05_historias/<codigo_historia>/` y copia las evidencias a `05_historias/<codigo_historia>/assets/`.
+2. **Actualización de Matrices (Anti-Conflictos Git):**
+   - Registra la historia hija con estado `Generated` en la matriz de su respectivo dominio: `02_contexto/matrices/matriz_<dominio>.csv` (ej. `matriz_fija.csv`, `matriz_usuarios.csv`), vinculándola a su épica o historia madre (`parent_epic`).
+   - En el catálogo macro `02_contexto/matriz_procesos_operaciones.csv`, si la historia madre ya cuenta con todas sus hijas refinadas, verifica que su estado figure como `Consolidado en matriz_<dominio>.csv (HU-[DOM]-XXX)`. **Nunca insertar filas intermedias en la matriz maestra para no alterar índices de otros colaboradores**.
+3. **Notificación al Usuario:** Notifica al usuario proporcionando los enlaces directos en formato Markdown a los archivos generados.
+
 

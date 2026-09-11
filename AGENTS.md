@@ -23,9 +23,16 @@ Para evitar alucinaciones, contaminación del contexto y desalineación con el b
 7. 📄 **Repositorio exclusivo Docs-as-Code (Markdown-only):**
    - Este repositorio contiene exclusivamente especificaciones, plantillas y habilidades en formato Markdown y visores HTML generados. **NO** generar, compilar ni subir código fuente (Java, TypeScript, etc.) desde los agentes.
    - Todos los outputs deben ser archivos Markdown ubicados en `05_historias/<codigo>/` y las evidencias en `05_historias/<codigo>/assets/`.
-8. 🧭 **Inmutabilidad de `.gemini/skills/` y cumplimiento del `SKILL.md`:**
+8. 🧭 **Inmutabilidad operativa y cumplimiento del `SKILL.md`:**
    - Antes de cualquier generación automatizada, consulta la habilidad operativa correspondiente (por ejemplo `.gemini/skills/generar-historia-usuario/SKILL.md`) y respeta sus reglas (lectura de insumos, nombres exactos de salida, copiado de assets y notificación al usuario).
    - NO editar archivos dentro de `.gemini/skills/` desde el agente; considéralos la orquestación operativa autorizada.
+9. 🗂️ **Estrategia de Matrices por Dominio y Prevención de Conflictos Git (Trabajo en Equipo):**
+   - El archivo `02_contexto/matriz_procesos_operaciones.csv` actúa como catálogo macro / maestro de procesos (SSOT Macro). Para evitar conflictos de merge en Git entre múltiples desarrolladores, **está prohibido insertar filas intermedias o re-indexar masivamente el archivo maestro**.
+   - Cada dominio cuenta con su matriz dedicada en `02_contexto/matrices/matriz_<dominio>.csv` (ej. `matriz_fija.csv`, `matriz_usuarios.csv`). Cuando un macro-proceso es refinado, la fila del maestro se marca como `Consolidado en matriz_<dominio>.csv` y las historias hijas detalladas se gestionan exclusivamente en la matriz de su dominio.
+10. 🌳 **Modelo Jerárquico de Historias (Historia Madre / Épica $\rightarrow$ Historias Hijas / Entregables):**
+    - Un macro-proceso no debe redactarse como un entregable monolítico único. Debe estructurarse como una **Historia Madre** (ej. `HL-133` Mantenimiento de Proyectos, `HL-134` Gestión de Usuarios) que se desglosa en $N$ **Historias Hijas** (`HU-[DOM]-XXX`).
+    - Las historias hijas constituyen los entregables oficiales en `05_historias/<ID>/`. Las dependencias transversales (como autenticación, permisos RBAC o catálogos compartidos de `usuarios`) se declaran formalmente en `shared_dependencies` del Frontmatter YAML.
+
 
 ---
 
@@ -97,8 +104,8 @@ migracion-aws-specs/
 │
 └── 📁 06_docs/                               # FASE 6: Documentación del Framework y Reportes
     ├── 📄 ARQUITECTURA_SISTEMA_HISTORIAS_USUARIO.md # Arquitectura del Framework
-    ├── 📄 AUDITORIA_CONSOLIDACION_INSUMOS.md # Informe de auditoría 1 a 1 de insumos
     └── 🌐 presentacion-gerencial-framework-hu-lean.html # Dashboard Ejecutivo interactivo
+
 ```
 
 ## 🧭 Directiva de Resolución Semántica (Prioridad de Consulta)
