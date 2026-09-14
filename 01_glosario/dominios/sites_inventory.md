@@ -88,7 +88,7 @@ La partición funcional incluye:
 ### 3.1 Mensajes de Éxito (`MSG-SIT-SUC`)
 | Código | Texto Oficial del Mensaje | Contexto de Uso |
 | :--- | :--- | :--- |
-| **`MSG-SIT-SUC-001`** | `El Código Único {nombre_estacion} ha sido registrado exitosamente.` | Confirmación de registro exitoso de nuevo código único desde formulario manual (homologa MSG-SUC-001 del brief). |
+| **`MSG-SIT-SUC-001`** | `El Código Único {nombre_estacion} ha sido registrado exitosamente.` | Confirmación de registro exitoso de nuevo código único desde formulario manual. |
 | **`MSG-SIT-SUC-010`** | `El sitio {sitio_id} - {nombre_sitio} ha sido dado de baja correctamente.` | Confirmación de requerimiento registrado con código correlativo generado. |
 
 ### 3.2 Mensajes de Error y Validación (`MSG-SIT-ERR`)

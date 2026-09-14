@@ -19,6 +19,7 @@ applicable_business_rules:
   - RN-SIT-017
   - RN-SIT-018
   - RN-SIT-020
+  - RN-SIT-024
 status: Draft
 priority: High
 ---
@@ -91,7 +92,7 @@ priority: High
 ### 3.2 Modal de Creación - Estructura de Pestañas
 
 El formulario modal se organiza en tres pestañas horizontales de navegación secuencial o libre:
-1. **Pestaña 1 - Resumen:** Agrupa la situación global del sitio, tráfico móvil, datos de la estación general, estación móvil y ubicación geográfica/territorial.
+1. **Pestaña 1 - Resumen:** Agrupa la situación global del sitio, tráfico móvil, datos de la estación general, estación móvil y ubicación geográfica/territorial. *(Nota: La sección/pestaña `Estación Móvil` es requerida únicamente cuando el `Tipo de estación` es "EB" o "HBTS"; para las demás tipologías no aplica según la regla `RN-SIT-024`).*
 2. **Pestaña 2 - Torre:** Contiene atributos estructurales, alturas vertical/edificación y tipología de mimetizado.
 3. **Pestaña 3 - Propietario:** Registra los términos contractuales y la matriz de adquisición/titularidad desglosada en cinco componentes.
 
@@ -120,23 +121,25 @@ El formulario modal se organiza en tres pestañas horizontales de navegación se
 | **Reubicación** | Switch Toggle | No | Estado inicial: `Inactivo`. Indica si la estación proviene de un proceso de reubicación física. | ✅ [Dato Entregado] |
 | **Ran sharing** | Switch Toggle | No | Estado inicial: `Inactivo`. Marca si el sitio comparte equipamiento de radio con otro operador. | ✅ [Dato Entregado] |
 | **Nombre de Estación** | Input Texto (Mayúsculas obligatorias) | **Sí** | Permite digitación directa (ej: `CIUDAD_BLANCA_1`). Cuenta con botón interactivo **"GENERAR NOMBRES"** para sugerir nomenclatura estándar corporativa. | ✅ [Dato Entregado] |
-| **Tipo de estación** | Dropdown Selector | **Sí** | Catálogo oficial de 9 valores: `EBC`, `HBTS`, `CATV`, `CAV`, `ERMO`, `URA`, `LOCA`, `PASIVO`, `RFO`. | ✅ [Dato Entregado] |
+| **Tipo de estación** | Dropdown Selector | **Sí** | Catálogo oficial de 9 valores: `EB` / `EBC`, `HBTS`, `CATV`, `CAV`, `ERMO`, `URA`, `LOCA`, `PASIVO`, `RFO`. Condiciona la obligatoriedad de la sección/pestaña Estación Móvil (ver [`RN-SIT-024`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-024-requerimiento-condicional-de-estación-móvil-según-tipo-de-estación)). | ✅ [Dato Entregado] |
 | **Código del MTC** | Input Texto | No | Identificador alfanumérico regulatorio ante el Ministerio de Transportes y Comunicaciones. | ✅ [Dato Entregado] |
 | **Medio Tx** | Dropdown Selector | **Sí** | Catálogo oficial de 4 valores: `FIBRA ÓPTICA`, `SATELITAL`, `MICROONDAS`, `SIN PLAN`. | ✅ [Dato Entregado] |
 | **Fecha de Baja de Sitio** | Datepicker (`DD/MM/YYYY`) | No | Fecha estimada o programada de cese operativo. Deshabilitado por defecto en creación; habilitación condicional regulada por la regla [`RN-SIT-020`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-020-comportamiento-reactivo-y-derivación-de-estados-por-requerimiento-de-alta). | ✅ [Dato Entregado] |
-| **Tipo de Adquisición** | Dropdown Selector | **Sí** | Catálogo de 5 opciones: `Propio`, `Torrero`, `OIMR`, `Tercero`, `Operador`. | ✅ [Dato Entregado] |
+| **Tipo de Adquisición** | Dropdown Selector | **Sí** | Catálogo de 2 opciones: `Propio`, `OIMR`. | ✅ [Dato Entregado] |
 | **Propietario Servicio** | Dropdown Selector | **Sí** | Catálogo oficial de razones sociales corporativas (ej: `INTEGRATEL PERU S.A.A.`, `TDP`, etc.). | ✅ [Dato Entregado] |
 
 #### D. Sección: Estación Móvil
 
+> ⚠️ **Requerimiento Condicional (`RN-SIT-024`):** La pestaña/sección `Estación Móvil` únicamente aplica y es requerida cuando el campo `Tipo de estación` es seleccionado como **`EB`** (o **`EBC`**) o **`HBTS`**. Para cualquier otra tipología (`CATV`, `CAV`, `ERMO`, `URA`, `LOCA`, `PASIVO`, `RFO`), esta sección no aplica, se limpia y queda deshabilitada sin exigir datos al guardar.
+
 | Campo en Pantalla | Tipo de Control | ¿Obligatorio? | Comportamiento en el Borrador | ⚠️ Estado / Qué falta definir |
 | :--- | :--- | :---: | :--- | :--- |
-| **Estado de Requerimiento de Alta** | Dropdown Selector | **Sí** | Catálogo oficial: `Por asignar`, `Asignado`, `En proceso B&S`, `Finalizado B&S`, `En proceso de implementación`, `Inicio de implementación`, `Finalizado implementación`, `Trunco en B&S`, `Trunco en Implementación`. Controla de forma reactiva la habilitación de fechas y la derivación de estados según [`RN-SIT-020`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-020-comportamiento-reactivo-y-derivación-de-estados-por-requerimiento-de-alta). | ✅ [Dato Entregado] |
-| **Última Fecha de Tráfico registrado** | Datepicker (`DD/MM/YYYY`) | No | Fecha del último reporte de tráfico cursado en la estación. Habilitación reactiva regulada por [`RN-SIT-020`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-020-comportamiento-reactivo-y-derivación-de-estados-por-requerimiento-de-alta). | ✅ [Dato Entregado] |
-| **Fecha Inicial de Puesta en Servicio (P.E.S.)** | Datepicker (`DD/MM/YYYY`) | **Condicional** | Fecha formal de inicio de operaciones del sitio. Habilitación y obligatoriedad condicional reguladas por [`RN-SIT-020`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-020-comportamiento-reactivo-y-derivación-de-estados-por-requerimiento-de-alta). | ✅ [Dato Entregado] |
-| **Fecha Trunco** | Datepicker (`DD/MM/YYYY`) | No | Fecha de desistimiento/trunco del requerimiento. Habilitación condicional para estados de trunco regulada por [`RN-SIT-020`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-020-comportamiento-reactivo-y-derivación-de-estados-por-requerimiento-de-alta). | ✅ [Dato Entregado] |
+| **Estado de Requerimiento de Alta** | Dropdown Selector | **Condicional** | Habilitado y obligatorio únicamente si `Tipo de estación` es `EB`/`EBC` o `HBTS` ([`RN-SIT-024`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-024-requerimiento-condicional-de-estación-móvil-según-tipo-de-estación)). Para otros tipos no aplica. Catálogo oficial: `Por asignar`, `Asignado`, `En proceso B&S`, `Finalizado B&S`, `En proceso de implementación`, `Inicio de implementación`, `Finalizado implementación`, `Trunco en B&S`, `Trunco en Implementación`. Controla de forma reactiva la habilitación de fechas y derivación de estados según [`RN-SIT-020`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-020-comportamiento-reactivo-y-derivación-de-estados-por-requerimiento-de-alta). | ✅ [Dato Entregado] |
+| **Última Fecha de Tráfico registrado** | Datepicker (`DD/MM/YYYY`) | No | Fecha del último reporte de tráfico cursado en la estación. Habilitación reactiva regulada por [`RN-SIT-020`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-020-comportamiento-reactivo-y-derivación-de-estados-por-requerimiento-de-alta) cuando aplica `RN-SIT-024`. | ✅ [Dato Entregado] |
+| **Fecha Inicial de Puesta en Servicio (P.E.S.)** | Datepicker (`DD/MM/YYYY`) | **Condicional** | Fecha formal de inicio de operaciones del sitio. Habilitación y obligatoriedad condicional reguladas por [`RN-SIT-020`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-020-comportamiento-reactivo-y-derivación-de-estados-por-requerimiento-de-alta) cuando aplica `RN-SIT-024`. | ✅ [Dato Entregado] |
+| **Fecha Trunco** | Datepicker (`DD/MM/YYYY`) | No | Fecha de desistimiento/trunco del requerimiento. Habilitación condicional para estados de trunco regulada por [`RN-SIT-020`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-020-comportamiento-reactivo-y-derivación-de-estados-por-requerimiento-de-alta) cuando aplica `RN-SIT-024`. | ✅ [Dato Entregado] |
 
-> ℹ️ **Comportamiento Reactivo y Derivación de Estados:** La lógica de habilitación/bloqueo de controles de fecha, la obligatoriedad condicional de la fecha P.E.S. y la derivación automática de `Estado Global` y `Operatividad Global` se rigen formalmente por la regla canónica [`RN-SIT-020`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-020-comportamiento-reactivo-y-derivación-de-estados-por-requerimiento-de-alta) catalogada en el glosario SSOT.
+> ℹ️ **Comportamiento Reactivo y Derivación de Estados:** La lógica de habilitación/bloqueo de controles de fecha, la obligatoriedad condicional de la fecha P.E.S. y la derivación automática de `Estado Global` y `Operatividad Global` se rigen formalmente por la regla canónica [`RN-SIT-020`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-020-comportamiento-reactivo-y-derivación-de-estados-por-requerimiento-de-alta) bajo el alcance condicional de [`RN-SIT-024`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-024-requerimiento-condicional-de-estación-móvil-según-tipo-de-estación) catalogadas en el glosario SSOT.
 
 #### E. Sección: Ubicación
 
@@ -148,7 +151,7 @@ El formulario modal se organiza en tres pestañas horizontales de navegación se
 | **Departamento (*)** | Dropdown Selector | **Sí** | Catálogo nacional oficial de 25 departamentos. Dispara cascada a Provincia. | ✅ [Dato Entregado] |
 | **Provincia (**)** | Dropdown Selector en cascada | **Sí** | Catálogo dependiente del departamento (196 provincias a nivel nacional). | ✅ [Dato Entregado] |
 | **Distrito (**)** | Dropdown Selector en cascada | **Sí** | Catálogo dependiente de la provincia (1,874 distritos a nivel nacional). | ✅ [Dato Entregado] |
-| **Centro Poblado (**)** | Dropdown Selector con Búsqueda integrada | **Sí** | Búsqueda y selección dependiente del distrito (maestro relacional externo de alta volumetría). | ✅ [Dato Entregado] |
+| **Centro Poblado (**)** | Dropdown Selector con Búsqueda integrada | **Sí** | Búsqueda y selección dependiente del distrito (maestro relacional externo de alta volumetría), se selecciona automaticamente como sugerencia el centro poblado más cercano segun la latitud y longitud. | ✅ [Dato Entregado] |
 | **Código Ubigeo (**)** | Input Texto (Solo lectura) | No | Autocalculado por el sistema con código oficial INEI de 10 dígitos (ej: `2403010001`) al seleccionar Centro Poblado. | ✅ [Dato Entregado] |
 | **Tipo de zona (**)** | Input Texto (Solo lectura) | No | Autocalculado según el Ubigeo resuelto (`URBANA` / `RURAL`). Bloqueado para edición manual. | ✅ [Dato Entregado] |
 | **M.S.N.M (*)** | Input Numérico Entero | **Sí** | Metros sobre el nivel del mar donde se emplaza el sitio (ej: `10`, `3850`). | ✅ [Dato Entregado] |
@@ -260,6 +263,7 @@ El formulario modal se organiza en tres pestañas horizontales de navegación se
 | **[`RN-SIT-017`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-017-habilitación-condicional-de-clasificación-de-tercero)** — Clasificación de Tercero | En pestaña Propietario, activa el selector `Clasificación tercero` únicamente si `Tipo de Adquisición = Tercero`. | ✅ Validado. Habilitación condicional. |
 | **[`RN-SIT-018`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-018-validación-integral-multi-pestaña-transversal-al-guardar)** — Validación Integral Multi-pestaña | Ejecuta validación síncrona transversal de campos mandatorios de las 3 pestañas al presionar GUARDAR (emite `MSG-SIT-ERR-005`). | ✅ Validado. Bloqueo integral. |
 | **[`RN-SIT-020`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-020-comportamiento-reactivo-y-derivación-de-estados-por-requerimiento-de-alta)** — Reactividad por Requerimiento de Alta | Rige la reactividad de campos de fecha (`Tráfico`, `P.E.S.`, `Trunco`, `Baja`) y derivación automática de situación según estado de alta. | ✅ [Dato Entregado] Casuísticas en SSOT. |
+| **[`RN-SIT-024`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-024-requerimiento-condicional-de-estación-móvil-según-tipo-de-estación)** — Requerimiento Condicional de Estación Móvil | Condiciona la obligatoriedad de la sección/pestaña `Estación Móvil` exclusivamente a tipos `EB`/`EBC` y `HBTS`. Para los demás tipos (`CATV`, `CAV`, `ERMO`, `URA`, `LOCA`, `PASIVO`, `RFO`), no aplica estación móvil y se deshabilita/limpia. | ✅ Validado. Regla condicional de formulario y persistencia. |
 
 ---
 
@@ -280,6 +284,7 @@ El formulario modal se organiza en tres pestañas horizontales de navegación se
   *Contexto de uso:* Error devuelto por el backend si se intenta persistir una estación cuyo nombre o código colisiona con un registro existente en la base de datos (`RN-SIT-006`).
 - **[`MSG-SIT-ERR-008`](../../01_glosario/dominios/sites_inventory.md#32-mensajes-de-error-y-validación-msg-sit-err)**:  
   *Contexto de uso:* Bloqueo de guardado si se selecciona "Finalizado implementación" sin registrar la Fecha Inicial P.E.S. obligatoria (`RN-SIT-020`).
+
 
 ### 5.3 Mensajes de Confirmación Modal
 - **[`MSG-SIT-CNF-001`](../../01_glosario/dominios/sites_inventory.md#33-mensajes-de-confirmación-modal-msg-sit-cnf)**:  

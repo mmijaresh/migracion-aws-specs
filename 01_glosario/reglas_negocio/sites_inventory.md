@@ -123,6 +123,16 @@
 
 * **Tipo:** Lógica de Transición / Reactividad de Formulario y Validación Backend.
 
+### `RN-SIT-024`: Requerimiento Condicional de Estación Móvil según Tipo de Estación
+* **Descripción:** En el formulario de creación y actualización de Códigos Únicos de Sitio, la sección/pestaña `Estación Móvil` (que comprende `Estado de Requerimiento de Alta`, `Última Fecha de Tráfico Registrado`, `Fecha Inicial de Puesta en Servicio` y `Fecha Trunco`) es requerida y de llenado obligatorio exclusivamente cuando el campo `Tipo de estación` corresponda a una estación celular móvil: **`EB`** (o **`EBC`** - Estación Base Celular) o **`HBTS`** (Hotzone / Micro BTS). Para cualquier otra tipología de estación (`CATV`, `CAV`, `ERMO`, `URA`, `LOCA`, `PASIVO`, `RFO`), la sección `Estación Móvil` no aplica:
+  1. **Comportamiento en Frontend:**
+     - Si `Tipo de estación` es `EB`/`EBC` o `HBTS`: La pestaña o sección `Estación Móvil` se visualiza habilitada, activa y con carácter obligatorio para su completitud. El selector `Estado de Requerimiento de Alta` es mandatorio y dispara las derivaciones de fechas y estados de `RN-SIT-020`.
+     - Si `Tipo de estación` es otro valor: La sección `Estación Móvil` no aplica. Los controles asociados se deshabilitan, limpian y bloquean (o se ocultan), quedando exentos de validación de obligatoriedad al presionar "GUARDAR".
+  2. **Comportamiento en Backend:**
+     - Si el payload contiene un `Tipo de estación` celular (`EBC` o `HBTS`) y el bloque `estacionMovil` o el campo `estadoRequerimientoAlta` es nulo o vacío, se rechaza la solicitud emitiendo el mensaje `MSG-SIT-ERR-005`.
+     - Si el sitio no es de tipo celular, el backend persiste los atributos móviles como valores nulos (`null`), garantizando la integridad de registros fijos o pasivos sin requerir datos celulares.
+* **Tipo:** Validación condicional de formulario y backend / Reactividad de interfaz.
+
 
 ## Reglas del Proceso de Búsqueda y Saneamiento (B&S)
 
@@ -133,4 +143,19 @@
   - **Tipo de Adquisición:** `TOR-COLO` (Coubicación en torre existente); `TOR-NUEVO` (BTS / Construcción nueva).
   - **Candidato:** Dígito numérico correlativo (`1`, `2`, `3`...).
 * **Tipo:** Nomenclatura / Jerarquía de Candidatos.
+
+### `RN-SIT-021`: Independencia Dual de Energía AC/DC en Implementación
+* **Descripción:** En el flujo de B&S, los hitos de suministro eléctrico en Corriente Alterna (AC) y Corriente Continua (DC) se gestionan y evalúan de forma paralela e independiente. No obstante, ambas aprobaciones son obligatorias y concurrentes para habilitar la emisión de la Carta de Inicio y el encendido de equipos.
+* **Tipo:** Control de proceso y compuerta lógica B&S.
+
+### `RN-SIT-022`: Habilitación y Liquidación de Renta por Hito Operativo
+* **Descripción:** El área de Contratos y Gestión Predial no puede autorizar, liquidar ni ejecutar desembolsos de renta predial hasta que el candidato alcance el estado formal `Finalizado Implementación` con Acta de Aceptación y P.E.S. registrada.
+* **Tipo:** Regla de negocio administrativa / Bloqueante financiero.
+
+### `RN-SIT-023`: Manejo de Rechazos y Estados de Truncado
+* **Descripción:** La desaprobación o inviabilidad del candidato deriva automáticamente en estados de interrupción definitiva:
+  - `Trunco en B&S`: Aplica si la inviabilidad técnica, predial o municipal ocurre durante las Fases 1 a 6 (Búsqueda hasta Entrega de Obra / LPE).
+  - `Trunco Implementación`: Aplica si el rechazo técnico ocurre durante las Fases 7 u 8 (Energía, Acta de Aceptación o Carta de Inicio).
+* **Tipo:** Transición de estado automática por excepción.
+
 
