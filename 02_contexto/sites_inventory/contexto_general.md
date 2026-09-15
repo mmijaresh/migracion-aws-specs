@@ -39,19 +39,22 @@ Se identificaron dos vías principales.
 
 ### A. Creación manual
 
-El usuario selecciona la acción de crear sitio.
+El usuario selecciona la acción de crear sitio mediante el botón "NUEVO" en la grilla principal.
 
-Se muestra un formulario con varios campos obligatorios.
+> 📄 **Documento Oficial de Flujo y Contexto:**  
+> Consulte el flujo completo E2E, diagramas Mermaid y matriz de reactividad en [`creacion_codigo_unico_manual.md`](./flujos/creacion_codigo_unico_manual.md) (`FLUJO-SIT-CREACION-MANUAL`).
+
+Se muestra un formulario modal interactivo estructurado en tres pestañas (`Resumen`, `Torre`, `Propietario`) con campos obligatorios y condicionales.
 
 El formulario debe contemplar:
 
-- obligatoriedad;
-- validaciones por campo;
-- validaciones cruzadas;
-- reglas de negocio;
-- mensajes de error oficiales;
-- persistencia del sitio;
-- auditoría.
+- obligatoriedad transversal al guardar (`RN-SIT-018`);
+- validaciones por campo y formato de coordenadas (`RN-SIT-013`);
+- reactividad condicional de estación móvil (`RN-SIT-024`), torre (`RN-SIT-025`, `RN-SIT-026`) y propietario (`RN-SIT-017`);
+- reglas de negocio y derivación automática de situación (`RN-SIT-020`);
+- mensajes de error y éxito oficiales (`MSG-SIT-SUC-001`, `MSG-SIT-ERR-005`, etc.);
+- persistencia del sitio y generación de Código Único correlativo departamental (`RN-SIT-001`);
+- auditoría de creación.
 
 ### B. Creación derivada de Búsqueda y Saneamiento
 
