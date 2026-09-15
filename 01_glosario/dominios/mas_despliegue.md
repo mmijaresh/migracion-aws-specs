@@ -32,9 +32,19 @@ El dominio **Más Despliegue (`mas_despliegue` / `+Despliegue`)** gobierna el ci
 * **`Bandeja Validación`:** Módulo exclusivo para el gestor de Integratel destinado a la revisión de obras pre-liquidadas, descarga de evidencias técnicas y ejecución del dictamen de aprobación (`Terminar obra`) o rechazo (`Rechazar`).
 * **`Bandeja de Firmas Digitales`:** Módulo de suscripción electrónica donde los firmantes autorizados del subproyecto (Jefe EECC, Supervisor, Jefe TDP, Gerente TDP) revisan y firman el Acta de Certificación.
 * **`Atención Masiva de Orden de Compra`:** Mecanismo de interfaz y carga masiva mediante archivos planos utilizado por GETEC para importar a HubLean los resultados transaccionales de SAP (Creación OC, Edición OC y Certificación).
+* **`Mantenimiento de Subproyectos (Tab Móvil)`:** Módulo administrativo en HubLean (`HubLean -> Mantenimiento -> Subproyecto -> Tab MÓVIL`) para parametrizar la configuración técnica, SLA de ejecución (`30/60/90 days`), jerarquía de firmantes digitales, cupos planificados anuales y banderas operativas de obras móviles en Más Despliegue.
 
 ### 2.2 Conceptos Transaccionales y de Negocio
 * **`Itemplan`:** Código alfanumérico único correlativo (ej: `26-3510900001`) asignado al crearse la obra, que mantiene la trazabilidad y estado durante todo el ciclo de vida.
+* **`Subproyecto Móvil`:** Unidad funcional y técnica de segundo nivel subordinada a un Proyecto Padre de Más Despliegue, que define reglas de costeo, estaciones técnicas admitidas, SLA, imputación presupuestaria (CAPEX/OPEX), integración con Site Inventory y circuito de firmas digitales para despliegues móviles.
+* **`OC Bolsa (Orden de Compra Bolsa)`:** Modalidad operativa y presupuestal donde un Itemplan contenedor único actúa como bolsa financiera que financia y agrupa múltiples ítems o actividades hijas, administrando el consumo bajo una única cesta global en lugar de emitir órdenes de compra independientes por cada ítem derivado.
+* **`Código Sitio`:** Identificador alfanumérico único maestro (también referenciado como `Código de Sitio`) gestionado por el sistema corporativo *Site Inventory* que referencia una estación o nodo de telecomunicaciones. Cuando la opción `Código Sitio` está activa en el subproyecto, su existencia y validación en Site Inventory es obligatoria para registrar obras móviles.
+* **`Sisego Móvil`:** Modalidad operativa en Más Despliegue donde la obra tramita bajo el circuito de cotización y requerimientos del sistema corporativo SISEGO para clientes o enlaces específicos.
+* **`Posición 1 Forzada (PO = 1)`:** Parámetro de opciones adicionales que fija de forma invariable la posición de la orden de compra en el valor ordinal `1` para todas las transacciones generadas hacia GETEC/SAP.
+* **`Correlativo PEP 2 (001)`:** Valor parametrizado inicial (`001`) asignado como raíz del elemento PEP nivel 2 en la estructura WBS de imputación financiera de Más Despliegue.
+* **`Firma de EECC (Habilitación / Exención de Firma de Contrata)`:** Condición operativa del subproyecto configurada en el Tab de Firmas mediante la opción `Permite Firma de Jefe EECC`. Si está inactiva, exime la participación de la Empresa Colaboradora en el circuito de certificación por necesidad imperiosa, permitiendo que la validación y firma del acta sea asumida directamente por el personal de supervisión y jefatura de Integratel/TDP. *(Diferenciada de `Sin Contrata`, que aplica a obras creadas sin vinculación contractual a una EECC).*
+* **`Sin Contrata`:** Modalidad operativa para subproyectos y obras que se gestionan internamente sin requerir la asignación ni contrato marco de una empresa colaboradora.
+* **`Estaciones Técnicas Móviles`:** Catálogo selecto y reducido de estaciones de red asignables a un subproyecto móvil en Más Despliegue, caracterizado por no contar con la figura de "Estación Ancla" (a diferencia de los esquemas de Planta Externa de Fija).
 * **`Cesta`:** Agrupador económico y presupuestario generado en SAP ERP asociado a la solicitud de Creación de Orden de Compra.
 * **`PO (Purchase Order / Posición de Orden)`:** Posición individual de compra vinculada a partidas específicas de mano de obra o materiales dentro del Itemplan.
 * **`Site Inventory`:** Sistema corporativo maestro de inventario de sitios y ubicaciones geográficas de infraestructura donde se instalan equipos y centrales.
@@ -74,10 +84,18 @@ stateDiagram-v2
 | `MSG-MAS-006` | Info | `Se ha generado automáticamente la solicitud de EDICIÓN OC por diferencia de montos entre cotización y liquidación.` | `RN-MAS-006` | Terminación de obra |
 | `MSG-MAS-007` | Error | `No se puede firmar el acta; se requiere la firma previa del firmante de nivel anterior en la secuencia jerárquica.` | `RN-MAS-007` | Bandeja de Firmas Digitales |
 | `MSG-MAS-008` | Alerta | `La certificación se encuentra en espera de atención de la solicitud de Edición de OC en SAP.` | `RN-MAS-008` | Sincronización de certificación |
-| `MSG-MAS-009` | Error | `La descripción de la obra no debe contener espacios en los extremos ni caracteres especiales.` | `RN-MAS-009` | Normalización y sanitización de texto |
-| `MSG-MAS-010` | Error | `Debe completar la totalidad de campos obligatorios requeridos para la modalidad de presupuesto seleccionada (OPEX o CAPEX).` | `RN-MAS-010` | Validación presupuestaria excluyente |
-| `MSG-MAS-011` | Error | `Debe seleccionar un Ítem Plan Grupal válido y activo al marcar la opción de OC Grupal.` | `RN-MAS-011` | Asociación a Itemplan Madre |
-| `MSG-MAS-012` | Error | `El código de sitio {codigo_sitio} no fue encontrado en Site Inventory o se encuentra inactivo.` | `RN-SIT-001` | Consulta e integración con Site Inventory |
+| `MSG-MAS-009` | Error | `La descripción de la obra no debe contener espacios en los extremos ni caracteres especiales no permitidos.` | `RN-MAS-009` | Normalización y sanitización de texto en Registro Obra |
+| `MSG-MAS-010` | Error | `Debe completar la totalidad de campos obligatorios requeridos para la modalidad de presupuesto seleccionada (OPEX o CAPEX).` | `RN-MAS-010` | Validación presupuestaria excluyente en Registro Obra |
+| `MSG-MAS-011` | Error | `Debe seleccionar un Ítem Plan Grupal válido y activo al marcar la opción de OC Grupal.` | `RN-MAS-011` | Asociación a Itemplan Madre en Registro Obra |
+| `MSG-MAS-012` | Error | `El código de sitio ingresado no existe en Site Inventory o no responde el servicio HTTP de validación.` | `RN-MAS-012` | Validación de Código Sitio en Subproyecto Móvil |
+| `MSG-MAS-013` | Info | `El subproyecto opera bajo modalidad OC Bolsa; los ítems hijos consumirán el presupuesto del Itemplan bolsa.` | `RN-MAS-013` | Configuración y creación de OC Bolsa Móvil |
+| `MSG-MAS-014` | Error | `Se ha alcanzado el cupo máximo planificado para la fase activa. No es posible crear nuevos Itemplans en este subproyecto.` | `RN-MAS-014` | Control de capacidad anual por fase activa |
+| `MSG-MAS-015` | Info | `Subproyecto configurado con exención de firma de EECC por necesidad imperiosa; la certificación iniciará en Nivel Supervisor TDP.` | `RN-MAS-015` | Configuración y flujo de firmas digitales |
+| `MSG-MAS-016` | Info | `Se ha aplicado la posición fija 1 (PO = 1) para las órdenes de compra asociadas a este subproyecto móvil.` | `RN-MAS-016` | Emisión y parametrización de OC en SAP |
+| `MSG-MAS-017` | Info | `Correlativo PEP 2 inicializado en valor base 001 para la estructura presupuestal WBS.` | `RN-MAS-017` | Parametrización contable PEP 2 del subproyecto |
+| `MSG-MAS-018` | Info | `No se encontraron subproyectos móviles que coincidan con el criterio de búsqueda ingresado.` | `RN-MAS-001` | Bandeja DataTable Móvil |
+| `MSG-MAS-019` | Error | `Error al exportar los datos al formato seleccionado. Por favor, reintente en unos momentos.` | `RN-GLO-006` | Exportación multiformato |
+| `MSG-MAS-020` | Error | `Acceso denegado: Su usuario no cuenta con privilegios administrativos para visualizar el tab Móvil.` | `RN-GLO-002` | Control de acceso RBAC |
 
 ### 4.2 Mensajes de Confirmación (`MSG-MAS-CNF`)
 | Código | Tipo | Texto Oficial del Mensaje | Contexto Operativo |

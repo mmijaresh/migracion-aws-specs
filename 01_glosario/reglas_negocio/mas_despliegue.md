@@ -83,3 +83,45 @@
 * **Comportamiento en Fallo:** El sistema bloquea el registro indicando la obligatoriedad del Itemplan Madre.
 * **Mensaje Asociado:** `MSG-MAS-011`.
 
+### `RN-MAS-012`: Integración Desacoplada con Site Inventory para Validación de Código Sitio vía HTTP
+* **Descripción:** Si la opción `Código Sitio` (o `Código de Sitio`) se encuentra marcada/activa en la configuración del subproyecto móvil, la creación de cualquier Itemplan vinculado exige obligatoriamente la validación y existencia del código de sitio contra el sistema maestro externo *Site Inventory*. El contrato de integración debe desacoplar el cliente REST subyacente mediante una interfaz/adaptador de puerto de infraestructura, permitiendo migraciones de protocolo o mensajería asíncrona sin impactar las capas de dominio y aplicación de Más Despliegue.
+* **Tipo:** Integración Externa / Validación Bloqueante.
+* **Comportamiento:** Si el código de sitio no existe en Site Inventory o el servicio no responde, se bloquea la creación del Itemplan.
+* **Mensaje Asociado:** `MSG-MAS-012`.
+
+### `RN-MAS-013`: Agrupación y Reglas de Presupuesto en OC Bolsa Móvil
+* **Descripción:** Cuando la opción `OC Bolsa` (Orden de Compra Bolsa) se encuentra habilitada en el subproyecto móvil, el sistema opera bajo una modalidad de contenedor presupuestal que centraliza un único Itemplan principal como bolsa presupuestaria que agrupa y financia múltiples ítems hijos o actividades asociadas. Esta estructura se diferencia estrictamente del flujo de Obra Pública Madre/Hijo porque la OC Bolsa gobierna límites de consumo y liquidación bajo una única cesta/presupuesto bolsa sin exigir la emisión de órdenes de compra individuales por cada ítem derivado.
+* **Tipo:** Regla Financiera / Estructura de Obra.
+* **Comportamiento:** Los ítems derivados consumen el saldo disponible del Itemplan contenedor de bolsa.
+* **Mensaje Asociado:** `MSG-MAS-013`.
+
+### `RN-MAS-014`: Control de Cupos Bloqueante de Itemplans por Fase Anual Activa
+* **Descripción:** En la tabla de parametrización de capacidad por fase anual del subproyecto móvil, la fase del año en curso (fase activa, actualmente 2026) permite ingresar y modificar la `Cantidad Planificada`. Durante la operación de registro de obras en Más Despliegue, el sistema valida en tiempo real la capacidad disponible:
+  $$\text{Si } \text{Cantidad Registrada} \ge \text{Cantidad Planificada} \implies \text{Bloqueo Transaccional}$$
+  Se restringe la creación de nuevos Itemplans en dicha fase hasta que un usuario con rol Administrativo amplíe formalmente la cuota planificada. Las fases históricas o pasadas permanecen en modo de solo lectura estricto (`-`).
+* **Tipo:** Control de Capacidad / Bloqueante Transaccional.
+* **Comportamiento:** Deniega el alta de obra y emite alerta de cupo presupuestal agotado.
+* **Mensaje Asociado:** `MSG-MAS-014`.
+
+### `RN-MAS-015`: Firma de EECC (Habilitación o Exención de Firma de Contrata en Certificación)
+* **Descripción:** La opción `Permite Firma de Jefe EECC` condiciona el circuito de firmas digitales del Acta de Certificación:
+  - Si se encuentra **marcada / activa**: El flujo exige obligatoriamente la firma digital del Jefe de Empresa Colaboradora (`idRol = 3`) como Nivel 1 antes de dar paso a los aprobadores de Integratel/TDP.
+  - Si se encuentra **desmarcada / inactiva**: La obra no requiere la firma de la contrata en el acta de certificación (exención de firma de EECC por necesidad imperiosa); el sistema omite el Nivel 1 (Jefe EECC) e inicia la suscripción directamente en el Nivel 2 (Supervisor Integratel/TDP).
+  *Nota de distinción funcional:* Esta configuración gobierna la obligatoriedad de firma en el acta y es estrictamente independiente de la opción `Sin Contrata` (la cual define si un Itemplan nace desvinculado de una empresa colaboradora).
+* **Tipo:** Gobernanza de Aprobaciones / Bifurcación de Circuito.
+* **Comportamiento:** Ajusta dinámicamente la secuencia de firmantes del acta de certificación según la tipología del subproyecto.
+* **Mensaje Asociado:** `MSG-MAS-015`.
+
+### `RN-MAS-016`: Forzado Invariable de Posición de Ítem (PO = 1)
+* **Descripción:** Cuando la opción `Posición del Item (PO = 1)` se encuentra marcada/activa en las opciones adicionales del subproyecto móvil, el sistema fuerza e indexa de manera invariable todas las posiciones de órdenes de compra asociadas al valor ordinal fijo `1`, independientemente del número de partidas o desglose interno del Itemplan, garantizando compatibilidad con esquemas de liquidación consolidada en SAP.
+* **Tipo:** Regla de Negocio / Integración SAP.
+* **Comportamiento:** Fija la posición en `1` para todas las solicitudes y órdenes tramitadas hacia GETEC/SAP.
+* **Mensaje Asociado:** `MSG-MAS-016`.
+
+### `RN-MAS-017`: Inicialización Parametrizada de Correlativo PEP 2 en Base 001
+* **Descripción:** En la parametrización de opciones adicionales del subproyecto móvil, el campo `Correlativo para PEP 2` debe inicializarse por defecto con el valor alfanumérico estructurado `001`. Este identificador conforma la raíz de imputación en los elementos PEP nivel 2 de la estructura WBS de proyectos móviles en Más Despliegue.
+* **Tipo:** Configuración Estructural / Imputación Financiera.
+* **Comportamiento:** Establece el prefijo o valor base `001` para el mapeo presupuestal PEP 2.
+* **Mensaje Asociado:** `MSG-MAS-017`.
+
+
