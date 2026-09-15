@@ -51,6 +51,14 @@ El dominio **Fija** administra la planificación, ingeniería, despliegue, mante
   - **`Despliegue:`** Autoriza firma de actas en obras de repliegue, infraestructura y modernización.
   - **`Operaciones:`** Autoriza firma de actas en mantenimiento y operación continua de planta.
   - **`Calidad Red:`** Autoriza firma de actas en proyectos de aseguramiento y monitoreo.
+* **`Asignación Zonal Obligatoria:`** Modalidad de registro donde el campo de Empresa Colaboradora (EECC) queda inmutablemente bloqueado a la contrata natural asignada a la central telefónica.
+* **`Asignación Flexible / Sin Restricción de Zona:`** Modalidad de registro que habilita el selector desplegable de EECC en modo editable, permitiendo reasignar la obra a una contratista distinta de la zona para balanceo de carga o atención de contingencias.
+* **`Contrata Sugerida vs. Reasignada:`** En asignación flexible, la contrata sugerida es la preseleccionada automáticamente por el mapa al detectar la central; la contrata reasignada es la elegida manualmente por el gestor desde el selector desplegable.
+* **`Territorio O&M:`** Demarcación macro-geográfica (ej. Lima Norte, Lima Sur, Provincias) que determina el conjunto de contratistas mantenedoras con contrato marco vigente.
+* **`Pase Automático a Obra:`** Mecanismo desatendido que transiciona el Itemplan de forma inmediata a estado `EN OBRA` tras su creación para viabilizar la atención urgente de caídas de red.
+* **`Proyecto Especial de Mantenimiento:`** Clasificación de obras O&M por siniestro (cortes, robos, daños, monetización) que exigen cotización previa en PDF y tarifa de mano de obra.
+* **`Quiebre por Falta de Saldo SAP:`** Marca operativa asignada a una obra registrada exitosamente en BD cuando la bolsa PEP de SAP carece de disponibilidad presupuestal inmediata.
+* **`Régimen Zonal vs No Zonal:`** Clasificación contractual que define si la obra se adscribe estrictamente a la central zonal (Asignación Zonal Estándar) o si aplica asignación libre por territorio (Asignación Libre Territorial).
 
 ### 2.3 Catálogos Maestros de Subproyectos y Proyectos Fija
 * **Catálogo de 28 Estaciones Operativas:**  
@@ -100,6 +108,22 @@ El dominio **Fija** administra la planificación, ingeniería, despliegue, mante
 | `MSG-FIJ-031` | Info | `Parámetros de proyecto guardados exitosamente: Tipos de Central, Tipos de Label y Gerencias asociadas actualizadas.` | `RN-FIJ-031` | Configuración de Proyecto |
 | `MSG-FIJ-032` | Info | `Actividad técnica asignada/actualizada correctamente para el subproyecto {subproyecto}.` | `RN-FIJ-032` | Matriz de Actividades |
 | `MSG-FIJ-033` | Info | `Permisos y ámbitos del firmante EECC {usuario} actualizados correctamente.` | `RN-FIJ-033` | Padrón de Firmantes EECC |
+| `MSG-FIJ-034` | Alerta | `El módulo de registro de obras se encuentra temporalmente en mantenimiento. No se pueden procesar solicitudes.` | `RN-FIJ-034` | Kill-Switch Módulo Registro |
+| `MSG-FIJ-035` | Error | `Las coordenadas geográficas se encuentran fuera de los límites del territorio nacional del Perú. Verifique los valores de Latitud (entre -18.350000 y -0.038000) y Longitud (entre -81.330000 y -68.650000).` | `RN-FIJ-035` | Validación Bounding Box Perú |
+| `MSG-FIJ-036` | Info | `Central asignada: Zonal {zonal} y Jefatura {jefatura} configuradas automáticamente.` | `RN-FIJ-036` | Cascada Central → Zonal/EECC |
+| `MSG-FIJ-037` | Alerta | `La Empresa Colaboradora seleccionada tiene restricciones operativas para esta central y no puede ser asignada a obras de campo.` | `RN-FIJ-037` | Restricción EECC por Central |
+| `MSG-FIJ-038` | Info | `Registro exitoso de Itemplan {itemplan}: Obra formalizada correctamente en estado inicial {estado_inicial}.` | `RN-FIJ-038` | Confirmación Registro Itemplan |
+| `MSG-FIJ-038A` | Error | `Cupo preventivo agotado: El subproyecto {subproyecto} no cuenta con capacidad planificada disponible en la fase {fase}. Cupo planificado: {cantPlanificada} / Cupo registrado: {cantRegistrada}.` | `RN-FIJ-038` | Control Cupo Preventivo Frontend |
+| `MSG-FIJ-038B` | Info | `Fecha prevista de ejecución calculada automáticamente ({fecha_prevista}) en base al SLA de {dias} días del subproyecto seleccionado.` | `RN-FIJ-038` | Cálculo SLA Fecha Prevista |
+| `MSG-FIJ-038C` | Error | `Error de formalización: El archivo de sustento adjunto ({nombre_archivo}) excede el límite máximo permitido de 40 MB.` | `RN-FIJ-038` | Restricción Sustento 40 MB |
+| `MSG-FIJ-039` | Error | `Acceso denegado: El usuario no cuenta con el Permiso 405 de Gestión O&M para registrar obras de mantenimiento.` | `RN-FIJ-039` | Verificación Permiso 405 |
+| `MSG-FIJ-040` | Info | `Territorio actualizado: Empresas colaboradoras filtradas para la jurisdicción {territorio}.` | `RN-FIJ-040` | Asignación EECC por Territorio |
+| `MSG-FIJ-041` | Error | `Cotización requerida: Los Proyectos Especiales de O&M (Daños/Cortes/Robos) exigen adjuntar el archivo de cotización PDF.` | `RN-FIJ-041` | Cotización PDF Obligatoria |
+| `MSG-FIJ-042` | Info | `Pase automático ejecutado: El Itemplan {itemplan} ha sido derivado directamente a estado EN OBRA para la restitución del servicio.` | `RN-FIJ-042` | Pase Automático EN OBRA |
+| `MSG-FIJ-043` | Info | `Umbral económico: Importe de mano de obra (S/ {monto}) no supera el mínimo de S/ 30.00. Se omite emisión de solicitud de OC en SAP.` | `RN-FIJ-043` | Umbral Mínimo OC S/ 30.00 |
+| `MSG-FIJ-044` | Alerta | `Alerta presupuestal: Obra {itemplan} registrada correctamente en estado de Quiebre Presupuestal por falta de saldo en SAP.` | `RN-FIJ-044` | Quiebre Saldo SAP |
+| `MSG-FIJ-045` | Info | `Modalidad No Zonal activada: Catálogo nacional de Empresas Colaboradoras liberado para asignación flexible O&M.` | `RN-FIJ-045` | Liberación No Zonal O&M |
+| `MSG-FIJ-045A` | Info | `Auditoría geográfica registrada: Obra O&M {itemplan} persistida bajo régimen de asignación libre territorial.` | `RN-FIJ-045` | Auditoría No Zonal Libre |
 
 ---
 
