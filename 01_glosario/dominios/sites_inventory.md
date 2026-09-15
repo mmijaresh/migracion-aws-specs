@@ -4,7 +4,7 @@
 > **Prefijo Oficial de Reglas:** `RN-SIT-XXX`  
 > **Prefijo Oficial de Mensajes:** `MSG-SIT-XXX`  
 > **Prefijo Oficial de Historias:** `HU-SIT-XXX`  
-> **Microservicio Destino en AWS:** `ms-sitios-inventory`  
+> **Microservicio Destino en AWS:** `ms-sites-inventory`  
 > **Flujos Oficiales de Referencia:**  
 > - [`02_contexto/flujos/sites_inventory/baja_sitio_sin_reubicacion.md`](../../02_contexto/flujos/sites_inventory/baja_sitio_sin_reubicacion.md) (`FLUJO-SIT-BAJA-NR`)  
 > - [`02_contexto/flujos/sites_inventory/baja_sitio_con_reubicacion.md`](../../02_contexto/flujos/sites_inventory/baja_sitio_con_reubicacion.md) (`FLUJO-SIT-BAJA-R`)  

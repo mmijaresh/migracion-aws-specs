@@ -9,7 +9,7 @@ status: APROBADO
 participants:
   - Gestor de Operaciones / Gestor de Implementación
   - Frontend HubLean (SPA Angular / Modal 3 Pestañas)
-  - Backend ms-sitios-inventory (Spring Boot 3 / AWS)
+  - Backend ms-sites-inventory (Spring Boot 3 / AWS)
   - Base de Datos Aurora PostgreSQL / Catálogos Maestros (INEI)
 derived_user_stories:
   - HU-SIT-003
@@ -53,7 +53,7 @@ Definir y estandarizar el ciclo operativo, las compuertas de decisión, la react
 
 ### 1.2 Alcance
 * **Aplica a:** Registro de nuevas estaciones base, hotzones, sitios fijos o pasivos derivados de regularizaciones operativas, adquisiciones directas, integración de sitios existentes o despliegues inmediatos.
-* **Actores y Sistemas:** Gestor de Operaciones / Gestor de Implementación con permiso explícito `crear codigo unico`, Frontend SPA HubLean (formulario modal interactivo de tres pestañas), Microservicio Backend `ms-sitios-inventory` sobre arquitectura AWS, y los repositorios maestros de UBIGEO y cartografía del INEI.
+* **Actores y Sistemas:** Gestor de Operaciones / Gestor de Implementación con permiso explícito `crear codigo unico`, Frontend SPA HubLean (formulario modal interactivo de tres pestañas), Microservicio Backend `ms-sites-inventory` sobre arquitectura AWS, y los repositorios maestros de UBIGEO y cartografía del INEI.
 * **Exclusiones Explícitas:**
   - Creación automatizada originada en expedientes TSS/FVT del proceso de Búsqueda y Saneamiento ([`FLUJO-SIT-BYS`](./busqueda_y_saneamiento.md)).
   - Edición posterior de atributos de un sitio existente ([`RN-SIT-030`](../../../01_glosario/reglas_negocio/sites_inventory.md)).
@@ -62,7 +62,7 @@ Definir y estandarizar el ciclo operativo, las compuertas de decisión, la react
 
 ### 1.3 Matriz RACI
 
-| Actividad Operativa / Fase | Gestor Operativo | Frontend HubLean | Backend ms-sitios-inventory | Maestro INEI / BD |
+| Actividad Operativa / Fase | Gestor Operativo | Frontend HubLean | Backend ms-sites-inventory | Maestro INEI / BD |
 | :--- | :---: | :---: | :---: | :---: |
 | **1. Verificación de Permiso RBAC** | I | **A / R** | C | - |
 | **2. Apertura y Navegación de Pestañas** | **A / R** | C | - | - |
@@ -150,7 +150,7 @@ flowchart TD
         act_show_success["🟢 Desplegar toast MSG-SIT-SUC-001<br>Cerrar modal y refrescar Grilla"]
     end
 
-    subgraph sub_back ["Backend: ms-sitios-inventory (Spring Boot AWS)"]
+    subgraph sub_back ["Backend: ms-sites-inventory (Spring Boot AWS)"]
         act_recv_payload["📥 Recibir POST /api/v1/sitios<br>DTO consolidado multi-pestaña"]
         gw_val_nombre{"❓ ¿Nombre de Estación único?<br>(RN-SIT-006)"}
         err_colision_nombre["🔴 Retornar 409 Conflict<br>MSG-SIT-ERR-007"]
@@ -442,7 +442,7 @@ A continuación se resumen las reglas oficiales que rigen este flujo, centraliza
 ### 8.1 Endpoint de Creación
 * **Método HTTP:** `POST`
 * **Ruta:** `/api/v1/sitios`
-* **Microservicio:** `ms-sitios-inventory`
+* **Microservicio:** `ms-sites-inventory`
 * **Seguridad:** `Authorization: Bearer <JWT>` (Scope requerido: `sitios:crear` o permiso `crear codigo unico`)
 * **Cabeceras Obligatorias:**
   - `Content-Type: application/json`

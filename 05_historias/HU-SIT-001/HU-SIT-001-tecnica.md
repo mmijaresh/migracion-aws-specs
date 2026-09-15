@@ -164,7 +164,7 @@ Accept: application/json
   "error": "Internal Server Error",
   "codigoError": "MSG-SIT-ERR-002",
   "mensaje": "No fue posible recuperar la información del inventario de sitios. Por favor, intente nuevamente.",
-  "detalles": "ms-sitios-inventory: code--> UNAVAILABLE:message->Timeout de comunicación con réplica de lectura Aurora PostgreSQL",
+  "detalles": "ms-sites-inventory: code--> UNAVAILABLE:message->Timeout de comunicación con réplica de lectura Aurora PostgreSQL",
   "path": "/api/v1/sitios",
   "correlationId": "7b2c9d81-4e12-4c28-98e3-0d67451829af"
 }
