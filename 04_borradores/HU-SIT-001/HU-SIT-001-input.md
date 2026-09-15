@@ -65,7 +65,7 @@ El panel cuenta con dos modalidades de visualización mediante el botón **`: M�
 | :--- | :--- | :--- | :--- |
 | **Códigos únicos** | Campo con lista desplegable | Permite seleccionar o buscar códigos de sitio (ej: `PI00900`, `AR00864`). | ⚠️ *Definir si permite seleccionar más de un código a la vez.* |
 | **Nombre estacion** | Campo de texto libre | Permite buscar por coincidencia en el nombre de la estación (ej: `LA_TORRE_REEM`). | ⚠️ *Definir longitud mínima recomendada para buscar.* |
-| **Tipo de estacion** | Lista desplegable | Catálogo: `EBC`, `HBTS`, `CATV`, `CAV`, `ERMO`, `URA`, `LOCA`, `PASIVO`, `RFO`. | ✅ *Dato entregado.* |
+| **Tipo de estacion** | Lista desplegable | Catálogo: `EBC`, `HBTS`, `CATV`, `CAV`, `ERMO`, `URA`, `LOCAL`, `PASIVO`, `RFO`. | ✅ *Dato entregado.* |
 | **Fecha Tráfico** | Selector de fecha | Permite acotar por la fecha en que el sitio comenzó a cursar tráfico. | ✅ *Dato entregado.* |
 | **Fecha Tráfico (Nulos)**| Casilla de verificación | Al marcarse, busca sitios que no tengan fecha de tráfico registrada y bloquea el selector de fecha. | ✅ *Verificado en captura.* |
 | **Renta** | Lista desplegable | Permite filtrar por condición o tipo de arrendamiento del predio/sitio. | ⚠️ *Falta precisar catálogo de opciones de Renta.* |
