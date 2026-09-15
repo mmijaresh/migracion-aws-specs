@@ -179,3 +179,54 @@
 * **Tipo:** Transición de estado automática por excepción.
 
 
+## Reglas de Edición y Actualización de Código Único
+
+### `RN-SIT-027`: Permisos de Edición Granular (RN-SIT-EDIT-001)
+* **Descripción:** La edición y actualización de la ficha técnica de un sitio existente en el inventario se rige por una matriz de cuatro permisos RBAC granulares e independientes:
+  1. `Editar código único`: Permiso base requerido para visualizar la acción "Editar Código" en el menú contextual de la fila en la grilla y para modificar los campos generales del sitio (situación del sitio, fechas de tráfico y baja, medio de transmisión, contratos, etc.).
+  2. `Editar leyenda de ubicación`: Requerido para habilitar la edición de los controles agrupados en la pestaña **Ubicación** (Departamento, Provincia, Distrito, Centro Poblado, Coordenadas de Latitud/Longitud, etc.). Si el usuario carece de este permiso, la pestaña completa se despliega en modo **Solo Lectura** (campos bloqueados/deshabilitados).
+  3. `Editar leyenda de torre`: Requerido para habilitar la edición de los controles agrupados en la pestaña **Torre** (Ubicación de torre, clasificación, tipo de estructura, altura de torre, altura de edificio, mimetizado, fabricante, etc.). Si el usuario carece de este permiso, la pestaña completa se despliega en modo **Solo Lectura** (campos bloqueados/deshabilitados).
+  4. `Editar nombre de estación`: Permiso de seguridad sensible requerido específicamente para desbloquear la edición del campo **Nombre de Estación**. Si el usuario no tiene asignado este permiso explícito, el campo permanece en modo **Solo Lectura**, aun cuando cuente con los permisos de edición base y de pestañas.
+* **Tipo:** Seguridad y Autorización RBAC / Control de acceso granular a nivel de campo y pestaña.
+
+### `RN-SIT-028`: Baja de Sitio y Cierre Operativo Reactivo (RN-SIT-EDIT-002)
+* **Descripción:** La presencia de un valor en el campo `Fecha de baja de sitio` ejerce precedencia de negocio absoluta sobre la situación operativa y administrativa de la estación:
+  1. **Ingreso o selección de Fecha de Baja:**
+     - Al ingresar o seleccionar por primera vez una fecha válida en `Fecha de baja de sitio` (ej: `10-09-2026`), el sistema transiciona y fuerza reactivamente en pantalla:
+       - `Estado Global` $\rightarrow$ Cambia automáticamente a **`Inactivo`**.
+       - `Operatividad Global` $\rightarrow$ Cambia automáticamente a **`Inoperativo`**.
+     - Ambos selectores (`Estado Global` y `Operatividad Global`) **se deshabilitan y bloquean de inmediato**, impidiendo cualquier modificación manual por parte del usuario, garantizando la regla de negocio de que ningún sitio con fecha de baja puede permanecer activo u operativo.
+  2. **Eliminación o limpieza de Fecha de Baja:**
+     - Si el usuario borra o limpia el valor del campo `Fecha de baja de sitio`, el sistema **desbloquea y rehabilita inmediatamente** los selectores de `Estado Global` y `Operatividad Global`.
+     - El usuario recupera el control interactivo para seleccionar manualmente los estados correspondientes según el criterio técnico-operativo aplicable.
+* **Tipo:** Comportamiento reactivo de interfaz / Transición automática de estados y bloqueo condicional.
+
+### `RN-SIT-029`: Cálculo de Vigencia de Tráfico Móvil y Badge Dinámico (RN-SIT-EDIT-003)
+* **Descripción:** La vigencia de tráfico de una estación móvil se calcula dinámicamente en tiempo real en base al campo `Fecha última de tráfico registrado` en relación con la fecha del sistema (`current_date`):
+  1. **Cálculo de ventana móvil:** Se evalúa la diferencia temporal $\Delta = \text{current\_date} - \text{fecha\_trafico}$.
+  2. **Sitio con tráfico activo ($\Delta \le 90 \text{ días}$ / 3 meses):** Si la fecha registrada se encuentra dentro de los últimos 3 meses (90 días calendario) respecto a la fecha actual, el componente visual **Badge de Tráfico Móvil** se muestra en estado activo con semáforo verde ("Con tráfico").
+  3. **Sitio sin tráfico / inactivo ($\Delta > 90 \text{ días}$ o campo vacío):** Si la fecha de tráfico supera los 3 meses de antigüedad o el campo no registra fecha, el indicador visual conmuta automáticamente a estado inactivo en color gris o alerta roja ("Sin tráfico").
+  4. Este cálculo se actualiza de manera reactiva en el formulario al modificar el datepicker y se computa de forma determinística en backend y vistas de consulta.
+* **Tipo:** Regla de cálculo dinámico / Indicador visual reactivo.
+
+### `RN-SIT-030`: Modal Informativo de Guardado Satisfactorio (RN-SIT-EDIT-004)
+* **Descripción:** Ninguna operación de edición o actualización de atributos de un sitio debe culminar sin la presentación explícita de un modal informativo de confirmación de guardado exitoso:
+  1. Al presionar el botón primario "GUARDAR" y superarse exitosamente todas las validaciones de obligatoriedad y formato (`RN-SIT-018`), el sistema interrumpe el flujo y despliega una ventana modal emergente con el mensaje oficial `MSG-SIT-SUC-002` (*"Los datos han sido guardados satisfactoriamente."*).
+  2. El modal requiere que el usuario presione el botón de aceptación (ej. "Aceptar" o "Entendido") para confirmar la lectura de la notificación.
+  3. Tras la confirmación del usuario, el modal se cierra, se persisten los cambios de forma definitiva, se actualiza el estado de la entidad y la grilla principal de Códigos Únicos se recarga automáticamente reflejando los nuevos badges de estado, operatividad y tráfico.
+* **Tipo:** Interacción de usuario / Diálogo modal de confirmación obligatoria.
+
+### `RN-SIT-031`: Auditoría Transaccional Obligatoria de Edición (RN-SIT-EDIT-005)
+* **Descripción:** Toda modificación de atributos efectuada sobre un Código Único debe quedar registrada de forma inmutable, atómica y transaccional en la bitácora de auditoría del sistema:
+  1. **Estructura del registro de auditoría:** Por cada atributo modificado, la bitácora debe almacenar:
+     - `codigo_unico`: Identificador del sitio (ej: `PI00901`).
+     - `usuario_id` y `usuario_nombre`: Identificador y nombre del usuario autenticado que ejecutó la acción.
+     - `timestamp`: Marca temporal exacta (fecha y hora en UTC/zona horaria local) de la persistencia.
+     - `valores_anteriores`: Valor previo de cada campo alterado (ej: `Estado del sitio: Activo`, `Operatividad: Activo`).
+     - `valores_nuevos`: Valor resultante persistido (ej: `Fecha baja: 10-09-2026`, `Estado: Inactivo`, `Operatividad: Inactivo`).
+  2. **Atomicidad transaccional:** El guardado de la entidad del sitio y la inserción del log de auditoría deben ejecutarse dentro de la misma transacción de base de datos. Si el registro de auditoría falla, se realiza un rollback estricto de toda la operación, emitiendo el mensaje `MSG-SIT-ERR-013`.
+  3. **Visualización en pantalla:** Los registros deben ser consultables desde la pantalla de detalle de log (`/uniquecodes/logdetails/{codigo}`) en orden cronológico descendente, mostrando la comparación lado a lado de valores antiguos versus valores nuevos.
+* **Tipo:** Auditoría, integridad y seguridad transaccional / Requisito no funcional de trazabilidad.
+
+
+

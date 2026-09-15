@@ -89,6 +89,7 @@ La partición funcional incluye:
 | Código | Texto Oficial del Mensaje | Contexto de Uso |
 | :--- | :--- | :--- |
 | **`MSG-SIT-SUC-001`** | `El Código Único {nombre_estacion} ha sido registrado exitosamente.` | Confirmación de registro exitoso de nuevo código único desde formulario manual. |
+| **`MSG-SIT-SUC-002`** | `Los datos han sido guardados satisfactoriamente.` | Modal informativo de confirmación de guardado exitoso tras la edición de atributos de un sitio (`RN-SIT-030`). |
 | **`MSG-SIT-SUC-010`** | `El sitio {sitio_id} - {nombre_sitio} ha sido dado de baja correctamente.` | Confirmación de requerimiento registrado con código correlativo generado. |
 
 ### 3.2 Mensajes de Error y Validación (`MSG-SIT-ERR`)
@@ -102,6 +103,8 @@ La partición funcional incluye:
 | **`MSG-SIT-ERR-006`** | `El formato de coordenadas es inválido. Use formato decimal con punto (.) ej. -12.345678.` | Error de formato al ingresar coordenadas con comas u otros caracteres inválidos. |
 | **`MSG-SIT-ERR-007`** | `El nombre de estación o código único ya se encuentra registrado en el inventario.` | Validación de unicidad backend al intentar guardar una estación con nombre o código existente. |
 | **`MSG-SIT-ERR-008`** | `La Fecha Inicial de Puesta en Servicio (P.E.S.) es obligatoria cuando el estado de requerimiento de alta es 'Finalizado implementación'.` | Validación de obligatoriedad condicional de fecha P.E.S. al guardar formulario (regla RN-SIT-020). |
+| **`MSG-SIT-ERR-009`** | `No cuenta con los permisos requeridos para modificar este campo o sección del sitio.` | Control de acceso RBAC granular en edición de sitio (`RN-SIT-027`). |
+| **`MSG-SIT-ERR-013`** | `No se pudo registrar la auditoría de los cambios. La operación de guardado ha sido cancelada para proteger la integridad del inventario.` | Falla transaccional en el guardado de la bitácora de auditoría (`RN-SIT-031`). |
 
 ### 3.3 Mensajes de Confirmación Modal (`MSG-SIT-CNF`)
 | Código | Texto Oficial del Mensaje | Contexto de Uso |
