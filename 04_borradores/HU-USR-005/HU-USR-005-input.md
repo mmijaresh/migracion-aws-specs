@@ -102,7 +102,30 @@ priority: High
 
 ---
 
-## 7. Referencias Documentales y Trazabilidad
+## 7. Criterios de Aceptación Funcionales (Escenarios BDD / Gherkin)
+
+```gherkin
+# language: es
+@dominio_usuarios @administracion_usuarios
+Característica: Parametrización de Dominio Más Despliegue, Scopes Móviles y Firma de Subproyectos
+
+  @smoke @happy_path
+  Escenario: Asignación exitosa de perfiles y subproyectos a firmar en Más Despliegue
+    Dado que el administrador edita la pestaña de "Más Despliegue" de un usuario
+    Cuando asigna los proyectos móviles y subproyectos autorizados para la firma de actas
+    Y guarda la configuración
+    Entonces el sistema persiste las atribuciones emitiendo el mensaje MSG-SUC-005
+
+  @validation @negative
+  Escenario: Bloqueo de firma de subproyectos ajenos a la Empresa Colaboradora
+    Dado un usuario con rol "Jefe EECC" vinculado a la contrata "CONTRATA SUR"
+    Cuando el administrador intenta asignarle subproyectos pertenecientes a otra contrata
+    Entonces el sistema rechaza la asignación emitiendo el mensaje de error MSG-ERR-012
+```
+
+---
+
+## 8. Referencias Documentales y Trazabilidad
 
 - **Matriz de Operaciones:** Fila 164 (`HL-134` / `HU-USR-005`)
 - **Jira / Requerimiento:** `REQ-IAM-005 / HU-USR-005`

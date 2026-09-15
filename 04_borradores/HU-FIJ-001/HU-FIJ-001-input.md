@@ -124,7 +124,30 @@ priority: High
 
 ---
 
-## 7. Referencias Documentales y Trazabilidad
+## 7. Criterios de Aceptación Funcionales (Escenarios BDD / Gherkin)
+
+```gherkin
+# language: es
+@dominio_fija @mantenimiento_subproyectos_fija
+Característica: Bandeja de Mantenimiento de Subproyectos Fija y Filtros Avanzados
+
+  @smoke @happy_path
+  Escenario: Consulta y filtrado dinámico de subproyectos de Red Fija
+    Dado que un gestor de Fija accede a la bandeja de Mantenimiento de Subproyectos
+    Cuando selecciona el Proyecto "Planta Externa" y filtra por estado "ACTIVO"
+    Entonces el sistema renderiza la grilla con los subproyectos coincidentes
+    Y habilita las opciones de paginación y exportación de datos
+
+  @happy_path
+  Escenario: Exportación de resultados a formato Excel
+    Dado que la bandeja muestra los subproyectos filtrados
+    Cuando el gestor presiona el botón "Exportar Excel"
+    Entonces el sistema genera un reporte .xlsx con la totalidad de columnas visibles
+```
+
+---
+
+## 8. Referencias Documentales y Trazabilidad
 
 - **Matriz de Operaciones:** Fila 150 (`HU-FIJ-001`)
 - **Jira / Requerimiento:** `REQ-FIJ-001 / HU-FIJ-001`

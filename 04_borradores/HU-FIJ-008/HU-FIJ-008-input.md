@@ -106,7 +106,29 @@ priority: Medium
 
 ---
 
-## 7. Referencias Documentales y Trazabilidad
+## 7. Criterios de Aceptación Funcionales (Escenarios BDD / Gherkin)
+
+```gherkin
+# language: es
+@dominio_fija @mantenimiento_proyectos_fija
+Característica: Visor Modal de Subproyectos Asociados por Fase en Proyecto Fija
+
+  @smoke @happy_path
+  Escenario: Apertura del visor modal de subproyectos desde la grilla de proyectos
+    Dado que el usuario navega en el Maestro de Proyectos Fija
+    Cuando presiona el icono "Ver Subproyectos" en una fila de proyecto
+    Entonces el sistema abre un modal responsivo listando los subproyectos vinculados y sus fases activas
+
+  @happy_path
+  Escenario: Visualización del estado y fases anuales de cada subproyecto hijo
+    Dado el modal de subproyectos abierto para el proyecto seleccionado
+    Cuando el usuario revisa el desglose tabular
+    Entonces la grilla muestra el nombre del subproyecto, estado activo/inactivo y cupos asignados por fase
+```
+
+---
+
+## 8. Referencias Documentales y Trazabilidad
 
 - **Matriz de Operaciones:** Fila 157 (`HU-FIJ-008`)
 - **Jira / Requerimiento:** `REQ-FIJ-008 / HU-FIJ-008`

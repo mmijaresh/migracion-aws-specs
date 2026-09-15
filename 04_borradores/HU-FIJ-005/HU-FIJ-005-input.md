@@ -102,7 +102,30 @@ priority: High
 
 ---
 
-## 7. Referencias Documentales y Trazabilidad
+## 7. Criterios de Aceptación Funcionales (Escenarios BDD / Gherkin)
+
+```gherkin
+# language: es
+@dominio_fija @mantenimiento_subproyectos_fija
+Característica: Gestión de Cupos Anuales por Fase Operativa en Subproyectos Fija
+
+  @smoke @happy_path
+  Escenario: Asignación de cupo de obras para la fase anual activa
+    Dado que el gestor asigna un cupo planificado de 200 obras para la fase "2026"
+    Cuando guarda la configuración del subproyecto
+    Entonces el sistema registra el cupo para la fase 2026
+    Y permite el alta de obras hasta dicho volumen
+
+  @validation @negative
+  Escenario: Bloqueo de creación de obra al agotarse el cupo de la fase activa
+    Dado un subproyecto con un cupo de 100 obras para la fase 2026 y 100 obras registradas
+    Cuando un gestor intenta registrar la obra 101
+    Entonces el sistema detiene la transacción emitiendo la alerta de cupo agotado MSG-FIJ-023
+```
+
+---
+
+## 8. Referencias Documentales y Trazabilidad
 
 - **Matriz de Operaciones:** Fila 154 (`HU-FIJ-005`)
 - **Jira / Requerimiento:** `REQ-FIJ-005 / HU-FIJ-005`
