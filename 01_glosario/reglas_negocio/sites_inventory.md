@@ -133,6 +133,26 @@
      - Si el sitio no es de tipo celular, el backend persiste los atributos móviles como valores nulos (`null`), garantizando la integridad de registros fijos o pasivos sin requerir datos celulares.
 * **Tipo:** Validación condicional de formulario y backend / Reactividad de interfaz.
 
+### `RN-SIT-025`: Comportamiento Reactivo y Habilitación de Clasificación y Tipo de Torre según Ubicación (Indoor / Outdoor)
+* **Descripción:** En la pestaña `Torre` del formulario de Códigos Únicos, el campo `Ubicación de torre` determina de forma reactiva la habilitación y obligatoriedad de los atributos estructurales `Clasificación de torre` y `Tipo de torre`:
+  1. **Selección `INDOOR`:**
+     - Al seleccionar `INDOOR`, los campos `Clasificación de torre` y `Tipo de torre` dejan de ser requeridos; el sistema los deshabilita inmediatamente y limpia/resetea cualquier valor previamente seleccionado.
+     - Como consecuencia de la inhabilitación de la clasificación, el campo `Altura de edificio (m)` también queda deshabilitado y limpio (según `RN-SIT-026`).
+  2. **Selección `OUTDOOR`:**
+     - Al seleccionar `OUTDOOR`, se habilitan nuevamente para su selección tanto `Clasificación de torre` como `Tipo de torre`, adquiriendo carácter mandatorio/obligatorio para completar el registro.
+* **Tipo:** Comportamiento reactivo de interfaz / Validación condicional frontend y backend.
+
+### `RN-SIT-026`: Habilitación Condicional, Obligatoriedad y Formato de Altura de Edificio y Altura de Torre
+* **Descripción:** En la pestaña `Torre` del formulario de Códigos Únicos, la captura y obligatoriedad de las alturas estructurales se rigen por las siguientes reglas:
+  1. **Condicionalidad de `Altura de edificio (m)` según Clasificación:**
+     - Si `Clasificación de torre = GREENFIELD`: La altura de edificación no aplica ni es requerida; el sistema deshabilita el campo y limpia/vacía automáticamente su contenido.
+     - Si `Clasificación de torre` es **`ROOFTOP`** o **`MOVIL`**: El campo `Altura de edificio (m)` se habilita para edición y pasa a ser **estrictamente obligatorio**. Si el usuario intenta guardar el formulario sin este valor, se bloquea la persistencia con `MSG-SIT-ERR-005`.
+     - Si `Ubicación de torre = INDOOR`: Al estar deshabilitada la clasificación (por `RN-SIT-025`), `Altura de edificio (m)` permanece deshabilitada y no requerida.
+  2. **Formato Numérico Decimal de Alturas:**
+     - Los campos `Altura de torre (m)` y `Altura de edificio (m)` son de tipo numérico expresados en metros, con formato de input decimal (utilizando punto `.` como separador decimal, ej: `30.00`, `12.50`).
+     - No se permiten caracteres alfabéticos, símbolos especiales ni comas (`,`); cualquier formato inválido es bloqueado en interfaz y validado en backend.
+* **Tipo:** Reactividad de formulario / Validación de obligatoriedad y formato decimal.
+
 
 ## Reglas del Proceso de Búsqueda y Saneamiento (B&S)
 

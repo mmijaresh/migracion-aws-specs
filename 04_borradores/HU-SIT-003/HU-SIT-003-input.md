@@ -20,6 +20,8 @@ applicable_business_rules:
   - RN-SIT-018
   - RN-SIT-020
   - RN-SIT-024
+  - RN-SIT-025
+  - RN-SIT-026
 status: Draft
 priority: High
 ---
@@ -165,13 +167,23 @@ El formulario modal se organiza en tres pestañas horizontales de navegación se
 
 | Campo en Pantalla | Tipo de Control | ¿Obligatorio? | Comportamiento en el Borrador | ⚠️ Estado / Qué falta definir |
 | :--- | :--- | :---: | :--- | :--- |
-| **Ubicación de torre (*)** | Dropdown Selector | **Sí** | Catálogo de 2 opciones: `INDOOR`, `OUTDOOR`. | ✅ [Dato Entregado] |
-| **Clasificación de torre (**)** | Dropdown Selector | **Sí** | Catálogo de 3 opciones: `GREENFIELD`, `ROOFTOP`, `MOVIL`. | ✅ [Dato Entregado] |
-| **Tipo de torre (**)** | Dropdown Selector | **Sí** | Catálogo oficial de 10 opciones: `Autosoportada`, `Mastil`, `Arriostrada`, `Poste`, `Monopolo`, `Ventada`, `Biposte`, `Fast Site`, `Monoposte`, `Templeteada (riendada)`. | ✅ [Dato Entregado] |
-| **Altura de torre (m) (*)** | Input Numérico Decimal | **Sí** | Altura estructural vertical de la torre expresada en metros (ej: `30.00`). | ✅ [Dato Entregado] |
-| **Altura de edificio (m) (*)** | Input Numérico Decimal | **Sí** | Altura de la edificación o inmueble base. Mandatorio en clasificación `ROOFTOP` (ej: `12.00`). Si es `GREENFIELD`, colocar `0.00`. | ✅ [Dato Entregado] |
+| **Ubicación de torre (*)** | Dropdown Selector | **Sí** | Catálogo de 2 opciones: `INDOOR`, `OUTDOOR`. Dispara reactividad sobre clasificación y tipo (ver [`RN-SIT-025`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-025-comportamiento-reactivo-y-habilitación-de-clasificación-y-tipo-de-torre-según-ubicación-indoor--outdoor)):<br>- Si `INDOOR` -> `Clasificación de torre` y `Tipo de torre` no son requeridas y se deshabilitan (se limpian sus valores).<br>- Si `OUTDOOR` -> Se vuelven a habilitar para su selección y adquieren carácter obligatorio. | ✅ [Dato Entregado] |
+| **Clasificación de torre (**)** | Dropdown Selector Condicional | Condicional | Catálogo de 3 opciones: `GREENFIELD`, `ROOFTOP`, `MOVIL`. Habilitado y obligatorio únicamente si `Ubicación de torre = OUTDOOR`. Dispara reactividad sobre `Altura de edificio` (ver [`RN-SIT-026`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-026-habilitación-condicional-obligatoriedad-y-formato-de-altura-de-edificio-y-altura-de-torre)):<br>- Si `GREENFIELD` -> `Altura de edificio` no es requerida, por lo que se deshabilita y se limpia el campo.<br>- Si `ROOFTOP` o `MOVIL` -> Se vuelve a habilitar `Altura de edificio` y pasa a ser requerida obligatoriamente. | ✅ [Dato Entregado] |
+| **Tipo de torre (**)** | Dropdown Selector Condicional | Condicional | Catálogo oficial de 10 opciones: `Autosoportada`, `Mastil`, `Arriostrada`, `Poste`, `Monopolo`, `Ventada`, `Biposte`, `Fast Site`, `Monoposte`, `Templeteada (riendada)`. Habilitado y obligatorio únicamente si `Ubicación de torre = OUTDOOR`. Si es `INDOOR`, se deshabilita y limpia (ver `RN-SIT-025`). | ✅ [Dato Entregado] |
+| **Altura de torre (m) (*)** | Input Numérico Decimal | **Sí** | Altura estructural vertical de la torre expresada en metros. Campo numérico con formato de input decimal (admite punto como separador decimal, ej: `30.00`). | ✅ [Dato Entregado] |
+| **Altura de edificio (m) (**)** | Input Numérico Decimal Condicional | Condicional | Altura de la edificación o inmueble base expresada en metros. Campo numérico con formato de input decimal (ej: `12.50`). Condicional según clasificación (ver `RN-SIT-026`):<br>- Si `ROOFTOP` o `MOVIL` -> Habilitado y estrictamente **obligatorio**.<br>- Si `GREENFIELD` (o `Ubicación de torre = INDOOR`) -> No es requerido, se deshabilita y se limpia el campo. | ✅ [Dato Entregado] |
 | **Mimetizado tipo (*)** | Dropdown Selector | **Sí** | Catálogo de 5 opciones maestras: `NO REQUIERE`, `2 A 5 METROS`, `5 A 10 METROS`, `MAS DE 10 METROS`, `PROVEEDOR DE INFRAESTRUCTURA PASIVA`. | ✅ [Dato Entregado] |
 | **Mimetizado (*)** | Dropdown Selector en cascada | **Sí** | Depende estrictamente de `Mimetizado tipo` (ver `RN-SIT-016`):<br>- Si `NO REQUIERE` -> Fijo en `NO APLICA`.<br>- Si `2 A 5 METROS` -> *Antenas dentro de cercos perimétricos, integradas en fachadas, dentro de paneles de lamas, dentro de estructuras prismáticas*.<br>- Si `5 A 10 METROS` -> *Antenas mimetizadas con radomos, tanque de agua, fachada, mástiles tubulares y antenas trisector*.<br>- Si `MAS DE 10 METROS` -> *Mimetizaciones naturales, uso de postes y antenas trisector*.<br>- Si `PROVEEDOR DE INFRAESTRUCTURA PASIVA` -> *Tipo iglesia, panel publicitario, tanque elevado, monopolos, tri-tower*. | ✅ [Dato Entregado] |
+
+> ℹ️ **Comportamiento Reactivo y Validaciones en Pestaña Torre:**
+> 1. **Reactividad por Ubicación de Torre ([`RN-SIT-025`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-025-comportamiento-reactivo-y-habilitación-de-clasificación-y-tipo-de-torre-según-ubicación-indoor--outdoor)):**
+>    - Si `Ubicación de torre = INDOOR`: `Clasificación de torre` y `Tipo de torre` no son requeridas, por ende se deshabilitan esas dos opciones y se limpian sus valores.
+>    - Si `Ubicación de torre = OUTDOOR`: Se vuelven a habilitar para su selección y adquieren carácter obligatorio.
+> 2. **Reactividad por Clasificación de Torre ([`RN-SIT-026`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-026-habilitación-condicional-obligatoriedad-y-formato-de-altura-de-edificio-y-altura-de-torre)):**
+>    - Si `Clasificación de torre = GREENFIELD`: La `Altura de edificio (m)` no es requerida, por lo que se deshabilita y se limpia el campo.
+>    - Si `Clasificación de torre` es `ROOFTOP` o `MOVIL`: La `Altura de edificio (m)` se vuelve a habilitar y allí sí es estrictamente obligatoria.
+> 3. **Formato Numérico Decimal de Alturas:**
+>    - Tanto `Altura de torre (m)` como `Altura de edificio (m)` son campos de tipo numérico en metros, con formato de input decimal (utilizando punto `.` como separador decimal, ej: `30.00`, `12.50`), bloqueando caracteres no numéricos o comas.
 
 ---
 
@@ -182,7 +194,7 @@ El formulario modal se organiza en tres pestañas horizontales de navegación se
 | Campo en Pantalla | Tipo de Control | ¿Obligatorio? | Comportamiento en el Borrador | ⚠️ Estado / Qué falta definir |
 | :--- | :--- | :---: | :--- | :--- |
 | **Tipo de instalación** | Checkboxes múltiples | No | Opciones seleccionables:<br>- `[ ] Instalación en Vía Pública`<br>- `[ ] Instalación Equipos por Torrero` | ✅ [Dato Entregado] |
-| **Tipo de Gerencia** | Dropdown Selector | **Sí** | Catálogo oficial de 2 opciones: `B2B`, `B2C`. | ✅ [Dato Entregado] |
+| **Tipo de Gerencia** | Dropdown Selector | No | Catálogo oficial de 2 opciones: `B2B`, `B2C`. | ✅ [Dato Entregado] |
 
 #### B. Sección: Propietario (Matriz por Componente)
 
@@ -264,6 +276,8 @@ El formulario modal se organiza en tres pestañas horizontales de navegación se
 | **[`RN-SIT-018`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-018-validación-integral-multi-pestaña-transversal-al-guardar)** — Validación Integral Multi-pestaña | Ejecuta validación síncrona transversal de campos mandatorios de las 3 pestañas al presionar GUARDAR (emite `MSG-SIT-ERR-005`). | ✅ Validado. Bloqueo integral. |
 | **[`RN-SIT-020`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-020-comportamiento-reactivo-y-derivación-de-estados-por-requerimiento-de-alta)** — Reactividad por Requerimiento de Alta | Rige la reactividad de campos de fecha (`Tráfico`, `P.E.S.`, `Trunco`, `Baja`) y derivación automática de situación según estado de alta. | ✅ [Dato Entregado] Casuísticas en SSOT. |
 | **[`RN-SIT-024`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-024-requerimiento-condicional-de-estación-móvil-según-tipo-de-estación)** — Requerimiento Condicional de Estación Móvil | Condiciona la obligatoriedad de la sección/pestaña `Estación Móvil` exclusivamente a tipos `EB`/`EBC` y `HBTS`. Para los demás tipos (`CATV`, `CAV`, `ERMO`, `URA`, `LOCAL`, `PASIVO`, `RFO`), no aplica estación móvil y se deshabilita/limpia. | ✅ Validado. Regla condicional de formulario y persistencia. |
+| **[`RN-SIT-025`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-025-comportamiento-reactivo-y-habilitación-de-clasificación-y-tipo-de-torre-según-ubicación-indoor--outdoor)** — Reactividad de Clasificación y Tipo según Ubicación | En pestaña Torre, al seleccionar `INDOOR` deshabilita y exime de obligatoriedad a `Clasificación de torre` y `Tipo de torre`. Al seleccionar `OUTDOOR`, los habilita y exige como obligatorios. | ✅ [Dato Entregado] Casuística en SSOT. |
+| **[`RN-SIT-026`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-026-habilitación-condicional-obligatoriedad-y-formato-de-altura-de-edificio-y-altura-de-torre)** — Obligatoriedad y Formato de Alturas según Clasificación | En pestaña Torre, al seleccionar `GREENFIELD` deshabilita y limpia `Altura de edificio (m)`. Al seleccionar `ROOFTOP` o `MOVIL`, habilita el campo y lo vuelve mandatorio. Aplica formato numérico decimal en metros para alturas. | ✅ [Dato Entregado] Casuística en SSOT. |
 
 ---
 
