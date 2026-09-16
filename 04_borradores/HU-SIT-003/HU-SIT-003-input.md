@@ -94,7 +94,7 @@ priority: High
 ### 3.2 Modal de Creación - Estructura de Pestañas
 
 El formulario modal se organiza en tres pestañas horizontales de navegación secuencial o libre:
-1. **Pestaña 1 - Resumen:** Agrupa la situación global del sitio, tráfico móvil, datos de la estación general, estación móvil y ubicación geográfica/territorial. *(Nota: La sección/pestaña `Estación Móvil` es requerida únicamente cuando el `Tipo de estación` es "EB" o "HBTS"; para las demás tipologías no aplica según la regla `RN-SIT-024`).*
+1. **Pestaña 1 - Resumen:** Agrupa la situación global del sitio, tráfico móvil, datos de la estación general, estación móvil y ubicación geográfica/territorial. *(Nota: La sección/pestaña `Estación Móvil` es requerida únicamente cuando el `Tipo de estación` es "EBC" o "HBTS"; para las demás tipologías no aplica según la regla `RN-SIT-024`).*
 2. **Pestaña 2 - Torre:** Contiene atributos estructurales, alturas vertical/edificación y tipología de mimetizado.
 3. **Pestaña 3 - Propietario:** Registra los términos contractuales y la matriz de adquisición/titularidad desglosada en cinco componentes.
 
@@ -102,14 +102,14 @@ El formulario modal se organiza en tres pestañas horizontales de navegación se
 
 ### 3.3 Matriz de Campos - PESTAÑA 1: RESUMEN
 
-#### A. Sección: Situación Sitio
+#### A. Sección: Situación Sitio (No se muestra en la creacion, solo en la edicion)
 
 | Campo en Pantalla | Tipo de Control | ¿Obligatorio? | Comportamiento en el Borrador | ⚠️ Estado / Qué falta definir |
 | :--- | :--- | :---: | :--- | :--- |
-| **Estado Global** | Switch Toggle con indicador circular (Solo Lectura) | No | Bloqueado para edición manual en creación (solo editable en modificación posterior). Su valor inicial (`Inactivo`/`Activo`) es derivado automáticamente por el sistema según la regla [`RN-SIT-020`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-020-comportamiento-reactivo-y-derivación-de-estados-por-requerimiento-de-alta). | ✅ [Dato Entregado] |
-| **Operatividad Global** | Switch Toggle (Solo Lectura) | No | Bloqueado para edición manual en creación (solo editable en modificación posterior). Su valor inicial (`Inoperativo`/`Operativo`) es derivado automáticamente por el sistema según la regla [`RN-SIT-020`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-020-comportamiento-reactivo-y-derivación-de-estados-por-requerimiento-de-alta). | ✅ [Dato Entregado] |
+| **Estado Global** | Switch Toggle con indicador circular | No | Bloqueado para edición manual en creación (solo editable en modificación posterior). Su valor inicial (`Inactivo`/`Activo`) es derivado automáticamente por el sistema según la regla [`RN-SIT-020`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-020-comportamiento-reactivo-y-derivación-de-estados-por-requerimiento-de-alta). | ✅ [Dato Entregado] |
+| **Operatividad Global** | Switch Toggle | No | Bloqueado para edición manual en creación (solo editable en modificación posterior). Su valor inicial (`Inoperativo`/`Operativo`) es derivado automáticamente por el sistema según la regla [`RN-SIT-020`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-020-comportamiento-reactivo-y-derivación-de-estados-por-requerimiento-de-alta). | ✅ [Dato Entregado] |
 
-#### B. Sección: Tráfico Móvil
+#### B. Sección: Tráfico Móvil (No se muestra en la creacion, solo en la edicion)
 
 | Campo en Pantalla | Tipo de Control | ¿Obligatorio? | Comportamiento en el Borrador | ⚠️ Estado / Qué falta definir |
 | :--- | :--- | :---: | :--- | :--- |
