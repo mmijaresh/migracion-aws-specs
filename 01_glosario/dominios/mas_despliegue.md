@@ -96,14 +96,20 @@ stateDiagram-v2
 | `MSG-MAS-018` | Info | `No se encontraron subproyectos móviles que coincidan con el criterio de búsqueda ingresado.` | `RN-MAS-001` | Bandeja DataTable Móvil |
 | `MSG-MAS-019` | Error | `Error al exportar los datos al formato seleccionado. Por favor, reintente en unos momentos.` | `RN-GLO-006` | Exportación multiformato |
 | `MSG-MAS-020` | Error | `Acceso denegado: Su usuario no cuenta con privilegios administrativos para visualizar el tab Móvil.` | `RN-GLO-002` | Control de acceso RBAC |
+| `MSG-MAS-021` | Error | `El Itemplan ya cuenta con una PO de Mano de Obra activa. No se permite registrar más de una PO activa por obra.` | `RN-MAS-018` | Creación de PO en Registro PO Móvil |
+| `MSG-MAS-022` | Error | `El archivo no contiene partidas válidas asociadas al contrato marco y contrata del Itemplan, o las cantidades ingresadas no son válidas.` | `RN-MAS-019` | Carga y procesamiento de partidas |
+| `MSG-MAS-023` | Info | `PO creada exitosamente. El Itemplan Bolsa asociado ha transicionado al estado EN APROBACIÓN.` | `RN-MAS-020` | Creación de PO de Itemplan Hijo en OC Bolsa |
 
 ### 4.2 Mensajes de Confirmación (`MSG-MAS-CNF`)
 | Código | Tipo | Texto Oficial del Mensaje | Contexto Operativo |
 | :--- | :---: | :--- | :--- |
 | `MSG-MAS-CNF-001` | Confirmación | `¿Está seguro de que desea registrar la obra para el proyecto {proyecto} y sitio {codigo_sitio}?` | Modal previo al guardado formal del Itemplan |
+| `MSG-MAS-CNF-002` | Confirmación | `¿Está seguro de que desea generar la PO de Mano de Obra para el Itemplan {itemplan} por un monto total de S/ {monto_total}?` | Modal de confirmación al presionar Crear PO |
 
 ### 4.3 Mensajes de Éxito (`MSG-MAS-SUC`)
 | Código | Tipo | Texto Oficial del Mensaje | Contexto Operativo |
 | :--- | :---: | :--- | :--- |
 | `MSG-MAS-SUC-001` | Éxito | `La obra ha sido registrada exitosamente con el código correlativo {codigo_obra} en estado REGISTRADO.` | Confirmación de persistencia y asignación de correlativo |
+| `MSG-MAS-SUC-002` | Éxito | `Se ha generado exitosamente la PO {codigo_po} para el Itemplan {itemplan}. La obra pasa al estado EN APROBACIÓN.` | Confirmación de generación de PO de cotización |
+
 
