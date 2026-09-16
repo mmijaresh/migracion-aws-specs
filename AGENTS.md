@@ -7,7 +7,7 @@
 
 ## 🛑 1. Reglas de Oro e Invariantes para la IA (Poka-Yoke)
 
-Para evitar alucinaciones, contaminación del contexto y desalineación con el backend, toda IA **DEBE** respetar estrictamente:
+Para evitar alucinaciones, contaminación del contexto y desalineación con el backend, toda IA **DEBE** respetar strictly:
 
 1. 🚫 **Cero Código de Presentación en Markdown:** Los archivos `.md` deben generarse en Markdown limpio y puro. No incluir tags HTML (`<div>`, `<span>`, etc.) ni clases de Tailwind CSS en el Markdown.
    - ✅ Formatos separados: Los visores y artefactos de presentación (archivos `*.html`) son los encargados de la capa visual y deben construirse exclusivamente inyectando el contenido Markdown/mermaid dentro de las plantillas oficiales ubicadas en `03_plantillas/` (`plantilla-visor-funcional.html`, `plantilla-visor-tecnico.html`). Nunca incrustes HTML/CSS en los archivos `.md`.
@@ -15,7 +15,7 @@ Para evitar alucinaciones, contaminación del contexto y desalineación con el b
 3. 🚫 **Cero Redundancia Narrativa:** No duplicar explicaciones entre la cabecera, la descripción y los escenarios BDD.
 4. 🚫 **Prohibida la Invención de Contratos:** Los endpoints, esquemas de BD y eventos Kafka deben apegarse a los lineamientos oficiales de `02_contexto/` y `01_glosario/`.
 5. 🛡️ **Frontera Funcional vs. Técnica:**
-   - La **Historia Funcional** NUNCA debe incluir entidades de base de datos (`entities`, tablas, columnas, JPA, DDL), ya que ese contexto no pertenece al analista funcional.
+   - La **Historia Funcional** (y los insumos en `04_borradores/` y catálogos en `01_glosario/reglas_negocio/`) NUNCA debe incluir entidades de base de datos (`entities`, tablas, columnas, banderas tipo `flg_...`, `flgCodigoSitio`, JPA, DDL, SQL), ya que ese contexto no pertenece al analista funcional. Usar estrictamente vocabulario de negocio y componentes de interfaz (ej: *"opción marcada / activa"*, *"Código Sitio"*, *"Estado: ACTIVO / INACTIVO"*).
    - La **Especificación Técnica** es el único lugar donde se diseñan las entidades SQL, DDL, endpoints REST y eventos Kafka.
 6. 🧱 **Aislamiento estricto de Bounded Contexts (DDD):**
    - Cada Historia de Usuario **debe** pertenecer a un único dominio/ bounded context explícito (campo `domain` en frontmatter). Está prohibido mezclar reglas de negocio, códigos RN/MSG o supuestos entre dominios distintos dentro de la misma historia.
@@ -28,17 +28,19 @@ Para evitar alucinaciones, contaminación del contexto y desalineación con el b
    - NO editar archivos dentro de `.gemini/skills/` desde el agente; considéralos la orquestación operativa autorizada.
 9. 🗂️ **Estrategia de Matrices por Dominio y Prevención de Conflictos Git (Trabajo en Equipo):**
    - El archivo `02_contexto/matriz_procesos_operaciones.csv` actúa como catálogo macro / maestro de procesos (SSOT Macro). Para evitar conflictos de merge en Git entre múltiples desarrolladores, **está prohibido insertar filas intermedias o re-indexar masivamente el archivo maestro**.
-   - Cada dominio cuenta con su matriz dedicada en `02_contexto/matrices/matriz_<dominio>.csv` (ej. `matriz_fija.csv`, `matriz_usuarios.csv`). Cuando un macro-proceso es refinado, la fila del maestro se marca como `Consolidado en matriz_<dominio>.csv` y las historias hijas detalladas se gestionan exclusivamente en la matriz de su dominio.
+   - Cada dominio cuenta con su matriz dedicada en `02_contexto/matrices/matriz_<dominio>.csv` (ej. `matriz_fija.csv`, `matriz_usuarios.csv`, `matriz_mas_despliegue.csv`). Cuando un macro-proceso es refinado, la fila del maestro se marca como `Consolidado en matriz_<dominio>.csv` y las historias hijas detalladas se gestionan exclusivamente en la matriz de su dominio.
 10. 🌳 **Modelo Jerárquico de Historias (Historia Madre / Épica $\rightarrow$ Historias Hijas / Entregables):**
     - Un macro-proceso no debe redactarse como un entregable monolítico único. Debe estructurarse como una **Historia Madre** (ej. `HL-133` Mantenimiento de Proyectos, `HL-134` Gestión de Usuarios) que se desglosa en $N$ **Historias Hijas** (`HU-[DOM]-XXX`).
     - Las historias hijas constituyen los entregables oficiales en `05_historias/<ID>/`. Las dependencias transversales (como autenticación, permisos RBAC o catálogos compartidos de `usuarios`) se declaran formalmente en `shared_dependencies` del Frontmatter YAML.
+11. 🔄 **Existencia Obligatoria de Flujo de Proceso por Historia / Módulo:**
+    - Toda Historia de Usuario o módulo funcional **DEBE** contar con su respectivo diagrama y especificación de flujo de proceso en `02_contexto/flujos/<dominio>/<flujo>.md`. Si no existe un flujo para el módulo o requerimiento ingresado, la IA **DEBE** crear o actualizar dicho flujo antes de formalizar la historia de usuario.
 
 
 ---
 
 ## 🔄 2. Pipeline Secuencial de Precedencia (Paso 1 al 6)
 
-La IA **DEBE** seguir estrictamente la secuencia numérica de las carpetas al procesar requerimientos:
+La IA **DEBE** seguir strictly la secuencia numérica de las carpetas al procesar requerimientos:
 
 ```mermaid
 flowchart LR
@@ -121,9 +123,9 @@ Cuando la IA necesite resolver ambigüedades o cruces terminológicos, **debe** 
 
 Nota: La IA **no** debe mezclar terminología de dominios distintos dentro de la misma historia. Si existe una dependencia cross-domain, crea historias enlazadas y usa `shared_dependencies` en el frontmatter.
 
-- 📌 **Directiva específica Más Despliegue:** Para historias del dominio Más Despliegue (`HU-MAS-XXX`), consultar obligatoriamente `02_contexto/flujos/mas_despliegue/obras_despliegue.md` y `01_glosario/reglas_negocio/mas_despliegue.md` para heredar la máquina de estados y compuertas de OC/Certificación.
+- 📌 **Directiva específica Más Despliegue:** Para historias del dominio Más Despliegue (`HU-MAS-XXX`), consultar obligatoriamente `02_contexto/flujos/mas_despliegue/obras_despliegue.md` (para ejecución/certificación de obras) o `02_contexto/flujos/mas_despliegue/mantenimiento_subproyectos_movil.md` (para administración y configuración de subproyectos) y `01_glosario/reglas_negocio/mas_despliegue.md` para heredar la máquina de estados, compuertas y reglas de negocio.
 - 📌 **Directiva específica Sites Inventory:** Para historias del dominio Sites Inventory (`HU-SIT-XXX`), consultar obligatoriamente `02_contexto/flujos/sites_inventory/` para asociar si la historia corresponde a Desmontaje NR, Reubicación R o alguna de las 8 fases de B&S, heredando sus reglas `RN-SIT-010` a `RN-SIT-023` y el glosario de `01_glosario/dominios/sites_inventory.md`.
-- 📌 **Directiva específica Fija:** Para historias del dominio Fija (`HU-FIJ-XXX`), consultar obligatoriamente el flujo correspondiente en `02_contexto/flujos/fija/<subflujo>.md` y las reglas `RN-FIJ-010` a `RN-FIJ-020` en `01_glosario/reglas_negocio/fija.md` para mapear de forma exacta las transiciones de estado, integraciones con SMART/SIROPE y requisitos de OC.
+- 📌 **Directiva específica Fija:** Para historias del dominio Fija (`HU-FIJ-XXX`), consultar obligatoriamente el flujo correspondiente en `02_contexto/flujos/fija/<subflujo>.md` (incluyendo `detalle_obra.md` para la consola unificada de control de Itemplan, recordando que **Obra $\equiv$ Itemplan**) y las reglas `RN-FIJ-010` a `RN-FIJ-020` en `01_glosario/reglas_negocio/fija.md` para mapear de forma exacta las transiciones de estado, integraciones con SMART/SIROPE y requisitos de OC.
 - 📌 **Directiva específica Dashboards y Control de Obra:** Para historias de usuario relacionadas con tableros de control, reportes o dashboards de obras (`HU-FIJ-XXX` o `HU-MAS-XXX`), consultar `02_contexto/modulos/dashboard_control_obra.md` y las reglas `RN-REP-001` a `RN-REP-004`.
 
 Optimización de contexto y consumo de tokens:

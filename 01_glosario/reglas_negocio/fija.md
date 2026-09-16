@@ -195,6 +195,134 @@
 * **Tipo:** Gobernanza de Seguridad / Autorización de Firmas.
 * **Mensaje:** `MSG-FIJ-033`.
 
+## 5. Reglas del Proceso de Registro Individual de Itemplan
+
+### `RN-FIJ-034`: Modo Mantenimiento Transaccional del Módulo de Registro
+* **Descripción:** El módulo de Registro Individual de Itemplan cuenta con un mecanismo de bloqueo operativo (Kill-Switch) controlado por una bandera de estado en la configuración del sistema. Cuando dicha bandera se activa por el administrador:
+  1. El interceptor de backend rechaza toda petición de creación de nuevo Itemplan, devolviendo respuesta de servicio no disponible.
+  2. La interfaz de usuario detecta el estado de mantenimiento al cargar el formulario y deshabilita todos los controles de entrada, mostrando el aviso correspondiente.
+  3. El administrador es el único perfil autorizado para activar y desactivar el modo mantenimiento del módulo.
+  Adicionalmente, el selector de Proyectos en el formulario de alta filtra únicamente proyectos activos con subproyectos paquetizados de Planta Externa, excluyendo de forma sistémica las gerencias no elegibles configuradas (ej. gerencias de tipo administrativo que no gestionan obras de campo), asegurando que el gestor solo vea proyectos válidos para su ámbito operativo.
+* **Tipo:** Control Operativo / Kill-Switch de Módulo.
+* **Mensaje:** `MSG-FIJ-034`.
+
+### `RN-FIJ-035`: Geocercado Bounding Box Perú para Coordenadas Geográficas
+* **Descripción:** Todo Itemplan de Red Fija que requiera asociación geográfica debe registrar las coordenadas del punto de intervención en formato decimal WGS84. El sistema valida en el servidor que las coordenadas ingresadas se encuentren dentro del bounding box oficial del territorio nacional del Perú:
+  - **Latitud (Coordenada Y) permitida:** entre `-18.350000` y `-0.038000` (norte y sur del territorio continental e insular).
+  - **Longitud (Coordenada X) permitida:** entre `-81.330000` y `-68.650000` (occidente e hinterland amazónico).
+  Si el punto geográfico indicado por el usuario (ya sea mediante entrada numérica directa o mediante selección de pin en el visor cartográfico interactivo) no cumple ambos rangos simultáneamente, el sistema rechaza el registro emitiendo el error correspondiente antes de ejecutar cualquier persistencia.
+* **Tipo:** Validación Geoespacial / Bloqueante.
+* **Mensaje:** `MSG-FIJ-035`.
+
+### `RN-FIJ-036`: Cascada Reactiva Determinística: Central → Zonal, Jefatura y Nombre de Plan; y Factor de Medición Dinámico por Subproyecto
+* **Descripción:** Esta regla gobierna dos mecanismos reactivos del formulario de registro:
+
+  **A. Cascada Determinística por Central:**
+  Al seleccionar la Central (MDF) — ya sea de forma manual desde el catálogo o mediante selección del punto en el mapa interactivo por proximidad geográfica — el sistema resuelve automáticamente y sin intervención del usuario los siguientes campos:
+  1. `Zonal`: Campo de solo lectura autocompletado con la zonal asociada de forma permanente a la central.
+  2. `Jefatura`: Campo oculto (`hidden`) inyectado automáticamente con la clasificación territorial de la central (`LIMA` = 1, `PROVINCIA` = 2), utilizado internamente para el costeo diferencial de mano de obra.
+  3. `Empresa Colaboradora (EECC)`: Preselección automática de la contratista natural asignada a la central, con posibilidad de cambio manual dentro del listado permitido.
+  4. `Nombre del Plan`: Campo de texto autocompuesto con el Indicador de sitio más la descripción de la Central seleccionada. El gestor puede editar el nombre resultante antes de confirmar el registro.
+
+  **B. Factor de Medición Dinámico por Subproyecto:**
+  Al seleccionar el Subproyecto, el formulario consulta el factor de medición configurado para dicho subproyecto y muestra o oculta el campo de cantidad específico según corresponda:
+  - `Factor 1 (UIP) / Factor 2 (TROBA) / Factor 3 (CTO) / Factor 4 (OBRA) / Factor 5 (DEPARTAMENTO)`: No requiere campo adicional en el formulario de alta; flujo estándar.
+  - `Factor Rutas (identificador de Rutas)`: Muestra el campo `Cantidad de Rutas` como obligatorio.
+  - `Factor DSLAM (Apagado Tecnología)`: Muestra el campo `Cantidad de Líneas` como obligatorio.
+  - `Factor Cotizaciones B2B (Crecimiento Vertical)`: Muestra el campo `Cantidad de Cotizaciones` como obligatorio.
+  - `Sin Factor de Medición (99)`: No muestra campos adicionales; flujo estándar.
+  Adicionalmente, según los atributos del subproyecto, el formulario muestra u oculta los controles de `Infraestructura Coaxial`, `Infraestructura FO` y activa la `Adjudicación Automática de EECC` si el subproyecto tiene dicha bandera habilitada (`RN-FIJ-026`).
+* **Tipo:** Automatización de Formulario / Interacción Reactiva.
+* **Mensaje:** `MSG-FIJ-036`.
+
+### `RN-FIJ-037`: Asignación, Restricción y Flexibilidad de Empresa Colaboradora (EECC) por Zona y Trazabilidad Geográfica
+* **Descripción:** Esta regla gobierna la asignación y restricción de Empresas Colaboradoras (EECC) según la modalidad de registro operativa:
+
+  **A. Asignación y Restricción de EECC por Modo de Operación:**
+  - **Escenario Con Restricción de Zona (Por Defecto):** El campo `EMPRESA COLABORADORA` se presenta como un dato de solo lectura bloqueado (`disabled`), fijado inmutablemente a la contrata natural de la central telefónica (MDF).
+  - **Escenario Sin Restricción de Zona (Asignación Flexible):** El campo `EMPRESA COLABORADORA` se desbloquea como un selector desplegable activo (dropdown editable). Al posicionar el pin en el mapa, el sistema muestra por defecto la contrata natural como sugerencia inicial, otorgando al gestor la facultad de reasignar libremente la obra a cualquier otra contrata homologada activa.
+  - **Exclusión Mandatoria de EECC ID 11:** En todas las modalidades de registro, la EECC con ID 11 (`NO ASIGNADA` / `RESTRINGIDA`) se presenta con el atributo `disabled="disabled"`, impidiendo de forma inalterable su selección para obras de campo.
+
+  **B. Auditoría de Trazabilidad Geográfica por Zona:**
+  Toda creación de Itemplan genera, además del log transaccional principal (`RN-FIJ-025`), un registro complementario de trazabilidad geográfica (Log de Zona) que vincula el nuevo Itemplan con su clasificación territorial:
+  - `Asignación Zonal Estándar`: El Itemplan fue registrado en el contexto de una central con asignación zonal inalterable.
+  - `Asignación Libre (Sin Restricción Zonal)`: El Itemplan fue registrado en modalidad sin restricción zonal (asignación flexible de contratista).
+  Este registro inmutable permite auditar retrospectivamente la distribución geográfica de obras y la correcta asignación territorial de contratas.
+* **Tipo:** Gobernanza de Asignación / Trazabilidad Geográfica.
+* **Mensaje:** `MSG-FIJ-037`.
+
+### `RN-FIJ-038`: Control Preventivo de Cupo por Fase, Proyección de Fecha por SLA y Estado Inicial Variable según Tipología
+* **Descripción:** Esta regla agrupa tres comportamientos del sistema que condicionan el resultado del proceso de alta de Itemplan:
+
+  **A. Control Preventivo de Cupo por Fase Anual (acción en frontend):**
+  Al seleccionar el Subproyecto, el formulario de registro consulta en tiempo real el cupo disponible del subproyecto en la fase anual activa, comparando `cantRegistrada` vs. `cantPlanificada`. Si `cantRegistrada >= cantPlanificada`, el botón de confirmación queda bloqueado en la interfaz de usuario mostrando `MSG-FIJ-038A` **antes de intentar enviar** la petición al servidor. Esta validación preventiva en frontend complementa el control bloqueante de `RN-FIJ-023` que opera en el servidor, reduciendo peticiones fallidas y mejorando la experiencia de usuario. Si el cupo está disponible, el botón permanece habilitado.
+
+  **B. Proyección Automática de Fecha Prevista de Ejecución:**
+  Al ingresar o modificar la `Fecha de Inicio` del Itemplan, el formulario calcula automáticamente la `Fecha Prevista de Ejecución` sumando los días del SLA de ejecución configurado para el Subproyecto seleccionado:
+  - SLA de 30 días: Fecha Prevista = Fecha Inicio + 30 días calendario.
+  - SLA de 60 días: Fecha Prevista = Fecha Inicio + 60 días calendario.
+  - SLA de 90 días: Fecha Prevista = Fecha Inicio + 90 días calendario.
+  - SLA de 180 días: Fecha Prevista = Fecha Inicio + 180 días calendario.
+  El sistema muestra el resultado calculado en el campo de fecha prevista con una notificación informativa (`MSG-FIJ-038B`). El gestor puede ajustar manualmente la fecha calculada si es necesario.
+
+  **C. Estado Inicial Variable según Configuración de Subproyecto y Tipología de Obra:**
+  El estado en que nace el Itemplan al ser creado no es fijo; depende de la configuración del subproyecto y la tipología de obra:
+  - **PRE-REGISTRO (estándar):** Estado por defecto para la mayoría de subproyectos de Planta Externa, Planta Interna, Sisegos, Mayorista, Cableado de Edificios y Obra Pública.
+  - **PRE-DISEÑO:** Para subproyectos de Planta Interna que inician con una etapa de diseño en sala de datos antes de tramitar la OC.
+  - **PDT. OC (Pendiente de OC):** Para Rutas, donde el cálculo automático de MO y materiales permite saltar directamente a la solicitud de OC sin cotización manual de la EECC.
+  - **EN OBRA (pase automático):** Para subproyectos que tienen configurada la bandera de pase automático (`getIdEstadoPlanCambio`), el Itemplan nace directamente en estado `EN OBRA` omitiendo las etapas de pre-registro y aprobación.
+  - **EN APROBACIÓN / EN OBRA (emergencia):** Para el flujo de Emergencias (`FLUJO-FIJ-EMERGENCIAS`), el sistema despacha el Vale de Reserva express y el Itemplan nace con acceso inmediato a obra sin necesidad de OC previa (`RN-FIJ-014`).
+* **Tipo:** Control Preventivo de UI / Automatización de Fechas / Máquina de Estados.
+* **Mensajes:** `MSG-FIJ-038A` (cupo agotado), `MSG-FIJ-038B` (fecha calculada).
+
+---
+
+## 6. Reglas del Proceso de Registro de Operaciones y Mantenimiento (O&M / OIM)
+
+### `RN-FIJ-039`: Restricción Exclusiva de Gerencias Institucionales O&M y Permiso 405
+* **Descripción:** El acceso al formulario de registro de Itemplans de O&M exige la presencia activa del Permiso 405 en el token JWT / sesión del usuario. Asimismo, el selector de proyectos restringe obligatoriamente la lista a las tres gerencias institucionales autorizadas de mantenimiento:
+  1. Gerencia de Operaciones y Mantenimiento Planta Externa (PEX).
+  2. Gerencia de Territorio STC Lima.
+  3. Gerencia de Planta Externa y Despliegue.
+  Cualquier otra gerencia corporativa queda excluida del selector para prevenir errores de imputación.
+* **Tipo:** Control de Acceso RBAC / Filtro de Dominio.
+* **Mensaje:** `MSG-FIJ-039`.
+
+### `RN-FIJ-040`: Asignación y Adjudicación de Contratista por Territorio Macro y Validación Tecnológica Coax/FO
+* **Descripción:** En el módulo O&M, la Empresa Colaboradora (EECC) ejecutante no se supedita a la central física MDF; se resuelve a partir del selector macro de Territorio, desplegando únicamente contratistas con contrato marco de mantenimiento vigente en dicha jurisdicción. El sistema valida la presencia de tecnología Coaxial (HFC) o Fibra Óptica (FO) en el subproyecto para delimitar las actividades técnicas de reparación autorizadas.
+* **Tipo:** Gobernanza Territorial / Validación Tecnológica.
+* **Mensaje:** `MSG-FIJ-040`.
+
+### `RN-FIJ-041`: Motor de Tipificación Operativa O&M y Reglas de Cotización
+* **Descripción:** Todo Itemplan registrado en O&M se clasifica en una de tres tipologías operativas:
+  - **Proyectos Especiales (Daños, Cortes, Robos, Emergencias, Monetización):** Exigen cotización previa obligatoria, carga obligatoria de archivo PDF de cotización y tarifa de mano de obra previa activa.
+  - **Rutas de Mantenimiento (Capex / Opex):** Exentas de cotización previa, requieren ingresar una `Cantidad de Rutas` mayor a cero y calculan automáticamente la mano de obra y materiales.
+  - **Proyectos Ordinarios OPEX:** Exentos de cotización previa, imputan directamente el gasto operativo según el costo unitario del subproyecto.
+* **Tipo:** Tipificación Operativa / Regla de Cotización.
+* **Mensaje:** `MSG-FIJ-041`.
+
+### `RN-FIJ-042`: Máquina de Estados O&M y Pase Automático Desatendido a EN OBRA para Restitución de Servicio
+* **Descripción:** Para atender averías masivas e interrupciones de servicio sin paradas administrativas:
+  - **Pase Automático Activo:** Si el subproyecto tiene configurada la bandera de pase automático (`getIdEstadoPlanCambio`), la obra nace en estado `PRE-DISEÑO` y transiciona de forma inmediata y desatendida al estado `EN OBRA` en la misma transacción atómica, escribiendo el log de auditoría correspondiente.
+  - **Sin Pase Automático (Flujo Ordinario):** Obras con cotización nacen en `PRE-REGISTRO`; obras sin cotización nacen en `PRE-DISEÑO` y ejecutan auto-adjudicación automática a la contrata según los días de SLA asignados.
+* **Tipo:** Máquina de Estados / Transición Desatendida.
+* **Mensaje:** `MSG-FIJ-042`.
+
+### `RN-FIJ-043`: Umbral Mínimo Financiero de Emisión de Orden de Compra (> S/ 30.00)
+* **Descripción:** Las solicitudes automáticas de Creación de Orden de Compra en SAP para obras O&M se procesan únicamente si el importe acumulado de mano de obra supera el umbral de **S/ 30.00**. Importes iguales o inferiores omiten el trámite en el ERP para evitar la saturación con peticiones micro-económicas.
+* **Tipo:** Control Financiero / Umbral de Emisión.
+* **Mensaje:** `MSG-FIJ-043`.
+
+### `RN-FIJ-044`: Control de Quiebre Presupuestal SAP por Insuficiencia de Saldo sin Aborto Transaccional
+* **Descripción:** Si al intentar registrar la solicitud de OC en SAP la consulta de disponibilidad presupuestal reporta falta de saldo en la bolsa PEP asignada, el sistema **no revierte** la transacción de creación de la obra. El Itemplan se persiste exitosamente en la base de datos y se asigna con la marca de `Quiebre Presupuestal` (`idMotivoQuiebre = 85`) para su destrabe posterior por la célula de quiebres.
+* **Tipo:** Resiliencia Transaccional / Control de Quiebres.
+* **Mensaje:** `MSG-FIJ-044`.
+
+### `RN-FIJ-045`: Asignación Territorial de EECC en O&M y Excepción Libre en Modalidad No Zonal
+* **Descripción:** En el módulo O&M, la Empresa Colaboradora (EECC) se asigna por defecto filtrando únicamente las contratistas homologadas con contrato marco en la jurisdicción del Territorio seleccionado (`RN-FIJ-040`). Al acceder en modalidad "Sin Restricción de Zona" (No Zonal O&M), el sistema libera el selector desplegable desplegando el catálogo nacional completo de EECCs activas, permitiendo adjudicar la obra a cualquier contrata del territorio nacional. La operación preserva estrictamente los demás controles de seguridad, gerencias, tipificación O&M, pase a obra y quiebres presupuestales SAP, registrando la transacción bajo régimen de asignación libre territorial en el log de auditoría geográfica.
+* **Tipo:** Gobernanza de Asignación / Asignación Libre Territorial.
+* **Mensaje:** `MSG-FIJ-045`.
+
 
 
 

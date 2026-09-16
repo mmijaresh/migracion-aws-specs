@@ -106,7 +106,30 @@ priority: High
 
 ---
 
-## 7. Referencias Documentales y Trazabilidad
+## 7. Criterios de Aceptación Funcionales (Escenarios BDD / Gherkin)
+
+```gherkin
+# language: es
+@dominio_fija @mantenimiento_subproyectos_fija
+Característica: Circuito de Firmas Digitales y Padrón de Firmantes en Subproyectos Fija
+
+  @happy_path
+  Escenario: Configuración completa de firmantes internos obligatorios
+    Dado que el gestor configura el circuito de firmas en el Tab 2 "Firmas"
+    Cuando asigna los usuarios para Supervisor TDP, Jefe TDP y Gerente
+    Y guarda los cambios
+    Entonces el sistema persiste la matriz de firmantes para las actas del subproyecto
+
+  @validation @negative
+  Escenario: Bloqueo de guardado por omisión de firmante obligatorio
+    Dado que el gestor omite seleccionar el usuario Gerente en la matriz de firmas
+    Cuando intenta guardar la configuración
+    Entonces el sistema rechaza el guardado emitiendo el mensaje de error MSG-FIJ-ERR-007
+```
+
+---
+
+## 8. Referencias Documentales y Trazabilidad
 
 - **Matriz de Operaciones:** Fila 155 (`HU-FIJ-006`)
 - **Jira / Requerimiento:** `REQ-FIJ-006 / HU-FIJ-006`

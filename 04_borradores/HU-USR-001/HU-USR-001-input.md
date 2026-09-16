@@ -119,7 +119,29 @@ priority: High
 
 ---
 
-## 7. Referencias Documentales y Trazabilidad
+## 7. Criterios de Aceptación Funcionales (Escenarios BDD / Gherkin)
+
+```gherkin
+# language: es
+@dominio_usuarios @administracion_usuarios
+Característica: Bandeja de Administración de Usuarios, Filtros Avanzados y Cambio de Estado
+
+  @smoke @happy_path
+  Escenario: Carga y filtrado de usuarios por perfil y estado
+    Dado que un administrador de seguridad accede a la bandeja de Mantenimiento de Usuarios
+    Cuando filtra por el perfil "GESTOR DE OBRA" y estado "ACTIVO"
+    Entonces el sistema renderiza la lista de usuarios coincidentes con sus atributos de sesión y contrata
+
+  @happy_path
+  Escenario: Inactivación controlada de sesión de usuario
+    Dado un usuario en estado "ACTIVO"
+    Cuando el administrador selecciona desactivar al usuario y confirma en MSG-CNF-001
+    Entonces el sistema actualiza el estado a "INACTIVO" e inhabilita sus credenciales de acceso
+```
+
+---
+
+## 8. Referencias Documentales y Trazabilidad
 
 - **Matriz de Operaciones:** Fila 160 (`HL-134` / `HU-USR-001`)
 - **Jira / Requerimiento:** `REQ-IAM-001 / HU-USR-001`

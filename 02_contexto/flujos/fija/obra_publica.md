@@ -103,7 +103,31 @@ flowchart TD
 
 ---
 
-## 5. Reglas de Negocio Vinculadas
+## 6. Procedimiento de Clonación de IP Hijo (`PDF 21` / `Cartilla OO.PP`)
+
+### 6.1 Objetivo y Condiciones
+Permite a los Gestores TDP de Obras Públicas disgregar un `Itemplan Hijo` en dos cuando se requiere particionar los trabajos en curso en un determinado tramo.
+
+- **Condición de Estado:** La opción **"Clonar IP"** está disponible únicamente mientras el IP Hijo se encuentra entre los estados **`Diseño`** u **`Obras`**.
+
+### 6.2 Parámetros de la Encuesta de Clonación
+1. **`¿REQUIERE DE OT DE SIROPE?`**:
+   - **Marcado:** El IP Hijo mantiene la validación de la OT Sirope en Datos Permanentes para continuar su flujo.
+   - **Desmarcado:** No requiere dicha validación.
+   - *Nota:* Todo `IP CLON` nace con su propia OT Sirope generada automáticamente.
+2. **`¿SOLO OBRA CIVIL?`**:
+   - **Marcado:** En el IP Hijo se ejecutan únicamente los trabajos de Obra Civil (`PO MO OC`), conservando sus POs. Las demás POs de las estaciones trabajadas que no contengan obra civil migran al **`IP CLON`**.
+   - **Selección Manual:** Permite desmarcar POs específicas para derivarlas al `IP CLON` mientras las seleccionadas permanecen en el Hijo.
+
+### 6.3 Consulta y Trazabilidad de Clonación
+En la grilla de `Gestión Obra`, el sistema identifica la relación mediante:
+- Campo **`ITEM CLONADO`**: Permite buscar el IP clon mediante el código del IP Hijo.
+- Columna **`CLON`**: Indicador boolean de obra clonada.
+- Columna **`IP CLONADO`**: Muestra el código de origen desde el cual se originó la partición.
+
+---
+
+## 7. Reglas de Negocio Vinculadas
 
 Las validaciones y transiciones de este flujo están estrictamente gobernadas por las reglas del dominio en:
 * [`01_glosario/reglas_negocio/fija.md`](../../../01_glosario/reglas_negocio/fija.md) (`RN-FIJ-010` a `RN-FIJ-020`).

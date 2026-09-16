@@ -115,7 +115,30 @@ priority: High
 
 ---
 
-## 7. Referencias Documentales y Trazabilidad
+## 7. Criterios de Aceptación Funcionales (Escenarios BDD / Gherkin)
+
+```gherkin
+# language: es
+@dominio_fija @mantenimiento_subproyectos_fija
+Característica: Gestión del Ciclo de Vida de Subproyectos Fija, Inactivación y Bitácora Delta
+
+  @happy_path
+  Escenario: Inactivación lógica de un subproyecto Fija sin obras pendientes
+    Dado un subproyecto Fija en estado "ACTIVO" sin obras en ejecución
+    Cuando el gestor selecciona "Inactivar" y confirma la acción
+    Entonces el estado del subproyecto cambia a "INACTIVO"
+    Y registra la traza del cambio de estado en la bitácora delta
+
+  @validation @negative
+  Escenario: Rechazo de inactivación de subproyecto con obras activas
+    Dado un subproyecto Fija con obras registradas en estado "EN OBRA"
+    Cuando el gestor solicita inactivar el subproyecto
+    Entonces el sistema bloquea la acción emitiendo el mensaje de restricción correspondiente
+```
+
+---
+
+## 8. Referencias Documentales y Trazabilidad
 
 - **Matriz de Operaciones:** Fila 151 (`HU-FIJ-002`)
 - **Jira / Requerimiento:** `REQ-FIJ-002 / HU-FIJ-002`

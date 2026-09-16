@@ -107,7 +107,34 @@ La grilla no requiere abrir un modal para modificar registros existentes. Al hac
 
 ---
 
-## 7. Referencias Documentales y Trazabilidad
+## 7. Criterios de Aceptación Funcionales (Escenarios BDD / Gherkin)
+
+```gherkin
+# language: es
+@dominio_fija @padron_firmantes_eecc
+Característica: Gobernanza y Edición Inline del Padrón de Firmantes EECC
+
+  @happy_path
+  Escenario: Actualización inline exitosa de ámbitos de firma para responsable de contrata
+    Dado que el administrador ubica a un firmante de la contrata "COBRA" en la grilla
+    Cuando presiona el botón de acción editar en la fila correspondiente
+    Entonces se habilitan inline los controles de Tipo de Planta, Despliegue, Operaciones y Calidad Red
+    Cuando marca los ámbitos "Despliegue" y "Operaciones" y pulsa guardar
+    Entonces el sistema persiste los permisos de firma en tiempo real
+    Y notifica la actualización con el mensaje MSG-FIJ-033
+
+  @validation @negative
+  Escenario: Bloqueo de estado activo sin ningún ámbito operativo asignado
+    Dado que el usuario edita inline un firmante en estado "ACTIVO"
+    Cuando desmarca simultáneamente las casillas de Despliegue, Operaciones y Calidad Red
+    Y presiona el botón de guardar fila
+    Entonces el sistema bloquea la persistencia
+    Y exige seleccionar al menos un ámbito operativo para mantener al firmante en estado ACTIVO
+```
+
+---
+
+## 8. Referencias Documentales y Trazabilidad
 
 - **Matriz de Operaciones:** Fila 159 (`HU-FIJ-010`)
 - **Jira / Requerimiento:** `REQ-FIJ-010 / HU-FIJ-010`

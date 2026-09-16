@@ -24,7 +24,7 @@ Cuando el usuario solicite generar una Historia de Usuario:
 3. **Validación en el Glosario SSOT (`01_glosario/`) - Prioridad de Resolución**:
    - 1. `02_contexto/flujos/<dominio>/<flujo>.md` — Proceso, actores y transiciones.
    - 2. `01_glosario/dominios/<dominio>.md` — Términos del Bounded Context.
-   - 3. `01_glosario/reglas_negocio/<dominio>.md` y `01_glosario/reglas_negocio/globales.md` — Reglas de negocio (`RN-XXX`) y mensajes oficiales (`MSG-XXX`).
+   - 3. `01_glosario/reglas_negocio/<dominio>.md` y `01_glosario/reglas_negocio/globales.md` — Reglas de negocio (`RN-XXX`) y mensajes oficiales (`MSG-XXX`). Si el borrador dictamina nuevas reglas de negocio no catalogadas, aplica la habilidad `alinear-reglas-negocio` para centralizarlas formalmente en el SSOT del dominio antes de emitir los entregables.
    - 4. `01_glosario/terminos-compartidos.md` — Conceptos transversales (`Itemplan`, `Partida`, `Jerarquía Madre/Hija`).
    - 5. `01_glosario/dominios/usuarios.md` — Roles RBAC y scopes JWT para permisos.
    - 6. `01_glosario/terminos-generales.md` — Siglas e infraestructura (AWS, SAP, RPA, BSS, etc.).

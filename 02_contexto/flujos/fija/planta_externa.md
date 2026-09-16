@@ -152,8 +152,31 @@ flowchart TD
 
 ---
 
-## 5. Reglas de Negocio Vinculadas
+## 5. Procedimientos Especiales de Gestión Operativa
 
-Las validaciones y transiciones de este flujo están estrictamente gobernadas por las reglas del dominio en:
-* [`01_glosario/reglas_negocio/fija.md`](../../../01_glosario/reglas_negocio/fija.md) (`RN-FIJ-010` a `RN-FIJ-020`).
+### 5.1 Proceso de Obras Truncas (`PDF 18` / `RN-FIJ-039`)
+- **Estados Permitidos:** Se puede truncar una obra entre los estados `Diseño`, `En Licencia`, `En Aprobación`, `En Obra` y `Pre Liquidado`.
+- **Requisitos Obligatorios:** Seleccionar Motivo de desplegable, ingresar Comentario detallado y adjuntar Evidencia (`PDF`, `DOC`, `JPG`, `PNG`).
+- **Efectos:** El estado pasa a `Trunco`, registra subestado trunco y se emite la solicitud de anulación de Posición OC por el monto actual de las PO MO.
+- **Reversión:** Opción "Revertir Trunco" permite retornar al estado anterior pre-trunco.
+- **Liquidar Trunco:** Opción para liquidar únicamente diseño y licencia, enviando la obra al subestado `En Certificación`.
+
+### 5.2 Regularización de Evidencias Certificadas Huawei (`PDF 07` / `RN-FIJ-035`)
+- **Condición Mandatoria:** Aplica **únicamente** cuando el Itemplan está en estado **`CERTIFICADO`** y la contrata asignada es **`Huawei`**.
+- **Formato:** Archivo `.zip` nombrado exactamente con el código de Itemplan (máx 40 MB).
+
+### 5.3 Proceso de Cancelación de Itemplan (`PDF 20` / `RN-FIJ-038`)
+- **Alcance:** Disponible desde `Pre Registro` hasta `Terminado`. Exige motivo, comentario y evidencia.
+- **Restricción de OC en Trámite:** Si existe una Solicitud de Creación OC activa, el sistema prohíbe la cancelación directa exigiendo enviar primero la solicitud a **Quiebre**.
+
+### 5.4 Gestión de Quiebres OC y Liberación Masiva (`PDF 14` / `PDF 23` / `RN-FIJ-044`)
+- **Bandeja de Quiebre GETEC:** Suspensión de solicitudes OC a quiebre (motivo + comentario), opción "CAMBIAR PEP" para re-imputación contable y liberación manual por GETEC.
+- **Liberación Masiva Soporte TI:** Herramienta exclusiva en bandejas de quiebre Fija y Móvil para des-suspender solicitudes en lote subiendo plantilla Excel.
+
+---
+
+## 6. Reglas de Negocio Vinculadas
+
+Las validaciones y transiciones de este flujo están strictly gobernadas por las reglas del dominio en:
+* [`01_glosario/reglas_negocio/fija.md`](../../../01_glosario/reglas_negocio/fija.md) (`RN-FIJ-010` a `RN-FIJ-045`).
 * [`01_glosario/dominios/fija.md`](../../../01_glosario/dominios/fija.md) (Glosario y Mensajes `MSG-FIJ-XXX`).

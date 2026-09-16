@@ -102,7 +102,30 @@ priority: High
 
 ---
 
-## 7. Referencias Documentales y Trazabilidad
+## 7. Criterios de Aceptación Funcionales (Escenarios BDD / Gherkin)
+
+```gherkin
+# language: es
+@dominio_fija @mantenimiento_subproyectos_fija
+Característica: Banderas Operativas de Automatización y Reglas de Negocio en Subproyectos Fija
+
+  @smoke @happy_path
+  Escenario: Habilitación de la automatización Robot OC en un subproyecto
+    Dado que el gestor edita las banderas operativas de un subproyecto Fija
+    Cuando activa la opción "Robot OC"
+    Y guarda los cambios
+    Entonces el sistema permite la generación e inyección desatendida de solicitudes de orden de compra en SAP
+
+  @happy_path
+  Escenario: Activación de validación obligatoria contra Site Inventory
+    Dado que el gestor activa el switch "Requiere Código Sitio"
+    Cuando un usuario intenta crear un Itemplan bajo este subproyecto
+    Entonces el sistema exige la presencia y validez del código de sitio para proceder
+```
+
+---
+
+## 8. Referencias Documentales y Trazabilidad
 
 - **Matriz de Operaciones:** Fila 153 (`HU-FIJ-004`)
 - **Jira / Requerimiento:** `REQ-FIJ-004 / HU-FIJ-004`

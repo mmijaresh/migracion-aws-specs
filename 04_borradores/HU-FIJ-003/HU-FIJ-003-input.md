@@ -142,7 +142,30 @@ priority: High
 
 ---
 
-## 7. Referencias Documentales y Trazabilidad
+## 7. Criterios de Aceptación Funcionales (Escenarios BDD / Gherkin)
+
+```gherkin
+# language: es
+@dominio_fija @mantenimiento_subproyectos_fija
+Característica: Configuración de Parámetros Técnicos y Matriz de 28 Estaciones Fija
+
+  @smoke @happy_path
+  Escenario: Selección y asociación exitosa de estaciones operativas a un subproyecto
+    Dado que el gestor edita los parámetros técnicos del subproyecto "Planta Externa FO"
+    Cuando selecciona las estaciones "DISEÑO", "FO" y "LICENCIA" de la matriz de 28 estaciones
+    Y guarda los cambios
+    Entonces el sistema asocia las estaciones seleccionadas y sus kits de partidas
+
+  @validation @negative
+  Escenario: Bloqueo de eliminación de estación con POs emitidas
+    Dado un subproyecto con la estación "DISEÑO" vinculada a obras con órdenes de compra emitiendo PO
+    Cuando el gestor desmarca la estación "DISEÑO" e intenta guardar
+    Entonces el sistema bloquea la desvinculación mostrando el mensaje MSG-FIJ-027
+```
+
+---
+
+## 8. Referencias Documentales y Trazabilidad
 
 - **Matriz de Operaciones:** Fila 152 (`HU-FIJ-003`)
 - **Jira / Requerimiento:** `REQ-FIJ-003 / HU-FIJ-003`
