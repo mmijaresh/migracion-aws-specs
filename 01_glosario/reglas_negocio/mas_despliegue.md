@@ -118,10 +118,34 @@
 * **Comportamiento:** Fija la posición en `1` para todas las solicitudes y órdenes tramitadas hacia GETEC/SAP.
 * **Mensaje Asociado:** `MSG-MAS-016`.
 
-### `RN-MAS-017`: Inicialización Parametrizada de Correlativo PEP 2 en Base 001
-* **Descripción:** En la parametrización de opciones adicionales del subproyecto móvil, el campo `Correlativo para PEP 2` debe inicializarse por defecto con el valor alfanumérico estructurado `001`. Este identificador conforma la raíz de imputación en los elementos PEP nivel 2 de la estructura WBS de proyectos móviles en Más Despliegue.
-* **Tipo:** Configuración Estructural / Imputación Financiera.
-* **Comportamiento:** Establece el prefijo o valor base `001` para el mapeo presupuestal PEP 2.
-* **Mensaje Asociado:** `MSG-MAS-017`.
+### `RN-MAS-018`: Unicidad de PO Activa de Mano de Obra por Itemplan en Cotización
+* **Descripción:** Un Itemplan u obra en Más Despliegue solo puede poseer **una única Orden de Compra / PO de Mano de Obra (MO) activa** registrada. Durante el proceso de creación de PO en la estación móvil (`REGISTRO PO / ITEMPLAN`), el sistema valida la existencia de POs previas:
+  - Si ya existe una PO de MO activa (en estado no cancelado: por ejemplo, en aprobación, aprobada, etc.), el sistema bloquea cualquier nuevo intento de registro para prevenir duplicidad presupuestaria.
+  - Si la PO previa se encuentra en estado cancelado (`Cancelado`), el sistema no la contabiliza como activa y permite registrar y tramitar una nueva cotización de PO.
+* **Tipo:** Integridad Transaccional / Control Presupuestario Bloqueante.
+* **Comportamiento en Fallo:** El sistema deniega el registro de la PO y notifica que la obra ya cuenta con una PO activa.
+* **Mensaje Asociado:** `MSG-MAS-021`.
+
+### `RN-MAS-019`: Validación de Partidas por Contrato Marco y Cálculo Económico por Baremo
+* **Descripción:** Al exportar y procesar la plantilla de partidas (`partidas.xlsx`) para la estación móvil de Más Despliegue:
+  1. El kit de partidas descargable (`1) Exportar Partidas`) se genera dinámicamente filtrando las partidas de Mano de Obra autorizadas para la combinación de `Contrato Marco` y `Contrata (EECC)` asignada a la obra.
+  2. Al procesar el archivo (`2) Procesar Partidas`), el sistema valida que las partidas cargadas pertenezcan estrictamente al catálogo contratado vigente y que la columna `CANTIDAD INGRESADA` contenga valores numéricos mayores a cero para las partidas a cotizar.
+  3. El cálculo económico de cada partida se determina mediante la fórmula:
+     $$\text{Total Fila} = \text{Costo} \times \text{Baremo} \times \text{Cantidad Ingresada}$$
+  4. El importe total de cotización de la PO es la sumatoria de todos los subtotales de fila calculados:
+     $$\text{Total Cotización} = \sum_{i=1}^{n} \text{Total Fila}_i$$
+* **Tipo:** Validación de Entrada / Integridad Financiera.
+* **Comportamiento en Fallo:** Si se detectan partidas ajenas al contrato o cantidades no válidas, el sistema resalta los errores y bloquea el guardado de la PO.
+* **Mensaje Asociado:** `MSG-MAS-022`.
+
+### `RN-MAS-020`: Transición de Estado Condicional de Itemplan Bolsa al Registrar Cotización de Itemplan Hijo
+* **Descripción:** Cuando una obra hija (`Itemplan Hijo`) vinculada a un contenedor presupuestario de tipo `Itemplan Bolsa` (modalidad OC Bolsa / Itemplan Madre) registra y crea exitosamente su cotización de PO de Mano de Obra:
+  1. El sistema evalúa el estado operativo del `Itemplan Bolsa` asociado.
+  2. Si el `Itemplan Bolsa` se encuentra en estado `REGISTRADO`, transiciona automáticamente al estado `EN APROBACIÓN`.
+  3. **Disparo Único (One-off Execution):** Esta transición de estado del Itemplan Bolsa ocurre **una sola vez**. Dado que un Itemplan Bolsa puede agrupar $N$ ítems hijos, basta con que el **primer hijo** registre su cotización para promover el Itemplan Bolsa a `EN APROBACIÓN`. Los registros de cotización de los hijos posteriores mantendrán al Itemplan Bolsa en su estado actual sin reinicializar el flujo ni disparar transiciones redundantes.
+* **Tipo:** Orquestación de Estados / Relación Jerárquica Madre-Hijo.
+* **Comportamiento:** Actualiza el estado del contenedor macro de bolsa a `EN APROBACIÓN` con trazabilidad de auditoría.
+* **Mensaje Asociado:** `MSG-MAS-023`.
+
 
 
