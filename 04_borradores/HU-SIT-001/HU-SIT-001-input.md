@@ -46,8 +46,8 @@ priority: High
   1. El usuario inicia sesión en la plataforma con sus credenciales.  
   2. Selecciona el dominio **"Sites Inventory"**.  
   3. En el menú lateral izquierdo desplegable, hace clic en la opción principal **"CÓDIGO UNICOS"**, accediendo a la consulta consolidada.
-- **Paso posterior en la operación (⚠️ FALTA AGREGAR / POR DEFINIR):**  
-  - ⚠️ *Definir si las opciones del menu `Acción (⋮)` se muestran por permisos o roles.*
+- **Paso posterior en la operación (✅ Entregado):**  
+  El botón de menú `Acción (⋮)` permite visualizar "Ver Detalle" y "Ver log codigo unico" para todos los usuarios que tengan asignado el permiso "visualizador codigo unico".
 - **Premisa de Confidencialidad y Alcance Operativo (✅ Entregado):**  
   La visibilidad del inventario está condicionada por la relación contractual y el rol asignado al usuario (ver regla `RN-SIT-001`).
 
