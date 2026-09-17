@@ -99,7 +99,8 @@ flowchart TD
     st_aprob --> gw_val_cot
 
     %% Compuerta de Validación de Cotización
-    gw_val_cot -->|Aprobar| st_pdt_oc
+    gw_val_cot -->|Aprobar: Estándar con Creación OC| st_pdt_oc
+    gw_val_cot -->|Aprobar: Fast-Track OC Bolsa / Itemplan Hijo| st_en_obra
     gw_val_cot -->|Rechazar: Retorno a EECC| st_reg
 
     %% Creación de OC
@@ -182,14 +183,21 @@ flowchart TD
 * **Estado Resultante:** `EN APROBACIÓN`.
 
 ### 9.3 Validación de Cotización (Módulo: `Consulta +Despliegue`)
-* **Objetivo:** Evaluar la propuesta económica presentada por la EECC.
-* **Actor Responsable:** Gestor Integratel.
+* **Objetivo:** Evaluar la propuesta económica de Mano de Obra (y Materiales) presentada por la EECC para su autorización o rechazo.
+* **Actor Responsable:** Gestor Integratel (`ROLE_GESTOR_INTEGRATEL`).
 * **Entradas:** Cotización registrada en estado `EN APROBACIÓN`.
-* **Actividades:** Consultar Itemplan, auditar montos y cantidades de partidas y seleccionar acción:
-  - **Validar:** Aprueba la cotización y autoriza el trámite de compra.
-  - **Rechazar:** Devuelve el Itemplan al estado `REGISTRADO` para corrección de la EECC.
-* **Salidas:** Decisión de evaluación registrada.
-* **Estado Resultante:** `PDT. OC` (si valida) o `REGISTRADO` (si rechaza).
+* **Actividades y Reglas de Negocio:**
+  1. Consultar el Itemplan en `Consulta +Despliegue` y abrir el modal de acción de validación (`validar` / `Rechazar` / `Cancelar`).
+  2. **Validar:**
+     - Verifica que el Contrato Marco de la EECC se encuentre activo y vigente (`RN-MAS-022`).
+     - Evalúa el cumplimiento de costo mínimo (S/ 30.00, salvo exención configurada).
+     - Control presupuestal SAP: Verifica disponibilidad de saldo en el elemento PEP / Bolsa (CAPEX) o CECO (OPEX). Si no hay saldo disponible, deriva a bandeja de quiebre presupuestal.
+     - **Ruta Estándar:** Si cuenta con saldo y no es bolsa, descuenta el importe, genera la solicitud de `CREACIÓN OC` y transiciona el Itemplan al estado **`PDT. OC`**.
+     - **Ruta Fast-Track (OC Bolsa / Itemplan Hijo - `RN-MAS-021`):** Si la obra opera bajo modalidad `OC Bolsa` o es un `Itemplan Hijo`, el sistema hereda automáticamente la Orden de Compra y Cesta de la bolsa contenedora, omite la generación de solicitud externa en SAP y transiciona directamente al estado **`EN OBRA`** con la OC marcada como atendida.
+  3. **Rechazar (`RN-MAS-002`):**
+     - Anula la cotización y devuelve automáticamente el Itemplan al estado **`REGISTRADO`**, notificando a la EECC para subsanación y recotización.
+* **Salidas:** Decisión registrada con bitácora de auditoría y solicitud de OC (o asignación directa de OC bolsa).
+* **Estado Resultante:** `PDT. OC` (aprobación estándar), `EN OBRA` (aprobación Fast-Track OC Bolsa/Hijo) o `REGISTRADO` (rechazo).
 
 ### 9.4 Generación de Solicitud de Creación de Orden de Compra
 * **Objetivo:** Disparar la solicitud de reserva presupuestaria y emisión de OC en SAP.
