@@ -47,7 +47,7 @@ priority: High
   2. Selecciona el dominio **"Sites Inventory"**.  
   3. En el menú lateral izquierdo desplegable, hace clic en la opción principal **"CÓDIGO UNICOS"**, accediendo a la consulta consolidada.
 - **Paso posterior en la operación (✅ Entregado):**  
-  El botón de menú `Acción (⋮)` permite visualizar "Ver Detalle" y "Ver log codigo unico" para todos los usuarios que tengan asignado el permiso "visualizador codigo unico".
+  Las opciones del menú `Acción (⋮)` como "Ver Detalle" y "Ver Log de Código" se visualizan con el permiso "Visualizar Codigo Unico". Para opciones adicionales se requiere permisos en específico.
 - **Premisa de Confidencialidad y Alcance Operativo (✅ Entregado):**  
   La visibilidad del inventario está condicionada por la relación contractual y el rol asignado al usuario (ver regla `RN-SIT-001`).
 
@@ -61,17 +61,17 @@ El panel cuenta con dos modalidades de visualización mediante el botón **`: M�
 1. **Vista Compacta (Inicial):** Presenta los filtros rápidos `Códigos únicos`, `Nombre estacion` y los botones principales de acción.
 2. **Vista Completa:** Expande los filtros detallados para búsquedas combinadas.
 
-| Control / Filtro | Tipo de Control | Comportamiento en Pantalla | ⚠️ Estado / Qué falta definir |
+| Control / Filtro | Tipo de Control | Comportamiento en Pantalla | Estado / Definición |
 | :--- | :--- | :--- | :--- |
-| **Códigos únicos** | Campo con lista desplegable | Permite seleccionar o buscar códigos de sitio (ej: `PI00900`, `AR00864`). | ⚠️ *Definir si permite seleccionar más de un código a la vez.* |
-| **Nombre estacion** | Campo de texto libre | Permite buscar por coincidencia en el nombre de la estación (ej: `LA_TORRE_REEM`). | ⚠️ *Definir longitud mínima recomendada para buscar.* |
+| **Códigos únicos** | Campo con lista desplegable | Permite seleccionar o buscar códigos de sitio (ej: `PI00900`, `AR00864`). | ✅ La lista desplegable permite seleccionar más de un código único a la vez. |
+| **Nombre estacion** | Campo de texto libre | Permite buscar por coincidencia en el nombre de la estación (ej: `LA_TORRE_REEM`). | ✅ La longitud mínima recomendada para las búsquedas es de la primera palabra antes del primer "_". |
 | **Tipo de estacion** | Lista desplegable | Catálogo: `EBC`, `HBTS`, `CATV`, `CAV`, `ERMO`, `URA`, `LOCAL`, `PASIVO`, `RFO`. | ✅ *Dato entregado.* |
 | **Fecha Tráfico** | Selector de fecha | Permite acotar por la fecha en que el sitio comenzó a cursar tráfico. | ✅ *Dato entregado.* |
 | **Fecha Tráfico (Nulos)**| Casilla de verificación | Al marcarse, busca sitios que no tengan fecha de tráfico registrada y bloquea el selector de fecha. | ✅ *Verificado en captura.* |
-| **Renta** | Lista desplegable | Permite filtrar por condición o tipo de arrendamiento del predio/sitio. | ⚠️ *Falta precisar catálogo de opciones de Renta.* |
-| **Estado Sitio** | Lista desplegable | Filtro por condición administrativa del sitio. | ⚠️ *Confirmar si comparte los valores de Estado Global.* |
+| **Renta** | Lista desplegable | Permite filtrar por condición o tipo de arrendamiento del predio/sitio. | ✅ Catálogo: `Con renta[infra]`, `Con renta[piso]`, `Sin renta[infra]` y `Sin renta[piso]`. |
+| **Estado Sitio** | Lista desplegable | Filtro por condición administrativa del sitio. | ✅ Estado global es Activo o Inactivo. |
 | **Operatividad Sitio** | Lista desplegable | Filtro por condición técnica (`OPERATIVO`, `INOPERATIVO`). | ✅ *Dato entregado.* |
-| **Disolución contractual**| Lista desplegable | Filtro por motivo o situación de disolución de contrato del sitio. | ⚠️ *Falta catálogo oficial de causales.* |
+| **Disolución contractual**| Lista desplegable | Filtro por motivo o situación de disolución de contrato del sitio. | ✅ Catálogo oficial de causales: `Plazo forzoso`, `Plazo no forzoso`, `Plazo forzoso (con penalidad)`, `Plazo no forzoso (con penalidad)`. |
 | **Propietario servicio** | Lista desplegable | Entidad propietaria del servicio (ej: `TDP`, terceros). | ✅ *Dato entregado.* |
 | **Fecha P.E.S** | Selector de fecha | Permite acotar por la fecha de Puesta En Servicio. | ✅ *Dato entregado.* |
 | **Fecha P.E.S (Nulos)** | Casilla de verificación | Al marcarse, busca sitios que no tengan fecha de P.E.S registrada y bloquea el selector de fecha. | ✅ *Verificado en captura.* |
