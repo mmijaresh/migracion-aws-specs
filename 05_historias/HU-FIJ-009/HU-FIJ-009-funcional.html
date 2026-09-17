@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-009 (Funcional): Matriz de Actividades Operativas por Subproyecto</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>body{font-family:'Inter',sans-serif}code,pre{font-family:'JetBrains Mono',monospace}.dv{position:relative;width:100%;min-height:460px;height:560px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:1rem;overflow:hidden;cursor:grab;user-select:none}.dv:active{cursor:grabbing}.dc{position:absolute;top:0;left:0;width:100%;height:100%;transform-origin:center;display:flex;align-items:center;justify-content:center;padding:1rem}.dc svg{max-width:95%!important;max-height:95%!important}.zt{position:absolute;top:12px;right:12px;z-index:30;display:flex;gap:5px;background:rgba(255,255,255,.95);padding:5px;border-radius:8px;border:1px solid #cbd5e1}.zb{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-weight:700;background:white;border:1px solid #e2e8f0;border-radius:6px;color:#334155;cursor:pointer}.zb:hover{background:#f1f5f9}@media print{.no-print{display:none!important}.dv{height:auto!important;overflow:visible!important}}</style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+  <div class="max-w-6xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-orange-100 text-orange-700">Funcional · Fija</span>
+      <h1 class="text-base font-bold text-slate-900">HU-FIJ-009: Matriz de Actividades por Subproyecto</h1>
+    </div>
+    <div class="flex gap-2">
+      <a href="HU-FIJ-009-tecnica.html" class="px-3 py-1.5 border border-orange-300 text-xs font-medium rounded-lg text-orange-700 bg-orange-50 hover:bg-orange-100 transition">⚡ Ver Técnica</a>
+      <button onclick="window.print()" class="px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition">Imprimir</button>
+    </div>
+  </div>
+</header>
+<div class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm text-xs"><span class="font-bold text-orange-600 block uppercase mb-1">Como</span><p class="font-semibold">Gestor de Ingeniería / Administrador de Red Fija</p></div>
+    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm text-xs"><span class="font-bold text-orange-600 block uppercase mb-1">Quiero</span><p class="font-semibold">Consultar y vincular actividades técnicas operativas estandarizadas a cada subproyecto en DataTable de 15 filas</p></div>
+    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm text-xs"><span class="font-bold text-orange-600 block uppercase mb-1">Para</span><p class="font-semibold">Gobernar las tareas y partidas de campo autorizadas para reporte y liquidación por las contratas</p></div>
+  </div>
+
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Catálogo de Actividades Técnicas Estandarizadas</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+      <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-lg"><span class="font-bold text-orange-700 block font-mono">1. CABLE MULTIPAR</span>Desinstalación Cable Enlace Multipar Cobre hasta 100 pares de 50m</div>
+      <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-lg"><span class="font-bold text-orange-700 block font-mono">2. RACK NEWTON</span>Desmontaje de Rack Newton</div>
+      <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-lg"><span class="font-bold text-orange-700 block font-mono">3. GABINETE</span>Desmontaje de Gabinete Cerrado</div>
+      <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-lg"><span class="font-bold text-orange-700 block font-mono">4. JUMPER ÓPTICO</span>Retiro de Jumper Óptico x SITE</div>
+      <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-lg"><span class="font-bold text-orange-700 block font-mono">5. APAGADO EQUIPOS</span>APAGADO DE EQUIPOS</div>
+      <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-lg"><span class="font-bold text-orange-700 block font-mono">6. TRASLADO TROBAS</span>TRASLADO DE TROBAS A OTRO HUB (HASTA 4 TROBAS)</div>
+    </div>
+  </div>
+
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-2">Flujo Operativo de Asociación</h2>
+    <div class="dv" id="vp"><div class="zt"><button class="zb" onclick="zi()">+</button><button class="zb" onclick="zo()">-</button><button class="zb" onclick="rz()">⟲</button></div>
+      <div class="dc" id="dc"><div class="mermaid">
+flowchart TD
+    Start(["🟢 Gestor accede a Actividad por Subproyecto"]) --> SelectSub["Selecciona subproyecto en filtro"]
+    SelectSub --> ViewTable["Grilla muestra actividades técnicas asociadas"]
+    ViewTable --> ClickNew["Presiona botón 'NUEVA ACTIVIDAD'"]
+    ClickNew --> OpenForm["Despliega catálogo de actividades técnicas"]
+    OpenForm --> PickActivity["Selecciona actividad técnica"]
+    PickActivity --> CheckExists{"¿Actividad ya asociada al subproyecto?"}
+    CheckExists -- "Sí" --> ShowDupError["MSG-FIJ-ERR-009: Duplicidad (RN-FIJ-032)"]
+    CheckExists -- "No" --> SaveRelation["Persiste relación y emite MSG-FIJ-032"]
+    SaveRelation --> End(["🔴 Actividad vinculada exitosamente"])
+    ShowDupError --> End
+      </div></div>
+    </div>
+  </div>
+
+</div>
+<script>
+  mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'loose'});
+  let s=1,tx=0,ty=0;
+  function ut(){document.getElementById('dc').style.transform=`translate(${tx}px,${ty}px) scale(${s})`;}
+  function zi(){s=Math.min(s+.15,2.5);ut();}function zo(){s=Math.max(s-.15,.4);ut();}function rz(){s=1;tx=0;ty=0;ut();}
+  let dr=false,sx,sy;
+  document.getElementById('vp').addEventListener('mousedown',e=>{if(e.target.closest('.zt'))return;dr=true;sx=e.clientX-tx;sy=e.clientY-ty;});
+  window.addEventListener('mousemove',e=>{if(!dr)return;tx=e.clientX-sx;ty=e.clientY-sy;ut();});
+  window.addEventListener('mouseup',()=>{dr=false;});
+</script>
+</body></html>

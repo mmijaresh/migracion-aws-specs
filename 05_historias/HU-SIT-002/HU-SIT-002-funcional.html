@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-002 (Funcional): Ficha y Detalle Técnico de Sitio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f5f3ff', 100: '#ede9fe', 600: '#7c3aed', 700: '#6d28d9', 900: '#4c1d95' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .gherkin-kw { color: #7c3aed; font-weight: 700; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      height: 560px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+      transition: transform 0.08s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .diagram-content svg {
+      max-width: 95% !important;
+      max-height: 95% !important;
+      filter: drop-shadow(0 2px 8px rgba(0,0,0,0.04));
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 6px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    }
+    .zoom-btn {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; }
+
+    @media print {
+      .no-print { display: none !important; }
+      .diagram-viewport { height: auto !important; overflow: visible !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-purple-100 selection:text-purple-900">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Especificación Funcional</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-SIT-002: Ficha y Detalle Técnico de Sitio</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-002-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Lateral Navigation (TOC) -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 space-y-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Contenido</h3>
+            <nav class="space-y-1 text-sm">
+              <a href="#declaracion" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">1. Declaración</a>
+              <a href="#descripcion" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">2. Descripción de Negocio</a>
+              <a href="#pestanas" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">3. Pestañas de la Ficha</a>
+              <a href="#reglas" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">4. Reglas de Negocio</a>
+              <a href="#flujo" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">5. Flujo Operativo</a>
+              <a href="#criterios" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">6. Criterios BDD QA</a>
+            </nav>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2 text-xs text-slate-600">
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-400">Dominio</span>
+              <span class="font-semibold text-slate-700">Sites Inventory</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-400">Estado</span>
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-emerald-100 text-emerald-800">DoR_Ready</span>
+            </div>
+            <div class="flex justify-between py-1">
+              <span class="text-slate-400">Prerrequisito</span>
+              <span class="font-semibold text-purple-700">HU-SIT-001</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="lg:col-span-9 space-y-10">
+        
+        <!-- Section 1: Declaración -->
+        <section id="declaracion" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 1</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Declaración de la Historia</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm mt-4">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200/60">
+              <span class="text-xs font-bold text-purple-600 uppercase block mb-1">Como</span>
+              <p class="font-semibold text-slate-800">Gestor de Implementación / Gestor de Operaciones</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200/60">
+              <span class="text-xs font-bold text-purple-600 uppercase block mb-1">Quiero</span>
+              <p class="font-semibold text-slate-800">Acceder a la ficha técnica detallada de un sitio específico navegando reactivamente entre 4 pestañas</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200/60">
+              <span class="text-xs font-bold text-purple-600 uppercase block mb-1">Para</span>
+              <p class="font-semibold text-slate-800">Auditar atributos maestros, torre y bitácora en solo lectura antes de autorizar obras</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Descripción -->
+        <section id="descripcion" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 2</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Descripción del Requerimiento</h2>
+          </div>
+          <p class="text-slate-600 leading-relaxed text-sm">
+            En las operaciones de despliegue y mantenimiento de la red de telecomunicaciones, los gestores de operaciones e ingenieros de campo necesitan inspeccionar de forma rápida y confiable la ficha técnica integral de una estación base celular (EBC) o nodo de red. La vista consolidada permite validar titularidad, condición operativa y especificaciones físicas sin riesgo de modificación involuntaria.
+          </p>
+        </section>
+
+        <!-- Section 3: Pestañas -->
+        <section id="pestanas" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-6">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 3</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Estructura de Pestañas de la Ficha Técnica</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+              <h4 class="font-bold text-slate-800 text-sm mb-2 flex items-center">
+                <span class="w-6 h-6 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-bold mr-2">1</span>
+                Información Básica (Activa por Defecto)
+              </h4>
+              <p class="text-xs text-slate-600">Código Único, Nombre Estación, Estados (Global y Operativo), Ubicación geográfica (Dpto/Prov/Dist), Coordenadas WGS84, Fechas PES y Tráfico.</p>
+            </div>
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+              <h4 class="font-bold text-slate-800 text-sm mb-2 flex items-center">
+                <span class="w-6 h-6 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-bold mr-2">2</span>
+                Torre (Soporte Estructural)
+              </h4>
+              <p class="text-xs text-slate-600">Tipo de estructura (Autosoportada, Monopolo), Altura en metros, Titularidad del soporte, Instalador y Torrero oficial homologado.</p>
+            </div>
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+              <h4 class="font-bold text-slate-800 text-sm mb-2 flex items-center">
+                <span class="w-6 h-6 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-bold mr-2">3</span>
+                Propietario / Infraestructura
+              </h4>
+              <p class="text-xs text-slate-600">Propietario del Servicio (TDP), Propietario de Infraestructura (INTEGRATEL), Indicador de instalación en vía pública y suministro de energía.</p>
+            </div>
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+              <h4 class="font-bold text-slate-800 text-sm mb-2 flex items-center">
+                <span class="w-6 h-6 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-bold mr-2">4</span>
+                Actividades (Bitácora Histórica)
+              </h4>
+              <p class="text-xs text-slate-600">Grilla cronológica paginada de intervenciones, órdenes de trabajo, mantenimientos preventivos y solicitudes de saneamiento registradas.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4: Reglas de Negocio -->
+        <section id="reglas" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 4</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Matriz de Reglas de Negocio (SSOT)</h2>
+          </div>
+          <div class="space-y-3 text-sm">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-mono text-xs font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded">RN-SIT-005</span>
+              <h4 class="font-semibold text-slate-800 mt-1">Permisos de Acceso, Segregación y Confidencialidad por Empresa</h4>
+              <p class="text-xs text-slate-600 mt-1">Los gestores corporativos pueden inspeccionar cualquier sitio. Los contratistas y empresas colaboradoras solo pueden consultar sitios de su empresa titular.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-mono text-xs font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded">RN-SIT-009</span>
+              <h4 class="font-semibold text-slate-800 mt-1">Validación de Existencia de Código Único en Consulta</h4>
+              <p class="text-xs text-slate-600 mt-1">Si el código solicitado en la URL no existe en el inventario o está eliminado definitivamente, el sistema bloquea la carga e informa el error con mensaje MSG-SIT-ERR-004.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-mono text-xs font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded">RN-SIT-024</span>
+              <h4 class="font-semibold text-slate-800 mt-1">Navegación Reactiva y Persistencia de Contexto por Pestañas</h4>
+              <p class="text-xs text-slate-600 mt-1">El cambio entre pestañas se realiza en memoria sin recargar la página completa, conservando el contexto del sitio activo.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-mono text-xs font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded">RN-SIT-025</span>
+              <h4 class="font-semibold text-slate-800 mt-1">Auditoría de Acceso y Consulta de Ficha Técnica</h4>
+              <p class="text-xs text-slate-600 mt-1">Cada consulta a la ficha técnica registra traza en la bitácora con identificador de usuario, código de sitio y marca temporal.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 5: Flujo Operativo (Mermaid Interactive Canvas) -->
+        <section id="flujo" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 5</span>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Flujo Operativo End-to-End</h2>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500">Diagrama interactivo (arrastrar para desplazar, botones para zoom):</p>
+          
+          <div class="diagram-viewport" id="viewport-funcional">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn('content-funcional')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('content-funcional')" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoom('content-funcional')" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="content-funcional">
+              <div class="mermaid">
+flowchart TD
+    Start(["🟢 Inicio: Operador en Grilla de Sitios"]) --> ActionClick["Seleccionar menú de acciones en fila de sitio"]
+    ActionClick --> ClickDetail["Hacer clic en 'Ver Detalle'"]
+    ClickDetail --> RouteCheck{"¿Existe Código Único en Inventario?"}
+    
+    RouteCheck -- "No" --> Show404["Mostrar alerta MSG-SIT-ERR-004: Sitio no existe"]
+    Show404 --> BtnBack["Presionar 'Volver al listado'"]
+    BtnBack --> GridReturn(["🔴 Retorno a Grilla General"])
+    
+    RouteCheck -- "Sí" --> CheckPerms{"¿Usuario autorizado según RN-SIT-005?"}
+    CheckPerms -- "No" --> Show403["Mostrar alerta MSG-ERR-001: Acceso no autorizado"]
+    Show403 --> GridReturn
+    
+    CheckPerms -- "Sí" --> LoadData["Cargar datos agregados del sitio en memoria"]
+    LoadData --> AuditLog["Registrar evento de auditoría de consulta RN-SIT-025"]
+    AuditLog --> ShowTab1["Desplegar Pestaña 'Información Básica' por defecto"]
+    
+    ShowTab1 --> UserNav{"¿El operador selecciona otra pestaña?"}
+    UserNav -- "Pestaña Torre" --> ShowTab2["Mostrar especificaciones estructurales"]
+    UserNav -- "Pestaña Propietario" --> ShowTab3["Mostrar datos de predio y titularidad"]
+    UserNav -- "Pestaña Actividades" --> ShowTab4["Consultar y listar bitácora de intervenciones"]
+    UserNav -- "Volver" --> GridReturn
+    
+    ShowTab2 --> UserNav
+    ShowTab3 --> UserNav
+    ShowTab4 --> UserNav
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 6: Criterios BDD QA -->
+        <section id="criterios" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 6</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Criterios de Aceptación Gherkin BDD</h2>
+          </div>
+          <div class="space-y-4">
+            <div class="bg-slate-900 text-slate-100 p-5 rounded-xl text-xs font-mono overflow-x-auto shadow-inner">
+              <span class="text-purple-400">@HU-SIT-002 @smoke @happy_path</span><br>
+              <span class="gherkin-kw">Escenario:</span> Consulta exitosa de la ficha técnica desde el listado general<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Dado</span> que el usuario autenticado cuenta con rol de consulta sobre el inventario de sitios<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Cuando</span> selecciona la opción "Ver Detalle" en la fila del sitio "AR00863"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Entonces</span> el sistema presenta la ficha técnica del sitio en la ruta "/uniquecodes/AR00863"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Y</span> despliega la pestaña "Información Básica" activa por defecto<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Y</span> muestra en modo solo lectura el Código Único "AR00863", Nombre Estación "OCONA_REEM", Estado Global "ACTIVO" y Operatividad "OPERATIVO"<br><br>
+
+              <span class="text-purple-400">@HU-SIT-002 @tabs @reactivity</span><br>
+              <span class="gherkin-kw">Escenario:</span> Transición reactiva entre pestañas de detalle técnico<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Dado</span> que el usuario se encuentra visualizando la ficha técnica del sitio "AR00863"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Cuando</span> hace clic sobre la pestaña "Torre"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Entonces</span> el sistema presenta los datos estructurales del soporte sin recargar la página<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Y</span> muestra Tipo de Torre "Autosoportada", Altura "30.00 m" y Titularidad "Propiedad Integratel"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Cuando</span> hace clic sobre la pestaña "Propietario"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Entonces</span> visualiza al Propietario del Servicio "TDP" y Propietario de Infraestructura "INTEGRATEL"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Cuando</span> hace clic sobre la pestaña "Actividades"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Entonces</span> se despliega la grilla cronológica de intervenciones del sitio
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+
+    // Interactive Zoom & Pan Script
+    let scales = { 'content-funcional': 1 };
+    let translates = { 'content-funcional': { x: 0, y: 0 } };
+
+    function updateTransform(id) {
+      const el = document.getElementById(id);
+      const s = scales[id];
+      const t = translates[id];
+      el.style.transform = `translate(${t.x}px, ${t.y}px) scale(${s})`;
+    }
+
+    function zoomIn(id) {
+      scales[id] = Math.min(scales[id] + 0.15, 2.5);
+      updateTransform(id);
+    }
+
+    function zoomOut(id) {
+      scales[id] = Math.max(scales[id] - 0.15, 0.4);
+      updateTransform(id);
+    }
+
+    function resetZoom(id) {
+      scales[id] = 1;
+      translates[id] = { x: 0, y: 0 };
+      updateTransform(id);
+    }
+
+    // Pan handling
+    ['content-funcional'].forEach(id => {
+      const content = document.getElementById(id);
+      const viewport = content.parentElement;
+      let isDragging = false;
+      let startX, startY;
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        isDragging = true;
+        startX = e.clientX - translates[id].x;
+        startY = e.clientY - translates[id].y;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        translates[id].x = e.clientX - startX;
+        translates[id].y = e.clientY - startY;
+        updateTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        isDragging = false;
+      });
+    });
+  </script>
+</body>
+</html>

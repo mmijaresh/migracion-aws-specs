@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-018 (Funcional): Tipificación Operativa O&M y Cotizaciones</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>body{font-family:'Inter',sans-serif}code,pre{font-family:'JetBrains Mono',monospace}.dv{position:relative;width:100%;min-height:460px;height:560px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:1rem;overflow:hidden;cursor:grab;user-select:none}.dv:active{cursor:grabbing}.dc{position:absolute;top:0;left:0;width:100%;height:100%;transform-origin:center;display:flex;align-items:center;justify-content:center;padding:1rem}.dc svg{max-width:95%!important;max-height:95%!important}.zt{position:absolute;top:12px;right:12px;z-index:30;display:flex;gap:5px;background:rgba(255,255,255,.95);padding:5px;border-radius:8px;border:1px solid #cbd5e1}.zb{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-weight:700;background:white;border:1px solid #e2e8f0;border-radius:6px;color:#334155;cursor:pointer}.zb:hover{background:#f1f5f9}@media print{.no-print{display:none!important}.dv{height:auto!important;overflow:visible!important}}</style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+  <div class="max-w-6xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-orange-100 text-orange-700">Funcional · Fija</span>
+      <h1 class="text-base font-bold text-slate-900">HU-FIJ-018: Tipificación O&M y Reglas de Cotización</h1>
+    </div>
+    <div class="flex gap-2">
+      <a href="HU-FIJ-018-tecnica.html" class="px-3 py-1.5 border border-orange-300 text-xs font-medium rounded-lg text-orange-700 bg-orange-50 hover:bg-orange-100 transition">⚡ Ver Técnica</a>
+      <button onclick="window.print()" class="px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition">Imprimir</button>
+    </div>
+  </div>
+</header>
+<div class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm text-xs"><span class="font-bold text-orange-600 block uppercase mb-1">Como</span><p class="font-semibold">Gestor Integratel / Registrador de Averías</p></div>
+    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm text-xs"><span class="font-bold text-orange-600 block uppercase mb-1">Quiero</span><p class="font-semibold">Clasificar la obra según tipología O&M e imponer reglas de cotización y carga de PDF</p></div>
+    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm text-xs"><span class="font-bold text-orange-600 block uppercase mb-1">Para</span><p class="font-semibold">Garantizar sustentos en siniestros y automatizar liquidación en rutas sin trámites innecesarios</p></div>
+  </div>
+
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Matriz de Requisitos por Tipología O&M (RN-FIJ-041)</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-xs border-collapse">
+        <thead>
+          <tr class="bg-orange-50 text-left">
+            <th class="p-2 border border-orange-100 font-bold text-orange-800">Tipología O&M</th>
+            <th class="p-2 border border-orange-100 font-bold text-orange-800">Causas Operativas</th>
+            <th class="p-2 border border-orange-100 font-bold text-orange-800">Cotización Manual</th>
+            <th class="p-2 border border-orange-100 font-bold text-orange-800">Adjunto PDF</th>
+            <th class="p-2 border border-orange-100 font-bold text-orange-800">Liquidación Financiera</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="hover:bg-slate-50">
+            <td class="p-2 border border-slate-100 font-bold text-rose-700">Proyectos Especiales</td>
+            <td class="p-2 border border-slate-100">Cortes masivos, robos de cable, siniestros por terceros, monetización</td>
+            <td class="p-2 border border-slate-100 text-rose-600 font-bold">Obligatoria</td>
+            <td class="p-2 border border-slate-100 text-rose-600 font-bold">Obligatorio (.pdf max 25MB)</td>
+            <td class="p-2 border border-slate-100">Sujeta a evaluación de presupuesto contrata</td>
+          </tr>
+          <tr class="hover:bg-slate-50">
+            <td class="p-2 border border-slate-100 font-bold text-amber-700">Rutas de Mantenimiento</td>
+            <td class="p-2 border border-slate-100">Inspección de trazados y mantenimiento preventivo cíclico</td>
+            <td class="p-2 border border-slate-100 text-emerald-700 font-bold">Exenta</td>
+            <td class="p-2 border border-slate-100 text-slate-400">Opcional</td>
+            <td class="p-2 border border-slate-100">Cálculo automático (MO Partida 23109-6 * N° Rutas)</td>
+          </tr>
+          <tr class="hover:bg-slate-50">
+            <td class="p-2 border border-slate-100 font-bold text-slate-700">Ordinarios OPEX</td>
+            <td class="p-2 border border-slate-100">Mantenimientos menores y gastos corrientes</td>
+            <td class="p-2 border border-slate-100 text-emerald-700 font-bold">Exenta</td>
+            <td class="p-2 border border-slate-100 text-slate-400">Opcional</td>
+            <td class="p-2 border border-slate-100">Costo unitario fijo del subproyecto</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-2">Flujo de Decisión: Tipificación y Cotizaciones</h2>
+    <div class="dv" id="vp"><div class="zt"><button class="zb" onclick="zi()">+</button><button class="zb" onclick="zo()">-</button><button class="zb" onclick="rz()">⟲</button></div>
+      <div class="dc" id="dc"><div class="mermaid">
+flowchart TD
+    Start(["🟢 Selección de Subproyecto O&M"]) --> CheckType{"¿Tipología de Proyecto? (RN-FIJ-041)"}
+    CheckType -- "Proyectos Especiales" --> RequirePDF["Exige adjuntar PDF de Cotización"]
+    RequirePDF --> HasFile{"¿Adjuntó archivo PDF?"}
+    HasFile -- "No" --> RejectSave["Bloquea guardado y muestra MSG-FIJ-041"]
+    RejectSave --> EndBlocked(["🔴 Falta sustento de cotización"])
+    HasFile -- "Sí" --> AcceptSpecial["Valida formato PDF y confirma cotización"]
+    
+    CheckType -- "Rutas de Mantenimiento" --> RequireRoutes["Solicita 'Cantidad de Rutas' > 0"]
+    RequireRoutes --> AutoCalculate["Aplica baremo y calcula MO y materiales"]
+    AutoCalculate --> AcceptRoutes["Exime de cotización manual"]
+    
+    CheckType -- "Ordinarios OPEX" --> AcceptOrdinary["Aplica costo unitario del subproyecto"]
+    
+    AcceptSpecial --> EndProceed(["🔴 Listo para transición a la Máquina de Estados"])
+    AcceptRoutes --> EndProceed
+    AcceptOrdinary --> EndProceed
+      </div></div>
+    </div>
+  </div>
+
+</div>
+<script>
+  mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'loose'});
+  let s=1,tx=0,ty=0;
+  function ut(){document.getElementById('dc').style.transform=`translate(${tx}px,${ty}px) scale(${s})`;}
+  function zi(){s=Math.min(s+.15,2.5);ut();}function zo(){s=Math.max(s-.15,.4);ut();}function rz(){s=1;tx=0;ty=0;ut();}
+  let dr=false,sx,sy;
+  document.getElementById('vp').addEventListener('mousedown',e=>{if(e.target.closest('.zt'))return;dr=true;sx=e.clientX-tx;sy=e.clientY-ty;});
+  window.addEventListener('mousemove',e=>{if(!dr)return;tx=e.clientX-sx;ty=e.clientY-sy;ut();});
+  window.addEventListener('mouseup',()=>{dr=false;});
+</script>
+</body></html>

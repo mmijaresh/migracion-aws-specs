@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-002 (Funcional): Bandeja DataTable Móvil</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body{font-family:'Inter',sans-serif;scroll-behavior:smooth}
+    code,pre{font-family:'JetBrains Mono',monospace}
+    .gherkin-kw{color:#7c3aed;font-weight:700}
+    .dv{position:relative;width:100%;min-height:480px;height:560px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:1rem;overflow:hidden;cursor:grab;user-select:none}
+    .dv:active{cursor:grabbing}
+    .dc{position:absolute;top:0;left:0;width:100%;height:100%;transform-origin:center;display:flex;align-items:center;justify-content:center;padding:1rem}
+    .dc svg{max-width:95%!important;max-height:95%!important}
+    .zt{position:absolute;top:14px;right:14px;z-index:30;display:flex;gap:6px;background:rgba(255,255,255,.95);padding:6px;border-radius:10px;border:1px solid #cbd5e1;box-shadow:0 4px 6px -1px rgba(0,0,0,.1)}
+    .zb{width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-weight:700;background:white;border:1px solid #e2e8f0;border-radius:8px;color:#334155;cursor:pointer;transition:all .15s}
+    .zb:hover{background:#f1f5f9}
+    @media print{.no-print{display:none!important}.dv{height:auto!important;overflow:visible!important}}
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Funcional</span>
+        <h1 class="text-base font-bold text-slate-900">HU-MAS-002: Bandeja DataTable Móvil</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-MAS-002-tecnica.html" class="px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition">⚡ Ver Técnica</a>
+        <button onclick="window.print()" class="px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition">Imprimir</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 space-y-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Contenido</h3>
+            <nav class="space-y-1 text-sm">
+              <a href="#historia" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 font-medium">1. Historia</a>
+              <a href="#columnas" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 font-medium">2. Columnas</a>
+              <a href="#reglas" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 font-medium">3. Reglas</a>
+              <a href="#flujo" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 font-medium">4. Flujo</a>
+              <a href="#bdd" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 font-medium">5. BDD</a>
+            </nav>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm text-xs space-y-2">
+            <div class="flex justify-between py-1 border-b border-slate-100"><span class="text-slate-400">Dominio</span><span class="font-semibold">mas_despliegue</span></div>
+            <div class="flex justify-between py-1 border-b border-slate-100"><span class="text-slate-400">Estado</span><span class="px-2 py-0.5 rounded text-xs font-medium bg-emerald-100 text-emerald-800">DoR_Ready</span></div>
+            <div class="flex justify-between py-1"><span class="text-slate-400">Prioridad</span><span class="font-semibold text-amber-700">Alta</span></div>
+          </div>
+        </div>
+      </aside>
+      <main class="lg:col-span-9 space-y-8">
+
+        <section id="historia" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 1</span>
+          <h2 class="text-xl font-bold text-slate-900 mt-1 mb-4">Declaración de la Historia</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="text-xs font-bold text-purple-600 uppercase block mb-1">Como</span>
+              <p class="font-semibold">Usuario con Perfil Administrativo (ROLE_ADMIN_DESPLIEGUE)</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="text-xs font-bold text-purple-600 uppercase block mb-1">Quiero</span>
+              <p class="font-semibold">Visualizar, filtrar, paginar y exportar el catálogo de subproyectos móviles</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="text-xs font-bold text-purple-600 uppercase block mb-1">Para</span>
+              <p class="font-semibold">Consultar rápidamente configuraciones, SLAs y estados de cada subproyecto móvil</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="columnas" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 2</span>
+          <h2 class="text-xl font-bold text-slate-900 mt-1 mb-4">Columnas del DataTable (13 columnas)</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse">
+              <thead><tr class="bg-purple-50">
+                <th class="text-left p-2.5 font-bold text-purple-800 border border-purple-100">#</th>
+                <th class="text-left p-2.5 font-bold text-purple-800 border border-purple-100">Columna</th>
+                <th class="text-left p-2.5 font-bold text-purple-800 border border-purple-100">Tipo</th>
+                <th class="text-left p-2.5 font-bold text-purple-800 border border-purple-100">Oblig.</th>
+                <th class="text-left p-2.5 font-bold text-purple-800 border border-purple-100">Comportamiento</th>
+              </tr></thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr class="hover:bg-slate-50"><td class="p-2.5 border border-slate-100 font-mono">1</td><td class="p-2.5 border border-slate-100 font-semibold">Nro</td><td class="p-2.5 border border-slate-100">Ordinal</td><td class="p-2.5 border border-slate-100 text-center">✅</td><td class="p-2.5 border border-slate-100">Número secuencial de fila por página</td></tr>
+                <tr class="hover:bg-slate-50"><td class="p-2.5 border border-slate-100 font-mono">2</td><td class="p-2.5 border border-slate-100 font-semibold">Proyecto</td><td class="p-2.5 border border-slate-100">Texto</td><td class="p-2.5 border border-slate-100 text-center">✅</td><td class="p-2.5 border border-slate-100">Nombre del macro-proyecto padre</td></tr>
+                <tr class="hover:bg-slate-50"><td class="p-2.5 border border-slate-100 font-mono">3</td><td class="p-2.5 border border-slate-100 font-semibold">Subproyecto</td><td class="p-2.5 border border-slate-100">Texto</td><td class="p-2.5 border border-slate-100 text-center">✅</td><td class="p-2.5 border border-slate-100">Nombre oficial del subproyecto móvil</td></tr>
+                <tr class="hover:bg-slate-50"><td class="p-2.5 border border-slate-100 font-mono">4</td><td class="p-2.5 border border-slate-100 font-semibold">Tipo de Planta</td><td class="p-2.5 border border-slate-100">Badge</td><td class="p-2.5 border border-slate-100 text-center">✅</td><td class="p-2.5 border border-slate-100">Clasificación técnica (catálogo cerrado)</td></tr>
+                <tr class="hover:bg-slate-50"><td class="p-2.5 border border-slate-100 font-mono">5</td><td class="p-2.5 border border-slate-100 font-semibold">Paquetizado</td><td class="p-2.5 border border-slate-100">Badge</td><td class="p-2.5 border border-slate-100 text-center">✅</td><td class="p-2.5 border border-slate-100">PAQUETIZADO / NO PAQUETIZADO (defecto: NO)</td></tr>
+                <tr class="hover:bg-slate-50"><td class="p-2.5 border border-slate-100 font-mono">6</td><td class="p-2.5 border border-slate-100 font-semibold">Tiempo SLA</td><td class="p-2.5 border border-slate-100">Texto</td><td class="p-2.5 border border-slate-100 text-center">✅</td><td class="p-2.5 border border-slate-100">30 days / 60 days / 90 days</td></tr>
+                <tr class="hover:bg-slate-50"><td class="p-2.5 border border-slate-100 font-mono">7</td><td class="p-2.5 border border-slate-100 font-semibold">Gerencia</td><td class="p-2.5 border border-slate-100">Texto</td><td class="p-2.5 border border-slate-100 text-center">✅</td><td class="p-2.5 border border-slate-100">Gerencia institucional asignada</td></tr>
+                <tr class="hover:bg-slate-50"><td class="p-2.5 border border-slate-100 font-mono">8</td><td class="p-2.5 border border-slate-100 font-semibold">Promotor</td><td class="p-2.5 border border-slate-100">Texto</td><td class="p-2.5 border border-slate-100 text-center">✅</td><td class="p-2.5 border border-slate-100">Área promotora solicitante</td></tr>
+                <tr class="hover:bg-slate-50"><td class="p-2.5 border border-slate-100 font-mono">9</td><td class="p-2.5 border border-slate-100 font-semibold">Supervisor</td><td class="p-2.5 border border-slate-100">Texto</td><td class="p-2.5 border border-slate-100 text-center">—</td><td class="p-2.5 border border-slate-100">Supervisor Integratel TDP</td></tr>
+                <tr class="hover:bg-slate-50"><td class="p-2.5 border border-slate-100 font-mono">10</td><td class="p-2.5 border border-slate-100 font-semibold">Jefe TDP</td><td class="p-2.5 border border-slate-100">Texto</td><td class="p-2.5 border border-slate-100 text-center">—</td><td class="p-2.5 border border-slate-100">Jefatura responsable Integratel</td></tr>
+                <tr class="hover:bg-slate-50"><td class="p-2.5 border border-slate-100 font-mono">11</td><td class="p-2.5 border border-slate-100 font-semibold">Gerente</td><td class="p-2.5 border border-slate-100">Texto</td><td class="p-2.5 border border-slate-100 text-center">—</td><td class="p-2.5 border border-slate-100">Gerente responsable de Integratel</td></tr>
+                <tr class="hover:bg-slate-50"><td class="p-2.5 border border-slate-100 font-mono">12</td><td class="p-2.5 border border-slate-100 font-semibold">Estado</td><td class="p-2.5 border border-slate-100">Badge</td><td class="p-2.5 border border-slate-100 text-center">✅</td><td class="p-2.5 border border-slate-100">ACTIVO (verde) / INACTIVO (gris)</td></tr>
+                <tr class="hover:bg-slate-50"><td class="p-2.5 border border-slate-100 font-mono">13</td><td class="p-2.5 border border-slate-100 font-semibold">Acciones</td><td class="p-2.5 border border-slate-100">Botones</td><td class="p-2.5 border border-slate-100 text-center">✅</td><td class="p-2.5 border border-slate-100">Contextuales por estado (Ver, Editar, Inactivar / Reactivar)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="flujo" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 4</span>
+          <h2 class="text-xl font-bold text-slate-900 mt-1 mb-2">Flujo Operativo</h2>
+          <div class="dv" id="vp1">
+            <div class="zt">
+              <button class="zb" onclick="zi('c1')">+</button>
+              <button class="zb" onclick="zo('c1')">-</button>
+              <button class="zb" onclick="rz('c1')">⟲</button>
+            </div>
+            <div class="dc" id="c1">
+              <div class="mermaid">
+flowchart LR
+    Start(["🟢 Admin accede al sistema"]) --> Nav["Navega a Mantenimiento → Subproyecto"]
+    Nav --> Tab["Selecciona pestaña MÓVIL"]
+    Tab --> Load["Sistema carga grilla 13 columnas, paginación 10 por defecto"]
+    Load --> Search{"¿Aplica filtro?"}
+    Search -- "Sí" --> Filter["Filtro reactivo LIKE %term% en Proyecto/Subproyecto"]
+    Search -- "No" --> Grid["Visualiza catálogo completo ordenado"]
+    Filter --> Grid
+    Grid --> Export{"¿Exportar?"}
+    Export -- "CSV" --> CSV["Descarga .csv UTF-8 BOM"]
+    Export -- "Excel" --> XLS["Descarga .xlsx con estilos y metadatos"]
+    Export -- "PDF" --> PDF["Genera PDF landscape con numeración"]
+    Export -- "No" --> Actions["Accede a acciones del registro (HU-MAS-003)"]
+    CSV --> End(["🔴 Fin"])
+    XLS --> End
+    PDF --> End
+    Actions --> End
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="bdd" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 5</span>
+          <h2 class="text-xl font-bold text-slate-900 mt-1 mb-4">Criterios de Aceptación BDD</h2>
+          <div class="bg-slate-900 text-slate-100 p-5 rounded-xl text-xs font-mono overflow-x-auto space-y-3">
+            <div>
+              <span class="text-purple-400">@HU-MAS-002 @smoke @happy_path</span><br>
+              <span class="gherkin-kw">Escenario:</span> Carga correcta del catálogo de subproyectos móviles<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Dado</span> que un usuario ROLE_ADMIN_DESPLIEGUE accede a "Mantenimiento Subproyecto"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Cuando</span> selecciona la pestaña "MÓVIL"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Entonces</span> el sistema renderiza la grilla con las 13 columnas operativas<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Y</span> carga por defecto 10 registros ordenados por Proyecto y Subproyecto
+            </div>
+            <div>
+              <span class="text-purple-400">@HU-MAS-002 @security</span><br>
+              <span class="gherkin-kw">Escenario:</span> Acceso denegado a usuario sin perfil administrativo<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Dado</span> un usuario sin rol ROLE_ADMIN_DESPLIEGUE<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Cuando</span> intenta acceder al tab Móvil<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Entonces</span> el sistema retorna HTTP 403 con MSG-MAS-020
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'loose'});
+    let sc={'c1':1},tr={'c1':{x:0,y:0}};
+    function ut(id){document.getElementById(id).style.transform=`translate(${tr[id].x}px,${tr[id].y}px) scale(${sc[id]})`;}
+    function zi(id){sc[id]=Math.min(sc[id]+.15,2.5);ut(id);}
+    function zo(id){sc[id]=Math.max(sc[id]-.15,0.4);ut(id);}
+    function rz(id){sc[id]=1;tr[id]={x:0,y:0};ut(id);}
+    ['c1'].forEach(id=>{
+      const c=document.getElementById(id),vp=c.parentElement;
+      let dr=false,sx,sy;
+      vp.addEventListener('mousedown',e=>{if(e.target.closest('.zt'))return;dr=true;sx=e.clientX-tr[id].x;sy=e.clientY-tr[id].y;});
+      window.addEventListener('mousemove',e=>{if(!dr)return;tr[id].x=e.clientX-sx;tr[id].y=e.clientY-sy;ut(id);});
+      window.addEventListener('mouseup',()=>{dr=false;});
+    });
+  </script>
+</body>
+</html>

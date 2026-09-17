@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-USR-002 (Funcional): Gestión Segura de Credenciales y Atajo DNI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f5f3ff', 100: '#ede9fe', 600: '#7c3aed', 700: '#6d28d9', 900: '#4c1d95' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .gherkin-kw { color: #7c3aed; font-weight: 700; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      height: 560px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+      transition: transform 0.08s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .diagram-content svg {
+      max-width: 95% !important;
+      max-height: 95% !important;
+      filter: drop-shadow(0 2px 8px rgba(0,0,0,0.04));
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 6px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      backdrop-filter: blur(4px);
+    }
+    .zoom-btn {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: #1e293b;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #7c3aed; border-color: #cbd5e1; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; color: black !important; }
+      .diagram-viewport { height: auto !important; overflow: visible !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-brand-100 text-brand-700">Especificación Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">DoR Aprobado</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-USR-002 (Funcional)</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-USR-002-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">
+          ⚡ Ver Especificación Técnica
+        </a>
+        <a href="HU-USR-002-tecnica.html#sec-10" class="inline-flex items-center px-3 py-1.5 border border-brand-300 text-xs font-medium rounded-lg text-brand-700 bg-brand-50 hover:bg-brand-100 transition shadow-sm">
+          📊 Diagrama de Secuencia
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+      <!-- Sidebar Table of Contents -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">1. Declaración</a>
+            <a href="#sec-2" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">2. Necesidad & Controles</a>
+            <a href="#sec-3" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">3. Reglas de Negocio</a>
+            <a href="#sec-4" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">4. Flujo Operativo</a>
+            <a href="#sec-5" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">5. Prototipos To-Be</a>
+            <a href="#sec-6" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">6. Posibles Escenarios</a>
+            <a href="#sec-7" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">7. Criterios Gherkin BDD</a>
+            <a href="#sec-10" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">10. Quality Gates</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Title Card -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center gap-2 mb-4">
+            <span class="px-3 py-1 bg-purple-100 text-purple-800 text-xs font-bold rounded-full">HU-USR-002-FUNCIONAL</span>
+            <span class="px-3 py-1 bg-amber-100 text-amber-800 text-xs font-semibold rounded-full">Seguridad & Credenciales</span>
+            <span class="px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-semibold rounded-full">DoR Aprobado</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Gestión Segura de Credenciales, Modal Cambio de Contraseña, Atajo DNI y Notificación CoE</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">
+            Mecanismo de reseteo controlado de credenciales bajo directivas del CoE de Seguridad, con forzado de cambio de clave temporal en primer inicio de sesión.
+          </p>
+        </div>
+
+        <!-- Section 1: Declaración -->
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Declaración de la Historia</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4 text-xs sm:text-sm">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="text-xs font-bold uppercase tracking-wider text-brand-600 block mb-1">Como</span>
+              <p class="text-slate-800 font-semibold">Administrador de Seguridad / Gestor Integratel</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="text-xs font-bold uppercase tracking-wider text-brand-600 block mb-1">Quiero</span>
+              <p class="text-slate-800 font-semibold">Actualizar contraseñas mediante modal seguro con opción de atajo DNI temporal y notificación al usuario</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="text-xs font-bold uppercase tracking-wider text-brand-600 block mb-1">Para</span>
+              <p class="text-slate-800 font-semibold">Garantizar políticas de seguridad robustas y forzar el cambio de clave provisoria en el siguiente ingreso</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Matriz de Controles -->
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Matriz de Controles del Modal</h2>
+          </div>
+          <div class="overflow-x-auto text-xs sm:text-sm">
+            <table class="w-full text-left border border-slate-200 rounded-xl overflow-hidden">
+              <thead class="bg-slate-100 text-slate-700 font-bold uppercase text-xs">
+                <tr>
+                  <th class="p-3">Control</th>
+                  <th class="p-3">Tipo UI</th>
+                  <th class="p-3">Obligatorio</th>
+                  <th class="p-3">Validación y Comportamiento</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr class="hover:bg-slate-50">
+                  <td class="p-3 font-semibold">Nueva Contraseña</td>
+                  <td class="p-3">Input Password</td>
+                  <td class="p-3 text-emerald-600 font-bold">Sí</td>
+                  <td class="p-3">Mín. 8 caracteres, 1 mayúscula, 1 minúscula, 1 número y 1 carácter especial.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="p-3 font-semibold">Repetir Contraseña</td>
+                  <td class="p-3">Input Password</td>
+                  <td class="p-3 text-emerald-600 font-bold">Sí</td>
+                  <td class="p-3">Validación de coincidencia exacta con el campo anterior.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="p-3 font-semibold">Botón "Establecer como DNI"</td>
+                  <td class="p-3">Botón Secundario</td>
+                  <td class="p-3 text-slate-400">No</td>
+                  <td class="p-3">Asigna DNI como clave provisoria y marca cambio forzado en próximo login.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="p-3 font-semibold">Botón "Aceptar"</td>
+                  <td class="p-3">Botón Primario</td>
+                  <td class="p-3 text-emerald-600 font-bold">Sí</td>
+                  <td class="p-3">Habilitado solo al cumplir complejidad y coincidencia. Despliega confirmación MSG-CNF-002.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 3: Reglas de Negocio -->
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Reglas de Negocio (RN)</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 rounded-xl border border-rose-200 bg-rose-50/50">
+              <span class="text-xs font-bold text-rose-700 uppercase">RN-GLO-002 [Bloqueante]</span>
+              <h4 class="font-bold text-slate-900 text-sm mt-1">Autenticación y Permiso</h4>
+              <p class="text-slate-600 mt-1">Exige rol administrativo activo y scope de gestión de credenciales.</p>
+            </div>
+            <div class="p-4 rounded-xl border border-purple-200 bg-purple-50/50">
+              <span class="text-xs font-bold text-purple-700 uppercase">RN-USR-002 [Seguridad CoE]</span>
+              <h4 class="font-bold text-slate-900 text-sm mt-1">Complejidad y Notificación</h4>
+              <p class="text-slate-600 mt-1">Validación de robustez de contraseña, hashing con BCrypt y despacho de correo al titular.</p>
+            </div>
+            <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/50">
+              <span class="text-xs font-bold text-amber-700 uppercase">RN-USR-003 [Transición]</span>
+              <h4 class="font-bold text-slate-900 text-sm mt-1">Atajo DNI con Expiración</h4>
+              <p class="text-slate-600 mt-1">Asignar DNI como clave marca la cuenta para forzar la sustitución en el siguiente login.</p>
+            </div>
+            <div class="p-4 rounded-xl border border-blue-200 bg-blue-50/50">
+              <span class="text-xs font-bold text-blue-700 uppercase">RN-USR-010 [Validación]</span>
+              <h4 class="font-bold text-slate-900 text-sm mt-1">Coincidencia Obligatoria</h4>
+              <p class="text-slate-600 mt-1">Ambos campos de contraseña deben coincidir estrictamente para habilitar el guardado.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4: Flujo Operativo (Mermaid) -->
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">4</span>
+              <h2 class="text-xl font-bold text-slate-900">4. Flujo Operativo Funcional</h2>
+            </div>
+            <span class="text-xs text-brand-600 bg-brand-50 px-2 py-0.5 rounded border border-brand-200 no-print">💡 Arrastra para mover o usa la rueda del mouse para zoom</span>
+          </div>
+
+          <div class="diagram-viewport" id="flow-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram(1.2)" title="Acercar (Zoom In)">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram(0.8)" title="Alejar (Zoom Out)">-</button>
+              <button class="zoom-btn" onclick="resetDiagram()" title="Restablecer Posición">⟲</button>
+            </div>
+            <div class="diagram-content" id="flow-content">
+              <div class="mermaid" id="flow-mermaid">
+flowchart TD
+    A(["🟢 Inicio: Administrador pulsa 'Cambiar Contraseña'"]) --> B["Abre modal 'Cambiar Contraseña' con datos del usuario"]
+    B --> C{"Opción elegida"}
+    
+    C -- "Ingreso Manual" --> D["Digita Nueva Contraseña y Confirmación"]
+    D --> E{"¿Cumple complejidad y coincidencia?"}
+    E -- "No" --> F["Muestra error MSG-ERR-003 o MSG-ERR-004"]
+    F --> D
+    E -- "Sí" --> G["Habilita botón Aceptar"]
+    
+    C -- "Atajo DNI" --> H["Presiona 'Establecer como DNI'"]
+    H --> I["Sistema autocompleta con DNI y muestra MSG-WRN-001"]
+    I --> J["Marca cambio forzado obligatorio en próximo login"]
+    J --> G
+    
+    G --> K["Presiona Aceptar y confirma en MSG-CNF-002"]
+    K --> L["Actualiza credencial con cifrado de seguridad"]
+    L --> M["Despacha correo de notificación al usuario"]
+    M --> N["Muestra toast de éxito MSG-SUC-002 y cierra modal"]
+    N --> O(["🔴 Fin: Contraseña restablecida exitosamente"])
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 7: Criterios BDD -->
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">7</span>
+            <h2 class="text-xl font-bold text-slate-900">7. Criterios de Aceptación (Gherkin BDD)</h2>
+          </div>
+          <div class="bg-slate-900 rounded-xl p-4 text-xs font-mono text-slate-200 overflow-x-auto leading-relaxed">
+<span class="text-slate-400"># language: es</span>
+<span class="gherkin-kw">@dominio_usuarios @seguridad @HU-USR-002</span>
+<span class="gherkin-kw">Característica:</span> Gestión Segura de Credenciales y Reseteo con Atajo DNI
+
+  <span class="gherkin-kw">@smoke @happy_path</span>
+  <span class="gherkin-kw">Escenario:</span> Reseteo exitoso asignando DNI como contraseña temporal
+    <span class="gherkin-kw">Dado</span> que el administrador abre el modal de cambio de contraseña para "calvarado"
+    <span class="gherkin-kw">Cuando</span> presiona el botón "Establecer como DNI"
+    <span class="gherkin-kw">Y</span> confirma la advertencia "MSG-WRN-001" y la confirmación "MSG-CNF-002"
+    <span class="gherkin-kw">Entonces</span> el sistema actualiza la contraseña temporalmente
+    <span class="gherkin-kw">Y</span> activa el forzado de cambio de clave en el próximo inicio de sesión
+    <span class="gherkin-kw">Y</span> despacha una notificación por correo al usuario
+    <span class="gherkin-kw">Y</span> presenta el mensaje de éxito "MSG-SUC-002"
+          </div>
+        </section>
+
+        <!-- Section 10: Quality Gates -->
+        <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">10</span>
+            <h2 class="text-xl font-bold text-slate-900">10. Quality Gates (DoR / DoD)</h2>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-200">
+              <h4 class="font-bold text-emerald-900 text-sm mb-2">DoR Funcional</h4>
+              <p class="text-emerald-800">Reglas RN-USR-002 y RN-USR-003 validadas, flujos Mermaid y Gherkin aprobados.</p>
+            </div>
+            <div class="p-4 bg-purple-50 rounded-xl border border-purple-200">
+              <h4 class="font-bold text-purple-900 text-sm mb-2">DoD Funcional</h4>
+              <p class="text-purple-800">Pruebas en Angular 17+ con validaciones reactivas y notificación por email aprobadas.</p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">
+    Framework Hub Lean (Docs-as-Code) — Visor Funcional HU-USR-002
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+    let scale = 1, translateX = 0, translateY = 0, isDragging = false, startX = 0, startY = 0;
+    const viewport = document.getElementById('flow-viewport');
+    const content = document.getElementById('flow-content');
+    function updateTransform(){ content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
+    function zoomDiagram(factor){ scale = Math.min(Math.max(scale * factor, 0.3), 3.5); updateTransform(); }
+    function resetDiagram(){ scale = 1; translateX = 0; translateY = 0; updateTransform(); }
+    viewport.addEventListener('wheel', (e)=>{ e.preventDefault(); const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9; zoomDiagram(zoomFactor); }, { passive:false });
+    viewport.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zoom-toolbar')) return; isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDragging) return; translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform(); });
+    window.addEventListener('mouseup', ()=>{ isDragging = false; });
+  </script>
+</body>
+</html>
