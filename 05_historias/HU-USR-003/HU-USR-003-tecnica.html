@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-USR-003 (Técnica): Microservicio de Identidad, Datos Generales, EECC y Carga de Firma</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f5f3ff', 100: '#ede9fe', 600: '#7c3aed', 700: '#6d28d9', 900: '#4c1d95' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 620px;
+      height: 680px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+      transition: transform 0.08s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .diagram-content svg {
+      max-width: 95% !important;
+      max-height: 95% !important;
+      filter: drop-shadow(0 2px 8px rgba(0,0,0,0.04));
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 6px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      backdrop-filter: blur(4px);
+    }
+    .zoom-btn {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: #1e293b;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #7c3aed; border-color: #cbd5e1; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; color: black !important; }
+      .diagram-viewport { height: auto !important; overflow: visible !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Especificación Técnica</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">DoR Técnico Aprobado</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-USR-003 (Técnica)</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-USR-003-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-brand-300 text-xs font-medium rounded-lg text-brand-700 bg-brand-50 hover:bg-brand-100 transition shadow-sm">
+          📋 Ver Especificación Funcional
+        </a>
+        <a href="#sec-10" class="inline-flex items-center px-3 py-1.5 border border-indigo-300 text-xs font-medium rounded-lg text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition shadow-sm">
+          📊 Diagrama de Secuencia
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+      <!-- Sidebar Table of Contents -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Técnico</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">1. Alcance General</a>
+            <a href="#sec-2" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">2. Infraestructura Cloud</a>
+            <a href="#sec-3" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">3. Salud Actuator</a>
+            <a href="#sec-4" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">4. Narrativa Técnica</a>
+            <a href="#sec-5" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">5. Endpoints Request</a>
+            <a href="#sec-6" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">6. Matriz Response</a>
+            <a href="#sec-7" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">7. Payloads JSON</a>
+            <a href="#sec-8" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">8. Sincronización Kafka</a>
+            <a href="#sec-9" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">9. Modelo DDL SQL</a>
+            <a href="#sec-10" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">10. Diagrama Secuencia</a>
+            <a href="#sec-11" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">11. Quality Gates</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Title Card -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center gap-2 mb-4">
+            <span class="px-3 py-1 bg-purple-100 text-purple-800 text-xs font-bold rounded-full">HU-USR-003-TÉCNICA</span>
+            <span class="px-3 py-1 bg-indigo-100 text-indigo-800 text-xs font-semibold rounded-full">ms-usuarios-iam</span>
+            <span class="px-3 py-1 bg-blue-100 text-blue-800 text-xs font-semibold rounded-full">Multipart & S3</span>
+            <span class="px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-semibold rounded-full">DoR Técnico</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Microservicio de Identidad, Datos Generales, EECC y Carga de Firma en S3</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">
+            Endpoints multipart para alta y modificación de usuarios, validaciones de identidad nacional, adscripción unívoca a EECC y persistencia en Amazon S3.
+          </p>
+        </div>
+
+        <!-- Section 5: Endpoints -->
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Matriz de Endpoints (OpenAPI Contract)</h2>
+          </div>
+          <div class="overflow-x-auto text-xs sm:text-sm">
+            <table class="w-full text-left border border-slate-200 rounded-xl overflow-hidden">
+              <thead class="bg-slate-100 text-slate-700 font-bold uppercase text-xs">
+                <tr>
+                  <th class="p-3">Método</th>
+                  <th class="p-3">Ruta</th>
+                  <th class="p-3">Contenido</th>
+                  <th class="p-3">Rol Requerido</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 font-mono text-xs">
+                <tr class="hover:bg-slate-50">
+                  <td class="p-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">POST</span></td>
+                  <td class="p-3 text-slate-900 font-bold">/api/v1/usuarios</td>
+                  <td class="p-3 text-slate-600">multipart/form-data (data JSON + firma)</td>
+                  <td class="p-3 font-sans">ROLE_ADMIN_SEGURIDAD, ROLE_GESTOR_INTEGRATEL</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="p-3"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold">PUT</span></td>
+                  <td class="p-3 text-slate-900 font-bold">/api/v1/usuarios/{id}</td>
+                  <td class="p-3 text-slate-600">multipart/form-data (data JSON + firma)</td>
+                  <td class="p-3 font-sans">ROLE_ADMIN_SEGURIDAD, ROLE_GESTOR_INTEGRATEL</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="p-3"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold">GET</span></td>
+                  <td class="p-3 text-slate-900 font-bold">/api/v1/usuarios/{id}</td>
+                  <td class="p-3 text-slate-600">application/json</td>
+                  <td class="p-3 font-sans">ROLE_ADMIN_SEGURIDAD, ROLE_GESTOR_INTEGRATEL</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 10: Diagrama de Secuencia -->
+        <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">10</span>
+              <h2 class="text-xl font-bold text-slate-900">10. Diagrama de Secuencia E2E</h2>
+            </div>
+            <span class="text-xs text-purple-600 bg-purple-50 px-2 py-0.5 rounded border border-purple-200 no-print">💡 Arrastra para mover o usa la rueda del mouse para zoom</span>
+          </div>
+
+          <div class="diagram-viewport" id="flow-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram(1.2)" title="Acercar (Zoom In)">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram(0.8)" title="Alejar (Zoom Out)">-</button>
+              <button class="zoom-btn" onclick="resetDiagram()" title="Restablecer Posición">⟲</button>
+            </div>
+            <div class="diagram-content" id="flow-content">
+              <div class="mermaid" id="flow-mermaid">
+sequenceDiagram
+    autonumber
+    actor Admin as "Administrador / Gestor"
+    participant UI as "Angular 17+ (Formulario Identidad)"
+    participant GW as "Amazon API Gateway"
+    participant MS as "ms-usuarios-iam"
+    participant S3 as "Amazon S3 (Firmas)"
+    participant DB as "Aurora PostgreSQL"
+    participant KFK as "Amazon MSK (Kafka)"
+
+    Admin->>UI: Completa formulario y adjunta firma PNG (450 KB)
+    Admin->>UI: Clic en "Guardar Datos"
+    UI->>GW: POST /api/v1/usuarios (Multipart: data JSON + firma file)
+    GW->>MS: Enruta con Bearer JWT
+    MS->>DB: SELECT COUNT(1) FROM iam.usuarios WHERE numero_documento='72145896'
+    DB-->>MS: 0 (No existe duplicado)
+    MS->>S3: PutObject(bucket="telecom-usuarios-firmas-prod", key="firmas/105/...", SSE-S3)
+    S3-->>MS: 200 OK ETag
+    activate MS
+    MS->>DB: BEGIN TRANSACTION
+    MS->>DB: INSERT INTO iam.usuarios (username, nombre, email, eecc_id, firma_s3_key)
+    MS->>DB: INSERT INTO iam.outbox_eventos (type='usuario_creado')
+    MS->>DB: INSERT INTO iam.outbox_eventos (type='email_otp_despacho')
+    MS->>DB: COMMIT TRANSACTION
+    deactivate MS
+    MS-->>GW: HTTP 201 Created (UsuarioDetailDTO)
+    GW-->>UI: Renderiza confirmación con MSG-SUC-003
+
+    Note over MS,KFK: Publicación Outbox Asíncrona
+    MS->>KFK: send(tópico: telecom.usuarios.eventos.v1, usuario_creado)
+    MS->>KFK: send(tópico: telecom.notificaciones.eventos.v1, email_otp)
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">
+    Framework Hub Lean (Docs-as-Code) — Visor Técnico HU-USR-003
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', sequence: { actorMargin: 40, messageMargin: 35 } });
+    let scale = 1, translateX = 0, translateY = 0, isDragging = false, startX = 0, startY = 0;
+    const viewport = document.getElementById('flow-viewport');
+    const content = document.getElementById('flow-content');
+    function updateTransform(){ content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
+    function zoomDiagram(factor){ scale = Math.min(Math.max(scale * factor, 0.3), 3.5); updateTransform(); }
+    function resetDiagram(){ scale = 1; translateX = 0; translateY = 0; updateTransform(); }
+    viewport.addEventListener('wheel', (e)=>{ e.preventDefault(); const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9; zoomDiagram(zoomFactor); }, { passive:false });
+    viewport.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zoom-toolbar')) return; isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDragging) return; translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform(); });
+    window.addEventListener('mouseup', ()=>{ isDragging = false; });
+  </script>
+</body>
+</html>

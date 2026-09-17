@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-USR-001 (Funcional): Bandeja DataTable de Usuarios, Búsqueda Multicriterio y Soft Delete</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f5f3ff', 100: '#ede9fe', 600: '#7c3aed', 700: '#6d28d9', 900: '#4c1d95' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .gherkin-kw { color: #7c3aed; font-weight: 700; }
+    
+    /* Interactive Diagram Canvas */
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      height: 560px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+      transition: transform 0.08s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .diagram-content svg {
+      max-width: 95% !important;
+      max-height: 95% !important;
+      filter: drop-shadow(0 2px 8px rgba(0,0,0,0.04));
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 6px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      backdrop-filter: blur(4px);
+    }
+    .zoom-btn {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: #1e293b;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #7c3aed; border-color: #cbd5e1; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; color: black !important; }
+      .diagram-viewport { height: auto !important; overflow: visible !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-brand-100 text-brand-700">Especificación Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">DoR Aprobado</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-USR-001 (Funcional)</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-USR-001-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">
+          ⚡ Ver Especificación Técnica
+        </a>
+        <a href="HU-USR-001-tecnica.html#sec-10" class="inline-flex items-center px-3 py-1.5 border border-brand-300 text-xs font-medium rounded-lg text-brand-700 bg-brand-50 hover:bg-brand-100 transition shadow-sm">
+          📊 Diagrama de Secuencia
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+      <!-- Sidebar Table of Contents -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">1. Declaración</a>
+            <a href="#sec-2" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">2. Necesidad & Campos</a>
+            <a href="#sec-3" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">3. Reglas de Negocio</a>
+            <a href="#sec-4" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">4. Flujo Operativo</a>
+            <a href="#sec-5" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">5. Prototipos To-Be</a>
+            <a href="#sec-6" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">6. Posibles Escenarios</a>
+            <a href="#sec-7" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">7. Criterios Gherkin BDD</a>
+            <a href="#sec-8" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">8. Evidencia As-Is</a>
+            <a href="#sec-9" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">9. Dependencias</a>
+            <a href="#sec-10" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">10. Quality Gates</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Title Card -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center gap-2 mb-4">
+            <span class="px-3 py-1 bg-purple-100 text-purple-800 text-xs font-bold rounded-full">HU-USR-001-FUNCIONAL</span>
+            <span class="px-3 py-1 bg-blue-100 text-blue-800 text-xs font-semibold rounded-full">Dominio Usuarios / IAM</span>
+            <span class="px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-semibold rounded-full">Product Owners & QA</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Bandeja DataTable de Usuarios, Búsqueda Multicriterio, Soft Delete y Descarga de Firma Digital</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">
+            Consola centralizada de identidades para la administración, filtrado reactivo, gobernanza de firmas digitales y conmutación segura de estado operativo.
+          </p>
+        </div>
+
+        <!-- Section 1: Declaración -->
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Declaración de la Historia</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4 text-xs sm:text-sm">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="text-xs font-bold uppercase tracking-wider text-brand-600 block mb-1">Como</span>
+              <p class="text-slate-800 font-semibold">Administrador de Seguridad / Gestor Integratel</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="text-xs font-bold uppercase tracking-wider text-brand-600 block mb-1">Quiero</span>
+              <p class="text-slate-800 font-semibold">Visualizar, filtrar reactivamente, paginar, alternar estado operativo y exportar la nómina de usuarios con sus firmas asociadas</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="text-xs font-bold uppercase tracking-wider text-brand-600 block mb-1">Para</span>
+              <p class="text-slate-800 font-semibold">Garantizar el control de identidades internas y de contratas, conservando la trazabilidad de obras sin borrado físico</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Matriz de Controles -->
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Descripción del Requerimiento y Matriz de Controles</h2>
+          </div>
+          
+          <div class="space-y-3">
+            <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider">2.1 Controles de Cabecera y Herramientas</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs sm:text-sm text-left border border-slate-200 rounded-xl overflow-hidden">
+                <thead class="bg-slate-100 text-slate-700 font-bold uppercase text-xs">
+                  <tr>
+                    <th class="p-3">Control</th>
+                    <th class="p-3">Tipo UI</th>
+                    <th class="p-3">Obligatorio</th>
+                    <th class="p-3">Comportamiento Funcional</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr class="hover:bg-slate-50"><td class="p-3 font-semibold">Selector Paginación</td><td class="p-3">Dropdown Select</td><td class="p-3 text-emerald-600 font-bold">Sí</td><td class="p-3">Opciones: 10, 15, 25, 50, Todos. Default: 15 registros.</td></tr>
+                  <tr class="hover:bg-slate-50"><td class="p-3 font-semibold">Buscador General</td><td class="p-3">Input Reactivo</td><td class="p-3 text-slate-400">No</td><td class="p-3">Filtrado en vivo tipo LIKE sobre nombres, apellidos, DNI, usuario y EECC.</td></tr>
+                  <tr class="hover:bg-slate-50"><td class="p-3 font-semibold">Botones de Exportación</td><td class="p-3">Grupo de Botones</td><td class="p-3 text-slate-400">No</td><td class="p-3">Acciones para Copiar al portapapeles, imprimir y descargar en CSV, Excel (.xlsx) y PDF.</td></tr>
+                  <tr class="hover:bg-slate-50"><td class="p-3 font-semibold">Botón Nuevo Usuario</td><td class="p-3">Botón Primario</td><td class="p-3 text-slate-400">No</td><td class="p-3">Abre modal para dar de alta un nuevo usuario (HU-USR-003).</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider">2.2 Columnas de la Grilla (DataTable)</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs sm:text-sm text-left border border-slate-200 rounded-xl overflow-hidden">
+                <thead class="bg-slate-100 text-slate-700 font-bold uppercase text-xs">
+                  <tr>
+                    <th class="p-3">Columna</th>
+                    <th class="p-3">Renderizado</th>
+                    <th class="p-3">Comportamiento</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr class="hover:bg-slate-50"><td class="p-3 font-semibold">ID / USUARIO</td><td class="p-3">Etiqueta / Monospace</td><td class="p-3">Identificador secuencial y cuenta única de login.</td></tr>
+                  <tr class="hover:bg-slate-50"><td class="p-3 font-semibold">NOMBRES Y APELLIDOS</td><td class="p-3">Texto</td><td class="p-3">Nombres completos, apellido paterno y materno del usuario.</td></tr>
+                  <tr class="hover:bg-slate-50"><td class="p-3 font-semibold">DNI / DOCUMENTO</td><td class="p-3">Texto numérico</td><td class="p-3">Documento de identidad validado bajo estándar nacional.</td></tr>
+                  <tr class="hover:bg-slate-50"><td class="p-3 font-semibold">EECC</td><td class="p-3">Badge Organizativo</td><td class="p-3">Empresa colaboradora asignada (principio de contrata única).</td></tr>
+                  <tr class="hover:bg-slate-50"><td class="p-3 font-semibold">ESTADO</td><td class="p-3">Badge semántico</td><td class="p-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-xs">ACTIVO</span> o <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold text-xs">INACTIVO</span>.</td></tr>
+                  <tr class="hover:bg-slate-50"><td class="p-3 font-semibold">FIRMA</td><td class="p-3">Botón / Etiqueta</td><td class="p-3">Botón de descarga si posee rúbrica; etiqueta "Sin Firma" atenuada si carece.</td></tr>
+                  <tr class="hover:bg-slate-50"><td class="p-3 font-semibold">ACCIONES</td><td class="p-3">Iconos de Acción</td><td class="p-3">Editar (Lápiz), Cambiar Clave (Llave) y Conmutar Estado (Candado).</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Reglas de Negocio -->
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Reglas de Negocio (RN)</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl border border-rose-200 bg-rose-50/50">
+              <span class="text-xs font-bold text-rose-700 uppercase">RN-GLO-002 [Bloqueante]</span>
+              <h4 class="font-bold text-slate-900 text-sm mt-1">Autenticación y Rol Activo</h4>
+              <p class="text-slate-600 text-xs mt-1">Exige token JWT válido y roles <code>ROLE_ADMIN_SEGURIDAD</code> o <code>ROLE_GESTOR_INTEGRATEL</code>. Caso contrario deniega con <code>MSG-ERR-001</code>.</p>
+            </div>
+            <div class="p-4 rounded-xl border border-blue-200 bg-blue-50/50">
+              <span class="text-xs font-bold text-blue-700 uppercase">RN-GLO-006 [Validación]</span>
+              <h4 class="font-bold text-slate-900 text-sm mt-1">Estándar de Archivos y Exportación</h4>
+              <p class="text-slate-600 text-xs mt-1">Exportaciones generadas en UTF-8 con BOM preservando caracteres especiales y acentos en hojas de cálculo.</p>
+            </div>
+            <div class="p-4 rounded-xl border border-purple-200 bg-purple-50/50">
+              <span class="text-xs font-bold text-purple-700 uppercase">RN-USR-005 [Validación]</span>
+              <h4 class="font-bold text-slate-900 text-sm mt-1">Rúbrica Digital y Descarga</h4>
+              <p class="text-slate-600 text-xs mt-1">Descarga autorizada solo para usuarios con firma rasterizada (.png, .jpg, máx. 2MB). Si no tiene, se bloquea la acción.</p>
+            </div>
+            <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/50">
+              <span class="text-xs font-bold text-amber-700 uppercase">RN-USR-009 [Transición]</span>
+              <h4 class="font-bold text-slate-900 text-sm mt-1">Inactivación Lógica (Soft Delete)</h4>
+              <p class="text-slate-600 text-xs mt-1">Prohibido el borrado físico de usuarios. Desactivar conmuta el estado a INACTIVO y revoca accesos de inmediato.</p>
+            </div>
+          </div>
+
+          <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 mt-4 space-y-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Mensajería Oficial</h4>
+            <ul class="text-xs space-y-1 text-slate-600">
+              <li><strong class="text-emerald-600">MSG-SUC-001:</strong> <em>"El estado del usuario {username} ha sido actualizado correctamente a {nuevo_estado}."</em></li>
+              <li><strong class="text-amber-600">MSG-CNF-001:</strong> <em>"¿Está seguro de que desea {activar/desactivar} al usuario {username}? Esta acción impactará sus sesiones activas."</em></li>
+              <li><strong class="text-rose-600">MSG-ERR-001:</strong> <em>"No se pudo recuperar la lista de usuarios. Error de comunicación con el servicio de identidades."</em></li>
+              <li><strong class="text-rose-600">MSG-ERR-002:</strong> <em>"El usuario seleccionado no cuenta con un archivo de firma registrado para descargar."</em></li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Section 4: Flujo Operativo (Mermaid) -->
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">4</span>
+              <h2 class="text-xl font-bold text-slate-900">4. Flujo Operativo Funcional</h2>
+            </div>
+            <span class="text-xs text-brand-600 bg-brand-50 px-2 py-0.5 rounded border border-brand-200 no-print">💡 Arrastra para mover o usa la rueda del mouse para zoom</span>
+          </div>
+
+          <div class="diagram-viewport" id="flow-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram(1.2)" title="Acercar (Zoom In)">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram(0.8)" title="Alejar (Zoom Out)">-</button>
+              <button class="zoom-btn" onclick="resetDiagram()" title="Restablecer Posición">⟲</button>
+            </div>
+            <div class="diagram-content" id="flow-content">
+              <div class="mermaid" id="flow-mermaid">
+flowchart TD
+    A(["🟢 Inicio: Administrador accede a Gestión de Usuarios"]) --> B["Sistema valida sesión activa y rol administrativo"]
+    B --> C{"¿Sesión y rol válidos?"}
+    C -- "No" --> D["Presenta error MSG-ERR-001 y redirige"]
+    D --> E(["🔴 Fin: Acceso denegado"])
+    C -- "Sí" --> F["Carga inicial de grilla con 15 registros por defecto"]
+    
+    F --> G{"Acción seleccionada por el Administrador"}
+    
+    G -- "Filtrar / Búsqueda rápida" --> H["Digita texto en buscador general"]
+    H --> I["Filtrado reactivo en tiempo real sobre la tabla"]
+    
+    G -- "Exportar Reporte" --> J["Selecciona CSV, Excel o PDF"]
+    J --> K["Genera y descarga archivo estructurado en navegador"]
+    
+    G -- "Descargar Firma" --> L{"¿Usuario posee rúbrica registrada?"}
+    L -- "No" --> M["Muestra indicador 'Sin Firma' y bloquea acción"]
+    L -- "Sí" --> N["Descarga directa de imagen de rúbrica"]
+    
+    G -- "Conmutar Estado" --> O["Presiona switch o botón de bloqueo"]
+    O --> P["Despliega modal de confirmación MSG-CNF-001"]
+    P --> Q{"¿Confirma cambio?"}
+    Q -- "No" --> R["Cierra modal sin alterar el estado"]
+    Q -- "Sí" --> S["Actualiza estado operativo a ACTIVO o INACTIVO"]
+    S --> T["Muestra notificación de éxito MSG-SUC-001"]
+    T --> U(["🟢 Fin: Operación completada con éxito"])
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 7: Criterios BDD Gherkin -->
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">7</span>
+            <h2 class="text-xl font-bold text-slate-900">7. Criterios de Aceptación (Gherkin BDD para QA)</h2>
+          </div>
+          <div class="bg-slate-900 rounded-xl p-4 text-xs sm:text-sm text-slate-200 font-mono overflow-x-auto leading-relaxed">
+<span class="text-slate-400"># language: es</span>
+<span class="gherkin-kw">@dominio_usuarios @administracion_usuarios @HU-USR-001</span>
+<span class="gherkin-kw">Característica:</span> Bandeja de Administración de Usuarios, Filtros Reactivos y Conmutación de Estado
+
+  <span class="gherkin-kw">@smoke @happy_path</span>
+  <span class="gherkin-kw">Escenario:</span> Carga inicial exitosa de la bandeja con paginación por defecto
+    <span class="gherkin-kw">Dado</span> que un usuario con rol "ROLE_ADMIN_SEGURIDAD" inicia sesión en la plataforma
+    <span class="gherkin-kw">Cuando</span> accede al módulo "Mantenimiento -> Gestión de Usuarios"
+    <span class="gherkin-kw">Entonces</span> el sistema presenta la grilla de usuarios con 15 registros visibles
+    <span class="gherkin-kw">Y</span> muestra el total de registros en el pie de página
+    <span class="gherkin-kw">Y</span> los controles de búsqueda, paginación y exportación están completamente habilitados
+
+  <span class="gherkin-kw">@happy_path</span>
+  <span class="gherkin-kw">Escenario:</span> Búsqueda reactiva por nombre de contrata o DNI
+    <span class="gherkin-kw">Dado</span> que el administrador se encuentra en la bandeja de usuarios
+    <span class="gherkin-kw">Cuando</span> escribe "45879632" en la caja de búsqueda reactiva
+    <span class="gherkin-kw">Entonces</span> la grilla se actualiza en tiempo real mostrando al usuario coincidente
+
+  <span class="gherkin-kw">@happy_path</span>
+  <span class="gherkin-kw">Escenario:</span> Inactivación lógica de usuario con confirmación de modal
+    <span class="gherkin-kw">Dado</span> que el usuario "calvarado" se encuentra en estado "ACTIVO"
+    <span class="gherkin-kw">Cuando</span> el administrador presiona el botón de desactivar usuario
+    <span class="gherkin-kw">Y</span> confirma la acción en el modal de confirmación con mensaje "MSG-CNF-001"
+    <span class="gherkin-kw">Entonces</span> el sistema conmuta el estado del usuario a "INACTIVO"
+    <span class="gherkin-kw">Y</span> presenta la notificación de éxito "MSG-SUC-001"
+          </div>
+        </section>
+
+        <!-- Section 10: Quality Gates -->
+        <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">10</span>
+            <h2 class="text-xl font-bold text-slate-900">10. Quality Gates (DoR / DoD Funcional)</h2>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-200">
+              <h4 class="font-bold text-emerald-900 text-sm mb-2">Definition of Ready (DoR)</h4>
+              <ul class="space-y-1 text-emerald-800">
+                <li>✔ Reglas RN-USR-005, RN-GLO-002 catalogadas en SSOT.</li>
+                <li>✔ Matriz de campos y controles sin ambigüedades.</li>
+                <li>✔ Diagrama Mermaid validado sintácticamente.</li>
+                <li>✔ Criterios BDD Gherkin estructurados.</li>
+              </ul>
+            </div>
+            <div class="p-4 bg-purple-50 rounded-xl border border-purple-200">
+              <h4 class="font-bold text-purple-900 text-sm mb-2">Definition of Done (DoD)</h4>
+              <ul class="space-y-1 text-purple-800">
+                <li>⏳ Interfaz Angular 17+ desarrollada y responsive.</li>
+                <li>⏳ Pruebas de QA aprobadas sin defectos críticos.</li>
+                <li>⏳ Exportación de reportes y soft delete validados por PO.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">
+    Framework Hub Lean (Docs-as-Code) — Visor Funcional HU-USR-001
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+    let scale = 1, translateX = 0, translateY = 0, isDragging = false, startX = 0, startY = 0;
+    const viewport = document.getElementById('flow-viewport');
+    const content = document.getElementById('flow-content');
+    function updateTransform(){ content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
+    function zoomDiagram(factor){ scale = Math.min(Math.max(scale * factor, 0.3), 3.5); updateTransform(); }
+    function resetDiagram(){ scale = 1; translateX = 0; translateY = 0; updateTransform(); }
+    viewport.addEventListener('wheel', (e)=>{ e.preventDefault(); const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9; zoomDiagram(zoomFactor); }, { passive:false });
+    viewport.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zoom-toolbar')) return; isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDragging) return; translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform(); });
+    window.addEventListener('mouseup', ()=>{ isDragging = false; });
+  </script>
+</body>
+</html>

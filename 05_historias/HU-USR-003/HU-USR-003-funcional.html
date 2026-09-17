@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-USR-003 (Funcional): Formulario Base de Identidad, Contacto Verificado, EECC y Firma</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f5f3ff', 100: '#ede9fe', 600: '#7c3aed', 700: '#6d28d9', 900: '#4c1d95' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .gherkin-kw { color: #7c3aed; font-weight: 700; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      height: 580px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+      transition: transform 0.08s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .diagram-content svg {
+      max-width: 95% !important;
+      max-height: 95% !important;
+      filter: drop-shadow(0 2px 8px rgba(0,0,0,0.04));
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 6px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      backdrop-filter: blur(4px);
+    }
+    .zoom-btn {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: #1e293b;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #7c3aed; border-color: #cbd5e1; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; color: black !important; }
+      .diagram-viewport { height: auto !important; overflow: visible !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-brand-100 text-brand-700">Especificación Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">DoR Aprobado</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-USR-003 (Funcional)</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-USR-003-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">
+          ⚡ Ver Especificación Técnica
+        </a>
+        <a href="HU-USR-003-tecnica.html#sec-10" class="inline-flex items-center px-3 py-1.5 border border-brand-300 text-xs font-medium rounded-lg text-brand-700 bg-brand-50 hover:bg-brand-100 transition shadow-sm">
+          📊 Diagrama de Secuencia
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+      <!-- Sidebar Table of Contents -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">1. Declaración</a>
+            <a href="#sec-2" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">2. Necesidad & Campos</a>
+            <a href="#sec-3" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">3. Reglas de Negocio</a>
+            <a href="#sec-4" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">4. Flujo Operativo</a>
+            <a href="#sec-5" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">5. Prototipos To-Be</a>
+            <a href="#sec-6" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">6. Posibles Escenarios</a>
+            <a href="#sec-7" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">7. Criterios Gherkin BDD</a>
+            <a href="#sec-10" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">10. Quality Gates</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Title Card -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center gap-2 mb-4">
+            <span class="px-3 py-1 bg-purple-100 text-purple-800 text-xs font-bold rounded-full">HU-USR-003-FUNCIONAL</span>
+            <span class="px-3 py-1 bg-blue-100 text-blue-800 text-xs font-semibold rounded-full">Datos de Identidad & EECC</span>
+            <span class="px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-semibold rounded-full">DoR Aprobado</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Formulario Base de Identidad (Perú), Datos de Contacto Verificados, Unicidad de EECC y Repositorio de Firma Gráfica</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">
+            Ficha de filiación civil, validación estricta de documentos nacionales, adscripción unívoca a contratas y gestión segura de rúbrica digitalizada.
+          </p>
+        </div>
+
+        <!-- Section 1: Declaración -->
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Declaración de la Historia</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4 text-xs sm:text-sm">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="text-xs font-bold uppercase tracking-wider text-brand-600 block mb-1">Como</span>
+              <p class="text-slate-800 font-semibold">Administrador de Seguridad / Gestor Integratel</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="text-xs font-bold uppercase tracking-wider text-brand-600 block mb-1">Quiero</span>
+              <p class="text-slate-800 font-semibold">Registrar y editar la filiación de usuarios, asociar su EECC empleadora y custodiar su firma gráfica digital</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="text-xs font-bold uppercase tracking-wider text-brand-600 block mb-1">Para</span>
+              <p class="text-slate-800 font-semibold">Garantizar la autenticidad civil, la responsabilidad contractual unívoca y el estampado en actas de obra</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Matriz de Campos -->
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Matriz de Campos de Identidad</h2>
+          </div>
+          <div class="overflow-x-auto text-xs sm:text-sm">
+            <table class="w-full text-left border border-slate-200 rounded-xl overflow-hidden">
+              <thead class="bg-slate-100 text-slate-700 font-bold uppercase text-xs">
+                <tr>
+                  <th class="p-3">Campo</th>
+                  <th class="p-3">Tipo UI</th>
+                  <th class="p-3">Obligatorio</th>
+                  <th class="p-3">Validación y Comportamiento</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr class="hover:bg-slate-50"><td class="p-3 font-semibold">Tipo de Documento</td><td class="p-3">Select</td><td class="p-3 text-emerald-600 font-bold">Sí</td><td class="p-3">Opciones: DNI, Carnet de Extranjería, Pasaporte. Default: DNI.</td></tr>
+                <tr class="hover:bg-slate-50"><td class="p-3 font-semibold">Número de Documento</td><td class="p-3">Input</td><td class="p-3 text-emerald-600 font-bold">Sí</td><td class="p-3">DNI (8 dígitos exactos), Carnet (9-12 alfanuméricos). Validación de unicidad inmediata.</td></tr>
+                <tr class="hover:bg-slate-50"><td class="p-3 font-semibold">Nombres y Apellidos</td><td class="p-3">Inputs Texto</td><td class="p-3 text-emerald-600 font-bold">Sí</td><td class="p-3">Nombres, Apellido Paterno y Apellido Materno obligatorios.</td></tr>
+                <tr class="hover:bg-slate-50"><td class="p-3 font-semibold">Celular</td><td class="p-3">Input Teléfono</td><td class="p-3 text-slate-400">No</td><td class="p-3">9 dígitos Perú con máscara visual.</td></tr>
+                <tr class="hover:bg-slate-50"><td class="p-3 font-semibold">Correo Electrónico</td><td class="p-3">Input Email</td><td class="p-3 text-emerald-600 font-bold">Sí</td><td class="p-3">Validación RFC 5322 y token OTP para verificación.</td></tr>
+                <tr class="hover:bg-slate-50"><td class="p-3 font-semibold">Empresa Colaboradora</td><td class="p-3">Select</td><td class="p-3 text-emerald-600 font-bold">Sí</td><td class="p-3">Principio de contrata unitaria estricta (Cobra, Comfica, etc.).</td></tr>
+                <tr class="hover:bg-slate-50"><td class="p-3 font-semibold">Firma Gráfica</td><td class="p-3">Uploader Imagen</td><td class="p-3 text-slate-400">No</td><td class="p-3">PNG/JPG de máx. 2 MB con previsualización en vivo.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 4: Flujo Operativo (Mermaid) -->
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">4</span>
+              <h2 class="text-xl font-bold text-slate-900">4. Flujo Operativo Funcional</h2>
+            </div>
+            <span class="text-xs text-brand-600 bg-brand-50 px-2 py-0.5 rounded border border-brand-200 no-print">💡 Arrastra para mover o usa la rueda del mouse para zoom</span>
+          </div>
+
+          <div class="diagram-viewport" id="flow-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram(1.2)" title="Acercar (Zoom In)">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram(0.8)" title="Alejar (Zoom Out)">-</button>
+              <button class="zoom-btn" onclick="resetDiagram()" title="Restablecer Posición">⟲</button>
+            </div>
+            <div class="diagram-content" id="flow-content">
+              <div class="mermaid" id="flow-mermaid">
+flowchart TD
+    A(["🟢 Inicio: Administrador pulsa 'Nuevo Usuario' o 'Editar'"]) --> B["Abre formulario de Datos Generales"]
+    B --> C["Selecciona Tipo de Documento e ingresa Número"]
+    C --> D{"¿Documento válido y único?"}
+    D -- "No" --> E["Muestra MSG-ERR-005 o MSG-ERR-006 y detiene proceso"]
+    E --> C
+    D -- "Sí" --> F["Ingresa Nombres, Apellidos, Celular y Correo"]
+    F --> G{"¿Correo cumple RFC 5322?"}
+    G -- "No" --> H["Muestra MSG-ERR-008"]
+    H --> F
+    G -- "Sí" --> I["Selecciona Empresa Colaboradora unitaria"]
+    I --> J{"¿Desea adjuntar firma gráfica?"}
+    J -- "Sí" --> K["Carga imagen PNG o JPG"]
+    K --> L{"¿Archivo cumple formato y máx 2MB?"}
+    L -- "No" --> M["Muestra alerta MSG-ERR-007"]
+    M --> K
+    L -- "Sí" --> N["Muestra previsualización de la firma en pantalla"]
+    N --> O["Presiona 'Guardar Datos'"]
+    J -- "No" --> O
+    O --> P["Persiste datos del usuario y genera username corporativo"]
+    P --> Q["Emite mensaje de éxito MSG-SUC-003"]
+    Q --> R(["🔴 Fin: Datos de identidad registrados"])
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 7: Criterios BDD -->
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">7</span>
+            <h2 class="text-xl font-bold text-slate-900">7. Criterios de Aceptación (Gherkin BDD)</h2>
+          </div>
+          <div class="bg-slate-900 rounded-xl p-4 text-xs font-mono text-slate-200 overflow-x-auto leading-relaxed">
+<span class="text-slate-400"># language: es</span>
+<span class="gherkin-kw">@dominio_usuarios @administracion_usuarios @HU-USR-003</span>
+<span class="gherkin-kw">Característica:</span> Formulario Base de Identidad, Datos de Contacto, EECC y Firma Gráfica
+
+  <span class="gherkin-kw">@smoke @happy_path</span>
+  <span class="gherkin-kw">Escenario:</span> Registro exitoso de usuario con firma manuscrita válida
+    <span class="gherkin-kw">Dado</span> que el administrador accede al formulario de alta de usuario
+    <span class="gherkin-kw">Cuando</span> ingresa el DNI "72145896", nombres "Marco Antonio", apellido paterno "Salas" y materno "Vargas"
+    <span class="gherkin-kw">Y</span> selecciona la EECC "COBRA PERÚ S.A." y registra el correo "msalas@cobra.com.pe"
+    <span class="gherkin-kw">Y</span> adjunta el archivo de firma manuscrita "firma_msalas.png" de 450 KB
+    <span class="gherkin-kw">Y</span> presiona el botón "Guardar Datos"
+    <span class="gherkin-kw">Entonces</span> el sistema valida la unicidad del DNI y almacena la información
+    <span class="gherkin-kw">Y</span> presenta la notificación de éxito "MSG-SUC-003"
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">
+    Framework Hub Lean (Docs-as-Code) — Visor Funcional HU-USR-003
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+    let scale = 1, translateX = 0, translateY = 0, isDragging = false, startX = 0, startY = 0;
+    const viewport = document.getElementById('flow-viewport');
+    const content = document.getElementById('flow-content');
+    function updateTransform(){ content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
+    function zoomDiagram(factor){ scale = Math.min(Math.max(scale * factor, 0.3), 3.5); updateTransform(); }
+    function resetDiagram(){ scale = 1; translateX = 0; translateY = 0; updateTransform(); }
+    viewport.addEventListener('wheel', (e)=>{ e.preventDefault(); const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9; zoomDiagram(zoomFactor); }, { passive:false });
+    viewport.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zoom-toolbar')) return; isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDragging) return; translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform(); });
+    window.addEventListener('mouseup', ()=>{ isDragging = false; });
+  </script>
+</body>
+</html>
