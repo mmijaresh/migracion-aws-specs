@@ -114,7 +114,33 @@ El sistema incluye las 6 actividades técnicas iniciales del catálogo:
 
 ---
 
-## 7. Referencias Documentales y Trazabilidad
+## 7. Criterios de Aceptación Funcionales (Escenarios BDD / Gherkin)
+
+```gherkin
+# language: es
+@dominio_fija @mantenimiento_proyectos
+Característica: Matriz y Parametrización de Actividades Operativas por Subproyecto
+
+  @smoke @happy_path
+  Escenario: Vinculación exitosa de una actividad técnica operativa a un subproyecto
+    Dado que el gestor se encuentra en la pestaña "ACTIVIDAD POR SUBPROYECTO"
+    Y selecciona el subproyecto "ADECUACIONES MIGRACION URA SALAVERRY"
+    Cuando presiona "NUEVO ACTIVIDAD" y selecciona "Desmontaje de Rack Newton"
+    Y confirma el guardado
+    Entonces el sistema asocia la actividad al subproyecto en la matriz operativa
+    Y emite la confirmación MSG-FIJ-032 actualizando la tabla paginada a 15 filas
+
+  @validation @negative
+  Escenario: Bloqueo por intento de duplicidad de actividad en un mismo subproyecto
+    Dado que la actividad "APAGADO DE EQUIPOS" ya se encuentra vinculada al subproyecto
+    Cuando el gestor intenta asociar nuevamente la misma actividad al subproyecto
+    Entonces el sistema interrumpe la acción
+    Y notifica que la actividad técnica seleccionada ya se encuentra asociada
+```
+
+---
+
+## 8. Referencias Documentales y Trazabilidad
 
 - **Matriz de Operaciones:** Fila 158 (`HU-FIJ-009`)
 - **Jira / Requerimiento:** `REQ-FIJ-009 / HU-FIJ-009`

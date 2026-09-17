@@ -30,6 +30,16 @@
 * **Descripción:** Todos los sustentos técnicos, licencias, planos, memorias descriptivas y evidencias de obra adjuntadas en formularios modales deben cumplir estrictamente con los formatos permitidos (`.pdf, .doc, .docx, .xls, .xlsx, .zip, .ppt, .pptx`) y no superar el tamaño máximo individual de **10 MB** (10,485,760 bytes).
 * **Tipo / Severidad:** Validación de Infraestructura / Almacenamiento.
 
+### `RN-GLO-007`: Matriz Estándar de Estados de Firma y Trazabilidad en Certificación y OPEX
+* **Descripción:** Para todos los procesos de certificación, adendas y aprobación de solicitudes OPEX (homogéneo para **Red Fija / gics_sisego_db** y **MAS Despliegue / transporte_db**), el ciclo de vida de la firma registrado en `estado_firma` debe seguir la secuencia estándar:
+  $$1 \text{ (PENDIENTE EECC)} \longrightarrow 2 \text{ (ATENDIDO EECC)} \longrightarrow 3 \text{ (ATENDIDO SUPERVISOR)} \longrightarrow 4 \text{ (ATENDIDO JEFE OBRA)} \longrightarrow 5 \text{ (ATENDIDO GERENTE)}$$
+  Cualquier rechazo o devolución por cualquiera de los niveles conmuta el estado inmediatamente a `6 (RECHAZADO)`.
+* **Trazabilidad Cronológica:** Toda marca de tiempo `fechaRegistro` en `log_solicitud_firma` debe ser estrictamente ascendente ($\text{Fecha}_{EECC} < \text{Fecha}_{Supervisor} < \text{Fecha}_{Jefe} < \text{Fecha}_{Gerente}$).
+* **Mapeo DB:**
+  - Red Fija (`obra2.0`): `gics_sisego_db.log_solicitud_firma` y `gics_sisego_db.estado_firma`.
+  - MAS Despliegue (`obra2.1`): `transporte_db.log_solicitud_firma` y `transporte_db.estado_firma`.
+* **Tipo / Severidad:** Gobernanza de Aprobaciones / Trazabilidad Transaccional.
+
 ---
 
 ## Reglas Específicas de Reportería y Dashboards (RN-REP)

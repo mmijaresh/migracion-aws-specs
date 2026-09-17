@@ -100,7 +100,30 @@ priority: High
 
 ---
 
-## 7. Referencias Documentales y Trazabilidad
+## 7. Criterios de Aceptación Funcionales (Escenarios BDD / Gherkin)
+
+```gherkin
+# language: es
+@dominio_usuarios @administracion_usuarios
+Característica: Gestión de Credenciales, Restablecimiento de Contraseña y Atajo DNI
+
+  @smoke @happy_path
+  Escenario: Restablecimiento de clave a contraseña temporal basada en DNI
+    Dado que un administrador edita las credenciales del usuario "jgarcia"
+    Cuando presiona la opción "Asignar DNI como Contraseña Temporal"
+    Y confirma en el diálogo MSG-CNF-003
+    Entonces el sistema actualiza la clave y exige cambio obligatorio en el siguiente inicio de sesión
+
+  @validation @negative
+  Escenario: Rechazo de clave por incumplimiento de política de complejidad
+    Dado el modal de cambio de contraseña abierto
+    Cuando el administrador ingresa una clave débil que no cumple los requisitos de seguridad
+    Entonces el sistema detiene el guardado emitiendo la alerta de error MSG-ERR-004
+```
+
+---
+
+## 8. Referencias Documentales y Trazabilidad
 
 - **Matriz de Operaciones:** Fila 161 (`HL-134` / `HU-USR-002`)
 - **Jira / Requerimiento:** `REQ-IAM-002 / HU-USR-002`

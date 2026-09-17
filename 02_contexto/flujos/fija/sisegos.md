@@ -145,7 +145,33 @@ flowchart TD
 
 ---
 
-## 5. Reglas de Negocio Vinculadas
+## 5. Catalogación de Tipos de Estudio No Paquetizados (`PDF 01` / `PDF 03`)
+
+### 5.1 Criterios de Creación de IP No Paquetizado
+Para la cotización de factibilidad técnica y diseño B2B en el módulo `Nuevo Módulo / Cotización / Bandeja Cotización SISEGO`, la selección del **Tipo de Diseño / Estudio** determina si la Mano de Obra (MO) se genera empaquetada o requiere creación manual por la EECC.
+
+### 5.2 Catálogo Oficial de 12 Tipos de Estudio No Paquetizados
+Si el estudio se clasifica en cualquiera de los siguientes 12 tipos, el sistema **no genera automáticamente** la `PO MO PQT`:
+1. **Estudio de Campo**
+2. **Habilitaciones de Hilos**
+3. **Traslados**
+4. **Obras Civiles**
+5. **Fibras Oscuras**
+6. **Estudio CATV**
+7. **Estudio FO Acceso Operador Principal**
+8. **Estudio FO Terceros**
+9. **Estudio GPON**
+10. **Estudio Infraestructura**
+11. **Estudio Radioenlaces**
+12. **Potencia**
+
+### 5.3 Regla Operativa para EECC y Aprobación
+- La EECC debe registrar manualmente en el sistema la **`PO MO`**, la **`PO Diseño`** y la **`PO Licencia`** (si amerita).
+- Una vez que la EECC completa el formulario modular (Datos Principales, Metrados por tramo, Entidades/Licencias y Costos), aprueba el segmento y solicita la creación del IP para continuar con la emisión de OC en GETEC.
+
+---
+
+## 6. Reglas de Negocio Vinculadas
 
 Las validaciones y transiciones de este flujo están estrictamente gobernadas por las reglas del dominio en:
 * [`01_glosario/reglas_negocio/fija.md`](../../../01_glosario/reglas_negocio/fija.md) (`RN-FIJ-010` a `RN-FIJ-020`).

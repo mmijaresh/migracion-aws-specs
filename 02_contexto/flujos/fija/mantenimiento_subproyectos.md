@@ -146,3 +146,9 @@ flowchart TD
 ### 3.6 Gobernanza de Firmas Digitales de Certificación (`HU-FIJ-006`)
 - **Condicionamiento de Firma EECC (`RN-FIJ-024`):** Define si el circuito de 4 niveles (`RN-FIJ-020`, `RN-GLO-005`) exige la firma del Jefe de la contrata o inicia directamente en la Supervisión interna.
 - **Pool de Firmantes:** Configuración de múltiples usuarios autorizados por nivel para evitar cuellos de botella.
+
+### 3.7 Asociación y Mantenimiento Kit de Materiales (`PDF 25` / `RN-FIJ-028`)
+- **Ruta:** `Plan de Obras / MÓDULOS - PO / Mantenimiento / Certificación / Mantenimiento kit`.
+- **Asociación Individual:** Selección de Subproyecto y Estación. Adición de materiales desde catálogo general a la tabla del subproyecto especificando cantidad de kit y **factor porcentual de kit (por defecto 80%)**.
+- **Carga Masiva en Lote:** Plantilla Excel con dos columnas obligatorias (`id_material` y `cantidad_kit`).
+

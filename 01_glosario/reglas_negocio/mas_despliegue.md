@@ -62,3 +62,90 @@
   Si las firmas concluyen antes de la edición, la certificación permanece en estado intermedio `PENDIENTE DE EDICIÓN`.
 * **Tipo:** Orquestación / Sincronización de Procesos.
 * **Mensaje Asociado:** `MSG-MAS-008`.
+
+### `RN-MAS-009`: Normalización, Sanitización y Validación de Descripción de Obra
+* **Descripción:** Al registrar o actualizar la descripción de una obra en el módulo `Registro Obra Pin`, el sistema aplica recorte automático de espacios en blanco en ambos extremos (`trim`), valida que la longitud se encuentre entre 10 y 500 caracteres, y rechaza cualquier secuencia que contenga caracteres especiales no permitidos susceptibles de inyección de código o incompatibilidad técnica.
+* **Tipo:** Validación de Entrada / Integridad de Datos.
+* **Comportamiento en Fallo:** El sistema resalta el campo de descripción, bloquea la persistencia y emite el mensaje correspondiente.
+* **Mensaje Asociado:** `MSG-MAS-009`.
+
+### `RN-MAS-010`: Imputación Presupuestaria Condicional y Excluyente (OPEX vs CAPEX)
+* **Descripción:** La captura de datos presupuestarios en el alta de obra se rige de forma mutuamente excluyente por el `Tipo Presupuesto` derivado del Subproyecto:
+  - Si es **`OPEX`**: Se exige obligatoriamente la parametrización de gasto operativo (`SISEGO`, `CECO / PEP`, `CUENTA`, `AREA FUNCIONAL`, `TIPO ESTUDIO`, `SEGMENTO`, `SERVICIO`, `VELOCIDAD`) y se inhibe el envío de datos de inversión.
+  - Si es **`CAPEX`**: Se exige obligatoriamente la imputación de proyectos de inversión (`PEP 1` y `PEP 2`), ocultando e inhibiendo los campos operativos.
+* **Tipo:** Validación Contable / Dinamismo de Formulario.
+* **Comportamiento en Fallo:** El sistema bloquea el envío transaccional si faltan atributos mandatorios de la modalidad activa o si se envían datos cruzados.
+* **Mensaje Asociado:** `MSG-MAS-010`.
+
+### `RN-MAS-011`: Asociación Jerárquica Condicional a Itemplan Grupal (OC Grupal)
+* **Descripción:** Si el usuario activa la casilla de verificación `¿OC Grupal?`, el campo `Ítem Plan Grupal` pasa a ser estrictamente obligatorio y debe vincularse a un Itemplan Madre preexistente que se encuentre activo y homologado en el catálogo. La desactivación del control desvincula la relación jerárquica y limpia el campo dependiente.
+* **Tipo:** Jerarquía de Datos / Consistencia Transaccional.
+* **Comportamiento en Fallo:** El sistema bloquea el registro indicando la obligatoriedad del Itemplan Madre.
+* **Mensaje Asociado:** `MSG-MAS-011`.
+
+### `RN-MAS-012`: Integración Desacoplada con Site Inventory para Validación de Código Sitio vía HTTP
+* **Descripción:** Si la opción `Código Sitio` (o `Código de Sitio`) se encuentra marcada/activa en la configuración del subproyecto móvil, la creación de cualquier Itemplan vinculado exige obligatoriamente la validación y existencia del código de sitio contra el sistema maestro externo *Site Inventory*. El contrato de integración debe desacoplar el cliente REST subyacente mediante una interfaz/adaptador de puerto de infraestructura, permitiendo migraciones de protocolo o mensajería asíncrona sin impactar las capas de dominio y aplicación de Más Despliegue.
+* **Tipo:** Integración Externa / Validación Bloqueante.
+* **Comportamiento:** Si el código de sitio no existe en Site Inventory o el servicio no responde, se bloquea la creación del Itemplan.
+* **Mensaje Asociado:** `MSG-MAS-012`.
+
+### `RN-MAS-013`: Agrupación y Reglas de Presupuesto en OC Bolsa Móvil
+* **Descripción:** Cuando la opción `OC Bolsa` (Orden de Compra Bolsa) se encuentra habilitada en el subproyecto móvil, el sistema opera bajo una modalidad de contenedor presupuestal que centraliza un único Itemplan principal como bolsa presupuestaria que agrupa y financia múltiples ítems hijos o actividades asociadas. Esta estructura se diferencia estrictamente del flujo de Obra Pública Madre/Hijo porque la OC Bolsa gobierna límites de consumo y liquidación bajo una única cesta/presupuesto bolsa sin exigir la emisión de órdenes de compra individuales por cada ítem derivado.
+* **Tipo:** Regla Financiera / Estructura de Obra.
+* **Comportamiento:** Los ítems derivados consumen el saldo disponible del Itemplan contenedor de bolsa.
+* **Mensaje Asociado:** `MSG-MAS-013`.
+
+### `RN-MAS-014`: Control de Cupos Bloqueante de Itemplans por Fase Anual Activa
+* **Descripción:** En la tabla de parametrización de capacidad por fase anual del subproyecto móvil, la fase del año en curso (fase activa, actualmente 2026) permite ingresar y modificar la `Cantidad Planificada`. Durante la operación de registro de obras en Más Despliegue, el sistema valida en tiempo real la capacidad disponible:
+  $$\text{Si } \text{Cantidad Registrada} \ge \text{Cantidad Planificada} \implies \text{Bloqueo Transaccional}$$
+  Se restringe la creación de nuevos Itemplans en dicha fase hasta que un usuario con rol Administrativo amplíe formalmente la cuota planificada. Las fases históricas o pasadas permanecen en modo de solo lectura estricto (`-`).
+* **Tipo:** Control de Capacidad / Bloqueante Transaccional.
+* **Comportamiento:** Deniega el alta de obra y emite alerta de cupo presupuestal agotado.
+* **Mensaje Asociado:** `MSG-MAS-014`.
+
+### `RN-MAS-015`: Firma de EECC (Habilitación o Exención de Firma de Contrata en Certificación)
+* **Descripción:** La opción `Permite Firma de Jefe EECC` condiciona el circuito de firmas digitales del Acta de Certificación:
+  - Si se encuentra **marcada / activa**: El flujo exige obligatoriamente la firma digital del Jefe de Empresa Colaboradora (`idRol = 3`) como Nivel 1 antes de dar paso a los aprobadores de Integratel/TDP.
+  - Si se encuentra **desmarcada / inactiva**: La obra no requiere la firma de la contrata en el acta de certificación (exención de firma de EECC por necesidad imperiosa); el sistema omite el Nivel 1 (Jefe EECC) e inicia la suscripción directamente en el Nivel 2 (Supervisor Integratel/TDP).
+  *Nota de distinción funcional:* Esta configuración gobierna la obligatoriedad de firma en el acta y es estrictamente independiente de la opción `Sin Contrata` (la cual define si un Itemplan nace desvinculado de una empresa colaboradora).
+* **Tipo:** Gobernanza de Aprobaciones / Bifurcación de Circuito.
+* **Comportamiento:** Ajusta dinámicamente la secuencia de firmantes del acta de certificación según la tipología del subproyecto.
+* **Mensaje Asociado:** `MSG-MAS-015`.
+
+### `RN-MAS-016`: Forzado Invariable de Posición de Ítem (PO = 1)
+* **Descripción:** Cuando la opción `Posición del Item (PO = 1)` se encuentra marcada/activa en las opciones adicionales del subproyecto móvil, el sistema fuerza e indexa de manera invariable todas las posiciones de órdenes de compra asociadas al valor ordinal fijo `1`, independientemente del número de partidas o desglose interno del Itemplan, garantizando compatibilidad con esquemas de liquidación consolidada en SAP.
+* **Tipo:** Regla de Negocio / Integración SAP.
+* **Comportamiento:** Fija la posición en `1` para todas las solicitudes y órdenes tramitadas hacia GETEC/SAP.
+* **Mensaje Asociado:** `MSG-MAS-016`.
+
+### `RN-MAS-018`: Unicidad de PO Activa de Mano de Obra por Itemplan en Cotización
+* **Descripción:** Un Itemplan u obra en Más Despliegue solo puede poseer **una única Orden de Compra / PO de Mano de Obra (MO) activa** registrada. Durante el proceso de creación de PO en la estación móvil (`REGISTRO PO / ITEMPLAN`), el sistema valida la existencia de POs previas:
+  - Si ya existe una PO de MO activa (en estado no cancelado: por ejemplo, en aprobación, aprobada, etc.), el sistema bloquea cualquier nuevo intento de registro para prevenir duplicidad presupuestaria.
+  - Si la PO previa se encuentra en estado cancelado (`Cancelado`), el sistema no la contabiliza como activa y permite registrar y tramitar una nueva cotización de PO.
+* **Tipo:** Integridad Transaccional / Control Presupuestario Bloqueante.
+* **Comportamiento en Fallo:** El sistema deniega el registro de la PO y notifica que la obra ya cuenta con una PO activa.
+* **Mensaje Asociado:** `MSG-MAS-021`.
+
+### `RN-MAS-019`: Validación de Partidas por Contrato Marco y Cálculo Económico por Baremo
+* **Descripción:** Al exportar y procesar la plantilla de partidas (`partidas.xlsx`) para la estación móvil de Más Despliegue:
+  1. El kit de partidas descargable (`1) Exportar Partidas`) se genera dinámicamente filtrando las partidas de Mano de Obra autorizadas para la combinación de `Contrato Marco` y `Contrata (EECC)` asignada a la obra.
+  2. Al procesar el archivo (`2) Procesar Partidas`), el sistema valida que las partidas cargadas pertenezcan estrictamente al catálogo contratado vigente y que la columna `CANTIDAD INGRESADA` contenga valores numéricos mayores a cero para las partidas a cotizar.
+  3. El cálculo económico de cada partida se determina mediante la fórmula:
+     $$\text{Total Fila} = \text{Costo} \times \text{Baremo} \times \text{Cantidad Ingresada}$$
+  4. El importe total de cotización de la PO es la sumatoria de todos los subtotales de fila calculados:
+     $$\text{Total Cotización} = \sum_{i=1}^{n} \text{Total Fila}_i$$
+* **Tipo:** Validación de Entrada / Integridad Financiera.
+* **Comportamiento en Fallo:** Si se detectan partidas ajenas al contrato o cantidades no válidas, el sistema resalta los errores y bloquea el guardado de la PO.
+* **Mensaje Asociado:** `MSG-MAS-022`.
+
+### `RN-MAS-020`: Transición de Estado Condicional de Itemplan Bolsa al Registrar Cotización de Itemplan Hijo
+* **Descripción:** Cuando una obra hija (`Itemplan Hijo`) vinculada a un contenedor presupuestario de tipo `Itemplan Bolsa` (modalidad OC Bolsa / Itemplan Madre) registra y crea exitosamente su cotización de PO de Mano de Obra:
+  1. El sistema evalúa el estado operativo del `Itemplan Bolsa` asociado.
+  2. Si el `Itemplan Bolsa` se encuentra en estado `REGISTRADO`, transiciona automáticamente al estado `EN APROBACIÓN`.
+  3. **Disparo Único (One-off Execution):** Esta transición de estado del Itemplan Bolsa ocurre **una sola vez**. Dado que un Itemplan Bolsa puede agrupar $N$ ítems hijos, basta con que el **primer hijo** registre su cotización para promover el Itemplan Bolsa a `EN APROBACIÓN`. Los registros de cotización de los hijos posteriores mantendrán al Itemplan Bolsa en su estado actual sin reinicializar el flujo ni disparar transiciones redundantes.
+* **Tipo:** Orquestación de Estados / Relación Jerárquica Madre-Hijo.
+* **Comportamiento:** Actualiza el estado del contenedor macro de bolsa a `EN APROBACIÓN` con trazabilidad de auditoría.
+* **Mensaje Asociado:** `MSG-MAS-023`.
+
+
+

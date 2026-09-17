@@ -107,7 +107,30 @@ priority: High
 
 ---
 
-## 7. Referencias Documentales y Trazabilidad
+## 7. Criterios de Aceptación Funcionales (Escenarios BDD / Gherkin)
+
+```gherkin
+# language: es
+@dominio_usuarios @administracion_usuarios
+Característica: Alta y Edición de Datos Generales, DNI y Carga de Firma Digital
+
+  @smoke @happy_path
+  Escenario: Registro exitoso de datos de usuario y firma manuscrita digital
+    Dado que un administrador ingresa los datos personales del nuevo usuario
+    Cuando adjunta el archivo PNG de firma manuscrita de 1 MB
+    Y guarda el formulario de usuario
+    Entonces el sistema valida la unicidad del DNI y persiste los datos emitiendo MSG-SUC-003
+
+  @validation @negative
+  Escenario: Rechazo de registro por DNI duplicado o inválido
+    Dado que el administrador ingresa un DNI de 7 dígitos o perteneciente a otro usuario activo
+    Cuando intenta guardar el registro de usuario
+    Entonces el sistema bloquea la transacción emitiendo la alerta MSG-ERR-005 o MSG-ERR-006
+```
+
+---
+
+## 8. Referencias Documentales y Trazabilidad
 
 - **Matriz de Operaciones:** Fila 162 (`HL-134` / `HU-USR-003`)
 - **Jira / Requerimiento:** `REQ-IAM-003 / HU-USR-003`

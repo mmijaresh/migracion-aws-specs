@@ -61,6 +61,24 @@
 
 ---
 
-## 9. Gobernanza
+## 9. Matriz de Estados de Firma (`idEstadoFirma`) y Trazabilidad (Certificación / OPEX)
+
+* **Ámbito de Aplicación:** Homogéneo para **Red Fija (`obra2.0` / `gics_sisego_db`)** y **MAS Despliegue (`obra2.1` / `transporte_db`)**.
+* **Tabla de Referencia:** `estado_firma` y `log_solicitud_firma`.
+
+| ID (`idEstadoFirma`) | Nombre de Estado (`estadoFirmaDesc`) | Rol / Responsable Acción | Descripción Operativa |
+| :-: | :--- | :--- | :--- |
+| **1** | `PENDIENTE EECC` | Empresa Colaboradora (EECC) | Solicitud generada a la espera de la firma inicial del contratista / EECC. |
+| **2** | `ATENDIDO EECC` | Jefe / Representante EECC | La EECC ha firmado y validado la solicitud. Habilita la revisión del supervisor. |
+| **3** | `ATENDIDO SUPERVISOR` | Supervisor TDP / Integratel | Supervisor otorga su firma de conformidad técnica tras la inspección de evidencias. |
+| **4** | `ATENDIDO JEFE OBRA` | Jefe de Obra / Jefe TDP | El Jefe de Obra / Zonal valida el presupuesto y firma la aprobación táctica. |
+| **5** | `ATENDIDO GERENTE` | Gerente de Área | Firma final y aprobación gerencial completa. |
+| **6** | `RECHAZADO` | Cualquiera de los Niveles | La solicitud fue rechazada u observada en alguno de los niveles del flujo. |
+
+* **Reglas de Negocio:** Gobernadas por `RN-GLO-007` y `RN-GLO-005`.
+
+---
+
+## 10. Gobernanza
 * Cambios a los términos compartidos requieren acuerdo entre los Product Owners de `fija`, `mas_despliegue`, `pangeaco` y `sites_inventory`.
 

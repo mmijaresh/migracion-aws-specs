@@ -106,7 +106,30 @@ priority: High
 
 ---
 
-## 7. Referencias Documentales y Trazabilidad
+## 7. Criterios de Aceptación Funcionales (Escenarios BDD / Gherkin)
+
+```gherkin
+# language: es
+@dominio_usuarios @administracion_usuarios
+Característica: Configuración de Dominio Fija, Scopes JWT, Permisos RBAC y Roles de Firma
+
+  @smoke @happy_path
+  Escenario: Asignación exitosa de perfiles y roles de firma en dominio Fija
+    Dado que el administrador configura los permisos de Fija para un usuario
+    Cuando asigna los perfiles de "GESTOR DE OBRA" y rol de firma "SUPERVISOR TDP"
+    Y guarda los cambios
+    Entonces el sistema inyecta los Scopes JWT correspondientes y confirma con MSG-SUC-004
+
+  @validation @negative
+  Escenario: Rechazo de rol de firma sin asignación de subproyectos
+    Dado que el administrador asigna un rol de firma obligatorio
+    Cuando omite vincular al menos un subproyecto elegible
+    Entonces el sistema bloquea el guardado emitiendo la alerta MSG-ERR-010
+```
+
+---
+
+## 8. Referencias Documentales y Trazabilidad
 
 - **Matriz de Operaciones:** Fila 163 (`HL-134` / `HU-USR-004`)
 - **Jira / Requerimiento:** `REQ-IAM-004 / HU-USR-004`

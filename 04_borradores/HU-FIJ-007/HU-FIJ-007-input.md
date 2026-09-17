@@ -111,7 +111,30 @@ priority: High
 
 ---
 
-## 7. Referencias Documentales y Trazabilidad
+## 7. Criterios de Aceptación Funcionales (Escenarios BDD / Gherkin)
+
+```gherkin
+# language: es
+@dominio_fija @mantenimiento_proyectos_fija
+Característica: Maestro de Proyectos Red Fija, Edición de Parámetros y Matriz de Gerencias
+
+  @smoke @happy_path
+  Escenario: Edición exitosa del nombre y parámetros macro de un Proyecto Fija
+    Dado que el usuario accede al Maestro de Proyectos Fija
+    Cuando edita la descripción del proyecto "Planta Externa 2026"
+    Y selecciona las gerencias operativas elegibles
+    Entonces el sistema valida la unicidad del nombre y persiste los cambios con MSG-FIJ-031
+
+  @validation @negative
+  Escenario: Rechazo de creación de proyecto con nombre duplicado
+    Dado un proyecto registrado con el nombre "PROYECTO MAYORISTA"
+    Cuando el usuario intenta crear un nuevo proyecto con el mismo nombre
+    Entonces el sistema bloquea la acción emitiendo el mensaje MSG-FIJ-030
+```
+
+---
+
+## 8. Referencias Documentales y Trazabilidad
 
 - **Matriz de Operaciones:** Fila 156 (`HU-FIJ-007`)
 - **Jira / Requerimiento:** `REQ-FIJ-007 / HU-FIJ-007`
