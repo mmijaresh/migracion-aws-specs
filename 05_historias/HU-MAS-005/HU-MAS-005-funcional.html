@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-005 (Funcional): Motor de Banderas Móvil</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>body{font-family:'Inter',sans-serif}code,pre{font-family:'JetBrains Mono',monospace}.gkw{color:#7c3aed;font-weight:700}.dv{position:relative;width:100%;min-height:480px;height:560px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:1rem;overflow:hidden;cursor:grab;user-select:none}.dv:active{cursor:grabbing}.dc{position:absolute;top:0;left:0;width:100%;height:100%;transform-origin:center;display:flex;align-items:center;justify-content:center;padding:1rem}.dc svg{max-width:95%!important;max-height:95%!important}.zt{position:absolute;top:12px;right:12px;z-index:30;display:flex;gap:5px;background:rgba(255,255,255,.95);padding:5px;border-radius:8px;border:1px solid #cbd5e1}.zb{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-weight:700;background:white;border:1px solid #e2e8f0;border-radius:6px;color:#334155;cursor:pointer}.zb:hover{background:#f1f5f9}@media print{.no-print{display:none!important}.dv{height:auto!important;overflow:visible!important}}</style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+  <div class="max-w-6xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Funcional</span>
+      <h1 class="text-base font-bold text-slate-900">HU-MAS-005: Motor de Banderas Móvil</h1>
+    </div>
+    <div class="flex gap-2">
+      <a href="HU-MAS-005-tecnica.html" class="px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition">⚡ Ver Técnica</a>
+      <button onclick="window.print()" class="px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition">Imprimir</button>
+    </div>
+  </div>
+</header>
+<div class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Matriz de Opciones Operativas (Motor de 4 Banderas)</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="p-4 rounded-xl border border-blue-200 bg-blue-50">
+        <div class="flex items-center mb-2"><span class="w-10 h-6 bg-blue-500 rounded-full inline-block mr-2 relative"><span class="w-5 h-5 bg-white rounded-full absolute top-0.5 right-0.5"></span></span><span class="font-bold text-blue-800 text-sm">CÓDIGO SITIO</span></div>
+        <p class="text-xs text-blue-700"><strong>Activado:</strong> Exige validación HTTP de Código Sitio contra Site Inventory en cada alta de obra. Bloquea si no existe.</p>
+        <p class="text-xs text-blue-600 mt-1"><strong>RN-MAS-012</strong></p>
+      </div>
+      <div class="p-4 rounded-xl border border-amber-200 bg-amber-50">
+        <div class="flex items-center mb-2"><span class="w-10 h-6 bg-amber-500 rounded-full inline-block mr-2 relative"><span class="w-5 h-5 bg-white rounded-full absolute top-0.5 right-0.5"></span></span><span class="font-bold text-amber-800 text-sm">TIPO DE PRESUPUESTO</span></div>
+        <p class="text-xs text-amber-700"><strong>Marcado:</strong> Imputación contable OPEX (8 campos operativos).<br><strong>Desmarcado:</strong> Inversión CAPEX (PEP 1 y PEP 2).</p>
+        <p class="text-xs text-amber-600 mt-1"><strong>RN-MAS-010</strong></p>
+      </div>
+      <div class="p-4 rounded-xl border border-green-200 bg-green-50">
+        <div class="flex items-center mb-2"><span class="w-10 h-6 bg-green-500 rounded-full inline-block mr-2 relative"><span class="w-5 h-5 bg-white rounded-full absolute top-0.5 right-0.5"></span></span><span class="font-bold text-green-800 text-sm">SISEGO</span></div>
+        <p class="text-xs text-green-700"><strong>Activado:</strong> Cotización tramitada bajo modalidad interna SISEGO.<br><strong>Desactivado:</strong> Cotización estándar de contrata EECC.</p>
+      </div>
+      <div class="p-4 rounded-xl border border-violet-200 bg-violet-50">
+        <div class="flex items-center mb-2"><span class="w-10 h-6 bg-violet-500 rounded-full inline-block mr-2 relative"><span class="w-5 h-5 bg-white rounded-full absolute top-0.5 right-0.5"></span></span><span class="font-bold text-violet-800 text-sm">OC BOLSA</span></div>
+        <p class="text-xs text-violet-700"><strong>Activado:</strong> Subproyecto opera como contenedor bolsa: un Itemplan bolsa agrupa N ítems hijos desde un único presupuesto.</p>
+        <p class="text-xs text-violet-600 mt-1"><strong>RN-MAS-013</strong></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-2">Flujo Operativo del Motor de Banderas</h2>
+    <div class="dv" id="vp"><div class="zt"><button class="zb" onclick="zi()">+</button><button class="zb" onclick="zo()">-</button><button class="zb" onclick="rz()">⟲</button></div>
+      <div class="dc" id="dc"><div class="mermaid">
+flowchart TD
+    Start(["🟢 Admin accede a Tab 1 Banderas Operativas"]) --> Toggles["Activa/desactiva los 4 interruptores según necesidad operativa"]
+    Toggles --> CS{"¿Código Sitio activo?"}
+    CS -- "Sí" --> SiteVal["Al registrar obras: valida sitio contra Site Inventory (RN-MAS-012)"]
+    CS -- "No" --> NoSiteVal["Sin validación de sitio"]
+    Toggles --> TP{"¿Tipo Presupuesto activo?"}
+    TP -- "Marcado" --> OpexFlow["Imputación OPEX (8 campos)"]
+    TP -- "Desmarcado" --> CapexFlow["Inversión CAPEX (PEP 1 y PEP 2)"]
+    Toggles --> SIS{"¿SISEGO activo?"}
+    SIS -- "Sí" --> SisegoMod["Cotización modalidad SISEGO"]
+    SIS -- "No" --> StdMod["Cotización estándar contrata"]
+    Toggles --> OC{"¿OC Bolsa activo?"}
+    OC -- "Sí" --> BolsaMode["Subproyecto = Contenedor bolsa con N hijos (RN-MAS-013)"]
+    OC -- "No" --> IndMode["Obra individual estándar"]
+    SiteVal --> Persist["Guarda banderas operativas"]
+    NoSiteVal --> Persist
+    OpexFlow --> Persist
+    CapexFlow --> Persist
+    SisegoMod --> Persist
+    StdMod --> Persist
+    BolsaMode --> Persist
+    IndMode --> Persist
+    Persist --> End(["🔴 Banderas persistidas y propagadas al flujo de obras"])
+      </div></div>
+    </div>
+  </div>
+
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Criterios BDD</h2>
+    <div class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs font-mono space-y-3">
+      <div><span class="text-purple-400">@HU-MAS-005 @integration @negative</span><br><span class="gkw">Escenario:</span> Bloqueo por código de sitio inexistente<br>&nbsp;&nbsp;<span class="gkw">Dado</span> que el subproyecto tiene activa la opción "Código Sitio"<br>&nbsp;&nbsp;<span class="gkw">Cuando</span> se registra una obra con un código que no existe en Site Inventory<br>&nbsp;&nbsp;<span class="gkw">Entonces</span> el sistema bloquea el registro con MSG-MAS-012</div>
+    </div>
+  </div>
+
+</div>
+<script>
+  mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'loose'});
+  let s=1,tx=0,ty=0;
+  function ut(){document.getElementById('dc').style.transform=`translate(${tx}px,${ty}px) scale(${s})`;}
+  function zi(){s=Math.min(s+.15,2.5);ut();}function zo(){s=Math.max(s-.15,.4);ut();}function rz(){s=1;tx=0;ty=0;ut();}
+  let dr=false,sx,sy;
+  document.getElementById('vp').addEventListener('mousedown',e=>{if(e.target.closest('.zt'))return;dr=true;sx=e.clientX-tx;sy=e.clientY-ty;});
+  window.addEventListener('mousemove',e=>{if(!dr)return;tx=e.clientX-sx;ty=e.clientY-sy;ut();});
+  window.addEventListener('mouseup',()=>{dr=false;});
+</script>
+</body></html>

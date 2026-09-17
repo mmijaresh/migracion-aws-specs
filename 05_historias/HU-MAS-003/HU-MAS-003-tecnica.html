@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-003 (Técnica): Soft Delete, Reactivación y Auditoría Delta</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>body{font-family:'Inter',sans-serif}code,pre{font-family:'JetBrains Mono',monospace}.dv{position:relative;width:100%;min-height:460px;height:560px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:1rem;overflow:hidden;cursor:grab;user-select:none}.dv:active{cursor:grabbing}.dc{position:absolute;top:0;left:0;width:100%;height:100%;transform-origin:center;display:flex;align-items:center;justify-content:center;padding:1rem}.dc svg{max-width:95%!important;max-height:95%!important}.zt{position:absolute;top:12px;right:12px;z-index:30;display:flex;gap:5px;background:rgba(255,255,255,.95);padding:5px;border-radius:8px;border:1px solid #cbd5e1}.zb{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-weight:700;background:white;border:1px solid #e2e8f0;border-radius:6px;color:#334155;cursor:pointer}.zb:hover{background:#f1f5f9}@media print{.no-print{display:none!important}.dv{height:auto!important;overflow:visible!important}}</style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+  <div class="max-w-6xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Técnica (SDD)</span>
+      <h1 class="text-base font-bold text-slate-900">HU-MAS-003: Soft Delete, Reactivación y Auditoría Delta</h1>
+    </div>
+    <div class="flex gap-2">
+      <a href="HU-MAS-003-funcional.html" class="px-3 py-1.5 border border-indigo-300 text-xs font-medium rounded-lg text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition">📋 Ver Funcional</a>
+      <button onclick="window.print()" class="px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition">Imprimir</button>
+    </div>
+  </div>
+</header>
+<div class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Contrato OpenAPI REST</h2>
+    <div class="bg-slate-900 text-slate-200 font-mono text-xs p-4 rounded-xl overflow-x-auto">
+      <pre>PATCH /api/v1/mas/subproyectos/movil/{id}/inactivar
+→ 200 OK: { "estado": "INACTIVO" }
+→ 409 Conflict: ya está inactivo
+
+PATCH /api/v1/mas/subproyectos/movil/{id}/reactivar
+→ 200 OK: { "estado": "ACTIVO" }
+→ 409 Conflict: ya está activo
+
+GET /api/v1/mas/subproyectos/movil/{id}/log?page=0&size=20
+→ 200 OK: Page&lt;AuditoriaSubproyectoDTO&gt;</pre>
+    </div>
+  </div>
+
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">DDL PostgreSQL — Auditoría Delta</h2>
+    <div class="bg-slate-900 text-slate-200 font-mono text-xs p-4 rounded-xl overflow-x-auto">
+      <pre>CREATE TABLE auditoria_subproyectos_movil (
+    id BIGSERIAL PRIMARY KEY,
+    subproyecto_id BIGINT NOT NULL REFERENCES subproyectos_movil(id),
+    fecha_hora TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    usuario_responsable VARCHAR(80) NOT NULL,
+    accion VARCHAR(30) NOT NULL
+        CHECK (accion IN ('CREACION','EDICION','INACTIVACION','REACTIVACION')),
+    campo_modificado VARCHAR(100),
+    valor_anterior TEXT,
+    valor_nuevo TEXT
+);
+CREATE INDEX idx_audit_subproy_fecha ON auditoria_subproyectos_movil(fecha_hora DESC);</pre>
+    </div>
+  </div>
+
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-2">Diagrama de Secuencia E2E</h2>
+    <div class="dv" id="vp"><div class="zt"><button class="zb" onclick="zi()">+</button><button class="zb" onclick="zo()">-</button><button class="zb" onclick="rz()">⟲</button></div>
+      <div class="dc" id="dc"><div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Admin as Admin Despliegue
+    participant UI as Angular SPA
+    participant GW as API Gateway
+    participant MS as ms-subproyectos-mas
+    participant DB as PostgreSQL Aurora
+
+    Admin->>UI: Presiona Inactivar en subproyecto ACTIVO
+    UI-->>Admin: Modal confirmación MSG-MAS-CNF-003
+    Admin->>UI: Confirma
+    UI->>GW: PATCH /inactivar
+    GW->>MS: Validar token y scope write
+    MS->>DB: UPDATE estado = INACTIVO
+    MS->>DB: INSERT auditoria delta INACTIVACION
+    DB-->>MS: Transacción OK
+    MS-->>UI: 200 OK estado INACTIVO
+    UI-->>Admin: MSG-MAS-SUC-003 y deshabilita Editar
+
+    Admin->>UI: Presiona Ver Log
+    UI->>GW: GET /log?page=0
+    MS->>DB: SELECT auditoria ORDER BY fecha DESC
+    DB-->>MS: Page AuditoriaSubproyectoDTO
+    MS-->>UI: 200 OK
+    UI-->>Admin: Modal con tabla de cambios delta
+      </div></div>
+    </div>
+  </div>
+
+</div>
+<script>
+  mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'loose'});
+  let s=1,tx=0,ty=0;
+  function ut(){document.getElementById('dc').style.transform=`translate(${tx}px,${ty}px) scale(${s})`;}
+  function zi(){s=Math.min(s+.15,2.5);ut();}function zo(){s=Math.max(s-.15,.4);ut();}function rz(){s=1;tx=0;ty=0;ut();}
+  let dr=false,sx,sy;
+  document.getElementById('vp').addEventListener('mousedown',e=>{if(e.target.closest('.zt'))return;dr=true;sx=e.clientX-tx;sy=e.clientY-ty;});
+  window.addEventListener('mousemove',e=>{if(!dr)return;tx=e.clientX-sx;ty=e.clientY-sy;ut();});
+  window.addEventListener('mouseup',()=>{dr=false;});
+</script>
+</body></html>

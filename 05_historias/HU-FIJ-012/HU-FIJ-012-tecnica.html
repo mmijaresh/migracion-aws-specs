@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-012 (Técnica): Georreferenciación WGS84 y Detección de Central</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>body{font-family:'Inter',sans-serif}code,pre{font-family:'JetBrains Mono',monospace}.dv{position:relative;width:100%;min-height:460px;height:560px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:1rem;overflow:hidden;cursor:grab;user-select:none}.dv:active{cursor:grabbing}.dc{position:absolute;top:0;left:0;width:100%;height:100%;transform-origin:center;display:flex;align-items:center;justify-content:center;padding:1rem}.dc svg{max-width:95%!important;max-height:95%!important}.zt{position:absolute;top:12px;right:12px;z-index:30;display:flex;gap:5px;background:rgba(255,255,255,.95);padding:5px;border-radius:8px;border:1px solid #cbd5e1}.zb{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-weight:700;background:white;border:1px solid #e2e8f0;border-radius:6px;color:#334155;cursor:pointer}.zb:hover{background:#f1f5f9}@media print{.no-print{display:none!important}.dv{height:auto!important;overflow:visible!important}}</style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+  <div class="max-w-6xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Técnica · Fija</span>
+      <h1 class="text-base font-bold text-slate-900">HU-FIJ-012: Georreferenciación WGS84 y PostGIS</h1>
+    </div>
+    <div class="flex gap-2">
+      <a href="HU-FIJ-012-funcional.html" class="px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition">📋 Ver Funcional</a>
+      <button onclick="window.print()" class="px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition">Imprimir</button>
+    </div>
+  </div>
+</header>
+<div class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm"><span class="text-slate-400 font-semibold block uppercase">Microservicio</span><span class="text-sm font-bold font-mono text-slate-800">ms-obras-fija</span></div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm"><span class="text-slate-400 font-semibold block uppercase">Motor Espacial</span><span class="text-sm font-bold text-indigo-600">PostgreSQL PostGIS</span></div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm"><span class="text-slate-400 font-semibold block uppercase">Algoritmo</span><span class="text-sm font-bold text-slate-800">ST_Distance KNN Nearest</span></div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm"><span class="text-slate-400 font-semibold block uppercase">Restricción</span><span class="text-sm font-bold text-rose-600">RN-FIJ-035 (Bounding Box)</span></div>
+  </div>
+
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Contratos OpenAPI</h2>
+    <div class="space-y-3 text-xs font-mono">
+      <div class="p-3 bg-slate-900 text-slate-200 rounded-xl">
+        <div class="text-blue-400 font-bold">GET /api/v1/fija/centrales/mas-cercana?lat={lat}&lng={lng}</div>
+        <p class="text-slate-400 my-1 font-sans">Busca la central telefónica más cercana utilizando operadores KNN de PostGIS.</p>
+        <div class="text-emerald-400">→ 200 OK: CentralCercanaDTO { idCentral, nombre, idZonal, idEmpresaColaboradora }</div>
+      </div>
+      <div class="p-3 bg-slate-900 text-slate-200 rounded-xl">
+        <div class="text-amber-400 font-bold">POST /api/v1/fija/geolocalizacion/validar-coordenadas</div>
+        <p class="text-slate-400 my-1 font-sans">Valida geocercado del punto contra los límites de Perú.</p>
+        <div class="text-emerald-400">→ 200 OK: { valido: true }</div>
+        <div class="text-rose-400">→ 422 Unprocessable Entity: MSG-FIJ-035</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-2">Diagrama de Secuencia E2E</h2>
+    <div class="dv" id="vp"><div class="zt"><button class="zb" onclick="zi()">+</button><button class="zb" onclick="zo()">-</button><button class="zb" onclick="rz()">⟲</button></div>
+      <div class="dc" id="dc"><div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Gestor as Gestor Integratel
+    participant UI as Angular SPA (Leaflet)
+    participant GW as API Gateway
+    participant MS as ms-obras-fija
+    participant DB as PostgreSQL Aurora (PostGIS)
+
+    Gestor->>UI: Suelta pin en mapa interactivo
+    UI->>UI: Validar Bounding Box WGS84 localmente (RN-FIJ-035)
+    UI->>GW: GET /api/v1/fija/centrales/mas-cercana?lat=-12.04&lng=-77.04
+    GW->>MS: Validar token JWT Bearer
+    MS->>DB: Consulta PostGIS ST_Distance ordenado por proximidad
+    DB-->>MS: Central más cercana + Zonal + EECC
+    MS-->>UI: 200 OK CentralCercanaDTO
+    UI-->>Gestor: Pre-selecciona Central y actualiza cascada territorial
+      </div></div>
+    </div>
+  </div>
+
+</div>
+<script>
+  mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'loose'});
+  let s=1,tx=0,ty=0;
+  function ut(){document.getElementById('dc').style.transform=`translate(${tx}px,${ty}px) scale(${s})`;}
+  function zi(){s=Math.min(s+.15,2.5);ut();}function zo(){s=Math.max(s-.15,.4);ut();}function rz(){s=1;tx=0;ty=0;ut();}
+  let dr=false,sx,sy;
+  document.getElementById('vp').addEventListener('mousedown',e=>{if(e.target.closest('.zt'))return;dr=true;sx=e.clientX-tx;sy=e.clientY-ty;});
+  window.addEventListener('mousemove',e=>{if(!dr)return;tx=e.clientX-sx;ty=e.clientY-sy;ut();});
+  window.addEventListener('mouseup',()=>{dr=false;});
+</script>
+</body></html>

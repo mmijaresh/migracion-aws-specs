@@ -26,6 +26,36 @@
 * **Tipo:** Validación documental.
 * **Mensaje:** `MSG-ERR-012`.
 
+### `RN-SIT-004`: Inoperatividad Automática por Reubicación
+* **Descripción:** Al activar el switch o casuística de reubicación, la operatividad global del sitio cambia automáticamente a `INOPERATIVO` en la pantalla y en el registro resultante.
+* **Tipo:** Transición UI / Consistencia Operativa.
+* **Mensaje:** `MSG-SIT-010`.
+
+### `RN-SIT-005`: Permisos de Acceso, Segregación y Confidencialidad por Empresa
+* **Descripción:** El usuario debe contar con rol activo y permisos de lectura sobre el inventario (`Sites Inventory`). Los contratistas y usuarios externos solo pueden consultar sitios correspondientes a su empresa titular o contrata asignada.
+* **Tipo:** Seguridad / Control de Acceso RBAC.
+* **Mensaje:** `MSG-ERR-001`.
+
+### `RN-SIT-006`: Delimitación Estricta de Alcance Transaccional
+* **Descripción:** El flujo de creación de solicitudes de baja finaliza formalmente en la confirmación del modal y persistencia en base de datos. La gestión de servicios de terceros queda expresamente fuera de alcance del formulario.
+* **Tipo:** Alcance Funcional / Delimitación.
+* **Mensaje:** `MSG-CNF-010`.
+
+### `RN-SIT-007`: Cierre y Transición de Estados de Requerimiento
+* **Descripción:** Las solicitudes registradas inician en estado `PENDIENTE_COMITE` o `PENDIENTE_EVALUACION` y solo transicionan tras el veredicto colegiado correspondiente.
+* **Tipo:** Máquina de Estados / Transición.
+* **Mensaje:** `MSG-SUC-010`.
+
+### `RN-SIT-008`: Notificación Asíncrona y Publicación de Eventos CloudEvents
+* **Descripción:** Toda creación o cambio de estado en solicitudes de baja de sitio debe publicar un evento de dominio CloudEvents v1.0 en el tópico Kafka de Sitios para sincronización con los sistemas periféricos.
+* **Tipo:** Integración / FastData.
+* **Mensaje:** `MSG-SUC-010`.
+
+### `RN-SIT-009`: Validación de Existencia de Código Único en Consulta
+* **Descripción:** Si el parámetro de Código Único ingresado o recibido en la URL no existe en el inventario activo o se encuentra dado de baja definitiva sin ficha disponible, el sistema debe bloquear la carga y emitir la alerta correspondiente.
+* **Tipo:** Bloqueante de Consulta / Integridad.
+* **Mensaje:** `MSG-SIT-ERR-004`.
+
 ---
 
 ## 2. Reglas del Flujo de Desmontaje (Baja sin Reubicación - NR)
@@ -117,3 +147,18 @@
   - Rechazo en Fases 1 a 6 (Búsqueda, Proyecto, Administrativa, Entrega de Obra) $\longrightarrow$ `Trunco en B&S`.
   - Rechazo en Fases 7 u 8 (Energía AC/DC, Acta de Aceptación, Carta de Inicio) $\longrightarrow$ `Trunco Implementación`.
 * **Tipo:** Transición de Excepción / Ciclo de Vida.
+
+---
+
+## 5. Reglas de Consulta y Ficha Técnica de Sitios
+
+### `RN-SIT-024`: Navegación Reactiva y Persistencia de Contexto por Pestañas
+* **Descripción:** La alternancia entre las pestañas de la ficha técnica de un sitio (Información Básica, Torre, Propietario, Actividades) debe realizarse sin recargar la página completa (SPA/Microfrontend), manteniendo en memoria el contexto del sitio consultado y preservando el estado de navegación.
+* **Tipo:** Comportamiento UI / Estado Reactivo.
+* **Mensaje:** `MSG-SIT-INF-004`.
+
+### `RN-SIT-025`: Auditoría de Acceso y Consulta de Ficha Técnica
+* **Descripción:** Todo acceso y visualización de la ficha técnica detallada de un sitio debe registrarse en los logs de auditoría interna de la plataforma (usuario, timestamp UTC, IP origen, código único consultado y pestañas visualizadas), asegurando trazabilidad y cumplimiento de seguridad.
+* **Tipo:** Auditoría / Trazabilidad de Seguridad.
+* **Mensaje:** `MSG-SIT-INF-001`.
+
