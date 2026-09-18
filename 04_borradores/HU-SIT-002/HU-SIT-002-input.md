@@ -58,9 +58,9 @@ priority: Medium
   4. Despliega el menú contextual de acciones por fila (icono kebab / tres puntos verticales `⋮`).
   5. Selecciona la opción **"Ver Detalle"**, la cual ejecuta la redirección hacia la ficha técnica en la ruta `/uniquecodes/{codigo_unico}` (ej: `/uniquecodes/TU00112`).
 
-- **Paso posterior en la operación (⚠️ FALTA AGREGAR / POR DEFINIR):**  
-  - Tras auditar los bloques de información básica, características de la torre, datos de infraestructura/propietario y bitácora de actividades, el operador puede retornar a la grilla general mediante la barra de navegación/breadcrumb, o bien continuar hacia otros módulos de Sites Inventory (ej: Búsqueda y Saneamiento, Mantenimiento, Cell Inventory, Descomisión / Baja de Sitios o vinculación a una obra en Gestión de Obras).  
-  - ⚠️ *El funcional debe definir si la ficha contará con accesos directos ("deep linking") para iniciar trámites derivados sobre el sitio consultado (ej: botón "Solicitar Mantenimiento" o "Iniciar Baja") o si se mantendrá como visor puro de consulta.*
+- **Paso posterior en la operación (✅ Entregado):**  
+  - Tras auditar los bloques de información básica, características de la torre, datos de propietario y bitácora de actividades, el operador puede retornar a la grilla general mediante la barra de navegación/breadcrumb.  
+  - ✅ Solo es visual como visor de consulta: la ficha técnica no cuenta con accesos directos ("deep linking") para iniciar trámites derivados sobre el sitio consultado (ej: no cuenta con botón "Solicitar Mantenimiento" ni "Iniciar Baja").
 
 - **Premisa de Estado Operativo y Modo de Visualización (✅ Entregado):**  
   - El sitio debe encontrarse previamente registrado en el inventario con un Código Único válido (ej: `TU00112`).
@@ -87,7 +87,7 @@ priority: Medium
 La vista de detalle organiza la información en cuatro pestañas horizontales de navegación reactiva:
 1. **Tab 1 - Información Básica:** Activa por defecto al ingresar. Agrupa los datos generales, ubicación y estados del sitio organizados en agrupadores (fieldsets).
 2. **Tab 2 - Torre:** Datos estructurales del soporte de antenas.
-3. **Tab 3 - Propietario:** Atributos de infraestructura, titularidad de servicios y condiciones de predio.
+3. **Tab 3 - Propietario:** Estructurada en 6 subsecciones: Términos Contractuales, Infraestructura, Piso, Servidumbre de Paso, Suministro Eléctrico y Espacio Adicional.
 4. **Tab 4 - Actividades:** Bitácora cronológica de eventos, solicitudes de saneamiento y órdenes de trabajo asociadas.
 
 ---
@@ -96,49 +96,131 @@ La vista de detalle organiza la información en cuatro pestañas horizontales de
 
 #### A. Pestaña 'Información Básica' (Fieldsets de Datos Maestros)
 
-| Campo / Control | Tipo de Control | Modo | Valor de Referencia (TU00112) | ⚠️ Estado / Qué falta definir |
+| Campo / Control | Tipo de Control | Modo | Valor de Referencia (TU00112) | Estado / Definición |
 | :--- | :--- | :---: | :--- | :--- |
-| **Código Único** | Texto / Badge identificador | Solo lectura | `TU00112` | ✅ Confirmado en grabación. |
-| **Nombre Estación** | Campo de texto | Solo lectura | `OCONA_REEM` | ✅ Confirmado en grabación. |
 | **Estado Global** | Badge semántico | Solo lectura | `ACTIVO` | ✅ Confirmado en grabación. |
 | **Operatividad Global** | Badge semántico | Solo lectura | `OPERATIVO` | ✅ Confirmado en grabación. |
-| **Tipo de Estación** | Campo de texto | Solo lectura | `EBC` | ✅ Confirmado en grabación. |
-| **Estado Req. Alta** | Badge semántico | Solo lectura | `finalizado-implementacion` | ⚠️ *Definir catálogo exhaustivo de estados del requerimiento de alta.* |
+| **Tráfico Móvil** | Indicador visual de color (verde/rojo) | Solo lectura | `Verde` (Tráfico Activo) | ✅ Confirmado en sesión técnica. |
+| **Reubicación** | Toggle / Switch (deshabilitado) | Solo lectura | `No` (Inactivo) | ✅ Confirmado en sesión técnica. |
+| **Código único / Código único (Anterior)** | Campo de texto | Solo lectura | `TU00112` / `-` | ✅ Confirmado en grabación. |
+| **Nombre de Estación** | Campo de texto | Solo lectura | `OCONA_REEM` | ✅ Confirmado en grabación. |
+| **Tipo de estacion** | Campo de texto | Solo lectura | `EBC` | ✅ Confirmado en grabación. |
+| **Fecha de Baja de Sitio** | Campo de fecha | Solo lectura | `-` (No aplica) | ✅ Confirmado en sesión técnica. |
+| **Tipo Servicio** | Campo de texto | Solo lectura | `Móvil` | ✅ Confirmado en sesión técnica. |
+| **Propietario Servicio** | Campo de texto | Solo lectura | `TDP` | ✅ Confirmado en sesión técnica. |
+| **Codigo del MTC** | Campo de texto | Solo lectura | `MTC-00112` | ✅ Confirmado en sesión técnica. |
+| **Medio TX** | Campo de texto | Solo lectura | `Microondas` | ✅ Confirmado en sesión técnica. |
+| **Vendor Equipo** | Campo de texto | Solo lectura | `HUAWEI` | ✅ Confirmado en sesión técnica. |
+| **Estado de Requerimiento de Alta** | Badge semántico | Solo lectura | `Finalizado Implementacion` | ✅ Catálogo definido: `Por asignar`, `Asignado`, `En Proceso B&S`, `Finalizado B&S`, `En Proceso de Implementacion`, `Finalizado Implementacion`, `Trunco en B&S`, `Trunco en Implementacion`. |
+| **Ultima Fecha de Trafico registrado** | Campo de fecha | Solo lectura | `20/04/2021` | ✅ Confirmado en grabación. |
+| **Fecha Inicial de Puesta En servicio** | Campo de fecha | Solo lectura | `15/04/2021` | ✅ Confirmado en grabación. |
+| **Subtipo (EBC)** | Campo de texto | Solo lectura | `Estación Base Celular` | ✅ Confirmado en sesión técnica. |
+| **Fecha Trunco** | Campo de fecha | Solo lectura | `-` (No aplica) | ✅ Confirmado en sesión técnica. |
+| **Dirección** | Campo de texto | Solo lectura | `CALLE PRINCIPAL S/N - PREDIO EL CARMEN` | ✅ Confirmado en grabación. |
+| **Latitud** | Campo numérico decimal | Solo lectura | `-16.425120` | ✅ Confirmado en grabación. |
+| **Longitud** | Campo numérico decimal | Solo lectura | `-73.104580` | ✅ Confirmado en grabación. |
 | **Departamento** | Campo de texto | Solo lectura | `AREQUIPA` | ✅ Confirmado en grabación. |
 | **Provincia** | Campo de texto | Solo lectura | `CAMANA` | ✅ Confirmado en grabación. |
 | **Distrito** | Campo de texto | Solo lectura | `OCONA` | ✅ Confirmado en grabación. |
-| **Dirección / Predio** | Campo de texto | Solo lectura | `CALLE PRINCIPAL S/N - PREDIO EL CARMEN` | ✅ Confirmado en grabación. |
-| **Latitud** | Campo numérico decimal | Solo lectura | `-16.425120` | ✅ Confirmado en grabación. |
-| **Longitud** | Campo numérico decimal | Solo lectura | `-73.104580` | ✅ Confirmado en grabación. |
-| **Fecha P.E.S.** | Campo de fecha | Solo lectura | `15/04/2021` (o nulo) | ✅ Confirmado en grabación. |
-| **Fecha Tráfico** | Campo de fecha | Solo lectura | `20/04/2021` (o nulo) | ✅ Confirmado en grabación. |
-| **Renta** | Campo de texto | Solo lectura | `Predio Arrendado` | ⚠️ *Precisar si este campo se visualiza en este fieldset o en Tab Propietario.* |
-| **Disolución Contractual** | Campo de texto | Solo lectura | `No Aplica` (o motivo si disuelto) | ⚠️ *Confirmar visibilidad condicional según estado del contrato.* |
+| **Centro Poblado** | Campo de texto | Solo lectura | `OCONA` | ✅ Confirmado en sesión técnica. |
+| **Código Ubigeo** | Campo de texto | Solo lectura | `040201` | ✅ Confirmado en sesión técnica. |
+| **Tipo de zona** | Campo de texto | Solo lectura | `URBANA` | ✅ Confirmado en sesión técnica. |
+| **M.S.N.M** | Campo numérico entero | Solo lectura | `15` | ✅ Confirmado en sesión técnica. |
+| **Alrededor centro penitenciario?** | Toggle / Switch (deshabilitado) | Solo lectura | `No` (Inactivo) | ✅ Confirmado en sesión técnica. |
+| **Google Maps (Ver coordenadas)** | Enlace / Link externo | Solo lectura | `https://maps.google.com/?q=-16.425120,-73.104580` | ✅ Enlace externo de consulta geográfica. |
 
 ---
 
 #### B. Pestaña 'Torre' (Soporte Estructural)
 
-| Campo / Atributo | Tipo de Control | Modo | Valor de Referencia | ⚠️ Estado / Qué falta definir |
+| Campo / Control | Tipo de Control | Modo | Valor de Referencia | Estado / Definición |
 | :--- | :--- | :---: | :--- | :--- |
-| **Tipo de Torre** | Campo de texto | Solo lectura | `Autosoportada` (Monopolo, Mástil, etc.) | ✅ Confirmado en sesión técnica. |
-| **Altura de la Torre** | Numérico con unidad | Solo lectura | `30.00 m` | ✅ Confirmado en sesión técnica. |
-| **Titularidad / Propiedad** | Campo de texto | Solo lectura | `Propiedad Integratel` (o tercero) | ✅ Confirmado en sesión técnica. |
-| **Instalador de la Torre** | Campo de texto | Solo lectura | `CONTRATA_TORRES_SUR_SAC` | ✅ Confirmado en sesión técnica. |
-| **Torrero Responsable** | Campo de texto | Solo lectura | `TORRERO_OFICIAL_01` | ✅ Confirmado en sesión técnica. |
-| **Fecha Instalación Torre** | Campo de fecha | Solo lectura | `10/02/2021` | ⚠️ *Definir si es un campo obligatorio en el modelo histórico legacy.* |
+| **Ubicación de torre** | Campo de texto | Solo lectura | `Piso` | ✅ Confirmado en sesión técnica. |
+| **Clasificación de torre** | Campo de texto | Solo lectura | `Pesada` | ✅ Confirmado en sesión técnica. |
+| **Tipo de torre** | Campo de texto | Solo lectura | `Autosoportada` | ✅ Confirmado en sesión técnica. |
+| **Altura de torre (m)** | Campo numérico | Solo lectura | `30.00` | ✅ Confirmado en sesión técnica. |
+| **Altura de edificio (m)** | Campo numérico | Solo lectura | `0.00` | ✅ Confirmado en sesión técnica. |
+| **Tipo de Mimetizado** | Campo de texto | Solo lectura | `No Aplica` | ✅ Confirmado en sesión técnica. |
+| **Mimetizado** | Campo de texto | Solo lectura | `No` | ✅ Confirmado en sesión técnica. |
+
+> [!NOTE]
+> **Campos de torre retirados / no visualizados en la interfaz actual:**
+> Los siguientes campos estaban definidos en la matriz original, pero han sido eliminados o no se visualizan en la interfaz actual:
+> - `Titularidad / Propiedad`
+> - `Instalador de la Torre`
+> - `Torrero Responsable`
+> - `Fecha Instalación Torre`
 
 ---
 
-#### C. Pestaña 'Propietario' / Infraestructura
+#### C. Pestaña 'Propietario'
 
-| Campo / Atributo | Tipo de Control | Modo | Valor de Referencia | ⚠️ Estado / Qué falta definir |
+##### C.1 Pestaña 'Propietario' / Términos Contractuales
+
+| Campo / Control | Tipo de Control | Modo | Valor de Referencia | Estado / Definición |
 | :--- | :--- | :---: | :--- | :--- |
-| **Propietario del Servicio** | Campo de texto | Solo lectura | `TDP` | ✅ Confirmado en sesión técnica. |
-| **Propietario Infraestructura**| Campo de texto | Solo lectura | `INTEGRATEL` | ✅ Confirmado en sesión técnica. |
-| **Instalación Pública** | Indicador Booleano | Solo lectura | `No` (Predio Privado) | ✅ Confirmado en sesión técnica. |
-| **Equipamiento Complementario**| Bloque de atributos | Solo lectura | Por especificar | ⚠️ *[FALTA AGREGAR / POR DEFINIR]: El funcional debe precisar el catálogo de equipos técnicos (energía, climatización, generador).* |
-| **Datos de Saneamiento Legal** | Bloque de texto | Solo lectura | Por especificar | ⚠️ *[FALTA AGREGAR / POR DEFINIR]: Precisar si se muestran referencias a título predial, ficha registral SUNARP o contrato de arrendamiento.* |
+| **Instalación en Vía Pública** | Casilla de verificación (deshabilitada) | Solo lectura | `Desmarcado` (No) | ✅ Confirmado en sesión técnica. |
+| **Instalación Equipos por Torrero** | Casilla de verificación (deshabilitada) | Solo lectura | `Marcado` (Sí) | ✅ Confirmado en sesión técnica. |
+| **Tipo de Gerencia** | Campo de texto | Solo lectura | `Gerencia de Infraestructura` | ✅ Confirmado en sesión técnica. |
+
+##### C.2 Pestaña 'Propietario' / Infraestructura
+
+| Campo / Control | Tipo de Control | Modo | Valor de Referencia | Estado / Definición |
+| :--- | :--- | :---: | :--- | :--- |
+| **Indicativo Renta** | Campo de texto | Solo lectura | `Renta Mensual` | ✅ Confirmado en sesión técnica. |
+| **Razón Social de la Empresa** | Campo de texto | Solo lectura | `TELEFÓNICA DEL PERÚ S.A.A.` | ✅ Confirmado en sesión técnica. |
+| **Tipo de Adquisición** | Campo de texto | Solo lectura | `Arrendamiento` | ✅ Confirmado en sesión técnica. |
+| **Tipo plazo** | Campo de texto | Solo lectura | `Determinado` | ✅ Confirmado en sesión técnica. |
+| **Plazo del Contrato** | Campo de texto | Solo lectura | `10 años` | ✅ Confirmado en sesión técnica. |
+| **Límite de días** | Campo de texto | Solo lectura | `30` | ✅ Confirmado en sesión técnica. |
+| **Fecha inicio contrato** | Campo de fecha | Solo lectura | `01/01/2020` | ✅ Confirmado en sesión técnica. |
+| **Fecha fin contrato** | Campo de fecha | Solo lectura | `31/12/2029` | ✅ Confirmado en sesión técnica. |
+
+##### C.3 Pestaña 'Propietario' / Piso
+
+| Campo / Control | Tipo de Control | Modo | Valor de Referencia | Estado / Definición |
+| :--- | :--- | :---: | :--- | :--- |
+| **Indicativo Renta** | Campo de texto | Solo lectura | `Aplica Renta` | ✅ Confirmado en sesión técnica. |
+| **Razón Social de la Empresa** | Campo de texto | Solo lectura | `INMOBILIARIA DEL SUR S.A.C.` | ✅ Confirmado en sesión técnica. |
+| **Tipo de Adquisición** | Campo de texto | Solo lectura | `Arrendamiento Predial` | ✅ Confirmado en sesión técnica. |
+| **Tipo plazo** | Campo de texto | Solo lectura | `Determinado` | ✅ Confirmado en sesión técnica. |
+| **Plazo del Contrato** | Campo de texto | Solo lectura | `5 años` | ✅ Confirmado en sesión técnica. |
+| **Límite de días** | Campo de texto | Solo lectura | `30` | ✅ Confirmado en sesión técnica. |
+| **Fecha inicio contrato** | Campo de fecha | Solo lectura | `15/02/2020` | ✅ Confirmado en sesión técnica. |
+| **Fecha fin contrato** | Campo de fecha | Solo lectura | `14/02/2025` | ✅ Confirmado en sesión técnica. |
+
+##### C.4 Pestaña 'Propietario' / Servidumbre de Paso
+
+| Campo / Control | Tipo de Control | Modo | Valor de Referencia | Estado / Definición |
+| :--- | :--- | :---: | :--- | :--- |
+| **Tipo de Adquisición** | Campo de texto | Solo lectura | `Servidumbre Legal` | ✅ Confirmado en sesión técnica. |
+| **Tipo plazo** | Campo de texto | Solo lectura | `Indefinido` | ✅ Confirmado en sesión técnica. |
+| **Límite de días** | Campo de texto | Solo lectura | `-` | ✅ Confirmado en sesión técnica. |
+| **Fecha inicio contrato** | Campo de fecha | Solo lectura | `01/03/2020` | ✅ Confirmado en sesión técnica. |
+| **Fecha fin contrato** | Campo de fecha | Solo lectura | `-` | ✅ Confirmado en sesión técnica. |
+
+##### C.5 Pestaña 'Propietario' / Suministro Eléctrico
+
+| Campo / Control | Tipo de Control | Modo | Valor de Referencia | Estado / Definición |
+| :--- | :--- | :---: | :--- | :--- |
+| **Tipo de Adquisición** | Campo de texto | Solo lectura | `Comercial Directo` | ✅ Confirmado en sesión técnica. |
+| **Razón Social de la Empresa** | Campo de texto | Solo lectura | `SEAL S.A.` | ✅ Confirmado en sesión técnica. |
+| **Empresa suministro electrico** | Campo de texto | Solo lectura | `SOCIEDAD ELÉCTRICA DEL SUR OESTE S.A.` | ✅ Confirmado en sesión técnica. |
+| **N° de Suministro** | Campo de texto | Solo lectura | `SUM-8834912` | ✅ Confirmado en sesión técnica. |
+| **Tarifa S.E.** | Campo de texto | Solo lectura | `BT5B` | ✅ Confirmado en sesión técnica. |
+| **Local S.E.** | Campo de texto | Solo lectura | `SUB-ESTACIÓN OCOÑA` | ✅ Confirmado en sesión técnica. |
+| **Potencia Contratada** | Campo de texto | Solo lectura | `15.00 kW` | ✅ Confirmado en sesión técnica. |
+
+##### C.6 Pestaña 'Propietario' / Espacio Adicional
+
+| Campo / Control | Tipo de Control | Modo | Valor de Referencia | Estado / Definición |
+| :--- | :--- | :---: | :--- | :--- |
+| **Indicativo renta** | Campo de texto | Solo lectura | `Aplica` | ✅ Confirmado en sesión técnica. |
+| **Tipo Moneda** | Campo de texto | Solo lectura | `PEN (S/)` | ✅ Confirmado en sesión técnica. |
+| **Monto** | Campo de texto | Solo lectura | `1,500.00` | ✅ Confirmado en sesión técnica. |
+| **Fecha inicio Contrato** | Campo de fecha | Solo lectura | `01/06/2020` | ✅ Confirmado en sesión técnica. |
+| **Fecha Fin Contrato** | Campo de fecha | Solo lectura | `31/05/2025` | ✅ Confirmado en sesión técnica. |
+| **Tipo Plazo** | Campo de texto | Solo lectura | `Determinado (5 años)` | ✅ Confirmado en sesión técnica. |
 
 ---
 
@@ -220,11 +302,11 @@ La vista de detalle organiza la información en cuatro pestañas horizontales de
 * **Descripción Funcional (✅ Verificado en evidencia técnica):**  
   Pestaña "Torre" desplegada, mostrando los campos como ubicacion de torre, altura de torre, tipo mimetizado, mimetizado.
 
-### Referencia Visual 04: Vista de Pestaña "Propietario" / Infraestructura
+### Referencia Visual 04: Vista de Pestaña "Propietario"
 * **Archivo local:** [`assets/HU-SIT-002-ref04-detalle-tab-propietario.png`](assets/HU-SIT-002-ref04-detalle-tab-propietario.png)  
 * **Tipo de Referencia:** `[Sistema Actual - As-Is]`  
 * **Descripción Funcional (✅ Verificado en evidencia técnica):**  
-  Pestaña "Propietario" detallando el propietario del servicio (`TDP`), titular de la infraestructura y el indicador de instalación pública.
+  Pestaña "Propietario" detallando los términos contractuales, condiciones de infraestructura, piso, servidumbre de paso, suministro eléctrico y espacio adicional.
 
 ### Referencia Visual 05: Vista de Pestaña "Actividades"
 * **Archivo local:** [`assets/HU-SIT-002-ref05-detalle-tab-actividades.png`](assets/HU-SIT-002-ref05-detalle-tab-actividades.png)  
