@@ -147,5 +147,29 @@
 * **Comportamiento:** Actualiza el estado del contenedor macro de bolsa a `EN APROBACIÓN` con trazabilidad de auditoría.
 * **Mensaje Asociado:** `MSG-MAS-023`.
 
+### `RN-MAS-021`: Fast-Track y Asignación Directa de OC Bolsa / Itemplan Hijo en Aprobación de Cotización
+* **Descripción:** Al validar y aprobar la cotización de una obra (`validar`), el sistema evalúa la tipología estructural del Itemplan:
+  - Si la obra opera bajo modalidad de **OC Bolsa** (`RN-MAS-013`) o se encuentra tipificada como **Itemplan Hijo** vinculado a un Itemplan Bolsa contenedor:
+    1. Se omite la generación de una solicitud de creación externa de Orden de Compra ante SAP/GETEC (`PDT. OC`).
+    2. El Itemplan hereda de manera automática la Orden de Compra y el código de Cesta asignados previamente a la bolsa contenedora.
+    3. El estado de la Orden de Compra se registra directamente como **ATENDIDO**.
+    4. El Itemplan transiciona de forma inmediata y automática desde `EN APROBACIÓN` hacia el estado **`EN OBRA`** (Ruta Fast-Track / Bypass de Solicitud de OC), habilitando a la Empresa Colaboradora para iniciar la ejecución física y posterior liquidación.
+  - En obras estándar no asociadas a bolsa, el sistema aplica el flujo regular, generando la solicitud de compra y pasando al estado `PDT. OC`.
+* **Tipo:** Transición de Estado / Optimización Transaccional Fast-Track.
+* **Comportamiento:** Asigna OC de bolsa y promueve directamente a `EN OBRA`.
+* **Mensaje Asociado:** `MSG-MAS-028`.
+
+### `RN-MAS-022`: Validación de Disponibilidad Presupuestal, Costo Mínimo y Vigencia de Contrato Marco
+* **Descripción:** Previo a la aprobación de cualquier cotización de obra en el módulo `Consulta +Despliegues`, el sistema ejecuta tres controles bloqueantes concurrentes:
+  1. **Vigencia del Contrato Marco:** Verifica que el Contrato Marco suscrito con la Empresa Colaboradora (EECC) asignada a la obra se encuentre en estado **Activo / Vigente**. Si el contrato está vencido o inactivo, se bloquea la validación.
+  2. **Costo Mínimo de Solicitud:** En obras sujetas a emisión de Orden de Compra estándar, el monto total cotizado debe ser superior al umbral mínimo parametrizado de S/ 30.00 (salvo que el subproyecto cuente con exención formal de costo mínimo configurada).
+  3. **Disponibilidad Presupuestal:**
+     - En modalidad **CAPEX**: Valida la existencia de saldo presupuestal suficiente en la bolsa o elemento PEP imputado. Si no existe saldo suficiente en SAP, se bloquea la aprobación y la obra es derivada a la gestión de quiebres presupuestales (Quiebre por falta de presupuesto aprobado).
+     - En modalidad **OPEX**: Valida la disponibilidad de saldo proyectado en la bolsa financiera asociada a la combinación de Subproyecto, Fase y EECC, vinculada al CECO, Cuenta y Área Funcional.
+* **Tipo:** Validación Financiera / Control Presupuestal Bloqueante.
+* **Comportamiento en Fallo:** Deniega la aprobación y notifica el motivo específico de bloqueo presupuestal o contractual.
+* **Mensaje Asociado:** `MSG-MAS-025`, `MSG-MAS-026`, `MSG-MAS-027`.
+
+
 
 
