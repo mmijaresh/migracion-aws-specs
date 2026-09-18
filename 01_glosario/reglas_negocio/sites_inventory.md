@@ -373,7 +373,47 @@
   2. **Propósito Regulatorio:** Determina si la estación de telecomunicaciones se encuentra ubicada dentro del radio de influencia y restricción de radiofrecuencia establecido por el Ministerio de Justicia / INPE y fiscalizado por el MTC.
 * **Tipo:** Clasificación regulatoria y normalización de atributos técnicos / Backend.
 
+### `RN-SIT-049`: Integridad Cronológica de Fechas Contractuales y Vigencia
+* **Descripción:** Regula la coherencia temporal de las fechas de inicio y fin de contrato en las plantillas masivas de actualización inmobiliaria y contractual:
+  1. **Formato:** Ambas fechas deben expresarse en formato calendario válido `DD/MM/YYYY` (o `d/m/Y`).
+  2. **Límite Inferior:** Ninguna fecha contractual puede ser anterior al año 1990 (`01/01/1990`). Si se ingresa una fecha previa o con formato inválido, la fila se rechaza en el Paso 2 con `MSG-SIT-ERR-045`.
+  3. **Consistencia Cronológica:** La `Fecha de Fin de Contrato` debe ser cronológicamente posterior a la `Fecha de Inicio de Contrato` ($\text{Fecha Fin} > \text{Fecha Inicio}$). Si la fecha de fin es anterior o igual a la fecha de inicio, la fila se marca como `ERROR` con `MSG-SIT-ERR-044`.
+* **Tipo:** Validación temporal y consistencia de vigencia contractual / Backend.
 
+### `RN-SIT-050`: Coherencia Económica en Modalidades de Arrendamiento con Renta
+* **Descripción:** En todas las modalidades contractuales categorizadas "Con Renta" (Infraestructura con Renta, Piso con Renta, Subarrendamiento con Renta, Espacio Adicional con Renta, y Servidumbre de Paso con condición onerosa):
+  1. **Obligatoriedad del Monto:** Es mandatorio especificar el `Monto de Renta`. Dicho monto debe ser un valor numérico decimal estrictamente mayor a cero ($\text{Monto} > 0.00$). Se prohíben valores negativos, cero (`0.00`) o caracteres no numéricos. De infringirse, la fila se rechaza en el Paso 2 con `MSG-SIT-ERR-042`.
+  2. **Obligatoriedad y Normalización de Moneda:** Es mandatorio declarar el `Tipo de Moneda`, el cual debe pertenecer al catálogo oficial de divisas autorizadas: Soles (`PEN`) o Dólares Americanos (`USD`). Si la celda viene vacía o con una divisa no soportada, se rechaza con `MSG-SIT-ERR-043`.
+  3. **Inmutabilidad en Esquemas Sin Renta:** En las casuísticas definidas como "Sin Renta", el sistema fija automáticamente la condición económica como no onerosa, deshabilitando la obligatoriedad de monto y moneda en la validación.
+* **Tipo:** Validación económica y consistencia de negocio financiero / Backend.
 
+### `RN-SIT-051`: Consistencia Numérica en Plazos Contractuales y Días de Preaviso
+* **Descripción:** Define la consistencia en el registro de los compromisos de permanencia y plazos de notificación:
+  1. **Plazo de Contrato:** El campo `Plazo de Contrato (Años)` debe registrar un número entero mayor o igual a cero ($\text{Plazo} \ge 0$). No se admiten decimales ni valores negativos.
+  2. **Días de Preaviso:** El campo `Límite de Días / Preaviso` debe ser un valor numérico entero no negativo ($\text{Preaviso} \ge 0$), representando los días mínimos exigidos contractualmente para notificar la rescisión o renovación antes del vencimiento.
+* **Tipo:** Validación numérica e integridad de parámetros contractuales / Backend.
 
+### `RN-SIT-052`: Validación contra Catálogos Homologados de Arrendadores y Clasificación de Terceros
+* **Descripción:** Garantiza el gobierno de datos en las razones sociales y categorías jurídicas de los propietarios o arrendadores:
+  1. **Razón Social / Arrendador:** El valor ingresado en la columna `Razón Social` debe coincidir de manera exacta con el catálogo corporativo de empresas de infraestructura y torreras homologadas (ej: ATC, Telxius, SBA Torres, Torres Unidas, etc.). Si el valor ingresado no figura en el maestro, se rechaza la fila con `MSG-SIT-ERR-046`.
+  2. **Clasificación del Tercero:** El campo `Clasificación del Tercero` debe pertenecer de forma estricta a los tipos autorizados en el catálogo maestro oficial (`Persona Natural`, `Persona Jurídica`, `Organismo Gubernamental`, `Sector Defensa`, `Comunidad`). Si se especifica un valor ajeno al catálogo, se rechaza con `MSG-SIT-ERR-048`.
+* **Tipo:** Validación de integridad semántica contra catálogo corporativo / Backend.
 
+### `RN-SIT-053`: Coherencia entre Tipo de Adquisición y Condiciones de Disolución Contractual
+* **Descripción:** Valida la congruencia jurídica entre la modalidad de tenencia física y el régimen de disolución:
+  1. **Catálogo de Disolución:** El campo `Disolución Contractual` o `Tipo de Plazo` debe registrar un valor válido del catálogo oficial (`Plazo forzoso`, `Plazo no forzoso`, `Plazo forzoso con penalidad`, `Plazo no forzoso con penalidad`). De no coincidir, se rechaza con `MSG-SIT-ERR-047`.
+  2. **Congruencia con Tipo de Adquisición:** Si el `Tipo de Adquisición` es `Propio`, no pueden aplicarse términos de disolución forzosa con penalidad por arrendamiento a terceros. Las modalidades de penalidad aplican exclusivamente a acuerdos con arrendadores externos u operadores.
+* **Tipo:** Regla de consistencia contractual cruzada / Backend.
+
+### `RN-SIT-054`: Restricción Inmobiliaria por Instalación en Vía Pública y Dominio Público
+* **Descripción:** Regula los atributos inmobiliarios y de renta cuando el sitio celular se encuentra emplazado sobre bienes de dominio público:
+  1. **Declaración en Vía Pública:** En la casuística de Términos Contractuales, el selector `Instalación en Vía Pública` acepta los valores `'Sí'` y `'No'`.
+  2. **Condición de Dominio Público:** Si `Instalación en Vía Pública = 'Sí'`, el régimen inmobiliario del piso y la titularidad se regularizan bajo condiciones de ocupación de vía pública (sujeto a autorizaciones municipales directas y ordenanzas locales), no permitiéndose cánones de arrendamiento privado sobre el predio a personas naturales o jurídicas privadas.
+* **Tipo:** Regla legal y regulatoria inmobiliaria / Backend.
+
+### `RN-SIT-055`: Segregación de Perfiles y Roles RBAC para Gestión Contractual e Inmobiliaria
+* **Descripción:** Gobierna el control de acceso en el selector del Paso 1 del importador masivo entre los perfiles autorizados:
+  1. **Perfil Contratos:** Autorizado con acceso exclusivo a la casuística `"Términos contractuales, disolución e instalación en vía pública"`.
+  2. **Perfil Operaciones:** Autorizado para las casuísticas de titulares y componentes físicos con y sin renta: `"Propietario de infraestructura con/sin renta"`, `"Propietario de piso con/sin renta"`, `"Propietario de piso subarrendamiento con/sin renta"`, `"Propietario de espacio adicional con/sin renta"` y `"Propietario de servidumbre de paso"`.
+  3. Si un usuario intenta cargar o procesar una casuística para la cual su perfil o token JWT no posee el scope o rol habilitante, el sistema deshabilita la opción o bloquea el procesamiento en el Paso 1 emitiendo el mensaje `MSG-SIT-ERR-049`.
+* **Tipo:** Control de acceso RBAC y segregación de funciones / Seguridad.

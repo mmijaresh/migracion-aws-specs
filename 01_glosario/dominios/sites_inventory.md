@@ -133,6 +133,15 @@ La partición funcional incluye:
 | **`MSG-SIT-ERR-038`** | `No existe el distrito para esa provincia, porfavor verifique ` | Validación jerárquica de ubigeo cuando el distrito no pertenece a la provincia especificada (`RN-SIT-044`). |
 | **`MSG-SIT-ERR-039`** | `No existe el centro poblado para ese distrito, porfavor verifique ` | Validación jerárquica de ubigeo cuando el centro poblado no pertenece al distrito especificado (`RN-SIT-044`). |
 | **`MSG-SIT-ERR-040`** | `Fecha inspección - El valor de fecha no es correcto: {inspectiondate_value}` | Validación de formato y rango temporal (1990 hasta la fecha actual) en fecha de inspección técnica (`RN-SIT-046`). |
+| **`MSG-SIT-ERR-041`** | `El código único no existe en el inventario activo de sitios.` | Validación en importación masiva cuando el código único no existe en el catálogo activo de inventario (`RN-SIT-032`). |
+| **`MSG-SIT-ERR-042`** | `Monto de renta inválido: Para contratos con renta, el monto debe ser un valor numérico mayor a cero.` | Validación económica en contratos con renta exigiendo canon numérico positivo mayor a 0 (`RN-SIT-050`). |
+| **`MSG-SIT-ERR-043`** | `Moneda requerida: Debe seleccionar un tipo de moneda válido (PEN o USD) para contratos con renta.` | Validación de obligatoriedad y soporte de divisa autorizada en contratos con renta (`RN-SIT-050`). |
+| **`MSG-SIT-ERR-044`** | `Inconsistencia de fechas: La fecha de fin de contrato debe ser posterior a la fecha de inicio de contrato.` | Validación cronológica en contratos donde la fecha de término debe superar a la de inicio (`RN-SIT-049`). |
+| **`MSG-SIT-ERR-045`** | `Fecha inválida: El formato de fecha debe ser DD/MM/YYYY y no puede ser anterior al año 1990.` | Validación de formato calendario y umbral histórico mínimo en fechas contractuales (`RN-SIT-049`). |
+| **`MSG-SIT-ERR-046`** | `Razón social no encontrada: El arrendador ingresado no coincide con el catálogo oficial de empresas homologadas.` | Validación de concordancia estricta contra catálogo oficial de empresas de infraestructura (`RN-SIT-052`). |
+| **`MSG-SIT-ERR-047`** | `Disolución contractual inválida: El tipo de plazo seleccionado no pertenece al catálogo autorizado.` | Validación de catálogo de términos de disolución y régimen de penalidad (`RN-SIT-053`). |
+| **`MSG-SIT-ERR-048`** | `Clasificación de tercero no permitida: Debe seleccionar una categoría válida (Persona Natural, Persona Jurídica, Comunidad, etc.).` | Validación de catálogo sobre la categoría jurídica del titular o arrendador (`RN-SIT-052`). |
+| **`MSG-SIT-ERR-049`** | `No se pudo procesar la solicitud: El sitio seleccionado no permite actualización masiva en este estado operativo.` | Restricción operativa por estado del sitio o perfil RBAC insuficiente para la casuística (`RN-SIT-055`). |
 
 ### 3.3 Mensajes de Confirmación Modal (`MSG-SIT-CNF`)
 | Código | Texto Oficial del Mensaje | Contexto de Uso |
