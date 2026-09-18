@@ -48,7 +48,7 @@ priority: High
 - **Módulo Funcional:** Códigos Únicos (`Sites Inventory / Códigos Únicos`).  
   *(✅ Módulo verificado en navegación).*
 - **Rol de Usuario (Como):** Usuario del sistema con rol operativo/gestor (ej: Gestor de Operaciones, Gestor de Implementación) que posea el permiso explícito `"crear codigo unico"`.  
-  *(⚠️ El analista funcional debe confirmar la matriz RBAC exhaustiva de roles habilitados con este permiso en el módulo de usuarios).*
+  *(✅ Administrador y Creador C.U son los perfiles con el permiso de "crear codigo unico").*
 - **Acción / Necesidad (Quiero):** Registrar manualmente un nuevo Código Único de Sitio a través de un formulario modal estructurado en tres pestañas (`Resumen`, `Torre` y `Propietario`), completando sus atributos mandatorios.  
   *(✅ Definido a partir del flujo de operación verificado).*
 - **Valor / Beneficio (Para):** Incorporar de forma inmediata un nuevo sitio al inventario oficial de infraestructura, asignándole ubicación geográfica validada, características físicas de la torre y condiciones contractuales/propietarias para su posterior uso en despliegues y obras.  
@@ -71,9 +71,9 @@ priority: High
   4. Hace clic en el botón primario **"NUEVO"** ubicado en la barra de herramientas superior de la grilla.
   5. El sistema abre la ventana modal interactiva con el formulario de tres pestañas (`Resumen`, `Torre`, `Propietario`), posicionándose inicialmente en la pestaña `Resumen`.
 
-- **Paso posterior en la operación (✅ Entregado / ⚠️ Por definir):**  
+- **Paso posterior en la operación (✅ Entregado):**  
   - Al completar los datos en las tres pestañas y presionar **"GUARDAR"**, el sistema ejecuta la validación transversal de obligatoriedad y formato. Si no hay errores, persiste el registro, cierra la ventana modal y actualiza la grilla principal mostrando el nuevo Código Único en la primera fila (ej: `CIUDAD_BLANCA_1`), disponible para consultas, filtros y operaciones de obras o mantenimiento.
-  - ⚠️ *El analista funcional debe definir si tras el guardado exitoso la interfaz permanece en la grilla con mensaje toast o si ofrece una opción de redirección directa a la vista de detalle del sitio recién creado (`/uniquecodes/{codigo_unico}`).*
+  - ✅ Tras registrar exitosamente los datos en el formulario, el panel de creación se cerrará y el usuario regresará a la vista principal de la grilla. Simultáneamente, el sistema desplegará una notificación visual efímera (Toast) en la parte superior central de la pantalla, mostrando un icono de confirmación verde y el mensaje: "El código unico se ha creado correctamente."
 
 - **Premisa operativa y de validación (✅ Entregado):**  
   Todas las validaciones de obligatoriedad se ejecutan de manera transversal en las tres pestañas al presionar el botón "GUARDAR" (ver regla `RN-SIT-018`). No se permite el guardado si existen campos mandatorios vacíos o con formato inválido en cualquiera de las pestañas; en tal caso, se bloquea la persistencia, se emite el mensaje `MSG-SIT-ERR-005` y se destacan en color rojo los controles infractores en cada pestaña respectiva.
@@ -241,10 +241,10 @@ El formulario modal se organiza en tres pestañas horizontales de navegación se
 
 ### 3.6 Acciones y Botones del Formulario Modal
 
-| Botón / Acción | Tipo de Control | Comportamiento en Pantalla | ⚠️ Estado / Qué falta definir |
+| Botón / Acción | Tipo de Control | Comportamiento en Pantalla | Estado / Definición |
 | :--- | :--- | :--- | :--- |
 | **Botón GUARDAR** | Botón Primario (Submit) | Dispara la validación transversal de las 3 pestañas. Si todo es conforme, envía payload al backend, cierra el modal y emite `MSG-SIT-SUC-001`. Si falla, emite `MSG-SIT-ERR-005` y resalta errores en rojo. | ✅ [Dato Entregado] |
-| **Botón CANCELAR** | Botón Secundario | Cierra el modal sin guardar cambios. | ⚠️ Definir si solicita confirmación antes de descartar datos digitados. |
+| **Botón CANCELAR** | Botón Secundario | Cierra el modal sin guardar cambios. | ✅ No solicita confirmación antes de descartar datos digitados al cerrar o salir del formulario. |
 
 ---
 
@@ -267,7 +267,7 @@ El formulario modal se organiza en tres pestañas horizontales de navegación se
 | **[`RN-SIT-001`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-001-validación-de-generación-de-código-único)** — Generación de Código Único | Aplica en backend al persistir el sitio para generar la nomenclatura departamental correlativa. | ✅ Validado. Integridad backend. |
 | **[`RN-SIT-002`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-002-situacion-de-un-código-único)** — Situación de un Código Único | Define que los atributos de situación (`Estado Global` y `Operatividad Global`) no son editables directamente en el alta. | ✅ Validado. Bloqueado en creación. |
 | **[`RN-SIT-006`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-006-identificación-unívoca-de-nombre-de-estación)** — Identificación Unívoca de Nombre | Valida unicidad en backend sobre el campo `Nombre de Estación` al presionar GUARDAR (emite `MSG-SIT-ERR-007`). | ✅ Validado. Unicidad obligatoria. |
-| **[`RN-SIT-012`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-012-control-de-acceso-y-permiso-de-creación-de-código-único)** — Control de Acceso y Permiso | Gobierna la visibilidad y activación del botón **"NUEVO"** en la barra de acciones de la grilla principal (`HU-SIT-001`). | ⚠️ *Formalizar matriz de roles asignados a este permiso.* |
+| **[`RN-SIT-012`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-012-control-de-acceso-y-permiso-de-creación-de-código-único)** — Control de Acceso y Permiso | Gobierna la visibilidad y activación del botón **"NUEVO"** en la barra de acciones de la grilla principal (`HU-SIT-001`). | ✅ Administrador y Creador C.U son los unicos perfiles con el permiso de "crear codigo unico". |
 | **[`RN-SIT-013`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-013-formato-decimal-de-coordenadas-geográficas)** — Formato Decimal de Coordenadas | Valida formato decimal con punto (`.`) sobre `Latitud` y `Longitud` al presionar GUARDAR (emite `MSG-SIT-ERR-006`). | ✅ Validado. Restricción sin comas. |
 | **[`RN-SIT-014`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-014-cascada-jerárquica-geográfica)** — Cascada Jerárquica Geográfica | Rige la dependencia secuencial de selectores en Ubicación: Departamento $\rightarrow$ Provincia $\rightarrow$ Distrito $\rightarrow$ Centro Poblado. | ✅ Validado. Cascada sincronizada. |
 | **[`RN-SIT-015`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-015-autocálculo-territorial-de-ubigeo-y-tipo-de-zona)** — Autocálculo de Ubigeo y Zona | Resuelve automáticamente en modo solo lectura el código de 10 dígitos y tipo `URBANA`/`RURAL` al elegir Centro Poblado. | ✅ Validado. Integridad territorial. |
