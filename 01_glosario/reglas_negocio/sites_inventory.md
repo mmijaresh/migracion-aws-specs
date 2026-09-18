@@ -6,7 +6,8 @@
 > **Flujos Oficiales de Referencia:**  
 > - [`02_contexto/flujos/sites_inventory/baja_sitio_sin_reubicacion.md`](../../02_contexto/flujos/sites_inventory/baja_sitio_sin_reubicacion.md) (`FLUJO-SIT-BAJA-NR`)  
 > - [`02_contexto/flujos/sites_inventory/baja_sitio_con_reubicacion.md`](../../02_contexto/flujos/sites_inventory/baja_sitio_con_reubicacion.md) (`FLUJO-SIT-BAJA-R`)  
-> - [`02_contexto/flujos/sites_inventory/busqueda_y_saneamiento.md`](../../02_contexto/flujos/sites_inventory/busqueda_y_saneamiento.md) (`FLUJO-SIT-BYS`)
+> - [`02_contexto/flujos/sites_inventory/busqueda_y_saneamiento.md`](../../02_contexto/flujos/sites_inventory/busqueda_y_saneamiento.md) (`FLUJO-SIT-BYS`)  
+> - [`02_contexto/flujos/sites_inventory/importacion_masiva_codigos_unicos.md`](../../02_contexto/flujos/sites_inventory/importacion_masiva_codigos_unicos.md) (`FLUJO-SIT-IMPORTACION-MASIVA`)
 
 ---
 
@@ -227,6 +228,152 @@
   2. **Atomicidad transaccional:** El guardado de la entidad del sitio y la inserción del log de auditoría deben ejecutarse dentro de la misma transacción de base de datos. Si el registro de auditoría falla, se realiza un rollback estricto de toda la operación, emitiendo el mensaje `MSG-SIT-ERR-013`.
   3. **Visualización en pantalla:** Los registros deben ser consultables desde la pantalla de detalle de log (`/uniquecodes/logdetails/{codigo}`) en orden cronológico descendente, mostrando la comparación lado a lado de valores antiguos versus valores nuevos.
 * **Tipo:** Auditoría, integridad y seguridad transaccional / Requisito no funcional de trazabilidad.
+
+
+## Reglas de Importación Masiva de Códigos Únicos
+
+### `RN-SIT-032`: Validación de Existencia de Código Único y Entidades Gestionadas
+* **Descripción:** Todo registro procesado a través del motor de importación masiva debe contener un `Código Único` que exista previamente en la base de datos de Sites Inventory. Asimismo, el sitio debe pertenecer al ámbito de estaciones gestionadas por el módulo de Códigos Únicos:
+  1. Si el `Código Único` no existe en la base de datos de inventario, la fila es marcada con estado `ERROR` en la grilla de validación del Paso 2, registrando la observación descriptiva mediante el mensaje `MSG-SIT-ERR-014` (*"No se pudo procesar ya que no existe o pertenece a BYS"*).
+  2. Si el `Código Único` corresponde a un sitio o candidato perteneciente exclusivamente al flujo de Búsqueda y Saneamiento (`B&S` / `BYS`) que aún no ha sido formalizado en el inventario activo de Códigos Únicos, la fila es rechazada con el mismo mensaje `MSG-SIT-ERR-014`.
+  3. No se permite la creación o inserción de nuevos códigos únicos a través del importador masivo; su alcance se limita estrictamente a la actualización de atributos de sitios preexistentes.
+* **Tipo:** Integridad referencial backend / Validación bloqueante por registro.
+
+### `RN-SIT-033`: Validación Estricta contra Catálogos Maestros Oficiales
+* **Descripción:** Los valores textuales y categóricos ingresados en las columnas del archivo cargado deben coincidir de forma unívoca y exacta con los valores parametrizados en los catálogos maestros oficiales del sistema (disponibles en la descarga de catálogos del Paso 1):
+  1. La validación normaliza espacios en blanco pero exige concordancia exacta con la denominación oficial del catálogo (ej: `OUTDOOR`, `INDOOR`, `GREENFIELD`, `ROOFTOP`, `Autosoportada`, `Monopolo`, etc.).
+  2. No se admiten abreviaciones no homologadas, términos coloquiales ni errores tipográficos (ej: si se ingresa `INDOR` en lugar de `INDOOR`, la fila es rechazada con estado `ERROR`).
+  3. Al detectarse una discrepancia, la grilla del Paso 2 muestra la observación en formato: `"{Nombre Columna} - El valor no coincide con nuestro catalogo, por favor verifique: {valor_ingresado}"` (`MSG-SIT-ERR-015`).
+* **Tipo:** Validación de integridad semántica y conformidad contra catálogo maestro.
+
+### `RN-SIT-034`: Obligatoriedad de Identificadores y Atributos Mandatorios por Entidad
+* **Descripción:** En la estructura de datos procesada, aplican reglas de obligatoriedad según la columna y la entidad o atributo objetivo seleccionado en el Paso 1:
+  1. La columna `Codigo Único` es transversalmente obligatoria e ineludible en todas las 24 casuísticas de importación; no puede estar vacía, nula ni omitida en el mapeo de columnas.
+  2. Cada entidad o casuística objetivo define columnas mandatarias requeridas para asegurar la integridad de la ficha del sitio. Para el caso testigo `Leyenda de torre`, campos como `Tipo inspección` son de obligatoriedad estricta.
+  3. Si una fila presenta una celda vacía o con solo espacios en blanco en una columna obligatoria activa en el mapeo, el registro se clasifica como `ERROR` en el Paso 2 con la observación: `"{Nombre Columna} - Este campo es obligatorio"` (`MSG-SIT-ERR-016`).
+* **Tipo:** Validación de obligatoriedad estructural por celda y columna.
+
+### `RN-SIT-035`: Procesamiento Parcial Seguro y Tolerancia a Fallos en Lote
+* **Descripción:** La ejecución de la importación y actualización masiva en el Paso 3 opera bajo un principio de tolerancia a fallos y procesamiento parcial seguro:
+  1. Al presionar "CONFIRMAR Y COMENZAR IMPORTACIÓN", el sistema procesa y persiste exclusivamente aquellos registros cuyo estado de validación previo en el Paso 2 haya sido `OK`.
+  2. Los registros que mantengan el estado `ERROR` son omitidos y excluidos automáticamente del lote de actualización, impidiendo que una falla puntual aborte el procesamiento del resto de registros válidos.
+  3. La base de datos aplica persistencia aislada a nivel de transacción por bloque o por registro válido, garantizando que los registros correctos queden actualizados con estado final `ACTUALIZADO CORRECTAMENTE` y emitiendo el mensaje `MSG-SIT-SUC-003`.
+* **Tipo:** Comportamiento transaccional / Tolerancia a fallos y resiliencia en operaciones masivas.
+
+### `RN-SIT-036`: Auditoría Integral y Trazabilidad Histórica de Importación Masiva
+* **Descripción:** Cada modificación de atributos persistida mediante el motor de importación masiva debe generar un registro de auditoría en la bitácora histórica del sitio:
+  1. El origen o canal de modificación debe etiquetarse explícitamente como `"IMPORTACIÓN MASIVA"` en la descripción de la acción del log.
+  2. Si la generación del log de auditoría falla durante la persistencia de un registro, dicho registro ejecuta rollback transaccional inmediato (`MSG-SIT-ERR-013`), preservando la integridad y la no repudición de los datos del inventario.
+* **Tipo:** Auditoría y trazabilidad regulatoria / Seguridad de la información.
+
+### `RN-SIT-037`: Consistencia y Coherencia de Estado y Operatividad en Lote
+* **Descripción:** Regula la consistencia semántica entre el estado administrativo del sitio (`Estado Global`), su disponibilidad operativa (`Operatividad Global`) y los atributos de ciclo de vida (Fecha de baja, tipo y fecha de inspección) durante la actualización masiva bajo la casuística "Estado y operatividad global":
+  1. **Exclusión de Búsqueda y Saneamiento:** Si el Código Único no existe en el inventario o corresponde a un sitio originado en el flujo de Búsqueda y Saneamiento (BYS) aún no formalizado en Códigos Únicos, la fila es rechazada con el mensaje `MSG-SIT-ERR-014`.
+  2. **Condiciones para Estado Inactivo (`Estado Global = Inactivo` / `0`):**
+     - La `Fecha de baja de sitio` es estrictamente obligatoria en el archivo. Si viene vacía o nula, se rechaza el registro con `MSG-SIT-ERR-020` (*"Estado global del sitio: revise la fecha de baja de sitio en el template"*).
+     - En estaciones de Capa Móvil (sitios con estaciones EBC o HBTS), el sitio debe encontrarse en estado de requerimiento de alta 'trunco-implementacion' o 'finalizado-implementacion'. De no cumplirlo, se rechaza la fila con `MSG-SIT-ERR-019` (*"Estado global del sitio: revise el estado de requerimiento de alta(capa movil) la fecha de baja de sitio o reubicación"*).
+     - La `Operatividad Global` se fuerza automáticamente a 'Inoperativo' (`0`).
+  3. **Condiciones para Estado Activo (`Estado Global = Activo` / `1`):**
+     - La `Fecha de baja de sitio` debe encontrarse estrictamente vacía en la plantilla. Si contiene una fecha en el archivo, se rechaza con `MSG-SIT-ERR-020` (*"Estado global del sitio: revise la fecha de baja de sitio en el template"*).
+     - El sitio en el inventario no debe registrar previamente una fecha de baja persistida. Si el sistema detecta que el sitio ya posee fecha de baja, se rechaza con `MSG-SIT-ERR-021` (*"Estado global del sitio: revise la fecha de baja de sitio en el sistema"*).
+     - En estaciones de Capa Móvil, el sitio requiere mantener estado de requerimiento de alta 'trunco-implementacion' o 'finalizado-implementacion' y no haber sido reubicado.
+  4. **Incompatibilidad Operativa Estricta:** Un sitio no puede encontrarse administrativamente `Inactivo` y operativamente `Operativo` en simultáneo. Si la fila especifica `Operatividad Global = Operativo` (`1`) y `Estado Global = Inactivo` (`0`), el registro es rechazado emitiendo el mensaje `MSG-SIT-ERR-022` (*"Operatividad global del sitio: revise el estado y la operatividad del sitio"*). Toda condición de operatividad activa exige un estado administrativo activo.
+  5. **Validación de Fechas y Catálogos de Inspección:** El `Tipo de inspección` debe corresponder a un valor válido del catálogo oficial (`RN-SIT-033`). La `Fecha de inspección` debe registrarse en formato de fecha válido y encontrarse comprendida entre el año 1990 (`1990-01-01`) y la fecha actual de operación (no se permiten fechas de inspección futuras).
+* **Tipo:** Integridad semántica, validación de ciclo de vida e incompatibilidad de estados / Backend.
+
+### `RN-SIT-038`: Reversión Condicional de Baja y Jerarquía de Códigos Similares
+* **Descripción:** Gobierna la anulación y reversión de fechas de baja registradas en el inventario bajo la casuística masiva "Fecha de baja de sitio" cuando en el archivo se especifica el valor textual `'NULL'`:
+  1. **Restricción por Reubicación Previa:** Si el Código Único registra antecedentes de reubicación formal (asociación a un código único anterior), el sistema prohíbe la anulación de la baja, emitiendo el mensaje `MSG-SIT-ERR-024` (*"Revise si el codigo único ha sido reubicado"*).
+  2. **Jerarquía Taxonómica de Códigos Similares:** En aquellos sitios que compartan infraestructura física y mantengan relación de agrupación o códigos similares bajo una misma familia taxonómica, la facultad de revertir o anular la fecha de baja queda restringida de manera exclusiva al **Código Único Principal**:
+     - Si el Código Único procesado forma parte de una agrupación de códigos similares pero no posee el atributo de nodo principal, el sistema rechaza la reversión con el mensaje `MSG-SIT-ERR-023` (*"El codigo unico tiene codigos unicos similares pero este codigo no es el codigo unico principal"*).
+  3. **Efecto de la Reversión Aprobada:** Si el registro satisface ambas condiciones de negocio, el sistema limpia la fecha de baja del sitio en el inventario, habilitando la reactivación administrativa según los procedimientos estándar.
+* **Tipo:** Integridad referencial taxonómica y control de ciclo de vida / Backend.
+
+### `RN-SIT-039`: Cascada Automática de Inactivación por Baja de Sitio
+* **Descripción:** Establece la propagación atómica de estados durante la asignación masiva de una fecha de cese de operaciones bajo la casuística "Fecha de baja de sitio" con fecha válida:
+  1. **Condición de Capa Móvil:** Para sitios móviles (estaciones EBC o HBTS), la asignación de baja exige que el estado de requerimiento de alta se encuentre formalizado en 'trunco-implementacion' o 'finalizado-implementacion'.
+  2. **Cascada Automática de Estados:** Al registrarse de forma exitosa una `Fecha de baja de sitio`, el sistema ejecuta una transición forzada y sincronizada en el inventario:
+     - El `Estado Global` del sitio conmuta automáticamente a **`Inactivo`** (`0`).
+     - La `Operatividad Global` del sitio conmuta automáticamente a **`Inoperativo`** (`0`).
+  3. **Inmutabilidad de la Transición:** No se permite disociar la asignación de una fecha de baja de la inoperatividad y cese administrativo del sitio; la propagación es obligatoria y se persiste en la misma unidad transaccional junto a la bitácora de auditoría (`RN-SIT-036`).
+* **Tipo:** Transición automática de estados y cascada operativa de ciclo de vida.
+
+### `RN-SIT-040`: Desduplicación Inteligente y Priorización Temporal de Tráfico
+* **Descripción:** Determina el tratamiento determinístico de filas repetidas y actualización de tráfico bajo la casuística masiva "Última fecha de tráfico" (`last-trafic-date`):
+  1. **Desduplicación Heurística por Marca Temporal:** Si el archivo cargado contiene múltiples filas con el mismo `Código Único` pero con diferentes fechas de tráfico, el algoritmo no interrumpe el procesamiento ni marca error de duplicidad; en su lugar, agrupa los registros por Código Único y selecciona automáticamente la fecha más reciente (`max(fecha)`), descartando los registros anteriores o desactualizados del mismo lote.
+  2. **Limpieza o Reseteo de Tráfico:** El sistema reconoce el valor textual `'NULL'` en la columna de fecha como instrucción explícita de limpieza, permitiendo blanquear el atributo de última fecha de tráfico en el inventario.
+  3. **Segmentación Transaccional Resiliente:** La verificación de existencia en inventario (`RN-SIT-032`) y la persistencia de las fechas calculadas se ejecutan en bloques transaccionales segmentados (chunks de 500 registros) para optimizar el rendimiento y garantizar la consistencia en lotes de alta volumetría.
+* **Tipo:** Algoritmo de desduplicación temporal y optimización de procesamiento en lote.
+
+### `RN-SIT-041`: Restricción Anti-Colisión en Reubicaciones y Códigos Anteriores
+* **Descripción:** Asegura la consistencia topológica y la integridad genealógica del inventario en la vinculación masiva de antecedentes de infraestructura bajo la casuística "Código anterior y reubicado":
+  1. **Exclusión de Búsqueda y Saneamiento (BYS):** Los sitios originados a través del flujo de Búsqueda y Saneamiento que mantengan código de seguimiento BYS no formalizado en el inventario activo de Códigos Únicos quedan estrictamente excluidos de este proceso, emitiendo el mensaje `MSG-SIT-ERR-014` (*"No se pudo procesar ya que no existe o pertenece a BYS"*).
+  2. **Reglas para Código Anterior:**
+     - Debe existir previamente en el catálogo de códigos únicos activos del sistema.
+     - **Unicidad de Vinculación en Inventario:** No puede encontrarse previamente asociado como código anterior de ningún otro sitio registrado en el sistema. De detectarse colisión, la fila se rechaza con `MSG-SIT-ERR-025` (*"Codigo unico anterior ya esta asociado a un codigo unico en el sistema "*).
+     - **Unicidad en Archivo:** No puede figurar repetido en la columna de código anterior dentro del mismo archivo procesado (`count > 1`). Si se repite, se rechaza con `MSG-SIT-ERR-026` (*"Codigo unico anterior repetido en la columna"*).
+     - **Prohibición de Autorreferencia:** El código anterior no puede ser idéntico al Código Único de la fila en evaluación. Si coinciden, se rechaza con `MSG-SIT-ERR-027` (*"Codigo unico es el mismo que el codigo unico anterior, porfavor corrija"*).
+  3. **Reglas para Código Reubicado:**
+     - Debe existir previamente en el catálogo oficial de códigos únicos.
+     - **Unicidad de Vinculación en Inventario:** No puede encontrarse previamente asociado como código reubicado a otro registro en el sistema. Si existe colisión, se rechaza con `MSG-SIT-ERR-028` (*"Codigo unico reubicado ya esta asociado a un codigo unico anterior en el sistema "*).
+     - **Unicidad en Archivo:** No puede figurar repetido en la columna de código reubicado dentro del archivo cargado (`count > 1`). Si se repite, se rechaza con `MSG-SIT-ERR-029` (*"Codigo unico reubicado repetido en la columna"*).
+     - **Prohibición de Autorreferencia:** El código reubicado no puede ser idéntico al Código Único de la fila en evaluación. Si coinciden, se rechaza con `MSG-SIT-ERR-030` (*"Codigo unico es el mismo que el codigo unico reubicado, porfavor corrija"*).
+* **Tipo:** Integridad referencial topológica, validación anti-colisión y anti-autorreferencia / Backend.
+
+### `RN-SIT-042`: Identificación Dual y Planificación Temporal de Master Plan
+* **Descripción:** Regula la asignación masiva de fechas de planificación estratégica bajo la casuística "Fecha de master plan":
+  1. **Resolución de Identidad Dual:** El motor de importación admite la localización del registro objetivo mediante dos mecanismos de identificación alternativos:
+     - Por `Código Único` estándar de inventario.
+     - Por `Código de Seguimiento BYS`, correspondiente al expediente del módulo de Búsqueda y Saneamiento.
+     - Si la búsqueda se realiza mediante código de seguimiento y dicho identificador no existe en el sistema, la fila se rechaza con el mensaje descriptivo `MSG-SIT-ERR-031` (*"Codigo seguimiento - No procesado ya que no existe el codigo de seguimiento"*).
+  2. **Horizonte Temporal Prospectivo:** A diferencia de las fechas de inspección o puesta en servicio que exigen registro de eventos pasados o contemporáneos, la `Fecha de Master Plan` corresponde a un hito de planificación y proyección de despliegue. Por tanto, se admiten fechas a partir del `01/01/1990` sin límite temporal superior, facultando la carga de fechas futuras de despliegue y encendido.
+  3. **Blanqueo de Planificación:** Se reconoce el valor textual `'null'` en la columna de fecha para blanquear o restablecer el valor del Master Plan en la ficha del sitio.
+* **Tipo:** Resolución polimórfica de entidades y validación temporal de planificación / Backend.
+
+### `RN-SIT-043`: Validación Numérica Decimal de Coordenadas WGS84
+* **Descripción:** Los valores suministrados para los atributos de geolocalización `latitud` y `longitud` deben corresponder estrictamente al estándar WGS84 en formato numérico decimal:
+  1. **Patrón Regex Obligatorio:** Tanto la latitud como la longitud deben cumplir con la expresión regular `/^-?\d+\.\d+$/` (ejemplo: `-14.958982`, `-75.123456`).
+  2. **Formatos Prohibidos:** Se prohíben de forma estricta formatos basados en grados, minutos y segundos (GMS, ej: `12°04'30"S`), separadores decimales basados en coma (`,`) o valores alfanuméricos.
+  3. **Control de Errores Específicos:**
+     - Si el valor de latitud no es numérico o no cumple la sintaxis decimal, la fila se clasifica como `ERROR` en el Paso 2 con el mensaje `MSG-SIT-ERR-032` (*"El valor de latitud no es correcto, porfavor revise: {latitud_value}"*) o `MSG-SIT-ERR-033` (*"El campo latitud debe tener el formato correcto (ejemplo: -14.958982)."*).
+     - Si el valor de longitud no es numérico o no cumple la sintaxis decimal, la fila se clasifica como `ERROR` con el mensaje `MSG-SIT-ERR-034` (*"El valor de longitud no es correcto, porfavor revise: {longitud_value}"*) o `MSG-SIT-ERR-035` (*"El campo longitud debe tener el formato correcto (ejemplo: -14.958982)."*).
+* **Tipo:** Validación sintáctica y matemática de geolocalización / Backend.
+
+### `RN-SIT-044`: Integridad Territorial Jerárquica en Cascada (Ubigeo)
+* **Descripción:** La estructura político-administrativa (Ubigeo) declarada en la plantilla para la casuística "Leyenda de ubicación" debe respetar de manera estricta la jerarquía territorial nacional:
+  1. **Validación de Departamento:** El valor ingresado en `departamento` debe coincidir (insensible a mayúsculas/minúsculas tras normalización de espacios) con un departamento registrado en el catálogo oficial de ubigeo. Si no coincide, se rechaza con `MSG-SIT-ERR-015` (*"Departamento - El valor no coincide con nuestro catalogo, por favor verifique: {department_value}"*).
+  2. **Consistencia de Provincia:** No basta con que la provincia exista en el catálogo nacional general; debe pertenecer topológicamente al departamento especificado en la misma fila. De existir discordancia, la fila se marca con `ERROR` emitiendo el mensaje `MSG-SIT-ERR-037` (*"No existe la provincia para ese departamento, porfavor verifique"*).
+  3. **Consistencia de Distrito:** El distrito especificado debe pertenecer obligatoriamente a la provincia informada. De no coincidir la relación de pertenencia distrital, se rechaza la fila con `MSG-SIT-ERR-038` (*"No existe el distrito para esa provincia, porfavor verifique "*).
+  4. **Consistencia de Centro Poblado (si se declara):** Si la columna `Centro Poblado` contiene un valor, dicho centro poblado debe existir en el catálogo nacional y pertenecer al distrito especificado. Si no pertenece, se rechaza con `MSG-SIT-ERR-039` (*"No existe el centro poblado para ese distrito, porfavor verifique "*).
+* **Tipo:** Integridad referencial jerárquica y validación topológica territorial / Backend.
+
+### `RN-SIT-045`: Resolución Automática de Centro Poblado por Georreferenciación (Fallback)
+* **Descripción:** Algoritmo de resolución espacial inteligente para centros poblados bajo la casuística "Leyenda de ubicación":
+  1. **Condición de Disparo:** Aplica cuando la columna `Centro Poblado` se encuentra vacía o nula en la fila cargada, pero se suministran coordenadas geográficas válidas (`latitud` y `longitud` conforme a `RN-SIT-043`) junto a un `distrito` válido (`RN-SIT-044`), o cuando el sitio en inventario ya cuenta con coordenadas georreferenciadas.
+  2. **Mecanismo de Georreferenciación:** El sistema ejecuta internamente una consulta espacial de proximidad (cálculo de distancia mínima respecto a la capa de polígonos/puntos de centros poblados del distrito) para inferir y resolver de manera determinística el identificador del Centro Poblado correspondiente.
+  3. **Asignación y Persistencia:** El centro poblado resuelto se asocia automáticamente a la ficha del sitio sin interrumpir el proceso de importación masiva ni marcar error en el Paso 2.
+* **Tipo:** Lógica algorítmica espacial / Asignación automática por georreferenciación.
+
+### `RN-SIT-046`: Rango Temporal de Inspección Técnica
+* **Descripción:** En la actualización masiva de atributos físicos bajo la casuística "Leyenda de ubicación", la columna `Fecha de inspección` se somete a validación de coherencia cronológica:
+  1. **Formato:** La fecha debe registrarse en formato válido `d/m/Y` (día/mes/año).
+  2. **Rango Temporal Permitido:** La fecha debe ser mayor o igual al `01/01/1990` y menor o igual a la fecha actual del sistema. Se prohíben estrictamente fechas futuras.
+  3. **Tratamiento de Error:** Si la fecha no cumple el formato o se encuentra fuera del rango permitido, se rechaza la fila con estado `ERROR` en el Paso 2 emitiendo el mensaje `MSG-SIT-ERR-040` (*"Fecha inspección - El valor de fecha no es correcto: {inspectiondate_value}"*).
+* **Tipo:** Validación temporal y consistencia histórica / Backend.
+
+### `RN-SIT-047`: Persistencia y Auditoría de Datos de Inspección
+* **Descripción:** Toda actualización masiva que altere atributos físicos o territoriales de ubicación ejecuta un registro específico en la bitácora técnica de inspecciones:
+  1. **Campos Registrados:** Se crea un registro en la entidad de inspecciones almacenando: `codigo_unico`, `tipo_inspeccion`, `fecha_inspeccion`, `usuario` del usuario en sesión y `fuente = 'actualizacion_masiva_codigos_unicos'`.
+  2. **Transaccionalidad:** Esta inserción se ejecuta en la misma transacción de actualización del sitio. Si la persistencia del registro de inspección falla, se ejecuta rollback del registro garantizando consistencia absoluta (`MSG-SIT-ERR-013`).
+* **Tipo:** Auditoría técnica especializada y persistencia transaccional / Backend.
+
+### `RN-SIT-048`: Calificación de Influencia Penitenciaria (INPE/MTC)
+* **Descripción:** Regula la clasificación regulatoria de afectación por recintos carcelarios bajo la casuística "Alrededor penitenciarios":
+  1. **Valores Admitidos:** La columna "Alrededor penitenciarios" acepta los valores normalizados `'SI'` y `'NO'` (o vacío para indicar ausencia de restricción).
+  2. **Propósito Regulatorio:** Determina si la estación de telecomunicaciones se encuentra ubicada dentro del radio de influencia y restricción de radiofrecuencia establecido por el Ministerio de Justicia / INPE y fiscalizado por el MTC.
+* **Tipo:** Clasificación regulatoria y normalización de atributos técnicos / Backend.
+
+
 
 
 

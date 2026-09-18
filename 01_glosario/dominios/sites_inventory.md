@@ -90,6 +90,7 @@ La partición funcional incluye:
 | :--- | :--- | :--- |
 | **`MSG-SIT-SUC-001`** | `El Código Único {nombre_estacion} ha sido registrado exitosamente.` | Confirmación de registro exitoso de nuevo código único desde formulario manual. |
 | **`MSG-SIT-SUC-002`** | `Los datos han sido guardados satisfactoriamente.` | Modal informativo de confirmación de guardado exitoso tras la edición de atributos de un sitio (`RN-SIT-030`). |
+| **`MSG-SIT-SUC-003`** | `Importación masiva completada exitosamente. Se actualizaron {total_actualizados} registros.` | Confirmación tras finalizar la importación en lote de Códigos Únicos en Paso 3 (`RN-SIT-035`). |
 | **`MSG-SIT-SUC-010`** | `El sitio {sitio_id} - {nombre_sitio} ha sido dado de baja correctamente.` | Confirmación de requerimiento registrado con código correlativo generado. |
 
 ### 3.2 Mensajes de Error y Validación (`MSG-SIT-ERR`)
@@ -105,11 +106,39 @@ La partición funcional incluye:
 | **`MSG-SIT-ERR-008`** | `La Fecha Inicial de Puesta en Servicio (P.E.S.) es obligatoria cuando el estado de requerimiento de alta es 'Finalizado implementación'.` | Validación de obligatoriedad condicional de fecha P.E.S. al guardar formulario (regla RN-SIT-020). |
 | **`MSG-SIT-ERR-009`** | `No cuenta con los permisos requeridos para modificar este campo o sección del sitio.` | Control de acceso RBAC granular en edición de sitio (`RN-SIT-027`). |
 | **`MSG-SIT-ERR-013`** | `No se pudo registrar la auditoría de los cambios. La operación de guardado ha sido cancelada para proteger la integridad del inventario.` | Falla transaccional en el guardado de la bitácora de auditoría (`RN-SIT-031`). |
+| **`MSG-SIT-ERR-014`** | `No se pudo procesar ya que no existe o pertenece a BYS.` | Validación en Paso 2 cuando el Código Único no existe en Sites Inventory o pertenece al módulo no gestionado de B&S (`RN-SIT-032`). |
+| **`MSG-SIT-ERR-015`** | `{nombre_columna} - El valor no coincide con nuestro catalogo, por favor verifique: {valor_invalido}.` | Validación en Paso 2 por discrepancia o error tipográfico contra catálogo oficial (`RN-SIT-033`). |
+| **`MSG-SIT-ERR-016`** | `{nombre_columna} - Este campo es obligatorio.` | Validación en Paso 2 cuando un atributo mandatorio para la entidad se encuentra vacío (`RN-SIT-034`). |
+| **`MSG-SIT-ERR-017`** | `Formato de archivo no admitido. Seleccione un archivo Excel (.xlsx) o CSV (.csv).` | Validación de extensión y formato de archivo en Paso 1. |
+| **`MSG-SIT-ERR-018`** | `El archivo cargado no contiene registros válidos para procesar o se encuentra vacío.` | Validación de contenido y cabeceras en Paso 1 / Paso 2. |
+| **`MSG-SIT-ERR-019`** | `Estado global del sitio: revise el estado de requerimiento de alta(capa movil) la fecha de baja de sitio o reubicación` | Validación en importación masiva de Estado y Operatividad cuando la capa móvil no cumple estado de requerimiento de alta o registra reubicación (`RN-SIT-037`). |
+| **`MSG-SIT-ERR-020`** | `Estado global del sitio: revise la fecha de baja de sitio en el template` | Validación en importación masiva cuando un sitio inactivo no incluye fecha de baja o cuando un sitio activo incluye fecha de baja en el archivo (`RN-SIT-037`). |
+| **`MSG-SIT-ERR-021`** | `Estado global del sitio: revise la fecha de baja de sitio en el sistema` | Validación en importación masiva cuando se intenta marcar como activo un sitio que ya posee fecha de baja en base de datos (`RN-SIT-037`). |
+| **`MSG-SIT-ERR-022`** | `Operatividad global del sitio: revise el estado y la operatividad del sitio` | Validación de consistencia operativa al intentar registrar un sitio inactivo en condición operativa (`RN-SIT-037`). |
+| **`MSG-SIT-ERR-023`** | `El codigo unico tiene codigos unicos similares pero este codigo no es el codigo unico principal` | Validación en reversión de fecha de baja cuando el sitio posee códigos similares y no es el nodo principal con parent=true (`RN-SIT-038`). |
+| **`MSG-SIT-ERR-024`** | `Revise si el codigo único ha sido reubicado` | Validación en reversión de fecha de baja cuando el código único registra un código anterior o reubicación previa (`RN-SIT-038`). |
+| **`MSG-SIT-ERR-025`** | `Codigo unico anterior ya esta asociado a un codigo unico en el sistema ` | Validación anti-colisión cuando el código anterior indicado ya se encuentra enlazado a otro registro (`RN-SIT-041`). |
+| **`MSG-SIT-ERR-026`** | `Codigo unico anterior repetido en la columna` | Validación de unicidad de columna en archivo para Código Anterior (`RN-SIT-041`). |
+| **`MSG-SIT-ERR-027`** | `Codigo unico es el mismo que el codigo unico anterior, porfavor corrija` | Validación de autorreferencia impidiendo que el código único procesado sea idéntico al código anterior (`RN-SIT-041`). |
+| **`MSG-SIT-ERR-028`** | `Codigo unico reubicado ya esta asociado a un codigo unico anterior en el sistema ` | Validación anti-colisión cuando el código reubicado indicado ya se encuentra enlazado a otro registro (`RN-SIT-041`). |
+| **`MSG-SIT-ERR-029`** | `Codigo unico reubicado repetido en la columna` | Validación de unicidad de columna en archivo para Código Reubicado (`RN-SIT-041`). |
+| **`MSG-SIT-ERR-030`** | `Codigo unico es el mismo que el codigo unico reubicado, porfavor corrija` | Validación de autorreferencia impidiendo que el código único procesado sea idéntico al código reubicado (`RN-SIT-041`). |
+| **`MSG-SIT-ERR-031`** | `Codigo seguimiento - No procesado ya que no existe el codigo de seguimiento` | Validación en Fecha Master Plan cuando el código de seguimiento BYS no existe en el sistema (`RN-SIT-042`). |
+| **`MSG-SIT-ERR-032`** | `El valor de latitud no es correcto, porfavor revise: {latitud_value}` | Validación en importación masiva de ubicación cuando la latitud contiene caracteres inválidos o formato no numérico (`RN-SIT-043`). |
+| **`MSG-SIT-ERR-033`** | `El campo latitud debe tener el formato correcto (ejemplo: -14.958982).` | Validación sintáctica de formato decimal con punto para latitud en plantilla de ubicación (`RN-SIT-043`). |
+| **`MSG-SIT-ERR-034`** | `El valor de longitud no es correcto, porfavor revise: {longitud_value}` | Validación en importación masiva de ubicación cuando la longitud contiene caracteres inválidos o formato no numérico (`RN-SIT-043`). |
+| **`MSG-SIT-ERR-035`** | `El campo longitud debe tener el formato correcto (ejemplo: -14.958982).` | Validación sintáctica de formato decimal con punto para longitud en plantilla de ubicación (`RN-SIT-043`). |
+| **`MSG-SIT-ERR-036`** | `El valor de msnm no es correcto, porfavor revise: {msnm_value}` | Validación de formato numérico de altitud (m.s.n.m.) en plantilla de ubicación (`RN-SIT-043`). |
+| **`MSG-SIT-ERR-037`** | `No existe la provincia para ese departamento, porfavor verifique` | Validación jerárquica de ubigeo cuando la provincia no pertenece al departamento especificado (`RN-SIT-044`). |
+| **`MSG-SIT-ERR-038`** | `No existe el distrito para esa provincia, porfavor verifique ` | Validación jerárquica de ubigeo cuando el distrito no pertenece a la provincia especificada (`RN-SIT-044`). |
+| **`MSG-SIT-ERR-039`** | `No existe el centro poblado para ese distrito, porfavor verifique ` | Validación jerárquica de ubigeo cuando el centro poblado no pertenece al distrito especificado (`RN-SIT-044`). |
+| **`MSG-SIT-ERR-040`** | `Fecha inspección - El valor de fecha no es correcto: {inspectiondate_value}` | Validación de formato y rango temporal (1990 hasta la fecha actual) en fecha de inspección técnica (`RN-SIT-046`). |
 
 ### 3.3 Mensajes de Confirmación Modal (`MSG-SIT-CNF`)
 | Código | Texto Oficial del Mensaje | Contexto de Uso |
 | :--- | :--- | :--- |
 | **`MSG-SIT-CNF-001`** | `¿Está seguro de que desea salir? Se perderán los datos no guardados en el formulario.` | Modal de confirmación al presionar "CANCELAR" o el botón de cierre con cambios sin persistir. |
+| **`MSG-SIT-CNF-002`** | `¿Está seguro de iniciar la importación masiva para los {total_validos} registros válidos? Esta acción actualizará los atributos en el inventario.` | Diálogo modal previo a la ejecución y persistencia de los registros validados con estado OK en Paso 3. |
 | **`MSG-SIT-CNF-010`** | `¿Está seguro de que desea dar de baja el sitio {nombre_sitio}? Esta acción suspenderá su operación.` | Modal previo a ejecutar el submit de baja. |
 
 ### 3.4 Mensajes informativos (`MSG-SIT-INF`)
@@ -119,3 +148,5 @@ La partición funcional incluye:
 | **`MSG-SIT-INF-002`** | `Se ha iniciado la generación del archivo solicitado. La descarga comenzará en breve.` | Cuando se ha iniciado la generación del archivo solicitado. |
 | **`MSG-SIT-INF-003`** | `No se registran actividades u órdenes de trabajo asociadas a este sitio.` | Visualización en pestaña Actividades cuando no existen intervenciones históricas (homologa MSG-INF-SIT-002). |
 | **`MSG-SIT-INF-004`** | `Cargando información del sitio...` | Indicador visual de progreso (spinner) durante la recuperación asíncrona de datos desde el microservicio. |
+| **`MSG-SIT-INF-005`** | `Archivo procesado.` | Notificación Toast informativa al cargar y procesar la estructura del archivo en el Paso 2 del wizard. |
+| **`MSG-SIT-INF-006`** | `Tabla de resultados: Cantidad de errores: {total_errores}.` | Badge resumen de conteo de errores detectados en la validación del Paso 2. |
