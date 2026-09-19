@@ -135,8 +135,8 @@ La vista de detalle organiza la información en cuatro pestañas horizontales de
 
 | Campo / Control | Tipo de Control | Modo | Valor de Referencia | Estado / Definición |
 | :--- | :--- | :---: | :--- | :--- |
-| **Ubicación de torre** | Campo de texto | Solo lectura | `Piso` | ✅ Confirmado en sesión técnica. |
-| **Clasificación de torre** | Campo de texto | Solo lectura | `Pesada` | ✅ Confirmado en sesión técnica. |
+| **Ubicación de torre** | Campo de texto | Solo lectura | `OUTDOOR` | ✅ Confirmado en sesión técnica. |
+| **Clasificación de torre** | Campo de texto | Solo lectura | `ROOFTOP` | ✅ Confirmado en sesión técnica. |
 | **Tipo de torre** | Campo de texto | Solo lectura | `Autosoportada` | ✅ Confirmado en sesión técnica. |
 | **Altura de torre (m)** | Campo numérico | Solo lectura | `30.00` | ✅ Confirmado en sesión técnica. |
 | **Altura de edificio (m)** | Campo numérico | Solo lectura | `0.00` | ✅ Confirmado en sesión técnica. |
@@ -159,18 +159,18 @@ La vista de detalle organiza la información en cuatro pestañas horizontales de
 
 | Campo / Control | Tipo de Control | Modo | Valor de Referencia | Estado / Definición |
 | :--- | :--- | :---: | :--- | :--- |
-| **Instalación en Vía Pública** | Casilla de verificación (deshabilitada) | Solo lectura | `Desmarcado` (No) | ✅ Confirmado en sesión técnica. |
+| **Instalación en Vía Pública** | Casilla de verificación (deshabilitada) | Solo lectura | `Desmarcado` (No) | ✅ Catálogo del sistema: `Si` / `No`. |
 | **Instalación Equipos por Torrero** | Casilla de verificación (deshabilitada) | Solo lectura | `Marcado` (Sí) | ✅ Confirmado en sesión técnica. |
-| **Tipo de Gerencia** | Campo de texto | Solo lectura | `Gerencia de Infraestructura` | ✅ Confirmado en sesión técnica. |
+| **Tipo de Gerencia** | Campo de texto | Solo lectura | `B2B` | ✅ Confirmado en sesión técnica. |
 
 ##### C.2 Pestaña 'Propietario' / Infraestructura
 
 | Campo / Control | Tipo de Control | Modo | Valor de Referencia | Estado / Definición |
 | :--- | :--- | :---: | :--- | :--- |
-| **Indicativo Renta** | Campo de texto | Solo lectura | `Renta Mensual` | ✅ Confirmado en sesión técnica. |
-| **Razón Social de la Empresa** | Campo de texto | Solo lectura | `TELEFÓNICA DEL PERÚ S.A.A.` | ✅ Confirmado en sesión técnica. |
-| **Tipo de Adquisición** | Campo de texto | Solo lectura | `Arrendamiento` | ✅ Confirmado en sesión técnica. |
-| **Tipo plazo** | Campo de texto | Solo lectura | `Determinado` | ✅ Confirmado en sesión técnica. |
+| **Indicativo Renta** | Campo de texto | Solo lectura | `Con renta` | ✅ Catálogo del sistema: `Con renta`, `Sin renta`. |
+| **Razón Social de la Empresa** | Campo de texto | Solo lectura | `TELEFONICA DEL PERU S.A.A.` | ✅ Catálogo oficial de adquisiciones (30 razones sociales). Abreviatura: `TDP`. |
+| **Tipo de Adquisición** | Campo de texto | Solo lectura | `Torrero` | ✅ Catálogo del sistema: `Propio`, `Torrero`, `OIMR`, `Tercero`, `Operador`. |
+| **Tipo plazo** | Campo de texto | Solo lectura | `Plazo forzoso` | ✅ Catálogo del sistema (Disolución contractual): `Plazo forzoso`, `Plazo no forzoso`, `Plazo forzoso (con penalidad)`, `Plazo no forzoso (con penalidad)`. |
 | **Plazo del Contrato** | Campo de texto | Solo lectura | `10 años` | ✅ Confirmado en sesión técnica. |
 | **Límite de días** | Campo de texto | Solo lectura | `30` | ✅ Confirmado en sesión técnica. |
 | **Fecha inicio contrato** | Campo de fecha | Solo lectura | `01/01/2020` | ✅ Confirmado en sesión técnica. |
@@ -180,10 +180,10 @@ La vista de detalle organiza la información en cuatro pestañas horizontales de
 
 | Campo / Control | Tipo de Control | Modo | Valor de Referencia | Estado / Definición |
 | :--- | :--- | :---: | :--- | :--- |
-| **Indicativo Renta** | Campo de texto | Solo lectura | `Aplica Renta` | ✅ Confirmado en sesión técnica. |
-| **Razón Social de la Empresa** | Campo de texto | Solo lectura | `INMOBILIARIA DEL SUR S.A.C.` | ✅ Confirmado en sesión técnica. |
-| **Tipo de Adquisición** | Campo de texto | Solo lectura | `Arrendamiento Predial` | ✅ Confirmado en sesión técnica. |
-| **Tipo plazo** | Campo de texto | Solo lectura | `Determinado` | ✅ Confirmado en sesión técnica. |
+| **Indicativo Renta** | Campo de texto | Solo lectura | `Con renta` | ✅ Catálogo del sistema: `Con renta`, `Sin renta`. |
+| **Razón Social de la Empresa** | Campo de texto | Solo lectura | `TORRES UNIDAS DEL PERU S.R.L.` | ✅ Catálogo oficial de adquisiciones (Abrev: `TORRES UNIDAS`) / Clasificación tercero: `Persona Natural`, `Persona Jurídica`, `Organismo Gubernamental`, `Sector Defensa`, `Comunidad`. |
+| **Tipo de Adquisición** | Campo de texto | Solo lectura | `Tercero` | ✅ Catálogo del sistema: `Propio`, `Torrero`, `OIMR`, `Tercero`, `Operador`. |
+| **Tipo plazo** | Campo de texto | Solo lectura | `Plazo forzoso` | ✅ Catálogo del sistema (Disolución contractual): `Plazo forzoso`, `Plazo no forzoso`, `Plazo forzoso (con penalidad)`, `Plazo no forzoso (con penalidad)`. |
 | **Plazo del Contrato** | Campo de texto | Solo lectura | `5 años` | ✅ Confirmado en sesión técnica. |
 | **Límite de días** | Campo de texto | Solo lectura | `30` | ✅ Confirmado en sesión técnica. |
 | **Fecha inicio contrato** | Campo de fecha | Solo lectura | `15/02/2020` | ✅ Confirmado en sesión técnica. |
@@ -193,8 +193,8 @@ La vista de detalle organiza la información en cuatro pestañas horizontales de
 
 | Campo / Control | Tipo de Control | Modo | Valor de Referencia | Estado / Definición |
 | :--- | :--- | :---: | :--- | :--- |
-| **Tipo de Adquisición** | Campo de texto | Solo lectura | `Servidumbre Legal` | ✅ Confirmado en sesión técnica. |
-| **Tipo plazo** | Campo de texto | Solo lectura | `Indefinido` | ✅ Confirmado en sesión técnica. |
+| **Tipo de Adquisición** | Campo de texto | Solo lectura | `Tercero` | ✅ Catálogo del sistema: `Propio`, `Torrero`, `OIMR`, `Tercero`, `Operador`. |
+| **Tipo plazo** | Campo de texto | Solo lectura | `Plazo no forzoso` | ✅ Catálogo del sistema (Disolución contractual): `Plazo forzoso`, `Plazo no forzoso`, `Plazo forzoso (con penalidad)`, `Plazo no forzoso (con penalidad)`. |
 | **Límite de días** | Campo de texto | Solo lectura | `-` | ✅ Confirmado en sesión técnica. |
 | **Fecha inicio contrato** | Campo de fecha | Solo lectura | `01/03/2020` | ✅ Confirmado en sesión técnica. |
 | **Fecha fin contrato** | Campo de fecha | Solo lectura | `-` | ✅ Confirmado en sesión técnica. |
@@ -203,11 +203,11 @@ La vista de detalle organiza la información en cuatro pestañas horizontales de
 
 | Campo / Control | Tipo de Control | Modo | Valor de Referencia | Estado / Definición |
 | :--- | :--- | :---: | :--- | :--- |
-| **Tipo de Adquisición** | Campo de texto | Solo lectura | `Comercial Directo` | ✅ Confirmado en sesión técnica. |
-| **Razón Social de la Empresa** | Campo de texto | Solo lectura | `SEAL S.A.` | ✅ Confirmado en sesión técnica. |
-| **Empresa suministro electrico** | Campo de texto | Solo lectura | `SOCIEDAD ELÉCTRICA DEL SUR OESTE S.A.` | ✅ Confirmado en sesión técnica. |
+| **Tipo de Adquisición** | Campo de texto | Solo lectura | `Propio` | ✅ Catálogo del sistema: `Propio`, `Torrero`, `OIMR`, `Tercero`, `Operador`. |
+| **Razón Social de la Empresa** | Campo de texto | Solo lectura | `TELEFONICA DEL PERU S.A.A.` | ✅ Catálogo oficial de adquisiciones (`TDP`). |
+| **Empresa suministro electrico** | Campo de texto | Solo lectura | `SOCIEDAD ELÉCTRICA DEL SUR OESTE S.A.` | ✅ Empresa concesionaria eléctrica regional (SEAL). |
 | **N° de Suministro** | Campo de texto | Solo lectura | `SUM-8834912` | ✅ Confirmado en sesión técnica. |
-| **Tarifa S.E.** | Campo de texto | Solo lectura | `BT5B` | ✅ Confirmado en sesión técnica. |
+| **Tarifa S.E.** | Campo de texto | Solo lectura | `BT5B` | ✅ Catálogo oficial de tarifas: `BT5B`, `BT5`, `BT4`, `MT4`, `MT3`, `BT3`, `MT2`, `BT2`, `CL`, `BT5D`, `BT5A`. |
 | **Local S.E.** | Campo de texto | Solo lectura | `SUB-ESTACIÓN OCOÑA` | ✅ Confirmado en sesión técnica. |
 | **Potencia Contratada** | Campo de texto | Solo lectura | `15.00 kW` | ✅ Confirmado en sesión técnica. |
 
@@ -215,12 +215,28 @@ La vista de detalle organiza la información en cuatro pestañas horizontales de
 
 | Campo / Control | Tipo de Control | Modo | Valor de Referencia | Estado / Definición |
 | :--- | :--- | :---: | :--- | :--- |
-| **Indicativo renta** | Campo de texto | Solo lectura | `Aplica` | ✅ Confirmado en sesión técnica. |
+| **Indicativo renta** | Campo de texto | Solo lectura | `Con renta` | ✅ Catálogo del sistema: `Con renta`, `Sin renta`. |
 | **Tipo Moneda** | Campo de texto | Solo lectura | `PEN (S/)` | ✅ Confirmado en sesión técnica. |
 | **Monto** | Campo de texto | Solo lectura | `1,500.00` | ✅ Confirmado en sesión técnica. |
 | **Fecha inicio Contrato** | Campo de fecha | Solo lectura | `01/06/2020` | ✅ Confirmado en sesión técnica. |
 | **Fecha Fin Contrato** | Campo de fecha | Solo lectura | `31/05/2025` | ✅ Confirmado en sesión técnica. |
-| **Tipo Plazo** | Campo de texto | Solo lectura | `Determinado (5 años)` | ✅ Confirmado en sesión técnica. |
+| **Tipo Plazo** | Campo de texto | Solo lectura | `Plazo forzoso` | ✅ Catálogo del sistema (Disolución contractual): `Plazo forzoso`, `Plazo no forzoso`, `Plazo forzoso (con penalidad)`, `Plazo no forzoso (con penalidad)`. |
+
+---
+
+##### C.7 Catálogo Maestro del Sistema — Módulo Propietarios (Sites Inventory)
+
+> Fuente oficial: [`02_contexto/sites_inventory/catalogo_selectores_formulario_codigos_unicos.md`](../../02_contexto/sites_inventory/catalogo_selectores_formulario_codigos_unicos.md)
+
+| Dimensión / Atributo | Valores Catalogados en el Sistema |
+| :--- | :--- |
+| **Disolución Contractual / Tipo Plazo** | `Plazo forzoso`, `Plazo no forzoso`, `Plazo forzoso (con penalidad)`, `Plazo no forzoso (con penalidad)` |
+| **Indicativo Renta** | `Con renta`, `Sin renta` |
+| **Tipo Adquisición** | `Propio`, `Torrero`, `OIMR`, `Tercero`, `Operador` |
+| **Clasificación Tercero** | `Persona Natural`, `Persona Jurídica`, `Organismo Gubernamental`, `Sector Defensa`, `Comunidad` |
+| **Instalación en Vía Pública** | `Si`, `No` |
+| **Tarifa S.E.** | `BT5B`, `BT5`, `BT4`, `MT4`, `MT3`, `BT3`, `MT2`, `BT2`, `CL`, `BT5D`, `BT5A` |
+| **Razones Sociales Oficiales (Adquisiciones)** | `CONTINENTAL TOWERS PERU S.A.` (`CONTINENTAL TOWERS`), `TORRES UNIDAS DEL PERU S.R.L.` (`TORRES UNIDAS`), `INVERSIONES BALESIA S.A.C` (`BALESIA`), `TORRES ANDINAS S.A.` (`TORRES ANDINAS`), `ATC SITIOS DEL PERU S.R.L` (`ATC`), `TELXIUS TORRES PERU S.A.C` (`TELXIUS`), `AWC PERU S.A.C` (`AWC`), `PHOENIX TOWER INTERNATIONAL PERU S.A.C.` (`PHOENIX`), `SBA TORRES PERU S.A.C.` (`SBA`), `BTS TOWERS DEL PERÚ S.A.C` (`BTS TOWERS`), `TELECOMMUNICATIONS PARTNERS S.A.C.` (`TEL. PARTNERS`), `DESARROLLO DE INFRAESTRUCTURA DE TELECOMUNICACIONES PERU S.A.C.` (`INFRATEL`), `DESARROLLOS TERRESTRES PERU S.A.` (`DESARROLLOS TERRESTRE`), `TELECOM BUSINESS SOLUTION S.R.L.` (`TBS`), `TORRECOM PERU S.R.L` (`TORRECOM`), `INFRATEL TOWERS S.A.C.` (`INFRATEL TOWERS`), `ANDEAN TELECOM PARTNER` (`ATP`), `QMC TELECOM PERU S.A.C` (`QMC`), `LAP INMOBILIARIA S.R.L` (`LAP`), `ICON TOWER PERU S.R.L.` (`ICON TOWER`), `ENTEL PERU S.A.` (`ENTEL`), `AMERICA MOVIL PERU S.A.C.` (`CLARO`), `VIETTEL PERU S.A.C.` (`BITEL`), `MAYU TELECOMUNICACIONES SOCIEDAD ANONIMA CERRADA` (`MAYUTEL`), `FONDO DE INVERSION EN TELECOMUNICACIONES - FITEL` (`FITEL`), `IPT PERU S.A.C.` (`IPT`), `ANDESAT PERU S.A.C.` (`ANDESAT PERU`), `PROGRAMA NACIONAL DE TELECOMUNICACIONES - PRONATEL` (`PRONATEL`), `TELEFONICA DEL PERU S.A.A.` (`TDP`), `AP WIRELESS PERU SERVICES S.R.L.` (`Ap Wireless`) |
 
 ---
 
