@@ -207,15 +207,26 @@ flowchart TD
 * **Salida:** Solicitud de Creación OC encolada para GETEC.
 * **Estado Resultante:** `PDT. OC`.
 
-### 9.5 Atención de Solicitud de Orden de Compra
-* **Objetivo:** Crear la Orden de Compra en SAP y sincronizar los identificadores con HubLean.
-* **Actor Responsable:** GETEC / RPA / SAP.
-* **Entradas:** Solicitud de Creación OC en estado `PENDIENTE`.
-* **Actividades:**
-  1. Descargar reporte `Orden de Compra` desde HubLean y filtrar casos pendientes.
-  2. Gestionar y crear la OC en SAP ERP.
-  3. Ingresar al módulo `Atención Masiva de Orden de Compra` en HubLean y cargar archivo de respuesta con: `Cód. Solicitud`, `Cesta`, `Orden de Compra` y `Monto SAP`.
-* **Salidas:** Solicitud de Creación OC en estado `ATENDIDO`.
+### 9.5 Atención de Solicitud de Orden de Compra (Módulo: `Actualización Masiva de Creación OC`)
+* **Objetivo:** Sincronizar de forma masiva en HubLean las Órdenes de Compra y Cestas emitidas por SAP ERP para solicitudes en estado `PENDIENTE`.
+* **Actor Responsable:** GETEC / Plan Estratégico y Control (`ROLE_GETEC`, perfil `planestrategia_controlador`).
+* **Entradas:** Solicitudes de Creación OC generadas en estado `PENDIENTE` (con Itemplans en estado `PDT. OC`).
+* **Actividades y Reglas de Negocio:**
+  1. Acceso a través de `Módulo Administrativo -> Orden de Compra -> Atención Masiva de Creación OC` (bifurcado por modalidad `CAPEX` u `OPEX`).
+  2. Clic en `1) Exportar Formato`: Descarga la plantilla `solicitud_oc.xlsx` con los casos pendientes.
+  3. Gestión contable en SAP ERP: Emisión de la Cesta y número de Orden de Compra.
+  4. Carga y Pre-procesamiento (`2) Procesar Obras`):
+     - Valida existencia de la solicitud en estado `PENDIENTE` y unicidad de Itemplan asociado.
+     - Valida ausencia de quiebres presupuestales activos (`RN-MAS-024`).
+     - Control de Tolerancia de Costo (`RN-MAS-023`): Discrepancia absoluta $\le 1.00$ para contratos en moneda nacional (`PEN`), eximiendo validación para moneda extranjera (`USD`).
+     - Unicidad de OC (`RN-MAS-024`): Verifica que el número de Orden de Compra no esté asignado a otra obra.
+     - Renderiza la grilla previa con la columna de estado `OBSERVACION: OK` o detalle del error por fila.
+  5. Asignación Transaccional (`3) Asignar OC`):
+     - Actualiza la solicitud a estado **`ATENDIDO`**.
+     - Asigna el número de Orden de Compra, Cesta y Monto SAP al Itemplan y a su PO de Mano de Obra.
+     - Transiciona el estado del Itemplan de `PDT. OC` a **`EN OBRA`**.
+     - Dispara eventos de notificación asíncrona hacia Site Inventory si la obra posee códigos de desmontaje o solicitud de baja de sitio.
+* **Salidas:** Solicitudes en estado `ATENDIDO`, Itemplans promovidos a `EN OBRA` y OC/Cesta sincronizadas.
 * **Estado Resultante:** `EN OBRA`.
 
 ### 9.6 Liquidación de la Obra (Módulo: `Consulta +Despliegue`)
