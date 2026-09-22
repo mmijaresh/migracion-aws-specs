@@ -104,6 +104,8 @@ stateDiagram-v2
 | `MSG-MAS-027` | Error | `Disponibilidad presupuestal insuficiente en la bolsa o elemento PEP asignado para autorizar la cotización. Caso derivado a quiebre presupuestal.` | `RN-MAS-022` | Validación de cotización (Control Presupuestal) |
 | `MSG-MAS-028` | Info | `La cotización ha sido aprobada bajo modalidad OC Bolsa / Itemplan Hijo. Se asignó la OC de la bolsa y la obra transicionó directamente a EN OBRA.` | `RN-MAS-021` | Validación Fast-Track OC Bolsa / Itemplan Hijo |
 | `MSG-MAS-029` | Info | `La cotización ha sido rechazada exitosamente. El Itemplan retornó al estado REGISTRADO para subsanación de la EECC.` | `RN-MAS-002` | Rechazo de cotización por Gestor Integratel |
+| `MSG-MAS-030` | Error | `Inconsistencia en Costo SAP: La diferencia absoluta con el costo web supera la tolerancia máxima permitida de 1.00 para moneda nacional.` | `RN-MAS-023` | Carga masiva de OC (Tolerancia de costo) |
+| `MSG-MAS-031` | Error | `La Orden de Compra {oc} ya se encuentra asignada a otro Itemplan en el sistema o la solicitud no está pendiente.` | `RN-MAS-024` | Carga masiva de OC (Unicidad y estado) |
 
 ### 4.2 Mensajes de Confirmación (`MSG-MAS-CNF`)
 | Código | Tipo | Texto Oficial del Mensaje | Contexto Operativo |
@@ -111,6 +113,7 @@ stateDiagram-v2
 | `MSG-MAS-CNF-001` | Confirmación | `¿Está seguro de que desea registrar la obra para el proyecto {proyecto} y sitio {codigo_sitio}?` | Modal previo al guardado formal del Itemplan |
 | `MSG-MAS-CNF-002` | Confirmación | `¿Está seguro de que desea generar la PO de Mano de Obra para el Itemplan {itemplan} por un monto total de S/ {monto_total}?` | Modal de confirmación al presionar Crear PO |
 | `MSG-MAS-CNF-003` | Confirmación | `¿Está seguro de que desea {accion} la cotización de la obra {itemplan} por un importe total de S/ {importe}?` | Modal de confirmación en Validación de Cotización |
+| `MSG-MAS-CNF-004` | Confirmación | `¿Está seguro de que desea asignar la Orden de Compra a las {total_obras} obras válidas procesadas?` | Modal previo al procesamiento en Asignar OC |
 
 ### 4.3 Mensajes de Éxito (`MSG-MAS-SUC`)
 | Código | Tipo | Texto Oficial del Mensaje | Contexto Operativo |
@@ -118,6 +121,8 @@ stateDiagram-v2
 | `MSG-MAS-SUC-001` | Éxito | `La obra ha sido registrada exitosamente con el código correlativo {codigo_obra} en estado REGISTRADO.` | Confirmación de persistencia y asignación de correlativo |
 | `MSG-MAS-SUC-002` | Éxito | `Se ha generado exitosamente la PO {codigo_po} para el Itemplan {itemplan}. La obra pasa al estado EN APROBACIÓN.` | Confirmación de generación de PO de cotización |
 | `MSG-MAS-SUC-003` | Éxito | `La cotización del Itemplan {itemplan} ha sido validada exitosamente. La obra transiciona al estado {nuevo_estado}.` | Confirmación de validación de cotización |
+| `MSG-MAS-SUC-004` | Éxito | `Se asignaron exitosamente las Órdenes de Compra a {total_atendidas} obras. Las solicitudes han pasado a estado ATENDIDO y las obras a EN OBRA.` | Confirmación de atención masiva de OC por GETEC |
+
 
 
 

@@ -170,6 +170,26 @@
 * **Comportamiento en Fallo:** Deniega la aprobación y notifica el motivo específico de bloqueo presupuestal o contractual.
 * **Mensaje Asociado:** `MSG-MAS-025`, `MSG-MAS-026`, `MSG-MAS-027`.
 
+### `RN-MAS-023`: Tolerancia de Costos y Exención de Moneda Extranjera en Atención Masiva de OC
+* **Descripción:** Durante el pre-procesamiento del archivo de carga masiva (`2) Procesar Obras`) en el módulo de actualización de creación de OC por GETEC, el sistema audita la consistencia entre el costo de la solicitud registrada en web (`Costo Web`) y el monto reportado por SAP ERP (`COSTO SAP`):
+  - **Moneda Nacional (`PEN`):** La diferencia absoluta entre ambos importes no debe superar una tolerancia máxima de una unidad ($|\text{Costo Web} - \text{Costo SAP}| \le 1.00$). Si la discrepancia es superior a 1.00, la fila es rechazada y clasificada como no apta para asignación.
+  - **Moneda Extranjera (`USD`):** Si el contrato marco o la solicitud opera en Dólares, el sistema exime automáticamente la validación de tolerancia de costo debido a las fluctuaciones cambiarias del tipo de cambio contable entre la cotización y la emisión de la OC.
+  - En cualquier caso, el `COSTO SAP` debe ser un valor numérico estrictamente mayor a cero (`> 0`).
+* **Tipo:** Integridad Financiera / Control de Discrepancias.
+* **Comportamiento en Fallo:** Marca la fila con observación descriptiva de inconsistencia en costo SAP y bloquea la asignación de dicha obra.
+* **Mensaje Asociado:** `MSG-MAS-030`.
+
+### `RN-MAS-024`: Unicidad de Orden de Compra y Control de Quiebres Presupuestales en Carga Masiva
+* **Descripción:** Para autorizar la atención formal y asignación de la Orden de Compra (`3) Asignar OC`):
+  1. **Unicidad de Orden de Compra:** El número alfanumérico de Orden de Compra ingresado no debe encontrarse previamente asociado ni registrado en ningún otro Itemplan en el sistema (garantía de no colisión presupuestal).
+  2. **Estado de Solicitud Mandatorio:** La solicitud de creación de OC debe encontrarse estrictamente en estado **`PENDIENTE`** y vinculada a un único Itemplan activo.
+  3. **Ausencia de Quiebres Presupuestales:** La obra no debe registrar quiebres presupuestales activos o no resueltos.
+  4. **Transición Transaccional:** Al confirmarse la asignación, la solicitud pasa de forma atómica al estado **`ATENDIDO`**, se asigna la OC, Cesta y Monto SAP al Itemplan y a su PO de Mano de Obra (`ptr_planta_interna`), y el Itemplan transiciona automáticamente del estado `PDT. OC` al estado **`EN OBRA`**.
+* **Tipo:** Integridad Transaccional / Transición de Estado.
+* **Comportamiento en Fallo:** Bloquea la fila en la grilla previa si la OC ya existe o la solicitud no está pendiente.
+* **Mensaje Asociado:** `MSG-MAS-031`, `MSG-MAS-SUC-004`.
+
+
 
 
 
