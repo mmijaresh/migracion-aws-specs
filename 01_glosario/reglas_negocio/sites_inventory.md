@@ -417,3 +417,57 @@
   2. **Perfil Operaciones:** Autorizado para las casuísticas de titulares y componentes físicos con y sin renta: `"Propietario de infraestructura con/sin renta"`, `"Propietario de piso con/sin renta"`, `"Propietario de piso subarrendamiento con/sin renta"`, `"Propietario de espacio adicional con/sin renta"` y `"Propietario de servidumbre de paso"`.
   3. Si un usuario intenta cargar o procesar una casuística para la cual su perfil o token JWT no posee el scope o rol habilitante, el sistema deshabilita la opción o bloquea el procesamiento en el Paso 1 emitiendo el mensaje `MSG-SIT-ERR-049`.
 * **Tipo:** Control de acceso RBAC y segregación de funciones / Seguridad.
+
+### `RN-SIT-056`: Precondición de Estación Celular Activa para Actualización de Leyenda de Estación
+* **Descripción:** Regula la precondición mandatoria de topología física para procesar registros bajo la casuística masiva "Leyenda de estación":
+  1. El `Código Único` procesado debe contar con al menos una estación celular física (EBC o HBTS) activa registrada en el inventario.
+  2. Sitios sin estaciones celulares vinculadas o que correspondan a predios vacíos no son procesables bajo esta casuística; la fila es rechazada en el Paso 2 con el mensaje `MSG-SIT-ERR-050` (*"No existen estaciones registradas para este código único en el inventario."*).
+  3. Asimismo, si el código único no existe en el inventario activo o pertenece exclusivamente al flujo preliminar de Búsqueda y Saneamiento (BYS) sin código único formalizado, la fila es rechazada con `MSG-SIT-ERR-014`.
+* **Tipo:** Integridad referencial y validación de precondición física / Backend.
+
+### `RN-SIT-057`: Obligatoriedad de Puesta en Servicio (PES) y Exclusión de Trunco en Finalización de Implementación
+* **Descripción:** Establece los requisitos mandatorios de coherencia para la transición al estado final de obra bajo la casuística "Leyenda de estación":
+  1. Si el campo `Estado de Requerimiento de Alta` se establece en `'Finalizado Implementación'`:
+     - Es **estrictamente obligatorio** ingresar una `Fecha Puesta en Servicio (PES)` válida en formato `DD/MM/YYYY` (`RN-SIT-049`). Si se omite o viene vacía, la fila se marca con `ERROR` emitiendo `MSG-SIT-ERR-051` (*"Fecha puesta en servicio no corresponde con el estado de requerimiento de alta: Para estado Finalizado Implementación la fecha es obligatoria."*).
+     - Está **terminantemente prohibido** consignar una `Fecha Trunco` en el archivo; de venir informada, se rechaza la fila con `MSG-SIT-ERR-052`.
+     - Si el sitio ya registraba previamente una `Fecha Trunco` en el inventario, el sistema bloquea el paso a 'Finalizado Implementación' emitiendo `MSG-SIT-ERR-054` (*"El código único tiene registrado una Fecha trunco, por favor verifique antes de finalizar la implementación."*), requiriendo desvincularla explícitamente con `'NULL'` de ser procedente.
+  2. El registro de la fecha PES certifica que la obra civil e instalación de radio está concluida y radiando tráfico comercial.
+* **Tipo:** Validación de coherencia de ciclo de vida e incompatibilidad de hitos terminales / Backend.
+
+### `RN-SIT-058`: Exclusión Mutua de Hitos Terminales (PES vs. Trunco) y Restricciones de Trunco en Despliegue
+* **Descripción:** Gobierna la incompatibilidad absoluta entre la puesta en servicio y la cancelación de proyectos bajo la casuística "Leyenda de estación":
+  1. **Exclusión Mutua Estricta:** Un sitio no puede encontrarse simultáneamente puesto en servicio y truncado. Los campos `Fecha Puesta en Servicio (PES)` y `Fecha Trunco` son mutuamente excluyentes en el archivo y en la base de datos.
+  2. **Transición a Estados Trunco (`Trunco Implementación` o `Trunco BYS`):**
+     - Es **estrictamente obligatorio** registrar una `Fecha Trunco` válida en formato `DD/MM/YYYY`. De no consignarse, se rechaza con `MSG-SIT-ERR-056` (*"Fecha trunco requerida: Debe consignar una fecha válida de trunco para este estado."*).
+     - Está **terminantemente prohibido** ingresar una `Fecha Puesta en Servicio (PES)` en la misma fila; de infringirse, se rechaza con `MSG-SIT-ERR-052` (*"Inconsistencia de ciclo de vida: La fecha puesta en servicio no corresponde a un estado Trunco."*).
+     - Si el sitio ya tenía registrada previamente una `Fecha Puesta en Servicio (PES)` en el sistema, se bloquea la transición a estado trunco emitiendo `MSG-SIT-ERR-053` (*"El código único tiene registrado una Fecha puesta en servicio, por favor verifique antes de truncar el sitio."*), salvo anulación previa explícita mediante el valor textual `'NULL'`.
+* **Tipo:** Lógica de transición de estado e incompatibilidad de hitos / Backend.
+
+### `RN-SIT-059`: Prioridad de Baja de Sitio (Global) sobre Estado Trunco de Despliegue
+* **Descripción:** Establece la precedencia del cese de operaciones general frente al desistimiento de obras:
+  1. Si un Código Único registra una `Fecha de Baja Global` de sitio activa en el inventario (estado inactivo/desmantelado según `RN-SIT-028` y `RN-SIT-037`), se bloquea de forma estricta la asignación de cualquier estado de trunco (`Trunco Implementación` o `Trunco BYS`).
+  2. En caso de detectarse esta colisión, la fila se clasifica como `ERROR` en el Paso 2 emitiendo el mensaje `MSG-SIT-ERR-055` (*"El código único tiene registrado una fecha de Baja de Site (global), por favor verifique."*).
+  3. Esta regla salvaguarda la trazabilidad de estaciones desmanteladas, evitando que un requerimiento de despliegue sobreescriba la condición de baja definitiva del predio.
+* **Tipo:** Precedencia de estados y jerarquía de ciclo de vida / Backend.
+
+### `RN-SIT-060`: Restricción de Hitos Terminales en Estados Iniciales o en Curso de Despliegue
+* **Descripción:** Regula la prohibición de registrar fechas terminales en fases intermedias de obra bajo la casuística "Leyenda de estación":
+  1. Cuando el campo `Estado de Requerimiento de Alta` registre valores correspondientes a fases preliminares o en ejecución (tales como `Por asignar`, `Asignado`, `En proceso B&S`, `Finalizado B&S`, `En proceso de implementación`, `Inicio de implementación`, etc.):
+     - **No se permite** consignar una `Fecha Puesta en Servicio (PES)` activa.
+     - **No se permite** consignar una `Fecha Trunco` activa.
+  2. Si el archivo incluye alguna de estas fechas para un estado en curso, la fila se rechaza con el mensaje `MSG-SIT-ERR-060` (*"Inconsistencia de hito: No se permite registrar Fecha Puesta en Servicio ni Fecha Trunco para estados de despliegue iniciales o en curso."*).
+* **Tipo:** Integridad de secuencia operativa y coherencia de estados / Backend.
+
+### `RN-SIT-061`: Validación y Obligatoriedad Condicional de Inspección Técnica en Leyenda de Estación
+* **Descripción:** Define la obligatoriedad y los criterios de validez técnica para avalar las modificaciones de ciclo de vida bajo la casuística "Leyenda de estación":
+  1. **Obligatoriedad Condicional:** Siempre que se actualice el `Estado de Requerimiento de Alta`, la `Fecha Puesta en Servicio (PES)` o la `Fecha Trunco`, los campos `Tipo de Inspección` y `Fecha de Inspección` adquieren carácter **estrictamente obligatorio** en la plantilla para avalar la veracidad técnica de la modificación.
+  2. **Validación de Tipo de Inspección:** El valor ingresado en `Tipo de Inspección` debe pertenecer al catálogo oficial homologado (`Gabinete`, `Campo`, etc.). De no coincidir o venir vacío, se rechaza con `MSG-SIT-ERR-059` (*"Tipo de inspección requerido: Debe seleccionar un tipo de inspección homologado."*) o `MSG-SIT-ERR-015`.
+  3. **Validación de Fecha de Inspección:** La `Fecha de Inspección` debe cumplir el formato `DD/MM/YYYY`, no puede ser anterior al año 1990 (`01/01/1990`) ni posterior a la fecha actual de operación del sistema (`current_date`). De no cumplirlo, la fila se rechaza con `MSG-SIT-ERR-058` (*"Fecha de inspección inválida: La fecha no puede ser futura ni anterior al año 1990."*) o `MSG-SIT-ERR-040`.
+* **Tipo:** Validación condicional, conformidad de catálogo y consistencia temporal / Backend.
+
+### `RN-SIT-062`: Trazabilidad y Auditoría de Hitos de Despliegue y Puesta en Servicio
+* **Descripción:** Garantiza el registro inmutable de las operaciones masivas sobre el ciclo de vida de despliegue:
+  1. Toda actualización exitosa de la fecha PES, fecha trunco o estado de requerimiento de alta genera un registro atómico en la bitácora de auditoría histórica del sitio y en la tabla de inspecciones técnicas (`RN-SIT-047`).
+  2. La entrada registra: `codigo_unico`, `usuario` autenticado, `timestamp`, `fuente = 'IMPORTACIÓN MASIVA - LEYENDA ESTACIÓN'`, los valores anteriores y nuevos del estado de requerimiento, PES y trunco, así como los datos de la inspección técnica de respaldo.
+  3. Si la persistencia del log de auditoría o de la inspección falla, la transacción ejecuta un rollback total (`MSG-SIT-ERR-013`), asegurando no repudio y consistencia integral.
+* **Tipo:** Auditoría y trazabilidad regulatoria / Seguridad y no repudio.
