@@ -183,11 +183,12 @@
 ## Reglas de Edición y Actualización de Código Único
 
 ### `RN-SIT-027`: Permisos de Edición Granular (RN-SIT-EDIT-001)
-* **Descripción:** La edición y actualización de la ficha técnica de un sitio existente en el inventario se rige por una matriz de cuatro permisos RBAC granulares e independientes:
-  1. `Editar código único`: Permiso base requerido para visualizar la acción "Editar Código" en el menú contextual de la fila en la grilla y para modificar los campos generales del sitio (situación del sitio, fechas de tráfico y baja, medio de transmisión, contratos, etc.).
-  2. `Editar leyenda de ubicación`: Requerido para habilitar la edición de los controles agrupados en la pestaña **Ubicación** (Departamento, Provincia, Distrito, Centro Poblado, Coordenadas de Latitud/Longitud, etc.). Si el usuario carece de este permiso, la pestaña completa se despliega en modo **Solo Lectura** (campos bloqueados/deshabilitados).
-  3. `Editar leyenda de torre`: Requerido para habilitar la edición de los controles agrupados en la pestaña **Torre** (Ubicación de torre, clasificación, tipo de estructura, altura de torre, altura de edificio, mimetizado, fabricante, etc.). Si el usuario carece de este permiso, la pestaña completa se despliega en modo **Solo Lectura** (campos bloqueados/deshabilitados).
-  4. `Editar nombre de estación`: Permiso de seguridad sensible requerido específicamente para desbloquear la edición del campo **Nombre de Estación**. Si el usuario no tiene asignado este permiso explícito, el campo permanece en modo **Solo Lectura**, aun cuando cuente con los permisos de edición base y de pestañas.
+* **Descripción:** La edición y actualización de la ficha técnica de un sitio existente en el inventario se rige por una matriz de cinco permisos RBAC granulares e independientes:
+  1. `Editar código único`: Permiso base requerido para visualizar la acción "Editar Código" en el menú contextual de la fila en la grilla y para modificar los campos generales del sitio (situación del sitio, fecha de tráfico, medio de transmisión, contratos, tipo de estación, etc.).
+  2. `Edit fecha baja sitio`: Permiso específico requerido para habilitar la edición del campo **Fecha de baja de sitio**. Si el usuario carece de este permiso explícito, el campo permanece en modo **Solo Lectura** (deshabilitado), impidiendo registrar o alterar la fecha de cese operativo aun contando con los permisos base.
+  3. `Editar leyenda de ubicación`: Requerido para habilitar la edición de los controles agrupados en la pestaña **Ubicación** (Departamento, Provincia, Distrito, Centro Poblado, Coordenadas de Latitud/Longitud, etc.). Si el usuario carece de este permiso, la pestaña completa se despliega en modo **Solo Lectura** (campos bloqueados/deshabilitados).
+  4. `Editar leyenda de torre`: Requerido para habilitar la edición de los controles agrupados en la pestaña **Torre** (Ubicación de torre, clasificación, tipo de estructura, altura de torre, altura de edificio, mimetizado, fabricante, etc.). Si el usuario carece de este permiso, la pestaña completa se despliega en modo **Solo Lectura** (campos bloqueados/deshabilitados).
+  5. `Editar nombre de estación`: Permiso de seguridad sensible requerido específicamente para desbloquear la edición del campo **Nombre de Estación**. Si el usuario no tiene asignado este permiso explícito, el campo permanece en modo **Solo Lectura**, aun cuando cuente con los permisos de edición base y de pestañas.
 * **Tipo:** Seguridad y Autorización RBAC / Control de acceso granular a nivel de campo y pestaña.
 
 ### `RN-SIT-028`: Baja de Sitio y Cierre Operativo Reactivo (RN-SIT-EDIT-002)
@@ -205,9 +206,9 @@
 ### `RN-SIT-029`: Cálculo de Vigencia de Tráfico Móvil y Badge Dinámico (RN-SIT-EDIT-003)
 * **Descripción:** La vigencia de tráfico de una estación móvil se calcula dinámicamente en tiempo real en base al campo `Fecha última de tráfico registrado` en relación con la fecha del sistema (`current_date`):
   1. **Cálculo de ventana móvil:** Se evalúa la diferencia temporal $\Delta = \text{current\_date} - \text{fecha\_trafico}$.
-  2. **Sitio con tráfico activo ($\Delta \le 90 \text{ días}$ / 3 meses):** Si la fecha registrada se encuentra dentro de los últimos 3 meses (90 días calendario) respecto a la fecha actual, el componente visual **Badge de Tráfico Móvil** se muestra en estado activo con semáforo verde ("Con tráfico").
-  3. **Sitio sin tráfico / inactivo ($\Delta > 90 \text{ días}$ o campo vacío):** Si la fecha de tráfico supera los 3 meses de antigüedad o el campo no registra fecha, el indicador visual conmuta automáticamente a estado inactivo en color gris o alerta roja ("Sin tráfico").
-  4. Este cálculo se actualiza de manera reactiva en el formulario al modificar el datepicker y se computa de forma determinística en backend y vistas de consulta.
+  2. **Sitio con tráfico activo ($\Delta \le 90 \text{ días}$ / 3 meses):** Si la fecha registrada se encuentra dentro de los últimos 3 meses (90 días calendario) respecto a la fecha actual, el componente visual **Badge de Tráfico Móvil** se asocia al estado activo en semáforo verde ("Con tráfico").
+  3. **Sitio sin tráfico / inactivo ($\Delta > 90 \text{ días}$ o campo vacío):** Si la fecha de tráfico supera los 3 meses de antigüedad o el campo no registra fecha, el indicador visual conmuta a estado inactivo en color gris o alerta roja ("Sin tráfico").
+  4. **Consolidación visual al guardar:** La evaluación dinámica se computa a partir de la fecha ingresada, requiriéndose el guardado exitoso del formulario para consolidar y visualizar la actualización efectiva de estado y color del badge tanto en la ficha como en la grilla principal.
 * **Tipo:** Regla de cálculo dinámico / Indicador visual reactivo.
 
 ### `RN-SIT-030`: Modal Informativo de Guardado Satisfactorio (RN-SIT-EDIT-004)
