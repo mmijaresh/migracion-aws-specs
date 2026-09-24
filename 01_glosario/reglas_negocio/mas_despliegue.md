@@ -189,6 +189,28 @@
 * **Comportamiento en Fallo:** Bloquea la fila en la grilla previa si la OC ya existe o la solicitud no está pendiente.
 * **Mensaje Asociado:** `MSG-MAS-031`, `MSG-MAS-SUC-004`.
 
+### `RN-MAS-025`: Control de Liquidación de PO de Mano de Obra: Upsert de Partidas y Costo Positivo
+* **Descripción:** Durante el proceso de liquidación de la obra en el módulo `Consulta +Despliegues` (`EDITAR PO`), la Empresa Colaboradora (`ROLE_EECC`) puede declarar la ejecución final mediante:
+  1. **Ajuste de Partidas Existentes:** Modificación del campo `CANTIDAD FINAL` para reflejar el volumen real de obra ejecutado en campo.
+  2. **Adición de Nuevas Partidas:** Incorporación de actividades complementarias autorizadas desde el catálogo (`Agregar Actividades`) vinculadas al contrato marco y contrata.
+  3. **Cálculo y Validación de Costo Positivo:** El sistema recalcula el total de cada partida mediante $\text{Total Fila} = \text{Precio} \times \text{Baremo} \times \text{Cantidad Final}$. El costo final acumulado de la PO de Mano de Obra debe ser estrictamente mayor a cero ($\text{Costo Final MO} > 0.00$).
+  4. **Trazabilidad de Edición:** Si el monto total final liquidado difiere del monto inicial de la Orden de Compra, el sistema registra la marca de modificación para desencadenar posteriormente la adenda de Edición de OC (`RN-MAS-006`).
+* **Tipo:** Integridad Financiera / Liquidación de Partidas.
+* **Comportamiento en Fallo:** Bloquea el guardado de la PO si la cantidad final es nula o si el costo total es menor o igual a cero.
+* **Mensaje Asociado:** `MSG-MAS-032`.
+
+### `RN-MAS-026`: Requisitos de Archivo, Nomenclatura y Avance al 100% en Carga de Evidencias
+* **Descripción:** Para completar la liquidación documental de la obra en campo (`CARGAR EVIDENCIA`):
+  1. **Formatos y Capacidad Admitida:** El contratista debe adjuntar un archivo contenedor de evidencias (informe fotográfico, guías, protocolo de pruebas, planillas de certificación) en formato comprimido `.zip` o documentos individuales `.pdf, .doc, .docx, .xlsx, .xls, .ppt, .pptx`, con un tamaño máximo consolidado de hasta **10 MB**.
+  2. **Estandarización de Nomenclatura:** El sistema almacena el objeto digital bajo la convención estructurada `{itemplan}-{idEstacion}.{extension}` en el repositorio seguro de almacenamiento de objetos.
+  3. **Registro de Avance al 100%:** La confirmación de la carga de evidencias registra automáticamente el 100% de avance físico en la estación y obra (`porcentaje = 100`).
+  4. **Condición de POs de Equipos en OPEX:** Si la obra opera bajo modalidad presupuestaria `OPEX` y posee órdenes de compra de equipos asociadas, estas deben encontrarse previamente en estado aprobado para autorizar la liquidación integral.
+  5. **Cierre de Pre-Liquidación:** El cumplimiento conjunto de la PO de mano de obra liquidada (`RN-MAS-025`) y el respaldo de evidencias aprobado transiciona automáticamente el Itemplan del estado `EN OBRA` al estado **`PRE-LIQUIDADO`** (`RN-MAS-004`).
+* **Tipo:** Validación Documental / Transición de Estado.
+* **Comportamiento en Fallo:** Rechaza archivos no admitidos o que superen el límite de peso, y bloquea el pase a `PRE-LIQUIDADO` si faltan evidencias o POs de equipos pendientes.
+* **Mensaje Asociado:** `MSG-MAS-033`, `MSG-MAS-034`, `MSG-MAS-SUC-005`.
+
+
 
 
 
