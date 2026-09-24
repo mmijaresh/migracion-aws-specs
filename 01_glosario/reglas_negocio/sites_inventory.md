@@ -471,3 +471,49 @@
   2. La entrada registra: `codigo_unico`, `usuario` autenticado, `timestamp`, `fuente = 'IMPORTACIÓN MASIVA - LEYENDA ESTACIÓN'`, los valores anteriores y nuevos del estado de requerimiento, PES y trunco, así como los datos de la inspección técnica de respaldo.
   3. Si la persistencia del log de auditoría o de la inspección falla, la transacción ejecuta un rollback total (`MSG-SIT-ERR-013`), asegurando no repudio y consistencia integral.
 * **Tipo:** Auditoría y trazabilidad regulatoria / Seguridad y no repudio.
+
+### `RN-SIT-063`: Auto-exclusión en Selección de Códigos Similares
+* **Descripción:** En el formulario de edición de código único, dentro del selector predictivo múltiple de "Códigos Únicos Similares", el sistema no debe permitir bajo ninguna circunstancia seleccionar ni asociar el mismo código único que se encuentra actualmente en edición (autorreferencia prohibida). El código en edición queda automáticamente excluido del listado de sugerencias de autocompletado y, si se intenta forzar su vinculación, el sistema bloquea el guardado emitiendo el mensaje `MSG-SIT-ERR-062` (*"No es posible vincular el mismo código que se encuentra en edición."*).
+* **Tipo:** Validación de formulario y backend / Integridad referencial anti-autorreferencia.
+
+### `RN-SIT-064`: Exclusión Mutua de Agrupaciones de Códigos Similares Preexistentes
+* **Descripción:** Todo código único del inventario puede pertenecer como máximo a un único grupo o familia de códigos similares (relación disjunta y mutuamente excluyente). El selector predictivo de códigos similares debe filtrar y excluir de la lista de sugerencias aquellos códigos únicos que ya se encuentren asociados a otro grupo preexistente. Si por concurrencia o manipulación se intenta vincular un código ya agrupado, el backend rechaza la persistencia y emite el mensaje `MSG-SIT-ERR-061` (*"El código único {codigo_seleccionado} ya pertenece a otro grupo de códigos similares y no puede ser seleccionado."*).
+* **Tipo:** Validación backend e integridad referencial / Exclusión mutua de clusters.
+
+### `RN-SIT-065`: Unicidad del Nodo Rector en Agrupación de Códigos Similares
+* **Descripción:** Dentro de un grupo de códigos similares, solo puede existir un único código principal activo a la vez (`parent = true` / nodo rector). Al activar el switch "Principal" en el código en edición, este asume de manera exclusiva la jerarquía rectora sobre todo el grupo. No se permite la coexistencia de múltiples códigos principales dentro de la misma agrupación. Si el grupo ya contaba previamente con un código principal y se designa uno nuevo, la jerarquía rectora se transfiere de forma atómica al nuevo código seleccionado.
+* **Tipo:** Regla de jerarquía estructural y unicidad / Backend.
+
+### `RN-SIT-066`: Cascada Automática de Inactividad e Inoperatividad por Designación de Código Principal
+* **Descripción:** Al guardar una configuración de códigos similares donde el código en edición queda designado como "Principal" (`switch Principal = ON`), el sistema ejecuta de manera inmediata, síncrona y automática una actualización en cascada sobre todos los demás códigos únicos similares pertenecientes al grupo:
+  1. Actualiza su `Estado Global` a `Inactivo`.
+  2. Actualiza su `Operatividad Global` a `Inoperativo`.
+  Justificación operativa: Se asume que únicamente el código principal es el que mantiene tráfico activo, equipos radiantes y operaciones comerciales en el sitio físico, quedando los homónimos o secundarios desprovistos de tráfico operativo para evitar duplicidades de inventario. Previo a persistir, el sistema solicita confirmación mediante el diálogo modal `MSG-SIT-CNF-003`.
+* **Tipo:** Transición de estado en cascada automática / Backend y Transaccional.
+
+### `RN-SIT-067`: Modificación Individual y Reactivación por Excepción de Códigos Secundarios
+* **Descripción:** La asignación de inactividad e inoperatividad automática a los códigos secundarios (`RN-SIT-066`) no bloquea de forma permanente su edición posterior. Si por contingencia técnica, adenda contractual, migración gradual o necesidad operativa un gestor autorizado requiere reactivar o hacer operativo alguno de los códigos secundarios del grupo, podrá acceder a la edición individual de dicho código secundario y modificar libremente sus campos `Estado Global` y/u `Operatividad Global`. Esta modificación individual no desvincula al código del grupo de similares ni revoca la condición de principal del nodo rector.
+* **Tipo:** Flexibilidad operativa y gestión de excepciones / Formulario y Backend.
+
+### `RN-SIT-068`: Consistencia Transaccional y Sincronización Bidireccional del Grupo de Similares
+* **Descripción:** La relación de similitud entre códigos únicos es recíproca, reflexiva y bidireccional a nivel de persistencia. Al vincular el Código A con los Códigos B y C designando a A como Principal:
+  1. La relación persiste de forma atómica para todos los integrantes del grupo en la misma transacción.
+  2. Al consultar o editar cualquiera de los códigos secundarios (ej: B o C), la interfaz visualiza automáticamente que forman parte del grupo: el switch "Principal" se muestra apagado (OFF) y en lugar del selector abierto se despliega el contenedor informativo "CODIGOS UNICOS SIMILARES" con el badge azul destacando que A es su código principal.
+* **Tipo:** Integridad relacional bidireccional y consistencia transaccional / Backend.
+
+### `RN-SIT-069`: Diferenciación Visual de Jerarquía mediante Badges en Grilla y Detalle
+* **Descripción:** En cualquier interfaz donde se visualicen los códigos de una agrupación de similares (específicamente en la columna "Código Únicos" de la grilla principal `/uniquecodes`, en los modales de edición y en la ficha de detalle de sitio):
+  1. **Código Principal:** Se resalta visualmente mediante un Badge con relleno de color azul sólido (`badge-primary`).
+  2. **Códigos Secundarios (No Principales):** Se visualizan mediante Badges con estilo outline/neutro, fondo transparente y borde definido (`badge-outline`).
+* **Tipo:** Especificación de interfaz visual y jerarquía gráfica / Frontend.
+
+### `RN-SIT-070`: Control de Acceso y Permiso para Gestión de Códigos Únicos Similares
+* **Descripción:** La visualización e interacción con el switch "Codigo único similar", el switch "Principal" y el selector múltiple de códigos similares en el formulario de edición de código único están restringidas exclusivamente a usuarios con rol `Gestor de Despliegue Móvil` o `Gestor de Homologación de Accesos` que posean en su token JWT el permiso explícito `Editar codigos unicos similares`. De no contar con este permiso:
+  - Si el sitio no tiene similares: los controles de similares no se renderizan o permanecen ocultos.
+  - Si el sitio ya pertenece a un grupo de similares: los controles se muestran estrictamente en modo solo lectura (`read-only`), emitiendo `MSG-SIT-ERR-009` en caso de intento de modificación no autorizada.
+* **Tipo:** Seguridad y Autorización RBAC / Condición de visibilidad y edición.
+
+### `RN-SIT-071`: Obligatoriedad de Selección al Habilitar Códigos Similares
+* **Descripción:** Si el usuario activa el toggle switch "Codigo único similar" (`ON`), se vuelve mandatorio asociar al menos un (1) código único similar en el selector múltiple. Si el usuario intenta guardar el formulario manteniendo el switch activo pero con el selector de similares vacío (sin ningún chip/tag seleccionado), el sistema bloquea la persistencia y emite el mensaje de validación `MSG-SIT-ERR-063` (*"Debe seleccionar al menos un código similar si la opción 'Código único similar' está habilitada."*).
+* **Tipo:** Validación obligatoria de formulario / Frontend y Backend.
+

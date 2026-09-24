@@ -91,6 +91,7 @@ La partición funcional incluye:
 | **`MSG-SIT-SUC-001`** | `El Código Único {nombre_estacion} ha sido registrado exitosamente.` | Confirmación de registro exitoso de nuevo código único desde formulario manual. |
 | **`MSG-SIT-SUC-002`** | `Los datos han sido guardados satisfactoriamente.` | Modal informativo de confirmación de guardado exitoso tras la edición de atributos de un sitio (`RN-SIT-030`). |
 | **`MSG-SIT-SUC-003`** | `Importación masiva completada exitosamente. Se actualizaron {total_actualizados} registros.` | Confirmación tras finalizar la importación en lote de Códigos Únicos en Paso 3 (`RN-SIT-035`). |
+| **`MSG-SIT-SUC-004`** | `La configuración del código único {codigo_unico} y su vinculación de similares se guardó exitosamente.` | Confirmación tras guardar la vinculación de códigos similares y la asignación del código principal (`RN-SIT-068`). |
 | **`MSG-SIT-SUC-010`** | `El sitio {sitio_id} - {nombre_sitio} ha sido dado de baja correctamente.` | Confirmación de requerimiento registrado con código correlativo generado. |
 
 ### 3.2 Mensajes de Error y Validación (`MSG-SIT-ERR`)
@@ -153,12 +154,16 @@ La partición funcional incluye:
 | **`MSG-SIT-ERR-058`** | `Fecha de inspección inválida: La fecha no puede ser futura ni anterior al año 1990.` | Validación temporal de fecha de inspección técnica en importación masiva (`RN-SIT-061`). |
 | **`MSG-SIT-ERR-059`** | `Tipo de inspección requerido: Debe seleccionar un tipo de inspección homologado.` | Validación de obligatoriedad y catálogo del tipo de inspección técnica al actualizar hitos de despliegue (`RN-SIT-061`). |
 | **`MSG-SIT-ERR-060`** | `Inconsistencia de hito: No se permite registrar Fecha Puesta en Servicio ni Fecha Trunco para estados de despliegue iniciales o en curso.` | Validación en Paso 2 cuando se consigna fecha PES o Trunco en estados no terminales (`RN-SIT-060`). |
+| **`MSG-SIT-ERR-061`** | `El código único {codigo_seleccionado} ya pertenece a otro grupo de códigos similares y no puede ser seleccionado.` | Validación al intentar agregar un código que ya pertenece a otro grupo de similares preexistente (`RN-SIT-064`). |
+| **`MSG-SIT-ERR-062`** | `No es posible vincular el mismo código que se encuentra en edición.` | Validación anti-autorreferencia que impide asociar un código consigo mismo (`RN-SIT-063`). |
+| **`MSG-SIT-ERR-063`** | `Debe seleccionar al menos un código similar si la opción 'Código único similar' está habilitada.` | Validación de obligatoriedad al activar el toggle de similares sin seleccionar ningún código (`RN-SIT-071`). |
 
 ### 3.3 Mensajes de Confirmación Modal (`MSG-SIT-CNF`)
 | Código | Texto Oficial del Mensaje | Contexto de Uso |
 | :--- | :--- | :--- |
 | **`MSG-SIT-CNF-001`** | `¿Está seguro de que desea salir? Se perderán los datos no guardados en el formulario.` | Modal de confirmación al presionar "CANCELAR" o el botón de cierre con cambios sin persistir. |
 | **`MSG-SIT-CNF-002`** | `¿Está seguro de iniciar la importación masiva para los {total_validos} registros válidos? Esta acción actualizará los atributos en el inventario.` | Diálogo modal previo a la ejecución y persistencia de los registros validados con estado OK en Paso 3. |
+| **`MSG-SIT-CNF-003`** | `¿Está seguro de guardar la configuración de códigos similares? Al definir este código como Principal, los demás códigos del grupo pasarán automáticamente a estado Inactivo e Inoperativo.` | Diálogo modal de confirmación antes de persistir cambios al definir un código como Principal con códigos similares (`RN-SIT-066`). |
 | **`MSG-SIT-CNF-010`** | `¿Está seguro de que desea dar de baja el sitio {nombre_sitio}? Esta acción suspenderá su operación.` | Modal previo a ejecutar el submit de baja. |
 
 ### 3.4 Mensajes informativos (`MSG-SIT-INF`)
