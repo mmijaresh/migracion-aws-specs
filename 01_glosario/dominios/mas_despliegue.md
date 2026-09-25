@@ -99,17 +99,37 @@ stateDiagram-v2
 | `MSG-MAS-021` | Error | `El Itemplan ya cuenta con una PO de Mano de Obra activa. No se permite registrar más de una PO activa por obra.` | `RN-MAS-018` | Creación de PO en Registro PO Móvil |
 | `MSG-MAS-022` | Error | `El archivo no contiene partidas válidas asociadas al contrato marco y contrata del Itemplan, o las cantidades ingresadas no son válidas.` | `RN-MAS-019` | Carga y procesamiento de partidas |
 | `MSG-MAS-023` | Info | `PO creada exitosamente. El Itemplan Bolsa asociado ha transicionado al estado EN APROBACIÓN.` | `RN-MAS-020` | Creación de PO de Itemplan Hijo en OC Bolsa |
+| `MSG-MAS-025` | Error | `No se puede validar la cotización: El proveedor asignado no cuenta con un Contrato Marco activo o vigente.` | `RN-MAS-022` | Validación de cotización (Contrato Marco) |
+| `MSG-MAS-026` | Error | `El monto total de la cotización es inferior al umbral mínimo requerido para la emisión de Orden de Compra (S/ 30.00).` | `RN-MAS-022` | Validación de cotización (Costo Mínimo) |
+| `MSG-MAS-027` | Error | `Disponibilidad presupuestal insuficiente en la bolsa o elemento PEP asignado para autorizar la cotización. Caso derivado a quiebre presupuestal.` | `RN-MAS-022` | Validación de cotización (Control Presupuestal) |
+| `MSG-MAS-028` | Info | `La cotización ha sido aprobada bajo modalidad OC Bolsa / Itemplan Hijo. Se asignó la OC de la bolsa y la obra transicionó directamente a EN OBRA.` | `RN-MAS-021` | Validación Fast-Track OC Bolsa / Itemplan Hijo |
+| `MSG-MAS-029` | Info | `La cotización ha sido rechazada exitosamente. El Itemplan retornó al estado REGISTRADO para subsanación de la EECC.` | `RN-MAS-002` | Rechazo de cotización por Gestor Integratel |
+| `MSG-MAS-030` | Error | `Inconsistencia en Costo SAP: La diferencia absoluta con el costo web supera la tolerancia máxima permitida de 1.00 para moneda nacional.` | `RN-MAS-023` | Carga masiva de OC (Tolerancia de costo) |
+| `MSG-MAS-031` | Error | `La Orden de Compra {oc} ya se encuentra asignada a otro Itemplan en el sistema o la solicitud no está pendiente.` | `RN-MAS-024` | Carga masiva de OC (Unicidad y estado) |
+| `MSG-MAS-032` | Error | `El costo final de la PO de Mano de Obra debe ser estrictamente mayor a cero.` | `RN-MAS-025` | Liquidación de PO MO (Costo mínimo final) |
+| `MSG-MAS-033` | Error | `Debe aprobar la totalidad de las POs de equipo asociadas a la obra OPEX para proceder con la liquidación.` | `RN-MAS-026` | Liquidación de obra OPEX (POs de equipos) |
+| `MSG-MAS-034` | Error | `El archivo de evidencia excede el tamaño máximo permitido (10 MB) o no corresponde a una extensión autorizada (.pdf, .doc, .xlsx, .ppt, .zip).` | `RN-MAS-026` | Carga de evidencias de liquidación |
 
 ### 4.2 Mensajes de Confirmación (`MSG-MAS-CNF`)
 | Código | Tipo | Texto Oficial del Mensaje | Contexto Operativo |
 | :--- | :---: | :--- | :--- |
 | `MSG-MAS-CNF-001` | Confirmación | `¿Está seguro de que desea registrar la obra para el proyecto {proyecto} y sitio {codigo_sitio}?` | Modal previo al guardado formal del Itemplan |
 | `MSG-MAS-CNF-002` | Confirmación | `¿Está seguro de que desea generar la PO de Mano de Obra para el Itemplan {itemplan} por un monto total de S/ {monto_total}?` | Modal de confirmación al presionar Crear PO |
+| `MSG-MAS-CNF-003` | Confirmación | `¿Está seguro de que desea {accion} la cotización de la obra {itemplan} por un importe total de S/ {importe}?` | Modal de confirmación en Validación de Cotización |
+| `MSG-MAS-CNF-004` | Confirmación | `¿Está seguro de que desea asignar la Orden de Compra a las {total_obras} obras válidas procesadas?` | Modal previo al procesamiento en Asignar OC |
+| `MSG-MAS-CNF-005` | Confirmación | `¿Está seguro de proceder con la actualización y liquidación de la PO de Mano de Obra? Asegúrese de que la información ingresada sea la correcta.` | Modal previo a liquidar PO MO |
+| `MSG-MAS-CNF-006` | Confirmación | `¿Está seguro de registrar las evidencias técnicas y fotográficas? Esta acción fijará el avance de la obra al 100%.` | Modal previo a guardar evidencias |
 
 ### 4.3 Mensajes de Éxito (`MSG-MAS-SUC`)
 | Código | Tipo | Texto Oficial del Mensaje | Contexto Operativo |
 | :--- | :---: | :--- | :--- |
 | `MSG-MAS-SUC-001` | Éxito | `La obra ha sido registrada exitosamente con el código correlativo {codigo_obra} en estado REGISTRADO.` | Confirmación de persistencia y asignación de correlativo |
 | `MSG-MAS-SUC-002` | Éxito | `Se ha generado exitosamente la PO {codigo_po} para el Itemplan {itemplan}. La obra pasa al estado EN APROBACIÓN.` | Confirmación de generación de PO de cotización |
+| `MSG-MAS-SUC-003` | Éxito | `La cotización del Itemplan {itemplan} ha sido validada exitosamente. La obra transiciona al estado {nuevo_estado}.` | Confirmación de validación de cotización |
+| `MSG-MAS-SUC-004` | Éxito | `Se asignaron exitosamente las Órdenes de Compra a {total_atendidas} obras. Las solicitudes han pasado a estado ATENDIDO y las obras a EN OBRA.` | Confirmación de atención masiva de OC por GETEC |
+| `MSG-MAS-SUC-005` | Éxito | `Liquidación de obra registrada exitosamente. El Itemplan {itemplan} pasa al estado PRE-LIQUIDADO con avance al 100%.` | Confirmación de liquidación completa por EECC |
+
+
+
 
 

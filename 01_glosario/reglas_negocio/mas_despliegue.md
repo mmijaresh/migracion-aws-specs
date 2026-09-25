@@ -147,5 +147,71 @@
 * **Comportamiento:** Actualiza el estado del contenedor macro de bolsa a `EN APROBACIÓN` con trazabilidad de auditoría.
 * **Mensaje Asociado:** `MSG-MAS-023`.
 
+### `RN-MAS-021`: Fast-Track y Asignación Directa de OC Bolsa / Itemplan Hijo en Aprobación de Cotización
+* **Descripción:** Al validar y aprobar la cotización de una obra (`validar`), el sistema evalúa la tipología estructural del Itemplan:
+  - Si la obra opera bajo modalidad de **OC Bolsa** (`RN-MAS-013`) o se encuentra tipificada como **Itemplan Hijo** vinculado a un Itemplan Bolsa contenedor:
+    1. Se omite la generación de una solicitud de creación externa de Orden de Compra ante SAP/GETEC (`PDT. OC`).
+    2. El Itemplan hereda de manera automática la Orden de Compra y el código de Cesta asignados previamente a la bolsa contenedora.
+    3. El estado de la Orden de Compra se registra directamente como **ATENDIDO**.
+    4. El Itemplan transiciona de forma inmediata y automática desde `EN APROBACIÓN` hacia el estado **`EN OBRA`** (Ruta Fast-Track / Bypass de Solicitud de OC), habilitando a la Empresa Colaboradora para iniciar la ejecución física y posterior liquidación.
+  - En obras estándar no asociadas a bolsa, el sistema aplica el flujo regular, generando la solicitud de compra y pasando al estado `PDT. OC`.
+* **Tipo:** Transición de Estado / Optimización Transaccional Fast-Track.
+* **Comportamiento:** Asigna OC de bolsa y promueve directamente a `EN OBRA`.
+* **Mensaje Asociado:** `MSG-MAS-028`.
+
+### `RN-MAS-022`: Validación de Disponibilidad Presupuestal, Costo Mínimo y Vigencia de Contrato Marco
+* **Descripción:** Previo a la aprobación de cualquier cotización de obra en el módulo `Consulta +Despliegues`, el sistema ejecuta tres controles bloqueantes concurrentes:
+  1. **Vigencia del Contrato Marco:** Verifica que el Contrato Marco suscrito con la Empresa Colaboradora (EECC) asignada a la obra se encuentre en estado **Activo / Vigente**. Si el contrato está vencido o inactivo, se bloquea la validación.
+  2. **Costo Mínimo de Solicitud:** En obras sujetas a emisión de Orden de Compra estándar, el monto total cotizado debe ser superior al umbral mínimo parametrizado de S/ 30.00 (salvo que el subproyecto cuente con exención formal de costo mínimo configurada).
+  3. **Disponibilidad Presupuestal:**
+     - En modalidad **CAPEX**: Valida la existencia de saldo presupuestal suficiente en la bolsa o elemento PEP imputado. Si no existe saldo suficiente en SAP, se bloquea la aprobación y la obra es derivada a la gestión de quiebres presupuestales (Quiebre por falta de presupuesto aprobado).
+     - En modalidad **OPEX**: Valida la disponibilidad de saldo proyectado en la bolsa financiera asociada a la combinación de Subproyecto, Fase y EECC, vinculada al CECO, Cuenta y Área Funcional.
+* **Tipo:** Validación Financiera / Control Presupuestal Bloqueante.
+* **Comportamiento en Fallo:** Deniega la aprobación y notifica el motivo específico de bloqueo presupuestal o contractual.
+* **Mensaje Asociado:** `MSG-MAS-025`, `MSG-MAS-026`, `MSG-MAS-027`.
+
+### `RN-MAS-023`: Tolerancia de Costos y Exención de Moneda Extranjera en Atención Masiva de OC
+* **Descripción:** Durante el pre-procesamiento del archivo de carga masiva (`2) Procesar Obras`) en el módulo de actualización de creación de OC por GETEC, el sistema audita la consistencia entre el costo de la solicitud registrada en web (`Costo Web`) y el monto reportado por SAP ERP (`COSTO SAP`):
+  - **Moneda Nacional (`PEN`):** La diferencia absoluta entre ambos importes no debe superar una tolerancia máxima de una unidad ($|\text{Costo Web} - \text{Costo SAP}| \le 1.00$). Si la discrepancia es superior a 1.00, la fila es rechazada y clasificada como no apta para asignación.
+  - **Moneda Extranjera (`USD`):** Si el contrato marco o la solicitud opera en Dólares, el sistema exime automáticamente la validación de tolerancia de costo debido a las fluctuaciones cambiarias del tipo de cambio contable entre la cotización y la emisión de la OC.
+  - En cualquier caso, el `COSTO SAP` debe ser un valor numérico estrictamente mayor a cero (`> 0`).
+* **Tipo:** Integridad Financiera / Control de Discrepancias.
+* **Comportamiento en Fallo:** Marca la fila con observación descriptiva de inconsistencia en costo SAP y bloquea la asignación de dicha obra.
+* **Mensaje Asociado:** `MSG-MAS-030`.
+
+### `RN-MAS-024`: Unicidad de Orden de Compra y Control de Quiebres Presupuestales en Carga Masiva
+* **Descripción:** Para autorizar la atención formal y asignación de la Orden de Compra (`3) Asignar OC`):
+  1. **Unicidad de Orden de Compra:** El número alfanumérico de Orden de Compra ingresado no debe encontrarse previamente asociado ni registrado en ningún otro Itemplan en el sistema (garantía de no colisión presupuestal).
+  2. **Estado de Solicitud Mandatorio:** La solicitud de creación de OC debe encontrarse estrictamente en estado **`PENDIENTE`** y vinculada a un único Itemplan activo.
+  3. **Ausencia de Quiebres Presupuestales:** La obra no debe registrar quiebres presupuestales activos o no resueltos.
+  4. **Transición Transaccional:** Al confirmarse la asignación, la solicitud pasa de forma atómica al estado **`ATENDIDO`**, se asigna la OC, Cesta y Monto SAP al Itemplan y a su PO de Mano de Obra (`ptr_planta_interna`), y el Itemplan transiciona automáticamente del estado `PDT. OC` al estado **`EN OBRA`**.
+* **Tipo:** Integridad Transaccional / Transición de Estado.
+* **Comportamiento en Fallo:** Bloquea la fila en la grilla previa si la OC ya existe o la solicitud no está pendiente.
+* **Mensaje Asociado:** `MSG-MAS-031`, `MSG-MAS-SUC-004`.
+
+### `RN-MAS-025`: Control de Liquidación de PO de Mano de Obra: Upsert de Partidas y Costo Positivo
+* **Descripción:** Durante el proceso de liquidación de la obra en el módulo `Consulta +Despliegues` (`EDITAR PO`), la Empresa Colaboradora (`ROLE_EECC`) puede declarar la ejecución final mediante:
+  1. **Ajuste de Partidas Existentes:** Modificación del campo `CANTIDAD FINAL` para reflejar el volumen real de obra ejecutado en campo.
+  2. **Adición de Nuevas Partidas:** Incorporación de actividades complementarias autorizadas desde el catálogo (`Agregar Actividades`) vinculadas al contrato marco y contrata.
+  3. **Cálculo y Validación de Costo Positivo:** El sistema recalcula el total de cada partida mediante $\text{Total Fila} = \text{Precio} \times \text{Baremo} \times \text{Cantidad Final}$. El costo final acumulado de la PO de Mano de Obra debe ser estrictamente mayor a cero ($\text{Costo Final MO} > 0.00$).
+  4. **Trazabilidad de Edición:** Si el monto total final liquidado difiere del monto inicial de la Orden de Compra, el sistema registra la marca de modificación para desencadenar posteriormente la adenda de Edición de OC (`RN-MAS-006`).
+* **Tipo:** Integridad Financiera / Liquidación de Partidas.
+* **Comportamiento en Fallo:** Bloquea el guardado de la PO si la cantidad final es nula o si el costo total es menor o igual a cero.
+* **Mensaje Asociado:** `MSG-MAS-032`.
+
+### `RN-MAS-026`: Requisitos de Archivo, Nomenclatura y Avance al 100% en Carga de Evidencias
+* **Descripción:** Para completar la liquidación documental de la obra en campo (`CARGAR EVIDENCIA`):
+  1. **Formatos y Capacidad Admitida:** El contratista debe adjuntar un archivo contenedor de evidencias (informe fotográfico, guías, protocolo de pruebas, planillas de certificación) en formato comprimido `.zip` o documentos individuales `.pdf, .doc, .docx, .xlsx, .xls, .ppt, .pptx`, con un tamaño máximo consolidado de hasta **10 MB**.
+  2. **Estandarización de Nomenclatura:** El sistema almacena el objeto digital bajo la convención estructurada `{itemplan}-{idEstacion}.{extension}` en el repositorio seguro de almacenamiento de objetos.
+  3. **Registro de Avance al 100%:** La confirmación de la carga de evidencias registra automáticamente el 100% de avance físico en la estación y obra (`porcentaje = 100`).
+  4. **Condición de POs de Equipos en OPEX:** Si la obra opera bajo modalidad presupuestaria `OPEX` y posee órdenes de compra de equipos asociadas, estas deben encontrarse previamente en estado aprobado para autorizar la liquidación integral.
+  5. **Cierre de Pre-Liquidación:** El cumplimiento conjunto de la PO de mano de obra liquidada (`RN-MAS-025`) y el respaldo de evidencias aprobado transiciona automáticamente el Itemplan del estado `EN OBRA` al estado **`PRE-LIQUIDADO`** (`RN-MAS-004`).
+* **Tipo:** Validación Documental / Transición de Estado.
+* **Comportamiento en Fallo:** Rechaza archivos no admitidos o que superen el límite de peso, y bloquea el pase a `PRE-LIQUIDADO` si faltan evidencias o POs de equipos pendientes.
+* **Mensaje Asociado:** `MSG-MAS-033`, `MSG-MAS-034`, `MSG-MAS-SUC-005`.
+
+
+
+
 
 
