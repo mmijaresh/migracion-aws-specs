@@ -38,7 +38,8 @@ priority: Medium
   *(✅ Identificado en el flujo operativo y en la URL de prueba).*
 - **Módulo Funcional:** Unique Codes / Códigos Únicos (`/uniquecodes/#!` y `/uniquecodes/{codigo_unico}`).  
   *(✅ Módulo verificado en navegación).*
-  - **Rol de Usuario (Como):** Usuario del sistema con rol operativo/gestor (ej: Gestor de Operaciones, Gestor de Implementación) que posea el permiso explícito `"Visualizar Detalle Codigo Unico"`. *(⚠️ El analista funcional debe confirmar la matriz RBAC exhaustiva de roles habilitados con este permiso en el módulo de usuarios).*
+- **Rol de Usuario (Como):** Usuario del sistema con rol operativo/gestor (ej: Gestor de Operaciones, Gestor de Implementación, Administrador, Planning, Legal, Contratistas) que posea la capacidad oficial `"Visualizar Codigo Unico"`.  
+  *(✅ [Dato Entregado / Resuelto]: Matriz de perfiles y capacidades RBAC formalmente definida en [`02_contexto/sites_inventory/permisos_perfiles/permisos_perfiles.md`](../../02_contexto/sites_inventory/permisos_perfiles/permisos_perfiles.md)).*
 - **Acción / Necesidad (Quiero):** Acceder a la información detallada de un sitio específico a partir de la grilla de Códigos Únicos mediante la opción "Ver Detalle", navegando de forma reactiva entre sus pestañas de Información Básica, Torre, Propietario / Infraestructura y Actividades.  
   *(✅ Definido a partir del flujo de operación verificado).*
 - **Valor / Beneficio (Para):** Consultar, auditar y validar los atributos técnicos maestros, datos del soporte estructural e historial de intervenciones del sitio (ej: código `TU00112`) en modo solo lectura, garantizando la integridad de los datos sin riesgo de alteración accidental antes de emitir órdenes de trabajo o aprobaciones de mantenimiento.  
@@ -65,6 +66,7 @@ priority: Medium
 - **Premisa de Estado Operativo y Modo de Visualización (✅ Entregado):**  
   - El sitio debe encontrarse previamente registrado en el inventario con un Código Único válido (ej: `TU00112`).
   - La visualización de la ficha técnica en esta historia es estrictamente de **solo lectura (consulta)** para este perfil, no admitiendo edición de campos ni reasignación de códigos dentro de esta pantalla.
+  - El acceso a la visualización de la ficha técnica completa y sus cuatro pestañas está gobernado por el permiso base `Visualizar Codigo Unico` del catálogo oficial de seguridad. No aplican restricciones ni bloqueos de acceso por pestañas específicas en modo consulta/solo lectura (la segregación granular por pestañas rige exclusivamente para la edición en `HU-SIT-004`).
 
 ---
 
@@ -269,9 +271,9 @@ La vista de detalle organiza la información en cuatro pestañas horizontales de
 
 *(Mapeadas formalmente desde el catálogo del repositorio `01_glosario/reglas_negocio/sites_inventory.md`)*
 
-| Código SSOT | Nombre Oficial de la Regla | Condición Funcional en esta HU | ⚠️ Qué falta precisar por el Funcional |
+| Código SSOT | Nombre Oficial de la Regla | Condición Funcional en esta HU | Estado / Definición |
 | :--- | :--- | :--- | :--- |
-| **`RN-SIT-005`** | **Permisos de Acceso, Segregación y Confidencialidad por Empresa** | Visualizacion total condicional. | ⚠️ *Precisar matriz RBAC para perfiles con acceso exclusivo a pestañas específicas si aplicara.* |
+| **`RN-SIT-005`** | **Permisos de Acceso, Segregación y Confidencialidad por Empresa** | Visualización integral en modo solo lectura gobernada por el permiso `Visualizar Codigo Unico`. La segregación por pertenencia de empresa aplica a nivel de listado de sitios. | ✅ [Dato Entregado / Resuelto]: La matriz de perfiles y capacidades RBAC se encuentra en [`02_contexto/sites_inventory/permisos_perfiles/permisos_perfiles.md`](../../02_contexto/sites_inventory/permisos_perfiles/permisos_perfiles.md). Para esta historia de consulta (solo lectura), todos los roles autorizados con `Visualizar Codigo Unico` tienen acceso a las 4 pestañas de la ficha técnica sin exclusión por pestaña (el acceso granular por pestañas aplica únicamente para la edición `HU-SIT-004`). |
 | **`RN-SIT-009`** | **Validación de Existencia de Código Único en Consulta** | Si no existe se muestra mensaje. | ✅ Validado. Homologado formalmente a `RN-SIT-009` para evitar colisiones en glosario. |
 | **`RN-SIT-010`** | **Navegación Reactiva y Persistencia de Contexto por Pestañas** | Navegación sin recargar la página completa (SPA/Microfrontend), manteniendo en memoria el contexto del sitio consultado. | ✅ Validado. Homologado formalmente a `RN-SIT-010`. |
 
@@ -338,6 +340,7 @@ La vista de detalle organiza la información en cuatro pestañas horizontales de
 - **URL Origen (Grilla General):** `https://siteinventory.plandeobras.com/uniquecodes/#!`  
 - **Módulo Legacy:** Sites Inventory / HUBLEAN — codigos unicos  
 - **Código de Sitio Utilizado en Prueba:** `TU00112` (Fila 8 de grilla general)  
+- **Catálogo de Roles y Permisos:** [`02_contexto/sites_inventory/permisos_perfiles/permisos_perfiles.md`](../../02_contexto/sites_inventory/permisos_perfiles/permisos_perfiles.md)  
 - **Jira / Ticket Origen:** `⚠️ REQ-SIT-002 / JIRA-PENDIENTE` *(Por precisar por el Product Owner)*  
 - **Figma / UX To-Be:** `⚠️ Pendiente de entrega por equipo de UX`  
 - **Trazabilidad Funcional:** Vinculado al dominio `sites_inventory`, dependiente de la grilla de consulta base `HU-SIT-001`.
