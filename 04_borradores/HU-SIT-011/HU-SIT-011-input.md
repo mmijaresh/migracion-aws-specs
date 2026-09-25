@@ -1,9 +1,9 @@
 ---
 id: HU-SIT-011
 title: Edición Individual de Código Único para Asociación de Reubicación de Sitio
-epic: Actualización individual de Códigos Únicos
+epic: Gestión y Consulta Individual de Códigos Únicos
 domain: sites_inventory
-bounded_context: sites_inventory
+bounded_context: gestion_codigos_unicos
 shared_dependencies:
   - usuarios
 prerequisites:

@@ -1,9 +1,9 @@
 ---
 id: HU-SIT-001
 title: Consulta y Listado de Códigos Únicos
-epic: Sites Inventory
+epic: Gestión y Consulta Individual de Códigos Únicos
 domain: sites_inventory
-bounded_context: sites_inventory
+bounded_context: gestion_codigos_unicos
 shared_dependencies:
   - usuarios
   - empresas

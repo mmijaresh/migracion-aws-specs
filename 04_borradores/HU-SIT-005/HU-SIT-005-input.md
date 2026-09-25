@@ -3,7 +3,7 @@ id: HU-SIT-005
 title: Motor de Importación y Actualización Masiva de Atributos de Códigos Únicos en 3 Pasos
 epic: Operaciones Masivas y Actualización en Lote de Códigos Únicos
 domain: sites_inventory
-bounded_context: sites_inventory / sites_inventory_bulk_operations
+bounded_context: gestion_codigos_unicos
 shared_dependencies:
   - usuarios
 prerequisites:

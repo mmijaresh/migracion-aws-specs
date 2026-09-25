@@ -1,9 +1,9 @@
 ---
 id: HU-SIT-004
 title: Edición y Actualización de Atributos de Código Único
-epic: Sites Inventory
+epic: Gestión y Consulta Individual de Códigos Únicos
 domain: sites_inventory
-bounded_context: sites_inventory
+bounded_context: gestion_codigos_unicos
 shared_dependencies:
   - usuarios
 prerequisites:

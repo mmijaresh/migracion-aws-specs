@@ -1,9 +1,9 @@
 ---
 id: HU-SIT-010
 title: Gestión y Vinculación de Códigos Únicos Similares con Jerarquía de Código Principal en Edición Individual
-epic: Actualización individual de Códigos Únicos
+epic: Gestión y Consulta Individual de Códigos Únicos
 domain: sites_inventory
-bounded_context: sites_inventory
+bounded_context: gestion_codigos_unicos
 shared_dependencies:
   - usuarios
 prerequisites:

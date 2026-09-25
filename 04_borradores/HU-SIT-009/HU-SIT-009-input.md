@@ -3,7 +3,7 @@ id: HU-SIT-009
 title: Actualización Masiva de Atributos de Leyenda de Estación, Puesta en Servicio y Trunco de Despliegue
 epic: Operaciones Masivas y Actualización en Lote de Códigos Únicos
 domain: sites_inventory
-bounded_context: sites_inventory_bulk_operations
+bounded_context: gestion_codigos_unicos
 shared_dependencies:
   - usuarios
 prerequisites:
@@ -52,8 +52,8 @@ priority: High
   *(✅ Módulo macro de administración y regularización masiva de inventario).*
 - **Dominio:** `sites_inventory`  
   *(✅ Bounded context de gestión y control de inventario de infraestructura pasiva y activa).*
-- **Bounded Context:** `sites_inventory_bulk_operations`  
-  *(✅ Subdominio especializado en operaciones y procesamiento en lote).*
+- **Bounded Context:** `gestion_codigos_unicos`  
+  *(✅ Subdominio de gestión del catálogo maestro de códigos únicos e inventario de sitios).*
 - **Sistema Origen (Legacy):** Sites Inventory.  
   *(✅ Identificado en el controlador backend y en las pantallas operativas).*
 - **Módulo Funcional:** Códigos Únicos > Importador Masivo (Capa de Ciclo de Vida de Despliegue y Estaciones sobre el Motor Base `HU-SIT-005`).  
