@@ -92,6 +92,7 @@ La partición funcional incluye:
 | **`MSG-SIT-SUC-002`** | `Los datos han sido guardados satisfactoriamente.` | Modal informativo de confirmación de guardado exitoso tras la edición de atributos de un sitio (`RN-SIT-030`). |
 | **`MSG-SIT-SUC-003`** | `Importación masiva completada exitosamente. Se actualizaron {total_actualizados} registros.` | Confirmación tras finalizar la importación en lote de Códigos Únicos en Paso 3 (`RN-SIT-035`). |
 | **`MSG-SIT-SUC-004`** | `La configuración del código único {codigo_unico} y su vinculación de similares se guardó exitosamente.` | Confirmación tras guardar la vinculación de códigos similares y la asignación del código principal (`RN-SIT-068`). |
+| **`MSG-SIT-SUC-005`** | `El código único {codigo_actual} ha sido actualizado correctamente y se ha registrado la reubicación del sitio {codigo_anterior}.` | Confirmación tras guardar la edición con asociación de reubicación exitosa (`RN-SIT-075`). |
 | **`MSG-SIT-SUC-010`** | `El sitio {sitio_id} - {nombre_sitio} ha sido dado de baja correctamente.` | Confirmación de requerimiento registrado con código correlativo generado. |
 
 ### 3.2 Mensajes de Error y Validación (`MSG-SIT-ERR`)
@@ -157,6 +158,10 @@ La partición funcional incluye:
 | **`MSG-SIT-ERR-061`** | `El código único {codigo_seleccionado} ya pertenece a otro grupo de códigos similares y no puede ser seleccionado.` | Validación al intentar agregar un código que ya pertenece a otro grupo de similares preexistente (`RN-SIT-064`). |
 | **`MSG-SIT-ERR-062`** | `No es posible vincular el mismo código que se encuentra en edición.` | Validación anti-autorreferencia que impide asociar un código consigo mismo (`RN-SIT-063`). |
 | **`MSG-SIT-ERR-063`** | `Debe seleccionar al menos un código similar si la opción 'Código único similar' está habilitada.` | Validación de obligatoriedad al activar el toggle de similares sin seleccionar ningún código (`RN-SIT-071`). |
+| **`MSG-SIT-ERR-064`** | `Debe seleccionar un código único anterior válido si la opción de reubicación está habilitada.` | Validación de obligatoriedad condicional al activar el switch Reubicación sin seleccionar código anterior (`RN-SIT-072`). |
+| **`MSG-SIT-ERR-065`** | `El código único anterior seleccionado no puede ser igual al código único en edición.` | Validación anti-autorreferencia en el selector de código anterior (`RN-SIT-073`). |
+| **`MSG-SIT-ERR-066`** | `El código único anterior {codigo_anterior} ya se encuentra registrado como sitio anterior de otra reubicación en el sistema.` | Validación anti-colisión impidiendo reutilizar un código anterior ya reubicado (`RN-SIT-074`). |
+| **`MSG-SIT-ERR-067`** | `No se pudo actualizar el estado del código anterior {codigo_anterior}. La operación fue revertida.` | Error de atomicidad transaccional al fallar la actualización en cascada del código anterior (`RN-SIT-075`). |
 
 ### 3.3 Mensajes de Confirmación Modal (`MSG-SIT-CNF`)
 | Código | Texto Oficial del Mensaje | Contexto de Uso |
@@ -164,6 +169,7 @@ La partición funcional incluye:
 | **`MSG-SIT-CNF-001`** | `¿Está seguro de que desea salir? Se perderán los datos no guardados en el formulario.` | Modal de confirmación al presionar "CANCELAR" o el botón de cierre con cambios sin persistir. |
 | **`MSG-SIT-CNF-002`** | `¿Está seguro de iniciar la importación masiva para los {total_validos} registros válidos? Esta acción actualizará los atributos en el inventario.` | Diálogo modal previo a la ejecución y persistencia de los registros validados con estado OK en Paso 3. |
 | **`MSG-SIT-CNF-003`** | `¿Está seguro de guardar la configuración de códigos similares? Al definir este código como Principal, los demás códigos del grupo pasarán automáticamente a estado Inactivo e Inoperativo.` | Diálogo modal de confirmación antes de persistir cambios al definir un código como Principal con códigos similares (`RN-SIT-066`). |
+| **`MSG-SIT-CNF-004`** | `¿Está seguro de asociar el código único {codigo_anterior} como sitio anterior reubicado? Esta acción cambiará automáticamente su estado a Inactivo e Inoperativo.` | Diálogo modal de confirmación antes de persistir cambios de reubicación con impacto sobre el sitio anterior (`RN-SIT-075`). |
 | **`MSG-SIT-CNF-010`** | `¿Está seguro de que desea dar de baja el sitio {nombre_sitio}? Esta acción suspenderá su operación.` | Modal previo a ejecutar el submit de baja. |
 
 ### 3.4 Mensajes informativos (`MSG-SIT-INF`)
@@ -175,3 +181,4 @@ La partición funcional incluye:
 | **`MSG-SIT-INF-004`** | `Cargando información del sitio...` | Indicador visual de progreso (spinner) durante la recuperación asíncrona de datos desde el microservicio. |
 | **`MSG-SIT-INF-005`** | `Archivo procesado.` | Notificación Toast informativa al cargar y procesar la estructura del archivo en el Paso 2 del wizard. |
 | **`MSG-SIT-INF-006`** | `Tabla de resultados: Cantidad de errores: {total_errores}.` | Badge resumen de conteo de errores detectados en la validación del Paso 2. |
+| **`MSG-SIT-INF-007`** | `Codigo único reubicado en: {codigo_receptor}` | Microtexto informativo contextual mostrado sobre el switch Reubicación en el formulario del código único anterior (`RN-SIT-076`). |

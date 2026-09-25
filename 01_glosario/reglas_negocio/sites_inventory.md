@@ -518,3 +518,54 @@
 * **Descripción:** Si el usuario activa el toggle switch "Codigo único similar" (`ON`), se vuelve mandatorio asociar al menos un (1) código único similar en el selector múltiple. Si el usuario intenta guardar el formulario manteniendo el switch activo pero con el selector de similares vacío (sin ningún chip/tag seleccionado), el sistema bloquea la persistencia y emite el mensaje de validación `MSG-SIT-ERR-063` (*"Debe seleccionar al menos un código similar si la opción 'Código único similar' está habilitada."*).
 * **Tipo:** Validación obligatoria de formulario / Frontend y Backend.
 
+### `RN-SIT-072`: Visibilidad y Condicionalidad del Selector de Código Único Anterior en Reubicación
+* **Descripción:** En el formulario modal de edición de código único (pestaña Resumen, sección ESTACIÓN GENERAL), el control selector `Código unico (Anterior)` es de visibilidad condicional estricta:
+  1. **Estado OFF:** Por defecto, el switch `Reubicación` se encuentra apagado (`OFF`); en este estado, el selector `Código unico (Anterior)` permanece oculto y no computable para validaciones.
+  2. **Estado ON:** Al activar el switch `Reubicación` (`ON`), el sistema despliega de forma dinámica e inmediata el campo selector `Código unico (Anterior)`, el cual adquiere condición de **estrictamente obligatorio**.
+  3. **Desactivación reactiva:** Si el usuario desactiva nuevamente el switch `Reubicación` (`OFF`), el selector se oculta inmediatamente y cualquier valor previamente seleccionado se limpia y anula en memoria.
+  4. Si se intenta guardar el formulario con el switch activo y el selector de código anterior vacío, el guardado se bloquea emitiendo `MSG-SIT-ERR-064`.
+* **Tipo:** Comportamiento reactivo de formulario y validación condicional / Frontend y Backend.
+
+### `RN-SIT-073`: Búsqueda Sensitiva y Restricción Anti-Autorreferencia en Reubicación
+* **Descripción:** El selector `Código unico (Anterior)` implementa búsqueda predictiva (autocomplete / combobox) sobre el inventario de códigos únicos activos y disponibles:
+  1. **Búsqueda predictiva:** A partir del tipeo de caracteres, el sistema consulta dinámicamente y despliega las coincidencias sugeridas en tiempo real.
+  2. **Anti-autorreferencia obligatoria:** El sistema no debe permitir bajo ninguna circunstancia seleccionar como código anterior al mismo código único que se encuentra actualmente en edición (autorreferencia circular prohibida). El código en edición queda automáticamente filtrado y excluido de las sugerencias del buscador.
+  3. Si por manipulación o fallo de cliente se intenta enviar el mismo código en edición como código anterior, el backend rechaza la persistencia y emite `MSG-SIT-ERR-065`.
+* **Tipo:** Validación de integridad referencial anti-autorreferencia / Backend.
+
+### `RN-SIT-074`: Exclusión de Códigos Previamente Reubicados como Sitios Anteriores (Anti-Colisión)
+* **Descripción:** Un código único no puede ser asociado como "Código Anterior" si ya fue registrado previamente como sitio anterior en otra reubicación dentro del inventario del sistema:
+  1. La relación de sustitución por reubicación es estrictamente unívoca en el origen: un sitio físico sustituido no puede ser reubicado hacia múltiples sitios receptores distintos.
+  2. El componente selector predictivo debe filtrar y excluir del catálogo sugerido a aquellos códigos únicos que ya cuenten con una asociación como sitio anterior activo.
+  3. Si por concurrencia o manipulación se intenta vincular un código ya reubicado, el backend aborta la transacción emitiendo `MSG-SIT-ERR-066`.
+* **Tipo:** Integridad relacional y validación anti-colisión / Backend.
+
+### `RN-SIT-075`: Cascada Transaccional de Inactivación e Inoperatividad Automática del Sitio Anterior
+* **Descripción:** Al ejecutarse el guardado exitoso de la reubicación desde el código único receptor, el sistema aplica de manera atómica, síncrona y transaccional los siguientes cambios sobre el sitio anterior seleccionado:
+  1. **En el Código Receptor (Sitio Vigente en Edición):** Se consolida como el código activo que absorbe la reubicación, manteniendo su `Estado Global = 'ACTIVO'` y su `Operatividad Global = 'OPERATIVO'`, persistiendo la referencia externa de su código anterior (`codigo_unico_anterior = {codigo_seleccionado}`).
+  2. **En el Código Anterior (Sitio Sustituido):**
+     - Su `Estado Global` pasa automáticamente a `'INACTIVO'` (indicador semafórico visual cambia a color rojo).
+     - Su `Operatividad Global` pasa automáticamente a `'INOPERATIVO'` (switch apagado).
+     - Se vincula el destino mediante el registro `codigo_unico_reubicado = {codigo_receptor}`.
+  3. **Atomicidad y Rollback:** Ambas actualizaciones deben ejecutarse dentro de la misma transacción en base de datos. Si la actualización del código anterior falla, se aplica rollback total a toda la operación y se emite el mensaje `MSG-SIT-ERR-067`.
+  4. **Confirmación Previa:** Previo a disparar la persistencia, el sistema presenta un modal de advertencia (`MSG-SIT-CNF-004`) notificando al usuario sobre el impacto en cascada hacia el sitio anterior.
+* **Tipo:** Transición de estado en cascada automática y atomicidad transaccional / Backend.
+
+### `RN-SIT-076`: Trazabilidad Cruzada y Microtexto Informativo en Sitio Anterior
+* **Descripción:** Garantiza la trazabilidad cruzada visible entre ambos sitios tras formalizarse la reubicación:
+  1. En el formulario modal de edición y en la ficha de detalle del código anterior sustituido, se expone en la sección ESTACIÓN GENERAL un microtexto informativo fijo situado directamente sobre el switch `Reubicación`: `"Codigo único reubicado en: {CODIGO_RECEPTOR}"` (`MSG-SIT-INF-007`).
+  2. En dicho código anterior, el switch `Reubicación` permanece en estado apagado (`OFF`) y deshabilitado para evitar que un sitio ya reubicado pueda ser re-asociado o manipulado sin una liberación técnica previa.
+  3. En la grilla principal de inventario (`/uniquecodes`), el código anterior refleja de inmediato `Estado Global: Inactivo` y `Operatividad Global: Inoperativo`.
+* **Tipo:** Trazabilidad e integridad de interfaz visual / Frontend y Backend.
+
+### `RN-SIT-077`: Control de Acceso y Permisos RBAC para Reubicación de Código Único
+* **Descripción:** La visualización, habilitación y procesamiento de la reubicación y asociación de código anterior en el formulario de edición de código único están restringidas por RBAC:
+  1. El usuario debe poseer el rol `DESPLIEGUE_MOVIL_GESTOR` o `Reubicador`.
+  2. El token JWT del usuario debe incluir obligatoriamente los dos permisos operativos específicos:
+     - `Editar Codigo Unico`
+     - `Editar Codigo Unico Anterior`
+  3. Si el usuario cuenta con `Editar Codigo Unico` pero carece de `Editar Codigo Unico Anterior`, el switch `Reubicación` se muestra deshabilitado o el campo selector de código anterior permanece bloqueado en modo solo lectura.
+  4. Si el usuario intenta forzar la invocación del endpoint backend sin los scopes correspondientes, la solicitud es rechazada con código HTTP 403 y el mensaje `MSG-SIT-ERR-009`.
+* **Tipo:** Seguridad, Gobernanza y Autorización RBAC / Bloqueante.
+
+
