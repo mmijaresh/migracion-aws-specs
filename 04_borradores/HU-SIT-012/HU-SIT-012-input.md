@@ -309,7 +309,7 @@ Detalla el régimen legal, contractual, montos de arrendamiento, plazos de vigen
 
 - **PATH / Ruta del Sistema Legacy:** `/uniquecodes/` (Módulo Códigos Únicos).  
 - **Jira / Requerimiento Origen:** `REQ-SIT-REPORTES-001` (Gestión y Exportación de Inventario Sites).  
-- **Flujo Oficial de Proceso:** [`02_contexto/sites_inventory/flujos/exportacion_reportes_codigos_unicos.md`](../../02_contexto/sites_inventory/flujos/exportacion_reportes_codigos_unicos.md) (`FLUJO-SIT-EXPORTACION-REPORTES`).  
+- **Flujo Oficial de Proceso:** [`02_contexto/flujos/sites_inventory/exportacion_reportes_codigos_unicos.md`](../../02_contexto/flujos/sites_inventory/exportacion_reportes_codigos_unicos.md) (`FLUJO-SIT-EXPORTACION-REPORTES`).  
 - **Historias Relacionadas en Sites Inventory:**
   - [`HU-SIT-001`](../HU-SIT-001/HU-SIT-001-input.md): Consulta y Listado de Códigos Únicos (Grilla principal, buscador rápido y filtros dinámicos).
   - [`HU-SIT-002`](../HU-SIT-002/HU-SIT-002-input.md): Consultar Detalle de Sitio (Ficha técnica del sitio consultado y pestañas informativas).

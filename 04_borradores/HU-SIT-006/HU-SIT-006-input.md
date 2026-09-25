@@ -348,7 +348,7 @@ priority: High
 ## 7. Referencias Documentales y Trazabilidad
 
 - **URL Sistema Actual (Legacy):** `/uniquecodes/import-masive`  
-- **Flujo de Proceso Oficial:** [`02_contexto/sites_inventory/flujos/importacion_masiva_codigos_unicos.md`](../../02_contexto/sites_inventory/flujos/importacion_masiva_codigos_unicos.md) (`FLUJO-SIT-IMPORTACION-MASIVA`).  
+- **Flujo de Proceso Oficial:** [`02_contexto/flujos/sites_inventory/importacion_masiva_codigos_unicos.md`](../../02_contexto/flujos/sites_inventory/importacion_masiva_codigos_unicos.md) (`FLUJO-SIT-IMPORTACION-MASIVA`).  
 - **Historia Base de Infraestructura:** [`04_borradores/HU-SIT-005/HU-SIT-005-input.md`](../HU-SIT-005/HU-SIT-005-input.md) (Motor de Importación y Actualización Masiva en 3 Pasos).  
 - **Catálogo de Reglas del Dominio:** [`01_glosario/reglas_negocio/sites_inventory.md`](../../01_glosario/reglas_negocio/sites_inventory.md) (`RN-SIT-037` a `RN-SIT-042`, `RN-SIT-032` a `RN-SIT-036`, `RN-SIT-005`, `RN-SIT-006`).  
 - **Catálogo Oficial de Mensajes:** [`01_glosario/dominios/sites_inventory.md`](../../01_glosario/dominios/sites_inventory.md) (`MSG-SIT-SUC-003`, `MSG-SIT-CNF-002`, `MSG-SIT-ERR-014`, `MSG-SIT-ERR-019` a `MSG-SIT-ERR-031`, `MSG-SIT-INF-005` a `MSG-SIT-INF-006`).  

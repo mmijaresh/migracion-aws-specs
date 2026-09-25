@@ -6,9 +6,9 @@
 > **Prefijo Oficial de Historias:** `HU-SIT-XXX`  
 > **Microservicio Destino en AWS:** `ms-sites-inventory`  
 > **Flujos Oficiales de Referencia:**  
-> - [`02_contexto/sites_inventory/flujos/baja_sitio_sin_reubicacion.md`](../../02_contexto/sites_inventory/flujos/baja_sitio_sin_reubicacion.md) (`FLUJO-SIT-BAJA-NR`)  
-> - [`02_contexto/sites_inventory/flujos/baja_sitio_con_reubicacion.md`](../../02_contexto/sites_inventory/flujos/baja_sitio_con_reubicacion.md) (`FLUJO-SIT-BAJA-R`)  
-> - [`02_contexto/sites_inventory/flujos/busqueda_y_saneamiento.md`](../../02_contexto/sites_inventory/flujos/busqueda_y_saneamiento.md) (`FLUJO-SIT-BYS`)  
+> - [`02_contexto/flujos/sites_inventory/baja_sitio_sin_reubicacion.md`](../../02_contexto/flujos/sites_inventory/baja_sitio_sin_reubicacion.md) (`FLUJO-SIT-BAJA-NR`)  
+> - [`02_contexto/flujos/sites_inventory/baja_sitio_con_reubicacion.md`](../../02_contexto/flujos/sites_inventory/baja_sitio_con_reubicacion.md) (`FLUJO-SIT-BAJA-R`)  
+> - [`02_contexto/flujos/sites_inventory/busqueda_y_saneamiento.md`](../../02_contexto/flujos/sites_inventory/busqueda_y_saneamiento.md) (`FLUJO-SIT-BYS`)  
 > **Catálogo de Reglas Formales:** [`01_glosario/reglas_negocio/sites_inventory.md`](../reglas_negocio/sites_inventory.md)
 
 ---

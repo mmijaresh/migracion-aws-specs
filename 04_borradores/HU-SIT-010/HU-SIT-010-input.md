@@ -220,7 +220,7 @@ priority: High
 
 - **PATH actual Sistema Actual (Legacy):** `uniquecodes` y modal contextual de edición.  
 - **Jira / Requerimiento Origen:** `REQ-SIT-SIMILAR-001 / JIRA-SIT-1024`.  
-- **Flujo Oficial de Proceso:** [`02_contexto/sites_inventory/flujos/edicion_codigos_unicos_similares.md`](../../02_contexto/sites_inventory/flujos/edicion_codigos_unicos_similares.md) (`FLUJO-SIT-CODIGOS-SIMILARES`).  
+- **Flujo Oficial de Proceso:** [`02_contexto/flujos/sites_inventory/edicion_codigos_unicos_similares.md`](../../02_contexto/flujos/sites_inventory/edicion_codigos_unicos_similares.md) (`FLUJO-SIT-CODIGOS-SIMILARES`).  
 - **Historias Relacionadas en Sites Inventory:**
   - [`HU-SIT-001`](../HU-SIT-001/HU-SIT-001-input.md): Consulta y Listado de Códigos Únicos (Grilla principal con columna "Código Únicos").
   - [`HU-SIT-002`](../HU-SIT-002/HU-SIT-002-input.md): Consulta de Detalle de Sitio (Ficha de lectura con sección de códigos similares).

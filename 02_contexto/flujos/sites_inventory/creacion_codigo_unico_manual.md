@@ -57,7 +57,7 @@ Definir y estandarizar el ciclo operativo, las compuertas de decisión, la react
 * **Exclusiones Explícitas:**
   - Creación automatizada originada en expedientes TSS/FVT del proceso de Búsqueda y Saneamiento ([`FLUJO-SIT-BYS`](./busqueda_y_saneamiento.md)).
   - Edición posterior de atributos de un sitio existente ([`RN-SIT-030`](../../../01_glosario/reglas_negocio/sites_inventory.md)).
-  - Gestión de desmantelamiento o baja ([`FLUJO-SIT-BAJA-NR`](../../sites_inventory/flujos/baja_sitio_sin_reubicacion.md) y [`FLUJO-SIT-BAJA-R`](../../sites_inventory/flujos/baja_sitio_con_reubicacion.md)).
+  - Gestión de desmantelamiento o baja ([`FLUJO-SIT-BAJA-NR`](../../flujos/sites_inventory/baja_sitio_sin_reubicacion.md) y [`FLUJO-SIT-BAJA-R`](../../flujos/sites_inventory/baja_sitio_con_reubicacion.md)).
   - Edición manual directa de `Estado Global` y `Operatividad Global` durante el alta (ambos valores son derivados automáticamente por el sistema según [`RN-SIT-020`](../../../01_glosario/reglas_negocio/sites_inventory.md)).
 
 ### 1.3 Matriz RACI
