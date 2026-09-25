@@ -61,7 +61,7 @@ Las reglas específicas de cada dominio de negocio se encuentran descentralizada
 Los diagramas modulares de procesos en Mermaid se encuentran estructurados en `02_contexto/flujos/`:
 * **Fija:** `02_contexto/flujos/fija/` (Planta Interna, Planta Externa, Rutas, Sisegos, Emergencias, Mayorista, Cableado de Edificios, OC Grupal, Obra Pública).
 * **Más Despliegue:** `02_contexto/flujos/mas_despliegue/` (+Despliegue).
-* **Sites Inventory:** `02_contexto/flujos/sites_inventory/` (B&S, Baja de Sitio R, Baja de Sitio NR).
+* **Sites Inventory:** `02_contexto/sites_inventory/flujos/` (Busqueda y saneamiento,Gestion de codigos unicos, Gestion de inventario de celdas, etc).
 
 ---
 

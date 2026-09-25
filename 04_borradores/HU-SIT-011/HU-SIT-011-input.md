@@ -236,7 +236,7 @@ priority: High
 
 - **PATH actual Sistema Actual (Legacy):** `/uniquecodes` y modal interactivo de edición.  
 - **Jira / Requerimiento Origen:** `REQ-SIT-REUBICACION-001`.  
-- **Flujo Oficial de Proceso:** [`02_contexto/flujos/sites_inventory/edicion_reubicacion_codigo_unico.md`](../../02_contexto/sites_inventory/flujos/edicion_reubicacion_codigo_unico.md) (`FLUJO-SIT-EDICION-REUBICACION`).  
+- **Flujo Oficial de Proceso:** [`02_contexto/sites_inventory/flujos/edicion_reubicacion_codigo_unico.md`](../../02_contexto/sites_inventory/flujos/edicion_reubicacion_codigo_unico.md) (`FLUJO-SIT-EDICION-REUBICACION`).  
 - **Historias Relacionadas en Sites Inventory:**
   - [`HU-SIT-001`](../HU-SIT-001/HU-SIT-001-input.md): Consulta y Listado de Códigos Únicos (Grilla principal y menú de acciones).
   - [`HU-SIT-002`](../HU-SIT-002/HU-SIT-002-input.md): Consultar Detalle de Sitio (Ficha técnica con visualización de reubicación y trazabilidad cruzada).
