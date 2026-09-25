@@ -162,6 +162,7 @@ La partición funcional incluye:
 | **`MSG-SIT-ERR-065`** | `El código único anterior seleccionado no puede ser igual al código único en edición.` | Validación anti-autorreferencia en el selector de código anterior (`RN-SIT-073`). |
 | **`MSG-SIT-ERR-066`** | `El código único anterior {codigo_anterior} ya se encuentra registrado como sitio anterior de otra reubicación en el sistema.` | Validación anti-colisión impidiendo reutilizar un código anterior ya reubicado (`RN-SIT-074`). |
 | **`MSG-SIT-ERR-067`** | `No se pudo actualizar el estado del código anterior {codigo_anterior}. La operación fue revertida.` | Error de atomicidad transaccional al fallar la actualización en cascada del código anterior (`RN-SIT-075`). |
+| **`MSG-SIT-ERR-068`** | `Ocurrió un error al generar el archivo de reporte. Por favor, intente nuevamente o refine sus filtros de búsqueda.` | Falla en procesamiento o streaming durante la exportación masiva de Códigos Únicos (`RN-SIT-082`). |
 
 ### 3.3 Mensajes de Confirmación Modal (`MSG-SIT-CNF`)
 | Código | Texto Oficial del Mensaje | Contexto de Uso |
@@ -175,10 +176,12 @@ La partición funcional incluye:
 ### 3.4 Mensajes informativos (`MSG-SIT-INF`)
 | Código | Texto Oficial del Mensaje | Contexto de Uso |
 | :--- | :--- | :--- |
-| **`MSG-SIT-INF-001`** | `No se encontraron sitios que coincidan con los criterios de búsqueda seleccionados.` | Cuando no se encontraron sitios que coincidan con los criterios de búsqueda seleccionados. |
-| **`MSG-SIT-INF-002`** | `Se ha iniciado la generación del archivo solicitado. La descarga comenzará en breve.` | Cuando se ha iniciado la generación del archivo solicitado. |
+| **`MSG-SIT-INF-001`** | `No se encontraron sitios que coincidan con los criterios de búsqueda seleccionados.` | Cuando no se encontraron sitios que coincidan con los criterios de búsqueda seleccionados o exportación vacía (`RN-SIT-080`). |
+| **`MSG-SIT-INF-002`** | `Se ha iniciado la generación del archivo solicitado. La descarga comenzará en breve.` | Notificación Toast inmediata al pulsar botón de exportación Excel o CSV (`RN-SIT-082`). |
 | **`MSG-SIT-INF-003`** | `No se registran actividades u órdenes de trabajo asociadas a este sitio.` | Visualización en pestaña Actividades cuando no existen intervenciones históricas (homologa MSG-INF-SIT-002). |
 | **`MSG-SIT-INF-004`** | `Cargando información del sitio...` | Indicador visual de progreso (spinner) durante la recuperación asíncrona de datos desde el microservicio. |
 | **`MSG-SIT-INF-005`** | `Archivo procesado.` | Notificación Toast informativa al cargar y procesar la estructura del archivo en el Paso 2 del wizard. |
 | **`MSG-SIT-INF-006`** | `Tabla de resultados: Cantidad de errores: {total_errores}.` | Badge resumen de conteo de errores detectados en la validación del Paso 2. |
 | **`MSG-SIT-INF-007`** | `Codigo único reubicado en: {codigo_receptor}` | Microtexto informativo contextual mostrado sobre el switch Reubicación en el formulario del código único anterior (`RN-SIT-076`). |
+| **`MSG-SIT-INF-008`** | `Descarga toda la data de codigos unicos en formato CSV en un archivo zip` | Tooltip informativo oficial desplegado al situar el cursor sobre la opción "Descargar CSV" (`RN-SIT-081`). |
+

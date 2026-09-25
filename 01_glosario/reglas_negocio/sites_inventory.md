@@ -568,4 +568,31 @@
   4. Si el usuario intenta forzar la invocación del endpoint backend sin los scopes correspondientes, la solicitud es rechazada con código HTTP 403 y el mensaje `MSG-SIT-ERR-009`.
 * **Tipo:** Seguridad, Gobernanza y Autorización RBAC / Bloqueante.
 
+### `RN-SIT-078`: Permisos de Acceso y Autorización para Exportación de Códigos Únicos
+* **Descripción:** La exportación del inventario de Códigos Únicos en formatos Excel (.xlsx) y CSV comprimido (.zip) está restringida por RBAC a usuarios con un rol operativo/gestor activo (ej: `DESPLIEGUE_MOVIL_GESTOR`, `PLANESTRATEGICA_CONTROLADOR`, `GESTOR_OPERACIONES_SITES`) que cuenten con el permiso explícito `Visualizar Codigo Unico` o `Exportar Codigo Unico`. Asimismo, aplica la regla `RN-SIT-005` de segregación por empresa: los gestores corporativos de Integratel/Telefónica pueden exportar la totalidad del inventario, mientras que contratistas o empresas colaboradoras externas únicamente recibirán en el reporte aquellos sitios cuya empresa figure en la titularidad de infraestructura.
+* **Tipo:** Seguridad, Gobernanza y Control de Acceso RBAC / Bloqueante.
+
+### `RN-SIT-079`: Consistencia e Integridad Relacional 1 a 1 entre Resumen y Propietarios
+* **Descripción:** Tanto en el archivo Excel (.xlsx) como en el paquete comprimido (.zip) con archivos CSV, la estructura del reporte debe mantener estricta consistencia relacional uno a uno (1:1) fila por fila entre el bloque "Resumen" (45 atributos técnicos, geográficos y operativos) y el bloque "Propietarios" (48 atributos contractuales, legales y de suministros). Cada registro de ambos bloques debe estar unívocamente correlacionado mediante el campo clave común `Codigo Unico`. El orden de las filas debe ser idéntico y determinístico en ambas hojas/archivos para permitir cruces directos en herramientas de análisis offline.
+* **Tipo:** Integridad de Datos y Contrato de Exportación / Backend.
+
+### `RN-SIT-080`: Respeto Estricto de Criterios y Filtros Dinámicos en la Exportación
+* **Descripción:** La generación del reporte debe delimitar su conjunto de datos en función del estado de consulta activo en la grilla del usuario al momento del clic de exportación:
+  1. **Sin filtros activos:** Si el usuario no ha aplicado filtros, el sistema exporta el universo completo de sitios autorizados según su perfil (aprox. 17,920 registros en inventario).
+  2. **Con filtros activos:** Si el usuario aplicó filtros dinámicos (ej: Tipo de estación, rango de fechas de tráfico, bandera de renta, estado o condición de operatividad), el reporte exporta única y exclusivamente el subconjunto de registros coincidentes.
+  3. **Resultado vacío:** Si los filtros aplicados no arrojan registros, el sistema no genera archivos vacíos; emite la notificación informativa `MSG-SIT-INF-001` indicando que no existen registros para exportar.
+* **Tipo:** Comportamiento Funcional y Filtrado de Datos / Frontend y Backend.
+
+### `RN-SIT-081`: Empaquetamiento Comprimido (ZIP) y Dualidad de Archivos CSV
+* **Descripción:** La acción "Descargar CSV" accesible desde el menú de opciones adicionales (`•••`) debe empaquetar de forma obligatoria y automatizada exactamente dos archivos CSV independientes dentro de un único contenedor comprimido estándar ZIP (`.zip`):
+  1. `reporte-codigos-unicos-resumen.csv` (con las 45 columnas del bloque Resumen).
+  2. `reporte-codigos-unicos-propietarios.csv` (con las 48 columnas del bloque Propietarios).
+  Esta regla evita la apertura de múltiples ventanas emergentes y descargas paralelas no sincronizadas en el navegador del cliente, garantizando la compresión eficiente del payload de datos.
+* **Tipo:** Especificación de Formato de Salida y Empaquetamiento / Backend.
+
+### `RN-SIT-082`: Generación Streaming Asíncrona y Rendimiento ante Volúmenes Masivos
+* **Descripción:** Debido a la alta volumetría del inventario de sitios (>17,000 registros con 93 atributos consolidados), el backend debe implementar lectura por cursores/streaming o procesamiento paginado optimizado con compresión en memoria/disco temporal, evitando cargar la totalidad del dataset en heap memory para no provocar caídas por `OutOfMemoryError` ni bloqueos de concurrencia. El frontend debe mostrar una notificación inmediata de inicio de generación (`MSG-SIT-INF-002`) sin congelar la interfaz del usuario.
+* **Tipo:** Rendimiento, Escalabilidad y Resiliencia / Arquitectura Backend.
+
+
 
