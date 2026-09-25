@@ -327,7 +327,7 @@ priority: High
 ## 7. Referencias Documentales y Trazabilidad
 
 - **URL Sistema Actual (Legacy):** `/uniquecodes/bulk-import`  
-- **Flujo de Proceso Oficial:** [`02_contexto/flujos/sites_inventory/importacion_masiva_codigos_unicos.md`](../../02_contexto/flujos/sites_inventory/importacion_masiva_codigos_unicos.md) (`FLUJO-SIT-IMPORTACION-MASIVA`).  
+- **Flujo de Proceso Oficial:** [`02_contexto/sites_inventory/flujos/importacion_masiva_codigos_unicos.md`](../../02_contexto/sites_inventory/flujos/importacion_masiva_codigos_unicos.md) (`FLUJO-SIT-IMPORTACION-MASIVA`).  
 - **Historia Base de Infraestructura:** [`04_borradores/HU-SIT-005/HU-SIT-005-input.md`](../HU-SIT-005/HU-SIT-005-input.md) (Motor de Importación y Actualización Masiva en 3 Pasos).  
 - **Historia Complementaria de Ciclo de Vida:** [`04_borradores/HU-SIT-006/HU-SIT-006-input.md`](../HU-SIT-006/HU-SIT-006-input.md) (Actualización Masiva de Atributos de Estado, Operatividad y Ciclo de Vida de Sitios).  
 - **Catálogo de Reglas del Dominio:** [`01_glosario/reglas_negocio/sites_inventory.md`](../../01_glosario/reglas_negocio/sites_inventory.md) (`RN-SIT-043` a `RN-SIT-048`, `RN-SIT-032` a `RN-SIT-036`, `RN-SIT-005`, `RN-SIT-027`, `RN-SIT-031`).  

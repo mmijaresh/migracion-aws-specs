@@ -406,7 +406,7 @@ priority: High
 ## 7. Referencias Documentales y Trazabilidad
 
 - **URL Sistema Actual (Legacy):** `/uniquecodes/bulk-import`  
-- **Flujo de Proceso Oficial:** [`02_contexto/flujos/sites_inventory/importacion_masiva_codigos_unicos.md`](../../02_contexto/flujos/sites_inventory/importacion_masiva_codigos_unicos.md) (`FLUJO-SIT-IMPORTACION-MASIVA`).  
+- **Flujo de Proceso Oficial:** [`02_contexto/sites_inventory/flujos/importacion_masiva_codigos_unicos.md`](../../02_contexto/sites_inventory/flujos/importacion_masiva_codigos_unicos.md) (`FLUJO-SIT-IMPORTACION-MASIVA`).  
 - **Historia Base de Infraestructura:** [`04_borradores/HU-SIT-005/HU-SIT-005-input.md`](../HU-SIT-005/HU-SIT-005-input.md) (Motor de Importación y Actualización Masiva en 3 Pasos).  
 - **Historias Complementarias del Motor Masivo:**  
   * [`04_borradores/HU-SIT-006/HU-SIT-006-input.md`](../HU-SIT-006/HU-SIT-006-input.md) (Actualización Masiva de Atributos de Estado, Operatividad y Ciclo de Vida de Sitios).  

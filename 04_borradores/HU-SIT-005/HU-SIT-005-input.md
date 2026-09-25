@@ -308,7 +308,7 @@ priority: High
 ## 7. Referencias Documentales y Trazabilidad
 
 - **URL Sistema Actual (Legacy):** `/uniquecodes`  
-- **Flujo de Proceso Oficial:** [`02_contexto/flujos/sites_inventory/importacion_masiva_codigos_unicos.md`](../../02_contexto/flujos/sites_inventory/importacion_masiva_codigos_unicos.md) (`FLUJO-SIT-IMPORTACION-MASIVA`).
+- **Flujo de Proceso Oficial:** [`02_contexto/sites_inventory/flujos/importacion_masiva_codigos_unicos.md`](../../02_contexto/sites_inventory/flujos/importacion_masiva_codigos_unicos.md) (`FLUJO-SIT-IMPORTACION-MASIVA`).
 - **Catálogo de Reglas del Dominio:** [`01_glosario/reglas_negocio/sites_inventory.md`](../../01_glosario/reglas_negocio/sites_inventory.md) (`RN-SIT-032` a `RN-SIT-036`).
 - **Catálogo Oficial de Mensajes:** [`01_glosario/dominios/sites_inventory.md`](../../01_glosario/dominios/sites_inventory.md) (`MSG-SIT-SUC-003`, `MSG-SIT-ERR-014..018`, `MSG-SIT-CNF-002`, `MSG-SIT-INF-005..006`).
 - **Bounded Context / Microservicio:** `sites_inventory / sites_inventory_bulk_operations` (`ms-sites-inventory`).

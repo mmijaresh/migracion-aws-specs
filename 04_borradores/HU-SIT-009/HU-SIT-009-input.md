@@ -300,6 +300,6 @@ priority: High
 - **Grilla de Consulta:** `HU-SIT-001` (Consulta y Listado de Códigos Únicos).
 - **Catálogos Oficiales de Dominio:** [`01_glosario/dominios/sites_inventory.md`](../../01_glosario/dominios/sites_inventory.md) (Catálogo de Estados de Requerimiento de Alta, Tipos de Inspección Técnica y Mensajería Oficial `MSG-SIT-ERR-050` a `MSG-SIT-ERR-060`).
 - **Catálogo Oficial de Reglas de Negocio:** [`01_glosario/reglas_negocio/sites_inventory.md`](../../01_glosario/reglas_negocio/sites_inventory.md) (`RN-SIT-056` a `RN-SIT-062` y transversales `RN-SIT-005`, `RN-SIT-031` a `RN-SIT-036`, `RN-SIT-046`, `RN-SIT-047`).
-- **Flujo de Proceso Oficial:** [`02_contexto/flujos/sites_inventory/importacion_masiva_codigos_unicos.md`](../../02_contexto/flujos/sites_inventory/importacion_masiva_codigos_unicos.md) (`FLUJO-SIT-IMPORTACION-MASIVA`).
+- **Flujo de Proceso Oficial:** [`02_contexto/sites_inventory/flujos/importacion_masiva_codigos_unicos.md`](../../02_contexto/sites_inventory/flujos/importacion_masiva_codigos_unicos.md) (`FLUJO-SIT-IMPORTACION-MASIVA`).
 - **Jira / Ticket Origen:** `REQ-SIT-DESP-009 / JIRA-SIT-092` *(⚠️ Confirmar por el analista funcional).*
-- **Figma / UX:** `https://figma.com/file/sites-inventory-bulk-despliegue` *(⚠️ Confirmar enlace To-Be).*
+- **Figma / UX:** `https://figma.com/file/sites-inventory-bulk-despliegue` *(⚠️ Confirmar enlace To-Be).* 
