@@ -61,10 +61,10 @@ migracion-aws-specs/
 │   ├── 📄 stack-tecnologico.md               # Matriz oficial de tecnologías (Java 21, Spring Boot 3, Aurora, MSK)
 │   ├── 📄 target-springboot-aws-to-be.md     # Convenciones del arquetipo de microservicios
 │   ├── 📄 matriz_procesos_operaciones.csv    # Matriz operacional de 144 procesos y subtareas
-│   ├── 📁 flujos/                            # Flujos de Procesos Digitalizados (17 diagramas nativos)
+│   ├── 📁 flujos/                            # Flujos de Procesos Digitalizados
 │   │   ├── 📁 fija/                          # 10 flujos (PE, PI, Rutas, Sisegos, Emergencias, etc.)
 │   │   ├── 📁 mas_despliegue/                # Flujos de Obras y Procesos +Despliegue
-│   │   └── 📁 sites_inventory/               # Flujos Desmontaje NR, Reubicación R y B&S
+│   ├── 📁 sites_inventory/                   # Conexto relacionado al dominio sites_inventory como flujos, procesos, roles y permisos, catalogos, etc.
 │   └── 📁 lineamientos_coe/                  # 12 lineamientos CoE (seguridad, APIs, finops, observabilidad)
 │
 ├── 📁 03_plantillas/                         # FASE 3: Contratos y Estándares de Salida

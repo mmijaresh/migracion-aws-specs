@@ -114,7 +114,7 @@ migracion-aws-specs/
 
 Cuando la IA necesite resolver ambigüedades o cruces terminológicos, **debe** consultar las fuentes en el siguiente orden de prioridad:
 
-1. `02_contexto/flujos/<dominio>/<flujo>.md` — **Consulta obligatoria de procesos:** Antes de generar o validar una Historia de Usuario, la IA **DEBE** consultar el flujo correspondiente en `02_contexto/flujos/<dominio>/<flujo>.md` y para el caso de `sites_inventory` consultar `02_contexto/sites_inventory/flujos/` para heredar automáticamente la secuencia de estados, compuertas lógicas y actores involucrados.
+1. `02_contexto/flujos/<dominio>/<flujo>.md` — **Consulta obligatoria de procesos:** Antes de generar o validar una Historia de Usuario, la IA **DEBE** consultar el flujo correspondiente en `02_contexto/flujos/<dominio>/<flujo>.md` y para el caso de `sites_inventory` consultar `02_contexto/sites_inventory/flujos/<flujo>.md` para heredar automáticamente la secuencia de estados, compuertas lógicas y actores involucrados.
 2. `01_glosario/dominios/<dominio_historia>.md` — Reglas y vocabulario del Bounded Context de la historia.
 3. `01_glosario/reglas_negocio/<dominio_historia>.md` y `01_glosario/reglas_negocio/globales.md` — Reglas de negocio catalogadas (`RN-XXX`).
 4. `01_glosario/terminos-compartidos.md` — Conceptos compartidos multi-dominio (ej: `Itemplan`, `Partida`, `Jerarquía Madre/Hija`).
@@ -124,7 +124,7 @@ Cuando la IA necesite resolver ambigüedades o cruces terminológicos, **debe** 
 Nota: La IA **no** debe mezclar terminología de dominios distintos dentro de la misma historia. Si existe una dependencia cross-domain, crea historias enlazadas y usa `shared_dependencies` en el frontmatter.
 
 - 📌 **Directiva específica Más Despliegue:** Para historias del dominio Más Despliegue (`HU-MAS-XXX`), consultar obligatoriamente `02_contexto/flujos/mas_despliegue/obras_despliegue.md` (para ejecución/certificación de obras) o `02_contexto/flujos/mas_despliegue/mantenimiento_subproyectos_movil.md` (para administración y configuración de subproyectos) y `01_glosario/reglas_negocio/mas_despliegue.md` para heredar la máquina de estados, compuertas y reglas de negocio.
-- 📌 **Directiva específica Sites Inventory:** Para historias del dominio Sites Inventory (`HU-SIT-XXX`), consultar obligatoriamente `02_contexto/sites_inventory/flujos/`. heredando sus reglas y el glosario de `01_glosario/dominios/sites_inventory.md`.
+- 📌 **Directiva específica Sites Inventory:** Para historias del dominio Sites Inventory (`HU-SIT-XXX`), consultar obligatoriamente `02_contexto/sites_inventory/flujos/<flujo>.md`. heredando sus reglas y el glosario de `01_glosario/dominios/sites_inventory.md`.
 - 📌 **Directiva específica Fija:** Para historias del dominio Fija (`HU-FIJ-XXX`), consultar obligatoriamente el flujo correspondiente en `02_contexto/flujos/fija/<subflujo>.md` (incluyendo `detalle_obra.md` para la consola unificada de control de Itemplan, recordando que **Obra $\equiv$ Itemplan**) y las reglas `RN-FIJ-010` a `RN-FIJ-020` en `01_glosario/reglas_negocio/fija.md` para mapear de forma exacta las transiciones de estado, integraciones con SMART/SIROPE y requisitos de OC.
 - 📌 **Directiva específica Dashboards y Control de Obra:** Para historias de usuario relacionadas con tableros de control, reportes o dashboards de obras (`HU-FIJ-XXX` o `HU-MAS-XXX`), consultar `02_contexto/modulos/dashboard_control_obra.md` y las reglas `RN-REP-001` a `RN-REP-004`.
 

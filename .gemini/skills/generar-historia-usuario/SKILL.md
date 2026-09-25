@@ -1,11 +1,11 @@
 ---
 name: generar-historia-usuario
-description: Activar cuando el usuario solicite generar, procesar o estructurar una Historia de Usuario (HU / US) completa en formato Markdown corporativo a partir de un archivo de borrador/input, los flujos de procesos en 02_contexto/flujos/ y el glosario del sistema en 01_glosario/.
+description: Activar cuando el usuario solicite generar, procesar o estructurar una Historia de Usuario (HU / US) completa en formato Markdown corporativo a partir de un archivo de borrador/input, los flujos de procesos y el glosario del sistema en 01_glosario/.
 ---
 
 # Habilidad: Generación Automatizada de Historias de Usuario (Docs-as-Code)
 
-Esta habilidad automatiza la creación de Historias de Usuario de estándar profesional para migraciones a AWS y arquitecturas cloud target (Spring Boot 3, Angular 17+, PostgreSQL Aurora, Kafka MSK). Procesa un archivo borrador (`04_borradores/<codigo>/<codigo>-input.md`), consulta el flujo de procesos en `02_contexto/flujos/`, valida las reglas y mensajes en `01_glosario/`, alinea lineamientos técnicos y CoE en `02_contexto/` y genera la suite de entregables en `05_historias/<codigo>/`.
+Esta habilidad automatiza la creación de Historias de Usuario de estándar profesional para migraciones a AWS y arquitecturas cloud target (Spring Boot 3, Angular 17+, PostgreSQL Aurora, Kafka MSK). Procesa un archivo borrador (`04_borradores/<codigo>/<codigo>-input.md`), consulta el flujo de procesos en `02_contexto/flujos/` o `02_contexto/sites_inventory/flujos/` para el dominio especifico de sites_inventory, valida las reglas y mensajes en `01_glosario/`, alinea lineamientos técnicos y CoE en `02_contexto/` y genera la suite de entregables en `05_historias/<codigo>/`.
 
 ---
 
@@ -18,11 +18,11 @@ Cuando el usuario solicite generar una Historia de Usuario:
    - Ubicación estándar: `04_borradores/<codigo>/<codigo>-input.md` y evidencias en `04_borradores/<codigo>/assets/`.
    - Lee el archivo utilizando `view_file`.
    - **Lectura del Frontmatter YAML:** Parsea los campos `domain`, `applicable_business_rules` y `prerequisites`.
-2. **Consulta Obligatoria de Flujos de Procesos (`02_contexto/flujos/`)**:
-   - Antes de redactar la historia, consulta el flujo del proceso correspondiente en `02_contexto/flujos/<dominio>/<flujo>.md`.
+2. **Consulta Obligatoria de Flujos de Procesos**:
+   - Antes de redactar la historia, consulta el flujo del proceso correspondiente en `02_contexto/flujos/<dominio>/<flujo>.md` o `02_contexto/sites_inventory/flujos/<flujo>.md` para el dominio especifico de sites_inventory.
    - Hereda directamente los swimlanes (actores), secuencia de estados (máquina de 8 estados), compuertas de decisión lógica y puntos de integración asíncrona.
 3. **Validación en el Glosario SSOT (`01_glosario/`) - Prioridad de Resolución**:
-   - 1. `02_contexto/flujos/<dominio>/<flujo>.md` — Proceso, actores y transiciones.
+   - 1. `02_contexto/flujos/<dominio>/<flujo>.md` o `02_contexto/sites_inventory/flujos/<flujo>.md` — Proceso, actores y transiciones.
    - 2. `01_glosario/dominios/<dominio>.md` — Términos del Bounded Context.
    - 3. `01_glosario/reglas_negocio/<dominio>.md` y `01_glosario/reglas_negocio/globales.md` — Reglas de negocio (`RN-XXX`) y mensajes oficiales (`MSG-XXX`). Si el borrador dictamina nuevas reglas de negocio no catalogadas, aplica la habilidad `alinear-reglas-negocio` para centralizarlas formalmente en el SSOT del dominio antes de emitir los entregables.
    - 4. `01_glosario/terminos-compartidos.md` — Conceptos transversales (`Itemplan`, `Partida`, `Jerarquía Madre/Hija`).
