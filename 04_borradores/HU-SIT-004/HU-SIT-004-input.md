@@ -449,6 +449,6 @@ El formulario de edición se presenta en una ventana modal o drawer interactivo 
 - **URL Detalle de Log:** `https://siteinventorydev.plandeobras.com/uniquecodes/logdetails/{codigo}`  
 - **Módulo Legacy:** Sites Inventory / GESOSIS — Códigos Únicos y Log Details  
 - **Catálogo de Roles y Permisos:** [`02_contexto/sites_inventory/permisos_perfiles/permisos_perfiles.md`](../../02_contexto/sites_inventory/permisos_perfiles/permisos_perfiles.md)  
-- **Jira / Ticket Origen:** `REQ-SIT-004 / JIRA-SIT-004`  
+- **Jira / Ticket Origen:** ⚠️ REQ-SIT-004 / JIRA-PENDIENTE (Por precisar por el Product Owner)
 - **Figma / UX To-Be:** `Pendiente de entrega por equipo de UX para arquetipo Angular 17+`  
 - **Trazabilidad Funcional:** Pertenece al dominio `sites_inventory`, dependiente del listado base `HU-SIT-001` (donde se ubica la opción de menú contextual en la grilla), complementario a la vista de solo lectura `HU-SIT-002` y consecuente con la estructura de creación de sitios de `HU-SIT-003`.
