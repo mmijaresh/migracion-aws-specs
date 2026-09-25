@@ -51,7 +51,7 @@ La información técnica consolidada permite:
 - Verificar el estado administrativo y la condición física operativa del sitio.
 - Comprobar las especificaciones de la torre instalada (tipo, altura, instalador y torrero asignado) para validar si soporta nuevo equipamiento radiante.
 - Identificar la titularidad del predio, la propiedad del servicio y las condiciones contractuales del inmueble.
-- Revisar la bitácora cronológica de intervenciones, órdenes de trabajo y gestiones de saneamiento ejecutadas en el sitio.
+- Revisar el estado informativo de actividades del sitio y los expedientes documentales asociados según nivel de autorización.
 - Salvaguardar la integridad de los datos maestros impidiendo modificaciones no autorizadas en vistas de inspección.
 
 ### 2.2 Solución funcional y matriz de controles de pantalla
@@ -101,20 +101,16 @@ Detalla la titularidad del predio y los servicios provistos:
 | **Instalación en Vía Pública** | Indicador afirmativo/negativo | Señala si el sitio se sitúa en espacio público o en predio privado. |
 | **Suministro de Energía** | Bloque informativo | Estado de acometida eléctrica (Comercial AC / Grupo electrógeno DC). |
 
-#### Pestaña 4: Actividades (Bitácora de Intervenciones)
-Presenta la tabla cronológica de trabajos ejecutados:
+#### Pestaña 4: Actividades (Registro de Actividades y Documentos)
+Estructurada en dos contenedores conforme a la evidencia As-Is (`HU-SIT-002-ref05`):
 
-| Columna | Tipo | Descripción |
+| Bloque / Control | Tipo de Control | Comportamiento Funcional |
 | :--- | :--- | :--- |
-| **Fecha / Hora** | Fecha y hora | Momento exacto de registro de la intervención. |
-| **Tipo de Actividad** | Texto | Categoría de trabajo (ej: `Mantenimiento Preventivo`, `Inspección TSS`, `Saneamiento Legal`). |
-| **Código Requerimiento / OT** | Texto | Código de seguimiento u orden de trabajo asociada. |
-| **Responsable / Contratista** | Texto | Entidad o técnico que llevó a cabo la actividad. |
-| **Estado de la Actividad** | Indicador de estado | Estado final de la intervención (`Finalizado`, `En Proceso`, `Observado`). |
-| **Observaciones** | Texto | Comentarios técnicos registrados durante la actividad. |
+| **Registro de actividades** | Contenedor informativo | Área de solo lectura sin grilla tabular de datos. Despliega el estado vacío `"Sin datos registrados."` (`MSG-SIT-INF-003`) cuando no existen intervenciones históricas vinculadas al sitio. |
+| **Documentos** | Contenedor documental | Muestra el repositorio documental asociado al sitio, gobernado por la capacidad RBAC `Ver Documentos`. Si el usuario no cuenta con dicho permiso, restringe el acceso y despliega `"Usted no tiene permisos para ver esta sección"` (`MSG-SIT-WRN-001`). |
 
 ### 2.3 Delimitación estricta de alcance
-- **Dentro de alcance:** Consulta detallada de datos maestros, navegación reactiva entre las 4 pestañas, control de acceso por perfil y empresa contratista, visualización de historial de actividades y botón de retorno al listado general.
+- **Dentro de alcance:** Consulta detallada de datos maestros, navegación reactiva entre las 4 pestañas, control de acceso por perfil y empresa contratista, visualización del estado de actividades y expedientes documentales según permisos RBAC, y botón de retorno al listado general.
 - **Fuera de alcance:** Modificación, guardado o edición de datos en pantalla (es un visor de solo lectura); creación o alta de nuevos sitios; asignación o modificación de códigos únicos; inserción manual de nuevas actividades desde esta vista; y tramitación de expedientes de baja o desmontaje.
 
 ---
@@ -127,6 +123,7 @@ Presenta la tabla cronológica de trabajos ejecutados:
 | `RN-SIT-009` | Validación de Existencia de Código Único en Consulta | Integridad / Bloqueante | Si el código solicitado en la URL no existe en el inventario o está eliminado definitivamente, el sistema bloquea la carga e informa el error. | `MSG-SIT-ERR-004` |
 | `RN-SIT-024` | Navegación Reactiva y Persistencia de Contexto por Pestañas | Interfaz / Estado | El cambio entre pestañas se realiza en memoria sin recargar la página completa, conservando el contexto del sitio activo. | `MSG-SIT-INF-004` |
 | `RN-SIT-025` | Auditoría de Acceso y Consulta de Ficha Técnica | Auditoría / Gobernanza | Cada consulta a la ficha técnica registra traza en la bitácora con identificador de usuario, código de sitio y marca temporal. | `MSG-SIT-INF-001` |
+| `RN-SIT-026` | Autorización de Sección Documental en Pestaña Actividades | Seguridad / Control Documental | La sección 'Documentos' en la pestaña Actividades requiere la capacidad RBAC `Ver Documentos`. Si no la posee, se restringe la visualización y se muestra el mensaje de permisos. | `MSG-SIT-WRN-001` |
 
 ---
 
@@ -153,7 +150,7 @@ flowchart TD
     ShowTab1 --> UserNav{"¿El operador selecciona otra pestaña?"}
     UserNav -- "Pestaña Torre" --> ShowTab2["Mostrar especificaciones estructurales"]
     UserNav -- "Pestaña Propietario" --> ShowTab3["Mostrar datos de predio y titularidad"]
-    UserNav -- "Pestaña Actividades" --> ShowTab4["Consultar y listar bitácora de intervenciones"]
+    UserNav -- "Pestaña Actividades" --> ShowTab4["Mostrar Registro de actividades y evaluar permisos en Documentos"]
     UserNav -- "Volver" --> GridReturn
     
     ShowTab2 --> UserNav
@@ -170,7 +167,7 @@ flowchart TD
 - **Barra de Pestañas:** Cuatro selectores horizontales reactivos: `Información Básica`, `Torre`, `Propietario / Infraestructura`, `Actividades`.
 - **Cuerpo de Contenido:** Área dinámica que intercambia las secciones de datos sin recargar la cabecera ni la página.
 - **Estado de Carga:** Indicador de actividad mientras se obtienen los datos de la estación.
-- **Estado Sin Actividades:** Mensaje informativo `MSG-SIT-INF-003` si la pestaña de actividades no cuenta con registros históricos.
+- **Estado Pestaña Actividades:** Muestra "Sin datos registrados." en el contenedor de actividades y valida la capacidad "Ver Documentos" en el contenedor de documentos (mostrando "Usted no tiene permisos para ver esta sección" ante carencia de permisos).
 
 ---
 
@@ -179,7 +176,7 @@ flowchart TD
 - **Escenario 1 (Consulta estándar por Gestor Interno):** El gestor consulta un sitio operativo nacional. Accede fluidamente a las 4 pestañas para revisar la altura de la torre y las últimas órdenes de trabajo preventivas.
 - **Escenario 2 (Consulta por Empresa Colaboradora):** El contratista busca un sitio asignado a su gestión. Visualiza exitosamente las características estructurales para preparar una visita técnica de campo.
 - **Escenario 3 (Intento de acceso con URL manipulada):** Un usuario introduce en la barra de direcciones un código de sitio inexistente o erróneo. El sistema presenta la vista amigable de código no encontrado y le permite regresar al listado.
-- **Escenario 4 (Sitio sin bitácora histórica):** Un sitio de reciente creación en inventario no cuenta aún con órdenes de trabajo cerradas. Al ingresar a la pestaña Actividades, el sistema muestra el mensaje informativo sin presentar errores.
+- **Escenario 4 (Consulta de Pestaña Actividades sin permisos documentales):** Un operador ingresa a la pestaña Actividades. Observa el mensaje informativo "Sin datos registrados." en el bloque de actividades y la advertencia "Usted no tiene permisos para ver esta sección" en el bloque de documentos al no poseer el permiso `Ver Documentos`.
 
 ---
 
@@ -203,7 +200,15 @@ Escenario: Transición reactiva entre pestañas de detalle técnico
   Cuando hace clic sobre la pestaña "Propietario"
   Entonces visualiza al Propietario del Servicio "TDP" y Propietario de Infraestructura "INTEGRATEL"
   Cuando hace clic sobre la pestaña "Actividades"
-  Entonces se despliega la grilla cronológica de intervenciones del sitio
+  Entonces se despliega el contenedor "Registro de actividades" mostrando "Sin datos registrados."
+  Y el contenedor "Documentos" evalúa los permisos del operador sin recargar la página
+
+@HU-SIT-002 @security @documentos
+Escenario: Restricción de acceso a sección Documentos en Pestaña Actividades
+  Dado que el usuario autenticado no posee la capacidad "Ver Documentos"
+  Cuando accede a la pestaña "Actividades" de la ficha técnica
+  Entonces el contenedor "Registro de actividades" muestra "Sin datos registrados."
+  Y el contenedor "Documentos" presenta el mensaje "Usted no tiene permisos para ver esta sección"
 
 @HU-SIT-002 @negative @not_found
 Escenario: Manejo de código de sitio no registrado
@@ -228,7 +233,7 @@ Escenario: Bloqueo de acceso por segregación empresarial
 - **Referencia 02 (Información Básica):** Ficha técnica con vista de datos maestros de estación y coordenadas (`assets/HU-SIT-002-ref02-detalle-informacion-basica.png`).
 - **Referencia 03 (Torre):** Vista de atributos de soporte estructural, altura y montador (`assets/HU-SIT-002-ref03-detalle-tab-torre.png`).
 - **Referencia 04 (Propietario):** Vista de titularidad de predio e infraestructura (`assets/HU-SIT-002-ref04-detalle-tab-propietario.png`).
-- **Referencia 05 (Actividades):** Tabla cronológica de intervenciones y mantenimientos (`assets/HU-SIT-002-ref05-detalle-tab-actividades.png`).
+- **Referencia 05 (Actividades):** Vista de pestaña Actividades con bloque "Registro de actividades" ("Sin datos registrados.") y bloque "Documentos" ("Usted no tiene permisos para ver esta sección") (`assets/HU-SIT-002-ref05-detalle-tab-actividades.png`).
 
 ---
 

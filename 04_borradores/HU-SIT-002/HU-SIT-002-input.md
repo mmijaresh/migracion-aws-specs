@@ -90,7 +90,7 @@ La vista de detalle organiza la información en cuatro pestañas horizontales de
 1. **Tab 1 - Información Básica:** Activa por defecto al ingresar. Agrupa los datos generales, ubicación y estados del sitio organizados en agrupadores (fieldsets).
 2. **Tab 2 - Torre:** Datos estructurales del soporte de antenas.
 3. **Tab 3 - Propietario:** Estructurada en 6 subsecciones: Términos Contractuales, Infraestructura, Piso, Servidumbre de Paso, Suministro Eléctrico y Espacio Adicional.
-4. **Tab 4 - Actividades:** Bitácora cronológica de eventos, solicitudes de saneamiento y órdenes de trabajo asociadas.
+4. **Tab 4 - Actividades:** Pestaña organizada en dos secciones principales: 'Registro de actividades' (contenedor de historial/eventos que en el sistema legacy opera como visor sin grilla de datos y despliega el estado informativo 'Sin datos registrados.') y 'Documentos' (contenedor de gobierno documental condicionado por el permiso RBAC 'Ver Documentos', mostrando advertencia restrictiva ante la ausencia de privilegios).
 
 ---
 
@@ -242,18 +242,19 @@ La vista de detalle organiza la información en cuatro pestañas horizontales de
 
 ---
 
-#### D. Pestaña 'Actividades' (Historial y Bitácora de Eventos)
+#### D. Pestaña 'Actividades' (Registro de Actividades y Sección Documental)
 
-| Componente / Columna | Tipo de Control | Comportamiento en Pantalla | ⚠️ Estado / Qué falta definir |
-| :--- | :--- | :--- | :--- |
-| **Tabla de Actividades** | Grilla interactiva | Lista cronológica descendente de eventos e intervenciones asociadas al código único. | ✅ Confirmado en sesión técnica. |
-| **Fecha / Hora** | Columna de fecha | Muestra la fecha y hora de registro de cada intervención. | ✅ Verificado en flujo. |
-| **Tipo de Actividad** | Columna de texto | Clasificación del evento (ej: `Mantenimiento Preventivo`, `Saneamiento Legal`, `Inspección TSS`, `Ficha FVT`, `Obra Civil`). | ✅ Verificado en flujo. |
-| **Código Requerimiento / OT**| Columna de texto / enlace | Identificador del requerimiento u orden de trabajo vinculada. | ⚠️ *Definir si el código debe ser un hipervínculo navegable al módulo correspondiente.* |
-| **Responsable / Contratista**| Columna de texto | Nombre de la entidad o persona que ejecutó la actividad. | ✅ Verificado en flujo. |
-| **Estado de la Actividad** | Badge semántico | Situación de la intervención (`Finalizado`, `En Proceso`, `Observado`). | ✅ Verificado en flujo. |
-| **Comentario / Detalle** | Columna de texto | Observaciones registradas durante la actividad. | ✅ Verificado en flujo. |
-| **Alerta Lista Vacía** | Alerta informativa | Despliega `MSG-SIT-INF-003` si el sitio no cuenta con actividades registradas. | ✅ Confirmado en requerimiento. |
+> 📌 **Comportamiento As-Is Verificado (Evidencia `HU-SIT-002-ref05`):**  
+> En el sistema Legacy no existe una grilla interactiva ni visualización tabular de datos para las actividades. La pestaña se compone de dos fieldsets/contenedores visuales:  
+> 1. **Registro de actividades:** Área informativa de solo lectura sin estructura de columnas, que al no contar con registros asociados despliega el texto estático `"Sin datos registrados."` (`MSG-SIT-INF-003`).  
+> 2. **Documentos:** Contenedor documental protegido por control de acceso RBAC. En ausencia del permiso requerido (`Ver Documentos`), la interfaz bloquea el contenido y despliega el mensaje `"Usted no tiene permisos para ver esta sección"`.
+
+| Componente / Bloque | Tipo de Control | Modo | Comportamiento en Pantalla | Estado / Definición |
+| :--- | :--- | :---: | :--- | :--- |
+| **Fieldset 'Registro de actividades'** | Contenedor / Card informativa | Solo lectura | Despliega el estado de las actividades registradas sobre el código único. En el sistema legacy no cuenta con grilla de columnas. | ✅ Verificado en evidencia As-Is (`HU-SIT-002-ref05`). |
+| **Estado Vacío de Actividades** | Texto / Etiqueta informativa | Solo lectura | Muestra el mensaje literal `"Sin datos registrados."` (`MSG-SIT-INF-003`) cuando no existen intervenciones históricas vinculadas. | ✅ Confirmado en sesión técnica y captura. |
+| **Fieldset 'Documentos'** | Contenedor de visualización documental | Condicionado (RBAC) | Sección destinada a la visualización de los expedientes/documentos asociados al sitio (integrada conceptualmente con `ms-document-manager`). | ✅ Verificado en evidencia As-Is (`HU-SIT-002-ref05`). |
+| **Mensaje de Restricción Documental** | Mensaje de advertencia / Seguridad | Solo lectura | Si el usuario no cuenta con el permiso `Ver Documentos` ([`02_contexto/sites_inventory/permisos_perfiles/permisos_perfiles.md`](../../02_contexto/sites_inventory/permisos_perfiles/permisos_perfiles.md)), la sección despliega `"Usted no tiene permisos para ver esta sección"`. | ✅ Confirmado en sesión técnica y captura. |
 
 ---
 
@@ -273,7 +274,7 @@ La vista de detalle organiza la información en cuatro pestañas horizontales de
 
 | Código SSOT | Nombre Oficial de la Regla | Condición Funcional en esta HU | Estado / Definición |
 | :--- | :--- | :--- | :--- |
-| **`RN-SIT-005`** | **Permisos de Acceso, Segregación y Confidencialidad por Empresa** | Visualización integral en modo solo lectura gobernada por el permiso `Visualizar Codigo Unico`. La segregación por pertenencia de empresa aplica a nivel de listado de sitios. | ✅ [Dato Entregado / Resuelto]: La matriz de perfiles y capacidades RBAC se encuentra en [`02_contexto/sites_inventory/permisos_perfiles/permisos_perfiles.md`](../../02_contexto/sites_inventory/permisos_perfiles/permisos_perfiles.md). Para esta historia de consulta (solo lectura), todos los roles autorizados con `Visualizar Codigo Unico` tienen acceso a las 4 pestañas de la ficha técnica sin exclusión por pestaña (el acceso granular por pestañas aplica únicamente para la edición `HU-SIT-004`). |
+| **`RN-SIT-005`** | **Permisos de Acceso, Segregación y Confidencialidad por Empresa** | Visualización integral en modo solo lectura gobernada por el permiso `Visualizar Codigo Unico`. La segregación por pertenencia de empresa aplica a nivel de listado de sitios. En la pestaña 'Actividades', la subsección 'Documentos' evalúa la capacidad complementaria `Ver Documentos`. | ✅ [Dato Entregado / Resuelto]: La matriz de perfiles y capacidades RBAC se encuentra en [`02_contexto/sites_inventory/permisos_perfiles/permisos_perfiles.md`](../../02_contexto/sites_inventory/permisos_perfiles/permisos_perfiles.md). Para esta historia de consulta (solo lectura), todos los roles autorizados con `Visualizar Codigo Unico` acceden a las 4 pestañas; dentro de la pestaña 'Actividades', el bloque 'Documentos' se condiciona al permiso `Ver Documentos`. |
 | **`RN-SIT-009`** | **Validación de Existencia de Código Único en Consulta** | Si no existe se muestra mensaje. | ✅ Validado. Homologado formalmente a `RN-SIT-009` para evitar colisiones en glosario. |
 | **`RN-SIT-010`** | **Navegación Reactiva y Persistencia de Contexto por Pestañas** | Navegación sin recargar la página completa (SPA/Microfrontend), manteniendo en memoria el contexto del sitio consultado. | ✅ Validado. Homologado formalmente a `RN-SIT-010`. |
 
@@ -289,8 +290,11 @@ La vista de detalle organiza la información en cuatro pestañas horizontales de
 - **Mensaje de Error (Sitio inexistente):** `MSG-SIT-ERR-004`  
   *Contexto:* Desplegado cuando el parámetro de ruta en la URL no corresponde a ningún sitio válido en la base de datos.
 
-- **Mensaje de Advertencia / Informativo (Sin actividades registradas):** `MSG-SIT-INF-003` 
-  *Contexto:* Desplegado en el cuerpo de la pestaña "Actividades" cuando la consulta de bitácora no retorna registros históricos.
+- **Mensaje Informativo (Sin actividades registradas):** `MSG-SIT-INF-003`  
+  *Contexto:* Desplegado en el contenedor "Registro de actividades" cuando el sitio no cuenta con intervenciones históricas registradas (texto As-Is: `"Sin datos registrados."`).
+
+- **Mensaje de Restricción de Acceso Documental:** `MSG-SIT-WRN-001`  
+  *Contexto:* Desplegado en el contenedor "Documentos" cuando el usuario carece del permiso `Ver Documentos` (texto As-Is: `"Usted no tiene permisos para ver esta sección"`).
 
 - **Mensaje de Error General de Recuperación:** `MSG-SIT-ERR-002`  
   *Contexto:* Fallo de comunicación o indisponibilidad del servicio de inventario.
@@ -330,7 +334,7 @@ La vista de detalle organiza la información en cuatro pestañas horizontales de
 * **Archivo local:** [`assets/HU-SIT-002-ref05-detalle-tab-actividades.png`](assets/HU-SIT-002-ref05-detalle-tab-actividades.png)  
 * **Tipo de Referencia:** `[Sistema Actual - As-Is]`  
 * **Descripción Funcional (✅ Verificado en evidencia técnica):**  
-  Pestaña "Actividades" presentando la tabla cronológica de eventos, órdenes de trabajo y solicitudes de saneamiento asociadas al código `TU00112`.
+  Pestaña "Actividades" correspondiente al sitio `LI07237 CALLE_OCONOR`. Se comprueba que en el sistema actual no existe una grilla de datos: el bloque "Registro de actividades" muestra el mensaje "Sin datos registrados." y el bloque inferior "Documentos" presenta la restricción "Usted no tiene permisos para ver esta sección".
 
 ---
 
