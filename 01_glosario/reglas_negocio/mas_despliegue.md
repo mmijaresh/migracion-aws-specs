@@ -210,6 +210,39 @@
 * **Comportamiento en Fallo:** Rechaza archivos no admitidos o que superen el límite de peso, y bloquea el pase a `PRE-LIQUIDADO` si faltan evidencias o POs de equipos pendientes.
 * **Mensaje Asociado:** `MSG-MAS-033`, `MSG-MAS-034`, `MSG-MAS-SUC-005`.
 
+### `RN-MAS-027`: Auditoría Obligatoria y Verificación Previa de Evidencias en Bandeja de Validación
+* **Descripción:** En la consola `Bandeja de Validación` del módulo `Procesos + Despliegues`, el Gestor Integratel (`ROLE_GESTOR_INTEGRATEL`) audita la liquidación técnico-documental de las obras en estado `PRE-LIQUIDADO`:
+  1. **Obligatoriedad de Revisión Previa de Evidencias:** Para procesar una validación unitaria manual (no masiva), el sistema audita de manera estricta que el gestor haya interactuado previamente con la acción de descarga/apertura del archivo de evidencias fotográficas (`Evidencias`), impidiendo aprobaciones a ciegas. *(Nota Arquitectónica: Se erradica formalmente el bypass legacy del usuario hardcodeado 265).*
+  2. **Bloqueo por Solicitudes Pendientes:** Si el Itemplan registra solicitudes de edición de Orden de Compra pendientes de resolución o atención presupuestal previa, el sistema bloquea cualquier intento de validación hasta que el flujo pendiente sea regularizado.
+  3. **Visualización de Partidas:** Mediante la acción `Editar PTR`, el gestor validador puede auditar las partidas ejecutadas, baremos y cantidades finales conciliadas por la contrata.
+* **Tipo:** Control Operativo / Auditoría de Conformidad.
+* **Comportamiento en Fallo:** Bloquea la acción de aprobación y muestra alerta indicando la necesidad de revisar evidencias o resolver solicitudes pendientes.
+* **Mensaje Asociado:** `MSG-MAS-035`, `MSG-MAS-036`.
+
+### `RN-MAS-028`: Bifurcación de Solicitudes y Transición de Estados Post-Validación (TERMINADO vs. EN CERTIFICACIÓN)
+* **Descripción:** Al ejecutarse la acción `Aprobar Validación` (`MSG-MAS-CNF-007`), el sistema valida la Orden de Compra de Mano de Obra y bifurca de forma automática el ciclo de vida de la obra y las solicitudes contractuales según la existencia de variaciones económicas:
+  1. **Caso Con Edición de PO MO (`flg_solicitud_edic = 1` - Discrepancia de Monto en Liquidación):**
+     - **Generación de Solicitud de Edición de OC (Tipo 2):** Se crea automáticamente en estado `PENDIENTE`. En obras OPEX se registra la solicitud OPEX; en obras CAPEX se evalúa el costo incrementado contra el saldo disponible de la PEP 1 SAP. Si el presupuesto es insuficiente, la obra se deriva a la bandeja de quiebres (`FALTA PRESUPUESTO - PEP1`) y se rechaza la transición.
+     - **Generación de Solicitud de Certificación de OC (Tipo 3):** Se crea de forma paralela en estado inicial `EN ESPERA DE ACTA / PENDIENTE`.
+     - **Transición de Estado del Itemplan:** La obra pasa automáticamente del estado `PRE-LIQUIDADO` al estado **`TERMINADO`**. Permanece en este estado durante la tramitación paralela de la adenda de edición en SAP (GETEC) y el circuito de firmas digitales (`HL-119`).
+  2. **Caso Sin Edición de PO MO (`flg_solicitud_edic = 0` - Monto Liquidado Igual al Inicial):**
+     - **Generación Exclusiva de Solicitud de Certificación de OC (Tipo 3):** Se crea la solicitud de certificación en estado `EN ESPERA DE ACTA / PENDIENTE`.
+     - **Transición de Estado del Itemplan:** La obra transiciona directamente del estado `PRE-LIQUIDADO` al estado **`EN CERTIFICACIÓN`**, al no requerir regularización previa de adenda en SAP ERP, quedando habilitada inmediatamente para la suscripción de firmas digitales.
+  3. **Caso de Rechazo de Validación:** Si el gestor selecciona `Rechazar`, se exige el ingreso de un comentario/motivo de rechazo, y el Itemplan retorna al estado **`EN OBRA`** para que la contrata corrija partidas o evidencias.
+  4. **Notificación Desacoplada a Site Inventory:** Si la obra posee código de desmontaje o solicitud de baja de sitio, el sistema publica un evento asíncrono en Kafka hacia Site Inventory notificando el estado final (`TERMINADO`), ejecutado fuera de la transacción de base de datos.
+* **Tipo:** Máquina de Estados / Gestión Financiera y Contractual.
+* **Comportamiento en Fallo:** Detiene la transición y deriva a quiebre presupuestal si no hay saldo en SAP para CAPEX.
+* **Mensaje Asociado:** `MSG-MAS-037`, `MSG-MAS-CNF-007`, `MSG-MAS-CNF-008`, `MSG-MAS-SUC-006`.
+
+### `RN-MAS-029`: Control de Quiebre por Exceso de Porcentaje en Edición de Obra
+* **Descripción:** Durante la aprobación de la validación con incremento de costo:
+  1. Si el Itemplan no corresponde a un subproyecto hijo (`flg_hijo = 0`) y el incremento porcentual del monto final sobre el monto original cotizado excede el umbral de tolerancia paramétrica configurado para el contrato/proyecto, el sistema detiene la aprobación estándar.
+  2. Desvía automáticamente la obra a la **Bandeja de Quiebre por Porcentaje de Edición**, requiriendo una revisión y dictamen por una jefatura con atribución superior antes de liberar la solicitud de edición.
+* **Tipo:** Control Presupuestal / Gestión de Quiebres.
+* **Comportamiento en Fallo:** Bloquea la transición directa a Terminado y asigna el Itemplan a la bandeja de quiebres correspondiente.
+* **Mensaje Asociado:** `MSG-MAS-038`.
+
+
 
 
 
