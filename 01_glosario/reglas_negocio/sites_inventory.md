@@ -32,8 +32,11 @@
 * **Tipo:** Regla de transición de estado automática.
 
 ### `RN-SIT-005`: Permisos de Acceso, Segregación y Confidencialidad del Inventario por Empresa
-* **Descripción:** El usuario debe contar con un rol activo con permisos de lectura sobre el inventario de sitios (`Sites Inventory`). Asimismo, el acceso a la información de los sitios está delimitado por la pertenencia del usuario: los gestores de Integratel con atribuciones globales pueden consultar la totalidad del inventario, mientras que las empresas colaboradoras, contratistas y proveedores externos únicamente pueden visualizar la información de aquellos sitios cuya empresa esté asociada al campo de propietario de infraestructura.
-* **Tipo:** Seguridad y Autorización RBAC / Bloqueante.
+* **Descripción:** Gobierna la autenticación, autorización y segregación de datos en el dominio Sites Inventory bajo los siguientes principios:
+  1. **Segregación Territorial y por Empresa:** El usuario debe contar con un rol activo con permisos sobre el inventario de sitios. Los gestores de Integratel/Telefónica con atribuciones globales pueden consultar y operar la totalidad del inventario, mientras que las empresas colaboradoras (EECC), contratistas y proveedores externos únicamente pueden visualizar u operar aquellos sitios cuya empresa figure en la titularidad de infraestructura.
+  2. **Combinación Múltiple de Roles (Multi-Role Support):** Se permite la asignación combinada de múltiples roles para un mismo usuario (mediante componentes multi-select de etiquetas/chips en seguridad). Los privilegios y capacidades funcionales son estrictamente acumulativos a través de la agregación de roles y scopes en el token JWT/claims de sesión.
+  3. **Denegación Silenciosa por Filtrado Reactivo en Interfaz:** En componentes de selección de operaciones o módulos masivos (ej: selector desplegable "¿Qué vas a actualizar?" del Importador Masivo), si el usuario no cuenta con el rol o permiso habilitante para una casuística específica, dicha opción **no se renderiza en la lista desplegable** (ocultamiento dinámico sin mensajes de error disruptivos). A nivel de API REST/Backend, toda petición no autorizada se bloquea formalmente con estado `HTTP 403 Forbidden`.
+* **Tipo:** Seguridad y Autorización RBAC / Bloqueante y Filtrado Reactivo.
 
 ### `RN-SIT-006`: Identificación Unívoca de Nombre de Estación
 * **Descripción:** Todo sitio registrado en el inventario debe estar asociada a un Código Único y nombre de estación irrepetible bajo la nomenclatura corporativa oficial. Si el nombre digitado ya existe, se rechaza la persistencia con `MSG-SIT-ERR-007`.

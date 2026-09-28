@@ -64,7 +64,7 @@ priority: High
   * Para Código Anterior y Reubicado: Rol `Reubicador`. *(✅ Confirmado).*  
   * Para Fecha Master Plan: Rol `Despliegue`. *(✅ Confirmado).*  
   * Para Nombre de Estación: Permiso explícito `Edit Nombre estacion`. *(✅ Confirmado).*  
-  *(⚠️ El analista funcional debe confirmar si los roles deben poder combinarse mediante asignación múltiple de scopes JWT).*
+  *(✅ [Dato Confirmado]: Se permite la asignación y combinación múltiple de roles para un mismo usuario mediante un selector de chips/etiquetas múltiples en el módulo de seguridad. Los privilegios son acumulativos mediante la agregación de roles y scopes en el token JWT/claims de sesión, permitiendo que un usuario opere múltiples casuísticas simultáneamente si cuenta con los roles correspondientes).*
 - **Acción / Necesidad (Quiero):** Actualizar en bloque la situación operativa, fechas clave de ciclo de vida (baja, tráfico, master plan), correlación histórica de reubicaciones y nombres de estación de múltiples códigos únicos mediante la carga de archivos estructurados (Excel `.xlsx` o `.csv`), aplicando validaciones cruzadas de consistencia semántica antes de su persistencia.  
   *(✅ Enunciado operativo homologado).*
 - **Valor / Beneficio (Para):** Garantizar la consistencia operativa y regulatoria del parque de sitios a nivel nacional, sincronizar estados reales de cese o reactivación de tráfico, aplicar reglas de infraestructura móvil sin recurrir a ediciones manuales propensas a error, y salvaguardar la integridad de la bitácora de auditoría histórica.  
@@ -91,7 +91,7 @@ priority: High
   5. Selecciona el archivo completado (`.xlsx` o `.csv`) y presiona el botón **"CONTINUAR"**.
 
 - **Flujo Secuencial de las Casuísticas en el Wizard (✅ Entregado):**  
-  - **Paso 1:** El sistema valida que el usuario posea los permisos RBAC correspondientes a la opción seleccionada. Si no los posee, la opción no se encuentra disponible o se bloquea el avance. Tras seleccionar el archivo y hacer clic en "CONTINUAR", se valida la extensión y el contenido no vacío.
+  - **Paso 1:** El sistema valida reactivamente que el usuario posea los permisos/roles RBAC correspondientes para cada casuística. Si no cuenta con el acceso o el rol correspondiente, el selector desplegable "¿Qué vas a actualizar?" **no muestra la opción** (denegación silenciosa por filtrado en frontend). Tras seleccionar una opción autorizada y cargar el archivo, se valida la extensión (.xlsx/.csv) y el contenido no vacío al presionar "CONTINUAR".
   - **Paso 2 ("Verificar y validar"):**  
     * El sistema presenta el mapeo de columnas.
     * Al presionar "VERIFICAR Y VALIDAR", el backend ejecuta las validaciones semánticas específicas de la casuística seleccionada (reglas `RN-SIT-037` a `RN-SIT-042`).
@@ -276,7 +276,7 @@ priority: High
 | **`RN-SIT-040`**| **Desduplicación Inteligente y Priorización Temporal de Tráfico** | Múltiples filas del mismo código en el archivo de tráfico se desduplican seleccionando automáticamente la fecha máxima (`max(fecha)`). Admite `'NULL'` para reseteo. Procesa en bloques de 500 filas. | ✅ Validado formalmente. |
 | **`RN-SIT-041`**| **Restricción Anti-Colisión en Reubicaciones y Códigos Anteriores** | Excluye sitios nacidos de BYS (`MSG-SIT-ERR-014`). Prohíbe autorreferencia (`MSG-SIT-ERR-027` / `MSG-SIT-ERR-030`), duplicidad en columna (`MSG-SIT-ERR-026` / `MSG-SIT-ERR-029`) y reutilización de códigos anteriores/reubicados ya enlazados (`MSG-SIT-ERR-025` / `MSG-SIT-ERR-028`). | ✅ Validado formalmente. |
 | **`RN-SIT-042`**| **Identificación Dual y Planificación Temporal de Master Plan** | Permite resolución por Código Único o por Código de Seguimiento BYS. Si el código de seguimiento no existe, rechaza con `MSG-SIT-ERR-031`. Admite fechas futuras $\ge$ `01/01/1990` y valor `'null'`. | ✅ Validado formalmente. |
-| **`RN-SIT-005`** | **Control de Acceso y Segregación RBAC** | Valida que el usuario posea los roles y permisos específicos para cada una de las 6 casuísticas antes de procesar el archivo. | ⚠️ El funcional debe confirmar si se requiere denegación silenciosa o mensaje modal de permiso insuficiente. |
+| **`RN-SIT-005`** | **Control de Acceso y Segregación RBAC** | Valida que el usuario posea los roles y permisos específicos para cada una de las 6 casuísticas antes de procesar el archivo. | ✅ [Dato Confirmado]: Denegación silenciosa por filtrado dinámico en interfaz: Si el usuario no cuenta con el acceso/permiso en el rol correspondiente o el rol asignado, el selector desplegable del importador masivo directamente **no muestra la opción** correspondiente. A nivel de backend, si se intenta invocar la API directamente sin el rol/scope requerido, se responde con HTTP 403 Forbidden. Asimismo, se confirma la asignación y combinación múltiple de roles en sesión. |
 | **`RN-SIT-006`** | **Identificación Unívoca de Nombre de Estación** | Toda estación actualizada en lote debe poseer nombre irrepetible en el inventario (`MSG-SIT-ERR-007`). | ✅ Validado formalmente. |
 | **`RN-SIT-032`** | **Validación de Existencia de Código Único y Ámbito** | Todo código debe existir en inventario activo y no pertenecer a BYS (`MSG-SIT-ERR-014`). | ✅ Validado formalmente. |
 | **`RN-SIT-033`** | **Validación Estricta contra Catálogos Maestros** | Valores de catálogo (tipo inspección, estados) deben coincidir exactamente con los maestros descargables (`MSG-SIT-ERR-015`). | ✅ Validado formalmente. |
@@ -342,6 +342,13 @@ priority: High
 * **Descripción Funcional (✅ Entregada por el funcional):**  
   Vista del Paso 3 tras presionar "CONFIRMAR Y COMENZAR IMPORTACIÓN", evidenciando la persistencia exclusiva de registros conformes con badge verde `ACTUALIZADO CORRECTAMENTE`, la exclusión segura de filas erróneas y la disponibilidad del botón "EXPORTAR" para descargar el acta de ejecución.  
 * **Comportamiento esperado en el nuevo sistema:** Barra de progreso porcentual para cargas masivas superiores a 500 filas, notificación toast al concluir y emisión asíncrona de evento Kafka para la sincronización con microservicios consumidores.
+
+### Referencia Visual 04: Asignación Múltiple de Roles de Usuario (Combinación RBAC)
+* **Archivo local:** [`assets/asignacion_multiple_roles_usuario.png`](assets/asignacion_multiple_roles_usuario.png)  
+* **Tipo de Referencia:** `[Sistema Actual - As-Is / Configuración de Seguridad]`  
+* **Descripción Funcional (✅ Entregada por el funcional):**  
+  Muestra la interfaz reactiva de gestión de identidades donde se asignan roles de forma múltiple mediante componentes tipo chip/multi-select (`Administrador`, `Operaciones`, `Desmontador`, `Regulatorio`, `Reubicador`, `Despliegue`, `Nombre estacion`, `Tipo estacion`, etc.), confirmando que los privilegios en Sites Inventory son combinables y acumulativos para el usuario.  
+* **Comportamiento esperado en el nuevo sistema:** Implementar componente de multi-selección de roles en Angular 17+ alineado con el token OAuth2/JWT emitido por `ms-usuarios-iam`, soportando la coexistencia de múltiples roles y scopes granulares.
 
 ---
 
