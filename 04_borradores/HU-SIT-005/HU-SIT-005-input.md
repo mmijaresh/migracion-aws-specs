@@ -167,7 +167,7 @@ priority: High
 | **¿Qué vas a actualizar?** | Selector desplegable (Select) | **Sí** | Despliega las 24 entidades oficiales. Al seleccionar una opción, condiciona los catálogos y plantilla descargables. | ✅ Confirmado (24 casuísticas). |
 | **DESCARGAR CATALOGOS** | Botón secundario | No | Descarga archivo Excel con los valores válidos de la entidad seleccionada. | ✅ Dato entregado. |
 | **DESCARGAR PLANTILLA BASE** | Botón secundario | No | Descarga la plantilla oficial en Excel (`.xlsx`) con las cabeceras predefinidas. | ✅ Dato entregado. |
-| **Archivo (csv)** | Input de carga de archivos | **Sí** | Botón *"Seleccionar archivo"*. Admite archivos `.xlsx` y `.csv`. Muestra el nombre del archivo seleccionado. | ⚠️ Precisar tamaño máximo de archivo permitido (ej: máx. 15 MB o 10,000 filas). |
+| **Archivo (csv)** | Input de carga de archivos | **Sí** | Botón *"Seleccionar archivo"*. Admite archivos `.xlsx` y `.csv`. Muestra el nombre del archivo seleccionado. | ✅ [Dato Confirmado]: Tamaño máximo permitido de archivo: hasta 1,000 KB (1 MB) o hasta 15,000 filas. |
 | **Botón CONTINUAR** | Botón primario de avance | **Sí** | Verifica que se haya seleccionado entidad y archivo válido. Realiza procesamiento preliminar y avanza a Paso 2. | ✅ Dato entregado. |
 
 ---
@@ -200,7 +200,7 @@ priority: High
 | **Columna 'Codigo Unico'** | Texto en grilla | Despliega el identificador del sitio (ej: `LI07395`, `JU00859`). | ✅ Dato entregado. |
 | **Columna 'Estado'** | Badge semántico | Muestra `OK` (fondo verde) si superó validaciones; `ERROR` (fondo rojo) si falló. | ✅ Dato entregado. |
 | **Columna 'Observación'** | Texto descriptivo | Vacío si el estado es `OK`. Detalla la causa exacta del rechazo si es `ERROR`. | ✅ Dato entregado. |
-| **Paginador** | Control de paginación | Indica *"Página X de Y - de un total de N"*, permitiendo navegar entre bloques. | ⚠️ Definir tamaño de página por defecto (ej: 10, 25 o 50 filas). |
+| **Paginador** | Control de paginación | Indica *"Página X de Y - de un total de N"*, permitiendo navegar entre bloques. | ✅ [Dato Confirmado]: Tamaño de página por defecto de 10 registros en tablas de resultados (tanto en validación Paso 2 como en resultado Paso 3). |
 
 ---
 
@@ -237,10 +237,10 @@ priority: High
 | :--- | :--- | :--- | :--- |
 | **`RN-SIT-032`**| **Existencia y Validación de Sitio** | Todo Código Único debe existir en Sites Inventory. Sitios inexistentes o de BYS se rechazan con `MSG-SIT-ERR-014`. | ✅ Validado. No se admiten sitios no regularizados. |
 | **`RN-SIT-033`**| **Validación Estricta contra Catálogos** | Los valores de texto deben coincidir de forma exacta con los catálogos oficiales descargables (`MSG-SIT-ERR-015`). | ✅ Validado. No se permiten errores tipográficos (ej: `INDOR`). |
-| **`RN-SIT-034`**| **Obligatoriedad de Campos Clave** | Código Único y campos obligatorios por entidad (ej: Tipo inspección) no pueden estar vacíos (`MSG-SIT-ERR-016`). | ⚠️ El funcional debe validar la lista de obligatoriedad en las 23 entidades restantes. |
+| **`RN-SIT-034`**| **Obligatoriedad de Campos Clave** | Código Único y campos obligatorios por entidad (ej: Tipo inspección) no pueden estar vacíos (`MSG-SIT-ERR-016`). | ✅ [Dato Confirmado]: Regla de obligatoriedad transversal:<br>1. Si la plantilla contiene `Tipo inspección` y `Fecha inspección`, ambos son estrictamente obligatorios junto a `Codigo Unico`.<br>2. Si no contiene columnas de inspección, `Codigo Unico` es el único valor obligatorio; los demás atributos son opcionales (actualización parcial permitida, ej: modificar solo distrito en Leyenda de ubicación informando únicamente Código Único, Distrito, Tipo y Fecha de inspección).<br>3. Formatos pequeños de 2 columnas (Código Único + Atributo único): se llenan por completo de forma obligatoria. |
 | **`RN-SIT-035`**| **Procesamiento Parcial Seguro** | Filas con error no detienen las filas válidas. Solo se persisten registros con estado previo `OK`. | ✅ Validado. Transacciones aisladas tolerantes a fallos. |
 | **`RN-SIT-036`**| **Auditoría Integral Obligatoria** | Todo cambio masivo debe registrar log histórico con identificador de usuario y origen `"IMPORTACIÓN MASIVA"`. | ✅ Validado. Si falla la auditoría, se cancela la persistencia (`MSG-SIT-ERR-013`). |
-| **`RN-SIT-005`** | **Control de Acceso y Segregación** | Usuario debe contar con rol y permisos para actualización masiva en inventario. | ⚠️ Confirmar roles RBAC con acceso al importador masivo en `usuarios`. |
+| **`RN-SIT-005`** | **Control de Acceso y Segregación** | Usuario debe contar con rol y permisos para actualización masiva en inventario. | ✅ [Dato Confirmado]: Definido en [`02_contexto/flujos/sites_inventory/permisos_perfiles/permisos_perfiles.md`](../../02_contexto/flujos/sites_inventory/permisos_perfiles/permisos_perfiles.md). Módulo `/uniquecodes/import-masive` (`sites-import-masivo`). Acceso gobernado por roles gestores y permisos granulares de edición por entidad (`Edit Leyenda torre`, `Edit Leyenda ubicacion`, `Edit Nombre estacion`, `Edit Tipo estacion`, `Edit infra`, `Edit piso`, `Edit servi`, `Edit tipo de instalacion`, `Edit operatividad sitio`, `Enlazar Ran sharing`, `Edit fecha baja sitio`, `Edit Codigo anterior`, `Edit fecha trafico`). Roles: `ADMINISTRADOR`, `OPERACIONES`, `REGULATORIO`, `CONTRATOS`, `REUBICADOR`, `DESMONTADOR` y `DESPLIEGUE_MOVIL_GESTOR`, con segregación por empresa según titularidad. |
 | **`RN-SIT-025`** | **Condicionalidad Torre Indoor/Outdoor** | Si ubicación es `INDOOR`, clasificación y tipo de torre se limpian y deshabilitan. | ✅ Heredada de reglas de dominio. |
 | **`RN-SIT-026`** | **Formato Decimal de Alturas** | Alturas de torre y edificio exigen formato numérico decimal con punto (`.`). | ✅ Heredada de reglas de dominio. |
 
@@ -294,7 +294,7 @@ priority: High
 * **Tipo de Referencia:** `[Sistema Actual - As-Is]`
 * **Descripción Funcional (✅ Entregada por el funcional):**  
   Vista del Paso 2 mostrando los selectores de columnas con opción de deselección ('x'), el botón "VERIFICAR Y VALIDAR", el botón "EXPORTAR", el badge rojo "Tabla de resultados: Cantidad de errores: [N]" y la grilla con estados `OK` y `ERROR` con sus observaciones descriptivas (ej: "Ubicación de torre - El valor no coincide con nuestro catalogo...").
-* **Comportamiento esperado en el nuevo sistema:** Implementar paginación virtual en Angular 17+ para soportar grillas de alta volumetría (hasta 5,000 filas) con filtros reactivos por estado (Todos, Solo OK, Solo Error).
+* **Comportamiento esperado en el nuevo sistema:** Implementar paginación reactiva (10 registros por defecto) y/o virtual scrolling en Angular 17+ para soportar lotes de hasta 15,000 filas (máx. 1,000 KB) con filtros reactivos por estado (Todos, Solo OK, Solo Error).
 
 ### Referencia Visual 04: Paso 3 - Confirmación, Ejecución y Resultado
 * **Archivo local:** [`assets/tercera_ultima_pantalla_paso_3_actualizacion_masiva_datos_codigo_unico.png`](assets/tercera_ultima_pantalla_paso_3_actualizacion_masiva_datos_codigo_unico.png)  

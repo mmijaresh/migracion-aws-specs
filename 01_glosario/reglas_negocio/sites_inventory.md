@@ -248,10 +248,12 @@
 * **Tipo:** Validación de integridad semántica y conformidad contra catálogo maestro.
 
 ### `RN-SIT-034`: Obligatoriedad de Identificadores y Atributos Mandatorios por Entidad
-* **Descripción:** En la estructura de datos procesada, aplican reglas de obligatoriedad según la columna y la entidad o atributo objetivo seleccionado en el Paso 1:
-  1. La columna `Codigo Único` es transversalmente obligatoria e ineludible en todas las 24 casuísticas de importación; no puede estar vacía, nula ni omitida en el mapeo de columnas.
-  2. Cada entidad o casuística objetivo define columnas mandatarias requeridas para asegurar la integridad de la ficha del sitio. Para el caso testigo `Leyenda de torre`, campos como `Tipo inspección` son de obligatoriedad estricta.
-  3. Si una fila presenta una celda vacía o con solo espacios en blanco en una columna obligatoria activa en el mapeo, el registro se clasifica como `ERROR` en el Paso 2 con la observación: `"{Nombre Columna} - Este campo es obligatorio"` (`MSG-SIT-ERR-016`).
+* **Descripción:** En la estructura de datos procesada para las 24 casuísticas de importación masiva, aplican las siguientes reglas transversales de obligatoriedad:
+  1. **Ineludibilidad del Identificador de Sitio:** La columna `Codigo Único` es transversalmente obligatoria e ineludible en todas las plantillas; no puede estar vacía, nula ni deseleccionada en el mapeo de columnas.
+  2. **Regla de Inspección Técnica Condicional:** Siempre que el formato o plantilla de una entidad contenga las columnas `Tipo inspección` y `Fecha inspección`, ambos atributos son **estrictamente obligatorios** junto con el `Codigo Único`. Si alguno de los dos campos viene vacío, la fila es rechazada en el Paso 2 con `MSG-SIT-ERR-016`.
+  3. **Edición Parcial con Campos Opcionales:** Si la plantilla de la entidad no contiene columnas de inspección técnica, el `Codigo Único` es el **único valor obligatorio**; los demás atributos de la entidad son opcionales para permitir la actualización parcial y puntual de datos maestros (por ejemplo, en *Leyenda de ubicación*, es válido modificar exclusivamente el distrito informando únicamente `Codigo Único`, `Distrito`, `Tipo inspección` y `Fecha inspección`, sin requerir llenar departamento, provincia o msnm).
+  4. **Excepción de Formatos Compactos (2 Columnas):** En aquellas plantillas o entidades pequeñas conformadas por únicamente dos columnas (`Codigo Único` + atributo destino, ej: *Nombre de estación*, *Fecha de baja de sitio*, *Última fecha de tráfico*), la segunda columna debe llenarse por completo de manera obligatoria.
+  5. **Notificación de Error:** Si una fila presenta una celda vacía o con solo espacios en blanco en una columna mandatoria activa en el mapeo, el registro se clasifica como `ERROR` en el Paso 2 con la observación: `"{Nombre Columna} - Este campo es obligatorio"` (`MSG-SIT-ERR-016`).
 * **Tipo:** Validación de obligatoriedad estructural por celda y columna.
 
 ### `RN-SIT-035`: Procesamiento Parcial Seguro y Tolerancia a Fallos en Lote
