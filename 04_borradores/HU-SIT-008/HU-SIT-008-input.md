@@ -61,7 +61,7 @@ priority: High
 - **Matriz de Roles y Permisos Requeridos (RBAC):**  
   * Para Términos contractuales, disolución e instalación en vía pública: Perfil / Rol `Contratos`. *(✅ Confirmado).*  
   * Para Titulares y Modalidades con/sin renta de infraestructura, piso, subarrendamientos, espacios adicionales y servidumbres de paso: Perfil / Rol `Operaciones`. *(✅ Confirmado).*  
-  *(⚠️ El analista funcional debe confirmar si usuarios con perfil `Superadministrador` tendrán habilitación transversal a todas las casuísticas contractuales sin requerir ambos perfiles explícitos).*
+  *(✅ [Dato Confirmado]: Mismo tratamiento que en `HU-SIT-007`: No existe perfil 'Superadministrador' ni 'Soporte Técnico'. Todo acceso se rige estrictamente por la matriz oficial de roles y permisos definida en [`02_contexto/flujos/sites_inventory/permisos_perfiles/permisos_perfiles.md`](../../02_contexto/flujos/sites_inventory/permisos_perfiles/permisos_perfiles.md). Los administradores cuentan con control total en el inventario si poseen el rol asignado en el sistema; no existe bypass no documentado).*
 - **Acción / Necesidad (Quiero):** Importar en lote archivos estructurados (Excel `.xlsx` o CSV `.csv`) para actualizar las condiciones de arrendamiento, cánones de renta, plazos contractuales, razones sociales de propietarios y régimen de tenencia física de múltiples sitios en una sola operación, validando la coherencia de montos, divisas, fechas y catálogos corporativos.  
   *(✅ Enunciado operativo homologado).*
 - **Valor / Beneficio (Para):** Mantener al día la información económica, legal e inmobiliaria de los sitios celulares, asegurar la correcta imputación de costos de renta, evitar contingencias contractuales por vencimiento de plazos forzosos o preavisos y garantizar la trazabilidad inmutable de los convenios de infraestructura en todo el inventario activo.  
@@ -90,11 +90,11 @@ priority: High
   2. En el menú de navegación lateral, despliega la sección principal **"CÓDIGO UNICOS"** y hace clic en **"IMPORTADOR MASIVO"**.
   3. En la pestaña del **Paso 1 ("Importar archivo")**, despliega el selector **"¿Qué vas a actualizar?"** y escoge una de las 10 modalidades contractuales cubiertas por esta historia.
   4. Presiona **"DESCARGAR PLANTILLA BASE"** para obtener el archivo Excel preformateado con las cabeceras requeridas. Opcionalmente, presiona **"DESCARGAR CATALOGOS"** para revisar la lista homologada de razones sociales, tipos de adquisición, monedas y clasificaciones de terceros.
-  5. Completa localmente la plantilla, selecciona el archivo resultante (`.xlsx` o `.csv`, con tamaño menor o igual a 10 MB) y presiona el botón primario **"CONTINUAR"**.
+  5. Completa localmente la plantilla, selecciona el archivo resultante (`.xlsx` o `.csv`, con tamaño menor o igual a 1,000 KB / 1 MB o hasta 15,000 filas conforme al motor base `HU-SIT-005`) y presiona el botón primario **"CONTINUAR"**.
 
 - **Flujo Secuencial de las Casuísticas en el Wizard (✅ Entregado):**  
   - **Paso 1 ("Importar archivo"):**  
-    * El sistema valida la pertenencia del usuario al perfil autorizado (`Contratos` para la opción 10; `Operaciones` para las opciones 1 a 9). De carecer del perfil, la opción se muestra deshabilitada o se bloquea el procesamiento emitiendo `MSG-SIT-ERR-049`.
+    * El sistema evalúa reactivamente el token del usuario (`Contratos` para la opción 10; `Operaciones` para las opciones 1 a 9; o `Administrador` con control total). Si el usuario carece del rol correspondiente, dicha opción **no aparece en el menú desplegable** "¿Qué vas a actualizar?" (denegación silenciosa por filtrado en frontend).
     * Valida que el archivo no esté vacío y cumpla con la extensión admitida (`.xlsx` o `.csv`).
     * Al presionar "CONTINUAR", se procesa la estructura tabular preliminar y se emite la notificación toast `MSG-SIT-INF-005` (*"Archivo procesado."*), trasladando la vista al Paso 2.
   - **Paso 2 ("Verificar y validar"):**  
@@ -154,7 +154,7 @@ priority: High
 | **Opción 9** | Elemento de lista desplegable | Propietario de servidumbre de paso | Rol: `Operaciones` | ✅ Habilita plantilla para modelar el acceso físico vial/peatonal (con/sin renta). |
 | **Opción 10** | Elemento de lista desplegable | Términos contractuales, disolución e instalación en vía pública | Perfil: `Contratos` | ✅ Habilita plantilla de términos globales, disolución, preaviso y vía pública. |
 
-*(⚠️ El analista funcional debe precisar si los perfiles podrán combinarse en una sola cuenta de usuario mediante scopes JWT unificados).*
+*(✅ [Dato Confirmado]: Al igual que en `HU-SIT-006`, se permite la asignación y combinación múltiple de roles para un mismo usuario mediante un selector de chips/etiquetas en el módulo de seguridad. Los privilegios y capacidades de acceso son acumulativos a través de la agregación de roles y scopes en el token JWT/claims de sesión, permitiendo que un usuario opere simultáneamente las casuísticas de `Operaciones` y `Contratos` si cuenta con ambos roles asignados).*
 
 ---
 
@@ -338,7 +338,7 @@ priority: High
 | **`RN-SIT-052`**| **Validación contra Catálogos Homologados de Arrendadores y Clasificación de Terceros** | Razón Social debe coincidir exactamente con el catálogo corporativo de empresas homologadas (`MSG-SIT-ERR-046`). Clasificación de Tercero debe pertenecer al catálogo oficial (`MSG-SIT-ERR-048`). | ✅ Validado formalmente. |
 | **`RN-SIT-053`**| **Coherencia entre Tipo de Adquisición y Condiciones de Disolución Contractual** | El tipo de plazo debe existir en catálogo (`MSG-SIT-ERR-047`). Si `Tipo de Adquisición = Propio`, no se admiten términos de penalidad por rescisión a terceros. | ✅ Validado formalmente. |
 | **`RN-SIT-054`**| **Restricción Inmobiliaria por Instalación en Vía Pública y Dominio Público** | Si `Instalación en Vía Pública = 'Sí'`, el régimen de tenencia física de piso y titularidad se sujeta a condiciones de dominio público sin canon privado a terceros. | ✅ Validado formalmente. |
-| **`RN-SIT-055`**| **Segregación de Perfiles y Roles RBAC para Gestión Contractual e Inmobiliaria** | Perfil `Contratos` restringido a Términos Contractuales y Vía Pública. Perfil `Operaciones` autorizado para titulares y componentes físicos con/sin renta. Intento no autorizado bloquea proceso con `MSG-SIT-ERR-049`. | ⚠️ Confirmar si se emite alerta modal interactiva o restricción visual en selector. |
+| **`RN-SIT-055`**| **Segregación de Perfiles y Roles RBAC para Gestión Contractual e Inmobiliaria** | Perfil `Contratos` restringido a Términos Contractuales y Vía Pública. Perfil `Operaciones` autorizado para titulares y componentes físicos con/sin renta. Intento no autorizado bloquea proceso con `MSG-SIT-ERR-049`. | ✅ [Dato Confirmado]: Similar a `HU-SIT-007`, la opción no aparece en el menú desplegable (denegación silenciosa en frontend si el usuario no tiene el rol o permiso correspondiente). A nivel de backend se responde con `HTTP 403 Forbidden` (`MSG-SIT-ERR-049`). No existen perfiles `Superadministrador` ni `Soporte Técnico`; la seguridad se rige estrictamente por [`permisos_perfiles.md`](../../02_contexto/flujos/sites_inventory/permisos_perfiles/permisos_perfiles.md). |
 | **`RN-SIT-005`** | **Control de Acceso y Segregación RBAC** | Valida la posesión de roles autorizados antes de procesar el archivo cargado. | ✅ Validado formalmente. |
 | **`RN-SIT-031`** | **Auditoría Transaccional Obligatoria de Edición** | Toda persistencia sobre la ficha del sitio debe estar atada de forma atómica a la bitácora histórica. Falla aborta la operación (`MSG-SIT-ERR-013`). | ✅ Validado formalmente. |
 | **`RN-SIT-032`** | **Validación de Existencia de Código Único y Ámbito** | Todo código debe existir en inventario activo y no pertenecer a BYS (`MSG-SIT-ERR-041`, `MSG-SIT-ERR-014`). | ✅ Validado formalmente. |

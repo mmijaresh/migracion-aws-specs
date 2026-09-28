@@ -421,7 +421,9 @@
 * **Descripción:** Gobierna el control de acceso en el selector del Paso 1 del importador masivo entre los perfiles autorizados:
   1. **Perfil Contratos:** Autorizado con acceso exclusivo a la casuística `"Términos contractuales, disolución e instalación en vía pública"`.
   2. **Perfil Operaciones:** Autorizado para las casuísticas de titulares y componentes físicos con y sin renta: `"Propietario de infraestructura con/sin renta"`, `"Propietario de piso con/sin renta"`, `"Propietario de piso subarrendamiento con/sin renta"`, `"Propietario de espacio adicional con/sin renta"` y `"Propietario de servidumbre de paso"`.
-  3. Si un usuario intenta cargar o procesar una casuística para la cual su perfil o token JWT no posee el scope o rol habilitante, el sistema deshabilita la opción o bloquea el procesamiento en el Paso 1 emitiendo el mensaje `MSG-SIT-ERR-049`.
+  3. **Combinación Múltiple de Roles:** Se permite la asignación simultánea de múltiples roles para un mismo usuario (ej: `Contratos` y `Operaciones`, o `Administrador` con control total), acumulando los privilegios en la sesión/JWT para habilitar las casuísticas correspondientes.
+  4. **Denegación Silenciosa por Filtrado Reactivo en Selector:** Si el usuario no cuenta con el rol habilitante para una opción determinada, dicha opción **no aparece en la lista desplegable** del selector "¿Qué vas a actualizar?". A nivel de backend/API REST, todo intento no autorizado es rechazado con `HTTP 403 Forbidden` (`MSG-SIT-ERR-049`).
+  5. **Inexistencia de Perfiles Bypass:** No existen perfiles no documentados como 'Superadministrador' o 'Soporte Técnico'; el acceso se rige estrictamente por la matriz oficial de `permisos_perfiles.md`.
 * **Tipo:** Control de acceso RBAC y segregación de funciones / Seguridad.
 
 ### `RN-SIT-056`: Precondición de Estación Celular Activa para Actualización de Leyenda de Estación
