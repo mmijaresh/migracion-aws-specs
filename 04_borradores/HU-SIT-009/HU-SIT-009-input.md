@@ -62,7 +62,7 @@ priority: High
   *(✅ Rol operativo formalmente facultado para la administración de hitos de obra y puesta en marcha).*
 - **Perfil y Rol Autorizado en el Negocio (RBAC):**  
   * Rol / Perfil: `Despliegue` (autorizado formalmente para gestionar hitos de obras, PES y truncos de sitios). *(✅ Confirmado).*  
-  *(⚠️ El analista funcional debe confirmar si perfiles de `Operaciones` o `Administrador` contarán con habilitación concurrente mediante asignación múltiple de perfiles).*
+  *(✅ [Dato Confirmado]: Resuelto en historias previas: Se permite la asignación y combinación concurrente de múltiples roles/perfiles para un mismo usuario (ej: `Despliegue`, `Operaciones`, `Administrador` con control total). Los privilegios son acumulativos mediante la agregación de roles y scopes en el token JWT/claims de sesión).*
 - **Acción / Necesidad (Quiero):** Importar en bloque archivos estructurados (Excel `.xlsx` o CSV `.csv`) para actualizar masivamente el estado del requerimiento de alta de despliegue, la Fecha Puesta en Servicio (PES), la Fecha de Trunco y los datos de inspección técnica de múltiples códigos únicos en una única transacción de lote, aplicando validaciones cruzadas de coherencia de ciclo de vida antes de su persistencia.  
   *(✅ Enunciado operativo homologado).*
 - **Valor / Beneficio (Para):** Alinear la entrada en operación comercial de las estaciones celulares con el inventario oficial, formalizar el cierre o cancelación de proyectos de despliegue en campo, certificar la puesta en servicio ante las áreas de Operaciones y Mantenimiento, y evitar inconsistencias de sitios activos que mantengan proyectos truncos pendientes.  
@@ -95,11 +95,12 @@ priority: High
   2. En el menú de navegación lateral, despliega la sección **"CÓDIGO UNICOS"** y pulsa **"IMPORTADOR MASIVO"** (`HU-SIT-005`).
   3. En la pantalla del **Paso 1 ("Importar archivo")**, despliega el selector **"¿Qué vas a actualizar?"** y escoge la opción **"Leyenda de estación"**.
   4. Presiona **"DESCARGAR PLANTILLA BASE"** para obtener el archivo Excel con las cabeceras oficiales homologadas y, voluntariamente, **"DESCARGAR CATALOGOS"** para consultar los estados de requerimiento y tipos de inspección permitidos.
-  5. Selecciona el archivo completado (`.xlsx` o `.csv`, con tamaño menor o igual a 10 MB) y presiona **"CONTINUAR"**.
+  5. Selecciona el archivo completado (`.xlsx` o `.csv`, con tamaño menor o igual a 1,000 KB / 1 MB o hasta 15,000 filas conforme al motor base `HU-SIT-005`) y presiona **"CONTINUAR"**.
 
 - **Flujo Secuencial de la Casuística en el Asistente Masivo (Wizard) (✅ Entregado):**  
   - **Paso 1 ("Importar archivo"):**  
-    * Valida que el usuario posea el rol `Despliegue` (`RN-SIT-005`). De no poseerlo, la opción aparece deshabilitada o se emite el mensaje `MSG-SIT-ERR-009`.
+    * El selector desplegable "¿Qué vas a actualizar?" muestra reactivamente las opciones según el rol o permisos del usuario. Si el usuario no cuenta con el rol `Despliegue` (o `Administrador`), la opción "Leyenda de estación" directamente **no aparece en la lista desplegable** (denegación silenciosa en frontend). A nivel de backend/API REST, todo intento directo no autorizado responde con `HTTP 403 Forbidden` (`MSG-SIT-ERR-009`).
+    * El botón "DESCARGAR CATALOGOS" es general y transversal a todo usuario con acceso al módulo, mientras que "DESCARGAR PLANTILLA BASE" se habilita dinámicamente según la opción elegida en el selector.
     * Valida la extensión permitida (`.xlsx` o `.csv`) (`MSG-SIT-ERR-017`) y que el archivo contenga datos (`MSG-SIT-ERR-018`).
     * Al pulsar "CONTINUAR", se procesa la estructura tabular preliminar y se despliega la notificación toast `MSG-SIT-INF-005` (*"Archivo procesado."*), avanzando al Paso 2.
   - **Paso 2 ("Verificar y validar"):**  
@@ -147,9 +148,9 @@ priority: High
 
 | Control en Pantalla | Tipo de Control | Opción Interna / Valor | Perfil / Rol RBAC Requerido | Comportamiento en Pantalla |
 | :--- | :--- | :--- | :--- | :--- |
-| **Selector "¿Qué vas a actualizar?"** | Dropdown / Lista desplegable | `Leyenda de estación` | Rol: `Despliegue` | ✅ Al seleccionar la opción, se habilita la descarga de la plantilla base "Leyenda de estación" y la descarga de catálogos oficiales de requerimiento de alta e inspección. |
+| **Selector "¿Qué vas a actualizar?"** | Dropdown / Lista desplegable | `Leyenda de estación` | Rol: `Despliegue` | ✅ Al seleccionar la opción autorizada, se habilita la descarga de la plantilla base "Leyenda de estación". El botón "DESCARGAR CATALOGOS" es general para todo usuario en el importador masivo, mientras que "DESCARGAR PLANTILLA BASE" depende de la opción seleccionada. |
 
-*(⚠️ El analista funcional debe precisar si los perfiles de `Operaciones` o `Auditoría Técnica` podrán acceder en modo solo consulta a la descarga de reportes sin permisos de ejecución).*
+*(✅ [Dato Confirmado]: El selector desplegable "¿Qué vas a actualizar?" siempre renderiza las opciones de acuerdo al rol/perfil o permiso/acceso del usuario (si no tiene el rol, la opción no se muestra). El botón "DESCARGAR CATALOGOS" es general y solo exige acceso al módulo del Importador Masivo, mientras que "DESCARGAR PLANTILLA BASE" depende de la opción seleccionada en el desplegable. No existe modo disociado de solo descarga de reportes sin permisos de ejecución; todo se gobierna por la visibilidad de la opción según RBAC).*
 
 ---
 
@@ -216,7 +217,7 @@ priority: High
 | **`RN-SIT-060`** | **Restricción en Estados Iniciales o en Curso** | Requerimientos de despliegue en fases preliminares o en ejecución no pueden registrar fechas finales de puesta en servicio ni de trunco activas. | ✅ Validado (`MSG-SIT-ERR-060`). |
 | **`RN-SIT-061`** | **Validación y Obligatoriedad Condicional de Inspección Técnica** | Al modificar el estado de requerimiento o las fechas de servicio/trunco, el Tipo de Inspección (catálogo) y la Fecha de Inspección (rango 1990 a fecha actual) son obligatorios para avalar el cambio. | ✅ Validado (`MSG-SIT-ERR-058`, `MSG-SIT-ERR-059`). |
 | **`RN-SIT-062`** | **Trazabilidad y Auditoría de Despliegue** | Todo cambio en los hitos de puesta en servicio o trunco genera un registro atómico e inmutable en la bitácora histórica y en la tabla de inspecciones técnicas con usuario, fecha y origen masivo. | ✅ Validado (`MSG-SIT-ERR-013`). |
-| **`RN-SIT-005`** | **Permisos de Acceso y Segregación RBAC** | El usuario debe poseer el rol `Despliegue` activo para ejecutar la casuística de leyenda de estación en el importador masivo. | ✅ Validado (`MSG-SIT-ERR-009`). |
+| **`RN-SIT-005`** | **Permisos de Acceso y Segregación RBAC** | El usuario debe poseer el rol `Despliegue` (o `Administrador`) activo para visualizar y ejecutar la casuística de leyenda de estación en el importador masivo (filtrado silencioso en selector; `MSG-SIT-ERR-009` en backend). | ✅ Validado formalmente. |
 | **`RN-SIT-031`** | **Auditoría Transaccional Obligatoria** | Persistencia atómica de la modificación del sitio y el log de auditoría; si el log falla, se ejecuta rollback completo. | ✅ Validado (`MSG-SIT-ERR-013`). |
 | **`RN-SIT-032`** | **Existencia de Código Único y Exclusión BYS** | El código único debe existir en el inventario activo y no pertenecer al flujo preliminar de Búsqueda y Saneamiento. | ✅ Validado (`MSG-SIT-ERR-014`, `MSG-SIT-ERR-041`). |
 | **`RN-SIT-033`** | **Validación Estricta contra Catálogos** | Concordancia exacta contra la lista homologada de estados de requerimiento de alta y tipos de inspección técnica. | ✅ Validado (`MSG-SIT-ERR-015`). |
