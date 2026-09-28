@@ -59,9 +59,9 @@ priority: High
 - **Rol de Usuario (Como):** Gestor de Operaciones.  
   *(✅ Rol operativo autorizado según matriz RBAC estricta).*
 - **Matriz de Roles y Permisos Requeridos (RBAC):**  
-  * Para Leyenda de ubicación: Rol `Operaciones`. *(✅ Confirmado).*  
+  * Para Leyenda de ubicación: Rol `Operaciones` / Permiso `Edit Leyenda ubicacion`. *(✅ Confirmado).*  
   * Para Alrededor penitenciarios: Rol `Operaciones`. *(✅ Confirmado).*  
-  *(⚠️ El analista funcional debe precisar si usuarios con perfil `Superadministrador` o `Soporte Técnico` tendrán bypass directo sin requerir rol explícito de Operaciones).*
+  *(✅ [Dato Confirmado]: No existen perfiles denominados 'Superadministrador' ni 'Soporte Técnico'. Todo acceso se rige estrictamente por la matriz oficial de roles y permisos definida en [`02_contexto/flujos/sites_inventory/permisos_perfiles/permisos_perfiles.md`](../../02_contexto/flujos/sites_inventory/permisos_perfiles/permisos_perfiles.md). Los administradores cuentan con control total únicamente si poseen el rol asignado en el sistema; no existe mecanismo de bypass no documentado).*
 - **Acción / Necesidad (Quiero):** Actualizar en lote las coordenadas geográficas (latitud y longitud en WGS84 decimal), dirección física, altitud (m.s.n.m.), estructura político-administrativa (departamento, provincia, distrito y centro poblado) y la condición regulatoria de proximidad a centros penitenciarios de múltiples códigos únicos mediante plantillas Excel (`.xlsx`) o CSV (`.csv`), aplicando validaciones jerárquicas en cascada, georreferenciación automática de centros poblados y registro de inspecciones técnicas.  
   *(✅ Enunciado operativo homologado).*
 - **Valor / Beneficio (Para):** Garantizar la georreferenciación exacta del parque de infraestructura celular, evitar inconsistencias en el ubigeo nacional, automatizar la asignación de centros poblados por proximidad espacial, salvaguardar la bitácora técnica de inspecciones y cumplir rigurosamente con las normativas sectoriales del MTC y el INPE sobre estaciones en áreas de influencia penitenciaria, sin requerir edición manual registro a registro.  
@@ -84,11 +84,11 @@ priority: High
      - Leyenda de ubicación.
      - Alrededor penitenciarios.
   4. Presiona **"DESCARGAR PLANTILLA BASE"** para obtener la plantilla Excel (`.xlsx`) estructurada con las cabeceras requeridas. Opcionalmente, para la opción de ubicación, presiona **"DESCARGAR CATALOGOS"** para revisar la nomenclatura oficial de departamentos, provincias, distritos y tipos de inspección.
-  5. Completa la plantilla localmente, selecciona el archivo resultante (`.xlsx` o `.csv`, con tamaño menor o igual a 10 MB / 10048 KB) y presiona el botón primario **"CONTINUAR"**.
+  5. Completa la plantilla localmente, selecciona el archivo resultante (`.xlsx` o `.csv`, con tamaño menor o igual a 1,000 KB / 1 MB o hasta 15,000 filas conforme al motor base `HU-SIT-005`) y presiona el botón primario **"CONTINUAR"**.
 
 - **Flujo Secuencial de las Casuísticas en el Wizard (✅ Entregado):**  
   - **Paso 1 ("Importar archivo"):**  
-    * El sistema valida la pertenencia del usuario al Rol `Operaciones`. De no contar con el rol, el selector restringe las opciones o bloquea el avance.
+    * El sistema evalúa reactivamente el token del usuario. Si el usuario no cuenta con el Rol `Operaciones` o el permiso correspondiente, el selector desplegable "¿Qué vas a actualizar?" **no muestra las opciones** de "Leyenda de ubicación" ni "Alrededor penitenciarios" (denegación silenciosa en frontend). De contar con el acceso, permite seleccionar la casuística y continuar.
     * Valida que el archivo no esté vacío y cumpla con el formato admitido (`.xlsx` o `.csv`).
     * Al hacer clic en "CONTINUAR", se procesa la estructura tabular preliminar y se emite la notificación toast `MSG-SIT-INF-005` (*"Archivo procesado."*), trasladando la vista al Paso 2.
   - **Paso 2 ("Verificar y validar"):**  
@@ -132,7 +132,7 @@ priority: High
 | **Opción 5** | Elemento de lista desplegable | Leyenda de ubicación | Rol: `Operaciones` | ✅ Habilita descarga de plantilla base de ubicación y catálogos territoriales/inspección. |
 | **Opción 23** | Elemento de lista desplegable | Alrededor penitenciarios | Rol: `Operaciones` | ✅ Habilita descarga de plantilla base con columna de clasificación penitenciaria. |
 
-*(⚠️ El analista funcional debe confirmar si se requiere mostrar una alerta o deshabilitar visualmente las opciones cuando el usuario carezca del Rol Operaciones).*
+*(✅ [Dato Confirmado]: Al igual que en `HU-SIT-006`, opera bajo el principio de denegación silenciosa en interfaz: el selector desplegable del importador masivo directamente no muestra las opciones en la lista desplegable si el usuario no tiene el rol o permiso habilitante en su perfil).*
 
 ---
 
@@ -255,7 +255,7 @@ priority: High
 | **`RN-SIT-046`**| **Rango Temporal de Inspección Técnica** | La fecha de inspección (`fecha_inspeccion`) debe encontrarse comprendida entre el `01/01/1990` y la fecha actual del sistema (`current_date`). Se prohíben fechas futuras (`MSG-SIT-ERR-040`). | ✅ Validado formalmente. |
 | **`RN-SIT-047`**| **Persistencia y Auditoría de Datos de Inspección** | Toda actualización de ubicación física registra una fila en la entidad de inspecciones con `codigo_unico`, `tipo_inspeccion`, `fecha_inspeccion`, `usuario` y `fuente = 'actualizacion_masiva_codigos_unicos'`. Si falla, aplica rollback (`MSG-SIT-ERR-013`). | ✅ Validado formalmente. |
 | **`RN-SIT-048`**| **Calificación de Influencia Penitenciaria (INPE/MTC)** | Flag regulatorio para estaciones en zonas de penales. Admite valores 'SI' / 'NO' o vacío y se normaliza a booleano en la ficha técnica del sitio. | ✅ Validado formalmente. |
-| **`RN-SIT-005`** | **Control de Acceso y Segregación RBAC** | Exige estrictamente el Rol `Operaciones` para habilitar y procesar las casuísticas `change-ubication` y `alrededor-penitenciarios`. | ⚠️ El funcional debe confirmar si se emite alerta modal o bloqueo de lista al no contar con el rol. |
+| **`RN-SIT-005`** | **Control de Acceso y Segregación RBAC** | Exige estrictamente el Rol `Operaciones` para habilitar y procesar las casuísticas `change-ubication` y `alrededor-penitenciarios`. | ✅ [Dato Confirmado]: Denegación silenciosa por filtrado en interfaz (homologado con `HU-SIT-006`): El selector desplegable del importador masivo no muestra la opción en la lista desplegable si el usuario no cuenta con el rol o permiso correspondiente. A nivel de backend se responde con `HTTP 403 Forbidden`. No existen perfiles `Superadministrador` ni `Soporte Técnico`; la seguridad se rige estrictamente por [`permisos_perfiles.md`](../../02_contexto/flujos/sites_inventory/permisos_perfiles/permisos_perfiles.md). |
 | **`RN-SIT-027`** | **Permisos de Edición Granular (Pestaña Ubicación)** | La actualización de atributos territoriales y geográficos homologa a nivel de servicio las políticas de edición de la pestaña Ubicación. | ✅ Validado formalmente. |
 | **`RN-SIT-031`** | **Auditoría Transaccional Obligatoria de Edición** | Toda persistencia sobre la ficha del sitio debe estar atada de forma atómica a la bitácora histórica. | ✅ Validado formalmente. |
 | **`RN-SIT-032`** | **Validación de Existencia de Código Único y Ámbito** | Todo código debe existir previamente en el inventario activo de Sites Inventory y no pertenecer a BYS (`MSG-SIT-ERR-014`). | ✅ Validado formalmente. |
