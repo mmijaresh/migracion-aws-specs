@@ -17,8 +17,8 @@ participants:
 > **Dominio de Negocio:** `sites_inventory` (`site`)  
 > **Sistema Orquestador:** `Sites Inventory` / `Plan de Obras` (`ms-sites-inventory`)  
 > **Historia de Usuario Asociada:** `HU-SIT-010`  
-> **Reglas de Negocio Oficiales:** [`RN-SIT-063` a `RN-SIT-071`](../../../01_glosario/reglas_negocio/sites_inventory.md)  
-> **Catálogo de Mensajes:** [`MSG-SIT-SUC-004`, `MSG-SIT-ERR-061..063`, `MSG-SIT-CNF-003`](../../../01_glosario/dominios/sites_inventory.md)
+> **Reglas de Negocio Oficiales:** [`RN-SIT-063` a `RN-SIT-071`, `RN-SIT-083`](../../../01_glosario/reglas_negocio/sites_inventory.md)  
+> **Catálogo de Mensajes:** [`MSG-SIT-SUC-001`, `MSG-SIT-SUC-004`, `MSG-SIT-ERR-061..063`, `MSG-SIT-CNF-003`, `MSG-SIT-CNF-005`](../../../01_glosario/dominios/sites_inventory.md)
 
 ---
 
@@ -40,6 +40,8 @@ Aplica al **Gestor de Despliegue Móvil** y al **Gestor de Homologación de Acce
 | **Configuración de switch "Principal"** | **A / R** | **A / R** | I | I |
 | **Búsqueda y selección en multiselect** | **A / R** | **A / R** | C | I |
 | **Validación de reglas anti-colisión y auto-exclusión** | I | **A / R** | **A / R** | C |
+| **Desactivación de switch (Desvinculación de cluster)** | **A / R** | **A / R** | I | I |
+| **Confirmación de alerta de desvinculación (MSG-SIT-CNF-005)** | **A / R** | **A / R** | I | I |
 | **Confirmación de modal de impacto en cascada** | **A / R** | **A / R** | I | I |
 | **Persistencia transaccional de cluster y cascada** | I | I | **A / R** | **A / R** |
 | **Renderizado de badges en grilla y detalle** | I | **A / R** | C | I |
@@ -145,17 +147,23 @@ flowchart TD
 3. El sistema aplica en tiempo real:
    - **Auto-exclusión (`RN-SIT-063`):** No muestra el código en edición en la lista de resultados (`MSG-SIT-ERR-062`).
    - **Exclusión de grupos preexistentes (`RN-SIT-064`):** Filtra códigos asignados a otros grupos (`MSG-SIT-ERR-061`).
+4. **Desvinculación Explícita de Cluster (`RN-SIT-083`):**
+   - Si el código ya formaba parte de una agrupación y el usuario desactiva el switch **"Codigo único similar"** (`OFF`), el frontend intercepta la acción y despliega el modal de confirmación `MSG-SIT-CNF-005` (*"¿Está seguro de desactivar la agrupación de códigos similares? El código único {codigo_unico} será desvinculado del grupo y dejará de compartir jerarquía con los demás sitios asociados."*).
+   - Si el usuario cancela, el switch vuelve a `ON` y se preserva el grupo.
+   - Si el usuario confirma, el switch pasa a `OFF`, se ocultan los selectores dependientes y se prepara la desvinculación transaccional.
 
 ### Fase 3: Validación y Confirmación de Cascada
-1. Al presionar **"GUARDAR"**, el sistema valida que exista al menos un código vinculado (`RN-SIT-071` / `MSG-SIT-ERR-063`).
-2. Si el switch **"Principal"** está activo:
-   - Despliega el modal de advertencia `MSG-SIT-CNF-003` informando que los códigos secundarios pasarán a estado **Inactivo** y operatividad **Inoperativo** (`RN-SIT-066`).
-3. El usuario confirma la acción.
+1. Al presionar **"GUARDAR"**, el sistema evalúa la configuración:
+   - Si el switch está en `ON`, valida que exista al menos un código vinculado (`RN-SIT-071` / `MSG-SIT-ERR-063`).
+   - Si el switch **"Principal"** está activo: despliega el modal de advertencia `MSG-SIT-CNF-003` informando que los códigos secundarios pasarán a estado **Inactivo** y operatividad **Inoperativo** (`RN-SIT-066`).
+2. El usuario confirma la acción requerida.
 
 ### Fase 4: Persistencia y Actualización de Vistas
-1. El backend persiste la vinculación de forma atómica y bidireccional (`RN-SIT-068`).
-2. Actualiza los estados de los secundarios a Inactivo / Inoperativo (`RN-SIT-066`).
-3. Emite el mensaje Toast de éxito `MSG-SIT-SUC-004`.
+1. El backend persiste la vinculación o desvinculación de forma atómica y bidireccional (`RN-SIT-068`, `RN-SIT-083`).
+2. Si se designó principal, actualiza los estados de los secundarios a Inactivo / Inoperativo (`RN-SIT-066`).
+3. Emite la notificación Toast de confirmación (`MSG-SIT-SUC-001`: *"El código unico se ha actualizado correctamente."* o `MSG-SIT-SUC-004`).
 4. La grilla principal y la ficha de detalle actualizan la visualización de la columna **"Código Únicos"** con los badges correspondientes (`RN-SIT-069`):
    - Código Principal: Badge con fondo azul sólido.
    - Códigos Secundarios: Badge transparente con contorno outline neutro.
+   - Código Desvinculado: Se remueve del agrupamiento visual en la grilla y el detalle.
+

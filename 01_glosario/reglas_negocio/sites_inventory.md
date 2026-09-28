@@ -601,5 +601,13 @@
 * **Descripción:** Debido a la alta volumetría del inventario de sitios (>17,000 registros con 93 atributos consolidados), el backend debe implementar lectura por cursores/streaming o procesamiento paginado optimizado con compresión en memoria/disco temporal, evitando cargar la totalidad del dataset en heap memory para no provocar caídas por `OutOfMemoryError` ni bloqueos de concurrencia. El frontend debe mostrar una notificación inmediata de inicio de generación (`MSG-SIT-INF-002`) sin congelar la interfaz del usuario.
 * **Tipo:** Rendimiento, Escalabilidad y Resiliencia / Arquitectura Backend.
 
+### `RN-SIT-083`: Confirmación Obligatoria y Desvinculación Explícita de Códigos Similares
+* **Descripción:** Controla el proceso de desvinculación de un código único respecto a un grupo o cluster de similares preexistente:
+  1. **Comportamiento As-Is:** Al desactivar el switch "Codigo único similar" (`OFF`), el sistema no emitía advertencia previa y al persistir solo mostraba la notificación toast genérica `"El código unico se ha actualizado correctamente."` (`MSG-SIT-SUC-001`).
+  2. **Comportamiento To-Be (Confirmación Obligatoria):** Si el código único en edición ya pertenecía previamente a un grupo de similares y el usuario desactiva el switch interactivo "Codigo único similar" (`OFF`), la interfaz frontend debe interceptar la acción y desplegar un diálogo modal de alerta y confirmación (`MSG-SIT-CNF-005`): *"¿Está seguro de desactivar la agrupación de códigos similares? El código único {codigo_unico} será desvinculado del grupo y dejará de compartir jerarquía con los demás sitios asociados."*
+  3. **Cancelación:** Si el usuario presiona "Cancelar", el switch retorna automáticamente a su estado activo (`ON`) y la agrupación se preserva intacta.
+  4. **Confirmación y Persistencia:** Si el usuario presiona "Confirmar", el switch queda en estado `OFF`, se ocultan los selectores dependientes y, al hacer clic en "GUARDAR", el backend ejecuta la desvinculación atómica del código respecto a la agrupación. Si el código desvinculado actuaba como nodo rector ("Principal"), el sistema remueve la jefatura del grupo requiriendo una posterior reasignación rectora si aún subsisten dos o más miembros.
+* **Tipo:** Intervención preventiva de interfaz (Poka-Yoke), integridad relacional y confirmación modal / Frontend y Backend.
+
 
 

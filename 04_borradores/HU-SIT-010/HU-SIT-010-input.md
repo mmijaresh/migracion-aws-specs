@@ -24,6 +24,7 @@ applicable_business_rules:
   - RN-SIT-069
   - RN-SIT-070
   - RN-SIT-071
+  - RN-SIT-083
 status: Draft
 priority: High
 ---
@@ -86,7 +87,11 @@ priority: High
   6. **Confirmación y persistencia (`RN-SIT-066`, `RN-SIT-068`):**
      - El usuario hace clic en el botón primario **"GUARDAR"**.
      - Si el código en edición fue marcado como **Principal**, el sistema presenta el diálogo modal de confirmación `MSG-SIT-CNF-003` alertando sobre el cambio en cascada de los códigos secundarios.
-     - Al confirmar, el sistema persiste la vinculación de forma transaccional y cierra el modal actualizando la información en pantalla.
+     - Al confirmar, el sistema persiste la vinculación de forma transaccional, cierra el modal y emite el Toast de confirmación `MSG-SIT-SUC-001` (*"El código unico se ha actualizado correctamente."*).
+  7. **Desvinculación explícita de cluster (`RN-SIT-083`):**
+     - Si el código en edición ya formaba parte de un grupo de similares y el usuario desactiva el switch **"Codigo único similar"** (`OFF`), el sistema interrumpe la acción y despliega el diálogo modal de alerta y confirmación `MSG-SIT-CNF-005` (*"¿Está seguro de desactivar la agrupación de códigos similares? El código único {codigo_unico} será desvinculado del grupo y dejará de compartir jerarquía con los demás sitios asociados."*).
+     - Si el usuario presiona **"Cancelar"**: el toggle permanece encendido (`ON`) y la agrupación se preserva intacta.
+     - Si el usuario presiona **"Confirmar"**: el toggle cambia a apagado (`OFF`), los campos dependientes se ocultan y, al presionar **"GUARDAR"**, el backend desvincula el código del grupo emitiendo el Toast de éxito `MSG-SIT-SUC-001`.
 
 - **Paso posterior en la operación y efectos colaterales (✅ Entregado):**  
   1. **Sincronización bidireccional (`RN-SIT-068`):** Todos los códigos seleccionados quedan recíprocamente vinculados al mismo grupo. Si se consulta o edita cualquiera de los códigos secundarios, la relación persiste y refleja la pertenencia al cluster.
@@ -98,6 +103,7 @@ priority: High
      - Al abrir el modal de edición de un código secundario, el switch "Principal" se muestra apagado (OFF) y en lugar del selector abierto se renderiza el bloque informativo de solo lectura **"CODIGOS UNICOS SIMILARES"** informando con badge azul cuál es el código principal asignado.
      - En la pantalla de consulta **"DETALLE DE CÓDIGO ÚNICO"** (`HU-SIT-002`), la sección de códigos similares muestra el agrupamiento en modo lectura.
   5. **Reactivación por excepción (`RN-SIT-067`):** Si por contingencia técnica o comercial un gestor requiere activar o hacer operativo un código secundario, podrá editarlo individualmente para modificar sus estados, manteniéndolo vinculado al grupo.
+  6. **Efecto de desvinculación atómica (`RN-SIT-083`):** Al guardar la desvinculación, el código único deja de pertenecer a la agrupación, desaparece de la columna "Código Únicos" de sus antiguos miembros y se elimina la referencia en sus fichas de detalle. Si el código desvinculado era el nodo rector ("Principal"), el grupo subsistente queda sin principal hasta que un gestor designe explícitamente un nuevo principal entre los miembros restantes.
 
 - **Premisas de Estado Operativo:**  
   - Todo código único activo o inactivo puede ser asociado a un grupo de similares.
@@ -119,11 +125,11 @@ priority: High
 
 | Campo en Pantalla | Tipo de Control | ¿Obligatorio? | Comportamiento en el Borrador | Estado de Auditoría / Definición Pendiente |
 | :--- | :--- | :---: | :--- | :--- |
-| **Switch "Codigo único similar"** | Toggle Switch interactivo | No | Valor por defecto: Apagado (`OFF`). Si está apagado, los controles subordinados de similares permanecen ocultos. Al encenderlo (`ON`), despliega el switch "Principal" y el multiselect de códigos. | ✅ [Dato Entregado]: Comportamiento dinámico verificado en referencias 02 y 03. |
+| **Switch "Codigo único similar"** | Toggle Switch interactivo | No | Valor por defecto: Apagado (`OFF`). Si está apagado, los controles subordinados de similares permanecen ocultos. Al encenderlo (`ON`), despliega el switch "Principal" y el multiselect de códigos. Si el código ya formaba parte de un cluster preexistente y el usuario desactiva el switch (`OFF`), el sistema intercepta la acción con el diálogo modal de confirmación `MSG-SIT-CNF-005`. Si confirma, se apaga el switch y se prepara la desvinculación al guardar; si cancela, regresa a `ON` (`RN-SIT-083`). | ✅ [Dato Resuelto / Confirmado]: En el sistema actual (As-Is) no existía advertencia previa. Para el sistema nuevo (To-Be) se define formalmente el modal interactivo de alerta `MSG-SIT-CNF-005`. |
 | **Switch "Principal"** | Toggle Switch condicional | No | Visible solo si "Codigo único similar" = `ON`. Si se enciende (`ON`), define al código en edición como nodo rector del grupo (`RN-SIT-065`). Por defecto en edición de nodo nuevo: Apagado (`OFF`). | ✅ [Dato Entregado]: Confirmado. Solo un principal por grupo. |
 | **Selector Múltiple "Código único"** | Dropdown multiselección reactivo | **Sí** (si similar = ON) | Despliega buscador predictivo. Permite seleccionar uno o varios códigos mostrándolos como chips con icono de eliminación ("x"). Aplica auto-exclusión (`RN-SIT-063`) y exclusión de grupos preexistentes (`RN-SIT-064`). Exige al menos un código (`RN-SIT-071`). | ✅ [Dato Entregado]: Verificado en referencia 03. |
 | **Fieldset "CODIGOS UNICOS SIMILARES"** | Bloque informativo de solo lectura | No | Se presenta cuando se edita o consulta un código secundario. Muestra el badge azul del código principal asignado y los badges outline de los demás similares, sin selector editable abierto. | ✅ [Dato Entregado]: Verificado en referencia 04. |
-| **Botón "GUARDAR"** | Botón Primario (Submit) | **Sí** | Valida campos. Si switch Principal = ON, dispara el modal de confirmación `MSG-SIT-CNF-003`. Al aceptar, ejecuta persistencia transaccional, cierra el modal y emite Toast `MSG-SIT-SUC-004`. | ✅ [Dato Entregado]: Confirmado en flujo operativo. |
+| **Botón "GUARDAR"** | Botón Primario (Submit) | **Sí** | Valida campos. Si switch Principal = ON, dispara el modal de confirmación `MSG-SIT-CNF-003`. Al aceptar, ejecuta persistencia transaccional, cierra el modal y emite la notificación Toast de éxito `MSG-SIT-SUC-001` (*"El código unico se ha actualizado correctamente."*) o `MSG-SIT-SUC-004`. | ✅ [Dato Entregado]: Confirmado en flujo operativo y validado con evidencia visual 06. |
 | **Botón "CANCELAR"** | Botón Secundario | No | Cierra el modal. Si hay cambios pendientes de guardar, solicita confirmación mediante `MSG-SIT-CNF-001`. | ✅ [Dato Entregado]: Estandarizado según lineamientos CoE. |
 
 ### 3.3 Controles en Ficha "DETALLE DE CÓDIGO ÚNICO" (`HU-SIT-002`)
@@ -158,18 +164,27 @@ priority: High
 | **`RN-SIT-069`** | **Diferenciación Visual de Jerarquía mediante Badges** | En grilla y fichas de detalle: Código Principal = Badge azul sólido; Códigos Secundarios = Badge outline neutro con fondo transparente. | ✅ [Dato Entregado]: Regla validada en catálogo. |
 | **`RN-SIT-070`** | **Control de Acceso y Permiso de Códigos Similares** | Requiere el permiso específico `Editar codigos unicos similares` en el JWT. Sin este permiso, los controles permanecen ocultos o en solo lectura (`MSG-SIT-ERR-009`). | ✅ [Dato Entregado]: Regla validada en catálogo. |
 | **`RN-SIT-071`** | **Obligatoriedad de Selección al Habilitar Códigos Similares** | Si el toggle "Codigo único similar" está activo (`ON`), es mandatorio seleccionar al menos un código en el multiselect. De lo contrario, bloquea con `MSG-SIT-ERR-063`. | ✅ [Dato Entregado]: Regla validada en catálogo. |
+| **`RN-SIT-083`** | **Confirmación Obligatoria y Desvinculación Explícita de Códigos Similares** | Si un código único asociado a un cluster desactiva el switch "Codigo único similar" (`OFF`), el sistema exige confirmación interactiva mediante modal `MSG-SIT-CNF-005` antes de desvincularlo. Si cancela, el toggle regresa a `ON`. Al persistir, el backend desvincula el código atómicamente y emite notificación de éxito (`MSG-SIT-SUC-001`). | ✅ [Dato Resuelto / Confirmado]: Validación funcional completada por el analista. |
 
 ---
 
 ## 5. Mensajería Esperada (Catálogo Oficial)
 
-- **Mensaje de Éxito:** `MSG-SIT-SUC-004`  
-  *Texto oficial:* *"La configuración del código único {codigo_unico} y su vinculación de similares se guardó exitosamente."*  
-  *Contexto de Uso:* Notificación Toast flotante de éxito al persistir la configuración en base de datos (`RN-SIT-068`).
+- **Mensajes de Éxito:**
+  - `MSG-SIT-SUC-001`:  
+    *Texto oficial:* *"El código unico se ha actualizado correctamente."*  
+    *Contexto de Uso:* Notificación Toast flotante de confirmación emitida por el sistema tras persistir cualquier actualización individual sobre un código único, incluyendo modificaciones de atributos o desvinculaciones de cluster (evidenciado en captura `assets/toast_actualizado_correctamente_codigo_unico.png`).
+  - `MSG-SIT-SUC-004`:  
+    *Texto oficial:* *"La configuración del código único {codigo_unico} y su vinculación de similares se guardó exitosamente."*  
+    *Contexto de Uso:* Notificación Toast flotante de éxito al persistir la configuración de agrupación en base de datos (`RN-SIT-068`).
 
-- **Mensaje de Confirmación (Modal):** `MSG-SIT-CNF-003`  
-  *Texto oficial:* *"¿Está seguro de guardar la configuración de códigos similares? Al definir este código como Principal, los demás códigos del grupo pasarán automáticamente a estado Inactivo e Inoperativo."*  
-  *Contexto de Uso:* Ventana modal de advertencia previa al guardado cuando el switch "Principal" se encuentra activo (`RN-SIT-066`).
+- **Mensajes de Confirmación (Modal):**
+  - `MSG-SIT-CNF-003`:  
+    *Texto oficial:* *"¿Está seguro de guardar la configuración de códigos similares? Al definir este código como Principal, los demás códigos del grupo pasarán automáticamente a estado Inactivo e Inoperativo."*  
+    *Contexto de Uso:* Ventana modal de advertencia previa al guardado cuando el switch "Principal" se encuentra activo (`RN-SIT-066`).
+  - `MSG-SIT-CNF-005`:  
+    *Texto oficial:* *"¿Está seguro de desactivar la agrupación de códigos similares? El código único {codigo_unico} será desvinculado del grupo y dejará de compartir jerarquía con los demás sitios asociados."*  
+    *Contexto de Uso:* Diálogo modal interactivo de alerta y confirmación disparado de forma preventiva al desactivar el switch interactivo "Codigo único similar" (`OFF`) para un código que ya formaba parte de un cluster preexistente (`RN-SIT-083`).
 
 - **Mensajes de Error y Bloqueo:**
   - `MSG-SIT-ERR-061`: *"El código único {codigo_seleccionado} ya pertenece a otro grupo de códigos similares y no puede ser seleccionado."* (`RN-SIT-064`).
@@ -177,8 +192,8 @@ priority: High
   - `MSG-SIT-ERR-063`: *"Debe seleccionar al menos un código similar si la opción 'Código único similar' está habilitada."* (`RN-SIT-071`).
   - `MSG-SIT-ERR-009`: *"No cuenta con los permisos requeridos para modificar este campo o sección del sitio."* (`RN-SIT-070`).
 
-- ⚠️ **Definiciones Pendientes para el Analista Funcional:**
-  - Definir si se requiere un mensaje modal de confirmación adicional cuando el usuario desactiva el switch "Codigo único similar" (`OFF`) para un código que previamente ya formaba parte de un cluster (desvinculación explícita del grupo).
+- **Definiciones Resueltas por el Analista Funcional:**
+  - ✅ **[Dato Resuelto / Confirmado]:** Se confirma que en el sistema actual (As-Is) no existe mensaje de advertencia al apagar el switch "Codigo único similar" (`OFF`) y al guardar únicamente emite el mensaje genérico *"El código unico se ha actualizado correctamente."* (el mismo para cualquier edición de código único, documentado en evidencia visual 06). Para el sistema To-Be se define e implementa obligatoriamente un **mensaje modal de alerta y confirmación (`MSG-SIT-CNF-005`)** previo a la desvinculación, evitando desasociaciones involuntarias de códigos que integran un cluster (`RN-SIT-083`).
 
 ---
 
@@ -213,6 +228,12 @@ priority: High
 - **Tipo de Referencia:** `[Sistema Actual - As-Is]`
 - **Descripción Funcional (✅ Entregado):** Pantalla "DETALLE DE CÓDIGO ÚNICO" en modo lectura, donde se aprecian los atributos generales del sitio y el bloque consolidado de códigos similares asociados con sus respectivos badges de jerarquía.
 - **Comportamiento esperado en el nuevo sistema:** Integración nativa con la vista de detalle de `HU-SIT-002`.
+
+### Referencia Visual 06: Notificación Toast de Actualización Exitosa de Código Único
+- **Archivo local:** [`assets/toast_actualizado_correctamente_codigo_unico.png`](assets/toast_actualizado_correctamente_codigo_unico.png)  
+- **Tipo de Referencia:** `[Sistema Actual - As-Is]`
+- **Descripción Funcional (✅ Entregado):** Notificación flotante tipo Toast emitida por el sistema legacy tras ejecutar la acción "GUARDAR" en el modal de edición: *"El código unico se ha actualizado correctamente."*. En el flujo As-Is, no se emite ninguna alerta intermedia al desactivar el switch de similares (`OFF`) y se muestra directamente este toast genérico tras persistir.
+- **Comportamiento esperado en el nuevo sistema:** Implementar previamente el diálogo modal preventivo de alerta y confirmación (`MSG-SIT-CNF-005`) al desactivar el switch de un código perteneciente a un cluster (`RN-SIT-083`), manteniendo la emisión del toast de éxito al persistir la transacción.
 
 ---
 
