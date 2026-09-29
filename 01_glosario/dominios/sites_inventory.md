@@ -2,9 +2,9 @@
 
 > **Identificador Canónico de Dominio:** `sites_inventory` (Alias compatible: `site`)  
 > **Prefijo Oficial de Reglas:** `RN-SIT-XXX`  
-> **Prefijo Oficial de Mensajes:** `MSG-SIT-XXX` / `MSG-ERR-XXX`  
+> **Prefijo Oficial de Mensajes:** `MSG-SIT-XXX`  
 > **Prefijo Oficial de Historias:** `HU-SIT-XXX`  
-> **Microservicio Destino en AWS:** `ms-sitios-inventory`  
+> **Microservicio Destino en AWS:** `ms-sites-inventory`  
 > **Flujos Oficiales de Referencia:**  
 > - [`02_contexto/flujos/sites_inventory/baja_sitio_sin_reubicacion.md`](../../02_contexto/flujos/sites_inventory/baja_sitio_sin_reubicacion.md) (`FLUJO-SIT-BAJA-NR`)  
 > - [`02_contexto/flujos/sites_inventory/baja_sitio_con_reubicacion.md`](../../02_contexto/flujos/sites_inventory/baja_sitio_con_reubicacion.md) (`FLUJO-SIT-BAJA-R`)  
@@ -20,22 +20,55 @@ El dominio **Sites Inventory (`sites_inventory`)** administra el inventario fís
 2. **Baja de Sitio con Reubicación (R):** Desmantelamiento coordinado de estaciones que originan automáticamente un nuevo requerimiento de alta (candidato) en B&S para salvaguardar la cobertura.
 3. **Baja de Sitio sin Reubicación (NR):** Desmontaje físico, recuperación de equipamiento y cierre contable de sitios no requeridos.
 
+### 1.1 Contexto del Sistema Origen (As-Is Legacy)
+* **Sistema de Origen:** Sites Inventory / Hublean (`SITES INVENTORY` / `HUBLEAN`).
+* **Área Operativa:** Operaciones (INTEGRATEL).
+* **Usuarios Clave:** Gestores de operaciones, Gestor implementacion, Gestor Proyecto, Gestor Energia, Gestor Despliegue, Gestor Reubicador, Gestor Contratos, Gestor Legal, Contratista, Torrero.
+* **Comportamiento As-Is:** Aplicación web SPA con formularios modales para gestion de alta y baja de sitios de tipos estacion como: EBC, HBTS, CATV, CAV, ERMO, URA,LOCAL, PASIVO, RFO. Asi como la gestion de celdas asociadas a un código único para la generacion de fichas tecnicas para el MTC.
+
+## Conceptos asociados
+
+- requerimiento;
+- código de seguimiento;
+- contratista;
+- torrero;
+- TSS;
+- FVT;
+- Código Único de Sitio;
+- altas;
+- bajas;
+- NR/R;
+- saneamiento;
+- inventario;
+- mantenimiento.
+
+## Módulos SiteInventory
+
+La partición funcional incluye:
+
+1. Códigos Únicos.
+2. Búsqueda y Saneamiento.
+3. Cell Inventory / Inventario celdas.
+4. Baja de sitios.
+5. Mantenimiento.
+
+
 ---
 
 ## 2. Glosario Oficial de Términos del Dominio
 
 ### 2.1 Identificadores y Códigos Maestros
-* **`Código Único (C.U.)`:** Identificador oficial y único de un sitio en el inventario activo. Formato estructurado: 2 letras del departamento geográfico + 5 dígitos numéricos (ej: `SM00639`, `LA00123`). Se genera automáticamente tras la aprobación de la etapa de Gestión de Búsqueda en B&S.
-* **`Cod. Seguimiento`:** Código alfanumérico agrupador asignado a un candidato de sitio para todas las operaciones técnicas del Torrero. Taxonomía: `[Prefijo]-[TipoAdquisición]-[Año&Mes]-[ID]-[N°Candidato]` (ej: `CSA-TOR-COLO-202608-105-1`).
+* **`Código Único (C.U.)`:** Identificador oficial y único de un sitio en el inventario activo.
+* **`Cod. Seguimiento`:** Código alfanumérico agrupador asignado a un candidato de sitio para todas las operaciones técnicas del Torrero.
 * **`CSA`:** Prefijo del Código de Seguimiento aplicado a proyectos del Plan Móvil (Plan de Obras, Regulatorio).
 * **`CSR`:** Prefijo del Código de Seguimiento aplicado exclusivamente al Plan de Reubicaciones originadas desde una Baja R.
 * **`Sufijo _REEM`:** Nomenclatura obligatoria asignada al nuevo Código Único de una estación reubicada para preservar la trazabilidad del sitio anterior (ej: `SM00681 — REP_SAN_FERNANDO_REEM`).
 
 ### 2.2 Modalidades de Infraestructura y Clasificación
-* **`TOR-COLO (Coubicación)`:** Tipo de adquisición donde el operador instala equipos en una torre o infraestructura existente propiedad de un tercero o torrero. Plazo contractual estándar: **5 años**.
-* **`TOR-NUEVO (BTS / Construcción Nueva)`:** Tipo de adquisición que implica la construcción desde cero de una nueva estructura soportante. Plazo contractual estándar: **10 años**.
-* **`Greenfield`:** Clasificación de torre emplazada a nivel de terreno natural. Exige obligatoriamente `Altura de Edificio = 0`.
-* **`Rooftop`:** Clasificación de torre emplazada sobre la azotea o losa de una edificación existente. Exige `Altura de Edificio > 0`.
+* **`TOR-COLO (Coubicación)`:** Tipo de adquisición donde el operador instala equipos en una torre o infraestructura existente propiedad de un tercero o torrero.
+* **`TOR-NUEVO (BTS / Construcción Nueva)`:** Tipo de adquisición que implica la construcción desde cero de una nueva estructura soportante.
+* **`Greenfield`:** Clasificación de torre emplazada a nivel de terreno natural.
+* **`Rooftop`:** Clasificación de torre emplazada sobre la azotea o losa de una edificación existente.
 * **`Torrero`:** Empresa colaboradora o proveedora de infraestructura pasiva responsable de la gestión de búsqueda, proyecto, licencias, obra y energía del candidato.
 
 ### 2.3 Documentos Técnicos, Legales y Administrativos
@@ -50,51 +83,105 @@ El dominio **Sites Inventory (`sites_inventory`)** administra el inventario fís
 
 ---
 
-## 3. Catálogo de Mensajes
+## 3. Catálogo Oficial de Mensajes
 
-### 3.1 Mensajes de Éxito (`MSG-SUC`)
+### 3.1 Mensajes de Éxito (`MSG-SIT-SUC`)
 | Código | Texto Oficial del Mensaje | Contexto de Uso |
 | :--- | :--- | :--- |
+| **`MSG-SIT-SUC-001`** | `El Código Único {nombre_estacion} ha sido registrado exitosamente.` | Confirmación de registro exitoso de nuevo código único desde formulario manual. |
+| **`MSG-SIT-SUC-002`** | `Los datos han sido guardados satisfactoriamente.` | Modal informativo de confirmación de guardado exitoso tras la edición de atributos de un sitio (`RN-SIT-030`). |
+| **`MSG-SIT-SUC-003`** | `Importación masiva completada exitosamente. Se actualizaron {total_actualizados} registros.` | Confirmación tras finalizar la importación en lote de Códigos Únicos en Paso 3 (`RN-SIT-035`). |
+| **`MSG-SIT-SUC-004`** | `La configuración del código único {codigo_unico} y su vinculación de similares se guardó exitosamente.` | Confirmación tras guardar la vinculación de códigos similares y la asignación del código principal (`RN-SIT-068`). |
+| **`MSG-SIT-SUC-005`** | `El código único {codigo_actual} ha sido actualizado correctamente y se ha registrado la reubicación del sitio {codigo_anterior}.` | Confirmación tras guardar la edición con asociación de reubicación exitosa (`RN-SIT-075`). |
 | **`MSG-SIT-SUC-010`** | `El sitio {sitio_id} - {nombre_sitio} ha sido dado de baja correctamente.` | Confirmación de requerimiento registrado con código correlativo generado. |
 
-### 3.2 Mensajes de Error y Validación (`MSG-ERR`)
+### 3.2 Mensajes de Error y Validación (`MSG-SIT-ERR`)
 | Código | Texto Oficial del Mensaje | Contexto de Uso |
 | :--- | :--- | :---: |
 | **`MSG-SIT-ERR-001`** | `El departamento {nombre_departamento} no existe en el maestro de departamentos.` | Validacion backend |
 | **`MSG-SIT-ERR-002`** | `No fue posible recuperar la información del inventario de sitios. Por favor, intente nuevamente.` | Error general de recuperacion de datos |
 | **`MSG-SIT-ERR-003`** | `El sustento de reubicación es obligatorio y debe cumplir con las extensiones permitidas (máx. 10MB).` | Archivo obligatorio y peso maximo |
-| **`MSG-SIT-ERR-004`** | `El sitio con Código Único {codigo_unico} no existe o no se encuentra disponible en el inventario.` | Validación al consultar por URL o buscar un sitio inexistente en la ficha de detalle (homologa MSG-ERR-SIT-001). |
+| **`MSG-SIT-ERR-004`** | `El sitio con Código Único {codigo_unico} no existe o no se encuentra disponible en el inventario.` | Validación al consultar por URL o buscar un sitio inexistente en la ficha de detalle. |
+| **`MSG-SIT-ERR-005`** | `Existen campos obligatorios pendientes de completar. Por favor revise las pestañas del formulario.` | Error de validación al presionar GUARDAR con campos obligatorios vacíos en cualquiera de las 3 pestañas. |
+| **`MSG-SIT-ERR-006`** | `El formato de coordenadas es inválido. Use formato decimal con punto (.) ej. -12.345678.` | Error de formato al ingresar coordenadas con comas u otros caracteres inválidos. |
+| **`MSG-SIT-ERR-007`** | `El nombre de estación o código único ya se encuentra registrado en el inventario.` | Validación de unicidad backend al intentar guardar una estación con nombre o código existente. |
+| **`MSG-SIT-ERR-008`** | `La Fecha Inicial de Puesta en Servicio (P.E.S.) es obligatoria cuando el estado de requerimiento de alta es 'Finalizado implementación'.` | Validación de obligatoriedad condicional de fecha P.E.S. al guardar formulario (regla RN-SIT-020). |
+| **`MSG-SIT-ERR-009`** | `No cuenta con los permisos requeridos para modificar este campo o sección del sitio.` | Control de acceso RBAC granular en edición de sitio (`RN-SIT-027`). |
+| **`MSG-SIT-ERR-013`** | `No se pudo registrar la auditoría de los cambios. La operación de guardado ha sido cancelada para proteger la integridad del inventario.` | Falla transaccional en el guardado de la bitácora de auditoría (`RN-SIT-031`). |
+| **`MSG-SIT-ERR-014`** | `No se pudo procesar ya que no existe o pertenece a BYS.` | Validación en Paso 2 cuando el Código Único no existe en Sites Inventory o pertenece al módulo no gestionado de B&S (`RN-SIT-032`). |
+| **`MSG-SIT-ERR-015`** | `{nombre_columna} - El valor no coincide con nuestro catalogo, por favor verifique: {valor_invalido}.` | Validación en Paso 2 por discrepancia o error tipográfico contra catálogo oficial (`RN-SIT-033`). |
+| **`MSG-SIT-ERR-016`** | `{nombre_columna} - Este campo es obligatorio.` | Validación en Paso 2 cuando un atributo mandatorio para la entidad se encuentra vacío (`RN-SIT-034`). |
+| **`MSG-SIT-ERR-017`** | `Formato de archivo no admitido. Seleccione un archivo Excel (.xlsx) o CSV (.csv).` | Validación de extensión y formato de archivo en Paso 1. |
+| **`MSG-SIT-ERR-018`** | `El archivo cargado no contiene registros válidos para procesar o se encuentra vacío.` | Validación de contenido y cabeceras en Paso 1 / Paso 2. |
+| **`MSG-SIT-ERR-019`** | `Estado global del sitio: revise el estado de requerimiento de alta(capa movil) la fecha de baja de sitio o reubicación` | Validación en importación masiva de Estado y Operatividad cuando la capa móvil no cumple estado de requerimiento de alta o registra reubicación (`RN-SIT-037`). |
+| **`MSG-SIT-ERR-020`** | `Estado global del sitio: revise la fecha de baja de sitio en el template` | Validación en importación masiva cuando un sitio inactivo no incluye fecha de baja o cuando un sitio activo incluye fecha de baja en el archivo (`RN-SIT-037`). |
+| **`MSG-SIT-ERR-021`** | `Estado global del sitio: revise la fecha de baja de sitio en el sistema` | Validación en importación masiva cuando se intenta marcar como activo un sitio que ya posee fecha de baja en base de datos (`RN-SIT-037`). |
+| **`MSG-SIT-ERR-022`** | `Operatividad global del sitio: revise el estado y la operatividad del sitio` | Validación de consistencia operativa al intentar registrar un sitio inactivo en condición operativa (`RN-SIT-037`). |
+| **`MSG-SIT-ERR-023`** | `El codigo unico tiene codigos unicos similares pero este codigo no es el codigo unico principal` | Validación en reversión de fecha de baja cuando el sitio posee códigos similares y no es el nodo principal con parent=true (`RN-SIT-038`). |
+| **`MSG-SIT-ERR-024`** | `Revise si el codigo único ha sido reubicado` | Validación en reversión de fecha de baja cuando el código único registra un código anterior o reubicación previa (`RN-SIT-038`). |
+| **`MSG-SIT-ERR-025`** | `Codigo unico anterior ya esta asociado a un codigo unico en el sistema ` | Validación anti-colisión cuando el código anterior indicado ya se encuentra enlazado a otro registro (`RN-SIT-041`). |
+| **`MSG-SIT-ERR-026`** | `Codigo unico anterior repetido en la columna` | Validación de unicidad de columna en archivo para Código Anterior (`RN-SIT-041`). |
+| **`MSG-SIT-ERR-027`** | `Codigo unico es el mismo que el codigo unico anterior, porfavor corrija` | Validación de autorreferencia impidiendo que el código único procesado sea idéntico al código anterior (`RN-SIT-041`). |
+| **`MSG-SIT-ERR-028`** | `Codigo unico reubicado ya esta asociado a un codigo unico anterior en el sistema ` | Validación anti-colisión cuando el código reubicado indicado ya se encuentra enlazado a otro registro (`RN-SIT-041`). |
+| **`MSG-SIT-ERR-029`** | `Codigo unico reubicado repetido en la columna` | Validación de unicidad de columna en archivo para Código Reubicado (`RN-SIT-041`). |
+| **`MSG-SIT-ERR-030`** | `Codigo unico es el mismo que el codigo unico reubicado, porfavor corrija` | Validación de autorreferencia impidiendo que el código único procesado sea idéntico al código reubicado (`RN-SIT-041`). |
+| **`MSG-SIT-ERR-031`** | `Codigo seguimiento - No procesado ya que no existe el codigo de seguimiento` | Validación en Fecha Master Plan cuando el código de seguimiento BYS no existe en el sistema (`RN-SIT-042`). |
+| **`MSG-SIT-ERR-032`** | `El valor de latitud no es correcto, porfavor revise: {latitud_value}` | Validación en importación masiva de ubicación cuando la latitud contiene caracteres inválidos o formato no numérico (`RN-SIT-043`). |
+| **`MSG-SIT-ERR-033`** | `El campo latitud debe tener el formato correcto (ejemplo: -14.958982).` | Validación sintáctica de formato decimal con punto para latitud en plantilla de ubicación (`RN-SIT-043`). |
+| **`MSG-SIT-ERR-034`** | `El valor de longitud no es correcto, porfavor revise: {longitud_value}` | Validación en importación masiva de ubicación cuando la longitud contiene caracteres inválidos o formato no numérico (`RN-SIT-043`). |
+| **`MSG-SIT-ERR-035`** | `El campo longitud debe tener el formato correcto (ejemplo: -14.958982).` | Validación sintáctica de formato decimal con punto para longitud en plantilla de ubicación (`RN-SIT-043`). |
+| **`MSG-SIT-ERR-036`** | `El valor de msnm no es correcto, porfavor revise: {msnm_value}` | Validación de formato numérico de altitud (m.s.n.m.) en plantilla de ubicación (`RN-SIT-043`). |
+| **`MSG-SIT-ERR-037`** | `No existe la provincia para ese departamento, porfavor verifique` | Validación jerárquica de ubigeo cuando la provincia no pertenece al departamento especificado (`RN-SIT-044`). |
+| **`MSG-SIT-ERR-038`** | `No existe el distrito para esa provincia, porfavor verifique ` | Validación jerárquica de ubigeo cuando el distrito no pertenece a la provincia especificada (`RN-SIT-044`). |
+| **`MSG-SIT-ERR-039`** | `No existe el centro poblado para ese distrito, porfavor verifique ` | Validación jerárquica de ubigeo cuando el centro poblado no pertenece al distrito especificado (`RN-SIT-044`). |
+| **`MSG-SIT-ERR-040`** | `Fecha inspección - El valor de fecha no es correcto: {inspectiondate_value}` | Validación de formato y rango temporal (1990 hasta la fecha actual) en fecha de inspección técnica (`RN-SIT-046`). |
+| **`MSG-SIT-ERR-041`** | `El código único no existe en el inventario activo de sitios.` | Validación en importación masiva cuando el código único no existe en el catálogo activo de inventario (`RN-SIT-032`). |
+| **`MSG-SIT-ERR-042`** | `Monto de renta inválido: Para contratos con renta, el monto debe ser un valor numérico mayor a cero.` | Validación económica en contratos con renta exigiendo canon numérico positivo mayor a 0 (`RN-SIT-050`). |
+| **`MSG-SIT-ERR-043`** | `Moneda requerida: Debe seleccionar un tipo de moneda válido (PEN o USD) para contratos con renta.` | Validación de obligatoriedad y soporte de divisa autorizada en contratos con renta (`RN-SIT-050`). |
+| **`MSG-SIT-ERR-044`** | `Inconsistencia de fechas: La fecha de fin de contrato debe ser posterior a la fecha de inicio de contrato.` | Validación cronológica en contratos donde la fecha de término debe superar a la de inicio (`RN-SIT-049`). |
+| **`MSG-SIT-ERR-045`** | `Fecha inválida: El formato de fecha debe ser DD/MM/YYYY y no puede ser anterior al año 1990.` | Validación de formato calendario y umbral histórico mínimo en fechas contractuales (`RN-SIT-049`). |
+| **`MSG-SIT-ERR-046`** | `Razón social no encontrada: El arrendador ingresado no coincide con el catálogo oficial de empresas homologadas.` | Validación de concordancia estricta contra catálogo oficial de empresas de infraestructura (`RN-SIT-052`). |
+| **`MSG-SIT-ERR-047`** | `Disolución contractual inválida: El tipo de plazo seleccionado no pertenece al catálogo autorizado.` | Validación de catálogo de términos de disolución y régimen de penalidad (`RN-SIT-053`). |
+| **`MSG-SIT-ERR-048`** | `Clasificación de tercero no permitida: Debe seleccionar una categoría válida (Persona Natural, Persona Jurídica, Comunidad, etc.).` | Validación de catálogo sobre la categoría jurídica del titular o arrendador (`RN-SIT-052`). |
+| **`MSG-SIT-ERR-049`** | `No se pudo procesar la solicitud: El sitio seleccionado no permite actualización masiva en este estado operativo.` | Restricción operativa por estado del sitio o perfil RBAC insuficiente para la casuística (`RN-SIT-055`). |
+| **`MSG-SIT-ERR-050`** | `No existen estaciones registradas para este código único en el inventario.` | Validación en Paso 2 cuando el Código Único no cuenta con estaciones celulares activas asociadas en su inventario (`RN-SIT-056`). |
+| **`MSG-SIT-ERR-051`** | `Fecha puesta en servicio no corresponde con el estado de requerimiento de alta: Para estado Finalizado Implementación la fecha es obligatoria.` | Validación en Paso 2 para casuística Leyenda de Estación cuando se marca 'Finalizado Implementación' sin ingresar Fecha PES (`RN-SIT-057`). |
+| **`MSG-SIT-ERR-052`** | `Inconsistencia de ciclo de vida: La fecha puesta en servicio no corresponde a un estado Trunco.` | Validación en Paso 2 cuando se ingresa Fecha PES en un requerimiento con estado Trunco (`RN-SIT-058`). |
+| **`MSG-SIT-ERR-053`** | `El código único tiene registrado una Fecha puesta en servicio, por favor verifique antes de truncar el sitio.` | Validación en Paso 2 cuando se intenta asignar estado Trunco a un sitio que ya cuenta con Fecha PES previa en inventario (`RN-SIT-058`). |
+| **`MSG-SIT-ERR-054`** | `El código único tiene registrado una Fecha trunco, por favor verifique antes de finalizar la implementación.` | Validación en Paso 2 cuando se intenta finalizar implementación de un sitio que posee Fecha Trunco previa o en archivo (`RN-SIT-057`). |
+| **`MSG-SIT-ERR-055`** | `El código único tiene registrado una fecha de Baja de Site (global), por favor verifique.` | Validación en Paso 2 cuando se intenta truncar un sitio que ya cuenta con una Fecha de Baja Global formal registrada en inventario (`RN-SIT-059`). |
+| **`MSG-SIT-ERR-056`** | `Fecha trunco requerida: Debe consignar una fecha válida de trunco para este estado.` | Validación en Paso 2 cuando se selecciona un estado Trunco sin proporcionar una fecha válida (`RN-SIT-058`). |
+| **`MSG-SIT-ERR-057`** | `Fecha puesta en servicio inválida: Debe cumplir el formato DD/MM/YYYY y ser una fecha calendario válida.` | Validación sintáctica de fecha en columna Fecha Puesta en Servicio (PES) (`RN-SIT-057`). |
+| **`MSG-SIT-ERR-058`** | `Fecha de inspección inválida: La fecha no puede ser futura ni anterior al año 1990.` | Validación temporal de fecha de inspección técnica en importación masiva (`RN-SIT-061`). |
+| **`MSG-SIT-ERR-059`** | `Tipo de inspección requerido: Debe seleccionar un tipo de inspección homologado.` | Validación de obligatoriedad y catálogo del tipo de inspección técnica al actualizar hitos de despliegue (`RN-SIT-061`). |
+| **`MSG-SIT-ERR-060`** | `Inconsistencia de hito: No se permite registrar Fecha Puesta en Servicio ni Fecha Trunco para estados de despliegue iniciales o en curso.` | Validación en Paso 2 cuando se consigna fecha PES o Trunco en estados no terminales (`RN-SIT-060`). |
+| **`MSG-SIT-ERR-061`** | `El código único {codigo_seleccionado} ya pertenece a otro grupo de códigos similares y no puede ser seleccionado.` | Validación al intentar agregar un código que ya pertenece a otro grupo de similares preexistente (`RN-SIT-064`). |
+| **`MSG-SIT-ERR-062`** | `No es posible vincular el mismo código que se encuentra en edición.` | Validación anti-autorreferencia que impide asociar un código consigo mismo (`RN-SIT-063`). |
+| **`MSG-SIT-ERR-063`** | `Debe seleccionar al menos un código similar si la opción 'Código único similar' está habilitada.` | Validación de obligatoriedad al activar el toggle de similares sin seleccionar ningún código (`RN-SIT-071`). |
+| **`MSG-SIT-ERR-064`** | `Debe seleccionar un código único anterior válido si la opción de reubicación está habilitada.` | Validación de obligatoriedad condicional al activar el switch Reubicación sin seleccionar código anterior (`RN-SIT-072`). |
+| **`MSG-SIT-ERR-065`** | `El código único anterior seleccionado no puede ser igual al código único en edición.` | Validación anti-autorreferencia en el selector de código anterior (`RN-SIT-073`). |
+| **`MSG-SIT-ERR-066`** | `El código único anterior {codigo_anterior} ya se encuentra registrado como sitio anterior de otra reubicación en el sistema.` | Validación anti-colisión impidiendo reutilizar un código anterior ya reubicado (`RN-SIT-074`). |
+| **`MSG-SIT-ERR-067`** | `No se pudo actualizar el estado del código anterior {codigo_anterior}. La operación fue revertida.` | Error de atomicidad transaccional al fallar la actualización en cascada del código anterior (`RN-SIT-075`). |
+| **`MSG-SIT-ERR-068`** | `Ocurrió un error al generar el archivo de reporte. Por favor, intente nuevamente o refine sus filtros de búsqueda.` | Falla en procesamiento o streaming durante la exportación masiva de Códigos Únicos (`RN-SIT-082`). |
 
-### 3.3 Mensajes de Confirmación Modal (`MSG-CNF`)
+### 3.3 Mensajes de Confirmación Modal (`MSG-SIT-CNF`)
 | Código | Texto Oficial del Mensaje | Contexto de Uso |
 | :--- | :--- | :--- |
+| **`MSG-SIT-CNF-001`** | `¿Está seguro de que desea salir? Se perderán los datos no guardados en el formulario.` | Modal de confirmación al presionar "CANCELAR" o el botón de cierre con cambios sin persistir. |
+| **`MSG-SIT-CNF-002`** | `¿Está seguro de iniciar la importación masiva para los {total_validos} registros válidos? Esta acción actualizará los atributos en el inventario.` | Diálogo modal previo a la ejecución y persistencia de los registros validados con estado OK en Paso 3. |
+| **`MSG-SIT-CNF-003`** | `¿Está seguro de guardar la configuración de códigos similares? Al definir este código como Principal, los demás códigos del grupo pasarán automáticamente a estado Inactivo e Inoperativo.` | Diálogo modal de confirmación antes de persistir cambios al definir un código como Principal con códigos similares (`RN-SIT-066`). |
+| **`MSG-SIT-CNF-004`** | `¿Está seguro de asociar el código único {codigo_anterior} como sitio anterior reubicado? Esta acción cambiará automáticamente su estado a Inactivo e Inoperativo.` | Diálogo modal de confirmación antes de persistir cambios de reubicación con impacto sobre el sitio anterior (`RN-SIT-075`). |
 | **`MSG-SIT-CNF-010`** | `¿Está seguro de que desea dar de baja el sitio {nombre_sitio}? Esta acción suspenderá su operación.` | Modal previo a ejecutar el submit de baja. |
 
-### 3.4 Mensajes informativos (`MSG-INF`)
+### 3.4 Mensajes informativos (`MSG-SIT-INF`)
 | Código | Texto Oficial del Mensaje | Contexto de Uso |
 | :--- | :--- | :--- |
-| **`MSG-SIT-INF-001`** | `No se encontraron sitios que coincidan con los criterios de búsqueda seleccionados.` | Cuando no se encontraron sitios que coincidan con los criterios de búsqueda seleccionados. |
-| **`MSG-SIT-INF-002`** | `Se ha iniciado la generación del archivo solicitado. La descarga comenzará en breve.` | Cuando se ha iniciado la generación del archivo solicitado. |
+| **`MSG-SIT-INF-001`** | `No se encontraron sitios que coincidan con los criterios de búsqueda seleccionados.` | Cuando no se encontraron sitios que coincidan con los criterios de búsqueda seleccionados o exportación vacía (`RN-SIT-080`). |
+| **`MSG-SIT-INF-002`** | `Se ha iniciado la generación del archivo solicitado. La descarga comenzará en breve.` | Notificación Toast inmediata al pulsar botón de exportación Excel o CSV (`RN-SIT-082`). |
 | **`MSG-SIT-INF-003`** | `No se registran actividades u órdenes de trabajo asociadas a este sitio.` | Visualización en pestaña Actividades cuando no existen intervenciones históricas (homologa MSG-INF-SIT-002). |
-| **`MSG-SIT-INF-004`** | `Cargando información técnica del sitio...` | Indicador visual de progreso (spinner) durante la recuperación asíncrona de datos desde el microservicio. |
+| **`MSG-SIT-INF-004`** | `Cargando información del sitio...` | Indicador visual de progreso (spinner) durante la recuperación asíncrona de datos desde el microservicio. |
+| **`MSG-SIT-INF-005`** | `Archivo procesado.` | Notificación Toast informativa al cargar y procesar la estructura del archivo en el Paso 2 del wizard. |
+| **`MSG-SIT-INF-006`** | `Tabla de resultados: Cantidad de errores: {total_errores}.` | Badge resumen de conteo de errores detectados en la validación del Paso 2. |
+| **`MSG-SIT-INF-007`** | `Codigo único reubicado en: {codigo_receptor}` | Microtexto informativo contextual mostrado sobre el switch Reubicación en el formulario del código único anterior (`RN-SIT-076`). |
+| **`MSG-SIT-INF-008`** | `Descarga toda la data de codigos unicos en formato CSV en un archivo zip` | Tooltip informativo oficial desplegado al situar el cursor sobre la opción "Descargar CSV" (`RN-SIT-081`). |
 
-## 3. Catálogo Oficial de Mensajes (`MSG-SIT` / `MSG-ERR`)
-
-### 3.1 Mensajes de Validación y Error (`MSG-ERR` / `MSG-SIT`)
-| Código | Tipo | Texto Oficial del Mensaje | Regla Asociada | Contexto Operativo |
-| :--- | :---: | :--- | :---: | :--- |
-| `MSG-ERR-010` | Error | `El sitio seleccionado no se encuentra en un estado válido (Activo/Suspendido) para solicitar la baja.` | `RN-SIT-001` | Formulario Solicitud de Baja |
-| `MSG-ERR-011` | Error | `No es posible tramitar la baja del sitio porque el operador titular no corresponde a TDP.` | `RN-SIT-002` | Validación de Titularidad |
-| `MSG-ERR-012` | Error | `El sustento de baja es obligatorio y debe cumplir con los formatos admitidos (.pdf, .doc, .xlsx) hasta 10 MB.` | `RN-SIT-003` | Carga documental |
-| `MSG-SIT-013` | Error | `Debe registrar una Fecha de Puesta en Servicio (P.E.S.) válida para finalizar la implementación.` | `RN-SIT-015` | Validación Carta de Inicio |
-| `MSG-SIT-014` | Alerta | `La solicitud no cuenta con la aprobación unánime del Comité Evaluador; no se puede proceder al desmontaje.` | `RN-SIT-011` | Compuerta Comité Baja NR |
-| `MSG-SIT-017` | Error | `Para clasificación Greenfield la altura de edificio debe ser 0. Para Rooftop debe ser mayor a 0.` | `RN-SIT-017` | Formulario Gestión de Búsqueda |
-| `MSG-SIT-021` | Error | `No se puede cargar el Acta de Aceptación; se requiere la aprobación independiente de Energía AC y DC.` | `RN-SIT-021` | Gestión de Energía |
-| `MSG-SIT-022` | Error | `La gestión de rentas se encuentra bloqueada hasta que el sitio alcance el estado Finalizado Implementación.` | `RN-SIT-022` | Módulo de Contratos y Rentas |
-
-### 3.2 Mensajes de Éxito (`MSG-SUC`)
-| Código | Tipo | Texto Oficial del Mensaje | Contexto Operativo |
-| :--- | :---: | :--- | :--- |
-| `MSG-SUC-010` | Éxito | `Req. alta atendido, se atendió la baja sitio exitosamente.` | Cierre de Desmontaje (Gestor de Desmontaje) |
-| `MSG-SUC-011` | Éxito | `Requerimiento de Alta creado automáticamente a partir de la Baja R con código {cod_req}.` | Aprobación de Comité de Revisión |
-| `MSG-SUC-012` | Éxito | `El sitio {codigo_unico} ha finalizado su implementación y ha sido puesto en servicio (P.E.S.).` | Registro de Fecha P.E.S. por Gestor TDP |

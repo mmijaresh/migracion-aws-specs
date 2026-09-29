@@ -1,108 +1,166 @@
 # Reglas de Negocio: Dominio Sites Inventory (RN-SIT)
 
 > **Prefijo Oficial de Reglas:** `RN-SIT-XXX`  
-> **Prefijo Oficial de Mensajes:** `MSG-SIT-XXX` / `MSG-ERR-XXX`  
+> **Mensajes Oficiales de Referencia:**
+> - [`01_glosario/dominios/sites_inventory.md`](../dominios/sites_inventory.md) (`Catálogo Oficial de Mensajes`)  
 > **Flujos Oficiales de Referencia:**  
 > - [`02_contexto/flujos/sites_inventory/baja_sitio_sin_reubicacion.md`](../../02_contexto/flujos/sites_inventory/baja_sitio_sin_reubicacion.md) (`FLUJO-SIT-BAJA-NR`)  
 > - [`02_contexto/flujos/sites_inventory/baja_sitio_con_reubicacion.md`](../../02_contexto/flujos/sites_inventory/baja_sitio_con_reubicacion.md) (`FLUJO-SIT-BAJA-R`)  
-> - [`02_contexto/flujos/sites_inventory/busqueda_y_saneamiento.md`](../../02_contexto/flujos/sites_inventory/busqueda_y_saneamiento.md) (`FLUJO-SIT-BYS`)
+> - [`02_contexto/flujos/sites_inventory/busqueda_y_saneamiento.md`](../../02_contexto/flujos/sites_inventory/busqueda_y_saneamiento.md) (`FLUJO-SIT-BYS`)  
+> - [`02_contexto/flujos/sites_inventory/importacion_masiva_codigos_unicos.md`](../../02_contexto/flujos/sites_inventory/importacion_masiva_codigos_unicos.md) (`FLUJO-SIT-IMPORTACION-MASIVA`)
 
 ---
 
-## 1. Reglas Generales y Filtros de Entrada (Bajas de Sitio)
+## Reglas generales de codigos unicos
 
-### `RN-SIT-001`: Estados Permitidos para Solicitar Baja de Sitio
-* **Descripción:** Solo los sitios cuyo estado actual sea `ACTIVO` o `SUSPENDIDO` pueden ser objeto de solicitud de baja. Sitios en estado `INACTIVO`, `DADO_DE_BAJA` o `EN_MIGRACION` bloquean inmediatamente el flujo.
-* **Tipo:** Bloqueante funcional (UI y Backend).
-* **Mensaje:** `MSG-ERR-010`.
+### `RN-SIT-001`: Validación de generación de código único
+* **Descripción:** El `Código Único` del sitio se genera automaticamente en base a un prefijo de dos letras que indica el departamento donde se encuentra ubicado el sitio (ex: LI(LIMA), TU(TUMBES), LL(LA LIIBERTAD), MD(MADRE DE DIOS), etc) y seguido de numero correlativo consecutivo sin espacio (ej: `LI00001`).  El codigo no se genera si no se envia como parametro de entrada el departamento o este no exista en el catalogo maestro de departamentos, en ese caso devuelve el mensaje `MSG-SIT-ERR-001`.
+* **Tipo:** Validacion backend.
 
-### `RN-SIT-002`: Validación de Titularidad del Servicio
-* **Descripción:** El operador titular del servicio debe ser estrictamente `TDP`. Si pertenece a un operador tercero sin convenio activo, la solicitud de baja queda bloqueada.
-* **Tipo:** Bloqueante funcional.
-* **Mensaje:** `MSG-ERR-011`.
+### `RN-SIT-002`: Situacion de un código único
+* **Descripción:** Un codigo unico tiene el campo `Estado Global` que puede ser `Activo` o `Inactivo` y tambien el campo `Operatividad Global` que puede ser `Operativo` o `Inoperativo`. Un código único puede estar `Activo` e `Inoperativo` lo que indica que la instalación física existe o existen equipos presentes, pero el servicio no está activo en ese momento.  Un código único puede estar  `Activo` e `Operativo` lo que indica que la instalación física existe y el servicio está operativo en ese momento.  Un código único puede estar  `Inactivo` e `Inoperativo` lo que indica que la instalación física no existe y el servicio no está activo en ese momento es decir que se a retirado el sitio por completo. En el registro de un sitio manualmente, el sitio solo nace como activo y operativo si el estado de requerimiento de alta esta marcado con la opcion de "Finalizado implementacion" y con una fecha puesta en servicio valida.
+* **Tipo:** Validación.
 
-### `RN-SIT-003`: Sustento Técnico Obligatorio
-* **Descripción:** Toda solicitud de baja (tanto NR como R) exige la carga obligatoria de un archivo de sustento técnico en formatos admitidos (`.pdf, .doc, .docx, .xls, .xlsx`) de tamaño no mayor a **10 MB**.
-* **Tipo:** Validación documental.
-* **Mensaje:** `MSG-ERR-012`.
+### `RN-SIT-003`: Sustento Técnico Obligatorio para Reubicación
+* **Descripción:** Al solicitar la baja bajo la casuística de reubicación, la carga del archivo de sustento técnico es estrictamente obligatoria. Si no carga el archivo devolvera el mensaje `MSG-SIT-ERR-012`.
+  * Formatos permitidos: `.pdf, .doc, .docx, .xls, .xlsx`.
+  * Tamaño máximo: **10 MB** (10,485,760 bytes).
+* **Tipo:** Validación obligatoria de formulario y backend.
 
 ### `RN-SIT-004`: Inoperatividad Automática por Reubicación
-* **Descripción:** Al activar el switch o casuística de reubicación, la operatividad global del sitio cambia automáticamente a `INOPERATIVO` en la pantalla y en el registro resultante.
-* **Tipo:** Transición UI / Consistencia Operativa.
-* **Mensaje:** `MSG-SIT-010`.
+* **Descripción:** Al activar la casilla o switch de "Reubicación", la *Operatividad Global* del sitio pasa automáticamente a `INOPERATIVO` en la solicitud y en el registro resultante.
+* **Tipo:** Regla de transición de estado automática.
 
-### `RN-SIT-005`: Permisos de Acceso, Segregación y Confidencialidad por Empresa
-* **Descripción:** El usuario debe contar con rol activo y permisos de lectura sobre el inventario (`Sites Inventory`). Los contratistas y usuarios externos solo pueden consultar sitios correspondientes a su empresa titular o contrata asignada.
-* **Tipo:** Seguridad / Control de Acceso RBAC.
-* **Mensaje:** `MSG-ERR-001`.
+### `RN-SIT-005`: Permisos de Acceso, Segregación y Confidencialidad del Inventario por Empresa
+* **Descripción:** Gobierna la autenticación, autorización y segregación de datos en el dominio Sites Inventory bajo los siguientes principios:
+  1. **Segregación Territorial y por Empresa:** El usuario debe contar con un rol activo con permisos sobre el inventario de sitios. Los gestores de Integratel/Telefónica con atribuciones globales pueden consultar y operar la totalidad del inventario, mientras que las empresas colaboradoras (EECC), contratistas y proveedores externos únicamente pueden visualizar u operar aquellos sitios cuya empresa figure en la titularidad de infraestructura.
+  2. **Combinación Múltiple de Roles (Multi-Role Support):** Se permite la asignación combinada de múltiples roles para un mismo usuario (mediante componentes multi-select de etiquetas/chips en seguridad). Los privilegios y capacidades funcionales son estrictamente acumulativos a través de la agregación de roles y scopes en el token JWT/claims de sesión.
+  3. **Denegación Silenciosa por Filtrado Reactivo en Interfaz:** En componentes de selección de operaciones o módulos masivos (ej: selector desplegable "¿Qué vas a actualizar?" del Importador Masivo), si el usuario no cuenta con el rol o permiso habilitante para una casuística específica, dicha opción **no se renderiza en la lista desplegable** (ocultamiento dinámico sin mensajes de error disruptivos). A nivel de API REST/Backend, toda petición no autorizada se bloquea formalmente con estado `HTTP 403 Forbidden`.
+* **Tipo:** Seguridad y Autorización RBAC / Bloqueante y Filtrado Reactivo.
 
-### `RN-SIT-006`: Delimitación Estricta de Alcance Transaccional
-* **Descripción:** El flujo de creación de solicitudes de baja finaliza formalmente en la confirmación del modal y persistencia en base de datos. La gestión de servicios de terceros queda expresamente fuera de alcance del formulario.
-* **Tipo:** Alcance Funcional / Delimitación.
-* **Mensaje:** `MSG-CNF-010`.
+### `RN-SIT-006`: Identificación Unívoca de Nombre de Estación
+* **Descripción:** Todo sitio registrado en el inventario debe estar asociada a un Código Único y nombre de estación irrepetible bajo la nomenclatura corporativa oficial. Si el nombre digitado ya existe, se rechaza la persistencia con `MSG-SIT-ERR-007`.
 
-### `RN-SIT-007`: Cierre y Transición de Estados de Requerimiento
-* **Descripción:** Las solicitudes registradas inician en estado `PENDIENTE_COMITE` o `PENDIENTE_EVALUACION` y solo transicionan tras el veredicto colegiado correspondiente.
-* **Tipo:** Máquina de Estados / Transición.
-* **Mensaje:** `MSG-SUC-010`.
+### `RN-SIT-007`: Independencia entre Estado Administrativo y Operatividad
+* **Descripción:** La condición administrativa del sitio (`Estado Global`) es independiente de su disponibilidad técnica (`Operatividad Global`). Un sitio formalmente constituido o activo administrativamente puede encontrarse en condición inoperativa debido a mantenimiento, desmontaje en curso, siniestro o suspensión de operaciones.
 
-### `RN-SIT-008`: Notificación Asíncrona y Publicación de Eventos CloudEvents
-* **Descripción:** Toda creación o cambio de estado en solicitudes de baja de sitio debe publicar un evento de dominio CloudEvents v1.0 en el tópico Kafka de Sitios para sincronización con los sistemas periféricos.
-* **Tipo:** Integración / FastData.
-* **Mensaje:** `MSG-SUC-010`.
+### `RN-SIT-008`: Hitos Operativos de Puesta en Servicio y Tráfico
+* **Descripción:** Un sitio en etapas previas (búsqueda, saneamiento o construcción) puede existir en el inventario antes de entrar en servicio o cursar tráfico. El inventario reconoce válidamente sitios que aún no cuentan con fecha de tráfico o fecha de puesta en servicio (P.E.S.).
 
 ### `RN-SIT-009`: Validación de Existencia de Código Único en Consulta
-* **Descripción:** Si el parámetro de Código Único ingresado o recibido en la URL no existe en el inventario activo o se encuentra dado de baja definitiva sin ficha disponible, el sistema debe bloquear la carga y emitir la alerta correspondiente.
-* **Tipo:** Bloqueante de Consulta / Integridad.
-* **Mensaje:** `MSG-SIT-ERR-004`.
+* **Descripción:** Si el parámetro de ruta en la URL (ej: `/uniquecodes/{codigo_unico}`) no existe en la base de datos de Sites Inventory o no se encuentra disponible, el sistema debe impedir la carga de la ficha de detalle, retornar un mensaje de error controlado `MSG-SIT-ERR-004` ("Sitio no encontrado") y proveer navegación de retorno hacia la grilla general de Códigos Únicos.
+* **Tipo:** Validación backend / Excepción controlada de consulta.
 
----
+### `RN-SIT-010`: Navegación Reactiva y Persistencia de Contexto por Pestañas
+* **Descripción:** El cambio entre pestañas (Información Básica, Torre, Propietario / Infraestructura, Actividades) debe realizarse de forma reactiva y asíncrona sin recargar la página completa (SPA/Microfrontend). El contexto del sitio consultado (código único y atributos maestros cargados en memoria) debe persistir durante la navegación activa del usuario.
+* **Tipo:** Comportamiento funcional frontend / Persistencia de estado en sesión.
 
-## 2. Reglas del Flujo de Desmontaje (Baja sin Reubicación - NR)
+### `RN-SIT-011`: Auditoría de Acceso y Consulta de Ficha Técnica
+* **Descripción:** Todo acceso y visualización de la ficha técnica de un sitio debe quedar registrado en los logs de auditoría interna de la plataforma, capturando identificador de usuario, timestamp, dirección IP, código único consultado y secciones visitadas para fines de trazabilidad operativa y seguridad.
+* **Tipo:** Auditoría y trazabilidad / Seguridad.
 
-### `RN-SIT-010`: Bifurcación Estricta de Flujos NR vs R
-* **Descripción:** El interruptor `¿Es una reubicación?` bifurca irreversiblemente el ciclo de vida:
-  - **Switch Desactivado (NR):** Conduce al flujo de Desmontaje puro (`FLUJO-SIT-BAJA-NR`), derivando al Comité Evaluador y al Gestor de Desmontaje. No genera Requerimiento de Alta.
-  - **Switch Activado (R):** Conduce al flujo de Reubicación (`FLUJO-SIT-BAJA-R`), derivando al Gestor Reubicador y generando un Requerimiento de Alta en B&S.
-* **Tipo:** Enrutamiento / Flujo.
+### `RN-SIT-012`: Control de Acceso y Permiso de Creación de Código Único
+* **Descripción:** La acción de crear un nuevo sitio mediante el botón "NUEVO" en la barra de acciones superior de la grilla de Códigos Únicos está restringida exclusivamente a usuarios con un rol operativo/gestor que posean el permiso explícito `crear codigo unico`. Si el usuario no cuenta con dicho permiso, el botón "NUEVO" no se renderiza en la interfaz.*
+* **Tipo:** Seguridad y Autorización RBAC / Condición de visibilidad.
 
-### `RN-SIT-011`: Unanimidad Mandatoria del Comité Evaluador en Baja NR
-* **Descripción:** Para que una solicitud de baja NR avance de la etapa `Solicitud de Baja` a `Gestión de Requerimiento de Baja` (`PENDIENTE`), el 100% de las áreas designadas en el Comité Evaluador deben haber emitido veredicto `Aprobar`.
-  - Si al menos un integrante emite `Observar`: La solicitud pasa a `OBSERVADO`.
-  - Si al menos un integrante emite `Desaprobar`: La solicitud pasa a `DESAPROBADO` y el proceso termina sin desmontaje.
-* **Tipo:** Autorización Unánime / Bloqueante.
-* **Mensaje:** `MSG-SIT-014`.
+### `RN-SIT-013`: Formato Decimal de Coordenadas Geográficas
+* **Descripción:** Los campos de coordenadas geográficas `Latitud` y `Longitud` exigen formato numérico decimal con separador de punto (`.`), admitiendo valores con signo negativo (ej: `-13.123456`, `-8.12345645`). No se admiten comas (`,`) ni separadores de miles; de ingresarse un formato incorrecto, el sistema bloquea el guardado y emite el mensaje `MSG-SIT-ERR-006`.
+* **Tipo:** Validación de sintaxis y formato / Formulario y Backend.
 
-### `RN-SIT-012`: Cierre e Inactivación Automática de Sitio tras Desmontaje
-* **Descripción:** Al momento en que el Gestor de Desmontaje atiende el requerimiento registrando la `Fecha de Baja de Sitio` y validando el cierre (`FINALIZADO`), HubLean actualiza automáticamente los atributos maestros del Código Único en el inventario:
-  - `Estado Global` $\longrightarrow$ `INACTIVO`.
-  - `Operatividad Global` $\longrightarrow$ `INOPERATIVO`.
-  - `Fecha de Baja de Sitio` $\longrightarrow$ Fecha efectiva registrada.
-* **Tipo:** Transición de Estado Automática / Consistencia.
+### `RN-SIT-014`: Cascada Jerárquica Geográfica
+* **Descripción:** La selección territorial opera bajo estricta dependencia jerárquica en cascada:
+  1. `Provincia` depende del `Departamento` seleccionado (catálogo oficial de 25 departamentos y 196 provincias).
+  2. `Distrito` depende de la `Provincia` seleccionada (1,874 distritos).
+  3. `Centro Poblado` depende del `Distrito` seleccionado, consumiendo el maestro relacional oficial de alta volumetría.
+  Al cambiar un nivel superior en la jerarquía, se limpian y reinicializan automáticamente los selectores subordinados.
+* **Tipo:** Comportamiento funcional en cascada / Integridad referencial.
 
-### `RN-SIT-013`: Nomenclaturas Oficiales de Requerimientos de Baja
-* **Descripción:** El sistema debe generar identificadores correlativos automáticos según la casuística:
-  - Baja Sin Reubicación: `BAJA-NR-AAAAMM-######` (ej: `BAJA-NR-202608-000045`).
-  - Baja Con Reubicación: `BAJA-R-AAAAMM-######` (ej: `BAJA-R-202608-000012`).
-* **Tipo:** Nomenclatura / Integridad.
+### `RN-SIT-015`: Autocálculo Territorial de Ubigeo y Tipo de Zona
+* **Descripción:** Al completarse la selección del `Centro Poblado`, el sistema resuelve y autocalcula automáticamente en modo solo lectura:
+  - `Código Ubigeo`: Identificador oficial estandarizado de 10 dígitos numéricos (ej: `2403010001`).
+  - `Tipo de zona`: Clasificación territorial categórica (`URBANA` o `RURAL`) derivada de la cartografía oficial del UBIGEO.
+  El usuario no puede editar manualmente estos valores calculados.
+* **Tipo:** Autocálculo de negocio / Integridad de datos territoriales.
 
----
+### `RN-SIT-016`: Dependencia y Bloqueo de Mimetizado de Torre
+* **Descripción:** El selector secundario `Mimetizado` depende estrictamente del valor seleccionado en `Mimetizado tipo`:
+  - Si `Mimetizado tipo` = `NO REQUIERE` -> El selector `Mimetizado` se bloquea o fija automáticamente en su única opción válida: `NO APLICA`.
+  - Si `Mimetizado tipo` = `2 A 5 METROS` -> Habilita únicamente: *Antenas dentro de cercos perimétricos, integradas en fachadas, dentro de paneles de lamas, dentro de estructuras prismáticas*.
+  - Si `Mimetizado tipo` = `5 A 10 METROS` -> Habilita únicamente: *Antenas mimetizadas con radomos, tanque de agua, fachada, mástiles tubulares y antenas trisector*.
+  - Si `Mimetizado tipo` = `MAS DE 10 METROS` -> Habilita únicamente: *Mimetizaciones naturales, uso de postes y antenas trisector*.
+  - Si `Mimetizado tipo` = `PROVEEDOR DE INFRAESTRUCTURA PASIVA` -> Habilita únicamente: *Tipo iglesia, panel publicitario, tanque elevado, monopolos, tri-tower*. *(Ref. técnica: RN-SIT-TOR-001).*
+* **Tipo:** Validación condicional / Cascada de infraestructura estructural.
 
-## 3. Reglas del Flujo de Reubicación (Baja con Reubicación - R)
+### `RN-SIT-017`: Habilitación Condicional de Clasificación de Tercero
+* **Descripción:** En la pestaña Propietario, en cualquiera de los componentes evaluados (`Infraestructura`, `Piso`, `Servidumbre de Paso`, `Suministro Eléctrico`), el campo selector `Clasificación tercero` se mantiene deshabilitado e inactivo por defecto. Se activa y vuelve visible/mandatorio únicamente cuando el campo `Tipo de Adquisición` del respectivo componente es seleccionado con el valor `Tercero`. Sus opciones son: *Persona Natural, Persona Jurídica, Organismo Gubernamental, Sector Defensa, Comunidad*. Si se selecciona otro tipo de adquisición, el campo se oculta/limpia. *(Ref. técnica: RN-SIT-OWN-001).*
+* **Tipo:** Regla de activación condicional de formulario.
 
-### `RN-SIT-014`: Generación de Código Único Reubicado con Sufijo `_REEM`
-* **Descripción:** El nuevo candidato generado en B&S a partir de una Baja R mantiene el nombre de estación original agregando obligatoriamente el sufijo `_REEM` (ej: `SM00681 — REP_SAN_FERNANDO_REEM`), vinculando además en sus metadatos el `Código Único (Anterior)` para auditoría y trazabilidad histórica.
-* **Tipo:** Nomenclatura / Trazabilidad.
+### `RN-SIT-018`: Validación Integral Multi-pestaña Transversal al Guardar
+* **Descripción:** Al presionar el botón "GUARDAR", el sistema ejecuta la validación síncrona de obligatoriedad y formato de todos los campos mandatorios distribuidos a lo largo de las tres pestañas (`Resumen`, `Torre` y `Propietario`). Si existe al menos un campo obligatorio vacío o inválido en cualquier pestaña:
+  1. Se bloquea la persistencia y la llamada al servicio de creación.
+  2. Se emite el mensaje global de alerta `MSG-SIT-ERR-005`.
+  3. Se señalan visualmente con borde rojo y texto de advertencia los controles infractores dentro de cada pestaña respectiva.
+  No se permite el guardado parcial ni inconsistente. *(Ref. técnica: RN-SIT-VAL-002).*
+* **Tipo:** Validación integral de negocio / Bloqueante de persistencia.
 
-### `RN-SIT-015`: Cierre Automático de Baja R tras la Puesta en Servicio (`P.E.S.`)
-* **Descripción:** La solicitud de baja `BAJA-R-…` permanece en seguimiento hasta que el Requerimiento de Alta en B&S alcanza el estado `Finalizado Implementación`. Al registrar el Gestor TDP la Fecha `P.E.S.`, el sistema cierra de forma desatendida y automática la solicitud de Baja R a estado `FINALIZADO`.
-* **Tipo:** Sincronización Asíncrona entre Procesos.
+### `RN-SIT-020`: Comportamiento Reactivo y Derivación de Estados por Requerimiento de Alta
+* **Descripción:** En el registro y alta manual de un Código Único de Sitio, el valor seleccionado en el campo `Estado de Requerimiento de Alta` (sección Estación Móvil) determina de forma reactiva y vinculante la habilitación, obligatoriedad de campos de fecha y la situación administrativa/operativa inicial del sitio:
+  1. **Casuística 1 — Estados Preliminares de Gestión y Construcción (`Por asignar`, `Asignado`, `En proceso B&S`, `Finalizado B&S`, `En proceso de implementación`):**
+     - **Campos de fecha:** Se deshabilitan y limpian `"Última fecha de tráfico registrado"`, `"Fecha inicial de puesta en servicio"` y `"Fecha de trunco"`. El campo `"Fecha de baja de sitio"` (sección Estación General) permanece deshabilitado.
+     - **Situación del sitio:** Se inicializa invariablemente como `Estado Global = Inactivo` y `Operatividad Global = Inoperativo`.
+  2. **Casuística 2 — Conclusión de Obra / Puesta en Operación (`Finalizado implementación`):**
+     - **Campos de fecha:** Se habilita `"Última fecha de tráfico registrado"` (opcional) y se habilita `"Fecha inicial de puesta en servicio"` con carácter **estrictamente obligatorio**. Si se intenta guardar sin este campo, el sistema bloquea la persistencia con `MSG-SIT-ERR-008`. Los campos `"Fecha de trunco"` y `"Fecha de baja de sitio"` permanecen deshabilitados.
+     - **Situación del sitio:** Al seleccionar una `Fecha inicial de puesta en servicio` válida, automáticamente el sitio nace con `Estado Global = Activo` y `Operatividad Global = Operativo`.
+  3. **Casuística 3 — Arranque de Implementación (`Inicio de implementación`):**
+     - **Campos de fecha:** Se habilitan en modo opcional `"Última fecha de tráfico registrado"`, `"Fecha inicial de puesta en servicio"` y `"Fecha de baja de sitio"` (sección Estación General). El campo `"Fecha de trunco"` permanece deshabilitado.
+     - **Situación del sitio:** El sitio se inicializa como `Estado Global = Inactivo` y `Operatividad Global = Inoperativo`.
+  4. **Casuística 4 — Desistimiento o Interrupción (`Trunco en B&S`, `Trunco en Implementación`):**
+     - **Campos de fecha:** Se habilita exclusivamente `"Fecha de trunco"` (opcional/condicional). Se deshabilitan `"Última fecha de tráfico registrado"`, `"Fecha inicial de puesta en servicio"` y `"Fecha de baja de sitio"`.
+     - **Situación del sitio:** El sitio se inicializa como `Estado Global = Inactivo` y `Operatividad Global = Inoperativo`.
 
----
+  | Opción en "Estado de Requerimiento de Alta" | Última Fecha Tráfico Registrado | Fecha Inicial P.E.S. | Fecha Trunco | Fecha Baja de Sitio *(Sec. General)* | Estado Global Resultante | Operatividad Global Resultante |
+  | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+  | **`Por asignar`, `Asignado`, `En proceso B&S`, `Finalizado B&S`, `En proceso de implementación`** | ⛔ Deshabilitado | ⛔ Deshabilitado | ⛔ Deshabilitado | ⛔ Deshabilitado | `Inactivo` | `Inoperativo` |
+  | **`Finalizado implementación`** | 🔓 Habilitado *(Opcional)* | 🔓 **Habilitado (OBLIGATORIO)** | ⛔ Deshabilitado | ⛔ Deshabilitado | `Activo` *(al registrar P.E.S.)* | `Operativo` *(al registrar P.E.S.)* |
+  | **`Inicio de implementación`** | 🔓 Habilitado *(Opcional)* | 🔓 Habilitado *(Opcional)* | ⛔ Deshabilitado | 🔓 Habilitado *(Opcional)* | `Inactivo` | `Inoperativo` |
+  | **`Trunco en B&S` / `Trunco en Implementación`** | ⛔ Deshabilitado | ⛔ Deshabilitado | 🔓 Habilitado *(Opcional)* | ⛔ Deshabilitado | `Inactivo` | `Inoperativo` |
 
-## 4. Reglas del Proceso de Búsqueda y Saneamiento (B&S)
+* **Tipo:** Lógica de Transición / Reactividad de Formulario y Validación Backend.
 
-### `RN-SIT-016`: Estructura del Código de Seguimiento
+### `RN-SIT-024`: Requerimiento Condicional de Estación Móvil según Tipo de Estación
+* **Descripción:** En el formulario de creación y actualización de Códigos Únicos de Sitio, la sección/pestaña `Estación Móvil` (que comprende `Estado de Requerimiento de Alta`, `Última Fecha de Tráfico Registrado`, `Fecha Inicial de Puesta en Servicio` y `Fecha Trunco`) es requerida y de llenado obligatorio exclusivamente cuando el campo `Tipo de estación` corresponda a una estación celular móvil: **`EB`** (o **`EBC`** - Estación Base Celular) o **`HBTS`** (Hotzone / Micro BTS). Para cualquier otra tipología de estación (`CATV`, `CAV`, `ERMO`, `URA`, `LOCAL`, `PASIVO`, `RFO`), la sección `Estación Móvil` no aplica:
+  1. **Comportamiento en Frontend:**
+     - Si `Tipo de estación` es `EB`/`EBC` o `HBTS`: La pestaña o sección `Estación Móvil` se visualiza habilitada, activa y con carácter obligatorio para su completitud. El selector `Estado de Requerimiento de Alta` es mandatorio y dispara las derivaciones de fechas y estados de `RN-SIT-020`.
+     - Si `Tipo de estación` es otro valor: La sección `Estación Móvil` no aplica. Los controles asociados se deshabilitan, limpian y bloquean (o se ocultan), quedando exentos de validación de obligatoriedad al presionar "GUARDAR".
+  2. **Comportamiento en Backend:**
+     - Si el payload contiene un `Tipo de estación` celular (`EBC` o `HBTS`) y el bloque `estacionMovil` o el campo `estadoRequerimientoAlta` es nulo o vacío, se rechaza la solicitud emitiendo el mensaje `MSG-SIT-ERR-005`.
+     - Si el sitio no es de tipo celular, el backend persiste los atributos móviles como valores nulos (`null`), garantizando la integridad de registros fijos o pasivos sin requerir datos celulares.
+* **Tipo:** Validación condicional de formulario y backend / Reactividad de interfaz.
+
+### `RN-SIT-025`: Comportamiento Reactivo y Habilitación de Clasificación y Tipo de Torre según Ubicación (Indoor / Outdoor)
+* **Descripción:** En la pestaña `Torre` del formulario de Códigos Únicos, el campo `Ubicación de torre` determina de forma reactiva la habilitación y obligatoriedad de los atributos estructurales `Clasificación de torre` y `Tipo de torre`:
+  1. **Selección `INDOOR`:**
+     - Al seleccionar `INDOOR`, los campos `Clasificación de torre` y `Tipo de torre` dejan de ser requeridos; el sistema los deshabilita inmediatamente y limpia/resetea cualquier valor previamente seleccionado.
+     - Como consecuencia de la inhabilitación de la clasificación, el campo `Altura de edificio (m)` también queda deshabilitado y limpio (según `RN-SIT-026`).
+  2. **Selección `OUTDOOR`:**
+     - Al seleccionar `OUTDOOR`, se habilitan nuevamente para su selección tanto `Clasificación de torre` como `Tipo de torre`, adquiriendo carácter mandatorio/obligatorio para completar el registro.
+* **Tipo:** Comportamiento reactivo de interfaz / Validación condicional frontend y backend.
+
+### `RN-SIT-026`: Habilitación Condicional, Obligatoriedad y Formato de Altura de Edificio y Altura de Torre
+* **Descripción:** En la pestaña `Torre` del formulario de Códigos Únicos, la captura y obligatoriedad de las alturas estructurales se rigen por las siguientes reglas:
+  1. **Condicionalidad de `Altura de edificio (m)` según Clasificación:**
+     - Si `Clasificación de torre = GREENFIELD`: La altura de edificación no aplica ni es requerida; el sistema deshabilita el campo y limpia/vacía automáticamente su contenido.
+     - Si `Clasificación de torre` es **`ROOFTOP`** o **`MOVIL`**: El campo `Altura de edificio (m)` se habilita para edición y pasa a ser **estrictamente obligatorio**. Si el usuario intenta guardar el formulario sin este valor, se bloquea la persistencia con `MSG-SIT-ERR-005`.
+     - Si `Ubicación de torre = INDOOR`: Al estar deshabilitada la clasificación (por `RN-SIT-025`), `Altura de edificio (m)` permanece deshabilitada y no requerida.
+  2. **Formato Numérico Decimal de Alturas:**
+     - Los campos `Altura de torre (m)` y `Altura de edificio (m)` son de tipo numérico expresados en metros, con formato de input decimal (utilizando punto `.` como separador decimal, ej: `30.00`, `12.50`).
+     - No se permiten caracteres alfabéticos, símbolos especiales ni comas (`,`); cualquier formato inválido es bloqueado en interfaz y validado en backend.
+* **Tipo:** Reactividad de formulario / Validación de obligatoriedad y formato decimal.
+
+
+## Reglas del Proceso de Búsqueda y Saneamiento (B&S)
+
+### `RN-SIT-019`: Estructura del Código de Seguimiento
 * **Descripción:** Todo candidato asignado a un Torrero genera un Código de Seguimiento con la siguiente taxonomía:
   $$\text{[Prefijo]}-\text{[TipoAdquisición]}-\text{[Año\&Mes]}-\text{[ID]}-\text{[Candidato]}$$
   - **Prefijos:** `CSA` para Plan Móvil (Obras / Regulatorio); `CSR` para Plan de Reubicaciones.
@@ -110,55 +168,446 @@
   - **Candidato:** Dígito numérico correlativo (`1`, `2`, `3`...).
 * **Tipo:** Nomenclatura / Jerarquía de Candidatos.
 
-### `RN-SIT-017`: Parámetros de Altura según Clasificación de Torre
-* **Descripción:** En la etapa de Gestión de Búsqueda:
-  - Si `Clasificación de Torre = Greenfield` (Terreno natural): Es obligatorio registrar `Altura de Torre`, y el sistema fija y bloquea `Altura de Edificio = 0`.
-  - Si `Clasificación de Torre = Rooftop` (Azotea / Edificación): Es obligatorio registrar tanto `Altura de Torre` como `Altura de Edificio` ($> 0$).
-* **Tipo:** Validación Física / Consistencia Técnica.
+### `RN-SIT-021`: Independencia Dual de Energía AC/DC en Implementación
+* **Descripción:** En el flujo de B&S, los hitos de suministro eléctrico en Corriente Alterna (AC) y Corriente Continua (DC) se gestionan y evalúan de forma paralela e independiente. No obstante, ambas aprobaciones son obligatorias y concurrentes para habilitar la emisión de la Carta de Inicio y el encendido de equipos.
+* **Tipo:** Control de proceso y compuerta lógica B&S.
 
-### `RN-SIT-018`: Asignación Automática de Plazos Contractuales
-* **Descripción:** En Gestión Administrativa, el plazo contractual se calcula automáticamente a partir del Tipo de Adquisición:
-  - `TOR-COLO` (Coubicación) $\longrightarrow$ Plazo predeterminado de **5 años**.
-  - `TOR-NUEVO` (BTS) $\longrightarrow$ Plazo predeterminado de **10 años**.
-* **Tipo:** Regla Contractual / Negocio.
+### `RN-SIT-022`: Habilitación y Liquidación de Renta por Hito Operativo
+* **Descripción:** El área de Contratos y Gestión Predial no puede autorizar, liquidar ni ejecutar desembolsos de renta predial hasta que el candidato alcance el estado formal `Finalizado Implementación` con Acta de Aceptación y P.E.S. registrada.
+* **Tipo:** Regla de negocio administrativa / Bloqueante financiero.
 
-### `RN-SIT-019`: Restricción de Renta en Vía Pública
-* **Descripción:** Si en Gestión Administrativa se marca la casilla `Instalación en Vía Pública`, el sistema bloquea y fuerza:
-  - `Indicativo de Renta de Piso` $\longrightarrow$ `Sin renta`.
-  - `Tipo de Adquisición de Piso` $\longrightarrow$ `Tercero`.
-* **Tipo:** Validación Contractual.
+### `RN-SIT-023`: Manejo de Rechazos y Estados de Truncado
+* **Descripción:** La desaprobación o inviabilidad del candidato deriva automáticamente en estados de interrupción definitiva:
+  - `Trunco en B&S`: Aplica si la inviabilidad técnica, predial o municipal ocurre durante las Fases 1 a 6 (Búsqueda hasta Entrega de Obra / LPE).
+  - `Trunco Implementación`: Aplica si el rechazo técnico ocurre durante las Fases 7 u 8 (Energía, Acta de Aceptación o Carta de Inicio).
+* **Tipo:** Transición de estado automática por excepción.
 
-### `RN-SIT-020`: Condicional de Instalación de Equipos por Torrero
-* **Descripción:** 
-  - Si `Instalación Equipos por Torrero = SÍ`: En Gestión de Implementación es obligatorio ingresar la `Fecha de Inicio de Instalación` y el `Gestor de Implementación`.
-  - Si `Instalación Equipos por Torrero = NO`: Es obligatorio vincular el código de `Item Plan` de Fija/Despliegue y el `Gestor de Implementación`.
-* **Tipo:** Integración Cross-Domain (`Sites` $\leftrightarrow$ `Fija/Despliegue`).
 
-### `RN-SIT-021`: Validación Obligatoria e Independiente de Energía AC y DC
-* **Descripción:** Los reportes técnicos de Energía AC y Energía DC se evalúan de forma independiente por el área de Energía. No se permite cargar el Acta de Aceptación ni la Carta de Inicio en Gestión de Implementación hasta que **ambos suministros (AC y DC)** cuenten con el estado aprobado (`Validado`).
-* **Tipo:** Compuerta de Calidad / Bloqueante.
+## Reglas de Edición y Actualización de Código Único
 
-### `RN-SIT-022`: Bloqueo de Gestión de Rentas Contractuales
-* **Descripción:** El área de Contratos / Legal tiene estrictamente bloqueada la liquidación o gestión de pagos de renta a propietarios y torreros para sitios que no hayan alcanzado formalmente el estado `Finalizado Implementación`.
-* **Tipo:** Control Financiero / Auditoría.
+### `RN-SIT-027`: Permisos de Edición Granular (RN-SIT-EDIT-001)
+* **Descripción:** La edición y actualización de la ficha técnica de un sitio existente en el inventario se rige por una matriz de cinco permisos RBAC granulares e independientes:
+  1. `Editar código único`: Permiso base requerido para visualizar la acción "Editar Código" en el menú contextual de la fila en la grilla y para modificar los campos generales del sitio (situación del sitio, fecha de tráfico, medio de transmisión, contratos, tipo de estación, etc.).
+  2. `Edit fecha baja sitio`: Permiso específico requerido para habilitar la edición del campo **Fecha de baja de sitio**. Si el usuario carece de este permiso explícito, el campo permanece en modo **Solo Lectura** (deshabilitado), impidiendo registrar o alterar la fecha de cese operativo aun contando con los permisos base.
+  3. `Editar leyenda de ubicación`: Requerido para habilitar la edición de los controles agrupados en la pestaña **Ubicación** (Departamento, Provincia, Distrito, Centro Poblado, Coordenadas de Latitud/Longitud, etc.). Si el usuario carece de este permiso, la pestaña completa se despliega en modo **Solo Lectura** (campos bloqueados/deshabilitados).
+  4. `Editar leyenda de torre`: Requerido para habilitar la edición de los controles agrupados en la pestaña **Torre** (Ubicación de torre, clasificación, tipo de estructura, altura de torre, altura de edificio, mimetizado, fabricante, etc.). Si el usuario carece de este permiso, la pestaña completa se despliega en modo **Solo Lectura** (campos bloqueados/deshabilitados).
+  5. `Editar nombre de estación`: Permiso de seguridad sensible requerido específicamente para desbloquear la edición del campo **Nombre de Estación**. Si el usuario no tiene asignado este permiso explícito, el campo permanece en modo **Solo Lectura**, aun cuando cuente con los permisos de edición base y de pestañas.
+* **Tipo:** Seguridad y Autorización RBAC / Control de acceso granular a nivel de campo y pestaña.
 
-### `RN-SIT-023`: Taxonomía y Derivación a Estados de Truncado
-* **Descripción:** Cuando un gestor o validador dictamina la inviabilidad de un candidato, el estado se clasifica automáticamente según la fase activa:
-  - Rechazo en Fases 1 a 6 (Búsqueda, Proyecto, Administrativa, Entrega de Obra) $\longrightarrow$ `Trunco en B&S`.
-  - Rechazo en Fases 7 u 8 (Energía AC/DC, Acta de Aceptación, Carta de Inicio) $\longrightarrow$ `Trunco Implementación`.
-* **Tipo:** Transición de Excepción / Ciclo de Vida.
+### `RN-SIT-028`: Baja de Sitio y Cierre Operativo Reactivo (RN-SIT-EDIT-002)
+* **Descripción:** La presencia de un valor en el campo `Fecha de baja de sitio` ejerce precedencia de negocio absoluta sobre la situación operativa y administrativa de la estación:
+  1. **Ingreso o selección de Fecha de Baja:**
+     - Al ingresar o seleccionar por primera vez una fecha válida en `Fecha de baja de sitio` (ej: `10-09-2026`), el sistema transiciona y fuerza reactivamente en pantalla:
+       - `Estado Global` $\rightarrow$ Cambia automáticamente a **`Inactivo`**.
+       - `Operatividad Global` $\rightarrow$ Cambia automáticamente a **`Inoperativo`**.
+     - Ambos selectores (`Estado Global` y `Operatividad Global`) **se deshabilitan y bloquean de inmediato**, impidiendo cualquier modificación manual por parte del usuario, garantizando la regla de negocio de que ningún sitio con fecha de baja puede permanecer activo u operativo.
+  2. **Eliminación o limpieza de Fecha de Baja:**
+     - Si el usuario borra o limpia el valor del campo `Fecha de baja de sitio`, el sistema **desbloquea y rehabilita inmediatamente** los selectores de `Estado Global` y `Operatividad Global`.
+     - El usuario recupera el control interactivo para seleccionar manualmente los estados correspondientes según el criterio técnico-operativo aplicable.
+* **Tipo:** Comportamiento reactivo de interfaz / Transición automática de estados y bloqueo condicional.
 
----
+### `RN-SIT-029`: Cálculo de Vigencia de Tráfico Móvil y Badge Dinámico (RN-SIT-EDIT-003)
+* **Descripción:** La vigencia de tráfico de una estación móvil se calcula dinámicamente en tiempo real en base al campo `Fecha última de tráfico registrado` en relación con la fecha del sistema (`current_date`):
+  1. **Cálculo de ventana móvil:** Se evalúa la diferencia temporal $\Delta = \text{current\_date} - \text{fecha\_trafico}$.
+  2. **Sitio con tráfico activo ($\Delta \le 90 \text{ días}$ / 3 meses):** Si la fecha registrada se encuentra dentro de los últimos 3 meses (90 días calendario) respecto a la fecha actual, el componente visual **Badge de Tráfico Móvil** se asocia al estado activo en semáforo verde ("Con tráfico").
+  3. **Sitio sin tráfico / inactivo ($\Delta > 90 \text{ días}$ o campo vacío):** Si la fecha de tráfico supera los 3 meses de antigüedad o el campo no registra fecha, el indicador visual conmuta a estado inactivo en color gris o alerta roja ("Sin tráfico").
+  4. **Consolidación visual al guardar:** La evaluación dinámica se computa a partir de la fecha ingresada, requiriéndose el guardado exitoso del formulario para consolidar y visualizar la actualización efectiva de estado y color del badge tanto en la ficha como en la grilla principal.
+* **Tipo:** Regla de cálculo dinámico / Indicador visual reactivo.
 
-## 5. Reglas de Consulta y Ficha Técnica de Sitios
+### `RN-SIT-030`: Modal Informativo de Guardado Satisfactorio (RN-SIT-EDIT-004)
+* **Descripción:** Ninguna operación de edición o actualización de atributos de un sitio debe culminar sin la presentación explícita de un modal informativo de confirmación de guardado exitoso:
+  1. Al presionar el botón primario "GUARDAR" y superarse exitosamente todas las validaciones de obligatoriedad y formato (`RN-SIT-018`), el sistema interrumpe el flujo y despliega una ventana modal emergente con el mensaje oficial `MSG-SIT-SUC-002` (*"Los datos han sido guardados satisfactoriamente."*).
+  2. El modal requiere que el usuario presione el botón de aceptación (ej. "Aceptar" o "Entendido") para confirmar la lectura de la notificación.
+  3. Tras la confirmación del usuario, el modal se cierra, se persisten los cambios de forma definitiva, se actualiza el estado de la entidad y la grilla principal de Códigos Únicos se recarga automáticamente reflejando los nuevos badges de estado, operatividad y tráfico.
+* **Tipo:** Interacción de usuario / Diálogo modal de confirmación obligatoria.
 
-### `RN-SIT-024`: Navegación Reactiva y Persistencia de Contexto por Pestañas
-* **Descripción:** La alternancia entre las pestañas de la ficha técnica de un sitio (Información Básica, Torre, Propietario, Actividades) debe realizarse sin recargar la página completa (SPA/Microfrontend), manteniendo en memoria el contexto del sitio consultado y preservando el estado de navegación.
-* **Tipo:** Comportamiento UI / Estado Reactivo.
-* **Mensaje:** `MSG-SIT-INF-004`.
+### `RN-SIT-031`: Auditoría Transaccional Obligatoria de Edición (RN-SIT-EDIT-005)
+* **Descripción:** Toda modificación de atributos efectuada sobre un Código Único debe quedar registrada de forma inmutable, atómica y transaccional en la bitácora de auditoría del sistema:
+  1. **Estructura del registro de auditoría:** Por cada atributo modificado, la bitácora debe almacenar:
+     - `codigo_unico`: Identificador del sitio (ej: `PI00901`).
+     - `usuario_id` y `usuario_nombre`: Identificador y nombre del usuario autenticado que ejecutó la acción.
+     - `timestamp`: Marca temporal exacta (fecha y hora en UTC/zona horaria local) de la persistencia.
+     - `valores_anteriores`: Valor previo de cada campo alterado (ej: `Estado del sitio: Activo`, `Operatividad: Activo`).
+     - `valores_nuevos`: Valor resultante persistido (ej: `Fecha baja: 10-09-2026`, `Estado: Inactivo`, `Operatividad: Inactivo`).
+  2. **Atomicidad transaccional:** El guardado de la entidad del sitio y la inserción del log de auditoría deben ejecutarse dentro de la misma transacción de base de datos. Si el registro de auditoría falla, se realiza un rollback estricto de toda la operación, emitiendo el mensaje `MSG-SIT-ERR-013`.
+  3. **Visualización en pantalla:** Los registros deben ser consultables desde la pantalla de detalle de log (`/uniquecodes/logdetails/{codigo}`) en orden cronológico descendente, mostrando la comparación lado a lado de valores antiguos versus valores nuevos.
+* **Tipo:** Auditoría, integridad y seguridad transaccional / Requisito no funcional de trazabilidad.
 
-### `RN-SIT-025`: Auditoría de Acceso y Consulta de Ficha Técnica
-* **Descripción:** Todo acceso y visualización de la ficha técnica detallada de un sitio debe registrarse en los logs de auditoría interna de la plataforma (usuario, timestamp UTC, IP origen, código único consultado y pestañas visualizadas), asegurando trazabilidad y cumplimiento de seguridad.
-* **Tipo:** Auditoría / Trazabilidad de Seguridad.
-* **Mensaje:** `MSG-SIT-INF-001`.
+
+## Reglas de Importación Masiva de Códigos Únicos
+
+### `RN-SIT-032`: Validación de Existencia de Código Único y Entidades Gestionadas
+* **Descripción:** Todo registro procesado a través del motor de importación masiva debe contener un `Código Único` que exista previamente en la base de datos de Sites Inventory. Asimismo, el sitio debe pertenecer al ámbito de estaciones gestionadas por el módulo de Códigos Únicos:
+  1. Si el `Código Único` no existe en la base de datos de inventario, la fila es marcada con estado `ERROR` en la grilla de validación del Paso 2, registrando la observación descriptiva mediante el mensaje `MSG-SIT-ERR-014` (*"No se pudo procesar ya que no existe o pertenece a BYS"*).
+  2. Si el `Código Único` corresponde a un sitio o candidato perteneciente exclusivamente al flujo de Búsqueda y Saneamiento (`B&S` / `BYS`) que aún no ha sido formalizado en el inventario activo de Códigos Únicos, la fila es rechazada con el mismo mensaje `MSG-SIT-ERR-014`.
+  3. No se permite la creación o inserción de nuevos códigos únicos a través del importador masivo; su alcance se limita estrictamente a la actualización de atributos de sitios preexistentes.
+* **Tipo:** Integridad referencial backend / Validación bloqueante por registro.
+
+### `RN-SIT-033`: Validación Estricta contra Catálogos Maestros Oficiales
+* **Descripción:** Los valores textuales y categóricos ingresados en las columnas del archivo cargado deben coincidir de forma unívoca y exacta con los valores parametrizados en los catálogos maestros oficiales del sistema (disponibles en la descarga de catálogos del Paso 1):
+  1. La validación normaliza espacios en blanco pero exige concordancia exacta con la denominación oficial del catálogo (ej: `OUTDOOR`, `INDOOR`, `GREENFIELD`, `ROOFTOP`, `Autosoportada`, `Monopolo`, etc.).
+  2. No se admiten abreviaciones no homologadas, términos coloquiales ni errores tipográficos (ej: si se ingresa `INDOR` en lugar de `INDOOR`, la fila es rechazada con estado `ERROR`).
+  3. Al detectarse una discrepancia, la grilla del Paso 2 muestra la observación en formato: `"{Nombre Columna} - El valor no coincide con nuestro catalogo, por favor verifique: {valor_ingresado}"` (`MSG-SIT-ERR-015`).
+* **Tipo:** Validación de integridad semántica y conformidad contra catálogo maestro.
+
+### `RN-SIT-034`: Obligatoriedad de Identificadores y Atributos Mandatorios por Entidad
+* **Descripción:** En la estructura de datos procesada para las 24 casuísticas de importación masiva, aplican las siguientes reglas transversales de obligatoriedad:
+  1. **Ineludibilidad del Identificador de Sitio:** La columna `Codigo Único` es transversalmente obligatoria e ineludible en todas las plantillas; no puede estar vacía, nula ni deseleccionada en el mapeo de columnas.
+  2. **Regla de Inspección Técnica Condicional:** Siempre que el formato o plantilla de una entidad contenga las columnas `Tipo inspección` y `Fecha inspección`, ambos atributos son **estrictamente obligatorios** junto con el `Codigo Único`. Si alguno de los dos campos viene vacío, la fila es rechazada en el Paso 2 con `MSG-SIT-ERR-016`.
+  3. **Edición Parcial con Campos Opcionales:** Si la plantilla de la entidad no contiene columnas de inspección técnica, el `Codigo Único` es el **único valor obligatorio**; los demás atributos de la entidad son opcionales para permitir la actualización parcial y puntual de datos maestros (por ejemplo, en *Leyenda de ubicación*, es válido modificar exclusivamente el distrito informando únicamente `Codigo Único`, `Distrito`, `Tipo inspección` y `Fecha inspección`, sin requerir llenar departamento, provincia o msnm).
+  4. **Excepción de Formatos Compactos (2 Columnas):** En aquellas plantillas o entidades pequeñas conformadas por únicamente dos columnas (`Codigo Único` + atributo destino, ej: *Nombre de estación*, *Fecha de baja de sitio*, *Última fecha de tráfico*), la segunda columna debe llenarse por completo de manera obligatoria.
+  5. **Notificación de Error:** Si una fila presenta una celda vacía o con solo espacios en blanco en una columna mandatoria activa en el mapeo, el registro se clasifica como `ERROR` en el Paso 2 con la observación: `"{Nombre Columna} - Este campo es obligatorio"` (`MSG-SIT-ERR-016`).
+* **Tipo:** Validación de obligatoriedad estructural por celda y columna.
+
+### `RN-SIT-035`: Procesamiento Parcial Seguro y Tolerancia a Fallos en Lote
+* **Descripción:** La ejecución de la importación y actualización masiva en el Paso 3 opera bajo un principio de tolerancia a fallos y procesamiento parcial seguro:
+  1. Al presionar "CONFIRMAR Y COMENZAR IMPORTACIÓN", el sistema procesa y persiste exclusivamente aquellos registros cuyo estado de validación previo en el Paso 2 haya sido `OK`.
+  2. Los registros que mantengan el estado `ERROR` son omitidos y excluidos automáticamente del lote de actualización, impidiendo que una falla puntual aborte el procesamiento del resto de registros válidos.
+  3. La base de datos aplica persistencia aislada a nivel de transacción por bloque o por registro válido, garantizando que los registros correctos queden actualizados con estado final `ACTUALIZADO CORRECTAMENTE` y emitiendo el mensaje `MSG-SIT-SUC-003`.
+* **Tipo:** Comportamiento transaccional / Tolerancia a fallos y resiliencia en operaciones masivas.
+
+### `RN-SIT-036`: Auditoría Integral y Trazabilidad Histórica de Importación Masiva
+* **Descripción:** Cada modificación de atributos persistida mediante el motor de importación masiva debe generar un registro de auditoría en la bitácora histórica del sitio:
+  1. El origen o canal de modificación debe etiquetarse explícitamente como `"IMPORTACIÓN MASIVA"` en la descripción de la acción del log.
+  2. Si la generación del log de auditoría falla durante la persistencia de un registro, dicho registro ejecuta rollback transaccional inmediato (`MSG-SIT-ERR-013`), preservando la integridad y la no repudición de los datos del inventario.
+* **Tipo:** Auditoría y trazabilidad regulatoria / Seguridad de la información.
+
+### `RN-SIT-037`: Consistencia y Coherencia de Estado y Operatividad en Lote
+* **Descripción:** Regula la consistencia semántica entre el estado administrativo del sitio (`Estado Global`), su disponibilidad operativa (`Operatividad Global`) y los atributos de ciclo de vida (Fecha de baja, tipo y fecha de inspección) durante la actualización masiva bajo la casuística "Estado y operatividad global":
+  1. **Exclusión de Búsqueda y Saneamiento:** Si el Código Único no existe en el inventario o corresponde a un sitio originado en el flujo de Búsqueda y Saneamiento (BYS) aún no formalizado en Códigos Únicos, la fila es rechazada con el mensaje `MSG-SIT-ERR-014`.
+  2. **Condiciones para Estado Inactivo (`Estado Global = Inactivo` / `0`):**
+     - La `Fecha de baja de sitio` es estrictamente obligatoria en el archivo. Si viene vacía o nula, se rechaza el registro con `MSG-SIT-ERR-020` (*"Estado global del sitio: revise la fecha de baja de sitio en el template"*).
+     - En estaciones de Capa Móvil (sitios con estaciones EBC o HBTS), el sitio debe encontrarse en estado de requerimiento de alta 'trunco-implementacion' o 'finalizado-implementacion'. De no cumplirlo, se rechaza la fila con `MSG-SIT-ERR-019` (*"Estado global del sitio: revise el estado de requerimiento de alta(capa movil) la fecha de baja de sitio o reubicación"*).
+     - La `Operatividad Global` se fuerza automáticamente a 'Inoperativo' (`0`).
+  3. **Condiciones para Estado Activo (`Estado Global = Activo` / `1`):**
+     - La `Fecha de baja de sitio` debe encontrarse estrictamente vacía en la plantilla. Si contiene una fecha en el archivo, se rechaza con `MSG-SIT-ERR-020` (*"Estado global del sitio: revise la fecha de baja de sitio en el template"*).
+     - El sitio en el inventario no debe registrar previamente una fecha de baja persistida. Si el sistema detecta que el sitio ya posee fecha de baja, se rechaza con `MSG-SIT-ERR-021` (*"Estado global del sitio: revise la fecha de baja de sitio en el sistema"*).
+     - En estaciones de Capa Móvil, el sitio requiere mantener estado de requerimiento de alta 'trunco-implementacion' o 'finalizado-implementacion' y no haber sido reubicado.
+  4. **Incompatibilidad Operativa Estricta:** Un sitio no puede encontrarse administrativamente `Inactivo` y operativamente `Operativo` en simultáneo. Si la fila especifica `Operatividad Global = Operativo` (`1`) y `Estado Global = Inactivo` (`0`), el registro es rechazado emitiendo el mensaje `MSG-SIT-ERR-022` (*"Operatividad global del sitio: revise el estado y la operatividad del sitio"*). Toda condición de operatividad activa exige un estado administrativo activo.
+  5. **Validación de Fechas y Catálogos de Inspección:** El `Tipo de inspección` debe corresponder a un valor válido del catálogo oficial (`RN-SIT-033`). La `Fecha de inspección` debe registrarse en formato de fecha válido y encontrarse comprendida entre el año 1990 (`1990-01-01`) y la fecha actual de operación (no se permiten fechas de inspección futuras).
+* **Tipo:** Integridad semántica, validación de ciclo de vida e incompatibilidad de estados / Backend.
+
+### `RN-SIT-038`: Reversión Condicional de Baja y Jerarquía de Códigos Similares
+* **Descripción:** Gobierna la anulación y reversión de fechas de baja registradas en el inventario bajo la casuística masiva "Fecha de baja de sitio" cuando en el archivo se especifica el valor textual `'NULL'`:
+  1. **Restricción por Reubicación Previa:** Si el Código Único registra antecedentes de reubicación formal (asociación a un código único anterior), el sistema prohíbe la anulación de la baja, emitiendo el mensaje `MSG-SIT-ERR-024` (*"Revise si el codigo único ha sido reubicado"*).
+  2. **Jerarquía Taxonómica de Códigos Similares:** En aquellos sitios que compartan infraestructura física y mantengan relación de agrupación o códigos similares bajo una misma familia taxonómica, la facultad de revertir o anular la fecha de baja queda restringida de manera exclusiva al **Código Único Principal**:
+     - Si el Código Único procesado forma parte de una agrupación de códigos similares pero no posee el atributo de nodo principal, el sistema rechaza la reversión con el mensaje `MSG-SIT-ERR-023` (*"El codigo unico tiene codigos unicos similares pero este codigo no es el codigo unico principal"*).
+  3. **Efecto de la Reversión Aprobada:** Si el registro satisface ambas condiciones de negocio, el sistema limpia la fecha de baja del sitio en el inventario, habilitando la reactivación administrativa según los procedimientos estándar.
+* **Tipo:** Integridad referencial taxonómica y control de ciclo de vida / Backend.
+
+### `RN-SIT-039`: Cascada Automática de Inactivación por Baja de Sitio
+* **Descripción:** Establece la propagación atómica de estados durante la asignación masiva de una fecha de cese de operaciones bajo la casuística "Fecha de baja de sitio" con fecha válida:
+  1. **Condición de Capa Móvil:** Para sitios móviles (estaciones EBC o HBTS), la asignación de baja exige que el estado de requerimiento de alta se encuentre formalizado en 'trunco-implementacion' o 'finalizado-implementacion'.
+  2. **Cascada Automática de Estados:** Al registrarse de forma exitosa una `Fecha de baja de sitio`, el sistema ejecuta una transición forzada y sincronizada en el inventario:
+     - El `Estado Global` del sitio conmuta automáticamente a **`Inactivo`** (`0`).
+     - La `Operatividad Global` del sitio conmuta automáticamente a **`Inoperativo`** (`0`).
+  3. **Inmutabilidad de la Transición:** No se permite disociar la asignación de una fecha de baja de la inoperatividad y cese administrativo del sitio; la propagación es obligatoria y se persiste en la misma unidad transaccional junto a la bitácora de auditoría (`RN-SIT-036`).
+* **Tipo:** Transición automática de estados y cascada operativa de ciclo de vida.
+
+### `RN-SIT-040`: Desduplicación Inteligente y Priorización Temporal de Tráfico
+* **Descripción:** Determina el tratamiento determinístico de filas repetidas y actualización de tráfico bajo la casuística masiva "Última fecha de tráfico" (`last-trafic-date`):
+  1. **Desduplicación Heurística por Marca Temporal:** Si el archivo cargado contiene múltiples filas con el mismo `Código Único` pero con diferentes fechas de tráfico, el algoritmo no interrumpe el procesamiento ni marca error de duplicidad; en su lugar, agrupa los registros por Código Único y selecciona automáticamente la fecha más reciente (`max(fecha)`), descartando los registros anteriores o desactualizados del mismo lote.
+  2. **Limpieza o Reseteo de Tráfico:** El sistema reconoce el valor textual `'NULL'` en la columna de fecha como instrucción explícita de limpieza, permitiendo blanquear el atributo de última fecha de tráfico en el inventario.
+  3. **Segmentación Transaccional Resiliente:** La verificación de existencia en inventario (`RN-SIT-032`) y la persistencia de las fechas calculadas se ejecutan en bloques transaccionales segmentados (chunks de 500 registros) para optimizar el rendimiento y garantizar la consistencia en lotes de alta volumetría.
+* **Tipo:** Algoritmo de desduplicación temporal y optimización de procesamiento en lote.
+
+### `RN-SIT-041`: Restricción Anti-Colisión en Reubicaciones y Códigos Anteriores
+* **Descripción:** Asegura la consistencia topológica y la integridad genealógica del inventario en la vinculación masiva de antecedentes de infraestructura bajo la casuística "Código anterior y reubicado":
+  1. **Exclusión de Búsqueda y Saneamiento (BYS):** Los sitios originados a través del flujo de Búsqueda y Saneamiento que mantengan código de seguimiento BYS no formalizado en el inventario activo de Códigos Únicos quedan estrictamente excluidos de este proceso, emitiendo el mensaje `MSG-SIT-ERR-014` (*"No se pudo procesar ya que no existe o pertenece a BYS"*).
+  2. **Reglas para Código Anterior:**
+     - Debe existir previamente en el catálogo de códigos únicos activos del sistema.
+     - **Unicidad de Vinculación en Inventario:** No puede encontrarse previamente asociado como código anterior de ningún otro sitio registrado en el sistema. De detectarse colisión, la fila se rechaza con `MSG-SIT-ERR-025` (*"Codigo unico anterior ya esta asociado a un codigo unico en el sistema "*).
+     - **Unicidad en Archivo:** No puede figurar repetido en la columna de código anterior dentro del mismo archivo procesado (`count > 1`). Si se repite, se rechaza con `MSG-SIT-ERR-026` (*"Codigo unico anterior repetido en la columna"*).
+     - **Prohibición de Autorreferencia:** El código anterior no puede ser idéntico al Código Único de la fila en evaluación. Si coinciden, se rechaza con `MSG-SIT-ERR-027` (*"Codigo unico es el mismo que el codigo unico anterior, porfavor corrija"*).
+  3. **Reglas para Código Reubicado:**
+     - Debe existir previamente en el catálogo oficial de códigos únicos.
+     - **Unicidad de Vinculación en Inventario:** No puede encontrarse previamente asociado como código reubicado a otro registro en el sistema. Si existe colisión, se rechaza con `MSG-SIT-ERR-028` (*"Codigo unico reubicado ya esta asociado a un codigo unico anterior en el sistema "*).
+     - **Unicidad en Archivo:** No puede figurar repetido en la columna de código reubicado dentro del archivo cargado (`count > 1`). Si se repite, se rechaza con `MSG-SIT-ERR-029` (*"Codigo unico reubicado repetido en la columna"*).
+     - **Prohibición de Autorreferencia:** El código reubicado no puede ser idéntico al Código Único de la fila en evaluación. Si coinciden, se rechaza con `MSG-SIT-ERR-030` (*"Codigo unico es el mismo que el codigo unico reubicado, porfavor corrija"*).
+* **Tipo:** Integridad referencial topológica, validación anti-colisión y anti-autorreferencia / Backend.
+
+### `RN-SIT-042`: Identificación Dual y Planificación Temporal de Master Plan
+* **Descripción:** Regula la asignación masiva de fechas de planificación estratégica bajo la casuística "Fecha de master plan":
+  1. **Resolución de Identidad Dual:** El motor de importación admite la localización del registro objetivo mediante dos mecanismos de identificación alternativos:
+     - Por `Código Único` estándar de inventario.
+     - Por `Código de Seguimiento BYS`, correspondiente al expediente del módulo de Búsqueda y Saneamiento.
+     - Si la búsqueda se realiza mediante código de seguimiento y dicho identificador no existe en el sistema, la fila se rechaza con el mensaje descriptivo `MSG-SIT-ERR-031` (*"Codigo seguimiento - No procesado ya que no existe el codigo de seguimiento"*).
+  2. **Horizonte Temporal Prospectivo:** A diferencia de las fechas de inspección o puesta en servicio que exigen registro de eventos pasados o contemporáneos, la `Fecha de Master Plan` corresponde a un hito de planificación y proyección de despliegue. Por tanto, se admiten fechas a partir del `01/01/1990` sin límite temporal superior, facultando la carga de fechas futuras de despliegue y encendido.
+  3. **Blanqueo de Planificación:** Se reconoce el valor textual `'null'` en la columna de fecha para blanquear o restablecer el valor del Master Plan en la ficha del sitio.
+* **Tipo:** Resolución polimórfica de entidades y validación temporal de planificación / Backend.
+
+### `RN-SIT-043`: Validación Numérica Decimal de Coordenadas WGS84
+* **Descripción:** Los valores suministrados para los atributos de geolocalización `latitud` y `longitud` deben corresponder estrictamente al estándar WGS84 en formato numérico decimal:
+  1. **Patrón Regex Obligatorio:** Tanto la latitud como la longitud deben cumplir con la expresión regular `/^-?\d+\.\d+$/` (ejemplo: `-14.958982`, `-75.123456`).
+  2. **Formatos Prohibidos:** Se prohíben de forma estricta formatos basados en grados, minutos y segundos (GMS, ej: `12°04'30"S`), separadores decimales basados en coma (`,`) o valores alfanuméricos.
+  3. **Control de Errores Específicos:**
+     - Si el valor de latitud no es numérico o no cumple la sintaxis decimal, la fila se clasifica como `ERROR` en el Paso 2 con el mensaje `MSG-SIT-ERR-032` (*"El valor de latitud no es correcto, porfavor revise: {latitud_value}"*) o `MSG-SIT-ERR-033` (*"El campo latitud debe tener el formato correcto (ejemplo: -14.958982)."*).
+     - Si el valor de longitud no es numérico o no cumple la sintaxis decimal, la fila se clasifica como `ERROR` con el mensaje `MSG-SIT-ERR-034` (*"El valor de longitud no es correcto, porfavor revise: {longitud_value}"*) o `MSG-SIT-ERR-035` (*"El campo longitud debe tener el formato correcto (ejemplo: -14.958982)."*).
+* **Tipo:** Validación sintáctica y matemática de geolocalización / Backend.
+
+### `RN-SIT-044`: Integridad Territorial Jerárquica en Cascada (Ubigeo)
+* **Descripción:** La estructura político-administrativa (Ubigeo) declarada en la plantilla para la casuística "Leyenda de ubicación" debe respetar de manera estricta la jerarquía territorial nacional:
+  1. **Validación de Departamento:** El valor ingresado en `departamento` debe coincidir (insensible a mayúsculas/minúsculas tras normalización de espacios) con un departamento registrado en el catálogo oficial de ubigeo. Si no coincide, se rechaza con `MSG-SIT-ERR-015` (*"Departamento - El valor no coincide con nuestro catalogo, por favor verifique: {department_value}"*).
+  2. **Consistencia de Provincia:** No basta con que la provincia exista en el catálogo nacional general; debe pertenecer topológicamente al departamento especificado en la misma fila. De existir discordancia, la fila se marca con `ERROR` emitiendo el mensaje `MSG-SIT-ERR-037` (*"No existe la provincia para ese departamento, porfavor verifique"*).
+  3. **Consistencia de Distrito:** El distrito especificado debe pertenecer obligatoriamente a la provincia informada. De no coincidir la relación de pertenencia distrital, se rechaza la fila con `MSG-SIT-ERR-038` (*"No existe el distrito para esa provincia, porfavor verifique "*).
+  4. **Consistencia de Centro Poblado (si se declara):** Si la columna `Centro Poblado` contiene un valor, dicho centro poblado debe existir en el catálogo nacional y pertenecer al distrito especificado. Si no pertenece, se rechaza con `MSG-SIT-ERR-039` (*"No existe el centro poblado para ese distrito, porfavor verifique "*).
+* **Tipo:** Integridad referencial jerárquica y validación topológica territorial / Backend.
+
+### `RN-SIT-045`: Resolución Automática de Centro Poblado por Georreferenciación (Fallback)
+* **Descripción:** Algoritmo de resolución espacial inteligente para centros poblados bajo la casuística "Leyenda de ubicación":
+  1. **Condición de Disparo:** Aplica cuando la columna `Centro Poblado` se encuentra vacía o nula en la fila cargada, pero se suministran coordenadas geográficas válidas (`latitud` y `longitud` conforme a `RN-SIT-043`) junto a un `distrito` válido (`RN-SIT-044`), o cuando el sitio en inventario ya cuenta con coordenadas georreferenciadas.
+  2. **Mecanismo de Georreferenciación:** El sistema ejecuta internamente una consulta espacial de proximidad (cálculo de distancia mínima respecto a la capa de polígonos/puntos de centros poblados del distrito) para inferir y resolver de manera determinística el identificador del Centro Poblado correspondiente.
+  3. **Asignación y Persistencia:** El centro poblado resuelto se asocia automáticamente a la ficha del sitio sin interrumpir el proceso de importación masiva ni marcar error en el Paso 2.
+* **Tipo:** Lógica algorítmica espacial / Asignación automática por georreferenciación.
+
+### `RN-SIT-046`: Rango Temporal de Inspección Técnica
+* **Descripción:** En la actualización masiva de atributos físicos bajo la casuística "Leyenda de ubicación", la columna `Fecha de inspección` se somete a validación de coherencia cronológica:
+  1. **Formato:** La fecha debe registrarse en formato válido `d/m/Y` (día/mes/año).
+  2. **Rango Temporal Permitido:** La fecha debe ser mayor o igual al `01/01/1990` y menor o igual a la fecha actual del sistema. Se prohíben estrictamente fechas futuras.
+  3. **Tratamiento de Error:** Si la fecha no cumple el formato o se encuentra fuera del rango permitido, se rechaza la fila con estado `ERROR` en el Paso 2 emitiendo el mensaje `MSG-SIT-ERR-040` (*"Fecha inspección - El valor de fecha no es correcto: {inspectiondate_value}"*).
+* **Tipo:** Validación temporal y consistencia histórica / Backend.
+
+### `RN-SIT-047`: Persistencia y Auditoría de Datos de Inspección
+* **Descripción:** Toda actualización masiva que altere atributos físicos o territoriales de ubicación ejecuta un registro específico en la bitácora técnica de inspecciones:
+  1. **Campos Registrados:** Se crea un registro en la entidad de inspecciones almacenando: `codigo_unico`, `tipo_inspeccion`, `fecha_inspeccion`, `usuario` del usuario en sesión y `fuente = 'actualizacion_masiva_codigos_unicos'`.
+  2. **Transaccionalidad:** Esta inserción se ejecuta en la misma transacción de actualización del sitio. Si la persistencia del registro de inspección falla, se ejecuta rollback del registro garantizando consistencia absoluta (`MSG-SIT-ERR-013`).
+* **Tipo:** Auditoría técnica especializada y persistencia transaccional / Backend.
+
+### `RN-SIT-048`: Calificación de Influencia Penitenciaria (INPE/MTC)
+* **Descripción:** Regula la clasificación regulatoria de afectación por recintos carcelarios bajo la casuística "Alrededor penitenciarios":
+  1. **Valores Admitidos:** La columna "Alrededor penitenciarios" acepta los valores normalizados `'SI'` y `'NO'` (o vacío para indicar ausencia de restricción).
+  2. **Propósito Regulatorio:** Determina si la estación de telecomunicaciones se encuentra ubicada dentro del radio de influencia y restricción de radiofrecuencia establecido por el Ministerio de Justicia / INPE y fiscalizado por el MTC.
+* **Tipo:** Clasificación regulatoria y normalización de atributos técnicos / Backend.
+
+### `RN-SIT-049`: Integridad Cronológica de Fechas Contractuales y Vigencia
+* **Descripción:** Regula la coherencia temporal de las fechas de inicio y fin de contrato en las plantillas masivas de actualización inmobiliaria y contractual:
+  1. **Formato:** Ambas fechas deben expresarse en formato calendario válido `DD/MM/YYYY` (o `d/m/Y`).
+  2. **Límite Inferior:** Ninguna fecha contractual puede ser anterior al año 1990 (`01/01/1990`). Si se ingresa una fecha previa o con formato inválido, la fila se rechaza en el Paso 2 con `MSG-SIT-ERR-045`.
+  3. **Consistencia Cronológica:** La `Fecha de Fin de Contrato` debe ser cronológicamente posterior a la `Fecha de Inicio de Contrato` ($\text{Fecha Fin} > \text{Fecha Inicio}$). Si la fecha de fin es anterior o igual a la fecha de inicio, la fila se marca como `ERROR` con `MSG-SIT-ERR-044`.
+* **Tipo:** Validación temporal y consistencia de vigencia contractual / Backend.
+
+### `RN-SIT-050`: Coherencia Económica en Modalidades de Arrendamiento con Renta
+* **Descripción:** En todas las modalidades contractuales categorizadas "Con Renta" (Infraestructura con Renta, Piso con Renta, Subarrendamiento con Renta, Espacio Adicional con Renta, y Servidumbre de Paso con condición onerosa):
+  1. **Obligatoriedad del Monto:** Es mandatorio especificar el `Monto de Renta`. Dicho monto debe ser un valor numérico decimal estrictamente mayor a cero ($\text{Monto} > 0.00$). Se prohíben valores negativos, cero (`0.00`) o caracteres no numéricos. De infringirse, la fila se rechaza en el Paso 2 con `MSG-SIT-ERR-042`.
+  2. **Obligatoriedad y Normalización de Moneda:** Es mandatorio declarar el `Tipo de Moneda`, el cual debe pertenecer al catálogo oficial de divisas autorizadas: Soles (`PEN`) o Dólares Americanos (`USD`). Si la celda viene vacía o con una divisa no soportada, se rechaza con `MSG-SIT-ERR-043`.
+  3. **Inmutabilidad en Esquemas Sin Renta:** En las casuísticas definidas como "Sin Renta", el sistema fija automáticamente la condición económica como no onerosa, deshabilitando la obligatoriedad de monto y moneda en la validación.
+* **Tipo:** Validación económica y consistencia de negocio financiero / Backend.
+
+### `RN-SIT-051`: Consistencia Numérica en Plazos Contractuales y Días de Preaviso
+* **Descripción:** Define la consistencia en el registro de los compromisos de permanencia y plazos de notificación:
+  1. **Plazo de Contrato:** El campo `Plazo de Contrato (Años)` debe registrar un número entero mayor o igual a cero ($\text{Plazo} \ge 0$). No se admiten decimales ni valores negativos.
+  2. **Días de Preaviso:** El campo `Límite de Días / Preaviso` debe ser un valor numérico entero no negativo ($\text{Preaviso} \ge 0$), representando los días mínimos exigidos contractualmente para notificar la rescisión o renovación antes del vencimiento.
+* **Tipo:** Validación numérica e integridad de parámetros contractuales / Backend.
+
+### `RN-SIT-052`: Validación contra Catálogos Homologados de Arrendadores y Clasificación de Terceros
+* **Descripción:** Garantiza el gobierno de datos en las razones sociales y categorías jurídicas de los propietarios o arrendadores:
+  1. **Razón Social / Arrendador:** El valor ingresado en la columna `Razón Social` debe coincidir de manera exacta con el catálogo corporativo de empresas de infraestructura y torreras homologadas (ej: ATC, Telxius, SBA Torres, Torres Unidas, etc.). Si el valor ingresado no figura en el maestro, se rechaza la fila con `MSG-SIT-ERR-046`.
+  2. **Clasificación del Tercero:** El campo `Clasificación del Tercero` debe pertenecer de forma estricta a los tipos autorizados en el catálogo maestro oficial (`Persona Natural`, `Persona Jurídica`, `Organismo Gubernamental`, `Sector Defensa`, `Comunidad`). Si se especifica un valor ajeno al catálogo, se rechaza con `MSG-SIT-ERR-048`.
+* **Tipo:** Validación de integridad semántica contra catálogo corporativo / Backend.
+
+### `RN-SIT-053`: Coherencia entre Tipo de Adquisición y Condiciones de Disolución Contractual
+* **Descripción:** Valida la congruencia jurídica entre la modalidad de tenencia física y el régimen de disolución:
+  1. **Catálogo de Disolución:** El campo `Disolución Contractual` o `Tipo de Plazo` debe registrar un valor válido del catálogo oficial (`Plazo forzoso`, `Plazo no forzoso`, `Plazo forzoso con penalidad`, `Plazo no forzoso con penalidad`). De no coincidir, se rechaza con `MSG-SIT-ERR-047`.
+  2. **Congruencia con Tipo de Adquisición:** Si el `Tipo de Adquisición` es `Propio`, no pueden aplicarse términos de disolución forzosa con penalidad por arrendamiento a terceros. Las modalidades de penalidad aplican exclusivamente a acuerdos con arrendadores externos u operadores.
+* **Tipo:** Regla de consistencia contractual cruzada / Backend.
+
+### `RN-SIT-054`: Restricción Inmobiliaria por Instalación en Vía Pública y Dominio Público
+* **Descripción:** Regula los atributos inmobiliarios y de renta cuando el sitio celular se encuentra emplazado sobre bienes de dominio público:
+  1. **Declaración en Vía Pública:** En la casuística de Términos Contractuales, el selector `Instalación en Vía Pública` acepta los valores `'Sí'` y `'No'`.
+  2. **Condición de Dominio Público:** Si `Instalación en Vía Pública = 'Sí'`, el régimen inmobiliario del piso y la titularidad se regularizan bajo condiciones de ocupación de vía pública (sujeto a autorizaciones municipales directas y ordenanzas locales), no permitiéndose cánones de arrendamiento privado sobre el predio a personas naturales o jurídicas privadas.
+* **Tipo:** Regla legal y regulatoria inmobiliaria / Backend.
+
+### `RN-SIT-055`: Segregación de Perfiles y Roles RBAC para Gestión Contractual e Inmobiliaria
+* **Descripción:** Gobierna el control de acceso en el selector del Paso 1 del importador masivo entre los perfiles autorizados:
+  1. **Perfil Contratos:** Autorizado con acceso exclusivo a la casuística `"Términos contractuales, disolución e instalación en vía pública"`.
+  2. **Perfil Operaciones:** Autorizado para las casuísticas de titulares y componentes físicos con y sin renta: `"Propietario de infraestructura con/sin renta"`, `"Propietario de piso con/sin renta"`, `"Propietario de piso subarrendamiento con/sin renta"`, `"Propietario de espacio adicional con/sin renta"` y `"Propietario de servidumbre de paso"`.
+  3. **Combinación Múltiple de Roles:** Se permite la asignación simultánea de múltiples roles para un mismo usuario (ej: `Contratos` y `Operaciones`, o `Administrador` con control total), acumulando los privilegios en la sesión/JWT para habilitar las casuísticas correspondientes.
+  4. **Denegación Silenciosa por Filtrado Reactivo en Selector:** Si el usuario no cuenta con el rol habilitante para una opción determinada, dicha opción **no aparece en la lista desplegable** del selector "¿Qué vas a actualizar?". A nivel de backend/API REST, todo intento no autorizado es rechazado con `HTTP 403 Forbidden` (`MSG-SIT-ERR-049`).
+  5. **Inexistencia de Perfiles Bypass:** No existen perfiles no documentados como 'Superadministrador' o 'Soporte Técnico'; el acceso se rige estrictamente por la matriz oficial de `permisos_perfiles.md`.
+* **Tipo:** Control de acceso RBAC y segregación de funciones / Seguridad.
+
+### `RN-SIT-056`: Precondición de Estación Celular Activa para Actualización de Leyenda de Estación
+* **Descripción:** Regula la precondición mandatoria de topología física para procesar registros bajo la casuística masiva "Leyenda de estación":
+  1. El `Código Único` procesado debe contar con al menos una estación celular física (EBC o HBTS) activa registrada en el inventario.
+  2. Sitios sin estaciones celulares vinculadas o que correspondan a predios vacíos no son procesables bajo esta casuística; la fila es rechazada en el Paso 2 con el mensaje `MSG-SIT-ERR-050` (*"No existen estaciones registradas para este código único en el inventario."*).
+  3. Asimismo, si el código único no existe en el inventario activo o pertenece exclusivamente al flujo preliminar de Búsqueda y Saneamiento (BYS) sin código único formalizado, la fila es rechazada con `MSG-SIT-ERR-014`.
+* **Tipo:** Integridad referencial y validación de precondición física / Backend.
+
+### `RN-SIT-057`: Obligatoriedad de Puesta en Servicio (PES) y Exclusión de Trunco en Finalización de Implementación
+* **Descripción:** Establece los requisitos mandatorios de coherencia para la transición al estado final de obra bajo la casuística "Leyenda de estación":
+  1. Si el campo `Estado de Requerimiento de Alta` se establece en `'Finalizado Implementación'`:
+     - Es **estrictamente obligatorio** ingresar una `Fecha Puesta en Servicio (PES)` válida en formato `DD/MM/YYYY` (`RN-SIT-049`). Si se omite o viene vacía, la fila se marca con `ERROR` emitiendo `MSG-SIT-ERR-051` (*"Fecha puesta en servicio no corresponde con el estado de requerimiento de alta: Para estado Finalizado Implementación la fecha es obligatoria."*).
+     - Está **terminantemente prohibido** consignar una `Fecha Trunco` en el archivo; de venir informada, se rechaza la fila con `MSG-SIT-ERR-052`.
+     - Si el sitio ya registraba previamente una `Fecha Trunco` en el inventario, el sistema bloquea el paso a 'Finalizado Implementación' emitiendo `MSG-SIT-ERR-054` (*"El código único tiene registrado una Fecha trunco, por favor verifique antes de finalizar la implementación."*), requiriendo desvincularla explícitamente con `'NULL'` de ser procedente.
+  2. El registro de la fecha PES certifica que la obra civil e instalación de radio está concluida y radiando tráfico comercial.
+* **Tipo:** Validación de coherencia de ciclo de vida e incompatibilidad de hitos terminales / Backend.
+
+### `RN-SIT-058`: Exclusión Mutua de Hitos Terminales (PES vs. Trunco) y Restricciones de Trunco en Despliegue
+* **Descripción:** Gobierna la incompatibilidad absoluta entre la puesta en servicio y la cancelación de proyectos bajo la casuística "Leyenda de estación":
+  1. **Exclusión Mutua Estricta:** Un sitio no puede encontrarse simultáneamente puesto en servicio y truncado. Los campos `Fecha Puesta en Servicio (PES)` y `Fecha Trunco` son mutuamente excluyentes en el archivo y en la base de datos.
+  2. **Transición a Estados Trunco (`Trunco Implementación` o `Trunco BYS`):**
+     - Es **estrictamente obligatorio** registrar una `Fecha Trunco` válida en formato `DD/MM/YYYY`. De no consignarse, se rechaza con `MSG-SIT-ERR-056` (*"Fecha trunco requerida: Debe consignar una fecha válida de trunco para este estado."*).
+     - Está **terminantemente prohibido** ingresar una `Fecha Puesta en Servicio (PES)` en la misma fila; de infringirse, se rechaza con `MSG-SIT-ERR-052` (*"Inconsistencia de ciclo de vida: La fecha puesta en servicio no corresponde a un estado Trunco."*).
+     - Si el sitio ya tenía registrada previamente una `Fecha Puesta en Servicio (PES)` en el sistema, se bloquea la transición a estado trunco emitiendo `MSG-SIT-ERR-053` (*"El código único tiene registrado una Fecha puesta en servicio, por favor verifique antes de truncar el sitio."*), salvo anulación previa explícita mediante el valor textual `'NULL'`.
+* **Tipo:** Lógica de transición de estado e incompatibilidad de hitos / Backend.
+
+### `RN-SIT-059`: Prioridad de Baja de Sitio (Global) sobre Estado Trunco de Despliegue
+* **Descripción:** Establece la precedencia del cese de operaciones general frente al desistimiento de obras:
+  1. Si un Código Único registra una `Fecha de Baja Global` de sitio activa en el inventario (estado inactivo/desmantelado según `RN-SIT-028` y `RN-SIT-037`), se bloquea de forma estricta la asignación de cualquier estado de trunco (`Trunco Implementación` o `Trunco BYS`).
+  2. En caso de detectarse esta colisión, la fila se clasifica como `ERROR` en el Paso 2 emitiendo el mensaje `MSG-SIT-ERR-055` (*"El código único tiene registrado una fecha de Baja de Site (global), por favor verifique."*).
+  3. Esta regla salvaguarda la trazabilidad de estaciones desmanteladas, evitando que un requerimiento de despliegue sobreescriba la condición de baja definitiva del predio.
+* **Tipo:** Precedencia de estados y jerarquía de ciclo de vida / Backend.
+
+### `RN-SIT-060`: Restricción de Hitos Terminales en Estados Iniciales o en Curso de Despliegue
+* **Descripción:** Regula la prohibición de registrar fechas terminales en fases intermedias de obra bajo la casuística "Leyenda de estación":
+  1. Cuando el campo `Estado de Requerimiento de Alta` registre valores correspondientes a fases preliminares o en ejecución (tales como `Por asignar`, `Asignado`, `En proceso B&S`, `Finalizado B&S`, `En proceso de implementación`, `Inicio de implementación`, etc.):
+     - **No se permite** consignar una `Fecha Puesta en Servicio (PES)` activa.
+     - **No se permite** consignar una `Fecha Trunco` activa.
+  2. Si el archivo incluye alguna de estas fechas para un estado en curso, la fila se rechaza con el mensaje `MSG-SIT-ERR-060` (*"Inconsistencia de hito: No se permite registrar Fecha Puesta en Servicio ni Fecha Trunco para estados de despliegue iniciales o en curso."*).
+* **Tipo:** Integridad de secuencia operativa y coherencia de estados / Backend.
+
+### `RN-SIT-061`: Validación y Obligatoriedad Condicional de Inspección Técnica en Leyenda de Estación
+* **Descripción:** Define la obligatoriedad y los criterios de validez técnica para avalar las modificaciones de ciclo de vida bajo la casuística "Leyenda de estación":
+  1. **Obligatoriedad Condicional:** Siempre que se actualice el `Estado de Requerimiento de Alta`, la `Fecha Puesta en Servicio (PES)` o la `Fecha Trunco`, los campos `Tipo de Inspección` y `Fecha de Inspección` adquieren carácter **estrictamente obligatorio** en la plantilla para avalar la veracidad técnica de la modificación.
+  2. **Validación de Tipo de Inspección:** El valor ingresado en `Tipo de Inspección` debe pertenecer al catálogo oficial homologado (`Gabinete`, `Campo`, etc.). De no coincidir o venir vacío, se rechaza con `MSG-SIT-ERR-059` (*"Tipo de inspección requerido: Debe seleccionar un tipo de inspección homologado."*) o `MSG-SIT-ERR-015`.
+  3. **Validación de Fecha de Inspección:** La `Fecha de Inspección` debe cumplir el formato `DD/MM/YYYY`, no puede ser anterior al año 1990 (`01/01/1990`) ni posterior a la fecha actual de operación del sistema (`current_date`). De no cumplirlo, la fila se rechaza con `MSG-SIT-ERR-058` (*"Fecha de inspección inválida: La fecha no puede ser futura ni anterior al año 1990."*) o `MSG-SIT-ERR-040`.
+* **Tipo:** Validación condicional, conformidad de catálogo y consistencia temporal / Backend.
+
+### `RN-SIT-062`: Trazabilidad y Auditoría de Hitos de Despliegue y Puesta en Servicio
+* **Descripción:** Garantiza el registro inmutable de las operaciones masivas sobre el ciclo de vida de despliegue:
+  1. Toda actualización exitosa de la fecha PES, fecha trunco o estado de requerimiento de alta genera un registro atómico en la bitácora de auditoría histórica del sitio y en la tabla de inspecciones técnicas (`RN-SIT-047`).
+  2. La entrada registra: `codigo_unico`, `usuario` autenticado, `timestamp`, `fuente = 'IMPORTACIÓN MASIVA - LEYENDA ESTACIÓN'`, los valores anteriores y nuevos del estado de requerimiento, PES y trunco, así como los datos de la inspección técnica de respaldo.
+  3. Si la persistencia del log de auditoría o de la inspección falla, la transacción ejecuta un rollback total (`MSG-SIT-ERR-013`), asegurando no repudio y consistencia integral.
+* **Tipo:** Auditoría y trazabilidad regulatoria / Seguridad y no repudio.
+
+### `RN-SIT-063`: Auto-exclusión en Selección de Códigos Similares
+* **Descripción:** En el formulario de edición de código único, dentro del selector predictivo múltiple de "Códigos Únicos Similares", el sistema no debe permitir bajo ninguna circunstancia seleccionar ni asociar el mismo código único que se encuentra actualmente en edición (autorreferencia prohibida). El código en edición queda automáticamente excluido del listado de sugerencias de autocompletado y, si se intenta forzar su vinculación, el sistema bloquea el guardado emitiendo el mensaje `MSG-SIT-ERR-062` (*"No es posible vincular el mismo código que se encuentra en edición."*).
+* **Tipo:** Validación de formulario y backend / Integridad referencial anti-autorreferencia.
+
+### `RN-SIT-064`: Exclusión Mutua de Agrupaciones de Códigos Similares Preexistentes
+* **Descripción:** Todo código único del inventario puede pertenecer como máximo a un único grupo o familia de códigos similares (relación disjunta y mutuamente excluyente). El selector predictivo de códigos similares debe filtrar y excluir de la lista de sugerencias aquellos códigos únicos que ya se encuentren asociados a otro grupo preexistente. Si por concurrencia o manipulación se intenta vincular un código ya agrupado, el backend rechaza la persistencia y emite el mensaje `MSG-SIT-ERR-061` (*"El código único {codigo_seleccionado} ya pertenece a otro grupo de códigos similares y no puede ser seleccionado."*).
+* **Tipo:** Validación backend e integridad referencial / Exclusión mutua de clusters.
+
+### `RN-SIT-065`: Unicidad del Nodo Rector en Agrupación de Códigos Similares
+* **Descripción:** Dentro de un grupo de códigos similares, solo puede existir un único código principal activo a la vez (`parent = true` / nodo rector). Al activar el switch "Principal" en el código en edición, este asume de manera exclusiva la jerarquía rectora sobre todo el grupo. No se permite la coexistencia de múltiples códigos principales dentro de la misma agrupación. Si el grupo ya contaba previamente con un código principal y se designa uno nuevo, la jerarquía rectora se transfiere de forma atómica al nuevo código seleccionado.
+* **Tipo:** Regla de jerarquía estructural y unicidad / Backend.
+
+### `RN-SIT-066`: Cascada Automática de Inactividad e Inoperatividad por Designación de Código Principal
+* **Descripción:** Al guardar una configuración de códigos similares donde el código en edición queda designado como "Principal" (`switch Principal = ON`), el sistema ejecuta de manera inmediata, síncrona y automática una actualización en cascada sobre todos los demás códigos únicos similares pertenecientes al grupo:
+  1. Actualiza su `Estado Global` a `Inactivo`.
+  2. Actualiza su `Operatividad Global` a `Inoperativo`.
+  Justificación operativa: Se asume que únicamente el código principal es el que mantiene tráfico activo, equipos radiantes y operaciones comerciales en el sitio físico, quedando los homónimos o secundarios desprovistos de tráfico operativo para evitar duplicidades de inventario. Previo a persistir, el sistema solicita confirmación mediante el diálogo modal `MSG-SIT-CNF-003`.
+* **Tipo:** Transición de estado en cascada automática / Backend y Transaccional.
+
+### `RN-SIT-067`: Modificación Individual y Reactivación por Excepción de Códigos Secundarios
+* **Descripción:** La asignación de inactividad e inoperatividad automática a los códigos secundarios (`RN-SIT-066`) no bloquea de forma permanente su edición posterior. Si por contingencia técnica, adenda contractual, migración gradual o necesidad operativa un gestor autorizado requiere reactivar o hacer operativo alguno de los códigos secundarios del grupo, podrá acceder a la edición individual de dicho código secundario y modificar libremente sus campos `Estado Global` y/u `Operatividad Global`. Esta modificación individual no desvincula al código del grupo de similares ni revoca la condición de principal del nodo rector.
+* **Tipo:** Flexibilidad operativa y gestión de excepciones / Formulario y Backend.
+
+### `RN-SIT-068`: Consistencia Transaccional y Sincronización Bidireccional del Grupo de Similares
+* **Descripción:** La relación de similitud entre códigos únicos es recíproca, reflexiva y bidireccional a nivel de persistencia. Al vincular el Código A con los Códigos B y C designando a A como Principal:
+  1. La relación persiste de forma atómica para todos los integrantes del grupo en la misma transacción.
+  2. Al consultar o editar cualquiera de los códigos secundarios (ej: B o C), la interfaz visualiza automáticamente que forman parte del grupo: el switch "Principal" se muestra apagado (OFF) y en lugar del selector abierto se despliega el contenedor informativo "CODIGOS UNICOS SIMILARES" con el badge azul destacando que A es su código principal.
+* **Tipo:** Integridad relacional bidireccional y consistencia transaccional / Backend.
+
+### `RN-SIT-069`: Diferenciación Visual de Jerarquía mediante Badges en Grilla y Detalle
+* **Descripción:** En cualquier interfaz donde se visualicen los códigos de una agrupación de similares (específicamente en la columna "Código Únicos" de la grilla principal `/uniquecodes`, en los modales de edición y en la ficha de detalle de sitio):
+  1. **Código Principal:** Se resalta visualmente mediante un Badge con relleno de color azul sólido (`badge-primary`).
+  2. **Códigos Secundarios (No Principales):** Se visualizan mediante Badges con estilo outline/neutro, fondo transparente y borde definido (`badge-outline`).
+* **Tipo:** Especificación de interfaz visual y jerarquía gráfica / Frontend.
+
+### `RN-SIT-070`: Control de Acceso y Permiso para Gestión de Códigos Únicos Similares
+* **Descripción:** La visualización e interacción con el switch "Codigo único similar", el switch "Principal" y el selector múltiple de códigos similares en el formulario de edición de código único están restringidas exclusivamente a usuarios con rol `Gestor de Despliegue Móvil` o `Gestor de Homologación de Accesos` que posean en su token JWT el permiso explícito `Editar codigos unicos similares`. De no contar con este permiso:
+  - Si el sitio no tiene similares: los controles de similares no se renderizan o permanecen ocultos.
+  - Si el sitio ya pertenece a un grupo de similares: los controles se muestran estrictamente en modo solo lectura (`read-only`), emitiendo `MSG-SIT-ERR-009` en caso de intento de modificación no autorizada.
+* **Tipo:** Seguridad y Autorización RBAC / Condición de visibilidad y edición.
+
+### `RN-SIT-071`: Obligatoriedad de Selección al Habilitar Códigos Similares
+* **Descripción:** Si el usuario activa el toggle switch "Codigo único similar" (`ON`), se vuelve mandatorio asociar al menos un (1) código único similar en el selector múltiple. Si el usuario intenta guardar el formulario manteniendo el switch activo pero con el selector de similares vacío (sin ningún chip/tag seleccionado), el sistema bloquea la persistencia y emite el mensaje de validación `MSG-SIT-ERR-063` (*"Debe seleccionar al menos un código similar si la opción 'Código único similar' está habilitada."*).
+* **Tipo:** Validación obligatoria de formulario / Frontend y Backend.
+
+### `RN-SIT-072`: Visibilidad y Condicionalidad del Selector de Código Único Anterior en Reubicación
+* **Descripción:** En el formulario modal de edición de código único (pestaña Resumen, sección ESTACIÓN GENERAL), el control selector `Código unico (Anterior)` es de visibilidad condicional estricta:
+  1. **Estado OFF:** Por defecto, el switch `Reubicación` se encuentra apagado (`OFF`); en este estado, el selector `Código unico (Anterior)` permanece oculto y no computable para validaciones.
+  2. **Estado ON:** Al activar el switch `Reubicación` (`ON`), el sistema despliega de forma dinámica e inmediata el campo selector `Código unico (Anterior)`, el cual adquiere condición de **estrictamente obligatorio**.
+  3. **Desactivación reactiva:** Si el usuario desactiva nuevamente el switch `Reubicación` (`OFF`), el selector se oculta inmediatamente y cualquier valor previamente seleccionado se limpia y anula en memoria.
+  4. Si se intenta guardar el formulario con el switch activo y el selector de código anterior vacío, el guardado se bloquea emitiendo `MSG-SIT-ERR-064`.
+* **Tipo:** Comportamiento reactivo de formulario y validación condicional / Frontend y Backend.
+
+### `RN-SIT-073`: Búsqueda Sensitiva y Restricción Anti-Autorreferencia en Reubicación
+* **Descripción:** El selector `Código unico (Anterior)` implementa búsqueda predictiva (autocomplete / combobox) sobre el inventario de códigos únicos activos y disponibles:
+  1. **Búsqueda predictiva:** A partir del tipeo de caracteres, el sistema consulta dinámicamente y despliega las coincidencias sugeridas en tiempo real.
+  2. **Anti-autorreferencia obligatoria:** El sistema no debe permitir bajo ninguna circunstancia seleccionar como código anterior al mismo código único que se encuentra actualmente en edición (autorreferencia circular prohibida). El código en edición queda automáticamente filtrado y excluido de las sugerencias del buscador.
+  3. Si por manipulación o fallo de cliente se intenta enviar el mismo código en edición como código anterior, el backend rechaza la persistencia y emite `MSG-SIT-ERR-065`.
+* **Tipo:** Validación de integridad referencial anti-autorreferencia / Backend.
+
+### `RN-SIT-074`: Exclusión de Códigos Previamente Reubicados como Sitios Anteriores (Anti-Colisión)
+* **Descripción:** Un código único no puede ser asociado como "Código Anterior" si ya fue registrado previamente como sitio anterior en otra reubicación dentro del inventario del sistema:
+  1. La relación de sustitución por reubicación es estrictamente unívoca en el origen: un sitio físico sustituido no puede ser reubicado hacia múltiples sitios receptores distintos.
+  2. El componente selector predictivo debe filtrar y excluir del catálogo sugerido a aquellos códigos únicos que ya cuenten con una asociación como sitio anterior activo.
+  3. Si por concurrencia o manipulación se intenta vincular un código ya reubicado, el backend aborta la transacción emitiendo `MSG-SIT-ERR-066`.
+* **Tipo:** Integridad relacional y validación anti-colisión / Backend.
+
+### `RN-SIT-075`: Cascada Transaccional de Inactivación e Inoperatividad Automática del Sitio Anterior
+* **Descripción:** Al ejecutarse el guardado exitoso de la reubicación desde el código único receptor, el sistema aplica de manera atómica, síncrona y transaccional los siguientes cambios sobre el sitio anterior seleccionado:
+  1. **En el Código Receptor (Sitio Vigente en Edición):** Se consolida como el código activo que absorbe la reubicación, manteniendo su `Estado Global = 'ACTIVO'` y su `Operatividad Global = 'OPERATIVO'`, persistiendo la referencia externa de su código anterior (`codigo_unico_anterior = {codigo_seleccionado}`).
+  2. **En el Código Anterior (Sitio Sustituido):**
+     - Su `Estado Global` pasa automáticamente a `'INACTIVO'` (indicador semafórico visual cambia a color rojo).
+     - Su `Operatividad Global` pasa automáticamente a `'INOPERATIVO'` (switch apagado).
+     - Se vincula el destino mediante el registro `codigo_unico_reubicado = {codigo_receptor}`.
+  3. **Atomicidad y Rollback:** Ambas actualizaciones deben ejecutarse dentro de la misma transacción en base de datos. Si la actualización del código anterior falla, se aplica rollback total a toda la operación y se emite el mensaje `MSG-SIT-ERR-067`.
+  4. **Confirmación Previa:** Previo a disparar la persistencia, el sistema presenta un modal de advertencia (`MSG-SIT-CNF-004`) notificando al usuario sobre el impacto en cascada hacia el sitio anterior.
+* **Tipo:** Transición de estado en cascada automática y atomicidad transaccional / Backend.
+
+### `RN-SIT-076`: Trazabilidad Cruzada y Microtexto Informativo en Sitio Anterior
+* **Descripción:** Garantiza la trazabilidad cruzada visible entre ambos sitios tras formalizarse la reubicación:
+  1. En el formulario modal de edición y en la ficha de detalle del código anterior sustituido, se expone en la sección ESTACIÓN GENERAL un microtexto informativo fijo situado directamente sobre el switch `Reubicación`: `"Codigo único reubicado en: {CODIGO_RECEPTOR}"` (`MSG-SIT-INF-007`).
+  2. En dicho código anterior, el switch `Reubicación` permanece en estado apagado (`OFF`) y deshabilitado para evitar que un sitio ya reubicado pueda ser re-asociado o manipulado sin una liberación técnica previa.
+  3. En la grilla principal de inventario (`/uniquecodes`), el código anterior refleja de inmediato `Estado Global: Inactivo` y `Operatividad Global: Inoperativo`.
+* **Tipo:** Trazabilidad e integridad de interfaz visual / Frontend y Backend.
+
+### `RN-SIT-077`: Control de Acceso y Permisos RBAC para Reubicación de Código Único
+* **Descripción:** La visualización, habilitación y procesamiento de la reubicación y asociación de código anterior en el formulario de edición de código único están restringidas por RBAC:
+  1. El usuario debe poseer el rol `DESPLIEGUE_MOVIL_GESTOR` o `Reubicador`.
+  2. El token JWT del usuario debe incluir obligatoriamente los dos permisos operativos específicos:
+     - `Editar Codigo Unico`
+     - `Editar Codigo Unico Anterior`
+  3. Si el usuario cuenta con `Editar Codigo Unico` pero carece de `Editar Codigo Unico Anterior`, el switch `Reubicación` se muestra deshabilitado o el campo selector de código anterior permanece bloqueado en modo solo lectura.
+  4. Si el usuario intenta forzar la invocación del endpoint backend sin los scopes correspondientes, la solicitud es rechazada con código HTTP 403 y el mensaje `MSG-SIT-ERR-009`.
+* **Tipo:** Seguridad, Gobernanza y Autorización RBAC / Bloqueante.
+
+### `RN-SIT-078`: Permisos de Acceso y Autorización para Exportación de Códigos Únicos
+* **Descripción:** La exportación del inventario de Códigos Únicos en formatos Excel (.xlsx) y CSV comprimido (.zip) está restringida por RBAC a usuarios con un rol operativo/gestor activo (ej: `DESPLIEGUE_MOVIL_GESTOR`, `PLANESTRATEGICA_CONTROLADOR`, `GESTOR_OPERACIONES_SITES`) que cuenten con el permiso explícito `Visualizar Codigo Unico` o `Exportar Codigo Unico`. Asimismo, aplica la regla `RN-SIT-005` de segregación por empresa: los gestores corporativos de Integratel/Telefónica pueden exportar la totalidad del inventario, mientras que contratistas o empresas colaboradoras externas únicamente recibirán en el reporte aquellos sitios cuya empresa figure en la titularidad de infraestructura.
+* **Tipo:** Seguridad, Gobernanza y Control de Acceso RBAC / Bloqueante.
+
+### `RN-SIT-079`: Consistencia e Integridad Relacional 1 a 1 entre Resumen y Propietarios
+* **Descripción:** Tanto en el archivo Excel (.xlsx) como en el paquete comprimido (.zip) con archivos CSV, la estructura del reporte debe mantener estricta consistencia relacional uno a uno (1:1) fila por fila entre el bloque "Resumen" (45 atributos técnicos, geográficos y operativos) y el bloque "Propietarios" (48 atributos contractuales, legales y de suministros). Cada registro de ambos bloques debe estar unívocamente correlacionado mediante el campo clave común `Codigo Unico`. El orden de las filas debe ser idéntico y determinístico en ambas hojas/archivos para permitir cruces directos en herramientas de análisis offline.
+* **Tipo:** Integridad de Datos y Contrato de Exportación / Backend.
+
+### `RN-SIT-080`: Respeto Estricto de Criterios y Filtros Dinámicos en la Exportación
+* **Descripción:** La generación del reporte debe delimitar su conjunto de datos en función del estado de consulta activo en la grilla del usuario al momento del clic de exportación:
+  1. **Sin filtros activos:** Si el usuario no ha aplicado filtros, el sistema exporta el universo completo de sitios autorizados según su perfil (aprox. 17,920 registros en inventario).
+  2. **Con filtros activos:** Si el usuario aplicó filtros dinámicos (ej: Tipo de estación, rango de fechas de tráfico, bandera de renta, estado o condición de operatividad), el reporte exporta única y exclusivamente el subconjunto de registros coincidentes.
+  3. **Resultado vacío:** Si los filtros aplicados no arrojan registros, el sistema no genera archivos vacíos; emite la notificación informativa `MSG-SIT-INF-001` indicando que no existen registros para exportar.
+* **Tipo:** Comportamiento Funcional y Filtrado de Datos / Frontend y Backend.
+
+### `RN-SIT-081`: Empaquetamiento Comprimido (ZIP) y Dualidad de Archivos CSV
+* **Descripción:** La acción "Descargar CSV" accesible desde el menú de opciones adicionales (`•••`) debe empaquetar de forma obligatoria y automatizada exactamente dos archivos CSV independientes dentro de un único contenedor comprimido estándar ZIP (`.zip`):
+  1. `reporte-codigos-unicos-resumen.csv` (con las 45 columnas del bloque Resumen).
+  2. `reporte-codigos-unicos-propietarios.csv` (con las 48 columnas del bloque Propietarios).
+  Esta regla evita la apertura de múltiples ventanas emergentes y descargas paralelas no sincronizadas en el navegador del cliente, garantizando la compresión eficiente del payload de datos.
+* **Tipo:** Especificación de Formato de Salida y Empaquetamiento / Backend.
+
+### `RN-SIT-082`: Generación Streaming Asíncrona y Rendimiento ante Volúmenes Masivos
+* **Descripción:** Debido a la alta volumetría del inventario de sitios (>17,000 registros con 93 atributos consolidados), el backend debe implementar lectura por cursores/streaming o procesamiento paginado optimizado con compresión en memoria/disco temporal, evitando cargar la totalidad del dataset en heap memory para no provocar caídas por `OutOfMemoryError` ni bloqueos de concurrencia. El frontend debe mostrar una notificación inmediata de inicio de generación (`MSG-SIT-INF-002`) sin congelar la interfaz del usuario.
+* **Tipo:** Rendimiento, Escalabilidad y Resiliencia / Arquitectura Backend.
+
+### `RN-SIT-083`: Confirmación Obligatoria y Desvinculación Explícita de Códigos Similares
+* **Descripción:** Controla el proceso de desvinculación de un código único respecto a un grupo o cluster de similares preexistente:
+  1. **Comportamiento As-Is:** Al desactivar el switch "Codigo único similar" (`OFF`), el sistema no emitía advertencia previa y al persistir solo mostraba la notificación toast genérica `"El código unico se ha actualizado correctamente."` (`MSG-SIT-SUC-001`).
+  2. **Comportamiento To-Be (Confirmación Obligatoria):** Si el código único en edición ya pertenecía previamente a un grupo de similares y el usuario desactiva el switch interactivo "Codigo único similar" (`OFF`), la interfaz frontend debe interceptar la acción y desplegar un diálogo modal de alerta y confirmación (`MSG-SIT-CNF-005`): *"¿Está seguro de desactivar la agrupación de códigos similares? El código único {codigo_unico} será desvinculado del grupo y dejará de compartir jerarquía con los demás sitios asociados."*
+  3. **Cancelación:** Si el usuario presiona "Cancelar", el switch retorna automáticamente a su estado activo (`ON`) y la agrupación se preserva intacta.
+  4. **Confirmación y Persistencia:** Si el usuario presiona "Confirmar", el switch queda en estado `OFF`, se ocultan los selectores dependientes y, al hacer clic en "GUARDAR", el backend ejecuta la desvinculación atómica del código respecto a la agrupación. Si el código desvinculado actuaba como nodo rector ("Principal"), el sistema remueve la jefatura del grupo requiriendo una posterior reasignación rectora si aún subsisten dos o más miembros.
+* **Tipo:** Intervención preventiva de interfaz (Poka-Yoke), integridad relacional y confirmación modal / Frontend y Backend.
+
+
 

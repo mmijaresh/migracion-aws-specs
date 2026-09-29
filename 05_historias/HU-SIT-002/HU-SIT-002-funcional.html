@@ -209,9 +209,9 @@
             <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
               <h4 class="font-bold text-slate-800 text-sm mb-2 flex items-center">
                 <span class="w-6 h-6 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-bold mr-2">4</span>
-                Actividades (Bitácora Histórica)
+                Actividades (Registro y Documentos)
               </h4>
-              <p class="text-xs text-slate-600">Grilla cronológica paginada de intervenciones, órdenes de trabajo, mantenimientos preventivos y solicitudes de saneamiento registradas.</p>
+              <p class="text-xs text-slate-600">Contenedor 'Registro de actividades' en solo lectura ("Sin datos registrados.") y contenedor 'Documentos' gobernado por la capacidad RBAC 'Ver Documentos'.</p>
             </div>
           </div>
         </section>
@@ -242,6 +242,11 @@
               <span class="font-mono text-xs font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded">RN-SIT-025</span>
               <h4 class="font-semibold text-slate-800 mt-1">Auditoría de Acceso y Consulta de Ficha Técnica</h4>
               <p class="text-xs text-slate-600 mt-1">Cada consulta a la ficha técnica registra traza en la bitácora con identificador de usuario, código de sitio y marca temporal.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-mono text-xs font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded">RN-SIT-026</span>
+              <h4 class="font-semibold text-slate-800 mt-1">Autorización de Sección Documental en Pestaña Actividades</h4>
+              <p class="text-xs text-slate-600 mt-1">La sección 'Documentos' requiere el permiso RBAC 'Ver Documentos'. Si no se cuenta con él, se restringe el acceso y se muestra el mensaje de permisos no concedidos.</p>
             </div>
           </div>
         </section>
@@ -284,7 +289,7 @@ flowchart TD
     ShowTab1 --> UserNav{"¿El operador selecciona otra pestaña?"}
     UserNav -- "Pestaña Torre" --> ShowTab2["Mostrar especificaciones estructurales"]
     UserNav -- "Pestaña Propietario" --> ShowTab3["Mostrar datos de predio y titularidad"]
-    UserNav -- "Pestaña Actividades" --> ShowTab4["Consultar y listar bitácora de intervenciones"]
+    UserNav -- "Pestaña Actividades" --> ShowTab4["Mostrar Registro de actividades y evaluar permisos en Documentos"]
     UserNav -- "Volver" --> GridReturn
     
     ShowTab2 --> UserNav
@@ -320,7 +325,15 @@ flowchart TD
               &nbsp;&nbsp;<span class="gherkin-kw">Cuando</span> hace clic sobre la pestaña "Propietario"<br>
               &nbsp;&nbsp;<span class="gherkin-kw">Entonces</span> visualiza al Propietario del Servicio "TDP" y Propietario de Infraestructura "INTEGRATEL"<br>
               &nbsp;&nbsp;<span class="gherkin-kw">Cuando</span> hace clic sobre la pestaña "Actividades"<br>
-              &nbsp;&nbsp;<span class="gherkin-kw">Entonces</span> se despliega la grilla cronológica de intervenciones del sitio
+              &nbsp;&nbsp;<span class="gherkin-kw">Entonces</span> se despliega el contenedor "Registro de actividades" mostrando "Sin datos registrados."<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Y</span> el contenedor "Documentos" evalúa los permisos del operador sin recargar la página<br><br>
+
+              <span class="text-purple-400">@HU-SIT-002 @security @documentos</span><br>
+              <span class="gherkin-kw">Escenario:</span> Restricción de acceso a sección Documentos en Pestaña Actividades<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Dado</span> que el usuario autenticado no posee la capacidad "Ver Documentos"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Cuando</span> accede a la pestaña "Actividades" de la ficha técnica<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Entonces</span> el contenedor "Registro de actividades" muestra "Sin datos registrados."<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Y</span> el contenedor "Documentos" presenta el mensaje "Usted no tiene permisos para ver esta sección"
             </div>
           </div>
         </section>

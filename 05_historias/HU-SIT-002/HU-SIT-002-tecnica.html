@@ -151,7 +151,7 @@
             <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Resumen Ejecutivo de Arquitectura</h2>
           </div>
           <p class="text-slate-600 leading-relaxed text-sm">
-            La solución técnica para <span class="font-mono font-semibold text-slate-800">HU-SIT-002</span> implementa un endpoint agregado de alta eficiencia con soporte de caché en Redis para los atributos técnicos de sitios y una API paginada para la bitácora de intervenciones. Aplica segregación multi-inquilino basada en el claim <span class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">companyId</span> del JWT (<span class="font-semibold text-indigo-600">RN-SIT-005</span>) y auditoría asíncrona de inspecciones (<span class="font-semibold text-indigo-600">RN-SIT-025</span>).
+            La solución técnica para <span class="font-mono font-semibold text-slate-800">HU-SIT-002</span> implementa un endpoint agregado de alta eficiencia con soporte de caché en Redis para los atributos técnicos de sitios y gestión de la pestaña Actividades (visor de actividades con estado vacío y contenedor Documentos gobernado por RBAC). Aplica segregación multi-inquilino basada en el claim <span class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">companyId</span> del JWT (<span class="font-semibold text-indigo-600">RN-SIT-005</span>), control documental (<span class="font-semibold text-indigo-600">RN-SIT-026</span>) y auditoría asíncrona de inspecciones (<span class="font-semibold text-indigo-600">RN-SIT-025</span>).
           </p>
         </section>
 
@@ -200,13 +200,12 @@
             </div>
             <div class="p-4 rounded-xl border border-slate-200 bg-slate-900 text-slate-200 font-mono text-xs overflow-x-auto">
               <span class="text-emerald-400 font-bold">GET</span> /api/v1/sitios/{codigoUnico}/actividades?page=0&size=10
-              <div class="text-slate-400 mt-2">// Respuesta 200 OK (Page de Actividades Paginada)</div>
+              <div class="text-slate-400 mt-2">// Respuesta 200 OK (Comportamiento As-Is sin datos registrados)</div>
               <pre class="mt-1 text-slate-300">{
-  "content": [
-    { "id": 10452, "tipoActividad": "Mantenimiento Preventivo", "codigoRequerimiento": "OT-2026-08912", "estadoActividad": "Finalizado" }
-  ],
-  "totalElements": 1,
-  "totalPages": 1
+  "content": [],
+  "totalElements": 0,
+  "totalPages": 0,
+  "mensajeInformativo": "Sin datos registrados."
 }</pre>
             </div>
           </div>
@@ -322,6 +321,25 @@ sequenceDiagram
     MS-->>GW: 200 OK (SitioDetalleResponseDTO)
     GW-->>UI: 200 OK
     UI-->>User: Renderiza Ficha Técnica (Tab "Información Básica")
+
+    opt Navegación a Pestaña "Actividades"
+        User->>UI: Clic en Tab "Actividades"
+        UI->>GW: GET /api/v1/sitios/AR00863/actividades
+        GW->>MS: Enruta petición
+        MS->>DB: SELECT actividades_sitio WHERE sitio_id = ?
+        DB-->>MS: 0 registros
+        MS-->>GW: 200 OK (Empty Page, MSG-SIT-INF-003)
+        GW-->>UI: 200 OK
+        UI-->>User: Muestra "Registro de actividades" ("Sin datos registrados.")
+
+        alt Sin permiso "Ver Documentos" (RN-SIT-026)
+            UI-->>User: Muestra "Documentos" ("Usted no tiene permisos para ver esta sección")
+        else Con permiso "Ver Documentos"
+            UI->>GW: GET /api/v1/sitios/AR00863/documentos
+            GW-->>UI: 200 OK (Lista Documentos)
+            UI-->>User: Renderiza expedientes documentales
+        end
+    end
               </div>
             </div>
           </div>
@@ -336,7 +354,7 @@ sequenceDiagram
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
             <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
               <span class="font-bold text-indigo-700 block mb-1">Seguridad OAuth2 / JWT</span>
-              <p class="text-slate-600">Validación del scope <span class="font-mono">sites_inventory:sites:read</span>. Aislamiento estricto de contratistas por empresa (<span class="font-semibold">RN-SIT-005</span>).</p>
+              <p class="text-slate-600">Validación de scopes <span class="font-mono">sites_inventory:sites:read</span> y <span class="font-mono">sites_inventory:documents:read</span> (<span class="font-semibold">RN-SIT-026</span>). Segregación estricta por empresa (<span class="font-semibold">RN-SIT-005</span>).</p>
             </div>
             <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
               <span class="font-bold text-indigo-700 block mb-1">Eventos Kafka & FastData</span>

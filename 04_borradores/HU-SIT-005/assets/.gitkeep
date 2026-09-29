@@ -1,0 +1,6 @@
+# Assets para HU-SIT-005: Motor de Importación y Actualización Masiva de Atributos de Códigos Únicos en 3 Pasos
+# Referencias Visuales:
+# 1. assets/pantalla_inicial_actualizacion_masiva_datos_codigo_unico.png (Paso 1: Formulario inicial de selección y carga)
+# 2. assets/plantilla_ejemplo_actualizacion_leyenda_torre.png (Plantilla oficial Excel para Leyenda de Torre)
+# 3. assets/segunda_pantalla_paso_dos_actualizacion_masiva_datos_codigo_unico.png (Paso 2: Mapeo dinámico y grilla de validación)
+# 4. assets/tercera_ultima_pantalla_paso_3_actualizacion_masiva_datos_codigo_unico.png (Paso 3: Confirmación y ejecución con badge ACTUALIZADO CORRECTAMENTE)
