@@ -109,6 +109,10 @@ stateDiagram-v2
 | `MSG-MAS-032` | Error | `El costo final de la PO de Mano de Obra debe ser estrictamente mayor a cero.` | `RN-MAS-025` | Liquidación de PO MO (Costo mínimo final) |
 | `MSG-MAS-033` | Error | `Debe aprobar la totalidad de las POs de equipo asociadas a la obra OPEX para proceder con la liquidación.` | `RN-MAS-026` | Liquidación de obra OPEX (POs de equipos) |
 | `MSG-MAS-034` | Error | `El archivo de evidencia excede el tamaño máximo permitido (10 MB) o no corresponde a una extensión autorizada (.pdf, .doc, .xlsx, .ppt, .zip).` | `RN-MAS-026` | Carga de evidencias de liquidación |
+| `MSG-MAS-035` | Error | `Debe descargar y revisar las evidencias documentales y fotográficas antes de proceder con la validación de la obra.` | `RN-MAS-027` | Bandeja de validación de obra |
+| `MSG-MAS-036` | Error | `La obra no puede ser validada debido a que presenta solicitudes de edición de OC pendientes de aprobación.` | `RN-MAS-027` | Bandeja de validación de obra |
+| `MSG-MAS-037` | Error | `Saldo presupuestal insuficiente en PEP1 SAP para autorizar la adenda de edición CAPEX. La obra ha sido enviada a la bandeja de quiebres.` | `RN-MAS-028` | Aprobación de validación CAPEX |
+| `MSG-MAS-038` | Error | `El incremento de costo de la PO supera el umbral permitido. La solicitud ha sido derivada a quiebre de edición.` | `RN-MAS-029` | Control de incremento porcentual |
 
 ### 4.2 Mensajes de Confirmación (`MSG-MAS-CNF`)
 | Código | Tipo | Texto Oficial del Mensaje | Contexto Operativo |
@@ -119,6 +123,8 @@ stateDiagram-v2
 | `MSG-MAS-CNF-004` | Confirmación | `¿Está seguro de que desea asignar la Orden de Compra a las {total_obras} obras válidas procesadas?` | Modal previo al procesamiento en Asignar OC |
 | `MSG-MAS-CNF-005` | Confirmación | `¿Está seguro de proceder con la actualización y liquidación de la PO de Mano de Obra? Asegúrese de que la información ingresada sea la correcta.` | Modal previo a liquidar PO MO |
 | `MSG-MAS-CNF-006` | Confirmación | `¿Está seguro de registrar las evidencias técnicas y fotográficas? Esta acción fijará el avance de la obra al 100%.` | Modal previo a guardar evidencias |
+| `MSG-MAS-CNF-007` | Confirmación | `¿Está seguro de realizar esta acción? Al aceptar, se validará y se dará por terminada la obra.` | Modal de aprobación en Bandeja Validación |
+| `MSG-MAS-CNF-008` | Confirmación | `¿Está seguro de rechazar la liquidación de la obra? El Itemplan retornará al estado EN OBRA para subsanación por la contrata.` | Modal de rechazo en Bandeja Validación |
 
 ### 4.3 Mensajes de Éxito (`MSG-MAS-SUC`)
 | Código | Tipo | Texto Oficial del Mensaje | Contexto Operativo |
@@ -128,6 +134,8 @@ stateDiagram-v2
 | `MSG-MAS-SUC-003` | Éxito | `La cotización del Itemplan {itemplan} ha sido validada exitosamente. La obra transiciona al estado {nuevo_estado}.` | Confirmación de validación de cotización |
 | `MSG-MAS-SUC-004` | Éxito | `Se asignaron exitosamente las Órdenes de Compra a {total_atendidas} obras. Las solicitudes han pasado a estado ATENDIDO y las obras a EN OBRA.` | Confirmación de atención masiva de OC por GETEC |
 | `MSG-MAS-SUC-005` | Éxito | `Liquidación de obra registrada exitosamente. El Itemplan {itemplan} pasa al estado PRE-LIQUIDADO con avance al 100%.` | Confirmación de liquidación completa por EECC |
+| `MSG-MAS-SUC-006` | Éxito | `La obra {itemplan} ha sido validada exitosamente. El Itemplan transiciona al estado {nuevo_estado} y se han generado las solicitudes correspondientes.` | Confirmación de validación de obra por Gestor |
+
 
 
 
