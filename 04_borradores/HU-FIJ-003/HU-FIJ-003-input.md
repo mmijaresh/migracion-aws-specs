@@ -3,6 +3,7 @@ id: HU-FIJ-003
 title: Configuración de Parámetros de Ingeniería, Complejidad de Diseño y Catálogo de 28 Estaciones
 epic: Dominio Fija / Mantenimiento de Maestros
 domain: fija
+parent_flow: "FL-FIJ-RT-MANTENIMIENTO_ACTIVIDADES_Y_FIRMANTES_EECC"
 bounded_context: mantenimiento_subproyectos
 shared_dependencies:
   - usuarios

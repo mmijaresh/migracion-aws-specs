@@ -9,7 +9,7 @@
 
 ## 1. Alcance y Contexto del Dominio Fija
 
-El dominio **Fija** administra la planificación, ingeniería, despliegue, mantenimiento, liquidación y certificación de la infraestructura física de telecomunicaciones de red fija, cubriendo los 10 subprocesos del negocio:
+El dominio **Fija** administra la planificación, ingeniería, despliegue, mantenimiento, liquidación y certificación de la infraestructura física de telecomunicaciones de red fija, cubriendo los 9 subprocesos del negocio:
 1. **Planta Externa (`FLUJO-FIJ-PEXT`):** Red de transporte, postes, ductos y tendido aéreo/subterráneo con diseño y licencias.
 2. **Planta Interna (`FLUJO-FIJ-PIN`):** Centrales telefónicas, salas de datos, MDFs y racks.
 3. **Rutas (`FLUJO-FIJ-RUTAS`):** Mantenimiento de troncales ópticas con cálculo automático de MO (23109-6) y 12 materiales.
@@ -18,8 +18,7 @@ El dominio **Fija** administra la planificación, ingeniería, despliegue, mante
 6. **Mayorista (`FLUJO-FIJ-MAYORISTA`):** Compartición de fibra con imputación obligatoria de PEP/Combinatoria y Grafo.
 7. **Cableado de Edificios (`FLUJO-FIJ-EDIFICIOS`):** Verticalización en edificios y condominios con partidas 10001-3 / DC.
 8. **Monetización (`FLUJO-FIJ-MONETIZACION`):** Adecuación y monetización de activos de infraestructura fija.
-9. **OC Grupal (`FLUJO-FIJ-OC-GRUPAL`):** Agrupación transaccional con doble máquina de estados (Madre consolidada e Hijas de ejecución).
-10. **Obra Pública (`FLUJO-FIJ-OBRA-PUBLICA`):** Desacoplamiento presupuestal (Madre financia diseño, Hijos ejecutan obra en tramos).
+9. **Obra Pública (`FLUJO-FIJ-OBRA-PUBLICA`):** Desacoplamiento presupuestal (Madre financia diseño, Hijos ejecutan obra en tramos).
 
 ---
 

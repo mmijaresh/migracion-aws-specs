@@ -24,6 +24,21 @@
 * **Tipo:** Control Financiero / Disparo Asíncrono.
 * **Mensaje:** `MSG-FIJ-003`.
 
+### `RN-FIJ-005`: Verificación y Reserva Presupuestal de Materiales para Vales de Reserva (VR)
+* **Descripción:** Toda solicitud de Vale de Reserva (VR) exige la verificación previa de disponibilidad presupuestal en la bolsa PEP de materiales asignada (`monto_temporal > 0`). Si no existe saldo suficiente, la solicitud queda retenida en estado pendiente.
+* **Tipo:** Control Presupuestal / Bloqueante Funcional.
+* **Mensaje:** `MSG-FIJ-005`.
+
+### `RN-FIJ-006`: Validación de Trama Técnica SIROPE o Estudio de Campo para Aprobación de Diseño
+* **Descripción:** La aprobación de la PO de diseño exige la presencia obligatoria de la trama técnica validada en SIROPE o la existencia del informe de Estudio de Campo aprobado para subproyectos de Planta Externa.
+* **Tipo:** Validación Técnica / Bloqueante.
+* **Mensaje:** `MSG-FIJ-006`.
+
+### `RN-FIJ-008`: Consolidación y Jerarquía de Predios MDU en Crecimiento Vertical
+* **Descripción:** En edificaciones de departamentos múltiples (MDU - Multi-Dwelling Unit), las obras se estructuran mediante una jerarquía de Itemplan Madre (que agrupa el expediente técnico y la viabilidad del predio) e Itemplans Hijas por cada vertical o montante física de fibra óptica.
+* **Tipo:** Jerarquía de Dominio / Gobernanza de Estructura.
+* **Mensaje:** `MSG-FIJ-008`.
+
 ---
 
 ## 2. Reglas Específicas por Subproceso Fija
@@ -71,12 +86,9 @@
 * **Tipo:** Parámetros de Diseño / Masivo.
 * **Mensaje:** `MSG-FIJ-016`.
 
-### `RN-FIJ-017`: Consolidación Jerárquica y Herencia de OC en Itemplan Grupal
-* **Descripción:** En el flujo de OC Grupal (`FLUJO-FIJ-OC-GRUPAL`):
-  1. La cotización de la OC Grupal (Madre) equivale exactamente a la sumatoria de las cotizaciones de los Itemplans Individuales (Hijos).
-  2. Al atenderse la OC Grupal en SAP, la Cesta y el número de OC se heredan automáticamente a todas las obras hijas asociadas.
-  3. La Madre no puede pasar a certificación grupal hasta que el 100% de las obras hijas estén en estado `TERMINADO` (liquidadas y aprobadas individualmente).
-* **Tipo:** Jerarquía de Datos / Consolidación.
+### `RN-FIJ-017`: [MOVIDO A INSUMOS] Consolidación Jerárquica y Herencia de OC en Itemplan Grupal
+* **Descripción:** *(Regla fuera de alcance del dominio Fija. El flujo `FLUJO-FIJ-OC-GRUPAL` fue movido a `insumos/oc_grupal.md` por pertenecer a un dominio no mapeado).*
+* **Tipo:** Insumo Externo / No Mapeado.
 * **Mensaje:** `MSG-FIJ-017`.
 
 ### `RN-FIJ-018`: Desacoplamiento de Diseño y Obra en Obra Pública
@@ -95,12 +107,13 @@
 * **Tipo:** Calidad de Cierre / Bloqueante.
 * **Mensaje:** `MSG-FIJ-019`.
 
-### `RN-FIJ-020`: Circuito Universal Jerárquico de Firmas Digitales
-* **Descripción:** La suscripción del Acta de Certificación en todos los subprocesos de Fija exige el cumplimiento inmutable del orden secuencial de cuatro niveles de aprobación:
+### `RN-FIJ-020`: Circuito Universal Jerárquico de Firmas Digitales en Solicitud de Certificación
+* **Descripción:** El proceso de Firma Digital o Firma de Acta consiste en la aprobación, validación o rechazo explícito de la **Solicitud de Orden de Compra (OC) de tipo Certificación (`codigo_solicitud`)** asociada a un Itemplan. En todos los subprocesos de Fija, la aprobación de dicha solicitud exige el cumplimiento inmutable del orden secuencial de cuatro niveles:
   $$\text{Nivel 1: Jefe EECC} \longrightarrow \text{Nivel 2: Supervisor Integratel} \longrightarrow \text{Nivel 3: Jefe TDP} \longrightarrow \text{Nivel 4: Gerente TDP}$$
-  El sistema bloquea la firma de cualquier nivel superior si el nivel precedente no ha firmado electrónicamente.
+  El sistema bloquea la firma de la Solicitud de Certificación para cualquier nivel superior si el nivel precedente no ha firmado electrónicamente.
 * **Tipo:** Seguridad / Gobernanza de Firmas.
 * **Mensaje:** `MSG-FIJ-020`.
+
 
 ---
 
@@ -323,6 +336,116 @@
 * **Tipo:** Gobernanza de Asignación / Asignación Libre Territorial.
 * **Mensaje:** `MSG-FIJ-045`.
 
+### `RN-FIJ-046`: Parametrización del Catálogo Maestro de Motivos de Quiebre (NoBot) y Regla de Liberación Masiva
+* **Descripción:** El catálogo maestro de motivos de quiebre recopila las causales manuales (NoBot) de interrupción de obras e Itemplans. Cada motivo exige definir su descripción funcional, el área o rol responsable de la resolución (`GETEC`, `Despliegue` o `Despliegue y GETEC`) y el indicador de `Liberación Masiva`. Cuando un motivo tiene activa la liberación masiva, el motor de presupuestos permite destrabar de forma automática y en lote todas las obras asociadas una vez detectada disponibilidad de saldo presupuestal en las bolsas PEP.
+* **Tipo:** Gobernanza de Catálogos / Automatización Operativa.
+* **Mensaje:** `MSG-FIJ-046`.
+
+### `RN-FIJ-047`: Mapeo de Equivalencias y Nomenclatura Robot RPA vs. Motivo de Quiebre e Indicador de Excepción
+* **Descripción:** La matriz de tipificaciones del robot RPA vincula la `Nomenclatura del Robot` (descripción literal emitida por el bot durante el procesamiento automático) con un `Motivo de Quiebre` maestro del sistema. Cada registro de tipificación de robot debe especificar obligatoriamente si la discrepancia detectada gatilla una interrupción bloqueante a nivel de `Itemplan` o a nivel de `Orden de Compra (OC)`. Cualquier inconsistencia en el mapeo impide que el bot encause automáticamente las obras en quiebre.
+* **Tipo:** Parametrización de Integración / Control RPA.
+* **Mensaje:** `MSG-FIJ-047`.
+
+### `RN-FIJ-048`: Parametrización del Porcentaje de Tolerancia y Umbral de Variación de OC / Mano de Obra
+* **Descripción:** El parámetro de porcentaje de tolerancia de Mano de Obra (MO) fija el límite porcentual máximo permitido de incremento en el costo de solicitudes de Orden de Compra (OC) respecto al monto base adjudicado. Cuando la evaluación de una solicitud de OC detecta que el porcentaje de variación excede el umbral configurado (ej. mayor a 5.00%), la transacción se interrumpe y se desvía automáticamente al flujo de quiebre presupuestal para aprobación expresa del área de Finanzas / GETEC.
+* **Tipo:** Gobernanza Presupuestal / Control de Variación de OC.
+* **Mensaje:** `MSG-FIJ-048`.
+
+### `RN-FIJ-049`: Prerrequisitos de Firma Final Gerente en Solicitud de OC de Certificación (CAPEX / OPEX)
+* **Descripción:** La aprobación de la firma digital de Nivel 4 (Gerente) sobre la **Solicitud de Orden de Compra de tipo Certificación (`codigo_solicitud`)** exige estrictamente como condición previa la presencia de la firma aprobada del Nivel 3 (Jefe TDP) y la firma independiente del Nivel 1 (Jefe EECC). Si la regla `RN-FIJ-024` de exención de firma EECC está activa para el subproyecto, la firma del Gerente se habilita únicamente con la aprobación previa del Jefe TDP. Al completarse la firma de la solicitud por el Gerente, el Itemplan asociado conmuta desatendidamente al estado `22` (`PRE-CERTIFICADO` / `PENDIENTE OC`).
+* **Tipo:** Seguridad / Compuerta de Firma Jerárquica.
+* **Mensaje:** `MSG-FIJ-020C`.
+
+### `RN-FIJ-050`: Protocolo de Rechazo Motivado de Solicitud de OC de Certificación y Devolución
+* **Descripción:** Cualquier nivel firmante (Supervisor, EECC, Jefe TDP, Gerente) tiene la facultad de rechazar la **Solicitud de Orden de Compra de tipo Certificación (`codigo_solicitud`)**. El rechazo exige el registro obligatorio de un comentario/motivo de sustento no vacío. La confirmación del rechazo marca la Solicitud de Certificación como cancelada (`idEstadoFirma = 6`, `estado = 3`), revierte el Itemplan asociado al estado `PRE-LIQUIDADO` y notifica al gestor solicitante.
+* **Tipo:** Control Transaccional / Devolución de Flujo.
+
+### `RN-FIJ-051`: Unicidad de Relación Partida Paquetizada por Estación, Tipo Preciario y Módulo
+* **Descripción:** En la consola de Mantenimiento de Preciarios (`FLUJO-FIJ-MANT-SUBPROYECTOS`), el sistema garantiza la unicidad de las relaciones entre Partidas Paquetizadas (PQT), Tipo de Preciario, Estación Técnica y Módulo de Aplicación. Queda estrictamente prohibido registrar o modificar una combinación duplicada de `PARTIDA PQT` + `ESTACIÓN` + `TIPO PRECIARIO` + `MÓDULO` activa. La inserción exige validar que no exista una tupla idéntica antes de la persistencia transaccional.
+* **Tipo:** Gobernanza de Catálogos / Control de Unicidad.
+* **Mensaje:** `MSG-ERR-051`.
+
+### `RN-FIJ-052`: Restricción de Borrado de Partidas Paquetizadas por Uso en Obras Activas
+* **Descripción:** Se establece la restricción bloqueante de eliminación para las relaciones de partidas paquetizadas x estación. Si una partida paquetizada se encuentra en uso o asignada a al menos un Itemplan en estado `EN OBRA`, `PRE_LIQUIDADO` o con Orden de Compra (OC) activa, la acción de borrado en el catálogo es denegada automáticamente por el sistema, preservando la integridad histórica y contable de las liquidaciones de obra.
+* **Tipo:** Integridad Referencial / Bloqueante de Eliminación.
+* **Mensaje:** `MSG-ERR-052`.
+
+### `RN-FIJ-053`: Restricción Bloqueante de Pre-Cancelación / Eliminación de PO por Solicitud de Exceso Pendiente
+* **Descripción:** Al solicitar la pre-cancelación o eliminación de una Orden de Pedido (PO/PTR) en la consola de Detalle de Obra (`FLUJO-FIJ-DETALLE-OBRA`), el sistema consulta la existencia de solicitudes de exceso de obra (`solicitud_exceso_obra`) asociadas al Itemplan que se encuentren pendientes de validación (`estado_valida IS NULL`). Si existe al menos una solicitud de exceso en estado pendiente, el proceso se interrumpe de forma bloqueante impidiendo la anulación y emitiendo el mensaje de advertencia correspondiente (*"Tiene una solicitud de exceso pendiente, verificar."*).
+* **Tipo:** Gobernanza Presupuestal / Control Bloqueante de Anulación.
+* **Mensaje:** `MSG-FIJ-053`.
+
+### `RN-FIJ-054`: Matriz de Tratamiento para la Pre-Cancelación y Eliminación de PO según Estado Operativo
+* **Descripción:** La acción de pre-cancelar o eliminar una PO dentro de la consola de Detalle de Obra se rige estrictamente por la máquina de estados de la Orden de Pedido (`estado_po`):
+  1. **Estado `PO_REGISTRADO` (Estado Initial):**
+     - Si la PO es de Mano de Obra (MO) y no pertenece a la Estación de Diseño: Se ejecuta la eliminación lógica del registro (`deletePOMONoDiseno`), se desactiva en el Log de PO (`flg_eliminar = 1`) y se inserta auditoría transaccional en el Log de Planobra.
+     - Si la PO es de Materiales o pertenencia a Diseño: Se ejecuta la eliminación de la PO (`deletePO`), desactivación en Log de PO y auditoría en Log de Planobra.
+  2. **Estados `PO_PREAPROBADO` o `PO_LIQUIDADO`:**
+     - La PO conmuta automáticamente al Estado 8 (`PRE_CANCELADO`), registrando la traza histórica en el Log de PO y la persistencia en la tabla oficial de cancelaciones (`po_cancelar`).
+  3. **Estado `PO_APROBADO`:**
+     - El sistema exige de manera obligatoria la selección de un motivo de quiebre/pre-cancelación dentro del catálogo parametrizado oficial de motivos (`IDs: 11, 28, 39, 42, 80, 165, 40, 41, 47, 50, 57, 78`). La PO pasa a estado pre-cancelado una vez registrado el motivo de sustento.
+* **Tipo:** Control Transaccional / Máquina de Estados PO.
+* **Mensaje:** `MSG-FIJ-054`.
+
+### `RN-FIJ-055`: Recálculo y Actualización Automática de Costo Unitario de Materiales por Pre-Cancelación
+* **Descripción:** Al confirmar la pre-cancelación o eliminación de una PO de tipo Materiales (`flg_tipo_area = 1`), la transacción re-evalúa en tiempo real el costo total de POs de materiales de la obra (`getCostoTotalPOMAT`) y el costo por exceso (`getCostoMatExceso`). Si el recálculo resulta válido, se actualiza automáticamente el costo unitario de materiales (`costo_unitario_mat`) en el registro maestro del Itemplan antes de confirmar el `commit` transaccional. Si el costo resulta inconsistente (< 0), la transacción se revierte (`rollback`) notificando la anomalía.
+* **Tipo:** Integridad Financiera / Recálculo Transaccional.
+* **Mensaje:** `MSG-FIJ-055`.
+
+### `RN-FIJ-056`: Automatización y Sincronización de Vales de Reserva (VR) con SAP ERP
+* **Descripción:** Al generar una Orden de Pedido de Materiales (PO MAT), el sistema evalúa si el subproyecto requiere emisión de Vale de Reserva (VR) o VR Robot. De estar habilitado, se transmite la solicitud de reserva a SAP ERP asignando el almacén origen configurado y actualizando el estado del vale en la consola Detalle de Obra.
+* **Tipo:** Integración ERP / Transacción Asíncrona.
+* **Mensaje:** `MSG-FIJ-037`.
+
+### `RN-FIJ-057`: Control de Imputación Presupuestal por Elemento PEP y Fondo Fijo
+* **Descripción:** La creación de POs en cada estación requiere la existencia previa y validada de un Elemento PEP (CAPEX/OPEX) activo asignado al proyecto/subproyecto. El sistema verifica la disponibilidad presupuestal en SAP ERP antes de autorizar la emisión de órdenes de trabajo.
+* **Tipo:** Control Presupuestal / Validación Financiera.
+* **Mensaje:** `MSG-FIJ-038`.
+
+### `RN-FIJ-058`: Validación de Catálogo SAP y Estructura de Materiales por Estación
+* **Descripción:** En la carga masiva (CSV) o registro individual de PO Materiales (MAT), el sistema valida en tiempo real que los códigos SAP ingresados pertenezcan al catálogo maestro de materiales vigentes y estén autorizados para la estación técnica seleccionada.
+* **Tipo:** Validación de Entrada / Integridad Referencial.
+* **Mensaje:** `MSG-FIJ-033`.
+
+### `RN-FIJ-059`: Automatización de Solicitud de VR Robot para POs de Materiales
+* **Descripción:** Si el subproyecto cuenta con la bandera de automatización VR Robot activa (`RN-FIJ-026`), el registro exitoso de la PO MAT desencadena la generación desatendida del Vale de Reserva sin requerir intervención manual del almacenero.
+* **Tipo:** Automatización Operativa / RPA.
+* **Mensaje:** `MSG-FIJ-031`.
+
+### `RN-FIJ-060`: Validación de Preciario y Baremo en PO Mano de Obra (MO)
+* **Descripción:** Al registrar o cargar masivamente (CSV) posiciones de Mano de Obra (MO), el sistema broad-checks las partidas con el preciario activo homologado para la contrata y estación, recalculando el costo total y aplicando la validación de rango de tolerancia (`RN-FIJ-048`).
+* **Tipo:** Control Financiero / Preciario.
+* **Mensaje:** `MSG-FIJ-060`.
+
+### `RN-FIJ-061`: Cotización y Aprobación de PO Mano de Obra por Tipo de Red
+* **Descripción:** En subproyectos que requieren cotización de mano de obra (ej. O&M, Daños, Proyectos Especiales), la PO MO debe incluir el sustento en PDF y contar con la aprobación del Gestor de Integratel previo al despacho de la orden de trabajo.
+* **Tipo:** Control de Calidad / Aprobación Manual.
+* **Mensaje:** `MSG-FIJ-061`.
+
+### `RN-FIJ-062`: Gobernanza de Itemplan Madre CV Integral en Condominios y Predios Múltiples
+* **Descripción:** En condominios y proyectos inmobiliarios masivos de Crecimiento Vertical, se habilita la creación de un Itemplan Madre CV Integral que consolida las cotizaciones, licencias y montantes de múltiples torres o bloques, permitiendo la asignación de una única contrata responsable y el seguimiento unificado en la consola de control.
+* **Tipo:** Gobernanza Operativa / Proyectos Complejos.
+* **Mensaje:** `MSG-FIJ-062`.
 
 
 
+
+
+
+
+
+### `RN-FIJ-009`: Herencia de Clonación
+* **Descripción:** Si `CLON = SI`, el sistema debe mostrar obligatoriamente la referencia al `IP CLON` correspondiente para mantener la trazabilidad de la obra clonada.
+* **Tipo:** Validación documental / Trazabilidad.
+* **Mensaje:** `MSG-FIJ-009` ("Referencia de IP Clon validada exitosamente.").
+
+
+### `RN-FIJ-004`: Motor de Banderas de Automatización
+* **Descripción:** Gobernanza de banderas e indicadores de automatización para la integración con bots RPA (`flg_robot`), plataformas SIOM (`flg_siom`), SIROPE (`flg_sirope`) y Paquetizado PQT (`flg_paquetizado`).
+* **Tipo:** Validación de Integración y Banderas Transaccionales.
+* **Mensaje:** `MSG-FIJ-004` ("Banderas de automatización validadas.").
+
+### `RN-FIJ-007`: Control de Integridad y Validación de Datos de Entrada
+* **Descripción:** Valida la completitud, formato y unicidad de los parámetros obligatorios requeridos antes de autorizar la persistencia de transacciones en la plataforma Fija / HubLean.
+* **Tipo:** Bloqueante Funcional y Control de Calidad de Datos.
+* **Mensaje:** `MSG-FIJ-007` ("Verificación de integridad de datos procesada.").

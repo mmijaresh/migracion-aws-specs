@@ -3,6 +3,7 @@ id: HU-FIJ-015
 title: "Registro Individual de Itemplan Sin Restricción de Zona y Asignación Flexible de Contratista"
 epic: Dominio Fija / Gestión de Obras (PO-001)
 domain: fija
+parent_flow: "FL-FIJ-RT-CONSULTA-OBRAS"
 bounded_context: gestion_obras
 shared_dependencies:
   - usuarios

@@ -11,6 +11,9 @@ participants:
   - HubLean (Sistema Orquestador)
   - GETEC / RPA / SAP ERP
   - Firmantes Digitales
+
+child_stories:
+  - "HU-FIJ-095"
 ---
 
 # Flujo Oficial de Gestión de Obras de Emergencias
@@ -37,7 +40,7 @@ Aplica transversalmente a los equipos de **Gestión de Red de Integratel**, **Em
 ```mermaid
 flowchart TD
     subgraph sub_integratel ["Actor: Gestor Integratel"]
-        start_node(["🟢 Alarma Crítica / Corte de Servicio"])
+        start_node["🟢 Alarma Crítica / Corte de Servicio"]
         act_reg_emergencia["📋 Registro Inmediato de Obra Emergencia<br>(Módulo Alta Urgente)"]
         act_val_liq["📋 Validación de Liquidación Técnica"]
         gw_val_liq{"❓ ¿Terminar Obra?"}
@@ -98,7 +101,7 @@ flowchart TD
     gw_sync_cert --> st_en_cert
     st_en_cert --> act_atender_cert
     act_atender_cert --> st_certificado
-    st_certificado --> end_node(["🔴 Fin Emergencias"])
+    st_certificado --> end_node["🔴 Fin Emergencias"]
 ```
 
 ---

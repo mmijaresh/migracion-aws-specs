@@ -11,6 +11,9 @@ participants:
   - HubLean (Sistema Orquestador)
   - GETEC / RPA / SAP ERP
   - Firmantes Digitales
+
+child_stories:
+  - "HU-FIJ-114"
 ---
 
 # Flujo Oficial de Gestión de Obras de Monetización
@@ -32,12 +35,14 @@ Aplica transversalmente a los equipos de **Gestión de Red de Integratel**, **Em
 
 ---
 
-## 2. Diagrama de Proceso (Mermaid Nativo)
+## 2. Diagramas de Proceso e Interacción de Componentes (Mermaid Nativo)
+
+### 2.1 Diagrama de Flujo de Proceso de Negocio (Flowchart Nativo Mermaid)
 
 ```mermaid
 flowchart TD
     subgraph sub_integratel ["Actor: Gestor Integratel"]
-        start_node(["🟢 Inicio: Proyecto Monetización"])
+        start_node["🟢 Inicio: Proyecto Monetización"]
         act_reg_mon["📋 Registro de Obra Monetización"]
         gw_val_cot{"❓ ¿Validar Cotización?"}
         act_val_liq["📋 Validación de Liquidación"]
@@ -109,7 +114,26 @@ flowchart TD
     gw_sync_cert --> st_en_cert
     st_en_cert --> act_certificar_oc
     act_certificar_oc --> st_certificado
-    st_certificado --> end_node(["🔴 Fin Monetización"])
+    st_certificado --> end_node["🔴 Fin Monetización"]
+```
+
+### 2.2 Diagrama de Secuencia de Interacción de Componentes (Sequence Diagram Nativo Mermaid)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Gestor Integratel
+    participant UI as Consola UI / Frontend (Angular)
+    participant CORE as HubLean Core Service (Spring Boot 3)
+    participant EXT as Sistemas Externos (GETEC / SAP ERP / FastData MSK)
+
+    U->>UI: 1. Solicita transacción u operación de Gestión de Obras de Monetización
+    UI->>CORE: 2. Transmite petición HTTP DTO con Bearer JWT
+    CORE->>CORE: 3. Valida sesión, permisos RBAC y reglas de negocio del dominio
+    CORE->>EXT: 4. Emite evento de dominio o sincronización asíncrona
+    EXT-->>CORE: 5. Retorna conformidad de la integración
+    CORE-->>UI: 6. Responde DTO con estado actualizado y confirmación
+    UI-->>U: 7. Muestra notificación de éxito y actualiza vista operacional
 ```
 
 ---

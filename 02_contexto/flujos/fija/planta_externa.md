@@ -11,6 +11,9 @@ participants:
   - HubLean (Sistema Orquestador)
   - GETEC / RPA / SAP ERP
   - Firmantes Digitales
+
+child_stories:
+  - "HU-FIJ-119"
 ---
 
 # Flujo Oficial de Gestión de Obras de Planta Externa (PEXT)
@@ -32,14 +35,16 @@ Aplica transversalmente a los equipos de **Gestión de Red de Integratel**, **Em
 
 ---
 
-## 2. Diagrama de Proceso (Mermaid Nativo)
+## 2. Diagramas de Proceso e Interacción de Componentes (Mermaid Nativo)
+
+### 2.1 Diagrama de Flujo de Proceso de Negocio (Flowchart Nativo Mermaid)
 
 ```mermaid
 flowchart TD
     subgraph sub_integratel ["Actor: Gestor Integratel"]
-        start_node(["🟢 Inicio: Nueva Obra PEXT"])
+        start_node["🟢 Inicio: Nueva Obra PEXT"]
         act_reg["📋 Registro de Obra<br>(Formulario Datos Maestros)"]
-        gw_val_cot{"❓ ¿Validar Cotización?<br>(Módulo Consulta)"]
+        gw_val_cot{"❓ ¿Validar Cotización?<br>(Módulo Consulta)"}
         act_val_diseno["📋 Aprobación de Expediente de Diseño"]
         act_val_licencias["📋 Validación de Licencias Municipales/MTC"]
         act_val_liq["📋 Validación de Liquidación<br>(Bandeja Validación)"]
@@ -124,12 +129,58 @@ flowchart TD
     gw_sync_cert -->|Requisitos Cumplidos| st_en_cert
     st_en_cert --> act_atender_cert
     act_atender_cert --> st_certificado
-    st_certificado --> end_node(["🔴 Fin del Proceso PEXT"])
+    st_certificado --> end_node["🔴 Fin del Proceso PEXT"]
+```
+
+### 2.2 Diagrama de Secuencia de Interacción de Componentes (Sequence Diagram Nativo Mermaid)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Gestor Integratel
+    participant UI as Consola UI / Frontend (Angular)
+    participant CORE as HubLean Core Service (Spring Boot 3)
+    participant EXT as Sistemas Externos (GETEC / SAP ERP / FastData MSK)
+
+    U->>UI: 1. Solicita transacción u operación de Gestión de Obras de Planta Externa (PEXT)
+    UI->>CORE: 2. Transmite petición HTTP DTO con Bearer JWT
+    CORE->>CORE: 3. Valida sesión, permisos RBAC y reglas de negocio del dominio
+    CORE->>EXT: 4. Emite evento de dominio o sincronización asíncrona
+    EXT-->>CORE: 5. Retorna conformidad de la integración
+    CORE-->>UI: 6. Responde DTO con estado actualizado y confirmación
+    UI-->>U: 7. Muestra notificación de éxito y actualiza vista operacional
 ```
 
 ---
 
-## 3. Matriz de Estados y Transiciones
+
+
+### 3.4 Matriz Canónica de Atributos y Columnas Exportadas
+| N° | Encabezado en Pantalla | Campo BD / Key Respuesta Backend | Tipo de Dato | Significado de Negocio |
+|:---:|---|---|---|---|
+| 1 | `Itemplan` | `itemplan` | Alfanumérico | Código único identificador de la obra. |
+| 2 | `Subproyecto` | `subProyectoDesc` | Texto | Subproyecto técnico asignado. |
+| 3 | `Empresa Colaboradora` | `empresaColabDesc` | Texto | Contratista EECC responsable. |
+| 4 | `Jefatura` | `jefatura` | Texto | Jefatura zonal responsable. |
+| 5 | `Estado` | `estadoDesc` | Texto | Estado operacional de la obra. |
+| 6 | `Monto MO` | `costo_mo` | Numérico Moneda (S/) | Importe total de mano de obra. |
+| 7 | `Monto MAT` | `costo_mat` | Numérico Moneda (S/) | Importe total de materiales. |
+| 8 | `Fecha Registro` | `fecha_reg` | Fecha / Hora | Fecha de creación del registro. |
+
+
+## 3. Matriz
+
+### 3.3 Estructura de Campos Exportados (Matriz Consolidada Excel / CSV)
+
+| Columna | Campo BD / Origen | Descripción del Campo | Valor de Negocio y Trazabilidad |
+|:---:|---|---|---|
+| 1 | `itemplan` | Código único de la obra en Red Fija | Identificador unívoco del proyecto. |
+| 2 | `subproyecto` | Subproyecto asignado | Clasificación comercial y operacional. |
+| 3 | `eecc` | Empresa Colaboradora | Contratista a cargo de la ejecución. |
+| 4 | `jefatura` | Jefatura Zonal | Ubicación territorial de la obra. |
+| 5 | `estado` | Estado actual de avance | Avance en la máquina de estados. |
+| 6 | `fecha_registro` | Fecha de creación del expediente | Control de tiempos de atención (SLA). |
+ de Estados y Transiciones
 
 | # | Estado Origen | Evento Disparador | Estado Destino | Condición / Detalle Operativo |
 | :-: | :--- | :--- | :--- | :--- |
@@ -180,3 +231,6 @@ flowchart TD
 Las validaciones y transiciones de este flujo están strictly gobernadas por las reglas del dominio en:
 * [`01_glosario/reglas_negocio/fija.md`](../../../01_glosario/reglas_negocio/fija.md) (`RN-FIJ-010` a `RN-FIJ-045`).
 * [`01_glosario/dominios/fija.md`](../../../01_glosario/dominios/fija.md) (Glosario y Mensajes `MSG-FIJ-XXX`).
+
+
+<!-- Respaldo Físico SSOT: obra2.0/application/ (controllers, models, views) -->

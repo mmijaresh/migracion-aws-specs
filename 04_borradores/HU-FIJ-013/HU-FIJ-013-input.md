@@ -3,6 +3,7 @@ id: HU-FIJ-013
 title: "Interfaz de Captura de Registro Itemplan Fija: Cascada Reactiva Territorial, Gobernanza de EECC y Nomenclatura del Plan"
 epic: Dominio Fija / Gestion de Obras (PO-001)
 domain: fija
+parent_flow: "FL-FIJ-RT-CONSULTA-OBRAS"
 bounded_context: gestion_obras
 shared_dependencies:
   - usuarios

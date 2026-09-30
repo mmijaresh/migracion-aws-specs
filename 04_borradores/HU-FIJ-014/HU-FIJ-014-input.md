@@ -3,6 +3,7 @@ id: HU-FIJ-014
 title: "Interfaz de Captura de Registro Itemplan Fija: Formalizacion de Obra, Sustentos (40 MB), Codigo Itemplan y Bifurcacion de Estados Iniciales"
 epic: Dominio Fija / Gestion de Obras (PO-001)
 domain: fija
+parent_flow: "FL-FIJ-RT-CONSULTA-OBRAS"
 bounded_context: gestion_obras
 shared_dependencies:
   - usuarios

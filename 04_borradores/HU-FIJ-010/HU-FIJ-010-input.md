@@ -3,6 +3,7 @@ id: HU-FIJ-010
 title: Gobernanza, Edición Inline y Padrón de Firmantes EECC con Segmentación por Ámbitos
 epic: Fija / Mantenimiento de Proyectos
 domain: fija
+parent_flow: "FL-FIJ-RT-ACTIVIDADES_Y_FIRMANTES_EECC"
 bounded_context: padron_firmantes_eecc
 shared_dependencies:
   - usuarios
@@ -138,4 +139,4 @@ Característica: Gobernanza y Edición Inline del Padrón de Firmantes EECC
 
 - **Matriz de Operaciones:** Fila 159 (`HU-FIJ-010`)
 - **Jira / Requerimiento:** `REQ-FIJ-010 / HU-FIJ-010`
-- **Flujo de Negocio Asociado:** `02_contexto/flujos/fija/actividades_y_firmantes_eecc.md`
+- **Flujo de Negocio Asociado:** `02_contexto/flujos/fija/mantenimiento_actividades_y_firmantes_eecc.md`

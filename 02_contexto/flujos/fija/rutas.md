@@ -11,6 +11,9 @@ participants:
   - HubLean (Sistema Orquestador)
   - GETEC / RPA / SAP ERP
   - Firmantes Digitales
+
+child_stories:
+  - "HU-FIJ-120"
 ---
 
 # Flujo Oficial de Gestión de Obras de Rutas
@@ -32,12 +35,14 @@ Aplica transversalmente a los equipos de **Gestión de Red de Integratel**, **Em
 
 ---
 
-## 2. Diagrama de Proceso (Mermaid Nativo)
+## 2. Diagramas de Proceso e Interacción de Componentes (Mermaid Nativo)
+
+### 2.1 Diagrama de Flujo de Proceso de Negocio (Flowchart Nativo Mermaid)
 
 ```mermaid
 flowchart TD
     subgraph sub_integratel ["Actor: Gestor Integratel"]
-        start_node(["🟢 Inicio: Nueva Obra Rutas"])
+        start_node["🟢 Inicio: Nueva Obra Rutas"]
         act_reg_rutas["📋 Registro de Obra Rutas<br>(Ingreso de 'Cantidad de Rutas')"]
         act_val_liq["📋 Validación de Liquidación<br>(Bandeja Validación)"]
         gw_val_liq{"❓ ¿Terminar Obra?"}
@@ -106,12 +111,43 @@ flowchart TD
     gw_sync_cert --> st_en_cert
     st_en_cert --> act_certificar_oc
     act_certificar_oc --> st_certificado
-    st_certificado --> end_node(["🔴 Fin Rutas"])
+    st_certificado --> end_node["🔴 Fin Rutas"]
+```
+
+### 2.2 Diagrama de Secuencia de Interacción de Componentes (Sequence Diagram Nativo Mermaid)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Gestor Integratel
+    participant UI as Consola UI / Frontend (Angular)
+    participant CORE as HubLean Core Service (Spring Boot 3)
+    participant EXT as Sistemas Externos (GETEC / SAP ERP / FastData MSK)
+
+    U->>UI: 1. Solicita transacción u operación de Gestión de Obras de Rutas
+    UI->>CORE: 2. Transmite petición HTTP DTO con Bearer JWT
+    CORE->>CORE: 3. Valida sesión, permisos RBAC y reglas de negocio del dominio
+    CORE->>EXT: 4. Emite evento de dominio o sincronización asíncrona
+    EXT-->>CORE: 5. Retorna conformidad de la integración
+    CORE-->>UI: 6. Responde DTO con estado actualizado y confirmación
+    UI-->>U: 7. Muestra notificación de éxito y actualiza vista operacional
 ```
 
 ---
 
-## 3. Matriz de Estados y Transiciones
+## 3. Matriz
+
+### 3.3 Estructura de Campos Exportados (Matriz Consolidada Excel / CSV)
+
+| Columna | Campo BD / Origen | Descripción del Campo | Valor de Negocio y Trazabilidad |
+|:---:|---|---|---|
+| 1 | `itemplan` | Código único de la obra en Red Fija | Identificador unívoco del proyecto. |
+| 2 | `subproyecto` | Subproyecto asignado | Clasificación comercial y operacional. |
+| 3 | `eecc` | Empresa Colaboradora | Contratista a cargo de la ejecución. |
+| 4 | `jefatura` | Jefatura Zonal | Ubicación territorial de la obra. |
+| 5 | `estado` | Estado actual de avance | Avance en la máquina de estados. |
+| 6 | `fecha_registro` | Fecha de creación del expediente | Control de tiempos de atención (SLA). |
+ de Estados y Transiciones
 
 | # | Estado Origen | Evento Disparador | Estado Destino | Condición / Detalle Operativo |
 | :-: | :--- | :--- | :--- | :--- |
@@ -138,3 +174,24 @@ flowchart TD
 Las validaciones y transiciones de este flujo están estrictamente gobernadas por las reglas del dominio en:
 * [`01_glosario/reglas_negocio/fija.md`](../../../01_glosario/reglas_negocio/fija.md) (`RN-FIJ-010` a `RN-FIJ-020`).
 * [`01_glosario/dominios/fija.md`](../../../01_glosario/dominios/fija.md) (Glosario y Mensajes `MSG-FIJ-XXX`).
+
+| `getControlTramas` | `INDEXED` | `flujos_operativos, knowledge_base` | `cf_panel_control/C_control_tramas.php` | Monitoreo y control operacional de tramas de integración (SIROPE, GIS, SAP, MSK). |
+| `getDashBoardSituacion` | `INDEXED` | `flujos_operativos, knowledge_base` | `cf_hublean_presupuestal/C_dashboard_situacion.php` | Consola ejecutiva de control de estado situacional de obras por zonal y subproyecto. |
+| `getDashFirmasDigitales` | `INDEXED` | `flujos_operativos, knowledge_base` | `cf_hublean_presupuestal/C_hublean_dashboardFirmasDigitales.php` | Tablero gerencial para el seguimiento de actas pendientes de firma digital CAPEX y OPEX. |
+| `getDashboardVarios` | `INDEXED` | `flujos_operativos, knowledge_base` | `cf_hublean_presupuestal/C_hublean_dashboardPresupuestal.php` | Control presupuestal y trazabilidad de Solicitudes de Órdenes de Compra (SOC/OC). |
+| `getDashboardValeReserva` | `INDEXED` | `flujos_operativos, knowledge_base` | `cf_hublean_presupuestal/C_hublean_dashboardValeReserva.php` | Monitoreo gerencial de Vales de Reserva (VR) de materiales solicitados y liquidados. |
+| `dashboard_presupuestal` | `INDEXED` | `flujos_operativos, knowledge_base` | `cf_hublean_presupuestal/C_hublean_presupuestal_reporte.php` | Consola analítica de ejecución presupuestal CAPEX/OPEX por partidas y zonales. |
+| `registrar_presupuestal` | `INDEXED` | `flujos_operativos, knowledge_base` | `cf_hublean_presupuestal/C_hublean_presupuestal_registrar.php` | Módulo de carga masiva de plantillas presupuestales y asignación de techos presupuestales. |
+| `getBandejaPdtActa` | `INDEXED` | `flujos_operativos, knowledge_base` | `cf_certificacion/C_bandeja_pdt_acta.php` | Bandeja de validación y suscripción digital de Actas de Certificación CAPEX. |
+| `getBandejaPdtActaOpex` | `INDEXED` | `flujos_operativos, knowledge_base` | `cf_certificacion/C_bandeja_pdt_acta_opex.php` | Bandeja de aprobación y firma electrónica de Actas de Liquidación OPEX. |
+| `getAdmUsuario` | `INDEXED` | `flujos_operativos, knowledge_base` | `cf_hublean_mantenimiento/C_adm_usuario.php` | Gestión de cuentas de usuario, asignación de roles RBAC y permisos por zonal y EECC. |
+| `RangoUip/main` | `INDEXED` | `flujos_operativos, knowledge_base` | `cf_hublean_mantenimiento/C_mant_rango_uip.php` | Configuración del catálogo de Rangos de Unidades de Inversión Presupuestal (UIP). |
+| `PartidaXRangoUip/main` | `INDEXED` | `flujos_operativos, knowledge_base` | `cf_hublean_mantenimiento/C_mant_partida_x_rango_uip.php` | Asociación y parametrización de partidas de mano de obra y materiales a Rangos UIP. |
+| `RelacionXPartidaPqt/main` | `INDEXED` | `flujos_operativos, knowledge_base` | `cf_hublean_mantenimiento/C_mant_relacion_x_partida_pqt.php` | Definición de reglas de equivalencia entre partidas paquetizadas de subproyectos PE/PI. |
+| `PqtPartidasPaquetizadasXEstacion/main` | `INDEXED` | `flujos_operativos, knowledge_base` | `cf_hublean_mantenimiento/C_mant_pqt_partidas_paquetizadas_x_estacion.php` | Mantenimiento de tipos de preciario y tarifas de partidas asignadas por estación. |
+| `Quiebres/CatalogNoBot` | `INDEXED` | `flujos_operativos, knowledge_base` | `cf_quiebres/C_tipificacion_robot.php` | Catálogo de motivos de quiebre operacional gestionados manualmente. |
+| `Quiebres/Catalog` | `INDEXED` | `flujos_operativos, knowledge_base` | `cf_quiebres/C_tipificacion_robot.php` | Parametrización de causales y tipificaciones de quiebres automáticos procesados por bots. |
+| `Porcentaje/main` | `INDEXED` | `flujos_operativos, knowledge_base` | `cf_hublean_mantenimiento/C_mant_porcentaje_mo.php` | Configuración del porcentaje límite de emisión y ampliación de Órdenes de Compra MO. |
+| `getMantSubProyecto` | `INDEXED` | `flujos_operativos, knowledge_base` | `cf_pqt_mantenimiento/C_mant_subproyecto.php` | Administración del catálogo maestro de Subproyectos, tipos de planta y estaciones. |
+| `support_channel` | `INDEXED` | `flujos_operativos, knowledge_base` | `cf_hublean_cap/C_hublean_cap_incidencias.php` | Tablero Kanban de atención y resolución de incidencias técnicas del sistema HubLean. |
+| `getTeamBoard` | `INDEXED` | `flujos_operativos, knowledge_base` | `cf_hublean_cap/C_hublean_cap_team_board.php` | Consola de asignación y monitoreo de carga de trabajo por equipo de soporte (SP Board). |
