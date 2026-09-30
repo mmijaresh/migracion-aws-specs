@@ -22,7 +22,7 @@ La historia `HU-SIT-002` implementa la funcionalidad de consulta consolidada y n
 
 Aspectos técnicos clave:
 - **Lectura Agregada Optimizada:** Recupera en un único payload agregado los datos maestros de la estación (`sitios`), las especificaciones de soporte estructural (`torres_sitio`) y la titularidad de activos (`infraestructuras_sitio`).
-- **Carga Diferida de Actividades:** La bitácora histórica de intervenciones se expone a través de un endpoint paginado secundario (`/api/v1/sitios/{codigoUnico}/actividades`) para optimizar tiempos de respuesta y consumo de ancho de banda.
+- **Carga de Pestaña Actividades:** La pestaña Actividades expone el endpoint secundario (`/api/v1/sitios/{codigoUnico}/actividades`) que, alineado al comportamiento As-Is, retorna una estructura vacía con la señal informativa `MSG-SIT-INF-003` ("Sin datos registrados."), y delega la visualización del contenedor Documentos a la verificación del permiso RBAC `Ver Documentos` (`RN-SIT-026`).
 - **Seguridad y Segregación Empresarial (`RN-SIT-005`):** Aplicación de filtros a nivel de repositorio JPA basados en el claim `companyId` del token JWT para usuarios externos.
 - **Auditoría de Acceso (`RN-SIT-025`):** Registro de eventos de auditoría mediante interceptor AOP de Spring para trazabilidad de consultas sobre infraestructuras críticas.
 
@@ -107,7 +107,7 @@ Accept: application/json
 }
 ```
 
-### 3.2 Consulta Paginada de Bitácora de Actividades
+### 3.2 Consulta de Estado de Actividades y Expediente Documental
 
 ```http
 GET /api/v1/sitios/{codigoUnico}/actividades?page=0&size=10&sort=fechaRegistro,desc HTTP/1.1
@@ -117,39 +117,24 @@ X-Correlation-Id: e4a78c1b-29cf-4a33-8a94-4d89fae091b2
 Accept: application/json
 ```
 
-#### Payload de Respuesta (`200 OK`):
+#### Payload de Respuesta (`200 OK` - Comportamiento As-Is sin datos registrados):
 
 ```json
 {
-  "content": [
-    {
-      "id": 10452,
-      "fechaRegistro": "2026-06-12T14:30:00Z",
-      "tipoActividad": "Mantenimiento Preventivo",
-      "codigoRequerimiento": "OT-2026-08912",
-      "responsableEjecucion": "CONTRATA_TORRES_SUR_SAC",
-      "estadoActividad": "Finalizado",
-      "observaciones": "Ajuste de pernos de anclaje e inspección de pintura baliza conforme."
-    },
-    {
-      "id": 9811,
-      "fechaRegistro": "2025-11-04T09:15:00Z",
-      "tipoActividad": "Inspección TSS",
-      "codigoRequerimiento": "TSS-2025-0041",
-      "responsableEjecucion": "SUPERVISOR_ZONAL_SUR",
-      "estadoActividad": "Finalizado",
-      "observaciones": "Inspección técnica de seguridad estructural sin observaciones críticas."
-    }
-  ],
+  "content": [],
   "pageable": {
     "pageNumber": 0,
     "pageSize": 10
   },
-  "totalElements": 2,
-  "totalPages": 1,
-  "last": true
+  "totalElements": 0,
+  "totalPages": 0,
+  "last": true,
+  "mensajeInformativo": "Sin datos registrados."
 }
 ```
+
+> 🛡️ **Gobernanza del Contenedor 'Documentos' (`RN-SIT-026`):**  
+> La visualización de expedientes dentro de la pestaña Actividades requiere el scope `sites_inventory:documents:read` otorgado por el permiso `Ver Documentos` del microservicio `ms-document-manager`. Si el token carece de dicho scope, el frontend renderiza el contenedor bloqueado con la advertencia: `"Usted no tiene permisos para ver esta sección"` (`MSG-SIT-WRN-001`).
 
 ---
 
@@ -291,10 +276,18 @@ sequenceDiagram
         UI->>GW: GET /api/v1/sitios/AR00863/actividades?page=0&size=10
         GW->>MS: Enruta petición
         MS->>DB: SELECT actividades_sitio WHERE sitio_id = ? ORDER BY fecha_registro DESC
-        DB-->>MS: Lista de actividades
-        MS-->>GW: 200 OK (Page<ActividadDTO>)
+        DB-->>MS: 0 registros retornados (vacío)
+        MS-->>GW: 200 OK (Empty Page, MSG-SIT-INF-003)
         GW-->>UI: 200 OK
-        UI-->>User: Renderiza grilla cronológica de intervenciones
+        UI-->>User: Despliega bloque "Registro de actividades" con "Sin datos registrados."
+        
+        alt Usuario carece de permiso "Ver Documentos" (RN-SIT-026)
+            UI-->>User: Despliega bloque "Documentos" con "Usted no tiene permisos para ver esta sección"
+        else Usuario posee permiso "Ver Documentos"
+            UI->>GW: GET /api/v1/sitios/AR00863/documentos
+            GW-->>UI: 200 OK (Expediente Documental)
+            UI-->>User: Renderiza lista de documentos adjuntos
+        end
     end
 ```
 

@@ -2,7 +2,7 @@
 id: HU-PO-101
 title: "Especificación Técnica: Microservicio de Baja de Sitio con Reubicación"
 domain: sites_inventory
-service: ms-sitios-inventory
+service: ms-sites-inventory
 status: DoR_Ready
 last_updated: 2026-09-02
 ---
@@ -10,7 +10,7 @@ last_updated: 2026-09-02
 # HU-PO-101 -- Especificación Técnica: Microservicio de Baja de Sitio con Reubicación
 
 > **Audiencia:** Desarrolladores Backend (Java / Spring Boot), Frontend (Angular), Arquitectos Cloud y DevOps.  
-> **Sistema / Servicio:** `ms-sitios-inventory` (Spring Boot 3.x / Java 21 LTS)  
+> **Sistema / Servicio:** `ms-sites-inventory` (Spring Boot 3.x / Java 21 LTS)  
 > **Nube Destino:** Amazon Web Services (AWS)  
 > **Estado:** Listo para Implementación (DoR Técnico Aprobado)
 
@@ -36,7 +36,7 @@ last_updated: 2026-09-02
 
 Se desarrollará el servicio que permita la búsqueda de información de sitios en inventario y la creación formal de la solicitud de requerimiento de baja de sitio bajo la casuística de reubicación permanente. El servicio se definirá como:
 
-`ms-sitios-inventory`
+`ms-sites-inventory`
 
 ---
 
@@ -70,9 +70,9 @@ Se desarrollará el servicio que permita la búsqueda de información de sitios 
 
 | Componente / Servicio | Escenario de Error | Endpoint de Salud (Spring Actuator) | code | message |
 | :--- | :--- | :--- | :---: | :--- |
-| **`ms-sitios-inventory`** | Error de conexión con el Broker Kafka | Se expondrá una URL para verificar el estado del broker: `/actuator/health/kafka` | `false` | `KAFKA_CONNECTION_FAILURE` |
-| **`ms-sitios-inventory`** | Error de conexión con Aurora PostgreSQL | Se expondrá una URL para verificar el estado de base de datos: `/actuator/health/db` | `false` | `DATABASE_CONNECTION_FAILURE` |
-| **`ms-sitios-inventory`** | Error de conexión / timeout con Amazon S3 | Se expondrá una URL para verificar el estado de Amazon S3: `/actuator/health/s3` | `false` | `S3_SERVICE_UNAVAILABLE` |
+| **`ms-sites-inventory`** | Error de conexión con el Broker Kafka | Se expondrá una URL para verificar el estado del broker: `/actuator/health/kafka` | `false` | `KAFKA_CONNECTION_FAILURE` |
+| **`ms-sites-inventory`** | Error de conexión con Aurora PostgreSQL | Se expondrá una URL para verificar el estado de base de datos: `/actuator/health/db` | `false` | `DATABASE_CONNECTION_FAILURE` |
+| **`ms-sites-inventory`** | Error de conexión / timeout con Amazon S3 | Se expondrá una URL para verificar el estado de Amazon S3: `/actuator/health/s3` | `false` | `S3_SERVICE_UNAVAILABLE` |
 
 ---
 
@@ -84,7 +84,7 @@ Se desarrollará el servicio que permita la búsqueda de información de sitios 
 > `{Nombre_Servicio_Error}: code--> {code de Respuesta}:message->{message de Respuesta}`  
 > 
 > *Ejemplo:*  
-> `'ms-sitios-inventory: code--> FAILED_PRECONDITION:message->El sitio no se encuentra en estado ACTIVO o Propietario diferente de TDP'`
+> `'ms-sites-inventory: code--> FAILED_PRECONDITION:message->El sitio no se encuentra en estado ACTIVO o Propietario diferente de TDP'`
 
 ---
 
@@ -93,7 +93,7 @@ Se desarrollará el servicio que permita la búsqueda de información de sitios 
 #### Fase 1: Consulta y Resolución Reactiva de Sitio (`GET /api/v1/sitios/busqueda-codigo`)
 
 1. El frontend **Angular 17+** envía la petición `GET /api/v1/sitios/busqueda-codigo?codigo={codigoUnico}` incluyendo las cabeceras `Authorization` (JWT) y `X-Correlation-Id`.
-2. El backend **`ms-sitios-inventory`** intercepta la solicitud y valida el formato del query param `codigo` mediante expresión regular `^[A-Z0-9]+$`.  
+2. El backend **`ms-sites-inventory`** intercepta la solicitud y valida el formato del query param `codigo` mediante expresión regular `^[A-Z0-9]+$`.  
    - **Si** el formato es inválido: Retorna HTTP `400 Bad Request` con `codigoError=MSG-ERR-012` y finaliza la atención.
    - **Sino:** Continúa con el flujo.
 3. El backend consulta en **Amazon Aurora PostgreSQL** la existencia del registro ejecutando:  
@@ -102,10 +102,10 @@ Se desarrollará el servicio que permita la búsqueda de información de sitios 
    - **Si** el registro no existe en base de datos: Retorna HTTP `404 Not Found` con `codigoError=MSG-ERR-040: El sitio con código {codigo} no fue encontrado` y finaliza la atención.
    - **Sino:** Continúa con el flujo.
 5. El backend valida la regla de negocio **`RN-SIT-001`** verificando si `estado_global IN ('ACTIVO', 'SUSPENDIDO')`:  
-   - **Si** el estado es diferente de `ACTIVO` o `SUSPENDIDO`: Retorna HTTP `409 Conflict` con `codigoError=MSG-ERR-010` y `errorMessage="ms-sitios-inventory: code--> FAILED_PRECONDITION:message->El sitio no se encuentra en estado ACTIVO"`. El frontend utiliza esta respuesta para activar el **bloqueo preventivo inmediato (Poka-Yoke)**, deshabilitando todos los controles y el botón GUARDAR.
+   - **Si** el estado es diferente de `ACTIVO` o `SUSPENDIDO`: Retorna HTTP `409 Conflict` con `codigoError=MSG-ERR-010` y `errorMessage="ms-sites-inventory: code--> FAILED_PRECONDITION:message->El sitio no se encuentra en estado ACTIVO"`. El frontend utiliza esta respuesta para activar el **bloqueo preventivo inmediato (Poka-Yoke)**, deshabilitando todos los controles y el botón GUARDAR.
    - **Sino:** Continúa con el flujo.
 6. El backend valida la regla de negocio **`RN-SIT-002`** verificando si `propietario_servicio = 'TDP'`:  
-   - **Si** el propietario es diferente de `'TDP'`: Retorna HTTP `409 Conflict` con `codigoError=MSG-ERR-011` y `errorMessage="ms-sitios-inventory: code--> FAILED_PRECONDITION:message->Propietario de servicio no autorizado"`. El frontend aplica bloqueo preventivo inmediato.
+   - **Si** el propietario es diferente de `'TDP'`: Retorna HTTP `409 Conflict` con `codigoError=MSG-ERR-011` y `errorMessage="ms-sites-inventory: code--> FAILED_PRECONDITION:message->Propietario de servicio no autorizado"`. El frontend aplica bloqueo preventivo inmediato.
    - **Sino:** Continúa con el flujo.
 7. El backend construye la respuesta HTTP `200 OK` con los atributos requeridos por la pantalla (`sitioId`, `codigoUnico`, `nombreEstacion`, `estadoGlobal`, `operatividadGlobal`, `propietarioServicio`), enviándola al frontend para autocompletar la interfaz y habilitar el uploader de archivos.
 
@@ -127,7 +127,7 @@ Se desarrollará el servicio que permita la búsqueda de información de sitios 
 14. El backend inicia un bloque transaccional `@Transactional` y bloquea la fila del sitio en BD con bloqueo pesimista:  
     `SELECT * FROM sitios WHERE id = :sitioId FOR UPDATE;`
 15. El backend revalida la no existencia de solicitudes duplicadas en curso para el mismo nodo:  
-    - **Si** ya existe un requerimiento con `sitio_id = :sitioId` y `estado_solicitud IN ('PENDIENTE_COMITE', 'EN_EVALUACION')`: Retorna HTTP `409 Conflict` con `codigoError=MSG-ERR-010` y `errorMessage="ms-sitios-inventory: code--> ALREADY_EXISTS:message->El sitio ya cuenta con una solicitud de baja en trámite"`.
+    - **Si** ya existe un requerimiento con `sitio_id = :sitioId` y `estado_solicitud IN ('PENDIENTE_COMITE', 'EN_EVALUACION')`: Retorna HTTP `409 Conflict` con `codigoError=MSG-ERR-010` y `errorMessage="ms-sites-inventory: code--> ALREADY_EXISTS:message->El sitio ya cuenta con una solicitud de baja en trámite"`.
     - **Sino:** Continúa con el flujo.
 16. El backend genera el código correlativo único de solicitud bajo el patrón:  
     `codigoSolicitud = "REQ-BAJA-" + Year.now().getValue() + "-" + codigoUnico;`
@@ -136,7 +136,7 @@ Se desarrollará el servicio que permita la búsqueda de información de sitios 
     - **Key:** `/sustentos/bajas/{año}/{mes}/{codigoSolicitud}_{nombreArchivoLimpio}`  
     - **Cifrado:** Server-Side Encryption `AES-256` (`ServerSideEncryption.AES256`).
 18. El backend valida la respuesta de Amazon S3:  
-    - **Si** la subida a S3 falla por timeout o error `5xx`: Realiza rollback transaccional, no persiste en base de datos y retorna HTTP `500 Internal Server Error` con `codigoError=MSG-ERR-001` y `errorMessage="ms-sitios-inventory: code--> INTERNAL:message->Fallo en almacenamiento S3"`.
+    - **Si** la subida a S3 falla por timeout o error `5xx`: Realiza rollback transaccional, no persiste en base de datos y retorna HTTP `500 Internal Server Error` con `codigoError=MSG-ERR-001` y `errorMessage="ms-sites-inventory: code--> INTERNAL:message->Fallo en almacenamiento S3"`.
     - **Sino:** Almacena la URI `s3Uri = "s3://" + bucket + "/" + key` y continúa.
 19. El backend ejecuta la inserción transaccional en la tabla `requerimientos_baja`:  
     - `codigo_solicitud = codigoSolicitud`  
@@ -394,7 +394,7 @@ El microservicio toma los datos del Request validado y del Response generado par
 | Campo en el Evento Kafka (`CloudEvents`) | Fuente de Origen del Dato | Descripción en el Mensaje Kafka |
 | :--- | :--- | :--- |
 | **`id`** | Generado por Spring Boot (`UUID`) | Identificador único del evento emitido. |
-| **`source`** | Configuración de Microservicio | `/servicios/ms-sitios-inventory` |
+| **`source`** | Configuración de Microservicio | `/servicios/ms-sites-inventory` |
 | **`type`** | Constante de Dominio | `com.telecom.sitios.baja.solicitud_creada` |
 | **`time`** | `Response.fechaRegistro` | Timestamp UTC ISO-8601 del registro. |
 | **`data.codigoSolicitud`** | `Response.codigoSolicitud` | Código correlativo `REQ-BAJA-2026-00484`. |
@@ -477,7 +477,7 @@ erDiagram
 sequenceDiagram
     autonumber
     actor Gestor as Gestor / Frontend (Angular 17+)
-    participant MS as ms-sitios-inventory
+    participant MS as ms-sites-inventory
     participant S3 as Amazon S3
     participant DB as Aurora PostgreSQL
     participant Kafka as Amazon MSK (Kafka)

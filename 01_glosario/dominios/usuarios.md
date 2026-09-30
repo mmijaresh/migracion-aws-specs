@@ -114,7 +114,7 @@
 ---
 
 ## 5. Gobernanza y Seguridad
-* Todos los endpoints de los microservicios (`ms-usuarios-iam`, `ms-sitios-inventory`, `ms-fija-core`, `ms-despliegue-orchestrator`) deben validar obligatoriamente la presencia de los roles y scopes anteriores en el token JWT (`Authorization: Bearer <token>`).
+* Todos los endpoints de los microservicios (`ms-usuarios-iam`, `ms-sites-inventory`, `ms-fija-core`, `ms-despliegue-orchestrator`) deben validar obligatoriamente la presencia de los roles y scopes anteriores en el token JWT (`Authorization: Bearer <token>`).
 
 ---
 
