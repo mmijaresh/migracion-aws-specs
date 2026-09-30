@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-009 (Técnica): Arquitectura Backend de Decisión y Enrutamiento Fast-Track</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f5f3ff', 100: '#ede9fe', 600: '#7c3aed', 700: '#6d28d9', 900: '#4c1d95' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      height: 600px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+      transition: transform 0.08s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .diagram-content svg {
+      max-width: 95% !important;
+      max-height: 95% !important;
+      filter: drop-shadow(0 2px 8px rgba(0,0,0,0.04));
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 6px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    }
+    .zoom-btn {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; }
+    @media print {
+      .no-print { display: none !important; }
+      .diagram-viewport { height: auto !important; overflow: visible !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-purple-100 selection:text-purple-900">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Especificación Técnica</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-MAS-009: Backend de Decisión y Fast-Track</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-MAS-009-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Lateral Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 space-y-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Contenido Técnico</h3>
+            <nav class="space-y-1 text-sm">
+              <a href="#arquitectura" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">1. Arquitectura Cloud</a>
+              <a href="#endpoints" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">2. Matriz OpenAPI</a>
+              <a href="#payloads" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">3. Payloads JSON</a>
+              <a href="#modelo-datos" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">4. DDL PostgreSQL</a>
+              <a href="#secuencia" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">5. Secuencia E2E</a>
+              <a href="#coe" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">6. Lineamientos CoE</a>
+            </nav>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2 text-xs text-slate-600">
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-400">Stack</span>
+              <span class="font-semibold text-slate-700">Spring Boot 3 / Aurora</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-400">Broker</span>
+              <span class="font-semibold text-slate-700">Kafka MSK</span>
+            </div>
+            <div class="flex justify-between py-1">
+              <span class="text-slate-400">Java</span>
+              <span class="font-semibold text-purple-700">21 LTS</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Arquitectura -->
+        <section id="arquitectura" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 1</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Arquitectura Cloud Target</h2>
+          </div>
+          <p class="text-slate-600 leading-relaxed text-sm">
+            El servicio de decisión desacopla el script legacy <code>asignarGrafoInterna</code> mediante el microservicio reactivo <code>ms-mas-despliegue-obras</code> desplegado sobre AWS ECS Fargate, integrándose con SAP ERP para verificación presupuestal y emitiendo eventos de dominio hacia Kafka MSK.
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs mt-3">
+            <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+              <span class="font-bold text-slate-700 block mb-1">Transaccionalidad</span>
+              <p class="text-slate-600">Bloqueo pesimista sobre fila <code>itemplan</code> para prevenir carreras de decisión.</p>
+            </div>
+            <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+              <span class="font-bold text-slate-700 block mb-1">Seguridad OAuth2</span>
+              <p class="text-slate-600">Validación de claim JWT <code>mas-despliegue:cotizacion:decision</code>.</p>
+            </div>
+            <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+              <span class="font-bold text-slate-700 block mb-1">Event-Driven</span>
+              <p class="text-slate-600">Outbox Pattern hacia topic <code>cotizacion-decidida.v1</code>.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Matriz OpenAPI -->
+        <section id="endpoints" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 2</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Contrato OpenAPI 3.0</h2>
+          </div>
+          <div class="p-4 bg-slate-900 rounded-xl text-slate-200 font-mono text-xs overflow-x-auto space-y-1">
+            <div class="text-purple-400 font-bold">POST /api/v1/mas-despliegue/obras/{itemplan}/cotizacion/decision</div>
+            <div class="text-slate-400">Headers: Authorization: Bearer &lt;JWT&gt; | X-Correlation-Id: &lt;UUID&gt;</div>
+            <div class="text-slate-400">Produces: application/json</div>
+          </div>
+        </section>
+
+        <!-- Payloads -->
+        <section id="payloads" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 3</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Payloads JSON Representativos</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
+            <div class="p-4 bg-slate-900 text-slate-100 rounded-xl overflow-x-auto">
+              <span class="text-emerald-400 font-bold block mb-2">// 200 OK - Fast-Track (Bolsa)</span>
+              <pre>{
+  "codigo": "MSG-MAS-028",
+  "mensaje": "Aprobado bajo OC Bolsa...",
+  "itemplan": "26-1920000015",
+  "estadoNuevo": "EN OBRA",
+  "ordenCompra": "4500123456",
+  "cesta": "10009876",
+  "ruta": "FAST_TRACK"
+}</pre>
+            </div>
+            <div class="p-4 bg-slate-900 text-slate-100 rounded-xl overflow-x-auto">
+              <span class="text-purple-400 font-bold block mb-2">// 200 OK - Ruta Estándar</span>
+              <pre>{
+  "codigo": "MSG-MAS-SUC-003",
+  "mensaje": "Validada exitosamente...",
+  "itemplan": "26-1920000015",
+  "estadoNuevo": "PDT. OC",
+  "solicitudOcId": 54201,
+  "ruta": "ESTANDAR"
+}</pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- DDL PostgreSQL -->
+        <section id="modelo-datos" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 4</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Modelo de Datos PostgreSQL Aurora</h2>
+          </div>
+          <div class="p-4 bg-slate-900 text-slate-100 rounded-xl font-mono text-xs overflow-x-auto">
+            <pre>
+-- Solicitudes de Orden de Compra para atención por GETEC
+CREATE TABLE IF NOT EXISTS mas_despliegue.solicitud_orden_compra (
+    id_solicitud BIGSERIAL PRIMARY KEY,
+    itemplan VARCHAR(30) NOT NULL REFERENCES mas_despliegue.itemplan(itemplan),
+    tipo_solicitud INT NOT NULL DEFAULT 1, -- 1: Creación OC
+    estado_solicitud VARCHAR(30) NOT NULL DEFAULT 'PENDIENTE',
+    monto_solicitado NUMERIC(14, 4) NOT NULL,
+    pep1_sap VARCHAR(40) NULL,
+    fecha_solicitud TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    usuario_solicitante VARCHAR(80) NOT NULL
+);
+            </pre>
+          </div>
+        </section>
+
+        <!-- Diagrama de Secuencia E2E -->
+        <section id="secuencia" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 5</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Diagrama de Secuencia E2E</h2>
+          </div>
+          <div class="diagram-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn('content-tecnica')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('content-tecnica')" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoom('content-tecnica')" title="Restablecer">↺</button>
+            </div>
+            <div id="content-tecnica" class="diagram-content">
+              <pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Gestor as Gestor Integratel
+    participant API as CotizacionDecisionController
+    participant Svc as CotizacionDecisionService
+    participant SAP as SapBudgetClient
+    participant DB as Aurora PostgreSQL
+    participant MSK as Apache Kafka (MSK)
+
+    Gestor->>API: POST .../cotizacion/decision {accion: "VALIDAR"}
+    API->>Svc: procesarDecision(itemplan, VALIDAR)
+    Svc->>DB: SELECT * FROM itemplan FOR UPDATE
+    DB-->>Svc: Itemplan Entity (EN APROBACION)
+
+    alt Decisión == VALIDAR
+        Svc->>Svc: Validar Contrato Marco y Monto
+        Svc->>SAP: consultarSaldoPresupuestal(pep1)
+        SAP-->>Svc: Saldo Disponible: OK
+
+        alt Ruta Fast-Track (OC Bolsa)
+            Svc->>DB: UPDATE itemplan SET estado_plan = 'EN OBRA'
+            Svc->>DB: UPDATE po_mano_obra SET estado = 'APROBADO'
+            Svc->>MSK: Publish Event (FAST_TRACK)
+            Svc-->>API: 200 OK (EN OBRA)
+            API-->>Gestor: Respuesta Exitosa Fast-Track
+        else Ruta Estándar
+            Svc->>DB: INSERT INTO solicitud_orden_compra (tipo 1, PENDIENTE)
+            Svc->>DB: UPDATE itemplan SET estado_plan = 'PDT. OC'
+            Svc->>MSK: Publish Event (ESTANDAR)
+            Svc-->>API: 200 OK (PDT. OC)
+            API-->>Gestor: Respuesta Exitosa Estándar
+        end
+    else Decisión == RECHAZAR
+        Svc->>DB: UPDATE po_mano_obra SET estado = 'CANCELADO'
+        Svc->>DB: UPDATE itemplan SET estado_plan = 'REGISTRADO'
+        Svc->>MSK: Publish Event (RECHAZADA)
+        Svc-->>API: 200 OK (REGISTRADO)
+        API-->>Gestor: Respuesta Rechazo
+    end
+              </pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- CoE -->
+        <section id="coe" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 6</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Gobernanza y Lineamientos CoE</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 rounded-xl border border-purple-100 bg-purple-50/50 space-y-1">
+              <span class="font-bold text-purple-700">CoE Observabilidad: Correlación Distributed Tracing</span>
+              <p class="text-slate-600">Inyección de <code>X-Correlation-Id</code> y trazabilidad OpenTelemetry hacia AWS X-Ray.</p>
+            </div>
+            <div class="p-4 rounded-xl border border-purple-100 bg-purple-50/50 space-y-1">
+              <span class="font-bold text-purple-700">Lineamiento DevSecOps: SonarQube & Checkmarx</span>
+              <p class="text-slate-600">Cero vulnerabilidades críticas o altas, cobertura de tests unitarios superior al 85%.</p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+
+    let scales = { 'content-tecnica': 1 };
+    let translates = { 'content-tecnica': { x: 0, y: 0 } };
+
+    function updateTransform(id) {
+      const el = document.getElementById(id);
+      const s = scales[id];
+      const t = translates[id];
+      el.style.transform = `translate(${t.x}px, ${t.y}px) scale(${s})`;
+    }
+
+    function zoomIn(id) {
+      scales[id] = Math.min(scales[id] + 0.15, 2.5);
+      updateTransform(id);
+    }
+
+    function zoomOut(id) {
+      scales[id] = Math.max(scales[id] - 0.15, 0.4);
+      updateTransform(id);
+    }
+
+    function resetZoom(id) {
+      scales[id] = 1;
+      translates[id] = { x: 0, y: 0 };
+      updateTransform(id);
+    }
+
+    ['content-tecnica'].forEach(id => {
+      const content = document.getElementById(id);
+      const viewport = content.parentElement;
+      let isDragging = false;
+      let startX, startY;
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        isDragging = true;
+        startX = e.clientX - translates[id].x;
+        startY = e.clientY - translates[id].y;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        translates[id].x = e.clientX - startX;
+        translates[id].y = e.clientY - startY;
+        updateTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        isDragging = false;
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-012 (Técnica): Backend de Exportación y Descarga de Reportes de Códigos Únicos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f5f3ff', 100: '#ede9fe', 600: '#7c3aed', 700: '#6d28d9', 900: '#4c1d95' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      height: 600px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+      transition: transform 0.08s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .diagram-content svg {
+      max-width: 95% !important;
+      max-height: 95% !important;
+      filter: drop-shadow(0 2px 8px rgba(0,0,0,0.04));
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 6px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    }
+    .zoom-btn {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; }
+    @media print {
+      .no-print { display: none !important; }
+      .diagram-viewport { height: auto !important; overflow: visible !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-purple-100 selection:text-purple-900">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Especificación Técnica</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-SIT-012: Backend Streaming de Exportación (Excel & ZIP-CSV)</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-012-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Aside -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 space-y-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Contenido Técnico</h3>
+            <nav class="space-y-1 text-sm">
+              <a href="#arquitectura" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">1. Arquitectura Cloud Target</a>
+              <a href="#infra" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">2. Infraestructura & Seguridad</a>
+              <a href="#openapi" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">3. Contratos REST OpenAPI</a>
+              <a href="#secuencia" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">4. Secuencia E2E Mermaid</a>
+              <a href="#ddl" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">5. Esquema Aurora DDL</a>
+              <a href="#logica" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">6. Streaming Spring Boot 3</a>
+              <a href="#kafka" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">7. Auditoría Kafka MSK</a>
+            </nav>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2 text-xs text-slate-600">
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-400">Servicio</span>
+              <span class="font-semibold text-slate-700">ms-sites-inventory</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-400">Patrón</span>
+              <span class="font-semibold text-purple-700">HTTP Chunked Streaming</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-400">BD Target</span>
+              <span class="font-semibold text-slate-700">Aurora Read Replica</span>
+            </div>
+            <div class="flex justify-between py-1">
+              <span class="text-slate-400">Excel Engine</span>
+              <span class="font-semibold text-purple-700">POI SXSSF (Window 100)</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Arquitectura -->
+        <section id="arquitectura" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 1</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Alcance General y Arquitectura Cloud Target</h2>
+          </div>
+          <p class="text-slate-600 leading-relaxed text-sm">
+            Diseño del backend de extracción masiva y generación en streaming de reportes de Códigos Únicos para <code>ms-sites-inventory</code>. El flujo consume una vista materializada optimizada en la réplica de lectura de Aurora (<code>RN-REP-004</code>) y vuelca los 93 atributos biunívocos fila por fila en dos hojas Excel o dos archivos CSV comprimidos vía <code>Transfer-Encoding: chunked</code> (<code>RN-SIT-082</code>).
+          </p>
+        </section>
+
+        <!-- Infraestructura -->
+        <section id="infra" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 2</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Parámetros de Infraestructura y Seguridad</h2>
+          </div>
+          <div class="overflow-x-auto text-xs">
+            <table class="min-w-full divide-y divide-slate-200">
+              <thead class="bg-slate-50">
+                <tr>
+                  <th class="px-4 py-2 text-left font-bold text-slate-700">Componente</th>
+                  <th class="px-4 py-2 text-left font-bold text-slate-700">Configuración Target</th>
+                  <th class="px-4 py-2 text-left font-bold text-slate-700">Detalle Operativo</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr>
+                  <td class="px-4 py-2 font-semibold text-purple-700">Microservicio</td>
+                  <td class="px-4 py-2">ms-sites-inventory</td>
+                  <td class="px-4 py-2 text-slate-600">ECS Fargate, Java 21, Spring Boot 3.3.x</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-semibold text-purple-700">Seguridad & RBAC</td>
+                  <td class="px-4 py-2">OAuth2 Resource Server (JWT)</td>
+                  <td class="px-4 py-2 text-slate-600">Scope <code>sites-inventory:reportes:exportar</code> (RN-SIT-078)</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-semibold text-purple-700">Base de Datos</td>
+                  <td class="px-4 py-2">Aurora PostgreSQL Serverless v2</td>
+                  <td class="px-4 py-2 text-slate-600">Consultas dirigidas al Endpoint de Réplica de Lectura</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-semibold text-purple-700">Excel Streaming</td>
+                  <td class="px-4 py-2">Apache POI SXSSFWorkbook</td>
+                  <td class="px-4 py-2 text-slate-600">Ventana deslizante de 100 filas en memoria RAM</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-semibold text-purple-700">CSV & ZIP</td>
+                  <td class="px-4 py-2">ZipOutputStream (DEFLATED)</td>
+                  <td class="px-4 py-2 text-slate-600">Escritura streaming directa al buffer HTTP</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Contratos OpenAPI -->
+        <section id="openapi" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 3</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Contratos REST OpenAPI 3.0</h2>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 text-emerald-800">POST</span>
+              <code class="text-xs font-mono ml-2 text-slate-800">/api/v1/sites-inventory/reportes/codigos-unicos/excel</code>
+              <p class="text-xs text-slate-500 mt-1">Descarga el archivo <code>.xlsx</code> estructurado en las hojas "Resumen" y "Propietarios".</p>
+            </div>
+
+            <div>
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 text-emerald-800">POST</span>
+              <code class="text-xs font-mono ml-2 text-slate-800">/api/v1/sites-inventory/reportes/codigos-unicos/csv-zip</code>
+              <p class="text-xs text-slate-500 mt-1">Descarga el contenedor <code>.zip</code> con los dos archivos CSV planos homologados.</p>
+            </div>
+
+            <div class="space-y-1">
+              <span class="text-xs font-semibold text-slate-700">Estructura del Payload JSON (Filtros y Ordenamiento):</span>
+              <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed">
+{
+  "filtros": {
+    "codigoUnico": "",
+    "nombreEstacion": "",
+    "tipoEstacion": "EBC",
+    "estadoGlobal": "Activo",
+    "operatividadGlobal": "Operativo",
+    "flagRenta": "Con renta",
+    "fechaTraficoDesde": "2026-01-01",
+    "fechaTraficoHasta": "2026-09-30"
+  },
+  "ordenamiento": {
+    "campo": "codigoUnico",
+    "direccion": "ASC"
+  }
+}</pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Secuencia E2E -->
+        <section id="secuencia" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 4</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Diagrama de Secuencia E2E</h2>
+            <p class="text-xs text-slate-500 mt-1">Arrastra para mover el lienzo o utiliza los controles de zoom.</p>
+          </div>
+
+          <div class="diagram-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn('content-secuencia')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('content-secuencia')" title="Alejar">−</button>
+              <button class="zoom-btn" onclick="resetZoom('content-secuencia')" title="Resetear">↺</button>
+            </div>
+            <div id="content-secuencia" class="diagram-content">
+              <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Gestor as Gestor / Analista
+    participant UI as Angular 17+ Frontend
+    participant GW as AWS ALB / Gateway
+    participant Ctrl as ExportacionReportesController
+    participant Svc as ExportacionReportesService
+    participant DB as Aurora Read Replica
+    participant Kafka as Kafka MSK Producer
+
+    Gestor->>UI: Clic en 'EXCEL' o '•••' > 'Descargar CSV'
+    UI->>UI: Toast informativo MSG-SIT-INF-002
+    UI->>GW: POST /api/v1/sites-inventory/reportes/... + JWT
+    GW->>Ctrl: Validar JWT, permisos RBAC (RN-SIT-078) y empresa (RN-SIT-005)
+    
+    alt Usuario sin permisos
+        Ctrl-->>UI: 403 Forbidden (MSG-SIT-ERR-009)
+        UI-->>Gestor: Error en pantalla
+    else Usuario Autorizado
+        Ctrl->>Svc: generarReporteStream(filtroDTO, formato, stream)
+        Svc->>DB: Contar registros con filtros (RN-SIT-080)
+        
+        alt Total registros == 0
+            Svc-->>Ctrl: Lanzar SinRegistrosException
+            Ctrl-->>UI: 404 Not Found (MSG-SIT-INF-001)
+            UI-->>Gestor: Alerta "No se encontraron sitios"
+        else Total registros > 0
+            Svc->>DB: Abrir cursor JDBC en vw_sitios_reporte_unificado
+            
+            alt Formato EXCEL (.xlsx)
+                Svc->>Svc: Inicializar SXSSFWorkbook(windowSize=100)
+                loop Iteración por lotes (Fetch Size = 1000)
+                    DB-->>Svc: Bloque de registros
+                    Svc->>Svc: Escribir fila en "Resumen" y en "Propietarios" (RN-SIT-079)
+                end
+                Svc->>Ctrl: workbook.write(response.getOutputStream())
+            else Formato CSV Comprimido (.zip)
+                Svc->>Svc: Inicializar ZipOutputStream sobre response
+                Svc->>Svc: Volcar reporte-codigos-unicos-resumen.csv (45 cols)
+                Svc->>Svc: Volcar reporte-codigos-unicos-propietarios.csv (48 cols)
+                Svc->>Svc: zipOutputStream.finish()
+            end
+            
+            Ctrl-->>UI: HTTP 200 Stream Transfer-Encoding: chunked
+            UI-->>Gestor: Descarga automática en navegador
+            
+            Svc->>Kafka: Emitir evento REPORTE_CODIGOS_UNICOS_EXPORTADO
+            Kafka-->>Svc: Ack
+        end
+    end
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- DDL PostgreSQL Aurora -->
+        <section id="ddl" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 5</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Esquema Relacional DDL (PostgreSQL Aurora)</h2>
+          </div>
+
+          <div class="space-y-2">
+            <span class="text-xs font-semibold text-slate-700">Vista Materializada Unificada y Tabla de Auditoría:</span>
+            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed">
+-- Vista optimizada para lectura sin bloqueos transaccionales (RN-REP-004)
+CREATE MATERIALIZED VIEW IF NOT EXISTS site.vw_sitios_reporte_unificado AS
+SELECT 
+    s.codigo_unico AS "Codigo Unico",
+    s.codigos_similares AS "Codigos Unicos Similares",
+    s.codigo_principal AS "Codigo Unico Principal",
+    s.codigo_anterior AS "Codigo Unico Anterior",
+    s.codigo_reubicado AS "Codigo Unico Reubicado",
+    s.tipo_estacion AS "Tipo estacion",
+    s.nombre_estacion AS "Nombre Estacion",
+    s.estado_requerimiento_alta AS "Estado de Requerimiento de Alta (Estacion Movil)",
+    s.estado_global AS "Estado Global Sitio",
+    s.operatividad_global AS "Operatividad Global Sitio",
+    s.direccion AS "Direccion",
+    s.latitud AS "Latitud",
+    s.longitud AS "Longitud",
+    s.departamento AS "Departamento",
+    s.provincia AS "Provincia",
+    s.distrito AS "Distrito",
+    s.centro_poblado AS "Centro Poblado",
+    s.codigo_ubigeo AS "Codigo Ubigeo",
+    s.tipo_zona AS "Tipo de zona",
+    s.msnm AS "M.S.N.M",
+    s.ubicacion_torre AS "Ubicacion de torre",
+    s.clasificacion_torre AS "Clasificacion de torre",
+    s.tipo_torre AS "Tipo de torre",
+    s.altura_torre AS "Altura de torre (m)",
+    s.altura_edificio AS "Altura de edificio (m)",
+    s.tipo_mimetizado AS "Tipo de Mimetizado",
+    s.mimetizado AS "Mimetizado",
+    s.indicativo_trafico AS "Indicativo Trafico",
+    TO_CHAR(s.ultima_fecha_trafico, 'DD/MM/YYYY') AS "Ultima Fecha de Tráfico registrado",
+    TO_CHAR(s.primera_fecha_pes, 'DD/MM/YYYY') AS "Primera Fecha Puesta en Servicio",
+    TO_CHAR(s.fecha_baja, 'DD/MM/YYYY') AS "Fecha de Baja de Site (Global)",
+    TO_CHAR(s.fecha_trunco, 'DD/MM/YYYY') AS "Fecha Trunco",
+    s.ran_sharing AS "Ran sharing",
+    s.propietario_resumen AS "Propietario Resumen",
+    s.propietario_infra AS "Propietario [infra]",
+    s.propietario_piso AS "Propietario [piso]",
+    s.flag_renta AS "Flag renta",
+    s.propietario_servicio AS "Propietario [Servicio]",
+    s.subtipo_ebc AS "Subtipo (EBC)",
+    s.medio_tx AS "Medio Tx",
+    s.vendor_equipo AS "Vendor Equipo",
+    s.tipo_gerencia AS "Tipo Gerencia",
+    s.redirec_trafico AS "Redirec. Trafico",
+    s.codigo_mtc AS "Codigo MTC",
+    s.alrededor_penitenciario AS "Alrededor de Penitenciario?",
+    -- Atributos de Propietarios y Contratos
+    p.indicativo_renta_infra AS "Indicativo Renta [infra]",
+    p.tipo_adquisicion_infra AS "Tipo de Adquisicion [infra]",
+    p.propietario_infra_prop AS "Propietario [infra] Propietarios",
+    p.tipo_plazo_infra AS "Tipo plazo [infra]",
+    p.plazo_contrato_infra AS "Plazo Contrato [infra]",
+    p.tipo_moneda_infra AS "Tipo Moneda [infra]",
+    p.monto_infra AS "Monto [infra]",
+    TO_CHAR(p.fecha_inicio_infra, 'DD/MM/YYYY') AS "Fecha inicio [infra]",
+    TO_CHAR(p.fecha_fin_infra, 'DD/MM/YYYY') AS "Fecha fin [infra]",
+    p.limite_dias_infra AS "Limite dias [infra]",
+    p.tipo_instalacion AS "Tipo instalacion",
+    p.indicativo_renta_piso AS "Indicativo Renta [piso]",
+    p.tipo_adquisicion_piso AS "Tipo de Adquisicion [piso]",
+    p.propietario_piso_prop AS "Propietario [piso] Propietarios",
+    p.tipo_plazo_piso AS "Tipo plazo [piso]",
+    p.plazo_contrato_piso AS "Plazo Contrato [piso]",
+    p.tipo_moneda_piso AS "Tipo Moneda [piso]",
+    p.monto_piso AS "Monto [piso]",
+    TO_CHAR(p.fecha_inicio_piso, 'DD/MM/YYYY') AS "Fecha inicio [piso]",
+    TO_CHAR(p.fecha_fin_piso, 'DD/MM/YYYY') AS "Fecha fin [piso]",
+    p.limite_dias_piso AS "Limite dias [piso]",
+    p.indicativo_renta_sapiso AS "Indicativo Renta [S.A-piso]",
+    p.tipo_adquisicion_sapiso AS "Tipo de Adquisicion [S.A-piso]",
+    p.propietario_sapiso AS "Propietario [S.A-piso]",
+    p.tipo_plazo_sapiso AS "Tipo plazo [S.A-piso]",
+    p.plazo_contrato_sapiso AS "Plazo Contrato [S.A-piso]",
+    p.tipo_moneda_sapiso AS "Tipo Moneda [S.A-piso]",
+    p.monto_sapiso AS "Monto [S.A-piso]",
+    TO_CHAR(p.fecha_inicio_sapiso, 'DD/MM/YYYY') AS "Fecha inicio [S.A-piso]",
+    TO_CHAR(p.fecha_fin_sapiso, 'DD/MM/YYYY') AS "Fecha fin [S.A-piso]",
+    p.limite_dias_sapiso AS "Limite dias [S.A-piso]",
+    p.tipo_adquisicion_servpaso AS "Tipo de Adquisicion [Serv.Paso]",
+    p.propietario_servpaso AS "Propietario [Serv.Paso]",
+    p.tipo_adquisicion_sumelec AS "Tipo de Adquisicion [Sum.Elec]",
+    p.propietario_sumelec AS "Propietario [Sum.Elec]",
+    p.empresa_sumelec AS "Empresa [Sum.Elec]",
+    p.tarifa_sumelec AS "Tarifa [Sum.Elec]",
+    p.num_suministro_sumelec AS "N° de Suministro [Sum.Elec]",
+    p.tarifa_sumelec_2 AS "Tarifa [Sum.Elec] (2)",
+    p.local_se_sumelec AS "Local S.E. [Sum.Elec]",
+    p.potencia_contratada_sumelec AS "Potencia Contratada [Sum.Elec]",
+    p.indicativo_renta_ea AS "Indicativo Renta [E.A.]",
+    p.tipo_moneda_ea AS "Tipo Moneda [E.A.]",
+    p.monto_ea AS "Monto [E.A.]",
+    TO_CHAR(p.fecha_inicio_ea, 'DD/MM/YYYY') AS "Fecha Inicio Contrato [E.A.]",
+    TO_CHAR(p.fecha_fin_ea, 'DD/MM/YYYY') AS "Fecha Fin Contrato [E.A.]",
+    p.tipo_plazo_ea AS "Tipo Plazo [E.A.]",
+    s.id_empresa
+FROM site.sitio s
+LEFT JOIN site.sitio_propietario_contrato p ON s.codigo_unico = p.codigo_unico;
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_vw_sitios_rep_cod ON site.vw_sitios_reporte_unificado ("Codigo Unico");
+
+-- Tabla de Auditoría de Exportación
+CREATE TABLE IF NOT EXISTS site.sitio_exportacion_auditoria (
+    id_auditoria BIGSERIAL PRIMARY KEY,
+    usuario_id VARCHAR(100) NOT NULL,
+    formato_exportacion VARCHAR(20) NOT NULL,
+    total_registros_exportados INT NOT NULL,
+    criterios_filtros_json JSONB,
+    duracion_ms BIGINT NOT NULL,
+    ip_origen VARCHAR(45),
+    fecha_creacion TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);</pre>
+          </div>
+        </section>
+
+        <!-- Lógica Spring Boot -->
+        <section id="logica" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 6</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Lógica de Streaming en Spring Boot 3.3.x</h2>
+          </div>
+
+          <div class="space-y-2">
+            <span class="text-xs font-semibold text-slate-700">Implementación con Apache POI SXSSF Streaming:</span>
+            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed">
+@Service
+@RequiredArgsConstructor
+public class SxssReportStreamingGenerator {
+
+    public void streamExcelReport(Stream<SitioReporteProjection> dataStream, OutputStream outputStream) throws IOException {
+        try (SXSSFWorkbook workbook = new SXSSFWorkbook(100)) {
+            workbook.setCompressTempFiles(true);
+
+            SXSSFSheet sheetResumen = workbook.createSheet("Resumen");
+            SXSSFSheet sheetPropietarios = workbook.createSheet("Propietarios");
+
+            writeResumenHeaders(sheetResumen);
+            writePropietariosHeaders(sheetPropietarios);
+
+            AtomicInteger rowIndex = new AtomicInteger(1);
+
+            dataStream.forEach(sitio -> {
+                int rowNum = rowIndex.getAndIncrement();
+                writeResumenRow(sheetResumen.createRow(rowNum), sitio);
+                writePropietariosRow(sheetPropietarios.createRow(rowNum), sitio);
+            });
+
+            workbook.write(outputStream);
+            workbook.dispose();
+        }
+    }
+}</pre>
+          </div>
+        </section>
+
+        <!-- Kafka MSK -->
+        <section id="kafka" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 7</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Evento Kafka de Auditoría (AWS MSK)</h2>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-xs text-slate-600 flex space-x-4">
+              <span><strong>Topic:</strong> <code>hublean.sites-inventory.reporte-exportado.v1</code></span>
+              <span><strong>Key:</strong> <code>usuarioId</code></span>
+            </div>
+            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed">
+{
+  "eventId": "evt-exp-8812c3f1",
+  "eventType": "REPORTE_CODIGOS_UNICOS_EXPORTADO",
+  "timestamp": "2026-09-30T15:30:15Z",
+  "usuarioId": "usr_controlador_01",
+  "empresaId": 1,
+  "formato": "EXCEL",
+  "totalRegistros": 3492,
+  "duracionGeneracionMs": 1420,
+  "filtrosAplicados": {
+    "tipoEstacion": "EBC",
+    "estadoGlobal": "Activo",
+    "operatividadGlobal": "Operativo"
+  }
+}</pre>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+
+    let scales = { 'content-secuencia': 1 };
+    let translates = { 'content-secuencia': { x: 0, y: 0 } };
+
+    function updateTransform(id) {
+      const el = document.getElementById(id);
+      const s = scales[id];
+      const t = translates[id];
+      el.style.transform = `translate(${t.x}px, ${t.y}px) scale(${s})`;
+    }
+
+    function zoomIn(id) {
+      scales[id] = Math.min(scales[id] + 0.15, 2.5);
+      updateTransform(id);
+    }
+
+    function zoomOut(id) {
+      scales[id] = Math.max(scales[id] - 0.15, 0.4);
+      updateTransform(id);
+    }
+
+    function resetZoom(id) {
+      scales[id] = 1;
+      translates[id] = { x: 0, y: 0 };
+      updateTransform(id);
+    }
+
+    ['content-secuencia'].forEach(id => {
+      const content = document.getElementById(id);
+      const viewport = content.parentElement;
+      let isDragging = false;
+      let startX, startY;
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        isDragging = true;
+        startX = e.clientX - translates[id].x;
+        startY = e.clientY - translates[id].y;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        translates[id].x = e.clientX - startX;
+        translates[id].y = e.clientY - startY;
+        updateTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        isDragging = false;
+      });
+    });
+  </script>
+</body>
+</html>

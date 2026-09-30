@@ -3,29 +3,98 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HU-SIT-001: Servicio de Consulta y Exportación de Códigos Únicos (Visor Técnico)</title>
+  <title>HU-SIT-001 (Técnica): Backend de Consulta y Grilla de Códigos Únicos</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f5f3ff', 100: '#ede9fe', 600: '#7c3aed', 700: '#6d28d9', 900: '#4c1d95' } }
+        }
+      }
+    }
+  </script>
   <style>
     body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
     code, pre { font-family: 'JetBrains Mono', monospace; }
-    .mermaid-container { position: relative; width: 100%; height: 500px; background: #f8fafc; border:1px solid #e2e8f0; border-radius:1rem; overflow:hidden }
-    .zoom-controls { position:absolute; top:12px; right:12px; z-index:20; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:4px; border-radius:8px }
-    .zoom-btn { width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-weight:bold; background:white; border:1px solid #e2e8f0; border-radius:6px; cursor:pointer }
-    @media print { .no-print{display:none!important} .mermaid-container{height:auto!important; overflow:visible!important} }
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      height: 600px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+      transition: transform 0.08s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .diagram-content svg {
+      max-width: 95% !important;
+      max-height: 95% !important;
+      filter: drop-shadow(0 2px 8px rgba(0,0,0,0.04));
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 6px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    }
+    .zoom-btn {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; }
+    @media print {
+      .no-print { display: none !important; }
+      .diagram-viewport { height: auto !important; overflow: visible !important; }
+    }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased">
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-purple-100 selection:text-purple-900">
 
+  <!-- Header -->
   <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
     <div class="max-w-7xl mx-auto flex items-center justify-between">
       <div class="flex items-center space-x-3">
-        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-700">Especificación Técnica</span>
-        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-SIT-001: ms-sites-inventory (Consulta y Exportación)</h1>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Especificación Técnica</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-SIT-001: Backend Grilla y Consulta de Códigos Únicos</h1>
       </div>
       <div class="flex items-center space-x-2">
         <a href="HU-SIT-001-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">📋 Ver Especificación Funcional</a>
@@ -36,278 +105,278 @@
 
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Aside -->
       <aside class="hidden lg:block lg:col-span-3 no-print">
-        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Técnico</h3>
-          <nav class="space-y-1 text-sm font-medium">
-            <a href="#sec-1" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition">1. Alcance General</a>
-            <a href="#sec-2" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition">2. Infraestructura &amp; Conexiones</a>
-            <a href="#sec-3" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition">3. Errores y Salud</a>
-            <a href="#sec-4" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition">4. Narrativa del Proceso</a>
-            <a href="#sec-5" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition">5. Endpoints &amp; Payloads</a>
-            <a href="#sec-10" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition">10. Diagrama Secuencia E2E</a>
-            <a href="#sec-9" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition">9. Modelo ERD PostgreSQL</a>
-          </nav>
+        <div class="sticky top-24 space-y-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Contenido Técnico</h3>
+            <nav class="space-y-1 text-sm">
+              <a href="#arquitectura" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">1. Arquitectura Cloud Target</a>
+              <a href="#infra" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">2. Infraestructura & Seguridad</a>
+              <a href="#openapi" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">3. Contratos REST OpenAPI</a>
+              <a href="#secuencia" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">4. Secuencia E2E Mermaid</a>
+              <a href="#ddl" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">5. Esquema Aurora DDL</a>
+              <a href="#logica" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">6. Predicados Spring Data</a>
+            </nav>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2 text-xs text-slate-600">
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-400">Servicio</span>
+              <span class="font-semibold text-slate-700">ms-sites-inventory</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-400">Patrón</span>
+              <span class="font-semibold text-purple-700">Spring Data Specifications</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-400">BD Target</span>
+              <span class="font-semibold text-slate-700">Aurora Read Replica</span>
+            </div>
+            <div class="flex justify-between py-1">
+              <span class="text-slate-400">Paginación</span>
+              <span class="font-semibold text-purple-700">Pageable (Size 10)</span>
+            </div>
+          </div>
         </div>
       </aside>
 
+      <!-- Main Content -->
       <main class="lg:col-span-9 space-y-8">
 
-        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
-          <div class="flex flex-wrap items-center gap-2 mb-4">
-            <span class="px-3 py-1 bg-blue-100 text-blue-800 text-xs font-bold rounded-full">HU-SIT-001-TECNICA</span>
-            <span class="px-3 py-1 bg-purple-100 text-purple-800 text-xs font-semibold rounded-full">ms-sites-inventory</span>
-            <span class="px-3 py-1 bg-amber-100 text-amber-800 text-xs font-semibold rounded-full">Spring Boot 3.3 / Java 21 LTS</span>
+        <!-- Arquitectura -->
+        <section id="arquitectura" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 1</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Alcance General y Arquitectura Cloud Target</h2>
           </div>
-          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Servicio de Consulta y Exportación de Códigos Únicos</h1>
-          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">
-            Arquitectura de microservicio para búsqueda dinámica con Specification JPA, paginación optimizada en Aurora PostgreSQL 16 y streaming de exportación Excel / CSV con segregación por claims JWT.
+          <p class="text-slate-600 leading-relaxed text-sm">
+            Diseño del backend de consulta paginada y filtrado dinámico para la grilla de Códigos Únicos en <code>ms-sites-inventory</code>. Implementa especificaciones dinámicas no bloqueantes con Spring Data JPA sobre la réplica de lectura de Aurora Serverless v2, inyectando la segregación multitenant por empresa contratista desde el token JWT (<code>RN-SIT-005</code>).
           </p>
-        </div>
-
-        <!-- Section: Alcance -->
-        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
-          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
-            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">1</span>
-            <h2 class="text-xl font-bold text-slate-900">1. Alcance General</h2>
-          </div>
-          <div id="alcance" class="space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
-            <p>
-              Implementación del servicio de consulta paginada y exportación en el microservicio <strong><code>ms-sites-inventory</code></strong>. Aplica filtrado dinámico mediante JPA Specifications y asegura la regla <strong><code>RN-SIT-005</code></strong> (segregación por empresa) interceptando los claims del token OAuth2 JWT.
-            </p>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
-              <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
-                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">Stack Tecnológico</span>
-                <p class="font-semibold text-slate-800">Java 21 LTS, Spring Boot 3.3.x, Hibernate 6, Apache POI SXSSFWorkbook</p>
-              </div>
-              <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
-                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">Persistencia</span>
-                <p class="font-semibold text-slate-800">Amazon Aurora PostgreSQL 16.x (Lecturas en réplica Reader)</p>
-              </div>
-            </div>
-          </div>
         </section>
 
-        <!-- Section: Infraestructura y Salud -->
-        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
-          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
-            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">2</span>
-            <h2 class="text-xl font-bold text-slate-900">2. Conexiones y Salud del Sistema</h2>
+        <!-- Infraestructura -->
+        <section id="infra" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 2</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Parámetros de Infraestructura y Seguridad</h2>
           </div>
-          <div class="overflow-x-auto border border-slate-200 rounded-xl shadow-sm">
-            <table class="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
-                  <th class="p-2.5 font-semibold">Componente</th>
-                  <th class="p-2.5 font-semibold">Endpoint Actuator</th>
-                  <th class="p-2.5 font-semibold">Estado</th>
-                  <th class="p-2.5 font-semibold">Código / Detalle</th>
+          <div class="overflow-x-auto text-xs">
+            <table class="min-w-full divide-y divide-slate-200">
+              <thead class="bg-slate-50">
+                <tr>
+                  <th class="px-4 py-2 text-left font-bold text-slate-700">Componente</th>
+                  <th class="px-4 py-2 text-left font-bold text-slate-700">Configuración Target</th>
+                  <th class="px-4 py-2 text-left font-bold text-slate-700">Detalle Operativo</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100 text-slate-600">
+              <tbody class="divide-y divide-slate-100">
                 <tr>
-                  <td class="p-2.5 font-medium text-slate-900">Aurora PostgreSQL Reader</td>
-                  <td class="p-2.5 font-mono text-purple-700">/actuator/health/db</td>
-                  <td class="p-2.5"><span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded font-bold text-[11px]">UP</span></td>
-                  <td class="p-2.5 font-mono">DATABASE_AVAILABLE</td>
+                  <td class="px-4 py-2 font-semibold text-purple-700">Microservicio</td>
+                  <td class="px-4 py-2">ms-sites-inventory</td>
+                  <td class="px-4 py-2 text-slate-600">ECS Fargate, Java 21, Spring Boot 3.3.x</td>
                 </tr>
                 <tr>
-                  <td class="p-2.5 font-medium text-slate-900">Hikari Connection Pool</td>
-                  <td class="p-2.5 font-mono text-purple-700">/actuator/metrics/hikaricp.connections.active</td>
-                  <td class="p-2.5"><span class="px-2 py-0.5 bg-blue-100 text-blue-800 rounded font-bold text-[11px]">OK</span></td>
-                  <td class="p-2.5">Conexiones activas &lt; 80% del pool</td>
+                  <td class="px-4 py-2 font-semibold text-purple-700">Seguridad & RBAC</td>
+                  <td class="px-4 py-2">OAuth2 Resource Server (JWT)</td>
+                  <td class="px-4 py-2 text-slate-600">Scope <code>sites-inventory:sitios:leer</code> (RN-SIT-001)</td>
                 </tr>
                 <tr>
-                  <td class="p-2.5 font-medium text-slate-900">Espacio en Disco /tmp (Export)</td>
-                  <td class="p-2.5 font-mono text-purple-700">/actuator/health/diskSpace</td>
-                  <td class="p-2.5"><span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded font-bold text-[11px]">UP</span></td>
-                  <td class="p-2.5 font-mono">DISK_SPACE_AVAILABLE (&gt; 500MB)</td>
+                  <td class="px-4 py-2 font-semibold text-purple-700">Base de Datos</td>
+                  <td class="px-4 py-2">Aurora PostgreSQL Serverless v2</td>
+                  <td class="px-4 py-2 text-slate-600">Lecturas paginadas no bloqueantes con HikariCP</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-semibold text-purple-700">Framework Búsqueda</td>
+                  <td class="px-4 py-2">Spring Data JPA Specifications</td>
+                  <td class="px-4 py-2 text-slate-600">Predicados CriteriaBuilder dinámicos con soporte de fechas nulas</td>
                 </tr>
               </tbody>
             </table>
           </div>
         </section>
 
-        <!-- Section: Endpoints / Payloads -->
-        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
-          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
-            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">5</span>
-            <h2 class="text-xl font-bold text-slate-900">5. Endpoints, Payloads y Ejemplos</h2>
+        <!-- Contratos OpenAPI -->
+        <section id="openapi" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 3</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Contrato REST OpenAPI 3.0</h2>
           </div>
-          <div id="endpoints" class="space-y-4 text-xs">
-            <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
-              <div class="flex items-center space-x-2">
-                <span class="px-2 py-0.5 bg-blue-600 text-white font-bold rounded text-[11px]">GET</span>
-                <code class="text-sm font-bold text-slate-800">/api/v1/sitios</code>
-              </div>
-              <p class="text-slate-600 text-xs">
-                Consulta paginada con filtros dinámicos. Parámetros soportados: <code>codigoUnico</code>, <code>nombreEstacion</code>, <code>tipoEstacion</code>, <code>fechaTrafico</code>, <code>fechaTraficoNulos</code>, <code>renta</code>, <code>estadoGlobal</code>, <code>operatividadGlobal</code>, <code>disolucionContractual</code>, <code>propietarioServicio</code>, <code>fechaPes</code>, <code>fechaPesNulos</code>, <code>page</code>, <code>size</code>, <code>sort</code>.
-              </p>
+
+          <div class="space-y-4">
+            <div>
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 text-emerald-800">POST</span>
+              <code class="text-xs font-mono ml-2 text-slate-800">/api/v1/sites-inventory/sitios/busqueda</code>
+              <p class="text-xs text-slate-500 mt-1">Retorna los sitios paginados según los criterios dinámicos y la segregación de empresa.</p>
             </div>
 
-            <h4 class="font-bold text-slate-900 text-sm mt-4">Payload de Respuesta Exitosa (200 OK Paginado)</h4>
-            <pre class="bg-slate-900 text-slate-100 p-4 rounded-lg overflow-x-auto leading-relaxed text-xs"><code>{
-  "content": [
-    {
-      "id": 10482,
-      "codigoUnico": "AR00864",
-      "tipoEstacion": "HBTS",
-      "nombreEstacion": "OCONA_REEM",
-      "estadoGlobal": "ACTIVO",
-      "operatividadGlobal": "OPERATIVO",
-      "estadoReqAlta": "finalizado-implementacion",
-      "rentaTipo": "ALQUILADO",
-      "propietarioNombre": "TDP",
-      "fechaTrafico": null,
-      "fechaPes": "2024-03-15"
-    },
-    {
-      "id": 10483,
-      "codigoUnico": "PI00900",
-      "tipoEstacion": "HBTS",
-      "nombreEstacion": "LA_TORRE_REEM",
-      "estadoGlobal": "ACTIVO",
-      "operatividadGlobal": "OPERATIVO",
-      "estadoReqAlta": "finalizado-implementacion",
-      "rentaTipo": "PROPIO",
-      "propietarioNombre": "TDP",
-      "fechaTrafico": null,
-      "fechaPes": null
-    }
-  ],
-  "pageNumber": 0,
-  "pageSize": 10,
-  "totalElements": 2,
-  "totalPages": 1,
-  "first": true,
-  "last": true,
-  "empty": false
-}</code></pre>
+            <div class="space-y-1">
+              <span class="text-xs font-semibold text-slate-700">Payload Request Body JSON:</span>
+              <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed">
+{
+  "filtros": {
+    "codigosUnicos": ["PI00900", "AR00864"],
+    "nombreEstacion": "LA_TORRE",
+    "tipoEstacion": "EBC",
+    "estadoGlobal": "ACTIVO",
+    "operatividadGlobal": "OPERATIVO",
+    "renta": "Con renta[infra]",
+    "fechaTraficoNula": true,
+    "fechaTrafico": null,
+    "fechaPesNula": false,
+    "fechaPes": null,
+    "disolucionContractual": "Plazo forzoso",
+    "propietarioServicio": "TDP"
+  },
+  "paginacion": {
+    "pagina": 0,
+    "tamanio": 10,
+    "ordenarPor": "codigoUnico",
+    "direccion": "ASC"
+  }
+}</pre>
+            </div>
           </div>
         </section>
 
-        <!-- Section: Diagrama Secuencia -->
-        <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-            <div class="flex items-center space-x-3">
-              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">10</span>
-              <h2 class="text-xl font-bold text-slate-900">10. Diagrama de Secuencia E2E</h2>
-            </div>
-            <span class="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 no-print">💡 Secuencia E2E Nativa</span>
+        <!-- Secuencia E2E -->
+        <section id="secuencia" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 4</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Diagrama de Secuencia E2E</h2>
+            <p class="text-xs text-slate-500 mt-1">Arrastra para mover el lienzo o utiliza los controles de zoom.</p>
           </div>
-          <div class="overflow-x-auto bg-slate-50 p-4 rounded-xl border border-slate-200">
-            <pre class="mermaid text-xs">sequenceDiagram
+
+          <div class="diagram-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn('content-secuencia')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('content-secuencia')" title="Alejar">−</button>
+              <button class="zoom-btn" onclick="resetZoom('content-secuencia')" title="Resetear">↺</button>
+            </div>
+            <div id="content-secuencia" class="diagram-content">
+              <div class="mermaid">
+sequenceDiagram
     autonumber
-    actor Operador as Usuario Operativo
-    participant Web as Frontend Angular 17+
-    participant GW as AWS API Gateway
-    participant CTRL as SitiosConsultaController
-    participant SEC as SecurityContext & JwtFilter
-    participant SERV as SitiosConsultaService
-    participant SPEC as SitioSpecificationBuilder
-    participant REPO as SitioRepository (JPA)
-    participant DB as Aurora PostgreSQL (Reader)
+    actor Operador as Operador / Gestor
+    participant UI as Angular 17+ Frontend
+    participant GW as AWS ALB / Gateway
+    participant Ctrl as SitioBusquedaController
+    participant Svc as SitioBusquedaService
+    participant Spec as SitioSpecificationBuilder
+    participant DB as Aurora PostgreSQL (Read Replica)
 
-    Operador->>Web: Ingresa a "Códigos Únicos", aplica filtros y presiona FILTRAR
-    Web->>GW: GET /api/v1/sitios?tipoEstacion=HBTS&fechaTraficoNulos=true&page=0&size=10<br/>[Header: Authorization: Bearer JWT, X-Correlation-Id]
+    Operador->>UI: Ingresa a /uniquecodes o pulsa 'FILTRAR'
+    UI->>GW: POST /api/v1/sites-inventory/sitios/busqueda + JWT Bearer
+    GW->>Ctrl: Enrutar petición autenticada
     
-    activate GW
-    GW->>GW: Valida firma y expiración del JWT
-    GW->>CTRL: Reenvía petición autenticada
-    activate CTRL
-
-    CTRL->>SEC: Extrae claims: preferred_username, company_id, roles
-    activate SEC
-    SEC-->>CTRL: Claims resueltos
-    deactivate SEC
-
-    CTRL->>SERV: listarSitios(filtroDTO, pageable, userContext)
-    activate SERV
-
-    SERV->>SPEC: build(filtroDTO, userContext)
-    activate SPEC
-    Note over SPEC: Si rol es CONTRATISTA, añade predicado:<br/>propietario_empresa_id == userContext.companyId (RN-SIT-005)
-    Note over SPEC: Si fechaTraficoNulos == true, añade:<br/>fecha_trafico IS NULL (RN-SIT-008)
-    SPEC-->>SERV: Specification&lt;SitioEntity&gt; construida
-    deactivate SPEC
-
-    SERV->>REPO: findAll(specification, pageable)
-    activate REPO
-
-    REPO->>DB: SELECT s.* FROM sitios s WHERE ... LIMIT 10 OFFSET 0;<br/>SELECT COUNT(*) FROM sitios s WHERE ...;
-    activate DB
-    DB-->>REPO: Retorna lista de 10 entidades y total count (1,790)
-    deactivate DB
-
-    REPO-->>SERV: Page&lt;SitioEntity&gt;
-    deactivate REPO
-
-    SERV->>SERV: Mapea entidades a SitioResumenDTO
-    SERV-->>CTRL: PageResponseDTO&lt;SitioResumenDTO&gt;
-    deactivate SERV
-
-    CTRL-->>GW: HTTP 200 OK con payload JSON paginado
-    deactivate CTRL
-
-    GW-->>Web: HTTP 200 OK [JSON con content, totalElements, totalPages]
-    deactivate GW
-
-    Web->>Operador: Renderiza tabla con 10 filas, badges semánticos y paginador</pre>
+    Ctrl->>Ctrl: Validar permiso 'sites-inventory:sitios:leer' (RN-SIT-001)
+    alt Token sin permiso
+        Ctrl-->>UI: 403 Forbidden (MSG-SIT-ERR-009)
+        UI-->>Operador: Alerta de acceso denegado
+    else Token Autorizado
+        Ctrl->>Svc: buscarSitiosPaginados(busquedaDTO, userSecurityContext)
+        Svc->>Spec: buildSpecification(filtros, idEmpresa)
+        Note over Spec: Inyectar segregación por idEmpresa si es EECC (RN-SIT-005)<br/>Construir predicados AND (tipo, estado, nulos) (RN-SIT-007, RN-SIT-008)
+        Spec-->>Svc: Specification<SitioEntity> armada
+        
+        Svc->>DB: sitioRepository.findAll(spec, pageable)
+        DB-->>Svc: Page<SitioEntity> (10 registros + totalElementos)
+        
+        Svc->>Svc: Mapear entidades a PageResponseDTO<SitioGrillaDTO>
+        Svc-->>Ctrl: PageResponseDTO con badges de Estado/Operatividad (RN-SIT-002)
+        Ctrl-->>UI: HTTP 200 OK con payload JSON
+        UI-->>Operador: Renderizar grilla paginada y resumen de páginas
+    end
+              </div>
+            </div>
           </div>
         </section>
 
-        <!-- Section: Modelo BD ERD -->
-        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-            <div class="flex items-center space-x-3">
-              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">9</span>
-              <h2 class="text-xl font-bold text-slate-900">9. Modelo de Datos y Persistencia (ERD)</h2>
-            </div>
-            <span class="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 no-print">💡 Pan &amp; Zoom disponible</span>
+        <!-- DDL PostgreSQL Aurora -->
+        <section id="ddl" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 5</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Esquema Relacional DDL (PostgreSQL Aurora)</h2>
           </div>
-          <div class="mermaid-container" id="erd-container">
-            <div class="zoom-controls">
-              <button class="zoom-btn" onclick="zoomIn('erd-svg')">+</button>
-              <button class="zoom-btn" onclick="zoomOut('erd-svg')">-</button>
-              <button class="zoom-btn" onclick="resetZoom('erd-svg')">⟲</button>
-            </div>
-            <pre class="mermaid text-xs" id="erd-svg">erDiagram
-    EMPRESAS ||--o{ SITIOS : "posee en propiedad"
-    CATALOGO_TIPOS_ESTACION ||--o{ SITIOS : "clasifica"
-    
-    EMPRESAS {
-        bigint id PK
-        varchar ruc UK
-        varchar razon_social
-        varchar sigla
-        boolean es_propietario
-        timestamp_with_time_zone fecha_creacion
-    }
 
-    CATALOGO_TIPOS_ESTACION {
-        varchar codigo PK
-        varchar descripcion
-        boolean activo
-    }
+          <div class="space-y-2">
+            <span class="text-xs font-semibold text-slate-700">Tabla Maestra de Sitios con Índices de Búsqueda:</span>
+            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed">
+CREATE SCHEMA IF NOT EXISTS site;
 
-    SITIOS {
-        bigint id PK
-        varchar codigo_unico UK
-        varchar nombre_estacion
-        varchar tipo_estacion FK
-        varchar estado_global
-        varchar operatividad_global
-        varchar estado_req_alta
-        varchar renta_tipo
-        varchar disolucion_contractual
-        date fecha_trafico
-        date fecha_pes
-        bigint propietario_empresa_id FK
-        timestamp_with_time_zone fecha_creacion
-        varchar usuario_creacion
-        timestamp_with_time_zone fecha_modificacion
-        varchar usuario_modificacion
-    }</pre>
+CREATE TABLE IF NOT EXISTS site.sitio (
+    id_sitio BIGSERIAL PRIMARY KEY,
+    codigo_unico VARCHAR(20) NOT NULL UNIQUE,
+    nombre_estacion VARCHAR(150) NOT NULL,
+    tipo_estacion VARCHAR(30) NOT NULL,
+    estado_global VARCHAR(20) NOT NULL DEFAULT 'ACTIVO',
+    operatividad_global VARCHAR(20) NOT NULL DEFAULT 'OPERATIVO',
+    estado_requerimiento_alta VARCHAR(50),
+    renta_infra VARCHAR(30),
+    renta_piso VARCHAR(30),
+    fecha_trafico DATE,
+    fecha_pes DATE,
+    disolucion_contractual VARCHAR(50),
+    propietario_servicio VARCHAR(80),
+    propietario_infra VARCHAR(100),
+    id_empresa BIGINT NOT NULL,
+    activo BOOLEAN NOT NULL DEFAULT TRUE,
+    fecha_creacion TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    fecha_modificacion TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT chk_sitio_estado_global CHECK (estado_global IN ('ACTIVO', 'INACTIVO')),
+    CONSTRAINT chk_sitio_operatividad CHECK (operatividad_global IN ('OPERATIVO', 'INOPERATIVO'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_sitio_codigo_unico ON site.sitio (codigo_unico);
+CREATE INDEX IF NOT EXISTS idx_sitio_filtros_combinados ON site.sitio (id_empresa, tipo_estacion, estado_global, operatividad_global);
+CREATE INDEX IF NOT EXISTS idx_sitio_fecha_trafico_nula ON site.sitio (id_empresa) WHERE fecha_trafico IS NULL;</pre>
+          </div>
+        </section>
+
+        <!-- Lógica Predicados Spring Boot -->
+        <section id="logica" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 6</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Lógica de Predicados Dinámicos (Spring Boot 3.3.x)</h2>
+          </div>
+
+          <div class="space-y-2">
+            <span class="text-xs font-semibold text-slate-700">Implementación de Specification con CriteriaBuilder:</span>
+            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed">
+@Component
+public class SitioSpecificationBuilder {
+
+    public Specification<SitioEntity> build(FiltrosSitioDTO filtros, Long idEmpresaUsuario, boolean esAdminGlobal) {
+        return (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+
+            // RN-SIT-005: Segregación estricta por empresa
+            if (!esAdminGlobal && idEmpresaUsuario != null) {
+                predicates.add(cb.equal(root.get("idEmpresa"), idEmpresaUsuario));
+            }
+
+            // Filtro multiselección de códigos únicos
+            if (filtros.getCodigosUnicos() != null && !filtros.getCodigosUnicos().isEmpty()) {
+                predicates.add(root.get("codigoUnico").in(filtros.getCodigosUnicos()));
+            }
+
+            // Búsqueda por nombre de estación
+            if (StringUtils.hasText(filtros.getNombreEstacion())) {
+                predicates.add(cb.like(cb.lower(root.get("nombreEstacion")), "%" + filtros.getNombreEstacion().toLowerCase() + "%"));
+            }
+
+            // RN-SIT-008: Banderas de fechas nulas
+            if (Boolean.TRUE.equals(filtros.getFechaTraficoNula())) {
+                predicates.add(cb.isNull(root.get("fechaTrafico")));
+            } else if (filtros.getFechaTrafico() != null) {
+                predicates.add(cb.equal(root.get("fechaTrafico"), filtros.getFechaTrafico()));
+            }
+
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
+    }
+}</pre>
           </div>
         </section>
 
@@ -315,29 +384,59 @@
     </div>
   </div>
 
-  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">
-    HU-Factory (Docs-as-Code) — Framework Hub Lean | Visor Técnico HU-SIT-001
-  </footer>
-
   <script>
-    const panZoomInstances = {};
-    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
-    window.addEventListener('load', () => {
-      setTimeout(() => {
-        const svgElements = document.querySelectorAll('.mermaid-container svg');
-        svgElements.forEach((svg) => {
-          const id = svg.id || 'svg-' + Math.random().toString(36).substr(2,9);
-          svg.id = id;
-          try {
-            panZoomInstances[id] = svgPanZoom(svg, { zoomEnabled: true, controlIconsEnabled: false, fit: true, center: true, minZoom: 0.2, maxZoom: 10 });
-          } catch(e){ console.warn(e); }
-        });
-      }, 600);
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+
+    let scales = { 'content-secuencia': 1 };
+    let translates = { 'content-secuencia': { x: 0, y: 0 } };
+
+    function updateTransform(id) {
+      const el = document.getElementById(id);
+      const s = scales[id];
+      const t = translates[id];
+      el.style.transform = `translate(${t.x}px, ${t.y}px) scale(${s})`;
+    }
+
+    function zoomIn(id) {
+      scales[id] = Math.min(scales[id] + 0.15, 2.5);
+      updateTransform(id);
+    }
+
+    function zoomOut(id) {
+      scales[id] = Math.max(scales[id] - 0.15, 0.4);
+      updateTransform(id);
+    }
+
+    function resetZoom(id) {
+      scales[id] = 1;
+      translates[id] = { x: 0, y: 0 };
+      updateTransform(id);
+    }
+
+    ['content-secuencia'].forEach(id => {
+      const content = document.getElementById(id);
+      const viewport = content.parentElement;
+      let isDragging = false;
+      let startX, startY;
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        isDragging = true;
+        startX = e.clientX - translates[id].x;
+        startY = e.clientY - translates[id].y;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        translates[id].x = e.clientX - startX;
+        translates[id].y = e.clientY - startY;
+        updateTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        isDragging = false;
+      });
     });
-    function getTarget(id) { const el = document.getElementById(id); return el ? el.querySelector('svg') : null; }
-    function zoomIn(id){ const s = getTarget(id); if (s && panZoomInstances[s.id]) panZoomInstances[s.id].zoomIn(); }
-    function zoomOut(id){ const s = getTarget(id); if (s && panZoomInstances[s.id]) panZoomInstances[s.id].zoomOut(); }
-    function resetZoom(id){ const s = getTarget(id); if (s && panZoomInstances[s.id]) { panZoomInstances[s.id].resetZoom(); panZoomInstances[s.id].center(); } }
   </script>
 </body>
 </html>

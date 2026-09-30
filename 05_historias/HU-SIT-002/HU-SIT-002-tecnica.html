@@ -3,12 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HU-SIT-002 (Técnica): Microservicio de Consulta y Ficha Técnica de Sitio</title>
+  <title>HU-SIT-002 (Técnica): Backend de Detalle de Sitio y Pestañas Técnicas</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Mermaid v10 -->
   <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
   <script>
     tailwind.config = {
@@ -23,12 +22,11 @@
   <style>
     body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
     code, pre { font-family: 'JetBrains Mono', monospace; }
-    
     .diagram-viewport {
       position: relative;
       width: 100%;
       min-height: 520px;
-      height: 580px;
+      height: 600px;
       background: #f8fafc;
       border: 1px solid #cbd5e1;
       border-radius: 1rem;
@@ -83,7 +81,6 @@
       transition: all 0.15s;
     }
     .zoom-btn:hover { background: #f1f5f9; color: #0f172a; }
-
     @media print {
       .no-print { display: none !important; }
       .diagram-viewport { height: auto !important; overflow: visible !important; }
@@ -92,15 +89,15 @@
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased selection:bg-purple-100 selection:text-purple-900">
 
-  <!-- Top Navigation Header -->
+  <!-- Header -->
   <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
     <div class="max-w-7xl mx-auto flex items-center justify-between">
       <div class="flex items-center space-x-3">
-        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Especificación Técnica (SDD)</span>
-        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-SIT-002: Microservicio ms-sitios-inventory</h1>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Especificación Técnica</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-SIT-002: Backend Detalle de Sitio y Pestañas</h1>
       </div>
       <div class="flex items-center space-x-2">
-        <a href="HU-SIT-002-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-indigo-300 text-xs font-medium rounded-lg text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <a href="HU-SIT-002-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">📋 Ver Especificación Funcional</a>
         <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
       </div>
     </div>
@@ -109,257 +106,301 @@
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
       
-      <!-- Lateral Navigation (TOC) -->
+      <!-- Aside -->
       <aside class="hidden lg:block lg:col-span-3 no-print">
         <div class="sticky top-24 space-y-4">
           <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Contenido Técnico</h3>
             <nav class="space-y-1 text-sm">
-              <a href="#resumen" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition font-medium">1. Resumen Arquitectura</a>
-              <a href="#stack" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition font-medium">2. Stack y Componentes</a>
-              <a href="#contrato" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition font-medium">3. Contrato OpenAPI</a>
-              <a href="#modelo" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition font-medium">4. Modelo PostgreSQL</a>
-              <a href="#secuencia" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition font-medium">5. Secuencia E2E</a>
-              <a href="#seguridad" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition font-medium">6. Seguridad y FastData</a>
+              <a href="#arquitectura" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">1. Arquitectura Cloud Target</a>
+              <a href="#infra" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">2. Infraestructura & Seguridad</a>
+              <a href="#openapi" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">3. Contrato REST OpenAPI</a>
+              <a href="#secuencia" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">4. Secuencia E2E Mermaid</a>
+              <a href="#ddl" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">5. Esquema Aurora DDL</a>
+              <a href="#logica" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">6. Lógica de Servicio Spring Boot</a>
             </nav>
           </div>
 
           <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2 text-xs text-slate-600">
             <div class="flex justify-between py-1 border-b border-slate-100">
-              <span class="text-slate-400">Microservicio</span>
-              <span class="font-semibold text-slate-700 font-mono">ms-sitios-inventory</span>
+              <span class="text-slate-400">Servicio</span>
+              <span class="font-semibold text-slate-700">ms-sites-inventory</span>
             </div>
             <div class="flex justify-between py-1 border-b border-slate-100">
-              <span class="text-slate-400">Runtime</span>
-              <span class="font-semibold text-slate-700">Java 21 / Spring Boot 3</span>
+              <span class="text-slate-400">Endpoint</span>
+              <span class="font-semibold text-purple-700">GET /sitios/{cod}/detalle</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-400">BD Target</span>
+              <span class="font-semibold text-slate-700">Aurora Read Replica</span>
             </div>
             <div class="flex justify-between py-1">
-              <span class="text-slate-400">Database</span>
-              <span class="font-semibold text-indigo-700">PostgreSQL (Aurora)</span>
+              <span class="text-slate-400">Latencia</span>
+              <span class="font-semibold text-purple-700">&lt; 80 ms</span>
             </div>
           </div>
         </div>
       </aside>
 
-      <!-- Main Content Area -->
-      <main class="lg:col-span-9 space-y-10">
-        
-        <!-- Section 1: Resumen -->
-        <section id="resumen" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Arquitectura -->
+        <section id="arquitectura" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
           <div class="border-b border-slate-100 pb-4">
-            <span class="text-xs font-bold tracking-widest text-indigo-600 uppercase">Sección 1</span>
-            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Resumen Ejecutivo de Arquitectura</h2>
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 1</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Alcance General y Arquitectura Cloud Target</h2>
           </div>
           <p class="text-slate-600 leading-relaxed text-sm">
-            La solución técnica para <span class="font-mono font-semibold text-slate-800">HU-SIT-002</span> implementa un endpoint agregado de alta eficiencia con soporte de caché en Redis para los atributos técnicos de sitios y gestión de la pestaña Actividades (visor de actividades con estado vacío y contenedor Documentos gobernado por RBAC). Aplica segregación multi-inquilino basada en el claim <span class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">companyId</span> del JWT (<span class="font-semibold text-indigo-600">RN-SIT-005</span>), control documental (<span class="font-semibold text-indigo-600">RN-SIT-026</span>) y auditoría asíncrona de inspecciones (<span class="font-semibold text-indigo-600">RN-SIT-025</span>).
+            Diseño del backend de consulta técnica consolidada para <code>ms-sites-inventory</code>. El endpoint orquesta en una única llamada la lectura agregada de las entidades <code>sitio</code>, <code>sitio_torre</code> y <code>sitio_propietario_contrato</code> sobre la réplica de lectura de Aurora, validando la pertenencia institucional (<code>RN-SIT-005</code>) y exponiendo las cuatro pestañas técnicas sin alteración de datos (<code>RN-SIT-009</code>).
           </p>
         </section>
 
-        <!-- Section 2: Stack -->
-        <section id="stack" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+        <!-- Infraestructura -->
+        <section id="infra" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
           <div class="border-b border-slate-100 pb-4">
-            <span class="text-xs font-bold tracking-widest text-indigo-600 uppercase">Sección 2</span>
-            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Arquitectura de Componentes</h2>
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 2</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Parámetros de Infraestructura y Seguridad</h2>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
-              <span class="font-bold text-indigo-700 block mb-1">Frontend SPA</span>
-              <p class="text-slate-600">Angular 17+ con enrutamiento reactivo en microfrontend de Sites Inventory y carga lazy de pestañas.</p>
-            </div>
-            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
-              <span class="font-bold text-indigo-700 block mb-1">Backend Spring Boot 3</span>
-              <p class="text-slate-600">Java 21 LTS, Arquitectura Hexagonal, Spring Data JPA con @EntityGraph para evitar N+1.</p>
-            </div>
-            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
-              <span class="font-bold text-indigo-700 block mb-1">Persistencia & Caché</span>
-              <p class="text-slate-600">Aurora PostgreSQL con Read Replicas y Redis ElastiCache (TTL 15 min para datos de estación).</p>
-            </div>
+          <div class="overflow-x-auto text-xs">
+            <table class="min-w-full divide-y divide-slate-200">
+              <thead class="bg-slate-50">
+                <tr>
+                  <th class="px-4 py-2 text-left font-bold text-slate-700">Componente</th>
+                  <th class="px-4 py-2 text-left font-bold text-slate-700">Configuración Target</th>
+                  <th class="px-4 py-2 text-left font-bold text-slate-700">Detalle Operativo</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr>
+                  <td class="px-4 py-2 font-semibold text-purple-700">Microservicio</td>
+                  <td class="px-4 py-2">ms-sites-inventory</td>
+                  <td class="px-4 py-2 text-slate-600">ECS Fargate, Java 21 LTS, Spring Boot 3.3.x</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-semibold text-purple-700">Seguridad & RBAC</td>
+                  <td class="px-4 py-2">OAuth2 Resource Server (JWT)</td>
+                  <td class="px-4 py-2 text-slate-600">Scope <code>sites-inventory:sitios:detalle:leer</code></td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-semibold text-purple-700">Base de Datos</td>
+                  <td class="px-4 py-2">Aurora PostgreSQL Serverless v2</td>
+                  <td class="px-4 py-2 text-slate-600">Consultas sobre réplica de lectura vía HikariCP</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-semibold text-purple-700">Permiso Documentos</td>
+                  <td class="px-4 py-2">Ver Documentos (Scope)</td>
+                  <td class="px-4 py-2 text-slate-600">Condiciona el acceso al repositorio en pestaña Actividades</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </section>
 
-        <!-- Section 3: Contrato OpenAPI -->
-        <section id="contrato" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+        <!-- Contrato OpenAPI -->
+        <section id="openapi" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
           <div class="border-b border-slate-100 pb-4">
-            <span class="text-xs font-bold tracking-widest text-indigo-600 uppercase">Sección 3</span>
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 3</span>
             <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Contrato REST OpenAPI 3.0</h2>
           </div>
-          <div class="space-y-3">
-            <div class="p-4 rounded-xl border border-slate-200 bg-slate-900 text-slate-200 font-mono text-xs overflow-x-auto">
-              <span class="text-emerald-400 font-bold">GET</span> /api/v1/sitios/{codigoUnico}
-              <div class="text-slate-400 mt-2">// Respuesta 200 OK (Ficha Agregada)</div>
-              <pre class="mt-1 text-slate-300">{
-  "codigoUnico": "AR00863",
-  "nombreEstacion": "OCONA_REEM",
-  "tipoEstacion": "EBC",
-  "estadoGlobal": "ACTIVO",
-  "operatividadGlobal": "OPERATIVO",
-  "ubicacion": { "departamento": "AREQUIPA", "provincia": "CAMANA", "distrito": "OCONA" },
-  "torre": { "tipoTorre": "Autosoportada", "alturaMetros": 30.00, "titularidad": "Propiedad Integratel" },
-  "infraestructura": { "propietarioServicio": "TDP", "propietarioInfraestructura": "INTEGRATEL" }
-}</pre>
-            </div>
-            <div class="p-4 rounded-xl border border-slate-200 bg-slate-900 text-slate-200 font-mono text-xs overflow-x-auto">
-              <span class="text-emerald-400 font-bold">GET</span> /api/v1/sitios/{codigoUnico}/actividades?page=0&size=10
-              <div class="text-slate-400 mt-2">// Respuesta 200 OK (Comportamiento As-Is sin datos registrados)</div>
-              <pre class="mt-1 text-slate-300">{
-  "content": [],
-  "totalElements": 0,
-  "totalPages": 0,
-  "mensajeInformativo": "Sin datos registrados."
-}</pre>
-            </div>
-          </div>
-        </section>
 
-        <!-- Section 4: Modelo PostgreSQL -->
-        <section id="modelo" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
-          <div class="border-b border-slate-100 pb-4">
-            <span class="text-xs font-bold tracking-widest text-indigo-600 uppercase">Sección 4</span>
-            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Modelo de Datos Relacional (PostgreSQL DDL)</h2>
-          </div>
-          <div class="p-4 rounded-xl border border-slate-200 bg-slate-900 text-slate-200 font-mono text-xs overflow-x-auto">
-            <pre class="text-slate-300">-- Tablas maestras de Sites Inventory
-CREATE TABLE sitios (
-    id BIGSERIAL PRIMARY KEY,
-    codigo_unico VARCHAR(30) UNIQUE NOT NULL,
-    nombre_estacion VARCHAR(150) NOT NULL,
-    tipo_estacion VARCHAR(50) NOT NULL,
-    estado_global VARCHAR(30) NOT NULL DEFAULT 'ACTIVO',
-    operatividad_global VARCHAR(30) NOT NULL DEFAULT 'OPERATIVO',
-    departamento VARCHAR(80) NOT NULL,
-    provincia VARCHAR(80) NOT NULL,
-    distrito VARCHAR(80) NOT NULL,
-    empresa_propietaria_id BIGINT NOT NULL
-);
-
-CREATE TABLE torres_sitio (
-    id BIGSERIAL PRIMARY KEY,
-    sitio_id BIGINT UNIQUE NOT NULL REFERENCES sitios(id) ON DELETE CASCADE,
-    tipo_torre VARCHAR(80) NOT NULL,
-    altura_metros NUMERIC(6, 2) NOT NULL,
-    titularidad VARCHAR(100) NOT NULL
-);
-
-CREATE TABLE infraestructuras_sitio (
-    id BIGSERIAL PRIMARY KEY,
-    sitio_id BIGINT UNIQUE NOT NULL REFERENCES sitios(id) ON DELETE CASCADE,
-    propietario_servicio VARCHAR(100) NOT NULL DEFAULT 'TDP',
-    propietario_infraestructura VARCHAR(100) NOT NULL DEFAULT 'INTEGRATEL',
-    instalacion_publica BOOLEAN NOT NULL DEFAULT FALSE
-);
-
-CREATE TABLE actividades_sitio (
-    id BIGSERIAL PRIMARY KEY,
-    sitio_id BIGINT NOT NULL REFERENCES sitios(id) ON DELETE CASCADE,
-    fecha_registro TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    tipo_actividad VARCHAR(100) NOT NULL,
-    codigo_requerimiento VARCHAR(60),
-    responsable_ejecucion VARCHAR(150) NOT NULL,
-    estado_actividad VARCHAR(50) NOT NULL
-);</pre>
-          </div>
-        </section>
-
-        <!-- Section 5: Diagrama de Secuencia E2E (Interactive Canvas) -->
-        <section id="secuencia" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
-          <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
+          <div class="space-y-4">
             <div>
-              <span class="text-xs font-bold tracking-widest text-indigo-600 uppercase">Sección 5</span>
-              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Diagrama de Secuencia E2E</h2>
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-blue-100 text-blue-800">GET</span>
+              <code class="text-xs font-mono ml-2 text-slate-800">/api/v1/sites-inventory/sitios/{codigoUnico}/detalle</code>
+              <p class="text-xs text-slate-500 mt-1">Retorna la estructura consolidada de las 4 pestañas técnicas del sitio.</p>
+            </div>
+
+            <div class="space-y-1">
+              <span class="text-xs font-semibold text-slate-700">Ejemplo de Respuesta 200 OK (Sitio TU00112):</span>
+              <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed">
+{
+  "codigoUnico": "TU00112",
+  "informacionBasica": {
+    "estadoGlobal": "ACTIVO",
+    "operatividadGlobal": "OPERATIVO",
+    "nombreEstacion": "OCONA_REEM",
+    "tipoEstacion": "EBC",
+    "latitud": -16.425120,
+    "longitud": -73.104580,
+    "departamento": "AREQUIPA",
+    "googleMapsUrl": "https://maps.google.com/?q=-16.425120,-73.104580"
+  },
+  "torre": {
+    "ubicacionTorre": "OUTDOOR",
+    "clasificacionTorre": "ROOFTOP",
+    "tipoTorre": "Autosoportada",
+    "alturaTorre": 30.00
+  },
+  "propietario": {
+    "infraestructura": { "razonSocial": "TELEFONICA DEL PERU S.A.A.", "plazoContrato": "10 años" },
+    "piso": { "razonSocial": "TORRES UNIDAS DEL PERU S.R.L.", "plazoContrato": "5 años" },
+    "suministroElectrico": { "empresaDistribuidora": "SOCIEDAD ELÉCTRICA DEL SUR OESTE S.A.", "tarifa": "BT5B" }
+  },
+  "actividades": {
+    "mensajeActividades": "Sin datos registrados.",
+    "tienePermisoDocumentos": false
+  }
+}</pre>
             </div>
           </div>
-          <p class="text-xs text-slate-500">Diagrama interactivo (arrastrar para desplazar, botones para zoom):</p>
+        </section>
 
-          <div class="diagram-viewport" id="viewport-tecnica">
+        <!-- Secuencia E2E -->
+        <section id="secuencia" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 4</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Diagrama de Secuencia E2E</h2>
+            <p class="text-xs text-slate-500 mt-1">Arrastra para mover el lienzo o utiliza los controles de zoom.</p>
+          </div>
+
+          <div class="diagram-viewport">
             <div class="zoom-toolbar">
-              <button class="zoom-btn" onclick="zoomIn('content-tecnica')" title="Acercar">+</button>
-              <button class="zoom-btn" onclick="zoomOut('content-tecnica')" title="Alejar">-</button>
-              <button class="zoom-btn" onclick="resetZoom('content-tecnica')" title="Restablecer">⟲</button>
+              <button class="zoom-btn" onclick="zoomIn('content-secuencia-detalle')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('content-secuencia-detalle')" title="Alejar">−</button>
+              <button class="zoom-btn" onclick="resetZoom('content-secuencia-detalle')" title="Resetear">↺</button>
             </div>
-            <div class="diagram-content" id="content-tecnica">
+            <div id="content-secuencia-detalle" class="diagram-content">
               <div class="mermaid">
 sequenceDiagram
     autonumber
-    actor User as Gestor / Contratista
-    participant UI as Angular SPA
-    participant GW as AWS API Gateway
-    participant MS as ms-sitios-inventory
-    participant Cache as Redis ElastiCache
-    participant DB as PostgreSQL Aurora
-    participant Kafka as Apache MSK
+    actor Operador as Operador / Gestor
+    participant UI as Angular 17+ Frontend
+    participant GW as AWS ALB / Gateway
+    participant Ctrl as SitioDetalleController
+    participant Val as SitioSegregacionValidator
+    participant Svc as SitioDetalleQueryService
+    participant DB as Aurora PostgreSQL (Read Replica)
 
-    User->>UI: Clic en "Ver Detalle" (/uniquecodes/AR00863)
-    UI->>GW: GET /api/v1/sitios/AR00863 (Bearer JWT)
-    GW->>MS: Enruta con X-Correlation-Id
+    Operador->>UI: Clic en 'Ver Detalle' del sitio TU00112
+    UI->>GW: GET /api/v1/sites-inventory/sitios/TU00112/detalle + JWT
+    GW->>Ctrl: Enrutar petición autenticada
     
-    MS->>Cache: GET sitio:AR00863
-    alt Existe en Caché Redis
-        Cache-->>MS: Payload serializado
-    else Miss en Caché
-        MS->>DB: SELECT con JOIN sitios, torres, infraestructuras
-        alt Sitio No Existe
-            DB-->>MS: 0 filas
-            MS-->>GW: 404 Not Found (MSG-SIT-ERR-004)
-            GW-->>UI: 404 Not Found
-            UI-->>User: Alerta: Código no encontrado
-        else Sitio Existe
-            DB-->>MS: Record agregado
-            MS->>Cache: SETEX sitio:AR00863 TTL=900s
-        end
-    end
-
-    opt Validación RN-SIT-005 (Segregación Empresarial)
-        MS->>MS: Validar claim companyId vs empresa_propietaria_id
-        alt No coincide y es Contratista Externo
-            MS-->>GW: 403 Forbidden (MSG-ERR-001)
-            GW-->>UI: 403 Forbidden
-            UI-->>User: Alerta de acceso denegado
-        end
-    end
-
-    MS--)Kafka: Publish Event audit.sites.consulted (RN-SIT-025)
-    MS-->>GW: 200 OK (SitioDetalleResponseDTO)
-    GW-->>UI: 200 OK
-    UI-->>User: Renderiza Ficha Técnica (Tab "Información Básica")
-
-    opt Navegación a Pestaña "Actividades"
-        User->>UI: Clic en Tab "Actividades"
-        UI->>GW: GET /api/v1/sitios/AR00863/actividades
-        GW->>MS: Enruta petición
-        MS->>DB: SELECT actividades_sitio WHERE sitio_id = ?
-        DB-->>MS: 0 registros
-        MS-->>GW: 200 OK (Empty Page, MSG-SIT-INF-003)
-        GW-->>UI: 200 OK
-        UI-->>User: Muestra "Registro de actividades" ("Sin datos registrados.")
-
-        alt Sin permiso "Ver Documentos" (RN-SIT-026)
-            UI-->>User: Muestra "Documentos" ("Usted no tiene permisos para ver esta sección")
-        else Con permiso "Ver Documentos"
-            UI->>GW: GET /api/v1/sitios/AR00863/documentos
-            GW-->>UI: 200 OK (Lista Documentos)
-            UI-->>User: Renderiza expedientes documentales
-        end
+    Ctrl->>Val: validarAccesoSitio("TU00112", jwtSecurityContext)
+    Val->>DB: Consultar id_empresa del sitio TU00112
+    DB-->>Val: id_empresa = 1 (TDP)
+    
+    alt Usuario pertenece a contrata externa distinta (RN-SIT-005)
+        Val-->>Ctrl: Lanzar AccesoDenegadoException
+        Ctrl-->>UI: 403 Forbidden (MSG-SIT-ERR-009)
+        UI-->>Operador: Alerta de acceso denegado
+    else Acceso Autorizado
+        Ctrl->>Svc: obtenerDetalleCompleto("TU00112", tienePermisoDoc)
+        Svc->>DB: Consultar sitio + sitio_torre + sitio_propietario_contrato
+        DB-->>Svc: Tuplas relacionales de las 3 entidades
+        
+        Svc->>Svc: Mapear a DTO agrupado (Básica, Torre, Propietario, Actividades)
+        Svc-->>Ctrl: SitioDetalleCompletoDTO
+        Ctrl-->>UI: HTTP 200 OK con payload JSON
+        UI-->>Operador: Renderizar ficha técnica con 4 pestañas en modo solo lectura
     end
               </div>
             </div>
           </div>
         </section>
 
-        <!-- Section 6: Seguridad & FastData -->
-        <section id="seguridad" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+        <!-- DDL PostgreSQL Aurora -->
+        <section id="ddl" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
           <div class="border-b border-slate-100 pb-4">
-            <span class="text-xs font-bold tracking-widest text-indigo-600 uppercase">Sección 6</span>
-            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Seguridad, Auditoría y FastData</h2>
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 5</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Esquema Relacional DDL (PostgreSQL Aurora)</h2>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
-              <span class="font-bold text-indigo-700 block mb-1">Seguridad OAuth2 / JWT</span>
-              <p class="text-slate-600">Validación de scopes <span class="font-mono">sites_inventory:sites:read</span> y <span class="font-mono">sites_inventory:documents:read</span> (<span class="font-semibold">RN-SIT-026</span>). Segregación estricta por empresa (<span class="font-semibold">RN-SIT-005</span>).</p>
-            </div>
-            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
-              <span class="font-bold text-indigo-700 block mb-1">Eventos Kafka & FastData</span>
-              <p class="text-slate-600">Publicación en tópico <span class="font-mono">telefónica.sites.telemetria.consultas.v1</span> en formato CloudEvents v1.0 para trazabilidad corporativa (<span class="font-semibold">RN-SIT-025</span>).</p>
-            </div>
+
+          <div class="space-y-2">
+            <span class="text-xs font-semibold text-slate-700">Tablas Hijas de Torre y Contratos de Propietario:</span>
+            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed">
+CREATE TABLE IF NOT EXISTS site.sitio_torre (
+    id_torre BIGSERIAL PRIMARY KEY,
+    codigo_unico VARCHAR(20) NOT NULL REFERENCES site.sitio(codigo_unico) ON DELETE CASCADE,
+    ubicacion_torre VARCHAR(50),
+    clasificacion_torre VARCHAR(50),
+    tipo_torre VARCHAR(50),
+    altura_torre NUMERIC(6,2),
+    altura_edificio NUMERIC(6,2),
+    tipo_mimetizado VARCHAR(50),
+    mimetizado VARCHAR(10),
+    fecha_modificacion TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS site.sitio_propietario_contrato (
+    id_contrato BIGSERIAL PRIMARY KEY,
+    codigo_unico VARCHAR(20) NOT NULL REFERENCES site.sitio(codigo_unico) ON DELETE CASCADE,
+    instalacion_via_publica BOOLEAN DEFAULT FALSE,
+    instalacion_equipos_torrero BOOLEAN DEFAULT FALSE,
+    tipo_gerencia VARCHAR(50),
+    -- Infraestructura
+    indicativo_renta_infra VARCHAR(30),
+    tipo_adquisicion_infra VARCHAR(50),
+    propietario_infra_prop VARCHAR(100),
+    tipo_plazo_infra VARCHAR(50),
+    plazo_contrato_infra INT,
+    tipo_moneda_infra VARCHAR(10),
+    monto_infra NUMERIC(12,2),
+    fecha_inicio_infra DATE,
+    fecha_fin_infra DATE,
+    limite_dias_infra INT,
+    -- Piso
+    tipo_instalacion VARCHAR(50),
+    indicativo_renta_piso VARCHAR(30),
+    tipo_adquisicion_piso VARCHAR(50),
+    propietario_piso_prop VARCHAR(100),
+    tipo_plazo_piso VARCHAR(50),
+    plazo_contrato_piso INT,
+    tipo_moneda_piso VARCHAR(10),
+    monto_piso NUMERIC(12,2),
+    fecha_inicio_piso DATE,
+    fecha_fin_piso DATE,
+    limite_dias_piso INT,
+    -- Suministro Eléctrico
+    tipo_adquisicion_sumelec VARCHAR(50),
+    propietario_sumelec VARCHAR(100),
+    empresa_sumelec VARCHAR(100),
+    tarifa_sumelec VARCHAR(30),
+    num_suministro_sumelec VARCHAR(50),
+    local_se_sumelec VARCHAR(100),
+    potencia_contratada_sumelec NUMERIC(8,2),
+    fecha_modificacion TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_sitio_torre_cod ON site.sitio_torre (codigo_unico);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_sitio_prop_cod ON site.sitio_propietario_contrato (codigo_unico);</pre>
+          </div>
+        </section>
+
+        <!-- Lógica de Servicio Spring Boot -->
+        <section id="logica" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 6</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Lógica de Servicio (Spring Boot 3.3.x)</h2>
+          </div>
+
+          <div class="space-y-2">
+            <span class="text-xs font-semibold text-slate-700">Ensamblado de DTO Agregado de Ficha Técnica:</span>
+            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed">
+@Service
+@RequiredArgsConstructor
+public class SitioDetalleQueryService {
+
+    private final SitioRepository sitioRepository;
+    private final SitioTorreRepository torreRepository;
+    private final SitioPropietarioRepository propietarioRepository;
+    private final SitioDetalleMapper mapper;
+
+    @Transactional(readOnly = true)
+    public SitioDetalleCompletoDTO obtenerDetalleCompleto(String codigoUnico, boolean tienePermisoDocumentos) {
+        SitioEntity sitio = sitioRepository.findByCodigoUnico(codigoUnico)
+            .orElseThrow(() -> new RecursoNoEncontradoException("MSG-ERR-SIT-002", "Sitio no encontrado: " + codigoUnico));
+
+        SitioTorreEntity torre = torreRepository.findByCodigoUnico(codigoUnico).orElse(null);
+        SitioPropietarioEntity propietario = propietarioRepository.findByCodigoUnico(codigoUnico).orElse(null);
+
+        SitioDetalleCompletoDTO dto = mapper.toDto(sitio, torre, propietario);
+        dto.getActividades().setTienePermisoDocumentos(tienePermisoDocumentos);
+        dto.getActividades().setMensajeActividades("Sin datos registrados.");
+
+        return dto;
+    }
+}</pre>
           </div>
         </section>
 
@@ -370,9 +411,8 @@ sequenceDiagram
   <script>
     mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
 
-    // Interactive Zoom & Pan Script
-    let scales = { 'content-tecnica': 1 };
-    let translates = { 'content-tecnica': { x: 0, y: 0 } };
+    let scales = { 'content-secuencia-detalle': 1 };
+    let translates = { 'content-secuencia-detalle': { x: 0, y: 0 } };
 
     function updateTransform(id) {
       const el = document.getElementById(id);
@@ -397,8 +437,7 @@ sequenceDiagram
       updateTransform(id);
     }
 
-    // Pan handling
-    ['content-tecnica'].forEach(id => {
+    ['content-secuencia-detalle'].forEach(id => {
       const content = document.getElementById(id);
       const viewport = content.parentElement;
       let isDragging = false;

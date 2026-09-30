@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-012 (Funcional): Exportación y Descarga de Reportes de Códigos Únicos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f5f3ff', 100: '#ede9fe', 600: '#7c3aed', 700: '#6d28d9', 900: '#4c1d95' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .gherkin-kw { color: #7c3aed; font-weight: 700; }
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      height: 600px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+      transition: transform 0.08s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .diagram-content svg {
+      max-width: 95% !important;
+      max-height: 95% !important;
+      filter: drop-shadow(0 2px 8px rgba(0,0,0,0.04));
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 6px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    }
+    .zoom-btn {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; }
+    @media print {
+      .no-print { display: none !important; }
+      .diagram-viewport { height: auto !important; overflow: visible !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-purple-100 selection:text-purple-900">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Especificación Funcional</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-SIT-012: Exportación de Códigos Únicos (Excel y ZIP-CSV)</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-012-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚙️ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Aside -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 space-y-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Contenido</h3>
+            <nav class="space-y-1 text-sm">
+              <a href="#proposito" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">1. Propósito y Roles</a>
+              <a href="#controles" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">2. Controles de Pantalla</a>
+              <a href="#diagrama" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">3. Flujo de Exportación</a>
+              <a href="#datacontract" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">4. Estructura Dual (93 Cols)</a>
+              <a href="#reglas" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">5. Reglas de Negocio</a>
+              <a href="#criterios" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">6. Criterios BDD</a>
+              <a href="#evidencias" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">7. Evidencias Visuales</a>
+            </nav>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2 text-xs text-slate-600">
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-400">Dominio</span>
+              <span class="font-semibold text-slate-700">Sites Inventory</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-400">Módulo</span>
+              <span class="font-semibold text-slate-700">/uniquecodes/</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-400">Formatos</span>
+              <span class="font-semibold text-purple-700">Excel (.xlsx) / ZIP (.csv)</span>
+            </div>
+            <div class="flex justify-between py-1">
+              <span class="text-slate-400">Volumetría</span>
+              <span class="font-semibold text-slate-700">~17,920 sitios (93 cols)</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Propósito -->
+        <section id="proposito" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 1</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Propósito y Rol de Usuario</h2>
+          </div>
+          <p class="text-slate-600 leading-relaxed text-sm">
+            Permitir al <strong>Gestor de Despliegue Móvil</strong> o <strong>Controlador de Planificación Estratégica</strong> (roles con permiso <code>Visualizar Codigo Unico</code> o <code>Exportar Codigo Unico</code>) descargar en un solo clic el inventario completo o filtrado de códigos únicos en formato libro Excel (<code>.xlsx</code>) estructurado en dos hojas relacionales ("Resumen" y "Propietarios") o en dos archivos CSV planos comprimidos en un archivo <code>.zip</code>, facilitando análisis offline, conciliaciones masivas y toma de decisiones sin caídas de rendimiento en el cliente ni saturación del servidor.
+          </p>
+        </section>
+
+        <!-- Controles -->
+        <section id="controles" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 2</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Controles de la Barra Superior de Herramientas</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+              <span class="font-bold text-purple-700 block">Botón Primario "EXCEL"</span>
+              <p class="text-slate-600">Dispara la descarga inmediata del libro <code>.xlsx</code> con las dos hojas relacionales ("Resumen" y "Propietarios"). Si hay filtros activos, exporta exclusivamente los registros delimitados.</p>
+            </div>
+            <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+              <span class="font-bold text-purple-700 block">Menú Contextual "•••" > "Descargar CSV"</span>
+              <p class="text-slate-600">Al hacer hover muestra el tooltip oficial <code>MSG-SIT-INF-008</code> y al pulsar descarga el contenedor comprimido <code>.zip</code> con ambos archivos CSV homologados.</p>
+            </div>
+            <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+              <span class="font-bold text-purple-700 block">Botón "FILTRAR" y Criterios Dinámicos</span>
+              <p class="text-slate-600">Permite acotar por Tipo de Estación, Estado Global, Operatividad, Flag Renta y Rango de Fechas de Tráfico antes de solicitar la exportación.</p>
+            </div>
+            <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+              <span class="font-bold text-purple-700 block">Notificación Toast Inmediata</span>
+              <p class="text-slate-600">Despliega <code>MSG-SIT-INF-002</code> confirmando que la generación ha comenzado sin congelar la grilla ni bloquear la navegación.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Diagrama Mermaid -->
+        <section id="diagrama" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 3</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Flujo Operativo de Exportación</h2>
+            <p class="text-xs text-slate-500 mt-1">Arrastra para mover el lienzo o utiliza los controles de zoom.</p>
+          </div>
+
+          <div class="diagram-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn('content-export')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('content-export')" title="Alejar">−</button>
+              <button class="zoom-btn" onclick="resetZoom('content-export')" title="Resetear">↺</button>
+            </div>
+            <div id="content-export" class="diagram-content">
+              <div class="mermaid">
+flowchart TD
+    Inicio(["🟢 Ingreso al Módulo Códigos Únicos (/uniquecodes)"]) --> CargaGrilla["Grilla presenta universo de sitios (~17,920 registros)"]
+    CargaGrilla --> AplicaFiltro{"¿El usuario aplica filtros en la cabecera?"}
+    
+    AplicaFiltro -- "Sí" --> FiltrarData["Selecciona criterios dinámicos y pulsa 'FILTRAR'"]
+    FiltrarData --> GrillaFiltrada["Grilla actualiza con subconjunto coincidente (ej: 3,492 sitios)"]
+    GrillaFiltrada --> SeleccionaModalidad{"¿Qué formato de exportación elige?"}
+    
+    AplicaFiltro -- "No" --> SeleccionaModalidad
+    
+    SeleccionaModalidad -- "Excel (.xlsx)" --> ClicExcel["Clic en botón primario 'EXCEL'"]
+    SeleccionaModalidad -- "CSV (.zip)" --> MenuMas["Clic en botón de opciones '•••'"]
+    MenuMas --> HoverCSV["Hover sobre 'Descargar CSV': Ver Tooltip MSG-SIT-INF-008"]
+    HoverCSV --> ClicCSV["Clic en opción 'Descargar CSV'"]
+    
+    ClicExcel --> ValidaRegistros{"¿Total de registros > 0?"}
+    ClicCSV --> ValidaRegistros
+    
+    ValidaRegistros -- "No" --> AlertaVacio["Alerta MSG-SIT-INF-001: No se encontraron registros"]
+    AlertaVacio --> FinError(["🔴 Fin sin descarga"])
+    
+    ValidaRegistros -- "Sí" --> ToastInicio["Notificación Toast MSG-SIT-INF-002: Generación iniciada"]
+    ToastInicio --> ProcesaArchivo["Procesamiento por streaming con relación 1:1 Resumen / Propietarios"]
+    ProcesaArchivo --> DescargaNavegador["Descarga automática de archivo en navegador"]
+    DescargaNavegador --> FinExitoso(["🔴 Fin: Archivo disponible para análisis offline"])
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Data Contract -->
+        <section id="datacontract" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 4</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Estructura Dual y Data Contract (93 Atributos)</h2>
+            <p class="text-xs text-slate-500 mt-1">Ambas estructuras mantienen correspondencia biunívoca 1 a 1 fila por fila vinculadas por <code>Codigo Unico</code>.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
+            <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+              <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                <span class="font-bold text-purple-800">Hoja 1 / CSV 1: "Resumen"</span>
+                <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-700 font-semibold text-[11px]">45 Atributos</span>
+              </div>
+              <ul class="space-y-1 text-slate-600 list-disc list-inside">
+                <li><code>Codigo Unico</code> (Clave relacional rectora)</li>
+                <li>Similares, Principal, Anterior, Reubicado</li>
+                <li>Tipo Estación, Nombre Estación, Estado de Alta</li>
+                <li>Estado Global Sitio, Operatividad Global Sitio</li>
+                <li>Dirección, Latitud, Longitud, Ubigeo, Dpto, Prov, Dist</li>
+                <li>Tipo Zona, M.S.N.M, Clasificación y Tipo de Torre</li>
+                <li>Altura de Torre, Altura de Edificio, Mimetizado</li>
+                <li>Tráfico (Indicativo, Última fecha, Fecha PES, Baja)</li>
+                <li>Propietario Resumen, Infra, Piso, Flag Renta</li>
+                <li>Vendor, Medio Tx, Redirec. Tráfico, Código MTC</li>
+              </ul>
+            </div>
+
+            <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+              <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                <span class="font-bold text-purple-800">Hoja 2 / CSV 2: "Propietarios"</span>
+                <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-700 font-semibold text-[11px]">48 Atributos</span>
+              </div>
+              <ul class="space-y-1 text-slate-600 list-disc list-inside">
+                <li><code>Codigo Unico</code> (Clave de vinculación 1:1)</li>
+                <li>Bloque Infraestructura: Renta, Adquisición, Propietario, Plazo, Moneda, Monto, Fechas inicio/fin, Límite días</li>
+                <li>Tipo Instalación (Piso natural, Losa edificio)</li>
+                <li>Bloque Piso/Predio: Renta, Adquisición, Propietario, Plazo, Moneda, Monto, Fechas inicio/fin, Límite días</li>
+                <li>Bloque Subarrendamiento: S.A-piso completo</li>
+                <li>Servidumbre de Paso: Tipo adquisición y propietario</li>
+                <li>Suministro Eléctrico: Empresa, Tarifa, N° Suministro, Local SE, Potencia Contratada (kW)</li>
+                <li>Espacio Adicional (E.A.): Renta, Plazo, Moneda, Monto, Fechas</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Reglas de Negocio -->
+        <section id="reglas" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 5</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Reglas de Negocio Oficiales</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-purple-50/50 rounded-xl border border-purple-100">
+              <span class="font-bold text-purple-900">RN-SIT-078: Permisos RBAC</span>
+              <p class="text-slate-600 mt-1">Exige permiso <code>Visualizar Codigo Unico</code> o <code>Exportar Codigo Unico</code> para renderizar u ordenar la exportación.</p>
+            </div>
+            <div class="p-4 bg-purple-50/50 rounded-xl border border-purple-100">
+              <span class="font-bold text-purple-900">RN-SIT-079: Integridad Relacional 1 a 1</span>
+              <p class="text-slate-600 mt-1">Garantiza sincronización estricta fila por fila entre "Resumen" y "Propietarios" vinculadas por Codigo Unico.</p>
+            </div>
+            <div class="p-4 bg-purple-50/50 rounded-xl border border-purple-100">
+              <span class="font-bold text-purple-900">RN-SIT-080: Respeto Estricto de Filtros</span>
+              <p class="text-slate-600 mt-1">Si hay filtros activos, exporta única y exclusivamente el subconjunto delimitado; si no hay filtros, el total (~17,920).</p>
+            </div>
+            <div class="p-4 bg-purple-50/50 rounded-xl border border-purple-100">
+              <span class="font-bold text-purple-900">RN-SIT-081: Empaquetamiento ZIP Dual</span>
+              <p class="text-slate-600 mt-1">La descarga CSV empaqueta en un contenedor <code>.zip</code> los 2 archivos CSV planos homologados a las hojas de Excel.</p>
+            </div>
+            <div class="p-4 bg-purple-50/50 rounded-xl border border-purple-100">
+              <span class="font-bold text-purple-900">RN-SIT-082: Streaming y Rendimiento</span>
+              <p class="text-slate-600 mt-1">Generación eficiente mediante streaming asíncrono para prevenir saturación de memoria RAM y congelamiento.</p>
+            </div>
+            <div class="p-4 bg-purple-50/50 rounded-xl border border-purple-100">
+              <span class="font-bold text-purple-900">RN-REP-003 / RN-SIT-005: Segregación</span>
+              <p class="text-slate-600 mt-1">Los usuarios de contratistas solo pueden exportar los registros de su empresa asignada.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Criterios BDD -->
+        <section id="criterios" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 6</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Criterios de Aceptación (Gherkin BDD)</h2>
+          </div>
+
+          <div class="space-y-4 text-xs font-mono">
+            <div class="bg-slate-900 text-slate-100 p-5 rounded-xl overflow-x-auto leading-relaxed">
+              <p><span class="gherkin-kw">Escenario 1:</span> Exportación directa a Excel con filtros dinámicos</p>
+              <p class="pl-4"><span class="gherkin-kw">Dado que</span> el gestor filtra la grilla por Tipo = "EBC" y Estado = "Activo" (3,492 registros)</p>
+              <p class="pl-4"><span class="gherkin-kw">Cuando</span> pulsa el botón primario "EXCEL"</p>
+              <p class="pl-4"><span class="gherkin-kw">Entonces</span> se emite el Toast MSG-SIT-INF-002 y se descarga el archivo .xlsx con exactamente 3,492 filas sincronizadas en ambas hojas.</p>
+            </div>
+
+            <div class="bg-slate-900 text-slate-100 p-5 rounded-xl overflow-x-auto leading-relaxed">
+              <p><span class="gherkin-kw">Escenario 2:</span> Descarga de CSV Comprimido en ZIP para inventario completo</p>
+              <p class="pl-4"><span class="gherkin-kw">Dado que</span> el analista no aplica filtros (~17,920 sitios disponibles)</p>
+              <p class="pl-4"><span class="gherkin-kw">Cuando</span> despliega "•••", visualiza el tooltip MSG-SIT-INF-008 y selecciona "Descargar CSV"</p>
+              <p class="pl-4"><span class="gherkin-kw">Entonces</span> se descarga el archivo .zip que contiene reporte-codigos-unicos-resumen.csv y reporte-codigos-unicos-propietarios.csv sin bloqueo del navegador.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Evidencias Visuales -->
+        <section id="evidencias" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-6">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 7</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Evidencias Visuales y Referencias As-Is</h2>
+          </div>
+
+          <div class="space-y-6">
+            <div class="space-y-2">
+              <span class="text-xs font-semibold text-slate-700">1. Cabecera de la Grilla con Botón EXCEL y Menú de Opciones</span>
+              <img src="assets/descarga_reportes_codigos_unicos_1.png" alt="Grilla con botón EXCEL" class="rounded-xl border border-slate-200 w-full shadow-sm">
+            </div>
+            <div class="space-y-2">
+              <span class="text-xs font-semibold text-slate-700">2. Menú Contextual Desplegado y Tooltip de Descarga CSV (MSG-SIT-INF-008)</span>
+              <img src="assets/descarga_reportes_codigos_unicos_2.png" alt="Tooltip descarga CSV" class="rounded-xl border border-slate-200 w-full shadow-sm">
+            </div>
+            <div class="space-y-2">
+              <span class="text-xs font-semibold text-slate-700">3. Grilla con Filtros Aplicados Delimitando el Universo de Registros</span>
+              <img src="assets/descarga_reportes_codigos_unicos_3.png" alt="Grilla filtrada" class="rounded-xl border border-slate-200 w-full shadow-sm">
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+
+    let scales = { 'content-export': 1 };
+    let translates = { 'content-export': { x: 0, y: 0 } };
+
+    function updateTransform(id) {
+      const el = document.getElementById(id);
+      const s = scales[id];
+      const t = translates[id];
+      el.style.transform = `translate(${t.x}px, ${t.y}px) scale(${s})`;
+    }
+
+    function zoomIn(id) {
+      scales[id] = Math.min(scales[id] + 0.15, 2.5);
+      updateTransform(id);
+    }
+
+    function zoomOut(id) {
+      scales[id] = Math.max(scales[id] - 0.15, 0.4);
+      updateTransform(id);
+    }
+
+    function resetZoom(id) {
+      scales[id] = 1;
+      translates[id] = { x: 0, y: 0 };
+      updateTransform(id);
+    }
+
+    ['content-export'].forEach(id => {
+      const content = document.getElementById(id);
+      const viewport = content.parentElement;
+      let isDragging = false;
+      let startX, startY;
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        isDragging = true;
+        startX = e.clientX - translates[id].x;
+        startY = e.clientY - translates[id].y;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        translates[id].x = e.clientX - startX;
+        translates[id].y = e.clientY - startY;
+        updateTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        isDragging = false;
+      });
+    });
+  </script>
+</body>
+</html>

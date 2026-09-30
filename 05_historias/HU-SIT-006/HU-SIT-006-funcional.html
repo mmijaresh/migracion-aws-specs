@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-006 (Funcional): Actualización Masiva de Estado y Ciclo de Vida</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f5f3ff', 100: '#ede9fe', 600: '#7c3aed', 700: '#6d28d9', 900: '#4c1d95' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .gherkin-kw { color: #7c3aed; font-weight: 700; }
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      height: 600px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+      transition: transform 0.08s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .diagram-content svg {
+      max-width: 95% !important;
+      max-height: 95% !important;
+      filter: drop-shadow(0 2px 8px rgba(0,0,0,0.04));
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 6px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    }
+    .zoom-btn {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; }
+    @media print {
+      .no-print { display: none !important; }
+      .diagram-viewport { height: auto !important; overflow: visible !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-purple-100 selection:text-purple-900">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Especificación Funcional</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-SIT-006: Ciclo de Vida y Roles de Sitios</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-006-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚙️ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Aside -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 space-y-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Contenido</h3>
+            <nav class="space-y-1 text-sm">
+              <a href="#proposito" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">1. Propósito y Roles</a>
+              <a href="#casuisticas" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">2. Matriz de Casuísticas</a>
+              <a href="#diagrama" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">3. Flujo Lógico</a>
+              <a href="#reglas" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">4. Reglas Semánticas</a>
+              <a href="#criterios" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">5. Criterios BDD</a>
+              <a href="#evidencias" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">6. Evidencias Visuales</a>
+            </nav>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2 text-xs text-slate-600">
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-400">Dominio</span>
+              <span class="font-semibold text-slate-700">Sites Inventory</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-400">Modelo RBAC</span>
+              <span class="font-semibold text-slate-700">Multi-Rol Acumulativo</span>
+            </div>
+            <div class="flex justify-between py-1">
+              <span class="text-slate-400">Casuísticas</span>
+              <span class="font-semibold text-purple-700">6 Claves de Ciclo</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Propósito -->
+        <section id="proposito" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 1</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Propósito y Asignación Múltiple de Roles</h2>
+          </div>
+          <p class="text-slate-600 leading-relaxed text-sm">
+            Controlar de forma granular la actualización masiva de la situación operativa y fechas de ciclo de vida (estado, operatividad, fecha de baja, última fecha de tráfico, fecha de master plan, reubicación y nombres de estación), permitiendo que usuarios con asignación múltiple de roles operen de forma concurrente según sus atribuciones acumulativas.
+          </p>
+        </section>
+
+        <!-- Matriz de Casuísticas -->
+        <section id="casuisticas" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 2</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Matriz de Casuísticas y Permisos</h2>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+              <span class="font-bold text-slate-700 block">1. Estado y Operatividad</span>
+              <p class="text-slate-500 mt-1">Rol: <code>ROLE_OPERACIONES</code>. Valida consistencia Activo/Inactivo vs Operativo/Inoperativo.</p>
+            </div>
+            <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+              <span class="font-bold text-slate-700 block">2. Fecha de Baja</span>
+              <p class="text-slate-500 mt-1">Permiso: <code>Edit fecha baja sitio</code>. Cascada automática de apagado; reversión en nodo principal.</p>
+            </div>
+            <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+              <span class="font-bold text-slate-700 block">3. Última Fecha de Tráfico</span>
+              <p class="text-slate-500 mt-1">Permiso: <code>Edit fecha trafico</code>. Desduplicación heurística manteniendo fecha más reciente.</p>
+            </div>
+            <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+              <span class="font-bold text-slate-700 block">4. Código Anterior y Reubicado</span>
+              <p class="text-slate-500 mt-1">Rol: <code>ROLE_REUBICADOR</code>. Validaciones anti-colisión, anti-autorreferencia y sin bucles.</p>
+            </div>
+            <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+              <span class="font-bold text-slate-700 block">5. Fecha Master Plan</span>
+              <p class="text-slate-500 mt-1">Rol: <code>ROLE_DESPLIEGUE</code>. Identificación dual (Código Único o Seguimiento BYS).</p>
+            </div>
+            <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+              <span class="font-bold text-slate-700 block">6. Nombre de Estación</span>
+              <p class="text-slate-500 mt-1">Permiso: <code>Edit Nombre estacion</code>. Unicidad nacional y sin obras activas.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Flujo Lógico -->
+        <section id="diagrama" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 3</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Flujo Lógico de Reglas Semánticas</h2>
+            <p class="text-xs text-slate-500 mt-1">Arrastra para mover el lienzo o usa los controles de zoom.</p>
+          </div>
+
+          <div class="diagram-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn('content-semantico')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('content-semantico')" title="Alejar">−</button>
+              <button class="zoom-btn" onclick="resetZoom('content-semantico')" title="Resetear">↺</button>
+            </div>
+            <div id="content-semantico" class="diagram-content">
+              <div class="mermaid">
+flowchart TD
+    Inicio(["🟢 Inicio: Carga de Archivo"]) --> Selector{"Casuística Elegida"}
+
+    Selector -- "1. Estado y Operatividad" --> Val1{"¿Inactivo y Operativo?"}
+    Val1 -- Sí --> Err1["🔴 Error MSG-SIT-ERR-019"]
+    Val1 -- No --> Ok1["🟢 Conforme (Requiere fecha de baja)"]
+
+    Selector -- "2. Fecha de Baja" --> Val2{"¿Blanqueo en nodo secundario?"}
+    Val2 -- Sí --> Err2["🔴 Error MSG-SIT-ERR-020"]
+    Val2 -- No --> Ok2["🟢 Cascada automática a Inactivo/Inoperativo"]
+
+    Selector -- "3. Última Fecha Tráfico" --> Val3["Desduplicación en memoria: fecha más reciente"]
+    Val3 --> Ok3["🟢 Conforme"]
+
+    Selector -- "4. Código Anterior y Reubicado" --> Val4{"¿Autorreferencia o bucle?"}
+    Val4 -- Sí --> Err4["🔴 Error MSG-SIT-ERR-024 / 025"]
+    Val4 -- No --> Ok4["🟢 Conforme"]
+
+    Selector -- "5. Fecha Master Plan" --> Val5{"¿Fecha válida en futuro?"}
+    Val5 -- No --> Err5["🔴 Error MSG-SIT-ERR-028"]
+    Val5 -- Sí --> Ok5["🟢 Admite Código Único o Seguimiento BYS"]
+
+    Selector -- "6. Nombre de Estación" --> Val6{"¿Nombre duplicado o con obras?"}
+    Val6 -- Sí --> Err6["🔴 Error MSG-SIT-ERR-030"]
+    Val6 -- No --> Ok6["🟢 Conforme"]
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Reglas Semánticas -->
+        <section id="reglas" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 4</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Reglas de Negocio Oficiales</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-purple-50/50 rounded-xl border border-purple-100">
+              <span class="font-bold text-purple-900">RN-SIT-037: Estado vs Operatividad</span>
+              <p class="text-slate-600 mt-1">Incompatibilidad de sitio inactivo que pretenda cursar servicio operativo.</p>
+            </div>
+            <div class="p-4 bg-purple-50/50 rounded-xl border border-purple-100">
+              <span class="font-bold text-purple-900">RN-SIT-038: Cascada de Baja y Reversión</span>
+              <p class="text-slate-600 mt-1">Apagado automático ante fecha de baja; reactivación exclusiva en nodo principal.</p>
+            </div>
+            <div class="p-4 bg-purple-50/50 rounded-xl border border-purple-100">
+              <span class="font-bold text-purple-900">RN-SIT-039: Desduplicación de Tráfico</span>
+              <p class="text-slate-600 mt-1">Conservación automática de la fecha más reciente en repeticiones de fila.</p>
+            </div>
+            <div class="p-4 bg-purple-50/50 rounded-xl border border-purple-100">
+              <span class="font-bold text-purple-900">RN-SIT-040: Anti-Colisión Reubicaciones</span>
+              <p class="text-slate-600 mt-1">Prohibición de autorreferencia y de códigos reubicados que operen en otra estación.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Criterios BDD -->
+        <section id="criterios" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 5</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Criterios de Aceptación (Gherkin BDD)</h2>
+          </div>
+
+          <div class="space-y-3 font-mono text-xs bg-slate-900 text-slate-100 p-5 rounded-xl overflow-x-auto leading-relaxed">
+            <p><span class="gherkin-kw">Escenario:</span> Rechazo por inconsistencia en estado inactivo y operatividad</p>
+            <p class="pl-4"><span class="gherkin-kw">Dado que</span> el gestor sube una plantilla con sitio inactivo y operativo</p>
+            <p class="pl-4"><span class="gherkin-kw">Cuando</span> valida las filas en el Paso 2</p>
+            <p class="pl-4"><span class="gherkin-kw">Entonces</span> se marca la fila como ERROR con mensaje MSG-SIT-ERR-019</p>
+            <p class="pl-4"><span class="gherkin-kw">Y</span> se bloquea su actualización en el Paso 3 hasta corregir la plantilla.</p>
+          </div>
+        </section>
+
+        <!-- Evidencias Visuales -->
+        <section id="evidencias" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-6">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 6</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Evidencias Visuales</h2>
+          </div>
+
+          <div class="space-y-4">
+            <div class="space-y-1">
+              <span class="text-xs font-semibold text-slate-700">Asignación Múltiple de Roles de Usuario (Chips Multi-Select)</span>
+              <img src="assets/asignacion_multiple_roles_usuario.png" alt="Multi-Rol" class="rounded-xl border border-slate-200 w-full shadow-sm">
+            </div>
+            <div class="space-y-1">
+              <span class="text-xs font-semibold text-slate-700">Paso 1: Selector "¿Qué vas a actualizar?"</span>
+              <img src="assets/pantalla_inicial_actualizacion_masiva_datos_codigo_unico.png" alt="Paso 1" class="rounded-xl border border-slate-200 w-full shadow-sm">
+            </div>
+            <div class="space-y-1">
+              <span class="text-xs font-semibold text-slate-700">Paso 2: Validación Semántica Fila a Fila</span>
+              <img src="assets/segunda_pantalla_paso_dos_actualizacion_masiva_datos_codigo_unico.png" alt="Paso 2" class="rounded-xl border border-slate-200 w-full shadow-sm">
+            </div>
+            <div class="space-y-1">
+              <span class="text-xs font-semibold text-slate-700">Paso 3: Confirmación y Resultados Definitivos</span>
+              <img src="assets/tercera_ultima_pantalla_paso_3_actualizacion_masiva_datos_codigo_unico.png" alt="Paso 3" class="rounded-xl border border-slate-200 w-full shadow-sm">
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+
+    let scales = { 'content-semantico': 1 };
+    let translates = { 'content-semantico': { x: 0, y: 0 } };
+
+    function updateTransform(id) {
+      const el = document.getElementById(id);
+      const s = scales[id];
+      const t = translates[id];
+      el.style.transform = `translate(${t.x}px, ${t.y}px) scale(${s})`;
+    }
+
+    function zoomIn(id) {
+      scales[id] = Math.min(scales[id] + 0.15, 2.5);
+      updateTransform(id);
+    }
+
+    function zoomOut(id) {
+      scales[id] = Math.max(scales[id] - 0.15, 0.4);
+      updateTransform(id);
+    }
+
+    function resetZoom(id) {
+      scales[id] = 1;
+      translates[id] = { x: 0, y: 0 };
+      updateTransform(id);
+    }
+
+    ['content-semantico'].forEach(id => {
+      const content = document.getElementById(id);
+      const viewport = content.parentElement;
+      let isDragging = false;
+      let startX, startY;
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        isDragging = true;
+        startX = e.clientX - translates[id].x;
+        startY = e.clientY - translates[id].y;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        translates[id].x = e.clientX - startX;
+        translates[id].y = e.clientY - startY;
+        updateTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        isDragging = false;
+      });
+    });
+  </script>
+</body>
+</html>

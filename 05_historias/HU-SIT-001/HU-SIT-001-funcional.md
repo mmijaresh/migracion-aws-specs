@@ -1,255 +1,160 @@
 ---
-id: HU-SIT-001
-title: HU-SIT-001 - Funcional
+id: HU-SIT-001-funcional
+title: Especificación Funcional -- Consulta y Listado de Códigos Únicos en Grilla Principal
+epic: Gestión y Consulta Individual de Códigos Únicos
 domain: sites_inventory
-bounded_context: sites_inventory
+bounded_context: gestion_codigos_unicos
+shared_dependencies:
+  - usuarios
+  - empresas
+prerequisites: []
 applicable_business_rules:
+  - RN-GLO-002
   - RN-SIT-001
-  - RN-GLO-003
+  - RN-SIT-002
+  - RN-SIT-005
+  - RN-SIT-006
+  - RN-SIT-007
+  - RN-SIT-008
+status: Ready_for_Development
+priority: High
 ---
 
-### 2.3 Delimitación estricta de alcance
-
-#### Alcance Incluido (Scope In)
-1. Visualización inicial de pantalla en modo compacto y alternancia al modo extendido mediante botón `: MÁS`.
-2. Ejecución de consultas combinadas con uno o múltiples filtros activos.
-3. Deshabilitación y limpieza automática de selectores de fecha al marcar las casillas de fechas nulas (`Fecha Tráfico (Nulos)`, `Fecha P.E.S (Nulos)`).
-4. Paginación de resultados con indicador de totales y navegación entre páginas.
-5. Aplicación estricta de la regla de confidencialidad y segregación por empresa (`RN-SIT-005`).
-6. Exportación de resultados a formatos Excel (`.xlsx`) y CSV (`.csv`).
-7. Manejo de estados de grilla vacía y mensajes informativos.
-
-#### Alcance Excluido (Scope Out)
-1. El formulario y proceso de registro o creación de nuevas estaciones (botón `NUEVO`), el cual corresponde a la historia de alta de sitios.
-2. La edición o modificación directa de atributos de las estaciones desde la grilla.
-3. La ejecución o derivación de los trámites específicos contenidos en el menú `Acción (⋮)` de cada fila (*Ver Detalle*, *Ver Celdas*, *Fichas Técnicas*, *Editar Código*, *Log de Código*).
-4. Procesos de baja, desmantelamiento o reubicación de sitios.
+# HU-SIT-001 -- Especificación Funcional
+## Consulta y Listado de Códigos Únicos en Grilla Principal
 
 ---
 
-## 3. Matriz de Reglas de Negocio y Validaciones
+## 1. Identificación y Descripción del Requerimiento
 
-| Código RN | Tipo de Regla | Descripción de la Regla de Negocio | Impacto Operativo |
-| :--- | :--- | :--- | :--- |
-| **`RN-SIT-002`** | Validación | **Situación de un código único:** Un sitio posee un `Estado Global` (`Activo`/`Inactivo`) y una `Operatividad Global` (`Operativo`/`Inoperativo`). Pueden presentarse válidamente en combinaciones independientes: `Activo/Operativo` (sitio existente con servicio activo), `Activo/Inoperativo` (sitio constituido físicamente pero temporalmente inoperativo por mantenimiento o suspensión) e `Inactivo/Inoperativo` (sitio retirado o desmantelado). | La grilla y los filtros permiten combinar ambos atributos sin bloquear búsquedas. |
-| **`RN-SIT-005`** | Bloqueante / Seguridad | **Segregación y confidencialidad por empresa:** Los gestores internos de Integratel con rol global consultan la totalidad del inventario nacional. Las empresas colaboradoras (EECC), contratistas y proveedores externos únicamente pueden visualizar aquellas estaciones donde su empresa esté registrada como titular/propietario de la infraestructura. | Los resultados devueltos se filtran automáticamente en el servidor según la identidad corporativa del usuario. |
-| **`RN-SIT-006`** | Validación | **Identificación unívoca de Código Único y Nombre:** Cada estación del inventario está asociada a un código único irrepetible bajo la nomenclatura nacional y a un nombre de estación normalizado. | No pueden existir dos filas con el mismo código único en la grilla. |
-| **`RN-SIT-007`** | Validación | **Independencia entre Estado Administrativo y Operatividad:** La condición legal y contractual del predio (`Estado Global`) no condiciona mecánicamente su disponibilidad técnica (`Operatividad Global`). Un sitio formalmente activo puede encontrarse inoperativo. | Se visualizan etiquetas independientes para ambos conceptos en la grilla. |
-| **`RN-SIT-008`** | Validación | **Hitos operativos de Puesta en Servicio y Tráfico:** Una estación en etapas de búsqueda, saneamiento o construcción puede figurar en el inventario antes de cursar tráfico o de contar con fecha de Puesta en Servicio (P.E.S.). | El sistema admite y permite filtrar explícitamente sitios con fechas nulas en dichos hitos. |
-
-### Catálogo de Mensajería del Sistema
-
-| Código MSG | Tipo de Mensaje | Texto Oficial del Mensaje | Momento de Presentación |
-| :--- | :--- | :--- | :--- |
-| **`MSG-SIT-INF-001`** | Informativo | *No se encontraron sitios que coincidan con los criterios de búsqueda seleccionados.* | Cuando la búsqueda no arroja registros que satisfagan los filtros aplicados. |
-| **`MSG-SIT-INF-002`** | Informativo | *Se ha iniciado la generación del archivo solicitado. La descarga comenzará en breve.* | Al presionar el botón `EXCEL` o la opción de exportar a `CSV`. |
-| **`MSG-SIT-ERR-002`** | Error de Sistema | *No fue posible recuperar la información del inventario de sitios. Por favor, intente nuevamente.* | Ante fallas de comunicación, timeout o indisponibilidad del servicio de consulta. |
-| **`MSG-ERR-012`** | Validación | *Los criterios de búsqueda ingresados contienen caracteres o formatos no válidos.* | Al ingresar formatos de fecha inconsistentes o caracteres incompatibles. |
+* **Código:** `HU-SIT-001`
+* **Módulo:** CÓDIGOS ÚNICOS (`Inicio / Código Unicos` - `/uniquecodes/`)
+* **Roles Autorizados:** Gestor de Operaciones, Gestor de Implementación, Administrador de Red, Usuario de Contratista (`ROLE_DESPLIEGUE_MOVIL_GESTOR`, `ROLE_PLANESTRATEGICA_CONTROLADOR`, `ROLE_EECC`, `ROLE_ADMIN`) con permiso `Visualizar Codigo Unico`.
+* **Propósito:** Proveer la interfaz central de consulta y visualización del inventario de sitios y estaciones de telecomunicaciones, permitiendo búsquedas rápidas, filtrado dinámico multicriterio en dos modalidades (compacta y expandida), presentación paginada y segregación estricta de visibilidad según la empresa asignada al usuario.
 
 ---
 
-## 4. Flujo Operativo y Proceso End-to-End
-
-El siguiente diagrama modela el flujo de interacción del operador con el módulo de consulta y listado de códigos únicos:
+## 2. Flujo Operativo y Proceso de Negocio
 
 ```mermaid
 flowchart TD
-    Inicio([Inicio: Usuario Autenticado]) --> Acceso[Navegar a Sites Inventory > Códigos Únicos]
-    Acceso --> CargaInicial[Carga inicial: Consulta automática de primeros 10 registros]
+    Inicio(["🟢 Ingreso al Módulo Códigos Únicos (/uniquecodes)"]) --> ValidaPermiso{"¿Tiene permiso 'Visualizar Codigo Unico'? (RN-SIT-001)"}
     
-    CargaInicial --> Segregacion{¿Rol del usuario?}
-    Segregacion -- Gestor Integratel Global --> UniversoGlobal[Carga inventario completo]
-    Segregacion -- Contratista / EECC --> UniversoEmpresa[Filtra por empresa asociada al usuario RN-SIT-005]
+    ValidaPermiso -- "No" --> AccesoDenegado["Bloqueo de pantalla: HTTP 403 (MSG-SIT-ERR-009)"]
+    AccesoDenegado --> FinError(["🔴 Fin: Acceso denegado"])
     
-    UniversoGlobal --> PresentaGrilla[Presenta grilla en vista compacta con 10 registros y paginador]
-    UniversoEmpresa --> PresentaGrilla
+    ValidaPermiso -- "Sí" --> SegregaEmpresa["Aplicar segregación por Empresa (RN-SIT-005)"]
+    SegregaEmpresa --> CargaGrilla["Cargar primeros 10 registros y resumen de paginación"]
+    CargaGrilla --> ModalidadFiltro{"¿El usuario pulsa ': MÁS' para expandir?"}
     
-    PresentaGrilla --> AccionUsuario{Acción del usuario}
+    ModalidadFiltro -- "No (Modo Compacto)" --> InputCompacto["Buscar por multiselección de Códigos o Nombre de Estación"]
+    ModalidadFiltro -- "Sí (Modo Expandido)" --> InputExpandido["Completar filtros: Tipo, Estado, Operatividad, Renta, Fechas Tráfico/PES"]
     
-    AccionUsuario -- Alternar vista de filtros --> ToggleFiltros[Presiona botón : MÁS]
-    ToggleFiltros --> DespliegaAvanzados[Expande panel con filtros detallados]
-    DespliegaAvanzados --> AccionUsuario
+    InputCompacto --> ClicFiltrar["Clic en botón 'FILTRAR'"]
+    InputExpandido --> ClicFiltrar
     
-    AccionUsuario -- Marcar Fecha Nula --> CheckNulo[Marca casilla Fecha Tráfico o PES Nulos]
-    CheckNulo --> DeshabilitaSelector[Deshabilita selector de fecha correspondiente RN-SIT-008]
-    DeshabilitaSelector --> AccionUsuario
+    ClicFiltrar --> EvaluaResultados{"¿Existen sitios coincidentes?"}
     
-    AccionUsuario -- Aplicar Filtros --> ClickFiltrar[Presiona botón FILTRAR]
-    ClickFiltrar --> ValidarCriterios{¿Criterios válidos?}
-    ValidarCriterios -- No --> MuestraErrorVal[Presenta alerta MSG-ERR-012]
-    MuestraErrorVal --> AccionUsuario
-    ValidarCriterios -- Sí --> EjecutarConsulta[Ejecuta búsqueda con criterios aplicados]
+    EvaluaResultados -- "No" --> GrillaVacia["Mostrar fila de estado vacío (MSG-INF-SIT-001)"]
+    GrillaVacia --> FinConsulta(["🔴 Fin de consulta"])
     
-    EjecutarConsulta --> EvaluarResultados{¿Existen registros?}
-    EvaluarResultados -- No --> PresentaVacio[Muestra tabla vacía con mensaje MSG-SIT-INF-001]
-    PresentaVacio --> AccionUsuario
-    EvaluarResultados -- Sí --> RenderizaResultados[Actualiza grilla en página 1 con nuevos registros y totales]
-    RenderizaResultados --> AccionUsuario
-    
-    AccionUsuario -- Navegar Paginación --> ClickPagina[Presiona botón de página siguiente o anterior]
-    ClickPagina --> ConsultaPagina[Carga bloque de 10 registros manteniendo filtros activos]
-    ConsultaPagina --> RenderizaResultados
-    
-    AccionUsuario -- Exportar a Excel --> ClickExcel[Presiona botón EXCEL]
-    ClickExcel --> NotificaDescarga[Muestra mensaje informativo MSG-SIT-INF-002]
-    NotificaDescarga --> DescargaExcel[Genera y descarga archivo .xlsx con registros filtrados]
-    DescargaExcel --> AccionUsuario
-    
-    AccionUsuario -- Exportar a CSV --> ClickCSV[Selecciona opción CSV en menú ...]
-    ClickCSV --> NotificaDescargaCSV[Muestra mensaje informativo MSG-SIT-INF-002]
-    NotificaDescargaCSV --> DescargaCSV[Genera y descarga archivo .csv con registros filtrados]
-    DescargaCSV --> AccionUsuario
-    
-    AccionUsuario -- Salir / Finalizar --> Fin([Fin de la consulta])
+    EvaluaResultados -- "Sí" --> PresentaData["Presentar tabla paginada con badges de Estado y Operatividad (RN-SIT-002)"]
+    PresentaData --> NavegacionPaginada["Navegar entre páginas o abrir menú 'Acción (⋮)' por sitio"]
+    NavegacionPaginada --> FinConsulta
 ```
 
 ---
 
-## 5. Prototipos y Estados Visuales (To-Be)
+## 3. Dinámica de Pantalla y Controles de Interfaz
 
-### 5.1 Vista Compacta Inicial (Filtros Colapsados)
-* La pantalla inicia con un encabezado con el título del módulo (`Códigos Únicos`).
-* Los filtros rápidos visibles son:
-  * Campo de búsqueda: `Códigos únicos` (lista desplegable con buscador).
-  * Campo de texto: `Nombre estación`.
-* Botones alineados: `: MÁS` (para alternar a la vista extendida), `FILTRAR`, `NUEVO`, `EXCEL` y `...` (opciones adicionales).
-* Grilla de resultados desplegada inmediatamente debajo, mostrando las columnas principales y la barra de paginación al pie.
+### 3.1 Barra de Herramientas y Filtros de Búsqueda
+La cabecera superior admite dos modalidades de visualización alternadas mediante el botón **`: MÁS`**:
 
-### 5.2 Vista Extendida (Filtros Completos Desplegados)
-Al pulsar el botón `: MÁS`, el formulario de búsqueda se expande en dos filas de controles:
-* **Fila 1:** `Códigos únicos`, `Nombre estacion`, `Tipo de estacion`, `Fecha Tráfico`, casilla `Fecha Tráfico (Nulos)`, `Renta`.
-* **Fila 2:** `Estado Sitio`, `Operatividad Sitio`, `Disolución contractual`, `Propietario servicio`, `Fecha P.E.S`, casilla `Fecha P.E.S (Nulos)`.
-* Al marcar `Fecha Tráfico (Nulos)`, el campo `Fecha Tráfico` se deshabilita visualmente y borra cualquier fecha previamente seleccionada.
-* Al marcar `Fecha P.E.S (Nulos)`, el campo `Fecha P.E.S` se deshabilita visualmente y borra cualquier fecha seleccionada.
+#### A. Modalidad Compacta (Vista por Defecto)
+1. **Códigos Únicos:** Campo con lista desplegable multiselección que permite seleccionar uno o varios códigos de sitio a la vez (ej: `PI00900`, `AR00864`).
+2. **Nombre Estación:** Campo de texto libre para buscar por coincidencias parciales del nombre asignado al sitio (ej: `LA_TORRE`, `OCONA`).
+3. **Botón `: MÁS`:** Alterna a la vista completa de filtros avanzados.
+4. **Botón `FILTRAR`:** Ejecuta la búsqueda aplicando los filtros ingresados y reinicia la paginación a la página 1.
+5. **Botones de Cabecera:** Botón `NUEVO` (alta de sitio), botón primario `EXCEL` y botón `...` (exportación CSV).
 
-### 5.3 Estados de la Grilla de Resultados
-1. **Estado de Carga:** Se presenta un indicador de procesamiento (esqueleto de tabla) mientras se resuelven los datos.
-2. **Estado con Registros:** Tabla con 10 filas, presentando en `Estado global` y `Operatividad global` distintivos semánticos para `ACTIVO` / `INACTIVO` y `OPERATIVO` / `INOPERATIVO`.
-3. **Estado sin Coincidencias:** Tabla con encabezados visibles y una fila central que indica: *"No se encontraron sitios que coincidan con los criterios de búsqueda seleccionados"* (`MSG-SIT-INF-001`).
-4. **Estado de Error:** Notificación superior con el mensaje `MSG-SIT-ERR-002` y opción de reintento.
-
----
-
-## 6. Posibles Escenarios Operativos
-
-### Matriz de Escenarios
-
-| ID Escenario | Caso de Uso | Criterios Aplicados | Comportamiento Esperado |
-| :--- | :--- | :--- | :--- |
-| **ESC-01** | Consulta general inicial | Sin filtros ingresados | Despliega los primeros 10 sitios del inventario ordenados por código único, con total de registros y páginas. |
-| **ESC-02** | Búsqueda por Código Único | `Códigos únicos = PI00900` | Despliega únicamente la estación `PI00900`, con paginador indicando 1 registro. |
-| **ESC-03** | Búsqueda por Nombre Parcial | `Nombre estación = TORRE` | Despliega estaciones cuyo nombre contenga la palabra `TORRE` (ej: `LA_TORRE_REEM`). |
-| **ESC-04** | Filtro de Tipología y Nulo | `Tipo estación = HBTS` y `Fecha Tráfico (Nulos) = Activado` | Despliega estaciones `HBTS` que aún no cuenten con fecha de tráfico registrada. |
-| **ESC-05** | Filtro de Inoperatividad | `Operatividad Sitio = INOPERATIVO` y `Estado Sitio = ACTIVO` | Despliega estaciones activas administrativamente pero no disponibles técnicamente (`RN-SIT-002`). |
-| **ESC-06** | Consulta de Contratista | Usuario de empresa `EECC_LIMA` consulta inventario | Despliega únicamente las estaciones pertenecientes a `EECC_LIMA` (`RN-SIT-005`). |
-| **ESC-07** | Búsqueda sin Resultados | Criterio de búsqueda inexistente | Presenta grilla limpia con mensaje `MSG-SIT-INF-001`. |
-| **ESC-08** | Exportación de Resultados | Criterios activos y clic en botón `EXCEL` | Notifica aviso `MSG-SIT-INF-002` y descarga archivo `.xlsx` con todas las filas que cumplen los filtros. |
+#### B. Modalidad Expandida (Filtros Avanzados)
+Al pulsar `: MÁS`, se despliegan criterios combinatorios adicionales:
+1. **Tipo de Estación:** Selector desplegable con el catálogo oficial (`EBC`, `HBTS`, `CATV`, `CAV`, `ERMO`, `URA`, `LOCAL`, `PASIVO`, `RFO`).
+2. **Estado Sitio:** Condición administrativa global del sitio (`Activo` / `Inactivo`).
+3. **Operatividad Sitio:** Condición técnica del servicio (`Operativo` / `Inoperativo`).
+4. **Renta:** Filtro por tipología de canon de arrendamiento (`Con renta[infra]`, `Con renta[piso]`, `Sin renta[infra]`, `Sin renta[piso]`).
+5. **Fecha Tráfico y Casilla "Fecha Tráfico (Nulos)":** Selector de calendario para filtrar por fecha de encendido de tráfico. Al activar la casilla de nulos, el calendario se bloquea y se filtran sitios que aún no cursan tráfico (`RN-SIT-008`).
+6. **Fecha P.E.S y Casilla "Fecha P.E.S (Nulos)":** Selector de fecha para Puesta en Servicio. La casilla de nulos bloquea el selector y filtra sitios sin fecha P.E.S.
+7. **Disolución Contractual:** Selector con catálogo de causales de término (`Plazo forzoso`, `Plazo no forzoso`, `Plazo forzoso (con penalidad)`, `Plazo no forzoso (con penalidad)`).
+8. **Propietario Servicio:** Selector de entidad prestadora (ej: `TDP`, terceros).
 
 ---
 
-## 7. Criterios de Aceptación (Gherkin BDD para QA)
+## 4. Grilla de Resultados y Navegación Paginada
 
-```gherkin
-@HU-SIT-001 @smoke @happy_path
-Scenario: Consulta y listado inicial en vista compacta
-  Given el usuario con perfil de consulta está autenticado en la plataforma
-  When accede a la sección "Códigos Únicos" en Sites Inventory
-  Then el sistema presenta la pantalla en modalidad de filtros compacta
-  And despliega los primeros 10 registros del inventario en la grilla de resultados
-  And muestra el control de paginación con el total de registros y páginas calculadas
+### 4.1 Columnas de la Tabla
+1. **Acción (`⋮`):** Menú contextual por fila que expone las opciones autorizadas para cada sitio:
+   * *Ver Detalle:* Abre la ficha técnica completa del sitio (`HU-SIT-002`).
+   * *Ver Log de Código:* Historial de auditoría.
+   * *Editar Código:* Edición de atributos (`HU-SIT-004`).
+2. **Código Únicos:** Identificador nacional unívoco del sitio (ej: `PI00900`).
+3. **Tipo de Estación:** Tipología constructiva y funcional (`EBC`, `HBTS`).
+4. **Nombre de Estación:** Denominación toponímica asignada (`LA_TORRE_REEM`).
+5. **Estado Global:** Indicador visual de condición administrativa (`ACTIVO` en verde / `INACTIVO` en rojo).
+6. **Operatividad Global:** Indicador visual de disponibilidad técnica (`OPERATIVO` en verde / `INOPERATIVO` en rojo).
+7. **Estado Req. Alta:** Estado del ciclo de vida del alta (`en-proceso-bs`, `por-asignar`, `finalizado-implementacion`).
 
-@HU-SIT-001 @smoke @happy_path
-Scenario: Alternancia a la vista extendida de filtros mediante botón MÁS
-  Given el usuario se encuentra en la pantalla de Códigos Únicos en modalidad compacta
-  When presiona el botón ": MÁS"
-  Then el panel de búsqueda se expande desplegando los campos avanzados "Tipo de estacion", "Fecha Tráfico", "Renta", "Estado Sitio", "Operatividad Sitio", "Disolución contractual", "Propietario servicio" y "Fecha P.E.S"
-  And la grilla de resultados se mantiene visible sin reiniciarse
-
-@HU-SIT-001 @smoke @happy_path
-Scenario: Filtrado por estación HBTS con fecha de tráfico no registrada
-  Given el usuario expandió los filtros avanzados
-  When selecciona en "Tipo de estacion" el valor "HBTS"
-  And activa la casilla de verificación "Fecha Tráfico (Nulos)"
-  Then el sistema deshabilita el selector de "Fecha Tráfico"
-  When presiona el botón "FILTRAR"
-  Then la grilla refresca sus resultados desde la página 1
-  And muestra únicamente sitios del tipo "HBTS" cuya fecha de tráfico no esté registrada
-
-@HU-SIT-001 @security @happy_path
-Scenario: Restricción de visibilidad para usuario de empresa contratista externa
-  Given un usuario autenticado perteneciente a la empresa colaboradora "EECC_SUR"
-  When ejecuta una búsqueda sin ingresar filtros restrictivos
-  Then el sistema aplica automáticamente la segregación de confidencialidad de la regla "RN-SIT-005"
-  And devuelve únicamente los registros donde el campo propietario corresponde a "EECC_SUR"
-  And no muestra ninguna estación asociada a otros contratistas o empresas
-
-@HU-SIT-001 @validation @negative
-Scenario: Búsqueda sin coincidencias en el inventario
-  Given el usuario ingresa un código único que no existe en el sistema
-  When presiona el botón "FILTRAR"
-  Then la grilla de resultados se presenta vacía
-  And despliega el mensaje informativo "MSG-SIT-INF-001"
-  And el contador de páginas indica 0 páginas disponibles
-
-@HU-SIT-001 @export @happy_path
-Scenario: Descarga de resultados filtrados en formato Excel
-  Given el usuario aplicó un filtro y visualiza registros en la grilla
-  When hace clic sobre el botón "EXCEL"
-  Then el sistema muestra la notificación informativa "MSG-SIT-INF-002"
-  And genera y descarga un archivo en formato ".xlsx" conteniendo el conjunto total de registros coincidentes con el filtro
-
-@HU-SIT-001 @export @happy_path
-Scenario: Descarga de resultados filtrados en formato CSV
-  Given el usuario aplicó un filtro y visualiza registros en la grilla
-  When despliega el menú "..." y selecciona la opción de exportar a CSV
-  Then el sistema muestra la notificación informativa "MSG-SIT-INF-002"
-  And genera y descarga un archivo en formato ".csv" conteniendo los datos delimitados
-```
+### 4.2 Controles de Paginación
+* Presenta bloques de 10 registros por vista.
+* Controles de navegación hacia la izquierda (`←`) y hacia la derecha (`→`).
+* Leyenda de paginación que indica página actual frente al total de páginas y número total de sitios coincidentes (ej: *17,898 registros / 1,790 páginas*).
 
 ---
 
-## 8. Evidencias Visuales y Referencias As-Is
+## 5. Reglas de Negocio Funcionales
 
-Las evidencias visuales capturadas del sistema de origen (*Sites Inventory / Plan de Obras*) se encuentran resguardadas en el directorio local `assets/`:
-
-1. **Pantalla Principal con Filtros Expandidos:**
-   * **Archivo:** `assets/consulta_codigos_unicos_expandido.png`
-   * **Descripción:** Muestra la vista con el panel de búsqueda desplegado en dos filas tras accionar `: MÁS`, los selectores de fechas con sus casillas de nulos y la tabla de resultados de 10 filas con etiquetas de estado.
-2. **Pantalla Principal con Filtros Colapsados:**
-   * **Archivo:** `assets/consulta_codigos_unicos_colapsado.png`
-   * **Descripción:** Muestra la vista inicial simplificada que contiene únicamente los filtros rápidos `Códigos únicos` y `Nombre estacion`.
-3. **Menú de Acciones por Sitio:**
-   * **Archivo:** `assets/consulta_codigos_unicos_acciones_por_sitio.png`
-   * **Descripción:** Detalle del menú contextual vertical (`⋮`) disponible en cada fila para acceder a opciones específicas de cada estación.
+1. **`RN-GLO-002` (Autenticación Obligatoria):** Solo usuarios con credenciales activas acceden a la grilla.
+2. **`RN-SIT-001` (Permiso Base `Visualizar Codigo Unico`):** Requerido para consultar la pantalla y cargar los datos.
+3. **`RN-SIT-002` (Ortogonalidad de Estados):** `Estado Global` y `Operatividad Global` son dimensiones independientes. Un sitio puede ser válidamente `Activo/Inoperativo` o `Inactivo/Inoperativo`.
+4. **`RN-SIT-005` (Segregación por Empresa):** Usuarios de empresas contratistas externas solo visualizan sitios correspondientes a su empresa; usuarios de planta interna visualizan el catálogo completo.
+5. **`RN-SIT-006` (Unicidad de Código):** Cada código devuelto identifica un único emplazamiento físico a nivel nacional.
+6. **`RN-SIT-007` (Persistencia y Combinatoria de Filtros):** Los filtros aplicados en el panel expandido se combinan con lógica booleana `AND` y preservan su valor durante la paginación.
+7. **`RN-SIT-008` (Búsqueda de Fechas Nulas):** El marcado de casillas de fechas nulas excluye automáticamente valores con fecha y deshabilita los calendarios.
 
 ---
 
-## 9. Dependencias Funcionales
+## 6. Catálogo de Mensajes al Usuario
 
-* **Módulo de Usuarios y Autenticación:** Provee la identidad del usuario, su rol operativo y la empresa colaboradora asociada para la aplicación de la regla `RN-SIT-005`.
-* **Catálogos Maestros:** Catálogos oficiales de tipologías de estación (`EBC`, `HBTS`, etc.), empresas propietarias y tipos de renta.
-* **Historias Relacionadas Posteriores:**
-  * Alta y Registro de Nuevo Sitio (asociada al botón `NUEVO`).
-  * Detalle y Ficha Técnica de Sitio (asociada a la opción de fila `Ver Detalle`).
-  * Gestión de Celdas de Estación (asociada a la opción de fila `Ver Celdas`).
+* `MSG-INF-SIT-001`: *"No se encontraron sitios que coincidan con los criterios de búsqueda seleccionados."*
+* `MSG-ERR-SIT-001`: *"Ocurrió un error inesperado al consultar los sitios de inventario. Por favor, reintente en unos instantes."*
+* `MSG-INF-SIT-002`: *"Se ha iniciado la generación del archivo solicitado. La descarga comenzará en breve."*
+* `MSG-SIT-ERR-009`: *"No cuenta con los permisos requeridos para ejecutar esta acción."*
 
 ---
 
-## 10. Quality Gates y Criterios de Listo (DoR / DoD Funcional)
+## 7. Criterios de Aceptación Funcionales (Escenarios BDD)
 
-### Definition of Ready (DoR Funcional)
-- [x] La necesidad de negocio y el objetivo operativo se encuentran claramente delimitados.
-- [x] Se definieron todos los campos de entrada, tipos de datos, obligatoriedad y comportamientos de pantalla.
-- [x] Las reglas de negocio (`RN-SIT-002`, `RN-SIT-005`, `RN-SIT-006`, `RN-SIT-007`, `RN-SIT-008`) se encuentran catalogadas y validadas contra el glosario oficial.
-- [x] El catálogo de mensajes (`MSG-SIT-INF-001`, `MSG-SIT-INF-002`, `MSG-SIT-ERR-002`, `MSG-ERR-012`) está definido y formalizado.
-- [x] El flujo operativo integral cuenta con diagrama Mermaid interactivo.
-- [x] Los escenarios de aceptación en sintaxis Gherkin BDD cubren happy path, validaciones, seguridad y exportación.
-- [x] Las capturas visuales de referencia As-Is están resguardadas en la carpeta local `assets/`.
+### Escenario Funcional 1: Búsqueda combinada con filtros expandidos y fechas nulas
+* **Dado que** el gestor pulsa `: MÁS` y activa el panel completo de filtros
+* **Cuando** selecciona Tipo = "EBC", Estado = "Activo", Operatividad = "Operativo" y marca "Fecha Tráfico (Nulos)"
+* **Y** presiona `FILTRAR`
+* **Entonces** el calendario de fecha de tráfico se desactiva
+* **Y** la grilla muestra en la página 1 las estaciones coincidentes sin fecha de tráfico registrada.
 
-### Definition of Done (DoD Funcional)
-- [ ] La interfaz web To-Be en Angular 17+ implementa la vista colapsada y extendida de filtros.
-- [ ] La grilla renderiza 10 registros por página y navega fluidamente conservando los filtros activos.
-- [ ] La regla de confidencialidad y segregación por empresa (`RN-SIT-005`) ha sido probada con usuarios de distintos perfiles y empresas.
-- [ ] La exportación a Excel y CSV genera archivos íntegros que abren correctamente en herramientas de hojas de cálculo.
-- [ ] Todos los escenarios BDD han sido automatizados por el equipo de QA en el framework de pruebas funcionales y se ejecutan en verde.
-- [ ] Aprobación formal del Product Owner del dominio Sites Inventory.
+### Escenario Funcional 2: Búsqueda sin resultados coincidentes
+* **Dado que** el usuario ingresa un código inexistente en el filtro (ej: `ZZ99999`)
+* **Cuando** hace clic en `FILTRAR`
+* **Entonces** la tabla despliega el mensaje informativo `MSG-INF-SIT-001` y el contador de páginas refleja 0.
+
+### Escenario Funcional 3: Segregación automática para contratistas externas
+* **Dado que** un usuario de una empresa colaboradora contratista inicia sesión
+* **Cuando** visualiza la grilla de Códigos Únicos
+* **Entonces** la consulta queda restringida automáticamente a los sitios asociados a su empresa (`RN-SIT-005`).
+
+---
+
+## 8. Evidencias Visuales de Referencia
+
+* **Filtros Expandidos (`: MÁS`):** [`assets/consulta_codigos_unicos_expandido.png`](assets/consulta_codigos_unicos_expandido.png)
+* **Filtros Colapsados (Modo Compacto):** [`assets/consulta_codigos_unicos_colapsado.png`](assets/consulta_codigos_unicos_colapsado.png)
+* **Menú de Acciones por Sitio (`⋮`):** [`assets/consulta_codigos_unicos_acciones_por_sitio.png`](assets/consulta_codigos_unicos_acciones_por_sitio.png)

@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-010 (Técnica): Arquitectura Backend de Atención Masiva de Solicitudes OC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f5f3ff', 100: '#ede9fe', 600: '#7c3aed', 700: '#6d28d9', 900: '#4c1d95' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      height: 600px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+      transition: transform 0.08s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .diagram-content svg {
+      max-width: 95% !important;
+      max-height: 95% !important;
+      filter: drop-shadow(0 2px 8px rgba(0,0,0,0.04));
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 6px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    }
+    .zoom-btn {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; }
+    @media print {
+      .no-print { display: none !important; }
+      .diagram-viewport { height: auto !important; overflow: visible !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-purple-100 selection:text-purple-900">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Especificación Técnica</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-MAS-010: Backend Masivo de Creación OC</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-MAS-010-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Aside TOC -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 space-y-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Contenido Técnico</h3>
+            <nav class="space-y-1 text-sm">
+              <a href="#arquitectura" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">1. Arquitectura Cloud</a>
+              <a href="#endpoints" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">2. Matriz OpenAPI</a>
+              <a href="#payloads" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">3. Payloads JSON</a>
+              <a href="#modelo-datos" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">4. DDL PostgreSQL</a>
+              <a href="#secuencia" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">5. Secuencia E2E</a>
+              <a href="#coe" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">6. Lineamientos CoE</a>
+            </nav>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2 text-xs text-slate-600">
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-400">Stack</span>
+              <span class="font-semibold text-slate-700">Spring Boot 3 / POI</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-400">Broker</span>
+              <span class="font-semibold text-slate-700">Kafka MSK</span>
+            </div>
+            <div class="flex justify-between py-1">
+              <span class="text-slate-400">Java</span>
+              <span class="font-semibold text-purple-700">21 LTS</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Arquitectura -->
+        <section id="arquitectura" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 1</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Arquitectura Cloud Target</h2>
+          </div>
+          <p class="text-slate-600 leading-relaxed text-sm">
+            El servicio masivo de atención de compras procesa archivos Excel vía streaming con Apache POI SAX, desacoplando la lógica PHP legacy de <code>C_registro_oc_solicitud_masivo.php</code>. Se garantiza atomicidad transaccional por lote en PostgreSQL Aurora y propagación reactiva en Kafka MSK.
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs mt-3">
+            <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+              <span class="font-bold text-slate-700 block mb-1">Streaming SAX</span>
+              <p class="text-slate-600">Lectura de bajo consumo de memoria RAM para soportar miles de registros.</p>
+            </div>
+            <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+              <span class="font-bold text-slate-700 block mb-1">Unicidad Indexada</span>
+              <p class="text-slate-600">Índice parcial único en PostgreSQL para prevenir duplicidad de Orden de Compra.</p>
+            </div>
+            <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+              <span class="font-bold text-slate-700 block mb-1">Eventos Kafka</span>
+              <p class="text-slate-600">Notificación asíncrona hacia Site Inventory y módulos dependientes.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Matriz OpenAPI -->
+        <section id="endpoints" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 2</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Matriz de Endpoints OpenAPI 3.0</h2>
+          </div>
+          <div class="p-4 bg-slate-900 rounded-xl text-slate-200 font-mono text-xs overflow-x-auto space-y-2">
+            <div class="text-purple-400 font-bold">GET /api/v1/mas-despliegue/solicitudes-oc/formato-exportacion</div>
+            <div class="text-slate-400">Exporta archivo Excel con solicitudes en estado PENDIENTE.</div>
+            <div class="border-t border-slate-800 my-2"></div>
+            <div class="text-purple-400 font-bold">POST /api/v1/mas-despliegue/solicitudes-oc/pre-procesar</div>
+            <div class="text-slate-400">Consumes: multipart/form-data | Valida tolerancia y unicidad fila por fila.</div>
+            <div class="border-t border-slate-800 my-2"></div>
+            <div class="text-purple-400 font-bold">POST /api/v1/mas-despliegue/solicitudes-oc/asignar-masivo</div>
+            <div class="text-slate-400">Consumes: application/json | Confirma asignación atómica a estado EN OBRA.</div>
+          </div>
+        </section>
+
+        <!-- Payloads -->
+        <section id="payloads" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 3</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Payloads JSON Representativos</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
+            <div class="p-4 bg-slate-900 text-slate-100 rounded-xl overflow-x-auto">
+              <span class="text-emerald-400 font-bold block mb-2">// 200 OK - Pre-procesamiento</span>
+              <pre>{
+  "totalFilas": 25,
+  "filasValidas": 23,
+  "filasConError": 2,
+  "detalles": [
+    {
+      "codigoSolicitud": "2026-06-02586",
+      "cesta": "CESTA-88412",
+      "ordenCompra": "4500918234",
+      "costoSap": 2742.14,
+      "valido": true,
+      "observacion": "OK"
+    }
+  ]
+}</pre>
+            </div>
+            <div class="p-4 bg-slate-900 text-slate-100 rounded-xl overflow-x-auto">
+              <span class="text-purple-400 font-bold block mb-2">// 200 OK - Confirmación Masiva</span>
+              <pre>{
+  "codigo": "MSG-MAS-SUC-004",
+  "mensaje": "Se asignaron exitosamente...",
+  "totalAtendidas": 23,
+  "fechaAtencion": "2026-09-30T15:30:00Z"
+}</pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- DDL -->
+        <section id="modelo-datos" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 4</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Modelo de Datos PostgreSQL Aurora</h2>
+          </div>
+          <div class="p-4 bg-slate-900 text-slate-100 rounded-xl font-mono text-xs overflow-x-auto">
+            <pre>
+-- Índices para asegurar unicidad estricta y rapidez de búsqueda
+CREATE UNIQUE INDEX IF NOT EXISTS uq_itemplan_orden_compra 
+    ON mas_despliegue.itemplan(orden_compra) 
+    WHERE orden_compra IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS mas_despliegue.auditoria_carga_masiva_oc (
+    id_carga BIGSERIAL PRIMARY KEY,
+    nombre_archivo VARCHAR(150) NOT NULL,
+    total_registros INT NOT NULL,
+    registros_exitosos INT NOT NULL,
+    usuario_operador VARCHAR(80) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+            </pre>
+          </div>
+        </section>
+
+        <!-- Diagrama de Secuencia E2E -->
+        <section id="secuencia" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 5</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Diagrama de Secuencia E2E</h2>
+          </div>
+          <div class="diagram-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn('content-tecnica')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('content-tecnica')" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoom('content-tecnica')" title="Restablecer">↺</button>
+            </div>
+            <div id="content-tecnica" class="diagram-content">
+              <pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Operador as Operador GETEC
+    participant API as SolicitudOcMasivaController
+    participant Parser as ExcelParserService (SAX)
+    participant Engine as SolicitudValidationEngine
+    participant DB as Aurora PostgreSQL
+    participant MSK as Apache Kafka (MSK)
+
+    Operador->>API: POST .../pre-procesar (Excel File)
+    API->>Parser: parsearExcel(file)
+    Parser-->>API: Listado DTO Filas
+
+    loop Fila por Fila
+        API->>Engine: validarFila(dto)
+        Engine->>DB: Validar solicitud PENDIENTE
+        Engine->>DB: Validar unicidad de OC
+        Engine->>Engine: Validar tolerancia (RN-MAS-023)
+        Engine-->>API: Resultado (OK / Observación)
+    end
+
+    API-->>Operador: 200 OK (Detalle Pre-visualización)
+
+    Operador->>API: POST .../asignar-masivo {solicitudesValidas}
+    API->>DB: UPDATE solicitud_orden_compra SET estado = 'ATENDIDO'
+    API->>DB: UPDATE itemplan SET estado_plan = 'EN OBRA', orden_compra = ?
+    API->>MSK: Publish Event (ORDEN_COMPRA_ATENDIDA)
+    API-->>Operador: 200 OK (MSG-MAS-SUC-004)
+              </pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- CoE -->
+        <section id="coe" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 6</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Lineamientos CoE</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 rounded-xl border border-purple-100 bg-purple-50/50 space-y-1">
+              <span class="font-bold text-purple-700">CoE Seguridad: Blindaje contra Zip-Bomb</span>
+              <p class="text-slate-600">Control de compresión y cuotas de extracción SAX en archivos OpenXML (.xlsx).</p>
+            </div>
+            <div class="p-4 rounded-xl border border-purple-100 bg-purple-50/50 space-y-1">
+              <span class="font-bold text-purple-700">CoE Observabilidad: Métricas Micrometer</span>
+              <p class="text-slate-600">Contadores <code>batch_oc_records_processed_total</code> y temporizadores de parsing.</p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+
+    let scales = { 'content-tecnica': 1 };
+    let translates = { 'content-tecnica': { x: 0, y: 0 } };
+
+    function updateTransform(id) {
+      const el = document.getElementById(id);
+      const s = scales[id];
+      const t = translates[id];
+      el.style.transform = `translate(${t.x}px, ${t.y}px) scale(${s})`;
+    }
+
+    function zoomIn(id) {
+      scales[id] = Math.min(scales[id] + 0.15, 2.5);
+      updateTransform(id);
+    }
+
+    function zoomOut(id) {
+      scales[id] = Math.max(scales[id] - 0.15, 0.4);
+      updateTransform(id);
+    }
+
+    function resetZoom(id) {
+      scales[id] = 1;
+      translates[id] = { x: 0, y: 0 };
+      updateTransform(id);
+    }
+
+    ['content-tecnica'].forEach(id => {
+      const content = document.getElementById(id);
+      const viewport = content.parentElement;
+      let isDragging = false;
+      let startX, startY;
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        isDragging = true;
+        startX = e.clientX - translates[id].x;
+        startY = e.clientY - translates[id].y;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        translates[id].x = e.clientX - startX;
+        translates[id].y = e.clientY - startY;
+        updateTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        isDragging = false;
+      });
+    });
+  </script>
+</body>
+</html>

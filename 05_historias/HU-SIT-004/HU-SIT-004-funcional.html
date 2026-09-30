@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-004 (Funcional): Edición y Actualización de Atributos de Código Único</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f5f3ff', 100: '#ede9fe', 600: '#7c3aed', 700: '#6d28d9', 900: '#4c1d95' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .gherkin-kw { color: #7c3aed; font-weight: 700; }
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      height: 600px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+      transition: transform 0.08s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .diagram-content svg {
+      max-width: 95% !important;
+      max-height: 95% !important;
+      filter: drop-shadow(0 2px 8px rgba(0,0,0,0.04));
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 6px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    }
+    .zoom-btn {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; }
+    @media print {
+      .no-print { display: none !important; }
+      .diagram-viewport { height: auto !important; overflow: visible !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-purple-100 selection:text-purple-900">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Especificación Funcional</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-SIT-004: Edición y Actualización de Códigos Únicos</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-004-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Lateral Aside -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 space-y-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Contenido</h3>
+            <nav class="space-y-1 text-sm">
+              <a href="#declaracion" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">1. Declaración</a>
+              <a href="#necesidad" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">2. Justificación de Negocio</a>
+              <a href="#permisos" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">3. Permisos de Edición</a>
+              <a href="#reglas" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">4. Reglas de Negocio</a>
+              <a href="#flujo" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">5. Flujo Operativo</a>
+              <a href="#criterios" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">6. Criterios BDD QA</a>
+            </nav>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2 text-xs text-slate-600">
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-400">Dominio</span>
+              <span class="font-semibold text-slate-700">Sites Inventory</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-400">Estado</span>
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-emerald-100 text-emerald-800">Ready_for_Development</span>
+            </div>
+            <div class="flex justify-between py-1">
+              <span class="text-slate-400">Prerrequisito</span>
+              <span class="font-semibold text-purple-700">HU-SIT-003</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Declaración -->
+        <section id="declaracion" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 1</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Declaración de la Historia de Usuario</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm mt-4">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200/60">
+              <span class="text-xs font-bold text-purple-600 uppercase block mb-1">Como</span>
+              <p class="font-semibold text-slate-800">Gestor de Infraestructura / Administrador (`ROLE_ADMIN`)</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200/60">
+              <span class="text-xs font-bold text-purple-600 uppercase block mb-1">Quiero</span>
+              <p class="font-semibold text-slate-800">Modificar la información técnica, física y operativa de un sitio existente</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200/60">
+              <span class="text-xs font-bold text-purple-600 uppercase block mb-1">Para</span>
+              <p class="font-semibold text-slate-800">Mantener sincronizada la ficha técnica y registrar auditoría inmutable de cambios</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Justificación -->
+        <section id="necesidad" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 2</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Justificación y Control de Riesgos</h2>
+          </div>
+          <p class="text-slate-600 leading-relaxed text-sm">
+            La actualización de infraestructura existente debe gobernar la inmutabilidad condicional del nombre de estación (bloqueado ante obras activas) y registrar en una bitácora inalterable (LogDetails) cada modificación para fines de auditoría técnica y regulatoria.
+          </p>
+        </section>
+
+        <!-- Permisos -->
+        <section id="permisos" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 3</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Reglas de Inmutabilidad y Permisos Granulares</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-purple-50 border border-purple-200 rounded-xl space-y-1">
+              <span class="font-bold text-purple-900">Inmutabilidad Condicional de Nombre</span>
+              <p class="text-slate-600">Si el sitio registra obras en curso en el Plan de Obras, el campo de nombre queda bloqueado en solo lectura.</p>
+            </div>
+            <div class="p-4 bg-indigo-50 border border-indigo-200 rounded-xl space-y-1">
+              <span class="font-bold text-indigo-900">Bitácora Detallada de Auditoría</span>
+              <p class="text-slate-600">Cada campo modificado genera un delta histórico persistente con valor anterior, nuevo, fecha y usuario.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Reglas de Negocio -->
+        <section id="reglas" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 4</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Reglas de Negocio Catalogadas</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 rounded-xl border border-purple-100 bg-purple-50/50 space-y-1">
+              <span class="font-bold text-purple-700">RN-SIT-027: Nombre Inmutable con Obras</span>
+              <p class="text-slate-600">Bloqueo de modificación del identificador si existen obras asociadas activas.</p>
+            </div>
+            <div class="p-4 rounded-xl border border-purple-100 bg-purple-50/50 space-y-1">
+              <span class="font-bold text-purple-700">RN-SIT-030: Registro de Auditoría (LogDetails)</span>
+              <p class="text-slate-600">Trazabilidad atómica obligatoria de todas las modificaciones de atributos.</p>
+            </div>
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+              <span class="font-bold text-slate-700">RN-SIT-018: Validación Transversal</span>
+              <p class="text-slate-600">Reevaluación obligatoria de las 3 pestañas antes de permitir la actualización.</p>
+            </div>
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+              <span class="font-bold text-slate-700">RN-SIT-031: Notificación Toast Post-Actualización</span>
+              <p class="text-slate-600">Mensaje emergente verde MSG-SIT-SUC-001 tras la persistencia exitosa.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Diagrama Mermaid -->
+        <section id="flujo" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 5</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Diagrama del Flujo de Edición</h2>
+          </div>
+          <div class="diagram-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn('content-funcional')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('content-funcional')" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoom('content-funcional')" title="Restablecer">↺</button>
+            </div>
+            <div id="content-funcional" class="diagram-content">
+              <pre class="mermaid">
+flowchart TD
+    subgraph S1 ["1. Apertura"]
+        A(["🟢 Inicio: Grilla de Sitios"]) --> B["Pulsar acción: Editar Sitio"]
+        B --> C["Cargar Formulario con Datos Existentes"]
+    end
+
+    subgraph S2 ["2. Evaluación"]
+        C --> D{"¿Registra obras activas?"}
+        D -->|Sí| E["Bloquear Nombre de Estación"]
+        D -->|No| F["Habilitar edición de Nombre"]
+        E --> G["Habilitar campos autorizados"]
+        F --> G
+    end
+
+    subgraph S3 ["3. Actualización"]
+        G --> H["Modificar atributos en Resumen, Torre o Propietario"]
+        H --> I["Pulsar: ACTUALIZAR"]
+        I --> J{"¿Validación transversal OK?"}
+        J -->|No| K["Resaltar errores: MSG-SIT-ERR-005"]
+        J -->|Sí| L["Persistir cambios y registrar Deltas en Auditoría"]
+        L --> M["Cerrar Formulario y emitir Toast: MSG-SIT-SUC-001"]
+        M --> N(["🟢 Fin: Sitio Actualizado"])
+    end
+              </pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Criterios BDD -->
+        <section id="criterios" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 6</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Criterios de Aceptación Funcionales (BDD)</h2>
+          </div>
+          <div class="p-4 bg-slate-900 text-slate-100 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">
+            <span class="gherkin-kw">Característica:</span> Edición y Actualización de Atributos de Código Único<br><br>
+            &nbsp;&nbsp;<span class="text-emerald-400 font-bold">@smoke @happy_path</span><br>
+            &nbsp;&nbsp;<span class="gherkin-kw">Escenario:</span> Modificación exitosa con registro de auditoría<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="gherkin-kw">Dado</span> que el usuario autorizado accede a editar un sitio<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="gherkin-kw">Cuando</span> modifica la altura de torre e ingresa justificación<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="gherkin-kw">Y</span> presiona "ACTUALIZAR"<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="gherkin-kw">Entonces</span> se actualiza el registro en base de datos<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="gherkin-kw">Y</span> se crea la traza en la bitácora con valor anterior y nuevo<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="gherkin-kw">Y</span> se visualiza el Toast "El código unico se ha actualizado correctamente."
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+
+    let scales = { 'content-funcional': 1 };
+    let translates = { 'content-funcional': { x: 0, y: 0 } };
+
+    function updateTransform(id) {
+      const el = document.getElementById(id);
+      const s = scales[id];
+      const t = translates[id];
+      el.style.transform = `translate(${t.x}px, ${t.y}px) scale(${s})`;
+    }
+
+    function zoomIn(id) {
+      scales[id] = Math.min(scales[id] + 0.15, 2.5);
+      updateTransform(id);
+    }
+
+    function zoomOut(id) {
+      scales[id] = Math.max(scales[id] - 0.15, 0.4);
+      updateTransform(id);
+    }
+
+    function resetZoom(id) {
+      scales[id] = 1;
+      translates[id] = { x: 0, y: 0 };
+      updateTransform(id);
+    }
+
+    ['content-funcional'].forEach(id => {
+      const content = document.getElementById(id);
+      const viewport = content.parentElement;
+      let isDragging = false;
+      let startX, startY;
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        isDragging = true;
+        startX = e.clientX - translates[id].x;
+        startY = e.clientY - translates[id].y;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        translates[id].x = e.clientX - startX;
+        translates[id].y = e.clientY - startY;
+        updateTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        isDragging = false;
+      });
+    });
+  </script>
+</body>
+</html>

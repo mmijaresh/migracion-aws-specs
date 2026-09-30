@@ -1,100 +1,168 @@
 ---
 id: HU-SIT-001
-title: Gestión de Documentos por Código Único en Administrador de Documentos
-epic: Sites Inventory / Document Management
+title: Consulta y Listado de Códigos Únicos en Grilla Principal
+epic: Gestión y Consulta Individual de Códigos Únicos
 domain: sites_inventory
-bounded_context: sites_inventory
+bounded_context: gestion_codigos_unicos
 shared_dependencies:
   - usuarios
   - empresas
 prerequisites: []
 applicable_business_rules:
+  - RN-GLO-002
+  - RN-SIT-001
   - RN-SIT-002
   - RN-SIT-005
   - RN-SIT-006
   - RN-SIT-007
   - RN-SIT-008
-status: DoR_Ready
+status: Ready_for_Development
 priority: High
 technical_stack:
   frontend: Angular 17+
-  backend: Spring Boot 3.x
-  database: PostgreSQL
-  event_broker: Apache Kafka
-  object_storage: AWS S3
+  backend: Spring Boot 3.3.x (Java 21)
+  database: PostgreSQL Aurora Serverless v2
+  event_broker: Apache Kafka (AWS MSK)
 ---
 
-# HU-SIT-001 -- Consulta y Listado de Códigos Únicos en Inventario de Sitios
+# HU-SIT-001 -- Consulta y Listado de Códigos Únicos en Grilla Principal
 
 ## 1. Historia de Usuario (Perspectiva Product Owner)
-* **Como:** Gestor de Infraestructura / Operador de Red / Contratista externo autenticado
-* **Quiero:** Consultar, filtrar dinámicamente y listar los sitios del inventario de infraestructura mediante criterios operativos y administrativos, visualizando sus estados de operatividad y exportando los resultados
-* **Para:** Conocer la situación física y técnica de los sitios, verificar su operatividad y disponer de la información requerida para la planificación de obras e intervenciones con datos segregados por empresa
+* **Como:** Gestor de Operaciones / Gestor de Implementación / Usuario autorizado (`ROLE_DESPLIEGUE_MOVIL_GESTOR`, `ROLE_PLANESTRATEGICA_CONTROLADOR` o rol operativo con permiso `Visualizar Codigo Unico` -- `RN-SIT-001`)
+* **Quiero:** Consultar, filtrar dinámicamente y listar los sitios del inventario de infraestructura móvil mediante criterios operativos, geográficos y administrativos, visualizando sus estados de operatividad y navegando de forma paginada
+* **Para:** Conocer la situación física y técnica de las estaciones de telecomunicaciones, verificar su operatividad y disponer de la información consolidada requerida para la planificación de obras e intervenciones, con datos estrictamente segregados por empresa
 
 ## 2. Reglas de Negocio (RN)
-* `RN-SIT-002` [Validación]: Situación de un código único. Todo registro cuenta con `Estado Global` (`Activo` o `Inactivo`) y `Operatividad Global` (`Operativo` o `Inoperativo`). Son estados independientes que pueden coexistir válidamente (`Activo/Operativo`, `Activo/Inoperativo` por mantenimiento o suspensión, `Inactivo/Inoperativo` por desmantelamiento).
-* `RN-SIT-005` [Bloqueante / Seguridad]: Segregación y confidencialidad del inventario por empresa. Los usuarios gestores de Integratel con perfil global acceden al universo completo de sitios, mientras que usuarios de empresas colaboradoras, contratistas o proveedores externos únicamente visualizan aquellos sitios donde su empresa figure como propietaria de infraestructura.
-* `RN-SIT-006` [Validación]: Identificación unívoca de Código Único y Nombre de Estación. Cada registro devuelto en la grilla corresponde a una estación irrepetible bajo la nomenclatura corporativa nacional.
-* `RN-SIT-007` [Validación]: Independencia entre Estado Administrativo y Operatividad. El filtrado y visualización reconoce que un sitio puede estar activo administrativamente y permanecer inoperativo técnicamente por trabajos de campo o suspensión temporal.
-* `RN-SIT-008` [Validación]: Hitos operativos de puesta en servicio y tráfico. El inventario reconoce válidamente estaciones que aún no cuentan con fecha de tráfico o fecha de puesta en servicio (P.E.S.). Los filtros admiten la búsqueda explícita de registros con fechas no registradas mediante las banderas de nulos correspondientes.
+* `RN-GLO-002` [Autenticación y Sesión Activa]: Toda invocación a los servicios de consulta exige token JWT válido y perfil activo con permisos en Sites Inventory.
+* `RN-SIT-001` [Permiso Base de Consulta]: El acceso a la grilla y la ejecución de consultas requiere el permiso explícito `Visualizar Codigo Unico`. Si el usuario carece del permiso, la ruta se bloquea o retorna HTTP 403 (`MSG-SIT-ERR-009`).
+* `RN-SIT-002` [Situación y Coexistencia de Estados del Sitio]: Cada sitio cuenta de forma obligatoria con dos atributos independientes de condición: `Estado Global` (`ACTIVO` / `INACTIVO`) y `Operatividad Global` (`OPERATIVO` / `INOPERATIVO`). Son dimensiones ortogonales: un sitio puede ser `ACTIVO` e `INOPERATIVO` por fallas técnicas o mantenimiento, o `INACTIVO` e `INOPERATIVO` por desmontaje.
+* `RN-SIT-005` [Segregación de Datos por Empresa]: Los gestores internos de Telefónica/Integratel con perfil global visualizan la totalidad de sitios registrados en el inventario. Los usuarios pertenecientes a Empresas Colaboradoras (EECC / Contratistas) únicamente visualizan y consultan los sitios donde su empresa figura como propietaria de infraestructura o contratista asignada.
+* `RN-SIT-006` [Identificación Unívoca de Códigos y Nomenclatura]: Todo código único devuelto en la grilla corresponde a una estación irrepetible a nivel nacional bajo el formato corporativo estándar (ej: `PI00900`, `AR00864`).
+* `RN-SIT-007` [Filtrado Dinámico Combinatorio y Modo Compacto/Expandido]: La grilla admite dos vistas de filtros gobernadas por el botón `: MÁS`: vista compacta (Códigos Únicos multiselección y Nombre de Estación) y vista expandida (Tipo de Estación, Estado Global, Operatividad, Renta, Fechas de Tráfico, Fechas P.E.S., Disolución Contractual y Propietario de Servicio).
+* `RN-SIT-008` [Tratamiento de Fechas Hito y Búsqueda de Nulos]: El catálogo admite sitios sin tráfico registrado o sin fecha de Puesta en Servicio (P.E.S.). Las casillas de verificación "Fecha Tráfico (Nulos)" y "Fecha P.E.S (Nulos)" permiten filtrar explícitamente registros sin fecha registrada, deshabilitando automáticamente los respectivos selectores de calendario.
 
-## 3. Especificación Técnica (Perspectiva Desarrollador - SDD)
-* **Seguridad / Permisos:** Requiere rol `ROLE_SITE_INVENTORY_VIEWER`, `ROLE_SITE_INVENTORY_ADMIN` o `ROLE_CONTRATISTA` / Scopes OAuth2/JWT `sites_inventory:sites:read` y `sites_inventory:sites:export`. Extracción del `companyId` del token JWT para aplicación de la cláusula de seguridad `RN-SIT-005`.
-* **Endpoints API (OpenAPI Contract):**
-  * `GET /api/v1/sitios` (Query params: `codigoUnico`, `nombreEstacion`, `tipoEstacion`, `fechaTrafico`, `fechaTraficoNulos`, `renta`, `estadoGlobal`, `operatividadGlobal`, `disolucionContractual`, `propietarioServicio`, `fechaPes`, `fechaPesNulos`, `page`, `size`, `sort`) -> `200 OK` (Paginado Spring Data), `400 Bad Request` (`MSG-ERR-012`), `500 Internal Server Error` (`MSG-SIT-ERR-002`).
-  * `GET /api/v1/sitios/exportar/excel` (Mismos criterios de filtrado) -> `200 OK` (`application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`), `400 Bad Request`, `500 Internal Server Error`.
-  * `GET /api/v1/sitios/exportar/csv` (Mismos criterios de filtrado) -> `200 OK` (`text/csv; charset=UTF-8`), `400 Bad Request`, `500 Internal Server Error`.
-* **Modelo Relacional (DDL SQL):**
-  * Tablas consultadas: `sitios` (`id`, `codigo_unico`, `tipo_estacion`, `nombre_estacion`, `estado_global`, `operatividad_global`, `estado_req_alta`, `renta_tipo`, `fecha_trafico`, `fecha_pes`, `disolucion_contractual`, `propietario_empresa_id`, `fecha_creacion`), `empresas` (`id`, `ruc`, `razon_social`, `es_propietario`).
-  * Índices relacionales: Índice único `idx_sitios_codigo_unico` en `codigo_unico`, índice btree `idx_sitios_nombre` en `LOWER(nombre_estacion)`, índice compuesto `idx_sitios_filtros_compuestos` en `(estado_global, operatividad_global, propietario_empresa_id)`.
-* **Eventos Asíncronos / Observabilidad:**
-  * Operación síncrona de consulta sin emisión de eventos transaccionales de mutación.
-  * Registro de métricas Micrometer para tiempos de búsqueda (`sites.query.latency`) y exportaciones (`sites.export.count`). Trazabilidad distribuida mediante `X-Correlation-Id`.
+## 3. Criterios de Aceptación (Gherkin BDD)
 
-## 4. Criterios de Aceptación BDD (Perspectiva QA)
+### Escenario 1: Carga inicial de la grilla de Códigos Únicos en vista compacta
+* **Dado que** un usuario con rol `ROLE_DESPLIEGUE_MOVIL_GESTOR` y permiso `Visualizar Codigo Unico` ingresa al módulo `/uniquecodes/`
+* **Cuando** la vista principal finaliza su carga inicial
+* **Entonces** la grilla presenta los primeros 10 registros ordenados por código único ascendente
+* **Y** se despliega el resumen de paginación indicando el total de sitios disponibles (ej: *17,898 registros / 1,790 páginas*)
+* **Y** la cabecera expone la barra de filtros en modo compacto con los campos "Códigos únicos", "Nombre estación" y el botón `: MÁS`.
 
-@HU-SIT-001 @smoke @happy_path
-Scenario: Consulta y listado general de sitios con vista de filtros inicial
-  Given el usuario con rol "ROLE_SITE_INVENTORY_VIEWER" y perfil corporativo está autenticado
-  When accede al módulo "Códigos Únicos" y envía la solicitud de consulta con paginación por defecto de 10 registros
-  Then el sistema retorna el código de respuesta HTTP 200 OK
-  And devuelve el listado ordenado de sitios con los campos "Código Único", "Tipo de estación", "Nombre de Estación", "Estado global", "Operatividad global" y "Estado Req. Alta"
-  And la respuesta incluye los metadatos de paginación con total de registros y número total de páginas
+### Escenario 2: Filtrado avanzado mediante panel expandido y banderas de nulos
+* **Dado que** el gestor hace clic en el botón `: MÁS` desplegando el panel completo de filtros
+* **Cuando** selecciona Tipo de Estación = "EBC", Estado Sitio = "Activo", Operatividad = "Operativo" y marca la casilla "Fecha Tráfico (Nulos)"
+* **Y** presiona el botón azul `FILTRAR`
+* **Entonces** el selector de calendario de fecha de tráfico se deshabilita visualmente
+* **Y** la grilla refresca los datos desde la página 1 presentando exclusivamente las estaciones EBC activas y operativas que carecen de fecha de tráfico registrada (`RN-SIT-007`, `RN-SIT-008`).
 
-@HU-SIT-001 @smoke @happy_path
-Scenario: Búsqueda combinada con bandera de fecha de tráfico no registrada
-  Given el usuario se encuentra en la pantalla de Códigos Únicos con los filtros expandidos
-  When selecciona el tipo de estación "HBTS" y marca la casilla "Fecha Tráfico (Nulos)"
-  And presiona la acción de filtrar
-  Then el sistema ejecuta la consulta aplicando la condición de fecha de tráfico no registrada
-  And retorna únicamente estaciones del tipo "HBTS" cuya fecha de tráfico sea nula
-  And deshabilita el selector de fecha específica en el formulario
+### Escenario 3: Segregación institucional de inventario para contratista externa
+* **Dado que** un usuario con rol de contratista perteneciente a la empresa colaboradora "COBRA PERU S.A." inicia sesión
+* **Cuando** consulta la grilla de códigos únicos en `/uniquecodes/`
+* **Entonces** el backend intercepta el token JWT e inyecta la restricción `id_empresa = 14` (`RN-SIT-005`)
+* **Y** la grilla retorna únicamente los sitios asignados o de titularidad de dicha contratista, sin exponer el universo general de la operadora.
 
-@HU-SIT-001 @security @happy_path
-Scenario: Segregación de inventario por empresa para contratista externo
-  Given un usuario perteneciente a la empresa contratista "EECC_NORTE" con rol "ROLE_CONTRATISTA" está autenticado
-  When realiza una consulta de sitios sin ingresar filtros adicionales
-  Then el backend intercepta el identificador de empresa del token de seguridad
-  And restringe el resultado exclusivamente a las estaciones donde el propietario de infraestructura coincide con su empresa
-  And no visualiza estaciones pertenecientes a otras contratistas u operadores no autorizados
+### Escenario 4: Búsqueda sin coincidencias en inventario
+* **Dado que** el usuario ingresa un código inexistente en el filtro (ej: `ZZ99999`) y pulsa `FILTRAR`
+* **Cuando** el backend ejecuta la consulta
+* **Entonces** la tabla muestra la fila de estado vacío con el mensaje oficial `MSG-INF-SIT-001`: *"No se encontraron sitios que coincidan con los criterios de búsqueda seleccionados."*
+* **Y** los controles de paginación reflejan 0 registros y 0 páginas.
 
-@HU-SIT-001 @validation @negative
-Scenario: Búsqueda sin coincidencias en el inventario
-  Given el usuario ingresa en el filtro de búsqueda el código único "XX99999" inexistente
-  When presiona la acción de filtrar
-  Then el backend retorna HTTP 200 OK con una lista de elementos vacía
-  And la interfaz despliega el mensaje informativo "MSG-SIT-INF-001"
-  And la tabla muestra el indicador de cero registros encontrados
+## 4. Especificación Técnica
 
-@HU-SIT-001 @export @happy_path
-Scenario: Exportación exitosa de resultados a formato Excel
-  Given el usuario tiene resultados visibles en la grilla tras aplicar un filtro operativo
-  When hace clic en la acción de exportar a Excel
-  Then el sistema notifica con el mensaje informativo "MSG-SIT-INF-002"
-  And genera y descarga el archivo con formato ".xlsx" conteniendo la totalidad de los registros que cumplen el criterio
+### 4.1 Roles y Scopes Requeridos
+* **Roles Autorizados:** `ROLE_DESPLIEGUE_MOVIL_GESTOR`, `ROLE_PLANESTRATEGICA_CONTROLADOR`, `ROLE_ADMIN`, `ROLE_EECC`
+* **OAuth2 Scope:** `sites-inventory:sitios:leer`
 
-## 5. Requisitos No Funcionales y Criterios DoR / DoD
-* **NFR SLA:** Tiempo de respuesta backend en consulta paginada $< 300\text{ ms}$ en $p95$ para grillas de 10 registros sobre un universo de hasta 50,000 registros indexados. Generación y descarga de exportaciones $< 3\text{ s}$ para datasets de hasta 10,000 filas.
-* **Cobertura TDD:** Cobertura de pruebas unitarias backend y frontend $\ge 85\%$.
-* **DoR Checklist:** Reglas `RN-SIT-002`, `RN-SIT-005`, `RN-SIT-006`, `RN-SIT-007` y `RN-SIT-008` validadas en glosario; catálogo de mensajes `MSG-SIT` confirmado; contratos OpenAPI y esquema DDL definidos; capturas visuales de referencia inspeccionadas.
-* **DoD Checklist:** Pruebas BDD automatizadas ejecutadas en verde; verificación de seguridad por claims de JWT confirmada; análisis estático SonarQube sin fallos bloqueantes; PR aprobado y desplegado en ambiente de Staging.
+### 4.2 Contratos de Integración (REST OpenAPI 3.0)
+
+#### Endpoint: Consulta Paginada y Filtrada de Códigos Únicos
+* **Ruta:** `POST /api/v1/sites-inventory/sitios/busqueda`
+* **Headers:** `Authorization: Bearer <JWT>`, `Content-Type: application/json`
+* **Request Body (`BusquedaSitiosRequestDTO.java`):**
+```json
+{
+  "filtros": {
+    "codigosUnicos": ["PI00900", "AR00864"],
+    "nombreEstacion": "LA_TORRE",
+    "tipoEstacion": "EBC",
+    "estadoGlobal": "ACTIVO",
+    "operatividadGlobal": "OPERATIVO",
+    "renta": "Con renta[infra]",
+    "fechaTraficoNula": true,
+    "fechaTrafico": null,
+    "fechaPesNula": false,
+    "fechaPes": null,
+    "disolucionContractual": "Plazo forzoso",
+    "propietarioServicio": "TDP"
+  },
+  "paginacion": {
+    "pagina": 0,
+    "tamanio": 10,
+    "ordenarPor": "codigoUnico",
+    "direccion": "ASC"
+  }
+}
+```
+* **Response 200 OK (`PageResponseDTO<SitioGrillaDTO>.java`):**
+```json
+{
+  "contenido": [
+    {
+      "codigoUnico": "PI00900",
+      "tipoEstacion": "EBC",
+      "nombreEstacion": "LA_TORRE_REEM",
+      "estadoGlobal": "ACTIVO",
+      "operatividadGlobal": "OPERATIVO",
+      "estadoReqAlta": "finalizado-implementacion",
+      "propietarioInfra": "TELEFONICA DEL PERU S.A.A."
+    }
+  ],
+  "totalElementos": 17898,
+  "totalPaginas": 1790,
+  "paginaActual": 0,
+  "tamanioPagina": 10
+}
+```
+
+### 4.3 Esquema Relacional de Base de Datos (DDL PostgreSQL Aurora)
+```sql
+CREATE SCHEMA IF NOT EXISTS site;
+
+CREATE TABLE IF NOT EXISTS site.sitio (
+    id_sitio BIGSERIAL PRIMARY KEY,
+    codigo_unico VARCHAR(20) NOT NULL UNIQUE,
+    nombre_estacion VARCHAR(150) NOT NULL,
+    tipo_estacion VARCHAR(30) NOT NULL,
+    estado_global VARCHAR(20) NOT NULL DEFAULT 'ACTIVO',
+    operatividad_global VARCHAR(20) NOT NULL DEFAULT 'OPERATIVO',
+    estado_requerimiento_alta VARCHAR(50),
+    renta_infra VARCHAR(30),
+    renta_piso VARCHAR(30),
+    fecha_trafico DATE,
+    fecha_pes DATE,
+    disolucion_contractual VARCHAR(50),
+    propietario_servicio VARCHAR(80),
+    propietario_infra VARCHAR(100),
+    id_empresa BIGINT NOT NULL,
+    activo BOOLEAN NOT NULL DEFAULT TRUE,
+    fecha_creacion TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    fecha_modificacion TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_sitio_cod_nombre ON site.sitio (codigo_unico, nombre_estacion);
+CREATE INDEX IF NOT EXISTS idx_sitio_filtros ON site.sitio (tipo_estacion, estado_global, operatividad_global, id_empresa);
+CREATE INDEX IF NOT EXISTS idx_sitio_fechas_nulas ON site.sitio (fecha_trafico, fecha_pes) WHERE fecha_trafico IS NULL OR fecha_pes IS NULL;
+```
+
+## 5. Evidencias Visuales y Trazabilidad
+
+### 5.1 Capturas de Interfaz As-Is
+* **Pantalla con Filtros Expandidos (`: MÁS`):** [`assets/consulta_codigos_unicos_expandido.png`](assets/consulta_codigos_unicos_expandido.png)
+* **Pantalla con Filtros Colapsados (Modo Compacto):** [`assets/consulta_codigos_unicos_colapsado.png`](assets/consulta_codigos_unicos_colapsado.png)
+* **Menú de Acciones por Sitio (`⋮`):** [`assets/consulta_codigos_unicos_acciones_por_sitio.png`](assets/consulta_codigos_unicos_acciones_por_sitio.png)
+
+### 5.2 Trazabilidad de Requerimiento
+* **Módulo:** Sites Inventory / Códigos Únicos (`/uniquecodes/`)
+* **Historias Relacionadas:** [HU-SIT-002](file:///c:/Users/AGuerrero/OneDrive%20-%20GlobalR%20Peru%20SAC/Escritorio/Framework%20Hub%20Lean/migracion-aws-specs/05_historias/HU-SIT-002/HU-SIT-002.md), [HU-SIT-003](file:///c:/Users/AGuerrero/OneDrive%20-%20GlobalR%20Peru%20SAC/Escritorio/Framework%20Hub%20Lean/migracion-aws-specs/05_historias/HU-SIT-003/HU-SIT-003.md), [HU-SIT-012](file:///c:/Users/AGuerrero/OneDrive%20-%20GlobalR%20Peru%20SAC/Escritorio/Framework%20Hub%20Lean/migracion-aws-specs/05_historias/HU-SIT-012/HU-SIT-012.md)

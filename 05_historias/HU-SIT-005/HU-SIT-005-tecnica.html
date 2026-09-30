@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-005 (Técnica): Backend de Importación y Actualización Masiva</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f5f3ff', 100: '#ede9fe', 600: '#7c3aed', 700: '#6d28d9', 900: '#4c1d95' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      height: 600px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+      transition: transform 0.08s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .diagram-content svg {
+      max-width: 95% !important;
+      max-height: 95% !important;
+      filter: drop-shadow(0 2px 8px rgba(0,0,0,0.04));
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 6px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    }
+    .zoom-btn {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; }
+    @media print {
+      .no-print { display: none !important; }
+      .diagram-viewport { height: auto !important; overflow: visible !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-purple-100 selection:text-purple-900">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Especificación Técnica</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-SIT-005: Backend Importación Masiva en 3 Pasos</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-005-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Aside -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 space-y-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Contenido Técnico</h3>
+            <nav class="space-y-1 text-sm">
+              <a href="#arquitectura" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">1. Arquitectura Cloud</a>
+              <a href="#endpoints" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">2. Matriz OpenAPI</a>
+              <a href="#payloads" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">3. Payloads JSON</a>
+              <a href="#modelo-datos" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">4. DDL Staging</a>
+              <a href="#secuencia" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">5. Secuencia E2E</a>
+              <a href="#coe" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">6. Lineamientos CoE</a>
+            </nav>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2 text-xs text-slate-600">
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-400">Stack</span>
+              <span class="font-semibold text-slate-700">Spring Boot 3 / S3</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-400">Procesamiento</span>
+              <span class="font-semibold text-slate-700">Streaming SXSSF</span>
+            </div>
+            <div class="flex justify-between py-1">
+              <span class="text-slate-400">Persistencia</span>
+              <span class="font-semibold text-purple-700">Batch (size=50)</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Arquitectura -->
+        <section id="arquitectura" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 1</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Arquitectura Cloud Target</h2>
+          </div>
+          <p class="text-slate-600 leading-relaxed text-sm">
+            El motor de importación masiva desacopla la carga de archivos almacenándolos temporalmente en Amazon S3. El backend realiza un parseo en streaming fila a fila para validar contra el inventario y catálogos, aplicando la persistencia por lotes (JDBC batching) exclusivamente para registros válidos y emitiendo eventos de sincronización hacia Kafka MSK.
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs mt-3">
+            <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+              <span class="font-bold text-slate-700 block mb-1">Staging en S3</span>
+              <p class="text-slate-600">Bucket temporal con ciclo de vida de 7 días para desacoplar multipart del procesamiento.</p>
+            </div>
+            <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+              <span class="font-bold text-slate-700 block mb-1">Parseo Streaming</span>
+              <p class="text-slate-600">Lectura de hojas Excel con Apache POI Streaming para proteger la memoria heap.</p>
+            </div>
+            <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+              <span class="font-bold text-slate-700 block mb-1">JDBC Batching</span>
+              <p class="text-slate-600">Persistencia en lotes de 50 registros para optimizar transacciones con PostgreSQL Aurora.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Matriz OpenAPI -->
+        <section id="endpoints" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 2</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Contratos REST OpenAPI 3.0</h2>
+          </div>
+          
+          <div class="space-y-4">
+            <div class="border border-slate-200 rounded-xl overflow-hidden">
+              <div class="bg-slate-50 px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                  <span class="px-2 py-0.5 rounded text-xs font-bold bg-purple-100 text-purple-800">POST</span>
+                  <code class="text-sm font-semibold text-slate-800">/api/v1/sites-inventory/importador-masivo/subir</code>
+                </div>
+                <span class="text-xs text-slate-500 font-mono">multipart/form-data</span>
+              </div>
+              <div class="p-4 text-xs text-slate-600 space-y-1">
+                <p><strong>Descripción:</strong> Carga el archivo en S3, detecta cabeceras de columnas e inicializa la sesión de carga.</p>
+              </div>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl overflow-hidden">
+              <div class="bg-slate-50 px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                  <span class="px-2 py-0.5 rounded text-xs font-bold bg-purple-100 text-purple-800">POST</span>
+                  <code class="text-sm font-semibold text-slate-800">/api/v1/sites-inventory/importador-masivo/{idSesionCarga}/validar</code>
+                </div>
+                <span class="text-xs text-slate-500 font-mono">application/json</span>
+              </div>
+              <div class="p-4 text-xs text-slate-600 space-y-1">
+                <p><strong>Descripción:</strong> Ejecuta validaciones fila por fila contra catálogos e inventario, devolviendo lista de OK y errores.</p>
+              </div>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl overflow-hidden">
+              <div class="bg-slate-50 px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                  <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-100 text-emerald-800">POST</span>
+                  <code class="text-sm font-semibold text-slate-800">/api/v1/sites-inventory/importador-masivo/{idSesionCarga}/confirmar</code>
+                </div>
+                <span class="text-xs text-slate-500 font-mono">application/json</span>
+              </div>
+              <div class="p-4 text-xs text-slate-600 space-y-1">
+                <p><strong>Descripción:</strong> Aplica actualización por lotes en BD de las filas OK y emite evento a Kafka MSK.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Payloads JSON -->
+        <section id="payloads" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 3</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Payloads JSON y Ejemplos</h2>
+          </div>
+
+          <div class="space-y-3">
+            <span class="text-xs font-semibold text-slate-700">Response Validación (Paso 2)</span>
+            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed font-mono"><code>{
+  "idSesionCarga": "e81d7f12-25b4-4b5d-9c31-c06283b66412",
+  "totalRegistros": 150,
+  "cantidadCorrectos": 147,
+  "cantidadErrores": 3,
+  "mensajeResumen": "Tabla de resultados: Cantidad de errores: 3",
+  "resultados": [
+    {
+      "fila": 2,
+      "codigoUnico": "LI07395",
+      "estado": "OK",
+      "observacion": null
+    },
+    {
+      "fila": 3,
+      "codigoUnico": "JU00859",
+      "estado": "ERROR",
+      "observacion": "Ubicación de torre - El valor no coincide con nuestro catalogo, por favor verifique: INDOR"
+    }
+  ]
+}</code></pre>
+          </div>
+
+          <div class="space-y-3 pt-2">
+            <span class="text-xs font-semibold text-slate-700">Response Confirmación (Paso 3)</span>
+            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed font-mono"><code>{
+  "codigo": "MSG-SIT-SUC-003",
+  "mensaje": "Se han actualizado correctamente 147 registros de Códigos Únicos.",
+  "idSesionCarga": "e81d7f12-25b4-4b5d-9c31-c06283b66412",
+  "totalActualizados": 147,
+  "totalOmitidos": 3,
+  "fechaEjecucion": "2026-09-30T17:15:00Z"
+}</code></pre>
+          </div>
+        </section>
+
+        <!-- Modelo DDL -->
+        <section id="modelo-datos" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 4</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Modelo de Datos PostgreSQL DDL (Staging)</h2>
+          </div>
+          <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed font-mono"><code>CREATE TABLE IF NOT EXISTS sites_inventory.sitio_importacion_sesion (
+    id_sesion UUID PRIMARY KEY,
+    entidad_objetivo VARCHAR(50) NOT NULL,
+    nombre_archivo VARCHAR(255) NOT NULL,
+    s3_uri VARCHAR(500) NOT NULL,
+    total_filas INT NOT NULL DEFAULT 0,
+    filas_ok INT NOT NULL DEFAULT 0,
+    filas_error INT NOT NULL DEFAULT 0,
+    estado_sesion VARCHAR(30) NOT NULL DEFAULT 'CARGADO',
+    usuario VARCHAR(80) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS sites_inventory.sitio_importacion_detalle (
+    id_detalle BIGSERIAL PRIMARY KEY,
+    id_sesion UUID NOT NULL REFERENCES sites_inventory.sitio_importacion_sesion(id_sesion) ON DELETE CASCADE,
+    numero_fila INT NOT NULL,
+    codigo_unico VARCHAR(30) NOT NULL,
+    payload_fila JSONB NOT NULL,
+    estado VARCHAR(20) NOT NULL,
+    observacion TEXT NULL,
+    procesado BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_importacion_detalle_sesion 
+    ON sites_inventory.sitio_importacion_detalle(id_sesion, estado);</code></pre>
+        </section>
+
+        <!-- Diagrama Secuencia E2E -->
+        <section id="secuencia" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 5</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Diagrama de Secuencia E2E</h2>
+            <p class="text-xs text-slate-500 mt-1">Arrastra para mover el lienzo o usa los controles de zoom.</p>
+          </div>
+
+          <div class="diagram-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn('content-tecnica')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('content-tecnica')" title="Alejar">−</button>
+              <button class="zoom-btn" onclick="resetZoom('content-tecnica')" title="Resetear">↺</button>
+            </div>
+            <div id="content-tecnica" class="diagram-content">
+              <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Gestor as Gestor Sitios (Frontend)
+    participant API as ImportadorMasivoController
+    participant S3 as Amazon S3 Bucket
+    participant Val as BatchValidationEngine
+    participant Svc as BatchUpdateService
+    participant DB as Aurora PostgreSQL
+    participant MSK as Apache Kafka (MSK)
+
+    Gestor->>API: POST /subir (archivo .xlsx, entidad)
+    API->>S3: Subir archivo temporal (s3://.../session.xlsx)
+    API->>DB: INSERT INTO sitio_importacion_sesion (idSesion, CARGADO)
+    API-->>Gestor: 200 OK (idSesionCarga, columnasDetectadas)
+
+    Gestor->>API: POST /{idSesion}/validar (columnasMapeadas)
+    API->>Val: procesarStreamingValidacion(idSesion)
+    Val->>DB: Validar existencia de sitios y cruce de catálogos
+    Val->>DB: INSERT INTO sitio_importacion_detalle (filas OK / ERROR)
+    Val-->>API: Resumen (147 OK, 3 Errores)
+    API-->>Gestor: 200 OK (Tabla de resultados)
+
+    Gestor->>API: POST /{idSesion}/confirmar
+    API->>Svc: aplicarPersistenciaParcial(idSesion)
+    rect rgb(245, 243, 255)
+        Note over Svc,DB: Batch Update Transaccional (Solo filas OK)
+        Svc->>DB: UPDATE sitio_torre / sitio_codigo_unico (Batch 50)
+        Svc->>DB: INSERT INTO sitio_auditoria_log (canal = 'IMPORTACIÓN MASIVA')
+        Svc->>DB: UPDATE sitio_importacion_sesion (FINALIZADO)
+    end
+    Svc->>MSK: Publish Event (SITIOS_IMPORTADOS_MASIVO)
+    Svc-->>API: 200 OK (MSG-SIT-SUC-003, totalActualizados: 147)
+    API-->>Gestor: 200 OK
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Lineamientos CoE -->
+        <section id="coe" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 6</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Lineamientos CoE y DevSecOps</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-slate-800 block mb-1">CoE Arquitectura & Memoria</span>
+              <p class="text-slate-600">Streaming XLSX con Apache POI SXSSF para evitar picos de memoria heap en cargas concurrentes.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-slate-800 block mb-1">CoE FinOps</span>
+              <p class="text-slate-600">Regla de ciclo de vida en bucket S3 para purga automática de archivos temporales a los 7 días.</p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+
+    let scales = { 'content-tecnica': 1 };
+    let translates = { 'content-tecnica': { x: 0, y: 0 } };
+
+    function updateTransform(id) {
+      const el = document.getElementById(id);
+      const s = scales[id];
+      const t = translates[id];
+      el.style.transform = `translate(${t.x}px, ${t.y}px) scale(${s})`;
+    }
+
+    function zoomIn(id) {
+      scales[id] = Math.min(scales[id] + 0.15, 2.5);
+      updateTransform(id);
+    }
+
+    function zoomOut(id) {
+      scales[id] = Math.max(scales[id] - 0.15, 0.4);
+      updateTransform(id);
+    }
+
+    function resetZoom(id) {
+      scales[id] = 1;
+      translates[id] = { x: 0, y: 0 };
+      updateTransform(id);
+    }
+
+    ['content-tecnica'].forEach(id => {
+      const content = document.getElementById(id);
+      const viewport = content.parentElement;
+      let isDragging = false;
+      let startX, startY;
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        isDragging = true;
+        startX = e.clientX - translates[id].x;
+        startY = e.clientY - translates[id].y;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        translates[id].x = e.clientX - startX;
+        translates[id].y = e.clientY - startY;
+        updateTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        isDragging = false;
+      });
+    });
+  </script>
+</body>
+</html>

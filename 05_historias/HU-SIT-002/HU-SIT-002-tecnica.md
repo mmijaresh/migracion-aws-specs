@@ -1,365 +1,343 @@
 ---
-id: HU-SIT-002
-title: "Especificación Técnica: Microservicio de Consulta y Ficha Técnica de Sitio"
+id: HU-SIT-002-tecnica
+title: Especificación Técnica -- Consultar Detalle de Sitio (Información Básica, Torre, Infraestructura y Actividades)
+epic: Gestión y Consulta Individual de Códigos Únicos
 domain: sites_inventory
-status: DoR_Ready
-last_updated: 2026-09-17
+bounded_context: gestion_codigos_unicos
+shared_dependencies:
+  - usuarios
+prerequisites:
+  - HU-SIT-001
+applicable_business_rules:
+  - RN-GLO-002
+  - RN-SIT-005
+  - RN-SIT-009
+  - RN-SIT-010
+  - RN-SIT-011
+status: Ready_for_Development
+priority: Medium
+technical_stack:
+  runtime: Java 21 LTS
+  framework: Spring Boot 3.3.x
+  database: PostgreSQL Aurora Serverless v2
+  security: Spring Security 6 / OAuth2 Resource Server (JWT)
 ---
 
-# HU-SIT-002 -- Especificación Técnica: Microservicio de Consulta y Ficha Técnica de Sitio
-
-> **Audiencia:** Arquitectos de Software, Desarrolladores Backend (Java / Spring Boot), Desarrolladores Frontend (Angular), Ingenieros DevOps / SRE y QA Automation.  
-> **Microservicio Responsable:** `ms-sitios-inventory`  
-> **Dominio / Bounded Context:** `sites_inventory`  
-> **Estado:** DoR Cumplido / Listo para Implementación  
-> **Última Actualización:** 2026-09-17  
-
----
-
-## 1. Resumen Ejecutivo de Arquitectura
-
-La historia `HU-SIT-002` implementa la funcionalidad de consulta consolidada y navegación reactiva para la ficha técnica de un sitio en el microservicio `ms-sitios-inventory`.
-
-Aspectos técnicos clave:
-- **Lectura Agregada Optimizada:** Recupera en un único payload agregado los datos maestros de la estación (`sitios`), las especificaciones de soporte estructural (`torres_sitio`) y la titularidad de activos (`infraestructuras_sitio`).
-- **Carga de Pestaña Actividades:** La pestaña Actividades expone el endpoint secundario (`/api/v1/sitios/{codigoUnico}/actividades`) que, alineado al comportamiento As-Is, retorna una estructura vacía con la señal informativa `MSG-SIT-INF-003` ("Sin datos registrados."), y delega la visualización del contenedor Documentos a la verificación del permiso RBAC `Ver Documentos` (`RN-SIT-026`).
-- **Seguridad y Segregación Empresarial (`RN-SIT-005`):** Aplicación de filtros a nivel de repositorio JPA basados en el claim `companyId` del token JWT para usuarios externos.
-- **Auditoría de Acceso (`RN-SIT-025`):** Registro de eventos de auditoría mediante interceptor AOP de Spring para trazabilidad de consultas sobre infraestructuras críticas.
-
----
-
-## 2. Arquitectura de Componentes y Stack Tecnológico
-
-| Capa | Tecnología / Estándar | Rol en la Solución |
-| :--- | :--- | :--- |
-| **Frontend** | Angular 17+ / TypeScript / RxJS | Microfrontend de Sites Inventory con componentes enrutados (`SiteDetailComponent`, tabs reactivos). |
-| **API Gateway** | AWS API Gateway / Spring Cloud Gateway | Enrutamiento perimetral, validación de tokens JWT y rate limiting. |
-| **Backend** | Spring Boot 3.3.x / Java 21 LTS | Microservicio `ms-sitios-inventory` con arquitectura hexagonal (Puertos y Adaptadores). |
-| **Persistencia** | PostgreSQL 15+ (Amazon Aurora) | Base de datos relacional con réplicas de lectura (Read Replicas). |
-| **Caché Distribuida** | Redis 7.x (Amazon ElastiCache) | Caché de segundo nivel para datos maestros de sitios poco volátiles (TTL 15 min). |
-| **Mensajería** | Apache Kafka / Amazon MSK | Publicación de eventos de auditoría y telemetría de consultas. |
+# HU-SIT-002 -- Especificación Técnica
+## Consultar Detalle de Sitio (Información Básica, Torre, Infraestructura y Actividades)
 
 ---
 
-## 3. Contrato de Integración REST (OpenAPI 3.0)
+## 1. Alcance General y Arquitectura Cloud Target
 
-### 3.1 Consulta de Ficha Agregada de Sitio
+La presente especificación diseña la arquitectura de backend para la consulta técnica consolidada de un sitio en el microservicio `ms-sites-inventory` bajo Java 21 y Spring Boot 3.3.x en AWS.
 
-```http
-GET /api/v1/sitios/{codigoUnico} HTTP/1.1
-Host: api.plandeobras.telefonica.com.pe
-Authorization: Bearer <jwt_token>
-X-Correlation-Id: e4a78c1b-29cf-4a33-8a94-4d89fae091b2
-Accept: application/json
+El servicio expone un endpoint unificado de alto rendimiento que orquesta la lectura de la entidad maestra `sitio` y sus componentes relacionales `sitio_torre` y `sitio_propietario_contrato` desde la réplica de lectura de Amazon Aurora Serverless v2. El servicio valida la segregación empresarial multitenant (`RN-SIT-005`) y evalúa los claims de seguridad para condicionar la exposición de la sección documental (`RN-SIT-011`).
+
+```
+              [ Angular 17+ Frontend (/uniquecodes/{codigo}) ]
+                                    │
+                                    ▼ (HTTPS / OAuth2 JWT)
+                      [ AWS API Gateway / ALB ]
+                                    │
+                                    ▼
+                   [ ms-sites-inventory (ECS Fargate) ]
+                 ├── SitioDetalleController
+                 ├── SitioSegregacionValidator
+                 └── SitioDetalleQueryService
+                                    │
+                                    ▼ (HikariCP Read Replica)
+                   [ PostgreSQL Aurora Serverless v2 ]
+                   - site.sitio
+                   - site.sitio_torre
+                   - site.sitio_propietario_contrato
 ```
 
-#### Respuestas HTTP:
-- `200 OK`: Ficha técnica encontrada y serializada.
-- `400 Bad Request`: Formato de Código Único inválido.
-- `401 Unauthorized`: Token ausente, revocado o expirado.
-- `403 Forbidden`: Usuario sin permisos o perteneciente a empresa no propietaria del sitio (`RN-SIT-005`).
-- `404 Not Found`: Código Único no existente en la base de datos (`RN-SIT-009`, `MSG-SIT-ERR-004`).
+---
 
-#### Payload de Respuesta (`200 OK`):
+## 2. Parámetros de Infraestructura y Seguridad
 
+| Parámetro | Configuración Target | Detalle Operativo |
+| :--- | :--- | :--- |
+| **Microservicio** | `ms-sites-inventory` | Contenedor ECS Fargate, Java 21 LTS, Spring Boot 3.3.x |
+| **Base de Datos** | Aurora PostgreSQL Serverless v2 | Consulta optimizada sobre Read Replica |
+| **Autenticación** | OAuth2 Resource Server (JWT) | Validación criptográfica de JWKS |
+| **Scope Base** | `sites-inventory:sitios:detalle:leer` | Requerido para acceder a la ficha técnica (RN-SIT-009) |
+| **Scope Documental** | `sites-inventory:documentos:leer` | Evalúa si el usuario puede visualizar repositorios en Actividades |
+| **Manejo de Errores** | RFC 7807 Problem Details | Excepciones controladas (`MSG-SIT-ERR-009`, `MSG-ERR-SIT-002`) |
+
+---
+
+## 3. Contratos de Integración (REST OpenAPI 3.0)
+
+### 3.1 Endpoint de Consulta de Ficha Técnica
+* **Método y Ruta:** `GET /api/v1/sites-inventory/sitios/{codigoUnico}/detalle`
+* **Headers:** `Authorization: Bearer <JWT>`, `Accept: application/json`
+
+#### Response 200 OK (`SitioDetalleCompletoDTO.java`):
 ```json
 {
-  "codigoUnico": "AR00863",
-  "nombreEstacion": "OCONA_REEM",
-  "tipoEstacion": "EBC",
-  "estadoGlobal": "ACTIVO",
-  "operatividadGlobal": "OPERATIVO",
-  "estadoReqAlta": "finalizado-implementacion",
-  "ubicacion": {
+  "codigoUnico": "TU00112",
+  "informacionBasica": {
+    "estadoGlobal": "ACTIVO",
+    "operatividadGlobal": "OPERATIVO",
+    "traficoMovil": true,
+    "reubicacion": false,
+    "codigoUnicoAnterior": null,
+    "nombreEstacion": "OCONA_REEM",
+    "tipoEstacion": "EBC",
+    "fechaBaja": null,
+    "tipoServicio": "Móvil",
+    "propietarioServicio": "TDP",
+    "codigoMtc": "MTC-00112",
+    "medioTx": "Microondas",
+    "vendorEquipo": "HUAWEI",
+    "estadoReqAlta": "Finalizado Implementacion",
+    "ultimaFechaTrafico": "2021-04-20",
+    "primeraFechaPes": "2021-04-15",
+    "subtipoEbc": "Estación Base Celular",
+    "fechaTrunco": null,
+    "direccion": "CALLE PRINCIPAL S/N - PREDIO EL CARMEN",
+    "latitud": -16.425120,
+    "longitud": -73.104580,
     "departamento": "AREQUIPA",
     "provincia": "CAMANA",
     "distrito": "OCONA",
-    "direccionPredio": "CALLE PRINCIPAL S/N - PREDIO EL CARMEN",
-    "coordenadas": {
-      "latitud": -16.425120,
-      "longitud": -73.104580
-    }
-  },
-  "operacion": {
-    "fechaPes": "2021-04-15",
-    "fechaTrafico": "2021-04-20",
-    "condicionRenta": "Predio Arrendado",
-    "disolucionContractual": null
+    "centroPoblado": "OCONA",
+    "codigoUbigeo": "040201",
+    "tipoZona": "URBANA",
+    "msnm": 15,
+    "alrededorPenitenciario": false,
+    "googleMapsUrl": "https://maps.google.com/?q=-16.425120,-73.104580"
   },
   "torre": {
+    "ubicacionTorre": "OUTDOOR",
+    "clasificacionTorre": "ROOFTOP",
     "tipoTorre": "Autosoportada",
-    "alturaMetros": 30.00,
-    "titularidad": "Propiedad Integratel",
-    "instalador": "CONTRATA_TORRES_SUR_SAC",
-    "torreroResponsable": "TORRERO_OFICIAL_01",
-    "fechaInstalacion": "2021-02-10"
+    "alturaTorre": 30.00,
+    "alturaEdificio": 0.00,
+    "tipoMimetizado": "No Aplica",
+    "mimetizado": "No"
   },
-  "infraestructura": {
-    "propietarioServicio": "TDP",
-    "propietarioInfraestructura": "INTEGRATEL",
-    "instalacionPublica": false,
-    "suministroEnergia": {
-      "tipoAcometida": "AC_COMERCIAL",
-      "respaldoDc": "BATERIAS_LITIO_Y_GENERADOR",
-      "estadoEnergia": "VALIDADO"
+  "propietario": {
+    "terminosContractuales": {
+      "instalacionViaPublica": false,
+      "instalacionEquiposPorTorrero": true,
+      "tipoGerencia": "B2B"
+    },
+    "infraestructura": {
+      "indicativoRenta": "Con renta",
+      "razonSocial": "TELEFONICA DEL PERU S.A.A.",
+      "tipoAdquisicion": "Torrero",
+      "tipoPlazo": "Plazo forzoso",
+      "plazoContrato": "10 años",
+      "limiteDias": 30,
+      "fechaInicio": "2020-01-01",
+      "fechaFin": "2029-12-31"
+    },
+    "piso": {
+      "indicativoRenta": "Con renta",
+      "razonSocial": "TORRES UNIDAS DEL PERU S.R.L.",
+      "tipoAdquisicion": "Tercero",
+      "tipoPlazo": "Plazo forzoso",
+      "plazoContrato": "5 años",
+      "limiteDias": 30,
+      "fechaInicio": "2020-02-15",
+      "fechaFin": "2025-02-14"
+    },
+    "servidumbrePaso": {
+      "tipoAdquisicion": "Tercero",
+      "tipoPlazo": "Plazo no forzoso",
+      "fechaInicio": "2020-03-01",
+      "fechaFin": null
+    },
+    "suministroElectrico": {
+      "tipoAdquisicion": "Propio",
+      "razonSocial": "TELEFONICA DEL PERU S.A.A.",
+      "empresaDistribuidora": "SOCIEDAD ELÉCTRICA DEL SUR OESTE S.A.",
+      "numSuministro": "SUM-8834912",
+      "tarifa": "BT5B",
+      "localSubestacion": "SUB-ESTACIÓN OCOÑA",
+      "potenciaContratada": "15.00 kW"
+    },
+    "espacioAdicional": {
+      "indicativoRenta": "Con renta",
+      "tipoMoneda": "PEN",
+      "monto": 1500.00,
+      "fechaInicio": "2020-06-01",
+      "fechaFin": "2025-05-31",
+      "tipoPlazo": "Plazo forzoso"
     }
+  },
+  "actividades": {
+    "totalActividades": 0,
+    "mensajeActividades": "Sin datos registrados.",
+    "tienePermisoDocumentos": false
   }
 }
 ```
 
-### 3.2 Consulta de Estado de Actividades y Expediente Documental
-
-```http
-GET /api/v1/sitios/{codigoUnico}/actividades?page=0&size=10&sort=fechaRegistro,desc HTTP/1.1
-Host: api.plandeobras.telefonica.com.pe
-Authorization: Bearer <jwt_token>
-X-Correlation-Id: e4a78c1b-29cf-4a33-8a94-4d89fae091b2
-Accept: application/json
-```
-
-#### Payload de Respuesta (`200 OK` - Comportamiento As-Is sin datos registrados):
-
+#### Response 403 Forbidden (`MSG-SIT-ERR-009`):
 ```json
 {
-  "content": [],
-  "pageable": {
-    "pageNumber": 0,
-    "pageSize": 10
-  },
-  "totalElements": 0,
-  "totalPages": 0,
-  "last": true,
-  "mensajeInformativo": "Sin datos registrados."
+  "tipo": "https://api.hublean.com/errores/acceso-denegado",
+  "codigo": "MSG-SIT-ERR-009",
+  "titulo": "Acceso Denegado",
+  "detalle": "No cuenta con los permisos requeridos para ejecutar esta acción.",
+  "status": 403,
+  "timestamp": "2026-09-30T15:50:00Z"
 }
 ```
 
-> 🛡️ **Gobernanza del Contenedor 'Documentos' (`RN-SIT-026`):**  
-> La visualización de expedientes dentro de la pestaña Actividades requiere el scope `sites_inventory:documents:read` otorgado por el permiso `Ver Documentos` del microservicio `ms-document-manager`. Si el token carece de dicho scope, el frontend renderiza el contenedor bloqueado con la advertencia: `"Usted no tiene permisos para ver esta sección"` (`MSG-SIT-WRN-001`).
-
 ---
 
-## 4. Modelo de Datos Relacional (PostgreSQL DDL)
-
-```sql
--- Tabla principal de Sitios / Códigos Únicos
-CREATE TABLE IF NOT EXISTS sitios (
-    id BIGSERIAL PRIMARY KEY,
-    codigo_unico VARCHAR(30) NOT NULL,
-    nombre_estacion VARCHAR(150) NOT NULL,
-    tipo_estacion VARCHAR(50) NOT NULL,
-    estado_global VARCHAR(30) NOT NULL DEFAULT 'ACTIVO',
-    operatividad_global VARCHAR(30) NOT NULL DEFAULT 'OPERATIVO',
-    estado_req_alta VARCHAR(60),
-    departamento VARCHAR(80) NOT NULL,
-    provincia VARCHAR(80) NOT NULL,
-    distrito VARCHAR(80) NOT NULL,
-    direccion_predio TEXT,
-    latitud NUMERIC(10, 6),
-    longitud NUMERIC(10, 6),
-    fecha_pes DATE,
-    fecha_trafico DATE,
-    condicion_renta VARCHAR(80),
-    disolucion_contractual VARCHAR(255),
-    empresa_propietaria_id BIGINT NOT NULL,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT uq_sitios_codigo_unico UNIQUE (codigo_unico)
-);
-
--- Atributos de Soporte Estructural y Torre
-CREATE TABLE IF NOT EXISTS torres_sitio (
-    id BIGSERIAL PRIMARY KEY,
-    sitio_id BIGINT NOT NULL REFERENCES sitios(id) ON DELETE CASCADE,
-    tipo_torre VARCHAR(80) NOT NULL,
-    altura_metros NUMERIC(6, 2) NOT NULL,
-    titularidad VARCHAR(100) NOT NULL,
-    instalador VARCHAR(150),
-    torrero_responsable VARCHAR(120),
-    fecha_instalacion DATE,
-    CONSTRAINT uq_torres_sitio_sitio UNIQUE (sitio_id)
-);
-
--- Titularidad e Infraestructura del Sitio
-CREATE TABLE IF NOT EXISTS infraestructuras_sitio (
-    id BIGSERIAL PRIMARY KEY,
-    sitio_id BIGINT NOT NULL REFERENCES sitios(id) ON DELETE CASCADE,
-    propietario_servicio VARCHAR(100) NOT NULL DEFAULT 'TDP',
-    propietario_infraestructura VARCHAR(100) NOT NULL DEFAULT 'INTEGRATEL',
-    instalacion_publica BOOLEAN NOT NULL DEFAULT FALSE,
-    tipo_acometida VARCHAR(60),
-    respaldo_dc VARCHAR(100),
-    estado_energia VARCHAR(40),
-    CONSTRAINT uq_infraestructuras_sitio UNIQUE (sitio_id)
-);
-
--- Bitácora de Actividades y Mantenimientos del Sitio
-CREATE TABLE IF NOT EXISTS actividades_sitio (
-    id BIGSERIAL PRIMARY KEY,
-    sitio_id BIGINT NOT NULL REFERENCES sitios(id) ON DELETE CASCADE,
-    fecha_registro TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    tipo_actividad VARCHAR(100) NOT NULL,
-    codigo_requerimiento VARCHAR(60),
-    responsable_ejecucion VARCHAR(150) NOT NULL,
-    estado_actividad VARCHAR(50) NOT NULL,
-    observaciones TEXT
-);
-
--- Auditoría de Accesos y Consultas (RN-SIT-025)
-CREATE TABLE IF NOT EXISTS auditorias_consulta_sitio (
-    id BIGSERIAL PRIMARY KEY,
-    codigo_unico VARCHAR(30) NOT NULL,
-    usuario_id VARCHAR(80) NOT NULL,
-    empresa_id BIGINT,
-    ip_origen VARCHAR(45) NOT NULL,
-    pestaña_consultada VARCHAR(50) NOT NULL,
-    fecha_consulta TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-
--- Índices de Rendimiento
-CREATE INDEX IF NOT EXISTS idx_sitios_codigo_unico ON sitios(codigo_unico);
-CREATE INDEX IF NOT EXISTS idx_sitios_empresa ON sitios(empresa_propietaria_id);
-CREATE INDEX IF NOT EXISTS idx_actividades_sitio_lookup ON actividades_sitio(sitio_id, fecha_registro DESC);
-CREATE INDEX IF NOT EXISTS idx_auditorias_consulta ON auditorias_consulta_sitio(codigo_unico, fecha_consulta DESC);
-```
-
----
-
-## 5. Diagrama de Secuencia E2E (Mermaid nativo)
+## 4. Diagrama de Secuencia E2E (Mermaid Nativo)
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor User as Gestor / Contratista
-    participant UI as Angular SPA (Sites Inventory)
-    participant GW as AWS API Gateway
-    participant MS as ms-sitios-inventory
-    participant Cache as Redis ElastiCache
-    participant DB as PostgreSQL Aurora
-    participant Kafka as Apache MSK
+    actor Operador as Operador / Gestor
+    participant UI as Angular 17+ Frontend
+    participant GW as AWS ALB / Gateway
+    participant Ctrl as SitioDetalleController
+    participant Val as SitioSegregacionValidator
+    participant Svc as SitioDetalleQueryService
+    participant DB as Aurora PostgreSQL (Read Replica)
 
-    User->>UI: Clic en "Ver Detalle" (/uniquecodes/AR00863)
-    UI->>GW: GET /api/v1/sitios/AR00863 (Bearer JWT)
-    GW->>MS: Enruta con X-Correlation-Id y User Context
+    Operador->>UI: Clic en 'Ver Detalle' del sitio TU00112
+    UI->>GW: GET /api/v1/sites-inventory/sitios/TU00112/detalle + JWT
+    GW->>Ctrl: Enrutar petición autenticada
     
-    MS->>Cache: GET sitio:AR00863
-    alt Existe en Caché Redis
-        Cache-->>MS: Payload serializado
-    else Miss en Caché
-        MS->>DB: SELECT con JOIN sitios, torres_sitio, infraestructuras_sitio
-        alt Sitio No Existe
-            DB-->>MS: 0 filas retornadas
-            MS-->>GW: 404 Not Found (MSG-SIT-ERR-004)
-            GW-->>UI: 404 Not Found
-            UI-->>User: Despliega alerta: Código Único no existe
-        else Sitio Existe
-            DB-->>MS: Record agregado
-            MS->>Cache: SETEX sitio:AR00863 TTL=900s
-        end
-    end
-
-    opt Validación RN-SIT-005 (Segregación Empresarial)
-        MS->>MS: Validar claim companyId vs empresa_propietaria_id
-        alt No coincide y es Contratista Externo
-            MS-->>GW: 403 Forbidden (MSG-ERR-001)
-            GW-->>UI: 403 Forbidden
-            UI-->>User: Alerta de acceso denegado
-        end
-    end
-
-    MS--)Kafka: Publish Event audit.sites.consulted (RN-SIT-025)
-    MS-->>GW: 200 OK (SitioDetalleResponseDTO)
-    GW-->>UI: 200 OK
-    UI-->>User: Renderiza Ficha Técnica (Pestaña "Información Básica" activa)
-
-    opt Usuario navega a Pestaña "Actividades"
-        User->>UI: Clic en Tab "Actividades"
-        UI->>GW: GET /api/v1/sitios/AR00863/actividades?page=0&size=10
-        GW->>MS: Enruta petición
-        MS->>DB: SELECT actividades_sitio WHERE sitio_id = ? ORDER BY fecha_registro DESC
-        DB-->>MS: 0 registros retornados (vacío)
-        MS-->>GW: 200 OK (Empty Page, MSG-SIT-INF-003)
-        GW-->>UI: 200 OK
-        UI-->>User: Despliega bloque "Registro de actividades" con "Sin datos registrados."
+    Ctrl->>Val: validarAccesoSitio("TU00112", jwtSecurityContext)
+    Val->>DB: Consultar id_empresa del sitio TU00112
+    DB-->>Val: id_empresa = 1 (TDP)
+    
+    alt Usuario pertenece a contrata externa distinta (RN-SIT-005)
+        Val-->>Ctrl: Lanzar AccesoDenegadoException
+        Ctrl-->>UI: 403 Forbidden (MSG-SIT-ERR-009)
+        UI-->>Operador: Alerta de acceso denegado
+    else Acceso Autorizado
+        Ctrl->>Svc: obtenerDetalleCompleto("TU00112", tienePermisoDoc)
+        Svc->>DB: Consultar sitio + sitio_torre + sitio_propietario_contrato
+        DB-->>Svc: Tuplas relacionales de las 3 entidades
         
-        alt Usuario carece de permiso "Ver Documentos" (RN-SIT-026)
-            UI-->>User: Despliega bloque "Documentos" con "Usted no tiene permisos para ver esta sección"
-        else Usuario posee permiso "Ver Documentos"
-            UI->>GW: GET /api/v1/sitios/AR00863/documentos
-            GW-->>UI: 200 OK (Expediente Documental)
-            UI-->>User: Renderiza lista de documentos adjuntos
-        end
+        Svc->>Svc: Mapear a DTO agrupado (Básica, Torre, Propietario, Actividades)
+        Svc-->>Ctrl: SitioDetalleCompletoDTO
+        Ctrl-->>UI: HTTP 200 OK con payload JSON
+        UI-->>Operador: Renderizar ficha técnica con 4 pestañas en modo solo lectura
     end
 ```
 
 ---
 
-## 6. Lógica de Negocio y Algoritmos Backend
+## 5. Esquema Relacional de Base de Datos (DDL PostgreSQL Aurora)
 
-### 6.1 Servicio de Aplicación (`SitioConsultaService`)
-1. **Extracción de Contexto de Seguridad:** Obtiene el `SecurityContext` de Spring. Si el rol es `ROLE_CONTRATISTA`, extrae el `companyId` del usuario.
-2. **Búsqueda Agregada:** Invoca el repositorio JPA optimizado con `@EntityGraph` para evitar problemas de consultas $N+1$ sobre `torre` e `infraestructura`.
-3. **Validación de Existencia:** Si el resultado es nulo, lanza `ResourceNotFoundException("MSG-SIT-ERR-004", codigoUnico)`.
-4. **Validación de Segregación:** Si el usuario es contratista y `sitio.getEmpresaPropietariaId() != userCompanyId`, lanza `AccessDeniedException("MSG-ERR-001")`.
-5. **Auditoría Asíncrona:** Emite un evento interno de Spring (`SitioConsultadoEvent`) que un listener asíncrono persiste en `auditorias_consulta_sitio` y publica al bus de eventos.
+```sql
+CREATE SCHEMA IF NOT EXISTS site;
+
+-- Tablas hijas especializadas vinculadas al catálogo de sitios
+CREATE TABLE IF NOT EXISTS site.sitio_torre (
+    id_torre BIGSERIAL PRIMARY KEY,
+    codigo_unico VARCHAR(20) NOT NULL REFERENCES site.sitio(codigo_unico) ON DELETE CASCADE,
+    ubicacion_torre VARCHAR(50),
+    clasificacion_torre VARCHAR(50),
+    tipo_torre VARCHAR(50),
+    altura_torre NUMERIC(6,2),
+    altura_edificio NUMERIC(6,2),
+    tipo_mimetizado VARCHAR(50),
+    mimetizado VARCHAR(10),
+    fecha_modificacion TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS site.sitio_propietario_contrato (
+    id_contrato BIGSERIAL PRIMARY KEY,
+    codigo_unico VARCHAR(20) NOT NULL REFERENCES site.sitio(codigo_unico) ON DELETE CASCADE,
+    instalacion_via_publica BOOLEAN DEFAULT FALSE,
+    instalacion_equipos_torrero BOOLEAN DEFAULT FALSE,
+    tipo_gerencia VARCHAR(50),
+    -- Infraestructura
+    indicativo_renta_infra VARCHAR(30),
+    tipo_adquisicion_infra VARCHAR(50),
+    propietario_infra_prop VARCHAR(100),
+    tipo_plazo_infra VARCHAR(50),
+    plazo_contrato_infra INT,
+    tipo_moneda_infra VARCHAR(10),
+    monto_infra NUMERIC(12,2),
+    fecha_inicio_infra DATE,
+    fecha_fin_infra DATE,
+    limite_dias_infra INT,
+    -- Piso
+    tipo_instalacion VARCHAR(50),
+    indicativo_renta_piso VARCHAR(30),
+    tipo_adquisicion_piso VARCHAR(50),
+    propietario_piso_prop VARCHAR(100),
+    tipo_plazo_piso VARCHAR(50),
+    plazo_contrato_piso INT,
+    tipo_moneda_piso VARCHAR(10),
+    monto_piso NUMERIC(12,2),
+    fecha_inicio_piso DATE,
+    fecha_fin_piso DATE,
+    limite_dias_piso INT,
+    -- Servidumbre de paso
+    tipo_adquisicion_servpaso VARCHAR(50),
+    propietario_servpaso VARCHAR(100),
+    -- Suministro Eléctrico
+    tipo_adquisicion_sumelec VARCHAR(50),
+    propietario_sumelec VARCHAR(100),
+    empresa_sumelec VARCHAR(100),
+    tarifa_sumelec VARCHAR(30),
+    num_suministro_sumelec VARCHAR(50),
+    local_se_sumelec VARCHAR(100),
+    potencia_contratada_sumelec NUMERIC(8,2),
+    -- Espacio Adicional
+    indicativo_renta_ea VARCHAR(30),
+    tipo_moneda_ea VARCHAR(10),
+    monto_ea NUMERIC(12,2),
+    fecha_inicio_ea DATE,
+    fecha_fin_ea DATE,
+    tipo_plazo_ea VARCHAR(50),
+    fecha_modificacion TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_sitio_torre_cod ON site.sitio_torre (codigo_unico);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_sitio_prop_cod ON site.sitio_propietario_contrato (codigo_unico);
+```
 
 ---
 
-## 7. Eventos Asíncronos y FastData (Kafka / CloudEvents)
+## 6. Lógica de Servicio y Ensamblado de Ficha (Spring Boot 3.3.x)
 
-- **Tópico Kafka:** `telefónica.sites.telemetria.consultas.v1`
-- **Esquema:** CloudEvents v1.0
-- **Estructura del Evento:**
+```java
+@Service
+@RequiredArgsConstructor
+public class SitioDetalleQueryService {
 
-```json
-{
-  "specversion": "1.0",
-  "type": "pe.com.telefonica.sites.site.consulted",
-  "source": "ms-sitios-inventory",
-  "id": "c7a80b19-89b2-4d22-95f0-61f67f22e8d4",
-  "time": "2026-09-17T12:35:00Z",
-  "datacontenttype": "application/json",
-  "data": {
-    "codigoUnico": "AR00863",
-    "usuarioId": "US_JPEREZ",
-    "empresaId": 104,
-    "ipOrigen": "10.240.15.88",
-    "tipoAcceso": "DETALLE_COMPLETO"
-  }
+    private final SitioRepository sitioRepository;
+    private final SitioTorreRepository torreRepository;
+    private final SitioPropietarioRepository propietarioRepository;
+    private final SitioDetalleMapper mapper;
+
+    @Transactional(readOnly = true)
+    public SitioDetalleCompletoDTO obtenerDetalleCompleto(String codigoUnico, boolean tienePermisoDocumentos) {
+        SitioEntity sitio = sitioRepository.findByCodigoUnico(codigoUnico)
+            .orElseThrow(() -> new RecursoNoEncontradoException("MSG-ERR-SIT-002", "Sitio no encontrado: " + codigoUnico));
+
+        SitioTorreEntity torre = torreRepository.findByCodigoUnico(codigoUnico).orElse(null);
+        SitioPropietarioEntity propietario = propietarioRepository.findByCodigoUnico(codigoUnico).orElse(null);
+
+        SitioDetalleCompletoDTO dto = mapper.toDto(sitio, torre, propietario);
+        dto.getActividades().setTienePermisoDocumentos(tienePermisoDocumentos);
+        dto.getActividades().setMensajeActividades("Sin datos registrados.");
+
+        return dto;
+    }
 }
 ```
 
 ---
 
-## 8. Estrategia de Caching y Resiliencia
+## 7. Consideraciones de Rendimiento y CoE Lineamientos
 
-- **Caché en Redis:** Llave `sites:detail:{codigoUnico}` con TTL de 15 minutos. Invalidation automática ante eventos de modificación (`site.updated`).
-- **Resiliencia con Resilience4j:** Circuit Breaker configurado sobre las llamadas a Aurora Read Replica con fallback a caché degradada en caso de degradación de red.
-
----
-
-## 9. Seguridad, Auditoría y Observabilidad (CoE)
-
-- **Gobernanza API (CoE):** Endpoints bajo `/api/v1/sitios/`, autenticación OAuth2 con tokens JWT emitidos por el IdP central.
-- **DevSecOps y Seguridad:** Análisis estático SAST con SonarQube, escaneo de dependencias con Trivy, prevención de inyección SQL mediante Spring Data JPA parametrizado.
-- **Observabilidad:**
-  - Métricas Micrometer: `sites.detail.requests.total`, `sites.detail.latency`.
-  - Trazas distribuidas con OpenTelemetry y AWS X-Ray correlacionadas por `X-Correlation-Id`.
-
----
-
-## 10. Estrategia de Pruebas Automatizadas
-
-- **Pruebas Unitarias (JUnit 5 + Mockito):** Cobertura de lógica de negocio, validaciones de código único y control de acceso por empresa ($\ge 85\%$ line coverage).
-- **Pruebas de Integración (Testcontainers + PostgreSQL/Redis):** Validación de consultas agregadas, índices y manejo de transacciones.
-- **Pruebas de Contrato (Pact / Spring Cloud Contract):** Verificación de esquemas OpenAPI entre frontend y backend.
-- **Pruebas E2E (Cypress / Playwright):** Validación de navegación entre pestañas y mensaje de código no encontrado.
-
----
-
-## 11. Quality Gates y Criterios de Aceptación Técnica (DoD)
-
-- [x] Contrato OpenAPI 3.0 documentado con esquemas JSON y códigos de estado HTTP estándar.
-- [x] Esquema DDL PostgreSQL con tipos de datos estándar, constraints de integridad referencial e índices de cobertura.
-- [x] Diagrama de secuencia E2E modelado en Mermaid nativo cumpliendo directivas poka-yoke.
-- [x] Segregación empresarial implementada a nivel de servicio y repositorio (`RN-SIT-005`).
-- [x] Registro de auditoría asíncrono implementado (`RN-SIT-025`).
+1. **CoE API & Rendimiento:** Consolidación de las 4 pestañas en un único DTO de consulta agregada, reduciendo los viajes de red (roundtrips) desde el frontend Angular de 4 llamadas a 1 sola invocación HTTP GET con tiempo de respuesta $< 80\text{ ms}$.
+2. **CoE Seguridad:** Verificación de scope `sites-inventory:documentos:leer` en el backend para omitir la carga o retorno de URLs firmadas S3 si el usuario carece del permiso documental (`RN-SIT-011`).
+3. **CoE Base de Datos:** Relaciones 1:1 con carga perezosa (`FetchType.LAZY`) e índices únicos sobre `codigo_unico` para lecturas de acceso directo (Index Scan).

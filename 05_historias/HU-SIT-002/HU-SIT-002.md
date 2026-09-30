@@ -1,103 +1,255 @@
 ---
 id: HU-SIT-002
 title: Consultar Detalle de Sitio (Información Básica, Torre, Infraestructura y Actividades)
-epic: Sites Inventory
+epic: Gestión y Consulta Individual de Códigos Únicos
 domain: sites_inventory
-bounded_context: sites_inventory
+bounded_context: gestion_codigos_unicos
 shared_dependencies:
   - usuarios
 prerequisites:
   - HU-SIT-001
 applicable_business_rules:
+  - RN-GLO-002
   - RN-SIT-005
   - RN-SIT-009
-  - RN-SIT-024
-  - RN-SIT-025
-  - RN-SIT-026
-status: DoR_Ready
+  - RN-SIT-010
+  - RN-SIT-011
+status: Ready_for_Development
 priority: Medium
 technical_stack:
   frontend: Angular 17+
-  backend: Spring Boot 3.x
-  database: PostgreSQL
-  event_broker: Apache Kafka
-  object_storage: AWS S3
+  backend: Spring Boot 3.3.x (Java 21)
+  database: PostgreSQL Aurora Serverless v2
+  event_broker: Apache Kafka (AWS MSK)
 ---
 
 # HU-SIT-002 -- Consultar Detalle de Sitio (Información Básica, Torre, Infraestructura y Actividades)
 
 ## 1. Historia de Usuario (Perspectiva Product Owner)
-* **Como:** Gestor de Implementación / Gestor de Operaciones autenticado
-* **Quiero:** Acceder a la información detallada de un sitio específico a partir de la grilla de Códigos Únicos mediante la opción "Ver Detalle", navegando de forma reactiva entre sus pestañas de Información Básica, Torre, Propietario / Infraestructura y Actividades
-* **Para:** Consultar, auditar y validar los atributos técnicos maestros, datos del soporte estructural e historial de intervenciones y documentos del sitio en modo solo lectura, garantizando la integridad de los datos sin riesgo de alteración accidental antes de emitir órdenes de trabajo o aprobaciones de mantenimiento
+* **Como:** Gestor de Operaciones / Gestor de Implementación / Usuario del sistema (`ROLE_DESPLIEGUE_MOVIL_GESTOR`, `ROLE_PLANESTRATEGICA_CONTROLADOR` o rol con capacidad `Visualizar Codigo Unico` -- `RN-SIT-009`)
+* **Quiero:** Acceder a la información detallada de un sitio específico a partir de la grilla de Códigos Únicos mediante la opción "Ver Detalle", navegando de forma reactiva entre sus cuatro pestañas: Información Básica, Torre, Propietario / Infraestructura y Actividades
+* **Para:** Auditar, verificar y consultar los atributos maestros de localización, características estructurales del soporte, condiciones contractuales y suministros energéticos en modo de solo lectura estricto, garantizando la integridad de los datos antes de emitir órdenes de trabajo o aprobaciones de mantenimiento
 
 ## 2. Reglas de Negocio (RN)
-* `RN-SIT-005` [Seguridad / Control de Acceso]: Permisos de Acceso, Segregación y Confidencialidad por Empresa. El usuario debe contar con rol activo y permisos de lectura sobre el inventario (`Sites Inventory`). Los contratistas externos y colaboradores solo pueden consultar sitios donde su empresa figure como propietaria de infraestructura o contrata asignada.
-* `RN-SIT-009` [Bloqueante / Integridad]: Validación de Existencia de Código Único en Consulta. Si el parámetro de ruta en la URL no existe en el inventario o se encuentra dado de baja definitiva sin registro histórico disponible, el sistema bloquea la carga, emite el mensaje `MSG-SIT-ERR-004` y ofrece el retorno al listado general.
-* `RN-SIT-024` [Comportamiento UI / Estado Reactivo]: Navegación Reactiva y Persistencia de Contexto por Pestañas. La alternancia entre las pestañas de la ficha técnica (Información Básica, Torre, Propietario, Actividades) se realiza sin recargar la página completa (SPA), manteniendo en memoria el contexto del sitio consultado.
-* `RN-SIT-025` [Auditoría / Trazabilidad]: Auditoría de Acceso y Consulta de Ficha Técnica. Todo acceso y visualización de la ficha técnica de un sitio se registra en la bitácora de auditoría interna (usuario, timestamp UTC, IP origen, código consultado y pestañas visualizadas) para fines de gobernanza corporativa.
-* `RN-SIT-026` [Seguridad / Control Documental]: Autorización de Sección Documental en Pestaña Actividades. En la pestaña 'Actividades', la subsección 'Registro de actividades' opera como visor de solo lectura mostrando el estado `MSG-SIT-INF-003` ("Sin datos registrados.") al no contar con eventos asociados. La subsección 'Documentos' valida la capacidad RBAC `Ver Documentos`; si el usuario no la posee, el sistema bloquea el área y despliega `MSG-SIT-WRN-001` ("Usted no tiene permisos para ver esta sección").
+* `RN-GLO-002` [Autenticación y Sesión Activa]: Toda consulta a la ficha técnica requiere token JWT válido y perfil operativo activo.
+* `RN-SIT-005` [Segregación de Visibilidad por Empresa]: Los usuarios pertenecientes a Empresas Colaboradoras (EECC / Contratistas) solo pueden consultar el detalle de sitios donde su empresa figure como propietaria de infraestructura o contratista asignada. Si un usuario intenta consultar directamente un sitio no autorizado mediante manipulación de URL (`/uniquecodes/{codigo_no_autorizado}`), el backend deniega el acceso con código HTTP 403 (`MSG-SIT-ERR-009`).
+* `RN-SIT-009` [Modo Consulta y Solo Lectura Estricto]: La ficha técnica en esta historia opera estrictamente en modalidad de solo lectura. Ningún campo, selector o indicador admite modificación ni guardado desde esta pantalla.
+* `RN-SIT-010` [Integridad y Disponibilidad de Pestañas Técnicas]: Todo código único válido cargado en la ficha técnica expone la información sincronizada en sus 4 pestañas (`Información Básica`, `Torre`, `Propietario` y `Actividades`). Si el sitio carece de datos en una sección secundaria (ej: sin subarrendamiento o sin servidumbre), se presentan guiones o etiquetas indicativas `"No Aplica"` o `"-"` sin producir excepciones nulas.
+* `RN-SIT-011` [Protección de Sección Documental en Pestaña Actividades]: En la pestaña 'Actividades', el sub-bloque 'Registro de actividades' opera como visor de historial (mostrando `"Sin datos registrados."` -- `MSG-SIT-INF-003` en ausencia de registros), mientras que el sub-bloque 'Documentos' evalúa el permiso específico `Ver Documentos`. Si el usuario carece de dicho permiso, el contenedor se bloquea y renderiza el aviso de restricción: *"Usted no tiene permisos para ver esta sección"*.
 
-## 3. Especificación Técnica (Perspectiva Desarrollador - SDD)
-* **Seguridad / Permisos:** Requiere rol `ROLE_SITE_INVENTORY_VIEWER`, `ROLE_SITE_INVENTORY_ADMIN` o `ROLE_CONTRATISTA` con scope `sites_inventory:sites:read`. Extracción automática del `companyId` del token JWT para aplicar la restricción de segregación empresarial (`RN-SIT-005`). Para la sección documental en la pestaña de actividades, se evalúa el scope complementario `sites_inventory:documents:read` (`RN-SIT-026`).
-* **Endpoints API (OpenAPI Contract):**
-  * `GET /api/v1/sitios/{codigoUnico}` -> Retorna `200 OK` con el agregado técnico del sitio (datos maestros, ubicación, soporte estructural y titularidad), `404 Not Found` (`MSG-SIT-ERR-004`) si el sitio no existe, o `403 Forbidden` (`MSG-ERR-001`) si el contratista intenta consultar un sitio fuera de su jurisdicción.
-  * `GET /api/v1/sitios/{codigoUnico}/actividades` -> Retorna `200 OK` con el resumen de actividades del sitio (lista vacía con señal informativa `MSG-SIT-INF-003` en el estado As-Is) y la metadata de disponibilidad documental sujeta a permisos.
-* **Modelo Relacional (DDL SQL):**
-  * Tablas involucradas: `sitios` (cabecera maestra), `torres_sitio` (especificaciones estructurales), `infraestructuras_sitio` (titularidad y servicios) y `auditorias_consulta_sitio` (trazabilidad de accesos).
-  * Índices: `idx_sitios_codigo_unico` (Unique).
-* **Eventos Asíncronos / Observabilidad:**
-  * Operación síncrona de lectura protegida. Registro asíncrono de eventos de auditoría mediante log estructurado y publicación opcional a tópico Kafka `sites-audit-events`. Trazabilidad distribuida mediante cabecera HTTP `X-Correlation-Id`.
+## 3. Criterios de Aceptación (Gherkin BDD)
 
-## 4. Criterios de Aceptación BDD (Perspectiva QA)
+### Escenario 1: Acceso a la Ficha Técnica y navegación por pestañas
+* **Dado que** un usuario con permiso `Visualizar Codigo Unico` hace clic en la opción "Ver Detalle" del menú `⋮` del sitio `TU00112`
+* **Cuando** la aplicación carga la ruta `/uniquecodes/TU00112`
+* **Entonces** se activa por defecto la pestaña "Información Básica" mostrando los badges semánticos `ACTIVO` y `OPERATIVO`, datos toponímicos (`OCONA_REEM`), coordenadas decimales y el enlace a Google Maps
+* **Y** al alternar hacia la pestaña "Torre", se visualizan los datos estructurales (Ubicación: `OUTDOOR`, Tipo: `Autosoportada`, Altura: `30.00 m`) en modo solo lectura
+* **Y** al alternar a "Propietario", se exponen los 6 sub-bloques de contratos, cánones de renta y suministro eléctrico sin controles de edición activos (`RN-SIT-009`, `RN-SIT-010`).
 
-```gherkin
-@HU-SIT-002 @smoke @happy_path
-Scenario: Consulta exitosa de ficha técnica de sitio desde grilla de Códigos Únicos
-  Given el usuario con rol "ROLE_SITE_INVENTORY_VIEWER" se encuentra en la grilla de Códigos Únicos
-  When despliega el menú de acciones de la fila correspondiente al sitio "AR00863"
-  And selecciona la opción "Ver Detalle"
-  Then el sistema navega a la ruta "/uniquecodes/AR00863"
-  And muestra la pestaña "Información Básica" activa con los datos maestros del sitio en modo solo lectura
-  And los campos Código Único "AR00863", Nombre Estación "OCONA_REEM", Estado Global "ACTIVO" y Operatividad "OPERATIVO" están visibles
+### Escenario 2: Restricción de acceso documental en pestaña Actividades
+* **Dado que** un usuario consulta la pestaña "Actividades" de un sitio pero su perfil carece del permiso `Ver Documentos`
+* **Cuando** visualiza los contenedores de dicha pestaña
+* **Entonces** el contenedor 'Registro de actividades' despliega el texto informativo `MSG-SIT-INF-003`: *"Sin datos registrados."*
+* **Y** el contenedor 'Documentos' oculta el repositorio y renderiza el aviso restrictivo: *"Usted no tiene permisos para ver esta sección"* (`RN-SIT-011`).
 
-@HU-SIT-002 @tabs @navigation
-Scenario: Navegación reactiva entre pestañas de la ficha técnica sin recarga de página
-  Given el usuario se encuentra visualizando la ficha técnica del sitio "AR00863"
-  When hace clic en la pestaña "Torre"
-  Then el sistema despliega el tipo de torre "Autosoportada", altura "30.00 m" y titularidad "Propiedad Integratel" sin recargar la página
-  When hace clic en la pestaña "Propietario"
-  Then visualiza al Propietario del Servicio "TDP" y Propietario de Infraestructura "INTEGRATEL"
-  When hace clic en la pestaña "Actividades"
-  Then visualiza el contenedor "Registro de actividades" con el mensaje informativo "Sin datos registrados."
-  And la sección "Documentos" evalúa los permisos del usuario sin recargar la página completa
+### Escenario 3: Intento de consulta de sitio ajeno por usuario de empresa colaboradora
+* **Dado que** un usuario de la contrata "COBRA PERU" intenta acceder por URL directa a `/uniquecodes/TU00999`, cuyo propietario es otra entidad externa
+* **Cuando** el microservicio backend intercepta la solicitud GET
+* **Entonces** se aplica la validación de pertenencia empresarial (`RN-SIT-005`)
+* **Y** rechaza la petición con código HTTP `403 Forbidden` y el mensaje oficial `MSG-SIT-ERR-009`: *"No cuenta con los permisos requeridos para ejecutar esta acción."*.
 
-@HU-SIT-002 @security @documentos
-Scenario: Restricción de acceso al contenedor Documentos por falta de permisos RBAC
-  Given el usuario autenticado no cuenta con el permiso "Ver Documentos"
-  When ingresa a la pestaña "Actividades" de la ficha técnica
-  Then la sección "Registro de actividades" muestra el mensaje "Sin datos registrados."
-  And la sección "Documentos" muestra el mensaje "Usted no tiene permisos para ver esta sección"
+## 4. Especificación Técnica
 
-@HU-SIT-002 @negative @not_found
-Scenario: Intento de consulta de un Código Único inexistente
-  Given el usuario autenticado ingresa directamente a la ruta "/uniquecodes/SITIO_INEXISTENTE"
-  When el sistema valida la existencia del código en la base de datos
-  Then el backend retorna el código de respuesta HTTP 404 Not Found
-  And la interfaz despliega el mensaje de error "El sitio con Código Único SITIO_INEXISTENTE no existe o no se encuentra disponible en el inventario."
-  And presenta un enlace para volver a la grilla general de Códigos Únicos
+### 4.1 Roles y Scopes Requeridos
+* **Roles Autorizados:** `ROLE_DESPLIEGUE_MOVIL_GESTOR`, `ROLE_PLANESTRATEGICA_CONTROLADOR`, `ROLE_ADMIN`, `ROLE_EECC`
+* **OAuth2 Scopes:** `sites-inventory:sitios:detalle:leer`, `sites-inventory:documentos:leer` (opcional para tab Documentos)
 
-@HU-SIT-002 @security @segregation
-Scenario: Restricción de acceso a sitio de empresa no autorizada para usuario contratista
-  Given un usuario autenticado con rol "ROLE_CONTRATISTA" de la empresa "CONTRATA_NORTE"
-  When intenta acceder a la ficha técnica del sitio "AR00863" cuya infraestructura pertenece a "INTEGRATEL"
-  Then el backend responde con código HTTP 403 Forbidden
-  And la interfaz bloquea el acceso mostrando mensaje de error de permisos no concedidos
+### 4.2 Contrato de Integración REST OpenAPI 3.0
+
+#### Endpoint: Consulta Completa de Ficha Técnica de Sitio
+* **Ruta:** `GET /api/v1/sites-inventory/sitios/{codigoUnico}/detalle`
+* **Headers:** `Authorization: Bearer <JWT>`
+* **Response 200 OK (`SitioDetalleCompletoDTO.java`):**
+```json
+{
+  "codigoUnico": "TU00112",
+  "informacionBasica": {
+    "estadoGlobal": "ACTIVO",
+    "operatividadGlobal": "OPERATIVO",
+    "traficoMovil": true,
+    "reubicacion": false,
+    "codigoUnicoAnterior": null,
+    "nombreEstacion": "OCONA_REEM",
+    "tipoEstacion": "EBC",
+    "fechaBaja": null,
+    "tipoServicio": "Móvil",
+    "propietarioServicio": "TDP",
+    "codigoMtc": "MTC-00112",
+    "medioTx": "Microondas",
+    "vendorEquipo": "HUAWEI",
+    "estadoReqAlta": "Finalizado Implementacion",
+    "ultimaFechaTrafico": "2021-04-20",
+    "primeraFechaPes": "2021-04-15",
+    "subtipoEbc": "Estación Base Celular",
+    "fechaTrunco": null,
+    "direccion": "CALLE PRINCIPAL S/N - PREDIO EL CARMEN",
+    "latitud": -16.425120,
+    "longitud": -73.104580,
+    "departamento": "AREQUIPA",
+    "provincia": "CAMANA",
+    "distrito": "OCONA",
+    "centroPoblado": "OCONA",
+    "codigoUbigeo": "040201",
+    "tipoZona": "URBANA",
+    "msnm": 15,
+    "alrededorPenitenciario": false,
+    "googleMapsUrl": "https://maps.google.com/?q=-16.425120,-73.104580"
+  },
+  "torre": {
+    "ubicacionTorre": "OUTDOOR",
+    "clasificacionTorre": "ROOFTOP",
+    "tipoTorre": "Autosoportada",
+    "alturaTorre": 30.00,
+    "alturaEdificio": 0.00,
+    "tipoMimetizado": "No Aplica",
+    "mimetizado": "No"
+  },
+  "propietario": {
+    "terminosContractuales": {
+      "instalacionViaPublica": false,
+      "instalacionEquiposPorTorrero": true,
+      "tipoGerencia": "B2B"
+    },
+    "infraestructura": {
+      "indicativoRenta": "Con renta",
+      "razonSocial": "TELEFONICA DEL PERU S.A.A.",
+      "tipoAdquisicion": "Torrero",
+      "tipoPlazo": "Plazo forzoso",
+      "plazoContrato": "10 años",
+      "limiteDias": 30,
+      "fechaInicio": "2020-01-01",
+      "fechaFin": "2029-12-31"
+    },
+    "piso": {
+      "indicativoRenta": "Con renta",
+      "razonSocial": "TORRES UNIDAS DEL PERU S.R.L.",
+      "tipoAdquisicion": "Tercero",
+      "tipoPlazo": "Plazo forzoso",
+      "plazoContrato": "5 años",
+      "limiteDias": 30,
+      "fechaInicio": "2020-02-15",
+      "fechaFin": "2025-02-14"
+    },
+    "servidumbrePaso": {
+      "tipoAdquisicion": "Tercero",
+      "tipoPlazo": "Plazo no forzoso",
+      "fechaInicio": "2020-03-01",
+      "fechaFin": null
+    },
+    "suministroElectrico": {
+      "tipoAdquisicion": "Propio",
+      "razonSocial": "TELEFONICA DEL PERU S.A.A.",
+      "empresaDistribuidora": "SOCIEDAD ELÉCTRICA DEL SUR OESTE S.A.",
+      "numSuministro": "SUM-8834912",
+      "tarifa": "BT5B",
+      "localSubestacion": "SUB-ESTACIÓN OCOÑA",
+      "potenciaContratada": "15.00 kW"
+    },
+    "espacioAdicional": {
+      "indicativoRenta": "Con renta",
+      "tipoMoneda": "PEN",
+      "monto": 1500.00,
+      "fechaInicio": "2020-06-01",
+      "fechaFin": "2025-05-31",
+      "tipoPlazo": "Plazo forzoso"
+    }
+  },
+  "actividades": {
+    "totalActividades": 0,
+    "mensajeActividades": "Sin datos registrados.",
+    "tienePermisoDocumentos": false
+  }
+}
 ```
 
-## 5. Trazabilidad y Dependencias
-* **Macroproceso / Flujo:** Sites Inventory / Gestión de Inventario de Sitios Físicos (`02_contexto/flujos/sites_inventory/`).
-* **Prerrequisito Funcional:** `HU-SIT-001` (Consulta y Listado de Códigos Únicos en Grilla).
-* **Dependencias Cross-Domain:** `usuarios` (Autenticación JWT, validación de roles y claim `companyId`).
-* **Estado:** Listo para Desarrollo (DoR cumplido).
+### 4.3 Esquema Relacional de Base de Datos (DDL PostgreSQL Aurora)
+```sql
+-- Tablas asociadas a la Ficha Técnica de Sitio
+CREATE TABLE IF NOT EXISTS site.sitio_torre (
+    id_torre BIGSERIAL PRIMARY KEY,
+    codigo_unico VARCHAR(20) NOT NULL REFERENCES site.sitio(codigo_unico) ON DELETE CASCADE,
+    ubicacion_torre VARCHAR(50),
+    clasificacion_torre VARCHAR(50),
+    tipo_torre VARCHAR(50),
+    altura_torre NUMERIC(6,2),
+    altura_edificio NUMERIC(6,2),
+    tipo_mimetizado VARCHAR(50),
+    mimetizado VARCHAR(10),
+    fecha_modificacion TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
 
+CREATE TABLE IF NOT EXISTS site.sitio_propietario_contrato (
+    id_contrato BIGSERIAL PRIMARY KEY,
+    codigo_unico VARCHAR(20) NOT NULL REFERENCES site.sitio(codigo_unico) ON DELETE CASCADE,
+    instalacion_via_publica BOOLEAN DEFAULT FALSE,
+    instalacion_equipos_torrero BOOLEAN DEFAULT FALSE,
+    tipo_gerencia VARCHAR(50),
+    -- Infraestructura
+    indicativo_renta_infra VARCHAR(30),
+    tipo_adquisicion_infra VARCHAR(50),
+    propietario_infra_prop VARCHAR(100),
+    tipo_plazo_infra VARCHAR(50),
+    plazo_contrato_infra INT,
+    tipo_moneda_infra VARCHAR(10),
+    monto_infra NUMERIC(12,2),
+    fecha_inicio_infra DATE,
+    fecha_fin_infra DATE,
+    limite_dias_infra INT,
+    -- Piso
+    tipo_instalacion VARCHAR(50),
+    indicativo_renta_piso VARCHAR(30),
+    tipo_adquisicion_piso VARCHAR(50),
+    propietario_piso_prop VARCHAR(100),
+    tipo_plazo_piso VARCHAR(50),
+    plazo_contrato_piso INT,
+    tipo_moneda_piso VARCHAR(10),
+    monto_piso NUMERIC(12,2),
+    fecha_inicio_piso DATE,
+    fecha_fin_piso DATE,
+    limite_dias_piso INT,
+    -- Servidumbre de paso
+    tipo_adquisicion_servpaso VARCHAR(50),
+    propietario_servpaso VARCHAR(100),
+    -- Suministro Eléctrico
+    tipo_adquisicion_sumelec VARCHAR(50),
+    propietario_sumelec VARCHAR(100),
+    empresa_sumelec VARCHAR(100),
+    tarifa_sumelec VARCHAR(30),
+    num_suministro_sumelec VARCHAR(50),
+    local_se_sumelec VARCHAR(100),
+    potencia_contratada_sumelec NUMERIC(8,2),
+    -- Espacio Adicional
+    indicativo_renta_ea VARCHAR(30),
+    tipo_moneda_ea VARCHAR(10),
+    monto_ea NUMERIC(12,2),
+    fecha_inicio_ea DATE,
+    fecha_fin_ea DATE,
+    tipo_plazo_ea VARCHAR(50),
+    fecha_modificacion TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_sitio_torre_cod ON site.sitio_torre (codigo_unico);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_sitio_prop_cod ON site.sitio_propietario_contrato (codigo_unico);
+```
+
+## 5. Evidencias Visuales y Trazabilidad
+
+### 5.1 Capturas de Interfaz As-Is
+* **Tab 1: Información Básica:** [`assets/consulta_detalle_sitio_tab1_informacion_basica.png`](assets/consulta_detalle_sitio_tab1_informacion_basica.png)
+* **Tab 2: Torre:** [`assets/consulta_detalle_sitio_tab2_torre.png`](assets/consulta_detalle_sitio_tab2_torre.png)
+* **Tab 3: Propietario (Infraestructura / Piso / Suministros):** [`assets/consulta_detalle_sitio_tab3_propietario.png`](assets/consulta_detalle_sitio_tab3_propietario.png)
+* **Tab 4: Actividades y Control Documental:** [`assets/consulta_detalle_sitio_tab4_actividades.png`](assets/consulta_detalle_sitio_tab4_actividades.png)
+
+### 5.2 Trazabilidad de Requerimiento
+* **Módulo:** Sites Inventory / Códigos Únicos / Detalle (`/uniquecodes/{codigo_unico}`)
+* **Historias Relacionadas:** [HU-SIT-001](file:///c:/Users/AGuerrero/OneDrive%20-%20GlobalR%20Peru%20SAC/Escritorio/Framework%20Hub%20Lean/migracion-aws-specs/05_historias/HU-SIT-001/HU-SIT-001.md), [HU-SIT-004](file:///c:/Users/AGuerrero/OneDrive%20-%20GlobalR%20Peru%20SAC/Escritorio/Framework%20Hub%20Lean/migracion-aws-specs/05_historias/HU-SIT-004/HU-SIT-004.md)
