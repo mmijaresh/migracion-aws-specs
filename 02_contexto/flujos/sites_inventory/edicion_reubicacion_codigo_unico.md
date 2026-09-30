@@ -17,15 +17,15 @@ participants:
 > **Dominio de Negocio:** `sites_inventory` (`site`)  
 > **Sistema Orquestador:** `Sites Inventory` / `Plan de Obras` (`ms-sites-inventory`)  
 > **Historia de Usuario Asociada:** `HU-SIT-011`  
-> **Reglas de Negocio Oficiales:** [`RN-SIT-072` a `RN-SIT-077`](../../01_glosario/reglas_negocio/sites_inventory.md)  
-> **Catálogo de Mensajes:** [`MSG-SIT-SUC-005`, `MSG-SIT-ERR-064..067`, `MSG-SIT-CNF-004`, `MSG-SIT-INF-007`](../../01_glosario/dominios/sites_inventory.md)
+> **Reglas de Negocio Oficiales:** [`RN-SIT-072` a `RN-SIT-077`, `RN-SIT-084`](../../01_glosario/reglas_negocio/sites_inventory.md)  
+> **Catálogo de Mensajes:** [`MSG-SIT-SUC-001`, `MSG-SIT-SUC-005`, `MSG-SIT-ERR-064..067`, `MSG-SIT-CNF-004`, `MSG-SIT-CNF-006`, `MSG-SIT-INF-007`](../../01_glosario/dominios/sites_inventory.md)
 
 ---
 
 ## 1. Objetivo y Alcance
 
 ### 1.1 Objetivo
-Formalizar la secuencia operativa y el comportamiento del sistema durante la edición individual de un código único receptor para marcarlo como reubicación y asociarle el código único del sitio anterior que está siendo reemplazado, garantizando la trazabilidad cruzada, la transición automática e inmediata del código anterior a condición inactiva e inoperativa, y la integridad transaccional del inventario sin duplicidades operativas.
+Formalizar la secuencia operativa y el comportamiento del sistema durante la edición individual de un código único receptor para marcarlo como reubicación y asociarle el código único del sitio anterior que está siendo reemplazado, así como el flujo de desasociación explícita (apagado del switch `Reubicación`), garantizando la trazabilidad cruzada, la transición automática e inmediata del código anterior a condición inactiva e inoperativa, la preservación de dicho estado ante desvinculaciones y la integridad transaccional del inventario sin duplicidades operativas.
 
 ### 1.2 Alcance
 Aplica al **Gestor de Despliegue Móvil** (`DESPLIEGUE_MOVIL_GESTOR`) y al **Reubicador** con los permisos explícitos `Editar Codigo Unico` y `Editar Codigo Unico Anterior` (`RN-SIT-077`), sobre la grilla general de Códigos Únicos (`/uniquecodes`) y el modal de edición de atributos (`HU-SIT-004` / `HU-SIT-011`).
@@ -39,10 +39,13 @@ Aplica al **Gestor de Despliegue Móvil** (`DESPLIEGUE_MOVIL_GESTOR`) y al **Reu
 | **Activación de switch "Reubicación" (ON)** | **A / R** | **A / R** | I | I |
 | **Búsqueda predictiva de código anterior** | **A / R** | **A / R** | C | I |
 | **Validación de anti-autorreferencia y anti-colisión** | I | **A / R** | **A / R** | C |
-| **Confirmación de diálogo modal de cascada** | **A / R** | **A / R** | I | I |
+| **Confirmación de diálogo modal de cascada (MSG-SIT-CNF-004)** | **A / R** | **A / R** | I | I |
 | **Persistencia transaccional ACID de reubicación** | I | I | **A / R** | **A / R** |
 | **Inactivación e inoperatividad automática del anterior**| I | I | **A / R** | **A / R** |
 | **Despliegue de etiqueta de trazabilidad en anterior** | I | **A / R** | C | I |
+| **Desactivación de switch "Reubicación" (OFF)** | **A / R** | **A / R** | I | I |
+| **Confirmación modal de desvinculación (MSG-SIT-CNF-006)** | **A / R** | **A / R** | I | I |
+| **Persistencia de desvinculación y preservación inactiva** | I | I | **A / R** | **A / R** |
 
 ---
 
@@ -55,14 +58,21 @@ flowchart TD
         step_grid["📋 Ubicar Código Único Receptor en Grilla (/uniquecodes)"]
         step_menu["📋 Menú (...) -> Seleccionar 'Editar código único'"]
         step_modal["📋 Modal 'EDITAR CÓDIGO ÚNICO [CÓDIGO]' (Pestaña Resumen)"]
+        decision_mode{"¿Acción sobre Switch 'Reubicación'?"}
+        
         step_toggle_reub["🔘 Activar Switch 'Reubicación' (ON)"]
         step_show_selector["👁️ Despliegue Dinámico de Selector 'Código unico (Anterior)'"]
         step_search_ant["🔍 Escribir en Autocomplete y Seleccionar Código Anterior"]
         step_click_save["🖱️ Clic en Botón Primario 'GUARDAR'"]
         step_show_confirm["⚠️ Diálogo de Confirmación (MSG-SIT-CNF-004)"]
         step_accept_confirm["🖱️ Aceptar Confirmación"]
+
+        step_toggle_off["🔘 Desactivar Switch 'Reubicación' (OFF)"]
+        step_modal_desv["⚠️ Modal Alerta y Confirmación (MSG-SIT-CNF-006)"]
+        step_confirm_desv["🖱️ Aceptar Desvinculación y Clic en 'GUARDAR'"]
+        
         step_refresh_views["🔄 Actualizar Grilla Principal y Fichas Técnicas"]
-        end_node(["🔴 Fin: Reubicación Consolidada"])
+        end_node(["🔴 Fin: Transacción Consolidada"])
     end
 
     subgraph SG_VALIDATION ["2. Validaciones Frontend y Backend"]
@@ -84,6 +94,11 @@ flowchart TD
         srv_audit["⚙️ Registrar Auditoría Transaccional Inmutable"]
         srv_commit["⚙️ Commit Transaccional y Emisión MSG-SIT-SUC-005"]
         srv_rollback["❌ Rollback Transaccional (MSG-SIT-ERR-067)"]
+
+        srv_tx_desv["⚙️ Iniciar Transacción ACID Desvinculación"]
+        srv_clear_rec["⚙️ Actualizar Receptor: codigo_unico_anterior = NULL"]
+        srv_clear_ant["⚙️ Actualizar Anterior: codigo_unico_reubicado = NULL (Preserva INACTIVO/INOPERATIVO)"]
+        srv_commit_desv["⚙️ Commit y Emisión MSG-SIT-SUC-001"]
     end
 
     start_node --> step_grid
@@ -92,7 +107,10 @@ flowchart TD
     val_rbac -- "No" --> val_not_allowed
     val_rbac -- "Sí" --> step_modal
 
-    step_modal --> step_toggle_reub
+    step_modal --> decision_mode
+    decision_mode -- "Asociar Reubicación (ON)" --> step_toggle_reub
+    decision_mode -- "Desasociar (OFF)" --> step_toggle_off
+
     step_toggle_reub --> step_show_selector
     step_show_selector --> step_search_ant
 
@@ -117,6 +135,15 @@ flowchart TD
     srv_cascade_ant -. "Fallo" .-> srv_rollback
 
     srv_commit --> step_refresh_views
+
+    step_toggle_off --> step_modal_desv
+    step_modal_desv -- "Confirmar" --> step_confirm_desv
+    step_confirm_desv --> srv_tx_desv
+    srv_tx_desv --> srv_clear_rec
+    srv_clear_rec --> srv_clear_ant
+    srv_clear_ant --> srv_commit_desv
+    srv_commit_desv --> step_refresh_views
+
     step_refresh_views --> end_node
 ```
 
@@ -160,3 +187,19 @@ flowchart TD
 2. **Visualización Posterior en Pantalla (`RN-SIT-076`):**
    - En la grilla principal `/uniquecodes`, el registro `UC00253` se actualiza mostrando inmediatamente semáforo rojo (`Inactivo`) y switch apagado (`Inoperativo`).
    - Al consultar o editar la ficha técnica del código anterior `UC00253`, en la sección ESTACIÓN GENERAL se muestra el microtexto informativo fijo: `"Codigo único reubicado en: UC00254"` (`MSG-SIT-INF-007`) situado sobre el switch `Reubicación` (que permanece en `OFF` y deshabilitado).
+
+### Fase 5: Desasociación de Reubicación (OFF) y Preservación de Estado Inactivo/Inoperativo (`RN-SIT-084`)
+1. **Detección de Reubicación Preexistente:** Si un gestor autorizado con permisos RBAC (`RN-SIT-077`) abre el modal de edición de un código receptor que ya tiene asignada una reubicación previa (`UC00254` con anterior `UC00253`).
+2. **Apagado del Switch:** El usuario conmuta el switch interactivo "Reubicación" a estado inactivo (`OFF`).
+3. **Intervención Preventiva (Modal de Confirmación y Alerta):** El frontend intercepta inmediatamente la acción y despliega el diálogo modal interactivo `MSG-SIT-CNF-006`:
+   > *"El código único {codigo_anterior} ya no se encuentra reubicado en el código único {codigo_receptor}."*
+4. **Decisión del Usuario:**
+   - **Cancelar:** El switch retorna automáticamente a su estado `ON`, preservando la selección del código anterior.
+   - **Confirmar:** El switch queda en `OFF`, se oculta y limpia el selector de código anterior.
+5. **Persistencia Transaccional al Guardar:** Al pulsar el botón primario "GUARDAR", el backend ejecuta de forma atómica:
+   - **En Sitio Receptor (`UC00254`):** Actualiza `codigo_unico_anterior = NULL`.
+   - **En Sitio Anterior (`UC00253`):** Actualiza `codigo_unico_reubicado = NULL` y remueve la etiqueta informativa de trazabilidad (`MSG-SIT-INF-007`). El switch "Reubicación" en dicho sitio vuelve a quedar habilitado en estado `OFF`.
+   - **Preservación Inmutable de Estados (No Reactivación Automática):** El código anterior `UC00253` **permanece en `Estado Global = INACTIVO` y `Operatividad Global = INOPERATIVO`**. El sistema bajo ninguna circunstancia lo restaura automáticamente a condición activa ni operativa.
+   - **Reactivación Manual:** Si la operación técnica requiere que `UC00253` vuelva a operar o cursar tráfico, un gestor debe acceder de forma manual al formulario de edición individual de dicho código (`HU-SIT-004`) y encender explícitamente sus switches respectivos.
+   - Emite notificación de éxito Toast `MSG-SIT-SUC-001` (*"El código unico se ha actualizado correctamente."*).
+

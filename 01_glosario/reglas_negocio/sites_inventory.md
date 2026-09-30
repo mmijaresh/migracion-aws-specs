@@ -609,5 +609,15 @@
   4. **Confirmación y Persistencia:** Si el usuario presiona "Confirmar", el switch queda en estado `OFF`, se ocultan los selectores dependientes y, al hacer clic en "GUARDAR", el backend ejecuta la desvinculación atómica del código respecto a la agrupación. Si el código desvinculado actuaba como nodo rector ("Principal"), el sistema remueve la jefatura del grupo requiriendo una posterior reasignación rectora si aún subsisten dos o más miembros.
 * **Tipo:** Intervención preventiva de interfaz (Poka-Yoke), integridad relacional y confirmación modal / Frontend y Backend.
 
+### `RN-SIT-084`: Desvinculación Explícita de Reubicación y Preservación de Estado Inactivo/Inoperativo en Sitio Anterior
+* **Descripción:** Controla el proceso operativo cuando en un código único receptor que previamente contaba con una reubicación registrada (`codigo_unico_anterior` no nulo) se desactiva el switch interactivo "Reubicación" (`OFF`):
+  1. **Alerta y Confirmación Obligatoria:** Si el usuario apaga el switch interactivo "Reubicación" (`OFF`) en un código receptor que ya tenía una reubicación guardada, el sistema debe interceptar la acción desplegando un diálogo modal de confirmación y alerta preventiva (`MSG-SIT-CNF-006`): *"El código único {codigo_anterior} ya no se encuentra reubicado en el código único {codigo_receptor}."*.
+  2. **Cancelación de la Desvinculación:** Si el usuario pulsa "Cancelar" o cierra el modal, el switch "Reubicación" retorna automáticamente a su estado activo (`ON`) y se mantiene intacto el código anterior seleccionado.
+  3. **Confirmación y Persistencia Transaccional:** Si el usuario confirma y presiona "GUARDAR", el backend remueve la referencia del sitio anterior en el código receptor (`codigo_unico_anterior = NULL`). En el código único anterior, se elimina el enlace cruzado (`codigo_unico_reubicado = NULL`), se retira el microtexto informativo de trazabilidad (`MSG-SIT-INF-007`) y su switch "Reubicación" vuelve a quedar habilitado.
+  4. **Preservación Inmutable de Estados (No Reactivación Automática):** El código único anterior sustituido **permanece inalterado en su condición de `Estado Global = INACTIVO` y `Operatividad Global = INOPERATIVO`**. El sistema bajo ninguna circunstancia debe retornar de forma automática dicho sitio a condición activa u operativa.
+  5. **Reactivación Manual Obligatoria:** Si la operación o el negocio requiere que el código anterior vuelva a operar o cursar servicio técnico, un gestor autorizado debe ingresar de manera manual y explícita al formulario de edición individual de dicho código (`HU-SIT-004`) y encender manualmente los switches de `Estado Global` (`Activo`) y `Operatividad Global` (`Operativo`), garantizando auditoría técnica independiente.
+* **Tipo:** Integridad de datos, transición de estado, confirmación preventiva e intervención de interfaz (Poka-Yoke) / Frontend y Backend.
+
+
 
 
