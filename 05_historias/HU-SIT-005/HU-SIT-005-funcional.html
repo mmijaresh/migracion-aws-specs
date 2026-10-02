@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-005 (Funcional): Motor de Importación y Actualización Masiva de Atributos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f5f3ff', 100: '#ede9fe', 600: '#7c3aed', 700: '#6d28d9', 900: '#4c1d95' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .gherkin-kw { color: #7c3aed; font-weight: 700; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 540px;
+      height: 600px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-brand-100 text-brand-700">Especificación Funcional</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <span class="text-xs font-bold text-slate-600">Sites Inventory</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-005: Motor de Importación y Actualización Masiva en 3 Pasos</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-005-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">
+          ⚡ Ver Especificación Técnica
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          🖨️ Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Table of Contents Sidebar -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">1. Declaración de la HU</a>
+            <a href="#sec-2" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">2. Descripción de Negocio</a>
+            <a href="#sec-3" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">3. Matriz de Reglas y Mensajes</a>
+            <a href="#sec-4" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">4. Flujo Operativo E2E</a>
+            <a href="#sec-5" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">5. Prototipos Visuales (To-Be)</a>
+            <a href="#sec-6" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">6. Escenarios Operativos</a>
+            <a href="#sec-7" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">7. Criterios BDD Gherkin</a>
+            <a href="#sec-8" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">8. Evidencias As-Is</a>
+            <a href="#sec-9" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">9. Dependencias</a>
+            <a href="#sec-10" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">10. DoR & DoD</a>
+          </nav>
+
+          <div class="pt-4 border-t border-slate-100">
+            <span class="inline-flex items-center px-2 py-1 bg-green-50 text-green-700 text-xs font-semibold rounded-md border border-green-200">
+              ● DoR Listo para Sprint
+            </span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="lg:col-span-9 space-y-10">
+
+        <!-- 1. Declaración de la Historia -->
+        <section id="sec-1" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+            <div>
+              <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Sección 1</span>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Declaración de la Historia de Usuario</h2>
+            </div>
+            <span class="text-xs font-mono bg-slate-100 px-3 py-1 rounded-full text-slate-600 font-semibold">HU-SIT-005</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-brand-50/60 p-5 rounded-xl border border-brand-100">
+            <div class="space-y-1">
+              <span class="text-xs font-bold uppercase text-brand-700">Como</span>
+              <p class="text-sm font-semibold text-slate-900 leading-snug">Gestor de Despliegue Móvil o Administrador de Soporte con permiso de actualización masiva</p>
+            </div>
+            <div class="space-y-1">
+              <span class="text-xs font-bold uppercase text-brand-700">Quiero</span>
+              <p class="text-sm font-semibold text-slate-900 leading-snug">Cargar un archivo .xlsx o .csv con múltiples Códigos Únicos, validar mediante un asistente guiado de 3 pasos y ejecutar la actualización parcial en lote</p>
+            </div>
+            <div class="space-y-1">
+              <span class="text-xs font-bold uppercase text-brand-700">Para</span>
+              <p class="text-sm font-semibold text-slate-900 leading-snug">Actualizar masivamente el inventario en minutos, evitar edición registro a registro, mitigar el error humano y asegurar consistencia con los catálogos</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Descripción de Negocio -->
+        <section id="sec-2" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Sección 2</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Descripción del Requerimiento Funcional</h2>
+          </div>
+
+          <div class="space-y-4 text-sm text-slate-700 leading-relaxed">
+            <p>
+              En la gestión corporativa de infraestructura celular y fija, las campañas de regularización técnica (adecuación de tipos de torre, reemplazos de antenas, cambios de arrendador de predios, sincronización masiva de tráfico o auditorías de inspección) requieren actualizar decenas o cientos de sitios simultáneamente. 
+            </p>
+            <p>
+              La actualización unitaria formulario por formulario representa una carga operativa insostenible con alto riesgo de inconsistencias tipográficas. El motor de importación masiva resuelve esta necesidad mediante un asistente guiado en tres pasos secuenciales que permite descargar catálogos y plantillas oficiales, pre-validar fila por fila contra el inventario antes de aplicar cualquier persistencia y aislar los errores para no detener los registros conformes.
+            </p>
+
+            <h3 class="text-base font-bold text-slate-900 pt-3">Asistente Guiado en 3 Pasos (Wizard)</h3>
+            
+            <!-- Step cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+              <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+                <div class="flex items-center space-x-2">
+                  <span class="w-6 h-6 rounded-full bg-brand-600 text-white flex items-center justify-center text-xs font-bold">1</span>
+                  <span class="font-bold text-slate-900 text-sm">Importar archivo</span>
+                </div>
+                <ul class="text-xs text-slate-600 space-y-1 list-disc list-inside">
+                  <li>Selector "¿Qué vas a actualizar?" (24 entidades).</li>
+                  <li>Descarga de Catálogos oficiales en Excel.</li>
+                  <li>Descarga de Plantilla Base con cabeceras fijas.</li>
+                  <li>Carga de archivo (.xlsx / .csv, hasta 1,000 KB).</li>
+                  <li>Botón "CONTINUAR" avanza al Paso 2.</li>
+                </ul>
+              </div>
+
+              <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+                <div class="flex items-center space-x-2">
+                  <span class="w-6 h-6 rounded-full bg-brand-600 text-white flex items-center justify-center text-xs font-bold">2</span>
+                  <span class="font-bold text-slate-900 text-sm">Verificar y validar</span>
+                </div>
+                <ul class="text-xs text-slate-600 space-y-1 list-disc list-inside">
+                  <li>Toast "Archivo procesado" (MSG-SIT-INF-005).</li>
+                  <li>Mapeo dinámico con botón 'x' para omitir.</li>
+                  <li>Validación fila a fila (RN-SIT-032 a 034).</li>
+                  <li>Badge rojo: "Cantidad de errores: [N]".</li>
+                  <li>Grilla con estados OK / ERROR y observaciones.</li>
+                  <li>Botón "EXPORTAR" a Excel.</li>
+                </ul>
+              </div>
+
+              <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+                <div class="flex items-center space-x-2">
+                  <span class="w-6 h-6 rounded-full bg-brand-600 text-white flex items-center justify-center text-xs font-bold">3</span>
+                  <span class="font-bold text-slate-900 text-sm">Confirmar e importar</span>
+                </div>
+                <ul class="text-xs text-slate-600 space-y-1 list-disc list-inside">
+                  <li>Modal de confirmación MSG-SIT-CNF-002.</li>
+                  <li>Procesamiento parcial seguro (RN-SIT-035).</li>
+                  <li>Persistencia exclusiva de filas OK.</li>
+                  <li>Omisión tolerante de filas con ERROR.</li>
+                  <li>Auditoría atómica "IMPORTACIÓN MASIVA".</li>
+                  <li>Toast final de éxito MSG-SIT-SUC-003.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Matriz de Reglas y Mensajes -->
+        <section id="sec-3" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Sección 3</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Matriz de Reglas de Negocio y Mensajes Oficiales</h2>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="min-w-full divide-y divide-slate-200 text-xs">
+              <thead class="bg-slate-50 font-bold text-slate-700">
+                <tr>
+                  <th class="px-4 py-3 text-left">Código Regla</th>
+                  <th class="px-4 py-3 text-left">Nombre Canónico</th>
+                  <th class="px-4 py-3 text-left">Tipo</th>
+                  <th class="px-4 py-3 text-left">Comportamiento Funcional Esperado</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-slate-600">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">RN-SIT-032</td>
+                  <td class="px-4 py-3 font-semibold text-slate-900">Existencia y Validación de Sitio</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">Validación</span></td>
+                  <td class="px-4 py-3">El Código Único debe existir en inventario activo. Inexistentes o de B&S son marcados ERROR con MSG-SIT-ERR-014.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">RN-SIT-033</td>
+                  <td class="px-4 py-3 font-semibold text-slate-900">Validación Estricta contra Catálogos</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">Validación</span></td>
+                  <td class="px-4 py-3">Textos deben coincidir exactamente con catálogos descargables. Errores tipográficos (ej. INDOR) marcan ERROR con MSG-SIT-ERR-015.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">RN-SIT-034</td>
+                  <td class="px-4 py-3 font-semibold text-slate-900">Obligatoriedad de Campos Clave</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">Validación</span></td>
+                  <td class="px-4 py-3">Codigo Unico es mandatorio. En plantillas con inspección, Tipo y Fecha de inspección son obligatorios (MSG-SIT-ERR-016).</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">RN-SIT-035</td>
+                  <td class="px-4 py-3 font-semibold text-slate-900">Procesamiento Parcial Seguro</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Tolerancia a Fallos</span></td>
+                  <td class="px-4 py-3">Filas con error no bloquean el lote. Solo se persisten los registros con estado previo OK. Registros erróneos se omiten sin abortar.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">RN-SIT-036</td>
+                  <td class="px-4 py-3 font-semibold text-slate-900">Auditoría Integral Obligatoria</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-purple-50 text-purple-700 border border-purple-200">Auditoría</span></td>
+                  <td class="px-4 py-3">Todo cambio registra en bitácora inmutable el usuario, timestamp y canal "IMPORTACIÓN MASIVA". Falla aborta guardado con MSG-SIT-ERR-013.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">RN-SIT-005</td>
+                  <td class="px-4 py-3 font-semibold text-slate-900">Control de Acceso y Segregación</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">Seguridad RBAC</span></td>
+                  <td class="px-4 py-3">Requiere permisos de actualización masiva por entidad en "¿Qué vas a actualizar?".</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">RN-SIT-025</td>
+                  <td class="px-4 py-3 font-semibold text-slate-900">Reactividad Torre Indoor/Outdoor</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-300">Formulario</span></td>
+                  <td class="px-4 py-3">Si ubicación de torre es INDOOR, clasificación y tipo estructural no aplican y se limpian.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">RN-SIT-026</td>
+                  <td class="px-4 py-3 font-semibold text-slate-900">Formato Decimal de Alturas</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-300">Formato</span></td>
+                  <td class="px-4 py-3">Altura de torre y edificio exigen formato numérico decimal con punto (.).</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">RN-GLO-002</td>
+                  <td class="px-4 py-3 font-semibold text-slate-900">Seguridad en Capa de Sesión</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">Seguridad</span></td>
+                  <td class="px-4 py-3">Petición respaldada por token JWT Bearer vigente con claims autorizados.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="text-sm font-bold text-slate-900 pt-2">Catálogo de Mensajes Oficiales</h3>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="min-w-full divide-y divide-slate-200 text-xs">
+              <thead class="bg-slate-50 font-bold text-slate-700">
+                <tr>
+                  <th class="px-4 py-3 text-left">Código</th>
+                  <th class="px-4 py-3 text-left">Tipo</th>
+                  <th class="px-4 py-3 text-left">Mensaje Oficial</th>
+                  <th class="px-4 py-3 text-left">Disparador Funcional</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-slate-600">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-emerald-600">MSG-SIT-SUC-003</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200">Éxito</span></td>
+                  <td class="px-4 py-3 font-mono text-slate-800">Importación masiva completada exitosamente. Se actualizaron {total_actualizados} registros.</td>
+                  <td class="px-4 py-3">Confirmación final tras persistir los registros válidos en Paso 3.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-blue-600">MSG-SIT-CNF-002</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-semibold border border-blue-200">Confirmación</span></td>
+                  <td class="px-4 py-3 font-mono text-slate-800">¿Está seguro de iniciar la importación masiva para los {total_validos} registros válidos? Esta acción actualizará los atributos en el inventario.</td>
+                  <td class="px-4 py-3">Diálogo modal previo a la ejecución y persistencia de registros en Paso 3.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-red-600">MSG-SIT-ERR-014</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-red-50 text-red-700 font-semibold border border-red-200">Error</span></td>
+                  <td class="px-4 py-3 font-mono text-slate-800">No se pudo procesar ya que no existe o pertenece a BYS.</td>
+                  <td class="px-4 py-3">Falla cuando el Código Único no existe en inventario o es candidato de B&S.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-red-600">MSG-SIT-ERR-015</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-red-50 text-red-700 font-semibold border border-red-200">Error</span></td>
+                  <td class="px-4 py-3 font-mono text-slate-800">{nombre_columna} - El valor no coincide con nuestro catalogo, por favor verifique: {valor_invalido}.</td>
+                  <td class="px-4 py-3">Discrepancia o error tipográfico contra catálogo oficial descargable.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-red-600">MSG-SIT-ERR-016</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-red-50 text-red-700 font-semibold border border-red-200">Error</span></td>
+                  <td class="px-4 py-3 font-mono text-slate-800">{nombre_columna} - Este campo es obligatorio.</td>
+                  <td class="px-4 py-3">Celda vacía en columna obligatoria para la entidad seleccionada.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-red-600">MSG-SIT-ERR-017</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-red-50 text-red-700 font-semibold border border-red-200">Error</span></td>
+                  <td class="px-4 py-3 font-mono text-slate-800">Formato de archivo no admitido. Seleccione un archivo Excel (.xlsx) o CSV (.csv).</td>
+                  <td class="px-4 py-3">Archivo cargado con extensión no compatible en Paso 1.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-red-600">MSG-SIT-ERR-018</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-red-50 text-red-700 font-semibold border border-red-200">Error</span></td>
+                  <td class="px-4 py-3 font-mono text-slate-800">El archivo cargado no contiene registros válidos para procesar o se encuentra vacío.</td>
+                  <td class="px-4 py-3">Archivo sin filas de datos o con cabeceras ilegibles en Paso 1.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-red-600">MSG-SIT-ERR-013</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-red-50 text-red-700 font-semibold border border-red-200">Error</span></td>
+                  <td class="px-4 py-3 font-mono text-slate-800">No se pudo registrar la auditoría de los cambios. La operación de guardado ha sido cancelada para proteger la integridad del inventario.</td>
+                  <td class="px-4 py-3">Falla transaccional en la bitácora de auditoría inmutable.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-indigo-600">MSG-SIT-INF-005</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold border border-indigo-200">Informativo</span></td>
+                  <td class="px-4 py-3 font-mono text-slate-800">Archivo procesado.</td>
+                  <td class="px-4 py-3">Notificación Toast al ingresar exitosamente al Paso 2 del asistente.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-indigo-600">MSG-SIT-INF-006</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold border border-indigo-200">Informativo</span></td>
+                  <td class="px-4 py-3 font-mono text-slate-800">Tabla de resultados: Cantidad de errores: {total_errores}.</td>
+                  <td class="px-4 py-3">Badge numérico superior destacado en rojo con el resumen de fallas detectadas.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 4. Flujo Operativo E2E -->
+        <section id="sec-4" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Sección 4</span>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Flujo Operativo End-to-End</h2>
+            </div>
+            <span class="text-xs text-slate-500 font-medium">Pan & Zoom Interactivo</span>
+          </div>
+
+          <!-- Diagram Canvas Container -->
+          <div class="diagram-viewport" id="viewport-funcional">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn()" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut()" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoom()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="diagram-content">
+              <div class="mermaid">
+flowchart TD
+    Inicio(["🟢 Inicio: Usuario en Módulo Importador Masivo"]) --> Paso1["Paso 1: Selecciona '¿Qué vas a actualizar?' y carga archivo Excel/CSV"]
+    Paso1 --> AccionOpcional{"¿Requiere plantilla o catálogos?"}
+    
+    AccionOpcional -- "Sí" --> Descargas["Descarga Plantilla Base o Catálogos oficiales en Excel"]
+    Descargas --> CargaArchivo["Selecciona archivo estructurado (.xlsx/.csv)"]
+    AccionOpcional -- "No" --> CargaArchivo
+    
+    CargaArchivo --> ClicContinuar["Usuario pulsa botón 'CONTINUAR'"]
+    ClicContinuar --> ValidaFormatoArchivo{"¿Archivo tiene extensión<br>.xlsx o .csv válida?"}
+    
+    ValidaFormatoArchivo -- "No" --> ErrorFormato["Emite MSG-SIT-ERR-017: Formato no admitido"]
+    ErrorFormato --> Paso1
+    
+    ValidaFormatoArchivo -- "Sí" --> Paso2["Paso 2: Sistema emite toast 'Archivo procesado' y mapea columnas"]
+    Paso2 --> AjusteColumnas["Usuario mapea o desmarca columnas opcionales con 'x'"]
+    AjusteColumnas --> ClicValidar["Usuario pulsa botón 'VERIFICAR Y VALIDAR'"]
+    
+    ClicValidar --> ValidacionFilas["Backend valida fila por fila contra BD y catálogos maestros"]
+    ValidacionFilas --> EvaluaResultados["Genera grilla con estados OK y ERROR con observaciones"]
+    
+    EvaluaResultados --> DespliegaBadge["Muestra badge rojo: Cantidad de errores [N]"]
+    DespliegaBadge --> OpcionExportar{"¿Usuario desea exportar errores?"}
+    
+    OpcionExportar -- "Sí" --> DescargaReporte["Descarga grilla en Excel con detalle de observaciones"]
+    DescargaReporte --> Paso3
+    OpcionExportar -- "No" --> Paso3
+    
+    Paso3["Paso 3: Asistente habilita 'Confirmar e iniciar importación'"] --> ClicConfirmar["Usuario pulsa 'CONFIRMAR Y COMENZAR IMPORTACIÓN'"]
+    ClicConfirmar --> ModalConfirmacion["Despliega Modal MSG-SIT-CNF-002 con total de registros válidos"]
+    
+    ModalConfirmacion --> UsuarioConfirma{"¿Usuario confirma acción?"}
+    UsuarioConfirma -- "No" --> CancelaModal["Cierra modal y permanece en Paso 3"]
+    CancelaModal --> Paso3
+    
+    UsuarioConfirma -- "Sí" --> ProcesaLote["Backend ejecuta persistencia parcial en lote: solo registros OK"]
+    ProcesaLote --> InsertaAuditoria["Inserta bitácora atómica para cada sitio con origen 'IMPORTACIÓN MASIVA'"]
+    
+    InsertaAuditoria --> ActualizaEstadoGrilla["Grilla marca filas válidas con badge verde 'ACTUALIZADO CORRECTAMENTE'"]
+    ActualizaEstadoGrilla --> EmiteToastExito["Emite MSG-SIT-SUC-003: Importación completada exitosamente"]
+    EmiteToastExito --> FinExito(["🟢 Fin: Inventario Actualizado y Auditado"])
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Prototipos Visuales (To-Be) -->
+        <section id="sec-5" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Sección 5</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Prototipos y Estados Visuales (To-Be)</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
+            <div class="p-5 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
+              <div class="flex items-center space-x-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-brand-100 text-brand-700 font-bold text-xs">Paso 1</span>
+                <h4 class="font-bold text-slate-900">Importar archivo</h4>
+              </div>
+              <p class="text-xs text-slate-600">
+                Encabezado con wizard horizontal de 3 tabs. Selector desplegable de 24 entidades, botones superiores "DESCARGAR CATALOGOS" y "DESCARGAR PLANTILLA BASE". File-uploader con botón "Seleccionar archivo" y botón primario "CONTINUAR".
+              </p>
+            </div>
+
+            <div class="p-5 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
+              <div class="flex items-center space-x-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-brand-100 text-brand-700 font-bold text-xs">Paso 2</span>
+                <h4 class="font-bold text-slate-900">Verificar y validar</h4>
+              </div>
+              <p class="text-xs text-slate-600">
+                Toast de bienvenida "Archivo procesado". Barra de selectores para mapear o deseleccionar columnas con 'x'. Botón primario "VERIFICAR Y VALIDAR", botón secundario "EXPORTAR". Badge rojo "Cantidad de errores: [N]" y grilla paginada con estados OK/ERROR.
+              </p>
+            </div>
+
+            <div class="p-5 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
+              <div class="flex items-center space-x-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-brand-100 text-brand-700 font-bold text-xs">Paso 3</span>
+                <h4 class="font-bold text-slate-900">Confirmar e importar</h4>
+              </div>
+              <p class="text-xs text-slate-600">
+                Botón "CONFIRMAR Y COMENZAR IMPORTACIÓN" abre modal MSG-SIT-CNF-002 con total de sitios válidos. Al confirmar, aplica procesamiento parcial seguro (solo OK) y actualiza la tabla con badges verdes "ACTUALIZADO CORRECTAMENTE" más Toast MSG-SIT-SUC-003.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Escenarios Operativos -->
+        <section id="sec-6" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Sección 6</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Posibles Escenarios Operativos</h2>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="min-w-full divide-y divide-slate-200 text-xs">
+              <thead class="bg-slate-50 font-bold text-slate-700">
+                <tr>
+                  <th class="px-4 py-3 text-left">ID Escenario</th>
+                  <th class="px-4 py-3 text-left">Casuística en Archivo</th>
+                  <th class="px-4 py-3 text-left">Comportamiento en Paso 2</th>
+                  <th class="px-4 py-3 text-left">Comportamiento en Paso 3</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-slate-600">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">ESC-01</td>
+                  <td class="px-4 py-3 font-medium text-slate-900">50 registros: 48 válidos y 2 con error tipográfico</td>
+                  <td class="px-4 py-3">48 filas con badge verde OK, 2 filas con badge rojo ERROR y mensaje de discrepancia.</td>
+                  <td class="px-4 py-3 font-semibold text-emerald-700">Se actualizan atómicamente los 48 sitios válidos. Las 2 filas erróneas se omiten. Emite éxito para 48.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">ESC-02</td>
+                  <td class="px-4 py-3 font-medium text-slate-900">Código Único en archivo pertenece a BYS (no regularizado)</td>
+                  <td class="px-4 py-3">Fila marcada con ERROR y observación "No se pudo procesar ya que no existe o pertenece a BYS".</td>
+                  <td class="px-4 py-3 text-slate-700">Fila omitida. No se altera el inventario para ese código.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">ESC-03</td>
+                  <td class="px-4 py-3 font-medium text-slate-900">Celda obligatoria vacía en columna mandatoria (Tipo inspección)</td>
+                  <td class="px-4 py-3">Fila marcada con ERROR y observación "{columna} - Este campo es obligatorio".</td>
+                  <td class="px-4 py-3 text-slate-700">Fila omitida del guardado final.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">ESC-04</td>
+                  <td class="px-4 py-3 font-medium text-slate-900">Usuario desmarca una columna opcional en Paso 2 (con botón 'x')</td>
+                  <td class="px-4 py-3">La columna omitida se exime de validación y de actualización en todos los registros.</td>
+                  <td class="px-4 py-3 text-slate-700">Se actualizan únicamente las columnas conservadas.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">ESC-05</td>
+                  <td class="px-4 py-3 font-medium text-slate-900">Archivo supera el límite o formato inválido (.pdf)</td>
+                  <td class="px-4 py-3 text-red-600 font-semibold">En Paso 1 se bloquea el avance emitiendo alerta de formato no admitido.</td>
+                  <td class="px-4 py-3 text-slate-400">No avanza a los pasos subsiguientes.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 7. Criterios de Aceptación (Gherkin BDD) -->
+        <section id="sec-7" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Sección 7</span>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Criterios de Aceptación (Gherkin BDD para QA)</h2>
+            </div>
+            <span class="text-xs font-mono bg-purple-50 text-purple-700 px-3 py-1 rounded-full font-semibold">5 Escenarios BDD</span>
+          </div>
+
+          <div class="bg-slate-900 text-slate-100 p-5 rounded-xl text-xs overflow-x-auto shadow-inner">
+            <pre class="leading-relaxed"><code><span class="text-amber-400 font-bold">Feature:</span> Motor de Importación y Actualización Masiva de Atributos de Códigos Únicos
+
+  <span class="gherkin-kw">Background:</span>
+    <span class="text-emerald-400">Given</span> un usuario autenticado con permiso de actualización masiva "sites-import-masivo"
+    <span class="text-emerald-400">And</span> se ubica en el submódulo "/uniquecodes/import-masive" con el asistente en el Paso 1
+
+  <span class="text-purple-400 font-bold">@HU-SIT-005 @smoke @happy_path</span>
+  <span class="gherkin-kw">Scenario:</span> Flujo integral exitoso de actualización masiva de Leyenda de Torre en 3 pasos
+    <span class="text-emerald-400">Given</span> el usuario selecciona en "¿Qué vas a actualizar?" la entidad "Leyenda de torre"
+    <span class="text-blue-400">When</span> carga el archivo válido "actualizacion_torres_lote1.xlsx" de 50 registros
+    <span class="text-blue-400">And</span> pulsa el botón "CONTINUAR"
+    <span class="text-purple-400">Then</span> el sistema avanza al Paso 2 desplegando el toast "Archivo procesado." (MSG-SIT-INF-005)
+    <span class="text-purple-400">And</span> muestra los selectores de mapeo de columnas reconocidas
+    <span class="text-blue-400">When</span> pulsa el botón "VERIFICAR Y VALIDAR"
+    <span class="text-purple-400">Then</span> el sistema valida fila por fila contra el inventario y catálogos oficiales
+    <span class="text-purple-400">And</span> despliega la tabla de resultados con 48 registros en estado "OK" y 2 en estado "ERROR"
+    <span class="text-purple-400">And</span> muestra el badge destacado "Tabla de resultados: Cantidad de errores: 2" (MSG-SIT-INF-006)
+    <span class="text-blue-400">When</span> el usuario avanza al Paso 3 y pulsa "CONFIRMAR Y COMENZAR IMPORTACIÓN"
+    <span class="text-purple-400">Then</span> se abre el modal de confirmación con el mensaje MSG-SIT-CNF-002
+    <span class="text-blue-400">When</span> el usuario confirma la operación en el modal
+    <span class="text-purple-400">Then</span> el sistema actualiza de forma segura los 48 registros válidos
+    <span class="text-purple-400">And</span> omite las 2 filas con error sin interrumpir el procesamiento
+    <span class="text-purple-400">And</span> inserta en la bitácora de auditoría de cada sitio el registro con origen "IMPORTACIÓN MASIVA"
+    <span class="text-purple-400">And</span> despliega la notificación Toast MSG-SIT-SUC-003: "Importación masiva completada exitosamente. Se actualizaron 48 registros."
+    <span class="text-purple-400">And</span> la grilla final muestra los 48 registros con badge verde "ACTUALIZADO CORRECTAMENTE"
+
+  <span class="text-purple-400 font-bold">@HU-SIT-005 @validation @negative</span>
+  <span class="gherkin-kw">Scenario:</span> Detección y señalamiento de error tipográfico contra catálogo maestro
+    <span class="text-emerald-400">Given</span> el usuario se encuentra en el Paso 2 de validación
+    <span class="text-blue-400">When</span> el archivo contiene para el sitio "LI07395" en "Ubicación de torre" el valor "INDOR"
+    <span class="text-purple-400">Then</span> la fila correspondiente al código "LI07395" se marca con estado "ERROR"
+    <span class="text-purple-400">And</span> la columna Observación detalla "Ubicación de torre - El valor no coincide con nuestro catalogo, por favor verifique: INDOR" (MSG-SIT-ERR-015)
+    <span class="text-purple-400">And</span> el contador del badge superior de errores se incrementa
+
+  <span class="text-purple-400 font-bold">@HU-SIT-005 @validation @negative</span>
+  <span class="gherkin-kw">Scenario:</span> Rechazo de código único perteneciente a Búsqueda y Saneamiento
+    <span class="text-emerald-400">Given</span> el archivo cargado contiene el código "BYS_CANDIDATO_04" que no ha culminado el proceso de alta
+    <span class="text-blue-400">When</span> se ejecuta la validación en el Paso 2
+    <span class="text-purple-400">Then</span> la fila es marcada con estado "ERROR"
+    <span class="text-purple-400">And</span> muestra en la columna Observación "No se pudo procesar ya que no existe o pertenece a BYS." (MSG-SIT-ERR-014)
+
+  <span class="text-purple-400 font-bold">@HU-SIT-005 @export @audit</span>
+  <span class="gherkin-kw">Scenario:</span> Exportación de informe de validación con errores en Excel
+    <span class="text-emerald-400">Given</span> la grilla de validación en el Paso 2 presenta registros con estado "ERROR"
+    <span class="text-blue-400">When</span> el usuario pulsa el botón secundario "EXPORTAR"
+    <span class="text-purple-400">Then</span> el sistema genera y descarga un archivo Excel conteniendo todas las filas procesadas con sus estados OK/ERROR y sus observaciones detalladas
+
+  <span class="text-purple-400 font-bold">@HU-SIT-005 @security @negative</span>
+  <span class="gherkin-kw">Scenario:</span> Restricción de acceso a entidad no autorizada en importador
+    <span class="text-emerald-400">Given</span> un usuario que no cuenta con el permiso para actualizar "Leyenda de torre"
+    <span class="text-blue-400">When</span> accede al selector "¿Qué vas a actualizar?"
+    <span class="text-purple-400">Then</span> la opción "Leyenda de torre" no se muestra en la lista desplegable</code></pre>
+          </div>
+        </section>
+
+        <!-- 8. Evidencias Visuales y Referencias As-Is -->
+        <section id="sec-8" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Sección 8</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Evidencias Visuales y Referencias As-Is</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Asset 1 -->
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Referencia Visual 01</span>
+              <h4 class="font-bold text-sm text-slate-900">Paso 1: Selector y Uploader de Archivo</h4>
+              <div class="rounded-lg overflow-hidden border border-slate-300 shadow-sm bg-white">
+                <img src="assets/pantalla_inicial_actualizacion_masiva_datos_codigo_unico.png" alt="Paso 1 Selector y Uploader" class="w-full object-cover">
+              </div>
+              <p class="text-xs text-slate-500">Muestra el selector "¿Qué vas a actualizar?", los botones "DESCARGAR CATALOGOS", "DESCARGAR PLANTILLA BASE" y el uploader.</p>
+            </div>
+
+            <!-- Asset 2 -->
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Referencia Visual 02</span>
+              <h4 class="font-bold text-sm text-slate-900">Plantilla Oficial Excel: Leyenda de Torre</h4>
+              <div class="rounded-lg overflow-hidden border border-slate-300 shadow-sm bg-white">
+                <img src="assets/plantilla_ejemplo_actualizacion_leyenda_torre.png" alt="Plantilla Oficial Leyenda de Torre" class="w-full object-cover">
+              </div>
+              <p class="text-xs text-slate-500">Cabeceras formateadas: Codigo Unico, ubicación, clasificación, tipo, altura torre, altura edificio, mimetizado e inspección.</p>
+            </div>
+
+            <!-- Asset 3 -->
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Referencia Visual 03</span>
+              <h4 class="font-bold text-sm text-slate-900">Paso 2: Mapeo y Grilla de Validación</h4>
+              <div class="rounded-lg overflow-hidden border border-slate-300 shadow-sm bg-white">
+                <img src="assets/segunda_pantalla_paso_dos_actualizacion_masiva_datos_codigo_unico.png" alt="Paso 2 Mapeo y Validación" class="w-full object-cover">
+              </div>
+              <p class="text-xs text-slate-500">Selectores de columnas con botón 'x', botón "VERIFICAR Y VALIDAR", botón "EXPORTAR", badge de errores y grilla con estados OK/ERROR.</p>
+            </div>
+
+            <!-- Asset 4 -->
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Referencia Visual 04</span>
+              <h4 class="font-bold text-sm text-slate-900">Paso 3: Ejecución y Resultado Final</h4>
+              <div class="rounded-lg overflow-hidden border border-slate-300 shadow-sm bg-white">
+                <img src="assets/tercera_ultima_pantalla_paso_3_actualizacion_masiva_datos_codigo_unico.png" alt="Paso 3 Ejecución y Resultado Final" class="w-full object-cover">
+              </div>
+              <p class="text-xs text-slate-500">Confirmación y ejecución con persistencia parcial segura: filas OK con badge "ACTUALIZADO CORRECTAMENTE" y omisión de filas en ERROR.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. Dependencias Funcionales -->
+        <section id="sec-9" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Sección 9</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Dependencias Funcionales</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+            <div class="p-5 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+              <span class="font-bold text-slate-900 flex items-center space-x-1.5">
+                <span>⏮️</span>
+                <span>Dependencias Previas (Upstream)</span>
+              </span>
+              <ul class="text-xs text-slate-600 space-y-1 list-disc list-inside">
+                <li><strong>HU-SIT-001:</strong> Listado general donde se gestionan los Códigos Únicos.</li>
+                <li><strong>HU-SIT-003 / HU-SIT-004:</strong> Reglas de consistencia y catálogos de atributos.</li>
+                <li><strong>Dominio usuarios:</strong> Catálogo RBAC para filtrar entidades en "¿Qué vas a actualizar?".</li>
+              </ul>
+            </div>
+
+            <div class="p-5 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+              <span class="font-bold text-slate-900 flex items-center space-x-1.5">
+                <span>⏭️</span>
+                <span>Impacto Subsecuente (Downstream)</span>
+              </span>
+              <ul class="text-xs text-slate-600 space-y-1 list-disc list-inside">
+                <li><strong>HU-SIT-002 (Ficha Técnica):</strong> Refleja de inmediato los atributos actualizados.</li>
+                <li><strong>Bitácora de Log Details (HU-SIT-004):</strong> Los cambios se auditan con canal "IMPORTACIÓN MASIVA".</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10. Quality Gates (DoR / DoD) -->
+        <section id="sec-10" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Sección 10</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Quality Gates y Criterios de Listo (DoR / DoD)</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+            <div class="p-5 rounded-xl border border-emerald-200 bg-emerald-50/50 space-y-3">
+              <span class="font-bold text-emerald-800 text-xs uppercase tracking-wider">Definition of Ready (DoR) - Cumplido</span>
+              <ul class="space-y-2 text-xs">
+                <li class="flex items-center text-slate-700">✓ Reglas RN-SIT-032 a RN-SIT-036 formalizadas en glosario SSOT</li>
+                <li class="flex items-center text-slate-700">✓ Flujo de 3 pasos (Wizard) y 24 entidades acordados con PO</li>
+                <li class="flex items-center text-slate-700">✓ Catálogo de mensajes MSG-SIT validado sin textos hardcodeados</li>
+                <li class="flex items-center text-slate-700">✓ 4 evidencias visuales As-Is inspeccionadas y enlazadas</li>
+                <li class="flex items-center text-slate-700">✓ 5 Escenarios BDD Gherkin validados con QA</li>
+              </ul>
+            </div>
+
+            <div class="p-5 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
+              <span class="font-bold text-slate-700 text-xs uppercase tracking-wider">Definition of Done (DoD) - Criterios de Aceptación</span>
+              <ul class="space-y-2 text-xs">
+                <li class="flex items-center text-slate-500">○ Wizard de 3 pasos en Angular 17 con diseño reactivo</li>
+                <li class="flex items-center text-slate-500">○ Mapeo dinámico y deselección con botón 'x' operando</li>
+                <li class="flex items-center text-slate-500">○ Procesamiento tolerante a fallos verificado: persistencia solo OK</li>
+                <li class="flex items-center text-slate-500">○ Auditoría atómica con origen "IMPORTACIÓN MASIVA" persistida</li>
+                <li class="flex items-center text-slate-500">○ Descarga de plantillas y exportación de informes probada</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Interactive Pan & Zoom Script for Mermaid -->
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+
+    let scale = 1;
+    let translateX = 0;
+    let translateY = 0;
+    let isDragging = false;
+    let startX, startY;
+
+    const viewport = document.getElementById('viewport-funcional');
+    const content = document.getElementById('diagram-content');
+
+    function updateTransform() {
+      content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+    }
+
+    function zoomIn() {
+      scale = Math.min(scale * 1.2, 3);
+      updateTransform();
+    }
+
+    function zoomOut() {
+      scale = Math.max(scale / 1.2, 0.4);
+      updateTransform();
+    }
+
+    function resetZoom() {
+      scale = 1;
+      translateX = 0;
+      translateY = 0;
+      updateTransform();
+    }
+
+    viewport.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.zoom-toolbar')) return;
+      isDragging = true;
+      startX = e.clientX - translateX;
+      startY = e.clientY - translateY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      translateX = e.clientX - startX;
+      translateY = e.clientY - startY;
+      updateTransform();
+    });
+
+    window.addEventListener('mouseup', () => { isDragging = false; });
+
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const zoomFactor = 1.1;
+      if (e.deltaY < 0) {
+        scale = Math.min(scale * zoomFactor, 3);
+      } else {
+        scale = Math.max(scale / zoomFactor, 0.4);
+      }
+      updateTransform();
+    }, { passive: false });
+  </script>
+</body>
+</html>

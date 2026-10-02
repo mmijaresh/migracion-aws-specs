@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-010 (Técnica): Gestión y Vinculación de Códigos Únicos Similares</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#eff6ff', 100: '#dbeafe', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8', 900: '#1e3a8a' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      height: 600px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Especificación Técnica</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <span class="text-xs font-bold text-slate-600">ms-sites-inventory</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-010: Arquitectura de Clusters de Similares (SDD)</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-010-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-brand-300 text-xs font-medium rounded-lg text-brand-700 bg-brand-50 hover:bg-brand-100 transition shadow-sm">
+          📋 Ver Especificación Funcional
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          🖨️ Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Table of Contents Sidebar -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Técnico</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">1. Alcance General</a>
+            <a href="#sec-2" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">2. Infraestructura Cloud AWS</a>
+            <a href="#sec-3" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">3. Resiliencia y Errores</a>
+            <a href="#sec-4" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">4. Narrativa de Orquestación</a>
+            <a href="#sec-5" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">5. Endpoints y OpenAPI</a>
+            <a href="#sec-6" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">6. Event Streaming (Kafka)</a>
+            <a href="#sec-7" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">7. Modelo de Datos y ERD</a>
+            <a href="#sec-8" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">8. Diagrama de Secuencia E2E</a>
+            <a href="#sec-9" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">9. Quality Gates Técnicos</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-8">
+        
+        <!-- Header Banner -->
+        <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-2xl p-6 sm:p-8 text-white shadow-lg border border-indigo-800/40 relative overflow-hidden">
+          <div class="relative z-10 space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">HU-SIT-010 SDD</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Spring Boot 3.3.x</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-400/30">Java 21 LTS</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30">Aurora PostgreSQL 16</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Especificación Técnica: Gestión y Vinculación de Códigos Similares</h1>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-3xl">
+              Diseño de la solución para la persistencia transaccional de clusters de códigos similares, control estricto de unicidad del nodo rector, actualización en cascada de estados operativos y publicación de eventos Kafka.
+            </p>
+          </div>
+        </div>
+
+        <!-- Section 1: Alcance General -->
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Alcance General</h2>
+          </div>
+          <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+            El microservicio <code class="text-xs bg-slate-100 px-1.5 py-0.5 rounded text-indigo-900 font-semibold">ms-sites-inventory</code> provee la lógica transaccional para agrupar sitios homónimos, asegurando consistencia de inventario en base de datos PostgreSQL Aurora y notificando cambios a los sistemas consumidores vía MSK Kafka.
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <span class="block text-xs font-bold text-slate-500 uppercase">Autocompletado Predictivo</span>
+              <span class="text-sm font-semibold text-slate-800">Filtrado Anti-Colisión</span>
+              <p class="text-xs text-slate-500 mt-1">Excluye al propio código (RN-SIT-063) y a códigos ya agrupados (RN-SIT-064).</p>
+            </div>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <span class="block text-xs font-bold text-slate-500 uppercase">Atomicidad ACID</span>
+              <span class="text-sm font-semibold text-slate-800">Cascada Inactividad (RN-SIT-066)</span>
+              <p class="text-xs text-slate-500 mt-1">Pasa a Inactivo e Inoperativo a los secundarios dentro de la misma transacción.</p>
+            </div>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <span class="block text-xs font-bold text-slate-500 uppercase">Desvinculación Segura</span>
+              <span class="text-sm font-semibold text-slate-800">Poka-Yoke Modal (RN-SIT-083)</span>
+              <p class="text-xs text-slate-500 mt-1">Elimina membresías de forma limpia reajustando la rectoría si procede.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Infraestructura Cloud AWS -->
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Datos de Conexión e Infraestructura Cloud</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+                  <th class="p-3 font-semibold">Componente AWS</th>
+                  <th class="p-3 font-semibold">Endpoint / Identificador</th>
+                  <th class="p-3 font-semibold">Configuración Técnica</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-medium text-slate-900">Amazon Aurora PostgreSQL</td>
+                  <td class="p-3 font-mono text-xs">aurora-pg-sitios-prod.cluster-telecom.rds.amazonaws.com:5432</td>
+                  <td class="p-3 text-xs">HikariCP max: 30, isolation: READ_COMMITTED, constraints UNIQUE parciales</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-medium text-slate-900">Amazon ElastiCache Redis</td>
+                  <td class="p-3 font-mono text-xs">redis-sitios-similares-prod.cache.amazonaws.com:6379</td>
+                  <td class="p-3 text-xs">Caché de sugerencias de códigos disponibles (TTL 300s)</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-medium text-slate-900">Amazon MSK (Kafka)</td>
+                  <td class="p-3 font-mono text-xs">msk-sitios-prod.kafka.us-east-1.amazonaws.com:9092</td>
+                  <td class="p-3 text-xs">Tópico: telecom.sites.uniquecodes.eventos.v1, acks: all</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 3: Resiliencia y Errores -->
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Tabla de Resiliencia y Gestión de Errores</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+                  <th class="p-3 font-semibold">Código Error</th>
+                  <th class="p-3 font-semibold">Causa / Condición</th>
+                  <th class="p-3 font-semibold">Estrategia de Mitigación / Resiliencia</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono text-xs font-bold text-red-700">AUTOREF-REJECTED</td>
+                  <td class="p-3">Se intenta incluir el mismo código en edición en el multiselect</td>
+                  <td class="p-3 text-xs">Rechazo inmediato con HTTP 400 Bad Request y MSG-SIT-ERR-062.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono text-xs font-bold text-red-700">CLUSTER-COLLISION</td>
+                  <td class="p-3">Código seleccionado ya pertenece a otro cluster activo</td>
+                  <td class="p-3 text-xs">Validación existencial con índice único; aborta con HTTP 409 Conflict y MSG-SIT-ERR-061.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono text-xs font-bold text-amber-700">CASCADE-FAIL</td>
+                  <td class="p-3">Falla al actualizar estado/operatividad de los secundarios</td>
+                  <td class="p-3 text-xs">Rollback transaccional atómico completo; el cluster no se modifica.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono text-xs font-bold text-purple-700">RBAC-FORBIDDEN</td>
+                  <td class="p-3">Usuario sin scope sites:uniquecodes:edit-similar</td>
+                  <td class="p-3 text-xs">Rechazo inmediato con HTTP 403 Forbidden y MSG-SIT-ERR-009.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 4: Narrativa de Orquestación -->
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 text-sm font-bold">4</span>
+            <h2 class="text-xl font-bold text-slate-900">4. Lógica de Negocio y Orquestación Backend</h2>
+          </div>
+          <div class="space-y-3 text-sm text-slate-600 leading-relaxed">
+            <p>
+              El componente <code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded text-indigo-800">SimilarSitesManagerService</code> orquesta la gestión relacional:
+            </p>
+            <ul class="list-disc pl-5 space-y-1.5">
+              <li><strong>Búsqueda Sensitiva:</strong> Ejecuta <code class="text-xs">SELECT codigo_unico, nombre_estacion FROM sitios WHERE codigo_unico != :actual AND codigo_unico NOT IN (SELECT codigo_unico FROM sitio_similares_miembros)</code> (<code class="text-xs">RN-SIT-063</code>, <code class="text-xs">RN-SIT-064</code>).</li>
+              <li><strong>Transacción de Guardado:</strong> Abre contexto transaccional con aislamiento <code class="text-xs">READ_COMMITTED</code>, asocia las membresías en <code class="text-xs">sitio_similares_miembros</code> con el campo <code class="text-xs">es_principal</code>.</li>
+              <li><strong>Cascada de Estados:</strong> Si el nodo en edición es principal, ejecuta actualización masiva sobre los códigos secundarios (<code class="text-xs">RN-SIT-066</code>).</li>
+              <li><strong>Desvinculación Atómica:</strong> Ejecuta borrado en <code class="text-xs">sitio_similares_miembros</code> verificando si era el nodo principal para dejar el cluster vacante en rectoría (<code class="text-xs">RN-SIT-083</code>).</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Section 5: Endpoints OpenAPI -->
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Contratos de Endpoints REST (OpenAPI 3.0)</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+                  <th class="p-3 font-semibold">Método</th>
+                  <th class="p-3 font-semibold">Path Endpoint</th>
+                  <th class="p-3 font-semibold">Request Body / Params</th>
+                  <th class="p-3 font-semibold">Respuesta Exitosa</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-bold text-blue-600 font-mono text-xs">GET</td>
+                  <td class="p-3 font-mono text-xs">/api/v1/sitios/{codigoUnico}/similares/disponibles</td>
+                  <td class="p-3 text-xs">Query: q, limit</td>
+                  <td class="p-3 text-xs font-mono">200 OK: List&lt;SitioSimilarSugerenciaDto&gt;</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-bold text-emerald-600 font-mono text-xs">PUT</td>
+                  <td class="p-3 font-mono text-xs">/api/v1/sitios/{codigoUnico}/similares</td>
+                  <td class="p-3 text-xs">JSON { esPrincipal, codigosSimilares[] }</td>
+                  <td class="p-3 text-xs font-mono">200 OK: RespuestaVinculacionSimilaresDto</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-bold text-red-600 font-mono text-xs">DELETE</td>
+                  <td class="p-3 font-mono text-xs">/api/v1/sitios/{codigoUnico}/similares</td>
+                  <td class="p-3 text-xs">Ninguno</td>
+                  <td class="p-3 text-xs font-mono">200 OK: MSG-SIT-SUC-001</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 6: Kafka -->
+        <section id="sec-6" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 text-sm font-bold">6</span>
+            <h2 class="text-xl font-bold text-slate-900">6. Event Streaming Asíncrono (Apache Kafka MSK)</h2>
+          </div>
+          <div class="bg-slate-900 rounded-xl p-5 text-slate-100 font-mono text-xs leading-relaxed overflow-x-auto">
+            <span class="text-purple-400 font-bold">// Tópico: telecom.sites.uniquecodes.eventos.v1</span><br>
+            {<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">"eventId"</span>: "evt-77f6e5d4-c3b2-a109-8765-43210fedcba9",<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">"eventType"</span>: "ClusterSimilaresActualizadoEvent",<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">"version"</span>: "1.0",<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">"timestamp"</span>: "2026-10-02T15:30:00Z",<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">"idGrupo"</span>: "grp-9a8b7c6d-5432-10fe-dcba-0123456789ab",<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">"codigoPrincipal"</span>: "LI07400",<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">"miembros"</span>: [<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;{ <span class="text-emerald-400">"codigoUnico"</span>: "LI07400", <span class="text-emerald-400">"esPrincipal"</span>: true, <span class="text-emerald-400">"estadoGlobal"</span>: 1, <span class="text-emerald-400">"operatividadGlobal"</span>: 1 },<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;{ <span class="text-emerald-400">"codigoUnico"</span>: "LI07399", <span class="text-emerald-400">"esPrincipal"</span>: false, <span class="text-emerald-400">"estadoGlobal"</span>: 2, <span class="text-emerald-400">"operatividadGlobal"</span>: 2 }<br>
+            &nbsp;&nbsp;],<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">"usuarioId"</span>: "usr_calvarado"<br>
+            }
+          </div>
+        </section>
+
+        <!-- Section 7: ERD (Mermaid Pan & Zoom) -->
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 text-sm font-bold">7</span>
+              <h2 class="text-xl font-bold text-slate-900">7. Modelo de Datos Relacional y Diagrama ERD</h2>
+            </div>
+            <span class="text-xs text-brand-600 bg-brand-50 px-2 py-0.5 rounded border border-brand-200 no-print">💡 Arrastra para mover o usa la rueda del mouse para zoom</span>
+          </div>
+
+          <div class="diagram-viewport" id="viewport-erd">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomInErd()" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOutErd()" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoomErd()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="diagram-content-erd">
+              <pre class="mermaid">
+erDiagram
+    SITIOS ||--o| SITIO_SIMILARES_MIEMBROS : "pertenece a"
+    SITIO_SIMILARES_GRUPO ||--o{ SITIO_SIMILARES_MIEMBROS : "agrupa a"
+    SITIOS ||--o{ SITIOS_AUDITORIA_LOG : "genera traza"
+
+    SITIOS {
+        varchar(10) codigo_unico PK
+        varchar(150) nombre_estacion
+        integer estado_global
+        integer operatividad_global
+        date fecha_baja_sitio
+    }
+
+    SITIO_SIMILARES_GRUPO {
+        uuid id_grupo PK
+        varchar(200) descripcion
+        timestamp fecha_creacion
+        varchar(50) usuario_creacion
+    }
+
+    SITIO_SIMILARES_MIEMBROS {
+        bigserial id PK
+        uuid id_grupo FK
+        varchar(10) codigo_unico FK,UK
+        boolean es_principal
+        timestamp fecha_vinculacion
+        varchar(50) usuario_vinculacion
+    }
+
+    SITIOS_AUDITORIA_LOG {
+        bigserial id PK
+        varchar(10) codigo_unico FK
+        varchar(50) usuario_id
+        varchar(50) accion
+        text valor_anterior
+        text valor_nuevo
+        timestamp fecha_creacion
+    }
+              </pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 8: Diagrama de Secuencia E2E (Mermaid Pan & Zoom) -->
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 text-sm font-bold">8</span>
+              <h2 class="text-xl font-bold text-slate-900">8. Diagrama de Secuencia E2E</h2>
+            </div>
+            <span class="text-xs text-brand-600 bg-brand-50 px-2 py-0.5 rounded border border-brand-200 no-print">💡 Arrastra para mover o usa la rueda del mouse para zoom</span>
+          </div>
+
+          <div class="diagram-viewport" id="viewport-seq">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomInSeq()" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOutSeq()" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoomSeq()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="diagram-content-seq">
+              <pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Gestor as Gestor Despliegue Móvil
+    participant UI as Angular 17 Frontend
+    participant GW as Spring Cloud Gateway
+    participant Auth as Security Filter (JWT / RBAC)
+    participant Service as ms-sites-inventory
+    participant DB as Aurora PostgreSQL 16
+    participant Kafka as Amazon MSK
+
+    Note over Gestor,UI: 1. Búsqueda de Códigos Similares
+    Gestor->>UI: Escribe "LI07" en selector múltiple
+    UI->>GW: GET /sitios/LI07400/similares/disponibles?q=LI07
+    GW->>Auth: Valida Token y scope sites:uniquecodes:edit-similar
+    Auth-->>GW: Autorizado
+    GW->>Service: Consulta sugerencias
+    Service->>DB: SELECT sitios WHERE codigo != 'LI07400' AND NOT IN (miembros)
+    DB-->>Service: Retorna LI07399
+    Service-->>UI: 200 OK [ { codigoUnico: "LI07399", ... } ]
+    UI-->>Gestor: Muestra sugerencia y agrega chip "LI07399"
+
+    Note over Gestor,UI: 2. Confirmación Previa a Guardar
+    Gestor->>UI: Activa switch Principal (ON) y pulsa "GUARDAR"
+    UI->>UI: Dispara modal MSG-SIT-CNF-003 (Advertencia cascada)
+    Gestor->>UI: Pulsa "Aceptar"
+
+    Note over UI,DB: 3. Persistencia Transaccional y Cascada
+    UI->>GW: PUT /sitios/LI07400/similares { esPrincipal: true, codigosSimilares: ["LI07399"] }
+    GW->>Service: Ejecuta vinculación transaccional
+    Service->>DB: Inicia Transacción ACID
+    Service->>DB: Inserta/Actualiza sitio_similares_grupo y sitio_similares_miembros
+    Service->>DB: UPDATE sitios SET estado_global=2, operatividad_global=2 WHERE codigo_unico='LI07399'
+    Service->>DB: Inserta bitácora en sitios_auditoria_log (RN-GLO-002)
+    Service->>DB: Inserta evento outbox
+    Service->>DB: COMMIT Transaccional
+    Service->>Kafka: Emite ClusterSimilaresActualizadoEvent
+    Service-->>UI: 200 OK con MSG-SIT-SUC-001
+    UI-->>Gestor: Cierra modal, emite Toast de éxito y actualiza badges en grilla
+              </pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 9: Quality Gates -->
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 text-sm font-bold">9</span>
+            <h2 class="text-xl font-bold text-slate-900">9. Matriz de Quality Gates (DoR / DoD Técnico)</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-slate-600">
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-2">
+              <span class="font-bold text-slate-900">Definition of Ready (DoR Técnico)</span>
+              <ul class="space-y-1 text-xs">
+                <li>✅ Contratos OpenAPI formalizados para búsqueda, guardado y desvinculación.</li>
+                <li>✅ Reglas anti-autorreferencia y anti-colisión (RN-SIT-063, 064).</li>
+                <li>✅ DDL con constraint UNIQUE parcial de nodo rector principal.</li>
+                <li>✅ Control RBAC con scope `sites:uniquecodes:edit-similar`.</li>
+              </ul>
+            </div>
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-2">
+              <span class="font-bold text-slate-900">Definition of Done (DoD Técnico)</span>
+              <ul class="space-y-1 text-xs">
+                <li>⬜ Cobertura de pruebas unitarias $> 85\%$ en servicios de agrupación.</li>
+                <li>⬜ Pruebas de integración con Testcontainers verificando rollback en cascada.</li>
+                <li>⬜ Prueba de estrés de autocompletado con latencia $p95 < 150\text{ ms}$.</li>
+                <li>⬜ Escaneo SonarQube sin incidencias críticas ni vulnerabilidades de seguridad.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="border-t border-slate-200 bg-white py-6 mt-12 text-center text-xs text-slate-500 no-print">
+    <p>Framework Docs-as-Code — Sistema de Gestión de Infraestructura y Sites Inventory</p>
+  </footer>
+
+  <!-- Pan & Zoom Control Script for Mermaid ERD & Sequence -->
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose',
+      flowchart: { useMaxWidth: false, htmlLabels: true },
+      er: { useMaxWidth: false },
+      sequence: { useMaxWidth: false }
+    });
+
+    function setupPanZoom(viewportId, contentId) {
+      let scale = 1;
+      let tx = 0;
+      let ty = 0;
+      let isDragging = false;
+      let sx = 0;
+      let sy = 0;
+
+      const vp = document.getElementById(viewportId);
+      const ct = document.getElementById(contentId);
+
+      function update() {
+        ct.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+      }
+
+      vp.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        isDragging = true;
+        sx = e.clientX - tx;
+        sy = e.clientY - ty;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        tx = e.clientX - sx;
+        ty = e.clientY - sy;
+        update();
+      });
+
+      window.addEventListener('mouseup', () => { isDragging = false; });
+      vp.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = 1.1;
+        if (e.deltaY < 0) scale = Math.min(scale * factor, 3);
+        else scale = Math.max(scale / factor, 0.4);
+        update();
+      }, { passive: false });
+
+      return {
+        zoomIn: () => { scale = Math.min(scale * 1.2, 3); update(); },
+        zoomOut: () => { scale = Math.max(scale / 1.2, 0.4); update(); },
+        reset: () => { scale = 1; tx = 0; ty = 0; update(); }
+      };
+    }
+
+    const erdControl = setupPanZoom('viewport-erd', 'diagram-content-erd');
+    function zoomInErd() { erdControl.zoomIn(); }
+    function zoomOutErd() { erdControl.zoomOut(); }
+    function resetZoomErd() { erdControl.reset(); }
+
+    const seqControl = setupPanZoom('viewport-seq', 'diagram-content-seq');
+    function zoomInSeq() { seqControl.zoomIn(); }
+    function zoomOutSeq() { seqControl.zoomOut(); }
+    function resetZoomSeq() { seqControl.reset(); }
+  </script>
+</body>
+</html>

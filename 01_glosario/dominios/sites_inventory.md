@@ -171,6 +171,7 @@ La partición funcional incluye:
 | **`MSG-SIT-CNF-002`** | `¿Está seguro de iniciar la importación masiva para los {total_validos} registros válidos? Esta acción actualizará los atributos en el inventario.` | Diálogo modal previo a la ejecución y persistencia de los registros validados con estado OK en Paso 3. |
 | **`MSG-SIT-CNF-003`** | `¿Está seguro de guardar la configuración de códigos similares? Al definir este código como Principal, los demás códigos del grupo pasarán automáticamente a estado Inactivo e Inoperativo.` | Diálogo modal de confirmación antes de persistir cambios al definir un código como Principal con códigos similares (`RN-SIT-066`). |
 | **`MSG-SIT-CNF-004`** | `¿Está seguro de asociar el código único {codigo_anterior} como sitio anterior reubicado? Esta acción cambiará automáticamente su estado a Inactivo e Inoperativo.` | Diálogo modal de confirmación antes de persistir cambios de reubicación con impacto sobre el sitio anterior (`RN-SIT-075`). |
+| **`MSG-SIT-CNF-005`** | `¿Está seguro de desactivar la agrupación de códigos similares? El código único {codigo_unico} será desvinculado del grupo y dejará de compartir jerarquía con los demás sitios asociados.` | Diálogo modal de alerta y confirmación interactiva al apagar el switch de códigos similares para un sitio agrupado (`RN-SIT-083`). |
 | **`MSG-SIT-CNF-010`** | `¿Está seguro de que desea dar de baja el sitio {nombre_sitio}? Esta acción suspenderá su operación.` | Modal previo a ejecutar el submit de baja. |
 
 ### 3.4 Mensajes informativos (`MSG-SIT-INF`)
