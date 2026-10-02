@@ -93,6 +93,8 @@ La partición funcional incluye:
 | **`MSG-SIT-SUC-003`** | `Importación masiva completada exitosamente. Se actualizaron {total_actualizados} registros.` | Confirmación tras finalizar la importación en lote de Códigos Únicos en Paso 3 (`RN-SIT-035`). |
 | **`MSG-SIT-SUC-004`** | `La configuración del código único {codigo_unico} y su vinculación de similares se guardó exitosamente.` | Confirmación tras guardar la vinculación de códigos similares y la asignación del código principal (`RN-SIT-068`). |
 | **`MSG-SIT-SUC-005`** | `El código único {codigo_actual} ha sido actualizado correctamente y se ha registrado la reubicación del sitio {codigo_anterior}.` | Confirmación tras guardar la edición con asociación de reubicación exitosa (`RN-SIT-075`). |
+| **`MSG-SIT-SUC-006`** | `La descarga del reporte de celdas se ha generado exitosamente.` | Confirmación de exportación técnica de celdas en formato CSV (`RN-SIT-088`). |
+| **`MSG-SIT-SUC-007`** | `La descarga del reporte geográfico se ha generado exitosamente.` | Confirmación de exportación geográfica de celdas en formato CSV (`RN-SIT-088`). |
 | **`MSG-SIT-SUC-010`** | `El sitio {sitio_id} - {nombre_sitio} ha sido dado de baja correctamente.` | Confirmación de requerimiento registrado con código correlativo generado. |
 
 ### 3.2 Mensajes de Error y Validación (`MSG-SIT-ERR`)
@@ -163,6 +165,10 @@ La partición funcional incluye:
 | **`MSG-SIT-ERR-066`** | `El código único anterior {codigo_anterior} ya se encuentra registrado como sitio anterior de otra reubicación en el sistema.` | Validación anti-colisión impidiendo reutilizar un código anterior ya reubicado (`RN-SIT-074`). |
 | **`MSG-SIT-ERR-067`** | `No se pudo actualizar el estado del código anterior {codigo_anterior}. La operación fue revertida.` | Error de atomicidad transaccional al fallar la actualización en cascada del código anterior (`RN-SIT-075`). |
 | **`MSG-SIT-ERR-068`** | `Ocurrió un error al generar el archivo de reporte. Por favor, intente nuevamente o refine sus filtros de búsqueda.` | Falla en procesamiento o streaming durante la exportación masiva de Códigos Únicos (`RN-SIT-082`). |
+| **`MSG-SIT-ERR-069`** | `No cuenta con permisos suficientes para acceder al inventario de celdas.` | Control de acceso RBAC denegado para el módulo Cell Inventory (`RN-SIT-084`). |
+| **`MSG-SIT-ERR-070`** | `La celda con código {codigo_celda} no existe o no se encuentra disponible.` | Error al consultar celda inexistente para edición o historial de modificaciones (`RN-SIT-089`, `RN-SIT-090`). |
+| **`MSG-SIT-ERR-071`** | `Ocurrió un error al generar la exportación del reporte de celdas. Por favor, intente nuevamente.` | Falla en procesamiento o streaming durante la exportación técnica de celdas en CSV (`RN-SIT-088`). |
+| **`MSG-SIT-ERR-072`** | `Ocurrió un error al generar el reporte geográfico de celdas. Por favor, intente nuevamente.` | Falla en procesamiento o streaming durante la exportación geográfica de celdas en CSV (`RN-SIT-088`). |
 
 ### 3.3 Mensajes de Confirmación Modal (`MSG-SIT-CNF`)
 | Código | Texto Oficial del Mensaje | Contexto de Uso |
@@ -184,4 +190,8 @@ La partición funcional incluye:
 | **`MSG-SIT-INF-006`** | `Tabla de resultados: Cantidad de errores: {total_errores}.` | Badge resumen de conteo de errores detectados en la validación del Paso 2. |
 | **`MSG-SIT-INF-007`** | `Codigo único reubicado en: {codigo_receptor}` | Microtexto informativo contextual mostrado sobre el switch Reubicación en el formulario del código único anterior (`RN-SIT-076`). |
 | **`MSG-SIT-INF-008`** | `Descarga toda la data de codigos unicos en formato CSV en un archivo zip` | Tooltip informativo oficial desplegado al situar el cursor sobre la opción "Descargar CSV" (`RN-SIT-081`). |
+| **`MSG-SIT-INF-009`** | `No se encontraron celdas que coincidan con los criterios de búsqueda seleccionados.` | Cuando no se encontraron registros coincidentes en la búsqueda o exportación de celdas (`RN-SIT-085`, `RN-SIT-088`). |
+| **`MSG-SIT-INF-010`** | `Se ha iniciado la generación del reporte de celdas en formato CSV. La descarga comenzará en breve.` | Notificación Toast inmediata al pulsar botón REPORTE DE CELDAS (`RN-SIT-088`). |
+| **`MSG-SIT-INF-011`** | `Se ha iniciado la generación del reporte geográfico en formato CSV. La descarga comenzará en breve.` | Notificación Toast inmediata al pulsar botón REPORTE GEO (`RN-SIT-088`). |
+| **`MSG-SIT-INF-012`** | `No se registran eventos de auditoría para la celda seleccionada.` | Visualización en modal/panel Ver Log cuando no existen modificaciones históricas registradas (`RN-SIT-090`). |
 

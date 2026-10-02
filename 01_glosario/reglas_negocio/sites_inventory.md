@@ -609,5 +609,62 @@
   4. **Confirmación y Persistencia:** Si el usuario presiona "Confirmar", el switch queda en estado `OFF`, se ocultan los selectores dependientes y, al hacer clic en "GUARDAR", el backend ejecuta la desvinculación atómica del código respecto a la agrupación. Si el código desvinculado actuaba como nodo rector ("Principal"), el sistema remueve la jefatura del grupo requiriendo una posterior reasignación rectora si aún subsisten dos o más miembros.
 * **Tipo:** Intervención preventiva de interfaz (Poka-Yoke), integridad relacional y confirmación modal / Frontend y Backend.
 
+### `RN-SIT-084`: Control de Acceso y Permisos RBAC para el Módulo Cell Inventory
+* **Descripción:** El acceso a la vista general de inventario de celdas (`Cell Inventory`) está restringido exclusivamente a usuarios con perfiles operativos, de planificación de radiofrecuencia o gestores de red que cuenten con el permiso explícito `Visualizar Celdas` (o scope equivalente en el token JWT/claims de sesión). Si el usuario no cuenta con dicho permiso, el ítem "Cell Inventory" en el menú de navegación lateral (sidebar) no se renderiza. Ante intentos de invocación directa a la ruta o a las APIs REST asociadas, el backend deniega la solicitud con código `HTTP 403 Forbidden` y el mensaje `MSG-SIT-ERR-069`. Aplica adicionalmente la regla `RN-SIT-005` de segregación por empresa para la visualización de celdas de infraestructura propia o compartida.
+* **Tipo:** Seguridad y Autorización RBAC / Bloqueante y Filtrado Reactivo.
+
+### `RN-SIT-085`: Filtrado Bajo Demanda y Disparo Explícito de Consulta de Celdas
+* **Descripción:** La ejecución de búsquedas sobre el inventario de celdas opera estrictamente bajo demanda manual:
+  1. La modificación o ingreso de datos en los campos de texto (`Celda`, `Código Único`, `Nombre Estación`, `Nombre Nodo`) o la selección en listas desplegables (`Vendor Equipo`, `Tecnología`, `Banda Frecuencia`, `Propietario`, `Subtipo`, `Ordenar por`) **no** dispara consultas asíncronas automáticas ni recargas en tiempo real de la tabla de datos.
+  2. La consulta hacia el backend únicamente se ejecuta cuando el usuario presiona explícitamente el botón **"FILTRAR"** o cuando presiona la tecla `Enter` desde los campos de búsqueda directa.
+  3. Si la búsqueda con los criterios ingresados no arroja resultados coincidentes, la grilla se vacía y se presenta el mensaje informativo `MSG-SIT-INF-009`.
+* **Tipo:** Comportamiento Funcional y Optimización de Rendimiento / Frontend y Backend.
+
+### `RN-SIT-086`: Dinamismo y Persistencia de Filtros Avanzados (+ MÁS)
+* **Descripción:** Controla el despliegue dinámico y la persistencia del panel de búsqueda multicriterio:
+  1. Por defecto, en la carga inicial de la pantalla solo se presentan visibles los filtros fijos: `Celda` y `Código Único` (este último provisto con icono interactivo 'X' para borrado rápido).
+  2. Al presionar el botón **"+ MÁS"**, se despliega un menú desplegable con casillas de verificación (checkboxes) que permite al usuario incorporar dinámicamente uno o varios filtros adicionales: `Nombre Estación`, `Nombre Nodo`, `Vendor Equipo`, `Tecnología`, `Banda Frecuencia`, `Propietario [Servicio]`, `Subtipo (EBC)` y `Ordenar por`.
+  3. Los controles activados se incorporan al panel de cabecera y permanecen visibles y activos durante toda la sesión de navegación del usuario, conservando los valores digitados o seleccionados hasta que el usuario desmarque manualmente la casilla en el menú "+ MÁS" o presione el botón "LIMPIAR".
+* **Tipo:** Comportamiento de Interfaz de Usuario y Persistencia de Estado / Frontend.
+
+### `RN-SIT-087`: Paginación Estándar y Conteo General en Grilla de Celdas
+* **Descripción:** La grilla de datos de Cell Inventory implementa paginación fija en bloques de **20 registros por página**:
+  1. En la carga inicial y tras cada ejecución del botón "FILTRAR", la tabla se posiciona en la página 1 y expone un contador numérico con el total general de registros coincidentes en el inventario.
+  2. La navegación se realiza a través de un paginador numérico que incluye controles de desplazamiento anterior (`<`), página siguiente (`>`) y saltos por bloque numérico de páginas.
+  3. El desplazamiento horizontal (scroll horizontal) permite visualizar las 42 columnas técnicas y de configuración de radiofrecuencia sin distorsionar el diseño de la grilla.
+* **Tipo:** Estándar de Presentación y Paginación / Frontend y Backend.
+
+### `RN-SIT-088`: Exportación Dual en Formato CSV (Reporte de Celdas y Reporte GEO)
+* **Descripción:** La exportación del inventario de celdas se ejecuta de manera independiente a través de dos botones de acción masiva en cabecera:
+  1. **Botón "REPORTE DE CELDAS":** Genera un archivo en formato CSV especializado y optimizado.
+  2. **Botón "REPORTE GEO":** Genera un archivo en formato CSV especializado y optimizado.
+  3. **Delimitación por Filtros Activos:**
+     - Si no hay filtros aplicados, la exportación descarga el universo completo de celdas autorizadas en el inventario.
+     - Si existen filtros activos en pantalla, la descarga se circunscribe únicamente al subconjunto de celdas coincidentes con los filtros aplicados.
+     - Si no existen registros para los filtros ingresados, no se genera un archivo vacío y se emite la notificación `MSG-SIT-INF-009`.
+  4. **Notificación:** Al iniciar el procesamiento de la descarga, el sistema emite el mensaje informativo `MSG-SIT-INF-010` o `MSG-SIT-INF-011` según corresponda. Si ocurre una falla en el streaming, emite `MSG-SIT-ERR-071` o `MSG-SIT-ERR-072`.
+* **Tipo:** Comportamiento Funcional y Contrato de Exportación / Backend.
+
+### `RN-SIT-089`: Navegación Contextual hacia Formulario de Edición de Celda
+* **Descripción:** Cada fila de la grilla dispone de una columna `Acción` con menú desplegable (`⋮`):
+  1. Al seleccionar la opción **"Editar celda"** (ícono de lápiz), el sistema debe capturar de forma unívoca el identificador `Cód. Celda` del registro seleccionado y abrir la ventana modal o formulario de edición técnica de parámetros de la celda.
+  2. Esta acción requiere que el usuario cuente con el permiso de edición respectivo (`Editar Celda`). Si no posee dicho permiso, la opción no se muestra en el menú contextual o se visualiza deshabilitada.
+* **Tipo:** Navegación Contextual y Trazabilidad Operativa / Frontend.
+
+### `RN-SIT-090`: Trazabilidad y Consulta de Historial de Auditoría (Ver Log) de Celda
+* **Descripción:** Al seleccionar la opción **"Ver Log"** (ícono de reloj) en el menú contextual de una fila:
+  1. El sistema recupera y despliega cronológicamente (desde el evento más reciente al más antiguo) la bitácora de auditoría técnica asociada al `Cód. Celda`.
+  2. La bitácora debe reflejar: fecha y hora de la modificación, identificador y nombre del usuario responsable, atributo o parámetro técnico modificado, valor anterior y nuevo valor asignado.
+  3. Si la celda no registra modificaciones posteriores a su creación inicial, se presenta el mensaje informativo `MSG-SIT-INF-012`.
+* **Tipo:** Auditoría y Trazabilidad de Cambios / Backend.
+
+### `RN-SIT-091`: Restablecimiento Completo de Criterios de Búsqueda (Limpiar Filtros)
+* **Descripción:** Al presionar el botón **"LIMPIAR"**:
+  1. Se restablecen a blanco (vacíos) todos los campos de texto de filtrado (`Celda`, `Código Único`, `Nombre Estación`, `Nombre Nodo`).
+  2. Se reinician los selectores desplegables a su valor predeterminado ("Todos" o vacío).
+  3. Se recarga la consulta base de la grilla de celdas desde la página 1 con la totalidad de registros autorizados del inventario.
+  4. Los filtros avanzados que hayan sido incorporados a través del menú "+ MÁS" permanecen visibles en la cabecera pero en estado limpio/blanqueado.
+* **Tipo:** Comportamiento Funcional de Interfaz / Frontend.
+
 
 
