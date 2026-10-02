@@ -1,372 +1,440 @@
 ---
 id: HU-SIT-001
-title: HU-SIT-001 - Técnica
+title: "Especificación Técnica: Consulta y Listado de Códigos Únicos en Inventario de Sitios"
 domain: sites_inventory
+service: ms-sites-inventory
 bounded_context: sites_inventory
-applicable_business_rules:
-  - RN-SIT-001
-  - RN-GLO-002
-  - RN-GLO-003
+status: DoR_Ready
+last_updated: 2026-10-02
 ---
 
-#### Fase 3: Exportación a CSV (`GET /api/v1/sitios/exportar/csv`)
+# HU-SIT-001 -- Especificación Técnica: Consulta y Listado de Códigos Únicos en Inventario de Sitios
 
-1. El frontend solicita `GET /api/v1/sitios/exportar/csv` con los parámetros de filtro.
-2. El backend abre un flujo `StreamingResponseBody` con codificación `UTF-8` y prefijo BOM (`\uFEFF`) para compatibilidad directa con Microsoft Excel en español.
-3. Escribe los registros delimitados por punto y coma (`;`) y valores escapados entre comillas dobles.
-4. Retorna HTTP `200 OK` con `Content-Type: text/csv; charset=UTF-8` y cabecera `Content-Disposition: attachment; filename="Inventario_Sitios_YYYYMMDD_HHmm.csv"`.
+> **Audiencia:** Desarrolladores Backend (Java / Spring Boot 3), Frontend (Angular 17+), Arquitectos Cloud y DevOps.  
+> **Sistema / Servicio:** `ms-sites-inventory` (Spring Boot 3.x / Java 21 LTS)  
+> **Nube Destino:** Amazon Web Services (AWS)  
+> **Estado:** Listo para Implementación (DoR Técnico Aprobado)  
+> **Última Actualización:** 2026-10-02  
+
+---
+
+## Índice Técnico
+
+- [1. Alcance General](#1-alcance-general)
+- [2. Datos de Legado / Conexión / Infraestructura](#2-datos-de-legado--conexión--infraestructura)
+- [3. Tabla de Errores de Conectividad y Salud](#3-tabla-de-errores-de-conectividad-y-salud)
+- [4. Narrativa Técnica del Proceso](#4-narrativa-técnica-del-proceso)
+- [5. Matriz de Endpoints y Parámetros de Entrada (Request)](#5-matriz-de-endpoints-y-parámetros-de-entrada-request)
+- [6. Matriz de Parámetros de Salida (Response)](#6-matriz-de-parámetros-de-salida-response)
+- [7. Payloads JSON: Estructura de Request y Responses](#7-payloads-json-estructura-de-request-y-responses)
+- [8. Matriz de Mapeo y Sincronización entre Servicios y Kafka](#8-matriz-de-mapeo-y-sincronización-entre-servicios-y-kafka)
+- [9. Modelo de Datos y Persistencia (Aurora PostgreSQL)](#9-modelo-de-datos-y-persistencia-aurora-postgresql)
+- [10. Diagrama de Secuencia E2E](#10-diagrama-de-secuencia-e2e)
+- [11. Quality Gates y Criterios de Listo (DoR / DoD Técnico)](#11-quality-gates-y-criterios-de-listo-dor--dod-técnico)
+
+---
+
+## 1. Alcance General
+
+Esta especificación diseña y define los componentes backend y frontend necesarios para implementar la consulta filtrada, paginada y reactiva del inventario de sitios y estaciones de telecomunicaciones, así como la generación y descarga de reportes en formatos Excel (`.xlsx`) y CSV (`.csv`).
+
+El microservicio responsable es:
+
+`ms-sites-inventory` (Spring Boot 3.3.x / Java 21 LTS / Amazon Corretto)
+
+---
+
+## 2. Datos de Legado / Conexión / Infraestructura
+
+### 2.1 Conexión a Base de Datos (Amazon Aurora PostgreSQL)
+| Parámetro | Valor de Conexión / Configuración |
+| :--- | :--- |
+| **Motor de Base de Datos** | PostgreSQL 16 (Amazon Aurora Serverless v2 Multi-AZ) |
+| **Host / Endpoint Writer** | `aurora-pg-sitios-prod.cluster-telecom.rds.amazonaws.com:5432` |
+| **Host / Endpoint Reader** | `aurora-pg-sitios-prod.cluster-ro-telecom.rds.amazonaws.com:5432` |
+| **Esquema / Base de Datos** | `bd_sitios_inventory` |
+| **Pool de Conexiones** | HikariCP (`maximum-pool-size: 30`, `minimum-idle: 10`, `connection-timeout: 30000`) |
+
+### 2.2 Conexión a Broker Kafka (Amazon MSK)
+| Parámetro | Valor de Conexión / Configuración |
+| :--- | :--- |
+| **Broker de Mensajería** | Apache Kafka 3.6 (Amazon Managed Streaming for Kafka - MSK) |
+| **Bootstrap Servers** | `b-1.msk-cluster-telecom.prod.aws.internal:9092,b-2.msk-cluster-telecom.prod.aws.internal:9092` |
+| **Tópico Eventos Sitios** | `telecom.sitios.eventos.v1` |
+| **Tópico Auditoría** | `telecom.auditoria.operaciones.v1` |
+
+### 2.3 Conexión a Almacenamiento de Objetos (Amazon S3)
+| Parámetro | Valor de Conexión / Configuración |
+| :--- | :--- |
+| **Servicio de Almacenamiento** | Amazon Simple Storage Service (S3) |
+| **Bucket de Reportes** | `telecom-sitios-reportes-prod` |
+| **Prefijo de Exportaciones** | `/exportaciones/codigos-unicos/{año}/{mes}/` |
+| **Cifrado en Reposo** | AWS KMS (`aws:kms`, SSE-KMS) |
+
+---
+
+## 3. Tabla de Errores de Conectividad y Salud
+
+| Componente / Dependencia | Escenario de Error | Endpoint Actuator | Indicador | Código Interno |
+| :--- | :--- | :--- | :---: | :--- |
+| **Amazon Aurora PostgreSQL** | Falla de conexión o timeout en pool HikariCP | `/actuator/health/db` | `DOWN` | `DATABASE_CONNECTION_FAILURE` |
+| **Amazon MSK (Kafka)** | Inaccesibilidad de brokers en cluster MSK | `/actuator/health/kafka` | `DOWN` | `KAFKA_BROKER_UNREACHABLE` |
+| **Amazon S3** | Timeout o error de autenticación IAM al generar reportes | `/actuator/health/s3` | `DOWN` | `S3_STORAGE_UNAVAILABLE` |
+
+---
+
+## 4. Narrativa Técnica del Proceso
+
+### Premisa de Formato de Excepciones
+Toda excepción transaccional controlada o de validación responde a la convención empresarial:
+`{Nombre_Servicio}: code--> {code}:message->{message}`
+
+*Ejemplo:*
+`ms-sites-inventory: code--> MSG-ERR-012:message->Los criterios de búsqueda ingresados contienen caracteres o formatos no válidos.`
+
+---
+
+### Flujo Técnico Paso a Paso
+
+#### Fase 1: Intercepción de Petición y Seguridad RBAC (`RN-SIT-005`, `RN-GLO-002`)
+1. El cliente **Angular 17+** envía la solicitud `GET /api/v1/sitios` con los parámetros de consulta y las cabeceras estándar:
+   * `Authorization: Bearer <JWT>`
+   * `X-Correlation-Id: <UUIDv4>`
+2. El filtro `JwtAuthenticationFilter` en `ms-sites-inventory` valida la firma del token contra AWS IAM / Cognito y extrae los claims:
+   * `roles`: Lista de roles asignados (`ROLE_SITE_INVENTORY_VIEWER`, `ROLE_SITE_INVENTORY_ADMIN`, `ROLE_CONTRATISTA`).
+   * `companyId`: Identificador corporativo de la empresa del usuario (ej: `1001` para Integratel, `2045` para contratista).
+3. Si el usuario cuenta con `ROLE_CONTRATISTA`, el servicio inyecta de forma forzada la condición `propietarioEmpresaId = companyId` en la consulta JPA Criteria, garantizando que el usuario jamás visualice infraestructura ajena a su titularidad (`RN-SIT-005`).
+
+#### Fase 2: Construcción Dinámica de Consulta (Spring Data JPA Specification)
+1. La clase `SitioSpecificationBuilder` procesa los parámetros de búsqueda recibidos:
+   * **`codigosUnicos`:** Si se recibe lista de códigos, aplica predicado `root.get("codigoUnico").in(codigos)`.
+   * **`nombreEstacion`:** Si se ingresa texto, aplica predicado case-insensitive: `cb.like(cb.lower(root.get("nombreEstacion")), "%" + nombre.toLowerCase() + "%")`.
+   * **`tipoEstacion`:** Aplica coincidencia exacta sobre el enum tipología (`EBC`, `HBTS`, etc.).
+   * **`fechaTraficoNulos`:** Si es `true`, aplica `cb.isNull(root.get("fechaTrafico"))`; si es `false` y existe `fechaTrafico`, evalúa igualdad de fecha truncada (`DATE(fecha_trafico) = :fecha`).
+   * **`fechaPesNulos`:** Si es `true`, aplica `cb.isNull(root.get("fechaPes"))`; si es `false` y existe `fechaPes`, evalúa igualdad de fecha truncada.
+   * **`estadoGlobal`:** Filtra por enum `ACTIVO` o `INACTIVO`.
+   * **`operatividadGlobal`:** Filtra por enum `OPERATIVO` o `INOPERATIVO`.
+   * **`renta`:** Evalúa condición de renta contra el catálogo relacional.
+   * **`disolucionContractual`:** Evalúa causal contractual.
+2. Si los criterios de fecha no cumplen formato ISO-8601 (`YYYY-MM-DD`), el validador interrumpe el flujo y arroja `InvalidFilterException` con `HTTP 400 Bad Request` y código `MSG-ERR-012`.
+
+#### Fase 3: Ejecución Paginada y Mapeo DTO
+1. La consulta se ejecuta sobre el endpoint Reader de Amazon Aurora con paginación optimizada mediante `PageRequest.of(page, size, Sort.by(sortDirection, sortBy))`.
+2. El resultado `Page<Sitio>` se mapea a través de MapStruct hacia `PageResponse<SitioResumenDTO>`.
+3. Se registra la métrica Micrometer `sites.query.latency` etiquetada con `tenant=companyId` y se retorna `HTTP 200 OK`.
+
+#### Fase 4: Exportación Masiva (Excel / CSV)
+1. Para peticiones `GET /api/v1/sitios/exportar/excel` o `GET /api/v1/sitios/exportar/csv`, el servicio utiliza un cursor de lectura JDBC (`FetchSize=1000`) para evitar desbordamiento de memoria heap (OOM) en el pod Kubernetes.
+2. En la modalidad Excel, se genera el archivo mediante Apache POI en modo streaming (`SXSSFWorkbook` con ventana de 100 filas en memoria y volcado a disco temporal).
+3. En la modalidad CSV, se escribe directamente en un `OutputStream` comprimido en formato Zip o texto plano UTF-8.
+4. Se retorna la respuesta con encabezados `Content-Disposition: attachment; filename="reporte_sitios_YYYYMMDD_HHmmss.xlsx"`.
 
 ---
 
 ## 5. Matriz de Endpoints y Parámetros de Entrada (Request)
 
-### Endpoint Principal: `GET /api/v1/sitios`
+### Endpoint Principal: Consulta Paginada de Sitios
+`GET /api/v1/sitios`
 
-| Parámetro | Tipo | Ubicación | Obligatorio | Validaciones / Catálogo | Descripción |
-| :--- | :--- | :--- | :---: | :--- | :--- |
-| `codigoUnico` | String | Query | No | `^[A-Z0-9]{2,10}$` | Código único de la estación (ej: `PI00900`). |
-| `nombreEstacion` | String | Query | No | Max 150 caracteres | Coincidencia parcial en nombre de estación. |
-| `tipoEstacion` | String | Query | No | `EBC, HBTS, CATV, CAV, ERMO, URA, LOCA, PASIVO, RFO` | Tipología estructural de la estación. |
-| `fechaTrafico` | LocalDate | Query | No | Formato `YYYY-MM-DD` | Fecha en que comenzó a cursar tráfico. |
-| `fechaTraficoNulos` | Boolean | Query | No | `true` o `false` (Default: false) | Búsqueda de registros sin fecha de tráfico. |
-| `renta` | String | Query | No | `PROPIO, ALQUILADO, COUBICADO, CEDIDO` | Condición contractual del predio. |
-| `estadoGlobal` | String | Query | No | `ACTIVO, INACTIVO, SUSPENDIDO` | Estado administrativo del sitio. |
-| `operatividadGlobal` | String | Query | No | `OPERATIVO, INOPERATIVO` | Condición técnica de operatividad. |
-| `disolucionContractual` | String | Query | No | `SIN_DISOLUCION, EN_DISOLUCION, DISUELTO` | Situación contractual del sitio. |
-| `propietarioServicio` | String | Query | No | `TDP, TORRE_AZUL, TERCEROS` | Entidad propietaria de infraestructura. |
-| `fechaPes` | LocalDate | Query | No | Formato `YYYY-MM-DD` | Fecha de Puesta En Servicio. |
-| `fechaPesNulos` | Boolean | Query | No | `true` o `false` (Default: false) | Búsqueda de registros sin fecha PES. |
-| `page` | Integer | Query | No | $\ge 0$ (Default: 0) | Índice de página solicitada (base 0). |
-| `size` | Integer | Query | No | Min 1, Max 100 (Default: 10) | Cantidad de registros por página. |
-| `sort` | String | Query | No | Propiedad y dirección (ej: `codigoUnico,asc`) | Criterio de ordenamiento. |
+| Parámetro | Ubicación | Tipo | Obligatorio | Descripción / Validación |
+| :--- | :--- | :--- | :---: | :--- |
+| `codigoUnico` | Query | `List<String>` | No | Lista de códigos de sitio a buscar (ej: `PI00900,AR00864`). |
+| `nombreEstacion` | Query | `String` | No | Texto de búsqueda para coincidencia en nombre de estación. |
+| `tipoEstacion` | Query | `String` | No | Valor de tipo de estación (`EBC`, `HBTS`, `CATV`, `CAV`, `ERMO`, `URA`, `LOCAL`, `PASIVO`, `RFO`). |
+| `fechaTrafico` | Query | `LocalDate` | No | Fecha puntual de inicio de tráfico en formato `YYYY-MM-DD`. |
+| `fechaTraficoNulos` | Query | `Boolean` | No | Si es `true`, busca sitios sin fecha de tráfico registrada. |
+| `renta` | Query | `String` | No | Tipo de arrendamiento (`Con renta[infra]`, `Con renta[piso]`, etc.). |
+| `estadoGlobal` | Query | `String` | No | Estado administrativo: `ACTIVO` o `INACTIVO`. |
+| `operatividadGlobal` | Query | `String` | No | Operatividad técnica: `OPERATIVO` o `INOPERATIVO`. |
+| `disolucionContractual` | Query | `String` | No | Causal de disolución: `Plazo forzoso`, `Plazo no forzoso`, etc. |
+| `propietarioServicio` | Query | `String` | No | Propietario del servicio (`TDP`, terceros). |
+| `fechaPes` | Query | `LocalDate` | No | Fecha de puesta en servicio en formato `YYYY-MM-DD`. |
+| `fechaPesNulos` | Query | `Boolean` | No | Si es `true`, busca sitios sin fecha P.E.S. registrada. |
+| `page` | Query | `Integer` | No | Número de página (0-indexed). Por defecto: `0`. |
+| `size` | Query | `Integer` | No | Cantidad de registros por página. Por defecto: `10`. |
+| `sort` | Query | `String` | No | Campo y dirección de ordenamiento. Por defecto: `codigoUnico,asc`. |
+
+### Endpoints de Exportación
+* `GET /api/v1/sitios/exportar/excel` (Admite los mismos query params de filtrado).
+* `GET /api/v1/sitios/exportar/csv` (Admite los mismos query params de filtrado).
 
 ---
 
 ## 6. Matriz de Parámetros de Salida (Response)
 
-### Estructura de Respuesta Paginada (`PageResponseDTO<SitioResumenDTO>`)
+### Objeto `PageResponse<SitioResumenDTO>`
 
-| Campo | Tipo | Obligatorio | Descripción |
+| Atributo JSON | Tipo de Dato | Nullable | Descripción |
 | :--- | :--- | :---: | :--- |
-| `content` | Array[`SitioResumenDTO`] | Sí | Lista de registros de sitios de la página actual. |
-| `content[].id` | Long | Sí | Identificador numérico primario del sitio en base de datos. |
-| `content[].codigoUnico` | String | Sí | Código unívoco del sitio (ej: `PI00900`). |
-| `content[].tipoEstacion` | String | Sí | Tipología de la estación (ej: `HBTS`). |
-| `content[].nombreEstacion` | String | Sí | Nombre oficial asignado al sitio (ej: `LA_TORRE_REEM`). |
-| `content[].estadoGlobal` | String | Sí | Estado administrativo (`ACTIVO`, `INACTIVO`). |
-| `content[].operatividadGlobal` | String | Sí | Estado técnico (`OPERATIVO`, `INOPERATIVO`). |
-| `content[].estadoReqAlta` | String | No | Estado de incorporación al inventario (ej: `finalizado-implementacion`). |
-| `content[].rentaTipo` | String | No | Tipo de renta (`ALQUILADO`, `PROPIO`). |
-| `content[].propietarioNombre` | String | Sí | Razón social o sigla de la empresa propietaria (ej: `TDP`). |
-| `content[].fechaTrafico` | LocalDate | No | Fecha en que comenzó tráfico (`YYYY-MM-DD` o null). |
-| `content[].fechaPes` | LocalDate | No | Fecha de puesta en servicio (`YYYY-MM-DD` o null). |
-| `pageNumber` | Integer | Sí | Número de página actual (base 0). |
-| `pageSize` | Integer | Sí | Tamaño de página aplicado. |
-| `totalElements` | Long | Sí | Conteo total de registros que satisfacen los filtros. |
-| `totalPages` | Integer | Sí | Conteo total de páginas calculadas. |
-| `first` | Boolean | Sí | Indica si es la primera página. |
-| `last` | Boolean | Sí | Indica si es la última página. |
-| `empty` | Boolean | Sí | Indica si la página no contiene registros. |
+| `content` | `List<SitioResumenDTO>` | No | Lista de elementos devueltos para la página actual. |
+| `content[].id` | `Long` | No | Identificador único primario del sitio en base de datos. |
+| `content[].codigoUnico` | `String` | No | Código único nacional asignado al sitio (ej: `PI00900`). |
+| `content[].tipoEstacion` | `String` | No | Tipología estructural o de servicio (ej: `EBC`, `HBTS`). |
+| `content[].nombreEstacion` | `String` | No | Nombre oficial registrado para la estación. |
+| `content[].estadoGlobal` | `String` | No | Condición administrativa (`ACTIVO`, `INACTIVO`). |
+| `content[].operatividadGlobal` | `String` | No | Condición técnica (`OPERATIVO`, `INOPERATIVO`). |
+| `content[].estadoReqAlta` | `String` | Sí | Estado del requerimiento en B&S (`en-proceso-bs`, etc.). |
+| `content[].propietarioEmpresa` | `String` | No | Razón social de la empresa propietaria de la infraestructura. |
+| `totalElements` | `Long` | No | Conteo total de registros que satisfacen los criterios aplicados. |
+| `totalPages` | `Integer` | No | Número total de páginas calculadas según el `size`. |
+| `size` | `Integer` | No | Tamaño de página solicitado. |
+| `number` | `Integer` | No | Índice de página devuelto (0-indexed). |
+| `first` | `Boolean` | No | Indicador de primera página. |
+| `last` | `Boolean` | No | Indicador de última página. |
+| `empty` | `Boolean` | No | `true` si no se encontraron registros coincidentes. |
 
 ---
 
 ## 7. Payloads JSON: Estructura de Request y Responses
 
-### 7.1 Ejemplo de Petición HTTP
-```http
-GET /api/v1/sitios?tipoEstacion=HBTS&fechaTraficoNulos=true&page=0&size=10&sort=codigoUnico,asc HTTP/1.1
-Host: api.telecom.internal
-Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...
-X-Correlation-Id: 7b2c9d81-4e12-4c28-98e3-0d67451829af
-Accept: application/json
-```
+### 7.1 Respuesta Exitosa HTTP 200 OK (`GET /api/v1/sitios?page=0&size=10`)
 
-### 7.2 Respuesta Exitosa con Datos (HTTP 200 OK)
 ```json
 {
   "content": [
     {
-      "id": 10482,
-      "codigoUnico": "AR00864",
-      "tipoEstacion": "HBTS",
+      "id": 10452,
+      "codigoUnico": "AR00863",
+      "tipoEstacion": "EBC",
       "nombreEstacion": "OCONA_REEM",
       "estadoGlobal": "ACTIVO",
       "operatividadGlobal": "OPERATIVO",
       "estadoReqAlta": "finalizado-implementacion",
-      "rentaTipo": "ALQUILADO",
-      "propietarioNombre": "TDP",
-      "fechaTrafico": null,
-      "fechaPes": "2024-03-15"
+      "propietarioEmpresa": "TELEFONICA DEL PERU S.A.A."
     },
     {
-      "id": 10483,
+      "id": 10453,
       "codigoUnico": "PI00900",
       "tipoEstacion": "HBTS",
       "nombreEstacion": "LA_TORRE_REEM",
       "estadoGlobal": "ACTIVO",
-      "operatividadGlobal": "OPERATIVO",
-      "estadoReqAlta": "finalizado-implementacion",
-      "rentaTipo": "PROPIO",
-      "propietarioNombre": "TDP",
-      "fechaTrafico": null,
-      "fechaPes": null
+      "operatividadGlobal": "INOPERATIVO",
+      "estadoReqAlta": "en-proceso-bs",
+      "propietarioEmpresa": "TELEFONICA DEL PERU S.A.A."
     }
   ],
-  "pageNumber": 0,
-  "pageSize": 10,
-  "totalElements": 2,
-  "totalPages": 1,
+  "totalElements": 17898,
+  "totalPages": 1790,
+  "size": 10,
+  "number": 0,
   "first": true,
-  "last": true,
+  "last": false,
   "empty": false
 }
 ```
 
-### 7.3 Respuesta Exitosa sin Coincidencias (HTTP 200 OK)
+### 7.2 Respuesta Sin Coincidencias HTTP 200 OK (`GET /api/v1/sitios?codigoUnico=XX99999`)
+
 ```json
 {
   "content": [],
-  "pageNumber": 0,
-  "pageSize": 10,
   "totalElements": 0,
   "totalPages": 0,
+  "size": 10,
+  "number": 0,
   "first": true,
   "last": true,
   "empty": true
 }
 ```
 
-### 7.4 Respuesta de Error de Validación (HTTP 400 Bad Request)
+### 7.3 Respuesta de Validación HTTP 400 Bad Request (`MSG-ERR-012`)
+
 ```json
 {
-  "timestamp": "2026-09-08T16:15:30Z",
+  "timestamp": "2026-10-02T16:30:00Z",
   "status": 400,
   "error": "Bad Request",
-  "codigoError": "MSG-ERR-012",
-  "mensaje": "Los criterios de búsqueda ingresados contienen caracteres o formatos no válidos.",
-  "detalles": [
-    {
-      "campo": "fechaTrafico",
-      "valorRechazado": "35-13-2024",
-      "motivo": "Formato de fecha inválido. Se espera YYYY-MM-DD"
-    }
-  ],
+  "code": "MSG-ERR-012",
+  "message": "Los criterios de búsqueda ingresados contienen caracteres o formatos no válidos.",
   "path": "/api/v1/sitios",
-  "correlationId": "7b2c9d81-4e12-4c28-98e3-0d67451829af"
+  "details": [
+    {
+      "field": "fechaTrafico",
+      "rejectedValue": "2026/13/45",
+      "message": "Formato de fecha inválido. Se espera YYYY-MM-DD."
+    }
+  ]
 }
 ```
 
-### 7.5 Respuesta de Error Interno de Base de Datos (HTTP 500 Internal Server Error)
+### 7.4 Respuesta de Acceso Denegado HTTP 403 Forbidden (`RN-SIT-005`)
+
 ```json
 {
-  "timestamp": "2026-09-08T16:15:32Z",
+  "timestamp": "2026-10-02T16:30:00Z",
+  "status": 403,
+  "error": "Forbidden",
+  "code": "MSG-SIT-ERR-009",
+  "message": "No cuenta con los permisos requeridos para acceder al inventario de sitios especificado.",
+  "path": "/api/v1/sitios"
+}
+```
+
+### 7.5 Respuesta de Error Interno HTTP 500 Internal Server Error (`MSG-SIT-ERR-002`)
+
+```json
+{
+  "timestamp": "2026-10-02T16:30:00Z",
   "status": 500,
   "error": "Internal Server Error",
-  "codigoError": "MSG-SIT-ERR-002",
-  "mensaje": "No fue posible recuperar la información del inventario de sitios. Por favor, intente nuevamente.",
-  "detalles": "ms-sites-inventory: code--> UNAVAILABLE:message->Timeout de comunicación con réplica de lectura Aurora PostgreSQL",
-  "path": "/api/v1/sitios",
-  "correlationId": "7b2c9d81-4e12-4c28-98e3-0d67451829af"
+  "code": "MSG-SIT-ERR-002",
+  "message": "No fue posible recuperar la información del inventario de sitios. Por favor, intente nuevamente.",
+  "path": "/api/v1/sitios"
 }
 ```
 
 ---
 
-## 8. Matriz de Mapeo y Sincronización entre Capas
+## 8. Matriz de Mapeo y Sincronización entre Servicios y Kafka
 
-| Columna PostgreSQL (`sitios`) | Atributo JPA (`SitioEntity`) | Campo DTO (`SitioResumenDTO`) | Propiedad UI (`SitioModel`) | Etiqueta en Grilla UI |
+| Entidad / Evento | Origen | Destino | Tipo de Operación | Observabilidad / Métrica |
 | :--- | :--- | :--- | :--- | :--- |
-| `id` | `Long id` | `Long id` | `id: number` | Identificador interno |
-| `codigo_unico` | `String codigoUnico` | `String codigoUnico` | `codigoUnico: string` | Código Unicos |
-| `tipo_estacion` | `String tipoEstacion` | `String tipoEstacion` | `tipoEstacion: string` | Tipo de estación |
-| `nombre_estacion` | `String nombreEstacion` | `String nombreEstacion` | `nombreEstacion: string` | Nombre de Estación |
-| `estado_global` | `String estadoGlobal` | `String estadoGlobal` | `estadoGlobal: string` | Estado global |
-| `operatividad_global`| `String operatividadGlobal`| `String operatividadGlobal`| `operatividadGlobal: string`| Operatividad global |
-| `estado_req_alta` | `String estadoReqAlta` | `String estadoReqAlta` | `estadoReqAlta: string` | Estado Req. Alta |
-| `renta_tipo` | `String rentaTipo` | `String rentaTipo` | `rentaTipo: string` | Renta |
-| `fecha_trafico` | `LocalDate fechaTrafico` | `LocalDate fechaTrafico` | `fechaTrafico: string` | Fecha Tráfico |
-| `fecha_pes` | `LocalDate fechaPes` | `LocalDate fechaPes` | `fechaPes: string` | Fecha P.E.S |
-| `propietario_empresa_id`| `EmpresaEntity propietario`| `String propietarioNombre`| `propietarioNombre: string`| Propietario servicio |
+| **Consulta Paginada** | Frontend Angular | `ms-sites-inventory` | Síncrono (HTTP REST) | Métrica Micrometer: `sites.query.latency` (histograma percentiles p95, p99). |
+| **Exportación de Reporte** | Frontend Angular | `ms-sites-inventory` / S3 | Síncrono Streaming | Métrica Micrometer: `sites.export.count` y `sites.export.duration`. |
+| **Auditoría de Acceso** | `ms-sites-inventory` | Tópico Kafka `telecom.auditoria.operaciones.v1` | Asíncrono (Fire & Forget) | Registro de evento con `userId`, `timestamp`, `ipAddress` y `criteriosFiltro`. |
 
 ---
 
 ## 9. Modelo de Datos y Persistencia (Aurora PostgreSQL)
 
-### 9.1 Diagrama Entidad-Relación (Mermaid Nativo)
+### 9.1 Script DDL (PostgreSQL 16)
+
+```sql
+-- Esquema: bd_sitios_inventory
+CREATE SCHEMA IF NOT EXISTS bd_sitios_inventory;
+SET search_path TO bd_sitios_inventory, public;
+
+-- Tabla de Empresas Titulares / Colaboradoras
+CREATE TABLE IF NOT EXISTS empresas (
+    id BIGSERIAL PRIMARY KEY,
+    ruc VARCHAR(11) NOT NULL UNIQUE,
+    razon_social VARCHAR(200) NOT NULL,
+    es_propietario BOOLEAN NOT NULL DEFAULT FALSE,
+    estado VARCHAR(20) NOT NULL DEFAULT 'ACTIVO',
+    fecha_creacion TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Tabla Principal de Sitios e Infraestructura
+CREATE TABLE IF NOT EXISTS sitios (
+    id BIGSERIAL PRIMARY KEY,
+    codigo_unico VARCHAR(20) NOT NULL UNIQUE,
+    tipo_estacion VARCHAR(20) NOT NULL,
+    nombre_estacion VARCHAR(150) NOT NULL,
+    estado_global VARCHAR(20) NOT NULL DEFAULT 'ACTIVO',
+    operatividad_global VARCHAR(20) NOT NULL DEFAULT 'OPERATIVO',
+    estado_req_alta VARCHAR(50),
+    renta_tipo VARCHAR(50),
+    fecha_trafico DATE,
+    fecha_pes DATE,
+    disolucion_contractual VARCHAR(50),
+    propietario_empresa_id BIGINT NOT NULL,
+    fecha_creacion TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    fecha_actualizacion TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_sitios_empresa FOREIGN KEY (propietario_empresa_id)
+        REFERENCES empresas (id) ON DELETE RESTRICT,
+    CONSTRAINT chk_sitios_estado_global CHECK (estado_global IN ('ACTIVO', 'INACTIVO')),
+    CONSTRAINT chk_sitios_operatividad CHECK (operatividad_global IN ('OPERATIVO', 'INOPERATIVO'))
+);
+
+-- Índices Relacionales Optimizados
+CREATE UNIQUE INDEX IF NOT EXISTS idx_sitios_codigo_unico ON sitios (codigo_unico);
+CREATE INDEX IF NOT EXISTS idx_sitios_nombre_lower ON sitios (LOWER(nombre_estacion));
+CREATE INDEX IF NOT EXISTS idx_sitios_filtros_compuestos ON sitios (estado_global, operatividad_global, propietario_empresa_id);
+CREATE INDEX IF NOT EXISTS idx_sitios_tipo_estacion ON sitios (tipo_estacion);
+CREATE INDEX IF NOT EXISTS idx_sitios_fechas_hitos ON sitios (fecha_trafico, fecha_pes);
+```
+
+### 9.2 Diagrama Entidad-Relación (Mermaid Nativo)
 
 ```mermaid
 erDiagram
-    EMPRESAS ||--o{ SITIOS : "posee en propiedad"
-    CATALOGO_TIPOS_ESTACION ||--o{ SITIOS : "clasifica"
+    EMPRESAS ||--o{ SITIOS : "posee_titularidad"
     
     EMPRESAS {
         bigint id PK
         varchar ruc UK
         varchar razon_social
-        varchar sigla
         boolean es_propietario
-        timestamp_with_time_zone fecha_creacion
+        varchar estado
+        timestamp fecha_creacion
     }
-
-    CATALOGO_TIPOS_ESTACION {
-        varchar codigo PK
-        varchar descripcion
-        boolean activo
-    }
-
+    
     SITIOS {
         bigint id PK
         varchar codigo_unico UK
+        varchar tipo_estacion
         varchar nombre_estacion
-        varchar tipo_estacion FK
         varchar estado_global
         varchar operatividad_global
         varchar estado_req_alta
         varchar renta_tipo
-        varchar disolucion_contractual
         date fecha_trafico
         date fecha_pes
+        varchar disolucion_contractual
         bigint propietario_empresa_id FK
-        timestamp_with_time_zone fecha_creacion
-        varchar usuario_creacion
-        timestamp_with_time_zone fecha_modificacion
-        varchar usuario_modificacion
+        timestamp fecha_creacion
     }
-```
-
-### 9.2 Script DDL de Migración Flyway (`V1.1__create_sitios_inventory_tables.sql`)
-
-```sql
--- Creación de tabla de empresas para segregación de inventario (RN-SIT-005)
-CREATE TABLE IF NOT EXISTS empresas (
-    id BIGSERIAL PRIMARY KEY,
-    ruc VARCHAR(11) NOT NULL UNIQUE,
-    razon_social VARCHAR(200) NOT NULL,
-    sigla VARCHAR(50) NOT NULL,
-    es_propietario BOOLEAN NOT NULL DEFAULT TRUE,
-    fecha_creacion TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-
--- Catálogo oficial de tipos de estación
-CREATE TABLE IF NOT EXISTS catalogo_tipos_estacion (
-    codigo VARCHAR(20) PRIMARY KEY,
-    descripcion VARCHAR(100) NOT NULL,
-    activo BOOLEAN NOT NULL DEFAULT TRUE
-);
-
--- Tabla principal de sitios de infraestructura
-CREATE TABLE IF NOT EXISTS sitios (
-    id BIGSERIAL PRIMARY KEY,
-    codigo_unico VARCHAR(10) NOT NULL UNIQUE,
-    nombre_estacion VARCHAR(150) NOT NULL,
-    tipo_estacion VARCHAR(20) NOT NULL REFERENCES catalogo_tipos_estacion(codigo),
-    estado_global VARCHAR(20) NOT NULL CHECK (estado_global IN ('ACTIVO', 'INACTIVO', 'SUSPENDIDO')),
-    operatividad_global VARCHAR(20) NOT NULL CHECK (operatividad_global IN ('OPERATIVO', 'INOPERATIVO')),
-    estado_req_alta VARCHAR(50) DEFAULT 'en-proceso-bs',
-    renta_tipo VARCHAR(20) CHECK (renta_tipo IN ('PROPIO', 'ALQUILADO', 'COUBICADO', 'CEDIDO')),
-    disolucion_contractual VARCHAR(30) DEFAULT 'SIN_DISOLUCION',
-    fecha_trafico DATE NULL,
-    fecha_pes DATE NULL,
-    propietario_empresa_id BIGINT NOT NULL REFERENCES empresas(id),
-    fecha_creacion TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    usuario_creacion VARCHAR(100) NOT NULL,
-    fecha_modificacion TIMESTAMP WITH TIME ZONE NULL,
-    usuario_modificacion VARCHAR(100) NULL
-);
-
--- Índices optimizados para búsquedas y filtros dinámicos (SLA < 300ms)
-CREATE UNIQUE INDEX IF NOT EXISTS idx_sitios_codigo_unico ON sitios (codigo_unico);
-CREATE INDEX IF NOT EXISTS idx_sitios_nombre_lower ON sitios (LOWER(nombre_estacion));
-CREATE INDEX IF NOT EXISTS idx_sitios_tipo_estacion ON sitios (tipo_estacion);
-CREATE INDEX IF NOT EXISTS idx_sitios_estado_operatividad ON sitios (estado_global, operatividad_global);
-CREATE INDEX IF NOT EXISTS idx_sitios_propietario_empresa ON sitios (propietario_empresa_id);
-CREATE INDEX IF NOT EXISTS idx_sitios_fecha_trafico_nulos ON sitios (fecha_trafico) WHERE fecha_trafico IS NULL;
-CREATE INDEX IF NOT EXISTS idx_sitios_fecha_pes_nulos ON sitios (fecha_pes) WHERE fecha_pes IS NULL;
 ```
 
 ---
 
 ## 10. Diagrama de Secuencia E2E
 
-El siguiente diagrama detalla el flujo de ejecución completo entre el navegador del cliente, la pasarela de APIs, el microservicio Spring Boot y Aurora PostgreSQL:
-
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Operador as Usuario Operativo
-    participant Web as Frontend Angular 17+
-    participant GW as AWS API Gateway
-    participant CTRL as SitiosConsultaController
-    participant SEC as SecurityContext & JwtFilter
-    participant SERV as SitiosConsultaService
-    participant SPEC as SitioSpecificationBuilder
-    participant REPO as SitioRepository (JPA)
+    actor Usuario as Operador / Contratista
+    participant UI as Angular 17 Frontend
+    participant Gateway as AWS API Gateway
+    participant Backend as ms-sites-inventory
     participant DB as Aurora PostgreSQL (Reader)
+    participant Kafka as Amazon MSK (Auditoría)
 
-    Operador->>Web: Ingresa a "Códigos Únicos", aplica filtros y presiona FILTRAR
-    Web->>GW: GET /api/v1/sitios?tipoEstacion=HBTS&fechaTraficoNulos=true&page=0&size=10<br/>[Header: Authorization: Bearer <JWT>, X-Correlation-Id]
+    Usuario->>UI: Ingresa criterios y presiona "FILTRAR"
+    UI->>UI: Sanitiza filtros y valida tipos en cliente
+    UI->>Gateway: GET /api/v1/sitios?criterios... (Auth Bearer JWT, X-Correlation-Id)
+    Gateway->>Backend: Enruta petición con token validado
     
-    activate GW
-    GW->>GW: Valida firma y expiración del JWT
-    GW->>CTRL: Reenvía petición autenticada
-    activate CTRL
-
-    CTRL->>SEC: Extrae claims: preferred_username, company_id, roles
-    activate SEC
-    SEC-->>CTRL: Claims resueltos
-    deactivate SEC
-
-    CTRL->>SERV: listarSitios(filtroDTO, pageable, userContext)
-    activate SERV
-
-    SERV->>SPEC: build(filtroDTO, userContext)
-    activate SPEC
-    Note over SPEC: Si rol es CONTRATISTA, añade predicado:<br/>propietario_empresa_id == userContext.companyId (RN-SIT-005)
-    Note over SPEC: Si fechaTraficoNulos == true, añade:<br/>fecha_trafico IS NULL (RN-SIT-008)
-    SPEC-->>SERV: Specification<SitioEntity> construida
-    deactivate SPEC
-
-    SERV->>REPO: findAll(specification, pageable)
-    activate REPO
-
-    REPO->>DB: SELECT s.* FROM sitios s WHERE ... LIMIT 10 OFFSET 0;<br/>SELECT COUNT(*) FROM sitios s WHERE ...;
+    activate Backend
+    Backend->>Backend: JwtAuthenticationFilter extrae roles y companyId (RN-GLO-002)
+    
+    alt Usuario es Contratista (ROLE_CONTRATISTA)
+        Backend->>Backend: Inyecta cláusula: propietarioEmpresaId = companyId (RN-SIT-005)
+    else Gestor Integratel Global
+        Backend->>Backend: Permite consulta sobre universo nacional completo
+    end
+    
+    Backend->>Backend: SitioSpecificationBuilder construye predicado dinámico
+    
+    Backend->>DB: SELECT * FROM sitios WHERE [predicados] LIMIT 10 OFFSET :offset
     activate DB
-    DB-->>REPO: Retorna lista de 10 entidades y total count (1,790)
+    DB-->>Backend: Retorna lista de registros y conteo total (totalElements)
     deactivate DB
-
-    REPO-->>SERV: Page<SitioEntity>
-    deactivate REPO
-
-    SERV->>SERV: Mapea entidades a SitioResumenDTO
-    SERV-->>CTRL: PageResponseDTO<SitioResumenDTO>
-    deactivate SERV
-
-    CTRL-->>GW: HTTP 200 OK con payload JSON paginado
-    deactivate CTRL
-
-    GW-->>Web: HTTP 200 OK [JSON con content, totalElements, totalPages]
-    deactivate GW
-
-    Web->>Operador: Renderiza tabla con 10 filas, badges semánticos y paginador
+    
+    Backend->>Kafka: Publica evento asíncrono telecom.auditoria.operaciones.v1
+    Backend-->>Gateway: HTTP 200 OK (PageResponse<SitioResumenDTO>)
+    deactivate Backend
+    
+    Gateway-->>UI: HTTP 200 OK con payload paginado
+    UI->>UI: Renderiza grilla con 10 filas y actualiza paginador
+    UI-->>Usuario: Muestra resultados visuales e indicadores semánticos
 ```
 
 ---
 
 ## 11. Quality Gates y Criterios de Listo (DoR / DoD Técnico)
 
-### Definition of Ready (DoR Técnico)
-- [x] Contratos OpenAPI formales definidos para consulta paginada y exportación.
-- [x] Catálogo oficial de excepciones y premisa de errores corporativa estandarizada.
-- [x] Modelo relacional DDL para PostgreSQL con llaves foráneas e índices optimizados definidos.
-- [x] Implementación de Specification JPA para queries dinámicas sin concatenación SQL (prevención SQL Injection).
-- [x] Regla de seguridad y segregación de datos por token JWT (`RN-SIT-005`) modelada en la arquitectura.
-- [x] Diagrama de secuencia E2E en Mermaid nativo validado.
+### Definition of Ready (DoR) Técnico
+- [x] Contrato OpenAPI 3.0 formalizado con parámetros de entrada, códigos de error HTTP y payloads JSON.
+- [x] Script DDL e índices relacionales en PostgreSQL diseñados para volumetría de $>50,000$ registros.
+- [x] Regla de segregación por empresa (`RN-SIT-005`) modelada en capa de seguridad y repositorio.
+- [x] Diagramas Mermaid en sintaxis nativa sin dependencias externas.
+- [x] Healthchecks de infraestructura definidos en Spring Boot Actuator.
 
-### Definition of Done (DoD Técnico)
-- [ ] Endpoints implementados en Spring Boot 3.3.x / Java 21 con soporte de Virtual Threads habilitado.
-- [ ] Pruebas unitarias de controladores y servicios con Mockito y JUnit 5 superando el 85% de cobertura de líneas.
-- [ ] Pruebas de integración `@DataJpaTest` validando el filtrado por fecha nula y segregación por empresa.
-- [ ] Tiempo de respuesta de consulta paginada verificado $< 300\text{ ms}$ en $p95$ con carga de 50,000 registros indexados.
-- [ ] Exportaciones Excel y CSV probadas con datasets de 10,000 registros sin generar `OutOfMemoryError` en heap.
-- [ ] Análisis de SonarQube con Quality Gate en verde (cero vulnerabilidades y cero code smells bloqueantes).
-- [ ] Pipeline de CI/CD ejecutado con despliegue exitoso en clúster Amazon EKS Staging.
+### Definition of Done (DoD) Técnico
+- [ ] Cobertura de pruebas unitarias $\ge 85\%$ en servicios y especificaciones JPA (JUnit 5, Mockito).
+- [ ] Pruebas de integración con Testcontainers (PostgreSQL 16) ejecutadas en verde.
+- [ ] Verificación de tiempo de respuesta backend $< 300\text{ ms}$ en $p95$ para consultas paginadas.
+- [ ] Análisis de seguridad estático SonarQube sin vulnerabilidades (Quality Gate Passed).
+- [ ] Pipeline CI/CD en AWS CodePipeline desplegado en ambiente de Staging.

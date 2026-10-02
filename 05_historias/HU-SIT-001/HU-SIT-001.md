@@ -1,19 +1,21 @@
 ---
 id: HU-SIT-001
-title: Gestión de Documentos por Código Único en Administrador de Documentos
-epic: Sites Inventory / Document Management
+title: Consulta y Listado de Códigos Únicos en Inventario de Sitios
+epic: Gestión y Consulta Individual de Códigos Únicos
 domain: sites_inventory
 bounded_context: sites_inventory
 shared_dependencies:
   - usuarios
   - empresas
-prerequisites: []
+prerequisites:
+  - HU-USR-001
 applicable_business_rules:
   - RN-SIT-002
   - RN-SIT-005
   - RN-SIT-006
   - RN-SIT-007
   - RN-SIT-008
+  - RN-GLO-002
 status: DoR_Ready
 priority: High
 technical_stack:
@@ -37,6 +39,7 @@ technical_stack:
 * `RN-SIT-006` [Validación]: Identificación unívoca de Código Único y Nombre de Estación. Cada registro devuelto en la grilla corresponde a una estación irrepetible bajo la nomenclatura corporativa nacional.
 * `RN-SIT-007` [Validación]: Independencia entre Estado Administrativo y Operatividad. El filtrado y visualización reconoce que un sitio puede estar activo administrativamente y permanecer inoperativo técnicamente por trabajos de campo o suspensión temporal.
 * `RN-SIT-008` [Validación]: Hitos operativos de puesta en servicio y tráfico. El inventario reconoce válidamente estaciones que aún no cuentan con fecha de tráfico o fecha de puesta en servicio (P.E.S.). Los filtros admiten la búsqueda explícita de registros con fechas no registradas mediante las banderas de nulos correspondientes.
+* `RN-GLO-002` [Seguridad]: Prerrequisito de autenticación JWT y rol activo para el consumo de servicios de consulta y exportación.
 
 ## 3. Especificación Técnica (Perspectiva Desarrollador - SDD)
 * **Seguridad / Permisos:** Requiere rol `ROLE_SITE_INVENTORY_VIEWER`, `ROLE_SITE_INVENTORY_ADMIN` o `ROLE_CONTRATISTA` / Scopes OAuth2/JWT `sites_inventory:sites:read` y `sites_inventory:sites:export`. Extracción del `companyId` del token JWT para aplicación de la cláusula de seguridad `RN-SIT-005`.
