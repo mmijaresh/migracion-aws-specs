@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-012 (Funcional): Exportación y Descarga de Reportes de Códigos Únicos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f0fdf4', 100: '#dcfce7', 600: '#16a34a', 700: '#15803d', 900: '#14532d' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .gherkin-kw { color: #16a34a; font-weight: 700; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 580px;
+      height: 660px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Especificación Funcional</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <span class="text-xs font-bold text-slate-600">Sites Inventory</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-012: Exportación y Descarga de Reportes de Códigos Únicos</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-012-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-brand-300 text-xs font-medium rounded-lg text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition shadow-sm">
+          ⚙️ Ver Especificación Técnica
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          🖨️ Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Table of Contents Sidebar -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice de Secciones</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">1. Identificación y Control</a>
+            <a href="#sec-2" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">2. Resumen Ejecutivo</a>
+            <a href="#sec-3" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">3. Actores y Permisos (RBAC)</a>
+            <a href="#sec-4" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">4. Diagrama de Flujo</a>
+            <a href="#sec-5" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">5. Proceso y Comportamiento UI</a>
+            <a href="#sec-6" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">6. Reglas de Negocio</a>
+            <a href="#sec-7" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">7. Catálogo de Mensajes</a>
+            <a href="#sec-8" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">8. Criterios de Aceptación (BDD)</a>
+            <a href="#sec-9" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">9. Evidencias Visuales</a>
+            <a href="#sec-10" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">10. Glosario Funcional</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-8">
+        
+        <!-- Header Hero Banner -->
+        <div class="bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 rounded-2xl p-6 sm:p-8 text-white shadow-lg border border-emerald-900/40 relative overflow-hidden">
+          <div class="relative z-10 space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">HU-SIT-012</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">DoR Aprobado</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30">Prioridad Alta</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-400/30">Sites Inventory</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Exportación y Descarga de Reportes de Códigos Únicos</h1>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-3xl">
+              Extracción masiva de inventario en dos modalidades optimizadas: Libro Excel bi-hoja relacional ("Resumen" de 45 columnas y "Propietarios" de 48 columnas) y paquete CSV comprimido en ZIP, respetando filtros dinámicos y garantizando integridad 1 a 1.
+            </p>
+          </div>
+        </div>
+
+        <!-- Section 1: Identificación y Control -->
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Identificación y Control de Cambios</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="space-y-2">
+              <p><strong class="text-slate-500">Módulo:</strong> Códigos Únicos (Ruta <code class="text-xs bg-slate-100 px-1 py-0.5 rounded text-emerald-800 font-mono">/uniquecodes</code>)</p>
+              <p><strong class="text-slate-500">Épica:</strong> HL-SIT-001 - Gestión y Consulta Individual de Códigos Únicos</p>
+              <p><strong class="text-slate-500">Bounded Context:</strong> <code class="text-xs bg-slate-100 px-1 py-0.5 rounded text-slate-800 font-mono">gestion_codigos_unicos</code></p>
+            </div>
+            <div class="space-y-2">
+              <p><strong class="text-slate-500">Prerrequisitos:</strong> HU-SIT-001 (Consulta y Listado)</p>
+              <p><strong class="text-slate-500">Dependencias Compartidas:</strong> <code class="text-xs bg-slate-100 px-1 py-0.5 rounded text-slate-800 font-mono">usuarios</code> (RBAC)</p>
+              <p><strong class="text-slate-500">Estado:</strong> <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 text-emerald-800">Listo para Desarrollo (DoR Aprobado)</span></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Resumen Ejecutivo -->
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Resumen Ejecutivo y Objetivos de Negocio</h2>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Permite a los analistas y directivos de telecomunicaciones extraer de manera instantánea el inventario de sitios en formatos universales. Ofrece una opción analítica enriquecida en Excel (.xlsx) estructurada en dos hojas sincronizadas y una alternativa de alta velocidad en CSV comprimido (.zip) para integración con herramientas externas y bajo consumo de red.
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-2xl font-extrabold text-emerald-600">93</span>
+              <p class="text-xs font-semibold text-slate-700 mt-1">Atributos Consolidados</p>
+              <p class="text-xs text-slate-500 mt-0.5">45 en Resumen y 48 en Propietarios.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-2xl font-extrabold text-emerald-600">1:1</span>
+              <p class="text-xs font-semibold text-slate-700 mt-1">Integridad Relacional</p>
+              <p class="text-xs text-slate-500 mt-0.5">Correspondencia biunívoca fila por fila.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-2xl font-extrabold text-emerald-600">0%</span>
+              <p class="text-xs font-semibold text-slate-700 mt-1">Congelamiento UI</p>
+              <p class="text-xs text-slate-500 mt-0.5">Streaming continuo con Toast inmediato.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Actores y Permisos (RBAC) -->
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Actores y Permisos (RBAC)</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs text-left">
+              <thead class="bg-slate-100 text-slate-700 uppercase font-semibold">
+                <tr>
+                  <th class="px-4 py-2.5 rounded-l-lg">Rol de Negocio</th>
+                  <th class="px-4 py-2.5">Permisos Requeridos</th>
+                  <th class="px-4 py-2.5">Nivel de Acceso</th>
+                  <th class="px-4 py-2.5 rounded-r-lg">Comportamiento en Pantalla</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr>
+                  <td class="px-4 py-2.5 font-medium text-slate-800">Gestor de Operaciones Sites</td>
+                  <td class="px-4 py-2.5"><code class="bg-slate-100 px-1 py-0.5 rounded text-emerald-700">Visualizar Codigo Unico</code> o <code class="bg-slate-100 px-1 py-0.5 rounded text-emerald-700">Exportar Codigo Unico</code></td>
+                  <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">Completo</span></td>
+                  <td class="px-4 py-2.5">Visualiza botones EXCEL y •••. Exporta todo el catálogo nacional.</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-medium text-slate-800">Planificador / Despliegue Móvil</td>
+                  <td class="px-4 py-2.5"><code class="bg-slate-100 px-1 py-0.5 rounded text-emerald-700">Visualizar Codigo Unico</code> o <code class="bg-slate-100 px-1 py-0.5 rounded text-emerald-700">Exportar Codigo Unico</code></td>
+                  <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">Completo</span></td>
+                  <td class="px-4 py-2.5">Mismas capacidades de exportación para análisis de cobertura y despliegue.</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-medium text-slate-800">Empresa Colaboradora (EECC)</td>
+                  <td class="px-4 py-2.5"><code class="bg-slate-100 px-1 py-0.5 rounded text-emerald-700">Visualizar Codigo Unico</code></td>
+                  <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-100 text-blue-800">Segregado</span></td>
+                  <td class="px-4 py-2.5">Solo exporta sitios donde su empresa figura como titular de infraestructura (RN-SIT-005).</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-medium text-slate-800">Usuario sin permisos</td>
+                  <td class="px-4 py-2.5 text-slate-400">Ninguno</td>
+                  <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-100 text-rose-800">Sin Acceso</span></td>
+                  <td class="px-4 py-2.5">Los botones de exportación permanecen ocultos en la barra superior.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 4: Diagrama de Flujo -->
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">4</span>
+            <h2 class="text-xl font-bold text-slate-900">4. Diagrama de Flujo Funcional del Proceso</h2>
+          </div>
+          <p class="text-xs text-slate-500">Utilice el ratón para arrastrar el lienzo o los controles para acercar, alejar y restablecer la vista.</p>
+
+          <div class="diagram-viewport" id="flowchart-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn('flowchart')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('flowchart')" title="Alejar">−</button>
+              <button class="zoom-btn" onclick="resetZoom('flowchart')" title="Restablecer">↺</button>
+            </div>
+            <div class="diagram-content" id="flowchart-content">
+              <div class="mermaid">
+flowchart TD
+    start_node(["🟢 Inicio: Necesidad de Exportar Inventario"]) --> step_access["1. Acceder al Módulo Códigos Únicos (/uniquecodes)"]
+    step_access --> step_grid["2. Carga inicial de grilla con catálogo (~17,920 sitios)"]
+    step_grid --> step_filter_dec{"¿Aplica filtros de búsqueda en grilla?"}
+    
+    step_filter_dec -- "Sí" --> step_apply_filters["3. Seleccionar criterios y pulsar 'FILTRAR'"]
+    step_apply_filters --> step_filtered_grid["4. Grilla recalcula universo (ej: 3,492 sitios)"]
+    step_filtered_grid --> step_export_choice{"¿Qué modalidad de exportación elige?"}
+    
+    step_filter_dec -- "No" --> step_export_choice
+    
+    step_export_choice -- "Opción A: Excel" --> step_click_excel["5A. Clic en botón primario 'EXCEL'"]
+    step_export_choice -- "Opción B: CSV Comprimido" --> step_click_more["5B. Clic en menú '•••'"]
+    
+    step_click_more --> step_hover_csv["6. Posar cursor sobre 'Descargar CSV': Ver Tooltip MSG-SIT-INF-008"]
+    step_hover_csv --> step_click_csv["7. Clic en opción 'Descargar CSV'"]
+    
+    step_click_excel --> val_rbac{"¿Cuenta con permiso de exportación? (RN-SIT-078)"}
+    step_click_csv --> val_rbac
+    
+    val_rbac -- "No" --> err_auth["Bloqueo: No cuenta con permisos requeridos (MSG-SIT-ERR-009)"]
+    val_rbac -- "Sí" --> val_segregation["Aplicar segregación institucional por empresa (RN-SIT-005)"]
+    
+    val_segregation --> val_count{"¿Universo de registros resultante > 0?"}
+    val_count -- "0 Registros" --> err_empty["Notificación: No se encontraron sitios coincidentes (MSG-SIT-INF-001)"]
+    val_count -- "> 0 Registros" --> step_toast["8. Notificación Toast inmediata: Generando archivo (MSG-SIT-INF-002)"]
+    
+    step_toast --> step_backend_proc["9. Procesamiento por streaming de bloques Resumen y Propietarios (RN-SIT-079)"]
+    
+    step_backend_proc --> step_branch_fmt{"¿Formato solicitado?"}
+    
+    step_branch_fmt -- "Excel" --> step_gen_xlsx["10A. Generar libro .xlsx con 2 hojas: Resumen (45 col) y Propietarios (48 col)"]
+    step_branch_fmt -- "CSV" --> step_gen_zip["10B. Generar 2 archivos CSV y empaquetar en contenedor .zip (RN-SIT-081)"]
+    
+    step_gen_xlsx --> step_download["11. Descarga automática en navegador del usuario"]
+    step_gen_zip --> step_download
+    
+    step_download --> step_audit["12. Registro de bitácora de auditoría"]
+    step_audit --> end_node(["🔴 Fin: Archivo de Inventario Obtenido"])
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 5: Proceso y Comportamiento UI -->
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Especificación Detallada de Pantalla y Contrato de Datos</h2>
+          </div>
+
+          <div class="space-y-4 text-sm text-slate-600">
+            <h3 class="text-base font-bold text-slate-800">5.1 Controles Principales en Grilla</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-emerald-600 text-white">Botón EXCEL</span>
+                <p class="text-xs text-slate-600">Dispara la descarga directa de un archivo <code class="bg-slate-200 px-1 py-0.5 rounded font-mono">.xlsx</code> con dos pestañas interrelacionadas ("Resumen" y "Propietarios"). Si hay filtros activos, exporta únicamente el subconjunto coincidente.</p>
+              </div>
+              <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-slate-700 text-white">Menú ••• -> Descargar CSV</span>
+                <p class="text-xs text-slate-600">Despliega tooltip oficial <code class="bg-slate-200 px-1 py-0.5 rounded font-mono">MSG-SIT-INF-008</code> al hover y genera un archivo comprimido <code class="bg-slate-200 px-1 py-0.5 rounded font-mono">.zip</code> conteniendo exactamente los 2 archivos CSV homólogos.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Matriz de Datos -->
+          <div class="space-y-4">
+            <h3 class="text-base font-bold text-slate-800">5.2 Estructura de Atributos del Reporte</h3>
+            
+            <!-- Tabs para Resumen vs Propietarios -->
+            <div class="border-b border-slate-200 flex space-x-4">
+              <button onclick="switchTab('resumen')" id="tab-btn-resumen" class="py-2 px-3 border-b-2 border-emerald-600 text-emerald-700 font-bold text-xs">
+                Bloque 1: Resumen (45 Columnas)
+              </button>
+              <button onclick="switchTab('propietarios')" id="tab-btn-propietarios" class="py-2 px-3 border-b-2 border-transparent text-slate-500 hover:text-slate-700 font-bold text-xs">
+                Bloque 2: Propietarios (48 Columnas)
+              </button>
+            </div>
+
+            <!-- Tab Content: Resumen -->
+            <div id="tab-content-resumen" class="overflow-x-auto max-h-96 overflow-y-auto border border-slate-200 rounded-xl">
+              <table class="min-w-full text-xs text-left">
+                <thead class="bg-slate-100 text-slate-700 uppercase font-semibold sticky top-0">
+                  <tr>
+                    <th class="px-3 py-2">N°</th>
+                    <th class="px-3 py-2">Nombre de Columna</th>
+                    <th class="px-3 py-2">Tipo de Dato</th>
+                    <th class="px-3 py-2">Descripción Funcional</th>
+                    <th class="px-3 py-2">Ejemplo</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-600 font-mono text-[11px]">
+                  <tr><td class="px-3 py-1.5 font-bold">1</td><td class="px-3 py-1.5 text-emerald-700 font-bold">Codigo Unico</td><td>Alfanumérico (Clave)</td><td>Identificador unívoco del sitio. Clave 1:1.</td><td>LI07401</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">2</td><td class="px-3 py-1.5">Codigos Unicos Similares</td><td>Texto</td><td>Códigos homónimos separados por comas.</td><td>LI07399, LI07400</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">3</td><td class="px-3 py-1.5">Codigo Unico Principal</td><td>Alfanumérico</td><td>Código rector que concentra el estado activo.</td><td>LI07401</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">4</td><td class="px-3 py-1.5">Codigo Unico Anterior</td><td>Alfanumérico</td><td>Sitio físico original sustituido por reubicación.</td><td>UC00253</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">5</td><td class="px-3 py-1.5">Codigo Unico Reubicado</td><td>Alfanumérico</td><td>Nuevo sitio receptor de infraestructura.</td><td>UC00254</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">6</td><td class="px-3 py-1.5">Tipo estacion</td><td>Catálogo</td><td>Tipología técnica de la estación.</td><td>EBC, HBTS</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">7</td><td class="px-3 py-1.5">Nombre Estacion</td><td>Texto</td><td>Denominación toponímica oficial.</td><td>EM_COLEGIO_TACNA</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">8</td><td class="px-3 py-1.5">Estado Req. Alta</td><td>Catálogo</td><td>Avance en el ciclo de implementación.</td><td>Finalizado Impl.</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">9</td><td class="px-3 py-1.5">Estado Global Sitio</td><td>Catálogo</td><td>Condición administrativa del sitio.</td><td>Activo, Inactivo</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">10</td><td class="px-3 py-1.5">Operatividad Global</td><td>Catálogo</td><td>Disponibilidad técnica de servicio.</td><td>Operativo</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">11</td><td class="px-3 py-1.5">Direccion</td><td>Texto</td><td>Ubicación predial, calle y número.</td><td>AV. GRAU 450</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">12</td><td class="px-3 py-1.5">Latitud</td><td>Decimal WGS84</td><td>Coordenada geográfica latitud.</td><td>-12.144300</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">13</td><td class="px-3 py-1.5">Longitud</td><td>Decimal WGS84</td><td>Coordenada geográfica longitud.</td><td>-77.018148</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">14</td><td class="px-3 py-1.5">Departamento</td><td>Catálogo</td><td>División política regional.</td><td>LIMA</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">15</td><td class="px-3 py-1.5">Provincia</td><td>Catálogo</td><td>Provincia política.</td><td>LIMA</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">16</td><td class="px-3 py-1.5">Distrito</td><td>Catálogo</td><td>Distrito municipal.</td><td>BARRANCO</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">17</td><td class="px-3 py-1.5">Centro Poblado</td><td>Catálogo</td><td>Asentamiento o centro poblado.</td><td>BARRANCO</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">18</td><td class="px-3 py-1.5">Codigo Ubigeo</td><td>Numérico (10)</td><td>Identificador estándar territorial.</td><td>1501040001</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">19</td><td class="px-3 py-1.5">Tipo de zona</td><td>Catálogo</td><td>Clasificación urbana o rural.</td><td>URBANA</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">20</td><td class="px-3 py-1.5">M.S.N.M</td><td>Entero</td><td>Metros sobre el nivel del mar.</td><td>50</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">21</td><td class="px-3 py-1.5">Ubicacion de torre</td><td>Catálogo</td><td>Entorno de montaje soportante.</td><td>OUTDOOR</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">22</td><td class="px-3 py-1.5">Clasificacion torre</td><td>Catálogo</td><td>Tipo de soporte físico.</td><td>GREENFIELD</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">23</td><td class="px-3 py-1.5">Tipo de torre</td><td>Catálogo</td><td>Tipología constructiva.</td><td>Poste</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">24</td><td class="px-3 py-1.5">Altura torre (m)</td><td>Decimal</td><td>Altura de estructura metálica.</td><td>15.00</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">25</td><td class="px-3 py-1.5">Altura edificio (m)</td><td>Decimal</td><td>Altura edificación soporte.</td><td>12.50</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">26</td><td class="px-3 py-1.5">Tipo Mimetizado</td><td>Catálogo</td><td>Categoría de integración visual.</td><td>2 A 5 METROS</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">27</td><td class="px-3 py-1.5">Mimetizado</td><td>Catálogo</td><td>Solución de mimetización.</td><td>Radomo</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">28</td><td class="px-3 py-1.5">Indicativo Trafico</td><td>Texto / Flag</td><td>Indica si registra tráfico.</td><td>SI, Sin registros</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">29</td><td class="px-3 py-1.5">Ultima Fecha Tráfico</td><td>Fecha</td><td>Fecha de última sesión detectada.</td><td>15/09/2026</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">30</td><td class="px-3 py-1.5">Primera Fecha PES</td><td>Fecha</td><td>Hito formal de puesta en servicio.</td><td>28/12/2026</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">31</td><td class="px-3 py-1.5">Fecha Baja Site</td><td>Fecha</td><td>Fecha de desactivación formal.</td><td>null</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">32</td><td class="px-3 py-1.5">Fecha Trunco</td><td>Fecha</td><td>Fecha de cancelación de obra.</td><td>null</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">33</td><td class="px-3 py-1.5">Ran sharing</td><td>Catálogo</td><td>Compartición de red de acceso.</td><td>NO</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">34</td><td class="px-3 py-1.5">Propietario Resumen</td><td>Texto</td><td>Resumen de titularidad.</td><td>Infra: Propio</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">35</td><td class="px-3 py-1.5">Propietario [infra]</td><td>Catálogo</td><td>Titular de la torre física.</td><td>INTEGRATEL</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">36</td><td class="px-3 py-1.5">Propietario [piso]</td><td>Catálogo</td><td>Titular del terreno o predio.</td><td>INTEGRATEL</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">37</td><td class="px-3 py-1.5">Flag renta</td><td>Catálogo</td><td>Condición de pago de arrendamiento.</td><td>Sin renta</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">38</td><td class="px-3 py-1.5">Propietario [Servicio]</td><td>Catálogo</td><td>Operador que brinda el servicio.</td><td>INTEGRATEL</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">39</td><td class="px-3 py-1.5">Subtipo (EBC)</td><td>Catálogo</td><td>Subcategoría de estación celular.</td><td>BTS MACRO</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">40</td><td class="px-3 py-1.5">Medio Tx</td><td>Catálogo</td><td>Medio de transmisión.</td><td>FIBRA ÓPTICA</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">41</td><td class="px-3 py-1.5">Vendor Equipo</td><td>Catálogo</td><td>Fabricante de equipos.</td><td>HUAWEI</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">42</td><td class="px-3 py-1.5">Tipo Gerencia</td><td>Catálogo</td><td>Área responsable del sitio.</td><td>OPERACIONES</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">43</td><td class="px-3 py-1.5">Redirec. Trafico</td><td>Texto / Flag</td><td>Desvío temporal de tráfico.</td><td>NO</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">44</td><td class="px-3 py-1.5">Codigo MTC</td><td>Alfanumérico</td><td>Código ante el MTC.</td><td>MTC-LIM-04821</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">45</td><td class="px-3 py-1.5">Alrededor Penitenciario?</td><td>Texto / Flag</td><td>Proximidad a recinto penal.</td><td>NO</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Tab Content: Propietarios -->
+            <div id="tab-content-propietarios" class="hidden overflow-x-auto max-h-96 overflow-y-auto border border-slate-200 rounded-xl">
+              <table class="min-w-full text-xs text-left">
+                <thead class="bg-slate-100 text-slate-700 uppercase font-semibold sticky top-0">
+                  <tr>
+                    <th class="px-3 py-2">N°</th>
+                    <th class="px-3 py-2">Nombre de Columna</th>
+                    <th class="px-3 py-2">Tipo de Dato</th>
+                    <th class="px-3 py-2">Descripción Funcional</th>
+                    <th class="px-3 py-2">Ejemplo</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-600 font-mono text-[11px]">
+                  <tr><td class="px-3 py-1.5 font-bold">1</td><td class="px-3 py-1.5 text-emerald-700 font-bold">Codigo Unico</td><td>Alfanumérico (Clave)</td><td>Clave de enlace relacional 1:1.</td><td>LI07401</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">2</td><td class="px-3 py-1.5">Indicativo Renta [infra]</td><td>Catálogo</td><td>Obligación de canon de torre.</td><td>Sin renta</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">3</td><td class="px-3 py-1.5">Tipo Adquisicion [infra]</td><td>Catálogo</td><td>Modalidad de posesión de torre.</td><td>Propio</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">4</td><td class="px-3 py-1.5">Propietario [infra]</td><td>Catálogo</td><td>Titular de la torre.</td><td>INTEGRATEL</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">5</td><td class="px-3 py-1.5">Tipo plazo [infra]</td><td>Catálogo</td><td>Régimen de renovación de torre.</td><td>Forzoso</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">6</td><td class="px-3 py-1.5">Plazo Contrato [infra]</td><td>Entero</td><td>Meses de duración de torre.</td><td>60</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">7</td><td class="px-3 py-1.5">Tipo Moneda [infra]</td><td>Catálogo</td><td>Moneda pactada para torre.</td><td>USD</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">8</td><td class="px-3 py-1.5">Monto [infra]</td><td>Decimal</td><td>Importe periódico de torre.</td><td>1200.00</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">9</td><td class="px-3 py-1.5">Fecha inicio [infra]</td><td>Fecha</td><td>Inicio vigencia torre.</td><td>01/01/2022</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">10</td><td class="px-3 py-1.5">Fecha fin [infra]</td><td>Fecha</td><td>Vencimiento contrato torre.</td><td>31/12/2026</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">11</td><td class="px-3 py-1.5">Limite dias [infra]</td><td>Entero</td><td>Días de preaviso de no renovación.</td><td>90</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">12</td><td class="px-3 py-1.5">Tipo instalacion</td><td>Catálogo</td><td>Entorno técnico de montaje.</td><td>Piso Natural</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">13</td><td class="px-3 py-1.5">Indicativo Renta [piso]</td><td>Catálogo</td><td>Obligación de canon de predio.</td><td>Sin renta</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">14</td><td class="px-3 py-1.5">Tipo Adquisicion [piso]</td><td>Catálogo</td><td>Modalidad jurídica de suelo.</td><td>Propio</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">15</td><td class="px-3 py-1.5">Propietario [piso]</td><td>Catálogo</td><td>Titular registral del predio.</td><td>INTEGRATEL</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">16</td><td class="px-3 py-1.5">Tipo plazo [piso]</td><td>Catálogo</td><td>Condición de prórroga de predio.</td><td>Forzoso</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">17</td><td class="px-3 py-1.5">Plazo Contrato [piso]</td><td>Entero</td><td>Meses de contrato de predio.</td><td>120</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">18</td><td class="px-3 py-1.5">Tipo Moneda [piso]</td><td>Catálogo</td><td>Divisa del canon de suelo.</td><td>USD</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">19</td><td class="px-3 py-1.5">Monto [piso]</td><td>Decimal</td><td>Merced conductiva de predio.</td><td>850.00</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">20</td><td class="px-3 py-1.5">Fecha inicio [piso]</td><td>Fecha</td><td>Inicio arrendamiento predio.</td><td>15/06/2020</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">21</td><td class="px-3 py-1.5">Fecha fin [piso]</td><td>Fecha</td><td>Término de arrendamiento.</td><td>14/06/2030</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">22</td><td class="px-3 py-1.5">Limite dias [piso]</td><td>Entero</td><td>Días de preaviso de predio.</td><td>60</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">23</td><td class="px-3 py-1.5">Indicativo Renta [S.A-piso]</td><td>Catálogo</td><td>Subarriendo de suelo.</td><td>Sin renta</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">24</td><td class="px-3 py-1.5">Tipo Adquisicion [S.A-piso]</td><td>Catálogo</td><td>Modalidad de subarriendo.</td><td>No Aplica</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">25</td><td class="px-3 py-1.5">Propietario [S.A-piso]</td><td>Catálogo</td><td>Subarrendador de predio.</td><td>NO APLICA</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">26</td><td class="px-3 py-1.5">Tipo plazo [S.A-piso]</td><td>Catálogo</td><td>Vigencia de subarriendo.</td><td>No Aplica</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">27</td><td class="px-3 py-1.5">Plazo Contrato [S.A-piso]</td><td>Entero</td><td>Meses de subarriendo.</td><td>0</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">28</td><td class="px-3 py-1.5">Tipo Moneda [S.A-piso]</td><td>Catálogo</td><td>Moneda de subarriendo.</td><td>PEN</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">29</td><td class="px-3 py-1.5">Monto [S.A-piso]</td><td>Decimal</td><td>Importe de subarriendo.</td><td>0.00</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">30</td><td class="px-3 py-1.5">Fecha inicio [S.A-piso]</td><td>Fecha</td><td>Inicio de subarriendo.</td><td>null</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">31</td><td class="px-3 py-1.5">Fecha fin [S.A-piso]</td><td>Fecha</td><td>Fin de subarriendo.</td><td>null</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">32</td><td class="px-3 py-1.5">Limite dias [S.A-piso]</td><td>Entero</td><td>Preaviso de subarriendo.</td><td>0</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">33</td><td class="px-3 py-1.5">Tipo Adquisicion [Serv.Paso]</td><td>Catálogo</td><td>Servidumbre de acceso.</td><td>Constituida</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">34</td><td class="px-3 py-1.5">Propietario [Serv.Paso]</td><td>Catálogo</td><td>Titular de servidumbre.</td><td>COMUNIDAD</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">35</td><td class="px-3 py-1.5">Tipo Adquisicion [Sum.Elec]</td><td>Catálogo</td><td>Acometida eléctrica.</td><td>Directo Concesionaria</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">36</td><td class="px-3 py-1.5">Propietario [Sum.Elec]</td><td>Catálogo</td><td>Titular del medidor de luz.</td><td>INTEGRATEL</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">37</td><td class="px-3 py-1.5">Empresa [Sum.Elec]</td><td>Catálogo</td><td>Distribuidora de electricidad.</td><td>LUZ DEL SUR</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">38</td><td class="px-3 py-1.5">Tarifa [Sum.Elec]</td><td>Catálogo</td><td>Pliego tarifario contratado.</td><td>BT5B</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">39</td><td class="px-3 py-1.5">N° de Suministro [Sum.Elec]</td><td>Alfanumérico</td><td>Número de cliente o medidor.</td><td>2048591</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">40</td><td class="px-3 py-1.5">Tarifa [Sum.Elec] (2)</td><td>Catálogo</td><td>Segunda clasificación.</td><td>BT5B</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">41</td><td class="px-3 py-1.5">Local S.E. [Sum.Elec]</td><td>Texto</td><td>Subestación eléctrica.</td><td>SE-0491</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">42</td><td class="px-3 py-1.5">Potencia Contratada</td><td>Decimal</td><td>Potencia eléctrica en kW.</td><td>15.00</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">43</td><td class="px-3 py-1.5">Indicativo Renta [E.A.]</td><td>Catálogo</td><td>Renta por espacio adicional.</td><td>Sin renta</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">44</td><td class="px-3 py-1.5">Tipo Moneda [E.A.]</td><td>Catálogo</td><td>Moneda espacio adicional.</td><td>USD</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">45</td><td class="px-3 py-1.5">Monto [E.A.]</td><td>Decimal</td><td>Importe espacio adicional.</td><td>250.00</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">46</td><td class="px-3 py-1.5">Fecha Inicio [E.A.]</td><td>Fecha</td><td>Inicio contrato espacio adic.</td><td>01/06/2021</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">47</td><td class="px-3 py-1.5">Fecha Fin [E.A.]</td><td>Fecha</td><td>Fin contrato espacio adic.</td><td>31/05/2026</td></tr>
+                  <tr><td class="px-3 py-1.5 font-bold">48</td><td class="px-3 py-1.5">Tipo Plazo [E.A.]</td><td>Catálogo</td><td>Condición de renovación.</td><td>Forzoso</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- Section 6: Reglas de Negocio -->
+        <section id="sec-6" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">6</span>
+            <h2 class="text-xl font-bold text-slate-900">6. Reglas de Negocio Oficiales Aplicables</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+              <span class="font-bold text-emerald-700">RN-SIT-078: Permisos RBAC de Exportación</span>
+              <p class="text-slate-600">Requiere permiso específico <code class="bg-slate-200 px-1 py-0.5 rounded font-mono">Visualizar Codigo Unico</code> o <code class="bg-slate-200 px-1 py-0.5 rounded font-mono">Exportar Codigo Unico</code>. Rechaza sin permisos con HTTP 403 y MSG-SIT-ERR-009.</p>
+            </div>
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+              <span class="font-bold text-emerald-700">RN-SIT-079: Consistencia Relacional 1 a 1</span>
+              <p class="text-slate-600">Correspondencia biunívoca fila por fila entre Resumen (45 col) y Propietarios (48 col), vinculados por Código Único con idéntico orden determinístico.</p>
+            </div>
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+              <span class="font-bold text-emerald-700">RN-SIT-080: Respeto Estricto de Filtros</span>
+              <p class="text-slate-600">Sin filtros exporta el catálogo total (~17,920 sitios). Con filtros, delimita al subconjunto. Si el resultado es vacío, no genera archivo y emite MSG-SIT-INF-001.</p>
+            </div>
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+              <span class="font-bold text-emerald-700">RN-SIT-081: Empaquetamiento ZIP y Dualidad CSV</span>
+              <p class="text-slate-600">Descargar CSV agrupa en un solo .zip exactamente 2 archivos planos. Al hover despliega tooltip informativo MSG-SIT-INF-008.</p>
+            </div>
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+              <span class="font-bold text-emerald-700">RN-SIT-082: Streaming y Rendimiento</span>
+              <p class="text-slate-600">Procesamiento asíncrono con lectura por cursores para prevenir OutOfMemoryError. Notificación Toast inmediata MSG-SIT-INF-002 sin congelar la pantalla.</p>
+            </div>
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+              <span class="font-bold text-emerald-700">RN-SIT-005 / RN-REP-003: Segregación</span>
+              <p class="text-slate-600">Contratistas externos solo pueden exportar sitios de su propiedad o asignación institucional.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 7: Catálogo de Mensajes -->
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">7</span>
+            <h2 class="text-xl font-bold text-slate-900">7. Catálogo Oficial de Mensajes</h2>
+          </div>
+          <div class="space-y-3">
+            <div class="p-3 rounded-lg border border-blue-200 bg-blue-50/50 flex items-start space-x-3">
+              <span class="font-mono text-xs font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded">MSG-SIT-INF-002</span>
+              <div class="text-xs text-slate-700">
+                <p class="font-semibold text-slate-800">"Se ha iniciado la generación del archivo solicitado. La descarga comenzará en breve."</p>
+                <p class="text-slate-500">Toast informativo inmediato al hacer clic en EXCEL o Descargar CSV.</p>
+              </div>
+            </div>
+            <div class="p-3 rounded-lg border border-amber-200 bg-amber-50/50 flex items-start space-x-3">
+              <span class="font-mono text-xs font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded">MSG-SIT-INF-001</span>
+              <div class="text-xs text-slate-700">
+                <p class="font-semibold text-slate-800">"No se encontraron sitios que coincidan con los criterios de búsqueda seleccionados."</p>
+                <p class="text-slate-500">Notificación emitida cuando el usuario intenta exportar con filtros que devuelven 0 registros.</p>
+              </div>
+            </div>
+            <div class="p-3 rounded-lg border border-slate-200 bg-slate-50 flex items-start space-x-3">
+              <span class="font-mono text-xs font-bold text-slate-700 bg-slate-200 px-2 py-0.5 rounded">MSG-SIT-INF-008</span>
+              <div class="text-xs text-slate-700">
+                <p class="font-semibold text-slate-800">"Descarga toda la data de codigos unicos en formato CSV en un archivo zip"</p>
+                <p class="text-slate-500">Tooltip informativo oficial desplegado al posar el cursor sobre la opción "Descargar CSV".</p>
+              </div>
+            </div>
+            <div class="p-3 rounded-lg border border-rose-200 bg-rose-50/50 flex items-start space-x-3">
+              <span class="font-mono text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded">MSG-SIT-ERR-009</span>
+              <div class="text-xs text-slate-700">
+                <p class="font-semibold text-slate-800">"No cuenta con los permisos requeridos para ejecutar esta acción."</p>
+                <p class="text-slate-500">Respuesta HTTP 403 Forbidden ante intentos de descarga sin privilegios.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 8: Criterios de Aceptación (BDD) -->
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Criterios de Aceptación (Escenarios BDD Gherkin)</h2>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-900 text-slate-100 font-mono text-xs overflow-x-auto leading-relaxed border border-slate-800 space-y-4">
+            <div>
+              <span class="text-slate-400">@HU-SIT-012 @smoke @happy_path @excel</span><br>
+              <span class="text-amber-400 font-bold">Scenario:</span> Exportación exitosa de inventario completo en formato Excel (.xlsx)<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Given</span> el usuario "calvarado" con rol "GESTOR_OPERACIONES_SITES" y permiso "Exportar Codigo Unico" ha iniciado sesión<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> se encuentra en la grilla principal del módulo de Códigos Únicos en "/uniquecodes"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> la grilla visualiza 17,920 sitios registrados sin ningún filtro aplicado<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> el usuario hace clic en el botón primario "EXCEL"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el frontend despliega de inmediato la notificación Toast informativa "MSG-SIT-INF-002"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> la grilla permanece interactiva y accesible sin bloquear la pantalla<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> el navegador inicia la descarga del archivo "reporte-codigos-unicos-{timestamp}.xlsx"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> el archivo descargado contiene exactamente dos hojas: "Resumen" (45 columnas) y "Propietarios" (48 columnas)<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> cada fila de ambas hojas coincide unívocamente en la columna "Codigo Unico" y mantiene orden determinístico idéntico
+            </div>
+            <div>
+              <span class="text-slate-400">@HU-SIT-012 @smoke @happy_path @csv_zip</span><br>
+              <span class="text-amber-400 font-bold">Scenario:</span> Exportación exitosa de inventario filtrado en formato CSV comprimido (.zip)<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Given</span> el usuario aplica filtros en grilla: Tipo Estación "EBC" y Estado Global "Activo"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> la grilla muestra un subconjunto delimitado de 3,492 registros coincidentes<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> el usuario hace clic en el botón de opciones adicionales ("•••")<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> se despliega el menú contextual con la opción "Descargar CSV"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> el usuario sitúa el cursor sobre "Descargar CSV"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> se visualiza el tooltip informativo oficial "MSG-SIT-INF-008"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> hace clic en la opción "Descargar CSV"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el frontend emite de inmediato el Toast "MSG-SIT-INF-002"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> el navegador descarga el archivo "reporte-codigos-unicos-csv-{timestamp}.zip"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> al descomprimir el archivo se obtienen exactamente dos archivos con los 3,492 registros filtrados
+            </div>
+            <div>
+              <span class="text-slate-400">@HU-SIT-012 @validation @empty_results</span><br>
+              <span class="text-amber-400 font-bold">Scenario:</span> Intento de exportación con filtros que devuelven cero registros<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Given</span> el usuario aplica filtros que arrojan 0 registros en grilla<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> hace clic en el botón "EXCEL" o en "Descargar CSV"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el sistema no inicia ninguna descarga de archivo<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> emite la notificación "No se encontraron sitios que coincidan con los criterios de búsqueda seleccionados." (MSG-SIT-INF-001)
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 9: Evidencias Visuales -->
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">9</span>
+            <h2 class="text-xl font-bold text-slate-900">9. Evidencias Visuales y Referencias As-Is</h2>
+          </div>
+
+          <div class="space-y-6">
+            <div class="space-y-2">
+              <h4 class="text-sm font-bold text-slate-800">Referencia Visual 01: Grilla Principal con Botón EXCEL y Menú de Opciones</h4>
+              <p class="text-xs text-slate-500">Muestra la cabecera superior de la grilla de Códigos Únicos con la barra de herramientas, botón EXCEL y menú de 3 puntos (17,920 registros).</p>
+              <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                <img src="assets/descarga_reportes_codigos_unicos_1.png" alt="Grilla Principal con Botón EXCEL" class="w-full object-cover">
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <h4 class="text-sm font-bold text-slate-800">Referencia Visual 02: Menú Contextual y Tooltip MSG-SIT-INF-008</h4>
+              <p class="text-xs text-slate-500">Acercamiento al presionar el botón de tres puntos horizontales, exhibiendo la opción "Descargar CSV" y su tooltip informativo.</p>
+              <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                <img src="assets/descarga_reportes_codigos_unicos_2.png" alt="Menú Contextual y Tooltip Descargar CSV" class="w-full object-cover">
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <h4 class="text-sm font-bold text-slate-800">Referencia Visual 03: Grilla con Universo Filtrado (3,492 Registros)</h4>
+              <p class="text-xs text-slate-500">Resultado tras pulsar el botón FILTRAR delimitando el universo para la exportación posterior.</p>
+              <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                <img src="assets/descarga_reportes_codigos_unicos_3.png" alt="Grilla con Universo Filtrado" class="w-full object-cover">
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 10: Glosario Funcional -->
+        <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">10</span>
+            <h2 class="text-xl font-bold text-slate-900">10. Glosario Funcional del Caso de Uso</h2>
+          </div>
+          <dl class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+              <dt class="font-bold text-slate-800">Libro Excel (.xlsx)</dt>
+              <dd class="text-slate-600 mt-1">Formato enriquecido de hoja de cálculo compuesto por dos pestañas relacionales interconectadas ("Resumen" y "Propietarios").</dd>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+              <dt class="font-bold text-slate-800">Archivo CSV Comprimido (.zip)</dt>
+              <dd class="text-slate-600 mt-1">Contenedor comprimido estándar que agrupa dos archivos planos delimitados por comas para transferencias ultrarrápidas.</dd>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+              <dt class="font-bold text-slate-800">Consistencia Relacional 1 a 1</dt>
+              <dd class="text-slate-600 mt-1">Correspondencia estricta entre la infraestructura física y los acuerdos de arrendamiento en el mismo orden determinístico.</dd>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+              <dt class="font-bold text-slate-800">Generación en Streaming</dt>
+              <dd class="text-slate-600 mt-1">Transmisión de datos por bloques que permite emitir grandes volúmenes sin saturar el heap del servidor ni bloquear el navegador.</dd>
+            </div>
+          </dl>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="border-t border-slate-200 bg-white py-6 mt-12 text-center text-xs text-slate-500 no-print">
+    <p>Sites Inventory &copy; 2026 Telecomunicaciones. Especificación Funcional Docs-as-Code HU-SIT-012.</p>
+  </footer>
+
+  <script>
+    // Mermaid init
+    mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+
+    // Pan & Zoom Engine
+    const state = {
+      flowchart: { scale: 1, panning: false, pointX: 0, pointY: 0, startX: 0, startY: 0 }
+    };
+
+    function updateTransform(id) {
+      const s = state[id];
+      const el = document.getElementById(`${id}-content`);
+      if (el) {
+        el.style.transform = `translate(${s.pointX}px, ${s.pointY}px) scale(${s.scale})`;
+      }
+    }
+
+    function zoomIn(id) {
+      state[id].scale = Math.min(state[id].scale + 0.15, 3.0);
+      updateTransform(id);
+    }
+
+    function zoomOut(id) {
+      state[id].scale = Math.max(state[id].scale - 0.15, 0.4);
+      updateTransform(id);
+    }
+
+    function resetZoom(id) {
+      state[id].scale = 1;
+      state[id].pointX = 0;
+      state[id].pointY = 0;
+      updateTransform(id);
+    }
+
+    function setupPanZoom(id) {
+      const viewport = document.getElementById(`${id}-viewport`);
+      if (!viewport) return;
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        state[id].panning = true;
+        state[id].startX = e.clientX - state[id].pointX;
+        state[id].startY = e.clientY - state[id].pointY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!state[id].panning) return;
+        state[id].pointX = e.clientX - state[id].startX;
+        state[id].pointY = e.clientY - state[id].startY;
+        updateTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        state[id].panning = false;
+      });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? -0.1 : 0.1;
+        state[id].scale = Math.min(Math.max(state[id].scale + delta, 0.4), 3.0);
+        updateTransform(id);
+      });
+    }
+
+    function switchTab(tab) {
+      const resBtn = document.getElementById('tab-btn-resumen');
+      const propBtn = document.getElementById('tab-btn-propietarios');
+      const resContent = document.getElementById('tab-content-resumen');
+      const propContent = document.getElementById('tab-content-propietarios');
+
+      if (tab === 'resumen') {
+        resBtn.className = 'py-2 px-3 border-b-2 border-emerald-600 text-emerald-700 font-bold text-xs';
+        propBtn.className = 'py-2 px-3 border-b-2 border-transparent text-slate-500 hover:text-slate-700 font-bold text-xs';
+        resContent.classList.remove('hidden');
+        propContent.classList.add('hidden');
+      } else {
+        propBtn.className = 'py-2 px-3 border-b-2 border-emerald-600 text-emerald-700 font-bold text-xs';
+        resBtn.className = 'py-2 px-3 border-b-2 border-transparent text-slate-500 hover:text-slate-700 font-bold text-xs';
+        propContent.classList.remove('hidden');
+        resContent.classList.add('hidden');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupPanZoom('flowchart');
+    });
+  </script>
+</body>
+</html>
