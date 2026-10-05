@@ -33,12 +33,14 @@ flowchart TD
 
 ## 🔄 Pipeline Secuencial de Trabajo (Fases 01 a 06)
 
-Para garantizar la coherencia y que ningún rol se salte pasos, el framew```mermaid
+Para garantizar la coherencia y que ningún rol se salte pasos, el framework opera bajo una secuencia lineal obligatoria:
+
+```mermaid
 flowchart LR
     P1["01_glosario<br>(1. Validar RNs y Términos)"] --> P2["02_contexto<br>(2. Consultar Stack y Arquitectura)"]
     P2 --> P3["03_plantillas<br>(3. Seleccionar Plantilla Oficial)"]
     P3 --> P4["04_borradores<br>(4. Ingestar Input Funcional)"]
-    P4 --> P5["05_historias<br>(5. Generación: status Generated)"]
+    P4 --> P5["05_historias<br>(5. Generar Entregables)"]
     P5 --> P51["_validadas_funcional<br>(5.1 Quality Gate: Validado_Funcional)"]
     P51 --> P52["Aprobación Integratel<br>(5.2 DoR Final / Jira)"]
     P52 --> P6["06_docs<br>(6. Documentar y Versionar)"]
@@ -98,8 +100,9 @@ migracion-aws-specs/
 │   ├── 📄 ELEMENTOS_PENDIENTES_POR_DEFINICION.md    # Inventario oficial de advertencias y gaps
 │   └── 🌐 presentacion-gerencial-framework-hu-lean.html # Dashboard Ejecutivo interactivo
 │
-├── 📁 .gemini/skills/                        # Habilidades Portables de Inteligencia Artificial
+├── 📁 .gemini/skills/                        # Motor de Inferencia Portable para Antigravity
 │   ├── 📁 generar-historia-usuario/          # Generación inicial e incremental con anclaje Anti-Drift
+│   │   └── 📄 SKILL.md                       # Instrucciones operativas del agente
 │   ├── 📁 sincronizar-historias-funcionales/ # Quality Gate funcional, staging y chancado para Integratel
 │   ├── 📁 alinear-reglas-negocio/            # Centralización bidireccional SSOT de reglas en 01_glosario/
 │   └── 📁 revisar-advertencias/              # Auditoría automatizada de definiciones pendientes en borradores
@@ -118,23 +121,23 @@ migracion-aws-specs/
 3. Guardar las capturas de pantalla o mockups dentro de `04_borradores/HU-PO-002/assets/`.
 4. El analista funcional valida el borrador y alinea reglas huérfanas si aplica (`alinear-reglas-negocio`).
 
-### 2. Generación Automatizada con IA (`generar-historia-usuario`)
+### 2. Generación con Agente de IA
 Ejecutar la instrucción al agente de IA (Antigravity):
 ```text
-Generar historia HU-PO-002
+Procesa el borrador 04_borradores/HU-PO-002/HU-PO-002-input.md y genera la suite completa de entregables en 05_historias/HU-PO-002/.
 ```
 * **Modo A (Generación Limpia desde Cero):** Si la carpeta `05_historias/HU-PO-002/` no existe, se genera toda la suite completa desde cero con `status: Generated`.
 * **Modo B (Regeneración Incremental / Anti-Drift):** Si la carpeta ya existe (post-observación de Integratel), la IA carga la versión previa como Línea Base Inmutable, preserva el 100% de secciones no observadas y solo aplica ediciones quirúrgicas en las tablas o reglas corregidas.
 
 ### 3. Validación Funcional y Promoción a Staging (`sincronizar-historias-funcionales`)
-1. El analista funcional audita `<codigo>-funcional.md` para verificar que coincide al 100% con el borrador.
+1. El analista funcional audita `05_historias/<codigo>/<codigo>-funcional.md` para verificar que coincide al 100% con el borrador.
 2. Marca el borrador en `04_borradores/<codigo>/<codigo>-input.md` con `status: Validado_Funcional`.
 3. Ejecuta la sincronización:
    ```text
    El borrador HU-PO-002 revisado funcional
    ```
    *(También soporta rangos como `"borradores HU-SIT-001 a HU-SIT-005 revisado funcional"` o barrido general `"revisado funcional"`).*
-4. La skill actualiza el estado en `05_historias/` a `Validado_Funcional` y aprovisiona (o chanca) la copia en `05_historias/_validadas_funcional/HU-PO-002/`.
+4. La skill actualiza el estado en `05_historias/<codigo>/<codigo>-funcional.md` a `Validado_Funcional` y aprovisiona (o chanca) la copia en `05_historias/_validadas_funcional/<codigo>/`.
 
 ### 4. Revisión Final y Aprobación de Integratel
 El equipo de Integratel revisa la historia funcional aislada desde `05_historias/_validadas_funcional/` (o exportada a Jira/Confluence). Al aprobarse formalmente, adquiere la certificación DoR para paso a Sprint de desarrollo.

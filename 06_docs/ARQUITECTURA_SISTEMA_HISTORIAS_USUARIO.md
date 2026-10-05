@@ -61,6 +61,7 @@ flowchart TD
    - **Entregable Unificado:** Documento ejecutivo de 5 secciones con frontmatter YAML para aprobación formal.
 6. **Quality Gate de Validación Funcional y Staging Integratel:** Desacopla la generación técnica de la aprobación final. Toda historia nace con `status: Generated`; tras la validación funcional rigurosa del borrador e historia funcional, la habilidad `sincronizar-historias-funcionales` promueve el estado a `Validado_Funcional` y aprovisiona la historia aislada en `05_historias/_validadas_funcional/` para el revisor de Integratel.
 7. **Inmutabilidad Textual y Anclaje a Línea Base (Anti-Drift):** Si una historia ya existe y es corregida tras observaciones puntuales de Integratel, la IA carga la versión previa como Línea Base Oficial Inmutable. Queda prohibida la paráfrasis o reestructuración de secciones no observadas; se aplican exclusivamente ediciones quirúrgicas para garantizar comparativas `diff` limpias en Git, Jira y Confluence.
+8. **Cero Dependencias Externas (100% Mermaid Nativo Poka-Yoke):** Todos los diagramas se ejecutan nativamente en el navegador sin dependencias externas, con sintaxis blindada contra errores de parseo léxico.
 
 ---
 
@@ -74,6 +75,7 @@ sequenceDiagram
     box "Roles Funcionales y de Aprobación"
     actor Funcional as Analista Funcional / PO
     actor Integratel as Revisor Integratel
+    actor Lead as Arquitecto / Orquestador
     participant IA as Antigravity AI Engine
     end
     box "Repositorio Git (Docs-as-Code)"
@@ -81,20 +83,26 @@ sequenceDiagram
     end
 
     Funcional->>Repo: Deposita borrador en 04_borradores/<codigo>/ (Input + Assets)
-    Funcional->>IA: Ejecuta generar-historia-usuario (Modo Limpio o Incremental)
-    IA->>Repo: Consulta flujos (02_contexto) y glosario SSOT (01_glosario)
-    IA->>Repo: Genera suite en 05_historias/<codigo>/ (status: Generated)
+    Funcional->>IA: Ejecuta Skill generar-historia-usuario (Modo Limpio o Incremental)
+    IA->>Repo: Consulta 02_contexto/flujos/ y 01_glosario/ (SSOT)
+    IA->>Repo: Genera suite completa en 05_historias/<codigo>/ (status: Generated) (Unificado, Funcional, Técnico + HTMLs)
     Funcional->>Repo: Valida historia funcional vs. borrador
     Funcional->>Repo: Marca borrador como status: Validado_Funcional
     Funcional->>IA: Ejecuta sincronizar-historias-funcionales
     IA->>Repo: Actualiza status: Validado_Funcional y aprovisiona/chanca en 05_historias/_validadas_funcional/<codigo>/
+    Funcional->>Repo: Commit, Push & Pull Request
+    Lead->>Repo: Merge Pull Request
     Integratel->>Repo: Revisa historia en staging (_validadas_funcional/) o Jira
     alt Si Integratel observa cambios puntuales
         Integratel-->>Funcional: Observación puntual en sección específica
         Funcional->>Repo: Ajusta borrador con nota de observación
         Funcional->>IA: Regenera historia (Anclaje Anti-Drift: modifica solo delta observado)
+        Funcional->>Repo: Commit, Push & Pull Request
+        Lead->>Repo: Merge Pull Request
     else Si Integratel aprueba
-        Integratel->>Repo: Certificación DoR Final / Aprobado para Sprint
+        Funcional->>Repo: Certificación DoR Final / Aprobado para Sprint
+        Funcional->>Repo: Commit, Push & Pull Request
+        Lead->>Repo: Merge Pull Request
     end
 ```
 
