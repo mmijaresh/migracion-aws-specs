@@ -59,32 +59,43 @@ flowchart TD
    - **Historia Funcional:** Para el Product Owner, usuarios clave y equipo de QA/Testing (con criterios BDD Gherkin y flujo operativo visual sin entidades de BD).
    - **Historia Técnica:** Para desarrolladores Backend, Frontend, Arquitectura y DevOps (con contratos REST, narrativa paso a paso, matrices de parámetros, DDL relacional y diagramas de secuencia).
    - **Entregable Unificado:** Documento ejecutivo de 5 secciones con frontmatter YAML para aprobación formal.
-5. **Cero Dependencias Externas (100% Mermaid Nativo Poka-Yoke):** Todos los diagramas se ejecutan nativamente en el navegador sin dependencias externas, con sintaxis blindada contra errores de parseo léxico.
+6. **Quality Gate de Validación Funcional y Staging Integratel:** Desacopla la generación técnica de la aprobación final. Toda historia nace con `status: Generated`; tras la validación funcional rigurosa del borrador e historia funcional, la habilidad `sincronizar-historias-funcionales` promueve el estado a `Validado_Funcional` y aprovisiona la historia aislada en `05_historias/_validadas_funcional/` para el revisor de Integratel.
+7. **Inmutabilidad Textual y Anclaje a Línea Base (Anti-Drift):** Si una historia ya existe y es corregida tras observaciones puntuales de Integratel, la IA carga la versión previa como Línea Base Oficial Inmutable. Queda prohibida la paráfrasis o reestructuración de secciones no observadas; se aplican exclusivamente ediciones quirúrgicas para garantizar comparativas `diff` limpias en Git, Jira y Confluence.
 
 ---
 
 ## 3. Modelo Operativo y Fases de Adopción
 
-El sistema está diseñado para transicionar de forma transparente entre dos fases operativas:
+El sistema opera bajo un flujo de doble validación (Analista Funcional $\rightarrow$ Revisor Integratel) con soporte de re-sincronización incremental:
 
 ```mermaid
 sequenceDiagram
     autonumber
-    box "Buzón de Requerimientos"
+    box "Roles Funcionales y de Aprobación"
     actor Funcional as Analista Funcional / PO
-    actor Lead as Arquitecto / Orquestador
+    actor Integratel as Revisor Integratel
     participant IA as Antigravity AI Engine
     end
     box "Repositorio Git (Docs-as-Code)"
     participant Repo as Repositorio Central Git
     end
 
-    Funcional->>Repo: Deposita carpeta en 04_borradores/<codigo>/ (Input + Assets)
-    Lead->>IA: Ejecuta Skill generar-historia-usuario
-    IA->>Repo: Consulta 02_contexto/flujos/ y 01_glosario/ (SSOT)
-    IA->>Repo: Genera suite completa en 05_historias/<codigo>/ (Unificado, Funcional, Técnico + HTMLs)
-    Lead->>Repo: Commit & Push
-    Lead->>Funcional: Comparte visores HTML interactivos para aprobación / Jira
+    Funcional->>Repo: Deposita borrador en 04_borradores/<codigo>/ (Input + Assets)
+    Funcional->>IA: Ejecuta generar-historia-usuario (Modo Limpio o Incremental)
+    IA->>Repo: Consulta flujos (02_contexto) y glosario SSOT (01_glosario)
+    IA->>Repo: Genera suite en 05_historias/<codigo>/ (status: Generated)
+    Funcional->>Repo: Valida historia funcional vs. borrador
+    Funcional->>Repo: Marca borrador como status: Validado_Funcional
+    Funcional->>IA: Ejecuta sincronizar-historias-funcionales
+    IA->>Repo: Actualiza status: Validado_Funcional y aprovisiona/chanca en 05_historias/_validadas_funcional/<codigo>/
+    Integratel->>Repo: Revisa historia en staging (_validadas_funcional/) o Jira
+    alt Si Integratel observa cambios puntuales
+        Integratel-->>Funcional: Observación puntual en sección específica
+        Funcional->>Repo: Ajusta borrador con nota de observación
+        Funcional->>IA: Regenera historia (Anclaje Anti-Drift: modifica solo delta observado)
+    else Si Integratel aprueba
+        Integratel->>Repo: Certificación DoR Final / Aprobado para Sprint
+    end
 ```
 
 ### Fase 1: Operación Centralizada (Actual)
@@ -94,8 +105,8 @@ sequenceDiagram
 
 ### Fase 2: Autoservicio Distribuido (Futuro Próximo)
 - Cada analista y desarrollador cuenta con su entorno de desarrollo con **Antigravity**.
-- Como la Skill está embebida en `.gemini/skills/` dentro del repositorio Git, el entorno la reconoce **automáticamente**.
-- El analista o desarrollador ejecuta la generación de forma autónoma desde su máquina con un solo comando.
+- Como las Skills están embebidas en `.gemini/skills/` dentro del repositorio Git, el entorno las reconoce **automáticamente**.
+- El analista o desarrollador ejecuta la generación y sincronización de forma autónoma desde su máquina con comandos en lenguaje natural.
 
 ---
 
@@ -104,9 +115,11 @@ sequenceDiagram
 ```text
 migracion-aws-specs/
 │
-├── 📁 .gemini/skills/                        # Skills portables de Antigravity
-│   └── 📁 generar-historia-usuario/
-│       └── 📄 SKILL.md                      # Definición e instrucciones de la IA
+├── 📁 .gemini/skills/                        # Habilidades Portables de Antigravity
+│   ├── 📁 generar-historia-usuario/          # Generación limpia e incremental con anclaje Anti-Drift
+│   ├── 📁 sincronizar-historias-funcionales/ # Quality Gate funcional y aprovisionamiento en Staging
+│   ├── 📁 alinear-reglas-negocio/            # Centralización bidireccional SSOT de reglas
+│   └── 📁 revisar-advertencias/              # Auditoría automatizada de advertencias
 │
 ├── 📁 01_glosario/                           # FASE 1: Fuente Única de Verdad (SSOT)
 │   ├── 📄 terminos-compartidos.md            # Conceptos cross-domain (Itemplan, Baremo, Jerarquía)
@@ -150,7 +163,13 @@ migracion-aws-specs/
 │       └── 📁 assets/                        # Capturas y evidencias específicas de este caso
 │
 ├── 📁 05_historias/                          # FASE 5: Entregables Oficiales Generados (Outputs)
-│   └── 📁 HU-PO-001/                         # Carpeta final de la historia generada
+│   ├── 📁 _validadas_funcional/              # CARPETA STAGING: Entregables validados listos para Integratel
+│   │   └── 📁 HU-PO-001/                     # Subcarpeta aislada por historia validada
+│   │       ├── 📄 HU-PO-001-funcional.md     # Especificación funcional validada
+│   │       ├── 🌐 HU-PO-001-funcional.html   # Visor interactivo funcional (badge Validado Funcional)
+│   │       └── 📁 assets/                    # Evidencias visuales locales
+│   │
+│   └── 📁 HU-PO-001/                         # Carpeta final de la historia generada (status: Generated / Validado_Funcional)
 │       ├── 📁 assets/                        # Capturas locales de la historia
 │       ├── 📄 HU-PO-001.md                   # Entregable Unificado (5 Secciones + YAML)
 │       ├── 📄 HU-PO-001-funcional.md         # Historia Funcional Markdown detallada

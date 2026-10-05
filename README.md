@@ -33,15 +33,15 @@ flowchart TD
 
 ## 🔄 Pipeline Secuencial de Trabajo (Fases 01 a 06)
 
-Para garantizar la coherencia y que ningún rol se salte pasos, el framework opera bajo una secuencia lineal obligatoria:
-
-```mermaid
+Para garantizar la coherencia y que ningún rol se salte pasos, el framew```mermaid
 flowchart LR
     P1["01_glosario<br>(1. Validar RNs y Términos)"] --> P2["02_contexto<br>(2. Consultar Stack y Arquitectura)"]
     P2 --> P3["03_plantillas<br>(3. Seleccionar Plantilla Oficial)"]
     P3 --> P4["04_borradores<br>(4. Ingestar Input Funcional)"]
-    P4 --> P5["05_historias<br>(5. Generar Entregables)"]
-    P5 --> P6["06_docs<br>(6. Documentar y Versionar)"]
+    P4 --> P5["05_historias<br>(5. Generación: status Generated)"]
+    P5 --> P51["_validadas_funcional<br>(5.1 Quality Gate: Validado_Funcional)"]
+    P51 --> P52["Aprobación Integratel<br>(5.2 DoR Final / Jira)"]
+    P52 --> P6["06_docs<br>(6. Documentar y Versionar)"]
 ```
 
 ---
@@ -68,18 +68,24 @@ migracion-aws-specs/
 │   └── 📁 lineamientos_coe/                  # 12 lineamientos CoE (seguridad, APIs, finops, observabilidad)
 │
 ├── 📁 03_plantillas/                         # FASE 3: Contratos y Estándares de Salida
-│   ├── 📄 plantilla-unificada-docs-as-code.md # Estándar unificado de 5 Secciones con YAML
+│   ├── 📄 plantilla-unificada-docs-as-code.md # Estándar unificado de 5 Secciones con YAML (status: Generated)
 │   ├── 📄 template-input-brief-avanzado.md   # Formato de levantamiento para analistas funcionales
 │   ├── 📄 plantilla-visor-funcional.html     # Plantilla visor interactivo HTML funcional
 │   └── 📄 plantilla-visor-tecnico.html       # Plantilla visor interactivo HTML técnico
 │
 ├── 📁 04_borradores/                         # FASE 4: Ingesta de Requerimientos Funcionales (Inputs)
 │   └── 📁 HU-PO-001/                         # Buzón aislado por historia (Input + Assets)
-│       ├── 📄 HU-PO-001-input.md             # Borrador del requerimiento funcional
+│       ├── 📄 HU-PO-001-input.md             # Borrador del requerimiento funcional (status: Draft / Validado_Funcional)
 │       └── 📁 assets/                        # Evidencias visuales del caso
 │
 ├── 📁 05_historias/                          # FASE 5: Entregables Oficiales Generados (Outputs)
-│   └── 📁 HU-PO-001/
+│   ├── 📁 _validadas_funcional/              # CARPETA STAGING: Entregables validados listos para Integratel
+│   │   └── 📁 HU-PO-001/                     # Subcarpeta aislada por historia validada
+│   │       ├── 📄 HU-PO-001-funcional.md     # Especificación funcional validada
+│   │       ├── 🌐 HU-PO-001-funcional.html   # Visor interactivo funcional con badge Validado Funcional
+│   │       └── 📁 assets/                    # Evidencias visuales locales
+│   │
+│   └── 📁 HU-PO-001/                         # Suite completa de entregables (status: Generated / Validado_Funcional)
 │       ├── 📄 HU-PO-001.md                   # Entregable Unificado (5 Secciones + YAML)
 │       ├── 📄 HU-PO-001-funcional.md         # Especificación Funcional detallada (PO y QA)
 │       ├── 🌐 HU-PO-001-funcional.html       # Visor HTML Funcional interactivo
@@ -89,14 +95,16 @@ migracion-aws-specs/
 │
 ├── 📁 06_docs/                               # FASE 6: Documentación del Framework y Reportes Gerenciales
 │   ├── 📄 ARQUITECTURA_SISTEMA_HISTORIAS_USUARIO.md # Arquitectura del Framework
+│   ├── 📄 ELEMENTOS_PENDIENTES_POR_DEFINICION.md    # Inventario oficial de advertencias y gaps
 │   └── 🌐 presentacion-gerencial-framework-hu-lean.html # Dashboard Ejecutivo interactivo
-
 │
-├── 📁 .gemini/skills/                        # Motor de Inferencia Portable para Antigravity
-│   └── 📁 generar-historia-usuario/
-│       └── 📄 SKILL.md                       # Instrucciones operativas del agente
+├── 📁 .gemini/skills/                        # Habilidades Portables de Inteligencia Artificial
+│   ├── 📁 generar-historia-usuario/          # Generación inicial e incremental con anclaje Anti-Drift
+│   ├── 📁 sincronizar-historias-funcionales/ # Quality Gate funcional, staging y chancado para Integratel
+│   ├── 📁 alinear-reglas-negocio/            # Centralización bidireccional SSOT de reglas en 01_glosario/
+│   └── 📁 revisar-advertencias/              # Auditoría automatizada de definiciones pendientes en borradores
 │
-├── 📄 AGENTS.md                              # System Prompt y reglas del orquestador IA
+├── 📄 AGENTS.md                              # System Prompt y reglas maestras del orquestador IA
 └── 📄 README.md                              # Guía principal del framework
 ```
 
@@ -104,18 +112,37 @@ migracion-aws-specs/
 
 ## 🚀 Guía de Operación Rápida
 
-### 1. Ingesta de un Nuevo Requerimiento
+### 1. Ingesta y Preparación del Requerimiento (`04_borradores/`)
 1. Crear una subcarpeta dentro de `04_borradores/` con el código de la historia (ej: `04_borradores/HU-PO-002/`).
 2. Copiar `03_plantillas/template-input-brief-avanzado.md` a `04_borradores/HU-PO-002/HU-PO-002-input.md`.
 3. Guardar las capturas de pantalla o mockups dentro de `04_borradores/HU-PO-002/assets/`.
+4. El analista funcional valida el borrador y alinea reglas huérfanas si aplica (`alinear-reglas-negocio`).
 
-### 2. Generación con Agente de IA
+### 2. Generación Automatizada con IA (`generar-historia-usuario`)
 Ejecutar la instrucción al agente de IA (Antigravity):
 ```text
-Procesa el borrador 04_borradores/HU-PO-002/HU-PO-002-input.md y genera la suite completa de entregables en 05_historias/HU-PO-002/.
+Generar historia HU-PO-002
 ```
+* **Modo A (Generación Limpia desde Cero):** Si la carpeta `05_historias/HU-PO-002/` no existe, se genera toda la suite completa desde cero con `status: Generated`.
+* **Modo B (Regeneración Incremental / Anti-Drift):** Si la carpeta ya existe (post-observación de Integratel), la IA carga la versión previa como Línea Base Inmutable, preserva el 100% de secciones no observadas y solo aplica ediciones quirúrgicas en las tablas o reglas corregidas.
 
-### 3. Suite de Entregables Resultante en `05_historias/`
-1. 📄 **`HU-PO-002.md`:** Entregable unificado de 5 secciones con frontmatter YAML para el aprobador líder (Raúl).
-2. 📋 **`HU-PO-002-funcional.md` y `.html`:** Especificación funcional con flujo Mermaid y escenarios BDD Gherkin para Product Owners y QA.
-3. ⚙️ **`HU-PO-002-tecnica.md` y `.html`:** Especificación técnica con endpoints REST, contratos OpenAPI, modelo PostgreSQL y Diagrama de Secuencia E2E en Mermaid.
+### 3. Validación Funcional y Promoción a Staging (`sincronizar-historias-funcionales`)
+1. El analista funcional audita `<codigo>-funcional.md` para verificar que coincide al 100% con el borrador.
+2. Marca el borrador en `04_borradores/<codigo>/<codigo>-input.md` con `status: Validado_Funcional`.
+3. Ejecuta la sincronización:
+   ```text
+   El borrador HU-PO-002 revisado funcional
+   ```
+   *(También soporta rangos como `"borradores HU-SIT-001 a HU-SIT-005 revisado funcional"` o barrido general `"revisado funcional"`).*
+4. La skill actualiza el estado en `05_historias/` a `Validado_Funcional` y aprovisiona (o chanca) la copia en `05_historias/_validadas_funcional/HU-PO-002/`.
+
+### 4. Revisión Final y Aprobación de Integratel
+El equipo de Integratel revisa la historia funcional aislada desde `05_historias/_validadas_funcional/` (o exportada a Jira/Confluence). Al aprobarse formalmente, adquiere la certificación DoR para paso a Sprint de desarrollo.
+
+---
+
+### 5. Suite de Entregables Resultante en `05_historias/`
+1. 📄 **`<codigo>.md`:** Entregable unificado de 5 secciones con frontmatter YAML para el aprobador líder.
+2. 📋 **`<codigo>-funcional.md` y `.html`:** Especificación funcional con flujo Mermaid y escenarios BDD Gherkin para Product Owners y QA.
+3. ⚙️ **`<codigo>-tecnica.md` y `.html`:** Especificación técnica con endpoints REST, contratos OpenAPI, modelo PostgreSQL y Diagrama de Secuencia E2E en Mermaid.
+
