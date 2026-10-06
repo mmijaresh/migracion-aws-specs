@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-001 (Funcional): Consulta y Listado de Códigos Únicos en Inventario de Sitios</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f5f3ff', 100: '#ede9fe', 600: '#7c3aed', 700: '#6d28d9', 900: '#4c1d95' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .gherkin-kw { color: #7c3aed; font-weight: 700; }
+    
+    /* Interactive Diagram Canvas */
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 540px;
+      height: 600px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+      transition: transform 0.08s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .diagram-content svg {
+      max-width: 95% !important;
+      max-height: 95% !important;
+      filter: drop-shadow(0 2px 8px rgba(0,0,0,0.04));
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 6px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      backdrop-filter: blur(4px);
+    }
+    .zoom-btn {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: #1e293b;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #7c3aed; border-color: #cbd5e1; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; color: black !important; }
+      .diagram-viewport { height: auto !important; overflow: visible !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-brand-100 text-brand-700">Especificación Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-SIT-001 (Funcional)</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-001-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">
+          ⚡ Ver Especificación Técnica
+        </a>
+        <a href="HU-SIT-001-tecnica.html#sec-10" class="inline-flex items-center px-3 py-1.5 border border-brand-300 text-xs font-medium rounded-lg text-brand-700 bg-brand-50 hover:bg-brand-100 transition shadow-sm">
+          📊 Diagrama de Secuencia
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+      <!-- Sidebar Table of Contents -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">1. Declaración</a>
+            <a href="#sec-2" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">2. Necesidad & Campos</a>
+            <a href="#sec-3" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">3. Reglas de Negocio</a>
+            <a href="#sec-4" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">4. Flujo Operativo</a>
+            <a href="#sec-5" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">5. Prototipos To-Be</a>
+            <a href="#sec-6" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">6. Posibles Escenarios</a>
+            <a href="#sec-7" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">7. Criterios Gherkin BDD</a>
+            <a href="#sec-8" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">8. Evidencias As-Is</a>
+            <a href="#sec-9" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">9. Dependencias</a>
+            <a href="#sec-10" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">10. Quality Gates</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Title Card -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center gap-2 mb-4">
+            <span class="px-3 py-1 bg-purple-100 text-purple-800 text-xs font-bold rounded-full">HU-SIT-001-FUNCIONAL</span>
+            <span class="px-3 py-1 bg-blue-100 text-blue-800 text-xs font-semibold rounded-full">Sites Inventory</span>
+            <span class="px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-semibold rounded-full">Negocio & QA</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Consulta y Listado de Códigos Únicos en Inventario de Sitios</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">
+            Especificación funcional formal para la búsqueda, filtrado dinámico, visualización de estados y exportación del catálogo nacional de infraestructura y estaciones de telecomunicaciones.
+          </p>
+        </div>
+
+        <!-- Section 1: Declaración -->
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Declaración de la Historia</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4 text-xs sm:text-sm">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="text-xs font-bold uppercase tracking-wider text-brand-600 block mb-1">Como</span>
+              <p class="text-slate-800 font-semibold">Gestor de Infraestructura / Operador de Red / Contratista externo</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="text-xs font-bold uppercase tracking-wider text-brand-600 block mb-1">Quiero</span>
+              <p class="text-slate-800 font-semibold">Consultar, filtrar dinámicamente y listar los sitios del inventario con sus estados de operatividad y exportar los resultados</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="text-xs font-bold uppercase tracking-wider text-brand-600 block mb-1">Para</span>
+              <p class="text-slate-800 font-semibold">Conocer la situación de los sitios, verificar su operatividad y disponer de la data para planificar obras e intervenciones segregadas por empresa</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Descripción y Matriz de Campos -->
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Descripción del Requerimiento</h2>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            El módulo centraliza el universo de estaciones de telecomunicaciones identificadas por un código único nacional, permitiendo supervisar su condición administrativa, estado físico y avances de alta mediante dos modalidades de filtro (Compacta y Completa).
+          </p>
+
+          <h3 class="text-base font-bold text-slate-900 mt-4">2.2 Matriz de Controles y Filtros de Búsqueda</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm border border-slate-200 rounded-lg">
+              <thead class="bg-slate-50 text-slate-700 font-semibold">
+                <tr>
+                  <th class="p-3 border-b">Filtro / Control</th>
+                  <th class="p-3 border-b">Tipo</th>
+                  <th class="p-3 border-b">Obligatorio</th>
+                  <th class="p-3 border-b">Comportamiento Funcional</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr>
+                  <td class="p-3 font-semibold text-slate-900">Códigos únicos</td>
+                  <td class="p-3">Multi-select</td>
+                  <td class="p-3">No</td>
+                  <td class="p-3">Búsqueda y selección de uno o múltiples códigos de sitio (ej: PI00900, AR00864).</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold text-slate-900">Nombre estación</td>
+                  <td class="p-3">Texto libre</td>
+                  <td class="p-3">No</td>
+                  <td class="p-3">Coincidencia parcial en la denominación de la estación (ej: LA_TORRE_REEM).</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold text-slate-900">Tipo de estación</td>
+                  <td class="p-3">Selector</td>
+                  <td class="p-3">No</td>
+                  <td class="p-3">Catálogo: EBC, HBTS, CATV, CAV, ERMO, URA, LOCAL, PASIVO, RFO.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold text-slate-900">Fecha Tráfico / Nulos</td>
+                  <td class="p-3">Fecha / Checkbox</td>
+                  <td class="p-3">No</td>
+                  <td class="p-3">Al marcar Nulos, busca sitios sin fecha de tráfico y bloquea el selector de fecha.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold text-slate-900">Renta</td>
+                  <td class="p-3">Selector</td>
+                  <td class="p-3">No</td>
+                  <td class="p-3">Catálogo: Con renta[infra], Con renta[piso], Sin renta[infra], Sin renta[piso].</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold text-slate-900">Estado / Operatividad</td>
+                  <td class="p-3">Selectores</td>
+                  <td class="p-3">No</td>
+                  <td class="p-3">Estado: ACTIVO/INACTIVO. Operatividad: OPERATIVO/INOPERATIVO (independientes).</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold text-slate-900">Fecha P.E.S / Nulos</td>
+                  <td class="p-3">Fecha / Checkbox</td>
+                  <td class="p-3">No</td>
+                  <td class="p-3">Al marcar Nulos, busca sitios sin Puesta En Servicio y bloquea el selector de fecha.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="text-base font-bold text-slate-900 mt-4">2.3 Grilla de Resultados</h3>
+          <p class="text-sm text-slate-600">
+            Paginación estándar de 10 registros por vista, columnas informativas con badges semánticos para Estado Global y Operatividad Global, y menú contextual <code class="bg-slate-100 px-1 py-0.5 rounded text-xs">Acción (⋮)</code> para opciones del sitio.
+          </p>
+        </section>
+
+        <!-- Section 3: Reglas de Negocio -->
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Reglas de Negocio (RN)</h2>
+          </div>
+          <div class="space-y-3">
+            <div class="p-4 bg-purple-50/50 rounded-xl border border-purple-100">
+              <span class="font-mono text-xs font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded">RN-SIT-002</span>
+              <h4 class="font-bold text-slate-900 mt-1">Situación de un código único</h4>
+              <p class="text-sm text-slate-600 mt-0.5">El Estado Global (Activo/Inactivo) y la Operatividad Global (Operativo/Inoperativo) son condiciones independientes que coexisten válidamente en inventario.</p>
+            </div>
+            <div class="p-4 bg-red-50/50 rounded-xl border border-red-100">
+              <span class="font-mono text-xs font-bold text-red-700 bg-red-100 px-2 py-0.5 rounded">RN-SIT-005</span>
+              <h4 class="font-bold text-slate-900 mt-1">Segregación y confidencialidad por empresa</h4>
+              <p class="text-sm text-slate-600 mt-0.5">Usuarios gestores de Integratel con perfil global acceden al universo completo; contratistas o proveedores externos únicamente visualizan sitios donde su empresa es titular.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="font-mono text-xs font-bold text-slate-700 bg-slate-200 px-2 py-0.5 rounded">RN-SIT-006</span>
+              <h4 class="font-bold text-slate-900 mt-1">Identificación unívoca de Código Único y Nombre</h4>
+              <p class="text-sm text-slate-600 mt-0.5">Cada registro de la grilla corresponde a una estación irrepetible bajo la nomenclatura nacional corporativa.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="font-mono text-xs font-bold text-slate-700 bg-slate-200 px-2 py-0.5 rounded">RN-SIT-008</span>
+              <h4 class="font-bold text-slate-900 mt-1">Hitos operativos de Puesta en Servicio y Tráfico</h4>
+              <p class="text-sm text-slate-600 mt-0.5">El inventario admite y reconoce válidamente estaciones que aún no cuentan con fecha de tráfico o fecha de puesta en servicio (P.E.S.).</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4: Flujo Operativo Funcional -->
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">4</span>
+              <h2 class="text-xl font-bold text-slate-900">4. Flujo Operativo Funcional</h2>
+            </div>
+            <span class="text-xs text-brand-600 bg-brand-50 px-2 py-0.5 rounded border border-brand-200 no-print">💡 Arrastra para mover o usa la rueda del mouse para zoom</span>
+          </div>
+
+          <div class="diagram-viewport" id="flow-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram(1.2)" title="Acercar (Zoom In)">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram(0.8)" title="Alejar (Zoom Out)">-</button>
+              <button class="zoom-btn" onclick="resetDiagram()" title="Restablecer Posición">⟲</button>
+            </div>
+            <div class="diagram-content" id="flow-content">
+              <div class="mermaid" id="flow-mermaid">
+flowchart TD
+    Inicio(["🟢 Inicio: Usuario Autenticado"]) --> Acceso["Navegar a Sites Inventory > Códigos Únicos"]
+    Acceso --> CargaInicial["Carga inicial: Consulta automática de primeros 10 registros"]
+    
+    CargaInicial --> Segregacion{"¿Rol del usuario?"}
+    Segregacion -- "Gestor Integratel Global" --> UniversoGlobal["Carga inventario completo"]
+    Segregacion -- "Contratista / EECC" --> UniversoEmpresa["Filtra por empresa asociada al usuario (RN-SIT-005)"]
+    
+    UniversoGlobal --> PresentaGrilla["Presenta grilla en vista compacta con 10 registros y paginador"]
+    UniversoEmpresa --> PresentaGrilla
+    
+    PresentaGrilla --> AccionUsuario{"Acción del usuario"}
+    
+    AccionUsuario -- "Alternar vista de filtros" --> ToggleFiltros["Presiona botón : MÁS"]
+    ToggleFiltros --> DespliegaAvanzados["Expande panel con filtros detallados"]
+    DespliegaAvanzados --> AccionUsuario
+    
+    AccionUsuario -- "Marcar Fecha Nula" --> CheckNulo["Marca casilla Fecha Tráfico o PES Nulos"]
+    CheckNulo --> DeshabilitaSelector["Deshabilita selector de fecha correspondiente (RN-SIT-008)"]
+    DeshabilitaSelector --> AccionUsuario
+    
+    AccionUsuario -- "Aplicar Filtros" --> ClickFiltrar["Presiona botón FILTRAR"]
+    ClickFiltrar --> ValidarCriterios{"¿Criterios válidos?"}
+    ValidarCriterios -- "No" --> MuestraErrorVal["Presenta alerta MSG-ERR-012"]
+    MuestraErrorVal --> AccionUsuario
+    
+    ValidarCriterios -- "Sí" --> EjecutarConsulta["Ejecuta consulta filtrada en backend"]
+    EjecutarConsulta --> EvaluarResultados{"¿Existen coincidencias?"}
+    
+    EvaluarResultados -- "No" --> MuestraVacio["Muestra grilla vacía con mensaje MSG-SIT-INF-001"]
+    MuestraVacio --> AccionUsuario
+    
+    EvaluarResultados -- "Sí" --> ActualizaGrilla["Actualiza grilla con resultados paginados en página 1"]
+    ActualizaGrilla --> AccionUsuario
+    
+    AccionUsuario -- "Navegar páginas" --> Paginacion["Clic en siguiente, anterior o número de página"]
+    Paginacion --> ConsultaPagina["Recupera bloque correspondiente de 10 registros"]
+    ConsultaPagina --> AccionUsuario
+    
+    AccionUsuario -- "Exportar a Excel" --> ClickExcel["Presiona botón EXCEL"]
+    ClickExcel --> NotificaExcel["Emite Toast MSG-SIT-INF-002 y descarga .xlsx"]
+    NotificaExcel --> AccionUsuario
+    
+    AccionUsuario -- "Exportar a CSV" --> ClickCSV["Presiona ••• > Descargar CSV"]
+    ClickCSV --> NotificaCSV["Emite Toast MSG-SIT-INF-002 y descarga .csv"]
+    NotificaCSV --> AccionUsuario
+    
+    AccionUsuario -- "Salir del módulo" --> Fin(["🔴 Fin: Cierre de Sesión o Navegación"])
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 7: Criterios Gherkin BDD -->
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">7</span>
+            <h2 class="text-xl font-bold text-slate-900">7. Criterios de Aceptación (Gherkin BDD)</h2>
+          </div>
+          <div class="bg-slate-900 text-slate-100 p-4 rounded-xl overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed">
+            <p><span class="text-purple-400">@HU-SIT-001 @smoke @happy_path</span></p>
+            <p><span class="gherkin-kw">Scenario:</span> Consulta y listado general de sitios con vista de filtros inicial</p>
+            <p class="ml-4"><span class="text-emerald-400">Given</span> el usuario con rol "ROLE_SITE_INVENTORY_VIEWER" y perfil corporativo está autenticado</p>
+            <p class="ml-4"><span class="text-emerald-400">When</span> accede al módulo "Códigos Únicos" y envía la solicitud de consulta con paginación por defecto de 10 registros</p>
+            <p class="ml-4"><span class="text-emerald-400">Then</span> el sistema retorna el código de respuesta HTTP 200 OK</p>
+            <p class="ml-4"><span class="text-emerald-400">And</span> devuelve el listado ordenado de sitios con los campos "Código Único", "Tipo de estación", "Nombre de Estación", "Estado global", "Operatividad global" y "Estado Req. Alta"</p>
+            <p class="ml-4"><span class="text-emerald-400">And</span> la respuesta incluye los metadatos de paginación con total de registros y número total de páginas</p>
+            <br>
+            <p><span class="text-purple-400">@HU-SIT-001 @security @happy_path</span></p>
+            <p><span class="gherkin-kw">Scenario:</span> Segregación de inventario por empresa para contratista externo</p>
+            <p class="ml-4"><span class="text-emerald-400">Given</span> un usuario perteneciente a la empresa contratista "EECC_NORTE" con rol "ROLE_CONTRATISTA" está autenticado</p>
+            <p class="ml-4"><span class="text-emerald-400">When</span> realiza una consulta de sitios sin ingresar filtros adicionales</p>
+            <p class="ml-4"><span class="text-emerald-400">Then</span> el backend intercepta el identificador de empresa del token de seguridad</p>
+            <p class="ml-4"><span class="text-emerald-400">And</span> restringe el resultado exclusivamente a las estaciones donde el propietario de infraestructura coincide con su empresa</p>
+            <p class="ml-4"><span class="text-emerald-400">And</span> no visualiza estaciones pertenecientes a otras contratistas u operadores no autorizados</p>
+          </div>
+        </section>
+
+        <!-- Section 8: Evidencias As-Is -->
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Evidencias Visuales y Referencias As-Is</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="border border-slate-200 rounded-xl p-3 bg-slate-50">
+              <span class="text-xs font-bold text-slate-500 block mb-2">Referencia 01: Filtros Expandidos</span>
+              <img src="assets/consulta_codigos_unicos_expandido.png" alt="Filtros Expandidos" class="rounded-lg border border-slate-200 w-full object-cover">
+            </div>
+            <div class="border border-slate-200 rounded-xl p-3 bg-slate-50">
+              <span class="text-xs font-bold text-slate-500 block mb-2">Referencia 02: Filtros Colapsados</span>
+              <img src="assets/consulta_codigos_unicos_colapsado.png" alt="Filtros Colapsados" class="rounded-lg border border-slate-200 w-full object-cover">
+            </div>
+            <div class="border border-slate-200 rounded-xl p-3 bg-slate-50">
+              <span class="text-xs font-bold text-slate-500 block mb-2">Referencia 03: Menú Acciones</span>
+              <img src="assets/consulta_codigos_unicos_acciones_por_sitio.png" alt="Menú Acciones" class="rounded-lg border border-slate-200 w-full object-cover">
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">
+    HU-Factory (Docs-as-Code) — Visor Funcional HU-SIT-001
+  </footer>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'neutral',
+      flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true }
+    });
+
+    let scale = 1;
+    let translateX = 0;
+    let translateY = 0;
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+
+    const viewport = document.getElementById('flow-viewport');
+    const content = document.getElementById('flow-content');
+
+    function updateTransform() {
+      content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+    }
+
+    function zoomDiagram(factor) {
+      scale = Math.min(Math.max(scale * factor, 0.3), 3.5);
+      updateTransform();
+    }
+
+    function resetDiagram() {
+      scale = 1;
+      translateX = 0;
+      translateY = 0;
+      updateTransform();
+    }
+
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9;
+      zoomDiagram(zoomFactor);
+    }, { passive: false });
+
+    viewport.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.zoom-toolbar')) return;
+      isDragging = true;
+      startX = e.clientX - translateX;
+      startY = e.clientY - translateY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      translateX = e.clientX - startX;
+      translateY = e.clientY - startY;
+      updateTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+    });
+  </script>
+</body>
+</html>

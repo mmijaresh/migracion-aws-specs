@@ -11,7 +11,7 @@ prerequisites:
   - HU-SIT-003
 applicable_business_rules:
   - RN-SIT-005
-status: Draft
+status: Validado_Funcional
 priority: High
 ---
 
