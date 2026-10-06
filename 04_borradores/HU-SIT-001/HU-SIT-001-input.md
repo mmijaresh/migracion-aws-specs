@@ -32,7 +32,7 @@ priority: High
 - **Título de la Historia:** Consulta y Listado de Códigos Únicos en Inventario de Sitios.  
 - **Sistema Origen (Legacy):** Sites Inventory / Plan de Obras.  
 - **Módulo Funcional:** Códigos Únicos (`Inicio / Código Unicos`).  
-- **Rol de Usuario (Como):** Usuario del sistema con rol operativo/gestor (ej: Gestor de Operaciones, Gestor de Implementación) que posea el permiso explícito `"Visualizar Codigo Unico"`.    
+- **Rol de Usuario (Como):** Usuario autenticado con rol `Operaciones`, `Administrador`, `Implementador` o `Contratista (EECC)` que cuente con la capacidad oficial `"Visualizar Codigo Unico"` (con segregación de visibilidad por titularidad según `RN-SIT-005`).  
 - **Acción / Necesidad (Quiero):** Consultar y filtrar el inventario de sitios y estaciones de telecomunicaciones mediante criterios operativos y administrativos.  
 - **Valor / Beneficio (Para):** Conocer la situación de los sitios de infraestructura, verificar su operatividad y consultar los datos necesarios para la planificación de obras e intervenciones.  
 

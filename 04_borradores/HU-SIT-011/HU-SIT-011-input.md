@@ -20,7 +20,7 @@ applicable_business_rules:
   - RN-SIT-075
   - RN-SIT-076
   - RN-SIT-077
-status: Draft
+status: Validado_Funcional
 priority: High
 ---
 
@@ -45,8 +45,8 @@ priority: High
   *(✅ Identificado en el ecosistema operativo de inventario y gestión de sitios móviles).*
 - **Módulo Funcional:** Códigos Únicos — Subflujo: Edición y Reubicación de Código Único.  
   *(✅ Módulo y rutas web identificados en la navegación operativa).*
-- **Rol de Usuario (Como):** Usuario con rol Gestor de Despliegue Móvil (`DESPLIEGUE_MOVIL_GESTOR`) o Reubicador, que cuente con los permisos específicos `Editar Codigo Unico` y `Editar Codigo Unico Anterior` (`RN-SIT-077`).  
-  *(✅ Roles base y permisos operativos RBAC definidos en el requerimiento).*
+- **Rol de Usuario (Como):** Usuario autenticado con rol `Reubicador` o `Administrador` que cuente con las capacidades oficiales `Editar Codigo Unico` y `Editar Codigo Unico Anterior` (`Edit Codigo anterior` — `RN-SIT-077`).  
+  *(✅ Roles y capacidades oficiales catalogados en [`02_contexto/flujos/sites_inventory/permisos_perfiles/permisos_perfiles.md`](../../02_contexto/flujos/sites_inventory/permisos_perfiles/permisos_perfiles.md)).*
 - **Acción / Necesidad (Quiero):** Marcar un código único receptor como una reubicación y vincularle mediante búsqueda sensitiva el código único del sitio anterior que está siendo reemplazado.  
   *(✅ Enunciado de usuario y necesidad operativa consolidada).*
 - **Valor / Beneficio (Para):** Garantizar la trazabilidad del traslado/sustitución de la infraestructura, asegurando que el código original pase automáticamente a estado Inactivo e Inoperativo, y que ambos sitios mantengan referencia cruzada en sus fichas técnicas sin duplicidad de inventario.  

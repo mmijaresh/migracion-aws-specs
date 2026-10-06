@@ -13,7 +13,7 @@ applicable_business_rules:
   - RN-SIT-009
   - RN-SIT-010
   - RN-SIT-011
-status: Draft
+status: Validado_Funcional
 priority: Medium
 ---
 
@@ -38,8 +38,8 @@ priority: Medium
   *(✅ Identificado en el flujo operativo y en la URL de prueba).*
 - **Módulo Funcional:** Unique Codes / Códigos Únicos (`/uniquecodes/#!` y `/uniquecodes/{codigo_unico}`).  
   *(✅ Módulo verificado en navegación).*
-- **Rol de Usuario (Como):** Usuario del sistema con rol operativo/gestor (ej: Gestor de Operaciones, Gestor de Implementación, Administrador, Planning, Legal, Contratistas) que posea la capacidad oficial `"Visualizar Codigo Unico"`.  
-  *(✅ [Dato Entregado / Resuelto]: Matriz de perfiles y capacidades RBAC formalmente definida en [`02_contexto/sites_inventory/permisos_perfiles/permisos_perfiles.md`](../../02_contexto/sites_inventory/permisos_perfiles/permisos_perfiles.md)).*
+- **Rol de Usuario (Como):** Usuario autenticado con rol `Operaciones`, `Administrador`, `Planning`, `Legal`, `Implementador` o `Contratista (EECC)` que cuente con la capacidad oficial `"Visualizar Codigo Unico"`.  
+  *(✅ [Dato Entregado / Resuelto]: Matriz de perfiles y capacidades RBAC formalmente definida en [`02_contexto/flujos/sites_inventory/permisos_perfiles/permisos_perfiles.md`](../../02_contexto/flujos/sites_inventory/permisos_perfiles/permisos_perfiles.md)).*
 - **Acción / Necesidad (Quiero):** Acceder a la información detallada de un sitio específico a partir de la grilla de Códigos Únicos mediante la opción "Ver Detalle", navegando de forma reactiva entre sus pestañas de Información Básica, Torre, Propietario / Infraestructura y Actividades.  
   *(✅ Definido a partir del flujo de operación verificado).*
 - **Valor / Beneficio (Para):** Consultar, auditar y validar los atributos técnicos maestros, datos del soporte estructural e historial de intervenciones del sitio (ej: código `TU00112`) en modo solo lectura, garantizando la integridad de los datos sin riesgo de alteración accidental antes de emitir órdenes de trabajo o aprobaciones de mantenimiento.  

@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-007 (Funcional): Actualización Masiva de Ubicación y Alrededor Penitenciario</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f5f3ff', 100: '#ede9fe', 600: '#7c3aed', 700: '#6d28d9', 900: '#4c1d95' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .gherkin-kw { color: #7c3aed; font-weight: 700; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 540px;
+      height: 600px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-brand-100 text-brand-700">Especificación Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <span class="text-xs font-bold text-slate-600">Sites Inventory</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-007: Actualización Masiva de Ubicación y Regulación</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-007-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">
+          ⚡ Ver Especificación Técnica
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          🖨️ Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Table of Contents Sidebar -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">1. Declaración de la HU</a>
+            <a href="#sec-2" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">2. Casuísticas de Ubicación</a>
+            <a href="#sec-3" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">3. Reglas y Mensajes</a>
+            <a href="#sec-4" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">4. Flujo Operativo E2E</a>
+            <a href="#sec-5" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">5. Prototipos Visuales (To-Be)</a>
+            <a href="#sec-6" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">6. Escenarios Operativos</a>
+            <a href="#sec-7" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">7. Criterios BDD Gherkin</a>
+            <a href="#sec-8" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">8. Evidencias As-Is</a>
+            <a href="#sec-9" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">9. Dependencias</a>
+            <a href="#sec-10" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">10. DoR & DoD</a>
+          </nav>
+
+          <div class="pt-4 border-t border-slate-100">
+            <span class="inline-flex items-center px-2 py-1 bg-emerald-100 text-emerald-800 text-xs font-semibold rounded-md border border-emerald-200">
+              ● Validado Funcional
+            </span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="lg:col-span-9 space-y-10">
+
+        <!-- 1. Declaración de la Historia -->
+        <section id="sec-1" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+            <div>
+              <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Sección 1</span>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Declaración de la Historia de Usuario</h2>
+            </div>
+            <span class="text-xs font-mono bg-slate-100 px-3 py-1 rounded-full text-slate-600 font-semibold">HU-SIT-007</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-brand-50/60 p-5 rounded-xl border border-brand-100">
+            <div class="space-y-1">
+              <span class="text-xs font-bold uppercase text-brand-700">Como</span>
+              <p class="text-sm font-semibold text-slate-900 leading-snug">Gestor de Operaciones autorizado en Sites Inventory</p>
+            </div>
+            <div class="space-y-1">
+              <span class="text-xs font-bold uppercase text-brand-700">Quiero</span>
+              <p class="text-sm font-semibold text-slate-900 leading-snug">Actualizar en lote coordenadas WGS84, ubigeo en cascada y calificación penitenciaria mediante Excel/CSV</p>
+            </div>
+            <div class="space-y-1">
+              <span class="text-xs font-bold uppercase text-brand-700">Para</span>
+              <p class="text-sm font-semibold text-slate-900 leading-snug">Garantizar la georreferenciación exacta, resolver centros poblados por proximidad y cumplir normativas MTC/INPE</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Casuísticas de Ubicación -->
+        <section id="sec-2" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Sección 2</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Casuísticas de Ubicación y Cumplimiento Regulatorio</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+            <!-- Card 1 -->
+            <div class="p-5 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-900 text-sm">1. Leyenda de Ubicación</span>
+                <span class="px-2.5 py-0.5 rounded bg-blue-100 text-blue-700 font-bold text-[10px]">Rol: Operaciones</span>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Actualiza dirección física, coordenadas geográficas WGS84 en formato decimal con punto (<code class="font-mono">latitud</code> y <code class="font-mono">longitud</code>), altitud msnm y la estructura territorial completa (departamento &rarr; provincia &rarr; distrito).
+              </p>
+              <div class="p-3 bg-purple-50 rounded-lg border border-purple-100 text-xs text-purple-900 space-y-1">
+                <span class="font-bold block">✨ Fallback Espacial Inteligente (RN-SIT-045):</span>
+                <p class="text-[11px] leading-snug">Si la columna <code class="font-mono">centro_poblado</code> viene vacía, el sistema calcula automáticamente por proximidad espacial el centro poblado más cercano sin detener el lote ni marcar error.</p>
+              </div>
+              <div class="text-[11px] font-mono text-slate-500 pt-1 border-t border-slate-200">
+                Reglas: RN-SIT-043, RN-SIT-044, RN-SIT-045, RN-SIT-046, RN-SIT-047
+              </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="p-5 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-900 text-sm">2. Alrededor Penitenciarios</span>
+                <span class="px-2.5 py-0.5 rounded bg-amber-100 text-amber-700 font-bold text-[10px]">Rol: Operaciones</span>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Clasifica masivamente el flag regulatorio de influencia carcelaria con valores normalizados <code class="font-mono font-bold text-slate-800">'SI'</code> o <code class="font-mono font-bold text-slate-800">'NO'</code>.
+              </p>
+              <div class="p-3 bg-amber-50 rounded-lg border border-amber-100 text-xs text-amber-900 space-y-1">
+                <span class="font-bold block">⚖️ Cumplimiento Regulatorio INPE/MTC:</span>
+                <p class="text-[11px] leading-snug">Permite adecuar los protocolos de transmisión de radiofrecuencia y potencias en zonas donde operan sistemas de inhibición celular en recintos penitenciarios.</p>
+              </div>
+              <div class="text-[11px] font-mono text-slate-500 pt-1 border-t border-slate-200">
+                Regla: RN-SIT-048
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Reglas y Mensajes -->
+        <section id="sec-3" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Sección 3</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Matriz de Reglas de Negocio y Mensajes Oficiales</h2>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="min-w-full divide-y divide-slate-200 text-xs">
+              <thead class="bg-slate-50 font-bold text-slate-700">
+                <tr>
+                  <th class="px-4 py-3 text-left">Código Regla</th>
+                  <th class="px-4 py-3 text-left">Nombre Canónico</th>
+                  <th class="px-4 py-3 text-left">Tipo</th>
+                  <th class="px-4 py-3 text-left">Comportamiento Funcional Esperado</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-slate-600">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">RN-SIT-043</td>
+                  <td class="px-4 py-3 font-semibold text-slate-900">Coordenadas WGS84 y Altitud</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">Formato</span></td>
+                  <td class="px-4 py-3">Latitud y Longitud deben cumplir regex /^-?\d+\.\d+$/ con punto. Prohíbe comas y sexagesimales (MSG-SIT-ERR-032..035). Altitud msnm numérica (MSG-SIT-ERR-036).</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">RN-SIT-044</td>
+                  <td class="px-4 py-3 font-semibold text-slate-900">Jerarquía Territorial (Ubigeo)</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">Validación</span></td>
+                  <td class="px-4 py-3">Depto debe existir en catálogo oficial. Provincia debe pertenecer al depto (MSG-SIT-ERR-037). Distrito a la provincia (MSG-SIT-ERR-038). CCPP al distrito (MSG-SIT-ERR-039).</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">RN-SIT-045</td>
+                  <td class="px-4 py-3 font-semibold text-slate-900">Resolución Espacial de CCPP</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Espacial</span></td>
+                  <td class="px-4 py-3">Si centro_poblado viene vacío pero hay coordenadas válidas y distrito, calcula por proximidad espacial y asigna CCPP automáticamente sin error.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">RN-SIT-046</td>
+                  <td class="px-4 py-3 font-semibold text-slate-900">Rango Temporal de Inspección</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-300">Formato</span></td>
+                  <td class="px-4 py-3">Fecha de inspección debe encontrarse entre 01/01/1990 y fecha actual. Prohíbe fechas futuras (MSG-SIT-ERR-040).</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">RN-SIT-047</td>
+                  <td class="px-4 py-3 font-semibold text-slate-900">Persistencia de Inspección Técnica</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-purple-50 text-purple-700 border border-purple-200">Auditoría</span></td>
+                  <td class="px-4 py-3">Registra fila en entidad de inspecciones con usuario en sesión y fuente 'actualizacion_masiva_codigos_unicos'.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">RN-SIT-048</td>
+                  <td class="px-4 py-3 font-semibold text-slate-900">Calificación Alrededor Penitenciario</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">Regulatorio</span></td>
+                  <td class="px-4 py-3">Flag regulatorio para zonas carcelarias (INPE/MTC). Admite 'SI' / 'NO' o vacío normalizado a booleano.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">RN-SIT-005</td>
+                  <td class="px-4 py-3 font-semibold text-slate-900">Control RBAC y Denegación Silenciosa</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">Seguridad</span></td>
+                  <td class="px-4 py-3">Exige rol Operaciones para visualizar y procesar las casuísticas. Backend responde 403 Forbidden.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="text-sm font-bold text-slate-900 pt-2">Catálogo de Mensajes de Georreferenciación y Ubigeo</h3>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="min-w-full divide-y divide-slate-200 text-xs">
+              <thead class="bg-slate-50 font-bold text-slate-700">
+                <tr>
+                  <th class="px-4 py-2.5 text-left">Código Mensaje</th>
+                  <th class="px-4 py-2.5 text-left">Tipo</th>
+                  <th class="px-4 py-2.5 text-left">Texto Literal Oficial</th>
+                  <th class="px-4 py-2.5 text-left">Disparador Funcional</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-slate-600 font-mono text-[11px]">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-2 font-bold text-red-600">MSG-SIT-ERR-032</td>
+                  <td class="px-4 py-2"><span class="px-2 py-0.5 rounded bg-red-50 text-red-700 font-sans font-semibold">Error</span></td>
+                  <td class="px-4 py-2 text-slate-800">El valor de latitud no es correcto, porfavor revise: {latitud_value}</td>
+                  <td class="px-4 py-2 font-sans text-slate-600">Latitud contiene caracteres no numéricos o fuera de rango.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-2 font-bold text-red-600">MSG-SIT-ERR-033</td>
+                  <td class="px-4 py-2"><span class="px-2 py-0.5 rounded bg-red-50 text-red-700 font-sans font-semibold">Error</span></td>
+                  <td class="px-4 py-2 text-slate-800">El campo latitud debe tener el formato correcto (ejemplo: -14.958982).</td>
+                  <td class="px-4 py-2 font-sans text-slate-600">Latitud con coma decimal o grados sexagesimales.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-2 font-bold text-red-600">MSG-SIT-ERR-034</td>
+                  <td class="px-4 py-2"><span class="px-2 py-0.5 rounded bg-red-50 text-red-700 font-sans font-semibold">Error</span></td>
+                  <td class="px-4 py-2 text-slate-800">El valor de longitud no es correcto, porfavor revise: {longitud_value}</td>
+                  <td class="px-4 py-2 font-sans text-slate-600">Longitud contiene caracteres no numéricos o fuera de rango.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-2 font-bold text-red-600">MSG-SIT-ERR-035</td>
+                  <td class="px-4 py-2"><span class="px-2 py-0.5 rounded bg-red-50 text-red-700 font-sans font-semibold">Error</span></td>
+                  <td class="px-4 py-2 text-slate-800">El campo longitud debe tener el formato correcto (ejemplo: -14.958982).</td>
+                  <td class="px-4 py-2 font-sans text-slate-600">Longitud con coma decimal o grados sexagesimales.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-2 font-bold text-red-600">MSG-SIT-ERR-036</td>
+                  <td class="px-4 py-2"><span class="px-2 py-0.5 rounded bg-red-50 text-red-700 font-sans font-semibold">Error</span></td>
+                  <td class="px-4 py-2 text-slate-800">El valor de msnm no es correcto, porfavor revise: {msnm_value}</td>
+                  <td class="px-4 py-2 font-sans text-slate-600">Altitud no es numérico entero o decimal válido.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-2 font-bold text-red-600">MSG-SIT-ERR-037</td>
+                  <td class="px-4 py-2"><span class="px-2 py-0.5 rounded bg-red-50 text-red-700 font-sans font-semibold">Error</span></td>
+                  <td class="px-4 py-2 text-slate-800">No existe la provincia para ese departamento, porfavor verifique</td>
+                  <td class="px-4 py-2 font-sans text-slate-600">Provincia no pertenece al departamento indicado.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-2 font-bold text-red-600">MSG-SIT-ERR-038</td>
+                  <td class="px-4 py-2"><span class="px-2 py-0.5 rounded bg-red-50 text-red-700 font-sans font-semibold">Error</span></td>
+                  <td class="px-4 py-2 text-slate-800">No existe el distrito para esa provincia, porfavor verifique </td>
+                  <td class="px-4 py-2 font-sans text-slate-600">Distrito no pertenece a la provincia indicada.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-2 font-bold text-red-600">MSG-SIT-ERR-039</td>
+                  <td class="px-4 py-2"><span class="px-2 py-0.5 rounded bg-red-50 text-red-700 font-sans font-semibold">Error</span></td>
+                  <td class="px-4 py-2 text-slate-800">No existe el centro poblado para ese distrito, porfavor verifique </td>
+                  <td class="px-4 py-2 font-sans text-slate-600">Centro poblado no pertenece al distrito indicado.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-2 font-bold text-red-600">MSG-SIT-ERR-040</td>
+                  <td class="px-4 py-2"><span class="px-2 py-0.5 rounded bg-red-50 text-red-700 font-sans font-semibold">Error</span></td>
+                  <td class="px-4 py-2 text-slate-800">Fecha inspección - El valor de fecha no es correcto: {fecha_inspeccion_value}</td>
+                  <td class="px-4 py-2 font-sans text-slate-600">Fecha fuera del rango 01/01/1990 hasta fecha actual.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 4. Flujo Operativo E2E -->
+        <section id="sec-4" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Sección 4</span>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Flujo Operativo End-to-End</h2>
+            </div>
+            <span class="text-xs text-slate-500 font-medium">Pan & Zoom Interactivo</span>
+          </div>
+
+          <div class="diagram-viewport" id="viewport-funcional">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn()" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut()" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoom()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="diagram-content">
+              <div class="mermaid">
+flowchart TD
+    Inicio(["🟢 Inicio: Usuario en Módulo Importador Masivo"]) --> EvaluaRBAC{"¿Usuario cuenta con<br>Rol Operaciones?"}
+    
+    EvaluaRBAC -- "No" --> DeniegaOpciones["Dropdown oculta silenciosamente 'Leyenda de ubicación' y 'Alrededor penitenciarios'"]
+    DeniegaOpciones --> FinDenegado(["🔴 Fin: Opciones no disponibles"])
+    
+    EvaluaRBAC -- "Sí" --> MuestraOpciones["Paso 1: Muestra opciones autorizadas en el selector"]
+    MuestraOpciones --> SeleccionaCasuistica["Usuario escoge 'Leyenda de ubicación' o 'Alrededor penitenciarios'"]
+    
+    SeleccionaCasuistica --> CargaArchivo["Descarga plantilla base y carga archivo .xlsx / .csv"]
+    CargaArchivo --> ClicContinuar["Usuario presiona 'CONTINUAR'"]
+    
+    ClicContinuar --> Paso2["Paso 2: Toast 'Archivo procesado' y mapeo de columnas"]
+    Paso2 --> ClicValidar["Usuario presiona 'VERIFICAR Y VALIDAR'"]
+    
+    ClicValidar --> ValidaCoordenadas{"¿Coordenadas cumplen<br>decimal WGS84?"}
+    ValidaCoordenadas -- "No" --> ErrorCoordenadas["Marca fila ERROR con MSG-SIT-ERR-032..035"]
+    
+    ValidaCoordenadas -- "Sí" --> ValidaUbigeo{"¿Jerarquía territorial<br>Depto->Prov->Dist es válida?"}
+    ValidaUbigeo -- "No" --> ErrorUbigeo["Marca fila ERROR con MSG-SIT-ERR-037..039"]
+    
+    ValidaUbigeo -- "Sí" --> EvaluaCCPP{"¿Centro poblado<br>viene informado?"}
+    EvaluaCCPP -- "No" --> FallbackEspacial["Aplica RN-SIT-045: Resuelve CCPP más cercano por proximidad espacial"]
+    EvaluaCCPP -- "Sí" --> FilaValida["Fila en estado OK"]
+    FallbackEspacial --> FilaValida
+    
+    ErrorCoordenadas --> GrillaResultados["Grilla de resultados con estados OK / ERROR"]
+    ErrorUbigeo --> GrillaResultados
+    FilaValida --> GrillaResultados
+    
+    GrillaResultados --> DespliegaBadge["Muestra badge: Cantidad de errores [N]"]
+    DespliegaBadge --> Paso3["Paso 3: Habilita 'Confirmar e iniciar importación'"]
+    
+    Paso3 --> ClicConfirmar["Usuario presiona 'CONFIRMAR Y COMENZAR IMPORTACIÓN'"]
+    ClicConfirmar --> ModalConfirmacion["Modal MSG-SIT-CNF-002 con total de sitios válidos"]
+    
+    ModalConfirmacion --> UsuarioConfirma{"¿Usuario confirma acción?"}
+    UsuarioConfirma -- "No" --> CierraModal["Permanece en Paso 3"]
+    
+    UsuarioConfirma -- "Sí" --> ProcesaParcial["Persistencia Parcial Segura: procesa solo filas OK (RN-SIT-035)"]
+    ProcesaParcial --> InsertaInspeccion["Inserta bitácora de inspección técnica con fuente 'actualizacion_masiva_codigos_unicos'"]
+    InsertaInspeccion --> InsertaAuditoria["Inserta bitácora atómica con origen 'IMPORTACIÓN MASIVA' (RN-SIT-036)"]
+    
+    InsertaAuditoria --> ActualizaGrillaFinal["Grilla marca filas conformes como 'ACTUALIZADO CORRECTAMENTE'"]
+    ActualizaGrillaFinal --> EmiteToastExito["Emite MSG-SIT-SUC-003: Importación masiva completada"]
+    EmiteToastExito --> FinExito(["🟢 Fin: Ubicación y Regulación Actualizadas"])
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Prototipos Visuales (To-Be) -->
+        <section id="sec-5" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Sección 5</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Prototipos y Estados Visuales (To-Be)</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
+            <div class="p-5 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
+              <span class="px-2.5 py-0.5 rounded-full bg-brand-100 text-brand-700 font-bold text-xs">Paso 1</span>
+              <h4 class="font-bold text-slate-900">Selector y Plantillas Base</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                El selector "¿Qué vas a actualizar?" muestra las opciones de ubicación y penitenciarios para el rol Operaciones, con descargas de plantillas formateadas y catálogos de ubigeo.
+              </p>
+            </div>
+
+            <div class="p-5 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
+              <span class="px-2.5 py-0.5 rounded-full bg-brand-100 text-brand-700 font-bold text-xs">Paso 2</span>
+              <h4 class="font-bold text-slate-900">Validación de Ubigeo y Fallback</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Mapeo de columnas con selectores interactivos. La grilla expone badges OK/ERROR, señalando inconsistencias jerárquicas o resolviendo centros poblados por cálculo espacial.
+              </p>
+            </div>
+
+            <div class="p-5 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
+              <span class="px-2.5 py-0.5 rounded-full bg-brand-100 text-brand-700 font-bold text-xs">Paso 3</span>
+              <h4 class="font-bold text-slate-900">Inspecciones y Auditoría</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Confirmación modal con persistencia parcial segura. Inserta simultáneamente la inspección técnica y el asiento atómico en la bitácora con origen "IMPORTACIÓN MASIVA".
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Escenarios Operativos -->
+        <section id="sec-6" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Sección 6</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Posibles Escenarios Operativos</h2>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="min-w-full divide-y divide-slate-200 text-xs">
+              <thead class="bg-slate-50 font-bold text-slate-700">
+                <tr>
+                  <th class="px-4 py-3 text-left">ID</th>
+                  <th class="px-4 py-3 text-left">Casuística</th>
+                  <th class="px-4 py-3 text-left">Casuística en Archivo</th>
+                  <th class="px-4 py-3 text-left">Comportamiento Paso 2</th>
+                  <th class="px-4 py-3 text-left">Comportamiento Paso 3</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-slate-600">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">ESC-01</td>
+                  <td class="px-4 py-3 font-medium text-slate-900">Leyenda Ubicación</td>
+                  <td class="px-4 py-3">Coordenadas con coma decimal (-12,046374)</td>
+                  <td class="px-4 py-3 text-red-600 font-semibold">ERROR con MSG-SIT-ERR-033</td>
+                  <td class="px-4 py-3">Fila omitida sin modificar base de datos.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">ESC-02</td>
+                  <td class="px-4 py-3 font-medium text-slate-900">Leyenda Ubicación</td>
+                  <td class="px-4 py-3">Provincia "TRUJILLO" bajo departamento "LIMA"</td>
+                  <td class="px-4 py-3 text-red-600 font-semibold">ERROR con MSG-SIT-ERR-037</td>
+                  <td class="px-4 py-3">Fila omitida preservando el ubigeo previo en sistema.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">ESC-03</td>
+                  <td class="px-4 py-3 font-medium text-slate-900">Leyenda Ubicación</td>
+                  <td class="px-4 py-3">Coordenadas y distrito válidos, pero columna centro_poblado vacía</td>
+                  <td class="px-4 py-3 text-emerald-600 font-semibold">OK (Resuelve CCPP espacial)</td>
+                  <td class="px-4 py-3 font-medium text-slate-800">Se persiste la ubicación incluyendo el CCPP auto-resuelto.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">ESC-04</td>
+                  <td class="px-4 py-3 font-medium text-slate-900">Leyenda Ubicación</td>
+                  <td class="px-4 py-3">Fecha de inspección con año futuro (12/12/2030)</td>
+                  <td class="px-4 py-3 text-red-600 font-semibold">ERROR con MSG-SIT-ERR-040</td>
+                  <td class="px-4 py-3">Fila omitida del guardado.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">ESC-05</td>
+                  <td class="px-4 py-3 font-medium text-slate-900">Penitenciarios</td>
+                  <td class="px-4 py-3">Valor 'TAL VEZ' en columna alrededor_penitenciarios</td>
+                  <td class="px-4 py-3 text-red-600 font-semibold">ERROR con MSG-SIT-ERR-015</td>
+                  <td class="px-4 py-3">Fila omitida por discrepancia contra catálogo.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 7. Criterios BDD Gherkin -->
+        <section id="sec-7" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Sección 7</span>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Criterios de Aceptación (Gherkin BDD para QA)</h2>
+            </div>
+            <span class="text-xs font-mono bg-purple-50 text-purple-700 px-3 py-1 rounded-full font-semibold">5 Escenarios BDD</span>
+          </div>
+
+          <div class="bg-slate-900 text-slate-100 p-5 rounded-xl text-xs overflow-x-auto shadow-inner">
+            <pre class="leading-relaxed"><code><span class="text-amber-400 font-bold">Feature:</span> Actualización Masiva de Atributos de Ubicación Geográfica y Alrededor Penitenciario
+
+  <span class="gherkin-kw">Background:</span>
+    <span class="text-emerald-400">Given</span> un usuario autenticado con Rol "Operaciones"
+    <span class="text-emerald-400">And</span> se ubica en el módulo "/uniquecodes/import-masive" en el Paso 1
+
+  <span class="text-purple-400 font-bold">@HU-SIT-007 @smoke @happy_path</span>
+  <span class="gherkin-kw">Scenario:</span> Actualización masiva exitosa de coordenadas y jerarquía de ubicación con fallback espacial
+    <span class="text-emerald-400">Given</span> el usuario selecciona "¿Qué vas a actualizar?" = "Leyenda de ubicación"
+    <span class="text-blue-400">When</span> carga el archivo "ubicacion_sitios_lima_norte.xlsx" con 25 registros
+    <span class="text-blue-400">And</span> 5 registros no tienen especificado el Centro Poblado pero cuentan con coordenadas válidas y distrito
+    <span class="text-blue-400">And</span> pulsa el botón "CONTINUAR"
+    <span class="text-purple-400">Then</span> el sistema avanza al Paso 2 desplegando el toast "Archivo procesado." (MSG-SIT-INF-005)
+    <span class="text-blue-400">When</span> pulsa "VERIFICAR Y VALIDAR"
+    <span class="text-purple-400">Then</span> el sistema valida la coherencia territorial departamento -> provincia -> distrito (RN-SIT-044)
+    <span class="text-purple-400">And</span> calcula por proximidad espacial el Centro Poblado más cercano para los 5 registros vacíos (RN-SIT-045)
+    <span class="text-purple-400">And</span> la grilla de resultados muestra los 25 registros en estado "OK"
+    <span class="text-blue-400">When</span> el usuario confirma la importación en el Paso 3
+    <span class="text-purple-400">Then</span> los 25 sitios actualizan sus coordenadas y estructura territorial en base de datos
+    <span class="text-purple-400">And</span> se registra una entrada de inspección técnica con fuente "actualizacion_masiva_codigos_unicos" (RN-SIT-047)
+    <span class="text-purple-400">And</span> cada sitio registra su asiento en la bitácora con origen "IMPORTACIÓN MASIVA" (RN-SIT-036)
+    <span class="text-purple-400">And</span> se emite el toast de éxito MSG-SIT-SUC-003
+
+  <span class="text-purple-400 font-bold">@HU-SIT-007 @validation @negative</span>
+  <span class="gherkin-kw">Scenario:</span> Rechazo de coordenadas en formato no decimal WGS84
+    <span class="text-emerald-400">Given</span> el usuario se encuentra en el Paso 2 de validación de "Leyenda de ubicación"
+    <span class="text-blue-400">When</span> el archivo contiene para el sitio "LI07395" en latitud el valor "-12,046374" con coma
+    <span class="text-purple-400">Then</span> la fila correspondiente al código "LI07395" se marca con estado "ERROR"
+    <span class="text-purple-400">And</span> la columna Observación detalla "El campo latitud debe tener el formato correcto (ejemplo: -14.958982)." (MSG-SIT-ERR-033)
+
+  <span class="text-purple-400 font-bold">@HU-SIT-007 @validation @ubigeo</span>
+  <span class="gherkin-kw">Scenario:</span> Rechazo de provincia que no pertenece al departamento indicado
+    <span class="text-emerald-400">Given</span> el usuario carga una fila con departamento "LIMA" y provincia "TRUJILLO"
+    <span class="text-blue-400">When</span> se ejecuta la validación en el Paso 2
+    <span class="text-purple-400">Then</span> la fila es marcada con estado "ERROR"
+    <span class="text-purple-400">And</span> la observación detalla "No existe la provincia para ese departamento, porfavor verifique" (MSG-SIT-ERR-037)
+
+  <span class="text-purple-400 font-bold">@HU-SIT-007 @validation @negative</span>
+  <span class="gherkin-kw">Scenario:</span> Rechazo de fecha de inspección técnica con fecha futura
+    <span class="text-emerald-400">Given</span> el usuario carga una fila con fecha de inspección "15/10/2030"
+    <span class="text-blue-400">When</span> se valida el archivo en el Paso 2
+    <span class="text-purple-400">Then</span> la fila se marca con estado "ERROR"
+    <span class="text-purple-400">And</span> la observación detalla "Fecha inspección - El valor de fecha no es correcto: 15/10/2030" (MSG-SIT-ERR-040)
+
+  <span class="text-purple-400 font-bold">@HU-SIT-007 @penitenciarios @regulatory</span>
+  <span class="gherkin-kw">Scenario:</span> Calificación masiva exitosa de alrededor penitenciario
+    <span class="text-emerald-400">Given</span> el usuario selecciona "¿Qué vas a actualizar?" = "Alrededor penitenciarios"
+    <span class="text-blue-400">When</span> carga un archivo con valores "SI" y "NO" válidos para 15 sitios
+    <span class="text-blue-400">And</span> ejecuta la validación y confirma la importación en el Paso 3
+    <span class="text-purple-400">Then</span> los 15 sitios actualizan su condición de influencia carcelaria en la ficha técnica
+    <span class="text-purple-400">And</span> se registran los asientos de auditoría con origen "IMPORTACIÓN MASIVA"</code></pre>
+          </div>
+        </section>
+
+        <!-- 8. Evidencias Visuales As-Is -->
+        <section id="sec-8" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Sección 8</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Evidencias Visuales y Referencias As-Is</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Asset 1 -->
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Referencia Visual 01</span>
+              <h4 class="font-bold text-sm text-slate-900">Paso 1: Selector y Uploader</h4>
+              <div class="rounded-lg overflow-hidden border border-slate-300 shadow-sm bg-white">
+                <img src="assets/pantalla_inicial_actualizacion_masiva_datos_codigo_unico.png" alt="Paso 1 Selector y Uploader" class="w-full object-cover">
+              </div>
+              <p class="text-xs text-slate-500">Muestra el selector desplegable con las opciones de ubicación y penitenciarios y los botones de descarga de plantilla.</p>
+            </div>
+
+            <!-- Asset 2 -->
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Referencia Visual 02</span>
+              <h4 class="font-bold text-sm text-slate-900">Paso 2: Mapeo y Grilla de Validación</h4>
+              <div class="rounded-lg overflow-hidden border border-slate-300 shadow-sm bg-white">
+                <img src="assets/segunda_pantalla_paso_dos_actualizacion_masiva_datos_codigo_unico.png" alt="Paso 2 Mapeo y Validación" class="w-full object-cover">
+              </div>
+              <p class="text-xs text-slate-500">Selectores de columnas con botón 'x', botón "VERIFICAR Y VALIDAR", badge de errores y grilla con observaciones.</p>
+            </div>
+
+            <!-- Asset 3 -->
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Referencia Visual 03</span>
+              <h4 class="font-bold text-sm text-slate-900">Paso 3: Persistencia y Ejecución</h4>
+              <div class="rounded-lg overflow-hidden border border-slate-300 shadow-sm bg-white">
+                <img src="assets/tercera_ultima_pantalla_paso_3_actualizacion_masiva_datos_codigo_unico.png" alt="Paso 3 Ejecución y Resultado Final" class="w-full object-cover">
+              </div>
+              <p class="text-xs text-slate-500">Confirmación y ejecución con persistencia parcial segura: filas válidas marcadas en verde y omisión de filas en error.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. Dependencias Funcionales -->
+        <section id="sec-9" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Sección 9</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Dependencias Funcionales</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+            <div class="p-5 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+              <span class="font-bold text-slate-900 flex items-center space-x-1.5">
+                <span>⏮️</span>
+                <span>Dependencias Previas (Upstream)</span>
+              </span>
+              <ul class="text-xs text-slate-600 space-y-1 list-disc list-inside">
+                <li><strong>HU-SIT-001:</strong> Grilla principal con filtros territoriales por departamento, provincia y distrito.</li>
+                <li><strong>HU-SIT-002:</strong> Ficha técnica donde se reflejan las coordenadas, altitud y alrededor penitenciario.</li>
+                <li><strong>HU-SIT-005:</strong> Motor base de importación masiva en 3 pasos.</li>
+                <li><strong>Dominio usuarios:</strong> Catálogo RBAC para validar el rol Operaciones.</li>
+              </ul>
+            </div>
+
+            <div class="p-5 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+              <span class="font-bold text-slate-900 flex items-center space-x-1.5">
+                <span>⏭️</span>
+                <span>Impacto Subsecuente (Downstream)</span>
+              </span>
+              <ul class="text-xs text-slate-600 space-y-1 list-disc list-inside">
+                <li><strong>Módulos de Cartografía y Radiofrecuencia:</strong> Consumen las nuevas coordenadas WGS84 para cálculos de propagación.</li>
+                <li><strong>Bitácora de Log Details (HU-SIT-004):</strong> Los cambios se auditan con canal "IMPORTACIÓN MASIVA".</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10. Quality Gates (DoR / DoD) -->
+        <section id="sec-10" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Sección 10</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Quality Gates y Criterios de Listo (DoR / DoD)</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+            <div class="p-5 rounded-xl border border-emerald-200 bg-emerald-50/50 space-y-3">
+              <span class="font-bold text-emerald-800 text-xs uppercase tracking-wider">Definition of Ready (DoR) - Cumplido</span>
+              <ul class="space-y-2 text-xs">
+                <li class="flex items-center text-slate-700">✓ Reglas RN-SIT-043 a RN-SIT-048 formalizadas en glosario SSOT</li>
+                <li class="flex items-center text-slate-700">✓ Plantillas de ubicación y alrededor penitenciario acordadas con PO</li>
+                <li class="flex items-center text-slate-700">✓ Catálogo de mensajes MSG-SIT-ERR-032 a 040 validado</li>
+                <li class="flex items-center text-slate-700">✓ 3 evidencias visuales As-Is inspeccionadas y enlazadas</li>
+                <li class="flex items-center text-slate-700">✓ 5 Escenarios BDD Gherkin validados con QA</li>
+              </ul>
+            </div>
+
+            <div class="p-5 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
+              <span class="font-bold text-slate-700 text-xs uppercase tracking-wider">Definition of Done (DoD) - Criterios de Aceptación</span>
+              <ul class="space-y-2 text-xs">
+                <li class="flex items-center text-slate-500">○ Selector con denegación silenciosa RBAC para Operaciones</li>
+                <li class="flex items-center text-slate-500">○ Validación numérica decimal estricta de coordenadas WGS84</li>
+                <li class="flex items-center text-slate-500">○ Validación jerárquica en cascada (Ubigeo) probada</li>
+                <li class="flex items-center text-slate-500">○ Fallback espacial de Centro Poblado operando en staging</li>
+                <li class="flex items-center text-slate-500">○ Inserción de inspecciones técnicas verificada en base de datos</li>
+                <li class="flex items-center text-slate-500">○ Bitácora con origen "IMPORTACIÓN MASIVA" persistida</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Interactive Pan & Zoom Script for Mermaid -->
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+
+    let scale = 1;
+    let translateX = 0;
+    let translateY = 0;
+    let isDragging = false;
+    let startX, startY;
+
+    const viewport = document.getElementById('viewport-funcional');
+    const content = document.getElementById('diagram-content');
+
+    function updateTransform() {
+      content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+    }
+
+    function zoomIn() {
+      scale = Math.min(scale * 1.2, 3);
+      updateTransform();
+    }
+
+    function zoomOut() {
+      scale = Math.max(scale / 1.2, 0.4);
+      updateTransform();
+    }
+
+    function resetZoom() {
+      scale = 1;
+      translateX = 0;
+      translateY = 0;
+      updateTransform();
+    }
+
+    viewport.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.zoom-toolbar')) return;
+      isDragging = true;
+      startX = e.clientX - translateX;
+      startY = e.clientY - translateY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      translateX = e.clientX - startX;
+      translateY = e.clientY - startY;
+      updateTransform();
+    });
+
+    window.addEventListener('mouseup', () => { isDragging = false; });
+
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const zoomFactor = 1.1;
+      if (e.deltaY < 0) {
+        scale = Math.min(scale * zoomFactor, 3);
+      } else {
+        scale = Math.max(scale / zoomFactor, 0.4);
+      }
+      updateTransform();
+    }, { passive: false });
+  </script>
+</body>
+</html>

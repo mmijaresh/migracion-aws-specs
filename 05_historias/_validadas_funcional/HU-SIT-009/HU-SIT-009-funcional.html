@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-009 (Funcional): Actualización Masiva de Leyenda de Estación y Despliegue</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f5f3ff', 100: '#ede9fe', 600: '#7c3aed', 700: '#6d28d9', 900: '#4c1d95' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .gherkin-kw { color: #7c3aed; font-weight: 700; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 540px;
+      height: 620px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-brand-100 text-brand-700">Especificación Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <span class="text-xs font-bold text-slate-600">Sites Inventory</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-009: Actualización Masiva de Leyenda de Estación y Despliegue</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-009-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">
+          ⚡ Ver Especificación Técnica
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          🖨️ Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Table of Contents Sidebar -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">1. Declaración de la HU</a>
+            <a href="#sec-2" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">2. Ciclo de Vida de Despliegue</a>
+            <a href="#sec-3" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">3. Roles y Matriz RBAC</a>
+            <a href="#sec-4" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">4. Flujo Operativo E2E</a>
+            <a href="#sec-5" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">5. Interfaz y Asistente en 3 Pasos</a>
+            <a href="#sec-6" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">6. Estructura de Plantilla</a>
+            <a href="#sec-7" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">7. Reglas de Negocio (RN)</a>
+            <a href="#sec-8" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">8. Mensajería Oficial</a>
+            <a href="#sec-9" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">9. Criterios de Aceptación BDD</a>
+            <a href="#sec-10" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">10. Evidencias Visuales</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-8">
+        
+        <!-- Header Banner -->
+        <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-2xl p-6 sm:p-8 text-white shadow-lg border border-indigo-800/40 relative overflow-hidden">
+          <div class="relative z-10 space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">HU-SIT-009</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Validado Funcional</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30">Prioridad Alta</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-500/20 text-purple-300 border border-purple-400/30">Sites Inventory</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Actualización Masiva de Atributos de Leyenda de Estación, Puesta en Servicio y Trunco de Despliegue</h1>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-3xl">
+              Mecanismo masivo para gobernar la transición a Puesta en Servicio (PES), formalización de proyectos truncos, precondiciones de red celular física y registro mandatorio de inspecciones técnicas bajo el rol Despliegue.
+            </p>
+          </div>
+        </div>
+
+        <!-- Section 1: Declaración -->
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Declaración de la Historia</h2>
+          </div>
+          <div class="bg-indigo-50/60 rounded-xl p-5 border border-indigo-100 space-y-3 text-slate-700 text-sm sm:text-base">
+            <p><strong class="text-indigo-900 font-semibold">Como</strong> Gestor de Despliegue Móvil o Gestor de Planning de Infraestructura debidamente autenticado con el rol <code class="text-xs bg-white px-1.5 py-0.5 rounded border border-indigo-200">Despliegue</code>,</p>
+            <p><strong class="text-indigo-900 font-semibold">Quiero</strong> Importar en bloque archivos estructurados (Excel <code class="bg-white px-1.5 py-0.5 rounded border border-indigo-200 text-xs">.xlsx</code> o <code class="bg-white px-1.5 py-0.5 rounded border border-indigo-200 text-xs">.csv</code>) para actualizar masivamente el estado de requerimiento de alta de despliegue, la Fecha Inicial de Puesta en Servicio (PES), la Fecha de Trunco y los datos de inspección técnica de múltiples códigos únicos en una única operación de lote,</p>
+            <p><strong class="text-indigo-900 font-semibold">Para</strong> Alinear la entrada en operación comercial de las estaciones celulares con el inventario oficial, formalizar el cierre o desistimiento de proyectos de despliegue en campo, certificar la puesta en servicio ante las áreas de Operaciones y Mantenimiento, y evitar inconsistencias de sitios activos que mantengan proyectos truncos pendientes.</p>
+          </div>
+        </section>
+
+        <!-- Section 2: Descripción y Ciclo de Vida -->
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Casuística de Ciclo de Vida de Despliegue</h2>
+          </div>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+              <span class="inline-block px-2 py-0.5 text-xs font-bold rounded bg-emerald-100 text-emerald-800">Finalizado Implementación (PES Activa)</span>
+              <p class="text-sm text-slate-600">
+                Certifica que la obra civil e instalación de radio está concluida y radiando tráfico comercial.
+              </p>
+              <ul class="text-xs space-y-1 text-slate-500">
+                <li>• <strong>Fecha PES:</strong> Estrictamente obligatoria (&ge; 01/01/1990).</li>
+                <li>• <strong>Fecha Trunco:</strong> Terminantemente prohibida en archivo y bloqueada si existe previa en BD.</li>
+                <li>• <strong>Operatividad:</strong> El sitio conmuta a estado operativo.</li>
+              </ul>
+            </div>
+
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+              <span class="inline-block px-2 py-0.5 text-xs font-bold rounded bg-red-100 text-red-800">Trunco Implementación / BYS (Cancelación)</span>
+              <p class="text-sm text-slate-600">
+                Formaliza el desistimiento o cancelación del proyecto por inviabilidad técnica o municipal.
+              </p>
+              <ul class="text-xs space-y-1 text-slate-500">
+                <li>• <strong>Fecha Trunco:</strong> Estrictamente obligatoria (&ge; 01/01/1990).</li>
+                <li>• <strong>Fecha PES:</strong> Terminantemente prohibida en archivo y bloqueada si existía previa.</li>
+                <li>• <strong>Bloqueo por Baja:</strong> Se prohíbe si el sitio tiene fecha de baja global previa.</li>
+              </ul>
+            </div>
+
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+              <span class="inline-block px-2 py-0.5 text-xs font-bold rounded bg-amber-100 text-amber-800">Estados en Curso o Preliminares</span>
+              <p class="text-sm text-slate-600">
+                Fases de búsqueda, diseño o ejecución de obras (ej: <em>En proceso de implementación</em>, <em>Asignado</em>).
+              </p>
+              <p class="text-xs text-slate-500">
+                • <strong>Prohibición Terminal:</strong> No se permite registrar Fecha PES ni Fecha Trunco activas en estas etapas (RN-SIT-060).
+              </p>
+            </div>
+
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+              <span class="inline-block px-2 py-0.5 text-xs font-bold rounded bg-blue-100 text-blue-800">Inspección Técnica Mandatoria</span>
+              <p class="text-sm text-slate-600">
+                Respaldo técnico de campo o gabinete para avalar la veracidad del cambio de ciclo de vida.
+              </p>
+              <p class="text-xs text-slate-500">
+                • <strong>Tipo y Fecha:</strong> Obligatorios al alterar requerimiento o fechas. Rango temporal: 1990 a fecha actual.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: RBAC -->
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Actores, Perfiles y Matriz RBAC (RN-SIT-005)</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+                  <th class="p-3 font-semibold">Perfil / Rol</th>
+                  <th class="p-3 font-semibold">Opción en Selector Paso 1</th>
+                  <th class="p-3 font-semibold">Comportamiento en Pantalla</th>
+                  <th class="p-3 font-semibold">Seguridad Backend</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-medium text-slate-900"><span class="px-2 py-0.5 rounded text-xs bg-indigo-100 text-indigo-800 font-bold">Despliegue</span></td>
+                  <td class="p-3">Leyenda de estación</td>
+                  <td class="p-3">Muestra disponible la opción en el selector y permite la descarga de plantilla.</td>
+                  <td class="p-3 text-xs font-mono">@PreAuthorize("hasRole('DESPLIEGUE')")</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-medium text-slate-900"><span class="px-2 py-0.5 rounded text-xs bg-purple-100 text-purple-800 font-bold">Operaciones</span></td>
+                  <td class="p-3">Opciones inmobiliarias (sin Despliegue)</td>
+                  <td class="p-3">La opción "Leyenda de estación" NO aparece en el menú desplegable (denegación silenciosa).</td>
+                  <td class="p-3 text-xs font-mono">HTTP 403 Forbidden (MSG-SIT-ERR-009)</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-medium text-slate-900"><span class="px-2 py-0.5 rounded text-xs bg-emerald-100 text-emerald-800 font-bold">Administrador</span></td>
+                  <td class="p-3">Todas las opciones habilitadas</td>
+                  <td class="p-3">Acceso total a Leyenda de estación junto al resto de opciones masivas.</td>
+                  <td class="p-3 text-xs font-mono">Superconjunto de permisos</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 4: Diagrama Mermaid Pan & Zoom -->
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">4</span>
+              <h2 class="text-xl font-bold text-slate-900">4. Flujo Operativo End-to-End</h2>
+            </div>
+            <span class="text-xs text-brand-600 bg-brand-50 px-2 py-0.5 rounded border border-brand-200 no-print">💡 Arrastra para mover o usa la rueda del mouse para zoom</span>
+          </div>
+
+          <div class="diagram-viewport" id="flow-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn()" title="Acercar (Zoom In)">+</button>
+              <button class="zoom-btn" onclick="zoomOut()" title="Alejar (Zoom Out)">-</button>
+              <button class="zoom-btn" onclick="resetZoom()" title="Restablecer Posición">⟲</button>
+            </div>
+            <div class="diagram-content" id="flow-diagram">
+              <pre class="mermaid">
+flowchart TD
+    Inicio(["🟢 Inicio: Gestor accede a Importador Masivo"]) --> P1["Paso 1: Selector ¿Qué vas a actualizar?"]
+    P1 --> EvalRBAC{"¿Posee Rol Despliegue?"}
+    EvalRBAC -- "No" --> Denegacion["Opción Leyenda de estación oculta en selector"]
+    EvalRBAC -- "Sí" --> MuestraOpcion["Muestra opción Leyenda de estación"]
+
+    MuestraOpcion --> DescargaP1["Descarga Plantilla Base / Catálogos de Despliegue"]
+    DescargaP1 --> CargaArchivo["Gestor adjunta archivo .xlsx o .csv y pulsa CONTINUAR"]
+    CargaArchivo --> ValSintaxis{"¿Archivo válido y con registros?"}
+    ValSintaxis -- "No" --> ErrArchivo["Muestra notificación de error y detiene avance"]
+    ValSintaxis -- "Sí" --> P2["Paso 2: Mapeo de Columnas y Grilla de Validación"]
+
+    P2 --> BotonValidar["Gestor pulsa VERIFICAR Y VALIDAR"]
+    BotonValidar --> ValPrecondicion{"¿Código existe y tiene estación celular?"}
+    ValPrecondicion -- "No existe o es BYS" --> ErrNoExiste["Marca ERROR: MSG-SIT-ERR-014 o 041"]
+    ValPrecondicion -- "Sin estación celular" --> ErrNoEstacion["Marca ERROR: MSG-SIT-ERR-050"]
+    ValPrecondicion -- "Conforme" --> ValHitos{"¿Coherencia de Estado vs Fechas PES / Trunco?"}
+
+    ValHitos -- "Finalizado sin PES o con Trunco" --> ErrFinalizado["Marca ERROR: MSG-SIT-ERR-051 o 052"]
+    ValHitos -- "Trunco con PES previa o Baja previa" --> ErrTrunco["Marca ERROR: MSG-SIT-ERR-053 o 055"]
+    ValHitos -- "Estado en curso con fechas terminales" --> ErrEnCurso["Marca ERROR: MSG-SIT-ERR-060"]
+    ValHitos -- "Inspección inválida o fuera de rango" --> ErrInspeccion["Marca ERROR: MSG-SIT-ERR-058 o 059"]
+    ValHitos -- "Cumple todas las reglas" --> FilaOK["Fila marcada con badge OK"]
+
+    FilaOK --> P3["Paso 3: Confirmación y Persistencia Parcial Segura"]
+    ErrNoExiste --> P3
+    ErrNoEstacion --> P3
+    ErrFinalizado --> P3
+    ErrTrunco --> P3
+    ErrEnCurso --> P3
+    ErrInspeccion --> P3
+
+    P3 --> BotonConfirmar["Gestor pulsa CONFIRMAR Y COMENZAR IMPORTACIÓN"]
+    BotonConfirmar --> ModalConf{"¿Confirma modal con total de registros válidos?"}
+    ModalConf -- "Cancelar" --> P3
+    ModalConf -- "Aceptar" --> Persistencia["Persiste exclusivamente registros OK en base de datos"]
+
+    Persistencia --> Inspeccion["Inserta registros en histórico de inspecciones técnicas"]
+    Inspeccion --> Auditoria["Registra traza inmutable en bitácora con origen IMPORTACIÓN MASIVA"]
+    Auditoria --> Fin(["🔴 Fin: Emite toast de éxito y habilita EXPORTAR informe"])
+              </pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 5: Asistente en 3 Pasos -->
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Comportamiento en el Asistente en 3 Pasos</h2>
+          </div>
+
+          <div class="space-y-4">
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50">
+              <h3 class="font-bold text-slate-900 text-sm mb-1">Paso 1: Importar Archivo</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                Selección de "Leyenda de estación" en el dropdown filtrado reactivamente por rol Despliegue. Descarga de la plantilla Excel y catálogos de estados de requerimiento. El botón CONTINUAR traslada al Paso 2 emitiendo el toast <code class="text-xs bg-white px-1.5 py-0.5 rounded border border-slate-300">MSG-SIT-INF-005</code>.
+              </p>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50">
+              <h3 class="font-bold text-slate-900 text-sm mb-1">Paso 2: Verificar y Validar</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                Mapeo de 6 cabeceras oficiales. Al pulsar "VERIFICAR Y VALIDAR", el backend comprueba que cada sitio posea estaciones celulares físicas activas (<code class="text-xs">RN-SIT-056</code>), evalúa la consistencia de fechas PES vs. Trunco y valida la inspección técnica obligatoria. Muestra badges <span class="px-2 py-0.5 text-xs font-bold rounded bg-emerald-100 text-emerald-800">OK</span> y <span class="px-2 py-0.5 text-xs font-bold rounded bg-red-100 text-red-800">ERROR</span>.
+              </p>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50">
+              <h3 class="font-bold text-slate-900 text-sm mb-1">Paso 3: Confirmar e Iniciar Importación</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                Diálogo modal <code class="text-xs bg-white px-1.5 py-0.5 rounded border border-slate-300">MSG-SIT-CNF-002</code> informando la cantidad de registros conformes. Tras la confirmación, se persisten <strong>exclusivamente los registros OK</strong> (<code class="text-xs">RN-SIT-035</code>). Se inserta de forma atómica la bitácora histórica bajo la etiqueta <code class="text-xs font-semibold">"IMPORTACIÓN MASIVA"</code> (<code class="text-xs">RN-SIT-036</code>), la fila de inspección técnica (<code class="text-xs">RN-SIT-047</code>), se notifica el toast <code class="text-xs">MSG-SIT-SUC-003</code> y se habilita el botón EXPORTAR informe.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 6: Estructura de Plantilla -->
+        <section id="sec-6" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">6</span>
+            <h2 class="text-xl font-bold text-slate-900">6. Estructura de Columnas de la Plantilla "Leyenda de Estación"</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+                  <th class="p-3 font-semibold">Columna</th>
+                  <th class="p-3 font-semibold">Tipo de Dato</th>
+                  <th class="p-3 font-semibold">Obligatoriedad</th>
+                  <th class="p-3 font-semibold">Validaciones de Negocio</th>
+                  <th class="p-3 font-semibold">Mensaje de Rechazo</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-medium text-slate-900">Código Único</td>
+                  <td class="p-3 font-mono text-xs">Alfanumérico</td>
+                  <td class="p-3"><span class="px-2 py-0.5 text-xs font-bold rounded bg-emerald-100 text-emerald-800">Sí</span></td>
+                  <td class="p-3 text-xs">Existencia en inventario activo y presencia de al menos 1 estación celular física.</td>
+                  <td class="p-3 font-mono text-xs text-red-600">MSG-SIT-ERR-041 / 050</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-medium text-slate-900">Estado de Requerimiento de Alta</td>
+                  <td class="p-3 font-mono text-xs">Catálogo</td>
+                  <td class="p-3"><span class="px-2 py-0.5 text-xs font-bold rounded bg-emerald-100 text-emerald-800">Sí</span></td>
+                  <td class="p-3 text-xs">Pertenencia exacta a catálogo oficial de estados de despliegue.</td>
+                  <td class="p-3 font-mono text-xs text-red-600">MSG-SIT-ERR-015</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-medium text-slate-900">Fecha Puesta en Servicio (PES)</td>
+                  <td class="p-3 font-mono text-xs">Fecha / 'NULL'</td>
+                  <td class="p-3"><span class="px-2 py-0.5 text-xs font-bold rounded bg-amber-100 text-amber-800">Condicional</span></td>
+                  <td class="p-3 text-xs">Obligatoria si Finalizado Implementación. Prohibida si Trunco o en curso. &ge; 1990.</td>
+                  <td class="p-3 font-mono text-xs text-red-600">MSG-SIT-ERR-051 / 052 / 060</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-medium text-slate-900">Fecha Trunco</td>
+                  <td class="p-3 font-mono text-xs">Fecha / 'NULL'</td>
+                  <td class="p-3"><span class="px-2 py-0.5 text-xs font-bold rounded bg-amber-100 text-amber-800">Condicional</span></td>
+                  <td class="p-3 text-xs">Obligatoria si Trunco. Prohibida si Finalizado, en curso o si sitio tiene baja global previa.</td>
+                  <td class="p-3 font-mono text-xs text-red-600">MSG-SIT-ERR-054 / 055 / 056</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-medium text-slate-900">Tipo de Inspección</td>
+                  <td class="p-3 font-mono text-xs">Catálogo</td>
+                  <td class="p-3"><span class="px-2 py-0.5 text-xs font-bold rounded bg-amber-100 text-amber-800">Condicional</span></td>
+                  <td class="p-3 text-xs">Obligatorio si se actualiza estado o fechas. Valores: Gabinete o Campo.</td>
+                  <td class="p-3 font-mono text-xs text-red-600">MSG-SIT-ERR-059</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-medium text-slate-900">Fecha de Inspección</td>
+                  <td class="p-3 font-mono text-xs">Fecha</td>
+                  <td class="p-3"><span class="px-2 py-0.5 text-xs font-bold rounded bg-amber-100 text-amber-800">Condicional</span></td>
+                  <td class="p-3 text-xs">Obligatoria si se actualiza estado o fechas. Rango 1990 hasta la fecha actual.</td>
+                  <td class="p-3 font-mono text-xs text-red-600">MSG-SIT-ERR-040 / 058</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 7: Reglas de Negocio -->
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">7</span>
+            <h2 class="text-xl font-bold text-slate-900">7. Reglas de Negocio Centrales</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-slate-600">
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-1">
+              <span class="font-bold text-indigo-900">RN-SIT-056: Precondición de Estación Celular</span>
+              <p>El sitio debe poseer al menos una estación EBC o HBTS registrada en inventario (MSG-SIT-ERR-050). Sitios sin estación o pertenecientes a BYS son rechazados.</p>
+            </div>
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-1">
+              <span class="font-bold text-indigo-900">RN-SIT-057: Obligatoriedad de PES en Finalización</span>
+              <p>Para Finalizado Implementación, la Fecha PES es obligatoria (MSG-SIT-ERR-051) y se prohíbe Fecha Trunco previa o en archivo (MSG-SIT-ERR-054).</p>
+            </div>
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-1">
+              <span class="font-bold text-indigo-900">RN-SIT-058: Exclusión Mutua de Hitos Terminales</span>
+              <p>Fecha PES y Fecha Trunco son incompatibles entre sí (MSG-SIT-ERR-052). Para Trunco, la Fecha Trunco es mandatoria (MSG-SIT-ERR-056) y no puede haber PES previa (MSG-SIT-ERR-053).</p>
+            </div>
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-1">
+              <span class="font-bold text-indigo-900">RN-SIT-059: Precedencia de Baja Global sobre Trunco</span>
+              <p>Si el sitio registra una Fecha formal de Baja Global en el inventario, se bloquea la transición a Trunco para proteger la trazabilidad de la baja (MSG-SIT-ERR-055).</p>
+            </div>
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-1">
+              <span class="font-bold text-indigo-900">RN-SIT-060: Restricción en Estados en Curso</span>
+              <p>Estados iniciales o en ejecución no pueden registrar Fecha PES ni Fecha Trunco activas (MSG-SIT-ERR-060).</p>
+            </div>
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-1">
+              <span class="font-bold text-indigo-900">RN-SIT-061: Inspección Técnica Condicional</span>
+              <p>Tipo de inspección en catálogo (MSG-SIT-ERR-059) y fecha de inspección entre 1990 y hoy (MSG-SIT-ERR-058) son obligatorios para respaldar el cambio.</p>
+            </div>
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-1">
+              <span class="font-bold text-indigo-900">RN-SIT-035: Tolerancia a Fallos</span>
+              <p>Persistencia exclusiva de registros OK. Filas con inconsistencias se descartan automáticamente sin abortar el lote.</p>
+            </div>
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-1">
+              <span class="font-bold text-indigo-900">RN-SIT-036 / 047: Auditoría e Inspección</span>
+              <p>Cada persistencia genera log con origen "IMPORTACIÓN MASIVA" y registra la fila correspondiente en la tabla histórica de inspecciones.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 8: Mensajería -->
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Catálogo Oficial de Mensajería</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+                  <th class="p-3 font-semibold">Código</th>
+                  <th class="p-3 font-semibold">Texto Literal del Mensaje</th>
+                  <th class="p-3 font-semibold">Contexto de Aplicación</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono text-xs font-bold text-emerald-700">MSG-SIT-SUC-003</td>
+                  <td class="p-3">Importación masiva completada exitosamente. Se actualizaron {total_actualizados} registros.</td>
+                  <td class="p-3 text-xs">Notificación Toast al finalizar persistencia en Paso 3.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono text-xs font-bold text-purple-700">MSG-SIT-CNF-002</td>
+                  <td class="p-3">¿Está seguro de iniciar la importación masiva para los {total_validos} registros válidos? Esta acción actualizará los atributos en el inventario.</td>
+                  <td class="p-3 text-xs">Diálogo modal de confirmación en Paso 3.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono text-xs font-bold text-red-700">MSG-SIT-ERR-050</td>
+                  <td class="p-3">No existen estaciones registradas para este código único en el inventario.</td>
+                  <td class="p-3 text-xs">Precondición de estación celular activa en Paso 2.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono text-xs font-bold text-red-700">MSG-SIT-ERR-051</td>
+                  <td class="p-3">Fecha puesta en servicio no corresponde con el estado de requerimiento de alta: Para estado Finalizado Implementación la fecha es obligatoria.</td>
+                  <td class="p-3 text-xs">Obligatoriedad de Fecha PES en Finalizado.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono text-xs font-bold text-red-700">MSG-SIT-ERR-052</td>
+                  <td class="p-3">Inconsistencia de ciclo de vida: La fecha puesta en servicio no corresponde a un estado Trunco.</td>
+                  <td class="p-3 text-xs">Incompatibilidad de Fecha PES en estado Trunco.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono text-xs font-bold text-red-700">MSG-SIT-ERR-053</td>
+                  <td class="p-3">El código único tiene registrado una Fecha puesta en servicio, por favor verifique antes de truncar el sitio.</td>
+                  <td class="p-3 text-xs">Bloqueo de trunco para sitio con PES previa.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono text-xs font-bold text-red-700">MSG-SIT-ERR-054</td>
+                  <td class="p-3">El código único tiene registrado una Fecha trunco, por favor verifique antes de finalizar la implementación.</td>
+                  <td class="p-3 text-xs">Bloqueo de finalización si registra fecha trunco.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono text-xs font-bold text-red-700">MSG-SIT-ERR-055</td>
+                  <td class="p-3">El código único tiene registrado una fecha de Baja de Site (global), por favor verifique.</td>
+                  <td class="p-3 text-xs">Bloqueo de trunco para sitio con baja global previa.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono text-xs font-bold text-red-700">MSG-SIT-ERR-056</td>
+                  <td class="p-3">Fecha trunco requerida: Debe consignar una fecha válida de trunco para este estado.</td>
+                  <td class="p-3 text-xs">Obligatoriedad de Fecha Trunco en Trunco.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono text-xs font-bold text-red-700">MSG-SIT-ERR-060</td>
+                  <td class="p-3">Inconsistencia de hito: No se permite registrar Fecha Puesta en Servicio ni Fecha Trunco para estados de despliegue iniciales o en curso.</td>
+                  <td class="p-3 text-xs">Prohibición de fechas terminales en estados en curso.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 9: Criterios BDD -->
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">9</span>
+            <h2 class="text-xl font-bold text-slate-900">9. Criterios de Aceptación (Gherkin BDD para QA)</h2>
+          </div>
+          <div class="bg-slate-900 rounded-xl p-5 text-slate-100 font-mono text-xs leading-relaxed overflow-x-auto space-y-4">
+            <div>
+              <span class="text-purple-400 font-bold">Feature:</span> Actualización Masiva de Atributos de Leyenda de Estación y Despliegue
+            </div>
+            <div>
+              <span class="text-emerald-400 font-bold">Scenario:</span> Finalización masiva exitosa de implementación con Fecha PES e inspección<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Given</span> el usuario posee el Rol "Despliegue"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> selecciona "Leyenda de estación"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> carga un archivo con 20 sitios con estaciones celulares activas<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> cada fila especifica Estado = "Finalizado Implementación", Fecha PES válida e inspección técnica<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> presiona "CONTINUAR" y luego "VERIFICAR Y VALIDAR" en el Paso 2<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el sistema verifica que todos los sitios cuentan con estaciones activas (RN-SIT-056)<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> la grilla muestra los 20 registros con badge "OK"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> confirma en el Paso 3 y acepta el modal MSG-SIT-CNF-002<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> los 20 sitios actualizan su estado a Finalizado Implementación y su Fecha PES<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> se insertan 20 registros en la tabla de inspecciones técnicas (RN-SIT-047)<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> se registra la traza histórica con origen "IMPORTACIÓN MASIVA" (RN-SIT-036)
+            </div>
+            <div>
+              <span class="text-amber-400 font-bold">Scenario:</span> Denegación reactiva en selector para usuario sin rol Despliegue<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Given</span> el usuario posee el Rol "Operaciones"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> despliega la lista del selector "¿Qué vas a actualizar?"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> la opción "Leyenda de estación" NO aparece en el menú desplegable (RN-SIT-005)
+            </div>
+            <div>
+              <span class="text-red-400 font-bold">Scenario:</span> Rechazo por ausencia de estación celular física<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Given</span> el usuario carga una fila con el Código Único "LI99999" sin estaciones activas<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> se ejecuta la validación en el Paso 2<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> la fila es clasificada como "ERROR"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> la observación detalla MSG-SIT-ERR-050
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 10: Evidencias Visuales -->
+        <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">10</span>
+            <h2 class="text-xl font-bold text-slate-900">10. Evidencias Visuales de Referencia (As-Is)</h2>
+          </div>
+
+          <div class="space-y-6">
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-3">
+              <h4 class="font-bold text-slate-900 text-sm">Referencia 01: Paso 1 - Selector Posicionado en Leyenda de Estación</h4>
+              <img src="assets/pantalla_inicial_actualizacion_masiva_datos_codigo_unico.png" alt="Paso 1 Selector Masivo" class="w-full rounded-lg border border-slate-200 shadow-sm">
+              <p class="text-xs text-slate-500">Muestra el selector "¿Qué vas a actualizar?" con la opción "Leyenda de estación", enlaces de descarga y carga de archivos.</p>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-3">
+              <h4 class="font-bold text-slate-900 text-sm">Referencia 02: Paso 2 - Mapeo y Grilla de Validación de Despliegue</h4>
+              <img src="assets/segunda_pantalla_paso_dos_actualizacion_masiva_datos_codigo_unico.png" alt="Paso 2 Validación" class="w-full rounded-lg border border-slate-200 shadow-sm">
+              <p class="text-xs text-slate-500">Grilla de validación con columnas de requerimiento, fecha PES, fecha trunco e inspección técnica con badges OK y ERROR.</p>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-3">
+              <h4 class="font-bold text-slate-900 text-sm">Referencia 03: Paso 3 - Confirmación de Despliegue y Persistencia</h4>
+              <img src="assets/tercera_ultima_pantalla_paso_3_actualizacion_masiva_datos_codigo_unico.png" alt="Paso 3 Persistencia" class="w-full rounded-lg border border-slate-200 shadow-sm">
+              <p class="text-xs text-slate-500">Persistencia exclusiva de filas conformes con badge verde ACTUALIZADO CORRECTAMENTE y botón EXPORTAR informe.</p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="border-t border-slate-200 bg-white py-6 mt-12 text-center text-xs text-slate-500 no-print">
+    <p>Framework Docs-as-Code — Sistema de Gestión de Infraestructura y Sites Inventory</p>
+  </footer>
+
+  <!-- Pan & Zoom Script for Mermaid -->
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose',
+      flowchart: { useMaxWidth: false, htmlLabels: true }
+    });
+
+    let scale = 1;
+    let translateX = 0;
+    let translateY = 0;
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+
+    const viewport = document.getElementById('flow-viewport');
+    const diagram = document.getElementById('flow-diagram');
+
+    function updateTransform() {
+      diagram.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+    }
+
+    function zoomIn() {
+      scale = Math.min(scale * 1.2, 3);
+      updateTransform();
+    }
+
+    function zoomOut() {
+      scale = Math.max(scale / 1.2, 0.4);
+      updateTransform();
+    }
+
+    function resetZoom() {
+      scale = 1;
+      translateX = 0;
+      translateY = 0;
+      updateTransform();
+    }
+
+    viewport.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.zoom-toolbar')) return;
+      isDragging = true;
+      startX = e.clientX - translateX;
+      startY = e.clientY - translateY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      translateX = e.clientX - startX;
+      translateY = e.clientY - startY;
+      updateTransform();
+    });
+
+    window.addEventListener('mouseup', () => { isDragging = false; });
+
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const zoomFactor = 1.1;
+      if (e.deltaY < 0) {
+        scale = Math.min(scale * zoomFactor, 3);
+      } else {
+        scale = Math.max(scale / zoomFactor, 0.4);
+      }
+      updateTransform();
+    }, { passive: false });
+  </script>
+</body>
+</html>

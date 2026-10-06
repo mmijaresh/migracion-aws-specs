@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-003 (Funcional): Creación manual de Código Único de Sitio desde Formulario</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f5f3ff', 100: '#ede9fe', 600: '#7c3aed', 700: '#6d28d9', 900: '#4c1d95' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .gherkin-kw { color: #7c3aed; font-weight: 700; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 540px;
+      height: 600px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-brand-100 text-brand-700">Especificación Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <span class="text-xs font-bold text-slate-600">Sites Inventory</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-003: Creación manual de Código Único de Sitio desde Formulario</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-003-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">
+          ⚡ Ver Especificación Técnica
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          🖨️ Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Table of Contents Sidebar -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">1. Declaración de la HU</a>
+            <a href="#sec-2" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">2. Descripción de Negocio</a>
+            <a href="#sec-3" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">3. Reglas y Validaciones</a>
+            <a href="#sec-4" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">4. Flujo Operativo E2E</a>
+            <a href="#sec-5" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">5. Prototipos y 3 Pestañas</a>
+            <a href="#sec-6" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">6. Escenarios Operativos</a>
+            <a href="#sec-7" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">7. Criterios BDD Gherkin</a>
+            <a href="#sec-8" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">8. Evidencias Visuales</a>
+            <a href="#sec-9" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">9. Dependencias</a>
+            <a href="#sec-10" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">10. DoR / DoD Quality Gates</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Title Card -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap gap-2 mb-3">
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Dominio: Sites Inventory</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-800">Modal Interactivo</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-800">Prioridad: Alta</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">HU-SIT-003: Creación manual de Código Único de Sitio desde Formulario</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">
+            Permite a gestores autorizados dar de alta manualmente un nuevo Código Único de Sitio en el inventario nacional corporativo mediante un modal interactivo estructurado en tres pestañas (Resumen, Torre y Propietario), con validación transversal de datos maestros e integridad geográfica.
+          </p>
+        </div>
+
+        <!-- Section 1: Declaración -->
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="text-lg">🎯</span>
+            <h2 class="text-lg font-bold text-slate-900">1. Declaración de la Historia de Usuario</h2>
+          </div>
+          <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-2 text-sm leading-relaxed">
+            <p><strong class="text-brand-700">Como:</strong> Usuario operativo/gestor del sistema (Gestor de Operaciones, Gestor de Implementación, Administrador o Creador C.U.) con permiso explícito <code class="px-1.5 py-0.5 bg-slate-200 rounded font-mono text-xs">crear codigo unico</code></p>
+            <p><strong class="text-brand-700">Quiero:</strong> Registrar manualmente un nuevo Código Único de Sitio mediante una ventana modal estructurada en tres pestañas (<code class="text-xs font-mono">Resumen</code>, <code class="text-xs font-mono">Torre</code> y <code class="text-xs font-mono">Propietario</code>), completando sus atributos mandatorios</p>
+            <p><strong class="text-brand-700">Para:</strong> Incorporar de forma inmediata un nuevo sitio al inventario oficial corporativo con validación integral de integridad de datos maestros, garantizando su disponibilidad para operaciones de despliegue, mantenimiento y control de infraestructura.</p>
+          </div>
+        </section>
+
+        <!-- Section 2: Descripción del Requerimiento -->
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="text-lg">📋</span>
+            <h2 class="text-lg font-bold text-slate-900">2. Descripción del Requerimiento</h2>
+          </div>
+          <div class="space-y-4 text-sm text-slate-600 leading-relaxed">
+            <p>
+              Sites Inventory requiere incorporar infraestructura tanto por el flujo formal automatizado de <strong>Búsqueda y Saneamiento (B&S)</strong> como de manera directa y manual. La creación manual permite resolver altas de regularización predial, estaciones existentes provenientes de fusiones o emplazamientos que no ameritan el ciclo de 8 fases de B&S.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="bg-purple-50/60 p-4 rounded-xl border border-purple-100">
+                <h4 class="font-bold text-purple-900 text-xs uppercase tracking-wider mb-1">Pestaña 1: Resumen</h4>
+                <p class="text-xs text-purple-800">Situación inicial (derivada), estación general con botón "GENERAR NOMBRES", capa móvil condicional (EB/EBC y HBTS) y cascada geográfica Ubigeo 10 dígitos.</p>
+              </div>
+              <div class="bg-blue-50/60 p-4 rounded-xl border border-blue-100">
+                <h4 class="font-bold text-blue-900 text-xs uppercase tracking-wider mb-1">Pestaña 2: Torre</h4>
+                <p class="text-xs text-blue-800">Ubicación Indoor/Outdoor, clasificación Greenfield/Rooftop/Móvil, 10 tipos de torre, alturas decimales en metros y cascada de mimetizado.</p>
+              </div>
+              <div class="bg-emerald-50/60 p-4 rounded-xl border border-emerald-100">
+                <h4 class="font-bold text-emerald-900 text-xs uppercase tracking-wider mb-1">Pestaña 3: Propietario</h4>
+                <p class="text-xs text-emerald-800">Términos contractuales y matriz de 5 componentes (Infraestructura, Piso, Servidumbre, Suministro Eléctrico con 25 concesionarias y Espacio Adicional).</p>
+              </div>
+            </div>
+            <div class="bg-amber-50 p-4 rounded-xl border border-amber-200 text-xs text-amber-900">
+              <strong>Regla Poka-Yoke de Validación:</strong> Todas las validaciones de obligatoriedad y formato se comprueban transversalmente al pulsar <strong>"GUARDAR"</strong>. Si existe un solo campo obligatorio pendiente o inválido en cualquiera de las 3 pestañas, se bloquea el guardado emitiendo <code class="font-mono font-bold">MSG-SIT-ERR-005</code> y se destacan los controles en rojo.
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Matriz de Reglas de Negocio -->
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="text-lg">⚖️</span>
+            <h2 class="text-lg font-bold text-slate-900">3. Matriz de Reglas de Negocio y Mensajes Oficiales</h2>
+          </div>
+          
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 uppercase font-semibold">
+                  <th class="p-2.5 border border-slate-200">Código</th>
+                  <th class="p-2.5 border border-slate-200">Regla Canónica</th>
+                  <th class="p-2.5 border border-slate-200">Tipo</th>
+                  <th class="p-2.5 border border-slate-200">Comportamiento Funcional</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 font-mono text-[11px]">
+                <tr>
+                  <td class="p-2 border font-bold text-brand-700">RN-SIT-001</td>
+                  <td class="p-2 border font-sans font-medium text-slate-900">Generación de Código Único</td>
+                  <td class="p-2 border font-sans"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800">Backend</span></td>
+                  <td class="p-2 border font-sans text-slate-600">Genera correlativo [DP][00001] a partir del departamento oficial. Emite MSG-SIT-ERR-001 ante departamento no encontrado.</td>
+                </tr>
+                <tr>
+                  <td class="p-2 border font-bold text-brand-700">RN-SIT-002</td>
+                  <td class="p-2 border font-sans font-medium text-slate-900">Situación de un Código Único</td>
+                  <td class="p-2 border font-sans"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800">Transición</span></td>
+                  <td class="p-2 border font-sans text-slate-600">Estado y Operatividad nacen Inactivo/Inoperativo por defecto, salvo que sea 'Finalizado implementación' con Fecha P.E.S. válida.</td>
+                </tr>
+                <tr>
+                  <td class="p-2 border font-bold text-brand-700">RN-SIT-006</td>
+                  <td class="p-2 border font-sans font-medium text-slate-900">Unicidad de Nombre de Estación</td>
+                  <td class="p-2 border font-sans"><span class="px-2 py-0.5 rounded bg-red-100 text-red-800">Validación</span></td>
+                  <td class="p-2 border font-sans text-slate-600">Nombre de estación irrepetible en el inventario. Colisión bloquea guardado con MSG-SIT-ERR-007.</td>
+                </tr>
+                <tr>
+                  <td class="p-2 border font-bold text-brand-700">RN-SIT-012</td>
+                  <td class="p-2 border font-sans font-medium text-slate-900">Control de Acceso al Botón "NUEVO"</td>
+                  <td class="p-2 border font-sans"><span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800">Seguridad RBAC</span></td>
+                  <td class="p-2 border font-sans text-slate-600">El botón NUEVO solo se renderiza si el usuario tiene permiso 'crear codigo unico' (Administrador y Creador C.U.).</td>
+                </tr>
+                <tr>
+                  <td class="p-2 border font-bold text-brand-700">RN-SIT-013</td>
+                  <td class="p-2 border font-sans font-medium text-slate-900">Formato Decimal de Coordenadas</td>
+                  <td class="p-2 border font-sans"><span class="px-2 py-0.5 rounded bg-red-100 text-red-800">Validación</span></td>
+                  <td class="p-2 border font-sans text-slate-600">Latitud y Longitud exigen formato decimal con punto (.). Se rechazan comas con MSG-SIT-ERR-006.</td>
+                </tr>
+                <tr>
+                  <td class="p-2 border font-bold text-brand-700">RN-SIT-014</td>
+                  <td class="p-2 border font-sans font-medium text-slate-900">Cascada Jerárquica Geográfica</td>
+                  <td class="p-2 border font-sans"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Formulario</span></td>
+                  <td class="p-2 border font-sans text-slate-600">Cascada estricta: Departamento (25) -> Provincia (196) -> Distrito (1,874) -> Centro Poblado.</td>
+                </tr>
+                <tr>
+                  <td class="p-2 border font-bold text-brand-700">RN-SIT-015</td>
+                  <td class="p-2 border font-sans font-medium text-slate-900">Autocálculo de Ubigeo y Zona</td>
+                  <td class="p-2 border font-sans"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800">Autocálculo</span></td>
+                  <td class="p-2 border font-sans text-slate-600">Resuelve en solo lectura el código Ubigeo de 10 dígitos y el tipo URBANA o RURAL al elegir Centro Poblado.</td>
+                </tr>
+                <tr>
+                  <td class="p-2 border font-bold text-brand-700">RN-SIT-016</td>
+                  <td class="p-2 border font-sans font-medium text-slate-900">Dependencia de Mimetizado</td>
+                  <td class="p-2 border font-sans"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Cascada</span></td>
+                  <td class="p-2 border font-sans text-slate-600">Mimetizado secundario se filtra por Mimetizado tipo. Si es 'NO REQUIERE', se fija en 'NO APLICA'.</td>
+                </tr>
+                <tr>
+                  <td class="p-2 border font-bold text-brand-700">RN-SIT-017</td>
+                  <td class="p-2 border font-sans font-medium text-slate-900">Clasificación de Tercero Condicional</td>
+                  <td class="p-2 border font-sans"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800">Reactividad</span></td>
+                  <td class="p-2 border font-sans text-slate-600">En componentes de propietario, se activa y exige Clasificación tercero únicamente si Adquisición es 'Tercero'.</td>
+                </tr>
+                <tr>
+                  <td class="p-2 border font-bold text-brand-700">RN-SIT-018</td>
+                  <td class="p-2 border font-sans font-medium text-slate-900">Validación Integral Multi-pestaña</td>
+                  <td class="p-2 border font-sans"><span class="px-2 py-0.5 rounded bg-red-100 text-red-800">Bloqueante</span></td>
+                  <td class="p-2 border font-sans text-slate-600">Al pulsar GUARDAR se validan sincrónicamente las 3 pestañas. Ante errores emite MSG-SIT-ERR-005.</td>
+                </tr>
+                <tr>
+                  <td class="p-2 border font-bold text-brand-700">RN-SIT-020</td>
+                  <td class="p-2 border font-sans font-medium text-slate-900">Derivación Reactiva por Estado de Alta</td>
+                  <td class="p-2 border font-sans"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800">Lógica Estado</span></td>
+                  <td class="p-2 border font-sans text-slate-600">Controla habilitación de fechas. En 'Finalizado implementación' exige Fecha P.E.S. (MSG-SIT-ERR-008) y activa el sitio.</td>
+                </tr>
+                <tr>
+                  <td class="p-2 border font-bold text-brand-700">RN-SIT-024</td>
+                  <td class="p-2 border font-sans font-medium text-slate-900">Condicionalidad Estación Móvil</td>
+                  <td class="p-2 border font-sans"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800">Reactividad</span></td>
+                  <td class="p-2 border font-sans text-slate-600">Estación Móvil requerida solo si tipo es EB/EBC o HBTS. Para fijos/pasivos se desactiva y limpia.</td>
+                </tr>
+                <tr>
+                  <td class="p-2 border font-bold text-brand-700">RN-SIT-025</td>
+                  <td class="p-2 border font-sans font-medium text-slate-900">Reactividad Torre según Ubicación</td>
+                  <td class="p-2 border font-sans"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800">Reactividad</span></td>
+                  <td class="p-2 border font-sans text-slate-600">Si Ubicación = INDOOR, deshabilita y limpia Clasificación y Tipo. Si es OUTDOOR, son obligatorios.</td>
+                </tr>
+                <tr>
+                  <td class="p-2 border font-bold text-brand-700">RN-SIT-026</td>
+                  <td class="p-2 border font-sans font-medium text-slate-900">Obligatoriedad Altura Edificio</td>
+                  <td class="p-2 border font-sans"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800">Reactividad</span></td>
+                  <td class="p-2 border font-sans text-slate-600">Si Clasificación = GREENFIELD, Altura edificio no aplica. Si es ROOFTOP o MOVIL, es mandatoria en metros.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="text-sm font-bold text-slate-900 pt-3">Mensajería Oficial del Formulario Modal</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200">
+              <span class="font-mono text-xs font-bold text-emerald-800">MSG-SIT-SUC-001 (Toast Verde)</span>
+              <p class="text-xs text-emerald-900 mt-1">"El Código Único {nombre_estacion} ha sido registrado exitosamente."</p>
+            </div>
+            <div class="p-3 bg-red-50 rounded-xl border border-red-200">
+              <span class="font-mono text-xs font-bold text-red-800">MSG-SIT-ERR-005 (Banner Superior)</span>
+              <p class="text-xs text-red-900 mt-1">"Existen campos obligatorios pendientes de completar. Por favor revise las pestañas del formulario."</p>
+            </div>
+            <div class="p-3 bg-red-50 rounded-xl border border-red-200">
+              <span class="font-mono text-xs font-bold text-red-800">MSG-SIT-ERR-006 (Coordenadas)</span>
+              <p class="text-xs text-red-900 mt-1">"El formato de coordenadas es inválido. Use formato decimal con punto (.) ej. -12.345678."</p>
+            </div>
+            <div class="p-3 bg-red-50 rounded-xl border border-red-200">
+              <span class="font-mono text-xs font-bold text-red-800">MSG-SIT-ERR-007 (Colisión Unicidad)</span>
+              <p class="text-xs text-red-900 mt-1">"El nombre de estación o código único ya se encuentra registrado en el inventario."</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4: Flujo Operativo E2E -->
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="text-lg">🔄</span>
+              <h2 class="text-lg font-bold text-slate-900">4. Flujo Operativo y Proceso End-to-End</h2>
+            </div>
+            <span class="text-xs font-medium text-slate-500">Pan & Zoom Interactivo</span>
+          </div>
+
+          <!-- Mermaid Canvas -->
+          <div class="diagram-viewport" id="viewport-funcional">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn()" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut()" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoom()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="diagram-content">
+              <div class="mermaid">
+flowchart TD
+    Inicio(["🟢 Inicio: Usuario en Grilla de Códigos Únicos"]) --> ValidaPermiso{"¿Posee permiso<br>'crear codigo unico'?"}
+    
+    ValidaPermiso -- "No" --> SinAcceso["Botón NUEVO no se visualiza en la interfaz"]
+    SinAcceso --> FinSinAcceso(["🔴 Fin"])
+    
+    ValidaPermiso -- "Sí" --> ClicNuevo["Usuario pulsa botón 'NUEVO'"]
+    ClicNuevo --> AbreModal["Sistema abre Modal de Creación en Pestaña 1: Resumen"]
+    
+    AbreModal --> LlenarResumen["Completa Estación General, Ubicación y Estación Móvil"]
+    LlenarResumen --> EvaluaTipo{"¿Tipo de Estación es EB/EBC o HBTS?"}
+    
+    EvaluaTipo -- "Sí" --> SeccMovilActiva["Sección Estación Móvil requerida: Selecciona Estado de Alta y Fechas"]
+    EvaluaTipo -- "No" --> SeccMovilInactiva["Sección Estación Móvil deshabilitada y limpia"]
+    
+    SeccMovilActiva --> CascadaGeo["Selecciona Departamento -> Provincia -> Distrito -> Centro Poblado"]
+    SeccMovilInactiva --> CascadaGeo
+    
+    CascadaGeo --> AutocalculoUbigeo["Sistema resuelve en solo lectura: Código Ubigeo (10 dígitos) y Tipo de Zona"]
+    
+    AutocalculoUbigeo --> ClicTorre["Usuario navega a Pestaña 2: Torre"]
+    ClicTorre --> SelecIndoor{"¿Ubicación de torre es INDOOR?"}
+    
+    SelecIndoor -- "Sí" --> BloqueaClasif["Clasificación, Tipo de Torre y Altura Edificio deshabilitados"]
+    SelecIndoor -- "No" --> HabilitaClasif["Habilita Clasificación y Tipo de Torre"]
+    HabilitaClasif --> EvaluaClasif{"¿Clasificación es ROOFTOP o MOVIL?"}
+    
+    EvaluaClasif -- "Sí" --> AlturaEdificioReq["Altura de Edificio (m) OBLIGATORIA"]
+    EvaluaClasif -- "No" --> AlturaEdificioDesc["Altura de Edificio deshabilitada y limpia"]
+    
+    BloqueaClasif --> Mimetizado["Configura Altura Torre y Cascada de Mimetizado"]
+    AlturaEdificioReq --> Mimetizado
+    AlturaEdificioDesc --> Mimetizado
+    
+    Mimetizado --> ClicPropietario["Usuario navega a Pestaña 3: Propietario"]
+    ClicPropietario --> LlenarPropietario["Completa Términos Contractuales y Matriz de Componentes"]
+    
+    LlenarPropietario --> ClicGuardar["Usuario pulsa botón 'GUARDAR'"]
+    ClicGuardar --> ValidacionIntegral{"¿Todas las pestañas tienen campos válidos?"}
+    
+    ValidacionIntegral -- "No" --> MuestraErrores["Bloquea persistencia, emite MSG-SIT-ERR-005 y resalta controles en rojo"]
+    MuestraErrores --> LlenarResumen
+    
+    ValidacionIntegral -- "Sí" --> ValidaUnicidad{"¿Nombre de Estación es único en backend?"}
+    ValidaUnicidad -- "No" --> ErrorColision["Retorna MSG-SIT-ERR-007: Nombre de estación ya registrado"]
+    ErrorColision --> LlenarResumen
+    
+    ValidaUnicidad -- "Sí" --> PersisteSitio["Backend genera Código Único correlativo [DP][00001] y persiste datos"]
+    PersisteSitio --> CierraModal["Cierra modal interactivo y retorna a grilla"]
+    CierraModal --> RefrescaGrilla["Inserta nuevo sitio en la primera fila de la tabla"]
+    RefrescaGrilla --> ToastExito["Muestra notificación Toast verde: MSG-SIT-SUC-001"]
+    ToastExito --> FinExito(["🟢 Fin: Sitio Registrado en Inventario"])
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 5: Prototipos y 3 Pestañas -->
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="text-lg">🖥️</span>
+            <h2 class="text-lg font-bold text-slate-900">5. Prototipos y Especificación de las 3 Pestañas</h2>
+          </div>
+          <div class="space-y-4 text-xs text-slate-600">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <h4 class="font-bold text-slate-900 text-sm mb-2">1. Pestaña Resumen</h4>
+              <ul class="list-disc pl-5 space-y-1">
+                <li><strong>Situación:</strong> Switches Estado y Operatividad bloqueados en creación.</li>
+                <li><strong>Estación General:</strong> Switches Similares, Reubicación, Ran sharing. Input Nombre Estación (mayúsculas) con botón "GENERAR NOMBRES". Selectores: Tipo Estación (9 opciones), Medio Tx (Fibra, Microondas, Satelital, Sin Plan), Tipo Adquisición (Propio, OIMR) y Propietario Servicio.</li>
+                <li><strong>Estación Móvil:</strong> Selector reactivo Estado de Requerimiento de Alta, Fecha Tráfico, Fecha P.E.S. (obligatoria si finalizado) y Fecha Trunco.</li>
+                <li><strong>Ubicación:</strong> Dirección, Latitud y Longitud decimales, Selectores cascada Departamento -> Provincia -> Distrito -> Centro Poblado, Ubigeo 10 dígitos (solo lectura), Zona URBANA/RURAL (solo lectura), MSNM y Switch Centro Penitenciario.</li>
+              </ul>
+            </div>
+
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <h4 class="font-bold text-slate-900 text-sm mb-2">2. Pestaña Torre</h4>
+              <ul class="list-disc pl-5 space-y-1">
+                <li><strong>Ubicación Torre:</strong> Dropdown INDOOR / OUTDOOR. Si INDOOR, deshabilita y limpia clasificación y tipo.</li>
+                <li><strong>Clasificación:</strong> GREENFIELD, ROOFTOP, MOVIL. Si GREENFIELD, altura edificio se deshabilita; si ROOFTOP/MOVIL, es obligatoria.</li>
+                <li><strong>Tipo de Torre:</strong> 10 tipologías (Autosoportada, Mástil, Monopolo, etc.).</li>
+                <li><strong>Alturas:</strong> Altura de torre (m) y Altura de edificio (m) con validación decimal estricta en metros.</li>
+                <li><strong>Mimetizado:</strong> Tipo (5 opciones) con cascada de mimetizado secundario o NO APLICA.</li>
+              </ul>
+            </div>
+
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <h4 class="font-bold text-slate-900 text-sm mb-2">3. Pestaña Propietario</h4>
+              <ul class="list-disc pl-5 space-y-1">
+                <li><strong>Términos:</strong> Checkboxes de Vía Pública y Equipos Torrero. Selector Gerencia B2B/B2C.</li>
+                <li><strong>Componentes:</strong> Infraestructura, Piso (con switch subarriendo), Servidumbre de Paso, Suministro Eléctrico (25 empresas distribuidoras, 11 tarifas reguladas, potencia kW) y Espacio Adicional. Clasificación tercero habilitada solo si Adquisición es Tercero.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 6: Escenarios Operativos -->
+        <section id="sec-6" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="text-lg">🧪</span>
+            <h2 class="text-lg font-bold text-slate-900">6. Posibles Escenarios Operativos</h2>
+          </div>
+          <div class="overflow-x-auto text-xs">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 uppercase font-semibold">
+                  <th class="p-2 border border-slate-200">Escenario</th>
+                  <th class="p-2 border border-slate-200">Tipo de Estación</th>
+                  <th class="p-2 border border-slate-200">Torre</th>
+                  <th class="p-2 border border-slate-200">Estado Alta</th>
+                  <th class="p-2 border border-slate-200">Resultado Esperado</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr>
+                  <td class="p-2 border font-bold text-brand-700">ESC-01</td>
+                  <td class="p-2 border">Celular (EBC)</td>
+                  <td class="p-2 border">OUTDOOR / GREENFIELD</td>
+                  <td class="p-2 border">Finalizado implementación</td>
+                  <td class="p-2 border text-slate-600">Exige Fecha P.E.S. El sitio nace ACTIVO y OPERATIVO. Altura edificio limpia.</td>
+                </tr>
+                <tr>
+                  <td class="p-2 border font-bold text-brand-700">ESC-02</td>
+                  <td class="p-2 border">Celular (HBTS)</td>
+                  <td class="p-2 border">OUTDOOR / ROOFTOP</td>
+                  <td class="p-2 border">En proceso de implementación</td>
+                  <td class="p-2 border text-slate-600">Altura de edificio obligatoria. Sitio nace INACTIVO e INOPERATIVO.</td>
+                </tr>
+                <tr>
+                  <td class="p-2 border font-bold text-brand-700">ESC-03</td>
+                  <td class="p-2 border">Fija (LOCAL o CATV)</td>
+                  <td class="p-2 border">OUTDOOR / GREENFIELD</td>
+                  <td class="p-2 border">No aplica</td>
+                  <td class="p-2 border text-slate-600">Sección Estación Móvil deshabilitada y limpia. No requiere fechas celulares.</td>
+                </tr>
+                <tr>
+                  <td class="p-2 border font-bold text-brand-700">ESC-04</td>
+                  <td class="p-2 border">Cualquier tipología</td>
+                  <td class="p-2 border">INDOOR</td>
+                  <td class="p-2 border">Según tipo</td>
+                  <td class="p-2 border text-slate-600">Clasificación, Tipo de torre y Altura edificio deshabilitados y limpios.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 7: Criterios BDD -->
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="text-lg">🥒</span>
+            <h2 class="text-lg font-bold text-slate-900">7. Criterios de Aceptación BDD (Gherkin QA)</h2>
+          </div>
+          <div class="space-y-3">
+            <div class="p-4 bg-slate-900 text-slate-100 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">
+              <span class="text-purple-400">@smoke @happy_path</span><br>
+              <strong class="gherkin-kw">Scenario:</strong> Creación exitosa de un Código Único de tipo EB Outdoor Greenfield en Lima<br>
+              &nbsp;&nbsp;<strong class="gherkin-kw">Given</strong> el usuario autenticado con permiso "crear codigo unico" pulsa el botón "NUEVO" en la grilla<br>
+              &nbsp;&nbsp;<strong class="gherkin-kw">And</strong> el sistema despliega el formulario modal posicionado en la pestaña "Resumen"<br>
+              &nbsp;&nbsp;<strong class="gherkin-kw">When</strong> completa Estación General con Nombre "LIMA_SURCO_OVALO_1", Tipo "EBC", Medio Tx "FIBRA ÓPTICA"<br>
+              &nbsp;&nbsp;<strong class="gherkin-kw">And</strong> en Estación Móvil selecciona Estado "Finalizado implementación" y Fecha P.E.S. "02/10/2026"<br>
+              &nbsp;&nbsp;<strong class="gherkin-kw">And</strong> en Ubicación completa Latitud "-12.145678", Longitud "-76.987654" y selecciona el Centro Poblado "SANTIAGO DE SURCO"<br>
+              &nbsp;&nbsp;<strong class="gherkin-kw">Then</strong> el sistema autocalcula el Código Ubigeo de 10 dígitos y Tipo de Zona "URBANA"<br>
+              &nbsp;&nbsp;<strong class="gherkin-kw">When</strong> en la pestaña "Torre" selecciona Ubicación "OUTDOOR", Clasificación "GREENFIELD", Tipo "Autosoportada" y Altura "35.00"<br>
+              &nbsp;&nbsp;<strong class="gherkin-kw">And</strong> en la pestaña "Propietario" completa Infraestructura y Piso con Indicativo "Sin renta"<br>
+              &nbsp;&nbsp;<strong class="gherkin-kw">And</strong> pulsa el botón "GUARDAR"<br>
+              &nbsp;&nbsp;<strong class="gherkin-kw">Then</strong> el sistema valida las tres pestañas y persiste el sitio en base de datos<br>
+              &nbsp;&nbsp;<strong class="gherkin-kw">And</strong> genera automáticamente el Código Único correlativo departamental con prefijo "LI" (ej. "LI00045")<br>
+              &nbsp;&nbsp;<strong class="gherkin-kw">And</strong> asigna Estado Global "ACTIVO" y Operatividad Global "OPERATIVO"<br>
+              &nbsp;&nbsp;<strong class="gherkin-kw">And</strong> cierra el modal y despliega la notificación Toast verde MSG-SIT-SUC-001
+            </div>
+
+            <div class="p-4 bg-slate-900 text-slate-100 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">
+              <span class="text-purple-400">@validation @negative</span><br>
+              <strong class="gherkin-kw">Scenario:</strong> Bloqueo de persistencia y emisión de alerta por omisión de campos mandatorios<br>
+              &nbsp;&nbsp;<strong class="gherkin-kw">Given</strong> el usuario tiene abierto el formulario modal de nuevo sitio<br>
+              &nbsp;&nbsp;<strong class="gherkin-kw">When</strong> completa únicamente los campos requeridos de la pestaña "Resumen"<br>
+              &nbsp;&nbsp;<strong class="gherkin-kw">And</strong> deja vacíos los campos obligatorios de la pestaña "Torre" y "Propietario"<br>
+              &nbsp;&nbsp;<strong class="gherkin-kw">And</strong> pulsa el botón "GUARDAR"<br>
+              &nbsp;&nbsp;<strong class="gherkin-kw">Then</strong> el sistema bloquea el envío de la petición al backend<br>
+              &nbsp;&nbsp;<strong class="gherkin-kw">And</strong> muestra un banner superior de error con el mensaje MSG-SIT-ERR-005<br>
+              &nbsp;&nbsp;<strong class="gherkin-kw">And</strong> resalta con contorno rojo los controles vacíos en las pestañas "Torre" y "Propietario"
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 8: Evidencias Visuales -->
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="text-lg">🖼️</span>
+            <h2 class="text-lg font-bold text-slate-900">8. Evidencias Visuales y Referencias As-Is</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
+              <img src="assets/HU-SIT-003-ref01-formulario-resumen.png" alt="Pestaña Resumen" class="w-full h-40 object-cover border-b border-slate-200">
+              <div class="p-3">
+                <span class="text-[10px] font-bold uppercase text-purple-700 tracking-wider">Ref 01: As-Is</span>
+                <h4 class="font-bold text-xs text-slate-900 mt-0.5">Pestaña Resumen</h4>
+                <p class="text-[11px] text-slate-500 mt-1">Situación bloqueada, estación general, estación móvil y cascada territorial UBIGEO.</p>
+              </div>
+            </div>
+            <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
+              <img src="assets/HU-SIT-003-ref02-formulario-torre.png" alt="Pestaña Torre" class="w-full h-40 object-cover border-b border-slate-200">
+              <div class="p-3">
+                <span class="text-[10px] font-bold uppercase text-blue-700 tracking-wider">Ref 02: As-Is</span>
+                <h4 class="font-bold text-xs text-slate-900 mt-0.5">Pestaña Torre</h4>
+                <p class="text-[11px] text-slate-500 mt-1">Ubicación Indoor/Outdoor, clasificación Greenfield/Rooftop, tipos de torre y mimetizado.</p>
+              </div>
+            </div>
+            <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
+              <img src="assets/HU-SIT-003-ref03-formulario-propietario.png" alt="Pestaña Propietario" class="w-full h-40 object-cover border-b border-slate-200">
+              <div class="p-3">
+                <span class="text-[10px] font-bold uppercase text-emerald-700 tracking-wider">Ref 03: As-Is</span>
+                <h4 class="font-bold text-xs text-slate-900 mt-0.5">Pestaña Propietario</h4>
+                <p class="text-[11px] text-slate-500 mt-1">Términos contractuales y matriz de titularidad con 25 concesionarias eléctricas.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 9: Dependencias -->
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="text-lg">🔗</span>
+            <h2 class="text-lg font-bold text-slate-900">9. Dependencias Funcionales</h2>
+          </div>
+          <div class="space-y-2 text-xs text-slate-600">
+            <p><strong>Antecedentes:</strong> <a href="../HU-SIT-001/HU-SIT-001-funcional.html" class="text-brand-600 underline font-semibold">HU-SIT-001</a> (Grilla principal donde reside el botón "NUEVO" y donde se inserta el nuevo sitio tras crearse).</p>
+            <p><strong>Seguridad Compartida:</strong> Dominio <code class="font-mono text-purple-700">usuarios</code> para verificación del permiso <code class="font-mono text-purple-700">crear codigo unico</code>.</p>
+            <p><strong>Impacto Subsecuente:</strong> El sitio creado queda disponible de inmediato para consulta completa en <a href="../HU-SIT-002/HU-SIT-002-funcional.html" class="text-brand-600 underline font-semibold">HU-SIT-002</a> (Ficha Técnica Detalle) y para emisión de Obras/Itimplans.</p>
+          </div>
+        </section>
+
+        <!-- Section 10: Quality Gates -->
+        <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="text-lg">✅</span>
+            <h2 class="text-lg font-bold text-slate-900">10. Quality Gates y Criterios DoR / DoD</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <h4 class="font-bold text-slate-900 uppercase text-[11px] mb-2">Definition of Ready (DoR) Funcional</h4>
+              <ul class="space-y-1.5 text-slate-600">
+                <li class="flex items-center text-emerald-700 font-medium">✓ Reglas RN-SIT-001 a RN-SIT-026 validadas con PO</li>
+                <li class="flex items-center text-emerald-700 font-medium">✓ Mensajes MSG-SIT formalizados sin textos hardcodeados</li>
+                <li class="flex items-center text-emerald-700 font-medium">✓ Evidencias As-Is inspeccionadas para las 3 pestañas</li>
+                <li class="flex items-center text-emerald-700 font-medium">✓ Escenarios Gherkin cubriendo happy path y reactividad</li>
+              </ul>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <h4 class="font-bold text-slate-900 uppercase text-[11px] mb-2">Definition of Done (DoD) Funcional</h4>
+              <ul class="space-y-1.5 text-slate-600">
+                <li class="flex items-center text-slate-500">○ Formulario modal implementado en 3 pestañas SPA</li>
+                <li class="flex items-center text-slate-500">○ Validación multi-pestaña operando en cliente y backend</li>
+                <li class="flex items-center text-slate-500">○ Generación de código correlativo departamental probada</li>
+                <li class="flex items-center text-slate-500">○ Notificación Toast de éxito visible tras guardar</li>
+                <li class="flex items-center text-slate-500">○ Aprobación del PO en ambiente Staging</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Interactive Pan & Zoom Script for Mermaid -->
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+
+    let scale = 1;
+    let translateX = 0;
+    let translateY = 0;
+    let isDragging = false;
+    let startX, startY;
+
+    const viewport = document.getElementById('viewport-funcional');
+    const content = document.getElementById('diagram-content');
+
+    function updateTransform() {
+      content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+    }
+
+    function zoomIn() {
+      scale = Math.min(scale * 1.2, 3);
+      updateTransform();
+    }
+
+    function zoomOut() {
+      scale = Math.max(scale / 1.2, 0.4);
+      updateTransform();
+    }
+
+    function resetZoom() {
+      scale = 1;
+      translateX = 0;
+      translateY = 0;
+      updateTransform();
+    }
+
+    viewport.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.zoom-toolbar')) return;
+      isDragging = true;
+      startX = e.clientX - translateX;
+      startY = e.clientY - translateY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      translateX = e.clientX - startX;
+      translateY = e.clientY - startY;
+      updateTransform();
+    });
+
+    window.addEventListener('mouseup', () => { isDragging = false; });
+
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const zoomFactor = 1.1;
+      if (e.deltaY < 0) {
+        scale = Math.min(scale * zoomFactor, 3);
+      } else {
+        scale = Math.max(scale / zoomFactor, 0.4);
+      }
+      updateTransform();
+    }, { passive: false });
+  </script>
+</body>
+</html>

@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-008 (Funcional): Actualización Masiva de Propietarios y Términos Contractuales</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f5f3ff', 100: '#ede9fe', 600: '#7c3aed', 700: '#6d28d9', 900: '#4c1d95' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .gherkin-kw { color: #7c3aed; font-weight: 700; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 540px;
+      height: 620px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-brand-100 text-brand-700">Especificación Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <span class="text-xs font-bold text-slate-600">Sites Inventory</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-008: Actualización Masiva de Propietarios y Términos Contractuales</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-008-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">
+          ⚡ Ver Especificación Técnica
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          🖨️ Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Table of Contents Sidebar -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">1. Declaración de la HU</a>
+            <a href="#sec-2" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">2. 10 Casuísticas Contractuales</a>
+            <a href="#sec-3" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">3. Roles y Matriz RBAC</a>
+            <a href="#sec-4" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">4. Flujo Operativo E2E</a>
+            <a href="#sec-5" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">5. Interfaz y Asistente en 3 Pasos</a>
+            <a href="#sec-6" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">6. Estructura de Plantillas</a>
+            <a href="#sec-7" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">7. Reglas de Negocio (RN)</a>
+            <a href="#sec-8" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">8. Mensajería Oficial</a>
+            <a href="#sec-9" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">9. Criterios de Aceptación BDD</a>
+            <a href="#sec-10" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">10. Evidencias Visuales</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-8">
+        
+        <!-- Header Banner -->
+        <div class="bg-gradient-to-r from-slate-900 via-purple-950 to-slate-900 rounded-2xl p-6 sm:p-8 text-white shadow-lg border border-purple-800/40 relative overflow-hidden">
+          <div class="relative z-10 space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-purple-500/20 text-purple-300 border border-purple-400/30">HU-SIT-008</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Validado Funcional</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30">Prioridad Alta</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-400/30">Sites Inventory</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Actualización Masiva de Propietarios, Términos de Renta y Contratos Inmobiliarios de Sitios</h1>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-3xl">
+              Motor especializado para la carga y regularización en bloque de acuerdos de arrendamiento, cánones económicos, razones sociales de arrendadores, vigencias contractuales, días de preaviso y afectación en vía pública bajo rigurosa segregación RBAC.
+            </p>
+          </div>
+        </div>
+
+        <!-- Section 1: Declaración -->
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Declaración de la Historia</h2>
+          </div>
+          <div class="bg-purple-50/60 rounded-xl p-5 border border-purple-100 space-y-3 text-slate-700 text-sm sm:text-base">
+            <p><strong class="text-purple-900 font-semibold">Como</strong> Gestor de Contratos y Arrendamientos o Gestor de Operaciones de Infraestructura debidamente autenticado,</p>
+            <p><strong class="text-purple-900 font-semibold">Quiero</strong> Importar en lote plantillas tabulares (Excel <code class="bg-white px-1.5 py-0.5 rounded border border-purple-200 text-xs">.xlsx</code> o <code class="bg-white px-1.5 py-0.5 rounded border border-purple-200 text-xs">.csv</code>) para actualizar de forma masiva los acuerdos de arrendamiento, cánones de renta, plazos contractuales, razones sociales de propietarios, régimen de tenencia física y condiciones de ocupación en vía pública de múltiples códigos únicos,</p>
+            <p><strong class="text-purple-900 font-semibold">Para</strong> Mantener al día la información económica, legal e inmobiliaria de las estaciones celulares, asegurar la correcta imputación de costos de renta, evitar contingencias contractuales por vencimiento inadvertido de plazos forzosos o preavisos de rescisión, y garantizar la trazabilidad inmutable de los convenios inmobiliarios en todo el inventario activo.</p>
+          </div>
+        </section>
+
+        <!-- Section 2: Casuísticas -->
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Las 10 Casuísticas Contractuales e Inmobiliarias</h2>
+          </div>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+              <span class="inline-block px-2 py-0.5 text-xs font-bold rounded bg-emerald-100 text-emerald-800">Grupo A: Con Renta (Onerosas)</span>
+              <ul class="text-sm space-y-1.5 text-slate-600">
+                <li>• <strong>Propietario de infraestructura con renta:</strong> Arrendamiento del soporte físico/torre con canon.</li>
+                <li>• <strong>Propietario de piso con renta:</strong> Arrendamiento del predio raíz privado con canon periódico.</li>
+                <li>• <strong>Propietario de piso subarrendamiento con renta:</strong> Subarriendo a terceros con renta mensual.</li>
+                <li>• <strong>Propietario de espacio adicional con renta:</strong> Áreas complementarias de gabinetes/grupos.</li>
+              </ul>
+            </div>
+
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+              <span class="inline-block px-2 py-0.5 text-xs font-bold rounded bg-blue-100 text-blue-800">Grupo B: Sin Renta (No Onerosas)</span>
+              <ul class="text-sm space-y-1.5 text-slate-600">
+                <li>• <strong>Propietario de infraestructura sin renta:</strong> Soporte cedido, comodato o propio.</li>
+                <li>• <strong>Propietario de piso sin renta:</strong> Predio comunal o municipal cedido sin pago.</li>
+                <li>• <strong>Propietario de piso subarrendamiento sin renta:</strong> Subarriendo gratuito o recíproco.</li>
+                <li>• <strong>Propietario de espacio adicional sin renta:</strong> Áreas complementarias no gravadas.</li>
+              </ul>
+            </div>
+
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+              <span class="inline-block px-2 py-0.5 text-xs font-bold rounded bg-amber-100 text-amber-800">Grupo C: Servidumbre de Paso</span>
+              <p class="text-sm text-slate-600">
+                • <strong>Propietario de servidumbre de paso:</strong> Regula el derecho de acceso vial/peatonal a través de predios sirvientes. Admite condición oneroso (<code class="text-xs font-semibold">Con Renta</code>) o gratuito (<code class="text-xs font-semibold">Sin Renta</code>).
+              </p>
+            </div>
+
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+              <span class="inline-block px-2 py-0.5 text-xs font-bold rounded bg-purple-100 text-purple-800">Grupo D: Términos Contractuales y Vía Pública</span>
+              <p class="text-sm text-slate-600">
+                • <strong>Términos contractuales, disolución e instalación en vía pública:</strong> Plazos de vigencia, plazos forzosos con/sin penalidad, días de preaviso y condición legal de instalación en vía pública municipal.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: RBAC -->
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Actores, Perfiles y Matriz RBAC (RN-SIT-055, RN-SIT-005)</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+                  <th class="p-3 font-semibold">Perfil / Rol</th>
+                  <th class="p-3 font-semibold">Casuísticas Habilitadas</th>
+                  <th class="p-3 font-semibold">Comportamiento en Selector Paso 1</th>
+                  <th class="p-3 font-semibold">Seguridad Backend</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-medium text-slate-900"><span class="px-2 py-0.5 rounded text-xs bg-purple-100 text-purple-800 font-bold">Operaciones</span></td>
+                  <td class="p-3">Opciones 1 a 9 (Infraestructura, Piso, Subarriendo, Espacio y Servidumbre con/sin renta)</td>
+                  <td class="p-3">Muestra exclusivamente las opciones 1 a 9. La opción 10 queda oculta (denegación silenciosa).</td>
+                  <td class="p-3 text-xs font-mono">@PreAuthorize("hasRole('OPERACIONES')")</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-medium text-slate-900"><span class="px-2 py-0.5 rounded text-xs bg-indigo-100 text-indigo-800 font-bold">Contratos</span></td>
+                  <td class="p-3">Opción 10 ("Términos contractuales, disolución e instalación en vía pública")</td>
+                  <td class="p-3">Muestra exclusivamente la opción 10. Las opciones 1 a 9 quedan ocultas.</td>
+                  <td class="p-3 text-xs font-mono">@PreAuthorize("hasRole('CONTRATOS')")</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-medium text-slate-900"><span class="px-2 py-0.5 rounded text-xs bg-emerald-100 text-emerald-800 font-bold">Administrador</span></td>
+                  <td class="p-3">Todas las 10 opciones simultáneamente (Control total)</td>
+                  <td class="p-3">Despliega el listado íntegro de las 10 casuísticas en el selector.</td>
+                  <td class="p-3 text-xs font-mono">Superconjunto de permisos</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 4: Diagrama Mermaid Pan & Zoom -->
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">4</span>
+              <h2 class="text-xl font-bold text-slate-900">4. Flujo Operativo End-to-End</h2>
+            </div>
+            <span class="text-xs text-brand-600 bg-brand-50 px-2 py-0.5 rounded border border-brand-200 no-print">💡 Arrastra para mover o usa la rueda del mouse para zoom</span>
+          </div>
+
+          <div class="diagram-viewport" id="flow-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn()" title="Acercar (Zoom In)">+</button>
+              <button class="zoom-btn" onclick="zoomOut()" title="Alejar (Zoom Out)">-</button>
+              <button class="zoom-btn" onclick="resetZoom()" title="Restablecer Posición">⟲</button>
+            </div>
+            <div class="diagram-content" id="flow-diagram">
+              <pre class="mermaid">
+flowchart TD
+    Inicio(["🟢 Inicio: Acceso a Importador Masivo"]) --> P1["Paso 1: Selector ¿Qué vas a actualizar?"]
+    P1 --> EvalRBAC{"¿Evalúa Roles RBAC del Token?"}
+    EvalRBAC -- "Rol Operaciones" --> CargaOps["Muestra Opciones 1 a 9: Infraestructura, Piso, Subarriendo, Espacio y Servidumbre"]
+    EvalRBAC -- "Rol Contratos" --> CargaContratos["Muestra Opción 10: Términos Contractuales y Vía Pública"]
+    EvalRBAC -- "Ambos Roles / Admin" --> CargaTodo["Muestra las 10 Opciones Habilitadas"]
+    
+    CargaOps --> DescargaP1["Descargar Plantilla Base / Catálogos Oficiales"]
+    CargaContratos --> DescargaP1
+    CargaTodo --> DescargaP1
+
+    DescargaP1 --> CargaArchivo["Gestor adjunta archivo .xlsx o .csv y presiona CONTINUAR"]
+    CargaArchivo --> ValSintaxis{"¿Archivo válido, no vacío y formato admitido?"}
+    ValSintaxis -- "No" --> ErrArchivo["Muestra notificación de error y detiene avance"]
+    ValSintaxis -- "Sí" --> P2["Paso 2: Mapeo de Columnas y Grilla de Validación"]
+
+    P2 --> BotonValidar["Gestor presiona VERIFICAR Y VALIDAR"]
+    BotonValidar --> ValNegocio["Valida Código Único, Fechas, Montos, Monedas, Catálogos y Vía Pública"]
+
+    ValNegocio --> ClasifFilas{"¿Resultado de cada fila individual?"}
+    ClasifFilas -- "Cumple todas las reglas" --> FilaOK["Fila marcada con badge OK"]
+    ClasifFilas -- "Presenta inconsistencias" --> FilaERR["Fila marcada con badge ERROR y detalle de Observación"]
+
+    FilaOK --> P3["Paso 3: Confirmación y Persistencia Parcial Segura"]
+    FilaERR --> P3
+
+    P3 --> BotonConfirmar["Gestor pulsa CONFIRMAR Y COMENZAR IMPORTACIÓN"]
+    BotonConfirmar --> ModalConf{"¿Confirma modal con total de registros válidos?"}
+    ModalConf -- "Cancelar" --> P3
+    ModalConf -- "Aceptar" --> Persistencia["Persiste exclusivamente filas OK en base de datos"]
+
+    Persistencia --> Auditoria["Inserta traza inmutable en bitácora con origen IMPORTACIÓN MASIVA"]
+    Auditoria --> Fin(["🔴 Fin: Emite toast de éxito y habilita EXPORTAR informe"])
+              </pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 5: Asistente en 3 Pasos -->
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Comportamiento Detallado en el Asistente en 3 Pasos</h2>
+          </div>
+
+          <div class="space-y-4">
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50">
+              <h3 class="font-bold text-slate-900 text-sm mb-1">Paso 1: Importar Archivo</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                El usuario selecciona la entidad contractual. La lista se filtra reactivamente según sus roles JWT. Puede descargar la plantilla preformateada en Excel o el maestro de catálogos corporativos. El botón CONTINUAR traslada al Paso 2 emitiendo el toast <code class="text-xs bg-white px-1.5 py-0.5 rounded border border-slate-300">MSG-SIT-INF-005</code>.
+              </p>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50">
+              <h3 class="font-bold text-slate-900 text-sm mb-1">Paso 2: Verificar y Validar</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                Mapeo dinámico de cabeceras de columnas. Al presionar "VERIFICAR Y VALIDAR", el backend evalúa existencia en inventario activo, montos mayores a cero en modalidades con renta, fechas entre 1990 y cronológicamente coherentes (fin &gt; inicio), razones sociales contra catálogo y compatibilidad de vía pública. Muestra la grilla con badges semánticos <span class="px-2 py-0.5 text-xs font-bold rounded bg-emerald-100 text-emerald-800">OK</span> y <span class="px-2 py-0.5 text-xs font-bold rounded bg-red-100 text-red-800">ERROR</span>.
+              </p>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50">
+              <h3 class="font-bold text-slate-900 text-sm mb-1">Paso 3: Confirmar e Iniciar Importación</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                Al pulsar "CONFIRMAR Y COMENZAR IMPORTACIÓN", se abre el diálogo modal <code class="text-xs bg-white px-1.5 py-0.5 rounded border border-slate-300">MSG-SIT-CNF-002</code> informando el número total de registros conformes. Tras la confirmación, se persisten <strong>exclusivamente los registros OK</strong> (<code class="text-xs">RN-SIT-035</code>). Se inserta de forma atómica la bitácora histórica bajo la etiqueta <code class="text-xs font-semibold">"IMPORTACIÓN MASIVA"</code> (<code class="text-xs">RN-SIT-036</code>), se emite el toast <code class="text-xs">MSG-SIT-SUC-003</code> y se habilita el botón EXPORTAR reporte.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 6: Estructura de Plantillas -->
+        <section id="sec-6" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">6</span>
+            <h2 class="text-xl font-bold text-slate-900">6. Estructura de Columnas por Casuística</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+                  <th class="p-3 font-semibold">Casuística</th>
+                  <th class="p-3 font-semibold">Columnas Obligatorias</th>
+                  <th class="p-3 font-semibold">Columnas Opcionales / Condicionales</th>
+                  <th class="p-3 font-semibold">Validaciones Clave</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-medium text-slate-900">Con Renta (Infra, Piso, Subarriendo, Espacio)</td>
+                  <td class="p-3">Código Único, Tipo Adquisición, Razón Social, Clasificación, Monto, Moneda, Fecha Inicio, Fecha Fin, Tipo Plazo</td>
+                  <td class="p-3">Titular/Representante, Plazo Años, Preaviso Días</td>
+                  <td class="p-3 text-xs">Monto &gt; 0, Moneda PEN/USD, Fecha Fin &gt; Inicio &ge; 1990</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-medium text-slate-900">Sin Renta (Infra, Piso, Subarriendo, Espacio)</td>
+                  <td class="p-3">Código Único, Tipo Adquisición, Razón Social/Titular</td>
+                  <td class="p-3">Tipo de Plazo</td>
+                  <td class="p-3 text-xs">No exige canon ni moneda. Fija condición no onerosa.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-medium text-slate-900">Servidumbre de Paso</td>
+                  <td class="p-3">Código Único, Tipo Adquisición, Razón Social Titular Paso, Condición de Renta</td>
+                  <td class="p-3">Monto de Renta (si Con Renta), Moneda (si Con Renta), Otorgante</td>
+                  <td class="p-3 text-xs">Monto y divisa condicionados a Condición de Renta.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-medium text-slate-900">Términos Contractuales y Vía Pública</td>
+                  <td class="p-3">Código Único, Fecha Fin, Disolución Contractual, Indicativo Renta, Tipo Adquisición, Razón Social, Clasificación, Vía Pública</td>
+                  <td class="p-3">Nombres Arrendador</td>
+                  <td class="p-3 text-xs">Si Vía Pública = Sí, dominio público sin canon privado.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 7: Reglas de Negocio -->
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">7</span>
+            <h2 class="text-xl font-bold text-slate-900">7. Reglas de Negocio Centrales</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-slate-600">
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-1">
+              <span class="font-bold text-purple-900">RN-SIT-049: Integridad de Fechas y Vigencia</span>
+              <p>Fechas en formato DD/MM/YYYY, &ge; 01/01/1990 (MSG-SIT-ERR-045). Fecha Fin estrictamente mayor a Inicio (MSG-SIT-ERR-044).</p>
+            </div>
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-1">
+              <span class="font-bold text-purple-900">RN-SIT-050: Coherencia Económica en Con Renta</span>
+              <p>En esquemas Con Renta, Monto debe ser mayor a cero (MSG-SIT-ERR-042) y Moneda PEN o USD (MSG-SIT-ERR-043).</p>
+            </div>
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-1">
+              <span class="font-bold text-purple-900">RN-SIT-051: Plazos Numéricos y Preaviso</span>
+              <p>Plazo en Años &ge; 0 entero y Límite de Días / Preaviso &ge; 0 entero. Se prohíben decimales y negativos.</p>
+            </div>
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-1">
+              <span class="font-bold text-purple-900">RN-SIT-052: Catálogo Homologado de Arrendadores</span>
+              <p>Razón Social debe coincidir exactamente con el catálogo maestro oficial (MSG-SIT-ERR-046). Clasificación de Tercero en catálogo oficial (MSG-SIT-ERR-048).</p>
+            </div>
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-1">
+              <span class="font-bold text-purple-900">RN-SIT-053: Disolución y Tipo de Adquisición</span>
+              <p>Tipo de plazo en catálogo oficial (MSG-SIT-ERR-047). Si Adquisición = Propio, no se admiten penalidades a terceros.</p>
+            </div>
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-1">
+              <span class="font-bold text-purple-900">RN-SIT-054: Instalación en Vía Pública</span>
+              <p>Si Instalación en Vía Pública = Sí, el régimen de piso es de dominio público y no admite canon privado sobre el predio.</p>
+            </div>
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-1">
+              <span class="font-bold text-purple-900">RN-SIT-035: Tolerancia a Fallos y Procesamiento Parcial</span>
+              <p>Persistencia exclusiva de registros conformes (OK). Las filas con error se descartan sin abortar el lote.</p>
+            </div>
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-1">
+              <span class="font-bold text-purple-900">RN-SIT-036: Auditoría Inmutable "IMPORTACIÓN MASIVA"</span>
+              <p>Cada cambio genera log histórico atómico con etiqueta "IMPORTACIÓN MASIVA". Falla de log produce rollback (MSG-SIT-ERR-013).</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 8: Mensajería -->
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Catálogo Oficial de Mensajería</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+                  <th class="p-3 font-semibold">Código</th>
+                  <th class="p-3 font-semibold">Texto Literal del Mensaje</th>
+                  <th class="p-3 font-semibold">Contexto de Aplicación</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono text-xs font-bold text-emerald-700">MSG-SIT-SUC-003</td>
+                  <td class="p-3">Importación masiva completada exitosamente. Se actualizaron {total_actualizados} registros.</td>
+                  <td class="p-3 text-xs">Notificación Toast al culminar persistencia en Paso 3.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono text-xs font-bold text-purple-700">MSG-SIT-CNF-002</td>
+                  <td class="p-3">¿Está seguro de iniciar la importación masiva para los {total_validos} registros válidos? Esta acción actualizará los atributos en el inventario.</td>
+                  <td class="p-3 text-xs">Diálogo modal de confirmación en Paso 3.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono text-xs font-bold text-red-700">MSG-SIT-ERR-042</td>
+                  <td class="p-3">Monto de renta inválido: Para contratos con renta, el monto debe ser un valor numérico mayor a cero.</td>
+                  <td class="p-3 text-xs">Validación de monto en contratos con renta en Paso 2.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono text-xs font-bold text-red-700">MSG-SIT-ERR-043</td>
+                  <td class="p-3">Moneda requerida: Debe seleccionar un tipo de moneda válido (PEN o USD) para contratos con renta.</td>
+                  <td class="p-3 text-xs">Validación de divisa obligatoria en contratos con renta.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono text-xs font-bold text-red-700">MSG-SIT-ERR-044</td>
+                  <td class="p-3">Inconsistencia de fechas: La fecha de fin de contrato debe ser posterior a la fecha de inicio de contrato.</td>
+                  <td class="p-3 text-xs">Validación cronológica de vigencia contractual.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono text-xs font-bold text-red-700">MSG-SIT-ERR-045</td>
+                  <td class="p-3">Fecha inválida: El formato de fecha debe ser DD/MM/YYYY y no puede ser anterior al año 1990.</td>
+                  <td class="p-3 text-xs">Validación sintáctica y de límite temporal mínimo.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono text-xs font-bold text-red-700">MSG-SIT-ERR-046</td>
+                  <td class="p-3">Razón social no encontrada: El arrendador ingresado no coincide con el catálogo oficial de empresas homologadas.</td>
+                  <td class="p-3 text-xs">Validación contra catálogo corporativo de arrendadores.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono text-xs font-bold text-red-700">MSG-SIT-ERR-047</td>
+                  <td class="p-3">Disolución contractual inválida: El tipo de plazo seleccionado no pertenece al catálogo autorizado.</td>
+                  <td class="p-3 text-xs">Validación de tipos de plazo forzoso y penalidades.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono text-xs font-bold text-red-700">MSG-SIT-ERR-048</td>
+                  <td class="p-3">Clasificación de tercero no permitida: Debe seleccionar una categoría válida (Persona Natural, Persona Jurídica, Comunidad, etc.).</td>
+                  <td class="p-3 text-xs">Validación de naturaleza jurídica del titular.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 9: Criterios BDD -->
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">9</span>
+            <h2 class="text-xl font-bold text-slate-900">9. Criterios de Aceptación (Gherkin BDD para QA)</h2>
+          </div>
+          <div class="bg-slate-900 rounded-xl p-5 text-slate-100 font-mono text-xs leading-relaxed overflow-x-auto space-y-4">
+            <div>
+              <span class="text-purple-400 font-bold">Feature:</span> Actualización Masiva de Propietarios, Términos de Renta y Contratos Inmobiliarios
+            </div>
+            <div>
+              <span class="text-emerald-400 font-bold">Scenario:</span> Actualización masiva exitosa de propietarios de infraestructura con renta<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Given</span> el usuario posee el Rol "Operaciones"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> selecciona "Propietario de infraestructura con renta"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> carga un archivo con 30 sitios con razones sociales homologadas, montos positivos y monedas válidas<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> presiona "CONTINUAR" y luego "VERIFICAR Y VALIDAR" en el Paso 2<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el sistema valida montos mayores a cero y monedas PEN/USD (RN-SIT-050)<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> valida que la fecha de fin sea posterior a fecha de inicio (RN-SIT-049)<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> la grilla muestra los 30 registros con badge "OK"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> confirma en el Paso 3 y acepta el modal MSG-SIT-CNF-002<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> los 30 sitios persisten sus términos en base de datos<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> cada sitio registra traza bajo el canal "IMPORTACIÓN MASIVA" (RN-SIT-036)
+            </div>
+            <div>
+              <span class="text-amber-400 font-bold">Scenario:</span> Filtrado reactivo en selector por rol insuficiente<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Given</span> el usuario posee únicamente el Rol "Operaciones"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> despliega el selector "¿Qué vas a actualizar?"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> la opción "Términos contractuales, disolución e instalación en vía pública" NO aparece en el menú (RN-SIT-055)<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> las 9 opciones de tenencia física de "Operaciones" se muestran disponibles
+            </div>
+            <div>
+              <span class="text-red-400 font-bold">Scenario:</span> Rechazo de fila con monto de renta igual a cero<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Given</span> el usuario procesa "Propietario de piso con renta"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> el archivo contiene monto de renta "0.00"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> la fila es clasificada como "ERROR"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> la observación detalla MSG-SIT-ERR-042
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 10: Evidencias Visuales -->
+        <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">10</span>
+            <h2 class="text-xl font-bold text-slate-900">10. Evidencias Visuales de Referencia (As-Is)</h2>
+          </div>
+
+          <div class="space-y-6">
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-3">
+              <h4 class="font-bold text-slate-900 text-sm">Referencia 01: Paso 1 - Selector de Casuística Contractual</h4>
+              <img src="assets/pantalla_inicial_actualizacion_masiva_datos_codigo_unico.png" alt="Paso 1 Selector Masivo" class="w-full rounded-lg border border-slate-200 shadow-sm">
+              <p class="text-xs text-slate-500">Muestra el selector desplegado con las opciones contractuales y de propietarios, botones de descarga de plantilla y catálogos.</p>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-3">
+              <h4 class="font-bold text-slate-900 text-sm">Referencia 02: Paso 2 - Mapeo de Columnas y Grilla de Validación</h4>
+              <img src="assets/segunda_pantalla_paso_dos_actualizacion_masiva_datos_codigo_unico.png" alt="Paso 2 Validación" class="w-full rounded-lg border border-slate-200 shadow-sm">
+              <p class="text-xs text-slate-500">Mapeo de cabeceras contractuales con deselección rápida (x), botón Verificar y Validar y grilla con badges OK y ERROR.</p>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-3">
+              <h4 class="font-bold text-slate-900 text-sm">Referencia 03: Paso 3 - Confirmación y Persistencia</h4>
+              <img src="assets/tercera_ultima_pantalla_paso_3_actualizacion_masiva_datos_codigo_unico.png" alt="Paso 3 Persistencia" class="w-full rounded-lg border border-slate-200 shadow-sm">
+              <p class="text-xs text-slate-500">Persistencia exclusiva de filas OK con badge verde ACTUALIZADO CORRECTAMENTE y botón EXPORTAR informe.</p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="border-t border-slate-200 bg-white py-6 mt-12 text-center text-xs text-slate-500 no-print">
+    <p>Framework Docs-as-Code — Sistema de Gestión de Infraestructura y Sites Inventory</p>
+  </footer>
+
+  <!-- Pan & Zoom Script for Mermaid -->
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose',
+      flowchart: { useMaxWidth: false, htmlLabels: true }
+    });
+
+    let scale = 1;
+    let translateX = 0;
+    let translateY = 0;
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+
+    const viewport = document.getElementById('flow-viewport');
+    const diagram = document.getElementById('flow-diagram');
+
+    function updateTransform() {
+      diagram.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+    }
+
+    function zoomIn() {
+      scale = Math.min(scale * 1.2, 3);
+      updateTransform();
+    }
+
+    function zoomOut() {
+      scale = Math.max(scale / 1.2, 0.4);
+      updateTransform();
+    }
+
+    function resetZoom() {
+      scale = 1;
+      translateX = 0;
+      translateY = 0;
+      updateTransform();
+    }
+
+    viewport.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.zoom-toolbar')) return;
+      isDragging = true;
+      startX = e.clientX - translateX;
+      startY = e.clientY - translateY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      translateX = e.clientX - startX;
+      translateY = e.clientY - startY;
+      updateTransform();
+    });
+
+    window.addEventListener('mouseup', () => { isDragging = false; });
+
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const zoomFactor = 1.1;
+      if (e.deltaY < 0) {
+        scale = Math.min(scale * zoomFactor, 3);
+      } else {
+        scale = Math.max(scale / zoomFactor, 0.4);
+      }
+      updateTransform();
+    }, { passive: false });
+  </script>
+</body>
+</html>

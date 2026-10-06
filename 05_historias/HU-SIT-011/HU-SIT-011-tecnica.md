@@ -4,8 +4,8 @@ title: "Especificación Técnica: Edición Individual de Código Único para Aso
 domain: sites_inventory
 service: ms-sites-inventory
 bounded_context: gestion_codigos_unicos
-status: DoR_Ready
-last_updated: 2026-10-02
+status: Validado_Funcional
+last_updated: 2026-10-06
 ---
 
 # HU-SIT-011 -- Especificación Técnica: Edición Individual de Código Único para Asociación de Reubicación de Sitio
@@ -13,8 +13,8 @@ last_updated: 2026-10-02
 > **Audiencia:** Desarrolladores Backend (Java 21 / Spring Boot 3.3.x), Desarrolladores Frontend (Angular 17+), Ingenieros Cloud, DevOps y Arquitectos de Software.  
 > **Sistema / Servicio:** `ms-sites-inventory`  
 > **Nube Destino:** Amazon Web Services (AWS)  
-> **Estado:** Listo para Implementación (DoR Técnico Aprobado)  
-> **Última Actualización:** 2026-10-02  
+> **Estado:** Validado Funcional  
+> **Última Actualización:** 2026-10-06  
 
 ---
 

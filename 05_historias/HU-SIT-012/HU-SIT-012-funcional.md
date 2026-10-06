@@ -1,3 +1,12 @@
+---
+id: HU-SIT-012
+title: "Exportación y Descarga de Reportes de Códigos Únicos en formatos Excel y CSV Comprimido (ZIP)"
+domain: sites_inventory
+bounded_context: gestion_codigos_unicos
+status: Validado_Funcional
+last_updated: 2026-10-06
+---
+
 # HU-SIT-012 -- Especificación Funcional: Exportación y Descarga de Reportes de Códigos Únicos en formatos Excel y CSV Comprimido (ZIP)
 
 ---
@@ -12,8 +21,8 @@
 * **Dependencias Compartidas:** `usuarios` (Autenticación y RBAC)
 * **Historias Prerrequisito:** HU-SIT-001 (Consulta y Listado de Códigos Únicos)
 * **Prioridad:** Alta
-* **Estado:** Listo para Desarrollo (DoR Funcional Aprobado)
-* **Fecha de Emisión:** 2026-10-02
+* **Estado:** Validado Funcional (Listo para Revisión Integratel)
+* **Fecha de Emisión:** 2026-10-06
 
 ### 1.2 Control de Versiones
 

@@ -9,8 +9,8 @@ applicable_business_rules:
   - RN-SIT-010
   - RN-SIT-011
   - RN-GLO-002
-status: DoR_Ready
-last_updated: 2026-10-02
+status: Validado_Funcional
+last_updated: 2026-10-06
 ---
 
 # HU-SIT-002 -- Especificación Funcional: Consultar Detalle de Sitio (Información Básica, Torre, Infraestructura y Actividades)
@@ -18,8 +18,8 @@ last_updated: 2026-10-02
 > **Audiencia:** Product Owners, Analistas Funcionales, Diseñadores UX/UI y Analistas QA.  
 > **Dominio de Negocio:** `sites_inventory` (Sites Inventory / Plan de Obras)  
 > **Módulo:** Códigos Únicos (`/uniquecodes/{codigo_unico}`)  
-> **Estado:** Listo para Refinamiento y Planificación de Sprint (DoR Cumplido)  
-> **Última Actualización:** 2026-10-02  
+> **Estado:** Validado Funcional (Listo para Revisión Integratel)  
+> **Última Actualización:** 2026-10-06  
 
 ---
 

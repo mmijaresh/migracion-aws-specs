@@ -19,8 +19,8 @@ applicable_business_rules:
   - RN-SIT-025
   - RN-SIT-026
   - RN-GLO-002
-status: DoR_Ready
-last_updated: 2026-10-02
+status: Validado_Funcional
+last_updated: 2026-10-06
 ---
 
 # HU-SIT-003 -- Especificación Funcional: Creación manual de Código Único de Sitio desde Formulario
@@ -28,8 +28,8 @@ last_updated: 2026-10-02
 > **Audiencia:** Product Owners, Analistas Funcionales, Diseñadores UX/UI y Analistas QA.  
 > **Dominio de Negocio:** `sites_inventory` (Sites Inventory / Plan de Obras)  
 > **Módulo:** Códigos Únicos (`/uniquecodes`)  
-> **Estado:** Listo para Refinamiento y Planificación de Sprint (DoR Cumplido)  
-> **Última Actualización:** 2026-10-02  
+> **Estado:** Validado Funcional (Listo para Revisión Integratel)  
+> **Última Actualización:** 2026-10-06  
 
 ---
 

@@ -1,3 +1,12 @@
+---
+id: HU-SIT-011
+title: "Edición Individual de Código Único para Asociación de Reubicación de Sitio"
+domain: sites_inventory
+bounded_context: gestion_codigos_unicos
+status: Validado_Funcional
+last_updated: 2026-10-06
+---
+
 # HU-SIT-011 -- Especificación Funcional: Edición Individual de Código Único para Asociación de Reubicación de Sitio
 
 ---
@@ -12,8 +21,8 @@
 * **Dependencias Compartidas:** `usuarios` (Autenticación y RBAC)
 * **Historias Prerrequisito:** HU-SIT-001 (Consulta y Listado), HU-SIT-002 (Detalle de Sitio), HU-SIT-004 (Edición y Actualización de Atributos)
 * **Prioridad:** Alta
-* **Estado:** Listo para Desarrollo (DoR Funcional Aprobado)
-* **Fecha de Emisión:** 2026-10-02
+* **Estado:** Validado Funcional (Listo para Revisión Integratel)
+* **Fecha de Emisión:** 2026-10-06
 
 ### 1.2 Control de Versiones
 

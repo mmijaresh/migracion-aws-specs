@@ -19,8 +19,8 @@ applicable_business_rules:
   - RN-SIT-054
   - RN-SIT-055
   - RN-GLO-002
-status: DoR_Ready
-last_updated: 2026-10-02
+status: Validado_Funcional
+last_updated: 2026-10-06
 ---
 
 # HU-SIT-008 -- Especificación Funcional: Actualización Masiva de Propietarios, Términos de Renta y Contratos Inmobiliarios de Sitios
@@ -29,8 +29,8 @@ last_updated: 2026-10-02
 > **Dominio de Negocio:** `sites_inventory` (Sites Inventory / Plan de Obras)  
 > **Bounded Context:** `gestion_codigos_unicos`  
 > **Módulo:** Códigos Únicos > Submódulo Importador Masivo (`/uniquecodes/import-masive`)  
-> **Estado:** Listo para Refinamiento y Planificación de Sprint (DoR Cumplido)  
-> **Última Actualización:** 2026-10-02  
+> **Estado:** Validado Funcional (Listo para Revisión Integratel)  
+> **Última Actualización:** 2026-10-06  
 
 ---
 

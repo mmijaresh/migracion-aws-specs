@@ -18,7 +18,7 @@ applicable_business_rules:
   - RN-SIT-080
   - RN-SIT-081
   - RN-SIT-082
-status: DoR_Ready
+status: Validado_Funcional
 priority: High
 technical_stack:
   frontend: Angular 17+

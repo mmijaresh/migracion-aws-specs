@@ -4,8 +4,8 @@ title: "Especificación Técnica: Creación manual de Código Único de Sitio de
 domain: sites_inventory
 service: ms-sites-inventory
 bounded_context: sites_inventory
-status: DoR_Ready
-last_updated: 2026-10-02
+status: Validado_Funcional
+last_updated: 2026-10-06
 ---
 
 # HU-SIT-003 -- Especificación Técnica: Creación manual de Código Único de Sitio desde Formulario
@@ -13,8 +13,8 @@ last_updated: 2026-10-02
 > **Audiencia:** Desarrolladores Backend (Java / Spring Boot 3), Frontend (Angular 17+), Arquitectos Cloud y DevOps.  
 > **Sistema / Servicio:** `ms-sites-inventory` (Spring Boot 3.3.x / Java 21 LTS / Amazon Corretto)  
 > **Nube Destino:** Amazon Web Services (AWS)  
-> **Estado:** Listo para Implementación (DoR Técnico Aprobado)  
-> **Última Actualización:** 2026-10-02  
+> **Estado:** Validado Funcional  
+> **Última Actualización:** 2026-10-06  
 
 ---
 

@@ -26,9 +26,9 @@ applicable_business_rules:
   - RN-SIT-054
   - RN-SIT-055
   - RN-GLO-002
-status: DoR_Ready
+status: Validado_Funcional
 priority: High
-last_updated: 2026-10-02
+last_updated: 2026-10-06
 ---
 
 # HU-SIT-008 -- Entregable Unificado: Actualización Masiva de Propietarios, Términos de Renta y Contratos Inmobiliarios de Sitios
