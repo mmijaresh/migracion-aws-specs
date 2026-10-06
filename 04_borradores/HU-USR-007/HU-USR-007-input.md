@@ -1,6 +1,6 @@
 ---
 id: "HU-USR-007"
-title: "HU - Selección de División e Interfaz Intermedia Post-Login"
+title: "HU - Selección de División e Interfaz Intermedia Post-Login (Gestión Presupuestal)"
 epic: "HL-134"
 domain: "usuarios"
 bounded_context: "iam_security"
@@ -20,7 +20,7 @@ status: "Draft"
 priority: "Critical"
 ---
 
-# Historia de Usuario: Selección de División e Interfaz Intermedia Post-Login
+# Historia de Usuario: Selección de División e Interfaz Intermedia Post-Login (Gestión Presupuestal)
 
 ## 1. Declaración Funcional (INVEST)
 **Como** Usuario del Sistema (Gestor Integratel / EECC / GETEC / Firmante),  
@@ -30,10 +30,10 @@ priority: "Critical"
 ---
 
 ## 2. Contexto Operativo y Flujo de Trabajo
-* **Sistema Orquestador:** HubLean IAM Service / Security Gateway  
+* **Sistema Orquestador:** Integratel IAM Service / Security Gateway  
 * **Flujo Origen:** [`02_contexto/flujos/usuarios/despacho_paneles_post_login.md`](../../02_contexto/flujos/usuarios/despacho_paneles_post_login.md)  
-* **Paso Previo:** Ingreso a la URL principal del sistema o petición de cambio de contexto.  
-* **Paso Posterior:** Redirección autorizada a la consola de destino con token JWT válido.
+* **Paso Previo:** Usuario autenticado con token JWT válido que accede a `/division`.  
+* **Paso Posterior:** Redirección autorizada a la consola de destino según selección de entorno.
 
 ---
 
@@ -42,8 +42,7 @@ priority: "Critical"
 | Componente UI / Campo | Tipo de Control | Obligatoriedad | Descripción y Regla de Negocio |
 | :--- | :--- | :---: | :--- |
 | `usernameSession` | Campo Texto | Mandatorio | Identificador de usuario o correo corporativo. |
-| `passw` | Campo Password | Mandatorio | Contraseña encriptada para validación transaccional. |
-| Selector de División | Radio Buttons / Tiles | Mandatorio | Permite elegir entre `HubLean Presupuestal` y `PlanObra 2.0 Operativo`. |
+| Selector de División | Radio Buttons / Tiles | Mandatorio (post-login) | Permite elegir entre `Gestión Presupuestal` y `PlanObra 2.0 Operativo`. Nota: este selector corresponde a la interfaz post-login; no pertenece al formulario de autenticación inicial. |
 | Menú Desplegable | Nav-Menu Dinámico | Lectura | Opciones de menú renderizadas por `Lib_utils` según rol activo. |
 
 ---
@@ -69,21 +68,24 @@ priority: "Critical"
 
 ```gherkin
 # language: es
-@smoke @happy_path
-Escenario: Autenticación e ingreso exitoso
-  Dado que el usuario ingresa sus credenciales válidas
-  Cuando presiona el botón de inicio de sesión
-  Entonces el sistema valida la identidad, emite el token JWT y redirige a la selección de división
+@smoke @post_login
+Escenario: Usuario autenticado accede al selector de división y navega a Gestión Presupuestal
+  Dado que el usuario ha iniciado sesión y posee un token JWT válido con roles y scopes
+  Y el usuario navega a `/division`
+  Cuando el sistema carga la pantalla intermedia de selección
+  Entonces el sistema muestra las tarjetas de entorno habilitadas según permisos (p. ej. Gestión Presupuestal, Gestión de Obras)
+  Y si el usuario selecciona "Gestión Presupuestal" el sistema redirige a `/welcome_hublean`
+  Y el router carga los módulos autorizados para el usuario
 
 @validation
-Escenario: Intento de ingreso con credenciales incorrectas
-  Dado que el usuario ingresa una contraseña errónea
-  Cuando intenta autenticarse
-  Entonces el sistema muestra el mensaje de credenciales inválidas e incrementa el contador de fallos
+Escenario: Opciones deshabilitadas por falta de permisos
+  Dado que el usuario carece del permiso `permisoHublean`
+  Cuando accede a `/division`
+  Entonces la tarjeta "Gestión Presupuestal" aparece deshabilitada o no visible
 
 @negative
-Escenario: Acceso directo a consola sin token de sesión
-  Dado que un usuario no autenticado intenta ingresar a una ruta protegida
-  Cuando invoca la URL directamente en el navegador
-  Entonces el sistema intercepta la petición mediante Guard y redirige a la pantalla de login
-```
+Escenario: Usuario no autenticado intenta acceder a `/division`
+  Dado que el usuario no posee token JWT válido
+  Cuando intenta navegar a `/division`
+  Entonces el router redirige al usuario a la pantalla de login
+``` 
