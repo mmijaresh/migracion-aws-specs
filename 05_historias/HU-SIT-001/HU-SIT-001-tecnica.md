@@ -15,6 +15,7 @@ last_updated: 2026-10-06
 > **Nube Destino:** Amazon Web Services (AWS)  
 > **Estado:** Validado Funcional  
 > **Última Actualización:** 2026-10-06  
+> **Control de Cambios (Ajuste Post-Observación):** Homologación de roles de usuario en correlación con claims de token JWT y reglas de autorización RBAC (`ROLE_SITE_INVENTORY_VIEWER`, `ROLE_SITE_INVENTORY_ADMIN`, `ROLE_CONTRATISTA`) según `RN-SIT-005`. Resto de contratos técnicos, DDL y diagramas de secuencia preservados íntegramente.  
 
 ---
 

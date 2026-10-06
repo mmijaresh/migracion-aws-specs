@@ -28,8 +28,10 @@ technical_stack:
 
 # HU-SIT-001 -- Consulta y Listado de Códigos Únicos en Inventario de Sitios
 
+> **Control de Cambios (Ajuste Post-Observación):** Se homologa la declaración de rol de usuario en Sección 1 conforme a los roles operativos del sistema (`Operaciones`, `Administrador`, `Implementador`, `Contratista (EECC)`) y la capacidad habilitante `"Visualizar Codigo Unico"` según `RN-SIT-005`. Resto de secciones preservadas íntegramente.
+
 ## 1. Historia de Usuario (Perspectiva Product Owner)
-* **Como:** Gestor de Infraestructura / Operador de Red / Contratista externo autenticado
+* **Como:** Usuario autenticado con rol `Operaciones`, `Administrador`, `Implementador` o `Contratista (EECC)` que cuente con la capacidad oficial `"Visualizar Codigo Unico"` (con segregación de visibilidad por titularidad según `RN-SIT-005`)
 * **Quiero:** Consultar, filtrar dinámicamente y listar los sitios del inventario de infraestructura mediante criterios operativos y administrativos, visualizando sus estados de operatividad y exportando los resultados
 * **Para:** Conocer la situación física y técnica de los sitios, verificar su operatividad y disponer de la información requerida para la planificación de obras e intervenciones con datos segregados por empresa
 

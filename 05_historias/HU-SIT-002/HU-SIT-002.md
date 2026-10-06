@@ -26,8 +26,10 @@ technical_stack:
 
 # HU-SIT-002 -- Consultar Detalle de Sitio (Información Básica, Torre, Infraestructura y Actividades)
 
+> **Control de Cambios (Ajuste Post-Observación):** Se homologa la taxonomía de rol de usuario en Sección 1 (`Operaciones`, `Administrador`, `Planning`, `Legal`, `Implementador`, `Contratista (EECC)`) con capacidad oficial `"Visualizar Codigo Unico"` según matriz RBAC. Resto de secciones preservadas íntegramente.
+
 ## 1. Historia de Usuario (Perspectiva Product Owner)
-* **Como:** Usuario operativo/gestor del sistema (Gestor de Operaciones, Gestor de Implementación, Administrador, Contratista) autenticado con permiso `Visualizar Codigo Unico`
+* **Como:** Usuario autenticado con rol `Operaciones`, `Administrador`, `Planning`, `Legal`, `Implementador` o `Contratista (EECC)` que cuente con la capacidad oficial `"Visualizar Codigo Unico"`
 * **Quiero:** Acceder a la ficha de información detallada de una estación específica desde la grilla de Códigos Únicos mediante la acción "Ver Detalle", navegando de forma reactiva entre las pestañas de Información Básica, Torre, Propietario / Infraestructura y Actividades
 * **Para:** Auditar y validar los atributos técnicos maestros, especificaciones del soporte estructural, condiciones contractuales e historial de intervenciones del sitio en modo solo lectura, garantizando la integridad de la información antes de planificar intervenciones u órdenes de trabajo
 

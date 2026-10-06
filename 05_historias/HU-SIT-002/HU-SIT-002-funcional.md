@@ -20,6 +20,7 @@ last_updated: 2026-10-06
 > **Módulo:** Códigos Únicos (`/uniquecodes/{codigo_unico}`)  
 > **Estado:** Validado Funcional (Listo para Revisión Integratel)  
 > **Última Actualización:** 2026-10-06  
+> **Control de Cambios (Ajuste Post-Observación):** Se sincroniza y homologa formalmente la taxonomía del rol de usuario en la declaración funcional acorde a los roles operativos del sistema (`Operaciones`, `Administrador`, `Planning`, `Legal`, `Implementador`, `Contratista (EECC)`) y la capacidad habilitante `"Visualizar Codigo Unico"`. Resto de secciones preservadas íntegramente.
 
 ---
 
@@ -43,7 +44,7 @@ last_updated: 2026-10-06
 
 ## 1. Declaración de la Historia
 
-**Como** Usuario operativo/gestor del sistema (Gestor de Operaciones, Gestor de Implementación, Administrador, Contratista) autenticado con permiso `Visualizar Codigo Unico`  
+**Como** Usuario autenticado con rol `Operaciones`, `Administrador`, `Planning`, `Legal`, `Implementador` o `Contratista (EECC)` que cuente con la capacidad oficial `"Visualizar Codigo Unico"`  
 **Quiero** Acceder a la ficha de información detallada de una estación específica desde la grilla de Códigos Únicos mediante la acción "Ver Detalle", navegando de forma reactiva entre las pestañas de Información Básica, Torre, Propietario / Infraestructura y Actividades  
 **Para** Auditar y validar los atributos técnicos maestros, especificaciones del soporte estructural, condiciones contractuales e historial de intervenciones del sitio en modo solo lectura, garantizando la integridad de la información antes de planificar intervenciones u órdenes de trabajo.
 

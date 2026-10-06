@@ -21,6 +21,7 @@ last_updated: 2026-10-06
 > **Módulo:** Códigos Únicos (`Inicio / Códigos Únicos`)  
 > **Estado:** Validado Funcional (Listo para Revisión Integratel)  
 > **Última Actualización:** 2026-10-06  
+> **Control de Cambios (Ajuste Post-Observación):** Se sincroniza y homologa formalmente la taxonomía del rol de usuario en la declaración funcional acorde a los roles operativos del sistema (`Operaciones`, `Administrador`, `Implementador`, `Contratista (EECC)`) y la capacidad habilitante `"Visualizar Codigo Unico"` según `RN-SIT-005`. Resto de secciones preservadas íntegramente.
 
 ---
 
@@ -44,7 +45,7 @@ last_updated: 2026-10-06
 
 ## 1. Declaración de la Historia
 
-**Como** Gestor de Infraestructura / Operador de Red / Contratista externo autenticado  
+**Como** Usuario autenticado con rol `Operaciones`, `Administrador`, `Implementador` o `Contratista (EECC)` que cuente con la capacidad oficial `"Visualizar Codigo Unico"` (con segregación de visibilidad por titularidad según `RN-SIT-005`)  
 **Quiero** Consultar, filtrar dinámicamente y listar los sitios del inventario de infraestructura mediante criterios operativos y administrativos, visualizando sus estados de operatividad y exportando los resultados  
 **Para** Conocer la situación física y técnica de los sitios, verificar su operatividad y disponer de la información requerida para la planificación de obras e intervenciones con datos segregados por empresa.
 
