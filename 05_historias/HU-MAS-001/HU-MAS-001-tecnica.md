@@ -2,8 +2,8 @@
 id: HU-MAS-001
 title: "Especificación Técnica: Microservicio ms-obras-mas-despliegue – Registro de Obra (Itemplan)"
 domain: mas_despliegue
-status: DoR_Ready
-last_updated: 2026-09-17
+status: Validado_Funcional
+last_updated: 2026-10-07
 ---
 
 # HU-MAS-001 -- Especificación Técnica: Microservicio ms-obras-mas-despliegue – Registro de Obra (Itemplan)
@@ -11,7 +11,7 @@ last_updated: 2026-09-17
 > **Audiencia:** Arquitectos de Software, Desarrolladores Backend (Java / Spring Boot), Desarrolladores Frontend (Angular), QA Automation.  
 > **Microservicio Responsable:** `ms-obras-mas-despliegue`  
 > **Dominio / Bounded Context:** `mas_despliegue` / `registro_obras`  
-> **Última Actualización:** 2026-09-17  
+> **Última Actualización:** 2026-10-07  
 
 ---
 

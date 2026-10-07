@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-001 (Funcional): Registro de Obra y Creación de Itemplan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .gherkin-kw { color: #7c3aed; font-weight: 700; }
+    .diagram-viewport { position:relative; width:100%; min-height:520px; height:600px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:1rem; overflow:hidden; cursor:grab; user-select:none; }
+    .diagram-viewport:active { cursor:grabbing; }
+    .diagram-content { position:absolute; top:0; left:0; width:100%; height:100%; transform-origin:center center; transition:transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1rem; }
+    .diagram-content svg { max-width:95%!important; max-height:95%!important; }
+    .zoom-toolbar { position:absolute; top:14px; right:14px; z-index:30; display:flex; gap:6px; background:rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1; box-shadow:0 4px 6px -1px rgba(0,0,0,0.1); }
+    .zoom-btn { width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; color:#334155; cursor:pointer; transition:all 0.15s; }
+    .zoom-btn:hover { background:#f1f5f9; }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important;overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Especificación Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900">HU-MAS-001: Registro de Obra y Creación de Itemplan</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-MAS-001-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition">⚡ Ver Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 space-y-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Contenido</h3>
+            <nav class="space-y-1 text-sm">
+              <a href="#declaracion" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">1. Declaración</a>
+              <a href="#descripcion" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">2. Descripción</a>
+              <a href="#secciones" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">3. Secciones del Formulario</a>
+              <a href="#reglas" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">4. Reglas de Negocio</a>
+              <a href="#flujo" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">5. Flujo Operativo</a>
+              <a href="#criterios" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition font-medium">6. Criterios BDD</a>
+            </nav>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2 text-xs text-slate-600">
+            <div class="flex justify-between py-1 border-b border-slate-100"><span class="text-slate-400">Dominio</span><span class="font-semibold">mas_despliegue</span></div>
+            <div class="flex justify-between py-1 border-b border-slate-100"><span class="text-slate-400">Estado</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-emerald-100 text-emerald-800">Validado Funcional</span></div>
+            <div class="flex justify-between py-1 border-b border-slate-100"><span class="text-slate-400">Prioridad</span><span class="font-semibold text-amber-700">Alta</span></div>
+            <div class="flex justify-between py-1"><span class="text-slate-400">Macroproceso</span><span class="font-semibold text-purple-700">HL-111</span></div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="lg:col-span-9 space-y-10">
+
+        <section id="declaracion" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm">
+          <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 1</span>
+          <h2 class="text-xl font-bold text-slate-900 mt-1 mb-4">Declaración de la Historia</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200/60">
+              <span class="text-xs font-bold text-purple-600 uppercase block mb-1">Como</span>
+              <p class="font-semibold text-slate-800">Gestor Integratel / Operador de Plan de Obras</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200/60">
+              <span class="text-xs font-bold text-purple-600 uppercase block mb-1">Quiero</span>
+              <p class="font-semibold text-slate-800">Registrar una nueva obra mediante formulario dinámico de 4 secciones con dependencias condicionales</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200/60">
+              <span class="text-xs font-bold text-purple-600 uppercase block mb-1">Para</span>
+              <p class="font-semibold text-slate-800">Crear el Itemplan en estado REGISTRADO con código correlativo de 12 caracteres y habilitar el ciclo de cotización</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="secciones" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm">
+          <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 3</span>
+          <h2 class="text-xl font-bold text-slate-900 mt-1 mb-4">Secciones del Formulario Dinámico</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+              <h4 class="font-bold text-slate-800 text-sm mb-2 flex items-center">
+                <span class="w-6 h-6 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-bold mr-2">1</span>
+                Datos Generales
+              </h4>
+              <p class="text-xs text-slate-600">Proyecto → Subproyecto → Tipo Presupuesto (determinado automáticamente) + Fase (año actual, solo lectura).</p>
+            </div>
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+              <h4 class="font-bold text-slate-800 text-sm mb-2 flex items-center">
+                <span class="w-6 h-6 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-bold mr-2">2</span>
+                Contratos y Proveedor
+              </h4>
+              <p class="text-xs text-slate-600">Contrato Padre, Proveedor → Contrato Marco (filtrado por proveedor) con Vigencia y Moneda autocompletados.</p>
+            </div>
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+              <h4 class="font-bold text-slate-800 text-sm mb-2 flex items-center">
+                <span class="w-6 h-6 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-bold mr-2">3</span>
+                Ubicación y Código de Sitio
+              </h4>
+              <p class="text-xs text-slate-600">Código Sitio con búsqueda contra Site Inventory → Autocompletado de Nombre, Dpto/Prov/Dist, Coordenadas, Mapa y Propietario.</p>
+            </div>
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+              <h4 class="font-bold text-slate-800 text-sm mb-2 flex items-center">
+                <span class="w-6 h-6 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-bold mr-2">4</span>
+                Presupuesto Dinámico (OPEX/CAPEX)
+              </h4>
+              <p class="text-xs text-slate-600">Descripción + Fecha + bloque condicional: OPEX = 8 campos operativos; CAPEX = PEP 1 + PEP 2. Mutuamente excluyentes.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="reglas" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm">
+          <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 4</span>
+          <h2 class="text-xl font-bold text-slate-900 mt-1 mb-4">Reglas de Negocio (SSOT)</h2>
+          <div class="space-y-3 text-sm">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-mono text-xs font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded">RN-MAS-001</span>
+              <h4 class="font-semibold text-slate-800 mt-1">Campos Mandatorios para Registro de Obra</h4>
+              <p class="text-xs text-slate-600 mt-1">9 campos obligatorios: Proyecto, Subproyecto, Fase, Contrato Padre, Proveedor, Contrato Marco, Código Sitio, Descripción y Fecha Prev. Ejecución.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-mono text-xs font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded">RN-MAS-010</span>
+              <h4 class="font-semibold text-slate-800 mt-1">Imputación Presupuestaria OPEX/CAPEX Excluyente</h4>
+              <p class="text-xs text-slate-600 mt-1">OPEX exige los 8 atributos operativos; CAPEX exige PEP 1 y PEP 2. El tipo es determinado automáticamente por el subproyecto seleccionado.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="flujo" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm">
+          <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 5</span>
+          <h2 class="text-xl font-bold text-slate-900 mt-1 mb-2">Flujo Operativo End-to-End</h2>
+          <p class="text-xs text-slate-500 mb-4">Diagrama interactivo (arrastrar para desplazar, botones para zoom):</p>
+          <div class="diagram-viewport" id="viewport-func">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn('content-func')">+</button>
+              <button class="zoom-btn" onclick="zoomOut('content-func')">-</button>
+              <button class="zoom-btn" onclick="resetZoom('content-func')">⟲</button>
+            </div>
+            <div class="diagram-content" id="content-func">
+              <div class="mermaid">
+flowchart TD
+    Start(["🟢 Inicio: Gestor en módulo +Despliegue"]) --> ClickNew["Hace clic en 'Registrar Nueva Obra'"]
+    ClickNew --> SelectProject["Selecciona Proyecto → carga Subproyectos dependientes"]
+    SelectProject --> SelectSub["Selecciona Subproyecto → determina Tipo Presupuesto"]
+    SelectSub --> SelectContract["Completa Contratos y Proveedor"]
+    SelectContract --> SearchSite["Ingresa Código Sitio y presiona búsqueda"]
+    SearchSite --> SiteCheck{"¿Código Sitio existe en Site Inventory?"}
+    SiteCheck -- "No" --> ShowSiteError["Mostrar MSG-MAS-012"]
+    ShowSiteError --> SearchSite
+    SiteCheck -- "Sí" --> AutoFill["Autocompleta ubicación y mapa"]
+    AutoFill --> FillDetails["Completa Sección 4: Descripción y Fecha"]
+    FillDetails --> BudgetCheck{"¿Tipo Presupuesto?"}
+    BudgetCheck -- "OPEX" --> FillOpex["Completa los 8 campos operativos"]
+    BudgetCheck -- "CAPEX" --> FillCapex["Completa PEP 1 y PEP 2"]
+    FillOpex --> ClickSave["Presiona 'Guardar'"]
+    FillCapex --> ClickSave
+    ClickSave --> Validate{"¿Todos los campos válidos?"}
+    Validate -- "No" --> ShowErrors["Mostrar mensajes de validación"]
+    ShowErrors --> FillDetails
+    Validate -- "Sí" --> CheckCapacity{"¿Cupo disponible en fase activa?"}
+    CheckCapacity -- "No" --> ShowCapacity["Mostrar MSG-MAS-014: Cupo agotado"]
+    CheckCapacity -- "Sí" --> CreateItemplan["Crear Itemplan: REGISTRADO + código 12 chars"]
+    CreateItemplan --> Success["Mostrar MSG-MAS-SUC-001"]
+    Success --> End(["🔴 Obra disponible para cotización EECC"])
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="criterios" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm">
+          <span class="text-xs font-bold tracking-widest text-purple-600 uppercase">Sección 6</span>
+          <h2 class="text-xl font-bold text-slate-900 mt-1 mb-4">Criterios de Aceptación Gherkin BDD</h2>
+          <div class="bg-slate-900 text-slate-100 p-5 rounded-xl text-xs font-mono overflow-x-auto">
+            <span class="text-purple-400">@HU-MAS-001 @smoke @happy_path</span><br>
+            <span class="gherkin-kw">Escenario:</span> Registro exitoso de obra OPEX con código correlativo<br>
+            &nbsp;&nbsp;<span class="gherkin-kw">Dado</span> que el usuario Gestor Integratel accede al formulario de registro de obra<br>
+            &nbsp;&nbsp;<span class="gherkin-kw">Cuando</span> completa los 9 campos obligatorios con un Código Sitio válido y los 8 campos OPEX<br>
+            &nbsp;&nbsp;<span class="gherkin-kw">Y</span> presiona "Guardar"<br>
+            &nbsp;&nbsp;<span class="gherkin-kw">Entonces</span> el sistema genera el código correlativo de 12 caracteres<br>
+            &nbsp;&nbsp;<span class="gherkin-kw">Y</span> crea el Itemplan en estado "REGISTRADO" mostrando MSG-MAS-SUC-001
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+    let scales = { 'content-func': 1 }, translates = { 'content-func': { x:0, y:0 } };
+    function updateTransform(id) { const el = document.getElementById(id); el.style.transform = `translate(${translates[id].x}px, ${translates[id].y}px) scale(${scales[id]})`; }
+    function zoomIn(id) { scales[id] = Math.min(scales[id]+0.15, 2.5); updateTransform(id); }
+    function zoomOut(id) { scales[id] = Math.max(scales[id]-0.15, 0.4); updateTransform(id); }
+    function resetZoom(id) { scales[id] = 1; translates[id] = {x:0,y:0}; updateTransform(id); }
+    ['content-func'].forEach(id => {
+      const content = document.getElementById(id), viewport = content.parentElement;
+      let isDragging = false, startX, startY;
+      viewport.addEventListener('mousedown', e => { if(e.target.closest('.zoom-toolbar')) return; isDragging=true; startX=e.clientX-translates[id].x; startY=e.clientY-translates[id].y; });
+      window.addEventListener('mousemove', e => { if(!isDragging) return; translates[id].x=e.clientX-startX; translates[id].y=e.clientY-startY; updateTransform(id); });
+      window.addEventListener('mouseup', () => { isDragging=false; });
+    });
+  </script>
+</body>
+</html>
