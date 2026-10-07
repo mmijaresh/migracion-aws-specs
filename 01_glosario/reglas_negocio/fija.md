@@ -44,9 +44,9 @@
 ## 2. Reglas Específicas por Subproceso Fija
 
 ### `RN-FIJ-010`: Hitos Secuenciales Obligatorios de Planta Externa (PEXT)
-* **Descripción:** Para las obras de Planta Externa (`FLUJO-FIJ-PEXT`), una vez aprobada la OC (`EN OBRA`), el flujo exige estrictamente el cumplimiento secuencial de tres hitos previos a la ejecución en campo:
-  $$\text{1. Aprobación de Diseño} \longrightarrow \text{2. Aprobación de Licencias Municipales/MTC} \longrightarrow \text{3. Atención de Vale de Reserva (VR)}$$
-  Ninguna cuadrilla puede iniciar obra civil ni liquidar partidas sin la aprobación de estos 3 hitos en HubLean.
+* **Descripción:** Para las obras de Planta Externa (`FLUJO-FIJ-PEXT`), una vez atendida la Orden de Compra de creación (`DISEÑO`), el flujo exige estrictamente el cumplimiento secuencial de tres hitos y estados previos a la ejecución en campo (`EN OBRA`):
+  $$\text{1. Aprobación de Diseño (DISEÑO - PO 10001-3)} \longrightarrow \text{2. Aprobación de Licencias (EN LICENCIA - FUITT/Expediente + Voucher)} \longrightarrow \text{3. Atención de Vale de Reserva (EN APROBACIÓN - Grafo + VR)}$$
+  Ninguna contratista puede iniciar obra civil ni liquidar partidas sin haber transitado y completado estos 3 hitos en HubLean (salvo excepciones explícitas configuradas como "No requiere licencia" o "No requiere material").
 * **Tipo:** Compuerta Secuencial / Bloqueante.
 * **Mensaje:** `MSG-FIJ-010`.
 
