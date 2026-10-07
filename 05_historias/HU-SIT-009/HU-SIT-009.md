@@ -160,17 +160,3 @@ Feature: Actualización Masiva de Atributos de Leyenda de Estación, Puesta en S
     Then la fila se marca con estado "ERROR"
     And la columna Observación muestra MSG-SIT-ERR-060: "Inconsistencia de hito: No se permite registrar Fecha Puesta en Servicio ni Fecha Trunco para estados de despliegue iniciales o en curso."
 ```
-
----
-
-## 5. Matriz de Trazabilidad y Firmas
-
-| Elemento | Identificador / Detalle |
-| :--- | :--- |
-| **Historia Madre / Épica** | `HL-SIT-001` (Gestión Maestra de Sitios e Infraestructura) |
-| **Historia Base / Motor** | `HU-SIT-005` (Motor de Importación y Actualización Masiva en 3 Pasos) |
-| **Entregable Funcional Detallado** | [`HU-SIT-009-funcional.md`](HU-SIT-009-funcional.md) / [Visor HTML](HU-SIT-009-funcional.html) |
-| **Entregable Técnico Detallado** | [`HU-SIT-009-tecnica.md`](HU-SIT-009-tecnica.md) / [Visor HTML](HU-SIT-009-tecnica.html) |
-| **Matriz Operacional** | `02_contexto/matrices/matriz_sites_inventory.csv` (Fila 9) |
-| **Lead Developer / Arquitecto** | Carlos Alvarado |
-| **Estado de Calidad** | Listo para Implementación (DoR Técnico y Funcional Aprobado) |

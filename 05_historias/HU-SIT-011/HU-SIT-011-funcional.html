@@ -1,12 +1,15 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HU-SIT-011 (Funcional): Edición Individual para Asociación de Reubicación</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Mermaid v10 -->
   <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
@@ -21,10 +24,21 @@
     }
   </script>
   <style>
-    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
-    code, pre { font-family: 'JetBrains Mono', monospace; }
-    .gherkin-kw { color: #16a34a; font-weight: 700; }
-    
+    body {
+      font-family: 'Inter', sans-serif;
+      scroll-behavior: smooth;
+    }
+
+    code,
+    pre {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .gherkin-kw {
+      color: #16a34a;
+      font-weight: 700;
+    }
+
     .diagram-viewport {
       position: relative;
       width: 100%;
@@ -37,7 +51,11 @@
       cursor: grab;
       user-select: none;
     }
-    .diagram-viewport:active { cursor: grabbing; }
+
+    .diagram-viewport:active {
+      cursor: grabbing;
+    }
+
     .diagram-content {
       position: absolute;
       top: 0;
@@ -51,6 +69,7 @@
       justify-content: center;
       padding: 2rem;
     }
+
     .zoom-toolbar {
       position: absolute;
       top: 14px;
@@ -63,8 +82,9 @@
       padding: 6px;
       border-radius: 12px;
       border: 1px solid #cbd5e1;
-      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+      box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.08);
     }
+
     .zoom-btn {
       width: 32px;
       height: 32px;
@@ -79,28 +99,51 @@
       transition: all 0.15s ease;
       cursor: pointer;
     }
-    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
-    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+
+    .zoom-btn:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+      border-color: #94a3b8;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+
+      .diagram-viewport {
+        height: auto !important;
+        overflow: visible !important;
+      }
+    }
   </style>
 </head>
+
 <body class="bg-slate-50 text-slate-800 antialiased">
 
   <!-- Top Navigation Bar -->
   <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
     <div class="max-w-7xl mx-auto flex items-center justify-between">
       <div class="flex items-center space-x-3">
-        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Especificación Funcional</span>
-        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+        <span
+          class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Especificación
+          Funcional</span>
+        <span
+          class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado
+          Funcional</span>
         <span class="text-xs font-mono font-medium text-slate-400">|</span>
         <span class="text-xs font-bold text-slate-600">Sites Inventory</span>
         <span class="text-xs font-mono font-medium text-slate-400">|</span>
-        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-011: Asociación de Reubicación de Sitio en Edición Individual</h1>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-011: Asociación de Reubicación de
+          Sitio en Edición Individual</h1>
       </div>
       <div class="flex items-center space-x-2">
-        <a href="HU-SIT-011-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-brand-300 text-xs font-medium rounded-lg text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition shadow-sm">
+        <a href="HU-SIT-011-tecnica.html"
+          class="inline-flex items-center px-3 py-1.5 border border-brand-300 text-xs font-medium rounded-lg text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition shadow-sm">
           ⚙️ Ver Especificación Técnica
         </a>
-        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+        <button onclick="window.print()"
+          class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
           🖨️ Imprimir / PDF
         </button>
       </div>
@@ -109,41 +152,72 @@
 
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-      
+
       <!-- Table of Contents Sidebar -->
       <aside class="hidden lg:block lg:col-span-3 no-print">
         <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
           <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice de Secciones</h3>
           <nav class="space-y-1 text-sm font-medium">
-            <a href="#sec-1" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">1. Identificación y Control</a>
-            <a href="#sec-2" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">2. Resumen Ejecutivo</a>
-            <a href="#sec-3" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">3. Actores y Permisos (RBAC)</a>
-            <a href="#sec-4" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">4. Diagrama de Flujo</a>
-            <a href="#sec-5" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">5. Proceso y Comportamiento UI</a>
-            <a href="#sec-6" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">6. Reglas de Negocio</a>
-            <a href="#sec-7" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">7. Catálogo de Mensajes</a>
-            <a href="#sec-8" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">8. Criterios de Aceptación (BDD)</a>
-            <a href="#sec-9" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">9. Evidencias Visuales</a>
-            <a href="#sec-10" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">10. Glosario Funcional</a>
+            <a href="#sec-1"
+              class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">1.
+              Identificación y Control</a>
+            <a href="#sec-2"
+              class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">2.
+              Resumen Ejecutivo</a>
+            <a href="#sec-3"
+              class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">3.
+              Actores y Permisos (RBAC)</a>
+            <a href="#sec-4"
+              class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">4.
+              Diagrama de Flujo</a>
+            <a href="#sec-5"
+              class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">5.
+              Proceso y Comportamiento UI</a>
+            <a href="#sec-6"
+              class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">6.
+              Reglas de Negocio</a>
+            <a href="#sec-7"
+              class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">7.
+              Catálogo de Mensajes</a>
+            <a href="#sec-8"
+              class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">8.
+              Criterios de Aceptación (BDD)</a>
+            <a href="#sec-9"
+              class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">9.
+              Evidencias Visuales</a>
+            <a href="#sec-10"
+              class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">10.
+              Glosario Funcional</a>
           </nav>
         </div>
       </aside>
 
       <!-- Main Content -->
       <main class="lg:col-span-9 space-y-8">
-        
+
         <!-- Header Hero Banner -->
-        <div class="bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 rounded-2xl p-6 sm:p-8 text-white shadow-lg border border-emerald-900/40 relative overflow-hidden">
+        <div
+          class="bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 rounded-2xl p-6 sm:p-8 text-white shadow-lg border border-emerald-900/40 relative overflow-hidden">
           <div class="relative z-10 space-y-3">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">HU-SIT-011</span>
-              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Validado Funcional</span>
-              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30">Prioridad Alta</span>
-              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-400/30">Sites Inventory</span>
+              <span
+                class="px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">HU-SIT-011</span>
+              <span
+                class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Validado
+                Funcional</span>
+              <span
+                class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30">Prioridad
+                Alta</span>
+              <span
+                class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-400/30">Sites
+                Inventory</span>
             </div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Edición Individual para Asociación de Reubicación de Sitio</h1>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Edición Individual para Asociación de
+              Reubicación de Sitio</h1>
             <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-3xl">
-              Asociación reactiva de reubicación física de infraestructura en formulario individual: selector predictivo condicional, filtros anti-autorreferencia y anti-colisión, inactivación síncrona en cascada del sitio anterior y trazabilidad cruzada fija.
+              Asociación reactiva de reubicación física de infraestructura en formulario individual: selector predictivo
+              condicional, filtros anti-autorreferencia y anti-colisión, inactivación síncrona en cascada del sitio
+              anterior y trazabilidad cruzada fija.
             </p>
           </div>
         </div>
@@ -151,19 +225,25 @@
         <!-- Section 1: Identificación y Control -->
         <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
           <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
-            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">1</span>
+            <span
+              class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">1</span>
             <h2 class="text-xl font-bold text-slate-900">1. Identificación y Control de Cambios</h2>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
             <div class="space-y-2">
-              <p><strong class="text-slate-500">Módulo:</strong> Códigos Únicos (Ruta <code class="text-xs bg-slate-100 px-1 py-0.5 rounded text-emerald-800 font-mono">/uniquecodes</code>)</p>
-              <p><strong class="text-slate-500">Épica:</strong> HL-SIT-001 - Gestión y Consulta Individual de Códigos Únicos</p>
-              <p><strong class="text-slate-500">Bounded Context:</strong> <code class="text-xs bg-slate-100 px-1 py-0.5 rounded text-slate-800 font-mono">gestion_codigos_unicos</code></p>
+              <p><strong class="text-slate-500">Módulo:</strong> Códigos Únicos (Ruta <code
+                  class="text-xs bg-slate-100 px-1 py-0.5 rounded text-emerald-800 font-mono">/uniquecodes</code>)</p>
+              <p><strong class="text-slate-500">Épica:</strong> HL-SIT-001 - Gestión y Consulta Individual de Códigos
+                Únicos</p>
+              <p><strong class="text-slate-500">Bounded Context:</strong> <code
+                  class="text-xs bg-slate-100 px-1 py-0.5 rounded text-slate-800 font-mono">gestion_codigos_unicos</code>
+              </p>
             </div>
             <div class="space-y-2">
-              <p><strong class="text-slate-500">Prerrequisitos:</strong> HU-SIT-001 (Bandeja), HU-SIT-002 (Detalle), HU-SIT-004 (Edición)</p>
+              <p><strong class="text-slate-500">Prerrequisitos:</strong> HU-SIT-001 (Bandeja), HU-SIT-002 (Detalle),
+                HU-SIT-004 (Edición)</p>
               <p><strong class="text-slate-500">Versión:</strong> 1.0.0 Oficial (2026-10-02)</p>
-              <p><strong class="text-slate-500">Responsable Funcional:</strong> Carlos Alvarado</p>
+              <p><strong class="text-slate-500">Responsable Funcional:</strong> Joshua Huamani</p>
             </div>
           </div>
         </section>
@@ -171,27 +251,34 @@
         <!-- Section 2: Resumen Ejecutivo -->
         <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
           <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
-            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">2</span>
+            <span
+              class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">2</span>
             <h2 class="text-xl font-bold text-slate-900">2. Resumen Ejecutivo y Objetivos de Negocio</h2>
           </div>
           <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
-            Cuando una estación celular se reubica por factores contractuales o técnicos, se crea un código receptor que asume la cobertura. La funcionalidad permite asociar el <strong>código anterior sustituido</strong> directamente desde el formulario de edición del receptor, garantizando que el sitio original pase automáticamente a condición inactiva e inoperativa y manteniendo la trazabilidad histórica bidireccional.
+            Cuando una estación celular se reubica por factores contractuales o técnicos, se crea un código receptor que
+            asume la cobertura. La funcionalidad permite asociar el <strong>código anterior sustituido</strong>
+            directamente desde el formulario de edición del receptor, garantizando que el sitio original pase
+            automáticamente a condición inactiva e inoperativa y manteniendo la trazabilidad histórica bidireccional.
           </p>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
             <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
               <span class="block text-xs font-bold text-slate-500 uppercase">Reactividad Condicional</span>
               <span class="text-sm font-semibold text-slate-800">Selector Dinámico (RN-SIT-072)</span>
-              <p class="text-xs text-slate-500 mt-1">El campo selector solo aparece y adquiere obligatoriedad al encender Reubicación.</p>
+              <p class="text-xs text-slate-500 mt-1">El campo selector solo aparece y adquiere obligatoriedad al
+                encender Reubicación.</p>
             </div>
             <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
               <span class="block text-xs font-bold text-slate-500 uppercase">Cascada Síncrona</span>
               <span class="text-sm font-semibold text-slate-800">Inactivación del Anterior (RN-SIT-075)</span>
-              <p class="text-xs text-slate-500 mt-1">Pasa automáticamente a Inactivo e Inoperativo con diálogo modal MSG-SIT-CNF-004.</p>
+              <p class="text-xs text-slate-500 mt-1">Pasa automáticamente a Inactivo e Inoperativo con diálogo modal
+                MSG-SIT-CNF-004.</p>
             </div>
             <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
               <span class="block text-xs font-bold text-slate-500 uppercase">Trazabilidad Fija</span>
               <span class="text-sm font-semibold text-slate-800">Microtexto Informativo (RN-SIT-076)</span>
-              <p class="text-xs text-slate-500 mt-1">Exhibe permanentemente "Codigo único reubicado en: {RECEPTOR}" en la ficha previa.</p>
+              <p class="text-xs text-slate-500 mt-1">Exhibe permanentemente "Codigo único reubicado en: {RECEPTOR}" en
+                la ficha previa.</p>
             </div>
           </div>
         </section>
@@ -199,7 +286,8 @@
         <!-- Section 3: Actores y Permisos (RBAC) -->
         <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
           <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
-            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">3</span>
+            <span
+              class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">3</span>
             <h2 class="text-xl font-bold text-slate-900">3. Actores y Permisos (RBAC)</h2>
           </div>
           <div class="overflow-x-auto">
@@ -215,14 +303,20 @@
               <tbody class="divide-y divide-slate-100 text-slate-600">
                 <tr class="hover:bg-slate-50/50">
                   <td class="p-3 font-medium text-slate-900">Reubicador / Administrador</td>
-                  <td class="p-3 font-mono text-xs">Editar Codigo Unico + Editar Codigo Unico Anterior (Edit Codigo anterior)</td>
-                  <td class="p-3"><span class="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 text-emerald-800">Control Total</span></td>
-                  <td class="p-3 text-xs">Opera switch de reubicación, selector predictivo, confirma modal y formaliza sustitución de emplazamientos.</td>
+                  <td class="p-3 font-mono text-xs">Editar Codigo Unico + Editar Codigo Unico Anterior (Edit Codigo
+                    anterior)</td>
+                  <td class="p-3"><span
+                      class="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 text-emerald-800">Control
+                      Total</span></td>
+                  <td class="p-3 text-xs">Opera switch de reubicación, selector predictivo, confirma modal y formaliza
+                    sustitución de emplazamientos.</td>
                 </tr>
                 <tr class="hover:bg-slate-50/50">
                   <td class="p-3 font-medium text-slate-900">Gestor de Operaciones / Consulta</td>
                   <td class="p-3 font-mono text-xs">Visualizar Codigo Unico</td>
-                  <td class="p-3"><span class="px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-700">Solo Lectura</span></td>
+                  <td class="p-3"><span
+                      class="px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-700">Solo Lectura</span>
+                  </td>
                   <td class="p-3 text-xs">Visualiza el microtexto informativo en ficha de detalle sin editar.</td>
                 </tr>
               </tbody>
@@ -234,10 +328,12 @@
         <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
           <div class="flex items-center justify-between border-b border-slate-100 pb-3">
             <div class="flex items-center space-x-3">
-              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">4</span>
+              <span
+                class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">4</span>
               <h2 class="text-xl font-bold text-slate-900">4. Diagrama de Flujo Funcional (Pan & Zoom)</h2>
             </div>
-            <span class="text-xs text-brand-600 bg-brand-50 px-2 py-0.5 rounded border border-brand-200 no-print">💡 Arrastra para mover o usa la rueda del mouse para zoom</span>
+            <span class="text-xs text-brand-600 bg-brand-50 px-2 py-0.5 rounded border border-brand-200 no-print">💡
+              Arrastra para mover o usa la rueda del mouse para zoom</span>
           </div>
 
           <div class="diagram-viewport" id="viewport-flow">
@@ -288,23 +384,32 @@ flowchart TD
         <!-- Section 5: Proceso y Comportamiento UI -->
         <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
           <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
-            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">5</span>
+            <span
+              class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">5</span>
             <h2 class="text-xl font-bold text-slate-900">5. Proceso y Comportamiento de Interfaz</h2>
           </div>
           <div class="space-y-4 text-sm text-slate-600">
             <div class="border border-slate-200 rounded-xl p-4 bg-slate-50">
-              <h4 class="font-bold text-slate-900 mb-2">Comportamiento Reactivo del Switch "Reubicación" (RN-SIT-072)</h4>
+              <h4 class="font-bold text-slate-900 mb-2">Comportamiento Reactivo del Switch "Reubicación" (RN-SIT-072)
+              </h4>
               <p class="leading-relaxed">
-                El control se ubica en la sección <strong>ESTACIÓN GENERAL</strong> de la pestaña Resumen. Al encenderse (<code class="text-xs bg-white px-1.5 py-0.5 rounded border border-slate-200 text-slate-700 font-mono">ON</code>), despliega de forma inmediata el combobox de código anterior. Si se apaga (<code class="text-xs bg-white px-1.5 py-0.5 rounded border border-slate-200 text-slate-700 font-mono">OFF</code>), el campo se oculta y limpia su valor en memoria.
+                El control se ubica en la sección <strong>ESTACIÓN GENERAL</strong> de la pestaña Resumen. Al encenderse
+                (<code
+                  class="text-xs bg-white px-1.5 py-0.5 rounded border border-slate-200 text-slate-700 font-mono">ON</code>),
+                despliega de forma inmediata el combobox de código anterior. Si se apaga (<code
+                  class="text-xs bg-white px-1.5 py-0.5 rounded border border-slate-200 text-slate-700 font-mono">OFF</code>),
+                el campo se oculta y limpia su valor en memoria.
               </p>
             </div>
 
             <div class="border border-slate-200 rounded-xl p-4 bg-slate-50">
               <h4 class="font-bold text-slate-900 mb-2">Trazabilidad Fija en el Código Anterior (RN-SIT-076)</h4>
               <p class="leading-relaxed">
-                Tras consumarse la reubicación, la ficha del código anterior sustituido expone directamente sobre el switch inactivo el microtexto informativo:
+                Tras consumarse la reubicación, la ficha del código anterior sustituido expone directamente sobre el
+                switch inactivo el microtexto informativo:
               </p>
-              <div class="bg-slate-100 border border-slate-300 rounded-lg p-3 mt-2 text-xs text-slate-800 font-mono font-medium">
+              <div
+                class="bg-slate-100 border border-slate-300 rounded-lg p-3 mt-2 text-xs text-slate-800 font-mono font-medium">
                 🏷️ <strong>MSG-SIT-INF-007:</strong> "Codigo único reubicado en: UC00254"
               </div>
             </div>
@@ -314,24 +419,29 @@ flowchart TD
         <!-- Section 6: Reglas de Negocio -->
         <section id="sec-6" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
           <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
-            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">6</span>
+            <span
+              class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">6</span>
             <h2 class="text-xl font-bold text-slate-900">6. Reglas de Negocio Vinculadas</h2>
           </div>
           <div class="space-y-3">
             <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-sm">
               <div class="flex items-center justify-between">
                 <span class="font-mono text-xs font-bold text-emerald-700">RN-SIT-072</span>
-                <span class="text-xs px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">Visibilidad Condicional</span>
+                <span class="text-xs px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">Visibilidad
+                  Condicional</span>
               </div>
-              <p class="text-xs text-slate-600 mt-1">El selector de código anterior es obligatorio si Reubicación está en ON. Bloquea con <code class="font-mono text-slate-800">MSG-SIT-ERR-064</code>.</p>
+              <p class="text-xs text-slate-600 mt-1">El selector de código anterior es obligatorio si Reubicación está
+                en ON. Bloquea con <code class="font-mono text-slate-800">MSG-SIT-ERR-064</code>.</p>
             </div>
 
             <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-sm">
               <div class="flex items-center justify-between">
                 <span class="font-mono text-xs font-bold text-emerald-700">RN-SIT-073</span>
-                <span class="text-xs px-2 py-0.5 rounded bg-red-100 text-red-800 font-semibold">Anti-Autorreferencia</span>
+                <span
+                  class="text-xs px-2 py-0.5 rounded bg-red-100 text-red-800 font-semibold">Anti-Autorreferencia</span>
               </div>
-              <p class="text-xs text-slate-600 mt-1">Prohíbe seleccionar al mismo código receptor como código anterior. Bloquea con <code class="font-mono text-slate-800">MSG-SIT-ERR-065</code>.</p>
+              <p class="text-xs text-slate-600 mt-1">Prohíbe seleccionar al mismo código receptor como código anterior.
+                Bloquea con <code class="font-mono text-slate-800">MSG-SIT-ERR-065</code>.</p>
             </div>
 
             <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-sm">
@@ -339,23 +449,28 @@ flowchart TD
                 <span class="font-mono text-xs font-bold text-emerald-700">RN-SIT-074</span>
                 <span class="text-xs px-2 py-0.5 rounded bg-red-100 text-red-800 font-semibold">Anti-Colisión</span>
               </div>
-              <p class="text-xs text-slate-600 mt-1">Un código anterior no puede ser reutilizado en múltiples reubicaciones. Bloquea con <code class="font-mono text-slate-800">MSG-SIT-ERR-066</code>.</p>
+              <p class="text-xs text-slate-600 mt-1">Un código anterior no puede ser reutilizado en múltiples
+                reubicaciones. Bloquea con <code class="font-mono text-slate-800">MSG-SIT-ERR-066</code>.</p>
             </div>
 
             <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-sm">
               <div class="flex items-center justify-between">
                 <span class="font-mono text-xs font-bold text-emerald-700">RN-SIT-075</span>
-                <span class="text-xs px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">Cascada Inactividad</span>
+                <span class="text-xs px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">Cascada
+                  Inactividad</span>
               </div>
-              <p class="text-xs text-slate-600 mt-1">El sitio anterior pasa síncronamente a Inactivo e Inoperativo, previa confirmación modal <code class="font-mono text-slate-800">MSG-SIT-CNF-004</code>.</p>
+              <p class="text-xs text-slate-600 mt-1">El sitio anterior pasa síncronamente a Inactivo e Inoperativo,
+                previa confirmación modal <code class="font-mono text-slate-800">MSG-SIT-CNF-004</code>.</p>
             </div>
 
             <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-sm">
               <div class="flex items-center justify-between">
                 <span class="font-mono text-xs font-bold text-emerald-700">RN-SIT-076</span>
-                <span class="text-xs px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Microtexto Trazabilidad</span>
+                <span class="text-xs px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Microtexto
+                  Trazabilidad</span>
               </div>
-              <p class="text-xs text-slate-600 mt-1">Muestra fijo "Codigo único reubicado en: {RECEPTOR}" con switch de reubicación bloqueado en el sitio anterior.</p>
+              <p class="text-xs text-slate-600 mt-1">Muestra fijo "Codigo único reubicado en: {RECEPTOR}" con switch de
+                reubicación bloqueado en el sitio anterior.</p>
             </div>
           </div>
         </section>
@@ -363,17 +478,22 @@ flowchart TD
         <!-- Section 7: Catálogo de Mensajes -->
         <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
           <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
-            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">7</span>
+            <span
+              class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">7</span>
             <h2 class="text-xl font-bold text-slate-900">7. Catálogo de Mensajes e Interacciones</h2>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-2">
               <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Mensaje de Éxito</span>
-              <p class="text-xs text-slate-700 font-mono"><strong>MSG-SIT-SUC-005:</strong> "El código único {codigo_actual} ha sido actualizado correctamente y se ha registrado la reubicación del sitio {codigo_anterior}."</p>
+              <p class="text-xs text-slate-700 font-mono"><strong>MSG-SIT-SUC-005:</strong> "El código único
+                {codigo_actual} ha sido actualizado correctamente y se ha registrado la reubicación del sitio
+                {codigo_anterior}."</p>
             </div>
             <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-2">
               <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Modal de Confirmación</span>
-              <p class="text-xs text-slate-700 font-mono"><strong>MSG-SIT-CNF-004:</strong> "¿Está seguro de asociar el código único {codigo_anterior} como sitio anterior reubicado? Esta acción cambiará automáticamente su estado a Inactivo e Inoperativo."</p>
+              <p class="text-xs text-slate-700 font-mono"><strong>MSG-SIT-CNF-004:</strong> "¿Está seguro de asociar el
+                código único {codigo_anterior} como sitio anterior reubicado? Esta acción cambiará automáticamente su
+                estado a Inactivo e Inoperativo."</p>
             </div>
           </div>
         </section>
@@ -381,35 +501,49 @@ flowchart TD
         <!-- Section 8: Criterios de Aceptación (BDD Gherkin) -->
         <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
           <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
-            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">8</span>
+            <span
+              class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">8</span>
             <h2 class="text-xl font-bold text-slate-900">8. Criterios de Aceptación (Escenarios BDD Gherkin)</h2>
           </div>
-          
-          <div class="bg-slate-900 rounded-xl p-5 text-slate-100 text-xs font-mono leading-relaxed overflow-x-auto space-y-4">
+
+          <div
+            class="bg-slate-900 rounded-xl p-5 text-slate-100 text-xs font-mono leading-relaxed overflow-x-auto space-y-4">
             <div>
               <span class="text-slate-400">@HU-SIT-011 @smoke @happy_path</span><br>
-              <span class="text-amber-300 font-bold">Scenario:</span> Asociación exitosa de reubicación y cascada de inactividad sobre el anterior<br>
-              &nbsp;&nbsp;<span class="gherkin-kw">Given</span> el usuario "calvarado" con rol "Gestor de Despliegue Móvil" y permisos requeridos ha iniciado sesión<br>
-              &nbsp;&nbsp;<span class="gherkin-kw">And</span> abre el modal de edición para el código receptor "UC00254"<br>
+              <span class="text-amber-300 font-bold">Scenario:</span> Asociación exitosa de reubicación y cascada de
+              inactividad sobre el anterior<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Given</span> el usuario "calvarado" con rol "Gestor de Despliegue
+              Móvil" y permisos requeridos ha iniciado sesión<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> abre el modal de edición para el código receptor
+              "UC00254"<br>
               &nbsp;&nbsp;<span class="gherkin-kw">When</span> activa el switch "Reubicación" a "ON"<br>
-              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el sistema despliega dinámicamente el selector "Código unico (Anterior)"<br>
-              &nbsp;&nbsp;<span class="gherkin-kw">When</span> escribe "uc00253" y selecciona "UC00253" de las sugerencias<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el sistema despliega dinámicamente el selector "Código
+              unico (Anterior)"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> escribe "uc00253" y selecciona "UC00253" de las
+              sugerencias<br>
               &nbsp;&nbsp;<span class="gherkin-kw">And</span> hace clic en el botón primario "GUARDAR"<br>
-              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el sistema despliega el diálogo modal de advertencia "MSG-SIT-CNF-004"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el sistema despliega el diálogo modal de advertencia
+              "MSG-SIT-CNF-004"<br>
               &nbsp;&nbsp;<span class="gherkin-kw">When</span> el usuario presiona "Confirmar"<br>
               &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el sistema guarda transaccionalmente la reubicación<br>
-              &nbsp;&nbsp;<span class="gherkin-kw">And</span> actualiza a "UC00253" a estado "Inactivo" y operatividad "Inoperativo"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> actualiza a "UC00253" a estado "Inactivo" y operatividad
+              "Inoperativo"<br>
               &nbsp;&nbsp;<span class="gherkin-kw">And</span> emite el Toast de éxito "MSG-SIT-SUC-005"<br>
-              &nbsp;&nbsp;<span class="gherkin-kw">And</span> en la ficha de "UC00253" muestra fijo "Codigo único reubicado en: UC00254"
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> en la ficha de "UC00253" muestra fijo "Codigo único
+              reubicado en: UC00254"
             </div>
 
             <div class="pt-3 border-t border-slate-800">
               <span class="text-slate-400">@HU-SIT-011 @negative @anti_autorreferencia</span><br>
-              <span class="text-amber-300 font-bold">Scenario:</span> Bloqueo de auto-selección del código receptor en el selector<br>
-              &nbsp;&nbsp;<span class="gherkin-kw">Given</span> el usuario edita el código "UC00254" con switch "Reubicación" en "ON"<br>
+              <span class="text-amber-300 font-bold">Scenario:</span> Bloqueo de auto-selección del código receptor en
+              el selector<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Given</span> el usuario edita el código "UC00254" con switch
+              "Reubicación" en "ON"<br>
               &nbsp;&nbsp;<span class="gherkin-kw">When</span> escribe "UC00254" en el campo selector predictivo<br>
-              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el sistema no incluye a "UC00254" en la lista desplegable<br>
-              &nbsp;&nbsp;<span class="gherkin-kw">And</span> si se fuerza la inclusión, el sistema bloquea con "MSG-SIT-ERR-065"
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el sistema no incluye a "UC00254" en la lista
+              desplegable<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> si se fuerza la inclusión, el sistema bloquea con
+              "MSG-SIT-ERR-065"
             </div>
           </div>
         </section>
@@ -417,33 +551,45 @@ flowchart TD
         <!-- Section 9: Evidencias Visuales -->
         <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
           <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
-            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">9</span>
+            <span
+              class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">9</span>
             <h2 class="text-xl font-bold text-slate-900">9. Evidencias Visuales de Trazabilidad</h2>
           </div>
-          
+
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 space-y-2">
-              <span class="text-xs font-bold text-slate-700 block">Referencia 01: Modal de Edición del Código Receptor (UC00254)</span>
-              <img src="assets/codigo_unico_reubicado_1.png" alt="Modal Receptor" class="rounded-lg border border-slate-300 w-full shadow-sm hover:opacity-95 transition">
+              <span class="text-xs font-bold text-slate-700 block">Referencia 01: Modal de Edición del Código Receptor
+                (UC00254)</span>
+              <img src="assets/codigo_unico_reubicado_1.png" alt="Modal Receptor"
+                class="rounded-lg border border-slate-300 w-full shadow-sm hover:opacity-95 transition">
               <p class="text-xs text-slate-500">Muestra switch Reubicación activo y campo selector con UC00253.</p>
             </div>
 
             <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 space-y-2">
-              <span class="text-xs font-bold text-slate-700 block">Referencia 02: Detalle de Selector React-Select</span>
-              <img src="assets/codigo_unico_reubicado_2.png" alt="Selector React-Select" class="rounded-lg border border-slate-300 w-full shadow-sm hover:opacity-95 transition">
-              <p class="text-xs text-slate-500">Acercamiento de los controles interactivos y botón de limpieza rápida.</p>
+              <span class="text-xs font-bold text-slate-700 block">Referencia 02: Detalle de Selector
+                React-Select</span>
+              <img src="assets/codigo_unico_reubicado_2.png" alt="Selector React-Select"
+                class="rounded-lg border border-slate-300 w-full shadow-sm hover:opacity-95 transition">
+              <p class="text-xs text-slate-500">Acercamiento de los controles interactivos y botón de limpieza rápida.
+              </p>
             </div>
 
             <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 space-y-2">
-              <span class="text-xs font-bold text-slate-700 block">Referencia 03: Modal del Código Anterior Tras Guardado (UC00253)</span>
-              <img src="assets/codigo_unico_reubicado_3.png" alt="Modal Anterior Inactivo" class="rounded-lg border border-slate-300 w-full shadow-sm hover:opacity-95 transition">
-              <p class="text-xs text-slate-500">Evidencia el paso a Inactivo e Inoperativo y el microtexto de reubicación.</p>
+              <span class="text-xs font-bold text-slate-700 block">Referencia 03: Modal del Código Anterior Tras
+                Guardado (UC00253)</span>
+              <img src="assets/codigo_unico_reubicado_3.png" alt="Modal Anterior Inactivo"
+                class="rounded-lg border border-slate-300 w-full shadow-sm hover:opacity-95 transition">
+              <p class="text-xs text-slate-500">Evidencia el paso a Inactivo e Inoperativo y el microtexto de
+                reubicación.</p>
             </div>
 
             <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 space-y-2">
-              <span class="text-xs font-bold text-slate-700 block">Referencia 04: Detalle de Etiqueta Informativa Fija</span>
-              <img src="assets/codigo_unico_reubicado_4.png" alt="Microtexto Fijo" class="rounded-lg border border-slate-300 w-full shadow-sm hover:opacity-95 transition">
-              <p class="text-xs text-slate-500">Acercamiento de "Codigo único reubicado en: UC00254" sobre switch bloqueado.</p>
+              <span class="text-xs font-bold text-slate-700 block">Referencia 04: Detalle de Etiqueta Informativa
+                Fija</span>
+              <img src="assets/codigo_unico_reubicado_4.png" alt="Microtexto Fijo"
+                class="rounded-lg border border-slate-300 w-full shadow-sm hover:opacity-95 transition">
+              <p class="text-xs text-slate-500">Acercamiento de "Codigo único reubicado en: UC00254" sobre switch
+                bloqueado.</p>
             </div>
           </div>
         </section>
@@ -451,25 +597,30 @@ flowchart TD
         <!-- Section 10: Glosario Funcional -->
         <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
           <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
-            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">10</span>
+            <span
+              class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">10</span>
             <h2 class="text-xl font-bold text-slate-900">10. Glosario Funcional del Caso de Uso</h2>
           </div>
           <dl class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-600">
             <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
               <dt class="font-bold text-slate-900 text-sm">Sitio Receptor (Código Vigente)</dt>
-              <dd class="mt-1">Emplazamiento nuevo que absorbe las operaciones del punto sustituido, manteniendo condición activa y operativa.</dd>
+              <dd class="mt-1">Emplazamiento nuevo que absorbe las operaciones del punto sustituido, manteniendo
+                condición activa y operativa.</dd>
             </div>
             <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
               <dt class="font-bold text-slate-900 text-sm">Sitio Anterior (Código Sustituido)</dt>
-              <dd class="mt-1">Emplazamiento original que ha cesado operaciones y pasa a condición Inactiva e Inoperativa de forma síncrona.</dd>
+              <dd class="mt-1">Emplazamiento original que ha cesado operaciones y pasa a condición Inactiva e
+                Inoperativa de forma síncrona.</dd>
             </div>
             <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
               <dt class="font-bold text-slate-900 text-sm">Anti-Autorreferencia en Reubicación</dt>
-              <dd class="mt-1">Regla de integridad que impide seleccionar como sitio anterior al mismo código en edición.</dd>
+              <dd class="mt-1">Regla de integridad que impide seleccionar como sitio anterior al mismo código en
+                edición.</dd>
             </div>
             <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
               <dt class="font-bold text-slate-900 text-sm">Anti-Colisión de Reubicaciones</dt>
-              <dd class="mt-1">Regla que impide reutilizar un código anterior ya reubicado hacia otro receptor diferente.</dd>
+              <dd class="mt-1">Regla que impide reutilizar un código anterior ya reubicado hacia otro receptor
+                diferente.</dd>
             </div>
           </dl>
         </section>
@@ -542,4 +693,5 @@ flowchart TD
     function resetZoomFlow() { flowControl.reset(); }
   </script>
 </body>
+
 </html>

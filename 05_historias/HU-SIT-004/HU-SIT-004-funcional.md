@@ -347,7 +347,7 @@ Feature: Edición y Actualización de Atributos de Código Único
 
 ### 8.3 Referencia Visual 03: Modal Informativo de Guardado Satisfactorio
 * **Archivo local:** [`assets/HU-SIT-004-ref03-modal-guardado-satisfactorio.png`](assets/HU-SIT-004-ref03-modal-guardado-satisfactorio.png)  
-* **Descripción Funcional:** Muestra la ventana emergente modal informativa con el mensaje *"Los datos han sido guardados satisfactoriamente."* (`MSG-SIT-SUC-002`) y botón de confirmación "Aceptar".
+* **Descripción Funcional:** Muestra la ventana emergente modal informativo.
 
 ### 8.4 Referencia Visual 04: Pantalla de Trazabilidad y Detalle de Log (`/uniquecodes/logdetails/{codigo}`)
 * **Archivo local:** [`assets/HU-SIT-004-ref04-log-details-auditoria.png`](assets/HU-SIT-004-ref04-log-details-auditoria.png)  

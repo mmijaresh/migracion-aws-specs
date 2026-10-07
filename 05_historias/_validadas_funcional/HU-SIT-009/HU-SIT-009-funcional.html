@@ -125,6 +125,7 @@
             <a href="#sec-8" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">8. Mensajería Oficial</a>
             <a href="#sec-9" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">9. Criterios de Aceptación BDD</a>
             <a href="#sec-10" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">10. Evidencias Visuales</a>
+            <a href="#sec-11" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">11. Quality Gates y Trazabilidad</a>
           </nav>
         </div>
       </aside>
@@ -591,6 +592,53 @@ flowchart TD
               <h4 class="font-bold text-slate-900 text-sm">Referencia 03: Paso 3 - Confirmación de Despliegue y Persistencia</h4>
               <img src="assets/tercera_ultima_pantalla_paso_3_actualizacion_masiva_datos_codigo_unico.png" alt="Paso 3 Persistencia" class="w-full rounded-lg border border-slate-200 shadow-sm">
               <p class="text-xs text-slate-500">Persistencia exclusiva de filas conformes con badge verde ACTUALIZADO CORRECTAMENTE y botón EXPORTAR informe.</p>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-3">
+              <h4 class="font-bold text-slate-900 text-sm">Referencia 04: Plantilla de Ejemplo de Actualización Tabular</h4>
+              <img src="assets/plantilla_ejemplo_actualizacion_leyenda_torre.png" alt="Plantilla de Ejemplo" class="w-full rounded-lg border border-slate-200 shadow-sm">
+              <p class="text-xs text-slate-500">Estructura de cabeceras de columnas y formato tabular para la carga masiva en formato Excel/CSV.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 11: Trazabilidad y Quality Gates -->
+        <section id="sec-11" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">11</span>
+            <h2 class="text-xl font-bold text-slate-900">11. Trazabilidad, Dependencias y Quality Gates</h2>
+          </div>
+
+          <div class="space-y-4">
+            <h3 class="font-bold text-slate-800 text-sm">11.1 Trazabilidad de Requerimientos</h3>
+            <ul class="text-xs sm:text-sm text-slate-600 space-y-1.5 list-disc pl-5">
+              <li><strong>Historia Madre:</strong> <code class="bg-slate-100 px-1 py-0.5 rounded text-indigo-700">HL-SIT-001</code> (Gestión Maestra de Sitios e Infraestructura Celular)</li>
+              <li><strong>Motor Base de Importación:</strong> <code class="bg-slate-100 px-1 py-0.5 rounded text-indigo-700">HU-SIT-005</code> (Motor de Importación y Actualización Masiva en 3 Pasos)</li>
+              <li><strong>Historias Relacionadas:</strong> <code class="bg-slate-100 px-1 py-0.5 rounded text-indigo-700">HU-SIT-001</code> (Consulta y Listado), <code class="bg-slate-100 px-1 py-0.5 rounded text-indigo-700">HU-SIT-002</code> (Ficha Técnica de Detalle), <code class="bg-slate-100 px-1 py-0.5 rounded text-indigo-700">HU-SIT-006</code> (Ciclo de Vida y Estados Globales).</li>
+            </ul>
+
+            <h3 class="font-bold text-slate-800 text-sm pt-2">11.2 Quality Gates (Definition of Ready - DoR Funcional)</h3>
+            <div class="space-y-2 text-xs sm:text-sm text-slate-700">
+              <div class="flex items-center space-x-2">
+                <span class="text-emerald-600 font-bold">✓</span>
+                <span>Reglas de negocio catalogadas unívocamente (RN-SIT-056 a RN-SIT-062, RN-SIT-005, RN-SIT-031 a RN-SIT-036, RN-SIT-046, RN-SIT-047).</span>
+              </div>
+              <div class="flex items-center space-x-2">
+                <span class="text-emerald-600 font-bold">✓</span>
+                <span>Catálogo oficial de mensajería mapeado (MSG-SIT-ERR-050 a 060, MSG-SIT-SUC-003, etc.).</span>
+              </div>
+              <div class="flex items-center space-x-2">
+                <span class="text-emerald-600 font-bold">✓</span>
+                <span>Matriz de permisos RBAC delimitada con denegación silenciosa para el rol Despliegue.</span>
+              </div>
+              <div class="flex items-center space-x-2">
+                <span class="text-emerald-600 font-bold">✓</span>
+                <span>Criterios de aceptación expresados en sintaxis BDD Gherkin para automatización QA.</span>
+              </div>
+              <div class="flex items-center space-x-2">
+                <span class="text-emerald-600 font-bold">✓</span>
+                <span>Evidencias visuales de pantallas As-Is referenciadas e insertadas localmente en el documento y visor HTML.</span>
+              </div>
             </div>
           </div>
         </section>

@@ -29,8 +29,7 @@ last_updated: 2026-10-06
 
 | Versión | Fecha | Autor | Descripción del Cambio |
 | :---: | :---: | :--- | :--- |
-| **1.0.0** | 2026-10-02 | Carlos Alvarado (Analista Funcional) | Versión inicial oficial consolidada: vinculación de similares, nodo rector principal, cascada de inactividad, prevención de autorreferencia/colisión, modal preventivo de desvinculación MSG-SIT-CNF-005 y diferenciación visual por badges. |
-| **1.0.1** | 2026-10-06 | Integratel / QA | Homologación de roles operativos RBAC (Operaciones, Implementador, Reubicador, Administrador) y alineación formal con permisos del catálogo. |
+| **1.0.1** | 2026-10-06 | Joshua Huamani | Homologación de roles operativos RBAC (Operaciones, Implementador, Reubicador, Administrador) y alineación formal con permisos del catálogo. |
 
 ---
 

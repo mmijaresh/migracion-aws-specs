@@ -142,17 +142,3 @@ Feature: Actualización Masiva de Atributos de Estado, Operatividad y Ciclo de V
     Then ambas filas son marcadas con estado "ERROR"
     And muestran la observación MSG-SIT-ERR-026: "Codigo unico anterior repetido en la columna"
 ```
-
----
-
-## 5. Matriz de Trazabilidad y Firmas
-
-| Elemento | Identificador / Detalle |
-| :--- | :--- |
-| **Historia Madre / Épica** | `HL-SIT-001` (Gestión Maestra de Sitios e Infraestructura) |
-| **Historia Base / Motor** | `HU-SIT-005` (Motor de Importación y Actualización Masiva en 3 Pasos) |
-| **Entregable Funcional Detallado** | [`HU-SIT-006-funcional.md`](HU-SIT-006-funcional.md) / [Visor HTML](HU-SIT-006-funcional.html) |
-| **Entregable Técnico Detallado** | [`HU-SIT-006-tecnica.md`](HU-SIT-006-tecnica.md) / [Visor HTML](HU-SIT-006-tecnica.html) |
-| **Matriz Operacional** | `02_contexto/matrices/matriz_sites_inventory.csv` (Fila 6) |
-| **Lead Developer / Arquitecto** | Carlos Alvarado |
-| **Estado de Calidad** | Listo para Implementación (DoR Técnico y Funcional Aprobado) |

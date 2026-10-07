@@ -168,16 +168,3 @@ Feature: Actualización Masiva de Propietarios, Términos de Renta y Contratos I
     And se emite el evento Kafka "ImportacionMasivaContratosCompletadaEvent"
 ```
 
----
-
-## 5. Matriz de Trazabilidad y Firmas
-
-| Elemento | Identificador / Detalle |
-| :--- | :--- |
-| **Historia Madre / Épica** | `HL-SIT-001` (Gestión Maestra de Sitios e Infraestructura) |
-| **Historia Base / Motor** | `HU-SIT-005` (Motor de Importación y Actualización Masiva en 3 Pasos) |
-| **Entregable Funcional Detallado** | [`HU-SIT-008-funcional.md`](HU-SIT-008-funcional.md) / [Visor HTML](HU-SIT-008-funcional.html) |
-| **Entregable Técnico Detallado** | [`HU-SIT-008-tecnica.md`](HU-SIT-008-tecnica.md) / [Visor HTML](HU-SIT-008-tecnica.html) |
-| **Matriz Operacional** | `02_contexto/matrices/matriz_sites_inventory.csv` (Fila 8) |
-| **Lead Developer / Arquitecto** | Carlos Alvarado |
-| **Estado de Calidad** | Listo para Implementación (DoR Técnico y Funcional Aprobado) |
