@@ -25,7 +25,7 @@ applicable_business_rules:
   - RN-SIT-053
   - RN-SIT-054
   - RN-SIT-055
-status: Draft
+status: Validado_Funcional
 priority: High
 ---
 
@@ -56,8 +56,8 @@ priority: High
   *(✅ Identificado en el controlador backend y en las pantallas operativas).*
 - **Módulo Funcional:** Códigos Únicos > Submódulo "IMPORTADOR MASIVO" (Gestión Contractual e Inmobiliaria en Lote sobre el Motor Base `HU-SIT-005`).  
   *(✅ Módulo verificado en la estructura de navegación y arquitectura de componentes).*
-- **Rol de Usuario (Como):** Gestor de Contratos y Arrendamientos / Gestor de Operaciones de Infraestructura.  
-  *(✅ Roles operativos autorizados según matriz RBAC estricta).*
+- **Rol de Usuario (Como):** Usuario autenticado con rol `Contratos`, `Operaciones` o `Administrador` autorizado para la gestión masiva de condiciones de arrendamiento, términos contractuales y régimen de propiedad.  
+  *(✅ Roles y perfiles oficiales definidos en [`02_contexto/flujos/sites_inventory/permisos_perfiles/permisos_perfiles.md`](../../02_contexto/flujos/sites_inventory/permisos_perfiles/permisos_perfiles.md)).*
 - **Matriz de Roles y Permisos Requeridos (RBAC):**  
   * Para Términos contractuales, disolución e instalación en vía pública: Perfil / Rol `Contratos`. *(✅ Confirmado).*  
   * Para Titulares y Modalidades con/sin renta de infraestructura, piso, subarrendamientos, espacios adicionales y servidumbres de paso: Perfil / Rol `Operaciones`. *(✅ Confirmado).*  

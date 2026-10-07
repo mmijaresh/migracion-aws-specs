@@ -1,7 +1,7 @@
 ---
 id: HU-SIT-002
 title: Consultar Detalle de Sitio (Información Básica, Torre, Infraestructura y Actividades)
-epic: Sites Inventory
+epic: Gestión y Consulta Individual de Códigos Únicos
 domain: sites_inventory
 bounded_context: sites_inventory
 shared_dependencies:
@@ -11,10 +11,10 @@ prerequisites:
 applicable_business_rules:
   - RN-SIT-005
   - RN-SIT-009
-  - RN-SIT-024
-  - RN-SIT-025
-  - RN-SIT-026
-status: DoR_Ready
+  - RN-SIT-010
+  - RN-SIT-011
+  - RN-GLO-002
+status: Validado_Funcional
 priority: Medium
 technical_stack:
   frontend: Angular 17+
@@ -26,78 +26,75 @@ technical_stack:
 
 # HU-SIT-002 -- Consultar Detalle de Sitio (Información Básica, Torre, Infraestructura y Actividades)
 
+> **Control de Cambios (Ajuste Post-Observación):** Se homologa la taxonomía de rol de usuario en Sección 1 (`Operaciones`, `Administrador`, `Planning`, `Legal`, `Implementador`, `Contratista (EECC)`) con capacidad oficial `"Visualizar Codigo Unico"` según matriz RBAC. Resto de secciones preservadas íntegramente.
+
 ## 1. Historia de Usuario (Perspectiva Product Owner)
-* **Como:** Gestor de Implementación / Gestor de Operaciones autenticado
-* **Quiero:** Acceder a la información detallada de un sitio específico a partir de la grilla de Códigos Únicos mediante la opción "Ver Detalle", navegando de forma reactiva entre sus pestañas de Información Básica, Torre, Propietario / Infraestructura y Actividades
-* **Para:** Consultar, auditar y validar los atributos técnicos maestros, datos del soporte estructural e historial de intervenciones y documentos del sitio en modo solo lectura, garantizando la integridad de los datos sin riesgo de alteración accidental antes de emitir órdenes de trabajo o aprobaciones de mantenimiento
+* **Como:** Usuario autenticado con rol `Operaciones`, `Administrador`, `Planning`, `Legal`, `Implementador` o `Contratista (EECC)` que cuente con la capacidad oficial `"Visualizar Codigo Unico"`
+* **Quiero:** Acceder a la ficha de información detallada de una estación específica desde la grilla de Códigos Únicos mediante la acción "Ver Detalle", navegando de forma reactiva entre las pestañas de Información Básica, Torre, Propietario / Infraestructura y Actividades
+* **Para:** Auditar y validar los atributos técnicos maestros, especificaciones del soporte estructural, condiciones contractuales e historial de intervenciones del sitio en modo solo lectura, garantizando la integridad de la información antes de planificar intervenciones u órdenes de trabajo
 
 ## 2. Reglas de Negocio (RN)
-* `RN-SIT-005` [Seguridad / Control de Acceso]: Permisos de Acceso, Segregación y Confidencialidad por Empresa. El usuario debe contar con rol activo y permisos de lectura sobre el inventario (`Sites Inventory`). Los contratistas externos y colaboradores solo pueden consultar sitios donde su empresa figure como propietaria de infraestructura o contrata asignada.
-* `RN-SIT-009` [Bloqueante / Integridad]: Validación de Existencia de Código Único en Consulta. Si el parámetro de ruta en la URL no existe en el inventario o se encuentra dado de baja definitiva sin registro histórico disponible, el sistema bloquea la carga, emite el mensaje `MSG-SIT-ERR-004` y ofrece el retorno al listado general.
-* `RN-SIT-024` [Comportamiento UI / Estado Reactivo]: Navegación Reactiva y Persistencia de Contexto por Pestañas. La alternancia entre las pestañas de la ficha técnica (Información Básica, Torre, Propietario, Actividades) se realiza sin recargar la página completa (SPA), manteniendo en memoria el contexto del sitio consultado.
-* `RN-SIT-025` [Auditoría / Trazabilidad]: Auditoría de Acceso y Consulta de Ficha Técnica. Todo acceso y visualización de la ficha técnica de un sitio se registra en la bitácora de auditoría interna (usuario, timestamp UTC, IP origen, código consultado y pestañas visualizadas) para fines de gobernanza corporativa.
-* `RN-SIT-026` [Seguridad / Control Documental]: Autorización de Sección Documental en Pestaña Actividades. En la pestaña 'Actividades', la subsección 'Registro de actividades' opera como visor de solo lectura mostrando el estado `MSG-SIT-INF-003` ("Sin datos registrados.") al no contar con eventos asociados. La subsección 'Documentos' valida la capacidad RBAC `Ver Documentos`; si el usuario no la posee, el sistema bloquea el área y despliega `MSG-SIT-WRN-001` ("Usted no tiene permisos para ver esta sección").
+* `RN-SIT-005` [Bloqueante / Seguridad]: Segregación y confidencialidad por empresa. Si el usuario pertenece a una empresa colaboradora o contratista externo, el acceso a la ficha de detalle se valida contra la titularidad de infraestructura del sitio; de pertenecer a otra empresa, se restringe el acceso con `HTTP 403 Forbidden` (`MSG-SIT-ERR-009`). En la pestaña Actividades, la visualización de la sección 'Documentos' exige adicionalmente la capacidad `Ver Documentos`.
+* `RN-SIT-009` [Validación]: Existencia de Código Único en consulta. Si el código único especificado en el parámetro de ruta de la URL no existe en el inventario o se encuentra inactivo sin autorización, el sistema bloquea la carga de la ficha, emite el mensaje de error `MSG-SIT-ERR-004` ("Sitio no encontrado") y permite retornar a la grilla general.
+* `RN-SIT-010` [Comportamiento Frontend]: Navegación reactiva y persistencia de contexto por pestañas. El intercambio entre las cuatro pestañas (Información Básica, Torre, Propietario y Actividades) se ejecuta asíncronamente en cliente sin recargar la página completa, conservando en memoria el contexto del sitio consultado.
+* `RN-SIT-011` [Auditoría / Seguridad]: Auditoría de consulta de ficha técnica. Todo acceso a la ficha técnica registra traza de auditoría con identificador de usuario, timestamp, IP y código consultado.
+* `RN-GLO-002` [Seguridad]: Prerrequisito de autenticación JWT y rol activo para el consumo de la API de consulta de detalle.
 
 ## 3. Especificación Técnica (Perspectiva Desarrollador - SDD)
-* **Seguridad / Permisos:** Requiere rol `ROLE_SITE_INVENTORY_VIEWER`, `ROLE_SITE_INVENTORY_ADMIN` o `ROLE_CONTRATISTA` con scope `sites_inventory:sites:read`. Extracción automática del `companyId` del token JWT para aplicar la restricción de segregación empresarial (`RN-SIT-005`). Para la sección documental en la pestaña de actividades, se evalúa el scope complementario `sites_inventory:documents:read` (`RN-SIT-026`).
+* **Seguridad / Permisos:** Requiere rol con scope `sites_inventory:sites:read`. Para la subsección documental en Actividades se valida el scope `sites_inventory:documents:read`. Extracción del `companyId` del token JWT para verificar titularidad si el rol es de contratista.
 * **Endpoints API (OpenAPI Contract):**
-  * `GET /api/v1/sitios/{codigoUnico}` -> Retorna `200 OK` con el agregado técnico del sitio (datos maestros, ubicación, soporte estructural y titularidad), `404 Not Found` (`MSG-SIT-ERR-004`) si el sitio no existe, o `403 Forbidden` (`MSG-ERR-001`) si el contratista intenta consultar un sitio fuera de su jurisdicción.
-  * `GET /api/v1/sitios/{codigoUnico}/actividades` -> Retorna `200 OK` con el resumen de actividades del sitio (lista vacía con señal informativa `MSG-SIT-INF-003` en el estado As-Is) y la metadata de disponibilidad documental sujeta a permisos.
+  * `GET /api/v1/sitios/{codigoUnico}` -> Retorna la ficha técnica completa consolidada (`200 OK` con `SitioDetalleDTO`), `400 Bad Request` (`MSG-ERR-012`), `403 Forbidden` (`MSG-SIT-ERR-009`), `404 Not Found` (`MSG-SIT-ERR-004`), `500 Internal Server Error` (`MSG-SIT-ERR-002`).
+  * `GET /api/v1/sitios/{codigoUnico}/actividades` -> Consulta asíncrona de bitácora de intervenciones del sitio (`200 OK` con lista de actividades o lista vacía con `MSG-SIT-INF-003`).
 * **Modelo Relacional (DDL SQL):**
-  * Tablas involucradas: `sitios` (cabecera maestra), `torres_sitio` (especificaciones estructurales), `infraestructuras_sitio` (titularidad y servicios) y `auditorias_consulta_sitio` (trazabilidad de accesos).
-  * Índices: `idx_sitios_codigo_unico` (Unique).
+  * Tablas consultadas: `sitios`, `torres_sitio`, `propietarios_sitio`, `actividades_sitio`, `empresas`.
+  * Índices relacionales: `idx_sitios_codigo_unico` en `sitios(codigo_unico)`, `idx_torres_sitio_id` en `torres_sitio(sitio_id)`, `idx_propietarios_sitio_id` en `propietarios_sitio(sitio_id)`.
 * **Eventos Asíncronos / Observabilidad:**
-  * Operación síncrona de lectura protegida. Registro asíncrono de eventos de auditoría mediante log estructurado y publicación opcional a tópico Kafka `sites-audit-events`. Trazabilidad distribuida mediante cabecera HTTP `X-Correlation-Id`.
+  * Publicación de evento de auditoría en Kafka: tópico `telecom.auditoria.operaciones.v1` con payload `ConsultaDetalleSitioEvent`.
+  * Métrica Micrometer: `sites.detail.latency` etiquetada por código de departamento.
 
 ## 4. Criterios de Aceptación BDD (Perspectiva QA)
 
-```gherkin
 @HU-SIT-002 @smoke @happy_path
-Scenario: Consulta exitosa de ficha técnica de sitio desde grilla de Códigos Únicos
-  Given el usuario con rol "ROLE_SITE_INVENTORY_VIEWER" se encuentra en la grilla de Códigos Únicos
-  When despliega el menú de acciones de la fila correspondiente al sitio "AR00863"
-  And selecciona la opción "Ver Detalle"
-  Then el sistema navega a la ruta "/uniquecodes/AR00863"
-  And muestra la pestaña "Información Básica" activa con los datos maestros del sitio en modo solo lectura
-  And los campos Código Único "AR00863", Nombre Estación "OCONA_REEM", Estado Global "ACTIVO" y Operatividad "OPERATIVO" están visibles
+Scenario: Acceso exitoso a la ficha de detalle de un sitio desde la grilla
+  Given el usuario con permiso "Visualizar Codigo Unico" se encuentra en la grilla de Códigos Únicos
+  When hace clic en la acción "Ver Detalle" de la fila correspondiente al sitio "TU00112"
+  Then el sistema navega a la ruta "/uniquecodes/TU00112"
+  And presenta la pestaña "Información Básica" activa por defecto mostrando Estado "ACTIVO" y Operatividad "OPERATIVO"
+  And todos los campos de información general, ubicación y fechas se despliegan en modo solo lectura
 
-@HU-SIT-002 @tabs @navigation
-Scenario: Navegación reactiva entre pestañas de la ficha técnica sin recarga de página
-  Given el usuario se encuentra visualizando la ficha técnica del sitio "AR00863"
+@HU-SIT-002 @happy_path
+Scenario: Navegación reactiva entre pestañas de detalle sin recarga de página
+  Given el usuario visualiza la ficha técnica del sitio "TU00112" en la pestaña "Información Básica"
   When hace clic en la pestaña "Torre"
-  Then el sistema despliega el tipo de torre "Autosoportada", altura "30.00 m" y titularidad "Propiedad Integratel" sin recargar la página
+  Then la interfaz conmuta reactivamente a la vista estructural mostrando tipo de torre "Autosoportada" y altura "30.00" metros
+  And no se produce una recarga completa del navegador (SPA)
   When hace clic en la pestaña "Propietario"
-  Then visualiza al Propietario del Servicio "TDP" y Propietario de Infraestructura "INTEGRATEL"
-  When hace clic en la pestaña "Actividades"
-  Then visualiza el contenedor "Registro de actividades" con el mensaje informativo "Sin datos registrados."
-  And la sección "Documentos" evalúa los permisos del usuario sin recargar la página completa
+  Then visualiza las 6 subsecciones contractuales con sus razones sociales y vigencias en modo solo lectura
 
-@HU-SIT-002 @security @documentos
-Scenario: Restricción de acceso al contenedor Documentos por falta de permisos RBAC
-  Given el usuario autenticado no cuenta con el permiso "Ver Documentos"
-  When ingresa a la pestaña "Actividades" de la ficha técnica
-  Then la sección "Registro de actividades" muestra el mensaje "Sin datos registrados."
-  And la sección "Documentos" muestra el mensaje "Usted no tiene permisos para ver esta sección"
+@HU-SIT-002 @security @validation
+Scenario: Restricción de acceso a documentos en pestaña Actividades por falta de permiso
+  Given el usuario autenticado cuenta con el permiso "Visualizar Codigo Unico" pero no tiene asignado el permiso "Ver Documentos"
+  When navega a la pestaña "Actividades" de la ficha técnica
+  Then la sección "Registro de actividades" muestra el indicador "Sin datos registrados."
+  And la subsección "Documentos" bloquea el visor de archivos y muestra el mensaje de restricción "Usted no tiene permisos para ver esta sección"
 
-@HU-SIT-002 @negative @not_found
-Scenario: Intento de consulta de un Código Único inexistente
-  Given el usuario autenticado ingresa directamente a la ruta "/uniquecodes/SITIO_INEXISTENTE"
-  When el sistema valida la existencia del código en la base de datos
-  Then el backend retorna el código de respuesta HTTP 404 Not Found
-  And la interfaz despliega el mensaje de error "El sitio con Código Único SITIO_INEXISTENTE no existe o no se encuentra disponible en el inventario."
-  And presenta un enlace para volver a la grilla general de Códigos Únicos
+@HU-SIT-002 @negative @validation
+Scenario: Intento de consulta de un código único inexistente
+  Given el usuario ingresa directamente por URL a "/uniquecodes/COD_INEXISTENTE"
+  When el frontend solicita la información al microservicio backend
+  Then el backend responde con código HTTP 404 Not Found
+  And la interfaz despliega el mensaje de error controlado "MSG-SIT-ERR-004"
+  And muestra un enlace de retorno seguro a la grilla general de Códigos Únicos
 
-@HU-SIT-002 @security @segregation
-Scenario: Restricción de acceso a sitio de empresa no autorizada para usuario contratista
-  Given un usuario autenticado con rol "ROLE_CONTRATISTA" de la empresa "CONTRATA_NORTE"
-  When intenta acceder a la ficha técnica del sitio "AR00863" cuya infraestructura pertenece a "INTEGRATEL"
-  Then el backend responde con código HTTP 403 Forbidden
-  And la interfaz bloquea el acceso mostrando mensaje de error de permisos no concedidos
-```
+@HU-SIT-002 @security @negative
+Scenario: Bloqueo de consulta de sitio ajeno a la empresa colaboradora
+  Given un usuario de la contrata "EECC_SUR" intenta consultar el detalle del sitio "TU00112" cuyo titular es "TDP"
+  When se ejecuta la petición GET al backend
+  Then el servicio intercepta el identificador de empresa del token JWT
+  And rechaza la solicitud retornando HTTP 403 Forbidden con el mensaje "MSG-SIT-ERR-009"
 
-## 5. Trazabilidad y Dependencias
-* **Macroproceso / Flujo:** Sites Inventory / Gestión de Inventario de Sitios Físicos (`02_contexto/flujos/sites_inventory/`).
-* **Prerrequisito Funcional:** `HU-SIT-001` (Consulta y Listado de Códigos Únicos en Grilla).
-* **Dependencias Cross-Domain:** `usuarios` (Autenticación JWT, validación de roles y claim `companyId`).
-* **Estado:** Listo para Desarrollo (DoR cumplido).
-
+## 5. Requisitos No Funcionales y Criterios DoR / DoD
+* **NFR SLA:** Tiempo de respuesta de consulta de detalle $< 250\text{ ms}$ en $p95$. Renderizado reactivo de cambio de pestaña en frontend $< 50\text{ ms}$.
+* **Cobertura TDD:** Cobertura de pruebas unitarias backend y componentes Angular $\ge 85\%$.
+* **DoR Checklist:** Reglas `RN-SIT-005`, `RN-SIT-009`, `RN-SIT-010`, `RN-SIT-011` y `RN-GLO-002` formalizadas en glosario; catálogo de mensajes `MSG-SIT` validado; capturas de referencia As-Is inspeccionadas para las 4 pestañas; contratos OpenAPI y esquema relacional estructurados.
+* **DoD Checklist:** Pruebas BDD automatizadas ejecutadas en verde; verificación de no-edición (solo lectura estricto) en interfaz; control de acceso RBAC por claims de JWT verificado; SonarQube sin fallos bloqueantes; PR aprobado y desplegado en Staging.

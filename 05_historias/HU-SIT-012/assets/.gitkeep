@@ -1,0 +1,7 @@
+# Assets para HU-SIT-012: Exportación y Descarga de Reportes de Códigos Únicos
+# Evidencias esperadas:
+# - assets/descarga_reportes_codigos_unicos_1.png (Grilla principal de Códigos Únicos, barra superior con botones FILTRAR, NUEVO, EXCEL y •••, universo ~17,920 registros)
+# - assets/descarga_reportes_codigos_unicos_2.png (Menú contextual ••• con opción "Descargar CSV" y tooltip activo)
+# - assets/descarga_reportes_codigos_unicos_3.png (Grilla con filtros dinámicos aplicados reduciendo universo a 3,492 registros)
+# - assets/reporte-codigos-unicos-ejemplo.xlsx (Libro Excel con hojas Resumen y Propietarios)
+# - assets/reporte-codigos-unicos-csv/ (Carpeta con reporte-codigos-unicos-resumen.csv y reporte-codigos-unicos-propietarios.csv)

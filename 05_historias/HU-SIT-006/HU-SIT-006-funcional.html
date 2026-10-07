@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-006 (Funcional): Actualización Masiva de Estado, Operatividad y Ciclo de Vida</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f5f3ff', 100: '#ede9fe', 600: '#7c3aed', 700: '#6d28d9', 900: '#4c1d95' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .gherkin-kw { color: #7c3aed; font-weight: 700; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 540px;
+      height: 600px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-brand-100 text-brand-700">Especificación Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <span class="text-xs font-bold text-slate-600">Sites Inventory</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-006: Actualización Masiva de Estado y Ciclo de Vida</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-006-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">
+          ⚡ Ver Especificación Técnica
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          🖨️ Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Table of Contents Sidebar -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">1. Declaración de la HU</a>
+            <a href="#sec-2" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">2. 6 Casuísticas Clave</a>
+            <a href="#sec-3" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">3. Reglas y Mensajes</a>
+            <a href="#sec-4" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">4. Flujo Operativo E2E</a>
+            <a href="#sec-5" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">5. Prototipos Visuales (To-Be)</a>
+            <a href="#sec-6" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">6. Escenarios Operativos</a>
+            <a href="#sec-7" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">7. Criterios BDD Gherkin</a>
+            <a href="#sec-8" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">8. Evidencias As-Is</a>
+            <a href="#sec-9" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">9. Dependencias</a>
+            <a href="#sec-10" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">10. DoR & DoD</a>
+          </nav>
+
+          <div class="pt-4 border-t border-slate-100">
+            <span class="inline-flex items-center px-2 py-1 bg-emerald-100 text-emerald-800 text-xs font-semibold rounded-md border border-emerald-200">
+              ● Validado Funcional
+            </span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="lg:col-span-9 space-y-10">
+
+        <!-- 1. Declaración de la Historia -->
+        <section id="sec-1" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+            <div>
+              <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Sección 1</span>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Declaración de la Historia de Usuario</h2>
+            </div>
+            <span class="text-xs font-mono bg-slate-100 px-3 py-1 rounded-full text-slate-600 font-semibold">HU-SIT-006</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-brand-50/60 p-5 rounded-xl border border-brand-100">
+            <div class="space-y-1">
+              <span class="text-xs font-bold uppercase text-brand-700">Como</span>
+              <p class="text-sm font-semibold text-slate-900 leading-snug">Usuario autenticado con rol Operaciones, Reubicador, Desmontador, Regulatorio, Implementador o Administrador con capacidades de ciclo de vida</p>
+            </div>
+            <div class="space-y-1">
+              <span class="text-xs font-bold uppercase text-brand-700">Quiero</span>
+              <p class="text-sm font-semibold text-slate-900 leading-snug">Actualizar en lote estados operativos, bajas, vigencia de tráfico, reubicaciones y nombres de estación mediante archivo Excel/CSV</p>
+            </div>
+            <div class="space-y-1">
+              <span class="text-xs font-bold uppercase text-brand-700">Para</span>
+              <p class="text-sm font-semibold text-slate-900 leading-snug">Asegurar la consistencia del parque nacional de infraestructura, apagar automáticamente sitios dados de baja y auditar cada cambio</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Las 6 Casuísticas Clave -->
+        <section id="sec-2" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Sección 2</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Las 6 Casuísticas Especializadas de Ciclo de Vida</h2>
+          </div>
+
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Sobre el motor base de importación (<code class="text-xs bg-slate-100 px-1 py-0.5 rounded font-mono font-bold text-brand-700">HU-SIT-005</code>), esta historia gobierna seis flujos semánticos de alta criticidad en el ciclo de vida de los sitios, aplicando control de acceso granular con denegación silenciosa en interfaz (<code class="text-xs bg-slate-100 px-1 py-0.5 rounded font-mono font-bold text-brand-700">RN-SIT-005</code>):
+          </p>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
+            <!-- Card 1 -->
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-900 text-sm">1. Estado y Operatividad</span>
+                <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-700 font-bold text-[10px]">Rol: Operaciones</span>
+              </div>
+              <p class="text-xs text-slate-600">
+                Concilia estado administrativo (1/0) con operatividad técnica (1/0). Si está Inactivo, exige obligatoriamente fecha de baja.
+              </p>
+              <div class="text-[11px] font-mono text-purple-700 pt-1 border-t border-slate-200">
+                Regla: RN-SIT-037
+              </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-900 text-sm">2. Fecha de Baja de Sitio</span>
+                <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-700 font-bold text-[10px]">Permiso: Edit fecha baja</span>
+              </div>
+              <p class="text-xs text-slate-600">
+                Fecha válida apaga en cascada estado y operatividad a 0. Reversión con 'NULL' reservada exclusivamente al nodo principal en códigos similares.
+              </p>
+              <div class="text-[11px] font-mono text-purple-700 pt-1 border-t border-slate-200">
+                Reglas: RN-SIT-038 / 039
+              </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-900 text-sm">3. Última Fecha de Tráfico</span>
+                <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-700 font-bold text-[10px]">Permiso: Edit fecha trafico</span>
+              </div>
+              <p class="text-xs text-slate-600">
+                Desduplicación automática: si un código viene repetido en el archivo, se prioriza la fecha más reciente (max). Recalcula badge móvil (&le; 90d).
+              </p>
+              <div class="text-[11px] font-mono text-purple-700 pt-1 border-t border-slate-200">
+                Regla: RN-SIT-040
+              </div>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-900 text-sm">4. Código Anterior y Reubicado</span>
+                <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold text-[10px]">Rol: Reubicador</span>
+              </div>
+              <p class="text-xs text-slate-600">
+                Validaciones anti-colisión genealógica: prohíbe autorreferencia, duplicidad en columna y reutilización de códigos ya asociados.
+              </p>
+              <div class="text-[11px] font-mono text-purple-700 pt-1 border-t border-slate-200">
+                Regla: RN-SIT-041
+              </div>
+            </div>
+
+            <!-- Card 5 -->
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-900 text-sm">5. Fecha de Master Plan</span>
+                <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-700 font-bold text-[10px]">Rol: Despliegue</span>
+              </div>
+              <p class="text-xs text-slate-600">
+                Planificación temporal con identificación dual: admite búsqueda por Código Único o por Código de Seguimiento de B&S. Fechas futuras válidas.
+              </p>
+              <div class="text-[11px] font-mono text-purple-700 pt-1 border-t border-slate-200">
+                Regla: RN-SIT-042
+              </div>
+            </div>
+
+            <!-- Card 6 -->
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-900 text-sm">6. Nombre de Estación</span>
+                <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-700 font-bold text-[10px]">Permiso: Edit Nombre estacion</span>
+              </div>
+              <p class="text-xs text-slate-600">
+                Normalización de nomenclatura (trim y mayúsculas) garantizando que no colisione con ninguna otra estación activa a nivel nacional.
+              </p>
+              <div class="text-[11px] font-mono text-purple-700 pt-1 border-t border-slate-200">
+                Regla: RN-SIT-006
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Reglas y Mensajes -->
+        <section id="sec-3" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Sección 3</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Matriz de Reglas de Negocio y Mensajes Oficiales</h2>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="min-w-full divide-y divide-slate-200 text-xs">
+              <thead class="bg-slate-50 font-bold text-slate-700">
+                <tr>
+                  <th class="px-4 py-3 text-left">Código Regla</th>
+                  <th class="px-4 py-3 text-left">Nombre Canónico</th>
+                  <th class="px-4 py-3 text-left">Tipo</th>
+                  <th class="px-4 py-3 text-left">Comportamiento Funcional Esperado</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-slate-600">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">RN-SIT-037</td>
+                  <td class="px-4 py-3 font-semibold text-slate-900">Consistencia Estado y Operatividad</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">Validación</span></td>
+                  <td class="px-4 py-3">Si Estado = 0, fuerza Operatividad = 0 y exige fecha de baja. Si Estado = 1, fecha de baja debe venir vacía. En Capa Móvil exige requerimiento trunco/finalizado.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">RN-SIT-038</td>
+                  <td class="px-4 py-3 font-semibold text-slate-900">Reversión Condicional de Baja</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">Validación</span></td>
+                  <td class="px-4 py-3">Reversión mediante 'NULL' se prohíbe si el código fue reubicado. En códigos similares, solo el código principal (parent=true) puede revertir la baja.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">RN-SIT-039</td>
+                  <td class="px-4 py-3 font-semibold text-slate-900">Cascada Automática por Baja</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-purple-50 text-purple-700 border border-purple-200">Cascada</span></td>
+                  <td class="px-4 py-3">Asignar fecha de baja conmuta automáticamente el Estado Global a Inactivo (0) y la Operatividad a Inoperativo (0).</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">RN-SIT-040</td>
+                  <td class="px-4 py-3 font-semibold text-slate-900">Desduplicación Inteligente de Tráfico</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Algoritmo</span></td>
+                  <td class="px-4 py-3">Si el mismo código viene repetido en el archivo, se selecciona automáticamente max(fecha). Admite 'NULL' para reseteo. Lotes de 500 filas.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">RN-SIT-041</td>
+                  <td class="px-4 py-3 font-semibold text-slate-900">Anti-Colisión en Reubicaciones</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">Validación</span></td>
+                  <td class="px-4 py-3">Prohíbe autorreferencia, duplicidad en columna y reutilización de códigos ya enlazados. Excluye sitios de B&S.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">RN-SIT-042</td>
+                  <td class="px-4 py-3 font-semibold text-slate-900">Identificación Dual en Master Plan</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-300">Búsqueda</span></td>
+                  <td class="px-4 py-3">Admite resolución por Código Único estándar o por Código de Seguimiento BYS. Permite fechas futuras &ge; 01/01/1990.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">RN-SIT-005</td>
+                  <td class="px-4 py-3 font-semibold text-slate-900">Control RBAC y Denegación Silenciosa</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">Seguridad</span></td>
+                  <td class="px-4 py-3">El selector solo muestra opciones autorizadas según roles y permisos del token JWT. Admite asignación múltiple combinada.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">RN-SIT-006</td>
+                  <td class="px-4 py-3 font-semibold text-slate-900">Unicidad de Nombre de Estación</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">Validación</span></td>
+                  <td class="px-4 py-3">Nombre no puede colisionar con otro sitio activo del inventario nacional.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="text-sm font-bold text-slate-900 pt-2">Catálogo de Mensajes Específicos de Ciclo de Vida</h3>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="min-w-full divide-y divide-slate-200 text-xs">
+              <thead class="bg-slate-50 font-bold text-slate-700">
+                <tr>
+                  <th class="px-4 py-2.5 text-left">Código Mensaje</th>
+                  <th class="px-4 py-2.5 text-left">Tipo</th>
+                  <th class="px-4 py-2.5 text-left">Texto Literal Oficial</th>
+                  <th class="px-4 py-2.5 text-left">Casuística / Disparador</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-slate-600 font-mono text-[11px]">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-2 font-bold text-red-600">MSG-SIT-ERR-019</td>
+                  <td class="px-4 py-2"><span class="px-2 py-0.5 rounded bg-red-50 text-red-700 font-sans font-semibold">Error</span></td>
+                  <td class="px-4 py-2 text-slate-800">Estado global del sitio: revise el estado de requerimiento de alta(capa movil) la fecha de baja de sitio o reubicación</td>
+                  <td class="px-4 py-2 font-sans text-slate-600">Requerimiento de alta activo en Capa Móvil ante baja de sitio.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-2 font-bold text-red-600">MSG-SIT-ERR-020</td>
+                  <td class="px-4 py-2"><span class="px-2 py-0.5 rounded bg-red-50 text-red-700 font-sans font-semibold">Error</span></td>
+                  <td class="px-4 py-2 text-slate-800">Estado global del sitio: revise la fecha de baja de sitio en el template</td>
+                  <td class="px-4 py-2 font-sans text-slate-600">Sitio inactivo sin fecha de baja en archivo, o activo con fecha provista.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-2 font-bold text-red-600">MSG-SIT-ERR-021</td>
+                  <td class="px-4 py-2"><span class="px-2 py-0.5 rounded bg-red-50 text-red-700 font-sans font-semibold">Error</span></td>
+                  <td class="px-4 py-2 text-slate-800">Estado global del sitio: revise la fecha de baja de sitio en el sistema</td>
+                  <td class="px-4 py-2 font-sans text-slate-600">Intento de activar sitio que ya posee fecha de baja en inventario.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-2 font-bold text-red-600">MSG-SIT-ERR-022</td>
+                  <td class="px-4 py-2"><span class="px-2 py-0.5 rounded bg-red-50 text-red-700 font-sans font-semibold">Error</span></td>
+                  <td class="px-4 py-2 text-slate-800">Operatividad global del sitio: revise el estado y la operatividad del sitio</td>
+                  <td class="px-4 py-2 font-sans text-slate-600">Intento de registrar sitio inactivo con operatividad operativa.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-2 font-bold text-red-600">MSG-SIT-ERR-023</td>
+                  <td class="px-4 py-2"><span class="px-2 py-0.5 rounded bg-red-50 text-red-700 font-sans font-semibold">Error</span></td>
+                  <td class="px-4 py-2 text-slate-800">El codigo unico tiene codigos unicos similares pero este codigo no es el codigo unico principal</td>
+                  <td class="px-4 py-2 font-sans text-slate-600">Reversión de baja en código similar hijo (parent=false).</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-2 font-bold text-red-600">MSG-SIT-ERR-024</td>
+                  <td class="px-4 py-2"><span class="px-2 py-0.5 rounded bg-red-50 text-red-700 font-sans font-semibold">Error</span></td>
+                  <td class="px-4 py-2 text-slate-800">Revise si el codigo único ha sido reubicado</td>
+                  <td class="px-4 py-2 font-sans text-slate-600">Intento de revertir baja en un código que ya fue reubicado.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-2 font-bold text-red-600">MSG-SIT-ERR-026</td>
+                  <td class="px-4 py-2"><span class="px-2 py-0.5 rounded bg-red-50 text-red-700 font-sans font-semibold">Error</span></td>
+                  <td class="px-4 py-2 text-slate-800">Codigo unico anterior repetido en la columna</td>
+                  <td class="px-4 py-2 font-sans text-slate-600">Mismo código anterior duplicado en la columna del archivo cargado.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-2 font-bold text-red-600">MSG-SIT-ERR-027</td>
+                  <td class="px-4 py-2"><span class="px-2 py-0.5 rounded bg-red-50 text-red-700 font-sans font-semibold">Error</span></td>
+                  <td class="px-4 py-2 text-slate-800">Codigo unico es el mismo que el codigo unico anterior, porfavor corrija</td>
+                  <td class="px-4 py-2 font-sans text-slate-600">Autorreferencia: Código Único idéntico a Código Anterior.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-2 font-bold text-red-600">MSG-SIT-ERR-031</td>
+                  <td class="px-4 py-2"><span class="px-2 py-0.5 rounded bg-red-50 text-red-700 font-sans font-semibold">Error</span></td>
+                  <td class="px-4 py-2 text-slate-800">Codigo seguimiento - No procesado ya que no existe el codigo de seguimiento</td>
+                  <td class="px-4 py-2 font-sans text-slate-600">Búsqueda dual en Master Plan no halla código de seguimiento BYS.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 4. Flujo Operativo E2E -->
+        <section id="sec-4" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Sección 4</span>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Flujo Operativo End-to-End</h2>
+            </div>
+            <span class="text-xs text-slate-500 font-medium">Pan & Zoom Interactivo</span>
+          </div>
+
+          <!-- Diagram Canvas Container -->
+          <div class="diagram-viewport" id="viewport-funcional">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn()" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut()" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoom()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="diagram-content">
+              <div class="mermaid">
+flowchart TD
+    Inicio(["🟢 Inicio: Usuario en Módulo Importador Masivo"]) --> EvaluaRBAC{"¿Qué roles y permisos<br>posee el usuario?"}
+    
+    EvaluaRBAC --> FiltroCombo["Paso 1: Selector '¿Qué vas a actualizar?' filtra silenciosamente opciones no autorizadas"]
+    FiltroCombo --> SeleccionaCasuistica["Usuario escoge una de las 6 casuísticas autorizadas"]
+    
+    SeleccionaCasuistica --> CargaArchivo["Descarga plantilla oficial y carga archivo .xlsx / .csv"]
+    CargaArchivo --> ClicContinuar["Usuario presiona 'CONTINUAR'"]
+    
+    ClicContinuar --> Paso2["Paso 2: Toast 'Archivo procesado' y mapeo de columnas"]
+    Paso2 --> ClicValidar["Usuario presiona 'VERIFICAR Y VALIDAR'"]
+    
+    ClicValidar --> MotorSemantico["Validación Semántica según Casuística (RN-SIT-037 a 042)"]
+    MotorSemantico --> EvaluaResultados["Genera grilla de resultados con estados OK y ERROR"]
+    
+    EvaluaResultados --> DespliegaBadge["Muestra badge: Cantidad de errores [N]"]
+    DespliegaBadge --> Paso3["Paso 3: Habilita 'Confirmar e iniciar importación'"]
+    
+    Paso3 --> ClicConfirmar["Usuario presiona 'CONFIRMAR Y COMENZAR IMPORTACIÓN'"]
+    ClicConfirmar --> ModalConfirmacion["Modal MSG-SIT-CNF-002 con total de sitios válidos"]
+    
+    ModalConfirmacion --> UsuarioConfirma{"¿Usuario confirma acción?"}
+    UsuarioConfirma -- "No" --> CierraModal["Permanece en Paso 3"]
+    
+    UsuarioConfirma -- "Sí" --> ProcesaParcial["Persistencia Parcial Segura: procesa solo filas OK (RN-SIT-035)"]
+    ProcesaParcial --> CascadaEstados["Aplica cascadas (apagado por baja, recalculo tráfico, etc.)"]
+    CascadaEstados --> InsertaAuditoria["Inserta bitácora atómica con origen 'IMPORTACIÓN MASIVA' (RN-SIT-036)"]
+    
+    InsertaAuditoria --> ActualizaGrillaFinal["Grilla marca filas conformes como 'ACTUALIZADO CORRECTAMENTE'"]
+    ActualizaGrillaFinal --> EmiteToastExito["Emite MSG-SIT-SUC-003: Importación masiva completada"]
+    EmiteToastExito --> FinExito(["🟢 Fin: Inventario Actualizado y Auditado"])
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Prototipos Visuales (To-Be) -->
+        <section id="sec-5" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Sección 5</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Prototipos y Estados Visuales (To-Be)</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
+            <div class="p-5 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
+              <span class="px-2.5 py-0.5 rounded-full bg-brand-100 text-brand-700 font-bold text-xs">Paso 1: RBAC Dinámico</span>
+              <h4 class="font-bold text-slate-900">Filtro Silencioso de Casuísticas</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                El selector desplegable oculta dinámicamente las casuísticas no autorizadas para los roles/scopes del usuario en sesión. Soporta la acumulación de roles simultáneos.
+              </p>
+            </div>
+
+            <div class="p-5 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
+              <span class="px-2.5 py-0.5 rounded-full bg-brand-100 text-brand-700 font-bold text-xs">Paso 2: Validación Fila a Fila</span>
+              <h4 class="font-bold text-slate-900">Observaciones Literales de Negocio</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                La grilla expone badges OK/ERROR y los mensajes literales del catálogo (ej: códigos similares, colisiones de código anterior o inconsistencias Estado/Operatividad).
+              </p>
+            </div>
+
+            <div class="p-5 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
+              <span class="px-2.5 py-0.5 rounded-full bg-brand-100 text-brand-700 font-bold text-xs">Paso 3: Ejecución y Trazabilidad</span>
+              <h4 class="font-bold text-slate-900">Cascadas Automáticas y Log Atómico</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Persistencia tolerante a fallos: solo persisten filas OK. Sincroniza de inmediato badges en grilla principal (HU-SIT-001) e inserta log con origen "IMPORTACIÓN MASIVA".
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Escenarios Operativos -->
+        <section id="sec-6" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Sección 6</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Posibles Escenarios Operativos</h2>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="min-w-full divide-y divide-slate-200 text-xs">
+              <thead class="bg-slate-50 font-bold text-slate-700">
+                <tr>
+                  <th class="px-4 py-3 text-left">ID</th>
+                  <th class="px-4 py-3 text-left">Casuística</th>
+                  <th class="px-4 py-3 text-left">Casuística en Archivo</th>
+                  <th class="px-4 py-3 text-left">Comportamiento Paso 2</th>
+                  <th class="px-4 py-3 text-left">Comportamiento Paso 3</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-slate-600">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">ESC-01</td>
+                  <td class="px-4 py-3 font-medium text-slate-900">Estado y Operatividad</td>
+                  <td class="px-4 py-3">Sitio con Estado=0 (Inactivo) y Operatividad=1 (Operativo)</td>
+                  <td class="px-4 py-3 text-red-600 font-semibold">ERROR con MSG-SIT-ERR-022</td>
+                  <td class="px-4 py-3">Fila omitida sin modificar base de datos.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">ESC-02</td>
+                  <td class="px-4 py-3 font-medium text-slate-900">Fecha de Baja</td>
+                  <td class="px-4 py-3">Asigna fecha válida a sitio con requerimiento trunco en Capa Móvil</td>
+                  <td class="px-4 py-3 text-emerald-600 font-semibold">OK</td>
+                  <td class="px-4 py-3 font-medium text-slate-800">Actualiza fecha y conmuta automáticamente Estado=0 y Operatividad=0 (RN-SIT-039).</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">ESC-03</td>
+                  <td class="px-4 py-3 font-medium text-slate-900">Fecha de Baja</td>
+                  <td class="px-4 py-3">Carga 'NULL' para revertir baja en un código similar hijo (parent=false)</td>
+                  <td class="px-4 py-3 text-red-600 font-semibold">ERROR con MSG-SIT-ERR-023</td>
+                  <td class="px-4 py-3">Fila omitida preservando la fecha de baja existente.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">ESC-04</td>
+                  <td class="px-4 py-3 font-medium text-slate-900">Tráfico Móvil</td>
+                  <td class="px-4 py-3">Mismo código en 3 filas con fechas de tráfico distintas</td>
+                  <td class="px-4 py-3 text-emerald-600 font-semibold">OK (Desduplica tomando max(fecha))</td>
+                  <td class="px-4 py-3 font-medium text-slate-800">Persiste la fecha más reciente y recalcula badge reactivo (&le; 90d verde).</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">ESC-05</td>
+                  <td class="px-4 py-3 font-medium text-slate-900">Reubicación</td>
+                  <td class="px-4 py-3">Columna Codigo Anterior presenta código ya vinculado a otro sitio</td>
+                  <td class="px-4 py-3 text-red-600 font-semibold">ERROR con MSG-SIT-ERR-025</td>
+                  <td class="px-4 py-3">Fila omitida protegiendo la topología del inventario.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-3 font-mono font-bold text-brand-600">ESC-06</td>
+                  <td class="px-4 py-3 font-medium text-slate-900">Master Plan</td>
+                  <td class="px-4 py-3">Usa Código de Seguimiento BYS inexistente en inventario</td>
+                  <td class="px-4 py-3 text-red-600 font-semibold">ERROR con MSG-SIT-ERR-031</td>
+                  <td class="px-4 py-3">Fila omitida sin alterar el sistema.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 7. Criterios BDD Gherkin -->
+        <section id="sec-7" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Sección 7</span>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Criterios de Aceptación (Gherkin BDD para QA)</h2>
+            </div>
+            <span class="text-xs font-mono bg-purple-50 text-purple-700 px-3 py-1 rounded-full font-semibold">6 Escenarios BDD</span>
+          </div>
+
+          <div class="bg-slate-900 text-slate-100 p-5 rounded-xl text-xs overflow-x-auto shadow-inner">
+            <pre class="leading-relaxed"><code><span class="text-amber-400 font-bold">Feature:</span> Actualización Masiva de Atributos de Estado, Operatividad y Ciclo de Vida de Sitios
+
+  <span class="gherkin-kw">Background:</span>
+    <span class="text-emerald-400">Given</span> un usuario autenticado con roles y permisos específicos para ciclo de vida de sitios
+    <span class="text-emerald-400">And</span> se ubica en el módulo "/uniquecodes/import-masive" en el Paso 1
+
+  <span class="text-purple-400 font-bold">@HU-SIT-006 @smoke @happy_path</span>
+  <span class="gherkin-kw">Scenario:</span> Actualización masiva exitosa de Estado y Operatividad global
+    <span class="text-emerald-400">Given</span> el usuario posee el rol "Operaciones" y selecciona "¿Qué vas a actualizar?" = "Estado y operatividad global"
+    <span class="text-blue-400">When</span> carga el archivo "estados_lote_operaciones.xlsx" con 30 registros
+    <span class="text-blue-400">And</span> pulsa el botón "CONTINUAR"
+    <span class="text-purple-400">Then</span> el sistema avanza al Paso 2 con el toast "Archivo procesado." (MSG-SIT-INF-005)
+    <span class="text-blue-400">When</span> pulsa "VERIFICAR Y VALIDAR"
+    <span class="text-purple-400">Then</span> el sistema valida la coherencia entre Estado y Operatividad (RN-SIT-037)
+    <span class="text-purple-400">And</span> muestra 28 registros en estado "OK" y 2 en estado "ERROR"
+    <span class="text-blue-400">When</span> avanza al Paso 3 y confirma la importación en el modal MSG-SIT-CNF-002
+    <span class="text-purple-400">Then</span> se actualizan en base de datos los 28 sitios válidos y se omiten los 2 erróneos
+    <span class="text-purple-400">And</span> cada sitio válido registra su asiento de auditoría con origen "IMPORTACIÓN MASIVA" (RN-SIT-036)
+    <span class="text-purple-400">And</span> se despliega la notificación Toast MSG-SIT-SUC-003
+
+  <span class="text-purple-400 font-bold">@HU-SIT-006 @validation @negative</span>
+  <span class="gherkin-kw">Scenario:</span> Rechazo de reversión de baja para código no principal en códigos similares
+    <span class="text-emerald-400">Given</span> el usuario posee el permiso "Edit fecha baja sitio" y selecciona "Fecha de baja de sitio"
+    <span class="text-blue-400">When</span> carga un archivo con el código "LI00045" con fecha "NULL" para revertir la baja
+    <span class="text-blue-400">And</span> el sitio "LI00045" posee códigos similares pero no es el código principal (parent=false)
+    <span class="text-blue-400">And</span> pulsa "VERIFICAR Y VALIDAR" en el Paso 2
+    <span class="text-purple-400">Then</span> la fila se marca con estado "ERROR"
+    <span class="text-purple-400">And</span> la observación detalla "El codigo unico tiene codigos unicos similares pero este codigo no es el codigo unico principal" (MSG-SIT-ERR-023)
+
+  <span class="text-purple-400 font-bold">@HU-SIT-006 @cascade @lifecycle</span>
+  <span class="gherkin-kw">Scenario:</span> Cascada automática de apagado por asignación de fecha de baja
+    <span class="text-emerald-400">Given</span> el usuario selecciona "Fecha de baja de sitio" y carga fecha válida "15/10/2026" para el sitio "LI01044"
+    <span class="text-blue-400">When</span> se ejecuta la importación en el Paso 3
+    <span class="text-purple-400">Then</span> el sitio "LI01044" actualiza su fecha de baja a "15/10/2026"
+    <span class="text-purple-400">And</span> su Estado Global se conmuta automáticamente a "Inactivo" (0)
+    <span class="text-purple-400">And</span> su Operatividad Global se conmuta automáticamente a "Inoperativo" (0) (RN-SIT-039)
+
+  <span class="text-purple-400 font-bold">@HU-SIT-006 @deduplication @traffic</span>
+  <span class="gherkin-kw">Scenario:</span> Desduplicación inteligente por fecha máxima en última fecha de tráfico
+    <span class="text-emerald-400">Given</span> el usuario con permiso "Edit fecha trafico" selecciona "Última fecha de tráfico"
+    <span class="text-blue-400">When</span> el archivo incluye el código "LI07395" en 3 filas con fechas "10/08/2026", "02/09/2026" y "25/07/2026"
+    <span class="text-purple-400">Then</span> en el Paso 2 el sistema desduplica el código seleccionando "02/09/2026" (RN-SIT-040)
+    <span class="text-purple-400">And</span> muestra una única fila en estado "OK" para "LI07395" con dicha fecha máxima
+
+  <span class="text-purple-400 font-bold">@HU-SIT-006 @anticollision @reubicacion</span>
+  <span class="gherkin-kw">Scenario:</span> Restricción anti-colisión en código anterior repetido en la columna
+    <span class="text-emerald-400">Given</span> el usuario con rol "Reubicador" selecciona "Código anterior y reubicado"
+    <span class="text-blue-400">When</span> el archivo contiene el mismo "Codigo Anterior" en dos filas para códigos únicos distintos
+    <span class="text-purple-400">Then</span> ambas filas son marcadas con estado "ERROR" en el Paso 2
+    <span class="text-purple-400">And</span> la observación indica "Codigo unico anterior repetido en la columna" (MSG-SIT-ERR-026)
+
+  <span class="text-purple-400 font-bold">@HU-SIT-006 @security @rbac</span>
+  <span class="gherkin-kw">Scenario:</span> Denegación silenciosa de casuística en interfaz por falta de rol
+    <span class="text-emerald-400">Given</span> un usuario que no cuenta con el rol "Reubicador"
+    <span class="text-blue-400">When</span> accede al selector "¿Qué vas a actualizar?" en el Paso 1
+    <span class="text-purple-400">Then</span> la opción "Código anterior y reubicado" no aparece visible en la lista desplegable (RN-SIT-005)</code></pre>
+          </div>
+        </section>
+
+        <!-- 8. Evidencias Visuales As-Is -->
+        <section id="sec-8" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Sección 8</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Evidencias Visuales y Referencias As-Is</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Asset 1 -->
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Referencia Visual 01</span>
+              <h4 class="font-bold text-sm text-slate-900">Paso 1: Selector y Uploader de Archivo</h4>
+              <div class="rounded-lg overflow-hidden border border-slate-300 shadow-sm bg-white">
+                <img src="assets/pantalla_inicial_actualizacion_masiva_datos_codigo_unico.png" alt="Paso 1 Selector y Uploader" class="w-full object-cover">
+              </div>
+              <p class="text-xs text-slate-500">Muestra el selector desplegable con las 6 opciones de ciclo de vida y los botones de descarga de plantilla y catálogos.</p>
+            </div>
+
+            <!-- Asset 2 -->
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Referencia Visual 02</span>
+              <h4 class="font-bold text-sm text-slate-900">Paso 2: Mapeo y Grilla con Errores</h4>
+              <div class="rounded-lg overflow-hidden border border-slate-300 shadow-sm bg-white">
+                <img src="assets/segunda_pantalla_paso_dos_actualizacion_masiva_datos_codigo_unico.png" alt="Paso 2 Mapeo y Validación" class="w-full object-cover">
+              </div>
+              <p class="text-xs text-slate-500">Selectores de columnas con deselección rápida ('x'), botón "VERIFICAR Y VALIDAR", badge de errores y grilla con observaciones.</p>
+            </div>
+
+            <!-- Asset 3 -->
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Referencia Visual 03</span>
+              <h4 class="font-bold text-sm text-slate-900">Paso 3: Persistencia Parcial Segura</h4>
+              <div class="rounded-lg overflow-hidden border border-slate-300 shadow-sm bg-white">
+                <img src="assets/tercera_ultima_pantalla_paso_3_actualizacion_masiva_datos_codigo_unico.png" alt="Paso 3 Ejecución y Resultado Final" class="w-full object-cover">
+              </div>
+              <p class="text-xs text-slate-500">Resultado tras confirmación modal: filas conformes con badge verde "ACTUALIZADO CORRECTAMENTE" y omisión de filas en ERROR.</p>
+            </div>
+
+            <!-- Asset 4 -->
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Referencia Visual 04</span>
+              <h4 class="font-bold text-sm text-slate-900">Asignación Múltiple de Roles (RBAC)</h4>
+              <div class="rounded-lg overflow-hidden border border-slate-300 shadow-sm bg-white">
+                <img src="assets/asignacion_multiple_roles_usuario.png" alt="Asignación Múltiple de Roles RBAC" class="w-full object-cover">
+              </div>
+              <p class="text-xs text-slate-500">Gestión de identidades con asignación de múltiples roles combinables por usuario (Operaciones, Reubicador, Despliegue, etc.).</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. Dependencias Funcionales -->
+        <section id="sec-9" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Sección 9</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Dependencias Funcionales</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+            <div class="p-5 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+              <span class="font-bold text-slate-900 flex items-center space-x-1.5">
+                <span>⏮️</span>
+                <span>Dependencias Previas (Upstream)</span>
+              </span>
+              <ul class="text-xs text-slate-600 space-y-1 list-disc list-inside">
+                <li><strong>HU-SIT-001:</strong> Listado general donde se gestionan los Códigos Únicos.</li>
+                <li><strong>HU-SIT-002:</strong> Ficha técnica donde se reflejan los estados actualizados.</li>
+                <li><strong>HU-SIT-005:</strong> Motor base de importación masiva en 3 pasos.</li>
+                <li><strong>Dominio usuarios:</strong> Catálogo RBAC para asignación de roles combinables.</li>
+              </ul>
+            </div>
+
+            <div class="p-5 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+              <span class="font-bold text-slate-900 flex items-center space-x-1.5">
+                <span>⏭️</span>
+                <span>Impacto Subsecuente (Downstream)</span>
+              </span>
+              <ul class="text-xs text-slate-600 space-y-1 list-disc list-inside">
+                <li><strong>Despliegue y B&S:</strong> Suspensión o activación de órdenes de obra por baja.</li>
+                <li><strong>Bitácora de Log Details (HU-SIT-004):</strong> Los cambios se auditan con canal "IMPORTACIÓN MASIVA".</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10. Quality Gates (DoR / DoD) -->
+        <section id="sec-10" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Sección 10</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Quality Gates y Criterios de Listo (DoR / DoD)</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+            <div class="p-5 rounded-xl border border-emerald-200 bg-emerald-50/50 space-y-3">
+              <span class="font-bold text-emerald-800 text-xs uppercase tracking-wider">Definition of Ready (DoR) - Cumplido</span>
+              <ul class="space-y-2 text-xs">
+                <li class="flex items-center text-slate-700">✓ Reglas RN-SIT-037 a RN-SIT-042 formalizadas en glosario SSOT</li>
+                <li class="flex items-center text-slate-700">✓ Matriz de las 6 casuísticas con roles RBAC acordada con PO</li>
+                <li class="flex items-center text-slate-700">✓ Catálogo de mensajes MSG-SIT-ERR-019 a 031 validado</li>
+                <li class="flex items-center text-slate-700">✓ 4 evidencias visuales As-Is inspeccionadas y enlazadas</li>
+                <li class="flex items-center text-slate-700">✓ 6 Escenarios BDD Gherkin validados con QA</li>
+              </ul>
+            </div>
+
+            <div class="p-5 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
+              <span class="font-bold text-slate-700 text-xs uppercase tracking-wider">Definition of Done (DoD) - Criterios de Aceptación</span>
+              <ul class="space-y-2 text-xs">
+                <li class="flex items-center text-slate-500">○ Selector con denegación silenciosa RBAC operando en Angular 17</li>
+                <li class="flex items-center text-slate-500">○ Validaciones Estado vs Operatividad vs Baja verificadas</li>
+                <li class="flex items-center text-slate-500">○ Cascada de apagado automático por fecha de baja en BD probada</li>
+                <li class="flex items-center text-slate-500">○ Desduplicación temporal de tráfico (max(fecha)) operativa</li>
+                <li class="flex items-center text-slate-500">○ Reglas anti-colisión de reubicaciones verificadas</li>
+                <li class="flex items-center text-slate-500">○ Bitácora con origen "IMPORTACIÓN MASIVA" persistida</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Interactive Pan & Zoom Script for Mermaid -->
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+
+    let scale = 1;
+    let translateX = 0;
+    let translateY = 0;
+    let isDragging = false;
+    let startX, startY;
+
+    const viewport = document.getElementById('viewport-funcional');
+    const content = document.getElementById('diagram-content');
+
+    function updateTransform() {
+      content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+    }
+
+    function zoomIn() {
+      scale = Math.min(scale * 1.2, 3);
+      updateTransform();
+    }
+
+    function zoomOut() {
+      scale = Math.max(scale / 1.2, 0.4);
+      updateTransform();
+    }
+
+    function resetZoom() {
+      scale = 1;
+      translateX = 0;
+      translateY = 0;
+      updateTransform();
+    }
+
+    viewport.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.zoom-toolbar')) return;
+      isDragging = true;
+      startX = e.clientX - translateX;
+      startY = e.clientY - translateY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      translateX = e.clientX - startX;
+      translateY = e.clientY - startY;
+      updateTransform();
+    });
+
+    window.addEventListener('mouseup', () => { isDragging = false; });
+
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const zoomFactor = 1.1;
+      if (e.deltaY < 0) {
+        scale = Math.min(scale * zoomFactor, 3);
+      } else {
+        scale = Math.max(scale / zoomFactor, 0.4);
+      }
+      updateTransform();
+    }, { passive: false });
+  </script>
+</body>
+</html>

@@ -24,7 +24,7 @@ applicable_business_rules:
   - RN-SIT-040
   - RN-SIT-041
   - RN-SIT-042
-status: Draft
+status: Validado_Funcional
 priority: High
 ---
 
@@ -55,14 +55,14 @@ priority: High
   *(✅ Identificado en el controlador backend y en las pantallas operativas).*
 - **Módulo Funcional:** Códigos Únicos > Submódulo "IMPORTADOR MASIVO" - Capa de Lógica de Negocio y Reglas Semánticas sobre el Motor Base `HU-SIT-005`.  
   *(✅ Módulo verificado en la estructura de navegación y arquitectura de componentes).*
-- **Rol de Usuario (Como):** Gestor de Operaciones / Gestor de Despliegue Móvil / Reubicador / Administrador de Soporte.  
-  *(✅ Roles operativos autorizados según matriz RBAC granular).*
+- **Rol de Usuario (Como):** Usuario autenticado con rol `Operaciones`, `Reubicador`, `Desmontador`, `Regulatorio`, `Implementador` o `Administrador` que cuente con las capacidades específicas del ciclo de vida (`Edit estado sitio`, `Edit operatividad sitio`, `Edit fecha baja sitio`, `Edit fecha trafico`, `Edit Codigo anterior`).  
+  *(✅ Roles y capacidades oficiales catalogados en [`02_contexto/flujos/sites_inventory/permisos_perfiles/permisos_perfiles.md`](../../02_contexto/flujos/sites_inventory/permisos_perfiles/permisos_perfiles.md)).*
 - **Matriz de Roles y Permisos Requeridos (RBAC):**  
   * Para Estado y Operatividad: Rol `Operaciones`. *(✅ Confirmado).*  
-  * Para Fecha de Baja: Requiere permiso explícito `Edit fecha baja sitio`. *(✅ Confirmado).*  
-  * Para Última Fecha de Tráfico: Permiso explícito `Edit fecha trafico`. *(✅ Confirmado).*  
+  * Para Fecha de Baja: Rol `Desmontador` o permiso explícito `Edit fecha baja sitio`. *(✅ Confirmado).*  
+  * Para Última Fecha de Tráfico: Rol `Regulatorio` o permiso explícito `Edit fecha trafico`. *(✅ Confirmado).*  
   * Para Código Anterior y Reubicado: Rol `Reubicador`. *(✅ Confirmado).*  
-  * Para Fecha Master Plan: Rol `Despliegue`. *(✅ Confirmado).*  
+  * Para Fecha Master Plan: Rol `Implementador` (o `Implementador / Despliegue`). *(✅ Confirmado).*  
   * Para Nombre de Estación: Permiso explícito `Edit Nombre estacion`. *(✅ Confirmado).*  
   *(✅ [Dato Confirmado]: Se permite la asignación y combinación múltiple de roles para un mismo usuario mediante un selector de chips/etiquetas múltiples en el módulo de seguridad. Los privilegios son acumulativos mediante la agregación de roles y scopes en el token JWT/claims de sesión, permitiendo que un usuario opere múltiples casuísticas simultáneamente si cuenta con los roles correspondientes).*
 - **Acción / Necesidad (Quiero):** Actualizar en bloque la situación operativa, fechas clave de ciclo de vida (baja, tráfico, master plan), correlación histórica de reubicaciones y nombres de estación de múltiples códigos únicos mediante la carga de archivos estructurados (Excel `.xlsx` o `.csv`), aplicando validaciones cruzadas de consistencia semántica antes de su persistencia.  

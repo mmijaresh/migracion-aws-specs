@@ -27,7 +27,7 @@ applicable_business_rules:
   - RN-SIT-060
   - RN-SIT-061
   - RN-SIT-062
-status: Draft
+status: Validado_Funcional
 priority: High
 ---
 
@@ -58,11 +58,11 @@ priority: High
   *(✅ Identificado en el controlador backend y en las pantallas operativas).*
 - **Módulo Funcional:** Códigos Únicos > Importador Masivo (Capa de Ciclo de Vida de Despliegue y Estaciones sobre el Motor Base `HU-SIT-005`).  
   *(✅ Módulo verificado en la estructura de navegación y arquitectura de componentes).*
-- **Rol de Usuario (Como):** Gestor de Despliegue Móvil / Gestor de Planning de Infraestructura.  
-  *(✅ Rol operativo formalmente facultado para la administración de hitos de obra y puesta en marcha).*
+- **Rol de Usuario (Como):** Usuario autenticado con rol `Implementador` (o `Despliegue Implementador`), `Planning`, `Operaciones` o `Administrador` facultado para la administración masiva de hitos de obra, puesta en servicio (P.E.S.), truncos y leyendas de estación.  
+  *(✅ Roles y perfiles oficiales definidos en [`02_contexto/flujos/sites_inventory/permisos_perfiles/permisos_perfiles.md`](../../02_contexto/flujos/sites_inventory/permisos_perfiles/permisos_perfiles.md)).*
 - **Perfil y Rol Autorizado en el Negocio (RBAC):**  
-  * Rol / Perfil: `Despliegue` (autorizado formalmente para gestionar hitos de obras, PES y truncos de sitios). *(✅ Confirmado).*  
-  *(✅ [Dato Confirmado]: Resuelto en historias previas: Se permite la asignación y combinación concurrente de múltiples roles/perfiles para un mismo usuario (ej: `Despliegue`, `Operaciones`, `Administrador` con control total). Los privilegios son acumulativos mediante la agregación de roles y scopes en el token JWT/claims de sesión).*
+  * Rol / Perfil: `Implementador / Despliegue` (autorizado formalmente para gestionar hitos de obras, PES y truncos de sitios). *(✅ Confirmado).*  
+  *(✅ [Dato Confirmado]: Resuelto en historias previas: Se permite la asignación y combinación concurrente de múltiples roles/perfiles para un mismo usuario (ej: `Implementador`, `Planning`, `Operaciones`, `Administrador` con control total). Los privilegios son acumulativos mediante la agregación de roles y scopes en el token JWT/claims de sesión).*
 - **Acción / Necesidad (Quiero):** Importar en bloque archivos estructurados (Excel `.xlsx` o CSV `.csv`) para actualizar masivamente el estado del requerimiento de alta de despliegue, la Fecha Puesta en Servicio (PES), la Fecha de Trunco y los datos de inspección técnica de múltiples códigos únicos en una única transacción de lote, aplicando validaciones cruzadas de coherencia de ciclo de vida antes de su persistencia.  
   *(✅ Enunciado operativo homologado).*
 - **Valor / Beneficio (Para):** Alinear la entrada en operación comercial de las estaciones celulares con el inventario oficial, formalizar el cierre o cancelación de proyectos de despliegue en campo, certificar la puesta en servicio ante las áreas de Operaciones y Mantenimiento, y evitar inconsistencias de sitios activos que mantengan proyectos truncos pendientes.  

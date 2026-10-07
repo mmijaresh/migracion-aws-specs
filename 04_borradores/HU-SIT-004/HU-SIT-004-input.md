@@ -26,7 +26,7 @@ applicable_business_rules:
   - RN-SIT-029
   - RN-SIT-030
   - RN-SIT-031
-status: Draft
+status: Validado_Funcional
 priority: High
 ---
 
@@ -52,8 +52,8 @@ priority: High
   *(✅ Identificado en el flujo operativo y en la URL de prueba de desarrollo).*
 - **Módulo Funcional:** Códigos Únicos y Detalle de Log (`/uniquecodes` y `/uniquecodes/logdetails/{codigo}`).  
   *(✅ Módulo verificado en navegación).*
-- **Rol de Usuario (Como):** Gestor de Despliegue Móvil (`DESPLIEGUE_MOVIL_GESTOR`), Administrador (`ADMINISTRADOR`), Planificador (`PLANNING`) o Desmontador (`DESMONTADOR / GESTOR DESMONTAJE`) según la asignación de permisos del sistema.  
-  *(✅ [Dato Entregado / Resuelto]: Los perfiles y capacidades de negocio están formalmente catalogados en [`02_contexto/sites_inventory/permisos_perfiles/permisos_perfiles.md`](../../02_contexto/sites_inventory/permisos_perfiles/permisos_perfiles.md)).*
+- **Rol de Usuario (Como):** Usuario autenticado con rol `Administrador`, `Operaciones`, `Contratos`, `Regulatorio`, `Reubicador`, `Desmontador` o `Planning` que cuente con la capacidad oficial `"Editar Codigo Unico"` y permisos granulares de edición por sección según la asignación de perfil del sistema.  
+  *(✅ [Dato Entregado / Resuelto]: Los perfiles y capacidades de negocio están formalmente catalogados en [`02_contexto/flujos/sites_inventory/permisos_perfiles/permisos_perfiles.md`](../../02_contexto/flujos/sites_inventory/permisos_perfiles/permisos_perfiles.md)).*
 - **Acción / Necesidad (Quiero):** Modificar la información técnica, física, de ubicación, situación operativa y componentes de un sitio existente en el inventario mediante un formulario interactivo con permisos granulares por sección/campo.  
   *(✅ Definido a partir del flujo de operación verificado).*
 - **Valor / Beneficio (Para):** Mantener sincronizada la ficha técnica del sitio ante adendas contractuales, replanteos técnicos o ceses de operación (bajas), garantizando la integridad de los datos mediante permisos granulares y un registro inmutable de auditoría para prevenir alteraciones no autorizadas y sustentar auditorías operativas y regulatorias.  
