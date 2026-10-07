@@ -39,7 +39,7 @@ priority: High
   *(✅ Asignado correlativo consecutivo libre en el dominio `sites_inventory` tras las historias `HU-SIT-001` a `HU-SIT-011`).*
 - **Título de la Historia:** Exportación y Descarga de Reportes de Códigos Únicos en formatos Excel y CSV Comprimido (ZIP)  
   *(✅ Título formal alineado con la especificación de negocio y las capacidades de extracción masiva del inventario).*
-- **Sistema Origen (Legacy):** Sites Inventory / Plan de Obras (GESOSIS / HubLean — `siteinventory.plandeobras.com`).  
+- **Sistema Origen (Legacy):** Sites Inventory / Plan de Obras.  
   *(✅ Identificado en el ecosistema operativo de inventario y gestión de sitios).*
 - **Épica:** Gestión y Consulta Individual de Códigos Únicos  
   *(✅ Épica madre oficial del bounded context `gestion_codigos_unicos`).*

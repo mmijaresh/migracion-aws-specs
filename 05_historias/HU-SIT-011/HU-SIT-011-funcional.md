@@ -29,8 +29,7 @@ last_updated: 2026-10-06
 
 | Versión | Fecha | Autor | Descripción del Cambio |
 | :---: | :---: | :--- | :--- |
-| **1.0.0** | 2026-10-02 | Carlos Alvarado (Analista Funcional) | Versión inicial oficial consolidada: subflujo de reubicación en edición individual, selector condicional dinámico, filtros anti-autorreferencia y anti-colisión, cascada de inactividad sobre el sitio anterior y microtexto informativo de trazabilidad. |
-| **1.0.1** | 2026-10-06 | Integratel / QA | Homologación de roles operativos RBAC (Reubicador, Administrador) y alineación formal con permisos del catálogo. |
+| **1.0.1** | 2026-10-06 | Joshua Huamani | Homologación de roles operativos RBAC (Reubicador, Administrador) y alineación formal con permisos del catálogo. |
 
 ---
 

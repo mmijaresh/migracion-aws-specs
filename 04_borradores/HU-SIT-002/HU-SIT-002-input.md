@@ -53,7 +53,7 @@ priority: Medium
   En las operaciones de telecomunicaciones y despliegue de infraestructura, los gestores de operaciones e implementación requieren auditar frecuentemente la información técnica consolidada de un sitio registrado para verificar su condición operativa, titularidad, tipo de torre y trabajos ejecutados antes de emitir órdenes de trabajo, autorizar mantenimientos o gestionar regularizaciones prediales. La consulta centralizada evita dispersión de datos y previene errores en obra.
 
 - **Paso previo en la operación (Ruta de Acceso) (✅ Entregado):**  
-  1. El usuario autenticado accede al módulo de Códigos Únicos (`https://siteinventory.plandeobras.com/uniquecodes/#!`).
+  1. El usuario autenticado accede al módulo de Códigos Únicos.
   2. Visualiza la grilla general de sitios (con paginación y filtros operativos).
   3. Identifica el registro objetivo (en la evidencia de sesión: fila 8 correspondiente al sitio `TU00112`).
   4. Despliega el menú contextual de acciones por fila (icono kebab / tres puntos verticales `⋮`).
@@ -340,8 +340,8 @@ La vista de detalle organiza la información en cuatro pestañas horizontales de
 
 ## 7. Referencias Documentales y Trazabilidad
 
-- **URL Sistema Actual (Ficha de Detalle):** `https://siteinventory.plandeobras.com/uniquecodes/TU00112`  
-- **URL Origen (Grilla General):** `https://siteinventory.plandeobras.com/uniquecodes/#!`  
+- **PATH Sistema Actual (Ficha de Detalle):** `/uniquecodes/TU00112`  
+- **PATH Origen (Grilla General):** `/uniquecodes/#!`  
 - **Módulo Legacy:** Sites Inventory / HUBLEAN — codigos unicos  
 - **Código de Sitio Utilizado en Prueba:** `TU00112` (Fila 8 de grilla general)  
 - **Catálogo de Roles y Permisos:** [`02_contexto/sites_inventory/permisos_perfiles/permisos_perfiles.md`](../../02_contexto/sites_inventory/permisos_perfiles/permisos_perfiles.md)  

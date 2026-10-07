@@ -1,12 +1,15 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HU-SIT-010 (Funcional): Gestión y Vinculación de Códigos Únicos Similares</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Mermaid v10 -->
   <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
@@ -21,10 +24,21 @@
     }
   </script>
   <style>
-    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
-    code, pre { font-family: 'JetBrains Mono', monospace; }
-    .gherkin-kw { color: #2563eb; font-weight: 700; }
-    
+    body {
+      font-family: 'Inter', sans-serif;
+      scroll-behavior: smooth;
+    }
+
+    code,
+    pre {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .gherkin-kw {
+      color: #2563eb;
+      font-weight: 700;
+    }
+
     .diagram-viewport {
       position: relative;
       width: 100%;
@@ -37,7 +51,11 @@
       cursor: grab;
       user-select: none;
     }
-    .diagram-viewport:active { cursor: grabbing; }
+
+    .diagram-viewport:active {
+      cursor: grabbing;
+    }
+
     .diagram-content {
       position: absolute;
       top: 0;
@@ -51,6 +69,7 @@
       justify-content: center;
       padding: 2rem;
     }
+
     .zoom-toolbar {
       position: absolute;
       top: 14px;
@@ -63,8 +82,9 @@
       padding: 6px;
       border-radius: 12px;
       border: 1px solid #cbd5e1;
-      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+      box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.08);
     }
+
     .zoom-btn {
       width: 32px;
       height: 32px;
@@ -79,28 +99,51 @@
       transition: all 0.15s ease;
       cursor: pointer;
     }
-    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
-    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+
+    .zoom-btn:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+      border-color: #94a3b8;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+
+      .diagram-viewport {
+        height: auto !important;
+        overflow: visible !important;
+      }
+    }
   </style>
 </head>
+
 <body class="bg-slate-50 text-slate-800 antialiased">
 
   <!-- Top Navigation Bar -->
   <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
     <div class="max-w-7xl mx-auto flex items-center justify-between">
       <div class="flex items-center space-x-3">
-        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-700">Especificación Funcional</span>
-        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+        <span
+          class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-700">Especificación
+          Funcional</span>
+        <span
+          class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado
+          Funcional</span>
         <span class="text-xs font-mono font-medium text-slate-400">|</span>
         <span class="text-xs font-bold text-slate-600">Sites Inventory</span>
         <span class="text-xs font-mono font-medium text-slate-400">|</span>
-        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-010: Códigos Únicos Similares y Jerarquía Principal</h1>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-010: Códigos Únicos Similares y
+          Jerarquía Principal</h1>
       </div>
       <div class="flex items-center space-x-2">
-        <a href="HU-SIT-010-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-brand-300 text-xs font-medium rounded-lg text-brand-700 bg-brand-50 hover:bg-brand-100 transition shadow-sm">
+        <a href="HU-SIT-010-tecnica.html"
+          class="inline-flex items-center px-3 py-1.5 border border-brand-300 text-xs font-medium rounded-lg text-brand-700 bg-brand-50 hover:bg-brand-100 transition shadow-sm">
           ⚙️ Ver Especificación Técnica
         </a>
-        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+        <button onclick="window.print()"
+          class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
           🖨️ Imprimir / PDF
         </button>
       </div>
@@ -109,41 +152,72 @@
 
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-      
+
       <!-- Table of Contents Sidebar -->
       <aside class="hidden lg:block lg:col-span-3 no-print">
         <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
           <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice de Secciones</h3>
           <nav class="space-y-1 text-sm font-medium">
-            <a href="#sec-1" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">1. Identificación y Control</a>
-            <a href="#sec-2" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">2. Resumen Ejecutivo</a>
-            <a href="#sec-3" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">3. Actores y Permisos (RBAC)</a>
-            <a href="#sec-4" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">4. Diagrama de Flujo</a>
-            <a href="#sec-5" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">5. Proceso y Comportamiento UI</a>
-            <a href="#sec-6" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">6. Reglas de Negocio</a>
-            <a href="#sec-7" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">7. Catálogo de Mensajes</a>
-            <a href="#sec-8" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">8. Criterios de Aceptación (BDD)</a>
-            <a href="#sec-9" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">9. Evidencias Visuales</a>
-            <a href="#sec-10" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">10. Glosario Funcional</a>
+            <a href="#sec-1"
+              class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">1.
+              Identificación y Control</a>
+            <a href="#sec-2"
+              class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">2.
+              Resumen Ejecutivo</a>
+            <a href="#sec-3"
+              class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">3.
+              Actores y Permisos (RBAC)</a>
+            <a href="#sec-4"
+              class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">4.
+              Diagrama de Flujo</a>
+            <a href="#sec-5"
+              class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">5.
+              Proceso y Comportamiento UI</a>
+            <a href="#sec-6"
+              class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">6.
+              Reglas de Negocio</a>
+            <a href="#sec-7"
+              class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">7.
+              Catálogo de Mensajes</a>
+            <a href="#sec-8"
+              class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">8.
+              Criterios de Aceptación (BDD)</a>
+            <a href="#sec-9"
+              class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">9.
+              Evidencias Visuales</a>
+            <a href="#sec-10"
+              class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">10.
+              Glosario Funcional</a>
           </nav>
         </div>
       </aside>
 
       <!-- Main Content -->
       <main class="lg:col-span-9 space-y-8">
-        
+
         <!-- Header Hero Banner -->
-        <div class="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 rounded-2xl p-6 sm:p-8 text-white shadow-lg border border-blue-900/40 relative overflow-hidden">
+        <div
+          class="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 rounded-2xl p-6 sm:p-8 text-white shadow-lg border border-blue-900/40 relative overflow-hidden">
           <div class="relative z-10 space-y-3">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-blue-500/20 text-blue-300 border border-blue-400/30">HU-SIT-010</span>
-              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Validado Funcional</span>
-              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30">Prioridad Alta</span>
-              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">Sites Inventory</span>
+              <span
+                class="px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-blue-500/20 text-blue-300 border border-blue-400/30">HU-SIT-010</span>
+              <span
+                class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Validado
+                Funcional</span>
+              <span
+                class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30">Prioridad
+                Alta</span>
+              <span
+                class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">Sites
+                Inventory</span>
             </div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Gestión y Vinculación de Códigos Únicos Similares con Jerarquía Principal</h1>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Gestión y Vinculación de Códigos Únicos
+              Similares con Jerarquía Principal</h1>
             <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-3xl">
-              Gobernanza relacional y jerarquía rectora en emplazamientos homónimos: asignación de nodo principal activo, inactivación automática en cascada de secundarios, control preventivo de desvinculación (Poka-Yoke) y badges diferenciados.
+              Gobernanza relacional y jerarquía rectora en emplazamientos homónimos: asignación de nodo principal
+              activo, inactivación automática en cascada de secundarios, control preventivo de desvinculación
+              (Poka-Yoke) y badges diferenciados.
             </p>
           </div>
         </div>
@@ -151,19 +225,25 @@
         <!-- Section 1: Identificación y Control -->
         <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
           <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
-            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">1</span>
+            <span
+              class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">1</span>
             <h2 class="text-xl font-bold text-slate-900">1. Identificación y Control de Cambios</h2>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
             <div class="space-y-2">
-              <p><strong class="text-slate-500">Módulo:</strong> Códigos Únicos (Ruta <code class="text-xs bg-slate-100 px-1 py-0.5 rounded text-blue-800 font-mono">/uniquecodes</code>)</p>
-              <p><strong class="text-slate-500">Épica:</strong> HL-SIT-001 - Gestión y Consulta Individual de Códigos Únicos</p>
-              <p><strong class="text-slate-500">Bounded Context:</strong> <code class="text-xs bg-slate-100 px-1 py-0.5 rounded text-slate-800 font-mono">gestion_codigos_unicos</code></p>
+              <p><strong class="text-slate-500">Módulo:</strong> Códigos Únicos (Ruta <code
+                  class="text-xs bg-slate-100 px-1 py-0.5 rounded text-blue-800 font-mono">/uniquecodes</code>)</p>
+              <p><strong class="text-slate-500">Épica:</strong> HL-SIT-001 - Gestión y Consulta Individual de Códigos
+                Únicos</p>
+              <p><strong class="text-slate-500">Bounded Context:</strong> <code
+                  class="text-xs bg-slate-100 px-1 py-0.5 rounded text-slate-800 font-mono">gestion_codigos_unicos</code>
+              </p>
             </div>
             <div class="space-y-2">
-              <p><strong class="text-slate-500">Prerrequisitos:</strong> HU-SIT-001 (Bandeja), HU-SIT-002 (Detalle), HU-SIT-004 (Edición)</p>
+              <p><strong class="text-slate-500">Prerrequisitos:</strong> HU-SIT-001 (Bandeja), HU-SIT-002 (Detalle),
+                HU-SIT-004 (Edición)</p>
               <p><strong class="text-slate-500">Versión:</strong> 1.0.0 Oficial (2026-10-02)</p>
-              <p><strong class="text-slate-500">Responsable Funcional:</strong> Carlos Alvarado</p>
+              <p><strong class="text-slate-500">Responsable Funcional:</strong> Joshua Huamani</p>
             </div>
           </div>
         </section>
@@ -171,27 +251,35 @@
         <!-- Section 2: Resumen Ejecutivo -->
         <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
           <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
-            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">2</span>
+            <span
+              class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">2</span>
             <h2 class="text-xl font-bold text-slate-900">2. Resumen Ejecutivo y Objetivos de Negocio</h2>
           </div>
           <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
-            Determinados emplazamientos físicos concentran múltiples códigos únicos originados por evolución tecnológica (2G/3G a 4G/5G) o regularizaciones de fuentes del área de Integratel hacia Sites Inventory. La funcionalidad permite asociar estos códigos en un <strong>cluster homogéneo</strong> y designar formalmente al <strong>Código Principal</strong> que concentra el tráfico y la operatividad, pasando automáticamente a los secundarios a condición inactiva e inoperativa.
+            Determinados emplazamientos físicos concentran múltiples códigos únicos originados por evolución tecnológica
+            (2G/3G a 4G/5G) o regularizaciones de fuentes del área de Integratel hacia Sites Inventory. La funcionalidad
+            permite asociar estos códigos en un <strong>cluster homogéneo</strong> y designar formalmente al
+            <strong>Código Principal</strong> que concentra el tráfico y la operatividad, pasando automáticamente a los
+            secundarios a condición inactiva e inoperativa.
           </p>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
             <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
               <span class="block text-xs font-bold text-slate-500 uppercase">Nodo Rector Único</span>
               <span class="text-sm font-semibold text-slate-800">Unicidad Principal (RN-SIT-065)</span>
-              <p class="text-xs text-slate-500 mt-1">Solo un código rector activo a la vez concentrando el tráfico comercial.</p>
+              <p class="text-xs text-slate-500 mt-1">Solo un código rector activo a la vez concentrando el tráfico
+                comercial.</p>
             </div>
             <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
               <span class="block text-xs font-bold text-slate-500 uppercase">Cascada Automática</span>
               <span class="text-sm font-semibold text-slate-800">Inactivación Secundarios (RN-SIT-066)</span>
-              <p class="text-xs text-slate-500 mt-1">Paso automático de homónimos a Inactivo e Inoperativo con confirmación previa.</p>
+              <p class="text-xs text-slate-500 mt-1">Paso automático de homónimos a Inactivo e Inoperativo con
+                confirmación previa.</p>
             </div>
             <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
               <span class="block text-xs font-bold text-slate-500 uppercase">Poka-Yoke Preventivo</span>
               <span class="text-sm font-semibold text-slate-800">Alerta de Desvinculación (RN-SIT-083)</span>
-              <p class="text-xs text-slate-500 mt-1">Modal interactivo de confirmación MSG-SIT-CNF-005 ante apagado de switch.</p>
+              <p class="text-xs text-slate-500 mt-1">Modal interactivo de confirmación MSG-SIT-CNF-005 ante apagado de
+                switch.</p>
             </div>
           </div>
         </section>
@@ -199,7 +287,8 @@
         <!-- Section 3: Actores y Permisos (RBAC) -->
         <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
           <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
-            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">3</span>
+            <span
+              class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">3</span>
             <h2 class="text-xl font-bold text-slate-900">3. Actores y Permisos (RBAC)</h2>
           </div>
           <div class="overflow-x-auto">
@@ -214,16 +303,23 @@
               </thead>
               <tbody class="divide-y divide-slate-100 text-slate-600">
                 <tr class="hover:bg-slate-50/50">
-                  <td class="p-3 font-medium text-slate-900">Operaciones / Implementador / Reubicador / Administrador</td>
+                  <td class="p-3 font-medium text-slate-900">Operaciones / Implementador / Reubicador / Administrador
+                  </td>
                   <td class="p-3 font-mono text-xs">sites:uniquecodes:edit-similar</td>
-                  <td class="p-3"><span class="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 text-emerald-800">Control Total</span></td>
-                  <td class="p-3 text-xs">Opera switches de similares, principal, multiselect y confirma desvinculaciones.</td>
+                  <td class="p-3"><span
+                      class="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 text-emerald-800">Control
+                      Total</span></td>
+                  <td class="p-3 text-xs">Opera switches de similares, principal, multiselect y confirma
+                    desvinculaciones.</td>
                 </tr>
                 <tr class="hover:bg-slate-50/50">
                   <td class="p-3 font-medium text-slate-900">Gestor Operativo / Consulta</td>
                   <td class="p-3 font-mono text-xs">sites:uniquecodes:read</td>
-                  <td class="p-3"><span class="px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-700">Solo Lectura</span></td>
-                  <td class="p-3 text-xs">Visualiza badges en grilla y detalle. Bloque informativo estático en edición.</td>
+                  <td class="p-3"><span
+                      class="px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-700">Solo Lectura</span>
+                  </td>
+                  <td class="p-3 text-xs">Visualiza badges en grilla y detalle. Bloque informativo estático en edición.
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -234,10 +330,12 @@
         <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
           <div class="flex items-center justify-between border-b border-slate-100 pb-3">
             <div class="flex items-center space-x-3">
-              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">4</span>
+              <span
+                class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">4</span>
               <h2 class="text-xl font-bold text-slate-900">4. Diagrama de Flujo Funcional (Pan & Zoom)</h2>
             </div>
-            <span class="text-xs text-brand-600 bg-brand-50 px-2 py-0.5 rounded border border-brand-200 no-print">💡 Arrastra para mover o usa la rueda del mouse para zoom</span>
+            <span class="text-xs text-brand-600 bg-brand-50 px-2 py-0.5 rounded border border-brand-200 no-print">💡
+              Arrastra para mover o usa la rueda del mouse para zoom</span>
           </div>
 
           <div class="diagram-viewport" id="viewport-flow">
@@ -305,28 +403,40 @@ flowchart TD
         <!-- Section 5: Proceso y Comportamiento UI -->
         <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
           <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
-            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">5</span>
+            <span
+              class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">5</span>
             <h2 class="text-xl font-bold text-slate-900">5. Proceso y Comportamiento de Interfaz</h2>
           </div>
           <div class="space-y-4 text-sm text-slate-600">
             <div class="border border-slate-200 rounded-xl p-4 bg-slate-50">
               <h4 class="font-bold text-slate-900 mb-2">Visualización de Badges en Grilla Principal (RN-SIT-069)</h4>
               <p class="leading-relaxed">
-                En la grilla <code class="text-xs bg-white px-1.5 py-0.5 rounded border border-slate-200 text-slate-700 font-mono">/uniquecodes</code>, la columna <strong>"Código Únicos"</strong> exhibe a todos los miembros del grupo:
+                En la grilla <code
+                  class="text-xs bg-white px-1.5 py-0.5 rounded border border-slate-200 text-slate-700 font-mono">/uniquecodes</code>,
+                la columna <strong>"Código Únicos"</strong> exhibe a todos los miembros del grupo:
               </p>
               <div class="flex items-center gap-3 mt-3">
-                <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-blue-600 text-white shadow-sm">LI07400 (Principal)</span>
-                <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-400 text-slate-700 bg-transparent">LI07399 (Secundario)</span>
+                <span
+                  class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-blue-600 text-white shadow-sm">LI07400
+                  (Principal)</span>
+                <span
+                  class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-400 text-slate-700 bg-transparent">LI07399
+                  (Secundario)</span>
               </div>
             </div>
 
             <div class="border border-slate-200 rounded-xl p-4 bg-slate-50">
-              <h4 class="font-bold text-slate-900 mb-2">Poka-Yoke: Desvinculación Preventiva de Cluster (RN-SIT-083)</h4>
+              <h4 class="font-bold text-slate-900 mb-2">Poka-Yoke: Desvinculación Preventiva de Cluster (RN-SIT-083)
+              </h4>
               <p class="leading-relaxed">
-                Si un gestor apaga el switch <strong>"Codigo único similar"</strong> en un código que ya integra una agrupación, la interfaz intercepta inmediatamente la acción antes de alterar la memoria y despliega el diálogo modal:
+                Si un gestor apaga el switch <strong>"Codigo único similar"</strong> en un código que ya integra una
+                agrupación, la interfaz intercepta inmediatamente la acción antes de alterar la memoria y despliega el
+                diálogo modal:
               </p>
               <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 mt-2 text-xs text-amber-900 font-medium">
-                ⚠️ <strong>MSG-SIT-CNF-005:</strong> "¿Está seguro de desactivar la agrupación de códigos similares? El código único {codigo_unico} será desvinculado del grupo y dejará de compartir jerarquía con los demás sitios asociados."
+                ⚠️ <strong>MSG-SIT-CNF-005:</strong> "¿Está seguro de desactivar la agrupación de códigos similares? El
+                código único {codigo_unico} será desvinculado del grupo y dejará de compartir jerarquía con los demás
+                sitios asociados."
               </div>
             </div>
           </div>
@@ -335,48 +445,62 @@ flowchart TD
         <!-- Section 6: Reglas de Negocio -->
         <section id="sec-6" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
           <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
-            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">6</span>
+            <span
+              class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">6</span>
             <h2 class="text-xl font-bold text-slate-900">6. Reglas de Negocio Vinculadas</h2>
           </div>
           <div class="space-y-3">
             <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-sm">
               <div class="flex items-center justify-between">
                 <span class="font-mono text-xs font-bold text-blue-700">RN-SIT-063</span>
-                <span class="text-xs px-2 py-0.5 rounded bg-red-100 text-red-800 font-semibold">Anti-Autorreferencia</span>
+                <span
+                  class="text-xs px-2 py-0.5 rounded bg-red-100 text-red-800 font-semibold">Anti-Autorreferencia</span>
               </div>
-              <p class="text-xs text-slate-600 mt-1">El selector no permite seleccionar el mismo código en edición. Bloquea con <code class="font-mono text-slate-800">MSG-SIT-ERR-062</code>.</p>
+              <p class="text-xs text-slate-600 mt-1">El selector no permite seleccionar el mismo código en edición.
+                Bloquea con <code class="font-mono text-slate-800">MSG-SIT-ERR-062</code>.</p>
             </div>
 
             <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-sm">
               <div class="flex items-center justify-between">
                 <span class="font-mono text-xs font-bold text-blue-700">RN-SIT-064</span>
-                <span class="text-xs px-2 py-0.5 rounded bg-red-100 text-red-800 font-semibold">Exclusión de Clusters</span>
+                <span class="text-xs px-2 py-0.5 rounded bg-red-100 text-red-800 font-semibold">Exclusión de
+                  Clusters</span>
               </div>
-              <p class="text-xs text-slate-600 mt-1">Un código único solo puede pertenecer a un único grupo. Filtra códigos agrupados previamente. Bloquea con <code class="font-mono text-slate-800">MSG-SIT-ERR-061</code>.</p>
+              <p class="text-xs text-slate-600 mt-1">Un código único solo puede pertenecer a un único grupo. Filtra
+                códigos agrupados previamente. Bloquea con <code
+                  class="font-mono text-slate-800">MSG-SIT-ERR-061</code>.</p>
             </div>
 
             <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-sm">
               <div class="flex items-center justify-between">
                 <span class="font-mono text-xs font-bold text-blue-700">RN-SIT-065</span>
-                <span class="text-xs px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Unicidad Principal</span>
+                <span class="text-xs px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Unicidad
+                  Principal</span>
               </div>
-              <p class="text-xs text-slate-600 mt-1">Un cluster solo tiene un único código principal activo a la vez (<code class="font-mono text-xs">parent = true</code>).</p>
+              <p class="text-xs text-slate-600 mt-1">Un cluster solo tiene un único código principal activo a la vez
+                (<code class="font-mono text-xs">parent = true</code>).</p>
             </div>
 
             <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-sm">
               <div class="flex items-center justify-between">
                 <span class="font-mono text-xs font-bold text-blue-700">RN-SIT-066</span>
-                <span class="text-xs px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">Cascada Inactividad</span>
+                <span class="text-xs px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">Cascada
+                  Inactividad</span>
               </div>
-              <p class="text-xs text-slate-600 mt-1">Al guardar un Principal, los secundarios pasan de forma automática a Inactivo e Inoperativo, exigiendo confirmación modal <code class="font-mono text-slate-800">MSG-SIT-CNF-003</code>.</p>
+              <p class="text-xs text-slate-600 mt-1">Al guardar un Principal, los secundarios pasan de forma automática
+                a Inactivo e Inoperativo, exigiendo confirmación modal <code
+                  class="font-mono text-slate-800">MSG-SIT-CNF-003</code>.</p>
             </div>
 
             <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-sm">
               <div class="flex items-center justify-between">
                 <span class="font-mono text-xs font-bold text-blue-700">RN-SIT-083</span>
-                <span class="text-xs px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-semibold">Poka-Yoke Desvinculación</span>
+                <span class="text-xs px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-semibold">Poka-Yoke
+                  Desvinculación</span>
               </div>
-              <p class="text-xs text-slate-600 mt-1">Modal obligatorio <code class="font-mono text-slate-800">MSG-SIT-CNF-005</code> al apagar el switch de similares en un sitio agrupado.</p>
+              <p class="text-xs text-slate-600 mt-1">Modal obligatorio <code
+                  class="font-mono text-slate-800">MSG-SIT-CNF-005</code> al apagar el switch de similares en un sitio
+                agrupado.</p>
             </div>
           </div>
         </section>
@@ -384,19 +508,26 @@ flowchart TD
         <!-- Section 7: Catálogo de Mensajes -->
         <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
           <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
-            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">7</span>
+            <span
+              class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">7</span>
             <h2 class="text-xl font-bold text-slate-900">7. Catálogo de Mensajes e Interacciones</h2>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-2">
               <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Mensajes de Éxito</span>
-              <p class="text-xs text-slate-700 font-mono"><strong>MSG-SIT-SUC-001:</strong> "El código unico se ha actualizado correctamente."</p>
-              <p class="text-xs text-slate-700 font-mono"><strong>MSG-SIT-SUC-004:</strong> "La configuración del código único {codigo_unico} y su vinculación de similares se guardó exitosamente."</p>
+              <p class="text-xs text-slate-700 font-mono"><strong>MSG-SIT-SUC-001:</strong> "El código unico se ha
+                actualizado correctamente."</p>
+              <p class="text-xs text-slate-700 font-mono"><strong>MSG-SIT-SUC-004:</strong> "La configuración del código
+                único {codigo_unico} y su vinculación de similares se guardó exitosamente."</p>
             </div>
             <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-2">
               <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Modales de Confirmación</span>
-              <p class="text-xs text-slate-700 font-mono"><strong>MSG-SIT-CNF-003:</strong> "¿Está seguro de guardar la configuración de códigos similares? Al definir este código como Principal, los demás códigos del grupo pasarán automáticamente a estado Inactivo e Inoperativo."</p>
-              <p class="text-xs text-slate-700 font-mono"><strong>MSG-SIT-CNF-005:</strong> "¿Está seguro de desactivar la agrupación de códigos similares? El código único {codigo_unico} será desvinculado del grupo y dejará de compartir jerarquía con los demás sitios asociados."</p>
+              <p class="text-xs text-slate-700 font-mono"><strong>MSG-SIT-CNF-003:</strong> "¿Está seguro de guardar la
+                configuración de códigos similares? Al definir este código como Principal, los demás códigos del grupo
+                pasarán automáticamente a estado Inactivo e Inoperativo."</p>
+              <p class="text-xs text-slate-700 font-mono"><strong>MSG-SIT-CNF-005:</strong> "¿Está seguro de desactivar
+                la agrupación de códigos similares? El código único {codigo_unico} será desvinculado del grupo y dejará
+                de compartir jerarquía con los demás sitios asociados."</p>
             </div>
           </div>
         </section>
@@ -404,38 +535,53 @@ flowchart TD
         <!-- Section 8: Criterios de Aceptación (BDD Gherkin) -->
         <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
           <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
-            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">8</span>
+            <span
+              class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">8</span>
             <h2 class="text-xl font-bold text-slate-900">8. Criterios de Aceptación (Escenarios BDD Gherkin)</h2>
           </div>
-          
-          <div class="bg-slate-900 rounded-xl p-5 text-slate-100 text-xs font-mono leading-relaxed overflow-x-auto space-y-4">
+
+          <div
+            class="bg-slate-900 rounded-xl p-5 text-slate-100 text-xs font-mono leading-relaxed overflow-x-auto space-y-4">
             <div>
               <span class="text-slate-400">@HU-SIT-010 @smoke @happy_path</span><br>
-              <span class="text-amber-300 font-bold">Scenario:</span> Vinculación exitosa de códigos similares estableciendo código actual como Principal<br>
-              &nbsp;&nbsp;<span class="gherkin-kw">Given</span> el usuario "calvarado" con rol "Gestor de Despliegue Móvil" y permiso "Editar codigos unicos similares" ha iniciado sesión<br>
-              &nbsp;&nbsp;<span class="gherkin-kw">And</span> accede a la grilla "/uniquecodes" y abre el modal de edición de "LI07400"<br>
+              <span class="text-amber-300 font-bold">Scenario:</span> Vinculación exitosa de códigos similares
+              estableciendo código actual como Principal<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Given</span> el usuario "calvarado" con rol "Gestor de Despliegue
+              Móvil" y permiso "Editar codigos unicos similares" ha iniciado sesión<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> accede a la grilla "/uniquecodes" y abre el modal de
+              edición de "LI07400"<br>
               &nbsp;&nbsp;<span class="gherkin-kw">When</span> activa el switch "Codigo único similar" a "ON"<br>
               &nbsp;&nbsp;<span class="gherkin-kw">And</span> activa el switch "Principal" a "ON"<br>
               &nbsp;&nbsp;<span class="gherkin-kw">And</span> busca y selecciona "LI07399" en el selector múltiple<br>
               &nbsp;&nbsp;<span class="gherkin-kw">And</span> presiona el botón "GUARDAR"<br>
-              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el sistema despliega el diálogo modal de confirmación con "MSG-SIT-CNF-003"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el sistema despliega el diálogo modal de confirmación con
+              "MSG-SIT-CNF-003"<br>
               &nbsp;&nbsp;<span class="gherkin-kw">When</span> el usuario presiona "Aceptar"<br>
               &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el sistema guarda la configuración transaccionalmente<br>
-              &nbsp;&nbsp;<span class="gherkin-kw">And</span> pasa automáticamente a "LI07399" a estado "Inactivo" y operatividad "Inoperativo"<br>
-              &nbsp;&nbsp;<span class="gherkin-kw">And</span> cierra el modal y emite el Toast "El código unico se ha actualizado correctamente."<br>
-              &nbsp;&nbsp;<span class="gherkin-kw">And</span> en la grilla "LI07400" se resalta con badge azul sólido y "LI07399" con badge outline neutro
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> pasa automáticamente a "LI07399" a estado "Inactivo" y
+              operatividad "Inoperativo"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> cierra el modal y emite el Toast "El código unico se ha
+              actualizado correctamente."<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> en la grilla "LI07400" se resalta con badge azul sólido y
+              "LI07399" con badge outline neutro
             </div>
 
             <div class="pt-3 border-t border-slate-800">
               <span class="text-slate-400">@HU-SIT-010 @poka_yoke @desvinculacion</span><br>
-              <span class="text-amber-300 font-bold">Scenario:</span> Confirmación interactiva y desvinculación explícita de código asociado a un cluster<br>
-              &nbsp;&nbsp;<span class="gherkin-kw">Given</span> el código único "LI07399" forma parte de un grupo de similares junto a "LI07400"<br>
-              &nbsp;&nbsp;<span class="gherkin-kw">When</span> el usuario abre el modal de edición de "LI07399" y apaga el switch "Codigo único similar" a "OFF"<br>
-              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el sistema intercepta la acción y despliega el diálogo modal "MSG-SIT-CNF-005"<br>
+              <span class="text-amber-300 font-bold">Scenario:</span> Confirmación interactiva y desvinculación
+              explícita de código asociado a un cluster<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Given</span> el código único "LI07399" forma parte de un grupo de
+              similares junto a "LI07400"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> el usuario abre el modal de edición de "LI07399" y apaga
+              el switch "Codigo único similar" a "OFF"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el sistema intercepta la acción y despliega el diálogo
+              modal "MSG-SIT-CNF-005"<br>
               &nbsp;&nbsp;<span class="gherkin-kw">When</span> el usuario presiona "Confirmar"<br>
-              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el switch pasa a "OFF", se ocultan los selectores dependientes<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el switch pasa a "OFF", se ocultan los selectores
+              dependientes<br>
               &nbsp;&nbsp;<span class="gherkin-kw">When</span> el usuario presiona "GUARDAR"<br>
-              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el sistema desvincula atómicamente a "LI07399" del grupo y emite Toast "MSG-SIT-SUC-001"
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el sistema desvincula atómicamente a "LI07399" del grupo
+              y emite Toast "MSG-SIT-SUC-001"
             </div>
           </div>
         </section>
@@ -443,45 +589,63 @@ flowchart TD
         <!-- Section 9: Evidencias Visuales -->
         <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
           <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
-            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">9</span>
+            <span
+              class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">9</span>
             <h2 class="text-xl font-bold text-slate-900">9. Evidencias Visuales de Trazabilidad</h2>
           </div>
-          
+
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 space-y-2">
-              <span class="text-xs font-bold text-slate-700 block">Referencia 01: Badges en Grilla Principal (/uniquecodes)</span>
-              <img src="assets/listado_codigos_unicos_casos_similares_1.png" alt="Grilla con Badges Similares" class="rounded-lg border border-slate-300 w-full shadow-sm hover:opacity-95 transition">
-              <p class="text-xs text-slate-500">Muestra el agrupamiento en la columna "Código Únicos" con LI07400 en azul sólido y LI07399 en outline.</p>
+              <span class="text-xs font-bold text-slate-700 block">Referencia 01: Badges en Grilla Principal
+                (/uniquecodes)</span>
+              <img src="assets/listado_codigos_unicos_casos_similares_1.png" alt="Grilla con Badges Similares"
+                class="rounded-lg border border-slate-300 w-full shadow-sm hover:opacity-95 transition">
+              <p class="text-xs text-slate-500">Muestra el agrupamiento en la columna "Código Únicos" con LI07400 en
+                azul sólido y LI07399 en outline.</p>
             </div>
 
             <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 space-y-2">
-              <span class="text-xs font-bold text-slate-700 block">Referencia 02: Modal de Edición de Nodo Principal (LI07400)</span>
-              <img src="assets/listado_codigos_unicos_casos_similares_2.png" alt="Modal Edición Principal" class="rounded-lg border border-slate-300 w-full shadow-sm hover:opacity-95 transition">
-              <p class="text-xs text-slate-500">Switches activos "Codigo único similar" y "Principal" con multiselect poblado.</p>
+              <span class="text-xs font-bold text-slate-700 block">Referencia 02: Modal de Edición de Nodo Principal
+                (LI07400)</span>
+              <img src="assets/listado_codigos_unicos_casos_similares_2.png" alt="Modal Edición Principal"
+                class="rounded-lg border border-slate-300 w-full shadow-sm hover:opacity-95 transition">
+              <p class="text-xs text-slate-500">Switches activos "Codigo único similar" y "Principal" con multiselect
+                poblado.</p>
             </div>
 
             <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 space-y-2">
-              <span class="text-xs font-bold text-slate-700 block">Referencia 03: Detalle de Switches y Selector de Chips</span>
-              <img src="assets/listado_codigos_unicos_casos_similares_3.png" alt="Detalle de Switches" class="rounded-lg border border-slate-300 w-full shadow-sm hover:opacity-95 transition">
+              <span class="text-xs font-bold text-slate-700 block">Referencia 03: Detalle de Switches y Selector de
+                Chips</span>
+              <img src="assets/listado_codigos_unicos_casos_similares_3.png" alt="Detalle de Switches"
+                class="rounded-lg border border-slate-300 w-full shadow-sm hover:opacity-95 transition">
               <p class="text-xs text-slate-500">Acercamiento de los controles interactivos y chips removibles.</p>
             </div>
 
             <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 space-y-2">
-              <span class="text-xs font-bold text-slate-700 block">Referencia 04: Modal de Edición en Nodo Secundario (LI07399)</span>
-              <img src="assets/listado_codigos_unicos_casos_similares_4.png" alt="Modal Secundario" class="rounded-lg border border-slate-300 w-full shadow-sm hover:opacity-95 transition">
-              <p class="text-xs text-slate-500">Bloque estático "CODIGOS UNICOS SIMILARES" informando la jefatura de LI07400.</p>
+              <span class="text-xs font-bold text-slate-700 block">Referencia 04: Modal de Edición en Nodo Secundario
+                (LI07399)</span>
+              <img src="assets/listado_codigos_unicos_casos_similares_4.png" alt="Modal Secundario"
+                class="rounded-lg border border-slate-300 w-full shadow-sm hover:opacity-95 transition">
+              <p class="text-xs text-slate-500">Bloque estático "CODIGOS UNICOS SIMILARES" informando la jefatura de
+                LI07400.</p>
             </div>
 
             <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 space-y-2">
-              <span class="text-xs font-bold text-slate-700 block">Referencia 05: Ficha Técnica de Consulta de Detalle</span>
-              <img src="assets/listado_codigos_unicos_casos_similares_5.png" alt="Ficha Detalle" class="rounded-lg border border-slate-300 w-full shadow-sm hover:opacity-95 transition">
-              <p class="text-xs text-slate-500">Sección Códigos Únicos Similares en la pantalla de detalle de sitio (HU-SIT-002).</p>
+              <span class="text-xs font-bold text-slate-700 block">Referencia 05: Ficha Técnica de Consulta de
+                Detalle</span>
+              <img src="assets/listado_codigos_unicos_casos_similares_5.png" alt="Ficha Detalle"
+                class="rounded-lg border border-slate-300 w-full shadow-sm hover:opacity-95 transition">
+              <p class="text-xs text-slate-500">Sección Códigos Únicos Similares en la pantalla de detalle de sitio
+                (HU-SIT-002).</p>
             </div>
 
             <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 space-y-2">
-              <span class="text-xs font-bold text-slate-700 block">Referencia 06: Notificación Toast de Actualización Exitosa</span>
-              <img src="assets/toast_actualizado_correctamente_codigo_unico.png" alt="Toast Exitoso" class="rounded-lg border border-slate-300 w-full shadow-sm hover:opacity-95 transition">
-              <p class="text-xs text-slate-500">Notificación Toast MSG-SIT-SUC-001 emitida tras la persistencia transaccional.</p>
+              <span class="text-xs font-bold text-slate-700 block">Referencia 06: Notificación Toast de Actualización
+                Exitosa</span>
+              <img src="assets/toast_actualizado_correctamente_codigo_unico.png" alt="Toast Exitoso"
+                class="rounded-lg border border-slate-300 w-full shadow-sm hover:opacity-95 transition">
+              <p class="text-xs text-slate-500">Notificación Toast MSG-SIT-SUC-001 emitida tras la persistencia
+                transaccional.</p>
             </div>
           </div>
         </section>
@@ -489,25 +653,30 @@ flowchart TD
         <!-- Section 10: Glosario Funcional -->
         <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
           <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
-            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">10</span>
+            <span
+              class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">10</span>
             <h2 class="text-xl font-bold text-slate-900">10. Glosario Funcional del Caso de Uso</h2>
           </div>
           <dl class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-600">
             <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
               <dt class="font-bold text-slate-900 text-sm">Cluster de Códigos Similares</dt>
-              <dd class="mt-1">Agrupación lógica de códigos únicos que representan la misma infraestructura física pero creados por evolución tecnológica o regularizaciones históricas.</dd>
+              <dd class="mt-1">Agrupación lógica de códigos únicos que representan la misma infraestructura física pero
+                creados por evolución tecnológica o regularizaciones históricas.</dd>
             </div>
             <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
               <dt class="font-bold text-slate-900 text-sm">Código Principal (Nodo Rector)</dt>
-              <dd class="mt-1">Sitio único designado dentro del grupo que mantiene tráfico activo, equipos operando y estado Activo en el inventario.</dd>
+              <dd class="mt-1">Sitio único designado dentro del grupo que mantiene tráfico activo, equipos operando y
+                estado Activo en el inventario.</dd>
             </div>
             <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
               <dt class="font-bold text-slate-900 text-sm">Código Secundario (Homónimo)</dt>
-              <dd class="mt-1">Miembro del grupo que pasa a condición inactiva e inoperativa para evitar duplicidades contables u operativas en el inventario.</dd>
+              <dd class="mt-1">Miembro del grupo que pasa a condición inactiva e inoperativa para evitar duplicidades
+                contables u operativas en el inventario.</dd>
             </div>
             <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
               <dt class="font-bold text-slate-900 text-sm">Poka-Yoke de Desvinculación</dt>
-              <dd class="mt-1">Mecanismo de interfaz que interrumpe la desactivación del switch de similares con el modal interactivo MSG-SIT-CNF-005 para prevenir desasociaciones involuntarias.</dd>
+              <dd class="mt-1">Mecanismo de interfaz que interrumpe la desactivación del switch de similares con el
+                modal interactivo MSG-SIT-CNF-005 para prevenir desasociaciones involuntarias.</dd>
             </div>
           </dl>
         </section>
@@ -580,4 +749,5 @@ flowchart TD
     function resetZoomFlow() { flowControl.reset(); }
   </script>
 </body>
+
 </html>

@@ -29,8 +29,7 @@ last_updated: 2026-10-06
 
 | Versión | Fecha | Autor | Descripción del Cambio |
 | :---: | :---: | :--- | :--- |
-| **1.0.0** | 2026-10-02 | Carlos Alvarado (Analista Funcional) | Versión inicial oficial consolidada: exportación dual en libro Excel bi-hoja (Resumen de 45 columnas y Propietarios de 48 columnas) y paquete CSV comprimido (.zip) con dos archivos homólogos, respeto estricto de filtros activos de grilla, consistencia relacional 1:1, tooltips oficiales y generación asíncrona por streaming con feedback inmediato. |
-| **1.0.1** | 2026-10-06 | Integratel / QA | Homologación de roles operativos RBAC (Visualizador Repositorio Reportes CU, Operaciones, Planning, Administrador, Contratista EECC) y alineación formal con permisos del catálogo. |
+| **1.0.1** | 2026-10-06 | Joshua Huamani | Homologación de roles operativos RBAC (Visualizador Repositorio Reportes CU, Operaciones, Planning, Administrador, Contratista EECC) y alineación formal con permisos del catálogo. |
 
 ---
 

@@ -57,7 +57,8 @@ last_updated: 2026-10-06
 - [7. Catálogo de Reglas de Negocio Aplicables](#7-catálogo-de-reglas-de-negocio-aplicables)
 - [8. Catálogo Oficial de Mensajería y Notificaciones](#8-catálogo-oficial-de-mensajería-y-notificaciones)
 - [9. Criterios de Aceptación (Gherkin BDD para QA)](#9-criterios-de-aceptación-gherkin-bdd-para-qa)
-- [10. Trazabilidad, Dependencias y Quality Gates](#10-trazabilidad-dependencias-y-quality-gates)
+- [10. Evidencias Visuales de Referencia (As-Is)](#10-evidencias-visuales-de-referencia-as-is)
+- [11. Trazabilidad, Dependencias y Quality Gates](#11-trazabilidad-dependencias-y-quality-gates)
 
 ---
 
@@ -351,9 +352,44 @@ Feature: Actualización Masiva de Atributos de Leyenda de Estación, Puesta en S
 
 ---
 
-## 10. Trazabilidad, Dependencias y Quality Gates
+## 10. Evidencias Visuales de Referencia (As-Is)
 
-### 10.1 Trazabilidad de Requerimientos
+### Referencia Visual 01: Wizard Paso 1 con Selector "Leyenda de estación"
+* **Archivo local:** [`assets/pantalla_inicial_actualizacion_masiva_datos_codigo_unico.png`](assets/pantalla_inicial_actualizacion_masiva_datos_codigo_unico.png)  
+* **Tipo de Referencia:** `[Sistema Actual - As-Is]`  
+* **Descripción Funcional:** Muestra el Asistente de Importación Masiva en el Paso 1 ("Importar archivo"), con el selector "¿Qué vas a actualizar?" posicionado en la opción "Leyenda de estación", los enlaces de descarga de plantilla base y catálogos, y la zona de carga de archivos (`.xlsx` / `.csv`).  
+* **Comportamiento esperado en el nuevo sistema:** Mantener la experiencia guiada en Angular 17+ con validación reactiva de formato y peso de archivo.  
+
+![Referencia Visual 01: Paso 1 Selector](assets/pantalla_inicial_actualizacion_masiva_datos_codigo_unico.png)
+
+### Referencia Visual 02: Grilla Paso 2 con Validación de Hitos de Despliegue e Incoherencias
+* **Archivo local:** [`assets/segunda_pantalla_paso_dos_actualizacion_masiva_datos_codigo_unico.png`](assets/segunda_pantalla_paso_dos_actualizacion_masiva_datos_codigo_unico.png)  
+* **Tipo de Referencia:** `[Sistema Actual - As-Is]`  
+* **Descripción Funcional:** Presenta la grilla de validación del Paso 2 mostrando las columnas de Requerimiento de Alta, Fecha PES, Fecha Trunco y datos de inspección, destacando badges de `ERROR` ante la detección de inconsistencias cruzadas (ej: PES en estado trunco o ausencia de fecha en finalizado) junto al mensaje descriptivo oficial en la columna `Observación`.  
+* **Comportamiento esperado en el nuevo sistema:** Grilla interactiva con filtrado rápido por estado (OK / ERROR) y descarga inmediata del reporte de inconsistencias en formato Excel.  
+
+![Referencia Visual 02: Paso 2 Validación](assets/segunda_pantalla_paso_dos_actualizacion_masiva_datos_codigo_unico.png)
+
+### Referencia Visual 03: Grilla Paso 3 con Confirmación Exitosa de Despliegue
+* **Archivo local:** [`assets/tercera_ultima_pantalla_paso_3_actualizacion_masiva_datos_codigo_unico.png`](assets/tercera_ultima_pantalla_paso_3_actualizacion_masiva_datos_codigo_unico.png)  
+* **Tipo de Referencia:** `[Sistema Actual - As-Is]`  
+* **Descripción Funcional:** Confirma la persistencia exitosa en lote en el Paso 3, visualizando las filas validadas con el badge verde `ACTUALIZADO CORRECTAMENTE`, el conteo total de registros actualizados y el botón para exportar el reporte final.  
+* **Comportamiento esperado en el nuevo sistema:** Actualización atómica en base de datos, notificación Toast de éxito y redirección opcional a la grilla general de códigos únicos.  
+
+![Referencia Visual 03: Paso 3 Persistencia](assets/tercera_ultima_pantalla_paso_3_actualizacion_masiva_datos_codigo_unico.png)
+
+### Referencia Visual 04: Plantilla de Ejemplo de Actualización Tabular
+* **Archivo local:** [`assets/plantilla_ejemplo_actualizacion_leyenda_torre.png`](assets/plantilla_ejemplo_actualizacion_leyenda_torre.png)  
+* **Tipo de Referencia:** `[Plantilla Tabular - Formato de Archivo]`  
+* **Descripción Funcional:** Estructura de cabeceras de columnas y formato tabular para la carga masiva en formato Excel/CSV.  
+
+![Referencia Visual 04: Plantilla de Ejemplo](assets/plantilla_ejemplo_actualizacion_leyenda_torre.png)
+
+---
+
+## 11. Trazabilidad, Dependencias y Quality Gates
+
+### 11.1 Trazabilidad de Requerimientos
 * **Historia Madre:** `HL-SIT-001` (Gestión Maestra de Sitios e Infraestructura Celular)
 * **Motor Base de Importación:** `HU-SIT-005` (Motor de Importación y Actualización Masiva en 3 Pasos)
 * **Historias Relacionadas:**
@@ -361,7 +397,7 @@ Feature: Actualización Masiva de Atributos de Leyenda de Estación, Puesta en S
   - `HU-SIT-002`: Ficha técnica de detalle (pestaña Información Básica > Estación Móvil e Inspecciones).
   - `HU-SIT-006`: Actualización masiva de estados, operatividad y ciclo de vida de sitios.
 
-### 10.2 Quality Gates (Definition of Ready - DoR Funcional)
+### 11.2 Quality Gates (Definition of Ready - DoR Funcional)
 - [x] Reglas de negocio catalogadas unívocamente (`RN-SIT-056` a `RN-SIT-062`, `RN-SIT-005`, `RN-SIT-031` a `RN-SIT-036`, `RN-SIT-046`, `RN-SIT-047`).
 - [x] Catálogo oficial de mensajería mapeado (`MSG-SIT-ERR-050` a `060`, `MSG-SIT-SUC-003`, etc.).
 - [x] Matriz de permisos RBAC delimitada con denegación silenciosa para el rol `Despliegue`.
