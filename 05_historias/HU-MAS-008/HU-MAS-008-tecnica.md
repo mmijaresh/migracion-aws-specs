@@ -2,14 +2,15 @@
 id: HU-MAS-008
 title: "Especificación Técnica: Cotización de Obra y Registro de PO de Mano de Obra"
 domain: mas_despliegue
-status: DoR_Ready
-last_updated: 2026-09-17
+status: Validado_Funcional
+last_updated: 2026-10-07
 ---
 
 # HU-MAS-008 -- Especificación Técnica: Cotización y PO de Mano de Obra en Estación Móvil
 
 > **Microservicio:** `ms-obras-mas-despliegue`  
 > **Bounded Context:** `cotizacion_obras`  
+> **Última Actualización:** 2026-10-07  
 
 ---
 

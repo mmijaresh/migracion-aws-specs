@@ -2,14 +2,16 @@
 id: HU-MAS-004
 title: "Especificación Funcional: Parametrización Técnica Móvil y Control de Cupos por Fase Anual"
 domain: mas_despliegue
-status: DoR_Ready
-last_updated: 2026-09-17
+status: Validado_Funcional
+last_updated: 2026-10-07
 ---
 
 # HU-MAS-004 -- Especificación Funcional: Parametrización Técnica Móvil y Control de Cupos por Fase Anual
 
 > **Audiencia:** Product Owners, Analistas Funcionales, QA.  
 > **Módulo:** Modal Configuración → Tab 1 "Datos del Sub-Proyecto"  
+> **Estado:** Validado Funcional  
+> **Última Actualización:** 2026-10-07  
 
 ---
 

@@ -2,14 +2,15 @@
 id: HU-MAS-005
 title: "Especificación Técnica: Motor de Banderas Móvil con Integración Site Inventory"
 domain: mas_despliegue
-status: DoR_Ready
-last_updated: 2026-09-17
+status: Validado_Funcional
+last_updated: 2026-10-07
 ---
 
 # HU-MAS-005 -- Especificación Técnica: Motor de Banderas y Adaptador Site Inventory
 
 > **Microservicio:** `ms-subproyectos-mas-despliegue`  
 > **Integración:** `ms-sitios-inventory` (Puerto/Adaptador Hexagonal)  
+> **Última Actualización:** 2026-10-07  
 
 ---
 

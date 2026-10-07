@@ -12,7 +12,7 @@ applicable_business_rules:
   - RN-GLO-001
   - RN-GLO-002
   - RN-MAS-001
-status: Draft
+status: Validado_Funcional
 priority: High
 ---
 

@@ -2,14 +2,16 @@
 id: HU-MAS-003
 title: "Especificación Funcional: Ciclo de Vida Móvil, Soft Delete, Reactivación y Auditoría"
 domain: mas_despliegue
-status: DoR_Ready
-last_updated: 2026-09-17
+status: Validado_Funcional
+last_updated: 2026-10-07
 ---
 
 # HU-MAS-003 -- Especificación Funcional: Ciclo de Vida Móvil, Soft Delete, Reactivación y Auditoría
 
 > **Audiencia:** Product Owners, Analistas Funcionales, QA.  
 > **Módulo:** Mantenimiento → Subproyecto → Pestaña MÓVIL → Acciones por registro  
+> **Estado:** Validado Funcional  
+> **Última Actualización:** 2026-10-07  
 
 ---
 

@@ -2,14 +2,15 @@
 id: HU-MAS-003
 title: "Especificación Técnica: Soft Delete, Reactivación y Auditoría Delta de Subproyectos Móvil"
 domain: mas_despliegue
-status: DoR_Ready
-last_updated: 2026-09-17
+status: Validado_Funcional
+last_updated: 2026-10-07
 ---
 
 # HU-MAS-003 -- Especificación Técnica: Soft Delete, Reactivación y Auditoría Delta
 
 > **Microservicio:** `ms-subproyectos-mas-despliegue`  
 > **Bounded Context:** `mantenimiento_subproyectos_movil`  
+> **Última Actualización:** 2026-10-07  
 
 ---
 

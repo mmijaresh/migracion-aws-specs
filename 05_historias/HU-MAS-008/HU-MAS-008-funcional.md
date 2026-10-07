@@ -2,8 +2,8 @@
 id: HU-MAS-008
 title: "Especificación Funcional: Cotización de Obra y Registro de PO de Mano de Obra en Estación Móvil"
 domain: mas_despliegue
-status: DoR_Ready
-last_updated: 2026-09-17
+status: Validado_Funcional
+last_updated: 2026-10-07
 ---
 
 # HU-MAS-008 -- Especificación Funcional: Cotización y Registro de PO de Mano de Obra
@@ -11,6 +11,8 @@ last_updated: 2026-09-17
 > **Audiencia:** Product Owners, Analistas Funcionales, QA.  
 > **Macroproceso:** `HL-112: Cotización de la obra`  
 > **Módulo:** Consulta +Despliegues → Detalle Itemplan → Registro PO / Itemplan – Estación MOVIL  
+> **Estado:** Validado Funcional  
+> **Última Actualización:** 2026-10-07  
 
 ---
 

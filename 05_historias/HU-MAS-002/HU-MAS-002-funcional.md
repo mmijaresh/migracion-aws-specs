@@ -2,14 +2,16 @@
 id: HU-MAS-002
 title: "Especificación Funcional: Bandeja DataTable Móvil, Paginación, Filtros y Exportación Multiformato"
 domain: mas_despliegue
-status: DoR_Ready
-last_updated: 2026-09-17
+status: Validado_Funcional
+last_updated: 2026-10-07
 ---
 
 # HU-MAS-002 -- Especificación Funcional: Bandeja DataTable Móvil, Paginación, Filtros y Exportación
 
 > **Audiencia:** Product Owners, Analistas Funcionales, QA.  
 > **Módulo:** Mantenimiento → Subproyecto → Pestaña MÓVIL  
+> **Estado:** Validado Funcional  
+> **Última Actualización:** 2026-10-07  
 
 ---
 

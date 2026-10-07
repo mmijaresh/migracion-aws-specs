@@ -2,14 +2,16 @@
 id: HU-MAS-006
 title: "Especificación Funcional: Gobernanza de Firmas Digitales Móvil"
 domain: mas_despliegue
-status: DoR_Ready
-last_updated: 2026-09-17
+status: Validado_Funcional
+last_updated: 2026-10-07
 ---
 
 # HU-MAS-006 -- Especificación Funcional: Gobernanza de Firmas Digitales Móvil
 
 > **Audiencia:** Product Owners, Analistas Funcionales, QA.  
 > **Módulo:** Modal Configuración → Tab 2 "Firmas del Sub-Proyecto"  
+> **Estado:** Validado Funcional  
+> **Última Actualización:** 2026-10-07  
 
 ---
 

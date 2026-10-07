@@ -2,14 +2,15 @@
 id: HU-MAS-006
 title: "Especificación Técnica: Gobernanza de Firmas Digitales Móvil"
 domain: mas_despliegue
-status: DoR_Ready
-last_updated: 2026-09-17
+status: Validado_Funcional
+last_updated: 2026-10-07
 ---
 
 # HU-MAS-006 -- Especificación Técnica: Gobernanza de Firmas Digitales y Matriz de Firmantes
 
 > **Microservicio:** `ms-subproyectos-mas-despliegue` (configuración)  
 > **Consumidor en Certificación:** `ms-certificacion-mas`  
+> **Última Actualización:** 2026-10-07  
 
 ---
 
