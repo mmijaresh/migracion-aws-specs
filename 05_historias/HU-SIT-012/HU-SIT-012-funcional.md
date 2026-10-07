@@ -22,13 +22,15 @@ last_updated: 2026-10-06
 * **Historias Prerrequisito:** HU-SIT-001 (Consulta y Listado de Códigos Únicos)
 * **Prioridad:** Alta
 * **Estado:** Validado Funcional (Listo para Revisión Integratel)
-* **Fecha de Emisión:** 2026-10-06
+* **Fecha de Emisión:** 2026-10-06  
+* **Control de Cambios (Ajuste Post-Observación):** Se homologa la taxonomía de rol de usuario conforme a los roles operativos del sistema (Visualizador Repositorio Reportes CU, Operaciones, Planning, Administrador, Contratista EECC) con capacidades oficiales según matriz RBAC. Resto de secciones preservadas íntegramente.
 
 ### 1.2 Control de Versiones
 
 | Versión | Fecha | Autor | Descripción del Cambio |
 | :---: | :---: | :--- | :--- |
 | **1.0.0** | 2026-10-02 | Carlos Alvarado (Analista Funcional) | Versión inicial oficial consolidada: exportación dual en libro Excel bi-hoja (Resumen de 45 columnas y Propietarios de 48 columnas) y paquete CSV comprimido (.zip) con dos archivos homólogos, respeto estricto de filtros activos de grilla, consistencia relacional 1:1, tooltips oficiales y generación asíncrona por streaming con feedback inmediato. |
+| **1.0.1** | 2026-10-06 | Integratel / QA | Homologación de roles operativos RBAC (Visualizador Repositorio Reportes CU, Operaciones, Planning, Administrador, Contratista EECC) y alineación formal con permisos del catálogo. |
 
 ---
 
@@ -67,9 +69,8 @@ Implementar un mecanismo unificado de exportación masiva accesible directamente
 
 | Actor / Rol de Negocio | Permisos Específicos Requeridos | Nivel de Acceso | Comportamiento en Interfaz |
 | :--- | :--- | :--- | :--- |
-| **Gestor de Operaciones Sites** | `Visualizar Codigo Unico` o `Exportar Codigo Unico` | Exportación Completa | Visualiza los botones `EXCEL` y `•••`. Puede exportar el catálogo completo o filtrado de sitios a nivel nacional. |
-| **Planificador / Despliegue Móvil** | `Visualizar Codigo Unico` o `Exportar Codigo Unico` | Exportación Completa | Mismas capacidades de exportación para análisis de despliegue y homologación de sitios. |
-| **Empresa Colaboradora (EECC / Contratista)** | `Visualizar Codigo Unico` o `Exportar Codigo Unico` | Exportación Segregada | Visualiza los controles de exportación, pero el set de datos exportado queda restringido automáticamente a los sitios donde su empresa figura como titular de infraestructura. |
+| **Visualizador Repositorio Reportes CU / Operaciones / Planning / Administrador** | `Visualizar Codigo Unico` o `Exportar Codigo Unico` (`Visualizar Repositorio Reportes` — `RN-SIT-078`) | Exportación Completa | Visualiza los botones `EXCEL` y `•••`. Puede exportar el catálogo completo o filtrado de sitios a nivel nacional. |
+| **Contratista (EECC)** | `Visualizar Codigo Unico` o `Exportar Codigo Unico` | Exportación Segregada | Visualiza los controles de exportación, pero el set de datos exportado queda restringido automáticamente a los sitios donde su empresa figura como titular de infraestructura (`RN-SIT-005`, `RN-REP-003`). |
 | **Usuario sin permisos de exportación** | Ninguno | Sin Acceso a Exportación | Los botones `EXCEL` y el menú de descarga adicional no se muestran en pantalla, o muestran advertencia de acceso no autorizado (`MSG-SIT-ERR-009`). |
 
 ---

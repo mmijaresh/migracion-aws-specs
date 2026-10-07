@@ -31,6 +31,7 @@ last_updated: 2026-10-06
 > **Módulo:** Códigos Únicos > Submódulo Importador Masivo (`/uniquecodes/import-masive`)  
 > **Estado:** Validado Funcional (Listo para Revisión Integratel)  
 > **Última Actualización:** 2026-10-06  
+> **Control de Cambios (Ajuste Post-Observación):** Se homologa la taxonomía de rol de usuario en Sección 1 conforme a los roles operativos del sistema (Contratos, Operaciones, Administrador) autorizados para la gestión masiva de condiciones de arrendamiento, términos contractuales y régimen de propiedad según matriz RBAC. Resto de secciones preservadas íntegramente.
 
 ---
 
@@ -60,7 +61,7 @@ last_updated: 2026-10-06
 
 ## 1. Declaración de la Historia
 
-**Como** Gestor de Contratos y Arrendamientos o Gestor de Operaciones de Infraestructura debidamente autenticado y facultado en la matriz RBAC,  
+**Como** Usuario autenticado con rol `Contratos`, `Operaciones` o `Administrador` autorizado para la gestión masiva de condiciones de arrendamiento, términos contractuales y régimen de propiedad,  
 **Quiero** Importar en lote plantillas tabulares (Excel `.xlsx` o `.csv`) para actualizar de forma masiva los acuerdos de arrendamiento, cánones de renta, plazos contractuales, razones sociales de propietarios, régimen de tenencia física y condiciones de ocupación en vía pública de múltiples códigos únicos,  
 **Para** Mantener al día la información económica, legal e inmobiliaria de las estaciones celulares, asegurar la correcta imputación de costos de renta, evitar contingencias contractuales por vencimiento inadvertido de plazos forzosos o preavisos de rescisión, y garantizar la trazabilidad inmutable de los convenios inmobiliarios en todo el inventario activo.
 

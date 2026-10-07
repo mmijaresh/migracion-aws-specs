@@ -38,8 +38,10 @@ technical_stack:
 
 # HU-SIT-010 -- Gestión y Vinculación de Códigos Únicos Similares con Jerarquía de Código Principal en Edición Individual
 
+> **Control de Cambios (Ajuste Post-Observación):** Se homologa la taxonomía de rol de usuario en Sección 1 conforme a los roles operativos del sistema (Operaciones, Implementador, Reubicador, Administrador) que posean el permiso "Editar codigos unicos similares" (`RN-SIT-070`) según matriz RBAC. Resto de secciones preservadas íntegramente.
+
 ## 1. Historia de Usuario (Perspectiva Product Owner)
-* **Como:** Gestor de Despliegue Móvil o Gestor de Homologación de Accesos con el permiso operativo explícito `Editar codigos unicos similares`.
+* **Como:** Usuario autenticado con rol `Operaciones`, `Implementador`, `Reubicador` o `Administrador` que posea la capacidad oficial `"Editar codigos unicos similares"` (`RN-SIT-070`).
 * **Quiero:** Vincular uno o varios códigos únicos similares a un código único durante la edición individual y definir cuál de ellos actúa como el código principal rector que rige sobre el grupo, o desvincular un código preexistente con confirmación interactiva.
 * **Para:** Eliminar discrepancias operativas, evitar duplicidades de inventario y asegurar que solo el código principal concentre el estado activo y el tráfico operativo, dejando a los homónimos o secundarios en estado inactivo e inoperativo de forma controlada y automatizada.
 

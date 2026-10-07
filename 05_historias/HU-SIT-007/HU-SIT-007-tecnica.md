@@ -15,6 +15,7 @@ last_updated: 2026-10-06
 > **Nube Destino:** Amazon Web Services (AWS)  
 > **Estado:** Validado Funcional  
 > **Última Actualización:** 2026-10-06  
+> **Control de Cambios (Ajuste Post-Observación):** Se homologa la taxonomía de roles RBAC en alineación con los permisos de actualización masiva de georreferenciación y regulación penitenciaria de Sites Inventory. Resto de secciones preservadas íntegramente.
 
 ---
 

@@ -31,6 +31,7 @@ last_updated: 2026-10-06
 > **Módulo:** Códigos Únicos > Importador Masivo (`/uniquecodes/import-masive`)  
 > **Estado:** Validado Funcional (Listo para Revisión Integratel)  
 > **Última Actualización:** 2026-10-06  
+> **Control de Cambios (Ajuste Post-Observación):** Se homologa la taxonomía de rol de usuario en Sección 1 conforme a los roles operativos del sistema (Operaciones, Administrador) autorizados para actualización masiva de georreferenciación y cumplimiento regulatorio según matriz RBAC. Resto de secciones preservadas íntegramente.
 
 ---
 
@@ -54,7 +55,7 @@ last_updated: 2026-10-06
 
 ## 1. Declaración de la Historia
 
-**Como** Gestor de Operaciones autorizado según la matriz de seguridad y roles institucionales,  
+**Como** Usuario autenticado con rol `Operaciones` o `Administrador` autorizado para la actualización masiva de georreferenciación, parámetros de ubicación y cumplimiento regulatorio,  
 **Quiero** Actualizar en bloque las coordenadas geográficas (latitud y longitud en WGS84 decimal), dirección física, altitud (m.s.n.m.), estructura político-administrativa (departamento, provincia, distrito y centro poblado) y la condición regulatoria de proximidad a centros penitenciarios de múltiples códigos únicos mediante plantillas Excel (`.xlsx`) o CSV (`.csv`),  
 **Para** Garantizar la georreferenciación exacta del parque de infraestructura celular, evitar inconsistencias en el ubigeo nacional, automatizar la asignación de centros poblados por proximidad espacial, salvaguardar la bitácora técnica de inspecciones y cumplir rigurosamente con las normativas sectoriales del MTC y el INPE sobre estaciones en áreas de influencia penitenciaria, sin requerir edición manual registro a registro.
 

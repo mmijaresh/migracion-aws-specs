@@ -15,6 +15,7 @@ last_updated: 2026-10-06
 > **Nube Destino:** Amazon Web Services (AWS)  
 > **Estado:** Validado Funcional  
 > **Última Actualización:** 2026-10-06  
+> **Control de Cambios (Ajuste Post-Observación):** Se homologa la taxonomía de roles RBAC en alineación con los permisos de exportación y visualización de reportes (`sites:uniquecodes:export` / `sites:uniquecodes:read`) de Sites Inventory. Resto de secciones preservadas íntegramente.
 
 ---
 

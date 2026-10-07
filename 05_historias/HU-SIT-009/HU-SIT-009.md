@@ -40,13 +40,14 @@ last_updated: 2026-10-06
 > **Dominio:** `sites_inventory` | **Bounded Context:** `gestion_codigos_unicos`  
 > **Servicio:** `ms-sites-inventory` (Spring Boot 3.3.x / Java 21 LTS)  
 > **Módulo:** Códigos Únicos > Importador Masivo (`/uniquecodes/import-masive`)  
+> **Control de Cambios (Ajuste Post-Observación):** Se homologa la taxonomía de rol de usuario en Sección 1 conforme a los roles operativos del sistema (Implementador/Despliegue, Planning, Operaciones, Administrador) autorizados para la administración masiva de hitos de obra, P.E.S., truncos y leyendas de estación según matriz RBAC. Resto de secciones preservadas íntegramente.
 
 ---
 
 ## 1. Resumen Ejecutivo y Declaración de la Historia
 
 ### 1.1 Declaración de la Historia
-**Como** Gestor de Despliegue Móvil o Gestor de Planning de Infraestructura debidamente autenticado con el rol `Despliegue`,  
+**Como** Usuario autenticado con rol `Implementador` (o `Despliegue Implementador`), `Planning`, `Operaciones` o `Administrador` facultado para la administración masiva de hitos de obra, puesta en servicio (P.E.S.), truncos y leyendas de estación,  
 **Quiero** Importar en bloque archivos estructurados (Excel `.xlsx` o `.csv`) para actualizar masivamente el estado de requerimiento de alta de despliegue, la Fecha Inicial de Puesta en Servicio (PES), la Fecha de Trunco y los datos de inspección técnica de múltiples códigos únicos en una única operación de lote,  
 **Para** Alinear la entrada en operación comercial de las estaciones celulares con el inventario oficial, formalizar el cierre o desistimiento de proyectos de despliegue en campo, certificar la puesta en servicio ante las áreas de Operaciones y Mantenimiento, y evitar inconsistencias de sitios activos que mantengan proyectos truncos pendientes.
 

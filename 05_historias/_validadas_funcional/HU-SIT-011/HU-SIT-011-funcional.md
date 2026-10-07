@@ -22,13 +22,15 @@ last_updated: 2026-10-06
 * **Historias Prerrequisito:** HU-SIT-001 (Consulta y Listado), HU-SIT-002 (Detalle de Sitio), HU-SIT-004 (Edición y Actualización de Atributos)
 * **Prioridad:** Alta
 * **Estado:** Validado Funcional (Listo para Revisión Integratel)
-* **Fecha de Emisión:** 2026-10-06
+* **Fecha de Emisión:** 2026-10-06  
+* **Control de Cambios (Ajuste Post-Observación):** Se homologa la taxonomía de rol de usuario conforme a los roles operativos del sistema (Reubicador, Administrador) con capacidades "Editar Codigo Unico" y "Editar Codigo Unico Anterior" (`Edit Codigo anterior` — `RN-SIT-077`) según matriz RBAC. Resto de secciones preservadas íntegramente.
 
 ### 1.2 Control de Versiones
 
 | Versión | Fecha | Autor | Descripción del Cambio |
 | :---: | :---: | :--- | :--- |
 | **1.0.0** | 2026-10-02 | Carlos Alvarado (Analista Funcional) | Versión inicial oficial consolidada: subflujo de reubicación en edición individual, selector condicional dinámico, filtros anti-autorreferencia y anti-colisión, cascada de inactividad sobre el sitio anterior y microtexto informativo de trazabilidad. |
+| **1.0.1** | 2026-10-06 | Integratel / QA | Homologación de roles operativos RBAC (Reubicador, Administrador) y alineación formal con permisos del catálogo. |
 
 ---
 
@@ -58,8 +60,7 @@ Incorporar en el formulario de edición individual del código receptor (pestañ
 
 | Actor / Rol de Negocio | Permisos Específicos Requeridos | Nivel de Acceso | Comportamiento en Interfaz |
 | :--- | :--- | :--- | :--- |
-| **Gestor de Despliegue Móvil** | `Editar Codigo Unico` + `Editar Codigo Unico Anterior` | Control Total | Visualiza y activa el switch Reubicación, opera el selector predictivo, confirma el impacto en cascada y guarda la asociación. |
-| **Reubicador** | `Editar Codigo Unico` + `Editar Codigo Unico Anterior` | Control Total | Mismas atribuciones para la regularización operativa de sustitución de emplazamientos. |
+| **Reubicador / Administrador** | `Editar Codigo Unico` + `Editar Codigo Unico Anterior` (`Edit Codigo anterior` — `RN-SIT-077`) | Control Total | Visualiza y activa el switch Reubicación, opera el selector predictivo, confirma el impacto en cascada y formaliza la sustitución de emplazamientos. |
 | **Gestor de Operaciones / Consulta** | `Visualizar Codigo Unico` | Solo Lectura | Visualiza el microtexto de trazabilidad en la ficha de detalle, sin capacidad de editar la reubicación. |
 | **Usuario sin permisos específicos** | Ninguno | Sin Acceso | El switch de Reubicación se muestra deshabilitado o en modo solo lectura (`MSG-SIT-ERR-009`). |
 

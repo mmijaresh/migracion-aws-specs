@@ -33,8 +33,10 @@ technical_stack:
 
 # HU-SIT-011 -- Edición Individual de Código Único para Asociación de Reubicación de Sitio
 
+> **Control de Cambios (Ajuste Post-Observación):** Se homologa la taxonomía de rol de usuario en Sección 1 conforme a los roles operativos del sistema (Reubicador, Administrador) con capacidades "Editar Codigo Unico" y "Editar Codigo Unico Anterior" (`Edit Codigo anterior` — `RN-SIT-077`) según matriz RBAC. Resto de secciones preservadas íntegramente.
+
 ## 1. Historia de Usuario (Perspectiva Product Owner)
-* **Como:** Gestor de Despliegue Móvil (`DESPLIEGUE_MOVIL_GESTOR`) o Reubicador, que cuente con los permisos operativos `Editar Codigo Unico` y `Editar Codigo Unico Anterior`.
+* **Como:** Usuario autenticado con rol `Reubicador` o `Administrador` que cuente con las capacidades oficiales `Editar Codigo Unico` y `Editar Codigo Unico Anterior` (`Edit Codigo anterior` — `RN-SIT-077`).
 * **Quiero:** Marcar un código único receptor como una reubicación desde el formulario de edición individual y asociarle mediante búsqueda predictiva el código único del sitio anterior que está siendo reemplazado.
 * **Para:** Garantizar la trazabilidad del traslado y sustitución física de la infraestructura, asegurando que el código original pase automáticamente a estado Inactivo e Inoperativo, y que ambos sitios mantengan referencia cruzada en sus fichas técnicas sin duplicidad de inventario activo.
 

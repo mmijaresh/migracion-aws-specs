@@ -22,13 +22,15 @@ last_updated: 2026-10-06
 * **Historias Prerrequisito:** HU-SIT-001 (Consulta y Listado), HU-SIT-002 (Detalle de Sitio), HU-SIT-004 (Edición y Actualización de Atributos)
 * **Prioridad:** Alta
 * **Estado:** Validado Funcional (Listo para Revisión Integratel)
-* **Fecha de Emisión:** 2026-10-06
+* **Fecha de Emisión:** 2026-10-06  
+* **Control de Cambios (Ajuste Post-Observación):** Se homologa la taxonomía de rol de usuario conforme a los roles operativos del sistema (Operaciones, Implementador, Reubicador, Administrador) con capacidad "Editar codigos unicos similares" (`RN-SIT-070`) según matriz RBAC. Resto de secciones preservadas íntegramente.
 
 ### 1.2 Control de Versiones
 
 | Versión | Fecha | Autor | Descripción del Cambio |
 | :---: | :---: | :--- | :--- |
 | **1.0.0** | 2026-10-02 | Carlos Alvarado (Analista Funcional) | Versión inicial oficial consolidada: vinculación de similares, nodo rector principal, cascada de inactividad, prevención de autorreferencia/colisión, modal preventivo de desvinculación MSG-SIT-CNF-005 y diferenciación visual por badges. |
+| **1.0.1** | 2026-10-06 | Integratel / QA | Homologación de roles operativos RBAC (Operaciones, Implementador, Reubicador, Administrador) y alineación formal con permisos del catálogo. |
 
 ---
 
@@ -58,8 +60,7 @@ Habilitar en el modal de edición individual de Código Único (pestaña Resumen
 
 | Actor / Rol de Negocio | Permiso Específico (Scope JWT) | Nivel de Acceso | Comportamiento en Interfaz |
 | :--- | :--- | :--- | :--- |
-| **Gestor de Despliegue Móvil** | `sites:uniquecodes:edit-similar` | Control Total de Agrupación | Visualiza y opera los switches interactivos de similares y principal, busca en el multiselect y guarda cambios. |
-| **Gestor de Homologación de Accesos** | `sites:uniquecodes:edit-similar` | Control Total de Agrupación | Mismo alcance operativo para regularización de accesos y homogeneización de sitios agrupados. |
+| **Operaciones / Implementador / Reubicador / Administrador** | `sites:uniquecodes:edit-similar` | Control Total de Agrupación | Visualiza y opera los switches interactivos de similares y principal, busca en el multiselect y guarda cambios. |
 | **Gestor Operativo / Consulta** | `sites:uniquecodes:read` | Solo Lectura | Visualiza badges en grilla y detalle. En edición no puede modificar la agrupación de similares. |
 | **Usuario sin permisos** | Ninguno | Sin Acceso | No visualiza la opción de edición en la grilla (denegación silenciosa). |
 

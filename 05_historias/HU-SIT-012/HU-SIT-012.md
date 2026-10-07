@@ -30,8 +30,10 @@ technical_stack:
 
 # HU-SIT-012 -- Exportación y Descarga de Reportes de Códigos Únicos en formatos Excel y CSV Comprimido (ZIP)
 
+> **Control de Cambios (Ajuste Post-Observación):** Se homologa la taxonomía de rol de usuario en Sección 1 conforme a los roles operativos del sistema (Visualizador Repositorio Reportes CU, Operaciones, Planning, Administrador, Contratista EECC) con capacidades oficiales según matriz RBAC. Resto de secciones preservadas íntegramente.
+
 ## 1. Historia de Usuario (Perspectiva Product Owner)
-* **Como:** Gestor de Operaciones, Planificador de Despliegue Móvil o Gestor de Inventario con el permiso operativo explícito `Visualizar Codigo Unico` o `Exportar Codigo Unico`.
+* **Como:** Usuario autenticado con rol `Visualizador Repositorio Reportes CU`, `Operaciones`, `Planning`, `Administrador` o `Contratista (EECC)` que cuente con la capacidad oficial `Visualizar Codigo Unico` o `Visualizar Repositorio Reportes` (`RN-SIT-078`, con segregación de alcance según `RN-SIT-005`).
 * **Quiero:** Descargar en un solo clic el inventario completo o filtrado de códigos únicos en formato de libro Excel (`.xlsx`) estructurado en dos hojas relacionales sincronizadas ("Resumen" y "Propietarios"), o en formato plano CSV comprimido en un contenedor ZIP (`.zip`) con dos archivos homólogos.
 * **Para:** Realizar análisis posterior offline, conciliar inventario físico y contractual, elaborar reportes ejecutivos o regulatorios, e interoperar con herramientas externas de manera ágil sin saturar la red ni experimentar caídas de memoria en el servidor o navegador.
 
