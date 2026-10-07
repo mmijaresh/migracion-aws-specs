@@ -30,6 +30,7 @@ last_updated: 2026-10-06
 > **Módulo:** Códigos Únicos > Importador Masivo (`/uniquecodes/import-masive`)  
 > **Estado:** Validado Funcional (Listo para Revisión Integratel)  
 > **Última Actualización:** 2026-10-06  
+> **Control de Cambios (Ajuste Post-Observación):** Se sincroniza y homologa formalmente la taxonomía del rol de usuario en la declaración funcional acorde a los roles operativos del sistema (`Operaciones`, `Reubicador`, `Desmontador`, `Regulatorio`, `Implementador`, `Administrador`) y las capacidades específicas del ciclo de vida. Resto de secciones preservadas íntegramente.  
 
 ---
 
@@ -53,7 +54,7 @@ last_updated: 2026-10-06
 
 ## 1. Declaración de la Historia
 
-**Como** Gestor de Operaciones, Gestor de Despliegue Móvil, Reubicador o Administrador de Soporte con roles y permisos específicos asignados,  
+**Como** Usuario autenticado con rol `Operaciones`, `Reubicador`, `Desmontador`, `Regulatorio`, `Implementador` o `Administrador` que cuente con las capacidades específicas del ciclo de vida (`Edit estado sitio`, `Edit operatividad sitio`, `Edit fecha baja sitio`, `Edit fecha trafico`, `Edit Codigo anterior`),  
 **Quiero** Actualizar en bloque la situación operativa, fechas clave de ciclo de vida (baja, tráfico, master plan), correlación histórica de reubicaciones y nombres de estación de múltiples códigos únicos mediante la carga de archivos estructurados (Excel `.xlsx` o `.csv`), aplicando validaciones cruzadas de consistencia semántica antes de su persistencia,  
 **Para** Garantizar la consistencia operativa y regulatoria del parque de sitios a nivel nacional, sincronizar estados reales de cese o reactivación de tráfico, aplicar reglas de infraestructura móvil sin recurrir a ediciones manuales propensas a error, y salvaguardar la integridad de la bitácora de auditoría histórica.
 

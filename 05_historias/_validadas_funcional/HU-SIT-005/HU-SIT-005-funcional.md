@@ -24,6 +24,7 @@ last_updated: 2026-10-06
 > **Módulo:** Códigos Únicos > Importador Masivo (`/uniquecodes/import-masive`)  
 > **Estado:** Validado Funcional (Listo para Revisión Integratel)  
 > **Última Actualización:** 2026-10-06  
+> **Control de Cambios (Ajuste Post-Observación):** Se sincroniza y homologa formalmente la taxonomía del rol de usuario en la declaración funcional acorde a los roles operativos del sistema (`Administrador`, `Operaciones`, `Implementador`) autorizados para la importación en lote. Resto de secciones preservadas íntegramente.  
 
 ---
 
@@ -47,7 +48,7 @@ last_updated: 2026-10-06
 
 ## 1. Declaración de la Historia
 
-**Como** Gestor de Despliegue Móvil o Administrador de Soporte de Infraestructura con permiso de actualización masiva  
+**Como** Usuario autenticado con rol `Administrador`, `Operaciones` o `Implementador` autorizado para la importación y actualización masiva de atributos de inventario en lote  
 **Quiero** Cargar un archivo estructurado en Excel (`.xlsx`) o CSV (`.csv`) con múltiples Códigos Únicos y sus atributos técnicos, validar su consistencia mediante un asistente guiado de 3 pasos (Wizard) y ejecutar la actualización en lote de los registros conformes  
 **Para** Actualizar masivamente el inventario de sitios en minutos, evitar la edición manual registro a registro en los formularios individuales, mitigar el error humano y garantizar la consistencia estricta contra los catálogos oficiales descargables.
 

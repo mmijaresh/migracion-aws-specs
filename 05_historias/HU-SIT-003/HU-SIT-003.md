@@ -36,8 +36,10 @@ technical_stack:
 
 # HU-SIT-003 -- Creación manual de Código Único de Sitio desde Formulario
 
+> **Control de Cambios (Ajuste Post-Observación):** Se homologa la taxonomía de rol de usuario en Sección 1 conforme a los roles operativos del sistema (`Operaciones`, `Administrador`, `Implementador`) y la capacidad habilitante `"Crear Codigo Unico"` según matriz RBAC. Resto de secciones preservadas íntegramente.
+
 ## 1. Historia de Usuario (Perspectiva Product Owner)
-* **Como:** Usuario operativo/gestor del sistema (Gestor de Operaciones, Gestor de Implementación, Administrador, Creador C.U.) con permiso explícito `crear codigo unico`
+* **Como:** Usuario autenticado con rol `Operaciones`, `Administrador` o `Implementador` que posea la capacidad oficial `"Crear Codigo Unico"`
 * **Quiero:** Registrar manualmente un nuevo Código Único de Sitio a través de un formulario modal interactivo estructurado en tres pestañas (`Resumen`, `Torre` y `Propietario`), completando sus atributos técnicos, geográficos, estructurales y contractuales
 * **Para:** Incorporar de forma inmediata un nuevo sitio al inventario oficial corporativo con validación integral de integridad de datos maestros, garantizando su disponibilidad para operaciones de despliegue, mantenimiento y control de infraestructura
 

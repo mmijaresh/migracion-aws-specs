@@ -39,8 +39,10 @@ technical_stack:
 
 # HU-SIT-004 -- Edición y Actualización de Atributos de Código Único
 
+> **Control de Cambios (Ajuste Post-Observación):** Se homologa la taxonomía de rol de usuario en Sección 1 conforme a los roles operativos del sistema (`Administrador`, `Operaciones`, `Contratos`, `Regulatorio`, `Reubicador`, `Desmontador`, `Planning`) y la capacidad habilitante `"Editar Codigo Unico"` según matriz RBAC y `RN-SIT-027`. Resto de secciones preservadas íntegramente.
+
 ## 1. Historia de Usuario (Perspectiva Product Owner)
-* **Como:** Gestor autorizado del sistema (Gestor de Despliegue Móvil, Administrador, Planificador o Gestor de Desmontaje) con permiso `Editar código único`
+* **Como:** Usuario autenticado con rol `Administrador`, `Operaciones`, `Contratos`, `Regulatorio`, `Reubicador`, `Desmontador` o `Planning` que cuente con la capacidad oficial `"Editar Codigo Unico"` y permisos granulares de edición por sección según la asignación de perfil del sistema
 * **Quiero:** Modificar los atributos técnicos, físicos, de ubicación territorial, situación operativa y componentes patrimoniales de un sitio existente mediante un formulario modal interactivo protegido por permisos granulares por sección/campo
 * **Para:** Mantener sincronizada la ficha técnica del sitio ante adendas contractuales, replanteos de ingeniería o ceses de operación (bajas), garantizando la integridad de los datos mediante gobernanza RBAC y una bitácora transaccional inmutable de auditoría para prevenir alteraciones no autorizadas y sustentar fiscalizaciones operativas
 

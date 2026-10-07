@@ -32,8 +32,10 @@ technical_stack:
 
 # HU-SIT-005 -- Motor de Importación y Actualización Masiva de Atributos de Códigos Únicos en 3 Pasos
 
+> **Control de Cambios (Ajuste Post-Observación):** Se homologa la taxonomía de rol de usuario en Sección 1 conforme a los roles operativos del sistema (`Administrador`, `Operaciones`, `Implementador`) autorizados para importación masiva según matriz RBAC. Resto de secciones preservadas íntegramente.
+
 ## 1. Historia de Usuario (Perspectiva Product Owner)
-* **Como:** Gestor de Despliegue Móvil o Administrador de Soporte de Infraestructura con permiso de actualización masiva
+* **Como:** Usuario autenticado con rol `Administrador`, `Operaciones` o `Implementador` autorizado para la importación y actualización masiva de atributos de inventario en lote
 * **Quiero:** Cargar un archivo estructurado en Excel (`.xlsx`) o CSV (`.csv`) con múltiples Códigos Únicos y sus atributos técnicos, validar su consistencia mediante un asistente guiado de 3 pasos (Wizard) y ejecutar la actualización en lote de los registros conformes
 * **Para:** Actualizar masivamente el inventario de sitios en minutos, evitar la edición manual registro a registro en los formularios individuales, mitigar el error humano y garantizar la consistencia estricta contra los catálogos oficiales descargables
 

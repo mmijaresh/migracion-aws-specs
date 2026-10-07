@@ -37,13 +37,14 @@ last_updated: 2026-10-06
 > **Dominio:** `sites_inventory` | **Bounded Context:** `gestion_codigos_unicos`  
 > **Servicio:** `ms-sites-inventory` (Spring Boot 3.3.x / Java 21 LTS)  
 > **Módulo:** Códigos Únicos > Importador Masivo (`/uniquecodes/import-masive`)  
+> **Control de Cambios (Ajuste Post-Observación):** Se homologa la taxonomía de rol de usuario en Sección 1 conforme a los roles operativos del sistema (`Operaciones`, `Reubicador`, `Desmontador`, `Regulatorio`, `Implementador`, `Administrador`) y las capacidades específicas del ciclo de vida (`Edit estado sitio`, `Edit operatividad sitio`, `Edit fecha baja sitio`, `Edit fecha trafico`, `Edit Codigo anterior`). Resto de secciones preservadas íntegramente.
 
 ---
 
 ## 1. Resumen Ejecutivo y Declaración de la Historia
 
 ### 1.1 Declaración de la Historia
-**Como** Gestor de Operaciones, Gestor de Despliegue Móvil, Reubicador o Administrador de Soporte con roles y permisos específicos asignados,  
+**Como** Usuario autenticado con rol `Operaciones`, `Reubicador`, `Desmontador`, `Regulatorio`, `Implementador` o `Administrador` que cuente con las capacidades específicas del ciclo de vida (`Edit estado sitio`, `Edit operatividad sitio`, `Edit fecha baja sitio`, `Edit fecha trafico`, `Edit Codigo anterior`),  
 **Quiero** Actualizar masivamente mediante un asistente guiado de 3 pasos los estados operativos, fechas críticas de ciclo de vida (baja, tráfico, master plan), correlaciones genealógicas de reubicaciones y nombres de estación de múltiples códigos únicos cargando archivos estructurados (`.xlsx` o `.csv`),  
 **Para** Garantizar la consistencia operativa y regulatoria del inventario nacional de infraestructura celular y fija, sincronizar el cese o reactivación de tráfico, aplicar reglas de red móvil sin incurrir en ediciones manuales propensas a error y preservar la integridad de la auditoría histórica.
 

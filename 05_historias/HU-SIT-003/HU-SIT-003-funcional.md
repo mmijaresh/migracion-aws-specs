@@ -30,6 +30,7 @@ last_updated: 2026-10-06
 > **Módulo:** Códigos Únicos (`/uniquecodes`)  
 > **Estado:** Validado Funcional (Listo para Revisión Integratel)  
 > **Última Actualización:** 2026-10-06  
+> **Control de Cambios (Ajuste Post-Observación):** Se sincroniza y homologa formalmente la taxonomía del rol de usuario en la declaración funcional acorde a los roles operativos del sistema (`Operaciones`, `Administrador`, `Implementador`) y la capacidad habilitante `"Crear Codigo Unico"`. Resto de secciones preservadas íntegramente.
 
 ---
 
@@ -53,7 +54,7 @@ last_updated: 2026-10-06
 
 ## 1. Declaración de la Historia
 
-**Como** Usuario operativo/gestor del sistema (Gestor de Operaciones, Gestor de Implementación, Administrador o Creador C.U.) con permiso explícito `crear codigo unico`  
+**Como** Usuario autenticado con rol `Operaciones`, `Administrador` o `Implementador` que posea la capacidad oficial `"Crear Codigo Unico"`  
 **Quiero** Registrar manualmente un nuevo Código Único de Sitio mediante una ventana modal interactiva estructurada en tres pestañas (`Resumen`, `Torre` y `Propietario`), completando sus atributos mandatorios y opcionales  
 **Para** Incorporar de forma inmediata un nuevo sitio al inventario oficial corporativo con validación integral de integridad de datos maestros, garantizando su disponibilidad para operaciones de despliegue, mantenimiento y control de infraestructura.
 

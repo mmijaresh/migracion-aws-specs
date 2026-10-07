@@ -32,6 +32,7 @@ last_updated: 2026-10-06
 > **Módulo:** Códigos Únicos y Detalle de Log (`/uniquecodes` y `/uniquecodes/logdetails/{codigo}`)  
 > **Estado:** Validado Funcional (Listo para Revisión Integratel)  
 > **Última Actualización:** 2026-10-06  
+> **Control de Cambios (Ajuste Post-Observación):** Se sincroniza y homologa formalmente la taxonomía del rol de usuario en la declaración funcional acorde a los roles operativos del sistema (`Administrador`, `Operaciones`, `Contratos`, `Regulatorio`, `Reubicador`, `Desmontador`, `Planning`) y la capacidad habilitante `"Editar Codigo Unico"` según `RN-SIT-027`. Resto de secciones preservadas íntegramente.  
 
 ---
 
@@ -55,7 +56,7 @@ last_updated: 2026-10-06
 
 ## 1. Declaración de la Historia
 
-**Como** Gestor autorizado del sistema (Gestor de Despliegue Móvil, Administrador, Planificador o Gestor de Desmontaje) con permiso `Editar código único`  
+**Como** Usuario autenticado con rol `Administrador`, `Operaciones`, `Contratos`, `Regulatorio`, `Reubicador`, `Desmontador` o `Planning` que cuente con la capacidad oficial `"Editar Codigo Unico"` y permisos granulares de edición por sección según la asignación de perfil del sistema  
 **Quiero** Modificar los atributos técnicos, físicos, de ubicación territorial, situación operativa y componentes patrimoniales de un sitio existente mediante un formulario modal interactivo protegido por permisos granulares por sección/campo  
 **Para** Mantener sincronizada la ficha técnica del sitio ante adendas contractuales, replanteos de ingeniería o ceses de operación (bajas), garantizando la integridad de los datos mediante gobernanza RBAC y una bitácora transaccional inmutable de auditoría para prevenir alteraciones no autorizadas y sustentar fiscalizaciones operativas.
 
