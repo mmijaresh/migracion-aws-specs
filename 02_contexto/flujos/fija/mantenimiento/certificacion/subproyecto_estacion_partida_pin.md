@@ -1,0 +1,159 @@
+﻿---
+title: "Flujo Operativo de Mantenimiento de Partida Subproyecto PIN"
+domain: "fija"
+subdomain: "mantenimiento/certificacion"
+route: "mantPartSubProy"
+controller: "controllers/cf_mantenimiento/C_bandeja_partida_subproyecto.php"
+view: "views/vf_mantenimiento/v_bandeja_partida_subproyecto.php"
+model: "models/mf_utils/m_utils.php"
+rbac_permission: "297"
+parent_flow: "02_contexto/flujos/fija/mantenimiento/certificacion.md"
+child_flows: []
+child_stories:
+  - "04_borradores/HU-FIJ-109/HU-FIJ-109-input.md"
+updated_at: "2026-10-01"
+
+permission_db_id: 297
+fg_modulo: 4
+---
+
+# 1. Descripción Ejecutiva y Propósito de Negocio
+
+El flujo de **Mantenimiento de Partida Subproyecto PIN** regula la matriz de asignación y homologación entre las partidas presupuestales de Planta Interna (PIN) y los subproyectos de infraestructura (ej. Adecuaciones Empresas, Obras Centrales). Su objetivo de negocio es restringir y validar que en el registro, liquidación o valorización de obras de Planta Interna únicamente se puedan certificar partidas previamente autorizadas e integradas al subproyecto correspondiente, evitando desviaciones presupuestales y garantizando el control tarifario.
+
+---
+
+# 2. Diagrama Macro del Proceso (Mermaid)
+
+```mermaid
+flowchart TD
+    Inicio(["🟢 Inicio: Acceso a Consola Partida Subproyecto PIN"]) --> CargarVista["Cargar Consola de Mantenimiento (#mantPartSubProy)"]
+    CargarVista --> SeleccionarModo{"¿Qué modalidad de gestión requiere el operador?"}
+
+    SeleccionarModo -->|"Gestión Individual"| ModoIndividual["Activar Pestaña INDIVIDUAL"]
+    ModoIndividual --> FiltrarPartidaSubProy["Seleccionar Partida o Subproyecto y presionar Buscar"]
+    FiltrarPartidaSubProy --> DecisionIndividual{"¿Qué operación individual se requiere?"}
+
+    DecisionIndividual -->|"Asociar Nueva Partida PIN"| AbrirModalRegistro["Desplegar Modal Registro (#modalRegPartidaSubProy)"]
+    AbrirModalRegistro --> ConfirmarAsignacion["Vincular Partida PIN a Subproyecto Target"]
+    ConfirmarAsignacion --> FinRegistro(["🟢 Partida PIN Vinculada Satisfactoriamente"])
+
+    DecisionIndividual -->|"Descargar Catálogo PIN"| DescargarCat["Generar Excel de Catálogo PIN (getCatalogoPartPin)"]
+    DescargarCat --> FinCat(["🟢 Archivo de Catálogo PIN Descargado"])
+
+    DecisionIndividual -->|"Descargar Historial de Movimientos"| DescargarLog["Generar Excel de Auditoría (getLogConfigPartPin)"]
+    DescargarLog --> FinLog(["🟢 Archivo de Auditoría Descargado"])
+
+    DecisionIndividual -->|"Desvincular (Admin ID 4)"| ConfirmarBaja["Verificar Perfil Administrador y solicitar confirmación"]
+    ConfirmarBaja --> DesvincularPartida["Eliminar relación de la matriz (deleteSubProyPartPin)"]
+    DesvincularPartida --> FinEliminar(["🔴 Vinculación Eliminada del Sistema"])
+
+    SeleccionarModo -->|"Carga Masiva Excel"| ModoMasivo["Activar Pestaña MASIVO"]
+    ModoMasivo --> SeleccionarSubproyecto["Seleccionar Subproyecto PIN Target"]
+    SeleccionarSubproyecto --> AdjuntarExcel["Seleccionar Archivo Excel (.xls / .xlsx)"]
+    AdjuntarExcel --> ProcesarMasivo["Ejecutar Carga Masiva al 100% (insertPartidasMasivaPin)"]
+    ProcesarMasivo --> FinMasivo(["🟢 Carga Masiva PIN Completada y Validada"])
+```
+
+---
+
+# 3. Matriz de Componentes UI y Acciones de Interfaz
+
+| Elemento Visual | Tipo / Selector ID | Acción / Evento | Lógica de Negocio y Resultado Esperado |
+| :--- | :--- | :--- | :--- |
+| Pestaña Individual | `#nav-individual-tab` | `click` | Habilita los filtros de búsqueda individual y la grilla de partidas asociadas. |
+| Pestaña Masivo | `#nav-masivo-tab` | `click` | Despliega la consola de carga masiva de partidas PIN por Excel. |
+| Dropdown Partida PIN | `#selectPartida` | `change` | Filtra el catálogo por el código o descripción de la partida PIN seleccionada. |
+| Dropdown Subproyecto PIN | `#selectSubProyecto` | `change` | Filtra las asignaciones por el subproyecto de Planta Interna seleccionado. |
+| Botón Buscar | `#btnFiltrar` | `click` | Ejecuta la consulta refinada y actualiza el contenedor central `#contTabla`. |
+| Botón Nueva Partida-SubProy | `.btnRegistrar` | `click` | Abre `#modalRegPartidaSubProy` para vincular individualmente una partida a un subproyecto. |
+| Botón Descargar Catálogo | `.btnDescargarCat` | `click` | Genera y descarga el Excel `CATALOGO PIN.xlsx` con la matriz maestra de partidas. |
+| Botón Descargar Log Movimiento | `.btnDescargarLog` | `click` | Genera y descarga el Excel `LOG CONFIG PEXT.xlsx` con la traza inmutable de cambios. |
+| Grilla Central de Asignaciones | `#data-table` | `render` | Muestra columnas: `#`, `PARTIDA` (Código \| Descripción), `SUBPROYECTO` y `ACCIÓN`. |
+| Icono Eliminar Vinculación | `.openModalConfiDelete` | `click` | (Exclusivo Perfil Admin 4) Abre confirmación modal para remover la partida del subproyecto. |
+| Dropdown Subproyecto (Masivo) | `#selectSubProyectoMasivo` | `change` | Define el subproyecto PIN al cual se asignarán masivamente las partidas del archivo. |
+| Campo Elegir Archivo | `#fileExcel` | `change` | Permite adjuntar el archivo Excel de carga masiva (`.xls` / `.xlsx`, máx 40 MB). |
+| Botón Aceptar (Masivo) | `#btnCargarMasivo` | `click` | Dispara el orquestador backend `insertPartidasMasivaPin()` procesando la carga hasta el 100%. |
+
+---
+
+# 4. Diagrama de Secuencia E2E (Orquestación Funcional)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Analista as Analista de Certificación PIN
+    participant Vista as Consola Partida Subproyecto PIN
+    participant Orquestador as Orquestador Backend Partidas PIN
+    participant Modelo as Modelo Transaccional PIN
+    participant BD as Base de Datos Central (obra2.0)
+
+    Analista->>Vista: Accede a la consola /mantPartSubProy
+    Vista->>Orquestador: Cargar interfaz inicial y validar permiso RBAC 297
+    Orquestador->>Modelo: Consultar catálogos de Partidas PIN y Subproyectos
+    Modelo->>BD: Ejecutar consultas de listas maestras
+    BD-->>Modelo: Retornar conjuntos de datos
+    Modelo-->>Orquestador: Entrega estructuras de datos
+    Orquestador-->>Vista: Despliega la vista inicial con selectores en la pestaña INDIVIDUAL
+
+    alt Registro Individual de Vinculación
+        Analista->>Vista: Presiona 'Nueva Partida-SubProy' (#modalRegPartidaSubProy)
+        Vista-->>Analista: Muestra modal con selecciones de Partida PIN y Subproyecto
+        Analista->>Vista: Selecciona partida y subproyecto y presiona 'Guardar'
+        Vista->>Orquestador: Transmitir petición de vinculación (registrarPartidaSubProy)
+        Orquestador->>Modelo: Insertar registro de vinculación y log de auditoría
+        Modelo->>BD: Persistir relación y registro delta
+        BD-->>Modelo: Confirmar transacción exitosa
+        Modelo-->>Orquestador: Retornar estado conforme
+        Orquestador-->>Vista: Notificar vinculación exitosa y recargar grilla #data-table
+    end
+
+    alt Carga Masiva por Hoja de Cálculo Excel
+        Analista->>Vista: Activa pestaña MASIVO, selecciona Subproyecto y adjunta Excel
+        Analista->>Vista: Presiona 'Aceptar' (#btnCargarMasivo)
+        Vista->>Orquestador: Transmitir archivo Excel e ID de Subproyecto (insertPartidasMasivaPin)
+        Orquestador->>Orquestador: Leer Excel (PHPExcel_IOFactory) e inspeccionar Columna A (CODIGO)
+        Orquestador->>Modelo: Validar existencia de código (getIdPartidaByCod) y no duplicidad (countPartSubProyPin)
+        Modelo->>BD: Insertar matriz masiva de relaciones PIN y registros de auditoría
+        BD-->>Modelo: Confirmación de inserción masiva
+        Modelo-->>Orquestador: Retornar informe de carga exitosa
+        Orquestador-->>Vista: Notificar progreso al 100% y resultado de la carga
+    end
+```
+
+---
+
+# 5. Reglas de Negocio, Estructuras de Archivos y Excepciones
+
+### 5.1 Reglas de Negocio Vinculadas
+- **RN-FIJ-023 (Compatibilidad Exclusiva Partida-Subproyecto PIN):** Una obra de Planta Interna únicamente puede consumir partidas de mano de obra habilitadas formalmente en la matriz del subproyecto adjudicado.
+- **RN-FIJ-024 (Restricción de Borrado por Perfil RBAC):** La eliminación o desvinculación de una partida asignada a un subproyecto PIN está restringida exclusivamente a usuarios con el Perfil de Administrador de Sistema (ID `4`).
+
+### 5.2 Estructura del Archivo de Carga Masiva (Excel)
+- **Formato Permitido:** Microsoft Excel (`.xls` o `.xlsx`), tamaño máximo **40 MB**.
+- **Plantilla Oficial:** Disponible para descarga desde el enlace *"Aquí"* en la consola (`uploads/partidas/formato_carga_partida_subproyecto_pin.xlsx`).
+- **Layout de Filas y Columnas:**
+  - Fila 1: Encabezados de columna.
+  - Filas 2 en adelante: Datos operacionales.
+  - **Columna A (Posición 0):** `CODIGO` identificador de la partida PIN (ej. `2016-1066`, `2016-1067`).
+
+### 5.3 Estructura de Reportes Exportados (Excel Descargables)
+
+#### Catálogo PIN (`getCatalogoPartPin`)
+| Columna | Nombre en Encabezado | Significado y Regla de Negocio |
+| :--- | :--- | :--- |
+| `codigo` | CODIGO | Código alfanumérico identificador de la partida PIN. |
+| `descripcion` | PARTIDA | Nombre o descripción funcional de la partida. |
+| `baremo` | BAREMO | Coeficiente numérico del baremo asignado. |
+| `kit_material` | KIT MATERIAL | Kit de materiales de Planta Interna vinculado. |
+| `costo_material` | COSTO MATERIAL | Costo unitario del material en Soles (S/). |
+
+#### Log de Movimientos PIN (`getLogConfigPartPin`)
+| Columna | Nombre en Encabezado | Significado y Regla de Negocio |
+| :--- | :--- | :--- |
+| `subProyectoDesc` | SUBPROYECTO | Descripción del subproyecto de Planta Interna. |
+| `codigo` | CODIGO | Código de la partida vinculada o modificada. |
+| `nombre_partida` | PARTIDA | Descripción completa de la partida PIN. |
+| `desc_actividad` | ACTIVIDAD | Descripción de la acción (ej. `insert masive`, `insert individual`, `delete`). |
+| `usuario_registro` | USUARIO REGISTRO | Identificador del usuario que ejecutó el cambio. |
+| `fecha_registro` | FECHA REGISTRO | Marca de tiempo inmutable del registro transaccional. |

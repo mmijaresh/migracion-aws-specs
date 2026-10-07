@@ -46,8 +46,8 @@ Aplica transversalmente a los equipos de **Ingeniería**, **Seguridad y Control 
 ```mermaid
 flowchart TD
     subgraph sub_actividades ["Proceso A: Matriz de Actividades Técnicas (HU-FIJ-009)"]
-        start_a(["🟢 Inicio: Tab ACTIVIDAD POR SUBPROYECTO"]) --> sel_subp["📋 Seleccionar Subproyecto en Filtro"]
-        sel_subp --> btn_nueva_act["➕ Clic 'NUEVO ACTIVIDAD'"]
+        start_a["🟢 Inicio: Tab ACTIVIDAD POR SUBPROYECTO"] --> sel_subp["📋 Seleccionar Subproyecto en Filtro"]
+        sel_subp --> btn_nueva_act["➕ Clic NUEVO ACTIVIDAD"]
         btn_nueva_act --> form_asoc["📝 Seleccionar Actividad del Catálogo (6 tareas estándar)"]
         form_asoc --> val_dup_act{"❓ ¿Actividad ya asociada?<br>(RN-FIJ-032)"}
         val_dup_act -- "Duplicada" --> err_dup_act["⚠️ Rechazar Asociación Duplicada"]
@@ -55,10 +55,10 @@ flowchart TD
     end
 
     subgraph sub_firmantes ["Proceso B: Padrón de Firmantes EECC (HU-FIJ-010)"]
-        start_b(["🟢 Inicio: Tab FIRMA EECC"]) --> grilla_eecc["📋 Grilla con Búsqueda Reactiva de Usuarios"]
+        start_b["🟢 Inicio: Tab FIRMA EECC"] --> grilla_eecc["📋 Grilla con Búsqueda Reactiva de Usuarios"]
         grilla_eecc --> accion_inline{"❓ ¿Acción sobre Registro?"}
         
-        accion_inline -- "Nuevo Usuario" --> btn_nuevo_firmante["➕ Clic 'NUEVO' Firmante"]
+        accion_inline -- "Nuevo Usuario" --> btn_nuevo_firmante["➕ Clic NUEVO Firmante"]
         accion_inline -- "Editar Inline" --> btn_lapiz["✏️ Clic Lápiz (Desbloqueo Fila)"]
         
         btn_lapiz --> edicion_inline["📝 Edición Directa en Grilla:<br>- EECC (9 Contratistas)<br>- Tipo Planta (Externa/Interna)<br>- Checkboxes Ámbitos: Despliegue, Operaciones, Calidad Red<br>- Estado: ACTIVO/INACTIVO"]
