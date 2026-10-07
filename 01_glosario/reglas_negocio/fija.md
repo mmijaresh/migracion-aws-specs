@@ -81,9 +81,12 @@
 * **Tipo:** Validación Contable / Auditoría.
 * **Mensaje:** `MSG-FIJ-015`.
 
-### `RN-FIJ-016`: Parámetros de Diseño y Carga Masiva en Cableado de Edificios
-* **Descripción:** En Cableado de Edificios (`FLUJO-FIJ-EDIFICIOS`), el alta se realiza mediante carga masiva de Código de Viabilidad (CV) y PO de diseño Media/Baja con imputación obligatoria de las partidas estándar `10001-3 / DC` (diseño y montantes verticales de fibra).
-* **Tipo:** Parámetros de Diseño / Masivo.
+### `RN-FIJ-016`: Parámetros de Diseño y Carga Masiva en Cableado de Edificios / Crecimiento Vertical (CV)
+* **Descripción:** En Cableado de Edificios / Crecimiento Vertical (`FLUJO-FIJ-EDIFICIOS`):
+  1. El alta inicial se realiza mediante carga masiva de Itemplans por el Gestor de Integratel (empresa asociada TDP).
+  2. En la fase de Ejecución de Diseño, la EECC debe clasificar y cargar la ingeniería seleccionando la complejidad: Complejidad Media (partida estándar `10001-3`) o Complejidad Baja (partida/código estándar `DC-BAJA`).
+  3. Si la cotización es rechazada en la validación, el Itemplan original transiciona a `CANCELADO` y se habilita el Flujo para el Pago de Cotización mediante un nuevo Itemplan con `PO COTIZACIÓN`.
+* **Tipo:** Parámetros de Diseño / Masivo / Flujos de Proceso.
 * **Mensaje:** `MSG-FIJ-016`.
 
 ### `RN-FIJ-017`: [MOVIDO A INSUMOS] Consolidación Jerárquica y Herencia de OC en Itemplan Grupal
