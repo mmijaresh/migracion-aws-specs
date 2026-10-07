@@ -22,7 +22,7 @@ applicable_business_rules:
   - RN-SIT-062
   - RN-GLO-002
 status: Validado_Funcional
-last_updated: 2026-10-07
+last_updated: 2026-10-06
 ---
 
 # HU-SIT-009 -- Especificación Funcional: Actualización Masiva de Atributos de Leyenda de Estación, Puesta en Servicio y Trunco de Despliegue
@@ -33,7 +33,7 @@ last_updated: 2026-10-07
 > **Módulo:** Códigos Únicos > Submódulo Importador Masivo (`/uniquecodes/import-masive`)  
 > **Estado:** Validado Funcional (Listo para Revisión Integratel)  
 > **Última Actualización:** 2026-10-07  
-> **Control de Cambios (Ajuste Post-Observación):** Se incorpora la Sección 10 de Evidencias Visuales de Referencia (As-Is) con enlaces e imágenes locales para mantener sincronía estricta con el visor HTML y el borrador de insumo, promoviendo Quality Gates y Trazabilidad a la Sección 11. Resto de secciones preservadas íntegramente conforme a la línea base.
+> **Control de Cambios (Ajuste Post-Observación):** Se homologa la taxonomía de rol de usuario en Sección 1 conforme a los roles operativos del sistema (Implementador/Despliegue, Planning, Operaciones, Administrador) autorizados para la administración masiva de hitos de obra, P.E.S., truncos y leyendas de estación según matriz RBAC. Resto de secciones preservadas íntegramente.
 
 ---
 
