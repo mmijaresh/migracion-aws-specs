@@ -44,9 +44,9 @@
 ## 2. Reglas Específicas por Subproceso Fija
 
 ### `RN-FIJ-010`: Hitos Secuenciales Obligatorios de Planta Externa (PEXT)
-* **Descripción:** Para las obras de Planta Externa (`FLUJO-FIJ-PEXT`), una vez aprobada la OC (`EN OBRA`), el flujo exige estrictamente el cumplimiento secuencial de tres hitos previos a la ejecución en campo:
-  $$\text{1. Aprobación de Diseño} \longrightarrow \text{2. Aprobación de Licencias Municipales/MTC} \longrightarrow \text{3. Atención de Vale de Reserva (VR)}$$
-  Ninguna cuadrilla puede iniciar obra civil ni liquidar partidas sin la aprobación de estos 3 hitos en HubLean.
+* **Descripción:** Para las obras de Planta Externa (`FLUJO-FIJ-PEXT`), una vez atendida la Orden de Compra de creación (`DISEÑO`), el flujo exige estrictamente el cumplimiento secuencial de tres hitos y estados previos a la ejecución en campo (`EN OBRA`):
+  $$\text{1. Aprobación de Diseño (DISEÑO - PO 10001-3)} \longrightarrow \text{2. Aprobación de Licencias (EN LICENCIA - FUITT/Expediente + Voucher)} \longrightarrow \text{3. Atención de Vale de Reserva (EN APROBACIÓN - Grafo + VR)}$$
+  Ninguna contratista puede iniciar obra civil ni liquidar partidas sin haber transitado y completado estos 3 hitos en HubLean (salvo excepciones explícitas configuradas como "No requiere licencia" o "No requiere material").
 * **Tipo:** Compuerta Secuencial / Bloqueante.
 * **Mensaje:** `MSG-FIJ-010`.
 
@@ -71,9 +71,12 @@
 * **Tipo:** Integración Externa / Calidad de Servicio.
 * **Mensaje:** `MSG-FIJ-013`.
 
-### `RN-FIJ-014`: Excepción Operativa en Emergencias (VR Inmediato sin OC)
-* **Descripción:** Ante cortes masivos o eventos de fuerza mayor (`FLUJO-FIJ-EMERGENCIAS`), el sistema habilita de forma inmediata el retiro de materiales con Vale de Reserva (VR) y el inicio de obra física (`EN OBRA`) sin requerir Orden de Compra previa. La creación y atención de la OC se ejecuta como regularización presupuestaria ex-post en fase de terminación.
-* **Tipo:** Excepción Operativa / Urgencia.
+### `RN-FIJ-014`: Excepción Operativa en Emergencias (VR Inmediato sin OC previa si hay PO_MAT y Bloqueo en Validación de Obra)
+* **Descripción:** En obras de Emergencia (`FLUJO-FIJ-EMERGENCIAS`):
+  1. Si la cotización incluye PO de Materiales (`PO_MAT`), el sistema transiciona a `EN APROBACIÓN` para asociar Grafo y asignar Vale de Reserva (VR), transitando de inmediato a `EN OBRA` para iniciar los trabajos en campo sin requerir la atención previa de la Orden de Compra (OC) en SAP.
+  2. Si no registra materiales (solo Mano de Obra), se requiere la atención previa de la Creación de OC por ROBOTOC/GETEC para transicionar a `EN OBRA`.
+  3. En la fase de terminación (`TERMINADO`), el sistema bloquea obligatoriamente la validación total de la obra si la solicitud de Creación de OC no ha sido atendida en SAP ERP.
+* **Tipo:** Excepción Operativa / Urgencia / Control de Integración.
 * **Mensaje:** `MSG-FIJ-014`.
 
 ### `RN-FIJ-015`: Asignación Mandatoria de PEP/Combinatoria y Grafo en Mayorista
@@ -287,7 +290,7 @@
   - **PRE-DISEÑO:** Para subproyectos de Planta Interna que inician con una etapa de diseño en sala de datos antes de tramitar la OC.
   - **PDT. OC (Pendiente de OC):** Para Rutas, donde el cálculo automático de MO y materiales permite saltar directamente a la solicitud de OC sin cotización manual de la EECC.
   - **EN OBRA (pase automático):** Para subproyectos que tienen configurada la bandera de pase automático (`getIdEstadoPlanCambio`), el Itemplan nace directamente en estado `EN OBRA` omitiendo las etapas de pre-registro y aprobación.
-  - **EN APROBACIÓN / EN OBRA (emergencia):** Para el flujo de Emergencias (`FLUJO-FIJ-EMERGENCIAS`), el sistema despacha el Vale de Reserva express y el Itemplan nace con acceso inmediato a obra sin necesidad de OC previa (`RN-FIJ-014`).
+  - **PRE-REGISTRO (emergencias con cotización):** Para Emergencias (`FLUJO-FIJ-EMERGENCIAS`), el Itemplan se registra en `PRE-REGISTRO`, y tras cotización y validación, transiciona a `EN APROBACIÓN` $\rightarrow$ `EN OBRA` con Vale de Reserva express si registra `PO_MAT` (sin esperar OC previa), o a `EN OBRA` tras atenderse la OC si es solo MO (`RN-FIJ-014`).
 * **Tipo:** Control Preventivo de UI / Automatización de Fechas / Máquina de Estados.
 * **Mensajes:** `MSG-FIJ-038A` (cupo agotado), `MSG-FIJ-038B` (fecha calculada).
 
