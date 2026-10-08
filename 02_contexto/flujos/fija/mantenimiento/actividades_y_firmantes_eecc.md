@@ -1,23 +1,24 @@
 ---
-flow_id: FLUJO-FIJ-ACTIVIDADES-FIRMANTES-EECC
-name: Flujo Oficial de Matriz de Actividades y Padrón de Firmantes EECC
-domain: fija
-application: Plan Obra 2.0 / HubLean
-version: 1.0.0
-status: APROBADO
-participants:
-  - Gestor de Ingeniería / Administrador de Seguridad
-  - HubLean (Sistema Orquestador)
-  - Empresa Colaboradora (EECC)
-applicable_business_rules:
-  - RN-GLO-002
-  - RN-GLO-005
-  - RN-FIJ-020
-  - RN-FIJ-024
-  - RN-FIJ-028
-  - RN-FIJ-032
-  - RN-FIJ-033
+title: "Flujo Oficial de Matriz de Actividades y Padrón de Firmantes EECC"
+domain: "fija"
+subdomain: "mantenimiento"
+route: "N/A"
+controller: "controllers/cf_mantenimiento/C_actividades_y_firmantes_eecc.php"
+view: "views/vf_mantenimiento/v_actividades_y_firmantes_eecc.php"
+model: "models/mf_utils/m_utils.php"
+rbac_permission: "ID_PERMISO_HIJO_ACTIVIDADES_Y_FIRMANTES_EECC"
+parent_flow: "02_contexto/flujos/fija/mantenimiento.md"
+child_flows: []
+child_stories: []
+updated_at: "2026-10-07"
+
+permission_db_id: N/A
+fg_modulo: 4
+flow_id: "FLUJO-FIJ-ACTIVIDADES-FIRMANTES-EECC"
+version: "1.0.0"
+status: "IN_REVIEW"
 ---
+
 
 # Flujo Oficial de Matriz de Actividades y Padrón de Firmantes EECC
 

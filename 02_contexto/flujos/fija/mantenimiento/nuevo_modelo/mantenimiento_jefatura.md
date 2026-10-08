@@ -1,25 +1,33 @@
 ﻿---
-flow_id: FL-FIJ-RT-MANTJEFATURA
-parent_flow: FL-FIJ-PADRE-241
-name: "Flujo Atómico - Mantenimiento Jefatura"
-domain: fija
-application: HubLean
-version: 1.0.0
-status: IN_REVIEW
+title: "Flujo Operativo de Mantenimiento de Mantenimiento Jefatura"
+domain: "fija"
+subdomain: "mantenimiento/nuevo_modelo"
+route: "mantJefatura"
+controller: "controllers/cf_mantenimiento/C_bandeja_jefatura.php"
+view: "views/vf_mantenimiento/v_bandeja_jefatura.php"
+model: "models/mf_utils/m_utils.php"
+rbac_permission: "ID_PERMISO_HIJO_MANTENIMIENTO_JEFATURA"
+parent_flow: "02_contexto/flujos/fija/mantenimiento/nuevo_modelo.md"
+child_flows: []
+child_stories: []
+updated_at: "2026-10-07"
+
+permission_db_id: 179
+fg_modulo: 4
+flow_id: "FL-FIJ-MANT-MANTENIMIENTO_JEFATURA"
+version: "1.0.0"
+status: "IN_REVIEW"
+applicable_business_rules:
+  - RN-GLO-001
+  - RN-GLO-002
+  - RN-FIJ-001
 participants:
   - sub_gestor
   - sub_eecc
   - sub_quiebres
   - sub_orquestador
-applicable_business_rules:
-  - RN-GLO-001
-  - RN-GLO-002
-  - RN-FIJ-001
-
-route: "mantJefatura"
-permission_db_id: 179
-fg_modulo: 4
 ---
+
 
 # Flujo Oficial de Mantenimiento Jefatura (`mantJefatura`)
 
@@ -192,3 +200,4 @@ sequenceDiagram
 | **`RN-GLO-001`** | Control RBAC y Scopes JWT | Verificación mandatoria de Permiso DB `179` y scopes JWT (`fija:maintenance:manage`) en `mantJefatura`. |
 | **`RN-GLO-002`** | Auditoría e Inmutabilidad de Trazabilidad | Todo cambio en la estructura o denominación de Jefaturas genera un registro inmutable de auditoría. |
 | **`RN-FIJ-001`** | Integridad Territorial de Centrales | Toda Central u Obra en Red Fija DEBE pertenecer a una Jefatura Territorial válida en estado `ACTIVO`. |
+

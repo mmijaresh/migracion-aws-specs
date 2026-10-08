@@ -1,4 +1,9 @@
 ﻿---
+parent_flow: "02_contexto/flujos/fija/mantenimiento/certificacion.md"
+child_flows: []
+flow_id: "FL-FIJ-MANT-PROYECTO_ESTACION_PARTIDA"
+version: "1.0.0"
+status: "IN_REVIEW" 
 title: "Flujo Operativo de Mantenimiento de Partida Proyecto Estación"
 domain: "fija"
 subdomain: "mantenimiento/certificacion"
@@ -7,15 +12,13 @@ controller: "controllers/cf_mantenimiento/C_bandeja_proy_est_partida.php"
 view: "views/vf_mantenimiento/v_bandeja_proy_est_partida.php"
 model: "models/mf_utils/m_utils.php"
 rbac_permission: "ID_PERMISO_HIJO_MANT_PROY_EST_PARTIDA"
-parent_flow: "02_contexto/flujos/fija/mantenimiento/certificacion.md"
-child_flows: []
-child_stories:
-  - "04_borradores/HU-FIJ-108/HU-FIJ-108-input.md"
+child_stories: []
 updated_at: "2026-10-01"
 
 permission_db_id: 161
 fg_modulo: 4
 ---
+
 
 # 1. Descripción Ejecutiva y Propósito de Negocio
 

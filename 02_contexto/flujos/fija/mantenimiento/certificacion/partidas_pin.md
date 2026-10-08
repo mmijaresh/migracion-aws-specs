@@ -1,21 +1,24 @@
 ﻿---
-title: "Flujo Operativo de Mantenimiento de Partidas Planta Interna (PIN)"
+title: "Flujo Operativo de Mantenimiento de Partidas Pin"
 domain: "fija"
 subdomain: "mantenimiento/certificacion"
 route: "regActSubPI"
 controller: "controllers/cf_plantaInterna/C_subproyecto_partida_pi.php"
 view: "views/vf_plantaInterna/V_subproyecto_partida_pi.php"
-model: "models/mf_plantaInterna/m_subproyecto_partida_pi.php"
-rbac_permission: "ID_PERMISO_HIJO_BANDEJA_MANT_SUB_ACT"
+model: "models/mf_utils/m_utils.php"
+rbac_permission: "ID_PERMISO_HIJO_PARTIDAS_PIN"
 parent_flow: "02_contexto/flujos/fija/mantenimiento/certificacion.md"
 child_flows: []
-child_stories:
-  - "04_borradores/HU-FIJ-105/HU-FIJ-105-input.md"
-updated_at: "2026-10-01"
+child_stories: []
+updated_at: "2026-10-07"
 
 permission_db_id: 111
 fg_modulo: 4
+flow_id: "FL-FIJ-MANT-PARTIDAS_PIN"
+version: "1.0.0"
+status: "IN_REVIEW"
 ---
+
 
 # 1. Descripción Ejecutiva y Propósito de Negocio
 
@@ -105,3 +108,4 @@ sequenceDiagram
 - **RN-FIJ-015 (Asignación de Partidas PIN):** Toda partida asignada a un subproyecto de Planta Interna debe contar con un baremo válido estrictamente positivo (> 0) y un costo de material regulado según catálogo oficial.
 - **RN-FIJ-016 (Inactivación Operativa):** Una partida en estado `INACTIVO` no puede ser seleccionada para nuevas valorizaciones o liquidaciones de obra en el módulo PIN, pero conserva su historial histórico en obras concluidas.
 - **Control de Acceso RBAC:** El acceso a la consola de partidas PIN exige el permiso activo `ID_PERMISO_HIJO_BANDEJA_MANT_SUB_ACT` otorgado por el orquestador RBAC de Planta Interna.
+

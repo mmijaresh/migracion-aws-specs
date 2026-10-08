@@ -1,26 +1,34 @@
 ﻿---
-flow_id: FL-FIJ-MNT-NM-PROYSP
-parent_flow: FL-FIJ-PADRE-241
-name: "Flujo Maestro - Mantenimiento de Proyecto - Subproyecto P, Actividades y Firmas EECC"
-domain: fija
-application: HubLean
-version: 1.0.0
-status: IN_REVIEW
-participants:
-  - sub_gestor
-  - sub_eecc
-  - sub_quiebres
-  - sub_orquestador
+title: "Flujo Operativo de Mantenimiento de Proyecto Subproyecto P"
+domain: "fija"
+subdomain: "mantenimiento/nuevo_modelo"
+route: "pqt_mproyecto"
+controller: "controllers/cf_mantenimiento/C_proyecto.php"
+view: "views/vf_mantenimiento/v_proyecto.php"
+model: "models/mf_mantenimiento/m_proyecto.php"
+rbac_permission: "ID_PERMISO_HIJO_PROYECTO_SUBPROYECTO_P"
+parent_flow: "02_contexto/flujos/fija/mantenimiento/nuevo_modelo.md"
+child_flows: []
+child_stories: []
+updated_at: "2026-10-07"
+
+permission_db_id: 198
+fg_modulo: 4
+flow_id: "FL-FIJ-MANT-PROYECTO_SUBPROYECTO_P"
+version: "1.0.0"
+status: "IN_REVIEW"
 applicable_business_rules:
   - RN-GLO-001
   - RN-GLO-002
   - RN-FIJ-001
   - RN-FIJ-002
-
-route: "pqt_mproyecto"
-permission_db_id: 198
-fg_modulo: 4
+participants:
+  - sub_gestor
+  - sub_eecc
+  - sub_quiebres
+  - sub_orquestador
 ---
+
 
 # Flujo Maestro de Mantenimiento Proyecto - Subproyecto P (`pqt_mproyecto`)
 
@@ -207,3 +215,4 @@ sequenceDiagram
 | **`RN-GLO-002`** | Inmutabilidad de Proyectos con Obras Activas | No se permite la inhabilitación de proyectos o subproyectos que tengan Itemplans en ejecución. |
 | **`RN-FIJ-001`** | Validación de Firmantes Autorizados EECC | Toda firma digital en actas de obra DEBE corresponder a un usuario registrado activamente en `FIRMA EECC`. |
 | **`RN-FIJ-002`** | Jerarquía Obligatoria Proyecto ➔ Subproyecto | Todo subproyecto DEBE pertenecer a un proyecto madre y definir su estación o fase aplicable. |
+

@@ -1,25 +1,33 @@
 ﻿---
-flow_id: FL-FIJ-RT-MUSUARIO
-parent_flow: FL-FIJ-PADRE-241
-name: "Flujo Atómico - Mantenimiento Legacy de Usuarios"
-domain: fija
-application: HubLean
-version: 1.0.0
-status: IN_REVIEW
+title: "Flujo Operativo de Mantenimiento de Usuarios"
+domain: "fija"
+subdomain: "mantenimiento/nuevo_modelo"
+route: "mUsuario"
+controller: "controllers/cf_mantenimiento/C_usuario.php"
+view: "views/vf_mantenimiento/v_usuario.php"
+model: "models/mf_mantenimiento/m_usuario.php"
+rbac_permission: "ID_PERMISO_HIJO_USUARIOS"
+parent_flow: "02_contexto/flujos/fija/mantenimiento/nuevo_modelo.md"
+child_flows: []
+child_stories: []
+updated_at: "2026-10-07"
+
+permission_db_id: 34
+fg_modulo: 4
+flow_id: "FL-FIJ-MANT-USUARIOS"
+version: "1.0.0"
+status: "IN_REVIEW"
+applicable_business_rules:
+  - RN-GLO-001
+  - RN-GLO-002
+  - RN-FIJ-001
 participants:
   - sub_gestor
   - sub_eecc
   - sub_quiebres
   - sub_orquestador
-applicable_business_rules:
-  - RN-GLO-001
-  - RN-GLO-002
-  - RN-FIJ-001
-
-route: "mUsuario"
-permission_db_id: 34
-fg_modulo: 4
 ---
+
 
 # Flujo Oficial de Mantenimiento Legacy de Usuarios (`mUsuario`)
 
@@ -202,3 +210,4 @@ sequenceDiagram
 | **`RN-GLO-001`** | Control RBAC y Scopes JWT | Verificación mandatoria de Permiso DB `34` y scopes JWT (`fija:admin:users`) en `mUsuario`. |
 | **`RN-GLO-002`** | Auditoría y Log Delta de Usuarios | Toda modificación de datos personales, estado o perfil DEBE registrar trazabilidad inmutable de auditoría. |
 | **`RN-FIJ-001`** | Unicidad de Documento de Identidad | El DNI y nombre de usuario DEBEN ser únicos e irrepetibles en toda la plataforma. |
+

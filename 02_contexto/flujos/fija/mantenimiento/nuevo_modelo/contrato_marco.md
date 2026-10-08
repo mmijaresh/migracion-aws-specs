@@ -1,25 +1,33 @@
 ﻿---
-flow_id: FL-FIJ-RT-GETMANTCONTRATOMARCO
-parent_flow: FL-FIJ-PADRE-241
-name: "Flujo Atómico - Contrato Marco"
-domain: fija
-application: HubLean
-version: 1.0.0
-status: IN_REVIEW
+title: "Flujo Operativo de Mantenimiento de Contrato Marco"
+domain: "fija"
+subdomain: "mantenimiento/nuevo_modelo"
+route: "getMantContratoMarco"
+controller: "controllers/cf_pqt_mantenimiento/C_mant_contrato_marco.php"
+view: "views/vf_pqt_mantenimiento/v_mant_contrato_marco.php"
+model: "models/mf_pqt_mantenimiento/m_mant_contrato_marco.php"
+rbac_permission: "ID_PERMISO_HIJO_CONTRATO_MARCO"
+parent_flow: "02_contexto/flujos/fija/mantenimiento/nuevo_modelo.md"
+child_flows: []
+child_stories: []
+updated_at: "2026-10-07"
+
+permission_db_id: 434
+fg_modulo: 4
+flow_id: "FL-FIJ-MANT-CONTRATO_MARCO"
+version: "1.0.0"
+status: "IN_REVIEW"
+applicable_business_rules:
+  - RN-GLO-001
+  - RN-GLO-002
+  - RN-FIJ-001
 participants:
   - sub_gestor
   - sub_eecc
   - sub_quiebres
   - sub_orquestador
-applicable_business_rules:
-  - RN-GLO-001
-  - RN-GLO-002
-  - RN-FIJ-001
-
-route: "getMantContratoMarco"
-permission_db_id: 434
-fg_modulo: 4
 ---
+
 
 # Flujo Oficial de Contrato Marco (`getMantContratoMarco`)
 
@@ -203,3 +211,4 @@ sequenceDiagram
 | **`RN-GLO-001`** | Control RBAC de Perfiles de Soporte | Verificación mandatoria de Permiso DB `434` y perfil de Administración/TI Soporte para acceder a `getMantContratoMarco`. |
 | **`RN-GLO-002`** | Trazabilidad de Cambios Maestros | Todo cambio o baja de Contrato Marco genera un log inmutable de auditoría. |
 | **`RN-FIJ-001`** | Vigencia Contractual Activa | Un Itemplan solo puede adjudicarse a una EECC que cuente con un Contrato Marco en estado `ACTIVO` y con fecha de término vigente. |
+

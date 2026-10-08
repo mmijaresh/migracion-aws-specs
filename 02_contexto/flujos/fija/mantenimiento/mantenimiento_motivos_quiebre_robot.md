@@ -1,25 +1,35 @@
 ﻿---
-flow_id: FLUJO-FIJ-MOTIVOS-QUIEBRE
-name: Flujo Oficial de Mantenimiento y Tipificación de Motivos de Quiebre
-domain: fija
-application: Plan Obra 2.0 / HubLean
-version: 1.0.0
-status: IN_REVIEW
-participants:
-  - Gestor de Quiebres / Administrador (Perfil 102 / 4)
-  - HubLean (Sistema Orquestador)
-  - Bot RPA (Automatización OC/GETEC - Perfil 43)
-  - GETEC / Despliegue (Perfil 97)
+title: "Flujo Operativo de Mantenimiento de Mantenimiento Motivos Quiebre Robot"
+domain: "fija"
+subdomain: "mantenimiento"
+route: "N/A"
+controller: "controllers/cf_mantenimiento/C_mantenimiento_motivos_quiebre_robot.php"
+view: "views/vf_mantenimiento/v_mantenimiento_motivos_quiebre_robot.php"
+model: "models/mf_utils/m_utils.php"
+rbac_permission: "ID_PERMISO_HIJO_MANTENIMIENTO_MOTIVOS_QUIEBRE_ROBOT"
+parent_flow: "02_contexto/flujos/fija/mantenimiento.md"
+child_flows: []
+child_stories: []
+updated_at: "2026-10-07"
+
+permission_db_id: N/A
+fg_modulo: 4
+flow_id: "FL-FIJ-MANT-MANTENIMIENTO_MOTIVOS_QUIEBRE_ROBOT"
+version: "1.0.0"
+status: "IN_REVIEW"
 applicable_business_rules:
   - RN-GLO-001
   - RN-GLO-002
   - RN-FIJ-001
   - RN-FIJ-046
   - RN-FIJ-047
-related_stories:
-  - HU-FIJ-023
-  - HU-FIJ-024
+participants:
+  - Gestor de Quiebres / Administrador (Perfil 102 / 4)
+  - HubLean (Sistema Orquestador)
+  - Bot RPA (Automatización OC/GETEC - Perfil 43)
+  - GETEC / Despliegue (Perfil 97)
 ---
+
 
 # Flujo Oficial de Mantenimiento de Motivos de Quiebre (Robot RPA y Manual NoBot)
 
@@ -159,3 +169,4 @@ Las validaciones y transiciones de este flujo están estrictamente gobernadas po
 * Glosario de Reglas SSOT: [`01_glosario/reglas_negocio/fija.md`](../../../01_glosario/reglas_negocio/fija.md) (`RN-FIJ-046`, `RN-FIJ-047`).
 * Reglas Globales: [`01_glosario/reglas_negocio/globales.md`](../../../01_glosario/reglas_negocio/globales.md) (`RN-GLO-001`, `RN-GLO-002`).
 * Glosario de Usuarios y RBAC: [`01_glosario/dominios/usuarios.md`](../../../01_glosario/dominios/usuarios.md) (Permisos `436` y `437`).
+

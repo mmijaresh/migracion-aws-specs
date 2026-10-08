@@ -1,21 +1,26 @@
 ﻿---
-title: "Flujo Operativo de Cambio EECC - Subproyecto Masivo"
+title: "Flujo Operativo de Mantenimiento de Cambiar Eecc Subproyecto"
+rbac_permission: "ID_PERMISO_HIJO_CAMBIAR_EECC_SUBPROYECTO"
+child_stories: []
+
+flow_id: "FL-FIJ-MANT-CAMBIAR_EECC_SUBPROYECTO"
+version: "1.0.0"
+status: "IN_REVIEW"
+
 domain: "fija"
 subdomain: "mantenimiento/nuevo_modelo"
 route: "changeecmas"
 controller: "controllers/cf_pqt_plan_obra/C_cambiar_eecc_subpro_itemplan_masivo.php"
 view: "views/vf_pqt_plan_obra/v_cambiar_eecc_subpro_itemplan_masivo.php"
 model: "models/mf_pqt_plan_obra/M_cambiar_eecc_subpro_itemplan_masivo.php"
-rbac_permission: "318"
 parent_flow: "02_contexto/flujos/fija/mantenimiento/nuevo_modelo.md"
-child_flows: []
-child_stories:
-  - "04_borradores/HU-FIJ-112/HU-FIJ-112-input.md"
+child_flows: [] 
 updated_at: "2026-10-01"
 
 permission_db_id: 318
 fg_modulo: 4
 ---
+
 
 # 1. Descripción Ejecutiva y Propósito de Negocio
 

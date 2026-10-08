@@ -1,25 +1,33 @@
 ﻿---
-flow_id: FL-FIJ-RT-MPERMIPERFIL
-parent_flow: FL-FIJ-PADRE-241
-name: "Flujo Atómico - Mantenimiento de Permisos por Perfil"
-domain: fija
-application: HubLean
-version: 1.0.0
-status: IN_REVIEW
+title: "Flujo Operativo de Mantenimiento de Perfil Acceso"
+domain: "fija"
+subdomain: "mantenimiento/nuevo_modelo"
+route: "mpermiperfil"
+controller: "controllers/cf_mantenimiento/C_permisos_perfil.php"
+view: "views/vf_mantenimiento/v_permisos_perfil.php"
+model: "models/mf_mantenimiento/m_permisos_perfil.php"
+rbac_permission: "ID_PERMISO_HIJO_PERFIL_ACCESO"
+parent_flow: "02_contexto/flujos/fija/mantenimiento/nuevo_modelo.md"
+child_flows: []
+child_stories: []
+updated_at: "2026-10-07"
+
+permission_db_id: 62
+fg_modulo: 4
+flow_id: "FL-FIJ-MANT-PERFIL_ACCESO"
+version: "1.0.0"
+status: "IN_REVIEW"
+applicable_business_rules:
+  - RN-GLO-001
+  - RN-GLO-002
+  - RN-FIJ-001
 participants:
   - sub_gestor
   - sub_eecc
   - sub_quiebres
   - sub_orquestador
-applicable_business_rules:
-  - RN-GLO-001
-  - RN-GLO-002
-  - RN-FIJ-001
-
-route: "mpermiperfil"
-permission_db_id: 62
-fg_modulo: 4
 ---
+
 
 # Flujo Oficial de Mantenimiento de Permisos por Perfil (`mpermiperfil`)
 
@@ -193,3 +201,4 @@ sequenceDiagram
 | **`RN-GLO-001`** | Control RBAC y Scopes JWT | Verificación mandatoria de Permiso DB `62` y scopes JWT (`fija:admin:permissions`) en `mpermiperfil`. |
 | **`RN-GLO-002`** | Auditoría y Log Delta de Accesos | Toda adición o revocación de permisos a perfiles DEBE registrar trazabilidad inmutable de auditoría. |
 | **`RN-FIJ-001`** | No Duplicidad de Permisos | Un mismo permiso no puede ser asignado más de una vez a un determinado perfil. |
+

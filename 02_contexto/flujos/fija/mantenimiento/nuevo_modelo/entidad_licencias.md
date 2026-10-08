@@ -1,25 +1,33 @@
 ﻿---
-flow_id: FL-FIJ-RT-MANTENTIDAD
-parent_flow: FL-FIJ-PADRE-241
-name: "Flujo Atómico - Entidad de Licencias"
-domain: fija
-application: HubLean
-version: 1.0.0
-status: IN_REVIEW
+title: "Flujo Operativo de Mantenimiento de Entidad Licencias"
+domain: "fija"
+subdomain: "mantenimiento/nuevo_modelo"
+route: "mantEntidad"
+controller: "controllers/cf_mantenimiento/C_bandeja_entidad.php"
+view: "views/vf_mantenimiento/v_bandeja_entidad.php"
+model: "models/mf_utils/m_utils.php"
+rbac_permission: "ID_PERMISO_HIJO_ENTIDAD_LICENCIAS"
+parent_flow: "02_contexto/flujos/fija/mantenimiento/nuevo_modelo.md"
+child_flows: []
+child_stories: []
+updated_at: "2026-10-07"
+
+permission_db_id: 157
+fg_modulo: 4
+flow_id: "FL-FIJ-MANT-ENTIDAD_LICENCIAS"
+version: "1.0.0"
+status: "IN_REVIEW"
+applicable_business_rules:
+  - RN-GLO-001
+  - RN-GLO-002
+  - RN-FIJ-001
 participants:
   - sub_gestor
   - sub_eecc
   - sub_quiebres
   - sub_orquestador
-applicable_business_rules:
-  - RN-GLO-001
-  - RN-GLO-002
-  - RN-FIJ-001
-
-route: "mantEntidad"
-permission_db_id: 157
-fg_modulo: 4
 ---
+
 
 # Flujo Oficial de Mantenimiento de Entidad de Licencias (`mantEntidad`)
 
@@ -197,3 +205,4 @@ sequenceDiagram
 | **`RN-GLO-001`** | Control RBAC y Scopes JWT | Verificación mandatoria de Permiso DB `157` y scopes JWT (`fija:maintenance:manage`) en `mantEntidad`. |
 | **`RN-GLO-002`** | Auditoría e Inmutabilidad de Trazabilidad | Todo cambio en los plazos SLA o altas de entidades genera un registro inmutable de auditoría. |
 | **`RN-FIJ-001`** | Integridad Referencial de Licencias de Obra | Una licencia de obra no puede registrarse sin vincular una Entidad de Licencias válida en estado `ACTIVO`. |
+

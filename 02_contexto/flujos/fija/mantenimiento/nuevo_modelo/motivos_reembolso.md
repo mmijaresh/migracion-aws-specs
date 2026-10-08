@@ -1,25 +1,33 @@
 ﻿---
-flow_id: FL-FIJ-RT-REEMBOLSO_MOTIVOS
-parent_flow: FL-FIJ-PADRE-241
-name: "Flujo Atómico - Motivos de Reembolso"
-domain: fija
-application: HubLean
-version: 1.0.0
-status: IN_REVIEW
+title: "Flujo Operativo de Mantenimiento de Motivos Reembolso"
+domain: "fija"
+subdomain: "mantenimiento/nuevo_modelo"
+route: "Reembolso/Motivos"
+controller: "controllers/cf_reembolso/C_reembolso.php"
+view: "views/vf_reembolso/v_reembolso.php"
+model: "models/mf_utils/m_utils.php"
+rbac_permission: "ID_PERMISO_HIJO_MOTIVOS_REEMBOLSO"
+parent_flow: "02_contexto/flujos/fija/mantenimiento/nuevo_modelo.md"
+child_flows: []
+child_stories: []
+updated_at: "2026-10-07"
+
+permission_db_id: 429
+fg_modulo: 3
+flow_id: "FL-FIJ-MANT-MOTIVOS_REEMBOLSO"
+version: "1.0.0"
+status: "IN_REVIEW"
+applicable_business_rules:
+  - RN-GLO-001
+  - RN-GLO-002
+  - RN-FIJ-001
 participants:
   - sub_gestor
   - sub_eecc
   - sub_quiebres
   - sub_orquestador
-applicable_business_rules:
-  - RN-GLO-001
-  - RN-GLO-002
-  - RN-FIJ-001
-
-route: "Reembolso/Motivos"
-permission_db_id: 429
-fg_modulo: 3
 ---
+
 
 # Flujo Oficial de Motivos de Reembolso (`Reembolso/Motivos`)
 
@@ -186,3 +194,4 @@ sequenceDiagram
 | **`RN-GLO-001`** | Control RBAC y Scopes JWT | Verificación mandatoria de Permiso DB `429` y scopes JWT (`fija:maintenance:manage`) en `Reembolso/Motivos`. |
 | **`RN-GLO-002`** | Inmutabilidad de Motivos de Sistema | Los motivos flagged como `SISTEMA = Sí` no pueden ser eliminados para preservar la coherencia del workflow. |
 | **`RN-FIJ-001`** | Justificación Obligatoria de Rechazo | Toda solicitud de reembolso denegada DEBE asociar obligatoriamente un Motivo de Reembolso de tipo `Rechazo` en estado `Activo`. |
+

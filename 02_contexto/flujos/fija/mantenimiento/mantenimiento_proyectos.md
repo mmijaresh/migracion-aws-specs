@@ -1,25 +1,35 @@
 ﻿---
-flow_id: FLUJO-FIJ-MANTENIMIENTO-PROYECTOS
-name: "Flujo Oficial de Gestión y Mantenimiento de Proyectos Fija"
-domain: fija
-application: Plan Obra 2.0 / HubLean
-version: 1.0.0
-status: IN_REVIEW
-parent_epic: HL-133
-child_stories:
-  - HU-FIJ-007
-  - HU-FIJ-008
-participants:
-  - Gestor Integratel / Administrador de Red Fija (Perfil 41 / 4)
-  - HubLean (Sistema Orquestador)
-  - Planificador de Red Fija
+title: "Flujo Operativo de Mantenimiento de Mantenimiento Proyectos"
+domain: "fija"
+subdomain: "mantenimiento"
+route: "N/A"
+controller: "controllers/cf_mantenimiento/C_mantenimiento_proyectos.php"
+view: "views/vf_mantenimiento/v_mantenimiento_proyectos.php"
+model: "models/mf_utils/m_utils.php"
+rbac_permission: "ID_PERMISO_HIJO_MANTENIMIENTO_PROYECTOS"
+parent_flow: "02_contexto/flujos/fija/mantenimiento.md"
+child_flows: []
+child_stories: []
+updated_at: "2026-10-07"
+
+permission_db_id: N/A
+fg_modulo: 4
+flow_id: "FL-FIJ-MANT-MANTENIMIENTO_PROYECTOS"
+version: "1.0.0"
+status: "IN_REVIEW"
 applicable_business_rules:
   - RN-GLO-002
   - RN-FIJ-001
   - RN-FIJ-023
   - RN-FIJ-030
   - RN-FIJ-031
+  - 
+participants:
+  - Gestor Integratel / Administrador de Red Fija (Perfil 41 / 4)
+  - HubLean (Sistema Orquestador)
+  - Planificador de Red Fija
 ---
+
 
 # Flujo Oficial de Gestión y Mantenimiento de Proyectos Fija
 
@@ -217,3 +227,4 @@ Las validaciones y restricciones operativas se rigen por:
 | 6 | `monto_mo` | Valorización acumulada de Mano de Obra (S/) | Decimal | `15420.50` |
 | 7 | `monto_mat` | Costo contabilizado de Materiales (S/) | Decimal | `8350.00` |
 | 8 | `fecha_registro` | Fecha y hora del registro transaccional | Timestamp | `2026-09-30 18:00:00` |
+

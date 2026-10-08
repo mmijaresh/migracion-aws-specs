@@ -1,21 +1,25 @@
 ﻿---
-title: "Flujo Operativo de Mantenimiento de Preciarios Bucle 2019"
+title: "Flujo Operativo de Mantenimiento de Preciario Bucle 2019"
 domain: "fija"
 subdomain: "mantenimiento/certificacion"
 route: "getPreciario2019"
 controller: "controllers/cf_mantenimiento/C_preciario_2019.php"
 view: "views/vf_mantenimiento/v_preciario_2019.php"
 model: "models/mf_utils/m_utils.php"
-rbac_permission: "ID_PERMISO_HIJO_MANT_PRECIARIOS"
+rbac_permission: "ID_PERMISO_HIJO_PRECIARIO_BUCLE_2019"
 parent_flow: "02_contexto/flujos/fija/mantenimiento/certificacion.md"
-child_flows: []
-child_stories:
-  - "04_borradores/HU-FIJ-107/HU-FIJ-107-input.md"
-updated_at: "2026-10-01"
 
 permission_db_id: 162
+flow_id: "FL-FIJ-MANT-PRECIARIO_BUCLE_2019"
+version: "1.0.0"
+status: "IN_REVIEW"
+child_flows: []
+child_stories: []
+updated_at: "2026-10-01"
+
 fg_modulo: 4
 ---
+
 
 # 1. Descripción Ejecutiva y Propósito de Negocio
 

@@ -1,4 +1,15 @@
 ﻿---
+rbac_permission: "ID_PERMISO_HIJO_VR_CV_INTEGRAL"
+parent_flow: "02_contexto/flujos/fija/mantenimiento/crecimiento_vertical.md"
+child_flows: []
+child_stories: []
+updated_at: "2026-10-07"
+
+permission_db_id: 112
+fg_modulo: 4
+flow_id: "FL-FIJ-MANT-VR_CV_INTEGRAL"
+version: "1.0.0"
+status: "IN_REVIEW"
 title: "Flujo Operativo de Mantenimiento de Vale de Reserva - EECC"
 domain: "fija"
 subdomain: "mantenimiento/crecimiento_vertical"
@@ -6,16 +17,8 @@ route: "regVREECC"
 controller: "controllers/cf_mantenimiento/C_valereserva_eecc.php"
 view: "views/vf_mantenimiento/v_valereserva_eecc.php"
 model: "models/mf_mantenimiento/m_valereserva_eecc.php"
-rbac_permission: "112"
-parent_flow: "02_contexto/flujos/fija/mantenimiento/crecimiento_vertical.md"
-child_flows: []
-child_stories:
-  - "04_borradores/HU-FIJ-110/HU-FIJ-110-input.md"
-updated_at: "2026-10-01"
-
-permission_db_id: 112
-fg_modulo: 4
 ---
+
 
 # 1. Descripción Ejecutiva y Propósito de Negocio
 

@@ -1,26 +1,34 @@
 ﻿---
-flow_id: FL-FIJ-RT-GETPREDISENODIGITALMANTENIMIENTO
-parent_flow: FL-FIJ-PADRE-375
-name: "Flujo Atómico - Configuración de Políticas de Pre-diseño Digital y Cotización Automática SISEGO"
-domain: fija
-application: HubLean
-version: 1.0.0
-status: IN_REVIEW
-participants:
-  - sub_gestor
-  - sub_eecc
-  - sub_quiebres
-  - sub_orquestador
+title: "Flujo Operativo de Mantenimiento de Configuracion Pre Diseno"
+domain: "fija"
+subdomain: "mantenimiento/pre_diseno_digital"
+route: "getPreDisenoDigitalMantenimiento"
+controller: "controllers/cf_pre_diseno_digital/C_pre_diseno_mantenimiento.php"
+view: "views/vf_pre_diseno_digital/v_pre_diseno_mantenimiento.php"
+model: "models/mf_pre_diseno_digital/m_pre_diseno_mantenimiento.php"
+rbac_permission: "ID_PERMISO_HIJO_CONFIGURACION_PRE_DISENO"
+parent_flow: "02_contexto/flujos/fija/mantenimiento/pre_diseno_digital.md"
+child_flows: []
+child_stories: []
+updated_at: "2026-10-07"
+
+permission_db_id: 376
+fg_modulo: 4
+flow_id: "FL-FIJ-MANT-CONFIGURACION_PRE_DISENO"
+version: "1.0.0"
+status: "IN_REVIEW"
 applicable_business_rules:
   - RN-GLO-001
   - RN-GLO-002
   - RN-FIJ-001
   - RN-FIJ-002
-
-route: "getPreDisenoDigitalMantenimiento"
-permission_db_id: 376
-fg_modulo: 4
+participants:
+  - sub_gestor
+  - sub_eecc
+  - sub_quiebres
+  - sub_orquestador
 ---
+
 
 # Flujo Oficial de Configuración Pre-diseño Digital (`getPreDisenoDigitalMantenimiento`)
 
@@ -202,3 +210,4 @@ sequenceDiagram
 | **`RN-GLO-002`** | Inmutabilidad de Ponderaciones en Cotizaciones Activas | Toda modificación de ponderación aplica para nuevas cotizaciones SISEGO sin afectar presupuestos emitidos. |
 | **`RN-FIJ-001`** | Evaluación Mandatoria de Distritos Restrictivos | Si una obra se ubica en distrito restrictivo, el motor DEBE aplicar ponderación de cable subterráneo mandatorio. |
 | **`RN-FIJ-002`** | Trazabilidad Arqueológica y Ambiental | Todo proyecto cercano a restos arqueológicos (<5m) o área SERNANP DEBE exigir partida de monitoreo especializado. |
+

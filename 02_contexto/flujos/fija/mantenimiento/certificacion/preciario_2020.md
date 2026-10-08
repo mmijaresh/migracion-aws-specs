@@ -1,21 +1,26 @@
 ﻿---
-title: "Flujo Operativo de Mantenimiento de Preciarios 2020"
+title: "Flujo Operativo de Mantenimiento de Preciario 2020"
 domain: "fija"
 subdomain: "mantenimiento/certificacion"
 route: "mantPreciario"
-controller: "controllers/cf_mantenimiento/C_bandeja_preciarios.php"
-view: "views/vf_mantenimiento/v_bandeja_preciarios.php"
+controller: "controllers/cf_mantenimiento/C_preciario.php"
+view: "views/vf_mantenimiento/v_preciario.php"
 model: "models/mf_utils/m_utils.php"
-rbac_permission: "287"
+rbac_permission: "ID_PERMISO_HIJO_PRECIARIO_2020"
 parent_flow: "02_contexto/flujos/fija/mantenimiento/certificacion.md"
-child_flows: []
-child_stories:
-  - "04_borradores/HU-FIJ-106/HU-FIJ-106-input.md"
-updated_at: "2026-10-01"
+updated_at: "2026-10-07"
 
 permission_db_id: 287
 fg_modulo: 4
+flow_id: "FL-FIJ-MANT-PRECIARIO_2020"
+version: "1.0.0"
+status: "IN_REVIEW"
+title: "Flujo Operativo de Mantenimiento de Preciarios 2020"
+child_flows: []
+child_stories:
+  - "04_borradores/HU-FIJ-106/HU-FIJ-106-input.md"
 ---
+
 
 # 1. Descripción Ejecutiva y Propósito de Negocio
 

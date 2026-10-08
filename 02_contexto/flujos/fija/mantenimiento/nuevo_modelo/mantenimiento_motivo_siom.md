@@ -1,25 +1,33 @@
 ﻿---
-flow_id: FL-FIJ-RT-GETMANTENIMIENTOMOTIVOSIOM
-parent_flow: FL-FIJ-PADRE-241
-name: "Flujo Atómico - Mantenimiento Motivo Siom"
-domain: fija
-application: HubLean
-version: 1.0.0
-status: IN_REVIEW
+title: "Flujo Operativo de Mantenimiento de Mantenimiento Motivo Siom"
+domain: "fija"
+subdomain: "mantenimiento/nuevo_modelo"
+route: "getMantenimientoMotivoSiom"
+controller: "controllers/cf_mantenimiento/C_mantenimiento_motivo_siom.php"
+view: "views/vf_mantenimiento/v_mantenimiento_motivo_siom.php"
+model: "models/mf_mantenimiento/m_mantenimiento_motivo_siom.php"
+rbac_permission: "ID_PERMISO_HIJO_MANTENIMIENTO_MOTIVO_SIOM"
+parent_flow: "02_contexto/flujos/fija/mantenimiento/nuevo_modelo.md"
+child_flows: []
+child_stories: []
+updated_at: "2026-10-07"
+
+permission_db_id: 225
+fg_modulo: 4
+flow_id: "FL-FIJ-MANT-MANTENIMIENTO_MOTIVO_SIOM"
+version: "1.0.0"
+status: "IN_REVIEW"
+applicable_business_rules:
+  - RN-GLO-001
+  - RN-GLO-002
+  - RN-FIJ-001
 participants:
   - sub_gestor
   - sub_eecc
   - sub_quiebres
   - sub_orquestador
-applicable_business_rules:
-  - RN-GLO-001
-  - RN-GLO-002
-  - RN-FIJ-001
-
-route: "getMantenimientoMotivoSiom"
-permission_db_id: 225
-fg_modulo: 4
 ---
+
 
 # Flujo Oficial de Mantenimiento Motivo Siom (`getMantenimientoMotivoSiom`)
 
@@ -193,3 +201,4 @@ sequenceDiagram
 | **`RN-GLO-001`** | Control RBAC y Scopes JWT | Verificación mandatoria de Permiso DB `225` y scopes JWT (`fija:maintenance:manage`) en `getMantenimientoMotivoSiom`. |
 | **`RN-GLO-002`** | Auditoría e Inmutabilidad de Trazabilidad | Todo cambio en los motivos SIOM homologados genera un registro inmutable de auditoría. |
 | **`RN-FIJ-001`** | Homologación de Quiebres SIOM | Todo reporte de quiebre o rechazo de obra enviado a SIOM DEBE utilizar un Motivo SIOM válido y en estado `ACTIVO`. |
+

@@ -1,23 +1,22 @@
 ﻿---
-flow_id: FLUJO-FIJ-MANT-SUBPROYECTOS
-name: "Flujo Oficial de Gestión y Mantenimiento de Subproyectos (Red Fija y MAS Despliegue)"
-domain: fija
-application: Plan Obra 2.0 / HubLean
-version: 1.0.0
-status: IN_REVIEW
-parent_epic: HL-133
-child_stories:
-  - HU-FIJ-001
-  - HU-FIJ-002
-  - HU-FIJ-003
-  - HU-FIJ-004
-  - HU-FIJ-005
-  - HU-FIJ-006
-participants:
-  - Gestor Integratel / Administrador de Red Fija (Perfil 41 / 4)
-  - HubLean (Sistema Orquestador)
-  - Planificador de Red Fija
-  - Empresa Colaboradora (EECC)
+title: "Flujo Operativo de Mantenimiento de Mantenimiento Subproyectos"
+domain: "fija"
+subdomain: "mantenimiento"
+route: "N/A"
+controller: "controllers/cf_mantenimiento/C_mantenimiento_subproyectos.php"
+view: "views/vf_mantenimiento/v_mantenimiento_subproyectos.php"
+model: "models/mf_utils/m_utils.php"
+rbac_permission: "ID_PERMISO_HIJO_MANTENIMIENTO_SUBPROYECTOS"
+parent_flow: "02_contexto/flujos/fija/mantenimiento.md"
+child_flows: []
+child_stories: []
+updated_at: "2026-10-07"
+
+permission_db_id: N/A
+fg_modulo: 4
+flow_id: "FL-FIJ-MANT-MANTENIMIENTO_SUBPROYECTOS"
+version: "1.0.0"
+status: "IN_REVIEW"
 applicable_business_rules:
   - RN-GLO-002
   - RN-GLO-005
@@ -39,7 +38,14 @@ applicable_business_rules:
   - RN-FIJ-027
   - RN-FIJ-028
   - RN-FIJ-029
+  - 
+participants:
+  - Gestor Integratel / Administrador de Red Fija (Perfil 41 / 4)
+  - HubLean (Sistema Orquestador)
+  - Planificador de Red Fija
+  - Empresa Colaboradora (EECC)
 ---
+
 
 # Flujo Oficial de Gestión y Mantenimiento de Subproyectos (Red Fija y MAS Despliegue)
 
@@ -204,3 +210,4 @@ Las validaciones y restricciones operativas se rigen por:
 | 6 | `monto_mo` | Valorización acumulada de Mano de Obra (S/) | Decimal | `15420.50` |
 | 7 | `monto_mat` | Costo contabilizado de Materiales (S/) | Decimal | `8350.00` |
 | 8 | `fecha_registro` | Fecha y hora del registro transaccional | Timestamp | `2026-09-30 18:00:00` |
+

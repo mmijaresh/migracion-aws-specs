@@ -1,10 +1,21 @@
 ﻿---
-flow_id: FL-FIJ-RT-GETSWITCHSIOM
+title: "Flujo Operativo de Mantenimiento de Switch Envio Siom"
+domain: "fija"
+subdomain: "mantenimiento/siom"
+route: "getSwitchSiom"
+controller: "controllers/cf_liquidacion/C_switch_siom.php"
+view: "views/vf_liquidacion/v_switch_siom.php"
+model: "models/mf_liquidacion/m_switch_siom.php"
+rbac_permission: "ID_PERMISO_HIJO_SWITCH_ENVIO_SIOM"
+child_flows: []
+child_stories: []
+updated_at: "2026-10-07"
+
+flow_id: "FL-FIJ-MANT-SWITCH_ENVIO_SIOM"
+version: "1.0.0"
 parent_flow: FL-FIJ-PADRE-236
 name: "Flujo Atómico - Switch de Envió SIOM"
-domain: fija
 application: HubLean
-version: 1.0.0
 status: IN_REVIEW
 participants:
   - sub_gestor
@@ -16,10 +27,10 @@ applicable_business_rules:
   - RN-GLO-002
   - RN-FIJ-001
 
-route: "getSwitchSiom"
 permission_db_id: 146
 fg_modulo: 4
 ---
+
 
 # Flujo Oficial de Switch de Envió SIOM (`getSwitchSiom`)
 

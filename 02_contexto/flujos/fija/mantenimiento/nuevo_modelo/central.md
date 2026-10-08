@@ -1,21 +1,24 @@
 ﻿---
-title: "Flujo Operativo de Mantenimiento de Centrales"
+title: "Flujo Operativo de Mantenimiento de Central"
 domain: "fija"
 subdomain: "mantenimiento/nuevo_modelo"
 route: "pqt_mcentral"
-controller: "controllers/cf_pqt_mantenimiento/C_central.php"
-view: "views/vf_pqt_mantenimiento/v_central.php"
-model: "models/mf_pqt_mantenimiento/m_pqt_central.php"
-rbac_permission: "317"
+controller: "controllers/cf_mantenimiento/C_central.php"
+view: "views/vf_mantenimiento/v_central.php"
+model: "models/mf_mantenimiento/m_central.php"
+rbac_permission: "ID_PERMISO_HIJO_CENTRAL"
 parent_flow: "02_contexto/flujos/fija/mantenimiento/nuevo_modelo.md"
 child_flows: []
-child_stories:
-  - "04_borradores/HU-FIJ-113/HU-FIJ-113-input.md"
-updated_at: "2026-10-01"
+child_stories: []
+updated_at: "2026-10-07"
 
 permission_db_id: 199
 fg_modulo: 4
+flow_id: "FL-FIJ-MANT-CENTRAL"
+version: "1.0.0"
+status: "IN_REVIEW"
 ---
+
 
 # 1. Descripción Ejecutiva y Propósito de Negocio
 
@@ -118,3 +121,4 @@ sequenceDiagram
 - **RN-FIJ-032 (Unicidad del Código de Central):** El código alfanumérico identificador de una Central debe ser estrictamente único en la plataforma.
 - **RN-FIJ-033 (Inmutabilidad Geográfica en Edición):** Al editar una Central, el código, zonal y jefatura quedan congelados (`disabled`), permitiendo únicamente la reasignación de la Empresa Colaboradora (EECC) predeterminada.
 - **Control de Acceso RBAC:** El acceso a la consola `/pqt_mcentral` requiere el permiso activo `318` o `317` asignado bajo la jerarquía del Permiso Padre `241` en el módulo de Mantenimiento (`ID_MODULO_MANTENIMIENTO`).
+

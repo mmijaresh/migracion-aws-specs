@@ -1,24 +1,35 @@
 ﻿---
-flow_id: FLUJO-FIJ-MANT-PARTIDAS-PQT
-name: "Flujo Oficial de Mantenimiento de Partidas Paquetizadas por Estación y Tipo Preciario"
-domain: fija
-application: HubLean
-version: 1.0.0
-status: IN_REVIEW
-parent_epic: HL-133
-child_stories:
-  - HU-FIJ-027
-participants:
-  - Gestor de Ingeniería / Administrador de Preciarios
-  - Gestor GETEC / Administrador BD
-  - HubLean (Sistema Orquestador)
+title: "Flujo Operativo de Mantenimiento de Mantenimiento Partidas Paquetizadas"
+domain: "fija"
+subdomain: "mantenimiento"
+route: "N/A"
+controller: "controllers/cf_mantenimiento/C_mantenimiento_partidas_paquetizadas.php"
+view: "views/vf_mantenimiento/v_mantenimiento_partidas_paquetizadas.php"
+model: "models/mf_utils/m_utils.php"
+rbac_permission: "ID_PERMISO_HIJO_MANTENIMIENTO_PARTIDAS_PAQUETIZADAS"
+parent_flow: "02_contexto/flujos/fija/mantenimiento.md"
+child_flows: []
+child_stories: []
+updated_at: "2026-10-07"
+
+permission_db_id: N/A
+fg_modulo: 4
+flow_id: "FL-FIJ-MANT-MANTENIMIENTO_PARTIDAS_PAQUETIZADAS"
+version: "1.0.0"
+status: "IN_REVIEW"
 applicable_business_rules:
   - RN-GLO-001
   - RN-GLO-002
   - RN-FIJ-001
   - RN-FIJ-051
   - RN-FIJ-052
+  - 
+participants:
+  - Gestor de Ingeniería / Administrador de Preciarios
+  - Gestor GETEC / Administrador BD
+  - HubLean (Sistema Orquestador)
 ---
+
 
 # Flujo Oficial de Mantenimiento de Partidas Paquetizadas por Estación y Tipo Preciario
 
@@ -209,3 +220,4 @@ sequenceDiagram
 Las validaciones y restricciones operativas se rigen por:
 * Glosario de Reglas SSOT: [`01_glosario/reglas_negocio/fija.md`](../../../01_glosario/reglas_negocio/fija.md) (`RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`, `RN-FIJ-051`, `RN-FIJ-052`).
 * Glosario de Permisos Fija: [`01_glosario/permisos/fija/perfiles_fija.md`](../../../01_glosario/permisos/fija/perfiles_fija.md).
+

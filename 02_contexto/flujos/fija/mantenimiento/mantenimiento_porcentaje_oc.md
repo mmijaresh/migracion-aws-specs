@@ -1,22 +1,33 @@
 ﻿---
-flow_id: FLUJO-FIJ-PORCENTAJE-OC
-name: Flujo Oficial de Mantenimiento de Porcentaje de Tolerancia de OC / Mano de Obra
-domain: fija
-application: Plan Obra 2.0 / HubLean
-version: 1.0.0
-status: IN_REVIEW
-participants:
-  - Analista de Finanzas / GETEC
-  - HubLean (Sistema Orquestador)
-  - Gestor de Obra
+title: "Flujo Operativo de Mantenimiento de Mantenimiento Porcentaje Oc"
+domain: "fija"
+subdomain: "mantenimiento"
+route: "N/A"
+controller: "controllers/cf_mantenimiento/C_mantenimiento_porcentaje_oc.php"
+view: "views/vf_mantenimiento/v_mantenimiento_porcentaje_oc.php"
+model: "models/mf_utils/m_utils.php"
+rbac_permission: "ID_PERMISO_HIJO_MANTENIMIENTO_PORCENTAJE_OC"
+parent_flow: "02_contexto/flujos/fija/mantenimiento.md"
+child_flows: []
+child_stories: []
+updated_at: "2026-10-07"
+
+permission_db_id: N/A
+fg_modulo: 4
+flow_id: "FL-FIJ-MANT-MANTENIMIENTO_PORCENTAJE_OC"
+version: "1.0.0"
+status: "IN_REVIEW"
 applicable_business_rules:
   - RN-GLO-001
   - RN-GLO-002
   - RN-FIJ-001
   - RN-FIJ-048
-related_stories:
-  - HU-FIJ-025
+participants:
+  - Analista de Finanzas / GETEC
+  - HubLean (Sistema Orquestador)
+  - Gestor de Obra
 ---
+
 
 # Flujo Oficial de Mantenimiento de Porcentaje de Tolerancia de OC / Mano de Obra
 
@@ -147,3 +158,4 @@ sequenceDiagram
 Las validaciones y transiciones de este flujo están estrictamente gobernadas por las reglas del dominio en:
 * [`01_glosario/reglas_negocio/fija.md`](../../../01_glosario/reglas_negocio/fija.md) (`RN-FIJ-048`).
 * [`01_glosario/reglas_negocio/globales.md`](../../../01_glosario/reglas_negocio/globales.md) (`RN-GLO-001`, `RN-GLO-002`).
+

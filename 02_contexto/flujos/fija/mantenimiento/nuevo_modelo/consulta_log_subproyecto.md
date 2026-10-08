@@ -1,25 +1,33 @@
 ﻿---
-flow_id: FL-FIJ-RT-GETLOGSUBPROYECTO
-parent_flow: FL-FIJ-PADRE-241
-name: "Flujo Atómico - Consulta Log SubProyecto"
-domain: fija
-application: HubLean
-version: 1.0.0
-status: IN_REVIEW
+title: "Flujo Operativo de Mantenimiento de Consulta Log Subproyecto"
+domain: "fija"
+subdomain: "mantenimiento/nuevo_modelo"
+route: "getLogSubProyecto"
+controller: "controllers/cf_mantenimiento/C_bandeja_log_subproyecto.php"
+view: "views/vf_mantenimiento/v_bandeja_log_subproyecto.php"
+model: "models/mf_utils/m_utils.php"
+rbac_permission: "ID_PERMISO_HIJO_CONSULTA_LOG_SUBPROYECTO"
+parent_flow: "02_contexto/flujos/fija/mantenimiento/nuevo_modelo.md"
+child_flows: []
+child_stories: []
+updated_at: "2026-10-07"
+
+permission_db_id: 369
+fg_modulo: 4
+flow_id: "FL-FIJ-MANT-CONSULTA_LOG_SUBPROYECTO"
+version: "1.0.0"
+status: "IN_REVIEW"
+applicable_business_rules:
+  - RN-GLO-001
+  - RN-GLO-002
+  - RN-FIJ-001
 participants:
   - sub_gestor
   - sub_eecc
   - sub_quiebres
   - sub_orquestador
-applicable_business_rules:
-  - RN-GLO-001
-  - RN-GLO-002
-  - RN-FIJ-001
-
-route: "getLogSubProyecto"
-permission_db_id: 369
-fg_modulo: 4
 ---
+
 
 # Flujo Oficial de Consulta Log SubProyecto (`getLogSubProyecto`)
 
@@ -190,3 +198,4 @@ sequenceDiagram
 | **`RN-GLO-001`** | Control RBAC y Scopes JWT | Verificación mandatoria de scopes JWT (`fija:core:manage` / `fija:core:audit`) y Permiso DB `369` en `getLogSubProyecto`. |
 | **`RN-GLO-002`** | Auditoría e Inmutabilidad de Log | El registro en `log_subproyecto` es de solo lectura (insert-only) e inmutable para garantizar la trazabilidad legal y técnica. |
 | **`RN-FIJ-001`** | Trazabilidad Delta de Subproyecto | Toda modificación de parámetros de un subproyecto (EECC, Baremos, Partidas, Tipos) DEBE registrar el payload delta `json_movimiento` especificando el estado anterior y nuevo. |
+

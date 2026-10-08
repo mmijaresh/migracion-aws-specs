@@ -1,21 +1,24 @@
 ﻿---
-title: "Flujo Operativo de Mantenimiento de Partida Subproyecto PIN"
+title: "Flujo Operativo de Mantenimiento de Subproyecto Estacion Partida Pin"
 domain: "fija"
 subdomain: "mantenimiento/certificacion"
 route: "mantPartSubProy"
 controller: "controllers/cf_mantenimiento/C_bandeja_partida_subproyecto.php"
 view: "views/vf_mantenimiento/v_bandeja_partida_subproyecto.php"
 model: "models/mf_utils/m_utils.php"
-rbac_permission: "297"
+rbac_permission: "ID_PERMISO_HIJO_SUBPROYECTO_ESTACION_PARTIDA_PIN"
 parent_flow: "02_contexto/flujos/fija/mantenimiento/certificacion.md"
 child_flows: []
-child_stories:
-  - "04_borradores/HU-FIJ-109/HU-FIJ-109-input.md"
-updated_at: "2026-10-01"
+child_stories: []
+updated_at: "2026-10-07"
 
 permission_db_id: 297
 fg_modulo: 4
+flow_id: "FL-FIJ-MANT-SUBPROYECTO_ESTACION_PARTIDA_PIN"
+version: "1.0.0"
+status: "IN_REVIEW"
 ---
+
 
 # 1. Descripción Ejecutiva y Propósito de Negocio
 
