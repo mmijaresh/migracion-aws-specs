@@ -92,3 +92,23 @@ flowchart TD
   - **Operaciones:** Mantenimiento preventivo y correctivo de planta.
   - **Calidad Red:** Monitoreo y aseguramiento de enlaces.
 - **Integración con Acta de Certificación:** Al momento de certificar una obra (`RN-FIJ-020`, `RN-FIJ-024`), el motor de firmas verifica contra este padrón que el firmante EECC pertenezca a la contrata asignada y cuente con el ámbito correspondiente.
+
+---
+
+## 4. Auditoría y Trazabilidad Transaccional (`RN-FIJ-025`)
+
+Toda modificación al padrón de firmantes o matriz de actividades persiste un log de auditoría delta inmutable:
+- **Marca Temporal:** Fecha y hora en formato estándar UTC.
+- **Autor:** Usuario que realizó la edición inline o asignación.
+- **Delta:** Valores de campos editados (EECC, Tipo Planta, Ámbitos).
+
+---
+
+## 5. Glosario y Matriz de Reglas Aplicadas
+
+| Código Regla | Nombre de Regla de Negocio | Descripción resumida |
+| :--- | :--- | :--- |
+| **`RN-GLO-002`** | Autenticación y Control RBAC | Exige rol autorizado para modificar el padrón de firmantes. |
+| **`RN-FIJ-032`** | Unicidad de Actividades | Impide duplicar actividades en un mismo subproyecto. |
+| **`RN-FIJ-033`** | Segmentación por Ámbitos EECC | Obliga a asignar al menos 1 ámbito operativo a un firmante activo. |
+

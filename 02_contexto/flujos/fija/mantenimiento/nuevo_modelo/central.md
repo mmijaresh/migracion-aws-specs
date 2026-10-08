@@ -1,4 +1,4 @@
-﻿---
+---
 title: "Flujo Operativo de Mantenimiento de Central"
 domain: "fija"
 subdomain: "mantenimiento/nuevo_modelo"
@@ -19,14 +19,27 @@ version: "1.0.0"
 status: "IN_REVIEW"
 ---
 
+# Flujo Operativo de Mantenimiento de Central
 
-# 1. Descripción Ejecutiva y Propósito de Negocio
+> **Identificador del Flujo:** `FL-FIJ-MANT-CENTRAL`  
+> **Dominio de Negocio:** `fija` (Red Fija)  
+> **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
+> **Controlador PHP Real:** `controllers/cf_mantenimiento/C_central.php`  
+> **Vista PHP Real:** `views/vf_mantenimiento/v_central.php`  
+> **Modelo SQL Real:** `models/mf_mantenimiento/m_central.php`  
+> **Ruta HTTP Acceso:** `pqt_mcentral`  
+> **Reglas de Negocio Asociadas:** `RN-GLO-001, RN-GLO-002, RN-FIJ-001`
+
+---
+
+
+## 1. Descripción Ejecutiva y Propósito de Negocio
 
 El flujo de **Mantenimiento de Centrales** gestiona el catálogo maestro de Centrales (MDF, Nodos, MDU, Headends), que constituyen la entidad física y geográfica pivote de toda la operación de Red Fija. La Central define la demarcación territorial de las obras, la asignación predeterminada de la Empresa Colaboradora (EECC), la adscripción a Jefaturas y Regiones operativas, y la resolución GIS por coordenadas para la factibilidad técnica en proyectos SISEGO y Paquetizados.
 
 ---
 
-# 2. Diagrama Macro del Proceso (Mermaid)
+## 2. Diagrama Macro del Proceso (Mermaid)
 
 ```mermaid
 flowchart TD
@@ -49,7 +62,7 @@ flowchart TD
 
 ---
 
-# 3. Matriz de Componentes UI y Acciones de Interfaz
+## 3. Matriz de Componentes UI y Acciones de Interfaz
 
 | Elemento Visual | Tipo / Selector ID | Acción / Evento | Lógica de Negocio y Resultado Esperado |
 | :--- | :--- | :--- | :--- |
@@ -71,7 +84,7 @@ flowchart TD
 
 ---
 
-# 4. Diagrama de Secuencia E2E (Orquestación Funcional)
+## 4. Diagrama de Secuencia E2E (Orquestación Funcional)
 
 ```mermaid
 sequenceDiagram
@@ -110,7 +123,7 @@ sequenceDiagram
 
 ---
 
-# 5. Reglas de Negocio, Impacto en Procesos Cruzados y Excepciones
+## 5. Reglas de Negocio, Impacto en Procesos Cruzados y Excepciones
 
 ### 5.1 Importancia de la Central en Procesos Cruzados de Negocio
 1. **Determinación de EECC Predeterminada para Obras:** Todo Itemplan creado hereda automáticamente la EECC asignada a su Central emisora.
@@ -121,4 +134,3 @@ sequenceDiagram
 - **RN-FIJ-032 (Unicidad del Código de Central):** El código alfanumérico identificador de una Central debe ser estrictamente único en la plataforma.
 - **RN-FIJ-033 (Inmutabilidad Geográfica en Edición):** Al editar una Central, el código, zonal y jefatura quedan congelados (`disabled`), permitiendo únicamente la reasignación de la Empresa Colaboradora (EECC) predeterminada.
 - **Control de Acceso RBAC:** El acceso a la consola `/pqt_mcentral` requiere el permiso activo `318` o `317` asignado bajo la jerarquía del Permiso Padre `241` en el módulo de Mantenimiento (`ID_MODULO_MANTENIMIENTO`).
-

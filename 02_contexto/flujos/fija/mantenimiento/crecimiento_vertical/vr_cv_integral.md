@@ -1,4 +1,4 @@
-﻿---
+---
 rbac_permission: "ID_PERMISO_HIJO_VR_CV_INTEGRAL"
 parent_flow: "02_contexto/flujos/fija/mantenimiento/crecimiento_vertical.md"
 child_flows: []
@@ -19,14 +19,27 @@ view: "views/vf_mantenimiento/v_valereserva_eecc.php"
 model: "models/mf_mantenimiento/m_valereserva_eecc.php"
 ---
 
+# Flujo Operativo de Mantenimiento de Vale de Reserva - EECC
 
-# 1. Descripción Ejecutiva y Propósito de Negocio
+> **Identificador del Flujo:** `FL-FIJ-MANT-VR_CV_INTEGRAL`  
+> **Dominio de Negocio:** `fija` (Red Fija)  
+> **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
+> **Controlador PHP Real:** `controllers/cf_mantenimiento/C_valereserva_eecc.php`  
+> **Vista PHP Real:** `views/vf_mantenimiento/v_valereserva_eecc.php`  
+> **Modelo SQL Real:** `models/mf_mantenimiento/m_valereserva_eecc.php`  
+> **Ruta HTTP Acceso:** `regVREECC`  
+> **Reglas de Negocio Asociadas:** `RN-GLO-001, RN-GLO-002, RN-FIJ-001`
+
+---
+
+
+## 1. Descripción Ejecutiva y Propósito de Negocio
 
 El flujo de **Mantenimiento de Vale de Reserva - EECC** regula la asignación y homologación de números de Vale de Reserva (VR) asignados a las Empresas Colaboradoras (EECC). Garantiza que cada número de vale de reserva registrado en la plataforma quede vinculado de forma única y auditable a la contrata correspondiente (ej. CAMPERU, QUANTA), asegurando el correcto control de despachos y reservas de materiales en obras de Crecimiento Vertical y Red Fija.
 
 ---
 
-# 2. Diagrama Macro del Proceso (Mermaid)
+## 2. Diagrama Macro del Proceso (Mermaid)
 
 ```mermaid
 flowchart TD
@@ -53,7 +66,7 @@ flowchart TD
 
 ---
 
-# 3. Matriz de Componentes UI y Acciones de Interfaz
+## 3. Matriz de Componentes UI y Acciones de Interfaz
 
 | Elemento Visual | Tipo / Selector ID | Acción / Evento | Lógica de Negocio y Resultado Esperado |
 | :--- | :--- | :--- | :--- |
@@ -71,7 +84,7 @@ flowchart TD
 
 ---
 
-# 4. Diagrama de Secuencia E2E (Orquestación Funcional)
+## 4. Diagrama de Secuencia E2E (Orquestación Funcional)
 
 ```mermaid
 sequenceDiagram
@@ -110,7 +123,7 @@ sequenceDiagram
 
 ---
 
-# 5. Reglas de Negocio, Validaciones y Excepciones
+## 5. Reglas de Negocio, Validaciones y Excepciones
 
 - **RN-FIJ-025 (Unicidad de Vale de Reserva):** Cada número de Vale de Reserva es único en el sistema y no puede ser registrado más de una vez en el catálogo.
 - **RN-FIJ-026 (Restricción de Modificación de Código):** Una vez registrado un Vale de Reserva, su número identificador queda inmutable y únicamente se permite actualizar la Empresa Colaboradora asignada.

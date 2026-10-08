@@ -1,4 +1,4 @@
-﻿---
+---
 title: "Flujo Operativo de Mantenimiento de Preciario 2020"
 domain: "fija"
 subdomain: "mantenimiento/certificacion"
@@ -21,14 +21,27 @@ child_stories:
   - "04_borradores/HU-FIJ-106/HU-FIJ-106-input.md"
 ---
 
+# Flujo Operativo de Mantenimiento de Preciario 2020
 
-# 1. Descripción Ejecutiva y Propósito de Negocio
+> **Identificador del Flujo:** `FL-FIJ-MANT-PRECIARIO_2020`  
+> **Dominio de Negocio:** `fija` (Red Fija)  
+> **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
+> **Controlador PHP Real:** `controllers/cf_mantenimiento/C_preciario.php`  
+> **Vista PHP Real:** `views/vf_mantenimiento/v_preciario.php`  
+> **Modelo SQL Real:** `models/mf_utils/m_utils.php`  
+> **Ruta HTTP Acceso:** `mantPreciario`  
+> **Reglas de Negocio Asociadas:** `RN-GLO-001, RN-GLO-002, RN-FIJ-001`
+
+---
+
+
+## 1. Descripción Ejecutiva y Propósito de Negocio
 
 El flujo de **Mantenimiento de Preciarios 2020** gestiona el catálogo maestro de costos y tarifas asignadas a las Empresas Colaboradoras (EECC), Zonales geográficas, Estaciones de trabajo y Tipos de Precio (ej. Celador, Canalizador, Diseño). Permite a los gestores de certificación registrar nuevas tarifas en la matriz de preciarios 2020, actualizar montos vigentes y auditar la estructura de precios para la correcta valorización de liquidaciones de obra en Red Fija.
 
 ---
 
-# 2. Diagrama Macro del Proceso (Mermaid)
+## 2. Diagrama Macro del Proceso (Mermaid)
 
 ```mermaid
 flowchart TD
@@ -54,7 +67,7 @@ flowchart TD
 
 ---
 
-# 3. Matriz de Componentes UI y Acciones de Interfaz
+## 3. Matriz de Componentes UI y Acciones de Interfaz
 
 | Elemento Visual | Tipo / Selector ID | Acción / Evento | Lógica de Negocio y Resultado Esperado |
 | :--- | :--- | :--- | :--- |
@@ -73,7 +86,7 @@ flowchart TD
 
 ---
 
-# 4. Diagrama de Secuencia E2E (Orquestación Funcional)
+## 4. Diagrama de Secuencia E2E (Orquestación Funcional)
 
 ```mermaid
 sequenceDiagram
@@ -108,7 +121,7 @@ sequenceDiagram
 
 ---
 
-# 5. Reglas de Negocio, Validaciones y Excepciones
+## 5. Reglas de Negocio, Validaciones y Excepciones
 
 - **RN-FIJ-017 (Tarifación Única por Combinación):** No se permite duplicar una tarifa activa para la misma combinación de EECC, Zonal, Estación y Tipo de Precio en el catálogo 2020.
 - **RN-FIJ-018 (Auditoría de Cambios Tarifarios):** Todo cambio o actualización de costo unitario genera automáticamente un registro inmutable en el historial de auditoría de preciarios.

@@ -4,7 +4,7 @@ name: "Flujo Oficial de Autenticación, Gestión de Sesiones y Acceso de Usuario
 domain: usuarios
 application: HubLean / IAM Security Service
 version: 1.0.0
-status: APROBADO
+status: IN_REVIEW
 participants:
   - Usuario Solicitante (Gestor Integratel / EECC / GETEC / Firmante / Consultor)
   - Servicio IAM / Identity Provider (HubLean IAM Target)
@@ -16,9 +16,6 @@ applicable_business_rules:
 related_stories:
   - HU-USR-001
   - HU-USR-002
-
-child_stories:
-  - "HU-USR-006"
 ---
 
 # Flujo Oficial de Autenticación, Gestión de Sesiones y Acceso de Usuarios (Shared Kernel)
@@ -80,11 +77,11 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
-    A["🟢 Inicio: Acceso de Usuario al Portal"] --> B["Paso 1: Ingesta de Username y Contraseña"]
+    A(["🟢 Inicio: Intento de Acceso al Sistema"]) --> B["Paso 1: Ingesta de Username y Contraseña"]
     B --> C{"¿Usuario Existe y Está ACTIVO?"}
     
     C -- "NO (Inactivo / Inexistente)" --> D["Notificar: Cuenta no autorizada o inactiva"]
-    D --> END1["🔴 Fin: Acceso Invalido"]
+    D --> END1(["🔴 Fin: Acceso Denegado"])
     
     C -- "SÍ" --> E{"¿Cuenta Bloqueada por Intentos Fallidos?"}
     E -- "SÍ (>= 5 Intentos)" --> F["Notificar: Cuenta bloqueada por seguridad"]
@@ -113,7 +110,7 @@ flowchart TD
     U --> T
     
     T --> V["Registrar Traza de Inicio de Sesión Exitosa"]
-    V --> W["🔴 Fin: Sesión Iniciada"]
+    V --> W(["🟢 Acceso Concedido: Sesión Iniciada"])
 ```
 
 ---

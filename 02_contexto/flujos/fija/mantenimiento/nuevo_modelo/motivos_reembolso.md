@@ -1,4 +1,4 @@
-﻿---
+---
 title: "Flujo Operativo de Mantenimiento de Motivos Reembolso"
 domain: "fija"
 subdomain: "mantenimiento/nuevo_modelo"

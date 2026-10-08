@@ -1,4 +1,4 @@
-﻿---
+---
 title: "Flujo Oficial de Mantenimiento de Kit de Materiales Planta Externa (`/getKitPlantaExterna`)"
 domain: "fija"
 subdomain: "mantenimiento/certificacion"

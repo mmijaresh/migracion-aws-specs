@@ -1,4 +1,4 @@
-﻿---
+---
 title: "Flujo Operativo de Mantenimiento de Mantenimiento Proyectos"
 domain: "fija"
 subdomain: "mantenimiento"

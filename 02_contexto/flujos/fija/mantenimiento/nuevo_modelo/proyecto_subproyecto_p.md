@@ -1,4 +1,4 @@
-﻿---
+---
 title: "Flujo Operativo de Mantenimiento de Proyecto Subproyecto P"
 domain: "fija"
 subdomain: "mantenimiento/nuevo_modelo"

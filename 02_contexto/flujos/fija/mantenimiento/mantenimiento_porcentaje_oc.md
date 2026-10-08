@@ -1,4 +1,4 @@
-﻿---
+---
 title: "Flujo Operativo de Mantenimiento de Mantenimiento Porcentaje Oc"
 domain: "fija"
 subdomain: "mantenimiento"

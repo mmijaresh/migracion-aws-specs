@@ -1,4 +1,4 @@
-﻿---
+---
 title: "Flujo Operativo de Mantenimiento de Switch Envio Siom"
 domain: "fija"
 subdomain: "mantenimiento/siom"

@@ -1,29 +1,45 @@
-﻿---
-title: "Flujo Operativo de Mantenimiento de Estación y Área"
+---
+title: "Flujo Operativo de Mantenimiento de Area Estacion"
 domain: "fija"
 subdomain: "mantenimiento/nuevo_modelo"
 route: "EstacionArea"
-controller: "controllers/cf_areaEstacion/C_areaEstacion.php"
-view: "views/vf_areaEstacion/v_areaEstacion.php"
-model: "models/mf_areaEstacion/M_areaEstacion.php"
-rbac_permission: "ID_PERMISO_HIJO_AREA_ESTACION_CRI"
+rbac_permission: "ID_PERMISO_HIJO_AREA_ESTACION"
 parent_flow: "02_contexto/flujos/fija/mantenimiento/nuevo_modelo.md"
 child_flows: []
-child_stories:
-  - "04_borradores/HU-FIJ-111/HU-FIJ-111-input.md"
-updated_at: "2026-10-01"
+child_stories: []
+updated_at: "2026-10-07"
 
 permission_db_id: 51
 fg_modulo: 4
+flow_id: "FL-FIJ-MANT-AREA_ESTACION"
+version: "1.0.0"
+status: "IN_REVIEW"
+controller: "controllers/cf_areaEstacion/C_areaEstacion.php"
+view: "views/vf_areaEstacion/v_areaEstacion.php"
+model: "models/mf_areaEstacion/M_areaEstacion.php"
 ---
 
-# 1. Descripción Ejecutiva y Propósito de Negocio
+# Flujo Operativo de Mantenimiento de Area Estacion
+
+> **Identificador del Flujo:** `FL-FIJ-MANT-AREA_ESTACION`  
+> **Dominio de Negocio:** `fija` (Red Fija)  
+> **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
+> **Controlador PHP Real:** `controllers/cf_areaEstacion/C_areaEstacion.php`  
+> **Vista PHP Real:** `views/vf_areaEstacion/v_areaEstacion.php`  
+> **Modelo SQL Real:** `models/mf_areaEstacion/M_areaEstacion.php`  
+> **Ruta HTTP Acceso:** `EstacionArea`  
+> **Reglas de Negocio Asociadas:** `RN-GLO-001, RN-GLO-002, RN-FIJ-001`
+
+---
+
+
+## 1. Descripción Ejecutiva y Propósito de Negocio
 
 El flujo de **Mantenimiento de Estación y Área** administra el modelo tripartito de configuración funcional para la estructuración de obras en Red Fija: (1) Vinculación **Estación & Área**, (2) Catálogo Maestro de **Estaciones** (ej. Coaxial, Diseño, FO, Planta Externa), y (3) Catálogo Maestro de **Áreas Técnicas** (ej. Mano de Obra, Materiales, Calibración, Diseños). Su objetivo de negocio es normar la tipificación de estaciones operativas y sus áreas presupuestales asociadas para garantizar la correcta imputación de costos en las Órdenes de Servicio (PO).
 
 ---
 
-# 2. Diagrama Macro del Proceso (Mermaid)
+## 2. Diagrama Macro del Proceso (Mermaid)
 
 ```mermaid
 flowchart TD
@@ -64,7 +80,7 @@ flowchart TD
 
 ---
 
-# 3. Matriz de Componentes UI y Acciones por Pestaña
+## 3. Matriz de Componentes UI y Acciones por Pestaña
 
 ### 3.1 Pestaña 1: ESTACION & AREA (`#estacionArea`)
 | Elemento Visual | Tipo / Selector ID | Acción / Evento | Lógica de Negocio y Resultado Esperado |
@@ -108,7 +124,7 @@ flowchart TD
 
 ---
 
-# 4. Diagrama de Secuencia E2E (Orquestación Funcional)
+## 4. Diagrama de Secuencia E2E (Orquestación Funcional)
 
 ```mermaid
 sequenceDiagram
@@ -153,7 +169,7 @@ sequenceDiagram
 
 ---
 
-# 5. Reglas de Negocio, Validaciones y Excepciones
+## 5. Reglas de Negocio, Validaciones y Excepciones
 
 - **RN-FIJ-027 (Validación de Unicidad de Estación y Área):** No se permite la creación de estaciones o áreas técnicas con códigos duplicados en el catálogo central.
 - **RN-FIJ-028 (Integridad de Vinculación Estación & Área):** Una relación Estación & Área registrada es inmutable en su identificador primario y no puede ser removida si existen Órdenes de Servicio (PO) activas asociadas.

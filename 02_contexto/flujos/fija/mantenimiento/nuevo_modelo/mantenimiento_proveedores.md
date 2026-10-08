@@ -1,4 +1,4 @@
-﻿---
+---
 title: "Flujo Operativo de Mantenimiento de Mantenimiento Proveedores"
 domain: "fija"
 subdomain: "mantenimiento/nuevo_modelo"

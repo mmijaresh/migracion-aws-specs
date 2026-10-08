@@ -1,4 +1,4 @@
-﻿---
+---
 title: "Flujo Operativo de Mantenimiento de Consulta Log Subproyecto"
 domain: "fija"
 subdomain: "mantenimiento/nuevo_modelo"

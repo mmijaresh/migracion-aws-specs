@@ -1,4 +1,4 @@
-﻿---
+---
 parent_flow: "02_contexto/flujos/fija/mantenimiento/certificacion.md"
 child_flows: []
 flow_id: "FL-FIJ-MANT-PROYECTO_ESTACION_PARTIDA"
@@ -19,14 +19,27 @@ permission_db_id: 161
 fg_modulo: 4
 ---
 
+# Flujo Operativo de Mantenimiento de Partida Proyecto Estación
 
-# 1. Descripción Ejecutiva y Propósito de Negocio
+> **Identificador del Flujo:** `FL-FIJ-MANT-PROYECTO_ESTACION_PARTIDA`  
+> **Dominio de Negocio:** `fija` (Red Fija)  
+> **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
+> **Controlador PHP Real:** `controllers/cf_mantenimiento/C_bandeja_proy_est_partida.php`  
+> **Vista PHP Real:** `views/vf_mantenimiento/v_bandeja_proy_est_partida.php`  
+> **Modelo SQL Real:** `models/mf_utils/m_utils.php`  
+> **Ruta HTTP Acceso:** `mantProyEstPart`  
+> **Reglas de Negocio Asociadas:** `RN-GLO-001, RN-GLO-002, RN-FIJ-001`
+
+---
+
+
+## 1. Descripción Ejecutiva y Propósito de Negocio
 
 El flujo de **Mantenimiento de Partida Proyecto Estación** regula las reglas de asignación y compatibilidad entre las partidas presupuestales de Planta Externa/Coaxial, los proyectos de infraestructura y sus respectivas estaciones operativas. Permite a los gestores de certificación realizar vinculaciones individuales o masivas mediante archivos Excel, consultar y descargar el catálogo activo de partidas vigentes, auditar el historial de movimientos de vinculación y desvincular relaciones obsoletas.
 
 ---
 
-# 2. Diagrama Macro del Proceso (Mermaid)
+## 2. Diagrama Macro del Proceso (Mermaid)
 
 ```mermaid
 flowchart TD
@@ -59,7 +72,7 @@ flowchart TD
 
 ---
 
-# 3. Matriz de Componentes UI y Acciones de Interfaz
+## 3. Matriz de Componentes UI y Acciones de Interfaz
 
 | Elemento Visual | Tipo / Selector ID | Acción / Evento | Lógica de Negocio y Resultado Esperado |
 | :--- | :--- | :--- | :--- |
@@ -80,7 +93,7 @@ flowchart TD
 
 ---
 
-# 4. Diagrama de Secuencia E2E (Orquestación Funcional)
+## 4. Diagrama de Secuencia E2E (Orquestación Funcional)
 
 ```mermaid
 sequenceDiagram
@@ -124,7 +137,7 @@ sequenceDiagram
 
 ---
 
-# 5. Reglas de Negocio, Estructuras de Archivos y Excepciones
+## 5. Reglas de Negocio, Estructuras de Archivos y Excepciones
 
 ### 5.1 Reglas de Negocio Vinculadas
 - **RN-FIJ-021 (Unicidad de Relación Partida-Proyecto-Estación):** Una partida no puede ser vinculada más de una vez a la misma combinación de Proyecto y Estación.

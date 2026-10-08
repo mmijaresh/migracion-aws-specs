@@ -1,4 +1,4 @@
-﻿---
+---
 title: "Flujo Oficial de Mantenimiento de Partidas PEX / PIN / Paquetizadas (`/mantPartidas`)"
 domain: "fija"
 subdomain: "mantenimiento/certificacion"

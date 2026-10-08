@@ -1,4 +1,4 @@
-﻿---
+---
 title: "Flujo Operativo de Mantenimiento de Mantenimiento Partidas Paquetizadas"
 domain: "fija"
 subdomain: "mantenimiento"

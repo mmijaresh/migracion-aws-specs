@@ -1,4 +1,4 @@
-﻿---
+---
 title: "Flujo Operativo de Mantenimiento de Partidas Pin"
 domain: "fija"
 subdomain: "mantenimiento/certificacion"
@@ -19,14 +19,27 @@ version: "1.0.0"
 status: "IN_REVIEW"
 ---
 
+# Flujo Operativo de Mantenimiento de Partidas Pin
 
-# 1. Descripción Ejecutiva y Propósito de Negocio
+> **Identificador del Flujo:** `FL-FIJ-MANT-PARTIDAS_PIN`  
+> **Dominio de Negocio:** `fija` (Red Fija)  
+> **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
+> **Controlador PHP Real:** `controllers/cf_plantaInterna/C_subproyecto_partida_pi.php`  
+> **Vista PHP Real:** `views/vf_plantaInterna/V_subproyecto_partida_pi.php`  
+> **Modelo SQL Real:** `models/mf_utils/m_utils.php`  
+> **Ruta HTTP Acceso:** `regActSubPI`  
+> **Reglas de Negocio Asociadas:** `RN-GLO-001, RN-GLO-002, RN-FIJ-001`
+
+---
+
+
+## 1. Descripción Ejecutiva y Propósito de Negocio
 
 El flujo de **Mantenimiento de Partidas Planta Interna (PIN)** administra el catálogo maestro de partidas operativas, baremos, costos y vinculaciones a subproyectos de infraestructura en el dominio de Planta Interna. Permite a los gestores de certificación registrar nuevas partidas, editar parámetros de costo/kit, asociar subproyectos elegibles y gestionar la activación o inactivación de ítems para garantizar el correcto costeo de las obras PIN.
 
 ---
 
-# 2. Diagrama Macro del Proceso (Mermaid)
+## 2. Diagrama Macro del Proceso (Mermaid)
 
 ```mermaid
 flowchart TD
@@ -50,7 +63,7 @@ flowchart TD
 
 ---
 
-# 3. Matriz de Componentes UI y Acciones de Interfaz
+## 3. Matriz de Componentes UI y Acciones de Interfaz
 
 | Elemento Visual | Tipo / Selector ID | Acción / Evento | Lógica de Negocio y Resultado Esperado |
 | :--- | :--- | :--- | :--- |
@@ -66,7 +79,7 @@ flowchart TD
 
 ---
 
-# 4. Diagrama de Secuencia E2E (Orquestación Funcional)
+## 4. Diagrama de Secuencia E2E (Orquestación Funcional)
 
 ```mermaid
 sequenceDiagram
@@ -103,9 +116,8 @@ sequenceDiagram
 
 ---
 
-# 5. Reglas de Negocio, Validaciones y Excepciones
+## 5. Reglas de Negocio, Validaciones y Excepciones
 
 - **RN-FIJ-015 (Asignación de Partidas PIN):** Toda partida asignada a un subproyecto de Planta Interna debe contar con un baremo válido estrictamente positivo (> 0) y un costo de material regulado según catálogo oficial.
 - **RN-FIJ-016 (Inactivación Operativa):** Una partida en estado `INACTIVO` no puede ser seleccionada para nuevas valorizaciones o liquidaciones de obra en el módulo PIN, pero conserva su historial histórico en obras concluidas.
 - **Control de Acceso RBAC:** El acceso a la consola de partidas PIN exige el permiso activo `ID_PERMISO_HIJO_BANDEJA_MANT_SUB_ACT` otorgado por el orquestador RBAC de Planta Interna.
-

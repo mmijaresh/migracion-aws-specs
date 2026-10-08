@@ -1,4 +1,4 @@
-﻿---
+---
 title: "Flujo Operativo de Mantenimiento de Mantenimiento Motivos Quiebre Robot"
 domain: "fija"
 subdomain: "mantenimiento"

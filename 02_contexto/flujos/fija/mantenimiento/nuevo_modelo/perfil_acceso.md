@@ -1,4 +1,4 @@
-﻿---
+---
 title: "Flujo Operativo de Mantenimiento de Perfil Acceso"
 domain: "fija"
 subdomain: "mantenimiento/nuevo_modelo"

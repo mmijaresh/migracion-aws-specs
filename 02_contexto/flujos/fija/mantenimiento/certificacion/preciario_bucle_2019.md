@@ -1,4 +1,4 @@
-﻿---
+---
 title: "Flujo Operativo de Mantenimiento de Preciario Bucle 2019"
 domain: "fija"
 subdomain: "mantenimiento/certificacion"
@@ -20,14 +20,27 @@ updated_at: "2026-10-01"
 fg_modulo: 4
 ---
 
+# Flujo Operativo de Mantenimiento de Preciario Bucle 2019
 
-# 1. Descripción Ejecutiva y Propósito de Negocio
+> **Identificador del Flujo:** `FL-FIJ-MANT-PRECIARIO_BUCLE_2019`  
+> **Dominio de Negocio:** `fija` (Red Fija)  
+> **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
+> **Controlador PHP Real:** `controllers/cf_mantenimiento/C_preciario_2019.php`  
+> **Vista PHP Real:** `views/vf_mantenimiento/v_preciario_2019.php`  
+> **Modelo SQL Real:** `models/mf_utils/m_utils.php`  
+> **Ruta HTTP Acceso:** `getPreciario2019`  
+> **Reglas de Negocio Asociadas:** `RN-GLO-001, RN-GLO-002, RN-FIJ-001`
+
+---
+
+
+## 1. Descripción Ejecutiva y Propósito de Negocio
 
 El flujo de **Mantenimiento de Preciarios Bucle 2019** gestiona la matriz histórica y maestra de tarifas para contratos de Bucle y certificación 2019. Administra la asignación tarifaria por Empresa Colaboradora (EECC), Zonal geográfica, Estación de trabajo y Tipo de Precio (ej. Celador, Canalizador, Empalmador, PIN, Empalmador FO). Permite a los analistas de liquidación consultar precios de referencia, incorporar nuevas tarifas contractuales y modificar costos unitarios vigentes en el esquema Bucle 2019.
 
 ---
 
-# 2. Diagrama Macro del Proceso (Mermaid)
+## 2. Diagrama Macro del Proceso (Mermaid)
 
 ```mermaid
 flowchart TD
@@ -53,7 +66,7 @@ flowchart TD
 
 ---
 
-# 3. Matriz de Componentes UI y Acciones de Interfaz
+## 3. Matriz de Componentes UI y Acciones de Interfaz
 
 | Elemento Visual | Tipo / Selector ID | Acción / Evento | Lógica de Negocio y Resultado Esperado |
 | :--- | :--- | :--- | :--- |
@@ -72,7 +85,7 @@ flowchart TD
 
 ---
 
-# 4. Diagrama de Secuencia E2E (Orquestación Funcional)
+## 4. Diagrama de Secuencia E2E (Orquestación Funcional)
 
 ```mermaid
 sequenceDiagram
@@ -104,7 +117,7 @@ sequenceDiagram
 
 ---
 
-# 5. Reglas de Negocio, Validaciones y Excepciones
+## 5. Reglas de Negocio, Validaciones y Excepciones
 
 - **RN-FIJ-019 (Integridad de Matriz Bucle 2019):** Las tarifas registradas en la matriz 2019 aplican como valor base para valorizaciones retroactivas de contratos Bucle y no pueden ser eliminadas si cuentan con obras vinculadas.
 - **RN-FIJ-020 (Validación de Costo Mayor a Cero):** El costo asignado a un tipo de precio en el esquema 2019 debe ser estrictamente un valor numérico positivo (> 0.00).

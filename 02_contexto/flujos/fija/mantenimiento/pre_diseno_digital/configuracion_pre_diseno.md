@@ -1,4 +1,4 @@
-﻿---
+---
 title: "Flujo Operativo de Mantenimiento de Configuracion Pre Diseno"
 domain: "fija"
 subdomain: "mantenimiento/pre_diseno_digital"

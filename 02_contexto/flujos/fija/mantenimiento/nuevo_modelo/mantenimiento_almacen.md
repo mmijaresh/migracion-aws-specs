@@ -1,4 +1,4 @@
-﻿---
+---
 title: "Flujo Operativo de Mantenimiento de Mantenimiento Almacen"
 domain: "fija"
 subdomain: "mantenimiento/nuevo_modelo"

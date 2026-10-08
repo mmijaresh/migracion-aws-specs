@@ -1,4 +1,4 @@
-﻿---
+---
 title: "Flujo Operativo de Mantenimiento de Cambiar Eecc Subproyecto"
 rbac_permission: "ID_PERMISO_HIJO_CAMBIAR_EECC_SUBPROYECTO"
 child_stories: []
@@ -21,14 +21,27 @@ permission_db_id: 318
 fg_modulo: 4
 ---
 
+# Flujo Operativo de Mantenimiento de Cambiar Eecc Subproyecto
 
-# 1. Descripción Ejecutiva y Propósito de Negocio
+> **Identificador del Flujo:** `FL-FIJ-MANT-CAMBIAR_EECC_SUBPROYECTO`  
+> **Dominio de Negocio:** `fija` (Red Fija)  
+> **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
+> **Controlador PHP Real:** `controllers/cf_pqt_plan_obra/C_cambiar_eecc_subpro_itemplan_masivo.php`  
+> **Vista PHP Real:** `views/vf_pqt_plan_obra/v_cambiar_eecc_subpro_itemplan_masivo.php`  
+> **Modelo SQL Real:** `models/mf_pqt_plan_obra/M_cambiar_eecc_subpro_itemplan_masivo.php`  
+> **Ruta HTTP Acceso:** `changeecmas`  
+> **Reglas de Negocio Asociadas:** `RN-GLO-001, RN-GLO-002, RN-FIJ-001`
+
+---
+
+
+## 1. Descripción Ejecutiva y Propósito de Negocio
 
 El flujo de **Cambio EECC - Subproyecto Masivo** regula la migración y reasignación en lote de Empresas Colaboradoras (EECC) y Subproyectos para obras de Red Fija en etapa inicial. Su propósito operacional es permitir a la jefatura de gestión de obras reestructurar masivamente la contrata o el subproyecto adjudicado a un conjunto de Itemplans, aplicando validaciones automáticas para garantizar que solo se procesen obras en estado `PRE REGISTRO` sin solicitudes de Orden de Compra (OC) vigentes ni pertenecientes al proyecto SISEGO.
 
 ---
 
-# 2. Diagrama Macro del Proceso (Mermaid)
+## 2. Diagrama Macro del Proceso (Mermaid)
 
 ```mermaid
 flowchart TD
@@ -49,7 +62,7 @@ flowchart TD
 
 ---
 
-# 3. Matriz de Componentes UI y Acciones de Interfaz
+## 3. Matriz de Componentes UI y Acciones de Interfaz
 
 | Elemento Visual | Tipo / Selector ID | Acción / Evento | Lógica de Negocio y Resultado Esperado |
 | :--- | :--- | :--- | :--- |
@@ -62,7 +75,7 @@ flowchart TD
 
 ---
 
-# 4. Diagrama de Secuencia E2E (Orquestación Funcional)
+## 4. Diagrama de Secuencia E2E (Orquestación Funcional)
 
 ```mermaid
 sequenceDiagram
@@ -114,7 +127,7 @@ sequenceDiagram
 
 ---
 
-# 5. Reglas de Negocio, Estructuras de Archivos y Excepciones
+## 5. Reglas de Negocio, Estructuras de Archivos y Excepciones
 
 ### 5.1 Reglas de Negocio Vinculadas
 - **RN-FIJ-029 (Restricción de Estado de Plan para Cambio EECC):** El cambio masivo de EECC o Subproyecto únicamente está permitido para obras en estado `PRE REGISTRO` (`ESTADO_PLAN_PRE_REGISTRO`).

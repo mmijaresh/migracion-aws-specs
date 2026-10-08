@@ -1,4 +1,4 @@
-﻿---
+---
 title: "Flujo Operativo de Mantenimiento de Subproyecto Estacion Partida Pin"
 domain: "fija"
 subdomain: "mantenimiento/certificacion"
@@ -19,14 +19,27 @@ version: "1.0.0"
 status: "IN_REVIEW"
 ---
 
+# Flujo Operativo de Mantenimiento de Subproyecto Estacion Partida Pin
 
-# 1. Descripción Ejecutiva y Propósito de Negocio
+> **Identificador del Flujo:** `FL-FIJ-MANT-SUBPROYECTO_ESTACION_PARTIDA_PIN`  
+> **Dominio de Negocio:** `fija` (Red Fija)  
+> **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
+> **Controlador PHP Real:** `controllers/cf_mantenimiento/C_bandeja_partida_subproyecto.php`  
+> **Vista PHP Real:** `views/vf_mantenimiento/v_bandeja_partida_subproyecto.php`  
+> **Modelo SQL Real:** `models/mf_utils/m_utils.php`  
+> **Ruta HTTP Acceso:** `mantPartSubProy`  
+> **Reglas de Negocio Asociadas:** `RN-GLO-001, RN-GLO-002, RN-FIJ-001`
+
+---
+
+
+## 1. Descripción Ejecutiva y Propósito de Negocio
 
 El flujo de **Mantenimiento de Partida Subproyecto PIN** regula la matriz de asignación y homologación entre las partidas presupuestales de Planta Interna (PIN) y los subproyectos de infraestructura (ej. Adecuaciones Empresas, Obras Centrales). Su objetivo de negocio es restringir y validar que en el registro, liquidación o valorización de obras de Planta Interna únicamente se puedan certificar partidas previamente autorizadas e integradas al subproyecto correspondiente, evitando desviaciones presupuestales y garantizando el control tarifario.
 
 ---
 
-# 2. Diagrama Macro del Proceso (Mermaid)
+## 2. Diagrama Macro del Proceso (Mermaid)
 
 ```mermaid
 flowchart TD
@@ -60,7 +73,7 @@ flowchart TD
 
 ---
 
-# 3. Matriz de Componentes UI y Acciones de Interfaz
+## 3. Matriz de Componentes UI y Acciones de Interfaz
 
 | Elemento Visual | Tipo / Selector ID | Acción / Evento | Lógica de Negocio y Resultado Esperado |
 | :--- | :--- | :--- | :--- |
@@ -80,7 +93,7 @@ flowchart TD
 
 ---
 
-# 4. Diagrama de Secuencia E2E (Orquestación Funcional)
+## 4. Diagrama de Secuencia E2E (Orquestación Funcional)
 
 ```mermaid
 sequenceDiagram
@@ -126,7 +139,7 @@ sequenceDiagram
 
 ---
 
-# 5. Reglas de Negocio, Estructuras de Archivos y Excepciones
+## 5. Reglas de Negocio, Estructuras de Archivos y Excepciones
 
 ### 5.1 Reglas de Negocio Vinculadas
 - **RN-FIJ-023 (Compatibilidad Exclusiva Partida-Subproyecto PIN):** Una obra de Planta Interna únicamente puede consumir partidas de mano de obra habilitadas formalmente en la matriz del subproyecto adjudicado.

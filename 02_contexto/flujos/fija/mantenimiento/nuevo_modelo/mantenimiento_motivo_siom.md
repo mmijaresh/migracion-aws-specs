@@ -1,4 +1,4 @@
-﻿---
+---
 title: "Flujo Operativo de Mantenimiento de Mantenimiento Motivo Siom"
 domain: "fija"
 subdomain: "mantenimiento/nuevo_modelo"

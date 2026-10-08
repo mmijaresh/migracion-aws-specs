@@ -1,20 +1,39 @@
 ---
-flow_id: "FLUJO-USR-HUUSR008"
-title: "Menú Dinámico y Panel Administrativo HubLean"
-domain: "usuarios"
-bounded_context: "iam_security"
-status: "APROBADO"
+title: "Flujo Oficial del Panel Administrativo y Estructura de Menú HubLean Suite"
+domain: "fija"
+subdomain: "fija/hublean"
+route: "getBienvenidoHublean"
+controller: "controllers/C_bienvenido_hublean.php"
+view: "views/v_bienvenido_hublean.php"
+model: "models/mf_utils/m_utils.php"
+rbac_permission: "ID_PERMISO_PADRE_MANTENIMIENTO"
+parent_flow: "02_contexto/flujos/fija/maestro_planobra_fija_despliegue.md"
+child_flows:
+  - "02_contexto/flujos/fija/hublean/sp_board.md"
+  - "02_contexto/flujos/fija/hublean/porcentaje_oc.md"
+  - "02_contexto/flujos/fija/hublean/motivos_quiebre_robot.md"
+  - "02_contexto/flujos/fija/hublean/partidas_paquetizadas.md"
 child_stories:
-  - "HU-USR-008"
+  - "04_borradores/HU-USR-008/HU-USR-008-input.md"
+updated_at: "2026-10-07"
+
+permission_db_id: 100
+fg_modulo: 4
+flow_id: "FLUJO-FIJ-PANEL-ADMINISTRATIVO-HUBLEAN"
+version: "1.0.0"
+status: "IN_REVIEW"
 ---
 
-# Flujo Oficial del Panel Administrativo y Estructura de Menú HubLean Suite
+# Flujo Oficial del Panel Administrativo y Estructura de Menú HubLean Suite (`/getBienvenidoHublean`)
 
-> **Identificador del Flujo:** `FLUJO-USR-PANEL-ADMINISTRATIVO`  
-> **Dominio de Negocio:** `usuarios` / `fija` / `mas_despliegue` (Shared Kernel / Mantenimiento & Gobernanza)  
-> **Arquitectura Target:** Angular 18+ (`<app-hublean-admin-layout>`, Router Guards & RBAC Menu Service), Spring Boot 3 Security  
-> **Ruta Legacy Mapeada:** `/getBienvenidoHublean` $\rightarrow$ `C_bienvenido_hublean.php` / `v_bienvenido_hublean.php` (Lógica de Menú en `Lib_utils.php`)  
-> **Estado:** APROBADO  
+> **Identificador del Flujo:** `FLUJO-FIJ-PANEL-ADMINISTRATIVO-HUBLEAN`  
+> **Dominio de Negocio:** `fija` (Red Fija / HubLean Suite Mantenimiento & Gobernanza)  
+> **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
+> **Controlador PHP Real:** `controllers/C_bienvenido_hublean.php`  
+> **Vista PHP Real:** `views/v_bienvenido_hublean.php`  
+> **Modelo SQL Real:** `models/mf_utils/m_utils.php`  
+> **Ruta HTTP Acceso:** `getBienvenidoHublean`  
+> **Reglas de Negocio Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`
 
 ---
 
@@ -35,7 +54,7 @@ Permite a los Administradores HFC, Gestores Integratel, Personal de Finanzas/GET
 ```mermaid
 flowchart TD
     subgraph S1 ["1. Acceso y Evaluación de Permisos (/getBienvenidoHublean)"]
-        A["🟢 Inicio: Acceso al Menú Administrativo"] --> B["Cargar Sesión y Token JWT"]
+        A(["🟢 Inicio: Selección de Panel Administrativo"]) --> B["Cargar Sesión y Token JWT"]
         B --> C["Invocar Validador de Menú (Lib_utils / RBAC Service)"]
         C --> D["Filtrar Opciones de Menú por Rol y Permiso de Usuario"]
     end
@@ -54,7 +73,7 @@ flowchart TD
         E4 --> F4["Muestreo de Tickets | Incidentes | Health System"]
     end
 
-    F1 & F2 & F3 & F4 --> G["🔴 Fin: Carga de Módulo Seleccionado"]
+    F1 & F2 & F3 & F4 --> G(["🔴 Fin: Redirección al Módulo Seleccionado"])
 ```
 
 ---
@@ -101,25 +120,13 @@ sequenceDiagram
     Router->>MenuSvc: Filtrar Árbol de Menú por Permisos
     MenuSvc->>MenuSvc: Filtra Categorías (Dashboard, Firma Digital, Mantenimiento, Support)
     MenuSvc-->>View: Inyectar Estructura de Menú Filtrada
-    View-->>Admin: Cargar Panel Administrativo con Opciones Habilitadas
+    View-->>Admin: Renderizar Panel Administrativo con Opciones Habilitadas
 ```
 
 ---
 
-## 5. Estructura de Campos Exportados (CSV / Excel)
-
-| Columna | Tipo de Dato | Fuente BD / Modelo | Descripción y Valor de Negocio |
-| :--- | :--- | :--- | :--- |
-| **`id_modulo`** | Numérico | `modulo.id` | Identificador único del submódulo o categoría en la exportación Excel / CSV. |
-| **`desc_modulo`** | Texto | `modulo.descripcion` | Nombre funcional desplegado en el menú lateral o superior. |
-| **`ruta_acceso`** | Texto | `modulo.url` | Dirección relativa o controller invocado. |
-| **`flg_estado`** | Estado | `modulo.estado` | Indicador de disponibilidad operativa (1: Activo, 0: Inactivo). |
-
----
-
-## 6. Vinculación con Historias de Usuario
+## 5. Vinculación con Historias de Usuario
 
 * 📄 **`HU-USR-002`**: Administración de Usuarios, Perfiles RBAC, Jefaturas y Asignación de Roles.
 * 📄 **`HU-FIJ-001`**: Mantenimiento de Subproyectos Fija (Fila `SubProyecto` del Menú de Mantenimiento).
 * 📄 **`HU-FIJ-006`**: Gobernanza de Firmas Digitales y Parametrización EECC.
-
