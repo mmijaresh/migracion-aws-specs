@@ -1,175 +1,320 @@
 ---
+
 flow_id: "FLUJO-HUB-005"
+
+name: "Flujo Oficial de Dashboard Gestión VR"
+
 domain: "fija"
-subdomain: "hublean"
+
+application: "Plan Obra 2.0 / HubLean"
+
+version: "1.2.0"
+
 status: "IN_REVIEW"
-module: "Dashboard"
-title: "Dashboard Gestion VR"
-route: "getDashboardValeReserva"
+
+jira_metadata:
+
+  parent_epic: "HL-133"
+
+  child_stories:
+
+    - "HU-FIJ-077"
+
+  antecessor_stories: []
+
+  successor_stories: []
+
+legacy_trace:
+
+  route: "getDashboardValeReserva"
+
+  permission_db_id: 397
+
+  controller: "controllers/cf_hublean_presupuestal/C_hublean_dashboardValeReserva.php"
+
+target_architecture:
+
+  frontend: "Angular 18+ (LTS)"
+
+  backend: "Genesis / Spring Boot 3 (Java 21+)"
+
 applicable_business_rules:
-  - RN-FIJ-008
-  - RN-GLO-004
-participants:
-  - "Administrador de Logística y Materiales"
-  - "Sistema PlanObra HubLean"
-parent_flow: null
-child_flows: []
 
-child_stories:
-  - "HU-FIJ-077"
----
+  - "RN-GLO-001"
 
-# Especificación de Flujo de Proceso: Dashboard Gestion VR
+  - "RN-GLO-002"
 
-## 1. Objetivo y Alcance
+  - "RN-FIJ-008"
 
-### 1.1 Objetivo
-Gestión y control operacional del módulo Dashboard Gestion VR (`getDashboardValeReserva`). Proporcionar visibilidad en tiempo real, trazabilidad de datos físicos y herramientas de control directo para los actores operacionales.
-
-### 1.2 Alcance
-Aplica a los procesos de despliegue y mantenimiento en la plataforma HubLean, desde la consulta física de registros en la vista `v_hublean_dashboardValeReserva.php` hasta la ejecución de transacciones en el controlador `C_hublean_dashboardValeReserva.php`.
-
-### 1.3 Actores y Permisos RACI
-
-| Rol / Perfil Operativo | Responsabilidad RACI | Función y Ámbito de Control |
-| :--- | :--- | :--- |
-| **Administrador de Logística y Materiales** | Responsable (R) / Aprobador (A) | Opera la consola, completa los formularios físicos de pantalla y ejecuta las transacciones. |
-| **Supervisor de Obra / Coordinador** | Consultado (C) | Audita la información presentada y valida el cumplimiento de reglas de negocio. |
-| **Sistema PlanObra HubLean** | Informado (I) | Procesa las peticiones asíncronas, actualiza la base de datos y genera registros de trazabilidad. |
+  - "RN-GLO-004"
 
 ---
 
-## 2. Diagrama de Flujo del Proceso
 
-### 2.1 Flujo Operativo de Dashboard Gestion VR
+
+# Flujo Oficial de Dashboard Gestión VR (`getDashboardValeReserva`)
+
+
+
+> **Identificador del Flujo:** `FLUJO-HUB-005`  
+
+> **Propósito:** Tablero de control operacional, monitoreo y auditoría de Vales de Reserva (VR) de materiales por nivel de responsabilidad (RPA, Pendiente Aprobación, Sin Presupuesto, Sin Configuración, Suspendido), rango de días transcurridos y proyectos.  
+
+> **Ruta Legacy de Acceso:** `getDashboardValeReserva` (Permiso DB: 397 - Dashboard Gestión VR, Módulo Padre 251: Dashboard)  
+
+> **Dominio:** Red Fija / Materiales & Vales de Reserva (`fija`)  
+
+
+
+---
+
+
+
+## 1. Objetivo y Alcance Funcional
+
+
+
+### 1.1 Propósito Operativo
+
+Proporcionar a los analistas de **Logística, Materiales y Coordinadores de Proyecto** una consola analítica de supervisión en tiempo real sobre los Vales de Reserva (VR). El módulo evalúa los montos valorizados de materiales, clasificándolos por nivel de responsabilidad (`1.GESTION RPA`, `2.EN ESPERA DE APROBACION`, `3.SIN PRESUPUESTO`, `4.SIN CONFIGURACION`, `5.SUSPENDIDO`), antigüedad en días (0-2d, 3-5d, 6-15d, 16-30d, >=31d) y distribución por Proyecto, permitiendo identificar cuellos de botella en el aprovisionamiento de materiales.
+
+
+
+### 1.2 Matriz RACI
+
+| Actividad Operativa / Fase | Administrador de Logística y Materiales | Supervisor de Obra / Coordinador | HubLean (Sistema Orquestador) |
+|---|:---:|:---:|:---:|
+| **1. Monitoreo de Vales de Reserva por Responsable** | **A / R** | I | **S** |
+| **2. Drill-Down por Proyecto y Subproyecto (Nivel 2)** | **A / R** | I | **R** |
+| **3. Exportación de Reporte Consolidado VR Excel** | **A / R** | I | **S** |
+| **4. Exportación de Detalle Transaccional de Materiales** | **A / R** | I | **S** |
+
+
+
+---
+
+
+
+## 2. Diagramas del Proceso (Mermaid)
+
+
+
+### 2.1 Diagrama de Navegación Operativa (Flowchart)
+
+
+
 ```mermaid
+
 flowchart TD
-    A["🟢 Inicio: Acceso a Dashboard de GESTION VR"] --> B["Carga de Indicadores KPI y Grilla Consola"]
-    B --> C{"¿Criterio de Búsqueda de Vales de Reserva Seleccionado?"}
-    C -- "Seleccionar Rangos de Fecha / EECC" --> D1["Aplicar Filtros Globales de Visualización"]
-    C -- "Drill-down en Indicador KPI" --> D2["Desplegar Detalle de Registros por Estado"]
-    C -- "Exportar Matriz Consolidada" --> D3["Ejecutar Exportación a Excel de Indicadores"]
-    
-    D1 --> E1["Recargar Gráficos y Tablas Consola en Tiempo Real"]
-    D2 --> E2["Visualizar Modal de Inspección Detallada"]
-    D3 --> F["🟢 Descarga Finalizada de Indicadores GESTION VR"]
+
+    subgraph sub_logistica ["Actor: Administrador de Logística y Materiales"]
+
+        A(["🟢 Inicio: Consola Dashboard Gestión VR"]) --> act_cargar["📋 Carga de Tablero Central (/getDashboardValeReserva)"]
+
+        act_cargar --> act_nivel1["📊 Visualización por Responsable de VR (#tblDashVRResponsable)"]
+
+        act_nivel1 --> act_decision{"❓ Selección de Análisis"}
+
+        
+
+        act_decision -- "Ver Detalle por Proyecto (Nivel 2)" --> drill_proy["🔍 Clic en Responsable (/getListaPoyectoSNDashboardVR)"]
+
+        drill_proy --> act_nivel2["📋 Visualización por Proyecto (#tblPoyectoSNDashboardVR)"]
+
+        
+
+        act_decision -- "Exportar Consolidado VR" --> act_excel_c["📥 Descargar Reporte Consolidado (/descargarDashboardVR)"]
+
+        act_decision -- "Exportar Detalle Materiales" --> act_excel_d["📥 Descargar Detalle VR (/descConsolVR)"]
+
+    end
+
+
+
+    subgraph sub_hublean ["Actor: HubLean (Backend & Logística)"]
+
+        act_cargar --> val_rbac{"🔐 Validación Permiso RBAC 397"}
+
+        val_rbac -- "Sin Permiso" --> err_auth["🚫 Redirección Inmediata a Login"]
+
+        val_rbac -- "Autorizado" --> proc_list["📊 Invocación M_hublean_DashboardPresupuestal::getDashVRResponsable"]
+
+        proc_list --> act_nivel1
+
+
+
+        drill_proy --> proc_n2["🔄 Invocación M_hublean_DashboardPresupuestal::getDashboardProyecto"]
+
+        act_excel_c & act_excel_d --> proc_excel["⚡ Generación de Planilla Excel via PhpSpreadsheet / Excel Lib"]
+
+        proc_excel --> ok_excel["✅ Descarga del Reporte Consolidado / Detallado VR"]
+
+    end
+
+
+
+    subgraph sub_downstream ["Gestión de Aprovisionamiento SAP VR"]
+
+        proc_n2 --> F(["🔴 Fin de Navegación Analítica"])
+
+    end
+
 ```
 
-## 3. Matriz de Componentes UI, Datos y Reglas de Negocio (Tablas Markdown Canónicas de 4 Columnas)
 
-### 3.1 Componentes de Interfaz y Selectores de Pantalla
 
-| Selector / Elemento UI | Tipo de Componente | Etiqueta / Nombre en Pantalla | Uso y Función de Negocio |
-| :--- | :--- | :--- | :--- |
-| `cmbGerencia` | Desplegable de Selección (Select2) | Seleccionador de Gerencia | Filtra y delimita los registros según la opción seleccionada. |
-| `cmbProyecto` | Desplegable de Selección (Select2) | Seleccionador de Proyecto | Filtra y delimita los registros según la opción seleccionada. |
-| `nav_filter_input` | Campo de Entrada | Ingreso de nav_filter_input | Permite ingresar o capturar información física requerida para el proceso. |
-| `menu_open` | Campo de Entrada | Ingreso de menu_open | Permite ingresar o capturar información física requerida para el proceso. |
-| `btnFiltro` | Botón de Acción | Acción btnFiltro | Ejecuta la transacción u operacion asociada en el formulario o modal. |
+### 2.2 Diagrama de Secuencia E2E (Sequence Diagram)
 
-### 3.2 Campos y Datos de Negocio (Grilla de N Columnas Reales)
 
-| Columna | Nombre de Campo en Pantalla | Tipo de Dato | Significado y Regla de Negocio |
-| :--- | :--- | :--- | :--- |
-| `id_registro` | ID / Código Correlativo | Alfanumérico | Identificador único del registro procesado. |
 
-### 3.3 Contenedores y Alertas Operativas
+```mermaid
 
-| Elemento / Alerta | Tipo de Componente | Mensaje / Notificación | Uso y Función de Negocio |
-| :--- | :--- | :--- | :--- |
-| `alert_confirm` | Notificación Notificación de Alerta | ¿Está seguro de procesar la solicitud? | Confirma la ejecución de transacciones operacionales. |
-| `alert_success` | Alerta Toastr / Modal | Operación realizada con éxito | Notifica la culminación correcta del proceso. |
-| `alert_error` | Notificación de Error | Inconsistencia en los datos ingresados | Informa sobre errores de validación o fallos de conexión. |
+sequenceDiagram
 
-### 3.4 Escenarios de Excepción y Flujos Alternativos
+    autonumber
 
-| ID Escenario | Condición de Desencadenamiento | Resultado Esperado de Negocio | Código Mensaje Usuario |
-| :--- | :--- | :--- | :--- |
-| `ESC-HUB-001` | Incongruencia en parámetros de entrada | Detener transacción y requerir corrección | `MSG-009` |
-| `ESC-HUB-002` | Falta de permisos RBAC para la acción | Denegar acceso y registrar evento de seguridad | `MSG-010` |
-| `ESC-HUB-003` | Falla de conexión con base de datos | Mostrar alerta de reintento operacional | `MSG-ERR-500` |
+    actor U as Administrador de Logística y Materiales
 
----
+    participant UI as Consola Web (v_hublean_dashboardValeReserva)
 
-## 4. Puntos de Integración Asíncrona
+    participant CTRL as Controlador C_hublean_dashboardValeReserva
 
-- **Procesamiento de Formularios y Modales:** Peticiones asíncronas Servicio Backend/Axios hacia los métodos del controlador `C_hublean_dashboardValeReserva.php` para validar entradas y enviar datos sin recargar la pantalla.
-- **Carga Visual de Consola Dinámico de DataTables:** Carga asíncrona de datos para la actualización dinámica de las tablas físicas del módulo.
-- **Registro de Auditoría de Transacciones:** Invocación en segundo plano para el almacenamiento de tramados Respuesta Backend de trazabilidad en la bitácora de auditoría.
+    participant MDL as Modelo M_hublean_DashboardPresupuestal
 
----
+    participant DB as Base de Datos (aglomerado2, solicitud_vale_reserva)
 
-## 5. Reglas de Negocio y Transiciones Vinculadas
 
-| Código Regla | Nombre de la Regla | Descripción y Control de Negocio | Estado Origen | Estado Destino |
-| :--- | :--- | :--- | :--- | :--- |
-| `RN-FIJ-008` | Validación de Permisos y Perfiles | Garantiza que únicamente usuarios autenticados con perfil válido ejecuten la acción. | En Solicitud | Validado |
-| `RN-GLO-004` | Control de Integridad de Datos | Valida la completitud y formato de los parámetros requeridos antes de persistir. | Pendiente | Procesado |
-| `RN-GLO-004` | Trazabilidad de Auditoría | Registra la marca de tiempo, usuario y tramado Respuesta Backend de la operación ejecutada. | Procesando | Auditado |
 
----
+    U->>UI: 1. Navega a /getDashboardValeReserva
 
-## 6. Desensamblado de Métodos Físicos
+    UI->>CTRL: 2. Petición GET index()
 
-### 6.1 Estructura Física del Controlador y Vista
-- **Controlador Físico:** `application/controllers\cf_hublean_presupuestal\C_hublean_dashboardValeReserva.php`
-- **Vista Físicamente Asociada:** `application/views\vf_hublean_presupuestal\v_hublean_dashboardValeReserva.php`
-- **Modelos SQL Asociados:** `application/models/mf_utils/m_utils.php`, `application/models/mf_incidencias/m_gestion_incidencias.php`, `application/models/mf_hublean_presupuestal/M_hublean_DashboardPresupuestal.php`
+    CTRL->>CTRL: 3. Valida Permiso DB 397 (getCountPermisoByUsuarioPermiso)
 
-### 6.2 Lista de Métodos Físicos Implementados
+    alt Sin Permiso RBAC 397
 
-#### Método Físico: `index()`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `index` dentro del controlador de Dashboard Gestion VR.
-- **Parámetros Registrar Transacción de Negocio:** Ninguno (Carga inicial o GET)
-- **Invocaciones a Modelos / Servicios:** `session->userdata`, `session->userdata`, `session->userdata`, `session->userdata`, `session->userdata`, `m_gestion_incidencias->getModulosOfUsuarioResponsable`, `m_gestion_incidencias->getTipoIncidentes`, `m_gestion_incidencias->getModulos`, `m_gestion_incidencias->getAllEstadosIncidente`, `session->userdata`, `lib_utils->getHTMLPermisosHublean`, `session->userdata`, `lib_utils->getHTMLMenuHublean`, `session->userdata`, `M_hublean_DashboardPresupuestal->getmOD_VALERESERVA`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
+        CTRL-->>UI: Redirige a /login
 
-#### Método Físico: `isUsuarioResponsable($listaModulosPorResponsable)`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `isUsuarioResponsable` dentro del controlador de Dashboard Gestion VR.
-- **Parámetros Registrar Transacción de Negocio:** Ninguno (Carga inicial o GET)
-- **Invocaciones a Modelos / Servicios:** Método directo / Utilidades de sesión
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
+    else Con Permiso RBAC 397
 
-#### Método Físico: `listarvl()`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `listarvl` dentro del controlador de Dashboard Gestion VR.
-- **Parámetros Registrar Transacción de Negocio:** Ninguno (Carga inicial o GET)
-- **Invocaciones a Modelos / Servicios:** Método directo / Utilidades de sesión
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
+        CTRL-->>UI: Renderiza vista v_hublean_dashboardValeReserva
 
-#### Método Físico: `makeHTMLDashVRResponsable()`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `makeHTMLDashVRResponsable` dentro del controlador de Dashboard Gestion VR.
-- **Parámetros Registrar Transacción de Negocio:** `idGerencia`, `idProyecto`, `arrayGerencia`, `fecha`
-- **Invocaciones a Modelos / Servicios:** `M_hublean_DashboardPresupuestal->getDashVRResponsable`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
+    end
 
-#### Método Físico: `getListaPoyectoSNDashboardVR()`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `getListaPoyectoSNDashboardVR` dentro del controlador de Dashboard Gestion VR.
-- **Parámetros Registrar Transacción de Negocio:** `idGerencia`, `idProyecto`, `responsable`, `fecha`
-- **Invocaciones a Modelos / Servicios:** `M_hublean_DashboardPresupuestal->getDashboardProyecto`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
 
-#### Método Físico: `descConsolVR()`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `descConsolVR` dentro del controlador de Dashboard Gestion VR.
-- **Parámetros Registrar Transacción de Negocio:** `idProyecto`, `idGerencia`, `fecha`
-- **Invocaciones a Modelos / Servicios:** `M_hublean_DashboardPresupuestal->getReporteVRxfecha`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
 
-#### Método Físico: `descargarDashboardVR()`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `descargarDashboardVR` dentro del controlador de Dashboard Gestion VR.
-- **Parámetros Registrar Transacción de Negocio:** `fecha`
-- **Invocaciones a Modelos / Servicios:** `M_hublean_DashboardPresupuestal->getDashboardVR`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
+    UI->>CTRL: 4. Petición POST /makeHTMLDashVRResponsable (fecha, gerencia, proyecto)
+
+    CTRL->>MDL: 5. Invoca getDashVRResponsable(fecha, gerencia, proyecto)
+
+    MDL->>DB: 6. SELECT en aglomerado2 agrupando por Responsable
+
+    DB-->>MDL: 7. Dataset de saldos de VR y montos de material
+
+    MDL-->>CTRL: 8. Resumen Nivel 1
+
+    CTRL-->>UI: 9. Renderiza grilla #tblDashVRResponsable y gráficos Highcharts
+
+
+
+    U->>UI: 10. Selecciona un Responsable para ver detalle por Proyecto
+
+    UI->>CTRL: 11. Petición POST /getListaPoyectoSNDashboardVR (responsable, fecha)
+
+    CTRL->>MDL: 12. Invoca getDashboardProyecto(responsable, fecha)
+
+    MDL-->>CTRL: 13. Resumen por Proyecto
+
+    CTRL-->>UI: 14. Renderiza grilla Nivel 2 (#tblPoyectoSNDashboardVR)
+
+```
 
 
 
 ---
 
-### Historias Hijas Derivadas (INVEST)
-- **`HU-FIJ-077`**: Tablero de Gestión y Monitoreo de Vales de Reserva (Estado: Draft)
+
+
+## 3. Catálogo de Insumos y Componentes de Interfaz
+
+
+
+| Componente UI | Tipo Funcional | Datos / Catálogo / Dependencia | Comportamiento y Validación |
+|---|---|---|---|
+| `#tblDashVRResponsable` | Grilla Datatable | Endpoint `/makeHTMLDashVRResponsable` | Nivel 1: Resumen de Vales de Reserva por área/nivel de responsabilidad |
+| `#tblPoyectoSNDashboardVR` | Grilla Datatable | Endpoint `/getListaPoyectoSNDashboardVR` | Nivel 2: Detalle de Vales de Reserva por Proyecto y Subproyecto |
+| `#btnDescargarDashboardVR` | Botón Exportación | Endpoint `/descargarDashboardVR` | Genera y descarga el consolidado gerencial de VR en formato Excel |
+| `#btnDescConsolVR` | Botón Exportación | Endpoint `/descConsolVR` | Descarga la bitácora detallada de transacciones de materiales |
+
+
+
+---
+
+
+
+## 4. Matriz de Excepciones y Respuestas de Control
+
+
+
+| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+|---|---|---|---|---|---|
+|---|---|---|---|
+| Acceso sin Permiso DB 397 | `MSG-FIJ-001` | `hasPermiso == 0` | Control de Accesos / Seguridad | Redirección forzada al login | Redirección automática a Login (`redirect('login')`) |
+| Ausencia de Vales de Reserva en la fecha | `MSG-FIJ-002` | Dataset vacío (`count == 0`) | Logística / Materiales | Visualización de saldos en cero en la consola | `"No se registraron Vales de Reserva para los filtros seleccionados."` |
+| Fallo en la generación de reporte Excel | `MSG-FIJ-003` | Excepción PHP / Memory Limit | Soporte de Sistemas | Captura de excepción y detención de descarga | `"Error al generar el consolidado de Vales de Reserva."` |
+
+
+---
+
+
+
+## 5. Reglas de Negocio Vinculadas (SSOT)
+
+
+
+* **RN-FIJ-008 - Clasificación de Niveles de Responsabilidad VR:** Agrupa las OTs en 5 estados (`1.GESTION RPA`, `2.EN ESPERA DE APROBACION`, `3.SIN PRESUPUESTO`, `4.SIN CONFIGURACION`, `5.SUSPENDIDO`).
+
+* **RN-GLO-004 - Control de Materiales y Vales de Reserva:** Exige que toda asignación de materiales esté respaldada por una Solicitud de VR válida en SAP.
+
+* **RN-GLO-001 - Autorización por Rol RBAC:** Restringe el acceso a la consola a usuarios autorizados con Permiso DB 397.
+
+* **RN-GLO-002 - Auditoría de Consultas Logísticas:** Registra inmutablemente las consultas y exportaciones de Vales de Reserva.
+
+
+
+---
+
+
+
+## 6. Desglose Operacional y Desacoplamiento (Base para Jira)
+
+### 6.1 Catálogo de Capacidades Operativas del Módulo
+
+#### Capacidad 1: Monitoreo Nivel 1 de Vales de Reserva por Responsable
+* **Propósito Operativo:** Permitir la ejecución de la capacidad de monitoreo nivel 1 de vales de reserva por responsable dentro del módulo.
+* **Criterios de Entrada (Filtros / Datos):** Petición GET a `/getDashboardValeReserva` con la fecha y filtros activos.
+* **Lógica de Decisión y Reglas de Negocio:** Verificación de Permiso DB 397 y consulta en `aglomerado2` vía `M_hublean_DashboardPresupuestal::getDashVRResponsable`.
+* **Resultado y Efecto de Negocio:** Renderizado de la grilla `#tblDashVRResponsable` y tableros analíticos Highcharts.
+* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
+
+#### Capacidad 2: Drill-Down por Proyecto y Subproyecto (Nivel 2)
+* **Propósito Operativo:** Permitir la ejecución de la capacidad de drill-down por proyecto y subproyecto (nivel 2) dentro del módulo.
+* **Criterios de Entrada (Filtros / Datos):** Parámetros `responsable`, `fecha` y `idGerencia` vía POST.
+* **Lógica de Decisión y Reglas de Negocio:** Invocación a `getDashboardProyecto` para filtrar los VR por proyecto.
+* **Resultado y Efecto de Negocio:** Dataset en JSON para poblar la grilla secundaria `#tblPoyectoSNDashboardVR`.
+* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
+
+#### Capacidad 3: Exportación Consolidada y Detallada de Vales de Reserva
+* **Propósito Operativo:** Permitir la ejecución de la capacidad de exportación consolidada y detallada de vales de reserva dentro del módulo.
+* **Criterios de Entrada (Filtros / Datos):** Invocaciones GET a `/descargarDashboardVR` y `/descConsolVR`.
+* **Lógica de Decisión y Reglas de Negocio:** Extracción completa de registros de `solicitud_vale_reserva` y generación de la planilla Excel.
+* **Resultado y Efecto de Negocio:** Descarga de libros Excel con el detalle o resumen de materiales.
+* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
+
+
+### 6.2 Impacto en Procesos Consumidores (Downstream Referencial)
+Las transacciones y configuraciones procesadas en este módulo alimentan los flujos downstream de certificación, emisión de Órdenes de Compra (SAP) y auditoría gerencial en el ecosistema PlanObra / HubLean.
+
+### 6.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+* **Escenario Exitoso (Happy Path):** *Dado que* el usuario cuenta con los permisos correspondientes, *cuando* ejecuta la capacidad operativa, *entonces* el sistema procesa la transacción correctamente y actualiza la pantalla.
+* **Escenario de Excepción / Bloqueo:** *Dado que* la sesión o los datos son inválidos, *cuando* el usuario intenta operar, *entonces* el sistema aplica la regla de bloqueo y presenta el mensaje descriptivo catalogado.

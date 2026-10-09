@@ -1,181 +1,332 @@
 ---
+
 flow_id: "FLUJO-HUB-015"
+
+name: "Flujo Oficial de Mantenimiento Motivos de Quiebre - No Robot"
+
 domain: "fija"
-subdomain: "hublean"
+
+application: "Plan Obra 2.0 / HubLean"
+
+version: "1.2.0"
+
 status: "IN_REVIEW"
-module: "Mantenimiento"
-title: "Motivos Quiebre - No Robot (Gestión de Quiebres Manuales)"
-route: "Quiebres/CatalogNoBot"
+
+jira_metadata:
+
+  parent_epic: "HL-133"
+
+  child_stories:
+
+    - "HU-FIJ-088"
+
+  antecessor_stories: []
+
+  successor_stories: []
+
+legacy_trace:
+
+  route: "Quiebres/CatalogNoBot"
+
+  permission_db_id: 437
+
+  controller: "controllers/cf_quiebres/C_tipificacion_robot.php"
+
+target_architecture:
+
+  frontend: "Angular 18+ (LTS)"
+
+  backend: "Genesis / Spring Boot 3 (Java 21+)"
+
 applicable_business_rules:
-  - RN-FIJ-021
-  - RN-GLO-005
-participants:
-  - "Coordinador de Quiebres y Excepciones"
-  - "Supervisor de Obra / EECC"
-  - "Sistema PlanObra HubLean"
-parent_flow: null
-child_flows: []
 
-child_stories:
-  - "HU-FIJ-089"
----
+  - "RN-GLO-001"
 
-# Especificación de Flujo de Proceso: Motivos Quiebre - No Robot (Gestión de Quiebres Manuales)
+  - "RN-GLO-002"
 
-## 1. Objetivo y Alcance
+  - "RN-GLO-003"
 
-### 1.1 Objetivo
-Gestión, parametrización y control del catálogo maestro de Motivos de Quiebre Manuales No Robot (`Quiebres/CatalogNoBot`). Permite definir las causas justificadas de paralización u observación de obras en campo (ej. Falta de Permisos Municipales, Rechazo de Cliente, Conflicto Social, Demora de Suministro Contrata), asignando el área responsable de la solución (`GETEC`, `Despliegue` o `Ambos`) y habilitando o restringiendo la liberación masiva en lote (`checkFlgLiberacion`).
-
-### 1.2 Alcance y Pestañas Operativas
-Aplica a la consulta, creación, modificación e inactivación de motivos de quiebre manuales en la vista física `v_mant_motivos_quiebre_no_bot.php`, el controlador `C_tipificacion_robot.php` y el modelo `M_motivo_quiebre.php`. La consola organiza el catálogo en **2 pestañas principales (`nav-tabs`)**:
-
-1. **Pestaña Quiebres FIJA (`#motivo_fija` / Grilla `tblMotivosFija`)**:
-   - Muestra el catálogo de motivos de quiebre manuales vigentes para infraestructura Fija (`db_fija`).
-2. **Pestaña Quiebres MÓVIL (`#motivo_movil` / Grilla `tblMotivosMovil`)**:
-   - Muestra el catálogo de motivos de quiebre manuales vigentes para proyectos de Transporte y Móvil (`db_transporte`).
-
-### 1.3 Actores y Permisos RACI
-
-| Rol / Perfil Operativo | Responsabilidad RACI | Función y Ámbito de Control |
-| :--- | :--- | :--- |
-| **Coordinador de Quiebres y Excepciones** | Responsable (R) / Aprobador (A) | Define la descripción del quiebre, asigna el área responsable de la solución y activa el flag de liberación masiva. |
-| **Supervisor de Obra / EECC** | Consultado (C) | Selecciona el motivo de quiebre correspondiente durante el rechazo de obras en bandeja. |
-| **Sistema PlanObra HubLean** | Informado (I) | Valida no duplicidad, actualiza `motivo_quiebre` e inscribe la bitácora `log_motivo_quiebre`. |
+  - "RN-FIJ-021"
 
 ---
 
-## 2. Diagrama de Flujo del Proceso
 
-### 2.1 Flujo Operativo Físico de Gestión de Motivos de Quiebre Manuales (No Robot)
+
+# Flujo Oficial de Mantenimiento Motivos de Quiebre - No Robot (`Quiebres/CatalogNoBot`)
+
+
+
+> **Identificador del Flujo:** `FLUJO-HUB-015`  
+
+> **Propósito:** Gobernar la parametrización y clasificación de causales de quiebre operacionales/manuales (No Robot) para los segmentos de Red Fija y Móvil, definiendo áreas responsables y reglas de liberación.  
+
+> **Ruta Legacy de Acceso:** `Quiebres/CatalogNoBot` (Permiso DB: 437 - Motivos Quiebre - No Robot, Módulo Padre 426: Mantenimiento)  
+
+> **Dominio:** Red Fija / Quiebres Operacionales (`fija`)  
+
+
+
+---
+
+
+
+## 1. Objetivo y Alcance Funcional
+
+
+
+### 1.1 Propósito Operativo
+
+Permitir a los analistas de **Quiebres e Incidencias** la administración del catálogo maestro de motivos de paralización de obras no robotizadas (Quiebres No Bot). El módulo habilita la definición de causales manuales, asigna el ámbito de responsabilidad para la gestión del destrabe (Despacho, GETEC o Ambos) y parametriza la habilitación de banderas de liberación manual para obras retenidas en Fija y Móvil.
+
+
+
+### 1.2 Matriz RACI
+
+| Actividad Operativa / Fase | Gestor de Quiebres e Incidencias | Supervisor de Obra / Coordinador | HubLean (Sistema Orquestador) |
+|---|:---:|:---:|:---:|
+| **1. Consulta de Catálogo por Segmento (Fija / Móvil)** | **A / R** | I | **S** |
+| **2. Alta de Motivo de Quiebre Operacional** | **A / R** | I | **S** |
+| **3. Asignación de Área Responsable (Despacho/GETEC)** | **A / R** | I | **R** |
+| **4. Configuración de Bandera de Liberación Manual** | **A / R** | I | **R** |
+| **5. Actualización / Inhabilitación de Motivo** | **A / R** | I | **S** |
+
+
+
+---
+
+
+
+## 2. Diagramas del Proceso (Mermaid)
+
+
+
+### 2.1 Diagrama de Navegación Operativa (Flowchart)
+
+
+
 ```mermaid
+
 flowchart TD
-    A["🟢 Inicio: Consola Motivos de Quiebre No Robot (Quiebres/CatalogNoBot)"] --> B["Carga Inicial de Consola y Pestañas Nav-Tabs (#motivo_fija-tab / #motivo_movil-tab)"]
-    B --> C{"¿Selección de Dominio Operativo?"}
-    
-    C -- "Pestaña FIJA (#motivo_fija-tab)" --> D1["Activar Pestaña FIJA y Cargar Tabla #tblMotivosFija"]
-    C -- "Pestaña MOVIL (#motivo_movil-tab)" --> D2["Activar Pestaña MOVIL y Cargar Tabla #tblMotivosMovil"]
-    
-    D1 --> E1{"¿Acción Requerida en Pestaña FIJA?"}
-    D2 --> E2{"¿Acción Requerida en Pestaña MOVIL?"}
-    
-    E1 -- "Crear Nuevo Motivo FIJA" --> F1["Clic en Botón 'Crear nuevo motivo' y Abrir Modal #mdlNuevoMotivo"]
-    E1 -- "Editar Motivo FIJA" --> F2["Clic en Botón 'Editar' y Abrir Modal #mdlNuevoMotivo con Datos FIJA"]
-    E1 -- "Exportar Matriz FIJA" --> F3["Usar Barra DataTables (PDF, Excel, CSV, Copiar, Imprimir)"]
-    
-    E2 -- "Crear Nuevo Motivo MOVIL" --> F4["Clic en Botón 'Crear nuevo motivo' y Abrir Modal #mdlNuevoMotivo"]
-    E2 -- "Editar Motivo MOVIL" --> F5["Clic en Botón 'Editar' y Abrir Modal #mdlNuevoMotivo con Datos MOVIL"]
-    E2 -- "Exportar Matriz MOVIL" --> F6["Usar Barra DataTables (PDF, Excel, CSV, Copiar, Imprimir)"]
-    
-    F1 --> G1["Completar Formulario: Descripción del motivo, Estado (Activo/Inactivo), Responsable (GETEC/DESPLIEGUE/DESP-GETEC) y LIBERACIÓN MASIVA?"]
-    F4 --> G1
-    F2 --> G1
-    F5 --> G1
-    
-    G1 --> H1["Clic en Botón Aceptar (#btnGuardarMotivo)"]
-    
-    H1 --> I1{"¿Descripción del Motivo Ingresada y Válida?"}
-    I1 -- "No" --> J1["🔴 Notificación Toastr: 'Debe ingresar la descripción del motivo'"]
-    I1 -- "Sí" --> I2{"¿Persistencia en BD Exitosa (m_motivo->insert)?"}
-    
-    I2 -- "No: Error SQL" --> J2["🔴 Notificación Toastr: 'Ocurrió un error al registrar el motivo'"]
-    I2 -- "Sí" --> J3["Persistir Registro y Guardar Trazabilidad en Bitácora"]
-    
-    J3 --> K1["🟢 Notificación Toastr: 'Motivo de quiebre registrado correctamente'"]
-    K1 --> L1["Cerrar Modal #mdlNuevoMotivo y Recargar Tabla Activa (#tblMotivosFija / #tblMotivosMovil)"]
-    
-    F3 --> N1["🟢 Archivo de Matriz de Motivos Exportado"]
-    F6 --> N1
+
+    subgraph sub_gestor ["Actor: Gestor de Quiebres e Incidencias"]
+
+        A(["🟢 Inicio: Consola Motivos Quiebre No Robot"]) --> act_cargar["📋 Selección de Segmento y Carga de Grilla<br>(tblMotivosFija / tblMotivosMovil)"]
+
+        act_cargar --> act_opcion{"❓ Acción a Ejecutar"}
+
+        
+
+        act_opcion -- "Crear Nuevo Motivo" --> modal_crear["✏️ Abrir Modal de Registro (#mdlMotivo)"]
+
+        act_opcion -- "Editar Motivo Existente" --> modal_editar["✏️ Seleccionar Fila y Cargar Datos Modal"]
+
+        
+
+        modal_crear & modal_editar --> form_datos["📝 Ingresar Descripción (motivo_motivoDesc), Área Responsable (resp_desp/resp_getec) y Liberación (checkFlgLiberacion)"]
+
+        form_datos --> act_save["💾 Confirmar Guardado (btnSave)"]
+
+    end
+
+
+
+    subgraph sub_hublean ["Actor: HubLean (Backend & Transaccionalidad)"]
+
+        act_cargar --> val_rbac{"🔐 Validación Permiso RBAC 437"}
+
+        val_rbac -- "Sin Permiso" --> err_auth["🚫 Redirección Inmediata a Login"]
+
+        val_rbac -- "Autorizado" --> proc_list["📊 Carga de Motivos vía M_motivo::getAll"]
+
+        proc_list --> act_opcion
+
+
+
+        act_save --> val_datos{"❓ Datos Mínimos Válidos"}
+
+        val_datos -- "Incompletos" --> err_val["⚠️ Alerta de Validación Preventiva"]
+
+        val_datos -- "Válidos" --> proc_save["💾 Persistir en Tabla motivo (M_motivo::insert)"]
+
+        proc_save -- "Error BD" --> err_bd["❌ Alerta: Tabla no válida o error de BD"]
+
+        proc_save -- "Éxito BD" --> ok_save["✅ Confirmación de Guardado Exitoso"]
+
+        ok_save --> proc_audit["📝 Registro de Auditoría (RN-GLO-002)"]
+
+    end
+
+
+
+    subgraph sub_downstream ["Consumo Downstream (Bandeja de Quiebres Operacionales)"]
+
+        proc_audit --> act_bandeja["⚙️ Consola de Quiebres Manuales:<br>Clasificación de Obras Detenidas y Asignación de Responsable"]
+
+        act_bandeja --> F(["🔴 Fin del Proceso"])
+
+    end
+
 ```
 
-## 3. Matriz de Componentes UI, Datos y Reglas de Negocio
 
-### 3.1 Componentes de Interfaz y Selectores de Pantalla
 
-| Selector / Elemento UI | Tipo de Componente | Etiqueta / Nombre en Pantalla | Uso y Función de Negocio |
-| :--- | :--- | :--- | :--- |
-| `#motivo_fija-tab` | Pestaña Nav-Tab | FIJA | Activa el contenedor de motivos de quiebre para Red Fija (`#motivo_fija`). |
-| `#motivo_movil-tab` | Pestaña Nav-Tab | MOVIL | Activa el contenedor de motivos de quiebre para Red Móvil / Transporte (`#motivo_movil`). |
-| `btnConsultarFija` / `btnConsultarMovil` | Botón de Acción (Azul) | Consultar | Ejecuta la consulta server-side para actualizar la grilla del dominio seleccionado. |
-| `spaceBtnFija` / `spaceBtnMovil` | Botón de Acción (Teal) | Crear nuevo motivo | Despliega el modal `#mdlNuevoMotivo` para registrar un nuevo motivo de quiebre. |
-| `#tblMotivosFija` | Grilla DataTables | Tabla FIJA | Renderiza el catálogo de motivos Fija (`idMotivo`, `Descripción`, `Estado`, `Liberación Masiva`, `Responsable de quiebre`, `Acción`). |
-| `#tblMotivosMovil` | Grilla DataTables | Tabla MOVIL | Renderiza el catálogo de motivos Móvil (`idMotivo`, `Descripción`, `Estado`, `Liberación Masiva`, `Responsable de quiebre`, `Acción`). |
-| Toolbar DataTables | Barra de Botones | PDF, Excel, CSV, Copiar, Imprimir | Exportación directa de la matriz visible en la pestaña activa a múltiples formatos. |
-| `#mdlNuevoMotivo` | Formulario Modal | Nuevo Motivo | Modal interactivo para creación o modificación de motivos de quiebre manuales. |
-| `#motivo_motivoDesc` | Campo de Texto (Input) | Descripción del motivo | Texto explicativo del motivo de quiebre registrado. |
-| `#cmbEstado` | Desplegable de Selección | Estado | Define la condición del motivo (`Activo` / `Inactivo`). |
-| `responsable_quiebre` | Casillas de Selección / Radio | GETEC, DESPLIEGUE, DESP/GETEC | Asigna la gerencia responsable del quiebre y de la subsanación. |
-| `#checkLiberacion` | Casilla de Verificación (Checkbox) | LIBERACIÓN MASIVA? | Define si la incidencia permite la liberación masiva automática por robot (`Si` / `No`). |
+### 2.2 Diagrama de Secuencia E2E (Sequence Diagram)
 
-### 3.2 Campos y Datos de Negocio (Grillas de Control Reales)
 
-| Columna | Nombre de Campo en Pantalla | Tipo de Dato | Significado y Regla de Negocio |
-| :--- | :--- | :--- | :--- |
-| `idMotivo` | idMotivo | Entero | Identificador único primario del motivo en la base de datos (`motivo.idMotivo`). |
-| `motivoDesc` | Descripción | Texto | Descripción detallada del motivo de quiebre funcional u operativo. |
-| `estado` | Estado | Texto | Condición del registro (`Activo` / `Inactivo`). |
-| `liberacion` | Liberación Masiva | Texto | Banderola de permisos para liberación masiva (`Si` / `No`). |
-| `responsable_quiebre` | Responsable de quiebre | Texto | Área gerencial asignada (GETEC / DESPLIEGUE / DESP/GETEC). |
-| `accion` | Acción | Componente UI | Botón `Editar` para abrir modal `#mdlNuevoMotivo` con los datos cargados. |
-### 3.3 Contenedores y Alertas Operativas
 
-| Elemento / Alerta | Tipo de Componente | Mensaje / Notificación | Uso y Función de Negocio |
-| :--- | :--- | :--- | :--- |
-| `toastr.success` | Notificación Toastr | Operación realizada con éxito | Confirma el registro o actualización del motivo en la base de datos. |
-| `toastr.error` | Notificación Toastr | Debe ingresar la descripción del motivo | Notifica la omisión del campo requerido al guardar. |
+```mermaid
 
-### 3.4 Escenarios de Excepción y Flujos Alternativos
+sequenceDiagram
 
-| ID Escenario | Condición de Desencadenamiento | Resultado Esperado de Negocio | Código Mensaje Usuario |
-| :--- | :--- | :--- | :--- |
-| `ESC-NOBOT-001` | Intento de guardar sin ingresar descripción | Requerir el llenado de la descripción del motivo | `"Debe ingresar descripción"` |
-| `ESC-NOBOT-002` | Incongruencia al procesar transacción SQL | Inscribir log de error y notificar al operador | `"Ocurrió un error al registrar"` |
+    autonumber
 
-### 3.5 Estructura de Campos Exportados (Barra DataTables Excel / CSV / PDF)
+    actor U as Gestor de Quiebres e Incidencias
 
-| Nº | Nombre de Campo / Columna | Tipo de Dato | Valor de Negocio y Regla Asociada |
-| :---: | :--- | :--- | :--- |
-| 1 | `idMotivo` | Entero | Identificador único del motivo de quiebre en la BD. |
-| 2 | `Descripción` | Texto | Detalle descriptivo de la causa de paralización u observación. |
-| 3 | `Estado` | Estado | Condición del parámetro (`Activo` / `Inactivo`). |
-| 4 | `Liberación Masiva` | Booleano | Permiso para destrabe masivo en lote por robot (`Si` / `No`). |
-| 5 | `Responsable de quiebre` | Texto | Gerencia asignada al destrabe (`GETEC`, `DESPLIEGUE`, `DESP/GETEC`). |
+    participant UI as Consola Web (v_mant_motivos_quiebre_no_bot)
 
----
+    participant CTRL as Controlador C_tipificacion_robot
 
-## 4. Puntos de Integración Asíncrona
+    participant MDL as Modelo M_motivo
 
-- **Integración con Bandeja de Liberación Masiva (`v_liberacion_masiva_quiebre.php`):** Si `checkFlgLiberacion = 1`, las obras detenidas por este motivo de quiebre son visibles en la pantalla de destrabe masivo.
-- **Bitácora de Trazabilidad:** Inserción automática en `log_motivo_quiebre` registrando el `id_usuario`, timestamp y área responsable asignada.
+    participant DB as Base de Datos PostgreSQL / MySQL
 
----
 
-## 5. Reglas de Negocio y Transiciones Vinculadas
 
-| Código Regla | Nombre de la Regla | Descripción y Control de Negocio | Estado Origen | Estado Destino |
-| :--- | :--- | :--- | :--- | :--- |
-| `RN-FIJ-021` | Asignación de Área Responsable | Todo motivo de quiebre manual debe pertenecer a un área responsable (`GETEC`, `Despliegue` o `Ambos`) para asignación de SLA de solución. | REGISTRO NUEVO | REGISTRADO |
-| `RN-GLO-005` | Control de Destrabe Masivo | Únicamente motivos con `flg_liberacion = 1` permiten el reprocesamiento automático en lote sin requerir aprobación individual. | BLOQUEADO | LIBERABLE |
+    U->>UI: 1. Accede a /Quiebres/CatalogNoBot
 
----
+    UI->>CTRL: 2. Petición GET QuiebresNoBot()
 
-## 6. Desensamblado de Métodos Físicos
+    CTRL->>CTRL: 3. Valida Permiso DB 437 (getCountPermisoByUsuarioPermiso)
 
-### 6.1 Estructura Física del Controlador y Vista
-- **Controlador Físico:** `application/controllers/cf_quiebres/C_tipificacion_robot.php`
-- **Vista Físicamente Asociada:** `application/views/vf_quiebres/v_mant_motivos_quiebre_no_bot.php`
-- **Modelos SQL Asociados:** `application/models/mf_quiebres/M_motivo_quiebre.php`
+    alt Sin Permiso
 
-### 6.2 Lista de Métodos Físicos Implementados
+        CTRL-->>UI: Redirige a /login
 
-#### Método Físico: `getAll()`
-- **Propósito:** Retorna la información paginada para las grillas `tblMotivosFija` y `tblMotivosMovil`.
+    else Con Permiso
 
-#### Método Físico: `create()`
-- **Propósito:** Valida `motivo_motivoDesc`, registra el área responsable (`GETEC`, `Despliegue`, `Ambos`) y el flag de liberación masiva en `motivo_quiebre` e inscribe `log_motivo_quiebre`.
+        CTRL-->>UI: Renderiza vista v_mant_motivos_quiebre_no_bot
+
+    end
+
+
+
+    UI->>CTRL: 4. Petición POST /Quiebres/CatalogNoBot/ask (idMotivo)
+
+    CTRL->>MDL: 5. Invoca M_motivo::getById(idMotivo)
+
+    MDL->>DB: 6. SELECT * FROM motivo WHERE idMotivo = ?
+
+    DB-->>MDL: 7. Retorna registro de motivo
+
+    MDL-->>CTRL: 8. Objeto empaquetado
+
+    CTRL-->>UI: 9. Responde JSON con los datos del motivo para edición
+
+
+
+    U->>UI: 10. Modifica datos en #mdlMotivo y hace clic en btnSave
+
+    UI->>CTRL: 11. Petición POST /Quiebres/CatalogNoBot/save (payload)
+
+    CTRL->>MDL: 12. Invoca M_motivo::insert(datos)
+
+    MDL->>DB: 13. INSERT / UPDATE en tabla motivo
+
+    DB-->>MDL: 14. Confirmación de persistencia
+
+    MDL-->>CTRL: 15. Resultado transaccional
+
+    CTRL-->>UI: 16. Responde JSON confirmando éxito
+
+    UI-->>U: 17. Notifica éxito y actualiza grillas tblMotivosFija / tblMotivosMovil
+
+```
+
 
 
 ---
 
-### Historias Hijas Derivadas (INVEST)
-- **`HU-FIJ-089`**: Configuración de Motivos de Quiebre Manuales (Estado: Draft)
+
+
+## 3. Catálogo de Insumos y Componentes de Interfaz
+
+
+
+| Componente UI | Tipo Funcional | Datos / Catálogo / Dependencia | Comportamiento y Validación |
+|---|---|---|---|
+| `tblMotivosFija` | Grilla Datatable | Modelo `M_motivo::getAll` (`dominio = fija`) | Visualización de causales de quiebre operacional para Red Fija |
+| `tblMotivosMovil` | Grilla Datatable | Modelo `M_motivo::getAll` (`dominio = movil`) | Visualización de causales de quiebre operacional para Red Móvil |
+| `mdlMotivo` | Modal Emergente | Selector `mdlMotivo` | Modal para el alta y edición de causales de quiebre no bot |
+| `motivo_motivoDesc` | Input Texto | Insumo string | Descripción clara de la causal de parálisis de obra |
+| `resp_desp` / `resp_getec` / `resp_both` | Radio Buttons | Opciones de catálogo | Asignación del área responsable de la gestión (Despacho / GETEC / Ambos) |
+| `checkFlgLiberacion` | Checkbox | Booleano `0 / 1` | Habilita la bandera de liberación manual en bandeja |
+| `motivo_estado` | Select | `ACTIVO / INACTIVO` | Estado del motivo en el catálogo maestro |
+| `btnSave` | Botón Transaccional | Endpoint `/Quiebres/CatalogNoBot/save` | Invoca el guardado transaccional en base de datos |
+
+
+
+---
+
+
+
+## 4. Matriz de Excepciones y Respuestas de Control
+
+| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+|---|---|---|---|---|---|
+| --- | `MSG-FIJ-001` | --- | --- | --- | --- |
+|---|---|---|
+| Acceso sin Permiso DB 437 | `hasPermiso == 0` | Redirección forzada al módulo de autenticación | Redirección automática a Login (`redirect('login')`) |
+| Invocación con tabla no autorizada | `Exception("Tabla no válida.")` | Captura de excepción y detención de la mutación | `"Tabla no válida."` |
+| Descripción vacía al intentar guardar | Validación JS / Backend | Alerta preventiva modal y retención del foco | `"Debe ingresar la descripción del motivo"` |
+
+
+## 5. Reglas de Negocio Vinculadas (SSOT)
+
+
+
+* **RN-FIJ-021 - Categorización de Quiebres Operacionales:** Define la estructura de responsabilidad y liberación para causales no robotizadas de paralización de obra.
+
+* **RN-GLO-001 - Autorización por Rol y Permiso RBAC:** Restringe la administración del catálogo a usuarios con Permiso DB 437.
+
+* **RN-GLO-002 - Auditoría Delta Inmutable:** Registra inmutablemente la traza del usuario y fecha de modificación del motivo.
+
+* **RN-GLO-003 - Notificación Transaccional:** Dispara la actualización de catálogos en las consolas de obras en tiempo real.
+
+
+
+---
+
+
+
+## 6. Desglose Operacional y Desacoplamiento (Base para Jira)
+
+### 6.1 Catálogo de Capacidades Operativas del Módulo
+
+#### Capacidad 1: Consulta de Catálogo de Motivos No Robot (Fija / Móvil)
+* **Propósito Operativo:** Permitir la ejecución de la capacidad de consulta de catálogo de motivos no robot (fija / móvil) dentro del módulo.
+* **Criterios de Entrada (Filtros / Datos):** Petición GET a `/Quiebres/CatalogNoBot`.
+* **Lógica de Decisión y Reglas de Negocio:** Verificación de Permiso DB 437 y recuperación de motivos desde `M_motivo::getAll`.
+* **Resultado y Efecto de Negocio:** Carga de los listados en `tblMotivosFija` y `tblMotivosMovil`.
+* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
+
+#### Capacidad 2: Consulta Detallada de Motivo por ID
+* **Propósito Operativo:** Permitir la ejecución de la capacidad de consulta detallada de motivo por id dentro del módulo.
+* **Criterios de Entrada (Filtros / Datos):** Identificador `idMotivo` enviado vía POST a `/Quiebres/CatalogNoBot/ask`.
+* **Lógica de Decisión y Reglas de Negocio:** Invocación a `M_motivo::getById` para recuperar los atributos del registro.
+* **Resultado y Efecto de Negocio:** Respuesta JSON que cualifica los campos del modal `#mdlMotivo`.
+* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
+
+#### Capacidad 3: Guardado y Modificación de Motivos No Robot
+* **Propósito Operativo:** Permitir la ejecución de la capacidad de guardado y modificación de motivos no robot dentro del módulo.
+* **Criterios de Entrada (Filtros / Datos):** Payload con `motivo_motivoDesc`, área responsable, bandera de liberación y estado.
+* **Lógica de Decisión y Reglas de Negocio:** Inserción/actualización transaccional en `motivo` vía `M_motivo::insert` con traza de auditoría.
+* **Resultado y Efecto de Negocio:** Confirmación JSON de éxito, notificación en pantalla y actualización de grillas.
+* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
+
+
+### 6.2 Impacto en Procesos Consumidores (Downstream Referencial)
+Las transacciones y configuraciones procesadas en este módulo alimentan los flujos downstream de certificación, emisión de Órdenes de Compra (SAP) y auditoría gerencial en el ecosistema PlanObra / HubLean.
+
+### 6.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+* **Escenario Exitoso (Happy Path):** *Dado que* el usuario cuenta con los permisos correspondientes, *cuando* ejecuta la capacidad operativa, *entonces* el sistema procesa la transacción correctamente y actualiza la pantalla.
+* **Escenario de Excepción / Bloqueo:** *Dado que* la sesión o los datos son inválidos, *cuando* el usuario intenta operar, *entonces* el sistema aplica la regla de bloqueo y presenta el mensaje descriptivo catalogado.

@@ -1,274 +1,325 @@
 ---
+
 flow_id: "FLUJO-HUB-004"
+
+name: "Flujo Oficial de Dashboard Gestión OC"
+
 domain: "fija"
-subdomain: "hublean"
+
+application: "Plan Obra 2.0 / HubLean"
+
+version: "1.2.0"
+
 status: "IN_REVIEW"
-module: "Dashboard"
-title: "Dashboard Gestion OC"
-route: "getDashboardVarios"
+
+jira_metadata:
+
+  parent_epic: "HL-133"
+
+  child_stories:
+
+    - "HU-FIJ-076"
+
+  antecessor_stories: []
+
+  successor_stories: []
+
+legacy_trace:
+
+  route: "getDashboardVarios"
+
+  permission_db_id: 396
+
+  controller: "controllers/cf_hublean_presupuestal/C_hublean_dashboardPresupuestal.php"
+
+target_architecture:
+
+  frontend: "Angular 18+ (LTS)"
+
+  backend: "Genesis / Spring Boot 3 (Java 21+)"
+
 applicable_business_rules:
-  - RN-FIJ-006
-  - RN-FIJ-007
-  - RN-GLO-001
-participants:
-  - "Gestor de Órdenes de Compra / EECC"
-  - "Sistema PlanObra HubLean"
-parent_flow: "../flujo_solicitud_oc_atencion_global.md"
-child_flows: []
 
-child_stories:
-  - "HU-FIJ-076"
----
+  - "RN-GLO-001"
 
-# Especificación de Flujo de Proceso: Dashboard Gestión OC
+  - "RN-GLO-002"
 
-## 1. Objetivo y Alcance
+  - "RN-FIJ-006"
 
-### 1.1 Objetivo
-Tablero de monitoreo, conciliación presupuestal y auditoría de Solicitudes de Orden de Compra (OC) por Itemplan, Cesta Contable y SolPed SAP. Este flujo actúa como la consola de supervisión del flujo global `flujo_solicitud_oc_atencion_global.md`.
-
-### 1.2 Alcance
-Aplica al monitoreo de solicitudes de OC registradas en HubLean / PlanObra, permitiendo la trazabilidad de montos autorizados vs atendidos en SAP, conciliación de reportes `reporteDashBoardvsReporteOC` y exportación consolidada en Excel (`getDetalleRepoteExcelDashboardOc`).
-
-### 1.3 Actores y Permisos RACI
-
-| Rol / Perfil Operativo | Responsabilidad RACI | Función y Ámbito de Control |
-| :--- | :--- | :--- |
-| **Gestor de Órdenes de Compra / EECC** | Responsable (R) / Aprobador (A) | Monitorea el estado de las solicitudes de OC y descarga reportes de conciliación. |
-| **Supervisor de Obra / Coordinador** | Consultado (C) | Audita la asignación de presupuestos y número de Cesta/SolPed SAP. |
-| **Sistema PlanObra HubLean** | Informado (I) | Procesa consultas en tiempo real y calcula métricas financieras del dashboard. |
+  - "RN-FIJ-007"
 
 ---
 
-## 2. Diagrama de Flujo del Proceso
 
-### 2.1 Flujo Operativo de Dashboard Gestion OC
+
+# Flujo Oficial de Dashboard Gestión OC (`getDashboardVarios`)
+
+
+
+> **Identificador del Flujo:** `FLUJO-HUB-004`  
+
+> **Propósito:** Tablero gerencial de monitoreo, conciliación presupuestal y auditoría de Solicitudes de Orden de Compra (OC) por tipo de transacción, responsable, módulo y proyecto para los dominios Red Fija y +Despliegue.  
+
+> **Ruta Legacy de Acceso:** `getDashboardVarios` (Permiso DB: 396 - Dashboard Gestión OC, Módulo Padre 251: Dashboard)  
+
+> **Dominio:** Red Fija / Presupuestal & Gestión OC (`fija`)  
+
+
+
+---
+
+
+
+## 1. Objetivo y Alcance Funcional
+
+
+
+### 1.1 Propósito Operativo
+
+Proporcionar a los analistas de **Finanzas, GETEC y Coordinadores de Proyecto** una consola analítica de alta precisión para la supervisión y trazabilidad de las Solicitudes de Orden de Compra (OC). El módulo evalúa los montos comprometidos vs autorizados, clasificando los volúmenes transaccionales por tipo de operación (`CREACION_OC`, `EDICION_OC`, `CERTIFICACION_OC`, `ANULACION_POS_OC`), rangos de días transcurridos y nivel de responsabilidad (Manual vs Bandeja de Quiebres), garantizando el control gerencial previo a la emisión en SAP.
+
+
+
+### 1.2 Matriz RACI
+
+| Actividad Operativa / Fase | Gestor de Órdenes de Compra / Finanzas | Supervisor de Obra / Coordinador | HubLean (Sistema Orquestador) |
+|---|:---:|:---:|:---:|
+| **1. Monitoreo de Transacciones OC por Rango Días** | **A / R** | I | **S** |
+| **2. Drill-Down por Área Responsable (Nivel 2)** | **A / R** | I | **R** |
+| **3. Drill-Down por Proyecto y Módulo (Nivel 3)** | **A / R** | I | **R** |
+| **4. Exportación de Conciliación Presupuestal Excel** | **A / R** | I | **S** |
+
+
+
+---
+
+
+
+## 2. Diagramas del Proceso (Mermaid)
+
+
+
+### 2.1 Diagrama de Navegación Operativa (Flowchart)
+
+
+
 ```mermaid
+
 flowchart TD
-    A["🟢 Inicio: Acceso a Dashboard de GESTION OC"] --> B["Carga de Indicadores KPI y Grilla Consola"]
-    B --> C{"¿Filtro o Consulta Solicitada por Analista de Órdenes de Compra?"}
-    C -- "Seleccionar Rangos de Fecha / EECC" --> D1["Aplicar Filtros Globales de Visualización"]
-    C -- "Drill-down en Indicador KPI" --> D2["Desplegar Detalle de Registros por Estado"]
-    C -- "Exportar Matriz Consolidada" --> D3["Ejecutar Exportación a Excel de Indicadores"]
-    
-    D1 --> E1["Recargar Gráficos y Tablas Consola en Tiempo Real"]
-    D2 --> E2["Visualizar Modal de Inspección Detallada"]
-    D3 --> F["🟢 Descarga Finalizada de Indicadores GESTION OC"]
+
+    subgraph sub_finanzas ["Actor: Gestor de Órdenes de Compra / Finanzas"]
+
+        A(["🟢 Inicio: Consola Dashboard Gestión OC"]) --> act_cargar["📋 Carga de Tablero Central (/getDashboardVarios)"]
+
+        act_cargar --> act_nivel1["📊 Visualización por Tipo de Transacción (#tblTipoTransaccion)"]
+
+        act_nivel1 --> act_decision{"❓ Selección de Análisis"}
+
+        
+
+        act_decision -- "Ver Responsables (Nivel 2)" --> drill_resp["🔍 Clic en Tipo Transacción (/getListaModuloSegundoNivel)"]
+
+        drill_resp --> act_nivel2["📋 Visualización de Responsables (#tblResponsables)"]
+
+        act_nivel2 --> drill_proy["🔍 Clic en Responsable (/getListaProyectoTercerNivel)"]
+
+        drill_proy --> act_nivel3["📋 Visualización por Proyecto y Módulo (#tblProyectos)"]
+
+        
+
+        act_decision -- "Exportar Reporte Excel" --> act_excel["📥 Descargar Reporte Consolidado (/descargarDashboard)"]
+
+    end
+
+
+
+    subgraph sub_hublean ["Actor: HubLean (Backend Presupuestal)"]
+
+        act_cargar --> val_rbac{"🔐 Validación Permiso RBAC 396"}
+
+        val_rbac -- "Sin Permiso" --> err_auth["🚫 Redirección Inmediata a Login"]
+
+        val_rbac -- "Autorizado" --> proc_list["📊 Carga Dataset desde M_hublean_dashboardPresupuestal"]
+
+        proc_list --> act_nivel1
+
+
+
+        drill_resp --> proc_n2["🔄 Invocación reportexTipoTransaccionxResponsable"]
+
+        drill_proy --> proc_n3["🔄 Invocación reportexTipoTransaccionxModuloxProyecto"]
+
+        act_excel --> proc_excel["⚡ Generación de Planilla Excel via PhpSpreadsheet / Excel Lib"]
+
+        proc_excel --> ok_excel["✅ Descarga de Consolidado Presupuestal"]
+
+    end
+
+
+
+    subgraph sub_downstream ["Circuito Global de Atención OC"]
+
+        proc_n2 & proc_n3 --> F(["🔴 Fin de Navegación Analítica"])
+
+    end
+
 ```
 
-## 3. Matriz de Componentes UI, Datos y Reglas de Negocio (Tablas Markdown Canónicas de 4 Columnas)
 
-### 3.1 Componentes de Interfaz y Selectores de Pantalla
 
-| Selector / Elemento UI | Tipo de Componente | Etiqueta / Nombre en Pantalla | Uso y Función de Negocio |
-| :--- | :--- | :--- | :--- |
-| `cmbProyecto` | Desplegable de Selección (Select2) | Seleccionador de Proyecto | Filtra y delimita los registros según la opción seleccionada. |
-| `cmbGerencia` | Desplegable de Selección (Select2) | Seleccionador de Gerencia | Filtra y delimita los registros según la opción seleccionada. |
-| `fechaInicio` | Campo de Entrada | Ingreso de fechaInicio | Permite ingresar o capturar información física requerida para el proceso. |
-| `fechaFin` | Campo de Entrada | Ingreso de fechaFin | Permite ingresar o capturar información física requerida para el proceso. |
-| `menu_open` | Campo de Entrada | Ingreso de menu_open | Permite ingresar o capturar información física requerida para el proceso. |
-| `btnFiltro` | Botón de Acción | Acción btnFiltro | Ejecuta la transacción u operacion asociada en el formulario o modal. |
-| `modalDetalleCapexFija` | Formulario Modal | Ventana Emergent `modalDetalleCapexFija` | Formulario emergente para registro, modificación o parametrización de datos. |
+### 2.2 Diagrama de Secuencia E2E (Sequence Diagram)
 
-### 3.2 Campos y Datos de Negocio (Grilla de N Columnas Reales)
 
-| Columna | Nombre de Campo en Pantalla | Tipo de Dato | Significado y Regla de Negocio |
-| :--- | :--- | :--- | :--- |
-| `id_registro` | ID / Código Correlativo | Alfanumérico | Identificador único del registro procesado. |
 
-### 3.3 Contenedores y Alertas Operativas
+```mermaid
 
-| Elemento / Alerta | Tipo de Componente | Mensaje / Notificación | Uso y Función de Negocio |
-| :--- | :--- | :--- | :--- |
-| `alert_confirm` | Notificación Notificación de Alerta | ¿Está seguro de procesar la solicitud? | Confirma la ejecución de transacciones operacionales. |
-| `alert_success` | Alerta Toastr / Modal | Operación realizada con éxito | Notifica la culminación correcta del proceso. |
-| `alert_error` | Notificación de Error | Inconsistencia en los datos ingresados | Informa sobre errores de validación o fallos de conexión. |
+sequenceDiagram
 
-### 3.4 Escenarios de Excepción y Flujos Alternativos
+    autonumber
 
-| ID Escenario | Condición de Desencadenamiento | Resultado Esperado de Negocio | Código Mensaje Usuario |
-| :--- | :--- | :--- | :--- |
-| `ESC-HUB-001` | Incongruencia en parámetros de entrada | Detener transacción y requerir corrección | `MSG-007` |
-| `ESC-HUB-002` | Falta de permisos RBAC para la acción | Denegar acceso y registrar evento de seguridad | `MSG-008` |
-| `ESC-HUB-003` | Falla de conexión con base de datos | Mostrar alerta de reintento operacional | `MSG-ERR-500` |
+    actor U as Gestor de Órdenes de Compra / Finanzas
 
-### 3.5 Estructura de Campos Exportados (Conciliación Dashboard vs Reporte OC)
+    participant UI as Consola Web (v_hublean_presupuestal_dashboard)
 
-| Nº | Nombre de Campo / Columna | Tipo de Dato | Valor de Negocio y Regla Asociada |
-| :---: | :--- | :--- | :--- |
-| 1 | `Código Solicitud OC` | Alfanumérico | Código correlativo de la solicitud de Orden de Compra (`codigo_solicitud`). |
-| 2 | `Itemplan / Obra` | Alfanumérico | Identificador único de la obra o proyecto Fija. |
-| 3 | `Cesta Contable` | Alfanumérico | Agrupador contable asignado a la solicitud en SAP. |
-| 4 | `SolPed SAP` | Alfanumérico | Número de Solicitud de Pedido generada en SAP. |
-| 5 | `Monto Solicitado (S/)` | Moneda | Importe financiero solicitado para emisión de OC. |
-| 6 | `Monto Atendido SAP (S/)` | Moneda | Importe efectivamente procesado y certificado en SAP. |
-| 7 | `Estado Solicitud` | Estado | Condición del trámite (SOLICITADO, APROBADO, ATENDIDO SAP, CANCELADO). |
+    participant CTRL as Controlador C_hublean_dashboardPresupuestal
 
----
+    participant MDL as Modelo M_hublean_dashboardPresupuestal
 
-## 4. Puntos de Integración Asíncrona
+    participant DB as Base de Datos (aglomerado, solicitud_orden_compra)
 
-- **Procesamiento de Formularios y Modales:** Peticiones asíncronas Servicio Backend/Axios hacia los métodos del controlador `C_hublean_dashboardPresupuestal.php` para validar entradas y enviar datos sin recargar la pantalla.
-- **Carga Visual de Consola Dinámico de DataTables:** Carga asíncrona de datos para la actualización dinámica de las tablas físicas del módulo.
-- **Registro de Auditoría de Transacciones:** Invocación en segundo plano para el almacenamiento de tramados Respuesta Backend de trazabilidad en la bitácora de auditoría.
 
----
 
-## 5. Reglas de Negocio y Transiciones Vinculadas
+    U->>UI: 1. Navega a /getDashboardVarios
 
-| Código Regla | Nombre de la Regla | Descripción y Control de Negocio | Estado Origen | Estado Destino |
-| :--- | :--- | :--- | :--- | :--- |
-| `RN-FIJ-006` | Validación de Permisos y Perfiles | Garantiza que únicamente usuarios autenticados con perfil válido ejecuten la acción. | En Solicitud | Validado |
-| `RN-FIJ-007` | Control de Integridad de Datos | Valida la completitud y formato de los parámetros requeridos antes de persistir. | Pendiente | Procesado |
-| `RN-GLO-001` | Trazabilidad de Auditoría | Registra la marca de tiempo, usuario y tramado Respuesta Backend de la operación ejecutada. | Procesando | Auditado |
+    UI->>CTRL: 2. Petición GET index()
 
----
+    CTRL->>CTRL: 3. Valida Permiso DB 396 (getCountPermisoByUsuarioPermiso)
 
-## 6. Desensamblado de Métodos Físicos
+    alt Sin Permiso RBAC 396
 
-### 6.1 Estructura Física del Controlador y Vista
-- **Controlador Físico:** `application/controllers\cf_hublean_presupuestal\C_hublean_dashboardPresupuestal.php`
-- **Vista Físicamente Asociada:** `application/views\vf_hublean_presupuestal\v_hublean_presupuestal_dashnoard.php`
-- **Modelos SQL Asociados:** `application/models/mf_utils/m_utils.php`, `application/models/mf_incidencias/m_gestion_incidencias.php`, `application/models/mf_hublean_presupuestal/M_hublean_DashboardPresupuestal.php`
+        CTRL-->>UI: Redirige a /login
 
-### 6.2 Lista de Métodos Físicos Implementados
+    else Con Permiso RBAC 396
 
-#### Método Físico: `index()`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `index` dentro del controlador de Dashboard Gestion OC.
-- **Parámetros Registrar Transacción de Negocio:** Ninguno (Carga inicial o GET)
-- **Invocaciones a Modelos / Servicios:** `session->userdata`, `session->userdata`, `session->userdata`, `session->userdata`, `session->userdata`, `m_gestion_incidencias->getModulosOfUsuarioResponsable`, `m_gestion_incidencias->getTipoIncidentes`, `m_gestion_incidencias->getModulos`, `m_gestion_incidencias->getAllEstadosIncidente`, `session->userdata`, `session->userdata`, `lib_utils->getHTMLPermisosHublean`, `lib_utils->getHTMLMenuHublean`, `session->userdata`, `M_hublean_DashboardPresupuestal->getDataTotalCapex`, `M_hublean_DashboardPresupuestal->getMod_Fija_IPMadre`, `M_hublean_DashboardPresupuestal->getMOD_FIJA_IPHIJO`, `M_hublean_DashboardPresupuestal->getMOD_MAS_DESPLIEGUES`, `M_hublean_DashboardPresupuestal->getmOD_VALERESERVA`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
+        CTRL-->>UI: Renderiza vista v_hublean_presupuestal_dashboard
 
-#### Método Físico: `isUsuarioResponsable($listaModulosPorResponsable)`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `isUsuarioResponsable` dentro del controlador de Dashboard Gestion OC.
-- **Parámetros Registrar Transacción de Negocio:** Ninguno (Carga inicial o GET)
-- **Invocaciones a Modelos / Servicios:** Método directo / Utilidades de sesión
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
+    end
 
-#### Método Físico: `getTablaCapexDashBoard($fechaCreacionIn, $fechaCreacionFin, $array_proyecto, $flg_tipo_capex_opex, $idGerencia)`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `getTablaCapexDashBoard` dentro del controlador de Dashboard Gestion OC.
-- **Parámetros Registrar Transacción de Negocio:** Ninguno (Carga inicial o GET)
-- **Invocaciones a Modelos / Servicios:** `M_hublean_DashboardPresupuestal->getDashboarOcPadre`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
 
-#### Método Físico: `getTablaOpexDashBoard($fechaCreacionIn, $fechaCreacionFin, $array_proyecto, $flg_tipo_capex_opex, $idGerencia)`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `getTablaOpexDashBoard` dentro del controlador de Dashboard Gestion OC.
-- **Parámetros Registrar Transacción de Negocio:** Ninguno (Carga inicial o GET)
-- **Invocaciones a Modelos / Servicios:** `M_hublean_DashboardPresupuestal->getDashboarOcPadre`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
 
-#### Método Físico: `makeHTMLTipoTransaccion($fechaCreacionIn, $fechaCreacionFin, $array_proyecto, $idGerencia)`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `makeHTMLTipoTransaccion` dentro del controlador de Dashboard Gestion OC.
-- **Parámetros Registrar Transacción de Negocio:** Ninguno (Carga inicial o GET)
-- **Invocaciones a Modelos / Servicios:** `M_hublean_DashboardPresupuestal->getDashboarOcPadre`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
+    UI->>CTRL: 4. Petición POST /reportexTipoTransaccionxResponsable (tipoTransaccion, fecha)
 
-#### Método Físico: `tablaMasDespliegueCapex($fechaCreacionIn, $fechaCreacionFin, $array_proyecto, $flg_tipo_capex_opex, $idGerencia)`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `tablaMasDespliegueCapex` dentro del controlador de Dashboard Gestion OC.
-- **Parámetros Registrar Transacción de Negocio:** Ninguno (Carga inicial o GET)
-- **Invocaciones a Modelos / Servicios:** `M_hublean_DashboardPresupuestal->getDashboarOcPadreMasDespliegue`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
+    CTRL->>MDL: 5. Invoca reporteListResponsable(tipoTransaccion, fecha)
 
-#### Método Físico: `tablaMasDespliegueOpex($fechaCreacionIn, $fechaCreacionFin, $array_proyecto, $flg_tipo_capex_opex, $idGerencia)`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `tablaMasDespliegueOpex` dentro del controlador de Dashboard Gestion OC.
-- **Parámetros Registrar Transacción de Negocio:** Ninguno (Carga inicial o GET)
-- **Invocaciones a Modelos / Servicios:** `M_hublean_DashboardPresupuestal->getDashboarOcPadreMasDespliegue`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
+    MDL->>DB: 6. SELECT en aglomerado agrupando por Responsable
 
-#### Método Físico: `makeHTMLTipoTransaccionMasDespliegue($fechaCreacionIn, $fechaCreacionFin, $array_proyecto)`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `makeHTMLTipoTransaccionMasDespliegue` dentro del controlador de Dashboard Gestion OC.
-- **Parámetros Registrar Transacción de Negocio:** Ninguno (Carga inicial o GET)
-- **Invocaciones a Modelos / Servicios:** `M_hublean_DashboardPresupuestal->getDashboarOcPadreMasDespliegue`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
+    DB-->>MDL: 7. Dataset agrupado por Responsables
 
-#### Método Físico: `filtrarTablaOrdenCompra()`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `filtrarTablaOrdenCompra` dentro del controlador de Dashboard Gestion OC.
-- **Parámetros Registrar Transacción de Negocio:** `cmbProyecto`, `fechaInicio`, `fechaFin`, `idGerencia`
-- **Invocaciones a Modelos / Servicios:** Método directo / Utilidades de sesión
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
+    MDL-->>CTRL: 8. Resumen Nivel 2
 
-#### Método Físico: `getDetalleCapaFijaCapex()`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `getDetalleCapaFijaCapex` dentro del controlador de Dashboard Gestion OC.
-- **Parámetros Registrar Transacción de Negocio:** `fechaInicio`, `flg_opex`, `tipo_bandeja`, `idGerencia`, `cmbProyecto`, `fechaFin`, `tipo_solicitud`
-- **Invocaciones a Modelos / Servicios:** Método directo / Utilidades de sesión
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
+    CTRL-->>UI: 9. Renderiza grilla de Responsables (#tblResponsables)
 
-#### Método Físico: `getTablaCapexMasDesp()`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `getTablaCapexMasDesp` dentro del controlador de Dashboard Gestion OC.
-- **Parámetros Registrar Transacción de Negocio:** `fechaInicio`, `flg_opex`, `tipo_bandeja`, `idGerencia`, `cmbProyecto`, `fechaFin`, `tipo_solicitud`
-- **Invocaciones a Modelos / Servicios:** Método directo / Utilidades de sesión
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
 
-#### Método Físico: `tablaDetalleCapexFija($fechaCreacionIn, $fechaCreacionFin, $array_proyecto, $idGerencia, $tipo_solicitud, $tipo_bandeja, $flg_opex)`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `tablaDetalleCapexFija` dentro del controlador de Dashboard Gestion OC.
-- **Parámetros Registrar Transacción de Negocio:** Ninguno (Carga inicial o GET)
-- **Invocaciones a Modelos / Servicios:** `M_hublean_DashboardPresupuestal->getDetalleCapexFija`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
 
-#### Método Físico: `tablaDetalleCapexMasDesp($fechaCreacionIn, $fechaCreacionFin, $array_proyecto, $idGerencia, $tipo_solicitud, $tipo_bandeja, $flg_opex)`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `tablaDetalleCapexMasDesp` dentro del controlador de Dashboard Gestion OC.
-- **Parámetros Registrar Transacción de Negocio:** Ninguno (Carga inicial o GET)
-- **Invocaciones a Modelos / Servicios:** `M_hublean_DashboardPresupuestal->getDetalleMasDesp`, `M_hublean_DashboardPresupuestal->getDataCodigoUnicoSAM`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
+    U->>UI: 10. Selecciona un Responsable para ver detalle por Proyecto
 
-#### Método Físico: `getDetalleMasDesOpex()`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `getDetalleMasDesOpex` dentro del controlador de Dashboard Gestion OC.
-- **Parámetros Registrar Transacción de Negocio:** `fechaInicio`, `flg_opex`, `tipo_bandeja`, `idGerencia`, `cmbProyecto`, `fechaFin`, `tipo_solicitud`
-- **Invocaciones a Modelos / Servicios:** Método directo / Utilidades de sesión
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
+    UI->>CTRL: 11. Petición POST /getListaProyectoTercerNivel (tipoTransaccion, responsable, fecha)
 
-#### Método Físico: `tablaDetalleOpexMasDesp($fechaCreacionIn, $fechaCreacionFin, $array_proyecto, $idGerencia, $tipo_solicitud, $tipo_bandeja, $flg_opex)`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `tablaDetalleOpexMasDesp` dentro del controlador de Dashboard Gestion OC.
-- **Parámetros Registrar Transacción de Negocio:** Ninguno (Carga inicial o GET)
-- **Invocaciones a Modelos / Servicios:** `M_hublean_DashboardPresupuestal->getDetalleMasDesp`, `M_hublean_DashboardPresupuestal->getDataCodigoUnicoSAM`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
+    CTRL->>MDL: 12. Invoca reporteListProyecto(tipoTransaccion, responsable, fecha)
 
-#### Método Físico: `getTablaCapexFijaRefresh()`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `getTablaCapexFijaRefresh` dentro del controlador de Dashboard Gestion OC.
-- **Parámetros Registrar Transacción de Negocio:** Ninguno (Carga inicial o GET)
-- **Invocaciones a Modelos / Servicios:** Método directo / Utilidades de sesión
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
+    MDL-->>CTRL: 13. Resumen Nivel 3 por Proyecto
 
-#### Método Físico: `getTablaOpexFijaRefresh()`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `getTablaOpexFijaRefresh` dentro del controlador de Dashboard Gestion OC.
-- **Parámetros Registrar Transacción de Negocio:** Ninguno (Carga inicial o GET)
-- **Invocaciones a Modelos / Servicios:** `M_hublean_DashboardPresupuestal->updateLineaOpex`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
+    CTRL-->>UI: 14. Renderiza grilla Nivel 3 (#tblProyectos)
 
-#### Método Físico: `getTablaCapexMasDespliegueRefresh()`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `getTablaCapexMasDespliegueRefresh` dentro del controlador de Dashboard Gestion OC.
-- **Parámetros Registrar Transacción de Negocio:** Ninguno (Carga inicial o GET)
-- **Invocaciones a Modelos / Servicios:** Método directo / Utilidades de sesión
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
-
-#### Método Físico: `getTablaOpexMasDespliegueRefresh()`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `getTablaOpexMasDespliegueRefresh` dentro del controlador de Dashboard Gestion OC.
-- **Parámetros Registrar Transacción de Negocio:** Ninguno (Carga inicial o GET)
-- **Invocaciones a Modelos / Servicios:** Método directo / Utilidades de sesión
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
+```
 
 
 
 ---
 
-### Historias Hijas Derivadas (INVEST)
-- **`HU-FIJ-076`**: Tablero de Gestión de Órdenes de Compra HubLean (Estado: Draft)
+
+
+## 3. Catálogo de Insumos y Componentes de Interfaz
+
+
+
+| Componente UI | Tipo Funcional | Datos / Catálogo / Dependencia | Comportamiento y Validación |
+|---|---|---|---|
+| `#tblTipoTransaccion` | Grilla Datatable | Endpoint `/getDashboardVarios` | Nivel 1: Resumen de saldos y volumen por tipo de transacción OC |
+| `#tblResponsables` | Grilla Datatable | Endpoint `/getListaModuloSegundoNivel` | Nivel 2: Agregación por área responsable (`MANUAL` vs `BANDEJA_QUIEBRES`) |
+| `#tblProyectos` | Grilla Datatable | Endpoint `/getListaProyectoTercerNivel` | Nivel 3: Detalle por Proyecto y Subproyecto |
+| `#btnDescargarDashboard` | Botón Exportación | Endpoint `/descargarDashboard` | Exporta la matriz completa de aglomerado presupuestal en Excel |
+| `#btnDescargarExcel` | Botón Exportación | Endpoint `/descargarExcel` | Descarga el detalle transaccional filtrado por fecha |
+
+
+
+---
+
+
+
+## 4. Matriz de Excepciones y Respuestas de Control
+
+
+
+| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+|---|---|---|---|---|---|
+|---|---|---|---|
+| Acceso sin Permiso DB 396 | `MSG-FIJ-001` | `hasPermiso == 0` | Control de Accesos / Seguridad | Redirección forzada a Login | Redirección automática a Login (`redirect('login')`) |
+| Ausencia de transacciones en la fecha | `MSG-FIJ-002` | Dataset vacío (`count == 0`) | Finanzas / GETEC | Visualización de saldos en cero en la consola | `"No existen solicitudes de OC registradas para la fecha seleccionada."` |
+| Interrupción al generar reporte Excel | `MSG-FIJ-003` | Excepción PHP / Memory Limit | Soporte de Sistemas | Detención del proceso de descarga | `"Error al procesar la exportación del reporte presupuestal."` |
+
+
+---
+
+
+
+## 5. Reglas de Negocio Vinculadas (SSOT)
+
+
+
+* **RN-FIJ-006 - Clasificación de Transacciones de Solicitud OC:** Agrupa las operaciones en 4 tipologías (`CREACION_OC`, `EDICION_OC`, `CERTIFICACION_OC`, `ANULACION_POS_OC`).
+
+* **RN-FIJ-007 - Categorización por Días Transcurridos:** Computa la antigüedad de las solicitudes en 5 tramos (0-2d, 3-5d, 6-15d, 16-30d, >=31d).
+
+* **RN-GLO-001 - Autorización por Rol RBAC:** Restringe el acceso al dashboard a usuarios con Permiso DB 396.
+
+* **RN-GLO-002 - Auditoría de Consultas Presupuestales:** Ingesta el registro inmutable de consultas y exportaciones ejecutivas.
+
+
+
+---
+
+
+
+## 6. Desglose Operacional y Desacoplamiento (Base para Jira)
+
+### 6.1 Catálogo de Capacidades Operativas del Módulo
+
+#### Capacidad 1: Monitoreo Nivel 1 de Transacciones OC
+* **Propósito Operativo:** Permitir la ejecución de la capacidad de monitoreo nivel 1 de transacciones oc dentro del módulo.
+* **Criterios de Entrada (Filtros / Datos):** Petición GET a `/getDashboardVarios` con la fecha seleccionada.
+* **Lógica de Decisión y Reglas de Negocio:** Verificación de Permiso DB 396 y consulta en `aglomerado` vía `M_hublean_dashboardPresupuestal::getTipoTransaccion`.
+* **Resultado y Efecto de Negocio:** Renderizado del tablero Nivel 1 con saldos por tipo de transacción.
+* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
+
+#### Capacidad 2: Drill-Down Nivel 2 (Responsables) y Nivel 3 (Proyectos)
+* **Propósito Operativo:** Permitir la ejecución de la capacidad de drill-down nivel 2 (responsables) y nivel 3 (proyectos) dentro del módulo.
+* **Criterios de Entrada (Filtros / Datos):** Parámetros `tipoTransaccion`, `responsable` y `fecha` vía POST.
+* **Lógica de Decisión y Reglas de Negocio:** Consultas agregadas vía `reporteListResponsable` y `reporteListProyecto`.
+* **Resultado y Efecto de Negocio:** Datasets en JSON para poblar las grillas secundarias `#tblResponsables` y `#tblProyectos`.
+* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
+
+#### Capacidad 3: Exportación Consolidada de Aglomerado Presupuestal
+* **Propósito Operativo:** Permitir la ejecución de la capacidad de exportación consolidada de aglomerado presupuestal dentro del módulo.
+* **Criterios de Entrada (Filtros / Datos):** Invocación GET a `/descargarDashboard`.
+* **Lógica de Decisión y Reglas de Negocio:** Extracción completa de registros presupuestales y generación del libro Excel (.xlsx).
+* **Resultado y Efecto de Negocio:** Descarga del reporte unificado de solicitudes de OC.
+* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
+
+
+### 6.2 Impacto en Procesos Consumidores (Downstream Referencial)
+Las transacciones y configuraciones procesadas en este módulo alimentan los flujos downstream de certificación, emisión de Órdenes de Compra (SAP) y auditoría gerencial en el ecosistema PlanObra / HubLean.
+
+### 6.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+* **Escenario Exitoso (Happy Path):** *Dado que* el usuario cuenta con los permisos correspondientes, *cuando* ejecuta la capacidad operativa, *entonces* el sistema procesa la transacción correctamente y actualiza la pantalla.
+* **Escenario de Excepción / Bloqueo:** *Dado que* la sesión o los datos son inválidos, *cuando* el usuario intenta operar, *entonces* el sistema aplica la regla de bloqueo y presenta el mensaje descriptivo catalogado.

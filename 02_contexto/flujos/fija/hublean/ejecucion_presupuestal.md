@@ -1,248 +1,335 @@
 ---
+
 flow_id: "FLUJO-HUB-006"
+
+name: "Flujo Oficial de Ejecución Presupuestal"
+
 domain: "fija"
-subdomain: "hublean"
+
+application: "Plan Obra 2.0 / HubLean"
+
+version: "1.2.0"
+
 status: "IN_REVIEW"
-module: "Dashboard"
-title: "Ejecucion Presupuestal"
-route: "dashboard_presupuestal"
+
+jira_metadata:
+
+  parent_epic: "HL-133"
+
+  child_stories:
+
+    - "HU-FIJ-079"
+
+  antecessor_stories: []
+
+  successor_stories: []
+
+legacy_trace:
+
+  route: "dashboard_presupuestal"
+
+  permission_db_id: 393
+
+  controller: "controllers/cf_hublean_presupuestal/C_hublean_presupuestal_reporte.php"
+
+target_architecture:
+
+  frontend: "Angular 18+ (LTS)"
+
+  backend: "Genesis / Spring Boot 3 (Java 21+)"
+
 applicable_business_rules:
-  - RN-FIJ-009
-  - RN-GLO-005
-participants:
-  - "Analista Financiero / FinOps"
-  - "Sistema PlanObra HubLean"
-parent_flow: null
-child_flows: []
 
-child_stories:
-  - "HU-FIJ-079"
----
+  - "RN-GLO-001"
 
-# Especificación de Flujo de Proceso: Ejecucion Presupuestal
+  - "RN-GLO-002"
 
-## 1. Objetivo y Alcance
-
-### 1.1 Objetivo
-Gestión y control operacional del módulo Ejecucion Presupuestal (`dashboard_presupuestal`). Proporcionar visibilidad en tiempo real, trazabilidad de datos físicos y herramientas de control directo para los actores operacionales.
-
-### 1.2 Alcance
-Aplica a los procesos de despliegue y mantenimiento en la plataforma HubLean, desde la consulta física de registros en la vista `v_hublean_presupuestal_reporte.php` hasta la ejecución de transacciones en el controlador `C_hublean_presupuestal_reporte.php`.
-
-### 1.3 Actores y Permisos RACI
-
-| Rol / Perfil Operativo | Responsabilidad RACI | Función y Ámbito de Control |
-| :--- | :--- | :--- |
-| **Analista Financiero / FinOps** | Responsable (R) / Aprobador (A) | Opera la consola, completa los formularios físicos de pantalla y ejecuta las transacciones. |
-| **Supervisor de Obra / Coordinador** | Consultado (C) | Audita la información presentada y valida el cumplimiento de reglas de negocio. |
-| **Sistema PlanObra HubLean** | Informado (I) | Procesa las peticiones asíncronas, actualiza la base de datos y genera registros de trazabilidad. |
+  - "RN-FIJ-004"
 
 ---
 
-## 2. Diagrama de Flujo del Proceso
 
-### 2.1 Flujo Operativo de Ejecucion Presupuestal
+
+# Flujo Oficial de Ejecución Presupuestal (`dashboard_presupuestal`)
+
+
+
+> **Identificador del Flujo:** `FLUJO-HUB-006`  
+
+> **Propósito:** Consola ejecutiva de control y monitoreo de la ejecución presupuestal por capa técnica, estatus de programación (Programado vs. Sin Programación), estatus de despliegue (Real, Comprometido, Disponible) y análisis de curvas de avance PDC (Planificación y Despliegue de Certificación).  
+
+> **Ruta Legacy de Acceso:** `dashboard_presupuestal` (Permiso DB: 393 - Ejecución Presupuestal, Módulo Padre 251: Dashboard)  
+
+> **Dominio:** Red Fija / Control Presupuestal (`fija`)  
+
+
+
+---
+
+
+
+## 1. Objetivo y Alcance Funcional
+
+
+
+### 1.1 Propósito Operativo
+
+Proporcionar a los **Analistas Presupuestales, Gerentes de Proyecto y Jefes de Despliegue** un tablero analítico para evaluar la distribución del presupuesto de inversión y mantenimiento. El módulo segmenta los presupuestos asignados por Promotor y Capa Técnica (`ACCESO FO`, `TRANSPORTE`, `CORE IP`, `ENERGIA`), monitorea el estado de programación de obras, evalúa los fondos Ejecutados (Real), Comprometidos y Disponibles, y proyecta las metas de certificación acumulada (curvas PDC 8+4, 9+3, 10+2, 11+1).
+
+
+
+### 1.2 Matriz RACI
+
+| Actividad Operativa / Fase | Analista Presupuestal / Gerente de Proyecto | Supervisor de Obra / Coordinador | HubLean (Sistema Orquestador) |
+|---|:---:|:---:|:---:|
+| **1. Monitoreo de Estatus de Programación por Capa Técnica** | **A / R** | I | **S** |
+| **2. Análisis de Estatus de Despliegue (Real, Comprometido, Disponible)** | **A / R** | C | **R** |
+| **3. Proyección y Seguimiento de Curvas PDC por Mes Contable** | **A / R** | I | **S** |
+| **4. Exportación de Reporte Consolidado Presupuestal en Excel** | **A / R** | I | **S** |
+
+
+
+---
+
+
+
+## 2. Diagramas del Proceso (Mermaid)
+
+
+
+### 2.1 Diagrama de Navegación Operativa (Flowchart)
+
+
+
 ```mermaid
+
 flowchart TD
-    A["🟢 Inicio: Consola de Ejecucion Presupuestal"] --> B["Carga Inicial de Grilla Consola"]
-    B --> C{"¿Acción sobre Registro de Ejecución Presupuestal?"}
-    C -- "Filtrar por Criterios" --> D1["Aplicar Seleccionar Filtros Operativos en Consola"]
-    C -- "Gestionar Parámetros" --> D2["Desplegar Formulario Modal de Edición en Formulario y Validar"]
-    C -- "Exportar Reporte Excel" --> D3["Ejecutar Exportar Matriz Consolidada Excel Excel"]
-    
-    D1 --> E1["Actualizar Registros en Tabla UI en Consola"]
-    D2 --> E2{"¿Parámetro Valido?"}
-    E2 -- "No" --> F1["🔴 Notificar Campo Obligatorio Faltante en Consola"]
-    E2 -- "Sí" --> F2["Persistir Registro en Base de Datos en Repositorio de BD"]
-    D3 --> G["🟢 Descarga de Archivo Completada"]
-    F2 --> H["🟢 Fin: Operación de Ejecucion Presupuestal Completada"]
+
+    subgraph sub_analista ["Actor: Analista Presupuestal / Gerente de Proyecto"]
+
+        A(["🟢 Inicio: Consola Ejecución Presupuestal"]) --> act_cargar["📋 Carga de Consola Central (/dashboard_presupuestal)"]
+
+        act_cargar --> act_promotor["📊 Selección de Promotor (TECNOLOGIA, B2B, MAYORISTA, etc.)"]
+
+        act_promotor --> act_decision{"❓ Tipo de Análisis Deseado"}
+
+        
+
+        act_decision -- "Ver Estatus de Programación" --> prog_capa["🔍 Consulta Programado vs Sin Programar (/get_sp_report)"]
+
+        act_decision -- "Ver Estatus de Despliegue" --> despl_capa["📊 Consulta Real, Comprometido y Disponible (/getListaDespliegue)"]
+
+        act_decision -- "Analizar Curva PDC" --> pdc_curva["📈 Consulta Avance Acumulado PDC (/listarPDC)"]
+
+        
+
+        act_decision -- "Exportar Reporte Excel" --> act_excel["📥 Descargar Reporte Presupuestal (/descargarDasboardEstatusDespliegue)"]
+
+    end
+
+
+
+    subgraph sub_hublean ["Actor: HubLean (Backend & Presupuesto)"]
+
+        act_cargar --> val_rbac{"🔐 Validación Permiso RBAC 393"}
+
+        val_rbac -- "Sin Permiso" --> err_auth["🚫 Redirección Inmediata a Login"]
+
+        val_rbac -- "Autorizado" --> proc_list["📊 Invocación M_hublean_presupuestal::traerUltimoLogPresupuestal"]
+
+        proc_list --> act_promotor
+
+
+
+        prog_capa --> proc_sp["🔄 Invocación M_hublean_presupuestal::get_Lista_StatusProgramacion"]
+
+        despl_capa --> proc_despl["🔄 Invocación M_hublean_presupuestal::reporteStatusDespliegue"]
+
+        pdc_curva --> proc_pdc["📈 Invocación M_hublean_presupuestal::getlistapdcxfecharegistrada"]
+
+        
+
+        proc_sp & proc_despl & proc_pdc --> render_ui["✅ Renderizado de Grillas Datatables y Gráficos Highcharts"]
+
+        act_excel --> proc_excel["⚡ Generación de Planilla Excel via PhpSpreadsheet"]
+
+        proc_excel --> ok_excel["✅ Descarga del Consolidado Presupuestal"]
+
+    end
+
+
+
+    subgraph sub_downstream ["Gestión Financiera y Presupuestal PlanObra"]
+
+        render_ui --> F(["🔴 Fin de Navegación Analítica"])
+
+    end
+
 ```
 
-## 3. Matriz de Componentes UI, Datos y Reglas de Negocio (Tablas Markdown Canónicas de 4 Columnas)
 
-### 3.1 Componentes de Interfaz y Selectores de Pantalla
 
-| Selector / Elemento UI | Tipo de Componente | Etiqueta / Nombre en Pantalla | Uso y Función de Negocio |
-| :--- | :--- | :--- | :--- |
-| `nav_filter_input` | Campo de Entrada | Ingreso de nav_filter_input | Permite ingresar o capturar información física requerida para el proceso. |
-| `input_promotor` | Campo de Entrada | Ingreso de input_promotor | Permite ingresar o capturar información física requerida para el proceso. |
-| `menu_open` | Campo de Entrada | Ingreso de menu_open | Permite ingresar o capturar información física requerida para el proceso. |
-| `dt-basic-example` | Grilla DataTables | Tabla de Control `dt-basic-example` | Muestra los registros consolidados con capacidad de ordenamiento y filtrado. |
-| `modal-shortcut` | Formulario Modal | Ventana Emergent `modal-shortcut` | Formulario emergente para registro, modificación o parametrización de datos. |
+### 2.2 Diagrama de Secuencia E2E (Sequence Diagram)
 
-### 3.2 Campos y Datos de Negocio (Grilla de N Columnas Reales)
 
-| Columna | Nombre de Campo en Pantalla | Tipo de Dato | Significado y Regla de Negocio |
-| :--- | :--- | :--- | :--- |
-| `id_registro` | ID / Código Correlativo | Alfanumérico | Identificador único del registro procesado. |
 
-### 3.3 Contenedores y Alertas Operativas
+```mermaid
 
-| Elemento / Alerta | Tipo de Componente | Mensaje / Notificación | Uso y Función de Negocio |
-| :--- | :--- | :--- | :--- |
-| `alert_confirm` | Notificación Notificación de Alerta | ¿Está seguro de procesar la solicitud? | Confirma la ejecución de transacciones operacionales. |
-| `alert_success` | Alerta Toastr / Modal | Operación realizada con éxito | Notifica la culminación correcta del proceso. |
-| `alert_error` | Notificación de Error | Inconsistencia en los datos ingresados | Informa sobre errores de validación o fallos de conexión. |
+sequenceDiagram
 
-### 3.4 Escenarios de Excepción y Flujos Alternativos
+    autonumber
 
-| ID Escenario | Condición de Desencadenamiento | Resultado Esperado de Negocio | Código Mensaje Usuario |
-| :--- | :--- | :--- | :--- |
-| `ESC-HUB-001` | Incongruencia en parámetros de entrada | Detener transacción y requerir corrección | `MSG-011` |
-| `ESC-HUB-002` | Falta de permisos RBAC para la acción | Denegar acceso y registrar evento de seguridad | `MSG-012` |
-| `ESC-HUB-003` | Falla de conexión con base de datos | Mostrar alerta de reintento operacional | `MSG-ERR-500` |
+    actor U as Analista Presupuestal / Gerente de Proyecto
 
----
+    participant UI as Consola Web (v_hublean_presupuestal_reporte)
 
-## 4. Puntos de Integración Asíncrona
+    participant CTRL as Controlador C_hublean_presupuestal_reporte
 
-- **Procesamiento de Formularios y Modales:** Peticiones asíncronas Servicio Backend/Axios hacia los métodos del controlador `C_hublean_presupuestal_reporte.php` para validar entradas y enviar datos sin recargar la pantalla.
-- **Carga de Grilla Dinámico de DataTables:** Carga asíncrona de datos para la actualización dinámica de las tablas físicas del módulo.
-- **Registro de Auditoría de Transacciones:** Invocación en segundo plano para el almacenamiento de tramados Respuesta Backend de trazabilidad en la bitácora de auditoría.
+    participant MDL as Modelo M_hublean_presupuestal
 
----
+    participant DB as Base de Datos (t_presupuestal, t_reporte_presupuestal)
 
-## 5. Reglas de Negocio y Transiciones Vinculadas
 
-| Código Regla | Nombre de la Regla | Descripción y Control de Negocio | Estado Origen | Estado Destino |
-| :--- | :--- | :--- | :--- | :--- |
-| `RN-FIJ-009` | Validación de Permisos y Perfiles | Garantiza que únicamente usuarios autenticados con perfil válido ejecuten la acción. | En Solicitud | Validado |
-| `RN-GLO-005` | Control de Integridad de Datos | Valida la completitud y formato de los parámetros requeridos antes de persistir. | Pendiente | Procesado |
-| `RN-GLO-005` | Trazabilidad de Auditoría | Registra la marca de tiempo, usuario y tramado Respuesta Backend de la operación ejecutada. | Procesando | Auditado |
 
----
+    U->>UI: 1. Navega a /dashboard_presupuestal
 
-## 6. Desensamblado de Métodos Físicos
+    UI->>CTRL: 2. Petición GET index()
 
-### 6.1 Estructura Física del Controlador y Vista
-- **Controlador Físico:** `application/controllers\cf_hublean_presupuestal\C_hublean_presupuestal_reporte.php`
-- **Vista Físicamente Asociada:** `application/views\vf_hublean_presupuestal\v_hublean_presupuestal_reporte.php`
-- **Modelos SQL Asociados:** `application/models/mf_utils/m_utils.php`, `application/models/mf_hublean_presupuestal/M_hublean_presupuestal.php`, `application/models/mf_incidencias/m_gestion_incidencias.php`
+    CTRL->>CTRL: 3. Valida Permiso DB 393 (lib_utils::getHTMLMenuHublean)
 
-### 6.2 Lista de Métodos Físicos Implementados
+    alt Sin Permiso RBAC 393
 
-#### Método Físico: `index()`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `index` dentro del controlador de Ejecucion Presupuestal.
-- **Parámetros Registrar Transacción de Negocio:** Ninguno (Carga inicial o GET)
-- **Invocaciones a Modelos / Servicios:** `session->userdata`, `session->userdata`, `session->userdata`, `session->userdata`, `session->userdata`, `m_gestion_incidencias->getModulosOfUsuarioResponsable`, `m_gestion_incidencias->getTipoIncidentes`, `m_gestion_incidencias->getModulos`, `m_gestion_incidencias->getAllEstadosIncidente`, `session->userdata`, `session->userdata`, `lib_utils->getHTMLPermisosHublean`, `lib_utils->getHTMLMenuHublean`, `session->userdata`, `M_hublean_presupuestal->get_lista_estatus_programacion`, `M_hublean_presupuestal->get_fechas_sombreadas`, `M_hublean_presupuestal->traerUltimoLogPresupuestal`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
+        CTRL-->>UI: Redirige a /login
 
-#### Método Físico: `isUsuarioResponsable($listaModulosPorResponsable)`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `isUsuarioResponsable` dentro del controlador de Ejecucion Presupuestal.
-- **Parámetros Registrar Transacción de Negocio:** Ninguno (Carga inicial o GET)
-- **Invocaciones a Modelos / Servicios:** Método directo / Utilidades de sesión
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
+    else Con Permiso RBAC 393
 
-#### Método Físico: `makeHTLMTablaIncidencias($listaIncidentes, $idUsuario, $esUsuarioResponsable, $listaModulosPorResponsable)`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `makeHTLMTablaIncidencias` dentro del controlador de Ejecucion Presupuestal.
-- **Parámetros Registrar Transacción de Negocio:** Ninguno (Carga inicial o GET)
-- **Invocaciones a Modelos / Servicios:** `session->userdata`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
+        CTRL-->>UI: Renderiza vista v_hublean_presupuestal_reporte con log presupuestal
 
-#### Método Físico: `makeHTMLTablaConsulta($fecha,$nombrePromotor)`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `makeHTMLTablaConsulta` dentro del controlador de Ejecucion Presupuestal.
-- **Parámetros Registrar Transacción de Negocio:** Ninguno (Carga inicial o GET)
-- **Invocaciones a Modelos / Servicios:** `M_hublean_presupuestal->get_Lista_StatusProgramacion`, `M_hublean_presupuestal->sumaTotalStatusProgramacion`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
+    end
 
-#### Método Físico: `get_sp_report()`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `get_sp_report` dentro del controlador de Ejecucion Presupuestal.
-- **Parámetros Registrar Transacción de Negocio:** `nonPromr`, `anioFiltro`, `fecha`
-- **Invocaciones a Modelos / Servicios:** `M_hublean_presupuestal->traerindicarmes`, `M_hublean_presupuestal->get_Lista_StatusProgramacion`, `M_hublean_presupuestal->reporteStatusDespliegue`, `M_hublean_presupuestal->getlistapdcxfecharegistrada`, `M_hublean_presupuestal->sumafechaparaocultar`, `M_hublean_presupuestal->listaPromotoresTotales`, `M_hublean_presupuestal->listaPromotores`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
 
-#### Método Físico: `getListaDespliegue()`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `getListaDespliegue` dentro del controlador de Ejecucion Presupuestal.
-- **Parámetros Registrar Transacción de Negocio:** `nombrePromotor`, `fecha`
-- **Invocaciones a Modelos / Servicios:** `M_hublean_presupuestal->reporteStatusDespliegue`, `M_hublean_presupuestal->mes_consulta`, `M_hublean_presupuestal->sumasumstatusDespligue`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
 
-#### Método Físico: `getListaDespliegueByCapa()`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `getListaDespliegueByCapa` dentro del controlador de Ejecucion Presupuestal.
-- **Parámetros Registrar Transacción de Negocio:** `promotor`, `idCapa`, `fecha`
-- **Invocaciones a Modelos / Servicios:** `M_hublean_presupuestal->reporteStatusDespliegueByCapa`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
+    U->>UI: 4. Selecciona fecha y Promotor para consultar métricas
 
-#### Método Físico: `getListaDespliegueByProyecto()`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `getListaDespliegueByProyecto` dentro del controlador de Ejecucion Presupuestal.
-- **Parámetros Registrar Transacción de Negocio:** `idProyecto`, `promotor`, `idCapa`, `fecha`
-- **Invocaciones a Modelos / Servicios:** `M_hublean_presupuestal->reporteStatusDespliegueByProyecto`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
+    UI->>CTRL: 5. Petición POST /get_sp_report (fecha, nonPromr)
 
-#### Método Físico: `lst_fecha_estado()`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `lst_fecha_estado` dentro del controlador de Ejecucion Presupuestal.
-- **Parámetros Registrar Transacción de Negocio:** Ninguno (Carga inicial o GET)
-- **Invocaciones a Modelos / Servicios:** `M_hublean_presupuestal->get_fechas_sombreadas`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
+    CTRL->>MDL: 6. Invoca get_Lista_StatusProgramacion y reporteStatusDespliegue
 
-#### Método Físico: `listarPDC()`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `listarPDC` dentro del controlador de Ejecucion Presupuestal.
-- **Parámetros Registrar Transacción de Negocio:** `nombrePromotor`, `fecha`
-- **Invocaciones a Modelos / Servicios:** `M_hublean_presupuestal->getlistapdcxfecharegistrada`, `M_hublean_presupuestal->sumafechaparaocultar`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
+    MDL->>DB: 7. SELECT agregados en t_reporte_presupuestal por Capa y Promotor
 
-#### Método Físico: `graficoAcumuladoPDC()`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `graficoAcumuladoPDC` dentro del controlador de Ejecucion Presupuestal.
-- **Parámetros Registrar Transacción de Negocio:** `namePromotor`, `fecha`
-- **Invocaciones a Modelos / Servicios:** `M_hublean_presupuestal->traerindicarmes`, `M_hublean_presupuestal->ultimasFechasCierreMes`, `M_hublean_presupuestal->listaAcumuladoPDC`, `M_hublean_presupuestal->lista_grafico_meta_mesPDC`, `M_hublean_presupuestal->sumafechaparaocultar`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
+    DB-->>MDL: 8. Datasets de presupuestos, fondos ejecutados y metas PDC
 
-#### Método Físico: `graficoPDCxcapa()`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `graficoPDCxcapa` dentro del controlador de Ejecucion Presupuestal.
-- **Parámetros Registrar Transacción de Negocio:** `nombrePromotor`, `fecharegi`, `idCapa`
-- **Invocaciones a Modelos / Servicios:** `M_hublean_presupuestal->traerindicarmes`, `M_hublean_presupuestal->ultimasFechasCierreMes`, `M_hublean_presupuestal->listaAcumuladoxcapaPDC`, `M_hublean_presupuestal->sumReal_hCapaPDC`, `M_hublean_presupuestal->GetFiltroCapaMetas`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
+    MDL-->>CTRL: 9. Compilación de estructura de datos analítica
 
-#### Método Físico: `rendergrafDPC()`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `rendergrafDPC` dentro del controlador de Ejecucion Presupuestal.
-- **Parámetros Registrar Transacción de Negocio:** `indMes`, `fechaactual`, `idCapa`, `nombrePromotor`
-- **Invocaciones a Modelos / Servicios:** `M_hublean_presupuestal->acumaldoPDCGroupFechaxmesindicado`, `M_hublean_presupuestal->arrayfechagrupales`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
+    CTRL-->>UI: 10. Inyecta HTML en #dt-basic-example y renderiza gráficos Highcharts
 
-#### Método Físico: `descargarDasboardEstatusDespliegue()`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `descargarDasboardEstatusDespliegue` dentro del controlador de Ejecucion Presupuestal.
-- **Parámetros Registrar Transacción de Negocio:** `nombrePromotor`, `fecha`
-- **Invocaciones a Modelos / Servicios:** `M_hublean_presupuestal->dashboardEstatusDespliegue`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
 
-#### Método Físico: `expExcelSolicitudxPep()`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `expExcelSolicitudxPep` dentro del controlador de Ejecucion Presupuestal.
-- **Parámetros Registrar Transacción de Negocio:** `nombrePromotor`, `idCapa`, `fecha`
-- **Invocaciones a Modelos / Servicios:** `M_hublean_presupuestal->getReporteItemplanLMCM`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
 
-#### Método Físico: `getDetalleRepoteExcelDashboardOc()`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `getDetalleRepoteExcelDashboardOc` dentro del controlador de Ejecucion Presupuestal.
-- **Parámetros Registrar Transacción de Negocio:** `capa`
-- **Invocaciones a Modelos / Servicios:** `excel->setActiveSheetIndex`, `excel->getActiveSheet`, `excel->setActiveSheetIndex`, `excel->setActiveSheetIndex`, `m_utils->getReporteDetalleDashboardOc`, `excel->getActiveSheet`, `excel->createSheet`, `excel->setActiveSheetIndex`, `excel->getActiveSheet`, `excel->getActiveSheet`, `excel->getActiveSheet`, `excel->getActiveSheet`, `excel->getActiveSheet`, `excel->getActiveSheet`, `excel->getActiveSheet`, `excel->getActiveSheet`, `excel->getActiveSheet`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
+    U->>UI: 11. Solicita exportación de Estatus de Despliegue en Excel
 
-#### Método Físico: `reporteDashBoardvsReporteOC()`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `reporteDashBoardvsReporteOC` dentro del controlador de Ejecucion Presupuestal.
-- **Parámetros Registrar Transacción de Negocio:** `capa`
-- **Invocaciones a Modelos / Servicios:** `session->userdata`, `session->userdata`, `M_hublean_presupuestal->getDashoardVisibilidad`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
+    UI->>CTRL: 12. Petición POST /descargarDasboardEstatusDespliegue
+
+    CTRL->>MDL: 13. Extracción de detalle de fondos por proyecto y subproyecto
+
+    MDL-->>CTRL: 14. Dataset consolidado
+
+    CTRL-->>UI: 15. Entrega archivo Excel para descarga
+
+```
 
 
 
 ---
 
-### Historias Hijas Derivadas (INVEST)
-- **`HU-FIJ-079`**: Gestión de Ejecución Presupuestal e Imputación PEP (Estado: Draft)
+
+
+## 3. Catálogo de Insumos y Componentes de Interfaz
+
+
+
+| Componente UI | Tipo Funcional | Datos / Catálogo / Dependencia | Comportamiento y Validación |
+|---|---|---|---|
+| `#dt-basic-example` | Grilla Datatable | Endpoint `/get_sp_report` | Resumen de estatus de programación por Capa técnica (Programado vs. Sin Programación) |
+| `#chartEstatusProgramacion` | Gráfico Highcharts | Data JSON Pie/Drilldown | Visualización del porcentaje de fondos programados por capa técnica |
+| `#chartEstatusDespliegue` | Gráfico Highcharts | Endpoint `/getListaDespliegue` | Distribución de fondos de presupuesto (Real, Comprometido, Disponible) |
+| `#chartPDCLineal` | Gráfico Highcharts | Endpoint `/listarPDC` | Curva de avance acumulado PDC y metas mensuales de certificación |
+| `#btnDescargarEstatusDespliegue` | Botón Exportación | Endpoint `/descargarDasboardEstatusDespliegue` | Genera y descarga el reporte consolidado de estatus presupuestal en formato Excel |
+| `ckbPromotor` | Botón Radio Inline | Catálogo de Promotores | Selecciona la unidad promotora activa (`TECNOLOGIA`, `B2B`, `MAYORISTA`, etc.) |
+
+
+
+---
+
+
+
+## 4. Matriz de Excepciones y Respuestas de Control
+
+
+
+| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+|---|---|---|---|---|---|
+|---|---|---|---|
+| Acceso sin Permiso DB 393 | `MSG-FIJ-001` | `hasPermiso == 0` | Control de Accesos / Seguridad | Redirección forzada al login | Redirección automática a Login (`redirect('login')`) |
+| Ausencia de Cargas Presupuestales | `MSG-FIJ-002` | Dataset vacío (`count == 0`) | Control Presupuestal / Finanzas | Visualización de indicadores en cero | `"No se registraron datos presupuestales para la fecha seleccionada."` |
+| Fallo en Generación de Reporte | `MSG-FIJ-003` | Excepción PHP / Memory Limit | Soporte de Sistemas | Captura de excepción y cancela descarga | `"Error al generar el reporte de ejecución presupuestal."` |
+
+
+---
+
+
+
+## 5. Reglas de Negocio Vinculadas (SSOT)
+
+
+
+* **RN-GLO-001 - Autorización por Rol RBAC:** Restringe el acceso a la consola de ejecución presupuestal únicamente a usuarios autorizados con Permiso DB 393.
+
+* **RN-GLO-002 - Trazabilidad y Registro de Auditoría:** Registra la marca de tiempo, usuario gestor e identificadores de promotor en todas las consultas y descargas presupuestales.
+
+* **RN-FIJ-004 - Integridad de Asignación CAPEX / OPEX:** Segmenta los fondos presupuestales según la naturaleza financiera del subproyecto e imputación de materiales.
+
+
+
+---
+
+
+
+## 6. Desglose Operacional y Desacoplamiento (Base para Jira)
+
+### 6.1 Catálogo de Capacidades Operativas del Módulo
+
+#### Capacidad 1: Monitoreo de Estatus de Programación por Capa Técnica
+* **Propósito Operativo:** Permitir la ejecución de la capacidad de monitoreo de estatus de programación por capa técnica dentro del módulo.
+* **Criterios de Entrada (Filtros / Datos):** Petición POST a `/get_sp_report` indicando la `fecha` y el `nombrePromotor`.
+* **Lógica de Decisión y Reglas de Negocio:** Verificación de Permiso DB 393 y consulta de fondos programados vs. sin programación vía `M_hublean_presupuestal::get_Lista_StatusProgramacion`.
+* **Resultado y Efecto de Negocio:** Renderizado de la grilla `#dt-basic-example` y gráfico de torta/drilldown Highcharts.
+* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
+
+#### Capacidad 2: Análisis de Estatus de Despliegue (Real, Comprometido, Disponible)
+* **Propósito Operativo:** Permitir la ejecución de la capacidad de análisis de estatus de despliegue (real, comprometido, disponible) dentro del módulo.
+* **Criterios de Entrada (Filtros / Datos):** Parámetros `fecha` y `nombrePromotor` vía POST a `/getListaDespliegue`.
+* **Lógica de Decisión y Reglas de Negocio:** Invocación a `reporteStatusDespliegue` para calcular la distribución de presupuesto Real, Comprometido y Disponible.
+* **Resultado y Efecto de Negocio:** Dataset JSON para gráficos de barra y pie en la consola analítica.
+* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
+
+#### Capacidad 3: Seguimiento y Proyección de Curva PDC por Mes Contable
+* **Propósito Operativo:** Permitir la ejecución de la capacidad de seguimiento y proyección de curva pdc por mes contable dentro del módulo.
+* **Criterios de Entrada (Filtros / Datos):** Petición POST a `/listarPDC` y `/graficoAcumuladoPDC`.
+* **Lógica de Decisión y Reglas de Negocio:** Extracción de metas mensuales de certificación y avance acumulado (`getlistapdcxfecharegistrada`).
+* **Resultado y Efecto de Negocio:** Diagrama de líneas acumulado de la meta PDC (curvas 8+4, 9+3, 10+2, 11+1).
+* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
+
+#### Capacidad 4: Exportación de Reporte Consolidado Presupuestal
+* **Propósito Operativo:** Permitir la ejecución de la capacidad de exportación de reporte consolidado presupuestal dentro del módulo.
+* **Criterios de Entrada (Filtros / Datos):** Invocación a `/descargarDasboardEstatusDespliegue`.
+* **Lógica de Decisión y Reglas de Negocio:** Compilación de partidas y saldos presupuestales por proyecto y subproyecto.
+* **Resultado y Efecto de Negocio:** Descarga de planilla Excel (`.xlsx`) con el reporte de ejecución presupuestal.
+* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
+
+
+### 6.2 Impacto en Procesos Consumidores (Downstream Referencial)
+Las transacciones y configuraciones procesadas en este módulo alimentan los flujos downstream de certificación, emisión de Órdenes de Compra (SAP) y auditoría gerencial en el ecosistema PlanObra / HubLean.
+
+### 6.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+* **Escenario Exitoso (Happy Path):** *Dado que* el usuario cuenta con los permisos correspondientes, *cuando* ejecuta la capacidad operativa, *entonces* el sistema procesa la transacción correctamente y actualiza la pantalla.
+* **Escenario de Excepción / Bloqueo:** *Dado que* la sesión o los datos son inválidos, *cuando* el usuario intenta operar, *entonces* el sistema aplica la regla de bloqueo y presenta el mensaje descriptivo catalogado.

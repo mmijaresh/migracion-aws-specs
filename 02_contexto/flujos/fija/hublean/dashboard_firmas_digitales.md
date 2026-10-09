@@ -1,174 +1,314 @@
 ---
+
 flow_id: "FLUJO-HUB-003"
+
+name: "Flujo Oficial de Negocio: Dashboard Firmas Digitales"
+
 domain: "fija"
-subdomain: "hublean"
+
+application: "Plan Obra 2.0 / HubLean"
+
+version: "1.2.0"
+
 status: "IN_REVIEW"
-module: "Dashboard"
-title: "Dashboard Firmas Digitales"
-route: "getDashFirmasDigitales"
+
+jira_metadata:
+
+  parent_epic: "HL-133"
+
+  child_stories:
+
+    - "HU-FIJ-075"
+
+  antecessor_stories: []
+
+  successor_stories: []
+
+legacy_trace:
+
+  route: "getDashFirmasDigitales"
+
+  permission_db_id: 399
+
+  controller: "controllers/cf_hublean_presupuestal/C_hublean_dashboardFirmasDigitales.php"
+
+target_architecture:
+
+  frontend: "Angular 18+ (LTS)"
+
+  backend: "Genesis / Spring Boot 3 (Java 21+)"
+
 applicable_business_rules:
-  - RN-FIJ-005
-  - RN-GLO-003
-participants:
-  - "Supervisor de Certificación / Firma Digital"
-  - "Sistema PlanObra HubLean"
-parent_flow: null
-child_flows: []
 
-child_stories:
-  - "HU-FIJ-075"
----
+  - "RN-GLO-001"
 
-# Especificación de Flujo de Proceso: Dashboard Firmas Digitales
+  - "RN-GLO-002"
 
-## 1. Objetivo y Alcance
-
-### 1.1 Objetivo
-Gestión y control operacional del módulo Dashboard Firmas Digitales (`getDashFirmasDigitales`). Proporcionar visibilidad en tiempo real, trazabilidad de datos físicos y herramientas de control directo para los actores operacionales.
-
-### 1.2 Alcance
-Aplica a los procesos de despliegue y mantenimiento en la plataforma HubLean, desde la consulta física de registros en la vista `v_dashboardFirmasDigitales.php` hasta la ejecución de transacciones en el controlador `C_hublean_dashboardFirmasDigitales.php`.
-
-### 1.3 Actores y Permisos RACI
-
-| Rol / Perfil Operativo | Responsabilidad RACI | Función y Ámbito de Control |
-| :--- | :--- | :--- |
-| **Supervisor de Certificación / Firma Digital** | Responsable (R) / Aprobador (A) | Opera la consola, completa los formularios físicos de pantalla y ejecuta las transacciones. |
-| **Supervisor de Obra / Coordinador** | Consultado (C) | Audita la información presentada y valida el cumplimiento de reglas de negocio. |
-| **Sistema PlanObra HubLean** | Informado (I) | Procesa las peticiones asíncronas, actualiza la base de datos y genera registros de trazabilidad. |
+  - "RN-FIJ-005"
 
 ---
 
-## 2. Diagrama de Flujo del Proceso
 
-### 2.1 Flujo Operativo de Firma Digital (General)
+
+# Flujo Oficial de Negocio: Dashboard Firmas Digitales (`getDashFirmasDigitales`)
+
+
+
+> **Identificador del Flujo:** `FLUJO-HUB-003`  
+
+> **Propósito:** Gestión, control operacional y auditoría gerencial del avance, envejecimiento (días transcurridos) y distribución por EECC y Supervisor de las actas de certificación pendientes de firma digital.  
+
+> **Ruta Legacy de Acceso:** `getDashFirmasDigitales` (Permiso DB: 399 - Dashboard Firmas Digitales, Módulo Padre 251: Dashboard)  
+
+> **Dominio:** Red Fija / Dashboard & Firmas Digitales (`fija`)  
+
+
+
+---
+
+
+
+## 1. Objetivo y Alcance Funcional
+
+
+
+### 1.1 Propósito Operativo
+
+Proporcionar a los supervisores de **Certificación, Firmas Digitales y Operaciones** una consola ejecutiva de visibilidad en tiempo real. El módulo analiza el volumen y estado de las actas de certificación de Ordenes de Compra (OC) pendientes de firma digital, agrupando la información por rangos de envejecimiento (0 a 2 días, 3 a 5 días, 6 a 15 días, 16 a 30 días, > 30 días), Empresa Colaboradora (EECC) y Supervisor responsable.
+
+
+
+### 1.2 Matriz RACI
+
+| Actividad Operativa / Fase | Supervisor Certificación / Firma Digital | Supervisor de EECC | HubLean (Sistema Orquestador) |
+|---|:---:|:---:|:---:|
+| **1. Monitoreo de Consolidado de Firmas Digitales** | **A / R** | I | **S** |
+| **2. Consulta de Detalle por Estado y EECC** | **A / R** | I | **R** |
+| **3. Drill-Down de Distribución por Supervisor** | **A / R** | I | **R** |
+| **4. Exportación de Consolidado Ejecutivo Excel** | **A / R** | I | **S** |
+
+
+
+---
+
+
+
+## 2. Diagramas del Proceso (Mermaid)
+
+
+
+### 2.1 Diagrama de Navegación Operativa (Flowchart)
+
+
+
 ```mermaid
+
 flowchart TD
-    A["🟢 Inicio: Consola de Firma Digital General"] --> B["Consultar Actas Pendientes en Grillas #tbPdtActa / #tbPdtActaOiM"]
-    B --> C{"¿Estado de Certificación de la Obra en Consola?"}
-    C -- "Visualizar Expediente Fotográfico S3" --> D1["Abrir Visor PDF #modalEvidenciaAws"]
-    C -- "Registrar Firma Holográfica" --> D2["Cargar Firma Manuscrita en Modal #modalEvidenciaAws"]
-    C -- "Devolver Obra con Observación" --> D3["Registrar Motivo de Observación de Firma"]
-    
-    D1 --> E1["Consultar Estado de Firmas Holográficas y Baremación"]
-    D2 --> E2{"¿Validación de Archivo de Firma Exitosa?"}
-    E2 -- "No" --> F1["🔴 Notificar Formato Inválido o Tamaño Excedido"]
-    E2 -- "Sí" --> F2["Registrar Firma Digital Manuscrita en Documento y Actualizar Estado"]
-    D3 --> F3["Inscribir Motivo de Reversión de Obra a Inspección"]
-    F2 --> G["🟢 Fin: Documento Certificado con Firma Digital General"]
+
+    subgraph sub_supervisor ["Actor: Supervisor de Certificación / Firma Digital"]
+
+        A(["🟢 Inicio: Consola Dashboard Firmas Digitales"]) --> act_cargar["📋 Carga de Tablero Central (/getDashFirmasDigitales)"]
+
+        act_cargar --> act_consolidado["📊 Visualización de Consolidado por Rango Días (#tbDashFirmasDigitales)"]
+
+        act_consolidado --> act_decision{"❓ Acción Seleccionada"}
+
+        
+
+        act_decision -- "Filtrar por Estado y EECC" --> drill_eecc["🔍 Clic en Rango Días / Estado (#tbEmpColabDashboardDF)"]
+
+        act_decision -- "Ver Distribución por Supervisor" --> drill_super["🔍 Clic en EECC (#tbEmpColabDashboardDFxSupervisor)"]
+
+        act_decision -- "Exportar Reporte Excel" --> act_excel["📥 Clic en Exportar Excel (/descargarConsolidadoDF)"]
+
+    end
+
+
+
+    subgraph sub_hublean ["Actor: HubLean (Backend & Core Services)"]
+
+        act_cargar --> val_rbac{"🔐 Validación Permiso RBAC 399"}
+
+        val_rbac -- "Sin Permiso" --> err_auth["🚫 Redirección Inmediata a Login"]
+
+        val_rbac -- "Autorizado" --> proc_list["📊 Carga Inicial de Indicadores via M_hublean_dashboardFirmasDigitales"]
+
+        proc_list --> act_consolidado
+
+
+
+        drill_eecc --> proc_eecc["🔄 Invocación /getListaEmpColabDashboardDF"]
+
+        drill_super --> proc_super["🔄 Invocación /getListaEmpColabDashboardDFxSupervisor"]
+
+        act_excel --> proc_excel["⚡ Generación de Planilla Excel conPhpSpreadsheet / Excel Lib"]
+
+        proc_excel --> ok_excel["✅ Descarga del Archivo Consolidado"]
+
+    end
+
+
+
+    subgraph sub_downstream ["Procesos de Firma Digital Capex / Opex"]
+
+        proc_eecc & proc_super --> F(["🔴 Fin de Navegación Analítica"])
+
+    end
+
 ```
 
-## 3. Matriz de Componentes UI, Datos y Reglas de Negocio (Tablas Markdown Canónicas de 4 Columnas)
 
-### 3.1 Componentes de Interfaz y Selectores de Pantalla
 
-| Selector / Elemento UI | Tipo de Componente | Etiqueta / Nombre en Pantalla | Uso y Función de Negocio |
-| :--- | :--- | :--- | :--- |
-| `main_container` | Contenedor Principal | Vista de Consola | Despliega los indicadores y tablas de gestión del módulo. |
+### 2.2 Diagrama de Secuencia E2E (Sequence Diagram)
 
-### 3.2 Campos y Datos de Negocio (Grilla de N Columnas Reales)
 
-| Columna | Nombre de Campo en Pantalla | Tipo de Dato | Significado y Regla de Negocio |
-| :--- | :--- | :--- | :--- |
-| `id_registro` | ID / Código Correlativo | Alfanumérico | Identificador único del registro procesado. |
 
-### 3.3 Contenedores y Alertas Operativas
+```mermaid
 
-| Elemento / Alerta | Tipo de Componente | Mensaje / Notificación | Uso y Función de Negocio |
-| :--- | :--- | :--- | :--- |
-| `alert_confirm` | Notificación Notificación de Alerta | ¿Está seguro de procesar la solicitud? | Confirma la ejecución de transacciones operacionales. |
-| `alert_success` | Alerta Toastr / Modal | Operación realizada con éxito | Notifica la culminación correcta del proceso. |
-| `alert_error` | Notificación de Error | Inconsistencia en los datos ingresados | Informa sobre errores de validación o fallos de conexión. |
+sequenceDiagram
 
-### 3.4 Escenarios de Excepción y Flujos Alternativos
+    autonumber
 
-| ID Escenario | Condición de Desencadenamiento | Resultado Esperado de Negocio | Código Mensaje Usuario |
-| :--- | :--- | :--- | :--- |
-| `ESC-HUB-001` | Incongruencia en parámetros de entrada | Detener transacción y requerir corrección | `MSG-005` |
-| `ESC-HUB-002` | Falta de permisos RBAC para la acción | Denegar acceso y registrar evento de seguridad | `MSG-006` |
-| `ESC-HUB-003` | Falla de conexión con base de datos | Mostrar alerta de reintento operacional | `MSG-ERR-500` |
+    actor U as Supervisor de Certificación
 
----
+    participant UI as Consola Web (v_dashboardFirmasDigitales)
 
-## 4. Puntos de Integración Asíncrona
+    participant CTRL as Controlador C_hublean_dashboardFirmasDigitales
 
-- **Procesamiento de Formularios y Modales:** Peticiones asíncronas Servicio Backend/Axios hacia los métodos del controlador `C_hublean_dashboardFirmasDigitales.php` para validar entradas y enviar datos sin recargar la pantalla.
-- **Carga Visual de Consola Dinámico de DataTables:** Carga asíncrona de datos para la actualización dinámica de las tablas físicas del módulo.
-- **Registro de Auditoría de Transacciones:** Invocación en segundo plano para el almacenamiento de tramados Respuesta Backend de trazabilidad en la bitácora de auditoría.
+    participant MDL as Modelo M_hublean_dashboardFirmasDigitales
 
----
+    participant DB as Base de Datos (solicitud_orden_compra, planobra)
 
-## 5. Reglas de Negocio y Transiciones Vinculadas
 
-| Código Regla | Nombre de la Regla | Descripción y Control de Negocio | Estado Origen | Estado Destino |
-| :--- | :--- | :--- | :--- | :--- |
-| `RN-FIJ-005` | Validación de Permisos y Perfiles | Garantiza que únicamente usuarios autenticados con perfil válido ejecuten la acción. | En Solicitud | Validado |
-| `RN-GLO-003` | Control de Integridad de Datos | Valida la completitud y formato de los parámetros requeridos antes de persistir. | Pendiente | Procesado |
-| `RN-GLO-003` | Trazabilidad de Auditoría | Registra la marca de tiempo, usuario y tramado Respuesta Backend de la operación ejecutada. | Procesando | Auditado |
 
----
+    U->>UI: 1. Navega a /getDashFirmasDigitales
 
-## 6. Desensamblado de Métodos Físicos
+    UI->>CTRL: 2. Petición GET index()
 
-### 6.1 Estructura Física del Controlador y Vista
-- **Controlador Físico:** `application/controllers\cf_hublean_presupuestal\C_hublean_dashboardFirmasDigitales.php`
-- **Vista Físicamente Asociada:** `application/views\vf_hublean_presupuestal\v_dashboardFirmasDigitales.php`
-- **Modelos SQL Asociados:** `application/models/mf_utils/m_utils.php`, `application/models/mf_hublean_presupuestal/M_hublean_dashboardFirmasDigitales.php`
+    CTRL->>CTRL: 3. Valida Permiso DB 399 (getCountPermisoByUsuarioPermiso)
 
-### 6.2 Lista de Métodos Físicos Implementados
+    alt Sin Permiso RBAC 399
 
-#### Método Físico: `index()`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `index` dentro del controlador de Dashboard Firmas Digitales.
-- **Parámetros Registrar Transacción de Negocio:** Ninguno (Carga inicial o GET)
-- **Invocaciones a Modelos / Servicios:** `session->userdata`, `session->userdata`, `session->userdata`, `session->userdata`, `session->userdata`, `lib_utils->getHTMLPermisosHublean`, `lib_utils->getHTMLMenuHublean`, `session->userdata`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
+        CTRL-->>UI: Redirige a /login
 
-#### Método Físico: `makeHTMLDashFirmasDigitales()`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `makeHTMLDashFirmasDigitales` dentro del controlador de Dashboard Firmas Digitales.
-- **Parámetros Registrar Transacción de Negocio:** Ninguno (Carga inicial o GET)
-- **Invocaciones a Modelos / Servicios:** `M_hublean_dashboardFirmasDigitales->FirmasDigitalesConsolidado`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
+    else Con Permiso RBAC 399
 
-#### Método Físico: `getListaEmpColabDashboardDF()`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `getListaEmpColabDashboardDF` dentro del controlador de Dashboard Firmas Digitales.
-- **Parámetros Registrar Transacción de Negocio:** `idestadofirma`
-- **Invocaciones a Modelos / Servicios:** `M_hublean_dashboardFirmasDigitales->getLisxEstadoFirmasDigitales`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
+        CTRL-->>UI: Renderiza vista v_dashboardFirmasDigitales
 
-#### Método Físico: `descargarConsolidadoDF()`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `descargarConsolidadoDF` dentro del controlador de Dashboard Firmas Digitales.
-- **Parámetros Registrar Transacción de Negocio:** Ninguno (Carga inicial o GET)
-- **Invocaciones a Modelos / Servicios:** `M_hublean_dashboardFirmasDigitales->FirmasDigitalesConsolidadoqueryoriginal`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
+    end
 
-#### Método Físico: `expExcelFirmasDigitalesxEstado()`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `expExcelFirmasDigitalesxEstado` dentro del controlador de Dashboard Firmas Digitales.
-- **Parámetros Registrar Transacción de Negocio:** `idestado`
-- **Invocaciones a Modelos / Servicios:** `M_hublean_dashboardFirmasDigitales->FirmasDigitalesxEstado`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
 
-#### Método Físico: `makeHTMLDashFirmasDigitalesxEECC()`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `makeHTMLDashFirmasDigitalesxEECC` dentro del controlador de Dashboard Firmas Digitales.
-- **Parámetros Registrar Transacción de Negocio:** Ninguno (Carga inicial o GET)
-- **Invocaciones a Modelos / Servicios:** `M_hublean_dashboardFirmasDigitales->listaempresasColaboradoras`, `M_hublean_dashboardFirmasDigitales->getLisDashboardFirmasDigitalesxecc`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
 
-#### Método Físico: `getListaEmpColabDashboardDFxSupervisor()`
-- **Tipo de Interacción:** Endpoint Operacional / Controlador Backend
-- **Propósito:** Ejecuta la lógica de negocio para la función `getListaEmpColabDashboardDFxSupervisor` dentro del controlador de Dashboard Firmas Digitales.
-- **Parámetros Registrar Transacción de Negocio:** `idRol`, `idestadofirma`
-- **Invocaciones a Modelos / Servicios:** `M_hublean_dashboardFirmasDigitales->getLisDashboardFirmasDigitalesxSupervisor`
-- **Respuesta Operacional:** Retorna estructura Respuesta Backend o renderizado HTML para actualización dinámica de pantalla.
+    UI->>CTRL: 4. Petición POST /makeHTMLDashFirmasDigitales
+
+    CTRL->>MDL: 5. Invoca FirmasDigitalesConsolidado()
+
+    MDL->>DB: 6. SELECT agrupando actas pendientes por días transcurridos y estado
+
+    DB-->>MDL: 7. Dataset de saldos y costos
+
+    MDL-->>CTRL: 8. Resumen consolidado
+
+    CTRL-->>UI: 9. Responde JSON con HTML formateado de grillas y gráficos Highcharts
+
+
+
+    U->>UI: 10. Selecciona un estado y hace clic para ver detalle por EECC
+
+    UI->>CTRL: 11. Petición POST /getListaEmpColabDashboardDF (idestadofirma)
+
+    CTRL->>MDL: 12. Invoca getLisxEstadoFirmasDigitales(idestadofirma)
+
+    MDL-->>CTRL: 13. Desglose por EECC
+
+    CTRL-->>UI: 14. Renderiza grilla #tbEmpColabDashboardDF
+
+```
 
 
 
 ---
 
-### Historias Hijas Derivadas (INVEST)
-- **`HU-FIJ-075`**: Tablero de Control de Firmas Digitales CAPEX y OPEX (Estado: Draft)
+
+
+## 3. Catálogo de Insumos y Componentes de Interfaz
+
+
+
+| Componente UI | Tipo Funcional | Datos / Catálogo / Dependencia | Comportamiento y Validación |
+|---|---|---|---|
+| `#tbDashFirmasDigitales` | Grilla Datatable | Endpoint `/makeHTMLDashFirmasDigitales` | Tablero principal de saldos por rango de días transcurridos y estado de firma |
+| `#tbEmpColabDashboardDF` | Grilla Datatable | Endpoint `/getListaEmpColabDashboardDF` | Grilla secundaria con distribución de pendientes por Empresa Colaboradora |
+| `#tbEmpColabDashboardDFxSupervisor` | Grilla Datatable | Endpoint `/getListaEmpColabDashboardDFxSupervisor` | Detalle Nivel 3 por Supervisor responsable dentro de la EECC |
+| `btnExcel` | Botón Exportación | Endpoint `/descargarConsolidadoDF` | Genera y descarga el reporte consolidado en formato Excel (.xlsx) |
+
+
+
+---
+
+
+
+## 4. Matriz de Excepciones y Respuestas de Control
+
+
+
+| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+|---|---|---|---|---|---|
+|---|---|---|---|
+| Acceso sin Permiso DB 399 | `MSG-FIJ-001` | `hasPermiso == 0` | Control de Accesos / Seguridad | Redirección forzada a Login | Redirección automática a Login (`redirect('login')`) |
+| Ausencia de actas en el rango seleccionado | `MSG-FIJ-002` | Dataset vacío (`count == 0`) | Certificación / Firma Digital | Visualización de grilla limpia sin filas | `"No se encontraron registros de firmas para la selección."` |
+| Fallo en la generación de archivo Excel | `MSG-FIJ-003` | Excepción PHP / Memory Limit | Soporte de Sistemas | Captura de excepción y detención de descarga | `"Error al generar el consolidado de firmas en Excel."` |
+
+
+---
+
+
+
+## 5. Reglas de Negocio Vinculadas (SSOT)
+
+
+
+* **RN-FIJ-005 - Control de Envejecimiento de Firmas Digitales:** Clasifica los expedientes de certificación según días transcurridos desde su solicitud (0-2d, 3-5d, 6-15d, 16-30d, >30d).
+
+* **RN-GLO-001 - Autorización por Rol RBAC:** Restringe la consola a usuarios con Permiso DB 399.
+
+* **RN-GLO-002 - Auditoría de Consultas Gerenciales:** Ingesta la traza de consulta y exportación de datos ejecutivos en la bitácora.
+
+
+
+---
+
+
+
+## 6. Desglose Operacional y Desacoplamiento (Base para Jira)
+
+### 6.1 Catálogo de Capacidades Operativas del Módulo
+
+#### Capacidad 1: Monitoreo y Carga de Consolidado de Firmas Digitales
+* **Propósito Operativo:** Permitir la ejecución de la capacidad de monitoreo y carga de consolidado de firmas digitales dentro del módulo.
+* **Criterios de Entrada (Filtros / Datos):** Petición GET a `/getDashFirmasDigitales`.
+* **Lógica de Decisión y Reglas de Negocio:** Verificación de Permiso DB 399 e invocación a `makeHTMLDashFirmasDigitales` para recuperar el resumen agrupado.
+* **Resultado y Efecto de Negocio:** Renderizado de grillas `#tbDashFirmasDigitales` y gráficos analíticos.
+* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
+
+#### Capacidad 2: Drill-Down de Distribución por EECC y Supervisor
+* **Propósito Operativo:** Permitir la ejecución de la capacidad de drill-down de distribución por eecc y supervisor dentro del módulo.
+* **Criterios de Entrada (Filtros / Datos):** Identificador `idestadofirma` enviado vía POST a `/getListaEmpColabDashboardDF`.
+* **Lógica de Decisión y Reglas de Negocio:** Invocación a `getLisxEstadoFirmasDigitales` para filtrar las actas por EECC y Supervisor.
+* **Resultado y Efecto de Negocio:** Respuesta JSON que puebla la grilla `#tbEmpColabDashboardDF`.
+* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
+
+#### Capacidad 3: Exportación de Consolidado Ejecutivo Excel
+* **Propósito Operativo:** Permitir la ejecución de la capacidad de exportación de consolidado ejecutivo excel dentro del módulo.
+* **Criterios de Entrada (Filtros / Datos):** Invocación GET a `/descargarConsolidadoDF`.
+* **Lógica de Decisión y Reglas de Negocio:** Generación del libro de trabajo Excel agregando las columnas de EECC, Supervisor, Días Transcurridos y Montos MO.
+* **Resultado y Efecto de Negocio:** Descarga del archivo comprimido/Excel para análisis offline.
+* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
+
+
+### 6.2 Impacto en Procesos Consumidores (Downstream Referencial)
+Las transacciones y configuraciones procesadas en este módulo alimentan los flujos downstream de certificación, emisión de Órdenes de Compra (SAP) y auditoría gerencial en el ecosistema PlanObra / HubLean.
+
+### 6.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+* **Escenario Exitoso (Happy Path):** *Dado que* el usuario cuenta con los permisos correspondientes, *cuando* ejecuta la capacidad operativa, *entonces* el sistema procesa la transacción correctamente y actualiza la pantalla.
+* **Escenario de Excepción / Bloqueo:** *Dado que* la sesión o los datos son inválidos, *cuando* el usuario intenta operar, *entonces* el sistema aplica la regla de bloqueo y presenta el mensaje descriptivo catalogado.

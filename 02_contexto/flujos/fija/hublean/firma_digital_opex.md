@@ -1,140 +1,351 @@
 ---
-flow_id: "FLUJO-HUB-009"
+flow_id: "FLUJO-HUB-008"
+
+name: "Flujo Oficial de Firma Digital Opex"
+
 domain: "fija"
-subdomain: "hublean"
+
+application: "Plan Obra 2.0 / HubLean"
+
+version: "1.2.0"
+
 status: "IN_REVIEW"
-module: "Firma Digital"
-title: "Firma Digital Opex (Con Selección de Plataforma y Jerarquía EECC)"
-route: "getBandejaPdtActaOpex"
+
+jira_metadata:
+
+  parent_epic: "HL-133"
+
+  child_stories:
+
+    - "HU-FIJ-081"
+
+  antecessor_stories: []
+
+  successor_stories: []
+
+legacy_trace:
+
+  route: "getBandejaPdtActaOpex"
+
+  permission_db_id: 415
+
+  controller: "controllers/cf_certificacion/C_bandeja_pdt_acta_opex.php"
+
+target_architecture:
+
+  frontend: "Angular 18+ (LTS)"
+
+  backend: "Genesis / Spring Boot 3 (Java 21+)"
+
 applicable_business_rules:
-  - RN-FIJ-011
-  - RN-FIJ-012
-  - RN-FIJ-013
-  - RN-FIJ-014
-participants:
-  - "Jefe EECC (Contrata)"
-  - "Supervisor OPEX / Administrador de Mantenimiento"
-  - "Jefe TDP / Gerente OPEX"
-  - "Sistema PlanObra HubLean"
-parent_flow: "../firma_digital_pdt_acta.md"
-child_flows: []
 
-child_stories:
-  - "HU-FIJ-081"
----
+  - "RN-GLO-001"
 
-# Especificación de Flujo de Proceso: Firma Digital Opex (Con Selección de Plataforma y Jerarquía EECC)
+  - "RN-GLO-002"
 
-## 1. Objetivo y Alcance
-
-### 1.1 Objetivo
-Gestión, certificación y control operacional del módulo Firma Digital Opex (`getBandejaPdtActaOpex`). Proporcionar visibilidad en tiempo real, trazabilidad de datos físicos y herramientas de certificación multinivel (Jefe EECC, Supervisor OPEX, Jefe TDP y Gerente OPEX) en las plataformas **Fija** y **+Despliegue (Transporte/Móvil)**.
-
-### 1.2 Alcance y Seleccionador de Plataforma (`cmbSistema`)
-Aplica a los procesos de certificación de obras y gastos operativos OPEX en la plataforma HubLean, desde la consulta física de registros en la vista `v_bandeja_pdt_acta_opex.php` hasta la ejecución de transacciones en el controlador `C_bandeja_pdt_acta_opex.php`.
-
-La consola exige seleccionar la **Plataforma Objetivo (`cmbSistema`)** antes de realizar cualquier filtrado o firma:
-
-1. **Plataforma FIJA OPEX (`cmbSistema = 1`)**:
-   - Consulta las solicitudes OPEX en el esquema de Fija (`db_fija`).
-   - Mapea roles y permisos de Fija (`$this->session->userdata('array_rol')`).
-2. **Plataforma +DESPLIEGUE / MÓVIL OPEX (`cmbSistema = 2`)**:
-   - Consulta las solicitudes OPEX en el esquema de Transporte/Móvil (`$this->transporte_db`).
-   - Mapea roles y permisos de +Despliegue (`$this->userData['array_rol_transporte']`).
-
-### 1.3 Actores y Flujo de Trabajo según Perfil Operativo (RACI)
-
-| Perfil de Usuario | Rol RACI | Función y Responsabilidad en el Proceso de Firma OPEX |
-| :--- | :--- | :--- |
-| **Jefe EECC (Contrata - Rol 3)** | Responsable (R) | **Nivel 1 (Prioritario):** Obras OPEX con `flg_jefe_eecc = 1`. Otorga la conformidad de la contrata y avanza la solicitud a `PENDIENTE SUPERVISOR OPEX`. |
-| **Supervisor OPEX / Mantenimiento (Rol 4)** | Responsable (R) / Aprobador (A) | **Nivel 2 (Técnico):** Inspecciona fotos registradas en S3 (`modalEvidenciaAws`). Valida la ejecución técnica del trabajo OPEX y aprueba. Avanza a `PENDIENTE GERENTE OPEX`. |
-| **Jefe TDP / Gerente OPEX (Rol 5/6)** | Aprobador (A) | **Nivel 3 (Cierre Económico):** Otorga la certificación final OPEX. El sistema actualiza el estado a `FIRMADO / CERTIFICADO` e inscribe la liquidación en SAP / SIROPE. |
-| **Sistema PlanObra HubLean** | Informado (I) | Valida jerarquía de firmantes, estampa firma holográfica en PDF y registra marcas de tiempo en `log_valida_firma`. |
+  - "RN-FIJ-001"
 
 ---
 
-## 2. Diagrama de Flujo del Proceso
 
-### 2.1 Flujo Operativo de Firma Digital (OPEX)
+
+# Flujo Oficial de Firma Digital Opex (`getBandejaPdtActaOpex`)
+
+
+
+> **Identificador del Flujo:** `FLUJO-HUB-008`  
+
+> **Propósito:** Consola de gestión, validación y firma digital en multinivel de actas de certificación de obras de mantenimiento operativo (Opex), permitiendo el flujo jerárquico de aprobaciones (EECC, Supervisor, Jefe TDP, Gerente TDP), validación masiva en lote, rechazo justificado con trazabilidad y descarga de evidencias en PDF/AWS S3.  
+
+> **Ruta Legacy de Acceso:** `getBandejaPdtActaOpex` (Permiso DB: 415 - Firma Digital Opex, Módulo Padre 413: Firma Digital)  
+
+> **Dominio:** Red Fija / Certificación OPEX (`fija`)  
+
+
+
+---
+
+
+
+## 1. Objetivo y Alcance Funcional
+
+
+
+### 1.1 Propósito Operativo
+
+Proporcionar a los **Supervisores de Obra OPEX, Jefes de Certificación y Gerentes de Despliegue** una consola unificada para procesar el flujo de firmas digitales de actas de certificación OPEX. El módulo evalúa las solicitudes de OC por niveles jerárquicos de aprobación (`1. EECC`, `2. SUPERVISOR`, `3. JEFE TDP`, `4. GERENTE TDP`), permite la validación individual o masiva por lote, gestiona el rechazo justificado con registro de observaciones y facilita la descarga de actas oficiales PDF y evidencias de obra sincronizadas desde AWS S3.
+
+
+
+### 1.2 Matriz RACI
+
+| Actividad Operativa / Fase | Operador / Supervisor EECC | Supervisor / Jefe de Certificación TDP | HubLean (Sistema Orquestador) |
+|---|:---:|:---:|:---:|
+| **1. Consulta y Filtrado Multicriterio de Actas OPEX Pendientes** | **A / R** | I | **S** |
+| **2. Aprobación y Firma Digital OPEX (Nivel 1..4)** | **R** | **A** | **S** |
+| **3. Rechazo Justificado de Solicitud OPEX con Comentario** | **R** | **A** | **S** |
+| **4. Generación y Descarga de Actas PDF y Evidencias AWS S3** | **I** | **I** | **R** |
+
+
+
+---
+
+
+
+## 2. Diagramas del Proceso (Mermaid)
+
+
+
+### 2.1 Diagrama de Navegación Operativa (Flowchart)
+
+
+
 ```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Consola de Firma Digital OPEX (/getBandejaPdtActaOpex - Permiso 185)"] --> act_init["Seleccionar Plataforma Objetivo (cmbSistema = 1: FIJA OPEX / cmbSistema = 2: +DESPLIEGUE OPEX)"]
-    
-    act_init --> act_load["Consultar Solicitudes y Mantenimientos OPEX en Grilla #tbPdtActaOiM"]
-    
-    act_load --> gw_loop{"❓ ¿Bucle de Firmantes OPEX: Evaluar Nivel de Firma Actual de la Obra?"}
-    
-    gw_loop -- "Nivel 1: Pendiente Jefe EECC (flg_jefe_eecc = 1)" --> node_eecc["Jefe EECC (Rol 3): Previsualizar Expediente OPEX en #modalEvidenciaAws y Firmar Conformidad"]
-    gw_loop -- "Nivel 2: Pendiente Supervisor OPEX" --> node_super["Supervisor OPEX (Rol 4): Validar Baremación y Ejecución Fotográfica S3 para Estampar Firma Técnica"]
-    gw_loop -- "Nivel 3: Pendiente Jefe TDP / Gerente OPEX" --> node_gerente["Jefe TDP / Gerente OPEX (Rol 5/6): Certificar Solicitud OPEX y Autorizar Liquidación Económica"]
-    
-    node_eecc --> gw_dec_eecc{"❓ ¿Jefe EECC Aprueba la Conformidad de Ejecución OPEX?"}
-    gw_dec_eecc -- "Sí: Aprueba" --> act_app_eecc["Avanzar Estado a PENDIENTE SUPERVISOR OPEX y Registrar Marca de Tiempo en log_valida_firma"]
-    gw_dec_eecc -- "No: Rechaza" --> act_rej_eecc["Devolver Solicitud a PENDIENTE INSPECCION OPEX y Notificar Motivo de Observación"]
 
-    act_app_eecc --> gw_loop
-    
-    node_super --> gw_dec_super{"❓ ¿Supervisor OPEX Validó Calidad Técnica y Fotografías S3?"}
-    gw_dec_super -- "Sí: Aprueba" --> act_app_super["Avanzar Estado a PENDIENTE GERENTE OPEX y Registrar Evidencia en log_valida_firma"]
-    gw_dec_super -- "No: Rechaza" --> act_rej_super["Devolver Solicitud a PENDIENTE EECC OPEX e Inscribir Quiebre Técnico"]
-    
-    act_app_super --> gw_loop
-    
-    node_gerente --> gw_dec_gerente{"❓ ¿Gerente OPEX Emite Certificación Final?"}
-    gw_dec_gerente -- "Sí: Certifica" --> act_cert_gerente["Estampar Firma Holográfica en Documento PDF, Actualizar Estado a FIRMADO / CERTIFICADO y Disparar Liquidación SAP/SIROPE"]
-    gw_dec_gerente -- "No: Observa" --> act_rej_gerente["Devolver Obra OPEX a PENDIENTE SUPERVISOR OPEX con Comentario de Reversión"]
-    
-    act_cert_gerente --> end_cert["🟢 Fin: Solicitud OPEX Certificada y Liquidada Exitosamente"]
-    act_rej_eecc --> end_rej["🔴 Fin: Solicitud OPEX Observada y Devuelta a Corrección"]
-    act_rej_super --> end_rej
-    act_rej_gerente --> gw_loop
+flowchart TD
+
+    subgraph sub_operador ["Actor: Operador EECC / Supervisor / Jefe TDP OPEX"]
+
+        A(["🟢 Inicio: Consola Firma Digital OPEX"]) --> act_cargar["📋 Carga de Consola Central (/getBandejaPdtActaOpex)"]
+
+        act_cargar --> act_tabs{"📊 Selección de Pestaña Operativa"}
+
+        
+
+        act_tabs -- "PLANOBRA FIJA / +DESPLIEGUE" --> tab_fija["📋 Grilla Actas OPEX Individuales (#tbPdtActa)"]
+
+        act_tabs -- "O&M / INVENTARIO" --> tab_oim["📋 Grilla Actas O&M / Inventario (#contOiM)"]
+
+        
+
+        tab_fija & tab_oim --> act_decision{"❓ Acción Solicitada"}
+
+        
+
+        act_decision -- "Filtrar Bandeja" --> act_filtro["🔍 Apertura Modal (#mdlFiltrar) y Filtrado por Sistema"]
+
+        act_decision -- "Validar Firma Individual" --> act_firmar["⚡ Ejecutar Firma Digital (/validarPdtActaOpex)"]
+
+        act_decision -- "Firma Masiva por Lote" --> act_masivo["⚡ Ejecutar Firma Masiva (/validarMasivaFirmaAutomaticaOpex)"]
+
+        act_decision -- "Rechazar Solicitud" --> act_rechazo["⚠️ Ingresar Comentario de Rechazo (/rechazarFirmaOpex)"]
+
+        act_decision -- "Ver PDF / Evidencias" --> act_pdf["📄 Abrir Acta PDF / Evidencias S3"]
+
+    end
+
+
+
+    subgraph sub_hublean ["Actor: HubLean (Backend & Certificación OPEX)"]
+
+        act_cargar --> val_rbac{"🔐 Validación Permiso RBAC 415"}
+
+        val_rbac -- "Sin Permiso" --> err_auth["🚫 Redirección Inmediata a Login"]
+
+        val_rbac -- "Autorizado" --> proc_list["📊 Invocación C_bandeja_pdt_acta_opex::getDataToSingInopex"]
+
+        proc_list --> tab_fija
+
+
+
+        act_filtro --> proc_filter["🔄 Invocación C_bandeja_pdt_acta_opex::filtrarTablaFirmaOpex"]
+
+        proc_filter --> refresh_ui["✅ Refresco de Grilla OPEX con Filtros Activos"]
+
+
+
+        act_firmar --> proc_sign["💾 Actualización idEstadoFirma = idEstadoFirma + 1 e Registro en log_valida_firma"]
+
+        act_masivo --> proc_batch["⚡ Actualización Masiva por Rol (actualizarFirmaMasivaGerenteOpex)"]
+
+        act_rechazo --> proc_reject["⚠️ Cambio de Estado a RECHAZADO y Registro en log_bandeja_quiebre"]
+
+
+
+        proc_sign & proc_batch & proc_reject --> ok_msg["✅ Confirmación y Refresco de Grilla"]
+
+        act_pdf --> ok_pdf["✅ Visualización de PDF / Fotos AWS S3"]
+
+    end
+
+
+
+    subgraph sub_downstream ["Gestión de Certificación PlanObra OPEX"]
+
+        ok_msg --> F(["🔴 Fin de Operación de Firma OPEX"])
+
+    end
+
 ```
 
-## 3. Matriz de Componentes UI, Datos y Reglas de Negocio
 
-### 3.1 Componentes de Interfaz y Selectores de Pantalla
 
-| Selector / Elemento UI | Tipo de Componente | Etiqueta / Nombre en Pantalla | Uso y Función de Negocio |
-| :--- | :--- | :--- | :--- |
-| `cmbSistema` | Desplegable de Selección (Select2) | Plataforma / Sistema | **Selector Crítico:** Alterna la consulta entre `Plataforma FIJA OPEX` (`db_fija`) y `Plataforma +DESPLIEGUE OPEX` (`db_transporte`). |
-| `cmbSubProyecto` | Desplegable (Select2) | SubProyecto | Filtra actas OPEX por subproyecto específico de Fija o +Despliegue. |
-| `cmbEstadoFirma` | Desplegable (Select2) | Estado Firma | Filtra por nivel (`Pendiente EECC`, `Pendiente Supervisor OPEX`, `Pendiente Gerente OPEX`). |
-| `txtItemplan` | Campo de Entrada | Itemplan | Búsqueda directa por código único de obra OPEX. |
-| `btnFiltro` | Botón de Acción | Filtrar | Ejecuta la consulta server-side filtrando por plataforma `cmbSistema`. |
-| `modalEvidenciaAws` | Formulario Modal | Evidencias Fotográficas | Modal para visualizar fotos registradas en S3 (`tablaEvidenciaAwsMasDespliegue`). |
+### 2.2 Diagrama de Secuencia E2E (Sequence Diagram)
 
-### 3.2 Campos y Datos de Negocio (Grillas Físicas Reales)
 
-| Columna | Nombre de Campo en Pantalla | Tipo de Dato | Significado y Regla de Negocio |
-| :--- | :--- | :--- | :--- |
-| `itemplan` | ITEMPLAN | Alfanumérico | Código único de la obra o solicitud OPEX. |
-| `subproyecto` | SUBPROYECTO | Texto | Subproyecto OPEX asociado. |
-| `eecc` | EECC | Texto | Empresa Colaboradora (Contrata) responsable de la ejecución. |
-| `estado_firma` | ESTADO FIRMA | Texto | Estado actual de la firma (`Pendiente EECC`, `Pendiente Supervisor`, `Certificado`). |
-| `flg_jefe_eecc` | REQUIERE EECC | Indicador (0/1) | Define si la obra exige firma prioritaria del Jefe EECC (`1`) o pasa directo a supervisión (`0`). |
-| `acciones` | ACCIONES | UI Controls | Botones para `Firmar Conformidad`, `Rechazar Acta` y `Ver Fotos S3 / ZIP`. |
+
+```mermaid
+
+sequenceDiagram
+
+    autonumber
+
+    actor U as Operador EECC / Supervisor / Jefe TDP OPEX
+
+    participant UI as Consola Web (v_bandeja_pdt_acta_opex)
+
+    participant CTRL as Controlador C_bandeja_pdt_acta_opex
+
+    participant MDL as Modelo M_bandeja_pdt_acta
+
+    participant DB as Base de Datos (solicitud_orden_compra, log_valida_firma)
+
+
+
+    U->>UI: 1. Navega a /getBandejaPdtActaOpex
+
+    UI->>CTRL: 2. Petición GET index()
+
+    CTRL->>CTRL: 3. Valida Permiso DB 415 (lib_utils::getHTMLMenuHublean)
+
+    alt Sin Permiso RBAC 415
+
+        CTRL-->>UI: Redirige a /login
+
+    else Con Permiso RBAC 415
+
+        CTRL-->>UI: Renderiza vista v_bandeja_pdt_acta_opex con pestañas y combos
+
+    end
+
+
+
+    U->>UI: 4. Aplica filtro en modal (#mdlFiltrar) con Itemplan y Sistema
+
+    UI->>CTRL: 5. Petición POST /filtrarTablaFirmaOpex (itemplan, idSubProyecto, idSistema)
+
+    CTRL->>MDL: 6. Invoca getSolicitudOcCapexPdtActaOpex(filtros)
+
+    MDL->>DB: 7. SELECT solicitudes de OC OPEX (tipo_solicitud=3) por nivel de firma
+
+    DB-->>MDL: 8. Dataset de solicitudes OPEX pendientes de firma
+
+    MDL-->>CTRL: 9. Dataset procesado
+
+    CTRL-->>UI: 10. Inyecta HTML en grilla #tbPdtActa
+
+
+
+    U->>UI: 11. Ejecuta acción "Validar Firma" en una solicitud OPEX
+
+    UI->>CTRL: 12. Petición POST /validarPdtActaOpex (codigo_solicitud, itemplan, idSistema)
+
+    CTRL->>MDL: 13. Actualiza nivel de firma OPEX en solicitud_orden_compra
+
+    MDL->>DB: 14. UPDATE idEstadoFirma = idEstadoFirma + 1, INSERT log_valida_firma
+
+    DB-->>MDL: 15. Transacción BD exitosa
+
+    MDL-->>CTRL: 16. Confirmación de firma registrada
+
+    CTRL-->>UI: 17. Muestra mensaje SweetAlert "Firma OPEX validada correctamente" y refresca grilla
+
+```
+
+
 
 ---
 
-## 4. Puntos de Integración Asíncrona
 
-- **Switching de Plataforma OPEX (`cmbSistema`):** Ruteo dinámico de consultas SQL hacia `db_fija` o `db_transporte` según la plataforma seleccionada.
-- **Validación de Firma Prioritaria EECC OPEX:** Verificación de rol y estado antes de habilitar los botones de aprobación para Supervisión o Gerencia.
-- **Trazabilidad y Audit Trail:** Registro automático en `log_valida_firma` guardando el timestamp, ID de usuario, rol de firmante e IP.
+
+## 3. Catálogo de Insumos y Componentes de Interfaz
+
+
+
+| Componente UI | Tipo Funcional | Datos / Catálogo / Dependencia | Comportamiento y Validación |
+|---|---|---|---|
+| `#tbPdtActa` | Grilla Datatable | Endpoint `/filtrarTablaFirmaOpex` | Grilla principal de solicitudes de firma OPEX para PlanObra Fija / +Despliegue |
+| `#contOiM` | Contenedor Grilla | Endpoint `/getTablaActaOiM` | Grilla de solicitudes de firma OPEX para Operación y Mantenimiento (O&M) |
+| `#mdlFiltrar` | Formulario Modal | Endpoint `/filtrarTablaFirmaOpex` | Modal de filtrado por Itemplan, Subproyecto OPEX, Estado Firma y Sistema origen |
+| `#btnValidarFirma` | Botón Acciones | Endpoint `/validarPdtActaOpex` | Firma individual y avance en la jerarquía de aprobación OPEX (Nivel 1..4) |
+| `#btnValidarMasivo` | Botón Acciones | Endpoint `/validarMasivaFirmaAutomaticaOpex` | Ejecuta la firma masiva por lote de actas OPEX pendientes según rol |
+| `#btnRechazarFirma` | Botón Acciones | Endpoint `/rechazarFirmaOpex` | Modal SweetAlert para ingresar comentario obligatorio de rechazo (mín. 5 caract.) |
+
+
 
 ---
 
-## 5. Reglas de Negocio y Transiciones Vinculadas
 
-| Código Regla | Nombre de la Regla | Descripción y Control de Negocio | Estado Origen | Estado Destino |
-| :--- | :--- | :--- | :--- | :--- |
-| `RN-FIJ-011` | Selección Mandatoria de Plataforma | Exige seleccionar `cmbSistema` (FIJA / +DESPLIEGUE) para cargar el contexto de permisos y base de datos OPEX correspondiente. | NULO | PLATAFORMA CARGADA |
-| `RN-FIJ-012` | Firma Prioritaria Jefe EECC OPEX | Si `flg_jefe_eecc = 1`, la obra debe ser firmada primero por el Jefe EECC (Rol 3) antes de habilitar la firma de Supervisión OPEX. | PENDIENTE EECC | PENDIENTE SUPERVISOR OPEX |
-| `RN-FIJ-013` | Certificación Multinivel OPEX | Exige aprobación técnica de Supervisión OPEX (Rol 4) previa a la certificación gerencial (Rol 5/6) para liquidación económica. | PENDIENTE SUPERVISOR OPEX | FIRMADO / CERTIFICADO |
-| `RN-FIJ-014` | Reversión por Obra Observada OPEX | El rechazo del acta devuelve la obra al estado `PENDIENTE REVISIÓN` e inscribe el motivo de quiebre seleccionado. | CUALQUIER ESTADO | PENDIENTE REVISIÓN |
+
+## 4. Matriz de Excepciones y Respuestas de Control
+
+
+
+| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+|---|---|---|---|---|---|
+|---|---|---|---|
+| Acceso sin Permiso DB 415 | `MSG-FIJ-001` | `hasPermiso == 0` | Control de Accesos / Seguridad | Redirección forzada al login | Redirección automática a Login (`redirect('login')`) |
+| Ausencia de Selección de Sistema | `MSG-FIJ-002` | Validation JS (`!idSistema`) | Certificación / Operaciones | Bloqueo de filtro y alerta SweetAlert | `"Debe seleccionar el sistema"` |
+| Comentario de Rechazo Insuficiente | `MSG-FIJ-003` | Validation JS (`length < 5`) | Certificación / Control Calidad | Bloqueo del rechazo en modal | `"Debe ingresar un comentario de rechazo válido"` |
+| Expiración de Sesión PHP | `MSG-FIJ-004` | Excepción backend | Autenticación / Seguridad | Interrupción de firma y recarga | `"Se cerro la sesión cargue la pag."` |
 
 
 ---
 
-### Historias Hijas Derivadas (INVEST)
-- **`HU-FIJ-081`**: Consola de Firma Digital OPEX y Bucle Multinivel (Estado: Draft)
+
+
+## 5. Reglas de Negocio Vinculadas (SSOT)
+
+
+
+* **RN-GLO-001 - Autorización por Rol RBAC:** Restringe las firmas y validaciones OPEX según la jerarquía de aprobación asignada al usuario (Nivel 1..4).
+
+* **RN-GLO-002 - Log Inmutable de Auditoría:** Inserción obligatoria de traza en `log_valida_firma` registrando usuario, fecha, hora y nivel de firma procesado.
+
+* **RN-FIJ-001 - Invariante Obra ≡ Itemplan:** Garantiza que toda firma de acta OPEX esté vinculada de forma unívoca a un Itemplan válido y su solicitud de OC correspondiente.
+
+
+
+---
+
+
+
+## 6. Desglose Operacional y Desacoplamiento (Base para Jira)
+
+### 6.1 Catálogo de Capacidades Operativas del Módulo
+
+#### Capacidad 1: Consulta y Filtrado Multicriterio de Actas OPEX Pendientes
+* **Propósito Operativo:** Permitir la búsqueda y visualización filtrada de solicitudes de actas de certificación OPEX según criterios de Itemplan, subproyecto, estado de firma y sistema origen.
+* **Criterios de Entrada (Filtros / Datos):** Criterios de búsqueda por `Itemplan`, `Subproyecto OPEX`, `Estado de Firma` (Nivel 1..4) e `ID Sistema`.
+* **Lógica de Decisión y Reglas de Negocio:** Verificación del Permiso DB 415 (`getBandejaPdtActaOpex`) y consulta de solicitudes de certificación en `itemplan_solicitud_orden_compra` mediante la lógica de `M_bandeja_pdt_acta::getSolicitudOcCapexPdtActaOpex`.
+* **Resultado y Efecto de Negocio:** Carga dinámica de la grilla `#tbPdtActa` reflejando el avance por niveles de aprobación y habilitando las acciones de firma.
+* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
+
+#### Capacidad 2: Validación y Firma Digital de Actas OPEX (Nivel 1..4)
+* **Propósito Operativo:** Ejecutar la firma digital individual de un acta OPEX permitiendo el avance en la jerarquía de aprobación en multinivel (EECC -> Supervisor -> Jefe TDP -> Gerente TDP).
+* **Criterios de Entrada (Filtros / Datos):** Identificadores de `Código de Solicitud OC`, `Itemplan` e `ID Sistema`.
+* **Lógica de Decisión y Reglas de Negocio:** Incremento atómico del nivel de firma (`idEstadoFirma = idEstadoFirma + 1`) y registro inmutable de auditoría en `log_valida_firma`.
+* **Resultado y Efecto de Negocio:** Actualización del estado de firma del acta OPEX al siguiente nivel y notificación de confirmación en pantalla.
+* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
+
+#### Capacidad 3: Firma Digital Masiva por Lote de Actas OPEX
+* **Propósito Operativo:** Autorizar en bloque la totalidad de actas de certificación OPEX pendientes vinculadas al rol del usuario (Supervisor / Gerente) en una sola operación.
+* **Criterios de Entrada (Filtros / Datos):** Nivel de firma pendiente seleccionado (`idEstadoFirma`) e `ID Sistema`.
+* **Lógica de Decisión y Reglas de Negocio:** Invocación de `actualizarFirmaMasivaGerenteOpex` / `actualizarFirmaMasivaSupOpex` para actualizar de forma masiva el estado de firma de las solicitudes en el lote.
+* **Resultado y Efecto de Negocio:** Autorización y firma en lote de las actas OPEX en la bandeja y refresco automático de la grilla.
+* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
+
+#### Capacidad 4: Rechazo Justificado de Solicitud de Firma OPEX
+* **Propósito Operativo:** Registrar el rechazo justificado de una solicitud de acta OPEX impidiendo su certificación y dejando constancia del motivo.
+* **Criterios de Entrada (Filtros / Datos):** `Código Solicitud OC`, `Itemplan` y `Comentario de Rechazo` (mínimo 5 caracteres).
+* **Lógica de Decisión y Reglas de Negocio:** Validación de comentario obligatorio, actualización del estado a `RECHAZADO` y registro de observaciones en `log_bandeja_quiebre`.
+* **Resultado y Efecto de Negocio:** Notificación Toastr de rechazo registrado, interrupción de la firma y actualización del estado en la consola.
+* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
+
+
+### 6.2 Impacto en Procesos Consumidores (Downstream Referencial)
+Las transacciones y configuraciones procesadas en este módulo alimentan los flujos downstream de certificación, emisión de Órdenes de Compra (SAP) y auditoría gerencial en el ecosistema PlanObra / HubLean.
+
+### 6.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+* **Escenario Exitoso (Happy Path):** *Dado que* el usuario cuenta con los permisos correspondientes, *cuando* ejecuta la capacidad operativa, *entonces* el sistema procesa la transacción correctamente y actualiza la pantalla.
+* **Escenario de Excepción / Bloqueo:** *Dado que* la sesión o los datos son inválidos, *cuando* el usuario intenta operar, *entonces* el sistema aplica la regla de bloqueo y presenta el mensaje descriptivo catalogado.

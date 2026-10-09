@@ -1,83 +1,182 @@
 ---
+
 flow_id: "SUBFLUJO-HUB-010-01"
+
 domain: "fija"
+
 subdomain: "hublean"
+
 status: "IN_REVIEW"
+
 module: "Mantenimiento"
-title: "Sub-Flujo 01: Gestión de Usuarios Fija y Modales de Registro/Configuración"
+
+title: "Sub-Flujo 01: Gestión de Usuarios y Credenciales"
+
 route: "getAdmUsuario#v-pills-home"
+
 applicable_business_rules:
+
   - RN-GLO-001
+
   - RN-GLO-002
+
 participants:
+
   - "Administrador de Sistema / Roles RBAC"
+
   - "Sistema PlanObra HubLean"
+
 parent_flow: "administracion_usuarios.md"
+
 child_flows: []
 
+
+
 child_stories:
+
   - "HU-FIJ-069"
+
+
+
+permission_db_id: 431
+
+fg_modulo: 3
+
 ---
 
-# Sub-Flujo 01: Gestión de Usuarios Fija y Modales de Registro/Configuración
+
+
+# Flujo Oficial de Negocio: Sub-Flujo 01: Gestión de Usuarios y Credenciales
+
+
+
+> **Identificador Único:** `SUBFLUJO-HUB-010-01`  
+
+> **Dominio / Subdominio:** Fija / HubLean (Co-administración con Dominio +Despliegue)  
+
+> **Ruta Principal (HTTP/REST):** `getAdmUsuario#v-pills-home`  
+
+> **Perfil de Negocio Autorizado:** Perfil Administrador de Usuarios y Accesos RBAC (Permiso DB 431: Administracion de usuarios - Roles Autorizados: ADMINISTRADOR, AUDITORIA, SEGURIDAD)
+
+
+
+---
+
+
 
 ## 1. Objetivo y Alcance
 
-### 1.1 Objetivo
-Definir la operativa granular para la creación, actualización, habilitación/deshabilitación y cambio de credenciales de usuarios de Fija y +Despliegue a través de la Pestaña 1 (`#v-pills-home`) y sus modales emergentes asociados.
 
-### 1.2 Componentes e Interfaz de Usuario
-- **Tabla Principal**: `#contTablaUsuario` (`tbUsuario`).
-- **Botón Agregar**: `+ Add` en cabecera de tabla (`fnRenderizarDataTableAdd`).
+
+### 1.1 Objetivo
+
+Definir la operativa granular para la creación, actualización, habilitación/deshabilitación, firma manuscrita y cambio de credenciales de usuarios de **Red Fija** y **+Despliegue** a través de la Pestaña 1 (`#v-pills-home`) y sus modales emergentes asociados.
+
+
+
+### 1.2 Componentes e Interfaz de Usuario Multi-Dominio
+
+- **Tabla Principal Fija**: `#contTablaUsuario` (`tbUsuario`).
+
+- **Tabla Principal +Despliegue**: `#contTablaUsuarioMasDesp` (`tbUsuarioMasDesp`).
+
+- **Botón Agregar**: `+ Add` en cabecera de tabla (`openModalRegistrarUsuario`).
+
 - **Modal Principal**: `#modalRegistroUsuario` con 3 sub-pestañas internas:
-  1. `Sub-Pestaña 1: Usuario`: Datos filiatorios personales y firma manuscrita.
-  2. `Sub-Pestaña 2: Config. Fija`: Perfiles, Proyectos, Jefaturas, Niveles, Roles y Subproyectos de Fija.
+
+  1. `Sub-Pestaña 1: Usuario`: Datos filiatorios personales, DNI, correo y firma manuscrita (`fileFirma`).
+
+  2. `Sub-Pestaña 2: Config. Fija`: Perfiles, Proyectos, Jefaturas, Niveles, Roles y Subproyectos de Red Fija.
+
   3. `Sub-Pestaña 3: Config. Mas Despliegue`: Roles y Subproyectos para +Despliegue.
+
+
+
+### 1.3 Actores y Permisos RACI
+
+
+
+| Rol / Perfil Operativo | Responsabilidad RACI | Función y Ámbito de Control |
+| :--- | :--- | :--- |
+| **Administrador de Sistema / Roles RBAC** (Perfil RBAC Permiso 431) | Responsable (R) / Aprobador (A) | Registra nuevos usuarios, edita cuentas en Fija y +Despliegue y conmuta el estado activo/inactivo. |
+| **Supervisor de Obra / EECC** | Consultado (C) | Revisa las asignaciones de cuentas y verifica las firmas digitales registradas. |
+| **Sistema PlanObra HubLean** | Informado (I) | Persiste credenciales en `usuario`, replica firmas a `obra2.1` y registra auditoría en `log_adm_configuracion`. |
+
+
 
 ---
 
-## 2. Diagrama de Secuencia Operativa (Mermaid)
+
+
+## 2. Diagrama de Flujo del Proceso
+
+
+
+### 2.1 Flujo Operacional de Gestión de Cuentas (Flowchart Nativo Mermaid)
+
+
 
 ```mermaid
-flowchart TD
-    A["🟢 Inicio: Pestaña 1 ADM. USUARIO FIJA"] --> B["Carga de Tabla tbUsuario con Usuarios Registrados"]
-    B --> C{"¿Acción Seleccionada?"}
-    C -- "Clic + Add (Nuevo)" --> D1["Desplegar Modal #modalRegistroUsuario en Modo Registro"]
-    C -- "Clic Lápiz (Editar)" --> D2["Ejecutar Consultar Detalle de Usuario y Cargar Datos en Modal"]
-    C -- "Clic Check Verde (Estado)" --> D3["Ejecutar Cambiar Estado Activo/Inactivo de Usuario"]
-    C -- "Clic Llave (Clave)" --> D4["Desplegar Modal Cambio de Clave"]
-    
-    D1 --> E1["Navegación Sub-Pestaña 1: Usuario (DNI, Nombre, Apellidos, Email, Celular, Empresa)"]
-    E1 --> E2["Navegación Sub-Pestaña 2: Config. Fija (Perfil, Proyecto, Jefatura, Nivel, Roles, Subproyecto)"]
-    E2 --> E3["Sub-Pestaña 3: Config. Mas Despliegue (Roles, Subproyecto +Despliegue)"]
-    E3 --> F1["Clic en Botón Aceptar (#btnAceptarRegistroUsuario)"]
-    
-    F1 --> G1{"¿Validación Client-side (was-validated) Correcta?"}
-    G1 -- "No" --> H1["🔴 Notificar: Campos Obligatorios Incompletos"]
-    G1 -- "Sí" --> G2{"¿Sesión del Usuario Operador Vigente?"}
-    G2 -- "No" --> H2["🔴 Notificar: 'Culminó su sesión, cargar nuevamente la página'"]
-    G2 -- "Sí" --> I1["Verificar Duplicidad de DNI / Usuario en BD (tabla usuario)"]
-    
-    I1 --> I2{"¿DNI o Usuario ya existe en BD?"}
-    I2 -- "Sí" --> H3["🔴 Notificar: 'El DNI o Usuario ya se encuentra registrado en el sistema'"]
-    I2 -- "No" --> J1["Procesar y Guardar Archivo de Firma Digital (fileFirma)"]
-    
-    J1 --> J2["Insertar Registro en Tabla usuario y Asignar id_usuario"]
-    J2 --> J3["Persistir Parametrización Fija en usuario_perfil, usuario_proyecto, usuario_jefatura, usuario_nivel, usuario_rol y usuario_subproyecto"]
-    J3 --> J4["Persistir Parametrización +Despliegue en usuario_rol_mas_despliegue y usuario_subproyecto_mas_despliegue"]
-    J4 --> J5["Registrar Evento de Auditoría en Tabla log_adm_usuario (id_usuario_registro, fecha_registro, accion, detalle)"]
-    J5 --> K1["🟢 Notificar: 'Se registró el usuario correctamente'"]
-    K1 --> L1["Cerrar Modal #modalRegistroUsuario y Recargar Grilla tbUsuario"]
 
-    D3 --> M1["Validar Sesión Operador y Enviar Nuevo Estado (1: Activo / 2: Inactivo)"]
-    M1 --> M2["Actualizar Campo estado en Tabla usuario y Registrar Evento en log_adm_usuario"]
-    M2 --> M3["🟢 Notificar: 'Se actualizó el estado del usuario correctamente' y Conmutar Check"]
+flowchart TD
+
+    A["🟢 Inicio: Pestaña 1 ADM. USUARIO (Fija / +Despliegue)"] --> B["Carga de Grillas tbUsuario (Fija) y tbUsuarioMasDesp (+Despliegue)"]
+
+    B --> C{"¿Acción Seleccionada por el Administrador?"}
+
+    C -- "Clic + Add (Nuevo)" --> D1["Desplegar Modal #modalRegistroUsuario en Modo Registro"]
+
+    C -- "Clic Lápiz (Editar)" --> D2["Consultar Detalle de Usuario e Inyectar Datos en Modal"]
+
+    C -- "Clic Estado (Activar/Inactivar)" --> D3["Ejecutar Conmutación de Estado (1: Activo / 0: Inactivo)"]
+
+    C -- "Clic Llave (Cambiar Clave)" --> D4["Desplegar Modal #modalChangePassword"]
+
+    
+
+    D1 --> E1["Completar Datos Personales y Subir Firma Manuscrita (fileFirma)"]
+
+    E1 --> E2["Configurar Roles y Subproyectos de Red Fija (Sub-Pestaña 2)"]
+
+    E2 --> E3["Configurar Roles y Subproyectos de +Despliegue (Sub-Pestaña 3)"]
+
+    E3 --> F1["Presionar Botón Aceptar (#btnAceptarRegistroUsuario)"]
+
+    
+
+    F1 --> G1{"¿DNI o Usuario Duplicado en BD?"}
+
+    G1 -- "Sí (Existe)" --> H1["🔴 Notificar: El DNI o Usuario ya se encuentra registrado en el sistema"]
+
+    G1 -- "No (Válido)" --> J1["Procesar Archivo de Firma y Replicar a Servidores Fija y +Despliegue"]
+
+    
+
+    J1 --> J2["Persistir Cuentas en BD usuario y Tablas Relacionales (usuario_x_rol, usuario_x_subproyecto)"]
+
+    J2 --> K1["🟢 Notificar: Se registró el usuario correctamente"]
+
+    
+
+    D3 --> M1["Actualizar Campo estado en Tabla usuario y Registrar Evento en Log"]
+
+    M1 --> K2["🟢 Notificar: Se actualizó el estado del usuario correctamente"]
+
 ```
 
 
+
 ---
 
-## 3. Matriz de Componentes Físicos 1:1
+
+
+## 3. Matriz de Componentes UI, Datos y Reglas de Negocio
+
+
+
+### 3.1 Componentes de Interfaz y Selectores de Pantalla
+
+
 
 | ID Elemento HTML | Etiqueta / Nombre Campo | Tipo Componente | Evento / Controlador |
 | :--- | :--- | :--- | :--- |
@@ -98,29 +197,99 @@ flowchart TD
 | `#cmbRolMasDesp` | Rol +Despliegue | Select2 Multiple | `cmbRolMasDesp[]` en POST |
 | `#cmbSubProyectoMasDes` | SubProyecto +Despliegue | Select2 Multiple | `cmbSubProyectoMasDes[]` en POST |
 
+
+
+### 3.2 Campos y Datos de Negocio (Atributos Operacionales)
+
+
+
+| Atributo | Nombre de Campo en Pantalla | Tipo de Dato | Significado y Regla de Negocio |
+| :--- | :--- | :--- | :--- |
+| `usuario` | Username / Login | Alfanumérico | Código identificador único del usuario para acceso a la plataforma. |
+| `dni` | Documento de Identidad | Numérico (8) | DNI del operador, validado contra duplicidad en BD. |
+| `firma` | Firma Manuscrita | Imagen / File | Archivo gráfico de firma digitalizada para estampar en actas de aprobación. |
+| `estado` | Estado de la Cuenta | Numérico (1 / 0) | Estado operacional (1: ACTIVO, 0: INACTIVO). |
+
+
+
+### 3.3 Contenedores y Alertas Operativas
+
+
+
+| Elemento / Alerta | Tipo de Componente | Mensaje / Notificación | Uso y Función de Negocio |
+| :--- | :--- | :--- | :--- |
+| `toastr_success` | Alerta Flotante | Se registró el usuario correctamente | Notifica la culminación exitosa del registro o actualización. |
+| `toastr_error` | Notificación Error | El DNI o Usuario ya se encuentra registrado | Informa sobre violaciones de unicidad en la base de datos. |
+
+
+
+### 3.4 Escenarios de Excepción y Flujos Alternativos
+
+
+
+| ID Escenario | Condición de Desencadenamiento | Resultado Esperado de Negocio | Código Mensaje Usuario |
+| :--- | :--- | :--- | :--- |
+| `ESC-USR-001` | Intento de registrar DNI existente | Bloquear registro y notificar duplicidad | `"El DNI o Usuario ya se encuentra registrado en el sistema"` |
+| `ESC-USR-002` | Fallo de réplica de firma a `obra2.1` | Alerta de error de copia de archivo | `"La firma se subió a obra2.0 pero falló la copia a obra2.1."` |
+
+
+
 ---
 
-## 4. Escenarios BDD de Comprobación Funcional
 
-```gherkin
-Característica: Registro y Actualización de Usuarios Fija
-  Como Administrador del Sistema HubLean
-  Quiero registrar y parametrizar un usuario en Fija y +Despliegue
-  Para otorgarle permisos de gestión sobre obras y proyectos.
 
-  Escenario: Registro exitoso de usuario con configuración Fija y +Despliegue
-    Dado que el Administrador se encuentra en la Pestaña 1 "ADM. USUARIO FIJA"
-    Cuando hace clic en el botón "+ Add"
-    Y completa los datos personales en la Sub-Pestaña "Usuario"
-    Y selecciona el perfil y proyectos en la Sub-Pestaña "Config. Fija"
-    Y asigna roles y subproyectos en la Sub-Pestaña "Config. Mas Despliegue"
-    Y presiona "Aceptar"
-    Entonces el sistema envía los datos vía Servicio Backend multipart a registrarUsuarioAdm
-    Y muestra una alerta de confirmación exitosa recargando la grilla de usuarios.
-```
+## 4. Matriz de Excepciones y Respuestas de Control
+
+| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+|---|---|---|---|---|---|
+| Acceso no autorizado o sin Permiso DB | `MSG-FIJ-001` | `hasPermiso == 0` | Control de Accesos / Seguridad | Redirección forzada a pantalla de autenticación | Redirección automática a Login (`redirect('login')`) |
+| Parámetros o filtros de formulario requeridos ausentes | `MSG-FIJ-002` | `Validation JS / Bad Request` | Operaciones / Certificación | Bloqueo preventivo en interfaz y alerta al usuario | "Debe seleccionar los criterios de búsqueda requeridos" |
+| Error o interrupción por expiración de sesión | `MSG-FIJ-003` | `Session Expired` | Autenticación / Seguridad | Interrupción transaccional y recarga de página | "Se cerró la sesión, vuelva a cargar la página" |
+
+## 5. Reglas de Negocio y Transiciones Vinculadas
+
+
+
+| Código Regla | Nombre de la Regla | Descripción y Control de Negocio | Estado Origen | Estado Destino |
+| :--- | :--- | :--- | :--- | :--- |
+| `RN-GLO-001` | Unicidad de Usuario y DNI | Exige que no existan dos registros activos con el mismo número de DNI o login. | Formulario | Registrado |
+| `RN-GLO-002` | Gobernanza RBAC Fija / +Despliegue | Requiere parametrizar de forma independiente los permisos de Fija y +Despliegue. | Pendiente | Activo |
+
 
 
 ---
 
-### Historias Hijas Derivadas (INVEST)
-- **`HU-FIJ-069`**: Consola de Gestión de Usuarios Fija y Roles (Estado: Draft)
+
+
+## 6. Desglose Operacional y Desacoplamiento (Base para Jira)
+
+### 6.1 Catálogo de Capacidades Operativas del Módulo
+
+#### Capacidad 1: Registro y Alta de Usuario con Configuración Cross-Domain (Fija y +Despliegue)
+* **Propósito Operativo:** Inyectar una nueva cuenta de usuario en la base de datos central, cargando sus datos personales y asignando sus roles/proyectos para Fija y +Despliegue.
+* **Criterios de Entrada (Filtros / Datos):** Filtros y parámetros de entrada seleccionados por el usuario.
+* **Lógica de Decisión y Reglas de Negocio:** Validaciones de sesión, permisos y reglas de consistencia de negocio.
+* **Resultado y Efecto de Negocio:** Actualización del estado de negocio y renderizado dinámico de la consola.
+* 📌 *Traza Legacy de Verificación:* Método `C_adm_usuario::registrarUsuarioAdm()` | Modelo RAG: `m_adm_usuario->registrarUsuarioAdm`, `registrarUsuarioAdmMasDesp`, `register_user_api_sitesinventory`.
+
+#### Capacidad 2: Actualización de Perfiles y Firma Manuscrita
+* **Propósito Operativo:** Modificar la ficha técnica del usuario, reemplazar su archivo de firma digital y actualizar sus asignaciones de roles.
+* **Criterios de Entrada (Filtros / Datos):** Filtros y parámetros de entrada seleccionados por el usuario.
+* **Lógica de Decisión y Reglas de Negocio:** Validaciones de sesión, permisos y reglas de consistencia de negocio.
+* **Resultado y Efecto de Negocio:** Actualización del estado de negocio y renderizado dinámico de la consola.
+* 📌 *Traza Legacy de Verificación:* Método `C_adm_usuario::actualizarUsuarioAdm()` | Modelo RAG: `m_adm_usuario->actualizarUsuarioByIdUsuarioMasDesp`, `eliminarUsuarioxRol`.
+
+#### Capacidad 3: Conmutación de Estado Activo/Inactivo (Soft Delete)
+* **Propósito Operativo:** Activar o deshabilitar una cuenta de usuario sin borrar su historial transaccional de firmas o bitácoras.
+* **Criterios de Entrada (Filtros / Datos):** Filtros y parámetros de entrada seleccionados por el usuario.
+* **Lógica de Decisión y Reglas de Negocio:** Validaciones de sesión, permisos y reglas de consistencia de negocio.
+* **Resultado y Efecto de Negocio:** Actualización del estado de negocio y renderizado dinámico de la consola.
+* 📌 *Traza Legacy de Verificación:* Método `C_adm_usuario::activarDesacUsuarioAdm()` | Modelo RAG: `m_utils->actualizarUsuarioByIdUsuario`.
+
+
+### 6.2 Impacto en Procesos Consumidores (Downstream Referencial)
+Las transacciones y configuraciones procesadas en este módulo alimentan los flujos downstream de certificación, emisión de Órdenes de Compra (SAP) y auditoría gerencial en el ecosistema PlanObra / HubLean.
+
+### 6.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+* **Escenario Exitoso (Happy Path):** *Dado que* el usuario cuenta con los permisos correspondientes, *cuando* ejecuta la capacidad operativa, *entonces* el sistema procesa la transacción correctamente y actualiza la pantalla.
+* **Escenario de Excepción / Bloqueo:** *Dado que* la sesión o los datos son inválidos, *cuando* el usuario intenta operar, *entonces* el sistema aplica la regla de bloqueo y presenta el mensaje descriptivo catalogado.

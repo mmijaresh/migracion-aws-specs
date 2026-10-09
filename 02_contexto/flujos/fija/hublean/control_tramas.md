@@ -1,124 +1,372 @@
 ---
+
 flow_id: "FLUJO-HUB-001"
+
+name: "Flujo Oficial de Negocio: Control De Tramas"
+
 domain: "fija"
-subdomain: "hublean"
+
+application: "Plan Obra 2.0 / HubLean"
+
+version: "1.2.0"
+
 status: "IN_REVIEW"
-module: "Dashboard"
-title: "Control De Tramas"
-route: "getControlTramas"
+
+jira_metadata:
+
+  parent_epic: "HL-133"
+
+  child_stories:
+
+    - "HU-FIJ-074"
+
+  antecessor_stories: []
+
+  successor_stories: []
+
+legacy_trace:
+
+  route: "getControlTramas"
+
+  permission_db_id: 252
+
+  controller: "controllers/cf_panel_control/C_control_tramas.php"
+
+target_architecture:
+
+  frontend: "Angular 18+ (LTS)"
+
+  backend: "Genesis / Spring Boot 3 (Java 21+)"
+
 applicable_business_rules:
-  - RN-FIJ-001
-  - RN-FIJ-002
-  - RN-GLO-001
-participants:
-  - "Analista de Control de Calidad / Integraciones"
-  - "Sistema PlanObra HubLean"
-parent_flow: null
-child_flows: []
 
-child_stories:
-  - "HU-FIJ-074"
----
+  - "RN-GLO-001"
 
-# Especificación de Flujo de Proceso: Control De Tramas
+  - "RN-GLO-002"
 
-## 1. Objetivo y Alcance
+  - "RN-FIJ-001"
 
-### 1.1 Objetivo
-Monitoreo operacional, auditoría de eficiencia de bots RPA/SAP y reenvío asíncrono de tramas de integración fallidas hacia los sistemas SIROPE, SMART y SAP desde la consola `getControlTramas`.
-
-### 1.2 Alcance y Consolas de Control
-Aplica a los procesos de auditoría y remediación de tramas en la vista `v_control_tramas.php` y controlador `C_control_tramas.php`, estructurado en 5 consolas especializadas:
-1. **Consola Trama SIROPE (`#tbDetalleSiropeDet`)**: Auditoría de envíos OT SIROPE y reenvío manual con validación de Fecha Prevista FO y Fecha Inicio.
-2. **Consola Bot RPA/SAP (`#tbDetalleSirope`)**: Indicadores de efectividad y volumen de tramas procesadas por los bots de SAP/Materiales.
-3. **Consola Bot Cotización (`#tbDetalleSirope`)**: Control de tramas automáticas de cotización de proyectos.
-4. **Consola Bot VR (`#tbDetalleSirope`)**: Control de tramas de Vistas Rápidas de valorización.
-5. **Consola Bitácora Log CTO (`#tbLogCTO`)**: Auditoría de archivos transmitidos y horarios de ejecución.
-
-### 1.3 Actores y Permisos RACI
-
-| Rol / Perfil Operativo | Responsabilidad RACI | Función y Ámbito de Control |
-| :--- | :--- | :--- |
-| **Analista de Control de Calidad / Integraciones** | Responsable (R) / Aprobador (A) | Monitorea la eficiencia de tramas, gestiona excepciones y ejecuta el reenvío manual de OTs SIROPE. |
-| **Supervisor de Obra / Coordinador** | Consultado (C) | Consulta los motivos de quiebre de tramas y verifica fechas previstas de atención FO. |
-| **Sistema PlanObra HubLean** | Informado (I) | Valida precondiciones de trama, despacha WebServices y actualiza los indicadores de eficiencia. |
+  - "RN-FIJ-002"
 
 ---
 
-## 2. Diagrama de Flujo del Proceso
 
-### 2.1 Flujo Operativo de Control de Tramas
+
+# Flujo Oficial de Negocio: Control De Tramas (`getControlTramas`)
+
+
+
+> **Identificador del Flujo:** `FLUJO-HUB-001`  
+
+> **Propósito:** Monitoreo operacional, auditoría en tiempo real y remediación de tramas de integración asíncrona hacia los sistemas externos SIROPE, SIOM, SAP RPA, SIGOPLUS y Vales de Reserva desde la consola unificada HubLean.  
+
+> **Ruta Legacy de Acceso:** `getControlTramas` (Permiso DB: 252 - Control De Tramas, Módulo Padre 251: Dashboard)  
+
+> **Dominio:** Red Fija / Dashboard & Integraciones (`fija`)  
+
+
+
+---
+
+
+
+## 1. Objetivo y Alcance Funcional
+
+
+
+### 1.1 Propósito Operativo
+
+Proporcionar a los analistas de **Control de Calidad, Integraciones y Operaciones** una consola centralizada de observabilidad y control operacional. El módulo permite monitorear el volumen, efectividad y rango horario de las tramas asíncronas intercambiadas con los sistemas SIROPE (Ordenes de Trabajo), SIOM (Ordenes de Servicio), SAP RPA (Materiales/PO), SIGOPLUS (Cotización) y Vales de Reserva, facilitando la identificación de quiebres, análisis de causa raíz y la ejecución de reenvíos manuales asistidos.
+
+
+
+### 1.2 Alcance y Consolas de Control (6 Sub-Consolas Analíticas)
+
+Aplica a la auditoría y remediación de excepciones en la consola `getControlTramas`, estructurada en 6 tableros de control:
+
+1. **Consola Trama SIROPE (`#tbDetalleSiropeDet`)**: Auditoría de envíos de OTs SIROPE y reenvío manual asistido con validación obligatoria de Fecha Prevista FO y Fecha Inicio.
+
+2. **Consola Trama SIOM (`#tbDetalleEnvioSiom`)**: Trazabilidad de envíos de Órdenes de Servicio (PO -> SIOM) y cambios de estado (SIOM -> PO).
+
+3. **Consola Bot RPA/SAP (`#tbDetalleSapRpa`)**: Indicadores de efectividad y volumen por rango horario (09:50-14:50, 14:50-17:50, 17:50-20:50) de tramas procesadas por robots SAP.
+
+4. **Consola Bot Cotización (`#tbDetalleCotiRpa`)**: Control de tramas automáticas de cotización de proyectos en SIGOPLUS.
+
+5. **Consola Bot VR (`#tbDetalleSirope`)**: Control de tramas de Vales de Reserva para materiales de obras.
+
+6. **Consola Bitácora Log CTO (`#tbLogCTO`)**: Auditoría de archivos transmitidos y ventanas horarias de ejecución.
+
+
+
+### 1.3 Matriz RACI
+
+| Actividad Operativa / Fase | Analista Control Calidad / Integraciones | Supervisor de Obra / Coordinador | HubLean (Sistema Orquestador) |
+|---|:---:|:---:|:---:|
+| **1. Monitoreo de Eficiencia de Tramas (SIROPE/SIOM/SAP)** | **A / R** | I | **S** |
+| **2. Análisis de Detalle y Causa Raíz de Rechazos** | **A / R** | I | **S** |
+| **3. Reenvío Manual de Trama SIROPE (reSendSirope)** | **A / R** | I | **R** |
+| **4. Reenvío con Fecha Prevista FO (reSendSiropeFecPrev)** | **A / R** | I | **R** |
+| **5. Auditoría de Transferencias y Bitácora CTO** | I | **A / R** | **S** |
+
+
+
+---
+
+
+
+## 2. Diagramas del Proceso (Mermaid)
+
+
+
+### 2.1 Diagrama de Navegación Operativa (Flowchart)
+
+
+
 ```mermaid
+
 flowchart TD
-    A["🟢 Inicio: Consola de Control de Tramas"] --> B["Carga Inicial de Bandeja de Tramas (Consola)"]
-    B --> C{"¿Acción de Gestión sobre Trama SMART/SIROPE?"}
-    C -- "Filtrar por Fecha / Proyecto / Estado" --> D1["Ejecutar Búsqueda Dinámica de Tramas en Consola"]
-    C -- "Procesar / Validar Trama" --> D2["Desplegar Detalle de Trama y Validar Estructura XML/Respuesta Backend"]
-    C -- "Reprocesar Trama Fallida" --> D3["Invocación de Reprocesamiento Asíncrono de Trama"]
-    C -- "Exportar Reporte Excel" --> D4["Exportar Matriz Consolidada Excel de Estado de Tramas"]
-    
-    D1 --> E1["Actualizar Grilla Consola con Filtros Aplicados"]
-    D2 --> E2{"¿Trama Válida para Integración?"}
-    E2 -- "No" --> F1["🔴 Registrar Marca de Inconsistencia en Trama y Notificar"]
-    E2 -- "Sí" --> F2["Inyectar Trama a Sistema Destino (SMART / SIROPE / SAP)"]
-    D3 --> F2
-    D4 --> G["Descargar Consolidado Excel de Tramas"]
-    F2 --> H["🟢 Fin: Estado de Trama Actualizado a PROCESADO"]
+
+    subgraph sub_analista ["Actor: Analista Control Calidad / Integraciones"]
+
+        A(["🟢 Inicio: Consola Control de Tramas"]) --> act_cargar["📋 Carga de Consola Central (/getControlTramas)"]
+
+        act_cargar --> act_tablero{"❓ Seleccionar Consola Analítica"}
+
+        
+
+        act_tablero -- "Tramas SIROPE" --> c_sirope["🔍 Consultar #tbDetalleSiropeDet"]
+
+        act_tablero -- "Tramas SIOM" --> c_siom["🔍 Consultar #tbDetalleEnvioSiom"]
+
+        act_tablero -- "Bot RPA SAP" --> c_sap["🔍 Consultar #tbDetalleSapRpa"]
+
+        act_tablero -- "Bot Cotización" --> c_coti["🔍 Consultar #tbDetalleCotiRpa"]
+
+        act_tablero -- "Bot VR" --> c_vr["🔍 Consultar #tbDetalleSirope"]
+
+        act_tablero -- "Bitácora CTO" --> c_cto["🔍 Consultar #tbLogCTO"]
+
+
+
+        c_sirope --> act_eval_sirope{"❓ ¿Trama Rechazada / Quiebre?"}
+
+        act_eval_sirope -- "Reenviar Estándar" --> modal_resend["✏️ Invocar Reenvío Trama SIROPE"]
+
+        act_eval_sirope -- "Requiere Fecha Prevista FO" --> modal_fecprev["✏️ Invocar Reenvío con Fecha Prevista FO"]
+
+        
+
+        modal_resend --> act_exec_resend["💾 Confirmar Reenvío (/reSendSirope)"]
+
+        modal_fecprev --> act_exec_fecprev["💾 Confirmar Reenvío (/reSendSiropeFecPrev)"]
+
+    end
+
+
+
+    subgraph sub_hublean ["Actor: HubLean (Backend & Integraciones)"]
+
+        act_cargar --> val_rbac{"🔐 Validación Permiso RBAC 252"}
+
+        val_rbac -- "Sin Permiso" --> err_auth["🚫 Redirección Inmediata a Login"]
+
+        val_rbac -- "Autorizado" --> proc_list["📊 Carga Inicial de Indicadores y Tableros"]
+
+        proc_list --> act_tablero
+
+
+
+        act_exec_resend & act_exec_fecprev --> val_precond{"❓ Validar Precondiciones (FechaInicio, FechaPrevista FO)"}
+
+        val_precond -- "Falta FechaInicio" --> err_fec_ini["⚠️ Alerta: El itemplan no cuenta con fechaInicio"]
+
+        val_precond -- "Falta FechaPrevista" --> err_fec_prev["⚠️ Alerta: No cuenta con fecha prevista de atención FO"]
+
+        val_precond -- "OK" --> proc_ws["⚡ Ejecutar WebService SIROPE (execWs)"]
+
+        proc_ws --> ok_resend["✅ Confirmación de Reenvío Exitoso"]
+
+        ok_resend --> proc_audit["📝 Registro de Log en log_tramas_sirope (RN-GLO-002)"]
+
+    end
+
+
+
+    subgraph sub_downstream ["Sistemas Externos de Integración"]
+
+        proc_ws --> ext_sirope["🌐 SIROPE / SIOM / SAP ERP / SIGOPLUS"]
+
+        ext_sirope --> F(["🔴 Fin del Proceso"])
+
+    end
+
 ```
 
-## 3. Matriz de Componentes UI, Datos y Reglas de Negocio
 
-### 3.1 Componentes de Interfaz y Selectores de Pantalla
 
-| Selector / Elemento UI | Tipo de Componente | Etiqueta / Nombre en Pantalla | Uso y Función de Negocio |
-| :--- | :--- | :--- | :--- |
-| `#tbDetalleSiropeDet` | Tabla DataGrid | Grilla Detalle SIROPE | Presenta el listado de OTs enviadas a SIROPE y permite el reenvío manual. |
-| `#tbDetalleSirope` | Tabla DataGrid | Grilla Eficiencia RPA/SAP | Muestra volumen de tramas procesadas, tasa de éxito y porcentaje de eficiencia. |
-| `#tbLogCTO` | Tabla DataGrid | Grilla Bitácora Log CTO | Muestra la auditoría de archivos de texto transmitidos por horario. |
-| `#modal_detalle_sirope` | Formulario Modal | Detalle Trama SIROPE | Modal emergente para previsualizar respuesta XML/Respuesta Backend de SIROPE. |
-| `#btnReenviarSirope` | Botón Acción | Reenviar Trama | Desencadena el reenvío asíncrono de trama a SIROPE. |
+### 2.2 Diagrama de Secuencia E2E (Sequence Diagram)
 
-### 3.2 Campos y Datos de Negocio (Grillas Físicas Reales)
 
-| Columna | Nombre de Campo en Pantalla | Tipo de Dato | Significado y Regla de Negocio |
-| :--- | :--- | :--- | :--- |
-| `ITEMPLAN` | Itemplan | Alfanumérico (13) | Código único de la obra o proyecto de infraestructura. |
-| `CODIGO OT` | Código OT | Alfanumérico | Orden de Trabajo generada en el sistema SIROPE. |
-| `FECHA ENVIO` | Fecha Envío | Timestamp | Marca de tiempo exacta del despacho de la trama hacia el WS. |
-| `MENSAJE` | Respuesta WS / Mensaje | Texto | Texto descriptivo devuelto por SIROPE o el bot RPA/SAP. |
-| `EFICIENCIA` | Eficiencia (%) | Porcentaje | Métrica calculada: `(exitosos / total_enviados) * 100`. |
 
-### 3.3 Estructura de Campos Exportados en Excel (`getExcelControlTramas`)
+```mermaid
 
-| Columna | Descripción del Campo | Origen de Datos BD |
-| :--- | :--- | :--- |
-| `ITEMPLAN` | Código único de la obra | `t.itemplan` |
-| `SUBPROYECTO` | Nombre del subproyecto | `sp.subProyectoDesc` |
-| `ZONAL` | Zonal geográfica | `z.zonalDesc` |
-| `EECC` | Empresa Colaboradora asignada | `e.empresa` |
-| `CODIGO_OT` | Orden de Trabajo SIROPE | `t.codigo_ot` |
-| `FECHA_ENVIO` | Marca de tiempo de despacho WS | `t.fecha_envio` |
-| `ESTADO_TRAMA` | Estado de integración (EXITOSO / ERROR) | `t.flg_estado` |
-| `MENSAJE_RESPUESTA` | Respuesta o motivo de rechazo devuelto | `t.mensaje_respuesta` |
-| `EFICIENCIA_RPA` | Porcentaje de efectividad del Bot RPA | Calculado en controlador `C_control_tramas` |
+sequenceDiagram
 
-### 3.4 Escenarios de Excepción y Flujos Alternativos
+    autonumber
 
-| ID Escenario | Condición de Desencadenamiento | Resultado Esperado de Negocio | Código Mensaje Usuario |
-| :--- | :--- | :--- | :--- |
-| `ESC-TRM-001` | Sesión del operador expirada al reenviar | Detener transacción y exigir re-autenticación | `"Su sesión ha finalizado, cargar la página."` |
-| `ESC-TRM-002` | Itemplan sin Fecha Prevista de Atención FO | Cancelar envío SIROPE por falta de precondición | `"No cuenta con fecha prevista de Atencion FO."` |
-| `ESC-TRM-003` | Itemplan sin Fecha Inicio configurada | Cancelar envío SIROPE por falta de fecha de inicio | `"El itemplan no cuenta con fechaInicio."` |
-| `ESC-TRM-004` | Información de Itemplan no encontrada en BD | Bloquear despacho asíncrono | `"Hubo Problemas para obtener la Informacion del itemplan"` |
+    actor U as Analista de Integraciones / Control Calidad
+
+    participant UI as Consola Web (v_control_tramas)
+
+    participant CTRL as Controlador C_control_tramas
+
+    participant WS as Servicio M_integracion_sirope
+
+    participant DB as Base de Datos (log_tramas_sirope)
+
+
+
+    U->>UI: 1. Navega a /getControlTramas
+
+    UI->>CTRL: 2. Petición GET index()
+
+    CTRL->>CTRL: 3. Valida Permiso DB 252 (getCountPermisoByUsuarioPermiso)
+
+    alt Sin Permiso RBAC 252
+
+        CTRL-->>UI: Redirige a /login
+
+    else Con Permiso RBAC 252
+
+        CTRL-->>UI: Renderiza vista v_control_tramas con consolas analíticas
+
+    end
+
+
+
+    U->>UI: 4. Selecciona rechazo SIROPE y ejecuta reenvío (/reSendSirope)
+
+    UI->>CTRL: 5. Petición POST /reSendSirope (itemplan)
+
+    CTRL->>CTRL: 6. Evalúa precondiciones del Itemplan (fechaInicio, fechaPrevista)
+
+    
+
+    alt Inconsistencia en Precondiciones
+
+        CTRL-->>UI: Responde error ("No cuenta con fecha prevista de Atencion FO.")
+
+        UI-->>U: Muestra alerta de bloqueo
+
+    else Precondiciones Conformes
+
+        CTRL->>WS: 7. Executa M_integracion_sirope::execWs(itemplan)
+
+        WS->>DB: 8. Registra resultado del envío en log_tramas_sirope
+
+        DB-->>WS: 9. Confirmación de log
+
+        WS-->>CTRL: 10. Respuesta de integración
+
+        CTRL-->>UI: 11. Responde JSON confirmando reenvío exitoso
+
+        UI-->>U: 12. Muestra notificación de éxito y refresca grilla #tbDetalleSiropeDet
+
+    end
+
+```
+
+
 
 ---
 
-## 4. Auditoría y Trazabilidad
 
-Todo evento de reenvío de trama o consulta de eficiencia queda registrado en la bitácora del sistema y en los logs del servidor (`log_message('error', 'REENVIO SIROPE...')`), permitiendo la trazabilidad completa del ciclo de vida de la integración.
+
+## 3. Catálogo de Insumos y Componentes de Interfaz
+
+
+
+| Componente UI | Tipo Funcional | Datos / Catálogo / Dependencia | Comportamiento y Validación |
+|---|---|---|---|
+| `#tbDetalleSiropeDet` | Grilla Datatable | Endpoint `/getDetalleTramaSirope` | Muestra la trazabilidad detallada de envíos de OTs SIROPE |
+| `#tbDetalleEnvioSiom` | Grilla Datatable | Endpoint `/getTablaDetalleTramaSiom` | Auditoría de envíos y cambios de estado de Órdenes de Servicio SIOM |
+| `#tbDetalleSapRpa` | Grilla Datatable | Endpoint `/getDetRangoRpaSap` | Indicadores de ejecuciones de bots SAP por rango horario |
+| `#tbDetalleCotiRpa` | Grilla Datatable | Endpoint `/getDetalleRpaCotizacion` | Trazabilidad de tramas de cotización en SIGOPLUS |
+| `#tbDetalleSirope` | Grilla Datatable | Endpoint `/getDetalleTramaRpaVr` | Monitoreo de tramas de Vales de Reserva |
+| `#tbLogCTO` | Grilla Datatable | Endpoint `/tramaBloq` | Bitácora de ejecución de archivos OT y ventanas horarias |
+| `openModalReenviarTrama` | Botón Acción | Endpoint `/reSendSirope` | Invoca el reenvío directo de la trama SIROPE |
+| `openModalReenviarTramaFecPrev` | Botón Acción | Endpoint `/reSendSiropeFecPrev` | Reenvío de trama SIROPE adjuntando fecha prevista de atención FO |
+
 
 
 ---
 
-### Historias Hijas Derivadas (INVEST)
-- **`HU-FIJ-074`**: Consola de Control de Tramas SMART y SIROPE (Estado: Draft)
+
+
+## 4. Matriz de Excepciones y Respuestas de Control
+
+
+
+| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+|---|---|---|---|---|---|
+|---|---|---|---|
+| Intento de acceso sin Permiso DB 252 | `MSG-FIJ-001` | `hasPermiso == 0` | Control de Accesos / Seguridad | Redirección forzada al login | Redirección automática a Login (`redirect('login')`) |
+| Reenvío SIROPE sin Fecha de Inicio | `MSG-FIJ-002` | Excepción de precondición | Control de Integraciones SIROPE | Bloqueo de la invocación al WebService | `"El itemplan no cuenta con fechaInicio."` |
+| Reenvío SIROPE sin Fecha Prevista FO | `MSG-FIJ-003` | Excepción de precondición | Control de Integraciones SIROPE | Bloqueo de la invocación al WebService | `"No cuenta con fecha prevista de Atencio FO."` |
+| Error general de lectura de datos del Itemplan | `MSG-FIJ-004` | Excepción backend | Soporte de Integraciones | Interrupción del proceso de reenvío | `"Hubo Problemas para obtener la Informacion del itemplan, comunicarse con el Administrador."` |
+
+
+---
+
+
+
+## 5. Reglas de Negocio Vinculadas (SSOT)
+
+
+
+* **RN-FIJ-001 - Monitoreo de Integraciones Asíncronas:** Exige que toda interacción con SIROPE, SIOM y SAP quede auditada inmutablemente con timestamp y payload.
+
+* **RN-FIJ-002 - Reglas de Reenvío de OTs SIROPE:** Prohíbe el reenvío manual de tramas SIROPE si la obra no cuenta con Fecha de Inicio y Fecha Prevista de atención FO válidas.
+
+* **RN-GLO-001 - Autorización por Rol RBAC:** Restringe el reenvío y la auditoría de tramas a usuarios autorizados con Permiso DB 252.
+
+* **RN-GLO-002 - Auditoría Delta Inmutable:** Exige el registro inmutable de reenvíos en `log_tramas_sirope` y `log_tramas_siom`.
+
+
+
+---
+
+
+
+## 6. Desglose Operacional y Desacoplamiento (Base para Jira)
+
+### 6.1 Catálogo de Capacidades Operativas del Módulo
+
+#### Capacidad 1: Monitoreo General y Carga de Consolas Analíticas
+* **Propósito Operativo:** Permitir la ejecución de la capacidad de monitoreo general y carga de consolas analíticas dentro del módulo.
+* **Criterios de Entrada (Filtros / Datos):** Petición GET a `/getControlTramas`.
+* **Lógica de Decisión y Reglas de Negocio:** Verificación de Permiso DB 252 y consulta consolidada de indicadores en `log_tramas_sirope`, `log_tramas_siom` y `log_tramas_rpa_sap`.
+* **Resultado y Efecto de Negocio:** Renderizado de la vista `v_control_tramas` con los 6 tableros de control.
+* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
+
+#### Capacidad 2: Reenvío Manual Estándar de Trama SIROPE
+* **Propósito Operativo:** Permitir la ejecución de la capacidad de reenvío manual estándar de trama sirope dentro del módulo.
+* **Criterios de Entrada (Filtros / Datos):** Identificador `itemplan` vía POST a `/reSendSirope`.
+* **Lógica de Decisión y Reglas de Negocio:** Validación de `fechaInicio` y `fechaPrevista`, invocación al WebService `M_integracion_sirope::execWs` y registro de auditoría.
+* **Resultado y Efecto de Negocio:** Confirmación JSON de reenvío, notificación de éxito y refresco de la grilla `#tbDetalleSiropeDet`.
+* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
+
+#### Capacidad 3: Reenvío Asistido con Fecha Prevista FO SIROPE
+* **Propósito Operativo:** Permitir la ejecución de la capacidad de reenvío asistido con fecha prevista fo sirope dentro del módulo.
+* **Criterios de Entrada (Filtros / Datos):** Identificador `itemplan` y valor de `fechaPrevista` vía POST a `/reSendSiropeFecPrev`.
+* **Lógica de Decisión y Reglas de Negocio:** Actualización de precondición en `planobra` y despacho del WebService SIROPE.
+* **Resultado y Efecto de Negocio:** Respuesta JSON de confirmación y recarga de la grilla de tramas.
+* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
+
+
+### 6.2 Impacto en Procesos Consumidores (Downstream Referencial)
+Las transacciones y configuraciones procesadas en este módulo alimentan los flujos downstream de certificación, emisión de Órdenes de Compra (SAP) y auditoría gerencial en el ecosistema PlanObra / HubLean.
+
+### 6.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+* **Escenario Exitoso (Happy Path):** *Dado que* el usuario cuenta con los permisos correspondientes, *cuando* ejecuta la capacidad operativa, *entonces* el sistema procesa la transacción correctamente y actualiza la pantalla.
+* **Escenario de Excepción / Bloqueo:** *Dado que* la sesión o los datos son inválidos, *cuando* el usuario intenta operar, *entonces* el sistema aplica la regla de bloqueo y presenta el mensaje descriptivo catalogado.

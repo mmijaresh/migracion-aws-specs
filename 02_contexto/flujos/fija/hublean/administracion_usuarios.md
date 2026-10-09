@@ -1,112 +1,318 @@
 ---
+
 flow_id: "FLUJO-HUB-010"
+
+name: "Flujo Maestro Oficial: Administración de Usuarios y Perfiles"
+
 domain: "fija"
-subdomain: "hublean"
+
+application: "Plan Obra 2.0 / HubLean"
+
+version: "1..0"
+
 status: "IN_REVIEW"
-module: "Mantenimiento"
-title: "Flujo Maestro: Administracion de usuarios"
-route: "getAdmUsuario"
+
+jira_metadata:
+
+  parent_epic: "HL-134"
+
+  child_stories:
+
+    - "HU-USR-001"
+
+    - "HU-USR-002"
+
+    - "HU-USR-003"
+
+    - "HU-USR-004"
+
+    - "HU-USR-005"
+
+    - "HU-FIJ-068"
+
+  antecessor_stories: []
+
+  successor_stories: []
+
+legacy_trace:
+
+  route: "getAdmUsuario"
+
+  permission_db_id: 431
+
+  controller: "controllers/cf_hublean_mantenimiento/C_adm_usuario.php"
+
+target_architecture:
+
+  frontend: "Angular 18+ (LTS)"
+
+  backend: "Genesis / Spring Boot 3 (Java 21+)"
+
 applicable_business_rules:
-  - RN-GLO-001
-  - RN-GLO-002
-participants:
-  - "Administrador de Sistema / Roles RBAC"
-  - "Sistema PlanObra HubLean"
-parent_flow: null
-child_flows:
-  - "./administracion_usuarios/subflujo_01_gestion_usuarios_fija.md"
-  - "./administracion_usuarios/subflujo_02_gestion_perfiles.md"
-  - "./administracion_usuarios/subflujo_03_log_movimientos.md"
-  - "./administracion_usuarios/subflujo_04_consulta_perfiles_permisos.md"
-  - "./administracion_usuarios/subflujo_05_reporte_firmas.md"
-related_stories:
-  - HU-USR-001
-  - HU-USR-002
-  - HU-USR-003
-  - HU-USR-004
-  - HU-USR-005
 
-child_stories:
-  - "HU-FIJ-068"
----
+  - "RN-GLO-001"
 
-# Especificación de Flujo Maestro: Administracion de usuarios
-
-## 1. Objetivo y Alcance
-
-### 1.1 Objetivo
-Actuar como el **Orquestador Maestro Nuclear** para la administración de usuarios, perfiles de acceso RBAC, parametrización de permisos Fija/+Despliegue, carga de firmas digitales y trazabilidad de auditoría en la consola HubLean (`getAdmUsuario`). Cobertura oficial de historias de usuario `HU-USR-001`, `HU-USR-002`, `HU-USR-003`, `HU-USR-004` y `HU-USR-005`.
-
-### 1.2 Alcance y Estructura Nuclear por Sub-Flujos Derivados y Cobertura HU
-El proceso macro está atomizado en **5 Sub-Flujos Derivados** alineados con los borradores `HU-USR-001..005`:
-
-1. **[Sub-Flujo 01: Gestión de Usuarios Fija y Modales de Registro](./administracion_usuarios/subflujo_01_gestion_usuarios_fija.md)**: `HU-USR-001` (Bandeja DataTable, Soft Delete y Firma Digital), `HU-USR-002` (Reset Credenciales) y `HU-USR-003` (Ficha Usuario Fija / +Despliegue).
-2. **[Sub-Flujo 02: Parametrización de Perfiles y Matriz de Permisos](./administracion_usuarios/subflujo_02_gestion_perfiles.md)**: `HU-USR-003` (Asignación Perfil RBAC) y `HU-USR-005` (Matriz Permisos en Árbol).
-3. **[Sub-Flujo 03: Historial y Audit LOG de Movimientos](./administracion_usuarios/subflujo_03_log_movimientos.md)**: `HU-USR-004` (Log Movimientos y Trazabilidad).
-4. **[Sub-Flujo 04: Consulta Dinámica de Perfiles y Permisos](./administracion_usuarios/subflujo_04_consulta_perfiles_permisos.md)**: `HU-USR-005` (Consulta Permisos Fija vs +Despliegue).
-5. **[Sub-Flujo 05: Auditoría y Reporte de Firmas Digitales](./administracion_usuarios/subflujo_05_reporte_firmas.md)**: `HU-USR-001` (Descarga y Auditoría de Firmas Digitales por Contrata).
-
-### 1.3 Actores y Permisos RACI
-
-| Rol / Perfil Operativo | Responsabilidad RACI | Función y Ámbito de Control |
-| :--- | :--- | :--- |
-| **Administrador de Sistema / Roles RBAC** | Responsable (R) / Aprobador (A) | Gestiona usuarios, perfiles Fija/+Despliegue, asignaciones de EECC y auditoría. |
-| **Supervisor de Obra / Coordinador** | Consultado (C) | Consulta los perfiles asignados y audita las firmas digitales registradas. |
-| **Sistema PlanObra HubLean** | Informado (I) | Valida credenciales, persiste datos en BD `usuario`/`perfil` y escribe `log_config`. |
+  - "RN-GLO-002"
 
 ---
 
-## 2. Diagrama de Flujo Macro Orquestador (Mermaid)
+
+
+# Flujo Maestro Oficial: Administración de Usuarios y Perfiles (`getAdmUsuario`)
+
+
+
+> **Identificador del Flujo:** `FLUJO-HUB-010`  
+
+> **Propósito:** Actuar como el Orquestador Maestro Nuclear para la administración integral de usuarios, perfiles de acceso RBAC, parametrización de permisos transversales para los dominios Red Fija y +Despliegue, gestión de firmas digitalizadas y trazabilidad de auditoría en la consola HubLean.  
+
+> **Ruta Legacy de Acceso:** `getAdmUsuario` (Permiso DB: 431 - Administración de Usuarios, Módulo Padre 426: Mantenimiento)  
+
+> **Dominio:** Red Fija / Shared Governance (`fija`)  
+
+
+
+---
+
+
+
+## 1. Objetivo y Alcance Funcional
+
+
+
+### 1.1 Propósito Operativo
+
+Gobernar el ciclo de vida completo de las identidades de usuario, credenciales, perfiles de acceso RBAC y firmas manuscritas digitalizadas. Permite a los administradores de seguridad y control de acceso auditar, crear, actualizar, activar o inhabilitar usuarios y roles de forma centralizada, manteniendo la sincronización entre las plataformas de Red Fija (`obra2.0`) y +Despliegue (`obra2.1` / `transporte_db`).
+
+
+
+### 1.2 Alcance y Cobertura Multi-Dominio (Red Fija y +Despliegue)
+
+El módulo se encuentra atomizado en 5 Sub-Flujos Derivados Operativos:
+
+1. **[Sub-Flujo 01: Gestión de Usuarios y Credenciales](./administracion_usuarios/subflujo_01_gestion_usuarios_fija.md)**: Altas, bajas lógicas, reseteo de claves y parametrización de usuarios Fija (`usuario`) y +Despliegue (`usuario_mas_desp`).
+
+2. **[Sub-Flujo 02: Parametrización de Perfiles y Matriz de Permisos](./administracion_usuarios/subflujo_02_gestion_perfiles.md)**: Creación de perfiles RBAC (`perfil`) y mapeo de árbol de permisos Fija/Despliegue (`permisos_x_perfil`).
+
+3. **[Sub-Flujo 03: Historial y Log de Movimientos](./administracion_usuarios/subflujo_03_log_movimientos.md)**: Auditoría transaccional de cambios de configuración en `log_adm_configuracion`.
+
+4. **[Sub-Flujo 04: Consulta Dinámica de Perfiles y Permisos](./administracion_usuarios/subflujo_04_consulta_perfiles_permisos.md)**: Vistas comparativas de usuarios asignados por perfil y matrices de permisos por módulo.
+
+5. **[Sub-Flujo 05: Auditoría y Reporte de Firmas Digitales](./administracion_usuarios/subflujo_05_reporte_firmas.md)**: Control visual y descarga masiva de firmas manuscritas registradas para Fija y +Despliegue.
+
+
+
+### 1.3 Matriz RACI
+
+| Actividad Operativa / Fase | Administrador de Sistema / RBAC | Auditor de Seguridad | HubLean (Sistema Orquestador) |
+|---|:---:|:---:|:---:|
+| **1. Carga Inicial y Verificación de Permiso 431** | **A / R** | I | **S** |
+| **2. Delegación a Mantenimiento de Cuentas (Sub-Flujo 01)** | **A / R** | I | **R** |
+| **3. Delegación a Parametrización de Perfiles (Sub-Flujo 02)** | **A / R** | I | **R** |
+| **4. Ingesta y Consulta de Log de Auditoría (Sub-Flujo 03)** | I | **A / R** | **S** |
+| **5. Consulta de Matrices y Firmas (Sub-Flujos 04 y 05)** | **A / R** | **A / R** | **S** |
+
+
+
+---
+
+
+
+## 2. Diagramas del Proceso (Mermaid)
+
+
+
+### 2.1 Diagrama de Navegación Operativa (Flowchart)
+
+
 
 ```mermaid
+
 flowchart TD
-    A["🟢 Inicio: Acceso a Consola de Administración de Usuarios"] --> B["Carga Inicial de Consola y Navegador Vertical (9 Pestañas)"]
-    B --> C{"¿Selección de Pestaña Principal?"}
-    C -- "Pestaña 1: Usuario" --> D1["[Sub-Flujo 01] Consola ADM. USUARIO FIJA y Modales"]
-    C -- "Pestaña 2: Adm. Perfil" --> D2["[Sub-Flujo 02] Consola ADM. PERFIL y Matriz Permisos"]
-    C -- "Pestaña 3: Log Movimientos" --> D3["[Sub-Flujo 03] Historial LOG MOVIMIENTOS"]
-    C -- "Pestañas 4-7: Perfiles/Permisos" --> D4["[Sub-Flujo 04] Consulta Dinámica de Perfiles y Permisos"]
-    C -- "Pestañas 8-9: Reporte Firmas" --> D5["[Sub-Flujo 05] Audit de Firmas Digitales Fija/+Despliegue"]
-    
-    D1 --> E1["Ver Detalle: Sub-Flujo 01 (subflujo_01_gestion_usuarios_fija.md)"]
-    D2 --> E2["Ver Detalle: Sub-Flujo 02 (subflujo_02_gestion_perfiles.md)"]
-    D3 --> E3["Ver Detalle: Sub-Flujo 03 (subflujo_03_log_movimientos.md)"]
-    D4 --> E4["Ver Detalle: Sub-Flujo 04 (subflujo_04_consulta_perfiles_permisos.md)"]
-    D5 --> E5["Ver Detalle: Sub-Flujo 05 (subflujo_05_reporte_firmas.md)"]
+
+    subgraph sub_admin ["Actor: Administrador de Sistema / RBAC"]
+
+        A(["🟢 Inicio: Consola de Administración de Usuarios"]) --> act_cargar["📋 Carga de Consola Central (/getAdmUsuario)"]
+
+        act_cargar --> act_opcion{"❓ Selección de Módulo u Operación"}
+
+        
+
+        act_opcion -- "Gestión de Usuarios Fija/Móvil" --> sf1["📁 Sub-Flujo 01: Mantenimiento de Usuarios y Credenciales"]
+
+        act_opcion -- "Administración de Perfiles RBAC" --> sf2["📁 Sub-Flujo 02: Parametrización de Perfiles y Permisos"]
+
+        act_opcion -- "Log de Auditoría Transaccional" --> sf3["📁 Sub-Flujo 03: Historial y Log de Movimientos"]
+
+        act_opcion -- "Consulta de Permisos por Módulo" --> sf4["📁 Sub-Flujo 04: Vistas Comparativas de Perfiles"]
+
+        act_opcion -- "Gestión de Firmas Digitales" --> sf5["📁 Sub-Flujo 05: Reporte de Firmas Digitalizadas"]
+
+    end
+
+
+
+    subgraph sub_hublean ["Actor: HubLean (Backend & Core Services)"]
+
+        act_cargar --> val_rbac{"🔐 Validación Permiso RBAC 431"}
+
+        val_rbac -- "Sin Permiso" --> err_auth["🚫 Redirección Inmediata a Login"]
+
+        val_rbac -- "Autorizado" --> proc_load["📊 Carga Inicial de Combos y Grillas Maestras"]
+
+        proc_load --> act_opcion
+
+        
+
+        sf1 --> act_sf1["Enlace: subflujo_01_gestion_usuarios_fija.md"]
+
+        sf2 --> act_sf2["Enlace: subflujo_02_gestion_perfiles.md"]
+
+        sf3 --> act_sf3["Enlace: subflujo_03_log_movimientos.md"]
+
+        sf4 --> act_sf4["Enlace: subflujo_04_consulta_perfiles_permisos.md"]
+
+        sf5 --> act_sf5["Enlace: subflujo_05_reporte_firmas.md"]
+
+        
+
+        act_sf1 & act_sf2 & act_sf3 & act_sf4 & act_sf5 --> F(["🔴 Fin de Orquestación Maestro"])
+
+    end
+
 ```
 
+
+
+### 2.2 Diagrama de Secuencia E2E (Sequence Diagram)
+
+
+
+```mermaid
+
+sequenceDiagram
+
+    autonumber
+
+    actor U as Administrador de Sistema / RBAC
+
+    participant UI as Consola Web (v_adm_usuario)
+
+    participant CTRL as Controlador C_adm_usuario
+
+    participant MDL as Modelos (m_adm_usuario / m_utils)
+
+    participant DB as Base de Datos (usuario, perfil, permisos_x_perfil)
+
+
+
+    U->>UI: 1. Ingrese a la ruta /getAdmUsuario
+
+    UI->>CTRL: 2. Petición GET index()
+
+    CTRL->>CTRL: 3. Valida Permiso DB 431 (getCountPermisoByUsuarioPermiso)
+
+    alt Sin Permiso RBAC 431
+
+        CTRL-->>UI: Redirección automática a /login
+
+        UI-->>U: Muestra pantalla de Autenticación
+
+    else Con Permiso RBAC 431
+
+        CTRL->>MDL: 4. Invocación a m_adm_usuario y m_utils para cargar datos iniciales
+
+        MDL->>DB: 5. SELECT en tablas de usuarios, perfiles, roles y empresas colaboradoras
+
+        DB-->>MDL: 6. Retorna datasets maestros
+
+        MDL-->>CTRL: 7. Resumen de configuración empaquetado
+
+        CTRL-->>UI: 8. Renderiza vista v_adm_usuario con pestañas inicializadas
+
+        UI-->>U: 9. Muestra Consola Central de Usuarios con pestañas habilitadas
+
+    end
+
+```
+
+
+
 ---
 
-## 3. Matriz Orquestadora de Sub-Flujos y Componentes Físicos
 
-| Pestaña / Módulo UI | Componente Contenedor HTML | Sub-Flujo Derivado Enlazado | Función Principal |
-| :--- | :--- | :--- | :--- |
-| **Pestaña 1: Usuario** | `#v-pills-home` (`#contTablaUsuario`) | [Sub-Flujo 01](./administracion_usuarios/subflujo_01_gestion_usuarios_fija.md) | Altas, bajas, cambios de clave y edición de usuarios Fija. |
-| **Pestaña 2: Adm. Perfil** | `#v-pills-profile` (`#contTablaPerfilAdm`) | [Sub-Flujo 02](./administracion_usuarios/subflujo_02_gestion_perfiles.md) | Creación y parametrización de perfiles RBAC. |
-| **Pestaña 3: Log Movimientos** | `#tabLog` (`#contTablaLogAdm`) | [Sub-Flujo 03](./administracion_usuarios/subflujo_03_log_movimientos.md) | Trazabilidad y auditoría Respuesta Backend de transacciones. |
-| **Pestañas 4-7: Perfiles y Permisos** | `#tabPerfiles`, `#tabPermisoPorPerfiles`, etc. | [Sub-Flujo 04](./administracion_usuarios/subflujo_04_consulta_perfiles_permisos.md) | Matrices dinámicas Fija / +Despliegue y exportación Excel. |
-| **Pestañas 8-9: Reporte Firmas** | `#tabReporteFirma`, `#tabReporteFirmaDespliegue` | [Sub-Flujo 05](./administracion_usuarios/subflujo_05_reporte_firmas.md) | Auditoría visual de firmas manuscritas registradas. |
 
-### 3.1 Estructura de Campos Exportados en Excel (`downloadUniqueReport`)
+## 3. Catálogo de Insumos y Componentes de Interfaz
 
-| Columna | Descripción del Campo | Origen de Datos BD |
-| :--- | :--- | :--- |
-| `USUARIO` | Nombre de usuario / Login ID | `u.username` |
-| `NOMBRE_COMPLETO` | Nombres y Apellidos del Usuario | `u.nombre`, `u.apellido_paterno`, `u.apellido_materno` |
-| `DOCUMENTO_DNI` | DNI o Carnet de Extranjería | `u.dni` |
-| `ESTADO` | Estado operativo (ACTIVO / INACTIVO) | `u.flg_estado` |
-| `EMPRESA_COLAB` | Empresa Colaboradora (EECC) | `e.empresa` |
-| `PERFIL` | Perfil o lista de perfiles asignados | `p.perfil` |
-| `PROYECTOS_PERMISOS` | Detalle de Proyectos y Permisos activados | `u_proj.proyecto`, `p_perm.permiso` |
 
----
 
-## 4. Auditoría y Trazabilidad Nuclear
+| Componente UI | Tipo Funcional | Datos / Catálogo / Dependencia | Comportamiento y Validación |
+|---|---|---|---|
+| `#v-pills-home` (`#contTablaUsuario`) | Contenedor / Grilla | Sub-Flujo 01 / Endpoint `/getAdmUsuario` | Grilla principal de usuarios activos e inactivos del dominio Red Fija |
+| `#contTablaUsuarioMasDesp` | Contenedor / Grilla | Sub-Flujo 01 / Endpoint `/getAdmUsuario` | Grilla de usuarios asignados al dominio +Despliegue |
+| `#v-pills-profile` (`#contTablaPerfilAdm`) | Contenedor / Grilla | Sub-Flujo 02 / Endpoint `/getAdmUsuario` | Mantenimiento de perfiles RBAC y árbol de permisos |
+| `#tabLog` (`#contTablaLogAdm`) | Contenedor / Grilla | Sub-Flujo 03 / Tabla `log_adm_configuracion` | Auditoría de movimientos, cambios de estado y modificaciones de clave |
+| `#tabPerfiles` / `#tabPermisoPorPerfiles` | Contenedor / Tablas | Sub-Flujo 04 / Endpoint `/openModalEditarPerfil` | Vistas comparativas de permisos por perfil y usuario |
+| `#tabReporteFirma` / `#tabReporteFirmaDespliegue` | Contenedor / Galería | Sub-Flujo 05 / Endpoint `/getDigitalSingFija` | Galería visual y descarga de imágenes de firmas digitales manuscritas |
 
-Cada Sub-Flujo Derivado reporta sus operaciones directamente a la bitácora central `log_config`, permitiendo la auditoría puntual por cada acción ejecutada en los sub-módulos.
 
 
 ---
 
-### Historias Hijas Derivadas (INVEST)
-- **`HU-FIJ-068`**: Gestión Integral de Usuarios y Permisos HubLean (Estado: Draft)
+
+
+## 4. Matriz de Excepciones y Respuestas de Control
+
+
+
+| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+|---|---|---|---|---|---|
+|---|---|---|---|
+| Intento de acceso sin Permiso DB 431 | `MSG-FIJ-001` | `hasPermiso == 0` | Control de Accesos / Seguridad | Redirección forzada a Login | Redirección automática a Login (`redirect('login')`) |
+| Intento de registro con DNI o Login duplicado | `MSG-FIJ-002` | Error de Unicidad SQL / `RN-GLO-001` | Administración de Usuarios | Interrupción del guardado y alerta modal | `"El DNI o usuario ingresado ya se encuentra registrado."` |
+| Formato o peso de firma digital inválido | `MSG-FIJ-003` | Validación de archivo `fileFirma` | Administración de Usuarios | Alerta de formato no soportado (PNG/JPG esperado) | `"El archivo seleccionado no es un formato de imagen válido."` |
+
+
+---
+
+
+
+## 5. Reglas de Negocio Vinculadas (SSOT)
+
+
+
+* **RN-GLO-001 - Unicidad de Identidades y Credenciales:** Previene el registro duplicado de usuarios por DNI o login en las tablas `usuario` y `usuario_mas_desp`.
+
+* **RN-GLO-002 - Control de Accesos RBAC y Matriz de Permisos:** Exige que la asignación de permisos de Red Fija y +Despliegue se parametrice separadamente garantizando el principio de menor privilegio.
+
+
+
+---
+
+
+
+## 6. Desglose Operacional y Desacoplamiento (Base para Jira)
+
+### 6.1 Catálogo de Capacidades Operativas del Módulo
+
+#### Capacidad 1: Orquestación de Carga Inicial y Verificación de Permisos RBAC
+* **Propósito Operativo:** Permitir la ejecución de la capacidad de orquestación de carga inicial y verificación de permisos rbac dentro del módulo.
+* **Criterios de Entrada (Filtros / Datos):** Sesión del usuario (`usernameSession`, `idPersonaSession`, `idPerfilSession`).
+* **Lógica de Decisión y Reglas de Negocio:** Verificación de Permiso DB 431 vía `m_utils->getCountPermisoByUsuarioPermiso` y recuperación de datos maestros para las 5 pestañas principales.
+* **Resultado y Efecto de Negocio:** Renderizado de la vista `v_adm_usuario` con las grillas de usuarios Fija, +Despliegue, perfiles y firmas.
+* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
+
+#### Capacidad 2: Generación y Exportación del Reporte Unificado de Usuarios
+* **Propósito Operativo:** Permitir la ejecución de la capacidad de generación y exportación del reporte unificado de usuarios dentro del módulo.
+* **Criterios de Entrada (Filtros / Datos):** Parámetros de filtrado por estado, EECC o perfil.
+* **Lógica de Decisión y Reglas de Negocio:** Ejecución de consulta consolidada recuperando login, nombres, DNI, EECC y estado de firma manuscrita.
+* **Resultado y Efecto de Negocio:** Descarga de planilla Excel estandarizada con la relación de usuarios.
+* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
+
+
+### 6.2 Impacto en Procesos Consumidores (Downstream Referencial)
+Las transacciones y configuraciones procesadas en este módulo alimentan los flujos downstream de certificación, emisión de Órdenes de Compra (SAP) y auditoría gerencial en el ecosistema PlanObra / HubLean.
+
+### 6.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+* **Escenario Exitoso (Happy Path):** *Dado que* el usuario cuenta con los permisos correspondientes, *cuando* ejecuta la capacidad operativa, *entonces* el sistema procesa la transacción correctamente y actualiza la pantalla.
+* **Escenario de Excepción / Bloqueo:** *Dado que* la sesión o los datos son inválidos, *cuando* el usuario intenta operar, *entonces* el sistema aplica la regla de bloqueo y presenta el mensaje descriptivo catalogado.

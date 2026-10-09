@@ -1,100 +1,227 @@
 ---
+
 flow_id: "SUBFLUJO-HUB-010-04"
+
 domain: "fija"
+
 subdomain: "hublean"
+
 status: "IN_REVIEW"
+
 module: "Mantenimiento"
-title: "Sub-Flujo 04: Consulta Dinámica de Perfiles y Matriz de Permisos (Pestañas 4 a 7)"
+
+title: "Sub-Flujo 04: Consulta Dinámica de Perfiles y Permisos"
+
 route: "getAdmUsuario#tabPerfiles"
+
 applicable_business_rules:
+
   - RN-GLO-001
+
   - RN-GLO-002
+
 participants:
+
   - "Administrador de Sistema / Roles RBAC"
+
   - "Sistema PlanObra HubLean"
+
 parent_flow: "administracion_usuarios.md"
+
 child_flows: []
 
+
+
 child_stories:
+
   - "HU-FIJ-072"
+
+
+
+permission_db_id: 431
+
+fg_modulo: 3
+
 ---
 
-# Sub-Flujo 04: Consulta Dinámica de Perfiles y Matriz de Permisos (Pestañas 4 a 7)
+
+
+# Flujo Oficial de Negocio: Sub-Flujo 04: Consulta Dinámica de Perfiles y Permisos
+
+
+
+> **Identificador Único:** `SUBFLUJO-HUB-010-04`  
+
+> **Dominio / Subdominio:** Fija / HubLean (Co-administración con Dominio +Despliegue)  
+
+> **Ruta Principal (HTTP/REST):** `getAdmUsuario#tabPerfiles`  
+
+> **Perfil de Negocio Autorizado:** Perfil Administrador de Usuarios y Accesos RBAC (Permiso DB 431: Administracion de usuarios - Roles Autorizados: ADMINISTRADOR, AUDITORIA, SEGURIDAD)
+
+
+
+---
+
+
 
 ## 1. Objetivo y Alcance
 
-### 1.1 Objetivo
-Especificar el comportamiento de las Pestañas 4 a 7 de la consola de administración de usuarios, encargadas de consultar en tiempo real la distribución de perfiles y permisos para los dominios Fija y +Despliegue mediante `getUsers(flg_fija)`.
 
-### 1.2 Alcance por Pestañas
-1. **Pestaña 4: Perfiles Por Usuario Fija (`#tabPerfiles`)**: Dispara `Consultar Usuarios Activos` $\rightarrow$ Muestra `#contTnblProfile` (`tbProfile`) y habilita `downloadUniqueReport()`.
-2. **Pestaña 5: Permisos Por Perfil Fija (`#tabPermisoPorPerfiles`)**: Dispara `Consultar Usuarios Activos` $\rightarrow$ Muestra `#contTnblPermmisionXProfile` (`tbPermmisionXProfile`) y habilita `downloadUniqueReport()`.
-3. **Pestaña 6: Perfiles (+ despliegue) (`#tabPerfilesDespliegue`)**: Dispara `Consultar Todos los Usuarios Registrados` $\rightarrow$ Muestra `#contTnblProfileDespliegue` (`tbProfileDespliegue`) y habilita `downloadUniqueReport()`.
-4. **Pestaña 7: Permisos Por Perfil (+ despliegue) (`#tabPermisoPorPerfilesDespliegue`)**: Dispara `Consultar Todos los Usuarios Registrados` $\rightarrow$ Muestra `#contTnblPermmisionXProfileDespliegue` (`tbPermmisionXProfileDespliegue`).
+
+### 1.1 Objetivo
+
+Desplegar las matrices interactivas y reportes comparativos de perfiles y permisos asignados tanto para el dominio **Red Fija** como para **+Despliegue** (Pestañas 4 a 7).
+
+
+
+### 1.2 Componentes e Interfaz de Usuario
+
+- **Pestaña 4: Usuarios por Perfil**: Matriz de usuarios agrupados por rol.
+
+- **Pestaña 5: Permisos por Perfiles (Fija)**: Árbol relacional de permisos activados en Red Fija.
+
+- **Pestaña 6: Permisos por Perfiles (+Despliegue)**: Árbol relacional de permisos activados en +Despliegue.
+
+- **Pestaña 7: Permisos Limpios (+Despliegue)**: Matriz limpia de accesos sin duplicados.
+
+
+
+### 1.3 Actores y Permisos RACI
+
+
+
+| Rol / Perfil Operativo | Responsabilidad RACI | Función y Ámbito de Control |
+| :--- | :--- | :--- |
+| **Administrador de Sistema / Roles RBAC** (Perfil RBAC Permiso 431) | Responsable (R) / Aprobador (A) | Consulta matrices de permisos y exporta reportes de accesos en Excel (`downloadUniqueReport`). |
+| **Sistema PlanObra HubLean** | Informado (I) | Cruza datos de `perfil`, `permisos_x_perfil` y genera tablas dinámicas. |
+
+
 
 ---
 
-## 2. Diagrama de Secuencia Operativa (Mermaid)
+
+
+## 2. Diagrama de Flujo del Proceso
+
+
+
+### 2.1 Diagrama de Flujo Operativo de Consulta de Permisos (Flowchart Nativo Mermaid)
+
+
 
 ```mermaid
+
 flowchart TD
-    A["🟢 Inicio: Selección de Pestañas 4, 5, 6 o 7"] --> B{"❓ ¿Pestaña Seleccionada?"}
-    B -- "Pestaña 4 (Perfiles Fija)" --> C1["Consultar Usuarios Activos y Cargar Grilla #contTnblProfile"]
-    B -- "Pestaña 5 (Permisos Fija)" --> C2["Consultar Usuarios Activos y Cargar Grilla #contTnblPermmisionXProfile"]
-    B -- "Pestaña 6 (Perfiles +Despliegue)" --> C3["Consultar Todos los Usuarios Registrados y Cargar Grilla #contTnblProfileDespliegue"]
-    B -- "Pestaña 7 (Permisos +Despliegue)" --> C4["Consultar Todos los Usuarios Registrados y Cargar Grilla #contTnblPermmisionXProfileDespliegue"]
+
+    A["🟢 Inicio: Pestañas 4 a 7 (Perfiles / Permisos)"] --> B["Carga Dinámica de Matriz de Accesos Fija y +Despliegue"]
+
+    B --> C{"¿Acción de Auditoría Seleccionada?"}
+
+    C -- "Filtrar por Perfil" --> D1["Desplegar Usuarios y Permisos Asignados al Perfil"]
+
+    C -- "Exportar Matriz Excel" --> D2["Generar Archivo Consolidado de Permisos vía downloadUniqueReport"]
+
     
-    C1 --> D["Botón Exportar: Generar Archivo Excel de Perfiles y Permisos"]
-    C2 --> D
-    C3 --> D
-    C4 --> E["Visualización Dinámica de Matriz de Permisos"]
+
+    D1 --> E1["🟢 Consulta Visualizada Conforme"]
+
+    D2 --> E2["🟢 Descarga de Reporte Excel Finalizada"]
+
 ```
 
 
+
 ---
 
-## 3. Matriz de Componentes Físicos 1:1
+
+
+## 3. Matriz de Componentes UI, Datos y Reglas de Negocio
+
+
+
+### 3.1 Componentes de Interfaz
+
+
 
 | ID Elemento HTML | Etiqueta / Nombre Campo | Tipo Componente | Evento / Controlador |
 | :--- | :--- | :--- | :--- |
-| `#contTnblProfile` | Tabla Perfiles Fija | Div Wrapper | Invocación `Consultar Usuarios Activos` |
-| `#contTnblPermmisionXProfile` | Tabla Permisos Fija | Div Wrapper | Invocación `Consultar Usuarios Activos` |
-| `#contTnblProfileDespliegue` | Tabla Perfiles +Despliegue | Div Wrapper | Invocación `Consultar Todos los Usuarios Registrados` |
-| `#contTnblPermmisionXProfileDespliegue` | Tabla Permisos +Despliegue | Div Wrapper | Invocación `Consultar Todos los Usuarios Registrados` |
-| `downloadUniqueReport()` | Exportar Matriz Excel de Perfiles y Permisos | Función JS | Exportación Excel (`getUsersToExcel`) |
+| `#tabPerfiles` | Usuarios por Perfil | Tabla DataGrid | Carga automática |
+| `#tabPermisoPorPerfiles` | Permisos por Perfiles | Tabla DataGrid | Carga automática |
 
-### 3.1 Estructura de Campos Exportados en Excel (`downloadUniqueReport`)
 
-| Columna | Descripción del Campo | Origen de Datos BD |
-| :--- | :--- | :--- |
-| `USUARIO` | Nombre de usuario / Login ID | `u.username` |
-| `NOMBRE_COMPLETO` | Nombres y Apellidos del Usuario | `u.nombre`, `u.apellido_paterno`, `u.apellido_materno` |
-| `DOCUMENTO_DNI` | DNI o Carnet de Extranjería | `u.dni` |
-| `ESTADO` | Estado operativo (ACTIVO / INACTIVO) | `u.flg_estado` |
-| `EMPRESA_COLAB` | Empresa Colaboradora (EECC) | `e.empresa` |
-| `PERFIL` | Perfil o lista de perfiles asignados | `p.perfil` |
-| `PROYECTOS_PERMISOS` | Detalle de Proyectos y Permisos activados | `u_proj.proyecto`, `p_perm.permiso` |
+
+### 3.2 Campos y Datos de Negocio
+
+
+
+| Columna | Campo en Pantalla | Tipo de Dato | Significado y Regla de Negocio |
+| :--- | :--- | :--- | :--- |
+| `PERFIL` | Nombre de Perfil | Texto | Denominación del rol RBAC. |
+| `MODULOS_AUTORIZADOS` | Árbol de Permisos | Alfanumérico | Lista de permisos de pantalla activados para el perfil. |
+
+
+
+### 3.3 Contenedores y Alertas Operativas
+
+
+
+| Elemento / Alerta | Tipo de Componente | Mensaje / Notificación | Uso y Función de Negocio |
+| :--- | :--- | :--- | :--- |
+| `toastr_success` | Alerta Flotante | Matriz de permisos generada | Confirma el despliegue del árbol de permisos. |
+
+
+
+### 3.4 Escenarios de Excepción y Flujos Alternativos
+
+
+
+| ID Escenario | Condición de Desencadenamiento | Resultado Esperado de Negocio | Código Mensaje Usuario |
+| :--- | :--- | :--- | :--- |
+| `ESC-CON-001` | Perfil sin permisos asignados | Mostrar indicador de perfil vacío | `"Sin permisos asignados"` |
+
 
 
 ---
 
-## 4. Escenarios BDD de Comprobación Funcional
 
-```gherkin
-Característica: Consulta Dinámica de Perfiles y Permisos Cross-Domain
-  Como Administrador del Sistema
-  Quiero inspeccionar las matrices de perfiles y permisos asignados en Fija y +Despliegue
-  Para validar que la cobertura RBAC coincida con la estructura organizacional.
 
-  Escenario: Consulta y descarga de matriz de permisos de Fija
-    Dado que el Administrador hace clic en la Pestaña 5 "Permisos Por Perfil (Fija)"
-    Cuando el sistema dispara automáticamente la función Consultar Usuarios Activos
-    Entonces se genera la tabla dinámica con los módulos activados por perfil
-    Y al hacer clic en "Exportar Matriz Excel" se descarga la matriz en formato Excel.
-```
+## 4. Matriz de Excepciones y Respuestas de Control
+
+| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+|---|---|---|---|---|---|
+| Acceso no autorizado o sin Permiso DB | `MSG-FIJ-001` | `hasPermiso == 0` | Control de Accesos / Seguridad | Redirección forzada a pantalla de autenticación | Redirección automática a Login (`redirect('login')`) |
+| Parámetros o filtros de formulario requeridos ausentes | `MSG-FIJ-002` | `Validation JS / Bad Request` | Operaciones / Certificación | Bloqueo preventivo en interfaz y alerta al usuario | "Debe seleccionar los criterios de búsqueda requeridos" |
+| Error o interrupción por expiración de sesión | `MSG-FIJ-003` | `Session Expired` | Autenticación / Seguridad | Interrupción transaccional y recarga de página | "Se cerró la sesión, vuelva a cargar la página" |
+
+## 5. Reglas de Negocio y Transiciones Vinculadas
+
+
+
+| Código Regla | Nombre de la Regla | Descripción y Control de Negocio | Estado Origen | Estado Destino |
+| :--- | :--- | :--- | :--- | :--- |
+| `RN-GLO-002` | Consistencia de Accesos Cross-Domain | Garantiza que las consultas reflejen fielmente las tablas de Fija y +Despliegue. | Consultado | Auditado |
+
 
 
 ---
 
-### Historias Hijas Derivadas (INVEST)
-- **`HU-FIJ-072`**: Consulta Dinámica de Perfiles y Árbol de Permisos (Estado: Draft)
+
+
+## 6. Desglose Operacional y Desacoplamiento (Base para Jira)
+
+### 6.1 Catálogo de Capacidades Operativas del Módulo
+
+#### Capacidad 1: Auditoría de Permisos Activados por Perfil (Red Fija y +Despliegue)
+* **Propósito Operativo:** Permitir a los administradores de seguridad evaluar visualmente qué rutas y pantallas tiene habilitadas cada perfil en ambos dominios.
+* **Criterios de Entrada (Filtros / Datos):** Filtros y parámetros de entrada seleccionados por el usuario.
+* **Lógica de Decisión y Reglas de Negocio:** Validaciones de sesión, permisos y reglas de consistencia de negocio.
+* **Resultado y Efecto de Negocio:** Actualización del estado de negocio y renderizado dinámico de la consola.
+* 📌 *Traza Legacy de Verificación:* Método `C_adm_usuario::openModalEditarPerfil()` | Modelo RAG: `m_adm_usuario->getPermisoxPerfil`, `getPermisoxPerfilMasDesp`.
+
+
+### 6.2 Impacto en Procesos Consumidores (Downstream Referencial)
+Las transacciones y configuraciones procesadas en este módulo alimentan los flujos downstream de certificación, emisión de Órdenes de Compra (SAP) y auditoría gerencial en el ecosistema PlanObra / HubLean.
+
+### 6.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+* **Escenario Exitoso (Happy Path):** *Dado que* el usuario cuenta con los permisos correspondientes, *cuando* ejecuta la capacidad operativa, *entonces* el sistema procesa la transacción correctamente y actualiza la pantalla.
+* **Escenario de Excepción / Bloqueo:** *Dado que* la sesión o los datos son inválidos, *cuando* el usuario intenta operar, *entonces* el sistema aplica la regla de bloqueo y presenta el mensaje descriptivo catalogado.
