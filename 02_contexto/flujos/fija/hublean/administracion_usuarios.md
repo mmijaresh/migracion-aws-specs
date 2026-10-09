@@ -90,15 +90,15 @@ Gobernar el ciclo de vida completo de las identidades de usuario, credenciales, 
 
 El módulo se encuentra atomizado en 5 Sub-Flujos Derivados Operativos:
 
-1. **[Sub-Flujo 01: Gestión de Usuarios y Credenciales](./administracion_usuarios/subflujo_01_gestion_usuarios_fija.md)**: Altas, bajas lógicas, reseteo de claves y parametrización de usuarios Fija (`usuario`) y +Despliegue (`usuario_mas_desp`).
+1. **[Sub-Flujo 01: Pestaña Adm. Usuario (Gestión Principal de Cuentas)](./administracion_usuarios/subflujo_01_gestion_usuarios_fija.md)**: Catálogo maestro (`NRO`, `USUARIO`, `NOMBRE`, `APE. PATERNO`, `APE. MATERNO`, `DNI`, `ESTADO`, `EMP. COLAB`, `FIRMA`, `ACCIÓN`), botones globales (PDF, Excel, CSV, Imprimir, `+ Add`), modal de 3 sub-pestañas (`Usuario`, `Config. Fija`, `Config. Más Despliegue`), acciones de fila (Editar con lápiz, restablecer clave con botón rápido `DNI`, conmutar estado con pop-up confirmatorio SÍ/NO).
 
-2. **[Sub-Flujo 02: Parametrización de Perfiles y Matriz de Permisos](./administracion_usuarios/subflujo_02_gestion_perfiles.md)**: Creación de perfiles RBAC (`perfil`) y mapeo de árbol de permisos Fija/Despliegue (`permisos_x_perfil`).
+2. **[Sub-Flujo 02: Pestaña Adm. Perfil (Gestión de Roles RBAC)](./administracion_usuarios/subflujo_02_gestion_perfiles.md)**: Catálogo de perfiles (`NRO`, `PERFIL`, `CANT. USUARIOS ASIGNADOS`, `ESTADO`, `ACCIÓN`), modal de creación/edición con nombre de texto libre y selección múltiple masiva de `Permisos Fija` y `Permisos Mas Despliegue`.
 
-3. **[Sub-Flujo 03: Historial y Log de Movimientos](./administracion_usuarios/subflujo_03_log_movimientos.md)**: Auditoría transaccional de cambios de configuración en `log_adm_configuracion`.
+3. **[Sub-Flujo 03: Pestaña Log Movimientos (Auditoría Técnica)](./administracion_usuarios/subflujo_03_log_movimientos.md)**: Tabla inmutable de solo lectura con columnas `NRO`, `USUARIO`, `FECHA` (Timestamp `YYYY-MM-DD HH:MM:SS`), `DESCRIPCIÓN` y bloque `JSON` con el payload de cambios en BD.
 
-4. **[Sub-Flujo 04: Consulta Dinámica de Perfiles y Permisos](./administracion_usuarios/subflujo_04_consulta_perfiles_permisos.md)**: Vistas comparativas de usuarios asignados por perfil y matrices de permisos por módulo.
+4. **[Sub-Flujo 04: Consultas Cruzadas de Perfiles y Permisos (Fija y Despliegue)](./administracion_usuarios/subflujo_04_consulta_perfiles_permisos.md)**: Pestañas "Perfiles Por Usuario" (con modal de usuarios del perfil vía ícono de ojo) y "Permisos Por Perfil" (con buscador interactivo y exportación general en PDF, Excel y CSV).
 
-5. **[Sub-Flujo 05: Auditoría y Reporte de Firmas Digitales](./administracion_usuarios/subflujo_05_reporte_firmas.md)**: Control visual y descarga masiva de firmas manuscritas registradas para Fija y +Despliegue.
+5. **[Sub-Flujo 05: Reporte de Firmas Digitalizadas (Fija / Despliegue)](./administracion_usuarios/subflujo_05_reporte_firmas.md)**: Directorio visual de firmas (`NRO`, `NOMBRE`, `USUARIO`, `ESTADO`, `DNI`, `FIRMA` con render visual del trazo, `CARGO`, `EMPRESA`, `ACCIÓN`) con edición directa vía ícono de lápiz.
 
 
 

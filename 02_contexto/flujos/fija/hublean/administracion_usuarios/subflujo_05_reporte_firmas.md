@@ -1,228 +1,140 @@
 ---
-
 flow_id: "SUBFLUJO-HUB-010-05"
-
 domain: "fija"
-
 subdomain: "hublean"
-
-status: "IN_REVIEW"
-
+status: "APROBADO"
 module: "Mantenimiento"
-
-title: "Sub-Flujo 05: Auditoría y Reporte de Firmas Digitales"
-
+title: "Sub-Flujo 05: Reporte de Firmas Digitalizadas (Fija / Despliegue)"
 route: "getAdmUsuario#tabReporteFirma"
-
 applicable_business_rules:
-
   - RN-GLO-001
-
   - RN-GLO-002
-
+  - RN-SIG-001
+  - RN-SIG-002
 participants:
-
   - "Administrador de Sistema / Roles RBAC"
-
+  - "Auditor de Calidad y Certificación"
   - "Sistema PlanObra HubLean"
-
 parent_flow: "administracion_usuarios.md"
-
 child_flows: []
-
-
-
 child_stories:
-
   - "HU-FIJ-073"
-
-
-
 permission_db_id: 431
-
 fg_modulo: 3
-
 ---
 
-
-
-# Flujo Oficial de Negocio: Sub-Flujo 05: Auditoría y Reporte de Firmas Digitales
-
-
+# Flujo Oficial de Negocio: Sub-Flujo 05: Reporte de Firmas Digitalizadas (Fija / Despliegue)
 
 > **Identificador Único:** `SUBFLUJO-HUB-010-05`  
-
-> **Dominio / Subdominio:** Fija / HubLean (Co-administración con Dominio +Despliegue)  
-
+> **Dominio / Subdominio:** Fija / HubLean (Co-administración transversal con Dominio +Despliegue)  
 > **Ruta Principal (HTTP/REST):** `getAdmUsuario#tabReporteFirma`  
-
-> **Perfil de Negocio Autorizado:** Perfil Administrador de Usuarios y Accesos RBAC (Permiso DB 431: Administracion de usuarios - Roles Autorizados: ADMINISTRADOR, AUDITORIA, SEGURIDAD)
-
-
+> **Controlador Backend:** `controllers/cf_hublean_mantenimiento/C_adm_usuario.php`  
+> **Modelo de Datos:** `models/mf_hublean_mantenimiento/m_adm_usuario.php`  
+> **Vista de Interfaz:** `views/vf_hublean_mantenimiento/v_adm_usuario.php`  
+> **Perfil de Negocio Autorizado:** Perfil Administrador de Usuarios y Accesos RBAC / Auditor de Calidad (Permiso DB: `431`)
 
 ---
-
-
 
 ## 1. Objetivo y Alcance
 
+### 1.1 Objetivo del Proceso
+Actuar como el **directorio visual oficial de usuarios autorizados** con firma digitalizada para la suscripción de actas de obra, certificaciones de campo y documentos contractuales tanto en **Red Fija** (`#tabReporteFirma`) como en **+Despliegue** (`#tabReporteFirmaDespliegue`).
 
-
-### 1.1 Objetivo
-
-Visualizar, auditar y descargar las imágenes de firmas manuscritas digitalizadas registradas para los usuarios de **Red Fija** (Pestaña 8 `#tabReporteFirma`) y **+Despliegue** (Pestaña 9 `#tabReporteFirmaDespliegue`).
-
-
-
-### 1.2 Componentes e Interfaz de Usuario
-
-- **Pestaña 8: Reporte Firmas Fija**: Grilla analítica de firmas digitalizadas en Fija.
-
-- **Pestaña 9: Reporte Firmas +Despliegue**: Grilla analítica de firmas digitalizadas en +Despliegue.
-
-- **Botón Descarga**: Descargar archivo gráfico de firma (`downloadUniqueSingReport`).
-
-
-
-### 1.3 Actores y Permisos RACI
-
-
-
-| Rol / Perfil Operativo | Responsabilidad RACI | Función y Ámbito de Control |
-| :--- | :--- | :--- |
-| **Administrador de Sistema / Auditor de Calidad** (Perfil RBAC Permiso 431) | Responsable (R) / Aprobador (A) | Audita la nitidez y vigencia de firmas registradas para la aprobación de actas. |
-| **Sistema PlanObra HubLean** | Informado (I) | Sirve los archivos gráficos desde los repositorios de Fija (`obra2.0`) y +Despliegue (`obra2.1`). |
-
-
+Permite fiscalizar la existencia, legibilidad y correspondencia jurídica de los trazos gráficos subidos al sistema, ofreciendo edición inmediata de la ficha del colaborador.
 
 ---
 
+## 2. Directorio Visual de Firmas y Estructura de Tabla
 
+La grilla operativa desplegada en ambas pestañas presenta la siguiente estructura de columnas oficial:
 
-## 2. Diagrama de Flujo del Proceso
+| Columna | Etiqueta en Pantalla | Tipo de Dato | Significado y Comportamiento Operativo |
+| :--- | :--- | :--- | :--- |
+| **NRO** | `NRO` | Numérico | Correlativo de la fila. |
+| **NOMBRE** | `NOMBRE` | Texto | Nombres y apellidos completos del usuario. |
+| **USUARIO** | `USUARIO` | Alfanumérico | Login / identificador de cuenta en la plataforma. |
+| **ESTADO** | `ESTADO` | Badge (`ACTIVO` / `INACTIVO`) | Estado operacional de la cuenta del colaborador. |
+| **DNI** | `DNI` | Numérico / Alfanumérico | Documento de identidad registrado. |
+| **FIRMA** | `FIRMA` | Imagen Gráfica / Thumbnail | **Renderiza visualmente el trazo de la firma subida** en miniatura, permitiendo clic para ampliar o descargar el archivo original. |
+| **CARGO** | `CARGO` | Texto | Cargo técnico o jerárquico asignado (ej. *Supervisor de Obra*, *Jefe TDP*, *Gerente*). |
+| **EMPRESA** | `EMPRESA` | Texto | Empresa colaboradora (contrata) o `Telefónica del Perú (TDP)`. |
+| **ACCIÓN** | `ACCIÓN` | Botón Ícono (Lápiz) | **Permite la edición directa:** Al pulsar el ícono de lápiz, abre de forma inmediata el modal `#modalRegistroUsuario` precargado para sustituir la imagen de firma o corregir datos filiatorios. |
 
+---
 
+## 3. Diagrama de Flujo del Proceso
 
-### 2.1 Diagrama de Flujo Operativo de Auditoría de Firmas (Flowchart Nativo Mermaid)
-
-
+### 3.1 Flujo Operacional del Reporte de Firmas (Flowchart TD Mermaid)
 
 ```mermaid
-
 flowchart TD
+    subgraph sub_acceso ["1. Acceso a Directorio de Firmas"]
+        start_node(["🟢 Inicio: Clic en Pestaña Reporte de Firmas (Fija o Despliegue)"])
+        act_fetch_data["📥 Consultar Catálogo de Firmas vía getDigitalSingFija() / getDigitalSingDespliegue()"]
+        act_render_table["📊 Renderizar Tabla con Columnas:<br>NRO, NOMBRE, USUARIO, ESTADO, DNI, FIRMA, CARGO, EMPRESA, ACCIÓN"]
+    end
 
-    A["🟢 Inicio: Pestañas 8 y 9 (Reporte de Firmas Fija / +Despliegue)"] --> B["Invocación de Servicio Backend getDigitalSingFija() o getDigitalSingDespliegue()"]
+    subgraph sub_operaciones ["2. Inspección y Acciones"]
+        act_choice{"❓ ¿Acción Operativa Seleccionada?"}
+        
+        %% Inspección Visual
+        act_view_sign["🔍 Clic sobre Miniatura de Firma: Ampliar / Descargar Trazo"]
+        act_validate_quality["👁️ Verificar Nitidez y Correspondencia Jurídica"]
 
-    B --> C["Cargar Grilla con Nombres, DNI, EECC y Vista Previa de Firma"]
+        %% Edición Directa
+        act_click_pencil["✏️ Clic en Ícono Lápiz (Columna ACCIÓN)"]
+        act_open_user_modal["📝 Abrir Modal #modalRegistroUsuario con Datos Precargados"]
+        act_replace_sign["📤 Cargar Nuevo Archivo de Firma (Browse) y Guardar"]
+        act_replicate_sign["💾 Replicar Imagen a Servidores de Firma Fija y +Despliegue"]
+    end
 
-    C --> D{"¿Acción de Descarga Solicitada?"}
+    subgraph sub_fin ["3. Cierre y Actualización"]
+        act_refresh_grid["🔄 Actualizar Grilla con Nuevo Trazo de Firma"]
+        end_node(["🔴 Fin: Directorio de Firmas Verificado / Actualizado"])
+    end
 
-    D -- "Clic en Download" --> E1["Descargar Archivo Imagen de Firma Manuscrita"]
+    start_node --> act_fetch_data
+    act_fetch_data --> act_render_table
+    act_render_table --> act_choice
 
-    D -- "Inspección Visual" --> E2["Validar Estado de Carga (Registrada / Pendiente)"]
+    act_choice -->|"Inspección / Descarga"| act_view_sign
+    act_view_sign --> act_validate_quality
+    act_validate_quality --> end_node
 
-    
-
-    E1 --> F["🟢 Archivo de Firma Descargado Conforme"]
-
-    E2 --> F
-
+    act_choice -->|"Edición Directa (Lápiz)"| act_click_pencil
+    act_click_pencil --> act_open_user_modal
+    act_open_user_modal --> act_replace_sign
+    act_replace_sign --> act_replicate_sign
+    act_replicate_sign --> act_refresh_grid
+    act_refresh_grid --> end_node
 ```
 
+---
 
+## 4. Matriz de Componentes UI y Especificación Técnica
+
+| ID Elemento HTML | Componente | Tipo de Control | Comportamiento |
+| :--- | :--- | :--- | :--- |
+| `#tabReporteFirma` | Pestaña Firmas Fija | Tab Navigation | Invoca carga de firmas de Red Fija. |
+| `#tabReporteFirmaDespliegue` | Pestaña Firmas Despliegue | Tab Navigation | Invoca carga de firmas de +Despliegue. |
+| `#imgFirmaPreview` | Vista Previa de Firma | Miniatura `<img>` | Renderiza el trazo gráfico con fondo transparente / blanco. |
+| `#btnEditarFirmaUsuario` | Ícono Lápiz en Acción | Botón de Acción | Dispara `openModalEditarUsuario(idUsuario)`. |
 
 ---
 
+## 5. Reglas de Negocio Vinculadas
 
-
-## 3. Matriz de Componentes UI, Datos y Reglas de Negocio
-
-
-
-### 3.1 Componentes de Interfaz
-
-
-
-| ID Elemento HTML | Etiqueta / Nombre Campo | Tipo Componente | Evento / Controlador |
-| :--- | :--- | :--- | :--- |
-| `#tabReporteFirma` | Reporte Firmas Fija | Tabla DataGrid | Carga automática |
-| `#tabReporteFirmaDespliegue` | Reporte Firmas +Despliegue | Tabla DataGrid | Carga automática |
-
-
-
-### 3.2 Campos y Atributos Operacionales
-
-
-
-| Columna | Campo en Pantalla | Tipo de Dato | Significado y Regla de Negocio |
-| :--- | :--- | :--- | :--- |
-| `nombreCompleto` | Nombres y Apellidos | Texto | Nombre del titular de la firma digitalizada. |
-| `empresaColabDesc` | Empresa Colaboradora | Texto | Contrata a la que pertenece el validador. |
-| `firma` | Firma Manuscrita | Imagen | Enlace directo para visualización y descarga. |
-
-
-
-### 3.3 Contenedores y Alertas Operativas
-
-
-
-| Elemento / Alerta | Tipo de Componente | Mensaje / Notificación | Uso y Función de Negocio |
-| :--- | :--- | :--- | :--- |
-| `toastr_info` | Alerta Flotante | Firmas digitales cargadas | Confirma el despliegue del listado de firmas. |
-
-
-
-### 3.4 Escenarios de Excepción y Flujos Alternativos
-
-
-
-| ID Escenario | Condición de Desencadenamiento | Resultado Esperado de Negocio | Código Mensaje Usuario |
-| :--- | :--- | :--- | :--- |
-| `ESC-FIR-001` | Usuario sin archivo de firma cargado | Mostrar indicador Sin Firma | `"Pendiente de Carga"` |
-
-
+| Código | Regla de Negocio | Tipo | Criterio de Aceptación |
+| :--- | :--- | :---: | :--- |
+| **`RN-SIG-001`** | **Renderizado Visual Obligatorio del Trazo** | Usabilidad / Auditoría | La columna `FIRMA` no debe mostrar una ruta o texto, sino renderizar visualmente la imagen del trazo manuscrito subido. Si el usuario no tiene firma, muestra badge *"PENDIENTE"*. |
+| **`RN-SIG-002`** | **Edición Directa de Credenciales y Firma** | Operatividad | El ícono de lápiz en la columna `ACCIÓN` debe permitir la modificación inmediata de la ficha sin obligar a cambiar a la pestaña 1. |
+| **`RN-SIG-003`** | **Réplica Bidireccional de Imagen de Firma** | Arquitectura / Cloud | Toda firma actualizada mediante edición directa se sincroniza de inmediato tanto en el repositorio de Red Fija (`obra2.0`) como en el de +Despliegue (`obra2.1`). |
 
 ---
 
+## 6. Escenarios de Excepción
 
-
-## 4. Matriz de Excepciones y Respuestas de Control
-
-| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
-|---|---|---|---|---|---|
-| Acceso no autorizado o sin Permiso DB | `MSG-FIJ-001` | `hasPermiso == 0` | Control de Accesos / Seguridad | Redirección forzada a pantalla de autenticación | Redirección automática a Login (`redirect('login')`) |
-| Parámetros o filtros de formulario requeridos ausentes | `MSG-FIJ-002` | `Validation JS / Bad Request` | Operaciones / Certificación | Bloqueo preventivo en interfaz y alerta al usuario | "Debe seleccionar los criterios de búsqueda requeridos" |
-| Error o interrupción por expiración de sesión | `MSG-FIJ-003` | `Session Expired` | Autenticación / Seguridad | Interrupción transaccional y recarga de página | "Se cerró la sesión, vuelva a cargar la página" |
-
-## 5. Reglas de Negocio y Transiciones Vinculadas
-
-
-
-| Código Regla | Nombre de la Regla | Descripción y Control de Negocio | Estado Origen | Estado Destino |
-| :--- | :--- | :--- | :--- | :--- |
-| `RN-GLO-002` | Integridad de Firmas en Actas | Exige que todo usuario autorizador de actas cuente con firma gráfica digitalizada activa. | Sin Firma | Con Firma Registrada |
-
-
-
----
-
-
-
-## 6. Desglose Operacional y Desacoplamiento (Base para Jira)
-
-### 6.1 Catálogo de Capacidades Operativas del Módulo
-
-#### Capacidad 1: Auditoría y Descarga de Firmas Manuscritas para Red Fija y +Despliegue
-* **Propósito Operativo:** Permitir a los coordinadores y auditores verificar que los perfiles encargados de liquidación y cierre de obras cuenten con firma gráfica habilitada para estampar en las actas oficiales.
-* **Criterios de Entrada (Filtros / Datos):** Filtros y parámetros de entrada seleccionados por el usuario.
-* **Lógica de Decisión y Reglas de Negocio:** Validaciones de sesión, permisos y reglas de consistencia de negocio.
-* **Resultado y Efecto de Negocio:** Actualización del estado de negocio y renderizado dinámico de la consola.
-* 📌 *Traza Legacy de Verificación:* Métodos `C_adm_usuario::getDigitalSingFija()`, `getDigitalSingDespliegue()` | Modelo RAG: `m_administrativo->getDigitalSingFija`, `getDigitalSingDespliegue`.
-
-
-### 6.2 Impacto en Procesos Consumidores (Downstream Referencial)
-Las transacciones y configuraciones procesadas en este módulo alimentan los flujos downstream de certificación, emisión de Órdenes de Compra (SAP) y auditoría gerencial en el ecosistema PlanObra / HubLean.
-
-### 6.3 Criterios de Aceptación para Historias de Usuario (INVEST)
-* **Escenario Exitoso (Happy Path):** *Dado que* el usuario cuenta con los permisos correspondientes, *cuando* ejecuta la capacidad operativa, *entonces* el sistema procesa la transacción correctamente y actualiza la pantalla.
-* **Escenario de Excepción / Bloqueo:** *Dado que* la sesión o los datos son inválidos, *cuando* el usuario intenta operar, *entonces* el sistema aplica la regla de bloqueo y presenta el mensaje descriptivo catalogado.
+| Código | Disparador | Comportamiento del Sistema | Mensaje en Pantalla |
+| :--- | :--- | :--- | :--- |
+| `EX-SIG-001` | Archivo de firma no localizado en el repositorio de almacenamiento. | Muestra un ícono de imagen no disponible y notifica al usuario. | *"No se encontró el archivo de firma en el servidor. Actualice la firma del usuario."* |
+| `EX-SIG-002` | Subida de archivo no gráfico (ej. `.pdf`, `.docx`) al intentar reemplazar la firma. | Rechaza el archivo en el modal y exige extensiones `.png` o `.jpg`. | *"El formato de archivo no es válido. Solo se admiten imágenes JPG o PNG."* |

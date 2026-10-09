@@ -1,295 +1,293 @@
 ---
-
 flow_id: "SUBFLUJO-HUB-010-01"
-
 domain: "fija"
-
 subdomain: "hublean"
-
-status: "IN_REVIEW"
-
+status: "APROBADO"
 module: "Mantenimiento"
-
-title: "Sub-Flujo 01: Gestión de Usuarios y Credenciales"
-
+title: "Sub-Flujo 01: Pestaña Adm. Usuario (Gestión Principal de Cuentas)"
 route: "getAdmUsuario#v-pills-home"
-
 applicable_business_rules:
-
   - RN-GLO-001
-
   - RN-GLO-002
-
+  - RN-USR-001
+  - RN-USR-002
+  - RN-USR-003
 participants:
-
   - "Administrador de Sistema / Roles RBAC"
-
+  - "Empresa Colaboradora (EECC / TDP)"
   - "Sistema PlanObra HubLean"
-
 parent_flow: "administracion_usuarios.md"
-
 child_flows: []
-
-
-
 child_stories:
-
   - "HU-FIJ-069"
-
-
-
 permission_db_id: 431
-
 fg_modulo: 3
-
 ---
 
-
-
-# Flujo Oficial de Negocio: Sub-Flujo 01: Gestión de Usuarios y Credenciales
-
-
+# Flujo Oficial de Negocio: Sub-Flujo 01: Pestaña Adm. Usuario (Gestión Principal de Cuentas)
 
 > **Identificador Único:** `SUBFLUJO-HUB-010-01`  
-
-> **Dominio / Subdominio:** Fija / HubLean (Co-administración con Dominio +Despliegue)  
-
+> **Dominio / Subdominio:** Fija / HubLean (Co-administración transversal con Dominio +Despliegue)  
 > **Ruta Principal (HTTP/REST):** `getAdmUsuario#v-pills-home`  
-
-> **Perfil de Negocio Autorizado:** Perfil Administrador de Usuarios y Accesos RBAC (Permiso DB 431: Administracion de usuarios - Roles Autorizados: ADMINISTRADOR, AUDITORIA, SEGURIDAD)
-
-
+> **Controlador Backend:** `controllers/cf_hublean_mantenimiento/C_adm_usuario.php`  
+> **Modelo de Datos:** `models/mf_hublean_mantenimiento/m_adm_usuario.php`  
+> **Vista de Interfaz:** `views/vf_hublean_mantenimiento/v_adm_usuario.php`  
+> **Perfil de Negocio Autorizado:** Perfil Administrador de Usuarios y Accesos RBAC (Permiso DB: `431` - Administración de Usuarios; Roles: ADMINISTRADOR, AUDITORIA, SEGURIDAD)
 
 ---
-
-
 
 ## 1. Objetivo y Alcance
 
+### 1.1 Objetivo del Proceso
+Centralizar la gobernanza integral de las cuentas de usuario de la plataforma HubLean, permitiendo la creación, edición, asignación de perfiles cross-domain (Red Fija y +Despliegue), subida de firmas manuscritas digitalizadas, restablecimiento rápido de credenciales y activación/inactivación controlada mediante la pestaña **Adm. Usuario**.
 
+### 1.2 Tabla Principal de Registros y Controles Globales
+La vista principal `#v-pills-home` despliega el catálogo maestro de usuarios del sistema con las siguientes especificaciones:
 
-### 1.1 Objetivo
+#### A. Botones Globales de Cabecera
+Ubicados en la parte superior de la grilla para exportación masiva y creación de cuentas:
+* **Exportar PDF:** Descarga el listado consolidado en formato de documento portátil.
+* **Exportar Excel:** Genera la hoja de cálculo con el directorio activo de usuarios.
+* **Exportar CSV:** Descarga los datos en formato delimitado por comas para ingesta externa.
+* **Imprimir:** Abre el diálogo nativo de impresión con estilos optimizados de reporte.
+* **Botón `+ Add`:** Despliega el modal `#modalRegistroUsuario` para el alta de un nuevo usuario.
 
-Definir la operativa granular para la creación, actualización, habilitación/deshabilitación, firma manuscrita y cambio de credenciales de usuarios de **Red Fija** y **+Despliegue** a través de la Pestaña 1 (`#v-pills-home`) y sus modales emergentes asociados.
+#### B. Columnas de la Tabla Principal de Registros (`#tbUsuario`)
 
-
-
-### 1.2 Componentes e Interfaz de Usuario Multi-Dominio
-
-- **Tabla Principal Fija**: `#contTablaUsuario` (`tbUsuario`).
-
-- **Tabla Principal +Despliegue**: `#contTablaUsuarioMasDesp` (`tbUsuarioMasDesp`).
-
-- **Botón Agregar**: `+ Add` en cabecera de tabla (`openModalRegistrarUsuario`).
-
-- **Modal Principal**: `#modalRegistroUsuario` con 3 sub-pestañas internas:
-
-  1. `Sub-Pestaña 1: Usuario`: Datos filiatorios personales, DNI, correo y firma manuscrita (`fileFirma`).
-
-  2. `Sub-Pestaña 2: Config. Fija`: Perfiles, Proyectos, Jefaturas, Niveles, Roles y Subproyectos de Red Fija.
-
-  3. `Sub-Pestaña 3: Config. Mas Despliegue`: Roles y Subproyectos para +Despliegue.
-
-
-
-### 1.3 Actores y Permisos RACI
-
-
-
-| Rol / Perfil Operativo | Responsabilidad RACI | Función y Ámbito de Control |
-| :--- | :--- | :--- |
-| **Administrador de Sistema / Roles RBAC** (Perfil RBAC Permiso 431) | Responsable (R) / Aprobador (A) | Registra nuevos usuarios, edita cuentas en Fija y +Despliegue y conmuta el estado activo/inactivo. |
-| **Supervisor de Obra / EECC** | Consultado (C) | Revisa las asignaciones de cuentas y verifica las firmas digitales registradas. |
-| **Sistema PlanObra HubLean** | Informado (I) | Persiste credenciales en `usuario`, replica firmas a `obra2.1` y registra auditoría en `log_adm_configuracion`. |
-
-
+| Columna | Etiqueta en Pantalla | Tipo de Dato | Descripción y Comportamiento |
+| :--- | :--- | :--- | :--- |
+| **NRO** | `NRO` | Numérico | Correlativo secuencial de la fila renderizada. |
+| **USUARIO** | `USUARIO` | Alfanumérico | Login / identificador único de cuenta para autenticación en la plataforma. |
+| **NOMBRE** | `NOMBRE` | Texto | Nombres del colaborador. |
+| **APE. PATERNO** | `APE. PATERNO` | Texto | Primer apellido del usuario. |
+| **APE. MATERNO** | `APE. MATERNO` | Texto | Segundo apellido del usuario. |
+| **DNI** | `DNI` | Numérico / Alfanumérico | Documento de identidad (DNI o Carnet de Extranjería). |
+| **ESTADO** | `ESTADO` | Badge (`ACTIVO` / `INACTIVO`) | Condición operativa de la cuenta (1: Activo, 0: Inactivo). |
+| **EMP. COLAB** | `EMP. COLAB` | Texto | Razón social de la empresa colaboradora o entidad interna (ej. `TDP`, `COBRA`, `LARI`, etc.). |
+| **FIRMA** | `FIRMA` | Botón Ícono | Control para descargar o visualizar la imagen de la firma digitalizada registrada. |
+| **ACCIÓN** | `ACCIÓN` | Barra de Botones | Controles operacionales por fila: Editar (Lápiz), Restablecer Clave (Llave) y Cambiar Estado (Check/Cruz). |
 
 ---
 
+### 1.3 Modal de Creación y Edición (`#modalRegistroUsuario`)
+El formulario modal de registro y actualización se organiza en **tres sub-pestañas obligatorias**:
 
+#### 1. Sub-pestaña "Usuario" (Datos Personales)
+* **Documento de Identidad:** Selector desplegable para definir el tipo de documento (`DNI` [8 dígitos numéricos] o `Carnet de Extranjería`) acompañado del campo de texto obligatorio para el número de documento.
+* **Nombres:** Campo de texto obligatorio para los nombres completos.
+* **Apellidos:** Dos campos de texto obligatorios: `Apellido Paterno` y `Apellido Materno`.
+* **Empresa Colaboradora:** Lista desplegable (`#cmbEmpresaColab`) poblada con las empresas contratas homologadas y Telefónica del Perú (`TDP`).
+* **Celular:** Campo de texto numérico opcional.
+* **Correo:** Campo de texto obligatorio con validación de formato de correo electrónico corporativo.
+* **Cargador de Archivos (Browse):** Selector de archivo gráfico (`fileFirma`) para adjuntar la imagen digitalizada del trazo de firma manuscrita (formatos `.png`, `.jpg`).
+
+#### 2. Sub-pestaña "Config. Fija" (Accesos Red Fija)
+* **Parámetros Permiso:** Selector múltiple (`#cmbPerfil`) para asignar uno o más perfiles de acceso RBAC específicos de Red Fija.
+* **Parámetros Validación:** Configuración para el flujo de validación y certificación de obras de Red Fija:
+  - **Proyecto:** Selector múltiple (`#cmbProyecto`) con los proyectos asignados.
+  - **Jefatura:** Selector múltiple (`#cmbJefatura`) con las jefaturas territoriales autorizadas.
+  - **Nivel:** Selector de nivel jerárquico de aprobación (`Nivel 1` o `Nivel 2`).
+* **Parámetros Firma Digital:** Configuración de facultades de firma en actas y documentos técnicos de Planta Externa / Interna:
+  - **Roles:** Selector de rol funcional de firma (`Gerente`, `Jefe TDP`, `Empresa Colaboradora`, `Supervisor`).
+  - **Subproyecto:** Selector múltiple (`#cmbSubProyecto`) de los subproyectos en los que el usuario tiene potestad de firmar.
+
+#### 3. Sub-pestaña "Config. Más Despliegue" (Accesos Dominio +Despliegue)
+Gobierna la habilitación de roles y subproyectos en el módulo de Despliegue Móvil y Plan Obra 2.1:
+* **Perfil:** Selector múltiple (`#cmbPerfilMasDesp`) para los perfiles específicos de +Despliegue.
+* **Roles:** Selector de roles operativos de despliegue (`#cmbRolMasDesp`).
+* **Subproyecto:** Selector múltiple (`#cmbSubProyectoMasDes`) con los subproyectos asignados.
+* **Empresa Colaboradora:** Selector específico de la contrata asignada para operaciones de +Despliegue.
+
+---
+
+### 1.4 Acciones a Nivel de Fila (Columna `ACCIÓN`)
+
+1. **Editar (Ícono Lápiz):**  
+   Invoca el servicio backend `openModalEditarUsuario`, recupera la configuración de la cuenta y abre el modal con todos los datos precargados en las tres sub-pestañas para su modificación.
+2. **Restablecer Contraseña (Ícono Llave):**  
+   Despliega el modal `#modalChangePassword` ("Cambio de password"):
+   - Solicita los campos: `Contraseña` y `Repita Contraseña`.
+   - **Botón Rápido `DNI`:** Al hacer clic, autocompleta automáticamente ambos campos de clave utilizando el número de documento de identidad del usuario como contraseña por defecto.
+   - Botón `Aceptar` para persistir el hash de la nueva clave en la base de datos.
+3. **Cambiar Estado (Íconos Check / Cruz):**  
+   Permite conmutar el estado del usuario entre `ACTIVO` (1) e `INACTIVO` (0):
+   - Muestra un pop-up modal de confirmación obligatorio:  
+     `"¿Está seguro de desactivar/activar este usuario?"`
+   - Ofrece dos botones interactivos: **SÍ** (confirma la transacción en backend) y **NO** (cancela la operación sin alterar el registro).
+
+---
 
 ## 2. Diagrama de Flujo del Proceso
 
-
-
-### 2.1 Flujo Operacional de Gestión de Cuentas (Flowchart Nativo Mermaid)
-
-
+### 2.1 Flujo Operacional de Gestión de Cuentas (Flowchart TD Mermaid)
 
 ```mermaid
-
 flowchart TD
+    subgraph sub_pantalla ["1. Vista Principal: Adm. Usuario"]
+        start_node(["🟢 Inicio: Acceso a getAdmUsuario"])
+        act_render_grid["📊 Renderizar Tabla tbUsuario con Columnas:<br>NRO, USUARIO, NOMBRE, APE. PATERNO, APE. MATERNO,<br>DNI, ESTADO, EMP. COLAB, FIRMA, ACCIÓN"]
+        act_global_btns{"❓ ¿Acción Global en Cabecera?"}
+        act_row_action{"❓ ¿Acción por Fila (Columna ACCIÓN)?"}
+    end
 
-    A["🟢 Inicio: Pestaña 1 ADM. USUARIO (Fija / +Despliegue)"] --> B["Carga de Grillas tbUsuario (Fija) y tbUsuarioMasDesp (+Despliegue)"]
+    subgraph sub_globales ["2. Operaciones Globales"]
+        act_export["📥 Clic en Exportar (PDF, Excel, CSV o Imprimir)"]
+        act_click_add["➕ Clic en Botón + Add (Agregar Usuario)"]
+        act_open_modal["📝 Abrir Modal #modalRegistroUsuario (3 Sub-pestañas)"]
+    end
 
-    B --> C{"¿Acción Seleccionada por el Administrador?"}
+    subgraph sub_modal ["3. Modal de Usuario (3 Sub-Pestañas)"]
+        tab_usr["👤 Sub-pestaña 'Usuario':<br>• Tipo Doc (DNI/CE) + Número<br>• Nombres y Apellidos (Paterno/Materno)<br>• EECC (TDP/Contrata), Celular, Correo<br>• Selector Archivo Firma (Browse)"]
+        tab_fija["🏢 Sub-pestaña 'Config. Fija':<br>• Parámetros Permiso: Perfil múltiple<br>• Parámetros Validación: Proyecto, Jefatura, Nivel (1 o 2)<br>• Parámetros Firma Digital: Rol y Subproyecto"]
+        tab_desp["🚀 Sub-pestaña 'Config. Más Despliegue':<br>• Perfil múltiple, Roles, Subproyecto y EECC"]
+        act_save_usr["💾 Clic en Botón Aceptar"]
+        gw_check_dupl{"❓ ¿DNI o Login Duplicado en BD?"}
+        act_reject_dupl["🚫 Bloqueo: 'El DNI o Usuario ya se encuentra registrado'"]
+        act_persist_usr["💾 Persistir Cuenta, Firma y Relaciones Cross-Domain"]
+    end
 
-    C -- "Clic + Add (Nuevo)" --> D1["Desplegar Modal #modalRegistroUsuario en Modo Registro"]
+    subgraph sub_fila_acciones ["4. Acciones Específicas por Fila"]
+        %% Editar
+        act_click_edit["✏️ Clic en Ícono Lápiz (Editar)"]
+        act_preload_modal["📝 Precargar Modal con Datos Existentes"]
+        
+        %% Password
+        act_click_key["🔑 Clic en Ícono Llave (Restablecer Clave)"]
+        modal_pwd["🔒 Modal 'Cambio de password':<br>Campos Contraseña y Repita Contraseña"]
+        act_btn_dni["⚡ Clic en Botón 'DNI':<br>Autocompletar claves con Documento de Identidad"]
+        act_save_pwd["💾 Clic en Aceptar: Actualizar Hash de Contraseña"]
 
-    C -- "Clic Lápiz (Editar)" --> D2["Consultar Detalle de Usuario e Inyectar Datos en Modal"]
+        %% Estado
+        act_click_toggle["🔄 Clic en Check/Cruz (Cambiar Estado)"]
+        popup_confirm{"⚠️ Pop-up Confirmación:<br>¿Está seguro de desactivar/activar este usuario?"}
+        act_cancel_toggle["❌ Clic en NO: Operación Cancelada"]
+        act_confirm_toggle["✅ Clic en SÍ: Conmutar Estado (1 / 0)"]
+    end
 
-    C -- "Clic Estado (Activar/Inactivar)" --> D3["Ejecutar Conmutación de Estado (1: Activo / 0: Inactivo)"]
+    subgraph sub_fin ["5. Cierre y Trazabilidad"]
+        act_log_audit["📝 Registrar Evento en Log de Auditoría"]
+        act_refresh_view["🔄 Actualizar Grilla tbUsuario"]
+        end_node(["🔴 Fin: Operación de Usuario Completada"])
+    end
 
-    C -- "Clic Llave (Cambiar Clave)" --> D4["Desplegar Modal #modalChangePassword"]
+    start_node --> act_render_grid
+    act_render_grid --> act_global_btns
+    act_render_grid --> act_row_action
 
-    
+    act_global_btns -->|"Exportar / Imprimir"| act_export
+    act_global_btns -->|"+ Add"| act_click_add
+    act_click_add --> act_open_modal
 
-    D1 --> E1["Completar Datos Personales y Subir Firma Manuscrita (fileFirma)"]
+    act_open_modal --> tab_usr
+    tab_usr --> tab_fija
+    tab_fija --> tab_desp
+    tab_desp --> act_save_usr
+    act_save_usr --> gw_check_dupl
 
-    E1 --> E2["Configurar Roles y Subproyectos de Red Fija (Sub-Pestaña 2)"]
+    gw_check_dupl -->|"Sí"| act_reject_dupl
+    gw_check_dupl -->|"No"| act_persist_usr
+    act_persist_usr --> act_log_audit
 
-    E2 --> E3["Configurar Roles y Subproyectos de +Despliegue (Sub-Pestaña 3)"]
+    %% Acciones Fila
+    act_row_action -->|"Lápiz (Editar)"| act_click_edit
+    act_click_edit --> act_preload_modal
+    act_preload_modal --> tab_usr
 
-    E3 --> F1["Presionar Botón Aceptar (#btnAceptarRegistroUsuario)"]
+    act_row_action -->|"Llave (Clave)"| act_click_key
+    act_click_key --> modal_pwd
+    modal_pwd --> act_btn_dni
+    act_btn_dni --> act_save_pwd
+    modal_pwd --> act_save_pwd
+    act_save_pwd --> act_log_audit
 
-    
+    act_row_action -->|"Check/Cruz (Estado)"| act_click_toggle
+    act_click_toggle --> popup_confirm
+    popup_confirm -->|"NO"| act_cancel_toggle
+    popup_confirm -->|"SÍ"| act_confirm_toggle
+    act_confirm_toggle --> act_log_audit
 
-    F1 --> G1{"¿DNI o Usuario Duplicado en BD?"}
-
-    G1 -- "Sí (Existe)" --> H1["🔴 Notificar: El DNI o Usuario ya se encuentra registrado en el sistema"]
-
-    G1 -- "No (Válido)" --> J1["Procesar Archivo de Firma y Replicar a Servidores Fija y +Despliegue"]
-
-    
-
-    J1 --> J2["Persistir Cuentas en BD usuario y Tablas Relacionales (usuario_x_rol, usuario_x_subproyecto)"]
-
-    J2 --> K1["🟢 Notificar: Se registró el usuario correctamente"]
-
-    
-
-    D3 --> M1["Actualizar Campo estado en Tabla usuario y Registrar Evento en Log"]
-
-    M1 --> K2["🟢 Notificar: Se actualizó el estado del usuario correctamente"]
-
+    act_log_audit --> act_refresh_view
+    act_refresh_view --> end_node
 ```
 
-
-
 ---
-
-
 
 ## 3. Matriz de Componentes UI, Datos y Reglas de Negocio
 
+### 3.1 Controles de la Tabla Principal y Cabecera
 
-
-### 3.1 Componentes de Interfaz y Selectores de Pantalla
-
-
-
-| ID Elemento HTML | Etiqueta / Nombre Campo | Tipo Componente | Evento / Controlador |
-| :--- | :--- | :--- | :--- |
-| `#dni` | DNI / Documento | Input Text | Form Validation (`checkValidity`) |
-| `#nombre` | Nombres | Input Text | Form Validation (`checkValidity`) |
-| `#apellidoP` | Apellido Paterno | Input Text | Form Validation (`checkValidity`) |
-| `#apellidoM` | Apellido Materno | Input Text | Form Validation (`checkValidity`) |
-| `#correo` | Correo Electrónico | Input Email | Form Validation (`checkValidity`) |
-| `#celular` | Celular | Input Text | Form Validation (`checkValidity`) |
-| `#cmbEmpresaColab` | Empresa Colaboradora | Select (Single) | Populate EECC catálogo |
-| `#cmbPerfil` | Perfil Fija | Select2 Multiple | `cmbPerfil[]` en POST |
-| `#cmbProyecto` | Proyecto Fija | Select2 Multiple | `cmbProyecto[]` en POST |
-| `#cmbJefatura` | Jefatura Fija | Select2 Multiple | `cmbJefatura[]` en POST |
-| `#cmbNivel` | Nivel Fija | Select2 Multiple | `cmbNivel[]` en POST |
-| `#cmbRol` | Rol Fija | Select2 Multiple | `cmbRol[]` en POST |
-| `#cmbSubProyecto` | SubProyecto Fija | Select2 Multiple | `cmbSubProyecto[]` en POST |
-| `#cmbPerfilMasDesp` | Perfil +Despliegue | Select2 Multiple | `cmbPerfilMasDesp[]` en POST |
-| `#cmbRolMasDesp` | Rol +Despliegue | Select2 Multiple | `cmbRolMasDesp[]` en POST |
-| `#cmbSubProyectoMasDes` | SubProyecto +Despliegue | Select2 Multiple | `cmbSubProyectoMasDes[]` en POST |
-
-
-
-### 3.2 Campos y Datos de Negocio (Atributos Operacionales)
-
-
-
-| Atributo | Nombre de Campo en Pantalla | Tipo de Dato | Significado y Regla de Negocio |
-| :--- | :--- | :--- | :--- |
-| `usuario` | Username / Login | Alfanumérico | Código identificador único del usuario para acceso a la plataforma. |
-| `dni` | Documento de Identidad | Numérico (8) | DNI del operador, validado contra duplicidad en BD. |
-| `firma` | Firma Manuscrita | Imagen / File | Archivo gráfico de firma digitalizada para estampar en actas de aprobación. |
-| `estado` | Estado de la Cuenta | Numérico (1 / 0) | Estado operacional (1: ACTIVO, 0: INACTIVO). |
-
-
-
-### 3.3 Contenedores y Alertas Operativas
-
-
-
-| Elemento / Alerta | Tipo de Componente | Mensaje / Notificación | Uso y Función de Negocio |
-| :--- | :--- | :--- | :--- |
-| `toastr_success` | Alerta Flotante | Se registró el usuario correctamente | Notifica la culminación exitosa del registro o actualización. |
-| `toastr_error` | Notificación Error | El DNI o Usuario ya se encuentra registrado | Informa sobre violaciones de unicidad en la base de datos. |
-
-
-
-### 3.4 Escenarios de Excepción y Flujos Alternativos
-
-
-
-| ID Escenario | Condición de Desencadenamiento | Resultado Esperado de Negocio | Código Mensaje Usuario |
-| :--- | :--- | :--- | :--- |
-| `ESC-USR-001` | Intento de registrar DNI existente | Bloquear registro y notificar duplicidad | `"El DNI o Usuario ya se encuentra registrado en el sistema"` |
-| `ESC-USR-002` | Fallo de réplica de firma a `obra2.1` | Alerta de error de copia de archivo | `"La firma se subió a obra2.0 pero falló la copia a obra2.1."` |
-
-
+| Control / Botón | Tipo de Elemento | Acción y Comportamiento |
+| :--- | :--- | :--- |
+| **PDF** | Botón de exportación | Genera y descarga el archivo PDF con el directorio de usuarios. |
+| **Excel** | Botón de exportación | Exporta el listado consolidado en hoja `.xlsx`. |
+| **CSV** | Botón de exportación | Exporta los registros en formato texto plano `.csv`. |
+| **Imprimir** | Botón de reporte | Lanza la ventana de impresión del navegador. |
+| **`+ Add`** | Botón de acción (`#btnAddUsuario`) | Abre el modal `#modalRegistroUsuario` en modo inserción limpia. |
+| **Firma (Ícono)** | Botón de fila (`#btnVerFirma`) | Abre ventana flotante para visualizar o descargar el archivo de firma manuscrita. |
+| **Editar (Lápiz)** | Botón de fila (`#btnEditarUsuario`) | Precarga el modal `#modalRegistroUsuario` para edición. |
+| **Restablecer (Llave)** | Botón de fila (`#btnResetPassword`) | Abre modal `#modalChangePassword`. |
+| **Cambiar Estado (Check/Cruz)** | Botón de fila (`#btnToggleEstado`) | Abre pop-up de confirmación interactivo SÍ/NO. |
 
 ---
 
+### 3.2 Campos del Modal de Usuario (`#modalRegistroUsuario`)
 
-
-## 4. Matriz de Excepciones y Respuestas de Control
-
-| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
-|---|---|---|---|---|---|
-| Acceso no autorizado o sin Permiso DB | `MSG-FIJ-001` | `hasPermiso == 0` | Control de Accesos / Seguridad | Redirección forzada a pantalla de autenticación | Redirección automática a Login (`redirect('login')`) |
-| Parámetros o filtros de formulario requeridos ausentes | `MSG-FIJ-002` | `Validation JS / Bad Request` | Operaciones / Certificación | Bloqueo preventivo en interfaz y alerta al usuario | "Debe seleccionar los criterios de búsqueda requeridos" |
-| Error o interrupción por expiración de sesión | `MSG-FIJ-003` | `Session Expired` | Autenticación / Seguridad | Interrupción transaccional y recarga de página | "Se cerró la sesión, vuelva a cargar la página" |
-
-## 5. Reglas de Negocio y Transiciones Vinculadas
-
-
-
-| Código Regla | Nombre de la Regla | Descripción y Control de Negocio | Estado Origen | Estado Destino |
-| :--- | :--- | :--- | :--- | :--- |
-| `RN-GLO-001` | Unicidad de Usuario y DNI | Exige que no existan dos registros activos con el mismo número de DNI o login. | Formulario | Registrado |
-| `RN-GLO-002` | Gobernanza RBAC Fija / +Despliegue | Requiere parametrizar de forma independiente los permisos de Fija y +Despliegue. | Pendiente | Activo |
-
-
+| Sub-Pestaña | Campo / Selector | Control HTML | Obligatorio | Regla de Validación y Formato |
+| :--- | :--- | :--- | :---: | :--- |
+| **Usuario** | Tipo Documento | Desplegable | Sí | Opciones: `DNI` o `Carnet de Extranjería`. |
+| **Usuario** | Número Documento | Input Text (`#dni`) | Sí | Exactamente 8 dígitos numéricos para DNI; validación de unicidad en BD. |
+| **Usuario** | Nombres | Input Text (`#nombre`) | Sí | Texto alfabético. |
+| **Usuario** | Apellido Paterno | Input Text (`#apellidoP`) | Sí | Texto alfabético. |
+| **Usuario** | Apellido Materno | Input Text (`#apellidoM`) | Sí | Texto alfabético. |
+| **Usuario** | Empresa Colaboradora | Desplegable (`#cmbEmpresaColab`) | Sí | Lista oficial de contratas y `TDP`. |
+| **Usuario** | Celular | Input Text (`#celular`) | No | Numérico opcional (9 dígitos). |
+| **Usuario** | Correo | Input Email (`#correo`) | Sí | Formato estándar de correo corporativo. |
+| **Usuario** | Firma Manuscrita | File Input (`#fileFirma`) | Sí (en alta) | Formatos válidos `.jpg`, `.png`. Réplica automática a servidores Fija y +Despliegue. |
+| **Config. Fija** | Perfiles Fija | Select2 Múltiple (`#cmbPerfil`) | Sí | Lista de perfiles RBAC activos para Red Fija. |
+| **Config. Fija** | Proyectos (Validación) | Select2 Múltiple (`#cmbProyecto`) | No | Proyectos asignados para validación de obra. |
+| **Config. Fija** | Jefaturas (Validación) | Select2 Múltiple (`#cmbJefatura`) | No | Jefaturas territoriales autorizadas. |
+| **Config. Fija** | Nivel (Validación) | Desplegable (`#cmbNivel`) | No | Opciones: `Nivel 1` o `Nivel 2`. |
+| **Config. Fija** | Rol Firma Digital | Desplegable (`#cmbRolFirma`) | No | Opciones: `Gerente`, `Jefe TDP`, `Empresa Colaboradora`, `Supervisor`. |
+| **Config. Fija** | Subproyectos Firma | Select2 Múltiple (`#cmbSubProyecto`) | No | Subproyectos habilitados para firma digital. |
+| **Config. +Despliegue** | Perfil +Despliegue | Select2 Múltiple (`#cmbPerfilMasDesp`) | No | Perfiles de acceso en +Despliegue. |
+| **Config. +Despliegue** | Rol +Despliegue | Select2 Múltiple (`#cmbRolMasDesp`) | No | Roles funcionales de +Despliegue. |
+| **Config. +Despliegue** | Subproyecto +Despliegue | Select2 Múltiple (`#cmbSubProyectoMasDes`) | No | Subproyectos asignados en +Despliegue. |
+| **Config. +Despliegue** | EECC +Despliegue | Desplegable (`#cmbEmpresaColabMasDesp`) | No | Contrata asignada para obras de +Despliegue. |
 
 ---
 
+### 3.3 Modales de Fila: Cambio de Password y Confirmación de Estado
 
+#### A. Modal de Cambio de Password (`#modalChangePassword`)
+* **Contraseña:** Campo tipo password (`#txtPassword`).
+* **Repita Contraseña:** Campo tipo password (`#txtRepeatPassword`).
+* **Botón `DNI`:** Al hacer clic, toma el valor del documento de identidad del usuario y lo asigna inmediatamente en ambos inputs.
+* **Aceptar / Cancelar:** Valida coincidencia exacta de ambos campos y persiste el nuevo hash en `usuario`.
 
-## 6. Desglose Operacional y Desacoplamiento (Base para Jira)
+#### B. Pop-up de Confirmación de Activación / Inactivación
+* **Mensaje:** `"¿Está seguro de desactivar/activar este usuario?"`
+* **Botón SÍ:** Ejecuta `POST /activarDesacUsuarioAdm` actualizando el campo `flg_estado` (1 / 0) y disparando el log.
+* **Botón NO:** Cierra el cuadro sin alterar la base de datos.
 
-### 6.1 Catálogo de Capacidades Operativas del Módulo
+---
 
-#### Capacidad 1: Registro y Alta de Usuario con Configuración Cross-Domain (Fija y +Despliegue)
-* **Propósito Operativo:** Inyectar una nueva cuenta de usuario en la base de datos central, cargando sus datos personales y asignando sus roles/proyectos para Fija y +Despliegue.
-* **Criterios de Entrada (Filtros / Datos):** Filtros y parámetros de entrada seleccionados por el usuario.
-* **Lógica de Decisión y Reglas de Negocio:** Validaciones de sesión, permisos y reglas de consistencia de negocio.
-* **Resultado y Efecto de Negocio:** Actualización del estado de negocio y renderizado dinámico de la consola.
-* 📌 *Traza Legacy de Verificación:* Método `C_adm_usuario::registrarUsuarioAdm()` | Modelo RAG: `m_adm_usuario->registrarUsuarioAdm`, `registrarUsuarioAdmMasDesp`, `register_user_api_sitesinventory`.
+## 4. Catálogo de Reglas de Negocio Vinculadas
 
-#### Capacidad 2: Actualización de Perfiles y Firma Manuscrita
-* **Propósito Operativo:** Modificar la ficha técnica del usuario, reemplazar su archivo de firma digital y actualizar sus asignaciones de roles.
-* **Criterios de Entrada (Filtros / Datos):** Filtros y parámetros de entrada seleccionados por el usuario.
-* **Lógica de Decisión y Reglas de Negocio:** Validaciones de sesión, permisos y reglas de consistencia de negocio.
-* **Resultado y Efecto de Negocio:** Actualización del estado de negocio y renderizado dinámico de la consola.
-* 📌 *Traza Legacy de Verificación:* Método `C_adm_usuario::actualizarUsuarioAdm()` | Modelo RAG: `m_adm_usuario->actualizarUsuarioByIdUsuarioMasDesp`, `eliminarUsuarioxRol`.
+| Código | Regla de Negocio | Tipo | Criterio de Aceptación |
+| :--- | :--- | :---: | :--- |
+| **`RN-GLO-001`** | **Unicidad de Usuario y DNI** | Integridad | No pueden coexistir dos usuarios con el mismo DNI o login. Si se detecta duplicado, bloquea el alta y emite alerta. |
+| **`RN-GLO-002`** | **Aislamiento RBAC Multi-Dominio** | Autorización | Los permisos y configuraciones de Red Fija y +Despliegue son independientes y coexisten en la misma cuenta. |
+| **`RN-USR-001`** | **Atributos Obligatorios de Filiación** | Validación | Nombres, Apellidos, Tipo/Nro Documento, Correo y Empresa Colaboradora son estrictamente obligatorios. |
+| **`RN-USR-002`** | **Reset Rápido con Botón DNI** | Usabilidad / Seguridad | El botón rápido asigna el DNI como clave por defecto, exigiendo cambio de credencial en el primer login. |
+| **`RN-USR-003`** | **Confirmación Obligatoria de Cambio de Estado** | Poka-Yoke Operativo | Toda desactivación o reactivación requiere confirmación afirmativa en el pop-up SÍ/NO para evitar cortes no deseados de acceso. |
 
-#### Capacidad 3: Conmutación de Estado Activo/Inactivo (Soft Delete)
-* **Propósito Operativo:** Activar o deshabilitar una cuenta de usuario sin borrar su historial transaccional de firmas o bitácoras.
-* **Criterios de Entrada (Filtros / Datos):** Filtros y parámetros de entrada seleccionados por el usuario.
-* **Lógica de Decisión y Reglas de Negocio:** Validaciones de sesión, permisos y reglas de consistencia de negocio.
-* **Resultado y Efecto de Negocio:** Actualización del estado de negocio y renderizado dinámico de la consola.
-* 📌 *Traza Legacy de Verificación:* Método `C_adm_usuario::activarDesacUsuarioAdm()` | Modelo RAG: `m_utils->actualizarUsuarioByIdUsuario`.
+---
 
+## 5. Escenarios de Excepción y Notificaciones
 
-### 6.2 Impacto en Procesos Consumidores (Downstream Referencial)
-Las transacciones y configuraciones procesadas en este módulo alimentan los flujos downstream de certificación, emisión de Órdenes de Compra (SAP) y auditoría gerencial en el ecosistema PlanObra / HubLean.
-
-### 6.3 Criterios de Aceptación para Historias de Usuario (INVEST)
-* **Escenario Exitoso (Happy Path):** *Dado que* el usuario cuenta con los permisos correspondientes, *cuando* ejecuta la capacidad operativa, *entonces* el sistema procesa la transacción correctamente y actualiza la pantalla.
-* **Escenario de Excepción / Bloqueo:** *Dado que* la sesión o los datos son inválidos, *cuando* el usuario intenta operar, *entonces* el sistema aplica la regla de bloqueo y presenta el mensaje descriptivo catalogado.
+| Código | Condición de Disparo | Comportamiento del Sistema | Mensaje Desplegado en Pantalla |
+| :--- | :--- | :--- | :--- |
+| `EX-USR-001` | Intento de guardar con DNI o Login preexistente en la base de datos. | Bloquea la transacción y mantiene el modal abierto. | *"El DNI o Usuario ya se encuentra registrado en el sistema"* |
+| `EX-USR-002` | Discrepancia entre "Contraseña" y "Repita Contraseña" en modal de password. | Impide el guardado y resalta los campos en rojo. | *"Las contraseñas ingresadas no coinciden. Verifique e intente nuevamente."* |
+| `EX-USR-003` | Omisión de campos obligatorios en pestaña "Usuario" (Nombres, Correo, EECC). | Bloquea el envío y enfoca los campos faltantes. | *"Debe completar todos los campos obligatorios del usuario antes de guardar."* |
+| `EX-USR-004` | Clic en botón "NO" del pop-up de confirmación de estado. | Aborta la solicitud sin modificar el valor en base de datos. | *(Cierre silencioso del modal, grilla inalterada)* |
