@@ -668,3 +668,314 @@
 
 
 
+
+
+## Reglas de Importación y Actualización Masiva de Celdas
+
+### `RN-SIT-092`: Validación Estructural y Límite de Archivo CSV
+* **Descripción:** En la Fase 1 del Motor Transaccional, el archivo a importar debe cumplir las siguientes precondiciones:
+  1. Formato mandatorio CSV separado por comas.
+  2. Presencia obligatoria de fila de encabezados para el mapeo.
+  3. Tamaño del archivo no mayor a 10 MB.
+  Si el archivo supera este peso, está corrupto o carece de cabeceras, el motor rechaza el archivo y despliega `MSG-SIT-ERR-073` o `MSG-SIT-ERR-074`.
+* **Tipo:** Validación estructural de entrada / Frontend y Backend.
+
+### `RN-SIT-093`: Enrutamiento Operativo y Permisos de Ejecución (RBAC)
+* **Descripción:** El selector "Tipo de importación" ofrece 18 esquemas operativos que se habilitan reactivamente según el permiso RBAC del usuario en sesión:
+  - `Crear Celda`: Habilita la operación "Crear celdas".
+  - `Crear Frecuencia`: Habilita la operación "Crear frecuencias".
+  - `Eliminar Celda`: Habilita la operación "Eliminar celdas".
+  - `Editar Celda`: Habilita las 15 operaciones de "Editar celdas" (sectores, bandas, eNodeB, etc.).
+  Si el usuario no cuenta con el permiso respectivo, la opción no se lista.
+* **Tipo:** Control de Acceso RBAC / Condición de visibilidad.
+
+### `RN-SIT-094`: Identificadores Principales Obligatorios
+* **Descripción:** Todo registro procesado en el motor de importación exige un identificador base preexistente en la BD para ejecutar su validación y persistencia:
+  1. **Operaciones de Alta (Crear):** Exige obligatoriamente el `Código Único` (que debe existir en el inventario de sitios).
+  2. **Operaciones de Edición/Baja:** Exige obligatoriamente el `Código de Celda` (que debe existir en el inventario de celdas).
+  De no encontrarse en BD, se marca con error de inexistencia `MSG-SIT-ERR-077`.
+* **Tipo:** Integridad referencial backend / Validación bloqueante.
+
+### `RN-SIT-095`: Orquestación de Validación y Procesamiento Parcial (Core Engine)
+* **Descripción:** El motor procesa el lote aplicando un principio de **No Bloqueo** y tolerancia a fallos:
+  1. En el Paso 2 (Mapeo y Validación), se evalúa cada fila contra las reglas de negocio sin persistir en BD, marcándolas con badge "OK" o "ERROR".
+  2. En el Paso 3, el usuario puede avanzar y confirmar la ejecución incluso si existen errores.
+  3. El motor ejecuta la persistencia atómica únicamente de los registros en estado "OK", omitiendo de manera segura las filas erróneas para su posterior corrección (exportables vía Excel).
+* **Tipo:** Política de procesamiento transaccional en lote / Resiliencia.
+
+### `RN-SIT-096`: Restricciones de Longitud y Rangos Numéricos Estandarizados
+* **Descripción:** Los datos ingresados están sujetos a validación tipológica estricta:
+  - **Rangos Numéricos:** Tilt mecánico y eléctrico `[-999.99, 999.99]`; Altura de antena `[-999.99, 999.99]`; Azimuth `[0, 4294967295]`; Longitud de jumper `[0, 65535]`; Pérdida de conector y Potencia `[-999.99, 999.99]`; LAC/TAC `[-32768, 32767]`. Si se excede, devuelve `MSG-SIT-ERR-075`.
+  - **Límites de Longitud:** Código de cruce `< 32`; Nombre de nodo `< 128`; ARFCN `<= 200`. Si se excede, devuelve `MSG-SIT-ERR-076`.
+* **Tipo:** Validación matemática y de longitud / Backend.
+
+### `RN-SIT-097`: Validaciones Condicionales por Tecnología
+* **Descripción:** La completitud de datos está condicionada a la tecnología declarada (validada contra el catálogo maestro):
+  - **LTE:** Obliga el ingreso de Sector Lógico, EUTRAN, eNodeB y rango de banda LTE.
+  - **UMTS:** Obliga el ingreso de Portadora válida (en catálogo) y CI/SAC.
+  - **GSM:** Obliga el ingreso de CI/SAC.
+  Las discrepancias contra el catálogo maestro se observan según `RN-SIT-033`.
+* **Tipo:** Lógica condicional de negocio / Validación de integridad de red.
+
+### `RN-SIT-098`: Cálculos Derivados Automáticos Post-Validación
+* **Descripción:** Tras la validación exitosa de los parámetros de entrada y previamente a la persistencia, el backend deduce automáticamente atributos derivados:
+  1. **PIRE (Potencia Efectiva Irradiada):** Calculada como `Potencia + Ganancia - Pérdida`.
+  2. **Amplitud Beam y Ganancia Antena:** Extraídos de forma automática del modelo de antena.
+  3. **Aproximación de Frecuencia:** Si la frecuencia reportada no coincide con exactitud, se aplica un algoritmo heurístico al valor paramétrico más cercano del catálogo del modelo de antena.
+* **Tipo:** Autocálculo de negocio y enriquecimiento de datos.
+
+### `RN-SIT-099`: Atribución de Origen Carga Masiva
+* **Descripción:** Todo registro (celda) creado exitosamente a través del flujo de Alta Masiva en el Motor Transaccional debe persistirse automáticamente con el atributo de auditoría `origen = "carga masiva"`.
+* **Tipo:** Regla de Auditoría / Backend.
+
+### `RN-SIT-100`: Cálculos Automáticos de Ingeniería RF (Amplitud Beam y Ganancia)
+* **Descripción:** La relación entre la frecuencia de servicio y el modelo de antena define el ancho de haz y la ganancia válidos. Si la frecuencia del registro cae dentro de uno de los rangos de frecuencia del modelo de antena, el backend deduce automáticamente los valores correspondientes de *Amplitud Beam* y *Ganancia de la antena*. Adicionalmente, se calcula automáticamente la Potencia Efectiva Irradiada (PIRE) como: `Potencia aplicada + Ganancia de antena - Pérdida de conector`.
+* **Tipo:** Regla de Negocio Core / Autocálculo en Backend.
+
+### `RN-SIT-101`: Aproximación por Límites de Frecuencia
+* **Descripción:** Si el catálogo de rangos del modelo de antena no tiene coincidencia exacta con la frecuencia enviada para el cálculo de Amplitud Beam y Ganancia (RN-SIT-100), el backend admite y aplica una aproximación por cercanía al valor paramétrico más cercano dentro de los límites válidos. Si aún así no logra asociar una coincidencia razonable, devuelve un valor nulo equivalente y exige revisión del catálogo o dato de entrada.
+* **Tipo:** Algoritmo Heurístico de Negocio / Backend.
+
+### `RN-SIT-102`: Casuísticas de Rechazo por Fila en Alta Masiva
+* **Descripción:** Una fila de alta de celda será rechazada (marcada con ERROR y omitida de persistencia) en las siguientes casuísticas concurrentes:
+  1. Ausencia o no existencia del `Código Único` en la base de datos de sitios.
+  2. Incumplimiento de dependencias tecnológicas (Ej: LTE sin EUTRAN o sin Sector Lógico; UMTS sin Número de Portadora).
+  3. Inconsistencia o ausencia en cualquiera de los catálogos vinculados (Banda Frecuencia, Número Portadora, Modelo Jumper, Modelo Antena, Tecnología, Controlador, Modelo Equipo, Subtipo EBC).
+  4. Tipos de datos incompatibles o valores numéricos fuera de los rangos especificados en la matriz funcional.
+* **Tipo:** Validaciones Agrupadas de Dominio / Backend.
+
+### `RN-SIT-103`: Regla de No Alteración por Campo Vacío en Edición Masiva
+* **Descripción:** En el proceso de edición masiva, cualquier campo editable que se reciba en blanco o vacío dentro del archivo CSV **NO borra ni sobreescribe** el dato preexistente en la base de datos para la celda indicada. El sistema conservará el valor original.
+* **Tipo:** Regla de Persistencia / Integridad de Datos.
+
+### `RN-SIT-104`: Regla de Vaciado Explícito en Edición Masiva
+* **Descripción:** Si el usuario envía explícitamente la palabra literal `"null"` o `"NULL"` en un campo que admita valores nulos, el motor transaccional interpretará la instrucción para vaciar, limpiar o setear en nulo dicho atributo en la base de datos.
+* **Tipo:** Comportamiento Funcional / Tratamiento de Datos.
+
+### `RN-SIT-105`: Omisión Segura de Filas Sin Cambios Detectados
+* **Descripción:** Durante el Paso 2 (Validación), si una fila contiene un código de celda válido pero el backend determina que ninguno de sus valores informados difiere del estado actual en base de datos, el sistema la marca como procesada sin cambios relevantes, evitando transacciones redundantes.
+* **Tipo:** Optimización de Rendimiento / Backend.
+
+### `RN-SIT-106`: Disparadores de Recálculo Automático de RF en Edición Masiva
+* **Descripción:** Si en la edición masiva se actualiza al menos uno de los siguientes atributos críticos (`Banda de Frecuencia`, `Modelo de Antena`, `Potencia` o `Pérdida de Conector`), el backend debe obligatoriamente recalcular y actualizar en la celda: Amplitud Beam, Ganancia de antena y PIRE (Potencia + Ganancia - Pérdida de Conector).
+* **Tipo:** Regla de Negocio Core / Recálculos Dinámicos.
+
+### `RN-SIT-107`: Casuísticas de Rechazo Exclusivas de Edición Masiva
+* **Descripción:** Una fila de edición será rechazada (estado ERROR) de manera inmediata si concurre alguna de las siguientes causas: Código de Celda inexistente en la BD, Código de Celda nulo/vacío en la plantilla, o el envío de valores que incumplan los rangos numéricos y/o no existan en los catálogos correspondientes.
+* **Tipo:** Validaciones Agrupadas de Dominio / Backend.
+
+### `RN-SIT-108`: Aislamiento de Atributos en Edición Segmentada (Sectores)
+* **Descripción:** La operación masiva "Editar celdas: Sector Físico y Sector Lógico" tiene alcance de escritura exclusivo sobre los campos `Sector Físico` y `Sector Lógico`. Todos los demás atributos de la celda (antena, potencia, tilt, azimut, tecnología, etc.) deben permanecer estrictamente intactos en la base de datos.
+* **Tipo:** Regla de Persistencia de Datos / Backend.
+
+### `RN-SIT-109`: Validación Estricta de Tipo Numérico (Sectores)
+* **Descripción:** Los campos `Sector Físico` y `Sector Lógico` exigen valores numéricos enteros. Si en el archivo se ingresa cualquier valor con caracteres alfabéticos, símbolos, o formato decimal, la fila será rechazada con error de tipo inválido.
+* **Tipo:** Validación de Tipo de Dato / Backend.
+
+### `RN-SIT-110`: Restricción de Vaciado Condicionado por Tecnología (Sector Lógico)
+* **Descripción:** El uso de la instrucción `"null"` para vaciar el campo `Sector Lógico` está permitido únicamente si la celda destino opera bajo tecnología GSM o UMTS. Si la celda opera en tecnología LTE, el sistema debe rechazar la orden de vaciado, ya que el sector lógico es un atributo estructural mandatorio para dicha tecnología.
+* **Tipo:** Lógica Condicional de Negocio / Backend.
+
+### `RN-SIT-111`: Validación Estricta de Catálogos (Banda y Portadora)
+* **Descripción:** Los valores enviados para `Banda Frecuencia` y `Número Portadora` deben coincidir exactamente con los registros activos en los catálogos maestros del sistema. Caso contrario, la fila es rechazada.
+* **Tipo:** Validación de Catálogo / Backend.
+
+### `RN-SIT-112`: Dependencia Condicional con Tecnología (UMTS)
+* **Descripción:** Para las celdas cuya tecnología base sea UMTS, el campo `Número Portadora` es estructuralmente mandatorio. Si el archivo intenta vaciarlo enviando el literal `"null"`, la operación es rechazada. En GSM o LTE el vaciado sí está permitido.
+* **Tipo:** Lógica Condicional de Negocio / Backend.
+
+### `RN-SIT-113`: Recálculo Automático Derivado por Cambio de Banda
+* **Descripción:** La modificación de la `Banda Frecuencia` acciona el algoritmo de recálculo RF sobre la antena actual:
+  1) Se reevalúa la **Amplitud de haz (horizontal y vertical)**.
+  2) Se obtiene la nueva **Ganancia** según la curva de la antena para la nueva banda.
+  3) Se recalcula el **PIRE** mediante la fórmula: `Potencia + Ganancia calculada - Pérdida de conector`.
+  Si la frecuencia exacta no existe en el modelo de antena, se aproxima al límite operativo más cercano.
+* **Tipo:** Algoritmo de Ingeniería / Backend.
+
+### `RN-SIT-114`: Aislamiento de Atributos en Edición de Frecuencia
+* **Descripción:** La operación masiva "Editar celdas: Banda Frecuencia y Número Portadora" tiene alcance de escritura exclusivo sobre los campos indicados y los campos derivados calculados. Los demás parámetros configurados (potencia, azimut, tilt, equipo, jumper, sectores) permanecen estrictamente intactos.
+* **Tipo:** Regla de Persistencia de Datos / Backend.
+
+### `RN-SIT-115`: Reglas de Rango Estricto para Parámetros Físicos
+* **Descripción:** En la edición masiva, los campos `Tilt Mecánico`, `Tilt Eléctrico` y `Altura Antena` deben encontrarse estrictamente dentro del rango de validación `[-999.99 a 999.99]`. Para el campo `Azimuth`, el rango permitido es de `[0 a 4294967295]`. Cualquier valor fuera de estos límites conlleva al rechazo de la fila.
+* **Tipo:** Validación de Rango / Backend.
+
+### `RN-SIT-116`: Validación de Tipos Numéricos en Parámetros Físicos
+* **Descripción:** Se prohíbe el uso de caracteres de texto, comas en lugar de puntos decimales o símbolos especiales en todos los campos de este bloque. `EUTRAN`, `Cell ID` y `Azimuth` exigen números enteros. `Tilt Mecánico`, `Tilt Eléctrico` y `Altura Antena` exigen números decimales con delimitador de punto.
+* **Tipo:** Validación de Tipo de Dato / Backend.
+
+### `RN-SIT-117`: Consistencia de Vaciado Condicionado en Edición Física
+* **Descripción:** El uso de la instrucción `"null"` para vaciar valores solo es permitido si el campo no es mandatorio para la tecnología configurada en la celda (ej. EUTRAN en celdas no LTE). Celdas vacías (en blanco) en el CSV no aplican vaciado, sino que preservan el valor actual en BD.
+* **Tipo:** Lógica Condicional de Negocio / Backend.
+
+### `RN-SIT-118`: Independencia de Cálculos RF en Edición Física
+* **Descripción:** La actualización masiva de parámetros de orientación física (Azimuth) o inclinación (Tilts) no modifica la ganancia nominal ni la potencia irradiada (PIRE) de la antena. Por consiguiente, esta operación no dispara rutinas de recálculo sobre dichas variables.
+* **Tipo:** Regla de Arquitectura y Cálculos / Backend.
+
+### `RN-SIT-119`: Validación Estricta de Catálogo de Jumpers
+* **Descripción:** En operaciones masivas, el valor informado para `Modelo Jumper` debe existir de forma exacta y activa en el catálogo maestro de Modelos de Jumper. En caso contrario, se rechaza la fila.
+* **Tipo:** Validación de Catálogo / Backend.
+
+### `RN-SIT-120`: Validación de Rango Numérico para Longitud de Jumper
+* **Descripción:** El campo `Longitud Jumper` exige un valor numérico entero comprendido dentro del rango técnico `[0 a 65535]`. No se admiten números negativos, valores decimales, ni magnitudes que excedan el límite técnico de base de datos.
+* **Tipo:** Validación de Rango y Tipo / Backend.
+
+### `RN-SIT-121`: Independencia de Parámetros de Radiofrecuencia (Jumpers)
+* **Descripción:** La modificación o actualización de las especificaciones del cableado jumper (modelo homologado y longitud física) no afecta los valores de potencia ni modelo de antena, por consiguiente, el sistema **no dispara recálculos automáticos** de PIRE, haz, ni ganancia.
+* **Tipo:** Regla de Arquitectura y Cálculos / Backend.
+
+### `RN-SIT-122`: Validación de Rango Numérico Estricto (Pérdida Conector)
+* **Descripción:** El valor de pérdida de conector debe ser estrictamente numérico (admitiendo decimales mediante punto) y encontrarse dentro del rango técnico `[-999.99 a 999.99]`. Si se excede este rango, la fila es rechazada.
+* **Tipo:** Validación Numérica / Backend.
+
+### `RN-SIT-123`: Impacto Obligatorio en Cálculos de Radiofrecuencia (Backend)
+* **Descripción:** La modificación del campo `Pérdida Conector` altera directamente la ecuación de balance de enlace (`PIRE = Potencia + Ganancia de Antena - Pérdida de Conector`). El sistema debe recalcular el valor de PIRE, así como revalidar los parámetros derivados de amplitud de haz y ganancia de antena asociados a la celda.
+* **Tipo:** Regla de Arquitectura y Cálculos / Backend.
+
+### `RN-SIT-124`: Aislamiento Total en Pérdida de Conector
+* **Descripción:** La actualización masiva de la pérdida de conector está aislada operativamente. Ningún otro parámetro de la celda (potencia, azimut, tilts, modelo de antena, equipo, sectores) debe sufrir modificaciones por esta transacción, más allá de los recálculos derivados definidos en la `RN-SIT-123`.
+* **Tipo:** Regla de Aislamiento / Backend.
+
+### `RN-SIT-125`: Validación Estricta de Catálogo de Estados (Estado Servicio)
+* **Descripción:** En actualizaciones masivas, el valor de `Estado Servicio` proporcionado debe coincidir estrictamente con un registro activo dentro del catálogo maestro de Estados de Servicio (ej. Activo, Desmontado, En Proyecto). Si no se halla coincidencia, se rechaza la fila.
+* **Tipo:** Validación de Catálogo / Backend.
+
+### `RN-SIT-126`: Validación de Integridad de Fecha (Fecha de Creación)
+* **Descripción:** La fecha provista en `Fecha Creación / Puesta Serv.` debe cumplir con el formato estructurado `DD/MM/AAAA` y ser una fecha cronológicamente válida en el calendario. Valores con formato incorrecto o fechas inexistentes generan error.
+* **Tipo:** Validación de Formato y Fecha / Backend.
+
+### `RN-SIT-127`: Prohibición de vaciado en Estado de Servicio
+* **Descripción:** A diferencia de otros campos donde el token `"null"` limpia el valor, una celda no puede existir sin un `Estado de Servicio`. Por ende, el envío explícito de `"null"` o su equivalente en este campo está terminantemente prohibido y ocasiona rechazo en la validación.
+* **Tipo:** Regla de Integridad de Datos / Backend.
+
+### `RN-SIT-128`: Independencia Operacional (Estado y Fecha)
+* **Descripción:** La actualización masiva del ciclo de vida operativo (estado de servicio y fecha de puesta en marcha) es un proceso netamente administrativo y no altera los parámetros técnicos de la celda, por lo que **no se recalcula** PIRE, haz ni ganancia.
+* **Tipo:** Regla de Aislamiento y Arquitectura / Backend.
+
+### `RN-SIT-129`: Control Estricto de Longitud de Cadena (Código Cruce)
+* **Descripción:** El campo `Código Cruce` tiene una limitante técnica de tamaño. La cadena alfanumérica informada no puede superar la longitud máxima de 31 caracteres. Si el valor tiene 32 o más caracteres, la fila se rechaza con error de longitud excedida.
+* **Tipo:** Validación de Longitud y Formato / Backend.
+
+### `RN-SIT-130`: Independencia Funcional de Código de Cruce
+* **Descripción:** La modificación o vaciado del campo de correlación (`Código Cruce`) tiene cero impacto sobre los cálculos de potencia, coberturas, frecuencias ni catálogos operativos. Su uso es estrictamente referencial o de integración externa.
+* **Tipo:** Regla de Aislamiento / Backend.
+
+### `RN-SIT-131`: Validación Estricta de Catálogo de Antenas
+* **Descripción:** El modelo de antena informado en la carga masiva debe existir obligatoriamente como un registro activo en el catálogo maestro de antenas homologadas. Si no existe, se rechaza la fila.
+* **Tipo:** Validación de Catálogo / Backend.
+
+### `RN-SIT-132`: Prohibición de Vaciado en Modelo de Antena
+* **Descripción:** Toda celda debe contar operativamente con un modelo físico de radiación asignado. No se permite enviar de manera explícita el valor `"null"` para vaciar el campo.
+* **Tipo:** Regla de Integridad de Datos / Backend.
+
+### `RN-SIT-133`: Recálculos Automáticos Derivados en Backend (Modelo Antena)
+* **Descripción:** El cambio del modelo de antena detona obligatoriamente el recálculo y actualización de tres parámetros técnicos derivados para la celda afectada: amplitud del haz (cruce de banda operativa contra datasheet de antena), ganancia máxima/nominal de la antena en esa banda, y recálculo total del PIRE (`Potencia + Ganancia Antena - Pérdida Conector`). En caso de discrepancia frecuencial, se utiliza el algoritmo de aproximación al valor del datasheet más cercano.
+* **Tipo:** Regla de Arquitectura y Cálculos Complejos / Backend.
+
+### `RN-SIT-134`: Control Estricto de Longitud (Nombre Nodo)
+* **Descripción:** El campo `Nombre Nodo` tiene una limitante técnica de tamaño. La cadena no puede superar la longitud máxima de 127 caracteres. Si el valor tiene 128 o más caracteres, la fila se rechaza con error de longitud excedida.
+* **Tipo:** Validación de Longitud / Backend.
+
+### `RN-SIT-135`: Prohibición de Vaciado en Nombre Nodo
+* **Descripción:** Toda celda debe pertenecer o referenciar a un nombre de nodo. No se permite enviar de manera explícita el valor `"null"` para vaciar el campo.
+* **Tipo:** Regla de Integridad de Datos / Backend.
+
+### `RN-SIT-136`: Aislamiento Técnico (Nombre Nodo)
+* **Descripción:** La modificación del nombre descriptivo del nodo no altera el sector, banda, modelo de antena, potencia ni cálculos de ingeniería (PIRE, haz, ganancia).
+* **Tipo:** Regla de Aislamiento / Backend.
+
+### `RN-SIT-137`: Validación Estricta de Catálogos (Tecnología y Controlador)
+* **Descripción:** Si la `Tecnología` informada no existe en el catálogo maestro (ej. GSM, UMTS, LTE), se rechaza la fila. Asimismo, si el `Controlador` informado no existe en el catálogo maestro (ej. BSC, RNC), se rechaza la fila.
+* **Tipo:** Validación de Catálogo / Backend.
+
+### `RN-SIT-138`: Prohibición de Vaciado en Tecnología
+* **Descripción:** La tecnología es un atributo cardinal de la celda; se prohíbe el envío de `"null"` para este campo.
+* **Tipo:** Regla de Integridad de Datos / Backend.
+
+### `RN-SIT-139`: Vaciado Condicional en Controlador
+* **Descripción:** Enviar `"null"` en el campo `Controlador` sí está permitido, dado que aplica para celdas donde el control es distribuido (ej. LTE/eNodeB o 5G/gNodeB).
+* **Tipo:** Regla de Negocio / Backend.
+
+### `RN-SIT-140`: Validación de Rango (LAC/TAC)
+* **Descripción:** El campo `LAC/TAC` debe ser un valor numérico entero que se encuentre dentro del rango `[-32768 a 32767]`. Valores fuera de este rango son rechazados.
+* **Tipo:** Validación de Rango / Backend.
+
+### `RN-SIT-141`: Validación de Rango (Potencia)
+* **Descripción:** El campo `Potencia` debe ser un número decimal (o entero) que se encuentre estrictamente dentro del rango `[-999.99 a 999.99]`.
+* **Tipo:** Validación de Rango / Backend.
+
+### `RN-SIT-142`: Validación de Tipo de Dato (eNodeB)
+* **Descripción:** El campo `eNodeB` (`Enode B`) debe ser un valor numérico entero válido.
+* **Tipo:** Validación de Tipo / Backend.
+
+### `RN-SIT-143`: Recálculo de PIRE por Actualización de Potencia
+* **Descripción:** Al actualizarse el campo `Potencia`, el backend reevalúa automáticamente la ecuación de balance (`PIRE = Nueva Potencia + Ganancia de Antena - Pérdida de Conector`). Se actualiza el valor de PIRE registrado en la celda y se confirma la consistencia de los parámetros de radiación derivados.
+* **Tipo:** Regla de Negocio Crítica / Backend.
+
+### `RN-SIT-144`: Prohibición de Vaciado en eNodeB para Tecnología LTE
+* **Descripción:** Si la celda destino pertenece activamente a una tecnología LTE, el envío explícito del valor `"null"` para vaciar el campo `eNodeB` está prohibido y la fila debe ser rechazada.
+* **Tipo:** Regla de Integridad de Datos / Backend.
+
+### `RN-SIT-145`: Validación Estricta de Catálogo de Equipos (Modelo Equipo)
+* **Descripción:** Todo `Modelo Equipo` informado debe encontrarse activo en el catálogo maestro del sistema. Si el valor enviado no coincide, la fila es rechazada.
+* **Tipo:** Validación de Catálogo / Backend.
+
+### `RN-SIT-146`: Prohibición de Vaciado en Modelo Equipo
+* **Descripción:** Se prohíbe el vaciado mediante el valor explícito `"null"`, dado que toda celda requiere asociarse a un equipo base de hardware.
+* **Tipo:** Regla de Integridad de Datos / Backend.
+
+### `RN-SIT-147`: Aislamiento Técnico (Modelo Equipo)
+* **Descripción:** La modificación del modelo de equipo no altera antenas, potencias, tilt, azimut, banda, sectores ni cálculos de radiofrecuencia (PIRE).
+* **Tipo:** Regla de Aislamiento / Backend.
+
+### `RN-SIT-148`: Control de Longitud Máxima (ARFCN)
+* **Descripción:** La cadena enviada en el campo `ARFCN` no puede superar los 200 caracteres de longitud. Si excede este límite, la fila se rechaza.
+* **Tipo:** Validación de Longitud / Backend.
+
+### `RN-SIT-149`: Preservación y Vaciado Condicional (ARFCN)
+* **Descripción:** El envío de un campo vacío en el archivo CSV preserva el ARFCN original registrado en base de datos. El envío explícito del valor `"null"` limpia el canal asignado a la celda en base de datos.
+* **Tipo:** Regla de Negocio / Backend.
+
+### `RN-SIT-150`: Aislamiento de Atributos (ARFCN)
+* **Descripción:** La actualización del canal de radiofrecuencia (ARFCN) no modifica bandas, antenas, potencias, azimuth, tilts ni cálculos de ingeniería (PIRE).
+* **Tipo:** Regla de Aislamiento / Backend.
+
+### `RN-SIT-151`: Validación Estricta de Catálogo de Subtipos EBC
+* **Descripción:** El valor enviado para el campo `Subtipo (EBC)` debe coincidir exactamente con una entrada activa en el catálogo maestro de Subtipos (ej. Macro, Micro, Pico, DAS). Si no coincide, la fila es rechazada.
+* **Tipo:** Validación de Catálogo / Backend.
+
+### `RN-SIT-152`: Prohibición de Vaciado en Subtipo EBC
+* **Descripción:** Se prohíbe el vaciado explícito mediante el envío de `"null"`, dado que toda celda requiere una clasificación de subtipo EBC asignada obligatoriamente.
+* **Tipo:** Regla de Integridad de Datos / Backend.
+
+### `RN-SIT-153`: Aislamiento Técnico (Subtipo EBC)
+* **Descripción:** La modificación del subtipo EBC (clasificación tipológica) no altera potencias, azimut, tilt, modelos de antena, sectores ni cálculos de radiofrecuencia.
+* **Tipo:** Regla de Aislamiento / Backend.
+
+### `RN-SIT-154`: Control de Permisos Específicos (Eliminación de Celdas)
+* **Descripción:** La acción de eliminación requiere obligatoriamente que el usuario posea el permiso de "Eliminación de Celdas" o equivalente en el sistema. De no tenerlo, el backend bloquea la solicitud y no procesa el archivo.
+* **Tipo:** Regla de Seguridad / Backend.
+
+### `RN-SIT-155`: Comportamiento Transaccional y Parcial (Eliminación)
+* **Descripción:** La eliminación opera por fila. Si un archivo contiene celdas existentes y celdas inexistentes, se procede con la eliminación de las válidas y se reporta el rechazo de las inválidas.
+* **Tipo:** Regla de Ejecución Parcial / Backend.
+
+### `RN-SIT-156`: Política de Eliminación (Lógica vs. Física)
+* **Descripción:** El sistema debe aplicar la política corporativa de baja. Esto implica, por defecto, un borrado lógico (soft delete) cambiando el estado de la celda a "Eliminado" para preservar el historial, salvo que la definición funcional exija borrado físico.
+* **Tipo:** Regla de Integridad de Datos / Backend.
+
+### `RN-SIT-157`: Control de Permisos (Creación de Frecuencias)
+* **Descripción:** La operación de alta masiva de frecuencias exige que el usuario posea el permiso de backend "Creación de Frecuencias". De no contar con él, la petición es rechazada sin procesamiento.
+* **Tipo:** Regla de Seguridad / Backend.
+
+### `RN-SIT-158`: Consistencia Lógica de Frecuencias (Inf < Sup)
+* **Descripción:** Se valida que la magnitud ingresada para `Frecuencia Inferior` sea estrictamente menor a la magnitud de `Frecuencia Superior`.
+* **Tipo:** Validación Lógica / Backend.
+
+### `RN-SIT-159`: Consistencia Lógica de Ganancias (Min <= Max)
+* **Descripción:** Si se informa el valor opcional de `Ganancia Mínima`, el sistema valida que este sea menor o igual al valor de `Ganancia Máxima`.
+* **Tipo:** Validación Lógica / Backend.
+
+### `RN-SIT-160`: Impacto en Motor de Cálculos (Maestro Técnico)
+* **Descripción:** Los rangos registrados alimentan el maestro técnico de radiofrecuencia, permitiendo al sistema derivar automáticamente el ancho de haz, ganancia nominal y calcular la PIRE durante el alta y edición de celdas según su modelo de antena y banda operativa.
+* **Tipo:** Regla de Arquitectura de Datos / Transversal.

@@ -96,6 +96,7 @@ La partición funcional incluye:
 | **`MSG-SIT-SUC-006`** | `La descarga del reporte de celdas se ha generado exitosamente.` | Confirmación de exportación técnica de celdas en formato CSV (`RN-SIT-088`). |
 | **`MSG-SIT-SUC-007`** | `La descarga del reporte geográfico se ha generado exitosamente.` | Confirmación de exportación geográfica de celdas en formato CSV (`RN-SIT-088`). |
 | **`MSG-SIT-SUC-010`** | `El sitio {sitio_id} - {nombre_sitio} ha sido dado de baja correctamente.` | Confirmación de requerimiento registrado con código correlativo generado. |
+| **`MSG-SIT-SUC-011`** | `Archivo procesado con éxito.` | Notificación emergente al confirmar y persistir el lote de registros válidos en el Paso 3 del importador. |
 
 ### 3.2 Mensajes de Error y Validación (`MSG-SIT-ERR`)
 | Código | Texto Oficial del Mensaje | Contexto de Uso |
@@ -169,6 +170,47 @@ La partición funcional incluye:
 | **`MSG-SIT-ERR-070`** | `La celda con código {codigo_celda} no existe o no se encuentra disponible.` | Error al consultar celda inexistente para edición o historial de modificaciones (`RN-SIT-089`, `RN-SIT-090`). |
 | **`MSG-SIT-ERR-071`** | `Ocurrió un error al generar la exportación del reporte de celdas. Por favor, intente nuevamente.` | Falla en procesamiento o streaming durante la exportación técnica de celdas en CSV (`RN-SIT-088`). |
 | **`MSG-SIT-ERR-072`** | `Ocurrió un error al generar el reporte geográfico de celdas. Por favor, intente nuevamente.` | Falla en procesamiento o streaming durante la exportación geográfica de celdas en CSV (`RN-SIT-088`). |
+| **`MSG-SIT-ERR-073`** | `El archivo supera el límite máximo permitido de 10 MB o se encuentra corrupto.` | Validación de carga de archivo en el Paso 1 del importador masivo (`RN-SIT-092`). |
+| **`MSG-SIT-ERR-074`** | `El formato es inválido o carece de fila de encabezados. Asegúrese de cargar un CSV separado por comas.` | Validación de formato y cabeceras en el Paso 1 (`RN-SIT-092`). |
+| **`MSG-SIT-ERR-075`** | `{nombre_columna} - El valor excede el rango numérico permitido.` | Validación tipológica en la importación masiva (`RN-SIT-096`). |
+| **`MSG-SIT-ERR-076`** | `{nombre_columna} - La longitud de texto excede el máximo permitido.` | Validación de longitud máxima en importación masiva (`RN-SIT-096`). |
+| **`MSG-SIT-ERR-077`** | `El identificador base (Código Único / Código de Celda) no existe en la base de datos.` | Validación de preexistencia en operaciones de importación masiva (`RN-SIT-094`). |
+| **`MSG-SIT-ERR-078`** | `Celda no encontrada: {codigo_celda} no existe en inventario.` | Validación de preexistencia específica para la opción de edición masiva de celdas (`RN-SIT-107`). |
+| **`MSG-SIT-ERR-079`** | `{nombre_campo}: Valor no permitido: {valor_ingresado} (Se esperaba valor numérico).` | Error de validación de tipo de dato numérico en carga masiva de sectores (`RN-SIT-109`). |
+| **`MSG-SIT-ERR-080`** | `Sector Lógico: El sector lógico es mandatorio para celdas con tecnología LTE y no puede ser nulo.` | Rechazo de vaciado (null) en atributo condicionado por tecnología (`RN-SIT-110`). |
+| **`MSG-SIT-ERR-081`** | `Banda Frecuencia: El valor no coincide con nuestro catálogo, por favor verifique: {valor}` | Error por valor inexistente en catálogo de Bandas (`RN-SIT-111`). |
+| **`MSG-SIT-ERR-082`** | `Portadora: El valor no coincide con nuestro catálogo, por favor verifique: {valor}` | Error por valor inexistente en catálogo de Portadoras (`RN-SIT-111`). |
+| **`MSG-SIT-ERR-083`** | `Portadora: La portadora es obligatoria para celdas UMTS y no puede ser nula.` | Rechazo de vaciado condicionado por la tecnología UMTS (`RN-SIT-112`). |
+| **`MSG-SIT-ERR-084`** | `{nombre_campo}: Valor fuera de rango permitido ({rango}): {valor_ingresado}` | Error de validación de límites operativos paramétricos (`RN-SIT-115`). |
+| **`MSG-SIT-ERR-085`** | `{nombre_campo}: Valor no permitido: {valor_ingresado} (Debe ser un valor numérico positivo).` | Validación estricta para Azimuth y campos enteros positivos (`RN-SIT-115`, `RN-SIT-116`). |
+| **`MSG-SIT-ERR-086`** | `{nombre_campo}: Se esperaba un valor numérico entero y se recibió: {valor_ingresado}` | Validación de tipo estricta para IDs lógicos como EUTRAN o Cell ID (`RN-SIT-116`). |
+| **`MSG-SIT-ERR-087`** | `Modelo Jumper: El valor no coincide con nuestro catálogo, por favor verifique: {valor}` | Error por valor inexistente en catálogo de Modelos de Jumper (`RN-SIT-119`). |
+| **`MSG-SIT-ERR-088`** | `Pérdida Conector: Valor fuera de rango permitido (-999.99 a 999.99): {valor}` | Error de límite operativo para pérdida de conector (`RN-SIT-122`). |
+| **`MSG-SIT-ERR-089`** | `Pérdida Conector: Se esperaba un valor numérico decimal y se recibió: {valor}` | Error de tipo de dato para pérdida de conector (`RN-SIT-122`). |
+| **`MSG-SIT-ERR-090`** | `Estado Servicio: El valor no coincide con nuestro catálogo, por favor verifique: {valor}` | Error por estado de servicio inexistente en catálogo (`RN-SIT-125`). |
+| **`MSG-SIT-ERR-091`** | `Fecha Creacion: Valor no permitido o fecha inválida: {valor} (Se espera formato DD/MM/AAAA)` | Error de formato en fecha operacional (`RN-SIT-126`). |
+| **`MSG-SIT-ERR-092`** | `Estado Servicio: No se permite vaciar el estado de servicio de la celda.` | Intento de anular un estado obligatorio (`RN-SIT-127`). |
+| **`MSG-SIT-ERR-093`** | `Código Cruce: Longitud excedida (máx. 31 caracteres): {valor}` | Error de límite de caracteres en código de cruce (`RN-SIT-129`). |
+| **`MSG-SIT-ERR-094`** | `Modelo Antena: El valor no coincide con nuestro catálogo, por favor verifique: {valor}` | Error por antena no homologada en catálogo (`RN-SIT-131`). |
+| **`MSG-SIT-ERR-095`** | `Modelo Antena: El campo es obligatorio para la celda y no admite valor nulo.` | Intento de vaciar un modelo técnico crítico (`RN-SIT-132`). |
+| **`MSG-SIT-ERR-096`** | `Nombre Nodo: Longitud excedida (máx. 127 caracteres): {valor}` | Error de límite de caracteres en nombre de nodo (`RN-SIT-134`). |
+| **`MSG-SIT-ERR-097`** | `Nombre Nodo: No se permite vaciar el nombre del nodo.` | Intento de anular un campo obligatorio (`RN-SIT-135`). |
+| **`MSG-SIT-ERR-098`** | `Tecnología: El valor no coincide con nuestro catálogo, por favor verifique: {valor}` | Error de validación de catálogo en tecnología (`RN-SIT-137`). |
+| **`MSG-SIT-ERR-099`** | `Controlador: El valor no coincide con nuestro catálogo, por favor verifique: {valor}` | Error de validación de catálogo en controlador (`RN-SIT-137`). |
+| **`MSG-SIT-ERR-100`** | `Tecnología: No se permite vaciar la tecnología de la celda.` | Intento de anular tecnología (`RN-SIT-138`). |
+| **`MSG-SIT-ERR-101`** | `LAC/TAC: Valor fuera de rango permitido (-32768 a 32767): {valor}` | Error de rango en LAC/TAC (`RN-SIT-140`). |
+| **`MSG-SIT-ERR-102`** | `Potencia: Valor fuera de rango permitido (-999.99 a 999.99): {valor}` | Error de rango en Potencia (`RN-SIT-141`). |
+| **`MSG-SIT-ERR-103`** | `Enode B: Se esperaba un valor numérico entero y se recibió: {valor}` | Error de tipo en eNodeB (`RN-SIT-142`). |
+| **`MSG-SIT-ERR-104`** | `Enode B: No se permite vaciar el identificador eNodeB para celdas de tecnología LTE.` | Intento de anular eNodeB en LTE (`RN-SIT-144`). |
+| **`MSG-SIT-ERR-105`** | `Modelo Equipo: El valor no coincide con nuestro catálogo, por favor verifique: {valor}` | Error de validación de catálogo en Modelo Equipo (`RN-SIT-145`). |
+| **`MSG-SIT-ERR-106`** | `Modelo Equipo: No se permite vaciar el modelo de equipo de la celda.` | Intento de anular Modelo Equipo (`RN-SIT-146`). |
+| **`MSG-SIT-ERR-107`** | `ARFCN: Longitud excedida (máx. 200 caracteres): {valor}` | Error de límite de caracteres en ARFCN (`RN-SIT-148`). |
+| **`MSG-SIT-ERR-110`** | `Celda: El identificador de la celda es obligatorio y no puede ser nulo.` | Intento de eliminación con código nulo. |
+| **`MSG-SIT-ERR-111`** | `{campo}: El campo es obligatorio y no puede ser nulo.` | Campo requerido vacío en maestro de frecuencias. |
+| **`MSG-SIT-ERR-112`** | `Frecuencia Inferior: La frecuencia inferior ({inf}) no puede ser mayor o igual a la frecuencia superior ({sup}).` | Inconsistencia de rango de frecuencias (`RN-SIT-158`). |
+| **`MSG-SIT-ERR-113`** | `{campo}: Valor fuera de rango permitido (-9999.99 a 9999.99): {valor}` | Valor numérico fuera de rango técnico. |
+| **`MSG-SIT-ERR-108`** | `Subtipo (EBC): El valor no coincide con nuestro catálogo, por favor verifique: {valor}` | Error de validación de catálogo en Subtipo EBC (`RN-SIT-151`). |
+| **`MSG-SIT-ERR-109`** | `Subtipo (EBC): No se permite vaciar el subtipo EBC de la celda.` | Intento de anular Subtipo EBC (`RN-SIT-152`). |
 
 ### 3.3 Mensajes de Confirmación Modal (`MSG-SIT-CNF`)
 | Código | Texto Oficial del Mensaje | Contexto de Uso |
