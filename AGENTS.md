@@ -34,6 +34,11 @@ Para evitar alucinaciones, contaminación del contexto y desalineación con el b
     - Las historias hijas constituyen los entregables oficiales en `05_historias/<ID>/`. Las dependencias transversales (como autenticación, permisos RBAC o catálogos compartidos de `usuarios`) se declaran formalmente en `shared_dependencies` del Frontmatter YAML.
 11. 🔄 **Existencia Obligatoria de Flujo de Proceso por Historia / Módulo:**
     - Toda Historia de Usuario o módulo funcional **DEBE** contar con su respectivo diagrama y especificación de flujo de proceso en `02_contexto/flujos/<dominio>/<flujo>.md`. Si no existe un flujo para el módulo o requerimiento ingresado, la IA **DEBE** crear o actualizar dicho flujo antes de formalizar la historia de usuario.
+12. 🏷️ **Ciclo de Vida de Estados y Quality Gate Funcional (`Validado_Funcional`):**
+    - Todo entregable generado por `generar-historia-usuario` **DEBE** nacer estrictamente con `status: Generated` en su Frontmatter YAML.
+    - Únicamente tras la validación exhaustiva del analista funcional y la ejecución de la habilidad `sincronizar-historias-funcionales`, se actualiza el estado a `status: Validado_Funcional` y se aprovisiona (o chanca) la copia aislada en `05_historias/_validadas_funcional/<codigo>/` para la revisión y aprobación posterior del equipo de Integratel.
+13. 🛡️ **Principio de Inmutabilidad Textual y Anclaje a Línea Base (Anti-Drift):**
+    - Si la carpeta de una historia (`05_historias/<codigo>/`) ya existe en el disco al solicitar su generación o actualización, la IA **DEBE** tratar los archivos existentes como Línea Base Oficial. Queda terminantemente prohibido parafrasear, reescribir frases, reordenar tablas o alterar secciones no observadas. Se aplican exclusivamente ediciones quirúrgicas sobre los elementos modificados y se registra la bitácora de control de cambios.
 
 
 ---
@@ -96,7 +101,13 @@ migracion-aws-specs/
 │       └── 📁 assets/                        # Capturas y evidencias específicas de este caso
 │
 ├── 📁 05_historias/                          # FASE 5: Entregables Oficiales Generados (Outputs)
-│   └── 📁 HU-PO-001/                         # Carpeta final de la historia generada
+│   ├── 📁 _validadas_funcional/              # CARPETA STAGING: Entregables validados listos para Integratel
+│   │   └── 📁 HU-PO-001/                     # Subcarpeta aislada por historia validada
+│   │       ├── 📄 HU-PO-001-funcional.md     # Especificación funcional validada
+│   │       ├── 🌐 HU-PO-001-funcional.html   # Visor interactivo funcional (badge Validado Funcional)
+│   │       └── 📁 assets/                    # Evidencias visuales locales
+│   │
+│   └── 📁 HU-PO-001/                         # Carpeta final de la historia generada (status: Generated / Validado_Funcional)
 │       ├── 📁 assets/                        # Imágenes y evidencias locales de la historia
 │       ├── 📄 HU-PO-001.md                   # Entregable Unificado (5 Secciones + YAML)
 │       ├── 📄 HU-PO-001-funcional.md         # Historia Funcional Markdown detallada
@@ -147,15 +158,22 @@ Cuando se solicite procesar un nuevo requerimiento:
 3. **Paso 3 (Alineación Técnica en `02_contexto/`):** Consulta `02_contexto/stack-tecnologico.md` y `02_contexto/target-springboot-aws-to-be.md` para inferir endpoints OpenAPI, DTOs camelCase, PostgreSQL DDL y eventos Kafka.
    - **Revisión de Sugerencias y Normas CoE:** Además de los documentos de arquetipo, la IA **DEBE** consultar, cuando corresponda según la naturaleza técnica del requerimiento, los archivos en `02_contexto/lineamientos_coe/` (por ejemplo: `Gobierno API.md` para contratos REST/OpenAPI; `CoE Seguridad.md` y `Lineamiento DevSecOps.md` para autenticación, autorización, manejo de secretos y políticas de CI/CD; `CoE Observabilidad.md` para métricas, logging y trazabilidad). Si durante la revisión se identifican puntos de atención, riesgos o recomendaciones relevantes, la IA **DEBE** incorporarlos explícitamente en la sección de consideraciones técnicas del entregable (SDD) o notificar al usuario señalando la recomendación y la fuente.
 4. **Paso 4 (Selección de Plantilla en `03_plantillas/`):** Utiliza `03_plantillas/plantilla-unificada-docs-as-code.md` para el entregable ejecutivo y las plantillas de visor HTML para la presentación interactiva.
-5. **Paso 5 (Generación en `05_historias/`):** Genera la suite de entregables dentro de `05_historias/<codigo_historia>/`:
-   - `05_historias/<codigo>/<codigo>.md`: Entregable unificado de 5 secciones con YAML.
-   - `05_historias/<codigo>/<codigo>-funcional.md` y `.html`: Especificación funcional y visor interactivo.
-   - `05_historias/<codigo>/<codigo>-tecnica.md` y `.html`: Especificación técnica con diagrama de secuencia E2E y visor interactivo.
-   - Copia las evidencias visuales a `05_historias/<codigo>/assets/`.
+5. **Paso 5 (Generación en `05_historias/`):** Aplica la detección inteligente de modo:
+   - **Modo Limpio (Cold):** Si `05_historias/<codigo>/` no existe (o fue eliminada), genera la suite desde cero. Todo entregable nace estrictamente con `status: Generated` en YAML y badge HTML.
+   - **Modo Incremental (Warm / Anti-Drift):** Si `05_historias/<codigo>/` ya existe (corrección post-observación de Integratel), carga la versión previa como Línea Base Oficial, preserva el 100% del contenido no observado y aplica únicamente ediciones quirúrgicas, agregando la bitácora de control de cambios.
+   - Entregables generados:
+     * `05_historias/<codigo>/<codigo>.md`: Entregable unificado de 5 secciones con YAML.
+     * `05_historias/<codigo>/<codigo>-funcional.md` y `.html`: Especificación funcional y visor interactivo.
+     * `05_historias/<codigo>/<codigo>-tecnica.md` y `.html`: Especificación técnica con diagrama de secuencia E2E y visor interactivo.
+     * Copia las evidencias visuales a `05_historias/<codigo>/assets/`.
 6. **Paso 6 (Diagramas Nativos en Mermaid - Reglas Poka-Yoke de Sintaxis):**
    - Todo diagrama debe estar embebido directamente en sintaxis Mermaid nativa (`flowchart`, `sequenceDiagram`, `erDiagram`). No usar herramientas externas ni crear subcarpetas `diagramas/`.
    - 🛡️ **Sintaxis Mermaid Poka-Yoke:**
      * Nodos de inicio/fin en cápsula/estadio: usar siempre `id(["🟢 Texto"])` o `id(["🔴 Texto"])`. **NUNCA** combinar paréntesis y corchetes como `id(([...]))` ya que causa error de parseo léxico (`STADIUMSTART`).
      * Textos de nodos con caracteres especiales, dos puntos o emojis deben ir **siempre entre comillas dobles**: `id["Texto: Detalle"]`, `decision{"¿Aprobado?"}`.
      * En subgrafos con etiquetas complejas: usar comillas dobles `subgraph G1 ["1. Integratel"]`.
+7. **Paso 7 (Quality Gate Funcional y Staging para Integratel):**
+   - Tras la validación funcional, el analista marca el borrador como `status: Validado_Funcional` y ejecuta `sincronizar-historias-funcionales`.
+   - La IA actualiza la historia en `05_historias/` a `Validado_Funcional` y aprovisiona (o chanca) la copia aislada en `05_historias/_validadas_funcional/<codigo>/` para revisión del equipo de Integratel.
+
 

@@ -25,7 +25,7 @@ applicable_business_rules:
   - RN-SIT-070
   - RN-SIT-071
   - RN-SIT-083
-status: Draft
+status: Validado_Funcional
 priority: High
 ---
 
@@ -50,8 +50,8 @@ priority: High
   *(✅ Identificado en el ecosistema operativo de despliegue e inventario de infraestructura móvil).*
 - **Módulo Funcional:** Códigos Únicos / Edición de Código Único (Gestión de Códigos Únicos Similares) - Ruta `/uniquecodes` y modal de edición.  
   *(✅ Módulo y rutas web identificados en la navegación operativa).*
-- **Rol de Usuario (Como):** Gestor de Despliegue Móvil / Gestor de Homologación de Accesos con el permiso explícito `Editar codigos unicos similares` (`RN-SIT-070`).  
-  *(✅ Rol base y atributo de seguridad RBAC definidos en el requerimiento).*
+- **Rol de Usuario (Como):** Usuario autenticado con rol `Operaciones`, `Implementador`, `Reubicador` o `Administrador` que posea la capacidad oficial `"Editar codigos unicos similares"` (`RN-SIT-070`).  
+  *(✅ Roles y capacidades oficiales catalogados en [`02_contexto/flujos/sites_inventory/permisos_perfiles/permisos_perfiles.md`](../../02_contexto/flujos/sites_inventory/permisos_perfiles/permisos_perfiles.md)).*
 - **Acción / Necesidad (Quiero):** Vincular uno o varios códigos únicos similares a un código único durante la edición individual y definir cuál de ellos actúa como el código principal que rige sobre el grupo.  
   *(✅ Necesidad operativa consolidada).*
 - **Valor / Beneficio (Para):** Eliminar discrepancias operativas, evitar duplicidades de inventario y asegurar que solo el código principal concentre el estado activo y el tráfico operativo, dejando a los homónimos o secundarios en estado inactivo e inoperativo de forma controlada.  

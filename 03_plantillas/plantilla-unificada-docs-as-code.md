@@ -12,7 +12,7 @@ prerequisites:
 applicable_business_rules:
   - RN-GLO-001
   - RN-GLO-002
-status: DoR_Ready
+status: Generated
 priority: High
 technical_stack:
   frontend: Angular 17+

@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-005 (Técnica): Motor de Importación y Actualización Masiva en 3 Pasos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f5f3ff', 100: '#ede9fe', 600: '#7c3aed', 700: '#6d28d9', 900: '#4c1d95' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      height: 580px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Especificación Técnica</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <span class="text-xs font-bold text-slate-600">ms-sites-inventory</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-005: Motor de Importación Masiva (SDD)</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-005-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-brand-300 text-xs font-medium rounded-lg text-brand-700 bg-brand-50 hover:bg-brand-100 transition shadow-sm">
+          📋 Ver Especificación Funcional
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          🖨️ Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Table of Contents Sidebar -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Técnico</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">1. Alcance General</a>
+            <a href="#sec-2" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">2. Infraestructura & Conexión</a>
+            <a href="#sec-3" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">3. Errores & Resiliencia</a>
+            <a href="#sec-4" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">4. Narrativa Técnica</a>
+            <a href="#sec-5" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">5. Matriz de Endpoints</a>
+            <a href="#sec-6" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">6. Parámetros de Salida</a>
+            <a href="#sec-7" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">7. Payloads JSON (OpenAPI)</a>
+            <a href="#sec-8" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">8. Eventos Kafka</a>
+            <a href="#sec-9" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">9. Modelo de Datos & ERD</a>
+            <a href="#sec-10" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">10. Secuencia E2E</a>
+            <a href="#sec-11" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">11. Quality Gates (DoR/DoD)</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="lg:col-span-9 space-y-10">
+
+        <!-- 1. Alcance General -->
+        <section id="sec-1" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold text-purple-600 uppercase tracking-wider">Sección 1</span>
+              <h2 class="text-xl font-bold text-slate-900">Alcance General</h2>
+            </div>
+            <span class="text-xs font-mono bg-purple-50 text-purple-700 px-3 py-1 rounded-full font-semibold">Spring Boot 3.3.x / Java 21</span>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Esta especificación técnica diseña la arquitectura, contratos OpenAPI, lógica de validación desacoplada, procesamiento parcial en lote tolerante a fallos (<code class="text-xs bg-slate-100 px-1 py-0.5 rounded text-purple-700 font-bold">RN-SIT-035</code>), persistencia transaccional en Amazon Aurora PostgreSQL y auditoría atómica (<code class="text-xs bg-slate-100 px-1 py-0.5 rounded text-purple-700 font-bold">RN-SIT-036</code>) para el asistente de importación masiva de 3 pasos en <code class="text-xs bg-slate-100 px-1 py-0.5 rounded">ms-sites-inventory</code>.
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 text-xs">
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="text-slate-400 block font-bold uppercase text-[10px]">Servicio</span>
+              <span class="font-bold text-slate-900">ms-sites-inventory</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="text-slate-400 block font-bold uppercase text-[10px]">Librerías Stream</span>
+              <span class="font-bold text-slate-900">Apache POI 5.2.x / OpenCSV 5.9</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="text-slate-400 block font-bold uppercase text-[10px]">Capa Frontend</span>
+              <span class="font-bold text-slate-900">Angular 17 Standalone / RxJS</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Infraestructura y Conexión -->
+        <section id="sec-2" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <span class="text-xs font-bold text-purple-600 uppercase tracking-wider">Sección 2</span>
+            <h2 class="text-xl font-bold text-slate-900">Datos de Conexión e Infraestructura AWS</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="font-bold text-slate-900 block text-sm">🐘 Aurora PostgreSQL 16</span>
+              <p class="text-slate-600"><span class="font-semibold text-slate-700">Cluster:</span> aurora-pg-sitios-prod</p>
+              <p class="text-slate-600"><span class="font-semibold text-slate-700">Esquema:</span> bd_sitios_inventory</p>
+              <p class="text-slate-600"><span class="font-semibold text-slate-700">Pool:</span> HikariCP (Max 30, Batch 100)</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="font-bold text-slate-900 block text-sm">⚡ ElastiCache Redis</span>
+              <p class="text-slate-600"><span class="font-semibold text-slate-700">Cluster:</span> redis-sitios-catalogos-prod</p>
+              <p class="text-slate-600"><span class="font-semibold text-slate-700">Propósito:</span> Caché de 24 catálogos</p>
+              <p class="text-slate-600"><span class="font-semibold text-slate-700">TTL:</span> 12 horas con invalidación reactiva</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="font-bold text-slate-900 block text-sm">📨 Amazon MSK (Kafka)</span>
+              <p class="text-slate-600"><span class="font-semibold text-slate-700">Tópico:</span> telecom.sites.eventos.v1</p>
+              <p class="text-slate-600"><span class="font-semibold text-slate-700">Evento:</span> ImportacionMasivaCompletadaEvent</p>
+              <p class="text-slate-600"><span class="font-semibold text-slate-700">Partición:</span> sessionImportId</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Errores y Resiliencia -->
+        <section id="sec-3" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <span class="text-xs font-bold text-purple-600 uppercase tracking-wider">Sección 3</span>
+            <h2 class="text-xl font-bold text-slate-900">Tabla de Errores de Conectividad y Salud</h2>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="min-w-full divide-y divide-slate-200 text-xs">
+              <thead class="bg-slate-50 font-bold text-slate-700">
+                <tr>
+                  <th class="px-4 py-2.5 text-left">Código Error</th>
+                  <th class="px-4 py-2.5 text-left">Origen / Causa</th>
+                  <th class="px-4 py-2.5 text-left">Impacto</th>
+                  <th class="px-4 py-2.5 text-left">Estrategia de Mitigación / Resiliencia</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-slate-600">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-2.5 font-mono font-bold text-red-600">DB-CONN-TIMEOUT</td>
+                  <td class="px-4 py-2.5">Saturación del pool HikariCP en guardado masivo</td>
+                  <td class="px-4 py-2.5">Falla en persistencia del lote</td>
+                  <td class="px-4 py-2.5">Reintentos configurados (3x con backoff 500ms). Rollback de chunk y error 503.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-2.5 font-mono font-bold text-red-600">AUDIT-LOG-FAIL</td>
+                  <td class="px-4 py-2.5">Error en persistencia de tabla de auditoría</td>
+                  <td class="px-4 py-2.5">Bloqueo estricto de guardado</td>
+                  <td class="px-4 py-2.5">Rollback total del chunk según RN-SIT-036 y emisión de MSG-SIT-ERR-013.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-2.5 font-mono font-bold text-amber-600">FILE-FORMAT-INVALID</td>
+                  <td class="px-4 py-2.5">Archivo no es .xlsx ni .csv</td>
+                  <td class="px-4 py-2.5">Rechazo en Paso 1</td>
+                  <td class="px-4 py-2.5">Interceptor lanza InvalidFileFormatException con MSG-SIT-ERR-017.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-2.5 font-mono font-bold text-amber-600">FILE-SIZE-EXCEEDED</td>
+                  <td class="px-4 py-2.5">Archivo excede 1,000 KB o 15,000 registros</td>
+                  <td class="px-4 py-2.5">Sobrecarga de memoria</td>
+                  <td class="px-4 py-2.5">Validador rechaza con 413 Payload Too Large antes de abrir streams.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-2.5 font-mono font-bold text-blue-600">REDIS-UNAVAILABLE</td>
+                  <td class="px-4 py-2.5">Caída de nodo ElastiCache Redis</td>
+                  <td class="px-4 py-2.5">Validación más lenta</td>
+                  <td class="px-4 py-2.5">Fallback automático a consulta directa a tablas maestras en Aurora PostgreSQL.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 4. Narrativa Técnica -->
+        <section id="sec-4" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <span class="text-xs font-bold text-purple-600 uppercase tracking-wider">Sección 4</span>
+            <h2 class="text-xl font-bold text-slate-900">Narrativa Técnica del Proceso</h2>
+          </div>
+          <div class="text-sm text-slate-600 space-y-3 leading-relaxed">
+            <p>
+              El motor de importación masiva desacopla completamente la fase de validación de la fase de ejecución a través de un identificador de sesión <code class="text-xs bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold text-purple-700">sessionImportId</code> (UUIDv4).
+            </p>
+            <ol class="list-decimal list-inside space-y-2 text-xs text-slate-700">
+              <li><strong>Paso 1 (Ingesta):</strong> Valida MIME type y tamaño $\le 1\text{ MB}$. Extrae encabezados tabulares para habilitar el selector dinámico.</li>
+              <li><strong>Paso 2 (Validación Fila por Fila):</strong> Comprueba la existencia en inventario activo (<code class="font-bold">RN-SIT-032</code>), evalúa consistencia contra catálogos cacheados en Redis (<code class="font-bold">RN-SIT-033</code>) y valida campos obligatorios (<code class="font-bold">RN-SIT-034</code>). Persiste el estado de las filas en <code class="font-mono">sitio_importacion_filas</code>.</li>
+              <li><strong>Paso 3 (Ejecución Parcial Tolerante):</strong> Recupera exclusivamente las filas con estado <code class="font-bold text-emerald-600">OK</code> (<code class="font-bold">RN-SIT-035</code>). Persiste las modificaciones en bloques transaccionales (<code class="font-mono">batch_size=100</code>) y genera asientos atómicos en <code class="font-mono">sitios_auditoria_log</code> con origen <code class="font-semibold">"IMPORTACIÓN MASIVA"</code> (<code class="font-bold">RN-SIT-036</code>).</li>
+              <li><strong>Notificación:</strong> Emite toast de éxito <code class="font-mono">MSG-SIT-SUC-003</code> y publica evento en Apache Kafka MSK.</li>
+            </ol>
+          </div>
+        </section>
+
+        <!-- 5. Matriz de Endpoints -->
+        <section id="sec-5" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <span class="text-xs font-bold text-purple-600 uppercase tracking-wider">Sección 5</span>
+            <h2 class="text-xl font-bold text-slate-900">Matriz de Endpoints y Parámetros de Entrada</h2>
+          </div>
+          <div class="space-y-4 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <div class="flex items-center space-x-2">
+                <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold font-mono">POST</span>
+                <span class="font-mono font-bold text-slate-900">/api/v1/sitios/importacion-masiva/validar</span>
+                <span class="text-slate-400">| multipart/form-data</span>
+              </div>
+              <p class="text-slate-600">Parámetros: <code class="font-mono font-bold">file</code> (Binario .xlsx/.csv), <code class="font-mono font-bold">entidad</code> (String, ej: LEYENDA_TORRE), <code class="font-mono font-bold">mapeoColumnas</code> (JSON opcional con exclusiones).</p>
+            </div>
+
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <div class="flex items-center space-x-2">
+                <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold font-mono">POST</span>
+                <span class="font-mono font-bold text-slate-900">/api/v1/sitios/importacion-masiva/ejecutar</span>
+                <span class="text-slate-400">| application/json</span>
+              </div>
+              <p class="text-slate-600">Payload: <code class="font-mono font-bold">sessionImportId</code> (UUID), <code class="font-mono font-bold">entidad</code> (String), <code class="font-mono font-bold">confirmadoPorUsuario</code> (Boolean true).</p>
+            </div>
+
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <div class="flex items-center space-x-2">
+                <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-700 font-bold font-mono">GET</span>
+                <span class="font-mono font-bold text-slate-900">/api/v1/sitios/importacion-masiva/plantillas/{entidad}</span>
+                <span class="text-slate-400">| application/vnd.openxmlformats-officedocument.spreadsheetml.sheet</span>
+              </div>
+              <p class="text-slate-600">Descarga la plantilla base pre-formateada en Excel con las cabeceras requeridas.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Parámetros de Salida -->
+        <section id="sec-6" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <span class="text-xs font-bold text-purple-600 uppercase tracking-wider">Sección 6</span>
+            <h2 class="text-xl font-bold text-slate-900">Matriz de Parámetros de Salida (Responses)</h2>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl text-xs">
+            <table class="min-w-full divide-y divide-slate-200">
+              <thead class="bg-slate-50 font-bold text-slate-700">
+                <tr>
+                  <th class="px-4 py-2 text-left">Endpoint</th>
+                  <th class="px-4 py-2 text-left">Campo Salida</th>
+                  <th class="px-4 py-2 text-left">Tipo</th>
+                  <th class="px-4 py-2 text-left">Descripción</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-slate-600">
+                <tr>
+                  <td class="px-4 py-2 font-mono font-bold text-slate-900" rowspan="4">POST /validar</td>
+                  <td class="px-4 py-2 font-mono">sessionImportId</td>
+                  <td class="px-4 py-2">UUID</td>
+                  <td class="px-4 py-2">Identificador de sesión para enlazar con la ejecución en Paso 3.</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-mono">totalValidos / totalErrores</td>
+                  <td class="px-4 py-2">Integer</td>
+                  <td class="px-4 py-2">Conteo de filas conformes (OK) e inconsistentes (ERROR).</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-mono">resultados[].estado</td>
+                  <td class="px-4 py-2">String</td>
+                  <td class="px-4 py-2">Estado individual de validación: OK o ERROR.</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-mono">resultados[].observacion</td>
+                  <td class="px-4 py-2">String</td>
+                  <td class="px-4 py-2">Detalle de error tipográfico, catálogo o mandatorio.</td>
+                </tr>
+                <tr class="bg-slate-50/50">
+                  <td class="px-4 py-2 font-mono font-bold text-slate-900" rowspan="3">POST /ejecutar</td>
+                  <td class="px-4 py-2 font-mono">totalActualizados</td>
+                  <td class="px-4 py-2">Integer</td>
+                  <td class="px-4 py-2">Conteo de sitios modificados en base de datos.</td>
+                </tr>
+                <tr class="bg-slate-50/50">
+                  <td class="px-4 py-2 font-mono">totalOmitidos</td>
+                  <td class="px-4 py-2">Integer</td>
+                  <td class="px-4 py-2">Conteo de filas con ERROR omitidas de forma segura.</td>
+                </tr>
+                <tr class="bg-slate-50/50">
+                  <td class="px-4 py-2 font-mono">mensaje</td>
+                  <td class="px-4 py-2">String</td>
+                  <td class="px-4 py-2">Mensaje oficial MSG-SIT-SUC-003.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 7. Payloads JSON -->
+        <section id="sec-7" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <span class="text-xs font-bold text-purple-600 uppercase tracking-wider">Sección 7</span>
+            <h2 class="text-xl font-bold text-slate-900">Payloads JSON: Estructura de Request y Responses</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
+            <div class="bg-slate-900 text-slate-100 p-4 rounded-xl space-y-2">
+              <span class="text-purple-400 font-bold block">// Response POST /validar (Paso 2)</span>
+              <pre><code>{
+  "sessionImportId": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+  "entidad": "LEYENDA_TORRE",
+  "totalFilas": 50,
+  "totalValidos": 48,
+  "totalErrores": 2,
+  "resultados": [
+    {
+      "filaNumero": 2,
+      "codigoUnico": "LI07395",
+      "estado": "ERROR",
+      "observacion": "Ubicación de torre - El valor no coincide con nuestro catalogo: INDOR"
+    },
+    {
+      "filaNumero": 3,
+      "codigoUnico": "LI01044",
+      "estado": "OK",
+      "observacion": null
+    }
+  ]
+}</code></pre>
+            </div>
+
+            <div class="bg-slate-900 text-slate-100 p-4 rounded-xl space-y-2">
+              <span class="text-emerald-400 font-bold block">// Response POST /ejecutar (Paso 3)</span>
+              <pre><code>{
+  "sessionImportId": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+  "entidad": "LEYENDA_TORRE",
+  "totalActualizados": 48,
+  "totalOmitidos": 2,
+  "mensaje": "Importación masiva completada exitosamente. Se actualizaron 48 registros.",
+  "timestamp": "2026-10-02T13:45:00.123Z"
+}</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. Eventos Kafka -->
+        <section id="sec-8" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <span class="text-xs font-bold text-purple-600 uppercase tracking-wider">Sección 8</span>
+            <h2 class="text-xl font-bold text-slate-900">Matriz de Mapeo y Sincronización Asíncrona (Kafka)</h2>
+          </div>
+          <div class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs font-mono space-y-2">
+            <span class="text-amber-400 font-bold block">// Evento: ImportacionMasivaCompletadaEvent (telecom.sites.eventos.v1)</span>
+            <pre><code>{
+  "eventId": "e91b6540-3a1b-4f9e-a89c-5e9d9e6027a1",
+  "eventType": "ImportacionMasivaCompletadaEvent",
+  "timestamp": "2026-10-02T13:45:00.150Z",
+  "sessionImportId": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+  "entidad": "LEYENDA_TORRE",
+  "totalActualizados": 48,
+  "totalOmitidos": 2,
+  "usuarioId": "USR_MIGRACION_01",
+  "origen": "IMPORTACIÓN MASIVA"
+}</code></pre>
+          </div>
+        </section>
+
+        <!-- 9. Modelo de Datos y ERD -->
+        <section id="sec-9" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold text-purple-600 uppercase tracking-wider">Sección 9</span>
+              <h2 class="text-xl font-bold text-slate-900">Modelo de Datos y Persistencia (Aurora PostgreSQL)</h2>
+            </div>
+            <span class="text-xs text-slate-500 font-medium">Pan & Zoom Interactivo</span>
+          </div>
+
+          <div class="diagram-viewport" id="viewport-erd">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomInErd()" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOutErd()" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoomErd()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="diagram-content-erd">
+              <div class="mermaid">
+erDiagram
+    sitio_importacion_lotes ||--o{ sitio_importacion_filas : "contiene"
+    sitios ||--o{ sitios_auditoria_log : "registra cambios"
+    
+    sitio_importacion_lotes {
+        uuid id PK
+        uuid session_import_id UK
+        string entidad
+        int total_filas
+        int total_validos
+        int total_errores
+        int total_actualizados
+        string estado
+        string usuario_id
+        timestamp created_at
+    }
+
+    sitio_importacion_filas {
+        bigint id PK
+        uuid session_import_id FK
+        int fila_numero
+        string codigo_unico
+        string estado
+        text observacion
+        jsonb datos_json
+    }
+
+    sitios {
+        varchar codigo_unico PK
+        varchar nombre_estacion
+        varchar estado_global
+        varchar operatividad_global
+    }
+
+    sitios_auditoria_log {
+        bigint id PK
+        varchar codigo_unico FK
+        varchar entidad_modificada
+        varchar campo_modificado
+        text valor_anterior
+        text valor_nuevo
+        varchar origen_cambio
+        varchar usuario_id
+        timestamp created_at
+    }
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10. Diagrama de Secuencia E2E -->
+        <section id="sec-10" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold text-purple-600 uppercase tracking-wider">Sección 10</span>
+              <h2 class="text-xl font-bold text-slate-900">Diagrama de Secuencia End-to-End</h2>
+            </div>
+            <span class="text-xs text-slate-500 font-medium">Pan & Zoom Interactivo</span>
+          </div>
+
+          <div class="diagram-viewport" id="viewport-seq">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomInSeq()" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOutSeq()" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoomSeq()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="diagram-content-seq">
+              <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Usuario as Gestor de Despliegue
+    participant Front as Frontend (Angular 17)
+    participant GW as AWS API Gateway
+    participant Ctrl as ImportacionMasivaController
+    participant ValEngine as SitioImportValidationEngine
+    participant BatchService as SitioBatchExecutionService
+    participant Redis as ElastiCache Redis
+    participant DB as Aurora PostgreSQL
+    participant Kafka as MSK Apache Kafka
+
+    %% Paso 1 y Paso 2: Validación
+    Usuario->>Front: Carga archivo .xlsx y pulsa 'VERIFICAR Y VALIDAR'
+    Front->>GW: POST /api/v1/sitios/importacion-masiva/validar (Multipart)
+    GW->>Ctrl: Petición autorizada con Claims JWT
+    Ctrl->>ValEngine: procesarYValidar(archivo, entidad, mapeo)
+    ValEngine->>Redis: getCatalogos(entidad)
+    Redis-->>ValEngine: Retorna listas válidas
+    ValEngine->>DB: Validar existencia masiva en tabla sitios (RN-SIT-032)
+    DB-->>ValEngine: Sitios existentes / inexistentes
+    ValEngine->>ValEngine: Validar tipos, formatos y obligatorios (RN-SIT-033, 034)
+    ValEngine->>DB: Persiste sitio_importacion_lotes y sitio_importacion_filas
+    DB-->>ValEngine: Confirmación de persistencia
+    ValEngine-->>Ctrl: ValidationResultDTO (OK: 48, ERROR: 2)
+    Ctrl-->>Front: 200 OK con sessionImportId y grilla de resultados
+    Front-->>Usuario: Muestra Grilla con Badges OK/ERROR y Badge 'Cantidad de errores: 2'
+
+    %% Paso 3: Confirmación y Ejecución
+    Usuario->>Front: Pulsa 'CONFIRMAR Y COMENZAR IMPORTACIÓN' y acepta modal MSG-SIT-CNF-002
+    Front->>GW: POST /api/v1/sitios/importacion-masiva/ejecutar (sessionImportId)
+    GW->>Ctrl: Delegación a controlador
+    Ctrl->>BatchService: ejecutarImportacionParcial(sessionImportId)
+    BatchService->>DB: SELECT filas WHERE session_import_id=? AND estado='OK' (RN-SIT-035)
+    DB-->>BatchService: Retorna 48 registros conformes
+    
+    loop Chunks de 100 registros
+        BatchService->>DB: UPDATE masivo de atributos de sitios
+        BatchService->>DB: INSERT masivo en sitios_auditoria_log con origen 'IMPORTACIÓN MASIVA' (RN-SIT-036)
+    end
+    
+    BatchService->>DB: UPDATE sitio_importacion_lotes SET estado='COMPLETADO'
+    BatchService->>Kafka: Publish ImportacionMasivaCompletadaEvent
+    BatchService-->>Ctrl: ImportacionEjecutadaDTO (48 actualizados, 2 omitidos)
+    Ctrl-->>Front: 200 OK con MSG-SIT-SUC-003
+    Front-->>Usuario: Refresca grilla con 'ACTUALIZADO CORRECTAMENTE' y Toast de Éxito
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 11. Quality Gates (DoR/DoD) -->
+        <section id="sec-11" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <span class="text-xs font-bold text-purple-600 uppercase tracking-wider">Sección 11</span>
+            <h2 class="text-xl font-bold text-slate-900">Quality Gates y Criterios de Listo (DoR / DoD Técnico)</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-emerald-50/50 rounded-xl border border-emerald-200">
+              <h4 class="font-bold text-slate-900 uppercase text-[11px] mb-2">Definition of Ready (DoR) Técnico</h4>
+              <ul class="space-y-1.5 text-slate-600">
+                <li class="flex items-center text-emerald-700 font-medium">✓ Contratos REST OpenAPI 3.0 para /validar y /ejecutar</li>
+                <li class="flex items-center text-emerald-700 font-medium">✓ DDL en Aurora PG con tablas de lotes y filas</li>
+                <li class="flex items-center text-emerald-700 font-medium">✓ Procesamiento parcial tolerante (batch_size=100) para RN-SIT-035</li>
+                <li class="flex items-center text-emerald-700 font-medium">✓ Auditoría atómica RN-SIT-036 con rollback total en fallo</li>
+                <li class="flex items-center text-emerald-700 font-medium">✓ Esquema Kafka ImportacionMasivaCompletadaEvent formalizado</li>
+              </ul>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <h4 class="font-bold text-slate-900 uppercase text-[11px] mb-2">Definition of Done (DoD) Técnico</h4>
+              <ul class="space-y-1.5 text-slate-600">
+                <li class="flex items-center text-slate-500">○ SitioImportValidationEngine en Spring Boot (&ge; 85% cobertura)</li>
+                <li class="flex items-center text-slate-500">○ SitioBatchExecutionService con chunks de 100 probados</li>
+                <li class="flex items-center text-slate-500">○ Testcontainers verificando omisión segura de filas ERROR</li>
+                <li class="flex items-center text-slate-500">○ Bitácora sitios_auditoria_log con origen "IMPORTACIÓN MASIVA"</li>
+                <li class="flex items-center text-slate-500">○ Componente Angular 17 Wizard de 3 pasos integrado</li>
+                <li class="flex items-center text-slate-500">○ CI/CD superado sin vulnerabilidades críticas en SonarQube</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Pan & Zoom Scripts for Mermaid -->
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+
+    function setupPanZoom(viewportId, contentId) {
+      let scale = 1, tx = 0, ty = 0, isDragging = false, startX, startY;
+      const vp = document.getElementById(viewportId);
+      const ct = document.getElementById(contentId);
+
+      function update() { ct.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`; }
+
+      vp.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        isDragging = true; startX = e.clientX - tx; startY = e.clientY - ty;
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        tx = e.clientX - startX; ty = e.clientY - startY;
+        update();
+      });
+      window.addEventListener('mouseup', () => { isDragging = false; });
+      vp.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = 1.1;
+        if (e.deltaY < 0) scale = Math.min(scale * factor, 3);
+        else scale = Math.max(scale / factor, 0.4);
+        update();
+      }, { passive: false });
+
+      return {
+        zoomIn: () => { scale = Math.min(scale * 1.2, 3); update(); },
+        zoomOut: () => { scale = Math.max(scale / 1.2, 0.4); update(); },
+        reset: () => { scale = 1; tx = 0; ty = 0; update(); }
+      };
+    }
+
+    const erdControl = setupPanZoom('viewport-erd', 'diagram-content-erd');
+    function zoomInErd() { erdControl.zoomIn(); }
+    function zoomOutErd() { erdControl.zoomOut(); }
+    function resetZoomErd() { erdControl.reset(); }
+
+    const seqControl = setupPanZoom('viewport-seq', 'diagram-content-seq');
+    function zoomInSeq() { seqControl.zoomIn(); }
+    function zoomOutSeq() { seqControl.zoomOut(); }
+    function resetZoomSeq() { seqControl.reset(); }
+  </script>
+</body>
+</html>

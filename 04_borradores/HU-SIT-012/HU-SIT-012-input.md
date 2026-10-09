@@ -18,7 +18,7 @@ applicable_business_rules:
   - RN-SIT-080
   - RN-SIT-081
   - RN-SIT-082
-status: Draft
+status: Validado_Funcional
 priority: High
 ---
 
@@ -39,7 +39,7 @@ priority: High
   *(✅ Asignado correlativo consecutivo libre en el dominio `sites_inventory` tras las historias `HU-SIT-001` a `HU-SIT-011`).*
 - **Título de la Historia:** Exportación y Descarga de Reportes de Códigos Únicos en formatos Excel y CSV Comprimido (ZIP)  
   *(✅ Título formal alineado con la especificación de negocio y las capacidades de extracción masiva del inventario).*
-- **Sistema Origen (Legacy):** Sites Inventory / Plan de Obras (GESOSIS / HubLean — `siteinventory.plandeobras.com`).  
+- **Sistema Origen (Legacy):** Sites Inventory / Plan de Obras.  
   *(✅ Identificado en el ecosistema operativo de inventario y gestión de sitios).*
 - **Épica:** Gestión y Consulta Individual de Códigos Únicos  
   *(✅ Épica madre oficial del bounded context `gestion_codigos_unicos`).*
@@ -49,8 +49,8 @@ priority: High
   *(✅ Subdominio rector del catálogo maestro de sitios).*
 - **Módulo Funcional:** Códigos Únicos — Exportación y Reportes de Inventario (`/uniquecodes/`).  
   *(✅ Módulo y ruta web identificados en la grilla principal).*
-- **Rol de Usuario (Como):** Usuario con rol de visualizador / gestor de Códigos Únicos (ej. `DESPLIEGUE_MOVIL_GESTOR`, `PLANESTRATEGICA_CONTROLADOR` o rol operativo con el permiso específico `Visualizar Codigo Unico` o `Exportar Codigo Unico` — `RN-SIT-078`).  
-  *(✅ Roles base y permisos operativos RBAC definidos en el requerimiento).*
+- **Rol de Usuario (Como):** Usuario autenticado con rol `Visualizador Repositorio Reportes CU`, `Operaciones`, `Planning`, `Administrador` o `Contratista (EECC)` que cuente con la capacidad oficial `Visualizar Codigo Unico` o `Visualizar Repositorio Reportes` (`RN-SIT-078`, con segregación de alcance según `RN-SIT-005`).  
+  *(✅ Roles y capacidades oficiales catalogados en [`02_contexto/flujos/sites_inventory/permisos_perfiles/permisos_perfiles.md`](../../02_contexto/flujos/sites_inventory/permisos_perfiles/permisos_perfiles.md)).*
 - **Acción / Necesidad (Quiero):** Poder descargar en un solo clic el inventario completo o filtrado de códigos únicos en formato libro Excel (`.xlsx`) estructurado en dos hojas relacionales ("Resumen" y "Propietarios"), o en formato plano CSV liviano empaquetado en un archivo comprimido (`.zip`) con dos archivos homólogos.  
   *(✅ Enunciado de usuario y necesidad operativa consolidada).*
 - **Valor / Beneficio (Para):** Realizar análisis posterior offline, conciliar inventario físico y contractual, elaborar reportes ejecutivos o regulatorios, y compartir información masiva sin saturar la red ni experimentar caídas de memoria o congelamiento en el navegador.  

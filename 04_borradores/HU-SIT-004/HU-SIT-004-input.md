@@ -26,7 +26,7 @@ applicable_business_rules:
   - RN-SIT-029
   - RN-SIT-030
   - RN-SIT-031
-status: Draft
+status: Validado_Funcional
 priority: High
 ---
 
@@ -52,8 +52,8 @@ priority: High
   *(✅ Identificado en el flujo operativo y en la URL de prueba de desarrollo).*
 - **Módulo Funcional:** Códigos Únicos y Detalle de Log (`/uniquecodes` y `/uniquecodes/logdetails/{codigo}`).  
   *(✅ Módulo verificado en navegación).*
-- **Rol de Usuario (Como):** Gestor de Despliegue Móvil (`DESPLIEGUE_MOVIL_GESTOR`), Administrador (`ADMINISTRADOR`), Planificador (`PLANNING`) o Desmontador (`DESMONTADOR / GESTOR DESMONTAJE`) según la asignación de permisos del sistema.  
-  *(✅ [Dato Entregado / Resuelto]: Los perfiles y capacidades de negocio están formalmente catalogados en [`02_contexto/sites_inventory/permisos_perfiles/permisos_perfiles.md`](../../02_contexto/sites_inventory/permisos_perfiles/permisos_perfiles.md)).*
+- **Rol de Usuario (Como):** Usuario autenticado con rol `Administrador`, `Operaciones`, `Contratos`, `Regulatorio`, `Reubicador`, `Desmontador` o `Planning` que cuente con la capacidad oficial `"Editar Codigo Unico"` y permisos granulares de edición por sección según la asignación de perfil del sistema.  
+  *(✅ [Dato Entregado / Resuelto]: Los perfiles y capacidades de negocio están formalmente catalogados en [`02_contexto/flujos/sites_inventory/permisos_perfiles/permisos_perfiles.md`](../../02_contexto/flujos/sites_inventory/permisos_perfiles/permisos_perfiles.md)).*
 - **Acción / Necesidad (Quiero):** Modificar la información técnica, física, de ubicación, situación operativa y componentes de un sitio existente en el inventario mediante un formulario interactivo con permisos granulares por sección/campo.  
   *(✅ Definido a partir del flujo de operación verificado).*
 - **Valor / Beneficio (Para):** Mantener sincronizada la ficha técnica del sitio ante adendas contractuales, replanteos técnicos o ceses de operación (bajas), garantizando la integridad de los datos mediante permisos granulares y un registro inmutable de auditoría para prevenir alteraciones no autorizadas y sustentar auditorías operativas y regulatorias.  
@@ -415,31 +415,27 @@ El formulario de edición se presenta en una ventana modal o drawer interactivo 
 
 ### Referencia Visual 01: Grilla de Códigos Únicos - Menú Contextual con opción "Editar Código"
 * **Archivo local:** [`assets/HU-SIT-004-ref01-grilla-accion-editar.png`](assets/HU-SIT-004-ref01-grilla-accion-editar.png)  
-  *(⚠️ Respaldar captura As-Is extraída de la sesión de grabación técnica en `04_borradores/HU-SIT-004/assets/`).*
 * **Tipo de Referencia:** `[Sistema Actual - As-Is]`  
 * **Descripción Funcional (✅ Verificado en sesión técnica):**  
   Muestra la grilla general de Códigos Únicos con el menú de acciones de fila desplegado sobre el sitio `PI00901`, evidenciando la opción interactiva "Editar Código" junto a "Ver Detalle" y "Ver Log de Código".
 
 ### Referencia Visual 02: Modal de Edición de Código Único con Evaluación de Permisos RBAC
 * **Archivo local:** [`assets/HU-SIT-004-ref02-formulario-edicion-permisos.png`](assets/HU-SIT-004-ref02-formulario-edicion-permisos.png)  
-  *(⚠️ Respaldar captura As-Is extraída de la sesión de grabación técnica en `04_borradores/HU-SIT-004/assets/`).*
 * **Tipo de Referencia:** `[Sistema Actual - As-Is]`  
 * **Descripción Funcional (✅ Verificado en sesión técnica):**  
   Muestra el formulario modal de edición con los datos precargados del sitio `PI00901`, evidenciando los switch toggles de Estado y Operatividad, los campos generales editables, el bloqueo condicional de Estado y Operatividad ante el ingreso de Fecha de Baja, y las pestañas Ubicación, Torre y Propietario en evaluación de permisos.
 
 ### Referencia Visual 03: Modal Informativo de Guardado Satisfactorio
 * **Archivo local:** [`assets/HU-SIT-004-ref03-modal-guardado-satisfactorio.png`](assets/HU-SIT-004-ref03-modal-guardado-satisfactorio.png)  
-  *(⚠️ Respaldar captura As-Is extraída de la sesión de grabación técnica en `04_borradores/HU-SIT-004/assets/`).*
 * **Tipo de Referencia:** `[Sistema Actual - As-Is]`  
 * **Descripción Funcional (✅ Verificado en sesión técnica):**  
-  Muestra la ventana emergente modal informativa con el mensaje *"Los datos han sido guardados satisfactoriamente."* y botón de aceptación "Aceptar".
+  Muestra la ventana emergente modal informativa.
 
 ### Referencia Visual 04: Pantalla de Trazabilidad y Detalle de Log (`/uniquecodes/logdetails/{codigo}`)
 * **Archivo local:** [`assets/HU-SIT-004-ref04-log-details-auditoria.png`](assets/HU-SIT-004-ref04-log-details-auditoria.png)  
-  *(⚠️ Respaldar captura As-Is extraída de la sesión de grabación técnica en `04_borradores/HU-SIT-004/assets/`).*
 * **Tipo de Referencia:** `[Sistema Actual - As-Is]`  
 * **Descripción Funcional (✅ Verificado en sesión técnica):**  
-  Muestra la pantalla de auditoría del sitio `PI00901` con la grilla de logs listando fecha/hora, usuario, y la comparación estructurada entre Valores Anteriores (Estado: Activo, Operatividad: Activo) y Valores Nuevos (Fecha baja: 10-09-2026, Estado: Inactivo, Operatividad: Inoperativo).
+  Muestra la pantalla de auditoría del sitio `PI00901` con la grilla de logs listando fecha/hora, usuario, y la comparación estructurada entre Valores Anteriores (Estado: Activo, Operatividad: Activo) y Valores Nuevos (Fecha baja, Estado: Inactivo, Operatividad: Inoperativo).
 
 ---
 

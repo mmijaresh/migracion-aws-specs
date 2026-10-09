@@ -16,7 +16,7 @@ applicable_business_rules:
   - RN-SIT-034
   - RN-SIT-035
   - RN-SIT-036
-status: Draft
+status: Validado_Funcional
 priority: High
 ---
 
@@ -41,8 +41,8 @@ priority: High
   *(✅ Identificado en la ruta funcional y evidencias).*
 - **Módulo Funcional:** Códigos Únicos > Submódulo "IMPORTADOR MASIVO".  
   *(✅ Módulo verificado en árbol de navegación).*
-- **Rol de Usuario (Como):** Gestor de Despliegue Móvil / Administrador de Soporte de Infraestructura.  
-  *(✅ Roles operativos autorizados para actualización en lote de datos maestros).*
+- **Rol de Usuario (Como):** Usuario autenticado con rol `Administrador`, `Operaciones` o `Implementador` autorizado para la importación y actualización masiva de atributos de inventario en lote.  
+  *(✅ Perfiles de `permisos_perfiles.md` autorizados para actualización en lote de datos maestros).*
 - **Acción / Necesidad (Quiero):** Cargar un archivo estructurado en Excel (`.xlsx`) o CSV (`.csv`) con múltiples Códigos Únicos y sus atributos técnicos, validar su consistencia mediante un asistente guiado de 3 pasos (Wizard) y ejecutar la actualización en lote de los registros conformes.  
   *(✅ Enunciado operativo validado).*
 - **Valor / Beneficio (Para):** Actualizar masivamente el inventario de sitios en minutos, evitar la edición manual registro a registro en los formularios individuales, mitigar el error humano y garantizar la consistencia estricta contra los catálogos oficiales descargables.  

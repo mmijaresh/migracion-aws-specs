@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-008 (Técnica): Actualización Masiva de Propietarios y Términos Contractuales</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f5f3ff', 100: '#ede9fe', 600: '#7c3aed', 700: '#6d28d9', 900: '#4c1d95' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      height: 600px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Especificación Técnica</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <span class="text-xs font-bold text-slate-600">ms-sites-inventory</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-008: Arquitectura y Contratos Contractuales (SDD)</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-008-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-brand-300 text-xs font-medium rounded-lg text-brand-700 bg-brand-50 hover:bg-brand-100 transition shadow-sm">
+          📋 Ver Especificación Funcional
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          🖨️ Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Table of Contents Sidebar -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Técnico</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">1. Alcance General</a>
+            <a href="#sec-2" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">2. Infraestructura Cloud AWS</a>
+            <a href="#sec-3" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">3. Resiliencia y Errores</a>
+            <a href="#sec-4" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">4. Narrativa de Validación</a>
+            <a href="#sec-5" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">5. Endpoints y OpenAPI</a>
+            <a href="#sec-6" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">6. Event Streaming (Kafka)</a>
+            <a href="#sec-7" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">7. Modelo de Datos y ERD</a>
+            <a href="#sec-8" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">8. Diagrama de Secuencia E2E</a>
+            <a href="#sec-9" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">9. Quality Gates Técnicos</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-8">
+        
+        <!-- Header Banner -->
+        <div class="bg-gradient-to-r from-purple-950 via-slate-900 to-indigo-950 rounded-2xl p-6 sm:p-8 text-white shadow-lg border border-purple-800/40 relative overflow-hidden">
+          <div class="relative z-10 space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-purple-500/20 text-purple-300 border border-purple-400/30">HU-SIT-008 SDD</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Spring Boot 3.3.x</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-400/30">Java 21 LTS</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30">Aurora PostgreSQL 16</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Especificación Técnica: Actualización Masiva de Propietarios y Términos Contractuales</h1>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-3xl">
+              Diseño de la solución para el procesamiento por bloques transaccionales de 10 casuísticas de convenios inmobiliarios, control RBAC granular, validación de catálogos en Redis, persistencia en Amazon Aurora PostgreSQL y emisión Kafka hacia SAP RE-FX.
+            </p>
+          </div>
+        </div>
+
+        <!-- Section 1: Alcance General -->
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Alcance General</h2>
+          </div>
+          <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+            La solución técnica procesa archivos tabulares (Excel y CSV de hasta 15,000 registros o 1 MB) para actualizar en bloque los atributos contractuales, económicos e inmobiliarios de sitios activos en <code class="text-xs bg-slate-100 px-1.5 py-0.5 rounded text-purple-900 font-semibold">ms-sites-inventory</code>.
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <span class="block text-xs font-bold text-slate-500 uppercase">Capa Backend</span>
+              <span class="text-sm font-semibold text-slate-800">Spring Boot 3.3 / Java 21 LTS</span>
+              <p class="text-xs text-slate-500 mt-1">Hibernate 6 Batch Processing, Apache POI Streaming, Spring Security JWT.</p>
+            </div>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <span class="block text-xs font-bold text-slate-500 uppercase">Base de Datos</span>
+              <span class="text-sm font-semibold text-slate-800">Amazon Aurora PostgreSQL 16</span>
+              <p class="text-xs text-slate-500 mt-1">Esquema <code class="text-xs">bd_sitios_inventory</code> con transaccionalidad atómica y claves foráneas.</p>
+            </div>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <span class="block text-xs font-bold text-slate-500 uppercase">Caché & Mensajería</span>
+              <span class="text-sm font-semibold text-slate-800">Redis 7 + Kafka MSK</span>
+              <p class="text-xs text-slate-500 mt-1">Caché de razones sociales homologadas y publicación de eventos hacia ERP SAP.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Infraestructura Cloud AWS -->
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Datos de Conexión e Infraestructura Cloud</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+                  <th class="p-3 font-semibold">Componente AWS</th>
+                  <th class="p-3 font-semibold">Endpoint / Identificador</th>
+                  <th class="p-3 font-semibold">Configuración Técnica</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-medium text-slate-900">Amazon Aurora Writer</td>
+                  <td class="p-3 font-mono text-xs">aurora-pg-sitios-prod.cluster-telecom.rds.amazonaws.com:5432</td>
+                  <td class="p-3 text-xs">HikariCP max: 35, isolation: READ_COMMITTED, batch_size: 100</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-medium text-slate-900">Amazon ElastiCache Redis</td>
+                  <td class="p-3 font-mono text-xs">redis-sitios-catalogos-prod.cache.amazonaws.com:6379</td>
+                  <td class="p-3 text-xs">Cluster Mode Enabled, TTL: 24h para razones sociales de torreras</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-medium text-slate-900">Amazon MSK (Kafka)</td>
+                  <td class="p-3 font-mono text-xs">msk-sitios-prod.kafka.us-east-1.amazonaws.com:9092</td>
+                  <td class="p-3 text-xs">Tópico: telecom.sites.contratos.eventos.v1, acks: all</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 3: Resiliencia y Errores -->
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Tabla de Resiliencia y Gestión de Errores</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+                  <th class="p-3 font-semibold">Código Error</th>
+                  <th class="p-3 font-semibold">Causa / Condición</th>
+                  <th class="p-3 font-semibold">Estrategia de Mitigación / Resiliencia</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono text-xs font-bold text-red-700">DB-CONN-TIMEOUT</td>
+                  <td class="p-3">Saturación temporal de conexiones durante persistencia masiva</td>
+                  <td class="p-3 text-xs">Spring Retry (3 reintentos con backoff 500ms). Rollback del chunk si no se recupera.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono text-xs font-bold text-red-700">AUDIT-LOG-FAIL</td>
+                  <td class="p-3">Falla al escribir la bitácora histórica en base de datos</td>
+                  <td class="p-3 text-xs">Rollback estricto de toda la transacción del registro (RN-SIT-036) y reporte de MSG-SIT-ERR-013.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono text-xs font-bold text-amber-700">INVALID-AMOUNT</td>
+                  <td class="p-3">Monto &le; 0 o formato no numérico en esquema Con Renta</td>
+                  <td class="p-3 text-xs">Marcación de fila como ERROR en Paso 2 con MSG-SIT-ERR-042 sin interrumpir el resto.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono text-xs font-bold text-purple-700">RBAC-FORBIDDEN</td>
+                  <td class="p-3">Usuario intenta procesar casuística ajena a sus roles JWT</td>
+                  <td class="p-3 text-xs">Rechazo inmediato con HTTP 403 Forbidden y MSG-SIT-ERR-049.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 4: Narrativa de Validación -->
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">4</span>
+            <h2 class="text-xl font-bold text-slate-900">4. Lógica de Negocio y Motor de Validación en Chunks</h2>
+          </div>
+          <div class="space-y-3 text-sm text-slate-600 leading-relaxed">
+            <p>
+              El componente <code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded text-purple-800">ContractImportValidationEngine</code> evalúa cada fila en memoria aprovechando la infraestructura de Redis para evitar consultas repetitivas de catálogos:
+            </p>
+            <ul class="list-disc pl-5 space-y-1.5">
+              <li><strong>Sanitización y Existencia:</strong> Sanitiza el Código Único contra inyecciones SQL/XSS y verifica existencia en inventario activo (<code class="text-xs">RN-SIT-032</code>).</li>
+              <li><strong>Cánones y Divisas:</strong> Si la casuística es "Con Renta", comprueba <code class="text-xs">monto > 0.00</code> (<code class="text-xs">RN-SIT-050</code>) y divisa en <code class="text-xs">['PEN', 'USD']</code>. En esquemas "Sin Renta", limpia cualquier valor accidental fijando condición gratuita.</li>
+              <li><strong>Vigencia Temporal:</strong> Comprueba fechas en formato <code class="text-xs">DD/MM/YYYY</code> &ge; <code class="text-xs">01/01/1990</code> y <code class="text-xs">fechaFin > fechaInicio</code> (<code class="text-xs">RN-SIT-049</code>).</li>
+              <li><strong>Catálogos Homologados:</strong> Evalúa la razón social contra el Set de Redis de empresas autorizadas en O(1) (<code class="text-xs">RN-SIT-052</code>).</li>
+              <li><strong>Vía Pública y Disolución:</strong> Valida que las estaciones en vía pública se sujeten a régimen municipal de dominio público sin canon privado (<code class="text-xs">RN-SIT-054</code>).</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Section 5: Endpoints OpenAPI -->
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Contratos de Endpoints REST (OpenAPI 3.0)</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+                  <th class="p-3 font-semibold">Método</th>
+                  <th class="p-3 font-semibold">Path Endpoint</th>
+                  <th class="p-3 font-semibold">Request Body / Params</th>
+                  <th class="p-3 font-semibold">Respuesta Exitosa</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-bold text-blue-600 font-mono text-xs">POST</td>
+                  <td class="p-3 font-mono text-xs">/api/v1/sitios/importacion-masiva/contratos/validar</td>
+                  <td class="p-3 text-xs">Multipart (file, casuistica, mapping)</td>
+                  <td class="p-3 text-xs font-mono">200 OK: sessionImportId, filas[]</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-bold text-emerald-600 font-mono text-xs">POST</td>
+                  <td class="p-3 font-mono text-xs">/api/v1/sitios/importacion-masiva/contratos/ejecutar</td>
+                  <td class="p-3 text-xs">JSON { sessionImportId: UUID }</td>
+                  <td class="p-3 text-xs font-mono">200 OK: totalActualizados, MSG-SIT-SUC-003</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-bold text-amber-600 font-mono text-xs">GET</td>
+                  <td class="p-3 font-mono text-xs">/api/v1/sitios/importacion-masiva/plantillas/{casuistica}</td>
+                  <td class="p-3 text-xs">Path param: casuistica</td>
+                  <td class="p-3 text-xs font-mono">200 OK: Binary Excel (.xlsx)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 6: Kafka -->
+        <section id="sec-6" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">6</span>
+            <h2 class="text-xl font-bold text-slate-900">6. Event Streaming Asíncrono (Apache Kafka MSK)</h2>
+          </div>
+          <div class="bg-slate-900 rounded-xl p-5 text-slate-100 font-mono text-xs leading-relaxed overflow-x-auto">
+            <span class="text-purple-400 font-bold">// Tópico: telecom.sites.contratos.eventos.v1</span><br>
+            {<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">"eventId"</span>: "evt-77a8b9c0-1122-3344-5566-778899aabbcc",<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">"eventType"</span>: "ImportacionMasivaContratosCompletadaEvent",<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">"version"</span>: "1.0",<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">"timestamp"</span>: "2026-10-02T14:35:01Z",<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">"sessionImportId"</span>: "f7a3b1c2-9012-4def-a1b2-c3d4e5f60808",<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">"casuistica"</span>: "propietario-infraestructura-renta",<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">"usuarioId"</span>: "usr_calvarado",<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">"totalSitiosActualizados"</span>: 28,<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">"sitiosActualizados"</span>: ["LI00001", "LI00003", "LI00004"]<br>
+            }
+          </div>
+        </section>
+
+        <!-- Section 7: ERD (Mermaid Pan & Zoom) -->
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">7</span>
+              <h2 class="text-xl font-bold text-slate-900">7. Modelo de Datos y Diagrama ERD</h2>
+            </div>
+            <span class="text-xs text-brand-600 bg-brand-50 px-2 py-0.5 rounded border border-brand-200 no-print">💡 Arrastra para mover o usa la rueda del mouse para zoom</span>
+          </div>
+
+          <div class="diagram-viewport" id="viewport-erd">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomInErd()" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOutErd()" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoomErd()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="diagram-content-erd">
+              <pre class="mermaid">
+erDiagram
+    SITIOS ||--o{ SITIO_CONTRATO : "posee"
+    SITIOS ||--o{ SITIO_PISO : "registra tenencia de"
+    SITIOS ||--o{ SITIO_SERVIDUMBRE_PASO : "posee derecho de"
+    SITIOS ||--o{ SITIOS_AUDITORIA_LOG : "genera traza"
+    SITIO_IMPORTACION_SESION ||--o{ SITIO_IMPORTACION_FILAS : "contiene"
+
+    SITIOS {
+        varchar(10) codigo_unico PK
+        varchar(150) nombre_estacion
+        integer estado_global
+        integer operatividad_global
+        date fecha_baja_sitio
+    }
+
+    SITIO_CONTRATO {
+        bigserial id PK
+        varchar(10) codigo_unico FK
+        varchar(50) tipo_adquisicion
+        varchar(150) razon_social
+        varchar(80) clasificacion_tercero
+        varchar(150) titular_nombre
+        numeric(12_2) monto_renta
+        varchar(3) tipo_moneda
+        date fecha_inicio
+        date fecha_fin
+        varchar(80) tipo_plazo
+        integer plazo_anios
+        integer preaviso_dias
+        boolean instalacion_via_publica
+        timestamp fecha_actualizacion
+        varchar(50) usuario_actualizacion
+    }
+
+    SITIO_PISO {
+        bigserial id PK
+        varchar(10) codigo_unico FK
+        varchar(150) propietario_piso
+        varchar(20) condicion_renta
+        numeric(12_2) monto_renta
+        varchar(3) tipo_moneda
+        varchar(150) subarrendador
+        date fecha_inicio
+        date fecha_fin
+    }
+
+    SITIO_SERVIDUMBRE_PASO {
+        bigserial id PK
+        varchar(10) codigo_unico FK
+        varchar(50) tipo_adquisicion
+        varchar(150) titular_paso
+        varchar(150) otorgante
+        varchar(20) condicion_renta
+        numeric(12_2) monto_renta
+        varchar(3) tipo_moneda
+    }
+
+    SITIOS_AUDITORIA_LOG {
+        bigserial id PK
+        varchar(10) codigo_unico FK
+        varchar(50) usuario_id
+        varchar(100) usuario_nombre
+        varchar(50) accion
+        varchar(50) campo_modificado
+        text valor_anterior
+        text valor_nuevo
+        timestamp fecha_creacion
+        varchar(50) origen
+    }
+
+    SITIO_IMPORTACION_SESION {
+        uuid id PK
+        varchar(80) casuistica
+        varchar(50) usuario_id
+        integer total_registros
+        integer total_validos
+        integer total_errores
+        timestamp fecha_creacion
+    }
+
+    SITIO_IMPORTACION_FILAS {
+        bigserial id PK
+        uuid sesion_id FK
+        integer fila_numero
+        varchar(10) codigo_unico
+        varchar(10) estado
+        text observacion
+        jsonb payload_validado
+    }
+              </pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 8: Diagrama de Secuencia E2E (Mermaid Pan & Zoom) -->
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">8</span>
+              <h2 class="text-xl font-bold text-slate-900">8. Diagrama de Secuencia E2E</h2>
+            </div>
+            <span class="text-xs text-brand-600 bg-brand-50 px-2 py-0.5 rounded border border-brand-200 no-print">💡 Arrastra para mover o usa la rueda del mouse para zoom</span>
+          </div>
+
+          <div class="diagram-viewport" id="viewport-seq">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomInSeq()" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOutSeq()" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoomSeq()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="diagram-content-seq">
+              <pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Gestor as Gestor (Operaciones / Contratos)
+    participant UI as Angular 17 Frontend
+    participant GW as API Gateway (Ocelot / Spring Cloud)
+    participant Auth as Security Filter (JWT / RBAC)
+    participant Service as ms-sites-inventory (Validation / Batch)
+    participant Redis as ElastiCache Redis (Catálogos)
+    participant DB as Aurora PostgreSQL 16
+    participant Kafka as Amazon MSK (Eventos)
+
+    Note over Gestor,UI: Paso 1: Selección y Carga
+    Gestor->>UI: Selecciona opción contractual y adjunta archivo
+    UI->>GW: POST /contratos/validar (Multipart + Mapping)
+    GW->>Auth: Valida Token y Permisos RBAC (RN-SIT-055)
+    Auth-->>GW: Autorizado (Claims Validados)
+    GW->>Service: Valida lote de contratos
+
+    Note over Service,Redis: Paso 2: Validación Sintáctica y Semántica
+    loop Por cada fila del archivo
+        Service->>DB: Valida existencia de Código Único (RN-SIT-032)
+        Service->>Redis: Valida Razón Social contra catálogo oficial (RN-SIT-052)
+        Service->>Service: Valida montos > 0, PEN/USD (RN-SIT-050) y fin > inicio (RN-SIT-049)
+    end
+    Service->>DB: Guarda resultados en tabla temporal de sesión
+    Service-->>UI: Retorna sessionImportId, totales y grilla de validación
+    UI-->>Gestor: Despliega badges OK / ERROR y observaciones
+
+    Note over Gestor,DB: Paso 3: Confirmación y Persistencia
+    Gestor->>UI: Pulsa CONFIRMAR Y COMENZAR IMPORTACIÓN
+    UI->>UI: Abre modal de confirmación MSG-SIT-CNF-002
+    Gestor->>UI: Acepta modal
+    UI->>Service: POST /contratos/ejecutar (sessionImportId)
+    Service->>DB: Inicia transacción: recupera filas con estado OK (RN-SIT-035)
+    loop En chunks de 100 registros
+        Service->>DB: Persiste en sitio_contrato / sitio_piso / servidumbre
+        Service->>DB: Inserta bitácora histórica origen IMPORTACIÓN MASIVA (RN-SIT-036)
+    end
+    Service->>Kafka: Emite ImportacionMasivaContratosCompletadaEvent
+    Service-->>UI: Retorna 200 OK con total de actualizados (MSG-SIT-SUC-003)
+    UI-->>Gestor: Muestra badges verde ACTUALIZADO CORRECTAMENTE y botón EXPORTAR
+              </pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 9: Quality Gates -->
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">9</span>
+            <h2 class="text-xl font-bold text-slate-900">9. Matriz de Quality Gates (DoR / DoD Técnico)</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-slate-600">
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-2">
+              <span class="font-bold text-slate-900">Definition of Ready (DoR Técnico)</span>
+              <ul class="space-y-1 text-xs">
+                <li>✅ Contratos OpenAPI formalizados para /validar y /ejecutar.</li>
+                <li>✅ Reglas de negocio catalogadas (RN-SIT-049 a RN-SIT-055).</li>
+                <li>✅ Modelo DDL de Aurora PostgreSQL con claves foráneas e índices.</li>
+                <li>✅ Control de seguridad RBAC con claims de sesión verificados.</li>
+              </ul>
+            </div>
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-2">
+              <span class="font-bold text-slate-900">Definition of Done (DoD Técnico)</span>
+              <ul class="space-y-1 text-xs">
+                <li>⬜ Cobertura de pruebas unitarias $> 85\%$ con JUnit 5 y Mockito.</li>
+                <li>⬜ Pruebas de integración con Testcontainers para PostgreSQL y Kafka.</li>
+                <li>⬜ Procesamiento de 15,000 registros en $< 10$ segundos en AWS Fargate.</li>
+                <li>⬜ Escaneo estático en SonarQube sin vulnerabilidades críticas.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="border-t border-slate-200 bg-white py-6 mt-12 text-center text-xs text-slate-500 no-print">
+    <p>Framework Docs-as-Code — Sistema de Gestión de Infraestructura y Sites Inventory</p>
+  </footer>
+
+  <!-- Pan & Zoom Control Script for Mermaid ERD & Sequence -->
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose',
+      flowchart: { useMaxWidth: false, htmlLabels: true },
+      er: { useMaxWidth: false },
+      sequence: { useMaxWidth: false }
+    });
+
+    function setupPanZoom(viewportId, contentId) {
+      let scale = 1;
+      let tx = 0;
+      let ty = 0;
+      let isDragging = false;
+      let sx = 0;
+      let sy = 0;
+
+      const vp = document.getElementById(viewportId);
+      const ct = document.getElementById(contentId);
+
+      function update() {
+        ct.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+      }
+
+      vp.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        isDragging = true;
+        sx = e.clientX - tx;
+        sy = e.clientY - ty;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        tx = e.clientX - sx;
+        ty = e.clientY - sy;
+        update();
+      });
+
+      window.addEventListener('mouseup', () => { isDragging = false; });
+      vp.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = 1.1;
+        if (e.deltaY < 0) scale = Math.min(scale * factor, 3);
+        else scale = Math.max(scale / factor, 0.4);
+        update();
+      }, { passive: false });
+
+      return {
+        zoomIn: () => { scale = Math.min(scale * 1.2, 3); update(); },
+        zoomOut: () => { scale = Math.max(scale / 1.2, 0.4); update(); },
+        reset: () => { scale = 1; tx = 0; ty = 0; update(); }
+      };
+    }
+
+    const erdControl = setupPanZoom('viewport-erd', 'diagram-content-erd');
+    function zoomInErd() { erdControl.zoomIn(); }
+    function zoomOutErd() { erdControl.zoomOut(); }
+    function resetZoomErd() { erdControl.reset(); }
+
+    const seqControl = setupPanZoom('viewport-seq', 'diagram-content-seq');
+    function zoomInSeq() { seqControl.zoomIn(); }
+    function zoomOutSeq() { seqControl.zoomOut(); }
+    function resetZoomSeq() { seqControl.reset(); }
+  </script>
+</body>
+</html>

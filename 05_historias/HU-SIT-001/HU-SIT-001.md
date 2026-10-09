@@ -1,20 +1,22 @@
 ---
 id: HU-SIT-001
-title: Gestión de Documentos por Código Único en Administrador de Documentos
-epic: Sites Inventory / Document Management
+title: Consulta y Listado de Códigos Únicos en Inventario de Sitios
+epic: Gestión y Consulta Individual de Códigos Únicos
 domain: sites_inventory
 bounded_context: sites_inventory
 shared_dependencies:
   - usuarios
   - empresas
-prerequisites: []
+prerequisites:
+  - HU-USR-001
 applicable_business_rules:
   - RN-SIT-002
   - RN-SIT-005
   - RN-SIT-006
   - RN-SIT-007
   - RN-SIT-008
-status: DoR_Ready
+  - RN-GLO-002
+status: Validado_Funcional
 priority: High
 technical_stack:
   frontend: Angular 17+
@@ -26,8 +28,10 @@ technical_stack:
 
 # HU-SIT-001 -- Consulta y Listado de Códigos Únicos en Inventario de Sitios
 
+> **Control de Cambios (Ajuste Post-Observación):** Se homologa la declaración de rol de usuario en Sección 1 conforme a los roles operativos del sistema (`Operaciones`, `Administrador`, `Implementador`, `Contratista (EECC)`) y la capacidad habilitante `"Visualizar Codigo Unico"` según `RN-SIT-005`. Resto de secciones preservadas íntegramente.
+
 ## 1. Historia de Usuario (Perspectiva Product Owner)
-* **Como:** Gestor de Infraestructura / Operador de Red / Contratista externo autenticado
+* **Como:** Usuario autenticado con rol `Operaciones`, `Administrador`, `Implementador` o `Contratista (EECC)` que cuente con la capacidad oficial `"Visualizar Codigo Unico"` (con segregación de visibilidad por titularidad según `RN-SIT-005`)
 * **Quiero:** Consultar, filtrar dinámicamente y listar los sitios del inventario de infraestructura mediante criterios operativos y administrativos, visualizando sus estados de operatividad y exportando los resultados
 * **Para:** Conocer la situación física y técnica de los sitios, verificar su operatividad y disponer de la información requerida para la planificación de obras e intervenciones con datos segregados por empresa
 
@@ -37,6 +41,7 @@ technical_stack:
 * `RN-SIT-006` [Validación]: Identificación unívoca de Código Único y Nombre de Estación. Cada registro devuelto en la grilla corresponde a una estación irrepetible bajo la nomenclatura corporativa nacional.
 * `RN-SIT-007` [Validación]: Independencia entre Estado Administrativo y Operatividad. El filtrado y visualización reconoce que un sitio puede estar activo administrativamente y permanecer inoperativo técnicamente por trabajos de campo o suspensión temporal.
 * `RN-SIT-008` [Validación]: Hitos operativos de puesta en servicio y tráfico. El inventario reconoce válidamente estaciones que aún no cuentan con fecha de tráfico o fecha de puesta en servicio (P.E.S.). Los filtros admiten la búsqueda explícita de registros con fechas no registradas mediante las banderas de nulos correspondientes.
+* `RN-GLO-002` [Seguridad]: Prerrequisito de autenticación JWT y rol activo para el consumo de servicios de consulta y exportación.
 
 ## 3. Especificación Técnica (Perspectiva Desarrollador - SDD)
 * **Seguridad / Permisos:** Requiere rol `ROLE_SITE_INVENTORY_VIEWER`, `ROLE_SITE_INVENTORY_ADMIN` o `ROLE_CONTRATISTA` / Scopes OAuth2/JWT `sites_inventory:sites:read` y `sites_inventory:sites:export`. Extracción del `companyId` del token JWT para aplicación de la cláusula de seguridad `RN-SIT-005`.
