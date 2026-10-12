@@ -448,6 +448,22 @@
 * **Tipo:** Integridad Transaccional / Poka-Yoke Operativo.
 * **Mensaje:** `MSG-FIJ-065`.
 
+### `RN-FIJ-066`: Gobierno y Visibilidad de Motivos de Quiebre No Robot según Estado (Activo / Inactivo)
+* **Descripción:** Los motivos de quiebre operacional (No Robot) registrados en estado `INACTIVO` quedan automáticamente excluidos de las listas desplegables en las bandejas de Órdenes de Compra (Fija 2.0 y Móvil 2.1). Esta restricción impide que los gestores asignen causales inhabilitadas a nuevas solicitudes de Itemplan al enviarlas a la bandeja de quiebres, manteniendo visible únicamente el catálogo activo.
+* **Tipo:** Regla de Negocio / Control de Visibilidad y Catálogo.
+* **Mensaje:** `MSG-FIJ-066`.
+
+### `RN-FIJ-067`: Habilitación de Liberación Masiva en Quiebres No Robot
+* **Descripción:** Define si una causal de quiebre operacional cuenta con la bandera de liberación masiva activa (`flg_liberacion_masiva = 1`). Al encontrarse habilitada, permite que las solicitudes de Itemplan retenidas bajo dicho motivo puedan ser procesadas y destrabadas en lote a través del archivo exportable de liberación masiva desde la bandeja de quiebres.
+* **Tipo:** Parámetro Operacional / Procesamiento por Lote.
+* **Mensaje:** `MSG-FIJ-067`.
+
+### `RN-FIJ-068`: Co-Responsabilidad en Quiebres No Robot (GETEC y DESPLIEGUE)
+* **Descripción:** En la parametrización del motivo de quiebre No Robot, la responsabilidad de destrabe se asigna mediante casillas de verificación independientes para `GETEC` y `DESPLIEGUE`, permitiendo la asignación individual o simultánea (co-responsabilidad). Esta configuración determina la visibilidad y derivación del caso hacia las bandejas operativas correspondientes.
+* **Tipo:** Gobernanza de Responsabilidad / Enrutamiento de Quiebres.
+* **Mensaje:** `MSG-FIJ-068`.
+
+
 
 
 
