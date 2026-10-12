@@ -463,6 +463,28 @@
 * **Tipo:** Gobernanza de Responsabilidad / Enrutamiento de Quiebres.
 * **Mensaje:** `MSG-FIJ-068`.
 
+### `RN-FIJ-069`: Homologación Determinista de Mensajes RPA SAP a Motivos Traducidos Robot
+* **Descripción:** Todo código o texto de error retornado por los procesos de automatización RPA en SAP ERP durante la atención de solicitudes de OC debe asociarse de forma unívoca a una tipificación traducida estandarizada (con prefijo `"ROBOT - ..."`). El sistema utiliza este catálogo para traducir la nomenclatura técnica de SAP y presentar una descripción inteligible en las bandejas de seguimiento de obras.
+* **Tipo:** Homologación de Datos / Integración RPA.
+* **Mensaje:** `MSG-FIJ-069`.
+
+### `RN-FIJ-070`: Excepción Operativa para Tipificación 'Transacción Exitosa' (¿Es un quiebre? = No)
+* **Descripción:** En la parametrización de la relación entre Nomenclatura Robot y Motivo, el indicador `¿Es un quiebre?` debe establecerse obligatoriamente en `No` de manera exclusiva para la respuesta de confirmación `"Transacción exitosa"`. Esto indica que la solicitud fue atendida y cerrada favorablemente en SAP sin representar una paralización de obra. Cualquier otra respuesta o error de SAP debe registrarse con `¿Es un quiebre? = Sí`.
+* **Tipo:** Regla de Negocio / Parámetro de Clasificación RPA.
+* **Mensaje:** `MSG-FIJ-070`.
+
+### `RN-FIJ-071`: Inyección Automática y Bloqueo de Selección Manual para Motivos Robot
+* **Descripción:** Los motivos de quiebre clasificados bajo la categoría Robot (`"ROBOT - ..."`) son inyectados y asignados exclusivamente por los robots de automatización RPA al detectar inconsistencias o fallas en SAP ERP. El sistema prohíbe y bloquea la selección manual de estos motivos por parte de los usuarios en los menús desplegables de las bandejas de Órdenes de Compra.
+* **Tipo:** Control Bloqueante / Gobernanza de Catálogo.
+* **Mensaje:** `MSG-FIJ-071`.
+
+### `RN-FIJ-072`: Exclusividad de Procesos RPA y Quiebres Robot en Red Fija (Plan Obra 2.0)
+* **Descripción:** La integración y traducción de quiebres vía robots de automatización RPA en SAP ERP aplica exclusivamente para el ecosistema de Red Fija (Plan Obra 2.0). El entorno +Despliegue (Móvil 2.1) no utiliza procesos de RPA para la atención de Órdenes de Compra, prescindiendo de catálogo de quiebres robotizados y de segmentación por pestañas de dominio en este submódulo.
+* **Tipo:** Regla de Negocio / Arquitectura de Integración.
+* **Mensaje:** `MSG-FIJ-072`.
+
+
+
 
 
 
