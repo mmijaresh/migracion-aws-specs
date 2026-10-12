@@ -1,352 +1,399 @@
 ---
-
 flow_id: "FLUJO-HUB-007"
-
 name: "Flujo Oficial de Firma Digital Capex"
-
 domain: "fija"
-
 application: "Plan Obra 2.0 / HubLean"
-
-version: "1.2.0"
-
+version: "1.3.0"
 status: "IN_REVIEW"
-
 jira_metadata:
-
   parent_epic: "HL-133"
-
   child_stories:
-
     - "HU-FIJ-080"
-
   antecessor_stories: []
-
   successor_stories: []
-
 legacy_trace:
-
   route: "getBandejaPdtActa"
-
   permission_db_id: 414
-
   controller: "controllers/cf_certificacion/C_bandeja_pdt_acta.php"
-
 target_architecture:
-
   frontend: "Angular 18+ (LTS)"
-
   backend: "Genesis / Spring Boot 3 (Java 21+)"
-
 applicable_business_rules:
-
   - "RN-GLO-001"
-
   - "RN-GLO-002"
-
+  - "RN-GLO-005"
+  - "RN-GLO-007"
   - "RN-FIJ-001"
-
+  - "RN-FIJ-063"
+  - "RN-FIJ-064"
+  - "RN-FIJ-065"
 ---
-
-
 
 # Flujo Oficial de Firma Digital Capex (`getBandejaPdtActa`)
 
-
-
 > **Identificador del Flujo:** `FLUJO-HUB-007`  
-
-> **Propósito:** Consola de gestión, validación y firma digital en multinivel de actas de certificación de obras (Capex), permitiendo el flujo jerárquico de aprobaciones (EECC, Supervisor, Jefe TDP, Gerente TDP), validación masiva en lote, rechazo justificado con trazabilidad y descarga de evidencias en PDF/AWS S3.  
-
+> **Propósito:** Consola de gestión, validación y firma digital en multinivel de actas de certificación de obras (Capex), permitiendo el flujo jerárquico de aprobaciones (EECC, Supervisor, Jefe TDP, Gerente TDP), validación masiva en lote, rechazo justificado con trazabilidad, descarga de evidencias y exportación ejecutiva.  
 > **Ruta Legacy de Acceso:** `getBandejaPdtActa` (Permiso DB: 414 - Firma Digital Capex, Módulo Padre 413: Firma Digital)  
-
 > **Dominio:** Red Fija / Certificación (`fija`)  
 
-
-
 ---
-
-
 
 ## 1. Objetivo y Alcance Funcional
 
+### 1.1 Propósito Operativo y Navegación Principal
 
+Proporcionar a los **Supervisores de Obra, Jefes de Certificación, Jefes de Empresa Colaboradora y Gerentes de Despliegue** una plataforma centralizada para procesar el circuito de firmas digitales de actas de certificación Capex.
 
-### 1.1 Propósito Operativo
-
-Proporcionar a los **Supervisores de Obra, Jefes de Certificación y Gerentes de Despliegue** una plataforma centralizada para procesar el circuito de firmas digitales de actas de certificación Capex. El sistema evalúa el avance del expediente por niveles (`1. EECC`, `2. SUPERVISOR`, `3. JEFE TDP`, `4. GERENTE TDP`), permite la aprobación individual o masiva por lote, registra observaciones bloqueantes de rechazo y gestiona la generación de documentos oficiales PDF y consulta de evidencias fotográficas en AWS S3.
-
-
+* **Acceso y Navegación:** El usuario accede desde el menú lateral de la herramienta a través de la sección principal **"Firma Digital"**, seleccionando el submódulo **"Firma Digital Capex"**.
+* **Título de la Consola:** Al ingresar, la vista se presenta bajo la cabecera oficial **"SISTEMA : PLAN DE OBRAS"**.
+* **Estado Inicial:** A primera vista, la tabla de datos de resultados se encuentra **completamente vacía**, requiriendo la interacción obligatoria con el modal de filtrado en la pestaña principal para su visualización.
+* **Circuito Jerárquico de Firmas:** El sistema evalúa el avance del expediente por niveles estrictos según `RN-GLO-005` y `RN-GLO-007`:
+  $$\text{1. Pendiente EECC} \longrightarrow \text{2. Atendido EECC} \longrightarrow \text{3. Atendido Supervisor} \longrightarrow \text{4. Atendido Jefe Obra} \longrightarrow \text{5. Atendido Gerente}$$
+  Cualquier rechazo conmuta el estado a `6. Rechazado`.
 
 ### 1.2 Matriz RACI
 
-| Actividad Operativa / Fase | Operador / Supervisor EECC | Supervisor / Jefe de Certificación TDP | HubLean (Sistema Orquestador) |
-|---|:---:|:---:|:---:|
-| **1. Consulta y Filtrado Multicriterio de Actas Pendientes** | **A / R** | I | **S** |
-| **2. Aprobación y Firma Digital de Acta (Nivel 1..4)** | **R** | **A** | **S** |
-| **3. Rechazo Justificado de Solicitud de Firma con Comentario** | **R** | **A** | **S** |
-| **4. Generación y Descarga de Actas PDF y Evidencias AWS S3** | **I** | **I** | **R** |
-
-
+| Actividad Operativa / Fase | Operador / Supervisor EECC | Supervisor / Jefe de Certificación TDP | Gerente de Despliegue TDP | HubLean (Sistema Orquestador) |
+|---|:---:|:---:|:---:|:---:|
+| **1. Filtrado Multicriterio Mandatorio (Pestaña Fija / +Despliegue)** | **A / R** | **A / R** | **A / R** | **S** |
+| **2. Consulta Automática Desatendida (Pestaña Itemplan Madre)** | **R** | **R** | **R** | **A / S** |
+| **3. Aprobación y Firma Digital Individual con Confirmación Emergente** | **R** | **A** | **A** | **S** |
+| **4. Validación Masiva de Firmas por Lote** | I | **A / R** | **A / R** | **S** |
+| **5. Rechazo Justificado con Confirmación Emergente y Motivo** | **R** | **A** | **A** | **S** |
+| **6. Visualización de Evidencias (Carpeta) y Log Histórico (Lupa)** | **R** | **R** | **R** | **S** |
+| **7. Operación de Menú Flotante (Filtro, Logout, Print, Fullscreen, Scroll)** | **R** | **R** | **R** | **S** |
 
 ---
-
-
 
 ## 2. Diagramas del Proceso (Mermaid)
 
-
-
 ### 2.1 Diagrama de Navegación Operativa (Flowchart)
 
-
-
 ```mermaid
-
 flowchart TD
+    subgraph sub_operador ["Actor: Operador EECC / Supervisor / Jefe TDP / Gerente"]
+        A(["🟢 Inicio: Menú Lateral 'Firma Digital' -> 'Firma Digital Capex'"]) --> act_cargar["📋 Acceso a Consola Central ('SISTEMA : PLAN DE OBRAS')"]
+        act_cargar --> act_init["⚪ Estado Inicial: Grilla Principal Vacía"]
+        act_init --> act_tabs{"📊 Selección de Pestaña"}
 
-    subgraph sub_operador ["Actor: Operador EECC / Supervisor / Jefe TDP"]
+        %% Rama Pestaña Fija / +Despliegue
+        act_tabs -- "PLANOBRA FIJA / +DESPLIEGUE" --> tab_fija_vacia["📋 Vista Pestaña Fija / +Despliegue (Tabla Vacía)"]
+        tab_fija_vacia --> fab_menu["🔘 Menú Flotante de Herramientas (Inferior Derecha)"]
+        fab_menu --> fab_actions{"🛠️ Opción Seleccionada en Menú Flotante"}
+        fab_actions -- "1. Filtro (Embudo)" --> act_filtro["🔍 Apertura Modal 'FILTRAR' (#mdlFiltrar)"]
+        fab_actions -- "2. Logout (Salida)" --> act_logout["🚪 Cierre de Sesión del Usuario"]
+        fab_actions -- "3. Print Page (Impresora)" --> act_print["🖨️ Impresión de Vista Actual"]
+        fab_actions -- "4. Full Screen (Encuadre)" --> act_fullscreen["⛶ Modo Pantalla Completa"]
+        fab_actions -- "5. Scroll Top (Flecha Arriba)" --> act_scroll["⬆️ Retorno al Top de la Página"]
 
-        A(["🟢 Inicio: Consola Firma Digital Capex"]) --> act_cargar["📋 Carga de Consola Central (/getBandejaPdtActa)"]
+        act_filtro --> form_filtro["📝 Ingreso de Criterios: Itemplan, SubProyecto, Estado Firma, Sistema"]
+        form_filtro --> val_sistema{"❓ ¿Seleccionó Sistema ('Plan Obra' o '+ Despliegue')?"}
+        val_sistema -- "No" --> err_sistema["⚠️ Alerta Bloqueante: 'Debe seleccionar el sistema'"]
+        val_sistema -- "Sí" --> btn_modal_action{"❓ Acción en Modal"}
+        btn_modal_action -- "Cerrar" --> tab_fija_vacia
+        btn_modal_action -- "Aceptar" --> call_filtrar["🚀 Consulta y Carga de Solicitudes Capex"]
 
-        act_cargar --> act_tabs{"📊 Selección de Pestaña Operativa"}
+        call_filtrar --> tab_fija_datos["📊 Visualización Grilla con 14 Columnas (#tbPdtActa)"]
+        tab_fija_datos --> act_grid_tools{"⚙️ Acciones de Grilla"}
 
-        
+        act_grid_tools -- "Botón Excel" --> act_excel["📥 Descarga de Reporte Excel"]
+        act_grid_tools -- "Validación Masiva" --> act_masivo["⚡ Ejecutar Validación Masiva de Registros Visibles"]
+        act_grid_tools -- "Acción por Fila" --> act_row_actions{"🎯 Columna Acciones (Íconos)"}
 
-        act_tabs -- "PLANOBRA FIJA / +DESPLIEGUE" --> tab_fija["📋 Grilla Actas Individuales (#tbPdtActa)"]
+        act_row_actions -- "Check (Aprobar)" --> conf_check{"❓ Confirmación Emergente: ¿Aprobar Itemplan?"}
+        act_row_actions -- "X (Rechazar)" --> conf_rechazo{"❓ Confirmación Emergente: ¿Rechazar Itemplan?"}
+        act_row_actions -- "Carpeta (Evidencias)" --> act_carpeta["📂 Visualizar Evidencias y Documentos"]
+        act_row_actions -- "Lupa (Historial)" --> act_lupa["🔍 Visualizar Log de Historial de Estados"]
 
-        act_tabs -- "ITEMPLAN MADRE" --> tab_madre["📋 Grilla Actas Madre (#tbPdtActaItemMadre)"]
+        conf_check -- "Cancelar" --> tab_fija_datos
+        conf_check -- "Aceptar" --> exec_aprobar["💾 Confirmar Aprobación y Avanzar Nivel"]
 
-        
+        conf_rechazo -- "Cancelar" --> tab_fija_datos
+        conf_rechazo -- "Aceptar" --> modal_motivo["📝 Ingresar Motivo de Rechazo (Mín. 5 caracteres)"]
+        modal_motivo --> exec_rechazar["💾 Confirmar Rechazo Transaccional"]
 
-        tab_fija & tab_madre --> act_decision{"❓ Acción Solicitada"}
-
-        
-
-        act_decision -- "Filtrar Bandeja" --> act_filtro["🔍 Apertura Modal (#mdlFiltrar) y Filtrado por Sistema"]
-
-        act_decision -- "Validar Firma Individual" --> act_firmar["⚡ Ejecutar Firma Digital (/validarPdtActa)"]
-
-        act_decision -- "Firma Masiva por Lote" --> act_masivo["⚡ Ejecutar Firma Masiva (/validarMasivaFirmaAutomatica)"]
-
-        act_decision -- "Rechazar Solicitud" --> act_rechazo["⚠️ Ingresar Comentario de Rechazo (/rechazarFirma)"]
-
-        act_decision -- "Ver PDF / Evidencias" --> act_pdf["📄 Abrir Acta PDF / Evidencias S3"]
-
+        %% Rama Pestaña Itemplan Madre
+        act_tabs -- "ITEMPLAN MADRE" --> tab_madre_auto["⚡ Carga Automática según Rol Activo (Sin Filtros)"]
+        tab_madre_auto --> tab_madre_datos["📊 Visualización Grilla Itemplan Madre (#tbPdtActaItemMadre)"]
+        tab_madre_datos --> act_madre_actions{"🎯 Gestión de Obras Madre"}
+        act_madre_actions -- "Validar / Rechazar / Evidencias / Log" --> conf_check
     end
 
-
-
-    subgraph sub_hublean ["Actor: HubLean (Backend & Certificación)"]
-
+    subgraph sub_hublean ["Actor: HubLean (Backend & Certificación Capex)"]
         act_cargar --> val_rbac{"🔐 Validación Permiso RBAC 414"}
-
         val_rbac -- "Sin Permiso" --> err_auth["🚫 Redirección Inmediata a Login"]
+        val_rbac -- "Autorizado" --> act_init
 
-        val_rbac -- "Autorizado" --> proc_list["📊 Invocación M_bandeja_pdt_acta_new::getSolicitudOcCapexPdtActa"]
+        call_filtrar --> proc_filter["🔄 Invocación C_bandeja_pdt_acta::filtrarTablaFirma"]
+        proc_filter --> tab_fija_datos
 
-        proc_list --> tab_fija
+        tab_madre_auto --> proc_madre["🔄 Invocación C_bandeja_pdt_acta::getTablaPdtActaItemMadre"]
+        proc_madre --> tab_madre_datos
 
+        exec_aprobar --> proc_sign["💾 Actualización idEstadoFirma = idEstadoFirma + 1 e INSERT log_valida_firma"]
+        act_masivo --> proc_batch["⚡ Actualización Masiva por Rol (actualizarFirmaMasiva)"]
+        exec_rechazar --> proc_reject["⚠️ Conmutación a RECHAZADO e INSERT log_bandeja_quiebre"]
 
-
-        act_filtro --> proc_filter["🔄 Invocación C_bandeja_pdt_acta::filtrarTablaFirma"]
-
-        proc_filter --> refresh_ui["✅ Refresco de Grillas con Filtros Activos"]
-
-
-
-        act_firmar --> proc_sign["💾 Actualización idEstadoFirma = idEstadoFirma + 1 e Registro en log_valida_firma"]
-
-        act_masivo --> proc_batch["⚡ Actualización Masiva por Nivel de Rol (actualizarFirmaMasiva)"]
-
-        act_rechazo --> proc_reject["⚠️ Cambio de Estado a RECHAZADO y Registro en log_bandeja_quiebre"]
-
-
-
-        proc_sign & proc_batch & proc_reject --> ok_msg["✅ Confirmación y Refresco de Grilla"]
-
-        act_pdf --> ok_pdf["✅ Visualización de PDF / Fotos S3"]
-
+        proc_sign & proc_batch & proc_reject --> ok_msg["✅ Confirmación SweetAlert y Refresco de Grilla"]
+        act_excel --> ok_excel["✅ Generación de Archivo .xlsx"]
+        act_carpeta --> ok_evidencias["✅ Carga de Archivos / S3"]
+        act_lupa --> ok_log["✅ Renderizado de Traza Histórica"]
     end
-
-
 
     subgraph sub_downstream ["Gestión de Certificación PlanObra"]
-
         ok_msg --> F(["🔴 Fin de Operación de Firma"])
-
+        act_logout --> F_logout(["🔴 Sesión Finalizada"])
     end
-
 ```
-
-
 
 ### 2.2 Diagrama de Secuencia E2E (Sequence Diagram)
 
-
-
 ```mermaid
-
 sequenceDiagram
-
     autonumber
-
-    actor U as Operador EECC / Supervisor / Jefe TDP
-
+    actor U as Operador EECC / Supervisor / Jefe TDP / Gerente
     participant UI as Consola Web (v_bandeja_pdt_acta)
-
     participant CTRL as Controlador C_bandeja_pdt_acta
-
     participant MDL as Modelo M_bandeja_pdt_acta_new
+    participant DB as Base de Datos (solicitud_orden_compra, log_valida_firma, log_bandeja_quiebre)
 
-    participant DB as Base de Datos (solicitud_orden_compra, log_valida_firma)
-
-
-
-    U->>UI: 1. Navega a /getBandejaPdtActa
-
+    %% 1. Carga inicial
+    U->>UI: 1. Navega a Menú 'Firma Digital' -> 'Firma Digital Capex' (/getBandejaPdtActa)
     UI->>CTRL: 2. Petición GET index()
-
     CTRL->>CTRL: 3. Valida Permiso DB 414 (lib_utils::getHTMLMenuHublean)
-
     alt Sin Permiso RBAC 414
-
-        CTRL-->>UI: Redirige a /login
-
+        CTRL-->>UI: Redirección forzada a /login
     else Con Permiso RBAC 414
-
-        CTRL-->>UI: Renderiza vista v_bandeja_pdt_acta con pestañas y combos
-
+        CTRL-->>UI: Renderiza vista 'SISTEMA : PLAN DE OBRAS' con tabla inicialmente vacía
     end
 
+    %% 2. Caso Pestaña Fija / +Despliegue con Filtro
+    opt Consulta en Pestaña PLANOBRA FIJA / +DESPLIEGUE
+        U->>UI: 4. Presiona botón flotante (FAB) -> Filtro (Embudo)
+        UI-->>U: 5. Despliega modal FILTRAR (#mdlFiltrar)
+        U->>UI: 6. Ingresa filtros (Itemplan, Subproyecto, Estado Firma) e intenta omitir Sistema
+        UI->>UI: 7. Valida campo obligatorio 'Sistema' (Plan Obra o +Despliegue)
+        alt Sistema no seleccionado
+            UI-->>U: Muestra SweetAlert de bloqueo: 'Debe seleccionar el sistema'
+        else Sistema seleccionado
+            U->>UI: 8. Presiona 'Aceptar' en modal FILTRAR
+            UI->>CTRL: 9. POST /filtrarTablaFirma (itemplan, idSubProyecto, estadoFirma, idSistema)
+            CTRL->>MDL: 10. getSolicitudOcCapexPdtActa(filtros)
+            MDL->>DB: 11. SELECT solicitudes de OC Capex (tipo_solicitud=3) según nivel y sistema
+            DB-->>MDL: 12. Dataset de solicitudes Capex
+            MDL-->>CTRL: 13. Retorna lista estructurada
+            CTRL-->>UI: 14. Renderiza grilla #tbPdtActa con 14 columnas
+        end
+    end
 
+    %% 3. Caso Pestaña Itemplan Madre (Automática)
+    opt Consulta en Pestaña ITEMPLAN MADRE
+        U->>UI: 15. Hace clic en pestaña 'ITEMPLAN MADRE'
+        UI->>CTRL: 16. GET/POST /getTablaPdtActaItemMadre (sin filtros requeridos)
+        CTRL->>MDL: 17. getSolicitudOcCapexItemMadre(idUsuario, idRol)
+        MDL->>DB: 18. SELECT solicitudes Itemplan Madre pendientes para el rol Fija
+        DB-->>MDL: 19. Dataset obras madre
+        MDL-->>CTRL: 20. Registros de obras madre
+        CTRL-->>UI: 21. Carga automática de grilla #tbPdtActaItemMadre
+    end
 
-    U->>UI: 4. Aplica filtro en modal (#mdlFiltrar) con Itemplan y Sistema
+    %% 4. Aprobación Individual con Confirmación Emergente
+    opt Aprobación Individual de Solicitud (Check)
+        U->>UI: 22. Clic en ícono Check (Aprobar) de una fila
+        UI-->>U: 23. Lanza modal emergente de confirmación: '¿Está seguro de validar la firma?'
+        alt Usuario presiona 'Cancelar'
+            UI-->>U: Cancela acción sin modificar base de datos
+        else Usuario presiona 'Aceptar'
+            UI->>CTRL: 24. POST /validarPdtActa (codigo_solicitud, itemplan, idSistema)
+            CTRL->>MDL: 25. Actualiza nivel de firma (idEstadoFirma = idEstadoFirma + 1)
+            MDL->>DB: 26. UPDATE solicitud_orden_compra, INSERT log_valida_firma
+            DB-->>MDL: 27. Transacción commit exitoso
+            MDL-->>CTRL: 28. Confirmación transaccional
+            CTRL-->>UI: 29. SweetAlert éxito: 'Firma validada correctamente' y recarga grilla
+        end
+    end
 
-    UI->>CTRL: 5. Petición POST /filtrarTablaFirma (itemplan, idSubProyecto, idSistema)
+    %% 5. Rechazo con Confirmación Emergente y Comentario
+    opt Rechazo de Solicitud (X)
+        U->>UI: 30. Clic en ícono X (Rechazar) de una fila
+        UI-->>U: 31. Lanza modal emergente de confirmación y captura de motivo
+        alt Usuario presiona 'Cancelar'
+            UI-->>U: Cancela acción sin impacto en BD
+        else Usuario ingresa motivo (>= 5 car.) y presiona 'Aceptar'
+            UI->>CTRL: 32. POST /rechazarFirma (codigoSolicitudOc, itemplan, comentario, idSistema)
+            CTRL->>MDL: 33. Conmuta estado a RECHAZADO (idEstadoFirma = 6)
+            MDL->>DB: 34. UPDATE solicitud_orden_compra, INSERT log_bandeja_quiebre
+            DB-->>MDL: 35. Transacción commit exitoso
+            MDL-->>CTRL: 36. Confirmación de rechazo
+            CTRL-->>UI: 37. SweetAlert: Rechazo registrado y actualiza grilla
+        end
+    end
 
-    CTRL->>MDL: 6. Invoca getSolicitudOcCapexPdtActa(filtros)
-
-    MDL->>DB: 7. SELECT solicitudes de OC tipo CERTIFICACION (tipo_solicitud=3) por nivel de firma
-
-    DB-->>MDL: 8. Dataset de solicitudes de firma pendientes
-
-    MDL-->>CTRL: 9. Dataset procesado
-
-    CTRL-->>UI: 10. Inyecta HTML en grilla #tbPdtActa
-
-
-
-    U->>UI: 11. Ejecuta acción "Validar Firma" en una solicitud
-
-    UI->>CTRL: 12. Petición POST /validarPdtActa (codigo_solicitud, itemplan, idSistema)
-
-    CTRL->>MDL: 13. Actualiza nivel de firma en solicitud_orden_compra
-
-    MDL->>DB: 14. UPDATE idEstadoFirma = idEstadoFirma + 1, INSERT log_valida_firma
-
-    DB-->>MDL: 15. Transacción BD exitosa
-
-    MDL-->>CTRL: 16. Confirmación de firma registrada
-
-    CTRL-->>UI: 17. Muestra mensaje SweetAlert "Firma validada correctamente" y refresca grilla
-
+    %% 6. Validación Masiva
+    opt Validación Masiva por Lote
+        U->>UI: 38. Clic en botón superior 'Validación Masiva'
+        UI-->>U: 39. Confirmación emergente para procesar todos los registros visibles
+        U->>UI: 40. Presiona 'Aceptar'
+        UI->>CTRL: 41. POST /validarMasivaFirmaAutomatica (idEstadoFirma, idSistema)
+        CTRL->>MDL: 42. Actualiza en bloque todas las solicitudes pendientes del rol
+        MDL->>DB: 43. UPDATE masivo en solicitud_orden_compra e INSERT en log_valida_firma
+        DB-->>MDL: 44. Commit masivo exitoso
+        MDL-->>CTRL: 45. Resumen de registros procesados
+        CTRL-->>UI: 46. Notificación de éxito y refresco de grilla
+    end
 ```
 
-
-
 ---
-
-
 
 ## 3. Catálogo de Insumos y Componentes de Interfaz
 
+### 3.1 Estructura de Vistas, Pestañas y Componentes
 
+| Componente UI | Identificador / Selector | Tipo Funcional | Ubicación / Estado Inicial | Comportamiento y Reglas Operativas |
+|---|---|---|---|---|
+| **Menú Lateral** | `Menu -> Firma Digital -> Firma Digital Capex` | Enlace Navegación | Barra Lateral Izquierda | Conduce al módulo bajo permiso RBAC 414. |
+| **Cabecera Oficial** | `.page-title` | Header Principal | Superior de la Consola | Muestra el título oficial: `"SISTEMA : PLAN DE OBRAS"`. |
+| **Pestaña Fija / +Despliegue** | `#tabPlanobra` | Tab de Navegación | Superior de la Tabla (Activa) | Inicialmente vacía. Requiere filtrado obligatorio por sistema (`RN-FIJ-063`). |
+| **Pestaña Itemplan Madre** | `#tabItemMadre` | Tab de Navegación | Superior de la Tabla | Carga automática sin filtros para obras de Fija asociadas al rol del usuario (`RN-FIJ-064`). |
+| **Menú Flotante de Herramientas** | `.fab-container` | Botón Flotante (FAB) | Esquina Inferior Derecha | Despliega menú vertical con 5 utilidades de arriba hacia abajo. |
+| **Modal de Filtrado** | `#mdlFiltrar` | Formulario Modal | Emergente sobre pantalla | Contiene filtros multicriterio con selección mandatoria de Sistema. |
+| **Botón Excel** | `#btnExportExcel` | Botón Superior | Cabecera de la Grilla | Descarga reporte `.xlsx` con la totalidad de registros cargados en la tabla. |
+| **Validación Masiva** | `#btnValidarMasivo` | Botón Superior | Cabecera de la Grilla | Ejecuta la aprobación por lote de todos los registros visibles de la grilla. |
+| **Grilla de Resultados** | `#tbPdtActa` | Grilla Datatable | Área Central | Grilla de 14 columnas con orden estrictamente tipificado. |
 
-| Componente UI | Tipo Funcional | Datos / Catálogo / Dependencia | Comportamiento y Validación |
+### 3.2 Menú Flotante de Herramientas (FAB Inferior Derecho)
+
+Al presionar el botón flotante en la esquina inferior derecha, se despliega verticalmente el siguiente conjunto de acciones (en orden de arriba hacia abajo):
+
+1. **Filtro (ícono de embudo):** Abre la ventana modal `"FILTRAR"` (`#mdlFiltrar`) para realizar búsquedas en la pestaña Fija / +Despliegue.
+2. **Logout (ícono de salida):** Cierra de forma inmediata la sesión del usuario conectado (`/logout`).
+3. **Print Page (ícono de impresora):** Invoca la función nativa de impresión del navegador para la vista actual.
+4. **Full Screen (ícono de encuadre):** Conmuta la interfaz en modo pantalla completa para mayor visibilidad operativa.
+5. **Scroll Top (ícono de flecha hacia arriba):** Desplaza suavemente la pantalla hacia el inicio superior de la página.
+
+### 3.3 Modal "FILTRAR" (`#mdlFiltrar`)
+
+| Campo / Control | Tipo de Control | Valores / Formato | Regla Operativa y Comportamiento |
 |---|---|---|---|
-| `#tbPdtActa` | Grilla Datatable | Endpoint `/filtrarTablaFirma` | Grilla principal de solicitudes de firma Capex para PlanObra Fija / +Despliegue |
-| `#tbPdtActaItemMadre` | Grilla Datatable | Endpoint `/getTablaPdtActaItemMadre` | Grilla de solicitudes de firma para Itemplan Madre |
-| `#mdlFiltrar` | Formulario Modal | Endpoint `/filtrarTablaFirma` | Modal de filtrado por Itemplan, Subproyecto, Estado Firma y Sistema origen |
-| `#btnValidarFirma` | Botón Acciones | Endpoint `/validarPdtActa` | Firma individual y avance en la jerarquía de aprobación de acta (Nivel 1..4) |
-| `#btnValidarMasivo` | Botón Acciones | Endpoint `/validarMasivaFirmaAutomatica` | Ejecuta la firma masiva en lote de actas pendientes segun rol |
-| `#btnRechazarFirma` | Botón Acciones | Endpoint `/rechazarFirma` | Modal SweetAlert para ingresar comentario obligatorio de rechazo (mín. 5 caract.) |
+| **Itemplan** | Campo de texto numérico libre | Numérico (ej. 24-00123456) | Búsqueda por coincidencia de Itemplan específico (opcional). |
+| **SubProyecto** | Lista desplegable | Catálogo de subproyectos | Filtra por subproyectos existentes de Fija o +Despliegue (opcional). |
+| **Estado Firma** | Lista desplegable | Catálogo de 6 estados: <br>• Pendiente EECC <br>• Atendido EECC <br>• Atendido supervisor <br>• Atendido jefe obra <br>• Atendido gerente <br>• Rechazado | Filtra según el estado actual de avance del circuito de firmas (opcional). |
+| **Sistema** | Lista desplegable **(Obligatorio)** | Catálogo de procedencia: <br>• **Plan Obra** (Fija 2.0) <br>• **+ Despliegue** (2.1) | **Estrictamente Obligatorio.** Sin este campo no es posible realizar la consulta (`RN-FIJ-063`). Alerta `MSG-FIJ-002` si se omite. |
+| **Botón Aceptar** | Botón de Acción | Disparador de consulta | Valida que Sistema esté seleccionado, aplica filtros y puebla la grilla. |
+| **Botón Cerrar** | Botón de Cierre | Cierre del modal | Cancela la selección y mantiene la grilla en blanco sin ejecutar búsqueda. |
 
+### 3.4 Estructura Estricta de 14 Columnas de la Grilla
 
+Los datos en `#tbPdtActa` se presentan en el siguiente orden secuencial:
+
+1. **Acciones:** Contenedor de íconos interactivos por fila (Check, X, Carpeta, Lupa).
+2. **Itemplan:** Código único identificador de la obra (Obra ≡ Itemplan).
+3. **Solicitud:** Código de la solicitud de Orden de Compra de certificación Capex.
+4. **Proyecto:** Proyecto macro asignado.
+5. **Subproyecto:** Subproyecto específico de la obra.
+6. **Empresa Colaboradora:** Razón social de la EECC ejecutora.
+7. **Zonal:** Demarcación geográfica zonal.
+8. **Orden de Compra:** Número de OC generado o asignado en SAP.
+9. **Costo Total:** Importe total valorizado de la solicitud de certificación.
+10. **Estado Firma:** Estado textual según nivel (Pendiente EECC, Atendido EECC, Atendido supervisor, etc.).
+11. **Transacción:** Tipo de transacción registrada (Creación, Certificación, Anulación).
+12. **Estado Solicitud:** Estado del trámite de la solicitud (Pendiente, En Proceso, Atendida).
+13. **PEP 1:** Elemento PEP presupuestal primario de imputación contable.
+14. **PEP 2:** Elemento PEP presupuestal secundario asociado.
+
+### 3.5 Acciones por Fila y Ventana Emergente de Confirmación
+
+| Ícono / Acción | Finalidad Operativa | Comportamiento y Validación | Ventana Emergente de Confirmación |
+|---|---|---|---|
+| **Check (Aprobar)** | Valida la firma del nivel actual | Avanza al siguiente nivel en la jerarquía (EECC -> Sup -> Jefe -> Gerente). | **Mandatoria (`RN-FIJ-065`):** Muestra confirmación *"¿Está seguro de validar la firma?"*. Solo al dar "Aceptar" se actualiza la BD. |
+| **X (Rechazar)** | Rechaza la solicitud de certificación | Conmuta a estado `RECHAZADO` y registra en log de quiebre. | **Mandatoria (`RN-FIJ-065`):** Muestra confirmación y solicita comentario de rechazo (mín. 5 car.). Al dar "Aceptar" se persiste. |
+| **Carpeta** | Visualizar Evidencias | Abre modal de visualización de documentos técnicos y evidencias fotográficas (S3). | Apertura directa de visor de evidencias. |
+| **Lupa** | Consultar Log Histórico | Abre modal con el historial cronológico y traza de auditoría de estados del caso. | Apertura directa de la línea de tiempo de auditoría. |
 
 ---
-
-
 
 ## 4. Matriz de Excepciones y Respuestas de Control
 
-
-
-| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
 |---|---|---|---|---|---|
-|---|---|---|---|
 | Acceso sin Permiso DB 414 | `MSG-FIJ-001` | `hasPermiso == 0` | Control de Accesos / Seguridad | Redirección forzada al login | Redirección automática a Login (`redirect('login')`) |
-| Ausencia de Selección de Sistema | `MSG-FIJ-002` | Validation JS (`!idSistema`) | Certificación / Operaciones | Bloqueo de filtro y alerta SweetAlert | `"Debe seleccionar el sistema"` |
+| Ausencia de Selección de Sistema en Filtro | `MSG-FIJ-002` | Validation JS (`!idSistema`) | Certificación / Operaciones | Bloqueo de filtro y alerta modal SweetAlert | `"Debe seleccionar el sistema"` |
 | Comentario de Rechazo Insuficiente | `MSG-FIJ-003` | Validation JS (`length < 5`) | Certificación / Control Calidad | Bloqueo del rechazo en modal | `"Debe ingresar un comentario de rechazo válido"` |
-| Expiración de Sesión PHP | `MSG-FIJ-004` | Excepción backend | Autenticación / Seguridad | Interrupción de firma y recarga | `"Se cerro la sesión cargue la pag."` |
-
+| Expiración de Sesión PHP / JWT | `MSG-FIJ-004` | Excepción backend | Autenticación / Seguridad | Interrupción de firma y recarga | `"Se cerro la sesión cargue la pag."` |
+| Cancelación en Modal de Confirmación | `MSG-FIJ-065` | `dismiss == 'cancel'` | Operaciones / UX | Cierre de modal emergente sin impacto en base de datos | No emite error; mantiene el estado inalterado |
 
 ---
-
-
 
 ## 5. Reglas de Negocio Vinculadas (SSOT)
 
-
-
-* **RN-GLO-001 - Autorización por Rol RBAC:** Restringe las firmas y validaciones según la jerarquía de aprobación asignada al usuario (Nivel 1..4).
-
-* **RN-GLO-002 - Log Inmutable de Auditoría:** Inserción obligatoria de traza en `log_valida_firma` registrando usuario, fecha, hora y nivel de firma procesado.
-
-* **RN-FIJ-001 - Invariante Obra ≡ Itemplan:** Garantiza que toda firma de acta esté vinculada de forma unívoca a un Itemplan válido y su solicitud de OC correspondiente.
-
-
+* **`RN-GLO-001` - Secuencia Obligatoria de Estados del Itemplan:** Garantiza que la certificación Capex se efectúe sobre obras terminadas en el ciclo de vida oficial.
+* **`RN-GLO-002` - Prerrequisito de Autenticación y Rol Activo:** Valida que el usuario posea permisos para firmar en su nivel correspondiente según matriz RBAC.
+* **`RN-GLO-005` - Circuito Universal Jerárquico de Firmas Digitales:** Establece el orden secuencial de cuatro niveles de aprobación (EECC $\rightarrow$ Supervisor $\rightarrow$ Jefe TDP $\rightarrow$ Gerente TDP).
+* **`RN-GLO-007` - Matriz Estándar de Estados de Firma y Trazabilidad:** Gobierna la secuencia de estados (`Pendiente EECC`, `Atendido EECC`, `Atendido supervisor`, `Atendido jefe obra`, `Atendido gerente`, `Rechazado`).
+* **`RN-FIJ-001` - Invariante Obra ≡ Itemplan:** Garantiza la unicidad y correspondencia estricta entre el Itemplan y la solicitud de certificación Capex.
+* **`RN-FIJ-063` - Filtrado Mandatorio por Sistema en Bandeja Multidominio (Fija / +Despliegue):** Obliga a la selección del parámetro `Sistema` ("Plan Obra" o "+ Despliegue") en el modal de filtros para que la tabla inicial (vacía) pueda poblarse de información.
+* **`RN-FIJ-064` - Carga Automática sin Filtros para Itemplan Madre en Firma Digital:** Al entrar a la pestaña "ITEMPLAN MADRE", los casos pendientes del usuario se cargan automáticamente sin requerir filtros, dado que estas obras son exclusivas de Red Fija.
+* **`RN-FIJ-065` - Confirmación Emergente Mandatoria para Aprobación y Rechazo de Firmas:** Exige confirmación explícita mediante ventana emergente antes de ejecutar la firma (Check) o rechazo (X) en base de datos.
 
 ---
-
-
 
 ## 6. Desglose Operacional y Desacoplamiento (Base para Jira)
 
 ### 6.1 Catálogo de Capacidades Operativas del Módulo
 
-#### Capacidad 1: Consulta y Filtrado Multicriterio de Actas Pendientes
-* **Propósito Operativo:** Permitir la ejecución de la capacidad de consulta y filtrado multicriterio de actas pendientes dentro del módulo.
-* **Criterios de Entrada (Filtros / Datos):** Petición POST a `/filtrarTablaFirma` con `itemplan`, `idSubProyecto`, `estadoFirma` e `idSistema`.
-* **Lógica de Decisión y Reglas de Negocio:** Verificación de Permiso DB 414 y consulta de solicitudes de certificación en `solicitud_orden_compra` vía `M_bandeja_pdt_acta_new::getSolicitudOcCapexPdtActa`.
-* **Resultado y Efecto de Negocio:** Renderizado de la grilla `#tbPdtActa` con el estado de firma por nivel de aprobación.
-* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
+#### Capacidad 1: Acceso, Navegación y Menú Flotante de Herramientas
+* **Propósito Operativo:** Brindar la consola bajo la cabecera "SISTEMA : PLAN DE OBRAS" y herramientas auxiliares flotantes (Filtro, Logout, Print, Fullscreen, Scroll Top).
+* **Criterios de Entrada:** Validación de sesión y Permiso DB 414.
+* **Lógica de Decisión:** Renderizado inicial de pestañas con grilla principal vacía y botón flotante en esquina inferior derecha.
+* **Resultado:** Consola lista para operar y herramientas de navegación disponibles.
+* 📌 *Traza Legacy:* `C_bandeja_pdt_acta::index`.
 
-#### Capacidad 2: Validación y Firma Digital de Actas (Nivel 1..4)
-* **Propósito Operativo:** Permitir la ejecución de la capacidad de validación y firma digital de actas (nivel 1..4) dentro del módulo.
-* **Criterios de Entrada (Filtros / Datos):** Petición POST a `/validarPdtActa` con `codigo_solicitud`, `itemplan` e `idSistema`.
-* **Lógica de Decisión y Reglas de Negocio:** Incremento del nivel de firma (`idEstadoFirma = idEstadoFirma + 1`) y registro inmutable en `log_valida_firma`.
-* **Resultado y Efecto de Negocio:** Actualización del estado de firma del acta y notificación de confirmación SweetAlert.
-* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
+#### Capacidad 2: Filtrado Obligatorio Multicriterio en Pestaña Fija / +Despliegue
+* **Propósito Operativo:** Consultar casos de firma Capex para Plan Obra o +Despliegue mediante modal flotante.
+* **Criterios de Entrada:** Modal `#mdlFiltrar` con campos `itemplan`, `subProyecto`, `estadoFirma` y campo mandatorio `sistema` ("Plan Obra" / "+ Despliegue").
+* **Lógica de Decisión:** Si falta `sistema`, se emite SweetAlert bloqueante (`MSG-FIJ-002`). Al aceptar, se invoca `filtrarTablaFirma`.
+* **Resultado:** Carga de la grilla `#tbPdtActa` con las 14 columnas estructuradas.
+* 📌 *Traza Legacy:* `C_bandeja_pdt_acta::filtrarTablaFirma`.
 
-#### Capacidad 3: Firma Digital Masiva de Actas por Lote
-* **Propósito Operativo:** Permitir la ejecución de la capacidad de firma digital masiva de actas por lote dentro del módulo.
-* **Criterios de Entrada (Filtros / Datos):** Petición POST a `/validarMasivaFirmaAutomatica` con `idEstadoFirma` e `idSistema`.
-* **Lógica de Decisión y Reglas de Negocio:** Invocación de `actualizarFirmaMasivaGerente` / `actualizarFirmaMasivaSup` para procesar en bloque las solicitudes pendientes del rol.
-* **Resultado y Efecto de Negocio:** Refresco de grilla con la totalidad de actas autorizadas en el lote.
-* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
+#### Capacidad 3: Carga Automática y Gestión de Pestaña Itemplan Madre
+* **Propósito Operativo:** Gestionar actas Capex correspondientes a Itemplan Madre en Red Fija de forma desatendida.
+* **Criterios de Entrada:** Selección de la pestaña "ITEMPLAN MADRE". Sin filtros requeridos.
+* **Lógica de Decisión:** Consulta desatendida de casos pendientes para el rol RBAC del usuario (Supervisor, Jefe de Obra, Jefe EECC, Gerente).
+* **Resultado:** Carga inmediata de la grilla `#tbPdtActaItemMadre`.
+* 📌 *Traza Legacy:* `C_bandeja_pdt_acta::getTablaPdtActaItemMadre`.
 
-#### Capacidad 4: Rechazo Justificado de Solicitud de Firma
-* **Propósito Operativo:** Permitir la ejecución de la capacidad de rechazo justificado de solicitud de firma dentro del módulo.
-* **Criterios de Entrada (Filtros / Datos):** Petición POST a `/rechazarFirma` con `codigoSolicitudOc`, `itemplan` y `comentario`.
-* **Lógica de Decisión y Reglas de Negocio:** Cambio de estado de la solicitud a `RECHAZADO` y registro del motivo en `log_bandeja_quiebre`.
-* **Resultado y Efecto de Negocio:** Notificación Toastr de rechazo registrado y actualización de grilla.
-* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
+#### Capacidad 4: Validación y Firma Digital Individual con Confirmación Emergente (Check)
+* **Propósito Operativo:** Validar la firma digital de un acta individual avanzando en la jerarquía multinivel.
+* **Criterios de Entrada:** Clic en ícono Check y confirmación en modal emergente.
+* **Lógica de Decisión:** Presentación de confirmación SweetAlert. Tras "Aceptar", se incrementa `idEstadoFirma` y se inserta auditoría en `log_valida_firma`.
+* **Resultado:** Notificación de éxito y actualización del estado de firma.
+* 📌 *Traza Legacy:* `C_bandeja_pdt_acta::validarPdtActa`.
 
+#### Capacidad 5: Validación y Firma Masiva en Lote
+* **Propósito Operativo:** Procesar la firma simultánea de todas las actas Capex visualizadas en la tabla.
+* **Criterios de Entrada:** Clic en botón superior "Validación Masiva" y confirmación emergente.
+* **Lógica de Decisión:** Actualización en lote (`actualizarFirmaMasiva`) para todas las solicitudes filtradas que corresponden al rol del firmante.
+* **Resultado:** Todas las solicitudes avanzan al siguiente nivel en una única transacción.
+* 📌 *Traza Legacy:* `C_bandeja_pdt_acta::validarMasivaFirmaAutomatica`.
+
+#### Capacidad 6: Rechazo Justificado con Confirmación Emergente y Motivo (X)
+* **Propósito Operativo:** Rechazar una solicitud Capex con justificación obligatoria.
+* **Criterios de Entrada:** Clic en ícono X, confirmación emergente y comentario de mínimo 5 caracteres.
+* **Lógica de Decisión:** Si el comentario es válido y confirmado, conmuta a `RECHAZADO` (`idEstadoFirma = 6`) e inserta traza en `log_bandeja_quiebre`.
+* **Resultado:** Acta retirada del circuito de aprobación y registrada con causal de rechazo.
+* 📌 *Traza Legacy:* `C_bandeja_pdt_acta::rechazarFirma`.
+
+#### Capacidad 7: Visualización de Evidencias (Carpeta), Historial Log (Lupa) y Exportación Excel
+* **Propósito Operativo:** Proveer trazabilidad documental y soporte de auditoría de las actas Capex.
+* **Criterios de Entrada:** Clic en ícono Carpeta (evidencias), Lupa (log) o botón "Excel".
+* **Lógica de Decisión:** Descarga de archivo Excel con datos filtrados; apertura de visor documental S3 para evidencias; renderizado de línea de tiempo de auditoría.
+* **Resultado:** Acceso transparente a documentos y auditoría completa del expediente.
+* 📌 *Traza Legacy:* Endpoints auxiliares de visualización y exportación.
 
 ### 6.2 Impacto en Procesos Consumidores (Downstream Referencial)
-Las transacciones y configuraciones procesadas en este módulo alimentan los flujos downstream de certificación, emisión de Órdenes de Compra (SAP) y auditoría gerencial en el ecosistema PlanObra / HubLean.
+Las firmas registradas en este módulo habilitan la emisión contable de la Hoja de Entrada de Servicios (HES) en SAP ERP, el pago a contratas en liquidación financiera y la auditoría final en los tableros gerenciales de control de obra.
 
 ### 6.3 Criterios de Aceptación para Historias de Usuario (INVEST)
-* **Escenario Exitoso (Happy Path):** *Dado que* el usuario cuenta con los permisos correspondientes, *cuando* ejecuta la capacidad operativa, *entonces* el sistema procesa la transacción correctamente y actualiza la pantalla.
-* **Escenario de Excepción / Bloqueo:** *Dado que* la sesión o los datos son inválidos, *cuando* el usuario intenta operar, *entonces* el sistema aplica la regla de bloqueo y presenta el mensaje descriptivo catalogado.
+* **Escenario Exitoso (Happy Path):** *Dado que* el usuario cuenta con el rol autorizado y se encuentra en la consola "SISTEMA : PLAN DE OBRAS", *cuando* aplica el filtro obligatorio seleccionando el Sistema "Plan Obra", *entonces* la tabla muestra las 14 columnas de información y, al hacer clic en Check y confirmar el mensaje emergente, el sistema avanza el nivel de firma e inserta el log de auditoría.
+* **Escenario de Bloqueo por Falta de Sistema:** *Dado que* el usuario abre el modal "FILTRAR", *cuando* presiona "Aceptar" sin haber seleccionado el campo "Sistema", *entonces* el sistema bloquea la consulta y presenta la alerta `"Debe seleccionar el sistema"`.
+* **Escenario de Carga Automática en Itemplan Madre:** *Dado que* el usuario posee obras pendientes como Itemplan Madre, *cuando* hace clic en la pestaña "ITEMPLAN MADRE", *entonces* el sistema carga automáticamente la grilla sin requerir la aplicación de ningún filtro.

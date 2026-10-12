@@ -433,6 +433,22 @@
 * **Tipo:** Gobernanza Operativa / Proyectos Complejos.
 * **Mensaje:** `MSG-FIJ-062`.
 
+### `RN-FIJ-063`: Filtrado Mandatorio por Sistema en Bandeja Multidominio (Fija / +Despliegue)
+* **Descripción:** Para visualizar registros en la pestaña "PLANOBRA FIJA / +DESPLIEGUE" de los módulos de Firma Digital (Capex y Opex), la tabla permanece inicialmente vacía y exige obligatoriamente la aplicación de filtros a través del modal flotante. El campo `Sistema` ("Plan Obra" o "+ Despliegue") es estrictamente obligatorio. Sin la selección de procedencia del sistema, el sistema bloquea la consulta e impide la carga de información en la grilla.
+* **Tipo:** Control Operativo / Bloqueante de Consulta.
+* **Mensaje:** `MSG-FIJ-002` ("Debe seleccionar el sistema").
+
+### `RN-FIJ-064`: Carga Automática sin Filtros para Itemplan Madre en Firma Digital
+* **Descripción:** En la pestaña "ITEMPLAN MADRE" de Firma Digital, la grilla no requiere la aplicación de filtros ni la selección del sistema de procedencia. Al acceder a la pestaña, el sistema consulta y carga automáticamente las solicitudes pendientes de firma asociadas al usuario conectado según su rol RBAC (Supervisor, Jefe de Obra, Jefe EECC, Gerente). Esto obedece a que las obras de tipo Itemplan Madre pertenecen exclusivamente al dominio de Red Fija (Plan Obra 2.0), eliminando la ambigüedad con +Despliegue.
+* **Tipo:** Optimización Operativa / Carga Desatendida por Rol.
+* **Mensaje:** `MSG-FIJ-064`.
+
+### `RN-FIJ-065`: Confirmación Emergente Mandatoria para Aprobación y Rechazo de Firmas
+* **Descripción:** Toda acción de validación (Check) o rechazo (X) de una solicitud de firma digital ejecutada sobre un Itemplan exige una confirmación emergente previa por parte del usuario. La transacción de actualización de estado de firma y registro inmutable en auditoría (`log_valida_firma` / `log_bandeja_quiebre`) solo se efectúa y persiste en base de datos una vez que el usuario presione explícitamente "Aceptar" en la ventana modal de confirmación.
+* **Tipo:** Integridad Transaccional / Poka-Yoke Operativo.
+* **Mensaje:** `MSG-FIJ-065`.
+
+
 
 
 
