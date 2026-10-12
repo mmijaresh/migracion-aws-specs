@@ -97,6 +97,7 @@ La partición funcional incluye:
 | **`MSG-SIT-SUC-007`** | `La descarga del reporte geográfico se ha generado exitosamente.` | Confirmación de exportación geográfica de celdas en formato CSV (`RN-SIT-088`). |
 | **`MSG-SIT-SUC-010`** | `El sitio {sitio_id} - {nombre_sitio} ha sido dado de baja correctamente.` | Confirmación de requerimiento registrado con código correlativo generado. |
 | **`MSG-SIT-SUC-011`** | `Archivo procesado con éxito.` | Notificación emergente al confirmar y persistir el lote de registros válidos en el Paso 3 del importador. |
+| **`MSG-SIT-SUC-012`** | `La celda se ha actualizado correctamente.` | Notificación Toast superior tras guardar exitosamente los cambios de una celda en edición individual (`RN-SIT-167`, homologa `MSG-SUC-CEL-001`). |
 
 ### 3.2 Mensajes de Error y Validación (`MSG-SIT-ERR`)
 | Código | Texto Oficial del Mensaje | Contexto de Uso |
@@ -211,6 +212,11 @@ La partición funcional incluye:
 | **`MSG-SIT-ERR-113`** | `{campo}: Valor fuera de rango permitido (-9999.99 a 9999.99): {valor}` | Valor numérico fuera de rango técnico. |
 | **`MSG-SIT-ERR-108`** | `Subtipo (EBC): El valor no coincide con nuestro catálogo, por favor verifique: {valor}` | Error de validación de catálogo en Subtipo EBC (`RN-SIT-151`). |
 | **`MSG-SIT-ERR-109`** | `Subtipo (EBC): No se permite vaciar el subtipo EBC de la celda.` | Intento de anular Subtipo EBC (`RN-SIT-152`). |
+| **`MSG-SIT-ERR-114`** | `No cuenta con los permisos necesarios para modificar esta celda.` | Control de acceso y autorización RBAC al intentar editar una celda sin permiso (`RN-SIT-161`, homologa `MSG-ERR-CEL-001`). |
+| **`MSG-SIT-ERR-115`** | `Los campos marcados con asterisco (*) son obligatorios. Por favor verifique la información.` | Validación de obligatoriedad de campos mandatorios en formulario modal (`RN-SIT-165`, homologa `MSG-ERR-CEL-002`). |
+| **`MSG-SIT-ERR-116`** | `El valor ingresado en {nombre_campo} debe ser un valor numérico válido.` | Validación de formato y tipo de dato numérico en parámetros técnicos (`RN-SIT-164`, homologa `MSG-ERR-CEL-003`). |
+| **`MSG-SIT-ERR-117`** | `El código único o catálogo seleccionado no se encuentra activo en el inventario.` | Validación de integridad referencial contra Código Único y catálogos maestros (`RN-SIT-162`, `RN-SIT-163`, homologa `MSG-ERR-CEL-004`). |
+| **`MSG-SIT-ERR-118`** | `El valor de Azimut debe encontrarse en el rango de 0 a 360 grados.` | Validación de rango operativo angular para el campo Azimuth (`RN-SIT-164`, homologa `MSG-ERR-CEL-005`). |
 
 ### 3.3 Mensajes de Confirmación Modal (`MSG-SIT-CNF`)
 | Código | Texto Oficial del Mensaje | Contexto de Uso |
@@ -221,6 +227,7 @@ La partición funcional incluye:
 | **`MSG-SIT-CNF-004`** | `¿Está seguro de asociar el código único {codigo_anterior} como sitio anterior reubicado? Esta acción cambiará automáticamente su estado a Inactivo e Inoperativo.` | Diálogo modal de confirmación antes de persistir cambios de reubicación con impacto sobre el sitio anterior (`RN-SIT-075`). |
 | **`MSG-SIT-CNF-005`** | `¿Está seguro de desactivar la agrupación de códigos similares? El código único {codigo_unico} será desvinculado del grupo y dejará de compartir jerarquía con los demás sitios asociados.` | Diálogo modal de alerta y confirmación interactiva al apagar el switch de códigos similares para un sitio agrupado (`RN-SIT-083`). |
 | **`MSG-SIT-CNF-010`** | `¿Está seguro de que desea dar de baja el sitio {nombre_sitio}? Esta acción suspenderá su operación.` | Modal previo a ejecutar el submit de baja. |
+| **`MSG-SIT-CNF-011`** | `¿Está seguro de que desea guardar los cambios de la celda {codigo_celda}?` | Modal de confirmación previo a persistir la edición de celda individual (si aplica por definición funcional). |
 
 ### 3.4 Mensajes informativos (`MSG-SIT-INF`)
 | Código | Texto Oficial del Mensaje | Contexto de Uso |

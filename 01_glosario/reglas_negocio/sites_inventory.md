@@ -979,3 +979,49 @@
 ### `RN-SIT-160`: Impacto en Motor de Cálculos (Maestro Técnico)
 * **Descripción:** Los rangos registrados alimentan el maestro técnico de radiofrecuencia, permitiendo al sistema derivar automáticamente el ancho de haz, ganancia nominal y calcular la PIRE durante el alta y edición de celdas según su modelo de antena y banda operativa.
 * **Tipo:** Regla de Arquitectura de Datos / Transversal.
+
+---
+
+## Reglas de Edición Individual de Celdas (Cell Inventory)
+
+### `RN-SIT-161`: Control de Acceso y Autorización para Edición de Celda Individual
+* **Descripción:** La modificación de parámetros de una celda individual en el inventario requiere obligatoriamente que el usuario posea un rol activo con el permiso específico `Editar celdas` (o scope equivalente en seguridad). Si el usuario carece de dicho permiso, el sistema bloquea preventivamente la acción en el frontend (no apertura del formulario modal o controles deshabilitados) y el backend deniega cualquier solicitud con estado `HTTP 403 Forbidden` y el mensaje de error `MSG-SIT-ERR-114`. *(Homologa RN-CEL-001).*
+* **Tipo:** Seguridad y Control de Acceso RBAC / Bloqueante.
+
+### `RN-SIT-162`: Integridad Referencial con Código Único en Edición de Celda
+* **Descripción:** Toda celda editada debe estar estrictamente vinculada a un registro válido y activo en el maestro de Códigos Únicos de infraestructura (`codigo_unico`). No se permite la persistencia de celdas con identificadores huérfanos, desvinculados o asociados a sitios que no existan en el inventario. De no existir o estar inactivo el código único, se rechaza la transacción con `MSG-SIT-ERR-117`. *(Homologa RN-CEL-002).*
+* **Tipo:** Integridad Referencial de Datos / Backend.
+
+### `RN-SIT-163`: Validación de Catálogos Activos y Vigentes
+* **Descripción:** Los valores seleccionados en los campos de catálogo maestro: `Banda Frecuencia`, `Número Portadora`, `Modelo Antena`, `Modelo Equipo`, `Modelo Jumper`, `Subtipo (EBC)` y `Controlador` deben corresponder a registros activos y vigentes en sus respectivos maestros de datos (`catalogo_campos_cell_inventory.md`). Si se envía un valor inexistente, inactivo o revocado, la transacción se cancela y se notifica con `MSG-SIT-ERR-117`. *(Homologa RN-CEL-003).*
+* **Tipo:** Validación de Catálogos Maestros / Backend.
+
+### `RN-SIT-164`: Validación de Tipos de Datos, Formatos y Rangos Numéricos en Parámetros RF
+* **Descripción:** Los atributos técnicos de radiofrecuencia e infraestructura física están sujetos a validación estricta de tipo de dato y rango operativo:
+  1. `Azimuth`: Valor numérico entero o decimal en rango angular estricto de `[0 a 360]` grados. Fuera de este rango devuelve `MSG-SIT-ERR-118`.
+  2. `Tilt Mecánico` y `Tilt Eléctrico`: Valores numéricos decimales en rango de `[-999.99 a 999.99]`.
+  3. `Potencia`: Valor numérico decimal positivo en Watts/dBm en rango `[-999.99 a 999.99]`.
+  4. `Altura Antena`: Valor numérico decimal estrictamente positivo mayor a 0 metros.
+  5. `Pérdida Conector`: Valor numérico decimal en dB en rango `[-999.99 a 999.99]`.
+  6. `Longitud Jumper`: Valor numérico entero/decimal en metros positivo (`[0 a 65535]`).
+  7. `Sector Físico`: Valor numérico entero positivo.
+  8. `ARFCN`: Valor numérico entero o alfanumérico que no exceda 200 caracteres.
+  De recibirse un formato no numérico en estos campos, el sistema rechaza la operación con `MSG-SIT-ERR-116`. *(Homologa RN-CEL-004).*
+* **Tipo:** Validación de Tipos y Rangos Operativos / Frontend y Backend.
+
+### `RN-SIT-165`: Obligatoriedad de Identificadores y Parámetros Condicionada por Tecnología
+* **Descripción:** La obligatoriedad de los identificadores de red y sectores se encuentra condicionada por la `Tecnología` y `Banda Frecuencia` seleccionadas:
+  1. **Tecnología LTE:** Es estrictamente mandatorio el ingreso de `eNodeB`, `Eutran`, `Cell ID`, `Lac Tac`, `Sector Físico` y `Sector Lógico`.
+  2. **Tecnología UMTS:** Es mandatorio el ingreso de `Número Portadora`, `Cell ID`, `Lac Tac` y `Sector Físico`.
+  3. **Tecnología GSM:** Es mandatorio el ingreso de `Cell ID`, `Lac Tac`, `Sector Físico` y `ARFCN`.
+  Asimismo, los campos rotulados con asterisco (`*`) en la interfaz (`Código Cruce`, `Fecha Creación`, etc.) son de diligenciamiento obligatorio. De presentarse omisiones, se detiene el guardado con `MSG-SIT-ERR-115`. *(Homologa RN-CEL-005).*
+* **Tipo:** Validación Condicional de Arquitectura de Red / Formulario y Backend.
+
+### `RN-SIT-166`: Formato Temporal y Consistencia de Fecha de Creación
+* **Descripción:** El campo `Fecha Creación` (o puesta en servicio de la celda) debe ingresarse en formato estándar válido de calendario (`DD/MM/YYYY`). No se admiten fechas que superen la fecha actual del sistema (fechas futuras no permitidas por la operativa) ni fechas inconsistentes con el calendario gregoriano. De incumplirse, se bloquea la persistencia. *(Homologa RN-CEL-006).*
+* **Tipo:** Validación Temporal y Calendario / Frontend y Backend.
+
+### `RN-SIT-167`: Atomicidad y Consistencia Transaccional en Edición de Celda
+* **Descripción:** La actualización de los 26 parámetros técnicos de la celda debe ejecutarse bajo una transacción atómica única (principio ACID - All-or-Nothing). Si alguna de las validaciones de negocio, integridad de catálogo o persistencia en base de datos falla, la transacción completa se revierte inmediatamente (Rollback) sin generar actualizaciones parciales ni estados corruptos. Tras una persistencia exitosa, se genera la entrada de auditoría y se emite la confirmación `MSG-SIT-SUC-012`. *(Homologa RN-CEL-007).*
+* **Tipo:** Integridad Transaccional / Backend.
+
