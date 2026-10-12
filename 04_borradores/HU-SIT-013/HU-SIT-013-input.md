@@ -1,7 +1,7 @@
 ---
 id: HU-SIT-013
 title: Vista de Listado General de Celdas, Consulta Multicriterio
-epic: Cell Inventory
+epic: Gestión y Consultas de Celdas
 domain: sites_inventory
 bounded_context: sites_inventory
 shared_dependencies:

@@ -217,6 +217,9 @@ La partición funcional incluye:
 | **`MSG-SIT-ERR-116`** | `El valor ingresado en {nombre_campo} debe ser un valor numérico válido.` | Validación de formato y tipo de dato numérico en parámetros técnicos (`RN-SIT-164`, homologa `MSG-ERR-CEL-003`). |
 | **`MSG-SIT-ERR-117`** | `El código único o catálogo seleccionado no se encuentra activo en el inventario.` | Validación de integridad referencial contra Código Único y catálogos maestros (`RN-SIT-162`, `RN-SIT-163`, homologa `MSG-ERR-CEL-004`). |
 | **`MSG-SIT-ERR-118`** | `El valor de Azimut debe encontrarse en el rango de 0 a 360 grados.` | Validación de rango operativo angular para el campo Azimuth (`RN-SIT-164`, homologa `MSG-ERR-CEL-005`). |
+| **`MSG-SIT-ERR-119`** | `Ocurrió un error al obtener el historial de auditoría de la celda. Por favor, intente nuevamente.` | Falla en consulta o recuperación de eventos de auditoría de la celda (`RN-SIT-170`, homologa `MSG-ERR-050`). |
+| **`MSG-SIT-ERR-120`** | `El formato de la fecha seleccionada no es válido.` | Validación de formato en selector de fecha de filtro de auditoría (`RN-SIT-173`, homologa `MSG-ERR-051`). |
+| **`MSG-SIT-ERR-121`** | `No cuenta con los permisos necesarios para visualizar el log de auditoría de celdas.` | Control de acceso y autorización RBAC para visualizar el log de auditoría (`RN-SIT-168`, homologa `MSG-ERR-403`). |
 
 ### 3.3 Mensajes de Confirmación Modal (`MSG-SIT-CNF`)
 | Código | Texto Oficial del Mensaje | Contexto de Uso |
@@ -244,4 +247,5 @@ La partición funcional incluye:
 | **`MSG-SIT-INF-010`** | `Se ha iniciado la generación del reporte de celdas en formato CSV. La descarga comenzará en breve.` | Notificación Toast inmediata al pulsar botón REPORTE DE CELDAS (`RN-SIT-088`). |
 | **`MSG-SIT-INF-011`** | `Se ha iniciado la generación del reporte geográfico en formato CSV. La descarga comenzará en breve.` | Notificación Toast inmediata al pulsar botón REPORTE GEO (`RN-SIT-088`). |
 | **`MSG-SIT-INF-012`** | `No se registran eventos de auditoría para la celda seleccionada.` | Visualización en modal/panel Ver Log cuando no existen modificaciones históricas registradas (`RN-SIT-090`). |
+| **`MSG-SIT-INF-013`** | `No se encontraron registros de auditoría para la celda seleccionada con los criterios aplicados.` | Visualización en pantalla de log cuando la búsqueda con filtros o la consulta general no retorna eventos (`RN-SIT-173`, homologa `MSG-INF-050`). |
 

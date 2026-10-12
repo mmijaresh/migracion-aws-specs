@@ -1025,3 +1025,31 @@
 * **Descripción:** La actualización de los 26 parámetros técnicos de la celda debe ejecutarse bajo una transacción atómica única (principio ACID - All-or-Nothing). Si alguna de las validaciones de negocio, integridad de catálogo o persistencia en base de datos falla, la transacción completa se revierte inmediatamente (Rollback) sin generar actualizaciones parciales ni estados corruptos. Tras una persistencia exitosa, se genera la entrada de auditoría y se emite la confirmación `MSG-SIT-SUC-012`. *(Homologa RN-CEL-007).*
 * **Tipo:** Integridad Transaccional / Backend.
 
+---
+
+## Reglas de Auditoría y Trazabilidad de Celdas (Cell Inventory - Log de Cambios)
+
+### `RN-SIT-168`: Control de Acceso y Autorización para Visualización del Log de Celdas
+* **Descripción:** Solo los usuarios autenticados que cuenten con el permiso específico asignado de "Visualizar log auditoría de celdas" (asociado a perfiles operativos como `DESPLIEGUE_MOVIL_GESTOR`, `PLANESTRATEGICA_CONTROLADOR` o auditor de infraestructura móvil) podrán visualizar y accionar la opción "Ver Log" en el menú contextual de la grilla de celdas y acceder directamente a la ruta `/cell-inventory/logdetails/:codigoCelda`. Si el usuario no cuenta con el permiso correspondiente, la opción de menú debe ocultarse preventivamente en frontend y cualquier intento de acceso directo por URL o petición al backend debe ser denegado con código de estado `HTTP 403 Forbidden` y el mensaje de error `MSG-SIT-ERR-121`. *(Homologa RN-SIT-LOG-001).*
+* **Tipo:** Seguridad y Control de Acceso RBAC / Bloqueante.
+
+### `RN-SIT-169`: Inmutabilidad del Registro de Auditoría de Celdas
+* **Descripción:** La bitácora y los eventos de auditoría histórica de celdas son estrictamente de solo lectura e inmutables (Write-Once, Read-Only). Bajo ninguna circunstancia se permite modificar, sobrescribir, depurar o eliminar registros de log desde la interfaz de usuario ni mediante endpoints de servicio estándar. No se habilitan acciones de reversión automática (rollback) directa desde la pantalla de auditoría. *(Homologa RN-SIT-LOG-002).*
+* **Tipo:** Integridad de Datos / Trazabilidad y Seguridad.
+
+### `RN-SIT-170`: Ordenamiento Cronológico Descendente por Defecto
+* **Descripción:** La visualización de los eventos de auditoría de una celda se presentará ordenada de forma predeterminada en orden cronológico descendente estricto (del evento más reciente al más antiguo, según `timestamp` de ejecución). Cada tarjeta o entrada del historial debe exponer la fecha y hora exacta con precisión de segundos en formato `DD/MM/YYYY HH:mm:ss`, el tipo de acción ejecutada (`creacion`, `actualizacion`, `eliminacion`) y el nombre completo o identificador del usuario que realizó la operación. *(Homologa RN-SIT-LOG-003).*
+* **Tipo:** Comportamiento Funcional / Visualización Frontend y Backend.
+
+### `RN-SIT-171`: Cálculo y Visualización Delta en Eventos de Actualización
+* **Descripción:** Para eventos de auditoría clasificados como `actualizacion`, el sistema debe calcular y presentar exclusivamente el subconjunto diferencial (cálculo delta) de aquellos atributos técnicos que hayan sufrido modificaciones respecto a su estado inmediatamente anterior, mostrando en paralelo las columnas "Valores antiguos" y "Valores nuevos". Para eventos de tipo `creacion`, la columna "Valores antiguos" se presenta vacía o con comillas vacías (`""`) y la columna "Valores nuevos" detalla la totalidad de los atributos técnicos iniciales persistidos de la celda. *(Homologa RN-SIT-LOG-004).*
+* **Tipo:** Lógica de Presentación / Integridad de Trazabilidad.
+
+### `RN-SIT-172`: Paginación Obligatoria a Nivel de Servidor en Log de Celdas
+* **Descripción:** La recuperación y consulta de eventos de log de auditoría debe ejecutarse de forma paginada a nivel de servidor (backend pagination) con un tamaño de bloque predeterminado de 10 eventos por página para preservar el rendimiento y optimizar el consumo de red. El componente de paginación inferior debe permitir navegar entre páginas (`<`, `>`, números de página) manteniendo los criterios de filtro aplicados. *(Homologa RN-SIT-LOG-005).*
+* **Tipo:** Rendimiento y Optimización / Paginación Backend.
+
+### `RN-SIT-173`: Filtrado Multicriterio Combinado y Acumulativo de Eventos de Log
+* **Descripción:** La pantalla de auditoría permite acotar la consulta mediante dos criterios de filtro independientes y acumulativos: `Usuario` (búsqueda por coincidencia en identificador o nombre de usuario) y `Fecha` (selector de fecha calendario en formato `DD/MM/YYYY`). Ambos filtros son opcionales. Al pulsar el botón "FILTRAR" sin parámetros ingresados, el sistema reinicia la consulta y presenta el historial completo paginado. Si la fecha ingresada no cumple el formato válido, se notifica con `MSG-SIT-ERR-120`. Si la búsqueda no arroja registros coincidentes, se presenta el mensaje informativo `MSG-SIT-INF-013`. *(Homologa RN-SIT-LOG-006).*
+* **Tipo:** Comportamiento Funcional / Filtros y Consulta.
+
