@@ -34,24 +34,35 @@ applicable_business_rules:
 > **Identificador del Flujo:** `FLUJO-HUB-008`  
 > **Propósito:** Consola de gestión, validación y firma digital en multinivel de actas de certificación de obras de gasto operativo (Opex), permitiendo el flujo jerárquico de aprobaciones (EECC, Supervisor, Jefe TDP, Gerente TDP), validación masiva en lote, rechazo justificado con trazabilidad, descarga de evidencias y exportación ejecutiva.  
 > **Ruta Legacy de Acceso:** `getBandejaPdtActaOpex` (Permiso DB: 415 - Firma Digital Opex, Módulo Padre 413: Firma Digital)  
-> **Dominio:** Red Fija / Certificación OPEX (`fija`)  
+> **Dominio:** Red Fija / Certificación OPEX (`fija`) — *Consola transversal unificada para Red Fija y +Despliegue*  
 
 ---
 
 ## 1. Objetivo y Alcance Funcional
 
-### 1.1 Propósito Operativo y Navegación Principal
+### 1.1 Propósito Operativo (El QUÉ del Negocio)
 
-Proporcionar a los **Supervisores de Obra OPEX, Jefes de Certificación, Jefes de Empresa Colaboradora y Gerentes de Despliegue** una plataforma centralizada para procesar el circuito de firmas digitales de actas de certificación OPEX.
+Proporcionar a los **Supervisores de Obra OPEX, Jefes de Certificación, Jefes de Empresa Colaboradora y Gerentes de Despliegue** una plataforma centralizada para procesar, auditar y gobernar el circuito de firmas digitales de actas de certificación de obras de gasto operativo (Opex).
 
-* **Acceso y Navegación:** El usuario accede desde el menú lateral de la herramienta a través de la sección principal **"Firma Digital"**, seleccionando el submódulo **"Firma Digital Opex"**.
-* **Título de la Consola:** Al ingresar, la vista se presenta bajo la cabecera oficial **"SISTEMA : PLAN DE OBRAS"**.
-* **Estado Inicial:** A primera vista, la tabla de datos de resultados se encuentra **completamente vacía**, requiriendo la interacción obligatoria con el modal de filtrado en la pestaña principal para su visualización.
-* **Circuito Jerárquico de Firmas:** El sistema evalúa el avance del expediente por niveles estrictos según `RN-GLO-005` y `RN-GLO-007`:
+* **Alcance Transversal Multi-Dominio (`fija` y `mas_despliegue`):** Consola unificada que administra expedientes de certificación tanto para obras de **Red Fija** (Plan Obra 2.0) como de **+Despliegue** (Móvil 2.1). Centraliza la aprobación de actas Opex en un único punto de control operativo evitando redundancia de interfaces.
+* **Circuito Jerárquico de Firmas:** El avance del expediente se rige por un escalamiento secuencial y multinivel según `RN-GLO-005` y `RN-GLO-007`:
   $$\text{1. Pendiente EECC} \longrightarrow \text{2. Atendido EECC} \longrightarrow \text{3. Atendido Supervisor} \longrightarrow \text{4. Atendido Jefe Obra} \longrightarrow \text{5. Atendido Gerente}$$
-  Cualquier rechazo conmuta el estado a `6. Rechazado`.
+  Cualquier rechazo formal en cualquier instancia conmuta el estado a `6. Rechazado`.
+* **Habilitador Contable y Financiero:** La culminación satisfactoria del circuito de firmas es el prerrequisito mandatorio para la generación de la Hoja de Entrada de Servicios (HES) en SAP ERP y la consecuente liquidación para pago a empresas colaboradoras (EECC).
 
-### 1.2 Matriz RACI
+### 1.2 Acceso y Navegación en el Sistema (El CÓMO Operativo)
+
+Define el punto de entrada, la disposición física en la interfaz y el comportamiento inicial de la consola:
+
+* **Punto de Entrada y Navegación:** El usuario accede desde la barra de navegación lateral a través de la sección principal **"Firma Digital"**, seleccionando el submódulo **"Firma Digital Opex"** (`getBandejaPdtActaOpex`, Permiso DB 415).
+* **Cabecera de la Consola:** Al ingresar, la vista se presenta bajo la cabecera oficial **"SISTEMA : PLAN DE OBRAS"**.
+* **Estado Inicial:** A primera vista, la tabla de resultados se encuentra **completamente vacía por defecto**, optimizando la carga y evitando consultas desatendidas masivas al backend.
+* **Estructura de Pestañas Operativas:**
+  1. **`PLANOBRA FIJA / +DESPLIEGUE` (Pestaña Principal):** Requiere la interacción obligatoria con el modal de filtrado (`#mdlFiltrar`), siendo mandatorio seleccionar el parámetro **Sistema** (`Plan Obra` o `+ Despliegue`) para poblar la grilla de resultados (`RN-FIJ-063`).
+  2. **`ITEMPLAN MADRE` (Pestaña Automática):** Al seleccionarla, ejecuta una consulta automática y desatendida de obras madre pendientes para el rol RBAC del usuario conectado (`RN-FIJ-064`), sin requerir interacción con modales de filtrado.
+* **Menú Flotante de Acciones Rápidas (FAB):** Ubicado en la esquina inferior derecha (`.fab-container`), ofrece acceso directo a 5 utilidades verticales: Filtro (embudo), Logout (salida), Print Page (impresora), Full Screen (pantalla completa) y Scroll Top (retorno superior).
+
+### 1.3 Matriz RACI
 
 | Actividad Operativa / Fase | Operador / Supervisor EECC | Supervisor / Jefe de Certificación TDP | Gerente de Despliegue TDP | HubLean (Sistema Orquestador) |
 |---|:---:|:---:|:---:|:---:|
@@ -284,22 +295,22 @@ Al presionar el botón flotante en la esquina inferior derecha, se despliega ver
 
 ### 3.4 Estructura Estricta de 14 Columnas de la Grilla
 
-Los datos en `#tbPdtActa` se presentan en el siguiente orden secuencial:
-
-1. **Acciones:** Contenedor de íconos interactivos por fila (Check, X, Carpeta, Lupa).
-2. **Itemplan:** Código único identificador de la obra (Obra ≡ Itemplan).
-3. **Solicitud:** Código de la solicitud de Orden de Compra de certificación Opex.
-4. **Proyecto:** Proyecto macro asignado.
-5. **Subproyecto:** Subproyecto específico de la obra.
-6. **Empresa Colaboradora:** Razón social de la EECC ejecutora.
-7. **Zonal:** Demarcación geográfica zonal.
-8. **Orden de Compra:** Número de OC generado o asignado en SAP.
-9. **Costo Total:** Importe total valorizado de la solicitud de certificación OPEX.
-10. **Estado Firma:** Estado textual según nivel (Pendiente EECC, Atendido EECC, Atendido supervisor, etc.).
-11. **Transacción:** Tipo de transacción registrada (Creación, Certificación, Anulación).
-12. **Estado Solicitud:** Estado del trámite de la solicitud (Pendiente, En Proceso, Atendida).
-13. **PEP 1:** Elemento PEP presupuestal primario de gasto operativo.
-14. **PEP 2:** Elemento PEP presupuestal secundario asociado.
+| N° | Columna | Tipo / Formato | Descripción Funcional y Regla Operativa |
+| :---: | :--- | :--- | :--- |
+| **1** | **Acciones** | Componente interactivo | Contenedor de botones de acción por fila: Check (Aprobar), X (Rechazar), Carpeta (Evidencias en S3), Lupa (Log histórico). |
+| **2** | **Itemplan** | Alfanumérico (`YY-NNNNNNNN`) | Código único identificador de la obra (`RN-FIJ-001: Obra ≡ Itemplan`). |
+| **3** | **Solicitud** | Numérico | Código de la solicitud de Orden de Compra de certificación Opex (`tipo_solicitud = 4`). |
+| **4** | **Proyecto** | Texto | Nombre del macro-proyecto de gasto operativo (Opex) asignado. |
+| **5** | **Subproyecto** | Texto | Nombre del subproyecto específico de Fija o +Despliegue. |
+| **6** | **Empresa Colaboradora** | Texto | Razón social de la contrata ejecutora (EECC). |
+| **7** | **Zonal** | Texto | Demarcación territorial / zonal técnica de la obra. |
+| **8** | **Orden de Compra** | Numérico (`10 dígitos`) | Número de Orden de Compra registrado o asignado en SAP. |
+| **9** | **Costo Total** | Moneda (`S/` con decimales) | Importe total valorizado de la solicitud de certificación Opex. |
+| **10** | **Estado Firma** | Texto (`Catálogo`) | Estado actual del circuito multinivel (`RN-GLO-005` y `RN-GLO-007`). |
+| **11** | **Transacción** | Texto | Tipo de transacción registrada (Creación, Certificación, Anulación). |
+| **12** | **Estado Solicitud** | Texto | Estado administrativo de la solicitud (Pendiente, En Proceso, Atendida). |
+| **13** | **PEP 1** | Alfanumérico SAP | Elemento PEP presupuestal primario de gasto operativo (Opex). |
+| **14** | **PEP 2** | Alfanumérico SAP | Elemento PEP presupuestal secundario asociado. |
 
 ### 3.5 Acciones por Fila y Ventana Emergente de Confirmación
 
