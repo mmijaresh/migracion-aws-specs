@@ -34,7 +34,7 @@ applicable_business_rules:
 > **Dominio de Negocio:** `fija`  
 > **Subdominio / Bounded Context:** `rutas`  
 > **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
-> **Épica Madre:** `HL-133` (Mantenimiento de Proyectos / Control de Obra)  
+> **Épica Madre:** `HL-133`
 > **Cobertura de Historias:** `HU-FIJ-120`  
 > **Fuente Oficial:** `MANUAL OPERATIVO DEL PROCESO DE GESTIÓN DE OBRAS DE RUTAS (Versión 2.0)`
 

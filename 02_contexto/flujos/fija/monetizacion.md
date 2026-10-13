@@ -10,8 +10,8 @@ parent_epic: HL-133
 child_stories:
   - "HU-FIJ-114"
 participants:
-  - Gestor Integratel (Perfil 41 / 92 - TDP)
-  - EECC / Empresa Colaboradora (Perfil 5 / 13 / 58)
+  - Gestor Integratel
+  - EECC / Empresa Colaboradora
   - HubLean / Plan Obra 2.0 (Sistema Orquestador)
   - ROBOTOC / ROBOTSAP / SAP ERP (Automatización Core)
   - GETEC (Gestión Económica TDP)
@@ -30,10 +30,10 @@ applicable_business_rules:
 # Flujo Oficial de Gestión de Obras de Monetización
 
 > **Identificador del Flujo:** `FLUJO-FIJ-MONETIZACION`  
-> **Dominio de Negocio:** `fija` (Red Fija)  
+> **Dominio de Negocio:** `fija`
 > **Subdominio / Bounded Context:** `monetizacion`  
 > **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
-> **Épica Madre:** `HL-133` (Mantenimiento de Proyectos / Control de Obra)  
+> **Épica Madre:** `HL-133`
 > **Cobertura de Historias:** `HU-FIJ-114`  
 > **Fuente Oficial:** `MANUAL OPERATIVO DEL PROCESO DE GESTIÓN DE OBRAS DE MONETIZACION (Versión 2.0)`
 
