@@ -98,6 +98,7 @@ La partición funcional incluye:
 | **`MSG-SIT-SUC-010`** | `El sitio {sitio_id} - {nombre_sitio} ha sido dado de baja correctamente.` | Confirmación de requerimiento registrado con código correlativo generado. |
 | **`MSG-SIT-SUC-011`** | `Archivo procesado con éxito.` | Notificación emergente al confirmar y persistir el lote de registros válidos en el Paso 3 del importador. |
 | **`MSG-SIT-SUC-012`** | `La celda se ha actualizado correctamente.` | Notificación Toast superior tras guardar exitosamente los cambios de una celda en edición individual (`RN-SIT-167`, homologa `MSG-SUC-CEL-001`). |
+| **`MSG-SIT-SUC-013`** | `Iniciando descarga del respaldo correspondiente al periodo {periodo}...` | Notificación Toast inmediata al solicitar la descarga de un respaldo histórico en Repositorio Reportes (`RN-SIT-181`, homologa `MSG-SUC-020`). |
 
 ### 3.2 Mensajes de Error y Validación (`MSG-SIT-ERR`)
 | Código | Texto Oficial del Mensaje | Contexto de Uso |
@@ -220,6 +221,12 @@ La partición funcional incluye:
 | **`MSG-SIT-ERR-119`** | `Ocurrió un error al obtener el historial de auditoría de la celda. Por favor, intente nuevamente.` | Falla en consulta o recuperación de eventos de auditoría de la celda (`RN-SIT-170`, homologa `MSG-ERR-050`). |
 | **`MSG-SIT-ERR-120`** | `El formato de la fecha seleccionada no es válido.` | Validación de formato en selector de fecha de filtro de auditoría (`RN-SIT-173`, homologa `MSG-ERR-051`). |
 | **`MSG-SIT-ERR-121`** | `No cuenta con los permisos necesarios para visualizar el log de auditoría de celdas.` | Control de acceso y autorización RBAC para visualizar el log de auditoría (`RN-SIT-168`, homologa `MSG-ERR-403`). |
+| **`MSG-SIT-ERR-122`** | `No fue posible generar el archivo por streaming. Intente nuevamente en unos minutos.` | Error durante la generación en streaming o desconexión HTTP al descargar reportes de celdas (`RN-SIT-176`, homologa `MSG-ERR-001`). |
+| **`MSG-SIT-ERR-123`** | `No cuenta con los permisos necesarios para descargar los reportes de Cell Inventory.` | Control de acceso y autorización RBAC para la exportación de celdas (`RN-SIT-178`, homologa `RN-CELL-005`). |
+| **`MSG-SIT-ERR-124`** | `El enlace de descarga ha expirado. Por favor, recargue la página e intente nuevamente.` | Notificación de error cuando la URL prefirmada ha caducado (`RN-SIT-181`, homologa `MSG-ERR-020`). |
+| **`MSG-SIT-ERR-125`** | `El reporte solicitado se encuentra en proceso de sincronización o no está disponible.` | Notificación cuando el snapshot no fue generado, se encuentra en ejecución o falló en batch (`RN-SIT-183`, homologa `MSG-ERR-021`). |
+| **`MSG-SIT-ERR-126`** | `No cuenta con los permisos necesarios para acceder al repositorio de reportes históricos.` | Control de acceso RBAC denegado para consultar o descargar desde Repositorio Reportes (`RN-SIT-184`). |
+| **`MSG-SIT-ERR-127`** | `El rango de fechas seleccionado es inválido. La fecha inicial no puede ser posterior a la fecha final.` | Validación cronológica en el selector de rango de fechas de filtro en Repositorio Reportes. |
 
 ### 3.3 Mensajes de Confirmación Modal (`MSG-SIT-CNF`)
 | Código | Texto Oficial del Mensaje | Contexto de Uso |
@@ -248,4 +255,8 @@ La partición funcional incluye:
 | **`MSG-SIT-INF-011`** | `Se ha iniciado la generación del reporte geográfico en formato CSV. La descarga comenzará en breve.` | Notificación Toast inmediata al pulsar botón REPORTE GEO (`RN-SIT-088`). |
 | **`MSG-SIT-INF-012`** | `No se registran eventos de auditoría para la celda seleccionada.` | Visualización en modal/panel Ver Log cuando no existen modificaciones históricas registradas (`RN-SIT-090`). |
 | **`MSG-SIT-INF-013`** | `No se encontraron registros de auditoría para la celda seleccionada con los criterios aplicados.` | Visualización en pantalla de log cuando la búsqueda con filtros o la consulta general no retorna eventos (`RN-SIT-173`, homologa `MSG-INF-050`). |
+| **`MSG-SIT-INF-014`** | `Se está descargando` | Notificación Toast inmediata no intrusiva al pulsar los botones de reporte de celdas o reporte geo (`RN-SIT-177`, homologa `MSG-INF-001`). |
+| **`MSG-SIT-INF-015`** | `No se encontraron respaldos históricos que coincidan con los criterios de búsqueda seleccionados.` | Visualización en la grilla de Repositorio Reportes cuando el filtro de fecha no arroja snapshots coincidentes. |
+| **`MSG-SIT-INF-016`** | `Generando enlace seguro de descarga...` | Feedback visual / spinner en botón de fila mientras se negocia la Presigned URL en backend. |
+
 

@@ -260,7 +260,7 @@ La ventana modal presenta 26 campos técnicos y operativos estructurados en cuat
 ## 7. Referencias Documentales y Trazabilidad
 
 - **URL Sistema Actual (Legacy):** `/uniquecodes/cell-inventory` -> Menú Cell Inventory.
-- **Jira / Ticket Origen:** `REQ-SIT-CELL-002 / JIRA-SIT-INV-033` *(⚠️ Pendiente de registro formal en backlog por el PO)*.
+- **Jira / Ticket Origen:** *(⚠️ Pendiente de registro formal en backlog por el PO)*.
 - **Figma / UX:** *(⚠️ Pendiente de homologación por equipo UI/UX)*.
 - **Datos de prueba del flujo (✅ Entregado):**
   - Celda ID: `C000193381`

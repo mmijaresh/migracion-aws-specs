@@ -1053,3 +1053,110 @@
 * **Descripción:** La pantalla de auditoría permite acotar la consulta mediante dos criterios de filtro independientes y acumulativos: `Usuario` (búsqueda por coincidencia en identificador o nombre de usuario) y `Fecha` (selector de fecha calendario en formato `DD/MM/YYYY`). Ambos filtros son opcionales. Al pulsar el botón "FILTRAR" sin parámetros ingresados, el sistema reinicia la consulta y presenta el historial completo paginado. Si la fecha ingresada no cumple el formato válido, se notifica con `MSG-SIT-ERR-120`. Si la búsqueda no arroja registros coincidentes, se presenta el mensaje informativo `MSG-SIT-INF-013`. *(Homologa RN-SIT-LOG-006).*
 * **Tipo:** Comportamiento Funcional / Filtros y Consulta.
 
+---
+
+## Reglas de Exportación y Descarga de Reportes en Streaming (Cell Inventory)
+
+### `RN-SIT-174`: Delimitador, Codificación y Formato de Salida para Reportes CSV de Cell Inventory
+* **Descripción:** La generación y exportación de los archivos planos correspondientes al "Reporte de Celdas" y al "Reporte Geo" se rige por un estándar técnico estricto de interoperabilidad:
+  1. **Formato y Codificación:** Archivo plano `.csv` codificado en `UTF-8` sin BOM para garantizar compatibilidad con caracteres especiales (tildes, eñes, comillas).
+  2. **Delimitador de Campos:** Separador obligatorio mediante pleca vertical (`|`). Queda terminantemente prohibido el uso de comas (`,`), puntos y comas (`;`) o tabuladores (`\t`).
+  3. **Delimitador de Texto (Quoting):** Las cadenas de texto que contengan espacios, comillas o caracteres especiales deben encapsularse entre comillas dobles (`"..."`). Si una cadena contiene comillas dobles internas, deben escaparse duplicándolas (`""`).
+  4. **Fila de Encabezados:** La primera fila del archivo debe contener exactamente la lista de nombres de columnas homologadas en el orden posicional establecido (41 columnas para Celdas, 58 columnas para Geo).
+  *(Homologa RN-CELL-001).*
+* **Tipo:** Estándar Técnico de Exportación y Formato de Salida / Backend.
+
+### `RN-SIT-175`: Sensibilidad a Filtros Dinámicos y Alcance de Datos Exportados
+* **Descripción:** La extracción de registros para ambos reportes responde dinámicamente al estado de consulta activo en la grilla de Cell Inventory:
+  1. **Exportación con Filtros Activos:** Si el usuario ha ejecutado una búsqueda (por ejemplo, Código Único, Nombre Estación, Nombre Nodo o filtros avanzados) y presiona "FILTRAR", el reporte descargará única y exclusivamente el subconjunto de celdas que coinciden con dicho criterio (ejemplo: si el filtro retorna 12 celdas de un total nacional, el archivo CSV contendrá exactamente esas 12 filas de datos más la cabecera).
+  2. **Exportación Masiva sin Filtros:** Si el usuario no ha ingresado ningún criterio de filtrado (o pulsa "LIMPIAR"), los botones de descarga procesarán y exportarán la totalidad del inventario nacional de celdas registradas y activas (más de 119,000 registros).
+  3. **Resultado Vacío:** Si los filtros aplicados no retornan ninguna celda en el inventario, no se inicia la descarga del archivo plano y el sistema despliega la notificación informativa `MSG-SIT-INF-009` (*"No se encontraron celdas que coincidan con los criterios de búsqueda seleccionados."*).
+  *(Homologa RN-CELL-002).*
+* **Tipo:** Lógica de Consulta y Alcance de Datos / Frontend y Backend.
+
+### `RN-SIT-176`: Generación y Descarga Continua en Streaming HTTP (Chunked Transfer)
+* **Descripción:** Requerimiento no funcional de arquitectura y desempeño para salvaguardar la estabilidad de la plataforma:
+  1. **Transferencia en Streaming (Chunked Transfer Encoding):** La consulta y serialización de los datos debe procesarse mediante streaming continuo HTTP directo desde la base de datos hacia el flujo de salida de la respuesta HTTP, sin cargar previamente el dataset completo en la memoria RAM del servidor de aplicaciones (`heap memory`).
+  2. **Prevención de Bloqueo en Servidor y Cliente:** El mecanismo de streaming debe permitir transmitir más de 119,000 registros de forma progresiva, garantizando que el navegador inicie la recepción y escritura del archivo inmediatamente, eliminando timeouts de conexión (HTTP 504 Gateway Timeout), bloqueos del hilo principal del navegador o caídas por OutOfMemoryError (OOM) en el backend.
+  3. **Tratamiento de Errores en Streaming:** Si ocurre una desconexión prematura, falla de red o error de lectura en la base de datos durante la transmisión en streaming, la conexión debe cerrarse de forma controlada y el sistema debe notificar al usuario mediante el mensaje de error `MSG-SIT-ERR-122` (*"No fue posible generar el archivo por streaming. Intente nuevamente en unos minutos."*).
+  *(Homologa RN-CELL-003).*
+* **Tipo:** Arquitectura, Rendimiento No Funcional y Resiliencia / Backend.
+
+### `RN-SIT-177`: Segregación, Independencia y Nomenclatura Temporal de Reportes
+* **Descripción:** Gobierna la operación independiente de los dos botones de extracción y sus convenciones de nombrado:
+  1. **Independencia Operacional:** El botón "REPORTE DE CELDAS" y el botón "REPORTE GEO" son completamente independientes y no bloquean la ejecución mutua. Cada acción dispara una petición asíncrona propia sin alterar la vista actual de la grilla ni interrumpir las consultas del usuario.
+  2. **Feedback Visual Inmediato:** Al accionar cualquiera de los dos botones de reporte, el sistema despliega de forma inmediata una notificación no intrusiva tipo Toast con el texto oficial `MSG-SIT-INF-014` (*"Se está descargando"*), brindando confirmación visual al operador y deshabilitando temporalmente el botón presionado durante 3 segundos para prevenir clics dobles o redundantes.
+  3. **Patrón de Nomenclatura:** Los archivos descargados deben generarse con nombres determinísticos estructurados según la fecha del sistema en formato `DD-MM-YYYY`:
+     - Reporte de Celdas: `reporte-celdas-DD-MM-YYYY.csv` (ej: `reporte-celdas-12-10-2026.csv`).
+     - Reporte Geo: `reporte-geo-DD-MM-YYYY.csv` (ej: `reporte-geo-12-10-2026.csv`).
+  *(Homologa RN-CELL-004).*
+* **Tipo:** Comportamiento Funcional, Experiencia de Usuario y Nomenclatura / Frontend y Backend.
+
+### `RN-SIT-178`: Control de Acceso y Autorización RBAC para Descarga de Reportes Celulares
+* **Descripción:** La descarga de reportes técnicos y geográficos de celdas está sujeta al control de acceso basado en roles y permisos de Sites Inventory:
+  1. **Permiso Específico:** Requiere que el usuario autenticado cuente en su token JWT con el permiso explícito `Visualizar Celdas` o `Exportar Celdas`.
+  2. **Perfiles Habilitados:** Los roles autorizados incluyen `DESPLIEGUE_MOVIL_GESTOR`, `PLANESTRATEGICA_CONTROLADOR`, Administrador del Sistema y Personal de Soporte Técnico Especializado.
+  3. **Segregación por Empresa:** De acuerdo con la regla `RN-SIT-005`, los usuarios de Integratel y Telefónica acceden a la totalidad del inventario nacional, mientras que usuarios de contratistas externos o torreras solo reciben en su archivo aquellas celdas vinculadas a sitios bajo su titularidad de servicio o infraestructura.
+  4. **Denegación de Acceso:** Si un usuario sin privilegios intenta invocar directamente el endpoint de streaming o vulnerar la UI, el sistema responde con `HTTP 403 Forbidden` y el mensaje de error `MSG-SIT-ERR-123` (*"No cuenta con los permisos necesarios para descargar los reportes de Cell Inventory."*).
+  *(Homologa RN-CELL-005).*
+* **Tipo:** Seguridad y Control de Acceso RBAC / Bloqueante.
+
+---
+
+## Reglas de Respaldo Automático Mensual y Repositorio de Reportes (Cell Inventory)
+
+### `RN-SIT-179`: Ejecución Automática Programada a Cierre de Mes (Snapshot Batch)
+* **Descripción:** La extracción y respaldo consolidado de los reportes celulares a nivel nacional se ejecuta de manera totalmente desatendida y automática el último día calendario de cada mes a las 23:59:59 (hora local del sistema, zona horaria Perú - America/Lima).
+  1. **Disparador Desatendido:** Un mecanismo de calendarización en la nube (Cloud Scheduler / Cron Job) invoca de forma orquestada el servicio batch de respaldo histórico sin requerir intervención humana.
+  2. **Alcance de los Datasets:** El proceso genera dos archivos consolidados independientes que cubren la totalidad del inventario nacional:
+     - **Snapshot Reporte de Celdas:** 41 columnas técnicas, delimitadas por pleca (`|`), codificación UTF-8 sin BOM (conforme al estándar `RN-SIT-174`).
+     - **Snapshot Reporte Geo:** 58 columnas (celdas + atributos geográficos y de torre), delimitadas por pleca (`|`), codificación UTF-8 sin BOM (conforme al estándar `RN-SIT-174`).
+  3. **Registro de Metadatos:** Al finalizar la generación y transferencia de cada archivo, el sistema registra una fila en la tabla de control de snapshots (`id_snapshot`, `periodo`, `tipo_reporte`, `nombre_archivo`, `ruta_storage`, `total_registros`, `tamano_bytes`, `checksum_hash`, `fecha_ejecucion`, `estado`), quedando disponible inmediatamente para consulta y descarga en la pantalla "Repositorio Reportes".
+  *(Homologa RN-SNAP-001).*
+* **Tipo:** Automatización Batch y Calendarización / Backend.
+
+### `RN-SIT-180`: Inmutabilidad, Versionado y Protección WORM en Almacenamiento Cloud
+* **Descripción:** Los archivos de snapshot depositados en el almacenamiento de objetos en la nube (Amazon S3 / Cloud Storage) quedan sujetos a políticas de estricta inmutabilidad y versionado tipo WORM (*Write Once, Read Many*):
+  1. **Estructura Jerárquica de Almacenamiento:** Los snapshots se organizan determinísticamente bajo la ruta:
+     `snapshots/cell-inventory/{YYYY}/{MM}/`
+     - Reporte de Celdas: `snapshots/cell-inventory/{YYYY}/{MM}/report-cells-{DD}-{MM}-{YYYY}.csv`
+     - Reporte Geo: `snapshots/cell-inventory/{YYYY}/{MM}/report-cells-geo-{DD}-{MM}-{YYYY}.csv`
+  2. **Bloqueo contra Sobrescritura y Borrado:** El bucket y las carpetas de destino tienen activadas políticas de *Object Lock* / retención legal que impiden la modificación, sobreescritura o eliminación fortuita o intencionada de los archivos generados, garantizando la fidelidad histórica requerida para auditorías corporativas y regulatorias.
+  3. **Integridad Criptográfica (Checksum):** Durante la carga se calcula y persiste un hash criptográfico (SHA-256 / MD5) para certificar que el archivo almacenado en el repositorio cloud no ha sufrido corrupción o alteración posterior.
+  *(Homologa RN-SNAP-002).*
+* **Tipo:** Seguridad, Almacenamiento Cloud e Integridad de Datos / Backend.
+
+### `RN-SIT-181`: Descarga Desacoplada y Segura mediante URLs Prefirmadas (Presigned URLs)
+* **Descripción:** La descarga de los reportes históricos desde la vista "Repositorio Reportes" opera bajo un modelo de arquitectura desacoplada y de cero sobrecarga transaccional:
+  1. **Generación de Enlaces Temporales:** Al hacer clic en el botón "DESCARGAR" de una fila en la grilla, el backend valida los permisos del usuario y emite una URL prefirmada segura de corta duración (vigencia configurable de 15 minutos / 900 segundos).
+  2. **Descarga Directa desde Almacenamiento Cloud:** El navegador del usuario descarga el archivo CSV directamente desde el Object Storage (Amazon S3 / Cloud Storage) a través de la URL prefirmada, sin consumir memoria RAM (`heap`) ni ancho de banda del servidor de aplicaciones backend.
+  3. **Expiración y Enlace Vencido:** Si la URL expira antes de completarse o iniciarse la descarga, el sistema bloquea el acceso directo y notifica al usuario con el mensaje `MSG-SIT-ERR-124` (*"El enlace de descarga ha expirado. Por favor, recargue la página e intente nuevamente."*).
+  4. **Feedback de Descarga:** Al iniciar la descarga, el sistema despliega una notificación flotante (Toast) con el mensaje oficial `MSG-SIT-SUC-013` (*"Iniciando descarga del respaldo correspondiente al periodo {periodo}..."*).
+  *(Homologa RN-SNAP-003).*
+* **Tipo:** Arquitectura, Rendimiento No Funcional y Seguridad / Frontend y Backend.
+
+### `RN-SIT-182`: Política de Retención Histórica y Ciclo de Vida de Snapshots
+* **Descripción:** Se establece una política de ciclo de vida de datos y retención histórica en el repositorio de reportes:
+  1. **Plazo Mínimo de Disponibilidad Operativa:** Todos los snapshots mensuales de celdas y geo deben permanecer disponibles para consulta y descarga inmediata en la vista "Repositorio Reportes" durante un período mínimo de **36 meses (3 años)** desde su fecha de corte.
+  2. **Transición de Capas de Almacenamiento (Tiering):** Cumplidos los 12 meses, los archivos pueden transicionar automáticamente a capas de almacenamiento de acceso poco frecuente (ej. S3 Standard-IA) garantizando descarga en segundos sin afectar la experiencia del usuario.
+  3. **Preservación Regulatoria:** Cumplidos los 36 meses, los snapshots pueden migrar a almacenamiento de archivo de largo plazo (Glacier / Deep Archive) según lineamientos de gobernanza de TI, manteniendo el registro de metadatos en la base de datos operativa.
+  *(Homologa RN-SNAP-004).*
+* **Tipo:** Gobernanza de Datos y Ciclo de Vida / Almacenamiento Cloud.
+
+### `RN-SIT-183`: Tolerancia a Fallos, Reintentos Exponenciales y Alertas de Observabilidad
+* **Descripción:** La ejecución batch de fin de mes cuenta con mecanismos de alta disponibilidad y tolerancia a fallos:
+  1. **Política de Reintentos Automáticos:** Ante interrupciones de conectividad, caídas temporales de red o indisponibilidad del storage cloud, el job batch implementa hasta 3 reintentos automáticos con retroceso exponencial (*exponential backoff* de 5, 15 y 30 minutos).
+  2. **Registro de Estado Fallido:** Si los 3 reintentos fracasan, el snapshot se registra con estado `FALLIDO` en la tabla de control, y el sistema expone el mensaje `MSG-SIT-ERR-125` (*"El reporte solicitado se encuentra en proceso de sincronización o no está disponible."*) ante intentos de acceso.
+  3. **Alerta Crítica a Observabilidad:** En caso de falla definitiva, el sistema emite inmediatamente una alerta crítica (vía CloudWatch, SNS, Slack o correo de soporte) hacia el equipo de monitoreo y soporte L2/L3 con el código de error, periodo y traza técnica para intervención manual antes del inicio del siguiente ciclo operativo.
+  *(Homologa RN-SNAP-005).*
+* **Tipo:** Resiliencia, Tolerancia a Fallos y Monitoreo / Backend.
+
+### `RN-SIT-184`: Control de Acceso y Autorización RBAC a la Bandeja de Repositorio de Reportes
+* **Descripción:** La consulta y descarga de respaldos históricos en la pantalla "Repositorio Reportes" está sujeta al control de acceso granular de Sites Inventory:
+  1. **Roles Autorizados:** `DESPLIEGUE_MOVIL_GESTOR`, `PLANESTRATEGICA_CONTROLADOR`, Administrador del Sistema, Auditores de TI y Personal de Soporte Técnico Especializado.
+  2. **Permiso Requerido:** Requiere el claim o permiso `Descargar Respaldo Celdas` o `Consultar Repositorio Reportes` en el token JWT.
+  3. **Segregación por Empresa:** De acuerdo con `RN-SIT-005`, los usuarios de Integratel y Telefónica acceden al historial nacional completo. Usuarios no autorizados que intenten invocar la URL o endpoints del repositorio son rechazados con estado `HTTP 403 Forbidden` y el mensaje de error `MSG-SIT-ERR-126`.
+* **Tipo:** Seguridad y Autorización RBAC / Bloqueante.
+
+
+

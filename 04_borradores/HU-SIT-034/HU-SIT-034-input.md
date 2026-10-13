@@ -264,7 +264,7 @@ El motor de auditoría registra las variaciones sobre los siguientes 27 atributo
 - **URL Sistema Actual (Ruta Legacy):** `/cell-inventory/logdetails/{codigoCelda}`
 - **Ruta de Navegación:** `Inicio > Cell Inventory > Menú de Acciones de Celda (...) > Ver Log`
 - **Módulo / Bounded Context:** `sites_inventory` / `Cell Inventory`
-- **Jira / Ticket Origen:** `REQ-SIT-CELL-003 / JIRA-SIT-INV-034` *(⚠️ Pendiente de registro formal en backlog por el PO)*.
+- **Jira / Ticket Origen:** *(⚠️ Pendiente de registro formal en backlog por el PO)*.
 - **Figma / UX:** *(⚠️ Pendiente de homologación por equipo UI/UX)*.
 - **Datos de prueba del flujo (✅ Entregado):**
   - Celda ID consultada: `C000193381`
