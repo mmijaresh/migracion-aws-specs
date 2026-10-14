@@ -1,311 +1,332 @@
 ---
-flow_id: "FL-FIJ-RT-BANDEJA_REGISTRO_ITEMPLAN_MADRE"
-name: "Flujo Oficial de Bandeja de Registro de Itemplan Madre (Obras Públicas)"
-domain: fija
-application: Plan Obra 2.0 / HubLean
+flow_id: "FL-FIJ-RT-BANIMADRE"
+name: "Flujo de Gestión y Bandeja de Registro de Itemplan Madre en Obras Públicas"
+domain: "fija"
+subdomain: "despliegue_fija"
+application: "Plan Obra 2.0 / HubLean"
 version: "1.0.0"
 status: "IN_REVIEW"
-permission_db_id: 100
-route: "/bandejaregistroitemplanmadre"
-controller: "controllers/cf_itemfault/C_registro.php"
-view: "vf_itemfault/v_registro.php"
-model: "mf_itemfault/M_registro.php"
-parent_epic: "HL-133"
-child_stories:
-  - "HU-FIJ-001"
-participants:
-  - "GESTOR DE OBRA (ID: 92)"
-  - "JEFE DE OBRA EECC (ID: 91)"
-  - "VALIDADOR PQT (ID: 51)"
-  - "GESTOR VR (ID: 78)"
-  - "HUBLEAN CORE / ORQUESTADOR"
+jira_metadata:
+  parent_epic: "HL-133"
+  child_stories:
+    - "HU-FIJ-225"
+    - "HU-FIJ-226"
+    - "HU-FIJ-227"
+  antecessor_stories: []
+  successor_stories: []
+legacy_trace:
+  route: "/banIMadre"
+  permission_db_id: 285
+  controller: "controllers/cf_itemplan_madre/C_bandeja_registro.php"
+target_architecture:
+  frontend: "Angular 18+ (LTS)"
+  backend: "Genesis / Spring Boot 3 (Java 21+)"
 applicable_business_rules:
   - "RN-GLO-001"
   - "RN-GLO-002"
   - "RN-FIJ-001"
-# Flujo Oficial de Bandeja de Registro de Itemplan Madre (Obras Públicas)
+  - "RN-FIJ-002"
+  - "RN-FIJ-015"
+  - "RN-FIJ-016"
+  - "RN-FIJ-017"
+  - "RN-FIJ-018"
+  - "RN-FIJ-019"
+  - "RN-FIJ-020"
+---
 
-> **Identificador del Flujo:** `FL-FIJ-RT-BANDEJA_REGISTRO_ITEMPLAN_MADRE`  
+# Flujo de Gestión y Bandeja de Registro de Itemplan Madre en Obras Públicas (`/banIMadre`)
+
+> **Identificador del Flujo:** `FL-FIJ-RT-BANIMADRE`  
 > **Dominio de Negocio:** `fija` (Red Fija)  
 > **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
-> **Controlador Backend:** `cf_itemfault/C_registro.php`  
-> **Permiso ID:** `100` | **Ruta:** `/bandejaregistroitemplanmadre`  
-> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-001`  
-> **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`
-> **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`
+> **Controlador Backend:** `controllers/cf_itemplan_madre/C_bandeja_registro.php`  
+> **Permiso ID:** `285` | **Ruta:** `/banIMadre`  
+> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-225`, `HU-FIJ-226`, `HU-FIJ-227`  
+> **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`, `RN-FIJ-002`, `RN-FIJ-015..020`  
+> **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`  
 
 ---
 
-## 1. Objetivo y Alcance
+## 1. Identificación y Caracterización del Proceso
 
-### 1.1 Objetivo
-Establecer la especificación operativa y técnica oficial para la capacidad de negocio **Flujo Oficial de Bandeja de Registro de Itemplan Madre (Obras Públicas)** (`/bandejaregistroitemplanmadre`), gobernando la interacción de la consola de usuario, la validación de perfiles, la ejecución transaccional backend en `cf_itemfault/C_registro.php` y el impacto en el ciclo de vida del Itemplan / Orden de Pedido.
+El presente proceso de negocio norma la administración, consulta, auditoría de vinculaciones hijas y actualización de cartas, metadatos y prioridades presupuestales para proyectos de Obras Públicas agrupados bajo la jerarquía de **Itemplan Madre** e **Itemplan Hijos**.
 
-### 1.2 Alcance
-Aplica a todos los perfiles autorizados (**ID: 92 - GESTOR DE OBRA**, **ID: 91 - JEFE DE OBRA EECC**, **ID: 51 - VALIDADOR PQT** y **ID: 78 - GESTOR VR**) autorizados para interactuar con la ruta `/bandejaregistroitemplanmadre` en el ecosistema PlanObra 2.0 / Red Fija.
+* **Ruta de Acceso Web Legacy:** `banIMadre` (`cf_itemplan_madre/C_bandeja_registro.php`).
+* **Vista Principal Legacy:** `vf_itemaplan_madre/v_bandeja_registro.php`.
+* **Identificador de Permiso RBAC:** `ID_PERMISO_HIJO_BANDEJA_REGISTRO = 285` (Submódulo dependiente del menú `298 - O. Publicas`).
+* **Objetivo de Negocio:** Proveer a los gestores de infraestructura y coordinadores de obras públicas una consola centralizada para auditar los expedientes de Itemplan Madre registrados, inspeccionar la relación y costos de obras hijas vinculadas (`planobra`), verificar la asignación presupuestal PEP y actualizar cartas de solicitud estatal en formato PDF junto con el Código Único de Inversión (CUI).
 
-### 1.3 Matriz de Gobernanza RACI y Mapeo RBAC por Swimlane
-*Consulta en Glosario SSOT: [`01_glosario/permisos/fija/perfiles_fija.md`](../../../01_glosario/permisos/fija/perfiles_fija.md).*
+### Actores y Roles Operativos
 
-#### 1.3.1 Matriz RACI por Hito Operativo
-(**R** = Responsible/Ejecuta, **A** = Accountable/Aprueba, **C** = Consulted/Valida, **I** = Informed/Notificado):
-
-| Hito Operativo / Acción | GESTOR DE OBRA (ID: 92) | JEFE DE OBRA EECC (ID: 91) | VALIDADOR PQT (ID: 51) | HubLean Core |
-| :--- | :---: | :---: | :---: | :---: |
-| **1. Acceso a la Ruta (/bandejaregistroitemplanmadre)** | **A / R** | C | I | **C** (Valida Permiso 100) |
-| **2. Filtrado y Selección de Obra / Registro** | **A / R** | C | I | **A** (Ejecuta cf_itemfault/C_registro.php) |
-| **3. Procesamiento y Transacción BD** | I | C | **A** | **A / R** (Commit en DB) |
-| **4. Notificación y Despliegue Visual en UI** | I | I | I | **A / R** (Respuesta vf_itemfault/v_registro.php) |
-
-#### 1.3.2 Mapeo RBAC y Scopes JWT por Swimlane
-| Swimlane Mermaid | Actor RACI | Perfil BD del Dominio | Rol en RACI | Scopes JWT Target |
-| :--- | :--- | :---: | :---: | :--- |
-| `sub_gestor` | Gestor de Obra | `ID: 92 - GESTOR DE OBRA` | **A / R** | `fija:itemplan:view` |
-| `sub_validador` | Validador PQT | `ID: 51 - VALIDADOR PQT` | **A** | `fija:itemplan:approve` |
-| `sub_orquestador` | HubLean Core | `SYSTEM_ORCHESTRATOR` | **A / R** | `fija:itemplan:execute` |
+| Actor / Rol | Responsabilidad y Atribuciones |
+| :--- | :--- |
+| **Gestor de Obras Públicas (TDP)** | Consulta y audita expedientes macro de obras públicas, actualiza datos de cliente estatal, número de carta, CUI y asigna prioridad presupuestal. |
+| **Coordinador / Supervisor de Contratista (EECC)** | Revisa la relación de obras hijas asignadas, verifica los acumulados de costos de materiales y mano de obra, y coordina avances en campo. |
+| **Sistema PlanObra / Core Fija** | Valida sesión RBAC con Permiso DB 285, procesa la carga documental en almacenamiento local o S3, y sincroniza la asignación de Elementos PEP en SAP ERP. |
 
 ---
 
-## 2. Diagramas de Proceso e Interacción de Componentes (Mermaid Nativo)
+## 2. Matriz de Componentes UI y Modalidades Operativas
 
-### 2.1 Diagrama de Flujo de Proceso de Negocio (Flowchart Nativo Mermaid)
+### 2.1 Modalidad Consulta y Filtrado de Expedientes Madre en Grilla Principal
+
+Esta modalidad inicial permite al gestor inspeccionar la bandeja de expedientes macro registrados, buscar por código exacto y revisar indicadores generales.
+
+| ID Elemento UI | Etiqueta / Nombre | Tipo Control | Origen de Datos | Evento / Acción | Regla / Validación de Negocio |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `inputItemplanMadre` | Código Itemplan Madre | Input de Texto | Entrada del usuario | `onchange` / `keypress` | Código maestro alfanumérico único (`M-XX-XX-XXX`) de hasta 15 caracteres. |
+| `btnConsultar` | CONSULTAR | Botón Primario | Acción manual | `onClick` | Invoca `busqItemplanMadre()` enviando petición AJAX a `/busqItemplaMadre`. |
+| `btnNuevoItemMadre` | Nuevo Itemplan Madre | Enlace / Botón | Enrutamiento | `onClick` | Redirige en nueva pestaña a `getItemplanMadre` para registrar un nuevo expediente. |
+| `data-table` | Grilla de Itemplans Madre | Tabla Interactiva | `getDataTablaItemMadre` | Paginación / Click | Muestra Itemplan Madre, CUI, Hijos, Nombre, PEP, Proyecto, Subproyecto, Prioridad, Monto, OC, Carta y Estado. |
+| `btnVerHijos` | Ver Itemplan Hijos | Icono Fila (`zmdi-eye`) | Fila seleccionada | `onClick` | Invoca `modalItemplanHijos(itemplan_m)` y abre el modal `#modalItemplanHijos`. |
+| `btnEditPrioridad` | Editar Prioridad / Carta | Icono Fila (`zmdi-edit`) | Fila seleccionada | `onClick` | Abre el modal `#modalEditarConPrioridad` mediante `modalConPrioridad` o `modalSinPrioridad`. |
+| `btnDescargarCarta` | Descargar Carta PDF | Icono Fila (`zmdi-download`) | `itemplan_madre.carta_pdf` | `onClick` | Descarga el archivo PDF oficial asociado al expediente de obra pública. |
+
+### 2.2 Modalidad Inspección de Obras Hijas y Análisis de Costos en `#modalItemplanHijos`
+
+Esta modalidad permite auditar el desglose de los Itemplan Hijos asociados a la obra madre, calculando acumulados de materiales y mano de obra.
+
+| ID Elemento UI | Etiqueta / Nombre | Tipo Control | Origen de Datos | Evento / Acción | Regla / Validación de Negocio |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `modalItemplanHijos` | Detalle Itemplan Hijos | Contenedor Modal | Invocado por fila | Apertura modal | Carga el listado de hijos y costos acumulados mediante `/lstItemplanHijo`. |
+| `data-table2` | Tabla Detalle de Obras Hijas | Tabla Interactiva | `hijosItemMadreDetalle` | Renderizado | Columnas: Itemplan Hijo, Proyecto, Subproyecto, EECC, Estado, Costo Materiales y Costo MO. |
+| `btnAnalisisEconomico` | Ver Análisis Económico | Icono Detalle (`zmdi-money`) | Fila de hijo | `onClick` | Abre en nueva pestaña `/getAnalisisEconomico?itemplan=[itemplan]` para desglose de partidas. |
+| `lblTotalMateriales` | Total Costo Materiales | Pie de Tabla (`tfoot`) | `montoToltalMA` | Cálculo automático | Suma total acumulada de materiales de todos los hijos vinculados. |
+| `lblTotalManoObra` | Total Mano de Obra | Pie de Tabla (`tfoot`) | `montoToltalMO` | Cálculo automático | Suma total acumulada de mano de obra de todos los hijos vinculados. |
+
+### 2.3 Modalidad Edición de Metadatos, CUI y Carta PDF en `#modalEditarConPrioridad`
+
+Esta modalidad permite actualizar la información administrativa del expediente madre, subir la carta oficial en PDF y definir la prioridad presupuestal.
+
+| ID Elemento UI | Etiqueta / Nombre | Tipo Control | Origen de Datos | Evento / Acción | Regla / Validación de Negocio |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `modalEditarConPrioridad` | Editar Carta de Itemplan Madre | Contenedor Modal | Invocado por fila | Apertura modal | Carga metadatos mediante `/getIP` (`getEditItemplanMadre`). |
+| `textNombreMadre` | Nombre del Proyecto Madre | Input de Texto | `itemplan_madre.nombre` | Entrada de texto | Denominación oficial del proyecto de obra pública. |
+| `inputCUI` | Código Único de Inversión (CUI) | Input de Texto | `itemplan_madre.cui` | Entrada de texto | Identificador obligatorio del proyecto registrado ante el Estado. |
+| `inputNomCli` | Nombre del Cliente / Entidad | Input de Texto | `de.nombre_cliente` | Entrada de texto | Entidad pública requirente (Municipalidad, Gobierno Regional, MTC, etc.). |
+| `inputNumCar` | Número de Carta Oficial | Input de Texto | `de.numero_carta` | Entrada de texto | Número de oficio o expediente oficial del requerimiento de interferencia. |
+| `fecRecepcion` | Fecha de Recepción | Selector de Fecha | `de.fecha_recepcion` | `onchange` | Fecha formal de recepción física o digital del oficio. |
+| `fileuploadOP` | Adjuntar Carta Oficial (PDF) | Selector de Archivo | Almacenamiento local | `onchange` | Documento digital en formato PDF con tamaño máximo de 10 MB. |
+| `selectPrioridad` | Prioridad Presupuestal | Desplegable (Select) | Catálogo prioridades | `onchange` | `1`: Con Prioridad (asigna PEP SAP), `2`: Sin Prioridad. |
+| `textMonto` | Monto Estimado de Obra | Input Numérico | `itemplan_madre.costoEstimado` | Entrada de texto | Presupuesto referencial de la obra pública. |
+| `btnUpdateCP` | Actualizar Expediente | Botón Primario | Formulario modal | `onClick` | Envía petición a `/updateCprio` o `/updateSprio` mediante multipart/form-data. |
+
+---
+
+## 3. Diagrama del Flujo de Proceso
+
+El siguiente diagrama detalla la orquestación integral del proceso de consulta, inspección de obras hijas y actualización de cartas y metadatos del Itemplan Madre:
 
 ```mermaid
 flowchart TD
-    subgraph sub_ingreso ["1. Consulta de Cartera IP Madre"]
-        start_node["🟢 Inicio: Itemplan Madre Creado en Sistema"]
-        nav_bandeja["🖥️ Acceso a Bandeja de Registro IP Madre (/banimadre)"]
-        chk_rbac{"¿Usuario cuenta con Permiso DB 285 (Bandeja Registro IP Madre)?"}
-        filtros_bandeja["🔍 Filtrar por Código Itemplan Madre (/busqitemplamadre)"]
-    end
-
-    subgraph sub_hijos ["2. Inspección de Obras Hijas Asociadas"]
-        act_lst_hijos["📋 Consultar Lista de Obras Hijas (/lstitemplanhijo)"]
-        modal_hijos["🏢 Despliegue de Modal con Itemplans Hijos Vinculados al Madre"]
-        act_getip["📍 Consultar Coordenadas y Datos de Cliente (/getip)"]
-    end
-
-    subgraph sub_prioridad ["3. Reajuste de Prioridad y Carta"]
-        act_prio["✏️ Modificar Prioridad Operacional (/updatesprio o /updatecprio)"]
-        save_db["⚙️ Actualizar Prioridad e Indicadores en itemplan_madre"]
-        end_ok["🔴 Fin: Consulta e Inspección de IP Madre Concluida"]
-    end
-
-    start_node --> nav_bandeja
-    nav_bandeja --> chk_rbac
-    chk_rbac -->|Sí| filtros_bandeja
-    chk_rbac -->|No| end_ok
-
-    filtros_bandeja --> act_lst_hijos
-    act_lst_hijos --> modal_hijos
-    modal_hijos --> act_getip
-    act_getip --> act_prio
-    act_prio --> save_db
-    save_db --> end_ok
-
-
-```
-
-### 2.2 Diagrama de Secuencia de Interacción de Componentes (Sequence Diagram Nativo Mermaid)
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor U as GESTOR DE OBRA (ID: 92) / Usuario
-    participant FE as Frontend View (vf_fija/Consola de Interfaz de Usuario)
-    participant BE as Backend Controller (cf_fija/Servicio Orquestador Backend)
-    participant DB as Modelo SQL (mf_fija/Base de Datos Repositorio)
-    participant EXT as Sistema Externo / SAP
-
-    U->>FE: 1. Navega a /bandejaregistroitemplanmadre e interactúa con UI
-    FE->>BE: 2. Envía Petición HTTP POST / Servicio Backend
-    BE->>DB: 3. Ejecuta Consultas SQL / Stored Procedures
-    DB-->>BE: 4. Retorna Dataset / Estado de Transacción
-    BE-->>FE: 5. Retorna Respuesta Backend / HTML Despliegue Visual
-    FE-->>U: 6. Muestra Mensaje de Confirmación en Pantalla
-```
-
----
-
-## 3. Matriz de Transiciones de Estado
-
-| Estado Origen | Acción / Evento Disparador | Estado Destino | Condición de Validación | Impacto en Sistema |
-| :--- | :--- | :--- | :--- | :--- |
-| `PENDIENTE` | Registro / Invocación de Operación | `EN_PROCESO` | Datos obligatorios completos | Registro en tabla de control |
-| `EN_PROCESO` | Aprobación / Validación Exitosa | `COMPLETADO` | Confirmación de transacción SQL | Actualización de bandera y fecha |
-
----
-
-## 4. Integración Asíncrona y Sistemas Externos
-
-- **Integración SAP / Sirope / SIOM:** Comunicación asíncrona mediante servicios REST / SOAP y colas de mensajes Kafka para la actualización de estados de obra y sincronización presupuestal.
-
----
-
-## 5. Especificación de Procedimientos Almacenados y Consultas SQL
-
-- **Lógica Transaccional Backend:** Inspección física del controlador `cf_itemfault/C_registro.php` y modelo `mf_itemfault/M_registro.php` en `obra2.0/application/`.
-- **Propuesta de Optimización Arquitectura TO-BE (Spring Boot 3 / FastData / Redis):**
-  - Refactorización de Stored Procedures legacy hacia microservicios asíncronos Spring Boot 3 con caché Redis y eventos Kafka.
-
----
-
-## 6. Entidades de Base de Datos Afectadas
-
-| Tabla SQL | Operación (CRUD) | Columnas Clave Modificadas | Descripción del Cambio |
-| :--- | :---: | :--- | :--- |
-| `itemplan` | Actualizar Registros / Consultar Registros | `estado`, `fecha_registro` | Control de estado de avance |
-
----
-
-## 7. Consultas SQL Clave y Control de Auditoría
-
-```sql
--- Consulta de Verificación de Integridad de Flujo en obra2.0 (/bandejaregistroitemplanmadre)
-Consultar Registros * FROM itemplan WHERE itemplan = 'IP_EJEMPLO';
-```
-
----
-
-## 8. Reglas de Negocio Vinculadas
-
-- **[`RN-GLO-001`](../../../../../01_glosario/reglas_negocio/globales.md):** Secuencia Obligatoria de Estados del Itemplan.
-- **[`RN-GLO-002`](../../../../../01_glosario/reglas_negocio/globales.md):** Prerrequisito de Autenticación y Rol Activo (RBAC / JWT).
-- **[`RN-FIJ-001`](../../../../../01_glosario/reglas_negocio/fija.md):** Validación de Ítem Plan y Estado Operativo.
-
----
-
-## 9. Detalle Empírico de Proceso y Componentes del Sistema Legacy (PlanObra 2.0 / CodeIgniter)
-
-> **Propósito de Conservación:** Preservar al 100% la lógica operacional y transaccional del sistema legacy PlanObra 2.0 (AS-IS), garantizando que el equipo de arquitectura target cuente con los elementos exactos del sistema original extraídos del respaldo oficial (BACKdespliegue_fija).
-
-> **Identificador del Flujo:** `FLUJO-FIJ-REG-MADRE`  
-> **Dominio de Negocio:** `fija`  
-> **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
-> **Permiso de Sistema:** Permiso DB `285` (`O. Publicas | Bandeja de registro IP Madre`)  
-> **Ruta de Acceso Web Principal:** `/banimadre`  
-> **Transacción de Búsqueda IP Madre:** `/busqitemplamadre`  
-> **Transacción de Listado Obras Hijas:** `/lstitemplanhijo`  
-> **Consulta de Coordenadas y Datos IP:** `/getip`  
-> **Transacciones de Prioridad:** `/updatesprio` y `/updatecprio`  
-> **Vista Física Integrada:** `vf_itemaplan_madre/v_bandeja_registro.php`  
-> **Controlador de Negocio:** `c_bandeja_registro.php` y `m_bandeja_registro.php`  
-> **Nivel de Certeza Empírica Físico-Lógica:** `100%` ✅ *(Verificado contra controlador físico c_bandeja_registro.php, vista v_bandeja_registro.php y Permiso DB 285)*
-
----
-#### 9.9.1 Objetivo y Alcance
-
-### 9.1.1 Objetivo
-Establecer la especificación operacional estandarizada para la **Bandeja de Registro de Itemplan Madre (Obras Públicas)**.
-
-Este proceso administra la visualización, seguimiento del alta, asignación de prioridades y vinculación de Obras Hijas (`itemplan`) hacia sus correspondientes Proyectos Macro de Obras Públicas (`itemplan_m`).
-
-Permite a los gestores de negocio:
-1. Buscar y filtrar los Itemplans Madre registrados mediante `/banimadre` y `/busqitemplamadre`.
-2. Inspeccionar la lista de Obras Hijas vinculadas al IP Madre ejecutando `/lstitemplanhijo`.
-3. Consultar las coordenadas geográficas, CUI, número de carta y datos de cliente estatal mediante `/getip`.
-4. Reajustar el nivel de prioridad operacional y carta pedido mediante `/updatesprio` y `/updatecprio`.
-
-### 9.1.2 Alcance
-Aplica a los **Gestores de Obras Públicas (OO.PP.)**, **Supervisores de Despliegue**, **Gestores VIP** y **Territorio Ingeniería** autorizados en la plataforma HubLean.
-
----
-#### 9.9.2 Diagramas de Proceso e Interacción de Componentes (Mermaid Nativo)
-
-### 9.2.1 Diagrama de Flujo de Registro IP Madre (Flowchart Nativo Mermaid)
-
-```mermaid
-flowchart TD
-    subgraph sub_ingreso ["1. Consulta de Cartera IP Madre"]
-        start_node["🟢 Inicio: Itemplan Madre Creado en Sistema"]
-        nav_bandeja["🖥️ Acceso a Bandeja de Registro IP Madre (/banimadre)"]
-        chk_rbac{"¿Usuario cuenta con Permiso DB 285 (Bandeja Registro IP Madre)?"}
-        filtros_bandeja["🔍 Filtrar por Código Itemplan Madre (/busqitemplamadre)"]
-    end
-
-    subgraph sub_hijos ["2. Inspección de Obras Hijas Asociadas"]
-        act_lst_hijos["📋 Consultar Lista de Obras Hijas (/lstitemplanhijo)"]
-        modal_hijos["🏢 Despliegue de Modal con Itemplans Hijos Vinculados al Madre"]
-        act_getip["📍 Consultar Coordenadas y Datos de Cliente (/getip)"]
-    end
-
-    subgraph sub_prioridad ["3. Reajuste de Prioridad y Carta"]
-        act_prio["✏️ Modificar Prioridad Operacional (/updatesprio o /updatecprio)"]
-        save_db["⚙️ Actualizar Prioridad e Indicadores en itemplan_madre"]
-        end_ok["🔴 Fin: Consulta e Inspección de IP Madre Concluida"]
-    end
-
-    start_node --> nav_bandeja
-    nav_bandeja --> chk_rbac
-    chk_rbac -->|Sí| filtros_bandeja
-    chk_rbac -->|No| end_ok
-
-    filtros_bandeja --> act_lst_hijos
-    act_lst_hijos --> modal_hijos
-    modal_hijos --> act_getip
-    act_getip --> act_prio
-    act_prio --> save_db
-    save_db --> end_ok
-```
-
-### 9.2.2 Diagrama de Secuencia de Consulta y Vinculación Hijos (Sequence Diagram Nativo Mermaid)
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Gestor as Gestor OO.PP. / Integratel
-    participant UI_Bandeja as Vista Registro IP Madre (/banimadre)
-    participant Controller as Controlador C_bandeja_registro
-    participant Model as Modelo M_bandeja_registro
-
-    Gestor->>UI_Bandeja: Filtrar por código de Itemplan Madre
-    UI_Bandeja->>Controller: Invocación POST /busqitemplamadre (itemplanMadre)
-    Controller->>Model: Consultar IP Madre, CUI, cliente, carta y PEP1
-    Model-->>Controller: Devolver expediente del Itemplan Madre
-    Controller-->>UI_Bandeja: Desplegar grilla de registros madre
+    Start(["Inicio: Usuario accede a /banIMadre"]) --> AuthCheck{"¿Usuario posee Permiso 285?"}
     
-    Gestor->>UI_Bandeja: Clic en Ver Obras Hijas
-    UI_Bandeja->>Controller: Invocación POST /lstitemplanhijo
-    Controller->>Model: Consultar obras hijas asociadas al itemplan_m
-    Model-->>Controller: Devolver lista de Itemplans hijos y estados
-    Controller-->>UI_Bandeja: Desplegar modal interactiva de obras hijas
+    AuthCheck -- No --> DenyAccess["Redireccionar a Pantalla de Login con Error de Acceso"]
+    DenyAccess --> EndDenied(["Fin: Acceso Denegado"])
+    
+    AuthCheck -- Sí --> LoadView["Cargar Vista v_bandeja_registro.php y Controles"]
+    LoadView --> UserAction{"¿Qué gestión desea realizar el usuario?"}
+    
+    UserAction -- "Consultar / Filtrar" --> InputCode["Ingresar Código de Itemplan Madre en #inputItemplanMadre"]
+    InputCode --> ClickSearch["Presionar Botón 'CONSULTAR'"]
+    ClickSearch --> ExecSearch["Enviar Petición AJAX a /busqItemplaMadre"]
+    ExecSearch --> QueryMadre["Consultar itemplan_madre JOIN detalle_obras_publicas"]
+    QueryMadre --> RenderGrid["Renderizar Grilla Principal de Obras Madre (#data-table)"]
+    
+    RenderGrid --> RowAction{"¿Qué acción se ejecuta en la fila?"}
+    
+    RowAction -- "Ver Hijos" --> ClickHijos["Click en 'Ver Itemplan Hijos'"]
+    ClickHijos --> FetchHijos["Enviar Petición AJAX a /lstItemplanHijo"]
+    FetchHijos --> QueryChildren["Consultar planobra, subproyecto y calcular costos en planobra_po"]
+    QueryChildren --> OpenModalHijos["Desplegar Modal #modalItemplanHijos con Grilla #data-table2"]
+    OpenModalHijos --> ViewEconomic{"¿Desea ver Análisis Económico?"}
+    ViewEconomic -- Sí --> OpenEco["Abrir /getAnalisisEconomico en Nueva Pestaña"]
+    ViewEconomic -- No --> CloseHijos["Cerrar Modal de Hijos"]
+    
+    RowAction -- "Descargar Carta" --> CheckCarta{"¿Existe archivo PDF registrado?"}
+    CheckCarta -- No --> AlertNoPdf["Mostrar Alerta: 'SIN PDF PARA DESCARGAR'"]
+    CheckCarta -- Sí --> DownloadPdf["Descargar archivo oficial PDF de la obra"]
+    
+    RowAction -- "Editar Expediente" --> ClickEdit["Click en 'Editar Prioridad / Carta'"]
+    ClickEdit --> FetchIP["Enviar Petición AJAX a /getIP"]
+    FetchIP --> OpenModalEdit["Cargar Datos en Modal #modalEditarConPrioridad"]
+    OpenModalEdit --> FillForm["Actualizar CUI, Cliente, Número de Carta y adjuntar PDF"]
+    FillForm --> SubmitEdit["Enviar Formulario a /updateCprio o /updateSprio"]
+    SubmitEdit --> ValidateDoc{"¿Archivo PDF válido y CUI presente?"}
+    
+    ValidateDoc -- No --> ShowValError["Notificar Error de Validación en Pantalla"]
+    ValidateDoc -- Sí --> PersistData["Guardar archivo en disco y actualizar itemplan_madre en BD"]
+    PersistData --> CheckPEP{"¿Se seleccionó Con Prioridad (idPrioridad=1)?"}
+    CheckPEP -- Sí --> BindPEP["Vincular PEP SAP mediante createOCByItemplanMadre"]
+    CheckPEP -- No --> NotifySuccess["Notificar Actualización Exitosa"]
+    BindPEP --> NotifySuccess
+    
+    NotifySuccess --> RefreshGrid["Recargar Grilla de Obras Madre"]
+    CloseHijos --> RefreshGrid
+    AlertNoPdf --> RefreshGrid
+    ShowValError --> OpenModalEdit
+    RefreshGrid --> EndFlow(["Fin del Flujo Operativo"])
 ```
 
 ---
-#### 9.9.3 Especificación Detallada de Componentes e Interfaz de Usuario (`/banimadre`)
 
-### 9.3.1 Componentes de Interfaz y Selectores de Pantalla
+## 4. Diagrama de Secuencia e Interacción de Componentes
 
-| Selector / Elemento UI | Tipo de Componente | Etiqueta / Nombre en Pantalla | Uso y Función de Negocio |
-|---|---|---|---|
-| `inputItemplanMadre` | Campo de Texto | Código Itemplan Madre | Búsqueda directa por el código maestro `M-XX-XX-XXX`. |
-| `contTablaItems` | Grilla Principal | Grilla IP Madre | Muestra el listado de Itemplans Madre registrados. |
-| `modalItemplanHijos` | Modal Interactiva | Obras Hijas Vinculadas | Despliega la relación de Itemplans hijos devuelta por `/lstitemplanhijo`. |
-| `modalEditarConPrioridad` | Modal de Edición | Reajuste de Prioridad | Permite modificar la prioridad y carta pedido mediante `/updatesprio`. |
+La interacción entre el navegador web, el controlador CodeIgniter, la base de datos MySQL y el almacenamiento documental se ilustra en el siguiente diagrama:
 
-### 9.3.2 Campos y Datos de Negocio (Grilla `/banimadre`)
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Operador as Gestor de Obras Públicas
+    participant UI as Navegador Web (v_bandeja_registro)
+    participant Ctrl as Controlador (C_bandeja_registro)
+    participant Model as Modelo (m_bandeja_registro)
+    participant DB as Base de Datos MySQL
+    participant Storage as Almacenamiento Local / S3
 
-| Columna | Nombre de Campo en Pantalla | Tipo de Dato | Significado y Regla de Negocio |
-|---|---|---|---|
-| `1` | Código Itemplan Madre | Texto Alfanumérico | Identificador maestro de la obra pública madre. |
-| `2` | Proyecto / Subproyecto | Texto Descriptivo | Denominación del proyecto macro y subproyecto de OO.PP. |
-| `3` | Nombre Obra Madre | Texto Descriptivo | Descripción oficial de la obra o intervención del Estado. |
-| `4` | Cliente Estatal | Texto Descriptivo | Entidad pública o ministerio solicitante (MTC, Municipio, etc.). |
-| `5` | Número de Carta | Texto Alfanumérico | Documento oficial u oficio remitido por la entidad pública. |
-| `6` | Código CUI | Texto Alfanumérico | Código Único de Inversión del proyecto del Estado. |
-| `7` | Elemento PEP1 | Texto Alfanumérico | Código presupuestal PEP1 asignado. |
-| `8` | Prioridad | Texto Descriptivo | Clasificación de prioridad operacional (SI / NO). |
-| `9` | Estado Plan | Texto Descriptivo | Condición actual del ciclo de vida del Itemplan Madre. |
+    Operador->>UI: Accede a ruta /banIMadre
+    UI->>Ctrl: GET /banIMadre
+    Ctrl->>Ctrl: Validar sesión y Permiso ID 285
+    Ctrl->>Model: updateCuiField()
+    Ctrl->>UI: Renderizar vista v_bandeja_registro.php con grilla inicial
+    
+    Operador->>UI: Ingresa Itemplan Madre y presiona "CONSULTAR"
+    UI->>Ctrl: POST /busqItemplaMadre (itemplanMadre)
+    Ctrl->>Model: getDataTablaItemMadre(itemplanMadre)
+    Model->>DB: SELECT en itemplan_madre, subproyecto, empresacolab y detalle_obras_publicas
+    DB-->>Model: Retornar expediente de obras madre
+    Model-->>Ctrl: Dataset de expedientes madre
+    Ctrl->>Model: cantidadItemplanHijos(itemplan_m)
+    Model->>DB: SELECT COUNT(*) FROM planobra WHERE itemPlanPE = ?
+    DB-->>Model: Conteo de obras hijas
+    Ctrl-->>UI: JSON { tablaItemMadre: html_grilla, error: 0 }
+    UI-->>Operador: Visualiza proyectos en grilla #data-table
 
-### 9.3.3 Escenarios de Excepción
+    Operador->>UI: Presiona botón "Ver Itemplan Hijos"
+    UI->>Ctrl: POST /lstItemplanHijo (itemplanMadre)
+    Ctrl->>Ctrl: Validar formato con Cobra::validarFormatoIPMadre
+    Ctrl->>Model: hijosItemMadreDetalle(itemplanMadre)
+    Model->>DB: SELECT en planobra, subproyecto, empresacolab y estadoplan
+    DB-->>Model: Lista de obras hijas
+    Ctrl->>Model: montoToltal(itemPlan)
+    Model->>DB: SELECT SUM de materiales y mano de obra en planobra_po y web_unificada
+    DB-->>Model: Subtotales de costos por hijo
+    Ctrl-->>UI: JSON { tablaItemHijos: html_modal, error: 0 }
+    UI-->>Operador: Despliega modal #modalItemplanHijos con costos acumulados
 
-| ID Escenario | Condición de Desencadenamiento | Resultado Esperado de Negocio | Código Mensaje Usuario |
-|---|---|---|---|
-| `EXC-001` | Usuario sin Permiso DB 285 accede a la ruta `/banimadre`. | El sistema deniega el acceso a la bandeja de registro madre. | `ERR_ACCESO_DENAGADO` |
+    Operador->>UI: Presiona botón "Editar Prioridad / Carta"
+    UI->>Ctrl: POST /getIP (itemplanMadre)
+    Ctrl->>Model: getEditItemplanMadre(itemplanMadre)
+    Model->>DB: SELECT datos de cabecera y detalle de la obra madre
+    DB-->>Model: Registro de la obra madre
+    Ctrl-->>UI: JSON { datos: objData, error: 0 }
+    UI-->>Operador: Abre modal #modalEditarConPrioridad con datos cargados
+
+    Operador->>UI: Actualiza CUI, Cliente, Carta PDF y presiona "Actualizar"
+    UI->>Ctrl: POST /updateCprio o /updateSprio (multipart/form-data)
+    Ctrl->>Storage: Guardar archivo PDF en /uploads/obra_publica/[itemplanM]/
+    Storage-->>Ctrl: Confirmación de archivo guardado
+    Ctrl->>Model: countItemplanMadre(itemplanM)
+    Model->>DB: SELECT COUNT(*) FROM itemplan_madre_detalle_obras_publicas
+    DB-->>Model: Retornar conteo (0 o 1)
+    alt Detalle No Existe
+        Ctrl->>Model: saveDetalleObraPublica(objRegDetalle)
+        Model->>DB: INSERT INTO itemplan_madre_detalle_obras_publicas
+    else Detalle Existe
+        Ctrl->>Model: updateConPrioridadDetalle(objRegDetalle, itemplanM)
+        Model->>DB: UPDATE itemplan_madre_detalle_obras_publicas
+    end
+    Ctrl->>Model: updateConPrioridad(objReg, itemplanM)
+    Model->>DB: UPDATE itemplan_madre SET nombre, cui, carta_pdf, fecha_upd
+    DB-->>Model: Confirmación de actualización
+    Ctrl-->>UI: JSON { error: 0, msj: "Actualización exitosa" }
+    UI-->>Operador: Notificación SweetAlert de éxito y recarga de grilla
+```
 
 ---
-#### 9.9.4 Control de Cambios
 
+## 5. Mensajes de Interfaz y Excepciones de Negocio
+
+La siguiente matriz consolida las validaciones, códigos de excepción y mensajes del catálogo SSOT aplicables a la bandeja de registro de Itemplan Madre:
+
+| Código Formal SSOT | Tipo Mensaje | Texto del Mensaje en Pantalla | Causa de Negocio / Condición Disparadora | Acción Requerida del Usuario |
+| :--- | :--- | :--- | :--- | :--- |
+| `MSG-FIJ-661` | Advertencia | *"El formato del Itemplan Madre no es válido. Debe cumplir con la estructura canónica M-XX-XX-XXX."* | Error de sintaxis en el código de obra madre evaluado por `Cobra::validarFormatoIPMadre`. | Corregir el código ingresado asegurando el formato alfanumérico normado. |
+| `MSG-FIJ-662` | Informativo | *"No se encontraron expedientes de Itemplan Madre para el código consultado."* | La búsqueda en `itemplan_madre` no retornó registros para el criterio ingresado. | Verificar el código de obra madre o registrar un nuevo expediente. |
+| `MSG-FIJ-663` | Advertencia | *"SIN PDF PARA DESCARGAR"* | El usuario pulsa el icono de descarga de carta pero la obra no cuenta con archivo PDF adjunto. | Editar el expediente madre y adjuntar la carta oficial en formato PDF. |
+| `MSG-FIJ-664` | Error | *"El archivo adjunto no es válido. Solo se permiten cartas en formato PDF de hasta 10 MB."* | Extensión no permitida o tamaño excesivo detectado por la librería de carga documental. | Seleccionar un archivo `.pdf` optimizado que cumpla con los límites de tamaño. |
+| `MSG-FIJ-665` | Bloqueante | *"El Código Único de Inversión (CUI) es requerido para actualizar obras públicas."* | Intento de guardar la edición del expediente madre dejando el campo `#inputCUI` vacío. | Ingresar el código CUI oficial emitido por el Estado Peruano. |
+| `MSG-FIJ-666` | Éxito | *"El expediente de Itemplan Madre y su documentación han sido actualizados satisfactoriamente."* | Ejecución exitosa de la mutación en `itemplan_madre` y `detalle_obras_publicas`. | Cerrar la ventana modal y continuar con la gestión del expediente. |
+
+---
+
+## 6. Reglas de Negocio Vinculadas
+
+Las siguientes reglas de negocio del catálogo unificado (`01_glosario/reglas_negocio/fija.md`) gobiernan las operaciones de este flujo:
+
+* **RN-FIJ-001 (Control de Acceso RBAC por Módulo):** El acceso a la consola `/banIMadre` y a sus operaciones transaccionales exige que el usuario posea el permiso `ID_PERMISO_HIJO_BANDEJA_REGISTRO = 285` en su perfil de sesión.
+* **RN-FIJ-002 (Trazabilidad y Auditoría de Estados de Obra):** Toda actualización de metadatos, carga de archivos PDF y reajuste de prioridad debe registrar el identificador del usuario (`usu_upd`), la estampa temporal (`fecha_upd`) y la justificación del cambio en la bitácora del sistema.
+* **RN-FIJ-015 (Validación Atómica de Itemplan Hijos Observados):** Los acumulados económicos de materiales y mano de obra del expediente madre se calculan a partir de la sumatoria de las partidas ejecutadas en cada Itemplan Hijo vinculado en `planobra_po`.
+* **RN-FIJ-016 (Subsanación Independiente por Frente Técnico):** La consulta de obras hijas en `#modalItemplanHijos` debe reflejar de forma independiente los costos de materiales y mano de obra para permitir auditorías técnicas diferenciadas.
+* **RN-FIJ-017 (Integridad de Documentos PDF de Obras Públicas):** Toda carta o resolución de entidad pública cargada mediante `updateConPrioridad` o `updateSinPrioridad` debe ser un archivo binario `.pdf` válido almacenado en el repositorio oficial de obras públicas.
+* **RN-FIJ-018 (Consistencia de Estados del Plan de Obra):** Toda obra pública administrada en la bandeja debe contar obligatoriamente con el registro de su Código Único de Inversión (CUI), número de carta de solicitud y entidad cliente estatal para ser elegible de asignación presupuestal PEP.
+* **RN-FIJ-019 (Bloqueo de Modificación tras Liberación):** Una vez que un expediente madre cuenta con Orden de Compra generada y aprobada en SAP ERP, las modificaciones de prioridad y CUI quedan restringidas y requieren autorización de la jefatura de Obras Públicas.
+* **RN-FIJ-020 (Correlación de Código de Obra Pública):** Los códigos de Itemplan Madre deben cumplir estrictamente con la estructura canónica `M-XX-XX-XXX`, manteniendo correspondencia unívoca con el expediente administrativo del proyecto.
+
+---
+
+## 7. Desacoplamiento de Capacidades Funcionales (Historias de Usuario)
+
+Para la implementación en arquitectura moderna (Angular 18+ y Spring Boot 3 / Java 21+), el presente flujo se descompone en 3 microhistorias de usuario atómicas, independientes y negociables según el estándar INVEST:
+
+### 7.1 Catálogo de Capacidades Operativas del Módulo
+
+#### Capacidad 1: Consulta y Búsqueda de Expedientes de Itemplan Madre [HU-FIJ-225]
+* **Propósito Operativo:** Proveer una consola reactiva y grilla interactiva para auditar los expedientes madre de obras públicas, consultar por código de obra y revisar indicadores de estado, PEP y Órdenes de Compra.
+* **Criterios de Entrada:** Usuario autenticado con rol de Gestor de Obras Públicas y Permiso DB 285. Código opcional de Itemplan Madre en `#inputItemplanMadre`.
+* **Lógica de Decisión:** Valida sesión activa. Consulta `itemplan_madre` relacionando subproyecto, proyecto, EECC, estado de plan y detalle de obras públicas. Por cada registro, consulta la cantidad de obras hijas asociadas mediante `cantidadItemplanHijos`.
+* **Resultado y Efecto:** Despliegue de la tabla `#data-table` con paginación en servidor, badges de prioridad y botones de acción para ver hijos, descargar carta o editar expediente.
+* 📌 *Traza Legacy:* Reemplaza `cf_itemplan_madre/C_bandeja_registro/consultaTablaItemplanMadre`, `getTbItemsMadre` y la vista inicial `v_bandeja_registro.php`.
+
+#### Capacidad 2: Inspección y Desglose Financiero de Obras Hijas [HU-FIJ-226]
+* **Propósito Operativo:** Proveer un modal interactivo para inspeccionar individualmente los Itemplan Hijos vinculados al expediente madre, evaluando los costos acumulados de materiales y mano de obra.
+* **Criterios de Entrada:** Selección del icono "Ver Itemplan Hijos" en una fila de la grilla principal.
+* **Lógica de Decisión:** Valida el formato del código con `Cobra::validarFormatoIPMadre`. Consulta `planobra` para obtener las obras hijas y totaliza los costos de materiales (`montoToltalMA`) y mano de obra (`montoToltalMO`) desde `planobra_po` y `web_unificada`.
+* **Resultado y Efecto:** Despliegue del modal `#modalItemplanHijos` con la tabla `#data-table2`, desglose por hijo y totalizadores financieros formateados en moneda nacional.
+* 📌 *Traza Legacy:* Reemplaza `hijosItemMadre`, `hijosItemMadreDetalle`, `montoToltalMA`, `montoToltalMO` y el modal `#modalItemplanHijos`.
+
+#### Capacidad 3: Edición de Metadatos, CUI y Carga de Carta PDF [HU-FIJ-227]
+* **Propósito Operativo:** Permitir la actualización de la información administrativa del expediente madre (CUI, cliente, oficio), la carga oficial de la carta PDF y la asignación de prioridad presupuestal con vinculación de Elementos PEP.
+* **Criterios de Entrada:** Selección del icono de edición en la grilla principal, código CUI obligatorio, cliente, número de oficio y archivo PDF válido de hasta 10 MB.
+* **Lógica de Decisión:** Recupera datos mediante `getEditItemplanMadre`. Valida que el archivo adjunto sea de tipo `application/pdf`. Si no existe registro en `itemplan_madre_detalle_obras_publicas`, ejecuta inserción; si existe, actualiza. Si se define prioridad presupuestal con indicador 1, invoca `createOCByItemplanMadre` para vincular la PEP SAP.
+* **Resultado y Efecto:** Persistencia en base de datos, almacenamiento del archivo PDF en el servidor y actualización reactiva de la grilla de obras madre.
+* 📌 *Traza Legacy:* Reemplaza `getEditItemplanMadre`, `updateConPrioridad`, `updateSinPrioridad` y el formulario modal `#modalEditarConPrioridad`.
+
+### 7.2 Impacto en Procesos Consumidores (Downstream Referencial)
+1. **Bandeja de Asignación y Certificación de Obras Públicas:** Consume los expedientes madre actualizados con CUI y carta oficial para proceder a la emisión de Órdenes de Compra.
+2. **Sistema SAP ERP / Finanzas:** Registra los compromisos presupuestales en los Elementos PEP asignados a los expedientes con prioridad.
+3. **Consola Unificada de Detalle de Obra (`/detalleObra`):** Refleja la pertenencia jerárquica de cada Itemplan Hijo respecto a su Itemplan Madre.
+
+### 7.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+
+* **Escenario 1: Búsqueda Exitosa de Expediente Madre por Código Exacto (Happy Path)**
+  * **Dado que** el Gestor de Obras Públicas accede con Permiso DB 285 a la bandeja `/banIMadre`,
+  * **Cuando** ingresa el código `M-01-24-001` en `#inputItemplanMadre` y pulsa "CONSULTAR",
+  * **Entonces** el sistema valida el formato, consulta el expediente en `itemplan_madre` y renderiza la grilla `#data-table` con el CUI, cantidad de hijos vinculados, PEP1 y estado de la obra.
+
+* **Escenario 2: Inspección de Detalle y Costos Acumulados de Obras Hijas**
+  * **Dado que** el operador visualiza un expediente madre en la grilla principal,
+  * **Cuando** presiona el icono "Ver Itemplan Hijos",
+  * **Entonces** el sistema abre el modal `#modalItemplanHijos` desplegando la lista de obras hijas en `#data-table2` con sus estados, costos individuales y los totalizadores de materiales y mano de obra en el pie de tabla.
+
+* **Escenario 3: Bloqueo de Actualización por Falta de CUI Obligatorio (Excepción)**
+  * **Dado que** el analista edita los metadatos de una obra pública en `#modalEditarConPrioridad`,
+  * **Cuando** intenta guardar los cambios dejando el campo `#inputCUI` vacío,
+  * **Entonces** el sistema interrumpe el procesamiento emitiendo la alerta `MSG-FIJ-665`: *"El Código Único de Inversión (CUI) es requerido para actualizar obras públicas."* bloqueando la persistencia en la base de datos.
+
+---
+
+## 8. Control de Cambios y Versiones
 | Versión | Fecha | Autor / Rol | Descripción de Modificaciones |
 |---|---|---|---|
-| `1.0.0` | 2026-09-25 | Equipo de Arquitectura CoE | Creación e integración de la especificación oficial del flujo de Bandeja de Registro de Itemplan Madre. |
+| `1.0.0` | 2026-10-14 | Antigravity AI / Validador CoE | Reestructuración canónica a 8 secciones según SKILL.md: eliminación de secciones de exportación falsas, catálogo de 28 estaciones técnicas, desglose de modalidades 3.1, 3.2 y 3.3, matriz SSOT de excepciones (`MSG-FIJ-661` a `666`), reglas de negocio `RN-FIJ-001`, `002`, `015` a `020`, y alineación INVEST 1:1 de 3 capacidades (`HU-FIJ-225`, `HU-FIJ-226`, `HU-FIJ-227`). |

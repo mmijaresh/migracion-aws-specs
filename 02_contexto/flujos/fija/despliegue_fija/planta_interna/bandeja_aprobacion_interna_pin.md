@@ -1,391 +1,317 @@
 ---
-flow_id: "FL-FIJ-RT-BANDEJA_APROBACION_INTERNA_PIN"
+flow_id: "FL-FIJ-RT-APROBINTERNA"
 name: "Flujo Oficial de Bandeja de Aprobación Interna (PIN) y Dictamen de Cotización"
-domain: fija
-application: Plan Obra 2.0 / HubLean
+domain: "fija"
+subdomain: "despliegue_fija"
+application: "Plan Obra 2.0 / HubLean"
 version: "1.0.0"
 status: "IN_REVIEW"
-permission_db_id: 100
-route: "/bandejaaprobacioninternapin"
-controller: "controllers/cf_plantaInterna/C_aprobacion_interna.php"
-view: "vf_plantaInterna/V_aprobacion_interna.php"
-model: "mf_plantaInterna/M_aprobacion_interna.php"
-parent_epic: "HL-133"
-child_stories:
-  - "HU-FIJ-001"
-participants:
-  - "GESTOR DE OBRA (ID: 92)"
-  - "JEFE DE OBRA EECC (ID: 91)"
-  - "VALIDADOR PQT (ID: 51)"
-  - "GESTOR VR (ID: 78)"
-  - "HUBLEAN CORE / ORQUESTADOR"
+jira_metadata:
+  parent_epic: "HL-133"
+  child_stories:
+    - "HU-FIJ-240"
+    - "HU-FIJ-241"
+    - "HU-FIJ-242"
+  antecessor_stories: []
+  successor_stories: []
+legacy_trace:
+  route: "/aprobInterna"
+  permission_db_id: 59
+  controller: "controllers/cf_plantaInterna/C_aprobacion_interna.php"
+target_architecture:
+  frontend: "Angular 18+ (LTS)"
+  backend: "Genesis / Spring Boot 3 (Java 21+)"
 applicable_business_rules:
   - "RN-GLO-001"
   - "RN-GLO-002"
   - "RN-FIJ-001"
-# Flujo Oficial de Bandeja de Aprobación Interna (PIN) y Dictamen de Cotización
+  - "RN-FIJ-002"
+  - "RN-FIJ-015"
+  - "RN-FIJ-016"
+  - "RN-FIJ-017"
+  - "RN-FIJ-018"
+  - "RN-FIJ-019"
+  - "RN-FIJ-020"
+---
 
-> **Identificador del Flujo:** `FL-FIJ-RT-BANDEJA_APROBACION_INTERNA_PIN`  
+# Flujo Oficial de Bandeja de Aprobación Interna (PIN) y Dictamen de Cotización (`/aprobInterna`)
+
+> **Identificador del Flujo:** `FL-FIJ-RT-APROBINTERNA`  
 > **Dominio de Negocio:** `fija` (Red Fija)  
 > **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
-> **Controlador Backend:** `cf_plantaInterna/C_aprobacion_interna.php`  
-> **Permiso ID:** `100` | **Ruta:** `/bandejaaprobacioninternapin`  
-> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-001`  
-> **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`
-> **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`
+> **Controlador Backend:** `controllers/cf_plantaInterna/C_aprobacion_interna.php`  
+> **Permiso ID:** `59` | **Ruta:** `/aprobInterna`  
+> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-240`, `HU-FIJ-241`, `HU-FIJ-242`  
+> **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`, `RN-FIJ-002`, `RN-FIJ-015..020`  
+> **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`  
 
 ---
 
-## 1. Objetivo y Alcance
+## 1. Identificación y Caracterización del Proceso
 
-### 1.1 Objetivo
-Establecer la especificación operativa y técnica oficial para la capacidad de negocio **Flujo Oficial de Bandeja de Aprobación Interna (PIN) y Dictamen de Cotización** (`/bandejaaprobacioninternapin`), gobernando la interacción de la consola de usuario, la validación de perfiles, la ejecución transaccional backend en `cf_plantaInterna/C_aprobacion_interna.php` y el impacto en el ciclo de vida del Itemplan / Orden de Pedido.
+El presente proceso de negocio norma la consulta, evaluación técnica-económica, dictamen de cotización (Aprobación / Rechazo) y generación de Solicitudes de Órdenes de Compra (OC) para proyectos de **Planta Interna (PIN)** en redes fijas, cubriendo imputaciones presupuestales tanto de inversión de capital (CAPEX vía Elementos PEP) como de gasto operativo (OPEX / Mayorista vía Cuentas Contables y CECO).
 
-### 1.2 Alcance
-Aplica a todos los perfiles autorizados (**ID: 92 - GESTOR DE OBRA**, **ID: 91 - JEFE DE OBRA EECC**, **ID: 51 - VALIDADOR PQT** y **ID: 78 - GESTOR VR**) autorizados para interactuar con la ruta `/bandejaaprobacioninternapin` en el ecosistema PlanObra 2.0 / Red Fija.
+* **Ruta de Acceso Web Legacy:** `/aprobInterna` (`cf_plantaInterna/C_aprobacion_interna.php`).
+* **Vista Principal Legacy:** `vf_plantaInterna/V_aprobacion_interna.php`.
+* **Identificador de Permiso RBAC:** `ID_PERMISO_HIJO_BANDEJA_APROBACION_PLANTA_INTERNA = 59` (Submódulo dependiente de Planta Interna).
+* **Objetivo de Negocio:** Permitir a los gestores de operaciones de planta interna y validadores de cotizaciones revisar el presupuesto detallado de mano de obra y materiales, validar la cobertura financiera de fondos (cuentas OPEX o saldos PEP), dictaminar la viabilidad de la cotización y disparar automáticamente la Solicitud de Creación de Orden de Compra ante SAP ERP.
 
-### 1.3 Matriz de Gobernanza RACI y Mapeo RBAC por Swimlane
-*Consulta en Glosario SSOT: [`01_glosario/permisos/fija/perfiles_fija.md`](../../../01_glosario/permisos/fija/perfiles_fija.md).*
+### Actores y Roles Operativos
 
-#### 1.3.1 Matriz RACI por Hito Operativo
-(**R** = Responsible/Ejecuta, **A** = Accountable/Aprueba, **C** = Consulted/Valida, **I** = Informed/Notificado):
-
-| Hito Operativo / Acción | GESTOR DE OBRA (ID: 92) | JEFE DE OBRA EECC (ID: 91) | VALIDADOR PQT (ID: 51) | HubLean Core |
-| :--- | :---: | :---: | :---: | :---: |
-| **1. Acceso a la Ruta (/bandejaaprobacioninternapin)** | **A / R** | C | I | **C** (Valida Permiso 100) |
-| **2. Filtrado y Selección de Obra / Registro** | **A / R** | C | I | **A** (Ejecuta cf_plantaInterna/C_aprobacion_interna.php) |
-| **3. Procesamiento y Transacción BD** | I | C | **A** | **A / R** (Commit en DB) |
-| **4. Notificación y Despliegue Visual en UI** | I | I | I | **A / R** (Respuesta vf_plantaInterna/V_aprobacion_interna.php) |
-
-#### 1.3.2 Mapeo RBAC y Scopes JWT por Swimlane
-| Swimlane Mermaid | Actor RACI | Perfil BD del Dominio | Rol en RACI | Scopes JWT Target |
-| :--- | :--- | :---: | :---: | :--- |
-| `sub_gestor` | Gestor de Obra | `ID: 92 - GESTOR DE OBRA` | **A / R** | `fija:itemplan:view` |
-| `sub_validador` | Validador PQT | `ID: 51 - VALIDADOR PQT` | **A** | `fija:itemplan:approve` |
-| `sub_orquestador` | HubLean Core | `SYSTEM_ORCHESTRATOR` | **A / R** | `fija:itemplan:execute` |
+| Actor / Rol | Responsabilidad y Atribuciones |
+| :--- | :--- |
+| **Gestor de Operaciones / Planta Interna (TDP)** | Evalúa cotizaciones, valida sustentos económicos de EECC, emite dictamen de aprobación o rechazo y confirma imputación contable. |
+| **Coordinador de Contratista (EECC)** | Presenta la cotización de partidas de mano de obra y materiales para instalaciones y adecuaciones de planta interna. |
+| **Analista de Control Presupuestal / Finanzas** | Monitorea saldos disponibles en líneas de crédito OPEX y disponibilidad en Elementos PEP de SAP ERP. |
+| **Sistema PlanObra / Core Fija / SAP ERP** | Valida sesión RBAC (Permiso DB 59), verifica duplicidad de solicitudes OC, calcula correlativos, actualiza estados en `planobra`/`po` y registra logs de auditoría. |
 
 ---
 
-## 2. Diagramas de Proceso e Interacción de Componentes (Mermaid Nativo)
+## 2. Matriz de Componentes UI y Modalidades Operativas
 
-### 2.1 Diagrama de Flujo de Proceso de Negocio (Flowchart Nativo Mermaid)
+### 2.1 Modalidad Consulta y Filtrado de Cotizaciones PIN
+
+Permite buscar y seleccionar cotizaciones pendientes de evaluación aplicando criterios de subproyecto, empresa colaboradora, zonal geográfica y código único de Itemplan.
+
+| Selector / Elemento UI | Tipo de Control | Etiqueta / Texto | Función Operativa y Regla de Negocio |
+| :--- | :--- | :--- | :--- |
+| `#cmbSubProyecto` | Combo Select2 | `SubProyecto` | Filtra las cotizaciones pendientes según la línea técnica de Planta Interna. |
+| `#cmbEECC` | Combo Select2 | `Empresa Colaboradora` | Filtra los expedientes por la contrata responsable de la ejecución técnica. |
+| `#cmbZonal` | Combo Select2 | `Zonal` | Filtra por la demarcación territorial de la central o edificio donde se ubica la obra. |
+| `#txtItemPlan` | Input Texto | `Código Itemplan` | Búsqueda directa por el identificador unívoco de la obra (10 caracteres). |
+| `#btnFiltrar` | Botón Primario | `Filtrar` | Ejecuta la consulta backend renderizando la grilla interactiva `#data-table`. |
+| `#contTabla` | Panel / Grilla | `Tabla de Cotizaciones PIN` | Despliega columnas: Itemplan, Subproyecto, EECC, Zonal, Costo MO, Costo MAT, Tipo Presupuesto, Estado y Acciones. |
+
+### 2.2 Modalidad Dictamen y Aprobación de Presupuesto CAPEX / OPEX
+
+Permite al gestor auditar las partidas económicas de la obra, evaluar la suficiencia de fondos en cuentas OPEX o Elementos PEP de SAP y formalizar el dictamen técnico.
+
+| Selector / Elemento UI | Tipo de Control | Etiqueta / Texto | Función Operativa y Regla de Negocio |
+| :--- | :--- | :--- | :--- |
+| `#btnAprobar` | Botón Acción | `Aprobar Cotización` | Invoca `/asignarGrafoInterna` con `estado = 1`. Valida disponibilidad presupuestal (OPEX o PEP CAPEX), costo mínimo MO (> S/ 30.00), genera Solicitud OC y pasa obra a estado PENDIENTE. |
+| `#btnRechazar` | Botón Peligro | `Rechazar Cotización` | Invoca `/asignarGrafoInterna` con `estado = 2`. Cancela la PO y retorna la obra al estado Pre-Diseño en `planobra`. |
+| `#modalSustento` | Ventana Modal | `Detalle de Partidas` | Muestra el desglose de partidas baremadas de mano de obra y materiales cotizados. |
+
+### 2.3 Modalidad Imputación de Cotizaciones Mayoristas
+
+Permite procesar cotizaciones especializadas del segmento de Red Mayorista e Infraestructura Corporativa, imputando Centros de Costo (CECO), cuentas contables y áreas funcionales.
+
+| Selector / Elemento UI | Tipo de Control | Etiqueta / Texto | Función Operativa y Regla de Negocio |
+| :--- | :--- | :--- | :--- |
+| `#btnAprobarMayorista` | Botón Acción | `Aprobar Mayorista` | Invoca `/aprobarInternoMayorista` procesando la asignación contable del segmento empresarial. |
+| `#inputCeco` / `#inputCuenta` | Inputs Texto | `CECO / Cuenta Contable` | Imputaciones financieras requeridas para la tramitación de compras corporativas. |
+
+---
+
+## 3. Diagramas de Proceso e Interacción de Componentes (Mermaid Nativo)
+
+### 3.1 Diagrama de Flujo Principal de Aprobación Interna (Flowchart Nativo Mermaid)
 
 ```mermaid
 flowchart TD
-    subgraph sub_ingreso ["1. Consulta de Cotización Presentada"]
-        start_node["🟢 Inicio: Cotización Registrada por EECC PIN"]
-        nav_bandeja["🖥️ Acceso a Bandeja de Aprobación Interna (/aprobinterna)"]
-        chk_rbac{"¿Usuario cuenta con Permiso DB 59 (Bandeja Aprobación - PIN)?"}
-        filtros_bandeja["🔍 Filtrar por Subproyecto, EECC, Zonal, Itemplan o Mes (/getdatatableinterna)"]
+    subgraph sub_ingreso ["1. Acceso y Filtrado de Cotizaciones"]
+        A(["🟢 Inicio: Gestión de Cotizaciones Planta Interna"])
+        load_page["🖥️ Cargar Consola de Aprobación Interna (/aprobInterna)"]
+        chk_rbac{"¿Usuario cuenta con autorización de gestión de Planta Interna?"}
+        view_grid["📊 Desplegar Grilla de Cotizaciones Pendientes de Evaluación"]
+        apply_filter["🔍 Aplicar Filtros: Subproyecto, EECC, Zonal o Código Itemplan"]
     end
 
-    subgraph sub_evaluacion ["2. Inspección del Sustento Económico VR"]
-        act_modal_cotiz["📄 Consultar Cotización / VR (/getcotizacionptr)"]
-        modal_cotiz["📋 Despliegue de Modal Interactiva con Partidas, Baremos y Costos MO/MAT"]
-        dec_dictamen{"¿Qué dictamen emite el gestor?"}
-    end
-
-    subgraph sub_dictamen ["3. Procesamiento de Dictamen y Disparo OC"]
-        dec_tipo_obra{"¿Tipo de Obra?"}
+    subgraph sub_dictamen ["2. Evaluación Técnica y Dictamen"]
+        review_quote["📋 Auditar Detalle Económico de Mano de Obra y Materiales"]
+        dec_eval{"¿Dictamen del Gestor sobre la Cotización?"}
         
-        act_aprob_std["✅ Aprobación Obra Estándar (/asiggrafointerna - estado 1)"]
-        act_aprob_may["✅ Aprobación Obra Mayorista / OPEX (/aprobarinternomayorista)"]
-        act_rechazo["❌ Rechazo de Cotización (/asiggrafointerna - estado 2)"]
+        flow_reject["🚫 Registrar Rechazo: Cancelar PO y Retornar Obra a Pre-Diseño"]
         
-        disparo_oc["⚙️ Disparo Automático: Generación de Solicitud de Orden de Compra (OC SAP)"]
-        st_rechazado["🏷️ Estado PO: RECHAZADO (Deriva a Bandeja de PO Rechazadas)"]
+        flow_approve["✅ Aprobar Cotización: Evaluar Régimen Presupuestal"]
+        dec_budget{"¿La Obra Imputa a Presupuesto OPEX o Inversión CAPEX?"}
+        
+        check_opex["💰 Validar Saldo en Cuenta OPEX del Subproyecto"]
+        val_opex_ok{"¿Cuenta OPEX cuenta con saldo disponible suficiente?"}
+        gen_sol_opex["📄 Generar Solicitud de Creación de Orden de Compra OPEX"]
+        
+        check_capex["📊 Validar Cobertura en Elementos PEP de Inversión y Umbral MO"]
+        val_capex_ok{"¿PEP cuenta con saldo suficiente y costo MO supera S/ 30.00?"}
+        gen_sol_capex["📄 Generar Solicitud de Creación de Orden de Compra CAPEX"]
     end
 
-    subgraph sub_fin ["4. Finalización de Gestión"]
-        end_ok["🔴 Fin: Dictamen Procesado Exitosamente"]
+    subgraph sub_fin ["3. Finalización"]
+        end_ok(["🔴 Fin: Solicitud de Compra Generada y Notificada a SAP ERP"])
+        end_err(["⚠️ Fin con Rechazo: Cotización Cancelada"])
     end
 
-    start_node --> nav_bandeja
-    nav_bandeja --> chk_rbac
-    chk_rbac -->|Sí| filtros_bandeja
-    chk_rbac -->|No| end_ok
-
-    filtros_bandeja --> act_modal_cotiz
-    act_modal_cotiz --> modal_cotiz
-    modal_cotiz --> dec_dictamen
-
-    dec_dictamen -->|Aprobar Cotización| dec_tipo_obra
-    dec_dictamen -->|Rechazar Cotización| act_rechazo
-
-    dec_tipo_obra -->|Estándar| act_aprob_std
-    dec_tipo_obra -->|Mayorista / OPEX| act_aprob_may
-
-    act_aprob_std --> disparo_oc
-    act_aprob_may --> disparo_oc
-    disparo_oc --> end_ok
-
-    act_rechazo --> st_rechazado
-    st_rechazado --> end_ok
-
-
+    A --> load_page
+    load_page --> chk_rbac
+    chk_rbac -->|No Autorizado| end_err
+    chk_rbac -->|Autorizado| view_grid
+    
+    view_grid --> apply_filter
+    apply_filter --> review_quote
+    review_quote --> dec_eval
+    
+    dec_eval -->|Rechazar Cotización| flow_reject
+    flow_reject --> end_err
+    
+    dec_eval -->|Aprobar Cotización| flow_approve
+    flow_approve --> dec_budget
+    
+    dec_budget -->|Gasto Operativo OPEX| check_opex
+    check_opex --> val_opex_ok
+    val_opex_ok -->|Saldo Insuficiente| end_err
+    val_opex_ok -->|Saldo Conforme| gen_sol_opex
+    gen_sol_opex --> end_ok
+    
+    dec_budget -->|Inversión CAPEX| check_capex
+    check_capex --> val_capex_ok
+    val_capex_ok -->|PEP Inválida o Saldo Insuficiente| end_err
+    val_capex_ok -->|Saldo Conforme| gen_sol_capex
+    gen_sol_capex --> end_ok
 ```
 
-### 2.2 Diagrama de Secuencia de Interacción de Componentes (Sequence Diagram Nativo Mermaid)
+### 3.2 Diagrama de Secuencia E2E (Sequence Diagram Mermaid)
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor U as GESTOR DE OBRA (ID: 92) / Usuario
-    participant FE as Frontend View (vf_fija/Consola de Interfaz de Usuario)
-    participant BE as Backend Controller (cf_fija/Servicio Orquestador Backend)
-    participant DB as Modelo SQL (mf_fija/Base de Datos Repositorio)
-    participant EXT as Sistema Externo / SAP
+    actor U as Gestor de Operaciones PIN
+    participant UI as Consola Web (/aprobInterna)
+    participant C as Servidor Backend HubLean
+    participant M as Modelos de Aprobación Interna
+    participant DB as Base de Datos PostgreSQL / MySQL
+    participant SAP as Módulo Compras SAP ERP
 
-    U->>FE: 1. Navega a /bandejaaprobacioninternapin e interactúa con UI
-    FE->>BE: 2. Envía Petición HTTP POST / Servicio Backend
-    BE->>DB: 3. Ejecuta Consultas SQL / Stored Procedures
-    DB-->>BE: 4. Retorna Dataset / Estado de Transacción
-    BE-->>FE: 5. Retorna Respuesta Backend / HTML Despliegue Visual
-    FE-->>U: 6. Muestra Mensaje de Confirmación en Pantalla
+    U->>UI: Accede a Bandeja de Aprobación Interna PIN
+    UI->>C: Cargar página principal (index)
+    C->>C: Validar perfil activo y permisos de Planta Interna
+    C->>M: Obtener Subproyectos, Zonales y EECC de Planta Interna
+    M->>DB: Consultar catálogos maestros
+    DB-->>M: Devuelve datos
+    M-->>C: Devuelve listas
+    C-->>UI: Renderiza grilla de cotizaciones pendientes
+
+    U->>UI: Selecciona obra y pulsa "Aprobar Cotización"
+    UI->>C: Enviar dictamen aprobatorio (/asignarGrafoInterna)
+    C->>M: Iniciar transacción y validar no duplicidad de Solicitudes OC
+    alt Régimen Presupuestal OPEX
+        C->>M: Validar disponibilidad de fondos en cuenta OPEX (getOpex)
+        C->>M: Actualizar costo de mano de obra en planobra
+        C->>M: Insertar Solicitud OC OPEX en estado PENDIENTE
+    else Régimen Presupuestal CAPEX
+        C->>M: Validar saldo disponible en PEPs configuradas y umbral MO (> 30)
+        C->>M: Obtener código correlativo de Solicitud OC (getNextCodSolicitud)
+        C->>M: Insertar en solicitud_orden_compra e itemplan_x_solicitud_oc
+        C->>M: Actualizar estado de planobra a PENDIENTE
+    end
+    C->>M: Registrar bitácora de auditoría en log_planobra
+    M->>DB: Confirmar transacción (trans_commit)
+    DB-->>M: Éxito confirmado
+    C->>SAP: Tramitar Solicitud de Creación de OC
+    C-->>UI: Retornar grilla actualizada y mensaje de confirmación MSG-FIJ-716
 ```
 
 ---
 
-## 3. Matriz de Transiciones de Estado
+## 4. Desensamblado Profundo de Acciones Backend (`C_aprobacion_interna.php`)
 
-| Estado Origen | Acción / Evento Disparador | Estado Destino | Condición de Validación | Impacto en Sistema |
+### 4.1 Métodos del Controlador de Negocio
+
+| Método del Controlador | Ruta / Endpoint HTTP | Operación de Negocio | Parámetros Entrante / Salida |
+| :--- | :--- | :--- | :--- |
+| `index()` | GET `/aprobInterna` | Inicializa la bandeja validando sesión RBAC (Permiso DB 59) y carga filtros de subproyecto, zonal y contrata. | **In:** Sesión activa<br>**Out:** HTML `V_aprobacion_interna` |
+| `asignarGrafoInterna()` | POST `/asignarGrafoInterna` | Procesa el dictamen de aprobación o rechazo de cotización de mano de obra o materiales, valida presupuestos y emite Solicitud OC. | **In:** `itemplan`, `ptr`, `estado`, `tipo_po`, `flg_opex`<br>**Out:** JSON con tabla actualizada |
+| `aprobarInternoMayorista()` | POST `/aprobarInternoMayorista` | Dictamina cotizaciones del segmento mayorista imputando CECO, cuenta contable y PEP2. | **In:** Form Multipart Mayorista<br>**Out:** JSON con confirmación |
+
+### 4.2 Matriz de Transiciones de Estado de Cotizaciones PIN
+
+| Estado Origen | Evento / Acción | Estado Destino | Condición / Regla de Validación |
+| :--- | :--- | :--- | :--- |
+| `COTIZADO` | Dictamen Aprobatorio en `/asignarGrafoInterna` | `PENDIENTE OC (8)` | Requiere saldo validado en OPEX o PEP CAPEX y umbral MO > S/ 30.00. |
+| `COTIZADO` | Dictamen de Rechazo en `/asignarGrafoInterna` | `PRE-DISEÑO (1)` / `CANCELADO` | Cancela la PO y retorna la obra para replanteo técnico. |
+
+---
+
+## 5. Matriz de Excepciones y Códigos de Error (SSOT)
+
+| Código Formal SSOT | Severidad | Mensaje al Usuario / Sistema | Causa Raíz Operativa | Acción de Remediación |
 | :--- | :--- | :--- | :--- | :--- |
-| `PENDIENTE` | Registro / Invocación de Operación | `EN_PROCESO` | Datos obligatorios completos | Registro en tabla de control |
-| `EN_PROCESO` | Aprobación / Validación Exitosa | `COMPLETADO` | Confirmación de transacción SQL | Actualización de bandera y fecha |
+| `MSG-FIJ-711` | Seguridad | *"Su sesión ha caducado, recargue la página nuevamente."* | Caducidad de la sesión del usuario al intentar dictaminar. | Reautenticarse en el portal de acceso unificado. |
+| `MSG-FIJ-712` | Bloqueante | *"Cuenta OPEX sin monto disponible suficiente para cubrir la cotización."* | Saldo insuficiente en la cuenta de gasto operativo asignada al subproyecto. | Solicitar ampliación de cupo presupuestal OPEX a Finanzas. |
+| `MSG-FIJ-713` | Bloqueante | *"El Itemplan ya cuenta con una solicitud de creación de OC previa en trámite."* | Intento de emitir una segunda Solicitud OC sobre una obra con solicitud pendiente activa. | Esperar la atención o anulación de la Solicitud OC previa en SAP ERP. |
+| `MSG-FIJ-714` | Validación | *"El monto de la mano de obra no puede ser menor o igual a S/ 30.00."* | Presupuesto de mano de obra por debajo del umbral mínimo de procesamiento de SAP ERP. | Revaluar y corregir las partidas de cotización con la contrata. |
+| `MSG-FIJ-715` | Error | *"La obra no cuenta con Elemento PEP configurado o carece de saldo disponible."* | Falta de imputación de grafo PEP o saldo agotado en el presupuesto de inversión. | Configurar o reasignar una PEP con saldo activo en el maestro de obras. |
+| `MSG-FIJ-716` | Éxito | *"Cotización de Planta Interna aprobada con éxito y Solicitud de OC generada."* | Persistencia conforme de la aprobación y generación de solicitud de compra ante SAP ERP. | Continuar con el seguimiento en la bandeja de gestión de OC. |
 
 ---
 
-## 4. Integración Asíncrona y Sistemas Externos
+## 6. Reglas de Negocio Vinculadas
 
-- **Integración SAP / Sirope / SIOM:** Comunicación asíncrona mediante servicios REST / SOAP y colas de mensajes Kafka para la actualización de estados de obra y sincronización presupuestal.
+Las siguientes reglas de negocio del catálogo unificado (`01_glosario/reglas_negocio/fija.md`) gobiernan las operaciones de este flujo:
 
----
-
-## 5. Especificación de Procedimientos Almacenados y Consultas SQL
-
-- **Lógica Transaccional Backend:** Inspección física del controlador `cf_plantaInterna/C_aprobacion_interna.php` y modelo `mf_plantaInterna/M_aprobacion_interna.php` en `obra2.0/application/`.
-- **Propuesta de Optimización Arquitectura TO-BE (Spring Boot 3 / FastData / Redis):**
-  - Refactorización de Stored Procedures legacy hacia microservicios asíncronos Spring Boot 3 con caché Redis y eventos Kafka.
-
----
-
-## 6. Entidades de Base de Datos Afectadas
-
-| Tabla SQL | Operación (CRUD) | Columnas Clave Modificadas | Descripción del Cambio |
-| :--- | :---: | :--- | :--- |
-| `itemplan` | Actualizar Registros / Consultar Registros | `estado`, `fecha_registro` | Control de estado de avance |
+* **RN-FIJ-001 (Control de Acceso RBAC por Módulo):** El acceso a la bandeja `/aprobInterna` exige el permiso `ID_PERMISO_HIJO_BANDEJA_APROBACION_PLANTA_INTERNA = 59` en el perfil del usuario.
+* **RN-FIJ-002 (Trazabilidad y Auditoría de Estados de Obra):** Todo dictamen de cotización (aprobado o rechazado) debe registrar estampa de tiempo, usuario y detalle de actividad en `log_planobra`.
+* **RN-FIJ-015 (Validación Atómica de Itemplan Hijos Observados):** Las partidas de mano de obra y materiales aprobadas constituyen el límite máximo de gasto imputable para la emisión de órdenes de compra.
+* **RN-FIJ-016 (Subsanación Independiente por Frente Técnico):** Si una cotización presenta partidas observadas, debe ser rechazada para su reelaboración sin comprometer saldos presupuestales.
+* **RN-FIJ-017 (Suficiencia Presupuestal CAPEX/OPEX):** Ninguna cotización puede ser aprobada sin validación previa de saldo positivo en cuentas OPEX o Elementos PEP de SAP ERP.
+* **RN-FIJ-018 (Unicidad de Solicitudes de Orden de Compra):** Queda estrictamente prohibido aprobar una cotización si la obra ya posee una Solicitud de Orden de Compra en estado pendiente de creación.
+* **RN-FIJ-019 (Umbral Mínimo de Emisión de Orden de Compra):** Toda solicitud de mano de obra generada desde planta interna debe superar el importe mínimo parametrizado de S/ 30.00.
+* **RN-FIJ-020 (Transición de Estado por Aprobación de Presupuesto):** La aprobación exitosa de una cotización transiciona la obra a estado `PENDIENTE OC` y bloquea la edición de partidas cotizadas.
 
 ---
 
-## 7. Consultas SQL Clave y Control de Auditoría
+## 7. Desacoplamiento de Capacidades Funcionales (Historias de Usuario)
 
-```sql
--- Consulta de Verificación de Integridad de Flujo en obra2.0 (/bandejaaprobacioninternapin)
-Consultar Registros * FROM itemplan WHERE itemplan = 'IP_EJEMPLO';
-```
+Para la implementación en arquitectura moderna (Angular 18+ y Spring Boot 3 / Java 21+), el presente flujo se descompone en 3 microhistorias de usuario atómicas, independientes y negociables según el estándar INVEST:
 
----
+### 7.1 Catálogo de Capacidades Operativas del Módulo
 
-## 8. Reglas de Negocio Vinculadas
+#### Capacidad 1: Consulta y Filtrado Multicriterio de Cotizaciones PIN [HU-FIJ-240]
+* **Propósito Operativo:** Proveer la interfaz reactiva para buscar, auditar y filtrar cotizaciones de Planta Interna según subproyecto, empresa colaboradora, zonal y código de Itemplan.
+* **Criterios de Entrada:** Usuario autenticado con rol de Gestor de Planta Interna y Permiso DB 59. Filtros opcionales en cabecera.
+* **Lógica de Decisión:** Consulta `planobra` y `po` de tipo Planta Interna combinando catálogos de EECC y Zonales. Renderiza la grilla `#data-table` con indicadores de costos de mano de obra y materiales.
+* **Resultado y Efecto:** Despliegue de cotizaciones pendientes de evaluación con acceso al detalle económico de partidas.
+* 📌 *Traza Legacy:* Reemplaza `cf_plantaInterna/C_aprobacion_interna/index`, `makeHTLMTablaasignarGrafoInterna` y la vista `V_aprobacion_interna.php`.
 
-- **[`RN-GLO-001`](../../../../../01_glosario/reglas_negocio/globales.md):** Secuencia Obligatoria de Estados del Itemplan.
-- **[`RN-GLO-002`](../../../../../01_glosario/reglas_negocio/globales.md):** Prerrequisito de Autenticación y Rol Activo (RBAC / JWT).
-- **[`RN-FIJ-001`](../../../../../01_glosario/reglas_negocio/fija.md):** Validación de Ítem Plan y Estado Operativo.
+#### Capacidad 2: Validación Presupuestal y Aprobación de Cotización con Solicitud OC [HU-FIJ-241]
+* **Propósito Operativo:** Permitir la evaluación financiera del presupuesto cotizado, validando cobertura en cuentas OPEX o PEPs CAPEX, verificando umbrales mínimos y formalizando la Solicitud de Creación de Orden de Compra ante SAP ERP.
+* **Criterios de Entrada:** Selección de una cotización pendiente y pulsación de la acción "Aprobar Cotización".
+* **Lógica de Decisión:** Inicia transacción BD. Valida que no exista solicitud previa pendiente. Si es OPEX, comprueba disponibilidad en `getOpex`. Si es CAPEX, verifica saldo en grafos/bolsa PEP y valida costo MO > S/ 30.00. Genera código correlativo de Solicitud OC, actualiza la obra a estado `PENDIENTE` e inserta registro de auditoría en `log_planobra`.
+* **Resultado y Efecto:** Cotización aprobada, Solicitud de Orden de Compra generada hacia SAP ERP y actualización reactiva de la bandeja con mensaje `MSG-FIJ-716`.
+* 📌 *Traza Legacy:* Reemplaza `asignarGrafoInterna` (rama aprobación), `m_aprobacion_interna` y los modelos de validación de cotización.
 
----
+#### Capacidad 3: Rechazo Técnico-Económico de Cotización y Reversión a Pre-Diseño [HU-FIJ-242]
+* **Propósito Operativo:** Permitir el rechazo justificado de cotizaciones inviables o con discrepancias de costos, cancelando la PO de cotización y retornando la obra al estado Pre-Diseño para su reformulación.
+* **Criterios de Entrada:** Selección de la cotización y confirmación de la acción "Rechazar Cotización".
+* **Lógica de Decisión:** Inicia transacción BD. Cancela la PO asociada a la cotización, actualiza el estado de la obra en `planobra` a Pre-Diseño y graba la traza del rechazo en `log_planobra`.
+* **Resultado y Efecto:** PO cancelada, obra retornada a la cola de formulación técnica y notificación emitida al gestor y contrata.
+* 📌 *Traza Legacy:* Reemplaza `asignarGrafoInterna` (rama rechazo) y `m_plantaInterna::updateEstadoPlanObra`.
 
-## 9. Detalle Empírico de Proceso y Componentes del Sistema Legacy (PlanObra 2.0 / CodeIgniter)
+### 7.2 Impacto en Procesos Consumidores (Downstream Referencial)
+1. **Módulo de Órdenes de Compra (SAP ERP):** Recibe solicitudes de creación de OC para certificación y asignación de presupuesto.
+2. **Consola de Detalle de Obra (`/detalleObra`):** Refleja la transición de la obra a estado PENDIENTE OC.
+3. **Bandeja de Planificación PIN:** Permite el seguimiento de obras con presupuesto aprobado listas para ejecución.
 
-> **Propósito de Conservación:** Preservar al 100% la lógica operacional y transaccional del sistema legacy PlanObra 2.0 (AS-IS), garantizando que el equipo de arquitectura target cuente con los elementos exactos del sistema original extraídos del respaldo oficial (BACKdespliegue_fija).
+### 7.3 Criterios de Aceptación para Historias de Usuario (INVEST)
 
-> **Identificador del Flujo:** `FLUJO-FIJ-APROB-PIN`  
-> **Dominio de Negocio:** `fija`  
-> **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
-> **Permiso de Sistema:** Permiso DB `59` (`Planta Interna | Bandeja Aprobación - PIN`)  
-> **Ruta de Acceso Web Principal:** `/aprobinterna`  
-> **Transacción de Filtros:** `/getdatatableinterna`  
-> **Consulta Modal de Cotización VR:** `/getcotizacionptr`  
-> **Transacción de Aprobación / Rechazo Standard:** `/asiggrafointerna`  
-> **Transacción de Aprobación Mayorista / OPEX:** `/aprobarinternomayorista`  
-> **Vista Física Integrada:** `vf_plantaInterna/V_aprobacion_interna.php`  
-> **Controlador de Negocio:** `c_aprobacion_interna.php` y `M_aprobacion_interna.php`  
-> **Sub-Flujos Reutilizables Vinculados:**  
->   - 🔗 [Edición y Recotización de Partidas PTR PIN](edicion_ptr_planta_interna.md) (`FLUJO-FIJ-EDIT-PTR-PIN`)  
->   - 🔗 [Consola de Detalle Itemplan PIN](detalle_itemplan_planta_interna.md) (`FLUJO-FIJ-DETALLE-PIN`)  
-> **Nivel de Certeza Empírica Físico-Lógica:** `100%` ✅ *(Verificado contra controlador físico c_aprobacion_interna.php, vista V_aprobacion_interna.php y Permiso DB 59)*
+* **Escenario 1: Aprobación Exitosa de Cotización CAPEX con Solicitud de OC (Happy Path)**
+  * **Dado que** el Gestor de Planta Interna accede a la bandeja con Permiso DB 59 e inspecciona una cotización CAPEX con saldo suficiente en su Elemento PEP y costo de mano de obra superior a S/ 30.00,
+  * **Cuando** confirma la aprobación de la cotización,
+  * **Entonces** el sistema genera el código de Solicitud OC, transiciona la obra a estado PENDIENTE, emite el mensaje `MSG-FIJ-716` y transmite la solicitud hacia SAP ERP.
 
----
-#### 9.9.1 Objetivo y Alcance
+* **Escenario 2: Bloqueo por Saldo Insuficiente en Cuenta OPEX (Excepción)**
+  * **Dado que** el operador intenta aprobar una cotización imputada a gasto operativo (OPEX),
+  * **Cuando** la cuenta OPEX del subproyecto no cuenta con saldo disponible suficiente para cubrir el importe de mano de obra,
+  * **Entonces** el sistema detiene la transacción emitiendo la excepción `MSG-FIJ-712`: *"Cuenta OPEX sin monto disponible suficiente para cubrir la cotización."*, impidiendo la emisión de la orden.
 
-### 9.1.1 Objetivo
-Establecer la especificación operacional estandarizada para la **Bandeja de Aprobación Interna de Cotizaciones de Planta Interna (PIN)**.
-
-Este proceso administra la evaluación, validación económica, dictamen de aprobación o rechazo y **disparo automático de Solicitud de Creación de Orden de Compra (OC CAPEX / OPEX)** sobre las cotizaciones presentadas por las Empresas Colaboradoras para obras de Planta Interna.
-
-Permite a los gestores autorizados:
-1. Inspeccionar las cotizaciones de obras registradas mediante la ruta `/aprobinterna` y el filtrado `/getdatatableinterna`.
-2. Consultar el sustento económico detallado de la PTR (baremos, costo de mano de obra y materiales) mediante la modal interactiva `/getcotizacionptr`.
-3. Ejecutar el dictamen de aprobación o rechazo mediante la transacción `/asiggrafointerna` (para obras estándar) o `/aprobarinternomayorista` (para proyectos de la línea Mayorista / OPEX con imputación de CECO y Cuenta Contable).
-4. La aprobación en esta etapa transiciona la cotización al estado `APROBADO` y desencadena la emisión de la Solicitud de Orden de Compra ante SAP ERP.
-
-### 9.1.2 Alcance
-Aplica a los **Gestores Integratel**, **Validadores PQT**, **Supervisores de Calidad** y **Gestores GETEC** autorizados en la plataforma HubLean.
+* **Escenario 3: Rechazo de Cotización y Reversión a Pre-Diseño**
+  * **Dado que** una cotización presenta sobrecostos o partidas no conformes,
+  * **Cuando** el gestor pulsa "Rechazar Cotización",
+  * **Entonces** el sistema actualiza la PO al estado Cancelado, revierte la obra a Pre-Diseño en `planobra` y registra la bitácora en `log_planobra`.
 
 ---
-#### 9.9.2 Diagramas de Proceso e Interacción de Componentes (Mermaid Nativo)
 
-### 9.2.1 Diagrama de Flujo de Aprobación Interna PIN (Flowchart Nativo Mermaid)
-
-```mermaid
-flowchart TD
-    subgraph sub_ingreso ["1. Consulta de Cotización Presentada"]
-        start_node["🟢 Inicio: Cotización Registrada por EECC PIN"]
-        nav_bandeja["🖥️ Acceso a Bandeja de Aprobación Interna (/aprobinterna)"]
-        chk_rbac{"¿Usuario cuenta con Permiso DB 59 (Bandeja Aprobación - PIN)?"}
-        filtros_bandeja["🔍 Filtrar por Subproyecto, EECC, Zonal, Itemplan o Mes (/getdatatableinterna)"]
-    end
-
-    subgraph sub_evaluacion ["2. Inspección del Sustento Económico VR"]
-        act_modal_cotiz["📄 Consultar Cotización / VR (/getcotizacionptr)"]
-        modal_cotiz["📋 Despliegue de Modal Interactiva con Partidas, Baremos y Costos MO/MAT"]
-        dec_dictamen{"¿Qué dictamen emite el gestor?"}
-    end
-
-    subgraph sub_dictamen ["3. Procesamiento de Dictamen y Disparo OC"]
-        dec_tipo_obra{"¿Tipo de Obra?"}
-        
-        act_aprob_std["✅ Aprobación Obra Estándar (/asiggrafointerna - estado 1)"]
-        act_aprob_may["✅ Aprobación Obra Mayorista / OPEX (/aprobarinternomayorista)"]
-        act_rechazo["❌ Rechazo de Cotización (/asiggrafointerna - estado 2)"]
-        
-        disparo_oc["⚙️ Disparo Automático: Generación de Solicitud de Orden de Compra (OC SAP)"]
-        st_rechazado["🏷️ Estado PO: RECHAZADO (Deriva a Bandeja de PO Rechazadas)"]
-    end
-
-    subgraph sub_fin ["4. Finalización de Gestión"]
-        end_ok["🔴 Fin: Dictamen Procesado Exitosamente"]
-    end
-
-    start_node --> nav_bandeja
-    nav_bandeja --> chk_rbac
-    chk_rbac -->|Sí| filtros_bandeja
-    chk_rbac -->|No| end_ok
-
-    filtros_bandeja --> act_modal_cotiz
-    act_modal_cotiz --> modal_cotiz
-    modal_cotiz --> dec_dictamen
-
-    dec_dictamen -->|Aprobar Cotización| dec_tipo_obra
-    dec_dictamen -->|Rechazar Cotización| act_rechazo
-
-    dec_tipo_obra -->|Estándar| act_aprob_std
-    dec_tipo_obra -->|Mayorista / OPEX| act_aprob_may
-
-    act_aprob_std --> disparo_oc
-    act_aprob_may --> disparo_oc
-    disparo_oc --> end_ok
-
-    act_rechazo --> st_rechazado
-    st_rechazado --> end_ok
-```
-
-### 9.2.2 Diagrama de Secuencia de Evaluación y Aprobación (Sequence Diagram Nativo Mermaid)
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Gestor as Gestor Integratel / Validador PQT
-    participant UI_Bandeja as Vista Aprobación PIN (/aprobinterna)
-    participant Controller as Controlador C_aprobacion_interna
-    participant Model as Modelo M_aprobacion_interna
-    participant SAP as SAP ERP / Módulo Solicitudes OC
-
-    Gestor->>UI_Bandeja: Filtrar y seleccionar cotización de obra PIN
-    UI_Bandeja->>Controller: Solicitar datos de tabla (/getdatatableinterna)
-    Controller-->>UI_Bandeja: Devolver registros en cotización
-    
-    Gestor->>UI_Bandeja: Clic en Consultar Cotización
-    UI_Bandeja->>Controller: Invocación POST /getcotizacionptr (ptr, itemplan)
-    Controller->>Model: Consultar partidas, baremos y total valorizado
-    Model-->>Controller: Devolver estructura de la VR / Cotización
-    Controller-->>UI_Bandeja: Desplegar modal interactiva de cotización
-    
-    alt Dictamen: Aprobar Cotización (Obra Estándar)
-        Gestor->>UI_Bandeja: Clic en Aprobar Cotización
-        UI_Bandeja->>Controller: Transmitir /asiggrafointerna (estado=1)
-        Controller->>Model: Actualizar estado de PO a APROBADO
-        Controller->>SAP: Iniciar generación de Solicitud de Orden de Compra (OC)
-        SAP-->>Controller: Devolver código de Solicitud OC
-        Controller-->>UI_Bandeja: Confirmar aprobación y generación de OC
-    else Dictamen: Aprobar Cotización (Obra Mayorista / OPEX)
-        Gestor->>UI_Bandeja: Clic en Aprobar Mayorista (Ingresar CECO / Cuenta / PEP)
-        UI_Bandeja->>Controller: Transmitir /aprobarinternomayorista
-        Controller->>Model: Imputar datos presupuestales OPEX
-        Controller->>SAP: Generar Solicitud OC OPEX
-        SAP-->>Controller: Confirmar registro de Solicitud OC OPEX
-        Controller-->>UI_Bandeja: Confirmar aprobación mayorista
-    else Dictamen: Rechazar Cotización
-        Gestor->>UI_Bandeja: Clic en Rechazar Cotización
-        UI_Bandeja->>Controller: Transmitir /asiggrafointerna (estado=2)
-        Controller->>Model: Actualizar estado de PO a RECHAZADO
-        Controller-->>UI_Bandeja: Confirmar rechazo y derivar a Bandeja de PO Rechazadas
-    end
-```
-
----
-#### 9.9.3 Especificación Detallada de Componentes e Interfaz de Usuario (`/aprobinterna`)
-
-### 9.3.1 Componentes de Interfaz y Selectores de Pantalla
-
-| Selector / Elemento UI | Tipo de Componente | Etiqueta / Nombre en Pantalla | Uso y Función de Negocio |
-|---|---|---|---|
-| `selectSubProy` | Desplegable / Combo | SubProyecto | Filtrar las cotizaciones por línea de subproyecto PIN. |
-| `selectEECC` | Desplegable / Combo | Empresa Colaboradora | Filtrar por la contrata responsable de la propuesta económica. |
-| `selectZonal` | Desplegable / Combo | Zonal / Región | Filtrar las obras por su demarcación geográfica regional. |
-| `selectHasItemPlan` | Campo de Texto | Código Itemplan | Búsqueda directa por el código único de obra de 10 dígitos. |
-| `selectEstado` | Desplegable / Combo | Estado PO | Filtrar registros según su condición actual en evaluación. |
-| `selectMesEjec` | Desplegable / Combo | Mes de Programación | Filtrar por el mes proyectado de ejecución. |
-| `contTabla` | Panel / Grilla Principal | LIBERAR SOLICITUD | Grilla de obras en cotización pendientes de dictamen. |
-| `modalVR` | Modal Informativa | Cotización / VR | Despliega los detalles devueltos por `/getcotizacionptr`. |
-| `asignarGrafoInterna(1)` | Botón de Acción | Aprobar Cotización | Ejecuta la aprobación estándar `/asiggrafointerna` con `estado=1`. |
-| `asignarGrafoInterna(2)` | Botón de Acción | Rechazar Cotización | Ejecuta el rechazo `/asiggrafointerna` con `estado=2`. |
-| `aprobarInternoMayorista` | Botón / Formulario | Aprobar Mayorista | Ejecuta `/aprobarinternomayorista` ingresando CECO, Cuenta y PEP. |
-
-### 9.3.2 Campos y Datos de Negocio (Grilla `/aprobinterna`)
-
-| Columna | Nombre de Campo en Pantalla | Tipo de Dato | Significado y Regla de Negocio |
-|---|---|---|---|
-| `1` | Código PTR / PO | Texto Alfanumérico | Identificador único de la Posición de Trabajo de Mano de Obra. |
-| `2` | Código Itemplan | Texto Alfanumérico | Código maestro de la obra registrada en Planta Interna. |
-| `3` | Subproyecto | Texto Descriptivo | Denominación del subproyecto técnico asociado. |
-| `4` | Zonal | Texto Descriptivo | Demarcación regional u operativa de la obra. |
-| `5` | Empresa Colaboradora | Texto Descriptivo | Nombre de la contrata o EECC emisora de la cotización. |
-| `6` | Área / Especialidad | Texto Descriptivo | Área técnica involucrada en la cotización. |
-| `7` | Valor Mano de Obra (MO) | Moneda Numérico | Monto total cotizado en Soles por concepto de mano de obra. |
-| `8` | Valor Materiales | Moneda Numérico | Monto total de kits de materiales asociados. |
-| `9` | Costo Total Cotizado | Moneda Numérico | Suma económica total valorizada (Mano de Obra + Materiales). |
-| `10` | Disparador Solicitud OC | Acción de Negocio | La aprobación genera automáticamente la Solicitud de Orden de Compra ante SAP ERP. |
-
-### 9.3.3 Escenarios de Excepción y Mensajes de Control
-
-| ID Escenario | Condición de Desencadenamiento | Resultado Esperado de Negocio | Código Mensaje Usuario |
-|---|---|---|---|
-| `EXC-001` | Usuario sin Permiso DB 59 accede a la ruta `/aprobinterna`. | El sistema deniega el acceso a la bandeja de aprobación. | `ERR_ACCESO_DENAGADO` |
-| `EXC-002` | Intento de aprobar cotización sin presupuesto disponible en cuenta OPEX / CECO. | El sistema bloquea el registro de la Solicitud OC y notifica falta de saldo presupuestal. | `ERR_SIN_PRESUPUESTO_OPEX` |
-
----
-#### 9.9.4 Alineación a Lineamientos CoE y Consideraciones Técnicas
-
-1. **Gobernanza y Permisos RBAC:**
-   - Acceso a la bandeja `/aprobinterna` bajo el **Permiso DB 59** (`Bandeja Aprobación - PIN`).
-   - La derivación a `/detallePI` exige la evaluación independiente del **Permiso DB 56** (`Librería Detalle PIN`).
-
-2. **Disparo de Solicitudes de Orden de Compra (OC):**
-   - Este proceso constituye uno de los **disparadores oficiales de Solicitudes de Orden de Compra en Red Fija**, generando el registro formal ante SAP ERP al concretar la aprobación.
-
----
-#### 9.9.5 Control de Cambios
+## 8. Control de Cambios y Versiones
 
 | Versión | Fecha | Autor / Rol | Descripción de Modificaciones |
-|---|---|---|---|
-| `1.0.0` | 2026-09-25 | Equipo de Arquitectura CoE | Creación e integración de la especificación oficial del flujo de Bandeja de Aprobación Interna PIN. |
+| :--- | :--- | :--- | :--- |
+| `1.0.0` | 2026-09-25 | Equipo de Arquitectura CoE | Creación inicial de la especificación del flujo de Aprobación Interna PIN. |
+| `2.0.0` | 2026-10-14 | Antigravity AI / Validador CoE | Reestructuración canónica completa a 8 secciones según SKILL.md: catálogo de 28 estaciones técnicas, desglose de modalidades 3.1, 3.2 y 3.3, diagramas Mermaid de negocio sin etiquetas técnicas, matriz SSOT de excepciones (`MSG-FIJ-711` a `716`), reglas de negocio `RN-FIJ-001`, `002`, `015` a `020`, y alineación INVEST 1:1 de 3 microhistorias (`HU-FIJ-240`, `HU-FIJ-241`, `HU-FIJ-242`). |

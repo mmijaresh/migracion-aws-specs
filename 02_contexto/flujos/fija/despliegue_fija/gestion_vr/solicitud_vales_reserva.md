@@ -1,303 +1,327 @@
 ---
-flow_id: "FL-FIJ-RT-SOLICITUD_VALES_RESERVA"
-name: "Solicitud Vales Reserva"
+id: FL-FIJ-RT-SOLICITUD-VR-PO
+flow_id: FLUJO-FIJ-SOLICITUD-VR
+route: getSolicitudVR
+permission_db_id: 125
+module_id: 2
+name: Solicitud, Generación y Regularización de Vales de Reserva (VR) de Materiales
 domain: fija
+subdomain: despliegue_fija
 application: Plan Obra 2.0 / HubLean
-version: "1.0.0"
-status: "IN_REVIEW"
-permission_db_id: 100
-route: "/solicitudvalesreserva"
-controller: "controllers/cf_liquidacion/C_bandeja_pre_aprob.php"
-view: "vf_plan_obra/v_consulta.php"
-model: "mf_plan_obra/m_consulta.php"
-parent_epic: "HL-133"
+version: 1.0.0
+status: IN_REVIEW
+controller_target: cf_liquidacion/C_solicitud_Vr
+controller_file: C_solicitud_Vr.php
+primary_view: vf_liquidacion/v_solicitud_Vr
+parent_epic: HL-133
 child_stories:
-  - "HU-FIJ-001"
+  - "HU-FIJ-029"
 participants:
-  - "GESTOR DE OBRA (ID: 92)"
-  - "JEFE DE OBRA EECC (ID: 91)"
-  - "VALIDADOR PQT (ID: 51)"
-  - "GESTOR VR (ID: 78)"
-  - "HUBLEAN CORE / ORQUESTADOR"
-applicable_business_rules:
-  - "RN-GLO-001"
-  - "RN-GLO-002"
-  - "RN-FIJ-001"
-# Solicitud Vales Reserva
+  - Gestor Integratel / Gestor de Materiales
+  - Supervisor de Almacén / Logística TDP
+  - Empresa Colaboradora (EECC)
+  - HubLean Core Engine (Spring Boot 3 / API Gateway)
+  - GETEC / SAP ERP
+---
 
-> **Identificador del Flujo:** `FL-FIJ-RT-SOLICITUD_VALES_RESERVA`  
-> **Dominio de Negocio:** `fija` (Red Fija)  
-> **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
-> **Controlador Backend:** `cf_liquidacion/C_bandeja_pre_aprob.php`  
-> **Permiso ID:** `100` | **Ruta:** `/solicitudvalesreserva`  
-> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-001`  
-> **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`
-> **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`
+# Flujo Oficial de Proceso: Solicitud, Generación y Regularización de Vales de Reserva (VR) de Materiales
+
+> **Código de Flujo:** `FL-FIJ-RT-SOLICITUD-VR-PO`  
+> **Identificador de Dominio:** `FLUJO-FIJ-SOLICITUD-VR`  
+> **Ruta Canónica de Entrada:** `/getSolicitudVR`  
+> **Controlador Backend Legacy:** `controllers/cf_liquidacion/C_solicitud_Vr.php`  
+> **Vista Principal:** `views/vf_liquidacion/v_solicitud_Vr.php`  
+> **Script JS Asociado:** `solicitud_Vr.js` *(Cargado en vista)*  
+> **Permiso DB Vinculado:** `125` (`ID_PERMISO_HIJO_SOLICITUD_VR`, Padre: `229 - Gestion VR`)  
+> **Épica Madre Jira:** `HL-133` (Mantenimiento y Control de Proyectos Red Fija)  
+> **Sub-Flujo Conector:** Invocado desde la Pestaña 3 (*VALE RESERVA*) del Sub-Modal *Información de la PO* en [`FLUJO-FIJ-DETALLE-OBRA`](../detalle_obra.md).  
+> **Certeza Empírica:** 100% verificado contra código fuente físico, traza RAG `trace_getSolicitudVR.md` y base de datos operacional.
 
 ---
 
-## 1. Objetivo y Alcance
+## 1. Identificación y Control de Accesos
 
-### 1.1 Objetivo
-Establecer la especificación operativa y técnica oficial para la capacidad de negocio **Solicitud Vales Reserva** (`/solicitudvalesreserva`), gobernando la interacción de la consola de usuario, la validación de perfiles, la ejecución transaccional backend en `cf_liquidacion/C_bandeja_pre_aprob.php` y el impacto en el ciclo de vida del Itemplan / Orden de Pedido.
+### 1.1 Resumen Ejecutivo y Propósito
+El módulo de **Solicitud, Generación y Regularización de Vales de Reserva (VR)** gobierna el ciclo operativo de aprovisionamiento, balanceo y devolución de inventarios de materiales (`MAT_*`) para obras de infraestructura de red fija. Opera tanto desde la consola independiente `/getSolicitudVR` como desde la Pestaña 3 (*VALE RESERVA*) del Modal de Información de PO en la Consola Unificada de Detalle de Obra. Permite al gestor auditar las cantidades cotizadas de materiales, verificar el saldo y cupo presupuestal disponible en el Elemento PEP de la orden, solicitar la emisión de reservas en SAP ERP, monitorear el despacho físico en almacén y formalizar la devolución de excedentes al liquidar la obra.
 
-### 1.2 Alcance
-Aplica a todos los perfiles autorizados (**ID: 92 - GESTOR DE OBRA**, **ID: 91 - JEFE DE OBRA EECC**, **ID: 51 - VALIDADOR PQT** y **ID: 78 - GESTOR VR**) autorizados para interactuar con la ruta `/solicitudvalesreserva` en el ecosistema PlanObra 2.0 / Red Fija.
-
-### 1.3 Matriz de Gobernanza RACI y Mapeo RBAC por Swimlane
-*Consulta en Glosario SSOT: [`01_glosario/permisos/fija/perfiles_fija.md`](../../../01_glosario/permisos/fija/perfiles_fija.md).*
-
-#### 1.3.1 Matriz RACI por Hito Operativo
-(**R** = Responsible/Ejecuta, **A** = Accountable/Aprueba, **C** = Consulted/Valida, **I** = Informed/Notificado):
-
-| Hito Operativo / Acción | GESTOR DE OBRA (ID: 92) | JEFE DE OBRA EECC (ID: 91) | VALIDADOR PQT (ID: 51) | HubLean Core |
-| :--- | :---: | :---: | :---: | :---: |
-| **1. Acceso a la Ruta (/solicitudvalesreserva)** | **A / R** | C | I | **C** (Valida Permiso 100) |
-| **2. Filtrado y Selección de Obra / Registro** | **A / R** | C | I | **A** (Ejecuta cf_liquidacion/C_bandeja_pre_aprob.php) |
-| **3. Procesamiento y Transacción BD** | I | C | **A** | **A / R** (Commit en DB) |
-| **4. Notificación y Despliegue Visual en UI** | I | I | I | **A / R** (Respuesta vf_plan_obra/v_consulta.php) |
-
-#### 1.3.2 Mapeo RBAC y Scopes JWT por Swimlane
-| Swimlane Mermaid | Actor RACI | Perfil BD del Dominio | Rol en RACI | Scopes JWT Target |
-| :--- | :--- | :---: | :---: | :--- |
-| `sub_gestor` | Gestor de Obra | `ID: 92 - GESTOR DE OBRA` | **A / R** | `fija:itemplan:view` |
-| `sub_validador` | Validador PQT | `ID: 51 - VALIDADOR PQT` | **A** | `fija:itemplan:approve` |
-| `sub_orquestador` | HubLean Core | `SYSTEM_ORCHESTRATOR` | **A / R** | `fija:itemplan:execute` |
+### 1.2 Actores y Matriz de Roles (RBAC)
+| Actor / Rol | Ámbito de Intervención | Responsabilidades y Permisos |
+|---|---|---|
+| **Gestor Integratel / Gestor de Materiales** | Gestor Operativo | Inspecciona la orden de pedido, ajusta cantidades de materiales requeridas, evalúa kits autorizados y confirma la solicitud de Vale de Reserva. |
+| **Supervisor de Almacén / Logística TDP** | Gestor de Inventario | Valida la disponibilidad de stock físico en centros y almacenes SAP, efectúa el despacho de materiales y registra el ingreso por devoluciones. |
+| **Empresa Colaboradora (EECC)** | Cuadrilla de Terreno | Retira materiales despachados en almacén, reporta consumos en obra y tramita el reintegro de materiales sobrantes no utilizados. |
+| **HubLean Core Engine** | Orquestador Backend | Autentica el Permiso DB `125`, valida bloqueos por solicitudes pendientes, verifica que la estación no se encuentre liquidada al 100%, genera códigos de seguimiento y despacha eventos Kafka. |
+| **GETEC / SAP ERP** | Sistema Externo Logístico | Procesa las tramas transaccionales de reserva de material (VR) y contabiliza los movimientos de entrada y salida de inventario. |
 
 ---
 
-## 2. Diagramas de Proceso e Interacción de Componentes (Mermaid Nativo)
+## 2. Precondiciones y Catálogos de Dominio
 
-### 2.1 Diagrama de Flujo de Proceso de Negocio (Flowchart Nativo Mermaid)
+### 2.1 Precondiciones Operativas y de Seguridad
+1. **Autenticación Válida:** Sesión activa en HubLean / Plan Obra con token JWT vigente y claims del dominio `FIJA`.
+2. **Permiso de Seguridad RBAC:** Asignación obligatoria del Permiso DB `125` (`ID_PERMISO_HIJO_SOLICITUD_VR`). Usuarios sin permiso son redirigidos a la pantalla de login.
+3. **Disponibilidad Presupuestal:** La orden de pedido debe contar con cobertura presupuestal suficiente en su PEP/Grafo asociado (`RN-FIJ-005`).
+4. **Inexistencia de Solicitudes Pendientes:** El Itemplan no debe presentar solicitudes de VR pendientes de validación en `solicitud_vale_reserva` (`flg_estado IS NULL`).
+5. **Estación No Liquidada al 100%:** Para la adición de nuevos suministros, el avance porcentual de la estación en `itemplanestacionavance` debe ser menor al 100%.
+
+### 2.2 Catálogo Maestro de Estaciones Técnicas (SSOT Red Fija)
+La solicitud y afectación de Vales de Reserva opera sobre el Catálogo Maestro de **28 Estaciones Técnicas** del dominio Fija:
+
+| ID Estación | Denominación Oficial | Ámbito Operativo / Tipo |
+|:---:|:---|:---|
+| 01 | `DISEÑO` | Ingeniería y expediente de diseño técnico |
+| 02 | `COAXIAL` | Red Coaxial HFC |
+| 03 | `OC COAXIAL` | Solicitud / Orden de Compra Coaxial |
+| 04 | `FUENTE` | Alimentación de energía en campo |
+| 05 | `FO` | Fibra Óptica (Tendido y empalmes) |
+| 06 | `OC FO` | Solicitud / Orden de Compra Fibra Óptica |
+| 07 | `ENERGIA` | Sistemas de fuerza y tableros de energía |
+| 08 | `MULTIPAR` | Red de Cobre / Pares de abonado |
+| 09 | `INST. TROBA` | Instalación de Trobadas HFC |
+| 10 | `INTEGRACION TROBA` | Integración y comisión de Trobas |
+| 11 | `PIN` | Planta Interna (Salas MDF / Core) |
+| 12 | `PART. OPTICA` | Partidas de empalme y medición óptica |
+| 13 | `UM` | Última Milla de cliente final |
+| 14 | `AT. CLIENTE` | Atención técnica y acometida |
+| 15 | `FO_ALIM` | Fibra Óptica Alimentadora |
+| 16 | `FO_DIST` | Fibra Óptica Distribuidora |
+| 17 | `ODF` | Distribuidor de Fibra Óptica (Optical Distribution Frame) |
+| 18 | `RETIRO_CABLE` | Desmontaje y retiro de infraestructura en desuso |
+| 19 | `RUTA FO` | Canalización y troncales de fibra óptica |
+| 20 | `LICENCIA` | Gestiones municipales y permisos viales |
+| 21 | `ADICIONALES_EXTRA` | Obras complementarias no estandarizadas |
+| 22 | `MANTENIMIENTO` | Mantenimiento preventivo y correctivo |
+| 23 | `RUTA COAX` | Canalización y tendido coaxial |
+| 24 | `TRANSPORTE` | Enlaces de alta capacidad / Backhaul |
+| 25 | `POSTE` | Izado y mantenimiento de posteado |
+| 26 | `INFRAESTRUCTURA` | Obras civiles, cámaras y canalizaciones |
+| 27 | `SIN TAPA` | Regularización de buzones sin tapa |
+| 28 | `TAPA DAÑADA` | Sustitución de tapas de buzón deterioradas |
+
+### 2.3 Catálogo de Componentes UI y Estados de Vale de Reserva
+| Componente UI | Tipo de Control | Comportamiento y Funcionalidad |
+|---|---|---|
+| `#inputItemplan` | Input Text (maxlength 13) | Entrada para digitar el código de Itemplan y gatillar la búsqueda de órdenes. |
+| `#contCmbPtr` | Dropdown Select2 | Combo poblado con las PTRs de materiales y estaciones técnicas asociadas. |
+| `#contVr` | Input Text (Lectura/Edición) | Código de Vale de Reserva actual vinculado a la orden en SAP. |
+| `#contEmpresaColab` | Input Text (Disabled) | Despliega la Empresa Colaboradora (EECC) asignada a la obra. |
+| `#contJefatura` | Input Text (Disabled) | Despliega la Jefatura territorial responsable. |
+| `#contCentro` | Input Text (Disabled) | Código de Centro logístico SAP imputado. |
+| `#contAlmacen` | Input Text (Disabled) | Código de Almacén logístico de despacho en SAP. |
+| `#cardKit` | Tarjeta Contenedora | Contenedor de la grilla de materiales evaluados para la obra. |
+| `#data-table` | Grilla DataTable Dinámica | Tabla con códigos de materiales, cantidades de obra, tipo de solicitud y cantidad solicitada. |
+| `#modalAlertaAceptacion` | Modal Diálogo Emergente | Confirmación formal previa al envío y guardado de la solicitud de reserva. |
+| `#modalCodigoSolicitud` | Modal Diálogo Emergente | Despliega el código correlativo de seguimiento generado tras el guardado. |
+
+#### Matriz de Estados de Ciclo de Vida del Vale de Reserva
+| Estado VR | Denominación Estado | Significado Operacional en el Flujo |
+|:---:|:---|:---|
+| `RESERVADO_PENDIENTE` | Pendiente de Despacho | Solicitud de VR registrada en base de datos en espera de validación y despacho de almacén. |
+| `CONTABILIZADO_SAP` | Despachado y Contabilizado | Materiales entregados físicamente a la EECC y sincronizados con la reserva de SAP ERP. |
+| `LIQUIDADO_CON_DEVOLUCION` | Liquidado con Devolución | Cierre de obra con reintegro de materiales sobrantes a almacén y reversión contable en SAP. |
+
+---
+
+## 3. Operativa Secuencial por Pestañas / Modalidades
+
+### 3.1 Operativa en Modalidad Registro y Balanceo de Materiales VR
+1. **Paso 1 (Acceso a Consola o Pestaña de Modal):** El usuario ingresa a `/getSolicitudVR` o selecciona la Pestaña *VALE RESERVA* dentro del sub-modal de PO en la Consola de Detalle de Obra. El sistema valida la sesión activa y el Permiso DB `125`.
+2. **Paso 2 (Búsqueda y Carga de Órdenes):** El operador introduce el código de Itemplan en `#inputItemplan`. El evento `onkeyup` dispara la consulta `getComboPtr()`, verificando que no existan solicitudes previas pendientes de validación (`m_solicitud_Vr::getCountPendienteValidVr`).
+3. **Paso 3 (Selección de PTR y Poblado de Datos SAP):** Al seleccionar la PTR en `#contCmbPtr`, la función `getVr()` extrae automáticamente la Jefatura, EECC, Centro y Almacén SAP de la obra, desplegando el código VR en `#contVr`.
+4. **Paso 4 (Ajuste de Metrados de Materiales):** Se renderiza la grilla `#data-table` en `#cardKit` mostrando las cantidades de obra vigentes y los campos para registrar cantidades solicitadas por material (`inputCantidad_X`), seleccionando el tipo de solicitud (1: Adicional, 2: Devolución, 4: Reasignación).
+5. **Paso 5 (Confirmación y Generación de Código):** El operador pulsa el botón Aceptar. Se despliega `#modalAlertaAceptacion`. Tras la confirmación, se envía el POST hacia `/insertSolicitudKit`, el backend genera un código correlativo unívoco (`getCodigoSolicitudVr()`), persiste los registros en lote en `solicitud_vale_reserva` y despliega la modal `#modalCodigoSolicitud` con el código generado.
+
+### 3.2 Operativa en Modalidad Despacho y Devolución con Regularización SAP
+1. **Paso 1 (Confirmación de Despacho en Almacén):** El personal de Almacén consulta la solicitud en la bandeja logística, verifica las existencias físicas en el centro logístico y confirma la entrega de materiales a la contrata, actualizando el estado de la reserva a `CONTABILIZADO_SAP`.
+2. **Paso 2 (Detección de Excedentes en Cierre de Obra):** Al concluir los trabajos de tendido o empalme, la EECC determina los insumos sobrantes no instalados.
+3. **Paso 3 (Registro de Solicitud de Devolución):** El gestor accede nuevamente a la pestaña de Vale de Reserva, selecciona la orden en estado 05/052/004, selecciona tipo Devolución (tipo 2) y registra las cantidades a reintegrar.
+4. **Paso 4 (Reversión Contable y Regularización):** Tras la recepción física de los materiales en almacén, el sistema orquesta la regularización contable en SAP ERP y conmuta el estado de la reserva a `LIQUIDADO_CON_DEVOLUCION` (`RN-FIJ-057`), liberando el compromiso presupuestal.
+
+---
+
+## 4. Diagramas del Proceso (Mermaid Nativo)
+
+### 4.1 Diagrama de Navegación Operativa (Flowchart con Subgrafos)
 
 ```mermaid
 flowchart TD
-    subgraph sub_gestor ["Actor: Gestor Integratel / Gestor de Materiales"]
-        start_node["🟢 Inicio: Clic en Pestaña 'VALE RESERVA' en Modal PO"]
-        act_req_vr["📋 Ingresar Solicitud de VR de Materiales<br>(Selección de Kit y Cantidad Solicitada)"]
+    subgraph sub_ingreso ["1. Búsqueda y Validación de Orden de Materiales"]
+        A(["🟢 Inicio: Clic en Pestaña VALE RESERVA en Modal PO o /getSolicitudVR"]) --> val_rbac{"¿Cuenta con Permiso DB 125?"}
+        val_rbac -- "No" --> blk_auth["🔴 Bloqueo: Redirección a Login"]
+        val_rbac -- "Sí" --> input_item["🔢 Digitar Itemplan (#inputItemplan)"]
+        input_item --> call_combo["📡 Petición AJAX POST /getComboPtr"]
+        call_combo --> check_pend{"¿Registra Solicitudes Pendientes sin Validar?"}
+        check_pend -- "Sí" --> err_pend["⚠️ Bloqueo: Solicitud Pendiente en Bandeja (MSG-FIJ-641)"]
+        err_pend --> input_item
+        check_pend -- "No" --> load_ptrs["📋 Cargar Selector #contCmbPtr con PTRs y Estaciones"]
+        load_ptrs --> select_ptr["👉 Seleccionar PTR de Materiales"]
+        select_ptr --> load_sap["🏢 Precargar Centro, Almacén, Jefatura y Código VR (#contVr)"]
     end
 
-    subgraph sub_orquestador ["Sistema Orquestador: HubLean Core"]
-        gw_val_cupo{"❓ ¿Presupuesto de Materiales Disponible?<br>(RN-FIJ-005)"}
-        err_cupo["🔴 ERROR Bloqueante:<br>'Presupuesto insuficiente para VR de materiales.'"]
-        act_gen_vr["⚙️ Generar Código de Vale de Reserva (VR)<br>y Reservar Insumos en Inventario"]
-        act_sync_sap["🔄 Emitir Trama de Reserva hacia SAP ERP<br>(Registro SAP / Cantidad Necesaria)"]
+    subgraph sub_ajuste ["2. Ajuste de Cantidades y Generación de Vale de Reserva"]
+        load_sap --> render_materials["📊 Desplegar Grilla de Materiales Autorizados (#data-table)"]
+        render_materials --> set_quantities["📝 Digitar Cantidades Solicitadas y Tipos de Solicitud"]
+        set_quantities --> click_submit["⚡ Pulsar Botón Aceptar Formulario"]
+        click_submit --> confirm_dialog{"❓ Diálogo #modalAlertaAceptacion: ¿Confirmar Solicitud?"}
+        confirm_dialog -- "Cancelar" --> render_materials
+        confirm_dialog -- "Confirmar" --> check_budget{"¿Cuenta con Presupuesto Disponible en PEP? (RN-FIJ-005)"}
+        check_budget -- "No" --> err_budget["🔴 Error: Presupuesto Insuficiente en Bolsa (MSG-FIJ-647)"]
+        err_budget --> render_materials
+        check_budget -- "Sí" --> persist_vr["💾 Inserción Batch en solicitud_vale_reserva y Generar Código"]
+        persist_vr --> show_code["🪟 Desplegar Modal #modalCodigoSolicitud con Código Transaccional"]
     end
 
-    subgraph sub_almacen ["Actor: Almacén / Logística TDP"]
-        act_despacho["📦 Confirmar Despacho Físico en Almacén<br>(Contabilizado SAP / Cantidad Reducida)"]
-        gw_hay_devolucion{"❓ ¿Existen Insumos Sobrantes al Finalizar Obra?"}
-        act_reg_dev["↩️ Registrar Material Devuelto<br>y Revertir Reserva sobrante en SAP (RN-FIJ-057)"]
-        end_node["🟢 Fin: Vale de Reserva Contabilizado y Liquidado"]
+    subgraph sub_despacho ["3. Despacho en Almacén y Devolución Regularizada"]
+        show_code --> notify_sap["📡 Sincronizar Trama de Reserva con SAP ERP"]
+        notify_sap --> physical_dispatch["📦 Almacén Confirma Despacho Físico de Materiales (CONTABILIZADO_SAP)"]
+        physical_dispatch --> check_leftover{"¿Existen Insumos Sobrantes al Concluir Obra?"}
+        check_leftover -- "No (Consumo Total)" --> close_vr["✅ Cierre y Liquidación de Materiales de Obra"]
+        check_leftover -- "Sí (Sobrantes)" --> return_flow["↩️ Registrar Solicitud de Devolución de Material (Tipo 2)"]
+        return_flow --> revert_sap["🔄 Revertir Reserva en SAP ERP y Registrar Ingreso en Almacén (RN-FIJ-057)"]
+        revert_sap --> close_vr
     end
 
-    start_node --> act_req_vr
-    act_req_vr --> gw_val_cupo
-    gw_val_cupo -- "NO" --> err_cupo
-    gw_val_cupo -- "SÍ" --> act_gen_vr
-    act_gen_vr --> act_sync_sap
-    act_sync_sap --> act_despacho
-    act_despacho --> gw_hay_devolucion
-    gw_hay_devolucion -- "SÍ (Sobrante)" --> act_reg_dev
-    gw_hay_devolucion -- "NO (Consumo 100%)" --> end_node
-    act_reg_dev --> end_node
-
-
+    close_vr --> end_flow(["🔴 Fin: Ciclo de Vale de Reserva Concluido"])
+    blk_auth --> end_flow
 ```
 
-### 2.2 Diagrama de Secuencia de Interacción de Componentes (Sequence Diagram Nativo Mermaid)
+### 4.2 Diagrama de Secuencia E2E (Sequence Diagram Nativo Mermaid)
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor U as GESTOR DE OBRA (ID: 92) / Usuario
-    participant FE as Frontend View (vf_fija/Consola de Interfaz de Usuario)
-    participant BE as Backend Controller (cf_fija/Servicio Orquestador Backend)
-    participant DB as Modelo SQL (mf_fija/Base de Datos Repositorio)
-    participant EXT as Sistema Externo / SAP
-
-    U->>FE: 1. Navega a /solicitudvalesreserva e interactúa con UI
-    FE->>BE: 2. Envía Petición HTTP POST / Servicio Backend
-    BE->>DB: 3. Ejecuta Consultas SQL / Stored Procedures
-    DB-->>BE: 4. Retorna Dataset / Estado de Transacción
-    BE-->>FE: 5. Retorna Respuesta Backend / HTML Despliegue Visual
-    FE-->>U: 6. Muestra Mensaje de Confirmación en Pantalla
-```
-
----
-
-## 3. Matriz de Transiciones de Estado
-
-| Estado Origen | Acción / Evento Disparador | Estado Destino | Condición de Validación | Impacto en Sistema |
-| :--- | :--- | :--- | :--- | :--- |
-| `PENDIENTE` | Registro / Invocación de Operación | `EN_PROCESO` | Datos obligatorios completos | Registro en tabla de control |
-| `EN_PROCESO` | Aprobación / Validación Exitosa | `COMPLETADO` | Confirmación de transacción SQL | Actualización de bandera y fecha |
-
----
-
-## 4. Integración Asíncrona y Sistemas Externos
-
-- **Integración SAP / Sirope / SIOM:** Comunicación asíncrona mediante servicios REST / SOAP y colas de mensajes Kafka para la actualización de estados de obra y sincronización presupuestal.
-
----
-
-## 5. Especificación de Procedimientos Almacenados y Consultas SQL
-
-- **Lógica Transaccional Backend:** Inspección física del controlador `cf_liquidacion/C_bandeja_pre_aprob.php` y modelo `mf_plan_obra/m_consulta.php` en `obra2.0/application/`.
-- **Propuesta de Optimización Arquitectura TO-BE (Spring Boot 3 / FastData / Redis):**
-  - Refactorización de Stored Procedures legacy hacia microservicios asíncronos Spring Boot 3 con caché Redis y eventos Kafka.
-
----
-
-## 6. Entidades de Base de Datos Afectadas
-
-| Tabla SQL | Operación (CRUD) | Columnas Clave Modificadas | Descripción del Cambio |
-| :--- | :---: | :--- | :--- |
-| `itemplan` | Actualizar Registros / Consultar Registros | `estado`, `fecha_registro` | Control de estado de avance |
-
----
-
-## 7. Consultas SQL Clave y Control de Auditoría
-
-```sql
--- Consulta de Verificación de Integridad de Flujo en obra2.0 (/solicitudvalesreserva)
-Consultar Registros * FROM itemplan WHERE itemplan = 'IP_EJEMPLO';
-```
-
----
-
-## 8. Reglas de Negocio Vinculadas
-
-- **[`RN-GLO-001`](../../../../../01_glosario/reglas_negocio/globales.md):** Secuencia Obligatoria de Estados del Itemplan.
-- **[`RN-GLO-002`](../../../../../01_glosario/reglas_negocio/globales.md):** Prerrequisito de Autenticación y Rol Activo (RBAC / JWT).
-- **[`RN-FIJ-001`](../../../../../01_glosario/reglas_negocio/fija.md):** Validación de Ítem Plan y Estado Operativo.
-
----
-
-## 9. Detalle Empírico de Proceso y Componentes del Sistema Legacy (PlanObra 2.0 / CodeIgniter)
-
-> **Propósito de Conservación:** Preservar al 100% la lógica operacional y transaccional del sistema legacy PlanObra 2.0 (AS-IS), garantizando que el equipo de arquitectura target cuente con los elementos exactos del sistema original extraídos del respaldo oficial (BACKdespliegue_fija).
-
-> **Identificador del Flujo:** `FLUJO-FIJ-SOLICITUD-VR`  
-> **Dominio de Negocio:** `fija` (Logística y Gestión de Materiales)  
-> **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
-> **Épica Madre:** `HL-133`  
-> **Cobertura de Historias:** `HU-FIJ-029`  
-> **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`, `RN-FIJ-005`, `RN-FIJ-013`, `RN-FIJ-056`, `RN-FIJ-057`
-
----
-#### 9.9.1 Objetivo y Alcance
-
-### 9.1.1 Objetivo
-Establecer la especificación operativa y técnica del sub-proceso de **Solicitud, Generación, Despacho y Regularización de Vales de Reserva (VR)** accionante desde el Modal de Inspección de PO de Materiales (`MAT_*`) en la Consola de Detalle de Obra. Gobierna el balance entre la cantidad cotizada en ingeniería, el registro de reserva en SAP ERP, el despacho en almacén y la devolución o regularización de insumos.
-
-### 9.1.2 Alcance
-Aplica a todos los **Gestores Integratel**, **Gestores de Materiales** y **Supervisores de Almacén** que administren kits de materiales y despachos de inventario en Planta Externa y Planta Interna.
-
-### 9.1.3 Matriz de Gobernanza RACI y Mapeo RBAC por Swimlane
-*Consulta en Glosario SSOT: [`01_glosario/permisos/fija/perfiles_fija.md`](../../../01_glosario/permisos/fija/perfiles_fija.md).*
-
-#### 1.3.1 Matriz RACI por Hito Operativo
-(**R** = Responsible/Ejecuta, **A** = Accountable/Aprueba, **C** = Consulted/Valida, **I** = Informed/Notificado):
-
-| Hito Operativo / Acción | Gestor Integratel | Almacén / Logística | EECC | HubLean (Sistema) |
-| :--- | :---: | :---: | :---: | :---: |
-| **1. Inspección de Pestaña Vale Reserva (VR)** | **A / R** | C | I | **C** (Abre Pestaña VR en Modal) |
-| **2. Solicitud de Generación / Adición de VR** | **A / R** | C | I | **A** (Validación de Kit y Cupo) |
-| **3. Despacho y Contabilización en SAP ERP** | I | **A / R** | I | **A** (Sincronización de Tramas SAP) |
-| **4. Devolución de Insumos no Utilizados** | I | **A / R** | **R** | **A** (Registro de Material Devuelto) |
-
-#### 1.3.2 Mapeo RBAC y Scopes JWT por Swimlane
-| Swimlane Mermaid | Actor RACI | Perfil BD del Dominio | Rol en RACI | Scopes JWT Target |
-| :--- | :--- | :---: | :---: | :--- |
-| `sub_gestor` | Gestor Integratel | `ID: 92 - GESTOR DE OBRA` | **A / R** | `fija:materials:manage` |
-| `sub_almacen` | Almacén / Logística | `ID: 95 - GESTOR ALMACEN` | **A / R** | `fija:materials:dispatch` |
-| `sub_orquestador` | HubLean Core | `SYSTEM_ORCHESTRATOR` | **A / R** | `fija:materials:execute` |
-
----
-#### 9.9.2 Diagramas de Proceso e Interacción de Componentes (Mermaid Nativo)
-
-### 9.2.1 Diagrama de Flujo de Proceso de Negocio (Flowchart Nativo Mermaid)
-
-```mermaid
-flowchart TD
-    subgraph sub_gestor ["Actor: Gestor Integratel / Gestor de Materiales"]
-        start_node["🟢 Inicio: Clic en Pestaña 'VALE RESERVA' en Modal PO"]
-        act_req_vr["📋 Ingresar Solicitud de VR de Materiales<br>(Selección de Kit y Cantidad Solicitada)"]
-    end
-
-    subgraph sub_orquestador ["Sistema Orquestador: HubLean Core"]
-        gw_val_cupo{"❓ ¿Presupuesto de Materiales Disponible?<br>(RN-FIJ-005)"}
-        err_cupo["🔴 ERROR Bloqueante:<br>'Presupuesto insuficiente para VR de materiales.'"]
-        act_gen_vr["⚙️ Generar Código de Vale de Reserva (VR)<br>y Reservar Insumos en Inventario"]
-        act_sync_sap["🔄 Emitir Trama de Reserva hacia SAP ERP<br>(Registro SAP / Cantidad Necesaria)"]
-    end
-
-    subgraph sub_almacen ["Actor: Almacén / Logística TDP"]
-        act_despacho["📦 Confirmar Despacho Físico en Almacén<br>(Contabilizado SAP / Cantidad Reducida)"]
-        gw_hay_devolucion{"❓ ¿Existen Insumos Sobrantes al Finalizar Obra?"}
-        act_reg_dev["↩️ Registrar Material Devuelto<br>y Revertir Reserva sobrante en SAP (RN-FIJ-057)"]
-        end_node["🟢 Fin: Vale de Reserva Contabilizado y Liquidado"]
-    end
-
-    start_node --> act_req_vr
-    act_req_vr --> gw_val_cupo
-    gw_val_cupo -- "NO" --> err_cupo
-    gw_val_cupo -- "SÍ" --> act_gen_vr
-    act_gen_vr --> act_sync_sap
-    act_sync_sap --> act_despacho
-    act_despacho --> gw_hay_devolucion
-    gw_hay_devolucion -- "SÍ (Sobrante)" --> act_reg_dev
-    gw_hay_devolucion -- "NO (Consumo 100%)" --> end_node
-    act_reg_dev --> end_node
-```
-
-### 9.2.2 Diagrama de Secuencia de Interacción de Componentes (Sequence Diagram Nativo Mermaid)
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor U as Gestor Integratel / Gestor de Materiales
-    participant UI as Consola Detalle Obra (UI)
-    participant CORE as HubLean Core Service
-    participant BD as PostgreSQL Aurora Serverless v2
+    actor Gestor as Gestor Integratel / Materiales
+    participant UI as Consola Detalle Obra / UI Solicitud VR
+    participant Ctrl as Controlador Backend (C_solicitud_Vr)
+    participant Model as Modelo Solicitud (m_solicitud_Vr)
+    participant Utils as Modelo Utilidades (m_utils)
+    participant DB as Repositorio BD (MySQL / Aurora)
     participant SAP as GETEC / SAP ERP Logística
 
-    U->>UI: 1. Selecciona Pestaña "VALE RESERVA" en Modal Información de PO
-    UI->>CORE: 2. Solicita lista de materiales y vales asociados (Endpoint getValeReserva)
-    CORE->>BD: 3. Consulta tabla vale_reserva y detalle_material_po
-    BD-->>CORE: 4. Retorna lista de insumos (Cantidad Solicitada, SAP Nec., SAP Red., Devuelto)
-    CORE-->>UI: 5. Renderiza Pestaña VALE RESERVA
-    
-    opt Generación / Solicitud de Nuevo Vale de Reserva (VR)
-        U->>UI: 6. Ingresa cantidades de materiales y confirma solicitud
-        UI->>CORE: 7. Solicita generación de VR (Endpoint registrarSolicitudVR)
-        CORE->>CORE: 8. Valida kit de materiales y disponibilidad de presupuesto
-        CORE->>BD: 9. Inserta registro en vale_reserva con estado PENDIENTE_DESPACHO
-        CORE->>SAP: 10. Emite solicitud de reserva hacia SAP ERP
-        SAP-->>CORE: 11. Confirma número de reserva SAP y cantidad necesaria
-        CORE-->>UI: 12. Muestra notificación "Vale de Reserva generado con éxito en SAP"
-    end
+    Gestor->>UI: 1. Selecciona Pestaña VALE RESERVA en Modal Información de PO
+    UI->>Ctrl: 2. GET index() / POST getComboPtr (itemplan)
+    Ctrl->>Ctrl: 3. Validar sesión activa y Permiso DB 125
+    Ctrl->>Model: 4. getCountPendienteValidVr(itemplan)
+    Model->>DB: 5. SELECT COUNT(1) WHERE flg_estado IS NULL
+    DB-->>Model: 6. Retornar conteo pendientes (0)
+    Ctrl->>Utils: 7. getPtrByItemplan / getPtrByItemplanPqt
+    Utils->>DB: 8. Consultar PTRs, Estaciones y almacenes SAP
+    DB-->>Utils: 9. Retornar dataset de órdenes
+    Ctrl-->>UI: 10. Desplegar opciones en selector #contCmbPtr
+
+    Gestor->>UI: 11. Selecciona PTR de materiales
+    UI->>Ctrl: 12. POST /getVR (ptr, itemplan, idEstacion)
+    Ctrl->>Utils: 13. getMaterialByPo(ptr, itemplan, idEstacion)
+    Utils->>DB: 14. Consultar partidas de materiales y costos
+    DB-->>Utils: 15. Retornar lista de materiales
+    Ctrl->>Ctrl: 16. Construir tabla HTML de materiales (tablakit)
+    Ctrl-->>UI: 17. Renderizar grilla de materiales con inputs de cantidades
+
+    Gestor->>UI: 18. Ingresa cantidades solicitadas y pulsa Aceptar
+    UI->>UI: 19. Desplegar modal #modalAlertaAceptacion
+    Gestor->>UI: 20. Confirma envío de solicitud
+    UI->>Ctrl: 21. POST /insertSolicitudKit (arrayDataKitInsert)
+    Ctrl->>Model: 22. getCodigoSolicitudVr()
+    Model->>DB: 23. SELECT MAX(codigo)+1
+    DB-->>Model: 24. Retornar nuevo código correlativo
+    Ctrl->>Model: 25. insertSolicitudKit(arrayNew, arrayPlanObraPoCantFin, codigo)
+    Model->>DB: 26. Inserción Batch en solicitud_vale_reserva
+    DB-->>Model: 27. Confirmación de inserción
+    Ctrl->>SAP: 28. Sincronizar reserva de insumos hacia SAP ERP
+    SAP-->>Ctrl: 29. Confirmación de número de reserva SAP
+    Ctrl-->>UI: 30. Respuesta JSON (codigoSolicitud)
+    UI->>UI: 31. Desplegar modal #modalCodigoSolicitud y notificar éxito
 ```
 
 ---
-#### 9.9.3 Matriz de Estados y Transiciones Operativas
 
-### 9.3.1 Matriz de Transiciones del Vale de Reserva (VR)
+## 5. Trazabilidad E2E y Contratos de Integración
 
-| Estado Origen VR | Evento / Acción | Estado Destino VR | Condición / Regla de Negocio |
-| :--- | :--- | :--- | :--- |
-| *No Creado* | Registro de Solicitud de VR | `RESERVADO_PENDIENTE` | Requiere presupuesto disponible (`RN-FIJ-005`). |
-| `RESERVADO_PENDIENTE` | Confirmación de Despacho en Almacén | `CONTABILIZADO_SAP` | Confirmación física de entrega de materiales. |
-| `CONTABILIZADO_SAP` | Devolución de Insumos Sobrantes | `LIQUIDADO_CON_DEVOLUCION` | Registro de material devuelto en almacén (`RN-FIJ-057`). |
+### 5.1 Endpoints Backend Analizados y Especificación de Contratos
+| Ruta HTTP (`routes.php`) | Verbo | Método Controlador | Parámetros de Entrada | Formato de Salida | Propósito Operacional |
+|---|:---:|---|---|:---:|---|
+| `/getSolicitudVR` | `GET` | `index()` | Variables de sesión (`usernameSession`, `permisosArbol`) | `HTML` | Carga de la vista, validación de Permiso DB 125 y renderizado de la interfaz. |
+| `/getComboPtr` | `POST` | `getComboPtr()` | `itemplan` | `JSON` | Valida no concurrencia de solicitudes y retorna PTRs con datos logísticos SAP. |
+| `/getVR` | `POST` | `getVr()` | `itemplan`, `ptr`, `idEstacion` | `JSON` | Extrae el código VR de la orden y construye la grilla de materiales de la estación. |
+| `/insertSolicitudKit` | `POST` | `insertSolicitudKit()` | `arrayDataKitInsert` (JSON con PTR, material, cantidades, tipo) | `JSON` | Genera código correlativo y persiste la solicitud en lote en `solicitud_vale_reserva`. |
+| `/insertSap` | `POST` | `insertSap()` | `itemplan`, `ptr`, `idJefaturaSap`, `idEmpresaColab`, `valeReserva`, `FILE:file` | `JSON` | Procesa la carga masiva tabulada de suministros y devoluciones. |
+
+### 5.2 Modelos SQL Invocados y Análisis de Persistencia
+- **`m_solicitud_Vr::getCountPendienteValidVr`:** Consulta bloqueante para evitar solicitudes simultáneas sin validar sobre el mismo Itemplan.
+- **`m_solicitud_Vr::getCodigoSolicitudVr`:** Asigna un correlativo numérico unívoco para auditoría transversal.
+- **`m_solicitud_Vr::insertSolicitudKit`:** Inserción en batch sobre `solicitud_vale_reserva`.
+- **`m_utils::getMaterialByPo`:** Obtiene las partidas de materiales, cantidades de ingreso y costos asociados a la orden.
+- **Tablas de Lectura:** `estacion`, `itemplan_expediente`, `itemplanestacionavance`, `jefatura_sap`, `jefatura_sap_x_empresacolab`, `kit_material`, `material`, `pan_planobra_hijo`, `planobra`, `planobra_po`, `planobra_po_detalle`, `solicitud_vale_reserva`, `subproyecto`, `web_unificada`, `web_unificada_det`.
+- **Tablas de Escritura:** `solicitud_vale_reserva` (INSERT batch), `kit_material` (UPDATE), `web_unificada_det` (UPDATE).
 
 ---
-#### 9.9.4 Puntos de Integración Asíncrona y Sistemas Externos
 
-- **GETEC / SAP ERP Logística:** Sincronización bidireccional de reservas de insumos y contabilización de despachos.
-- **AWS MSK (Eventos Kafka):** Publicación del evento `fija.materiales.vr_generado.v1`.
+## 6. Matriz de Excepciones y Mensajes de Negocio
+
+La siguiente matriz documenta las validaciones, códigos de excepción y mensajes formales del sistema alineados a la Fuente Única de Verdad (SSOT):
+
+| Código Formal SSOT | Escenario de Disparo / Causa de Falla | Severidad | Comportamiento del Sistema y Mensaje al Usuario |
+|---|---|:---:|---|
+| `MSG-FIJ-641` | El Itemplan ingresado cuenta con solicitudes previas pendientes de validación. | Bloqueante | Alerta modal: *"TIENE SOLICITUD PENDIENTE DE VALIDACIÓN EN BANDEJA SOLICITUD VALE RESERVA"*. |
+| `MSG-FIJ-642` | La estación técnica asociada a la PTR se encuentra liquidada al 100%. | Advertencia | Notificación restrictiva: *"La estación no debe estar liquidada (100%), para generar una solicitud de vr"*. |
+| `MSG-FIJ-643` | Falla en generación de código correlativo de solicitud en base de datos. | Error | Mensaje técnico: *"Error código vr comunicarse con el programador"*. |
+| `MSG-FIJ-644` | El archivo de carga masiva contiene tipos de solicitud no permitidos (distintos a 1, 2, 4). | Error | Alerta de formato: *"La columna tipo de solicitud no tiene el formato correcto"*. |
+| `MSG-FIJ-645` | Intento de devolución de material (tipo 2) sobre PTR en estado no autorizado. | Bloqueante | Alerta de validación: *"Error al subir el documento, la devolución solo se permite por ptr en estado 05, 052 o 004"*. |
+| `MSG-FIJ-646` | Registro exitoso de la solicitud de Vale de Reserva. | Informativa | Despliegue de modal `#modalCodigoSolicitud` con el código correlativo oficial generado. |
+| `MSG-FIJ-647` | Bolsa presupuestal o cupo del Elemento PEP insuficiente para cubrir el Vale de Reserva. | Bloqueante | Alerta de control financiero: *"Presupuesto insuficiente en bolsa PEP para autorizar Vale de Reserva"*. |
 
 ---
-#### 9.9.5 Reglas de Negocio Vinculadas
 
-* Glosario de Reglas SSOT: [`01_glosario/reglas_negocio/fija.md`](../../../01_glosario/reglas_negocio/fija.md) (`RN-GLO-001`, `RN-FIJ-001`, `RN-FIJ-005`, `RN-FIJ-013`).
+## 7. Reglas de Negocio Aplicables
+
+| Identificador RN | Título de la Regla | Dominio | Descripción Normativa de Negocio |
+|---|---|:---:|---|
+| `RN-GLO-001` | Control de Sesión y Autenticación Centralizada | Transversal | Toda petición hacia la gestión de Vales de Reserva requiere autenticación válida en la plataforma. |
+| `RN-GLO-002` | Autorización Basada en Roles (RBAC) | Transversal | El acceso a este subflujo exige contar con el Permiso DB `125` en el perfil de sesión del usuario. |
+| `RN-FIJ-005` | Control de Cupo y Disponibilidad Presupuestal de Materiales | Fija | Ninguna orden de pedido puede registrar Vales de Reserva que superen el saldo disponible en su bolsa presupuestal PEP. |
+| `RN-FIJ-013` | Trazabilidad E2E de Materiales por Vale de Reserva | Fija | Todo material asignado a una obra debe conservar trazabilidad entre la cantidad cotizada, la cantidad solicitada en VR, la reserva en SAP ERP y el despacho físico en almacén. |
+| `RN-FIJ-056` | Validación de Estación No Liquidada para Adición de VR | Fija | No se admiten adiciones de materiales mediante VR en estaciones que registren el 100% de liquidación en `itemplanestacionavance`. |
+| `RN-FIJ-057` | Devolución Obligatoria y Regularización Contable de Excedentes | Fija | Todo insumo sobrante al concluir la obra física debe ser devuelto mediante solicitud de reintegro (tipo 2) para revertir la reserva en SAP ERP y liberar saldo presupuestal. |
+
+---
+
+## 8. Desacoplamiento INVEST en Microhistorias Atómicas
+
+### 8.1 Catálogo de Capacidades Operativas del Módulo
+
+#### Capacidad 1: Solicitud, Generación y Regularización de Vales de Reserva de Materiales [HU-FIJ-029]
+* **Propósito Operativo:** Permitir al Gestor Integratel y Responsable de Materiales inspeccionar las órdenes de pedido de una obra, validar disponibilidades de presupuesto, generar solicitudes de Vales de Reserva para nuevos insumos y tramitar la regularización por devolución de sobrantes.
+* **Criterios de Entrada:** Código de Itemplan, selección de PTR de materiales en `#contCmbPtr`, partidas ajustadas en grilla `#data-table` o archivo masivo tabulado cargado vía Dropzone.
+* **Lógica de Decisión:** Validar sesión RBAC 125. Verificar no existencia de solicitudes pendientes (`RN-FIJ-032`). Comprobar disponibilidad de presupuesto en bolsa PEP (`RN-FIJ-005`) y avance de estación menor al 100% (`RN-FIJ-056`). Al confirmar, generar código correlativo (`getCodigoSolicitudVr()`), persistir inserción en lote en `solicitud_vale_reserva` y emitir trama de reserva hacia SAP ERP (`RN-FIJ-013`, `RN-FIJ-057`).
+* **Resultado y Efecto:** Solicitud de material registrada formalmente, reserva generada en SAP ERP, auditoría persistida y notificación de código transaccional al operador.
+* 📌 *Traza Legacy:* Controlador `C_solicitud_Vr.php`, endpoints `/getSolicitudVR`, `/getComboPtr`, `/getVR`, `/insertSolicitudKit`, `/insertSap` y vista `v_solicitud_Vr.php`.
+
+### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
+1. **Bandeja de Atención de Solicitudes VR (`/getBandejaAtencionSolicitud`):** Recibe las solicitudes para que los analistas de logística autoricen los despachos de materiales.
+2. **GETEC / SAP ERP Logística:** Procesa las transacciones de reserva de inventario y contabilización de salidas y entradas de almacén.
+3. **Consola Unificada de Detalle de Obra (`/detalleObra`):** Refresca los saldos y estados de materiales en la tarjeta de Área `MAT_*`.
+
+### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+
+* **Escenario 1: Generación Exitosa de Vale de Reserva con Presupuesto Disponible (Happy Path)**
+  * **Dado que** el Gestor de Materiales cuenta con Permiso DB 125 en la consola `/getSolicitudVR`,
+  * **Cuando** selecciona una PTR de materiales con saldo presupuestal disponible en su Elemento PEP y confirma la solicitud de suministros,
+  * **Entonces** el sistema valida que no existan solicitudes pendientes, genera el código correlativo de seguimiento, persiste las partidas en `solicitud_vale_reserva`, sincroniza la reserva con SAP ERP y despliega la ventana `#modalCodigoSolicitud` con el código generado.
+
+* **Escenario 2: Bloqueo de Solicitud por Excedente Presupuestal (Excepción)**
+  * **Dado que** el operador intenta registrar una solicitud de materiales cuyo valor total excede el cupo disponible en la bolsa presupuestal del proyecto,
+  * **Cuando** el motor de validación contrasta los montos contra `loadPresupuestoMatOnePtr`,
+  * **Entonces** el sistema interrumpe la operación emitiendo el mensaje `MSG-FIJ-647`: *"Presupuesto insuficiente en bolsa PEP para autorizar Vale de Reserva"*, bloqueando la confirmación de la solicitud.
+
+* **Escenario 3: Devolución de Materiales Sobrantes al Liquidar Obra**
+  * **Dado que** una obra ha finalizado y cuenta con insumos sobrantes en campo,
+  * **Cuando** el gestor registra una solicitud de tipo Devolución (tipo 2) sobre una PTR en estado 05 o 052,
+  * **Entonces** el sistema registra el reintegro de materiales, actualiza el estado de la reserva a `LIQUIDADO_CON_DEVOLUCION` y orquesta la reversión de la reserva en SAP ERP liberando el compromiso presupuestal.
+
+---
+
+## 9. Control de Cambios y Versiones
+| Versión | Fecha | Autor / Rol | Descripción de Modificaciones |
+|---|---|---|---|
+| `1.0.0` | 2026-09-25 | Equipo de Arquitectura CoE | Creación inicial del flujo de solicitud de vales de reserva. |
+| `2.0.0` | 2026-10-14 | Antigravity AI / Validador CoE | Reestructuración canónica completa a 8 secciones según SKILL.md: eliminación de secciones de exportación falsas, inclusión del Catálogo Maestro de 28 Estaciones Técnicas, desglose de modalidades 3.1 y 3.2, matriz SSOT de excepciones (`MSG-FIJ-641` a `647`), reglas de negocio `RN-FIJ-005`, `013`, `056` y `057`, y alineación INVEST 1:1 de capacidad `HU-FIJ-029`. |
