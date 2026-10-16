@@ -1,14 +1,13 @@
 ---
-domain: sites_inventory
+id: HU-SIT-027
+title: Carga Masiva: Edición Segmentada de Identificadores de Red (LAC/TAC, eNodeB) y Potencia con Recálculo de PIRE
 epic: Operaciones Masivas y Actualización en Lote de Celdas
-module: Cell Inventory
-submodule: Importador Masivo
-story_id: HU-SIT-INV-015
-title: "Carga Masiva: Edición Segmentada de Identificadores de Red (LAC/TAC, eNodeB) y Potencia con Recálculo de PIRE"
-type: functional_brief
-status: Draft
-author: [Analista Funcional]
-date_created: 2026-10-09
+domain: sites_inventory
+bounded_context: gestion_celdas
+shared_dependencies:
+  - usuarios
+prerequisites:
+  - HU-SIT-014
 applicable_business_rules:
   - RN-SIT-103
   - RN-SIT-105
@@ -18,8 +17,8 @@ applicable_business_rules:
   - RN-SIT-142
   - RN-SIT-143
   - RN-SIT-144
-shared_dependencies:
-  - HU-SIT-INV-002
+status: Draft
+priority: High
 ---
 
 # Levantamiento Funcional: Carga Masiva - Edición Segmentada de Identificadores de Red y Potencia

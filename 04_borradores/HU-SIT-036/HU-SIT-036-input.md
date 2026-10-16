@@ -1,9 +1,9 @@
 ---
 id: HU-SIT-036
 title: Respaldo Automático Mensual de Reportes Celulares en Almacenamiento Cloud y Consulta Histórica en "Repositorio Reportes"
-epic: Gestión y Consultas de Celdas
+epic: Gestión y Consulta Individual de Celdas
 domain: sites_inventory
-bounded_context: sites_inventory
+bounded_context: gestion_celdas
 shared_dependencies:
   - usuarios
 prerequisites:
@@ -98,7 +98,7 @@ priority: Medium-High
 
 | Control / Elemento | Tipo de Control | ¿Obligatorio? | Comportamiento Funcional en Pantalla | ⚠️ Estado / Qué falta definir (Auditoría) |
 | :--- | :--- | :---: | :--- | :--- |
-| **Acceso en Navegación** | Enlace Sidebar / Pestaña | **Sí** | Acceso directo desde el menú lateral izquierdo o mediante pestaña secundaria en Cell Inventory (`/cell-inventory/reports-repository/`). | ✅ [Dato Entregado]. |
+| **Acceso en Navegación** | Enlace Sidebar / Pestaña | **Sí** | Acceso directo desde el menú lateral izquierdo o mediante pestaña secundaria en Cell Inventory (`/cell-inventory/repository-reports/`). | ✅ [Dato Entregado]. |
 | **Selector de Rango de Fechas** | Date Range Picker (Input Dual) | No | Permite seleccionar un intervalo temporal de fechas calendario (ej: `2026-10-12 ~ 2026-10-24`). Formato visual `DD/MM/YYYY`. Valida que la fecha inicial no supere a la final (`MSG-SIT-ERR-127`). | ✅ [Dato Entregado]. ⚠️ Definir si por defecto muestra el año en curso o los últimos 12 meses preseleccionados. |
 | **Botón FILTRAR / BUSCAR** | Botón Secundario | No | Consulta en base de datos los snapshots cuyos metadatos coinciden con el rango de fechas ingresado y refresca la grilla de resultados. | ✅ [Dato Entregado]. |
 | **Botón LIMPIAR** | Botón Secundario (Outline) | No | Blanquea el selector de fechas y restablece la grilla al historial completo disponible (`RN-SIT-182`). | ✅ [Dato Entregado]. |
@@ -112,11 +112,6 @@ priority: Medium-High
 | :--- | :--- | :--- | :--- | :--- |
 | **Fecha** | Texto | `DD/MM/YYYY hh:mm A` (ej: `30/09/2026 11:12 PM`) | Identifica la fecha de corte del snapshot. | ✅ [Dato Entregado]. |
 | **Nombre de Archivo** | Texto monospaciado | `report-cells-DD-MM-YYYY.csv`<br>`report-cells-geo-DD-MM-YYYY.csv` | Nombre unívoco y determinístico del archivo CSV almacenado en el repositorio cloud (`RN-SIT-180`). | ✅ [Dato Entregado]. |
-| **Total Registros** | Numérico con separador | Entero formateado (ej: `119,879`) | Conteo exacto de filas exportadas al cierre del periodo evaluado. | ✅ [Dato Entregado]. |
-| **Tamaño Archivo** | Numérico formateado | `KB` / `MB` (ej: `48.2 MB`) | Peso real del archivo en almacenamiento de objetos. | ✅ [Dato Entregado]. |
-| **Checksum (Hash)** | Texto truncado + Tooltip | `SHA-256` (primeros 8 caracteres con opción de copiar) | Certificado de integridad criptográfica del snapshot para auditoría. | ✅ [Dato Entregado]. ⚠️ El funcional debe validar si se muestra icono de copiado al portapapeles. |
-| **Fecha de Ejecución** | Timestamp | `DD/MM/YYYY HH:mm:ss` (ej: `31/10/2026 23:59:59`) | Momento exacto en que finalizó la generación y carga en Cloud. | ✅ [Dato Entregado]. |
-| **Estado** | Badge | `COMPLETADO` (Verde) / `FALLIDO` (Rojo) | Indica la disponibilidad del archivo. Si está en `FALLIDO`, el botón de descarga se desactiva. | ✅ [Dato Entregado]. |
 | **Acciones / DESCARGAR** | Botón de Acción por Fila | Botón con icono de descarga (`📥 DESCARGAR`) | Al hacer clic, solicita al microservicio una Presigned URL temporal y detona la descarga en el navegador (`RN-SIT-181`). | ✅ [Dato Entregado]. |
 
 ---
@@ -202,7 +197,7 @@ s3://[bucket-name]/snapshots/cell-inventory/
 
 ---
 
-## 6. Evidencias Visuales (Capturas As-Is / Mockups)
+## 6. Evidencias Visuales (Capturas As-Is)
 
 ### Referencia Visual 01: Pantalla "Repositorio Reportes"
 * **Archivo local:** [`assets/vista_listado_repositorio_reportes.png`](assets/vista_listado_repositorio_reportes.png)
@@ -223,4 +218,4 @@ s3://[bucket-name]/snapshots/cell-inventory/
   - `HU-SIT-035`: Descarga y Exportación en Streaming de Reportes de Celdas y Geo con Filtros Dinámicos (define la estructura formal de las 41 columnas de Celdas y 58 columnas Geo).  
   - `HU-SIT-001` / `HU-SIT-013`: Consulta y catálogo maestro de sitios y celdas.  
 - **Jira / Ticket Origen:** *(⚠️ Pendiente de registro formal en backlog por el PO)*. 
-- **Figma / UX:** En proceso de homologación con el Design System Corporativo (Angular 17+ / PrimeNG).
+- **Figma / UX:** En proceso de homologación con el Design System Corporativo.

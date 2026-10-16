@@ -1,9 +1,9 @@
 ---
 id: HU-SIT-034
 title: Consulta y Visualización del Log de Auditoría e Historial de Cambios de Celda
-epic: Cell Inventory / Auditoría y Trazabilidad Celular
+epic: Gestión y Consulta Individual de Celdas
 domain: sites_inventory
-bounded_context: sites_inventory
+bounded_context: gestion_celdas
 shared_dependencies:
   - usuarios
 prerequisites:

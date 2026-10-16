@@ -2,7 +2,7 @@
 
 > **Módulo**: Sites Inventory / Cell Inventory  
 > **Formato**: Markdown compacto optimizado para consumo por LLM / IA (baja huella de tokens, ~3k tokens).  
-> **Estadísticas**: 8 catálogos | 409 registros totales.
+> **Estadísticas**: 10 catálogos | 440 registros totales.
 
 ---
 
@@ -18,11 +18,15 @@
 | 6 | Modelo Equipo | `modelo_equipo` | Modelo Equipo | No | 36 | 1 - 37 |
 | 7 | Modelo Antena | `modelo_antena` | Modelo Antena | No | 133 | 1 - 133 |
 | 8 | Controlador | `controlador` | Controlador | No | 181 | 1 - 193 |
+| 9 | Proveedor Antena | `proveedor_antenas` | Vendor Antena | No | 25 | 1 - 25 |
+| 10 | Tipo de Antena | `tipo_antenas` | Tipo Antena | No | 6 | 1 - 6 |
 
 ### Campos de Cell Inventory Vinculados a Otros Catálogos
 - `propietario_servicio`: Vinculado al catálogo maestro de propietarios (`catalogo_selectores_formulario_codigos_unicos.md` > Hoja Propietarios).
 - `departamento`, `provincia`, `distrito`: Ubicación geográfica estándar (Ubigeo Perú).
-- `vendor_equipo`, `vendor_antena`: Marcas/fabricantes (Huawei, Ericsson, Nokia, ZTE, etc.).
+- `vendor_equipo`: Marcas/fabricantes de hardware móvil (Huawei, Ericsson, Nokia, ZTE, etc.).
+- `vendor_antena`: Vinculado al catálogo `proveedor_antenas` (ver catálogo 9).
+- `tipo_antena`: Vinculado al catálogo `tipo_antenas` (ver catálogo 10).
 
 ---
 
@@ -519,3 +523,50 @@
 | 191 | BSC14HSI |
 | 192 | BSC09HLV |
 | 193 | BSC05HLV |
+
+### 9. Proveedor de Antenas (`proveedor_antenas`)
+- **Columna UI / Campo BD**: Vendor Antena (`vendor_antena` / `proveedor_antena_id`)
+- **Descripción**: Fabricantes y proveedores homologados de antenas de RF.
+- **Total registros**: 25
+
+| Id | Valor |
+|---|---|
+| 1 | AGISSON |
+| 2 | AMPHENOL |
+| 3 | AMPHENOL ANTEL |
+| 4 | AMPHENOL ANTENNA SOLUTIONS |
+| 5 | ANDREW |
+| 6 | ARGUS |
+| 7 | COMBA |
+| 8 | COMMSCOPE |
+| 9 | KATHREIN |
+| 10 | MOYANO |
+| 11 | RYMSA |
+| 12 | ANTEL |
+| 13 | HUAWEI |
+| 14 | RFS |
+| 15 | ALLGON |
+| 16 | DUALPOL® |
+| 17 | POWERWAVE |
+| 18 | ROSENBERGER |
+| 19 | ZDA |
+| 20 | ERICSSON |
+| 21 | CAMBIUM NETWORKS |
+| 22 | TONGYU |
+| 23 | ACE TECH |
+| 24 | PROSE Technologies |
+| 25 | ESB |
+
+### 10. Tipo de Antenas (`tipo_antenas`)
+- **Columna UI / Campo BD**: Tipo Antena (`tipo_antena` / `tipo_antena_id`)
+- **Descripción**: Clasificación geométrica y de patrón de radiación de las antenas.
+- **Total registros**: 6
+
+| Id | Valor |
+|---|---|
+| 1 | SECTORIAL X/Y/Z |
+| 2 | OMNIDIRECCIONAL |
+| 3 | QUASI OMNIDIRECCIONAL |
+| 4 | INDOOR |
+| 5 | MULTIBEAM |
+| 6 | ACCESS POINT SECTOR |

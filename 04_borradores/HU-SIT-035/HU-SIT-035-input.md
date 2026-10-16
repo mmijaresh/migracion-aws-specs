@@ -1,9 +1,9 @@
 ---
 id: HU-SIT-035
 title: Descarga y Exportación en Streaming de Reportes de Celdas y Geo con Filtros Dinámicos
-epic: Gestión y Consultas de Celdas
+epic: Gestión y Consulta Individual de Celdas
 domain: sites_inventory
-bounded_context: sites_inventory
+bounded_context: gestion_celdas
 shared_dependencies:
   - usuarios
 prerequisites:

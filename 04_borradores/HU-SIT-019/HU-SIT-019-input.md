@@ -1,22 +1,21 @@
 ---
-domain: sites_inventory
+id: HU-SIT-019
+title: Carga Masiva: Edición Segmentada de Parámetros de Radio, Inclinación y Orientación Física de Celdas
 epic: Operaciones Masivas y Actualización en Lote de Celdas
-module: Cell Inventory
-submodule: Importador Masivo
-story_id: HU-SIT-INV-007
-title: "Carga Masiva: Edición Segmentada de Parámetros de Radio, Inclinación y Orientación Física de Celdas"
-type: functional_brief
-status: Draft
-author: [Analista Funcional]
-date_created: 2026-10-09
+domain: sites_inventory
+bounded_context: gestion_celdas
+shared_dependencies:
+  - usuarios
+prerequisites:
+  - HU-SIT-014
 applicable_business_rules:
   - RN-SIT-107
   - RN-SIT-115
   - RN-SIT-116
   - RN-SIT-117
   - RN-SIT-118
-shared_dependencies:
-  - HU-SIT-INV-002
+status: Draft
+priority: High
 ---
 
 # Levantamiento Funcional: Carga Masiva - Edición Segmentada de Parámetros de Radio, Inclinación y Orientación Física de Celdas

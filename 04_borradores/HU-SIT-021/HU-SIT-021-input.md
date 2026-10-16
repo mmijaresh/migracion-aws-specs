@@ -1,14 +1,13 @@
 ---
-domain: sites_inventory
+id: HU-SIT-021
+title: Carga Masiva: Edición Segmentada de Pérdida de Conector y Recálculo de PIRE
 epic: Operaciones Masivas y Actualización en Lote de Celdas
-module: Cell Inventory
-submodule: Importador Masivo
-story_id: HU-SIT-INV-009
-title: "Carga Masiva: Edición Segmentada de Pérdida de Conector y Recálculo de PIRE"
-type: functional_brief
-status: Draft
-author: [Analista Funcional]
-date_created: 2026-10-09
+domain: sites_inventory
+bounded_context: gestion_celdas
+shared_dependencies:
+  - usuarios
+prerequisites:
+  - HU-SIT-014
 applicable_business_rules:
   - RN-SIT-103
   - RN-SIT-104
@@ -17,8 +16,8 @@ applicable_business_rules:
   - RN-SIT-122
   - RN-SIT-123
   - RN-SIT-124
-shared_dependencies:
-  - HU-SIT-INV-002
+status: Draft
+priority: High
 ---
 
 # Levantamiento Funcional: Carga Masiva - Edición Segmentada de Pérdida de Conector y Recálculo de PIRE

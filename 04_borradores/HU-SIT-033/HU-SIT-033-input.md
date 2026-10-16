@@ -1,9 +1,9 @@
 ---
 id: HU-SIT-033
 title: Edición Individual de Parámetros de Celda en Cell Inventory
-epic: Gestión y Consulta de Celdas
+epic: Gestión y Consulta Individual de Celdas
 domain: sites_inventory
-bounded_context: sites_inventory
+bounded_context: gestion_celdas
 shared_dependencies:
   - usuarios
 prerequisites:

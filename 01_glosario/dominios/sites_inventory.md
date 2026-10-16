@@ -99,6 +99,10 @@ La partición funcional incluye:
 | **`MSG-SIT-SUC-011`** | `Archivo procesado con éxito.` | Notificación emergente al confirmar y persistir el lote de registros válidos en el Paso 3 del importador. |
 | **`MSG-SIT-SUC-012`** | `La celda se ha actualizado correctamente.` | Notificación Toast superior tras guardar exitosamente los cambios de una celda en edición individual (`RN-SIT-167`, homologa `MSG-SUC-CEL-001`). |
 | **`MSG-SIT-SUC-013`** | `Iniciando descarga del respaldo correspondiente al periodo {periodo}...` | Notificación Toast inmediata al solicitar la descarga de un respaldo histórico en Repositorio Reportes (`RN-SIT-181`, homologa `MSG-SUC-020`). |
+| **`MSG-SIT-SUC-014`** | `Modelo de antena guardado con éxito.` | Notificación Toast superior tras guardar exitosamente el modelo de antena y sus frecuencias asociadas (`RN-SIT-196`, homologa `MSG-SUC-001`). |
+| **`MSG-SIT-SUC-015`** | `El modelo de antena ha sido actualizado correctamente.` | Notificación Toast superior tras actualizar satisfactoriamente el modelo de antena y sus frecuencias asociadas (`RN-SIT-205`, homologa `MSG-SUC-002`). |
+| **`MSG-SIT-SUC-016`** | `Controlador(es) guardado exitosamente` | Notificación Toast superior tras registrar satisfactoriamente uno o varios controladores en el catálogo maestro (`RN-SIT-217`, homologa `MSG-SUC-001`). |
+| **`MSG-SIT-SUC-017`** | `Controlador guardado exitosamente` | Notificación Toast superior tras actualizar satisfactoriamente el nombre de un controlador en el catálogo maestro (`RN-SIT-221`, homologa `MSG-SUC-001`). |
 
 ### 3.2 Mensajes de Error y Validación (`MSG-SIT-ERR`)
 | Código | Texto Oficial del Mensaje | Contexto de Uso |
@@ -227,6 +231,33 @@ La partición funcional incluye:
 | **`MSG-SIT-ERR-125`** | `El reporte solicitado se encuentra en proceso de sincronización o no está disponible.` | Notificación cuando el snapshot no fue generado, se encuentra en ejecución o falló en batch (`RN-SIT-183`, homologa `MSG-ERR-021`). |
 | **`MSG-SIT-ERR-126`** | `No cuenta con los permisos necesarios para acceder al repositorio de reportes históricos.` | Control de acceso RBAC denegado para consultar o descargar desde Repositorio Reportes (`RN-SIT-184`). |
 | **`MSG-SIT-ERR-127`** | `El rango de fechas seleccionado es inválido. La fecha inicial no puede ser posterior a la fecha final.` | Validación cronológica en el selector de rango de fechas de filtro en Repositorio Reportes. |
+| **`MSG-SIT-ERR-128`** | `No cuenta con los permisos necesarios para visualizar el catálogo de modelos de antenas.` | Control de acceso y autorización RBAC para el módulo de modelos de antenas (`RN-SIT-185`). |
+| **`MSG-SIT-ERR-129`** | `Ocurrió un error al consultar las frecuencias técnicas del modelo de antena {modelo_nombre}. Por favor, intente nuevamente.` | Falla en consulta asíncrona de frecuencias en modal secundario (`RN-SIT-188`). |
+| **`MSG-SIT-ERR-130`** | `El nombre es requerido` | Validación en línea de formulario cuando el campo Nombre se encuentra vacío al intentar guardar (`RN-SIT-191`, homologa `MSG-VAL-001`). |
+| **`MSG-SIT-ERR-131`** | `El proveedor es requerido` | Validación en línea de formulario cuando no se selecciona ningún proveedor de la lista desplegable (`RN-SIT-191`, homologa `MSG-VAL-002`). |
+| **`MSG-SIT-ERR-132`** | `El tipo es requerido` | Validación en línea de formulario cuando no se selecciona ningún tipo de antena en el desplegable (`RN-SIT-191`, homologa `MSG-VAL-003`). |
+| **`MSG-SIT-ERR-133`** | `Ingrese un valor numérico válido` | Validación en línea cuando un parámetro de radiofrecuencia (frecuencias, haces o ganancias) está vacío o contiene caracteres inválidos (`RN-SIT-193`, homologa `MSG-VAL-004`). |
+| **`MSG-SIT-ERR-134`** | `Debe registrar al menos un rango de frecuencias para el modelo de antena.` | Validación de cardinalidad mínima al intentar persistir un modelo sin filas de frecuencia (`RN-SIT-192`, homologa `MSG-VAL-005`). |
+| **`MSG-SIT-ERR-135`** | `La frecuencia superior debe ser estrictamente mayor que la frecuencia inferior.` | Validación de coherencia física en el rango de frecuencias por fila (`RN-SIT-194`, homologa `MSG-VAL-006`). |
+| **`MSG-SIT-ERR-136`** | `La ganancia máxima dBi debe ser mayor o igual a la ganancia mínima dBi.` | Validación de coherencia técnica entre las cotas de ganancia dBi por fila (`RN-SIT-194`, homologa `MSG-VAL-007`). |
+| **`MSG-SIT-ERR-137`** | `Ya existe un modelo de antena registrado con el nombre especificado: {nombre_modelo}.` | Rechazo por colisión de unicidad al intentar crear un modelo con nombre preexistente (`RN-SIT-195`, homologa `MSG-ERR-002`). |
+| **`MSG-SIT-ERR-138`** | `Error al registrar el modelo de antena. Verifique los datos o intente nuevamente.` | Notificación de error transaccional o falla de backend al intentar guardar el modelo (`RN-SIT-196`, homologa `MSG-ERR-001`). |
+| **`MSG-SIT-ERR-139`** | `No cuenta con los permisos necesarios para crear modelos de antenas.` | Control de acceso y autorización RBAC denegado para el registro de nuevos modelos (`RN-SIT-190`). |
+| **`MSG-SIT-ERR-140`** | `No cuenta con los permisos necesarios para editar modelos de antenas.` | Control de acceso y autorización RBAC denegado para la modificación de modelos de antena (`RN-SIT-197`). |
+| **`MSG-SIT-ERR-141`** | `No se encontró el modelo de antena especificado para edición o fue dado de baja.` | Validación de existencia al intentar cargar o editar un modelo inexistente en base de datos (`RN-SIT-198`). |
+| **`MSG-SIT-ERR-142`** | `No es posible eliminar la frecuencia porque se encuentra asignada a celdas operativas activas en el inventario.` | Validación de integridad referencial al intentar eliminar una fila de frecuencia en uso por celdas (`RN-SIT-204`). |
+| **`MSG-SIT-ERR-143`** | `Ocurrió un error al actualizar el modelo de antena. Intente nuevamente.` | Notificación de error transaccional o fallo de backend al actualizar el modelo y sus frecuencias (`RN-SIT-205`). |
+| **`MSG-SIT-ERR-144`** | `No cuenta con los permisos necesarios para acceder al catálogo de controladores.` | Control de acceso y autorización RBAC para el módulo de controladores (`RN-SIT-206`). |
+| **`MSG-SIT-ERR-145`** | `No cuenta con los permisos necesarios para crear controladores.` | Control de acceso y autorización RBAC denegado al intentar dar de alta un nuevo controlador (`RN-SIT-206`). |
+| **`MSG-SIT-ERR-146`** | `No cuenta con los permisos necesarios para editar controladores.` | Control de acceso y autorización RBAC denegado al accionar la edición de un controlador (`RN-SIT-206`). |
+| **`MSG-SIT-ERR-147`** | `No fue posible cargar el catálogo de controladores. Por favor, verifique su conexión o intente nuevamente más tarde.` | Error general de consulta asíncrona o caída de microservicio (`RN-SIT-208`). |
+| **`MSG-SIT-ERR-148`** | `El término de búsqueda contiene caracteres no válidos.` | Validación sintáctica ante caracteres o patrones inseguros en campo de búsqueda (`RN-SIT-207`). |
+| **`MSG-SIT-ERR-149`** | `El nombre del controlador es obligatorio.` | Validación en línea al intentar guardar filas de controlador vacías o compuestas solo por espacios (`RN-SIT-212`, homologa `MSG-VAL-001`). |
+| **`MSG-SIT-ERR-150`** | `No puede ingresar nombres de controladores duplicados en el mismo registro.` | Validación preventiva en cliente ante nombres repetidos entre las filas del modal dinámico (`RN-SIT-214`, homologa `MSG-VAL-002`). |
+| **`MSG-SIT-ERR-151`** | `El controlador '{nombre_controlador}' ya se encuentra registrado en el sistema.` | Rechazo por colisión de unicidad global al existir previamente el controlador en la base de datos (`RN-SIT-215`, homologa `MSG-ERR-001`). |
+| **`MSG-SIT-ERR-152`** | `Ocurrió un error inesperado al intentar guardar los controladores. Por favor, intente nuevamente.` | Notificación de error transaccional de persistencia o fallo general del servicio backend (`RN-SIT-217`, homologa `MSG-ERR-002`). |
+| **`MSG-SIT-ERR-153`** | `El nombre del controlador no cumple con el formato o longitud permitida (máx. 50 caracteres alfanuméricos).` | Validación de longitud máxima o caracteres no autorizados en nombre de controlador (`RN-SIT-216`). |
+| **`MSG-SIT-ERR-154`** | `Ocurrió un error al intentar actualizar el controlador. Por favor, intente nuevamente.` | Notificación de error transaccional de persistencia o fallo general del servicio backend en edición (`RN-SIT-221`, homologa `MSG-ERR-002`). |
 
 ### 3.3 Mensajes de Confirmación Modal (`MSG-SIT-CNF`)
 | Código | Texto Oficial del Mensaje | Contexto de Uso |
@@ -236,6 +267,10 @@ La partición funcional incluye:
 | **`MSG-SIT-CNF-003`** | `¿Está seguro de guardar la configuración de códigos similares? Al definir este código como Principal, los demás códigos del grupo pasarán automáticamente a estado Inactivo e Inoperativo.` | Diálogo modal de confirmación antes de persistir cambios al definir un código como Principal con códigos similares (`RN-SIT-066`). |
 | **`MSG-SIT-CNF-004`** | `¿Está seguro de asociar el código único {codigo_anterior} como sitio anterior reubicado? Esta acción cambiará automáticamente su estado a Inactivo e Inoperativo.` | Diálogo modal de confirmación antes de persistir cambios de reubicación con impacto sobre el sitio anterior (`RN-SIT-075`). |
 | **`MSG-SIT-CNF-005`** | `¿Está seguro de desactivar la agrupación de códigos similares? El código único {codigo_unico} será desvinculado del grupo y dejará de compartir jerarquía con los demás sitios asociados.` | Diálogo modal de alerta y confirmación interactiva al apagar el switch de códigos similares para un sitio agrupado (`RN-SIT-083`). |
+| **`MSG-SIT-CNF-006`** | `¿Está seguro de que desea salir? Se perderán las modificaciones no guardadas en el modelo de antena.` | Modal de alerta y confirmación sugerido si el usuario pulsa el botón de cierre (✕) habiendo modificado datos en el formulario de edición. |
+| **`MSG-SIT-CNF-007`** | `¿Está seguro de eliminar esta frecuencia técnica? Si existen celdas asociadas, verifique la continuidad de los cálculos radioeléctricos.` | Diálogo modal de confirmación antes de eliminar una fila de frecuencia técnica en el formulario de edición. |
+| **`MSG-SIT-CNF-008`** | `¿Está seguro de que desea salir? Se perderán los controladores no guardados.` | Modal de alerta y confirmación interactiva al pulsar el botón de cierre (X) existiendo texto digitado en las filas (`RN-SIT-213`). |
+| **`MSG-SIT-CNF-009`** | `¿Está seguro de que desea salir? Se perderán las modificaciones no guardadas en el controlador.` | Modal de alerta y confirmación interactiva al pulsar el botón de cierre (✕) habiendo modificado el nombre del controlador en edición individual. |
 | **`MSG-SIT-CNF-010`** | `¿Está seguro de que desea dar de baja el sitio {nombre_sitio}? Esta acción suspenderá su operación.` | Modal previo a ejecutar el submit de baja. |
 | **`MSG-SIT-CNF-011`** | `¿Está seguro de que desea guardar los cambios de la celda {codigo_celda}?` | Modal de confirmación previo a persistir la edición de celda individual (si aplica por definición funcional). |
 
@@ -258,5 +293,13 @@ La partición funcional incluye:
 | **`MSG-SIT-INF-014`** | `Se está descargando` | Notificación Toast inmediata no intrusiva al pulsar los botones de reporte de celdas o reporte geo (`RN-SIT-177`, homologa `MSG-INF-001`). |
 | **`MSG-SIT-INF-015`** | `No se encontraron respaldos históricos que coincidan con los criterios de búsqueda seleccionados.` | Visualización en la grilla de Repositorio Reportes cuando el filtro de fecha no arroja snapshots coincidentes. |
 | **`MSG-SIT-INF-016`** | `Generando enlace seguro de descarga...` | Feedback visual / spinner en botón de fila mientras se negocia la Presigned URL en backend. |
+| **`MSG-SIT-INF-017`** | `No se encontraron modelos de antena que coincidan con los criterios de búsqueda seleccionados.` | Visualización en grilla principal cuando los filtros no arrojan resultados (`RN-SIT-186`). |
+| **`MSG-SIT-INF-018`** | `Cargando catálogo de modelos de antenas...` | Indicador visual de progreso (spinner/skeleton) en tabla principal. |
+| **`MSG-SIT-INF-019`** | `Cargando tabla de frecuencias...` | Indicador visual de progreso en modal secundario de frecuencias. |
+| **`MSG-SIT-INF-020`** | `No se registran frecuencias técnicas parametrizadas para este modelo de antena.` | Visualización en tabla modal cuando el modelo consultado no cuenta con registros de frecuencias (`RN-SIT-188`). |
+| **`MSG-SIT-INF-021`** | `No se encontraron controladores registrados que coincidan con el criterio de búsqueda especificado.` | Visualización en el cuerpo de la grilla principal cuando la consulta con filtro no retorna controladores (`RN-SIT-207`). |
+| **`MSG-SIT-INF-022`** | `Cargando catálogo de controladores...` | Indicador visual de progreso (spinner / skeleton) durante la consulta asíncrona de controladores (`RN-SIT-208`). |
+| **`MSG-SIT-INF-023`** | `Cargando...` | Indicador visual de procesamiento (spinner / estado de carga) en el botón o modal durante la actualización asíncrona del controlador (`RN-SIT-221`, homologa `MSG-INF-001`). |
+
 
 
