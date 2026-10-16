@@ -249,7 +249,7 @@ Disponible exclusivamente para los estados `En Certificación` y `Certificado` a
 * **Modal de Auditoría con Pestañas (`Log OP` y `Log Firmas`):**
   * **Pestaña `LOG OP`:** Muestra la trazabilidad cronológica de transiciones de estado del ItemPlan Madre (`Pre Registro` -> `Diseño` -> `Diseño Ejecutado` -> `Terminado` -> `En Certificación` -> `Certificado`), con usuario y estampa temporal.
   * **Pestaña `LOG FIRMAS`:** Despliega la matriz del circuito universal de cuatro niveles de firmas digitales para el Acta de Certificación:  
-    $$\text{Nivel 1: Jefe EECC} \longrightarrow \text{Nivel 2: Supervisor Integratel} \longrightarrow \text{Nivel 3: Jefe TDP} \longrightarrow \text{Nivel 4: Gerente TDP}$$  
+    **Nivel 1: Jefe EECC** → **Nivel 2: Supervisor Integratel** → **Nivel 3: Jefe TDP** → **Nivel 4: Gerente TDP**  
     con indicación explícita de fecha, hora, usuario firmante y estado del visado electrónico.
 
 ---
