@@ -82,7 +82,7 @@ El presente proceso de negocio norma la administración, consulta técnica, regi
 La consola principal centraliza el inventario de obras públicas que registran impedimentos técnicos por resolver.
 
 #### A. Cabecera y Filtros de Búsqueda
-* **Campo de texto `ITEMPLAN MADRE` (`#txtItemplanMadre`):** Permite ingresar un código de ItemPlan Madre (`M-XX-XX-XXX`) para búsqueda puntual.
+* **Campo de texto `ITEMPLAN MADRE` (`#txtItemplanMadre`):** Permite ingresar un código de ItemPlan Madre (`M-AA-MM-XXX`) para búsqueda puntual.
 * **Botón `CONSULTAR` (`#btnConsultar`):** Ejecuta la consulta filtrada en la base de datos.
 * **Comportamiento Inicial:** Al cargar la vista, la grilla lista los registros de ItemPlan Madre observados disponibles en el sistema.
 
@@ -96,7 +96,7 @@ La consola principal centraliza el inventario de obras públicas que registran i
 | N° | Columna | Tipo de Control / Dato | Descripción Operativa y Regla de Negocio |
 | :---: | :--- | :--- | :--- |
 | **1** | **Columna de Acciones** | Ícono de Flecha Circular | Muestra **EXCLUSIVAMENTE** el ícono de retorno con flecha circular `Ver hijo de Itemplan Madre`. **No muestra ícono de lápiz en la tabla principal**. Al pulsarlo, despliega el modal `#modalItemplanHijos`. |
-| **2** | **`ITEMPLAN MADRE`** | Alfanumérico | Código canónico del ItemPlan Madre (`M-XX-XX-XXX`). |
+| **2** | **`ITEMPLAN MADRE`** | Alfanumérico | Código canónico del ItemPlan Madre (`M-AA-MM-XXX`). |
 | **3** | **`ITEMPLAN HIJOS`** | Numérico Entero | Cantidad total de Itemplan hijos vinculados a la obra macro. |
 | **4** | **`NOMBRE`** | Texto | Denominación descriptiva de la obra pública. |
 | **5** | **`PROYECTO`** | Texto | Proyecto institucional (`OBRAS PUBLICAS`). |
@@ -294,7 +294,7 @@ La siguiente matriz consolida los códigos oficiales del catálogo SSOT aplicabl
 
 | Código Formal SSOT | Tipo Mensaje | Texto del Mensaje en Pantalla | Causa de Negocio / Condición Disparadora | Acción Requerida del Usuario |
 | :--- | :--- | :--- | :--- | :--- |
-| `MSG-FIJ-651` | Advertencia | *"Debe ingresar un código de ItemPlan Madre válido para consultar."* | El usuario pulsa 'CONSULTAR' con caracteres inválidos o formato no conforme. | Ingresar la estructura canónica `M-XX-XX-XXX`. |
+| `MSG-FIJ-651` | Advertencia | *"Debe ingresar un código de ItemPlan Madre válido para consultar."* | El usuario pulsa 'CONSULTAR' con caracteres inválidos o formato no conforme. | Ingresar la estructura canónica `M-AA-MM-XXX`. |
 | `MSG-FIJ-653` | Informativo | *"No se encontraron ItemPlan Madre con observaciones para los criterios seleccionados."* | No existen obras públicas derivadas por rechazo para el filtro aplicado. | Verificar el código ingresado o comprobar el estado en la bandeja de validación. |
 | `MSG-FIJ-657` | Advertencia | *"Ingrese comentario"* | Intento de presionar 'Aceptar' en el modal de observación dejando el campo de comentario vacío. | Redactar el sustento técnico obligatorio de la no conformidad. |
 | `MSG-FIJ-681` | Error | *"Hubo problemas al mostrar datos solicitados"* | Fallo en la comunicación o consulta de obras hijas en `/lstItemplanHijoObs`. | Reintentar la operación o contactar al soporte técnico. |

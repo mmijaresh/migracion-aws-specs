@@ -60,7 +60,7 @@ El presente proceso de negocio norma la consulta integral, trazabilidad 360°, a
   * **Sub-Módulo de Gestión de Obra Pública:** `getGestionObraPublica` (`/getGestionObraPublica`).
   * **Vista Especializada de Desglose Económico:** `getAnalisisEconomico` (`/getAnalisisEconomico`).
 * **Identificador de Permiso RBAC Base:** `ID_PERMISO_HIJO_CONSULTA_MADRE = 292`.
-* **Objetivo de Negocio:** Proveer al Gestor de Integratel y a las áreas de ingeniería y finanzas una consola interactiva para auditar el ciclo de vida de los ItemPlan Madre (`M-XX-XX-XXX`), controlar las acciones dinámicas según su estado operativo, tramitar cancelaciones bloqueantes contra órdenes de compra no quebradas y gestionar el ciclo integral de cotización formal, convenios, facturación contable y liquidación económica final.
+* **Objetivo de Negocio:** Proveer al Gestor de Integratel y a las áreas de ingeniería y finanzas una consola interactiva para auditar el ciclo de vida de los ItemPlan Madre (`M-AA-MM-XXX`), controlar las acciones dinámicas según su estado operativo, tramitar cancelaciones bloqueantes contra órdenes de compra no quebradas y gestionar el ciclo integral de cotización formal, convenios, facturación contable y liquidación económica final.
 
 ### 1.1 Actores y Permisos del Módulo (RBAC)
 
@@ -91,7 +91,7 @@ El presente proceso de negocio norma la consulta integral, trazabilidad 360°, a
 | N° | Columna | Tipo de Control / Dato | Descripción Operativa y Regla de Negocio |
 | :---: | :--- | :--- | :--- |
 | **1** | **`ACCIÓN`** | Íconos Operativos | Barra de acciones dinámicas habilitadas según la matriz de estados del Itemplan Madre. |
-| **2** | **`ITEMPLAN MADRE`** | Alfanumérico | Código identificador canónico único de la obra macro (`M-XX-XX-XXX`). |
+| **2** | **`ITEMPLAN MADRE`** | Alfanumérico | Código identificador canónico único de la obra macro (`M-AA-MM-XXX`). |
 | **3** | **`CUI`** | Alfanumérico | Código Único de Inversión emitido por el Estado Peruano. |
 | **4** | **`ITEMPLAN HIJOS`** | Numérico / Badge | Cantidad total de obras hijas (`planobra`) vinculadas al Itemplan Madre. |
 | **5** | **`ORDEN COMPRA`** | Alfanumérico | Número oficial de la Orden de Compra tramitada ante SAP ERP. |
@@ -192,7 +192,7 @@ Representa el cierre total del ItemPlan Madre tras el registro formal del códig
 Disponible exclusivamente para los estados `En Certificación` y `Certificado` al presionar el ícono de edificios (con permiso *"Gestión IP Madre"*). Se estructura en 5 pestañas secuenciales:
 
 #### Pestaña 1: `INFORMACIÓN`
-* **Contenido Informativo:** Resumen completo del ItemPlan Madre: Código Itemplan (`M-XX-XX-XXX`), Proyecto (`OBRAS PUBLICAS`), Subproyecto, EECC, Departamento, Provincia, Distrito, Fecha de Recepción, Nombre del Cliente, Número de Carta, Elemento PEP, CUI, Monto y visualizador cartográfico satelital.
+* **Contenido Informativo:** Resumen completo del ItemPlan Madre: Código Itemplan (`M-AA-MM-XXX`), Proyecto (`OBRAS PUBLICAS`), Subproyecto, EECC, Departamento, Provincia, Distrito, Fecha de Recepción, Nombre del Cliente, Número de Carta, Elemento PEP, CUI, Monto y visualizador cartográfico satelital.
 * **Acción de Actualización:** Permite reemplazar el archivo de la carta oficial en PDF (tamaño máximo 40 MB) mediante el botón `Actualizar`.
 
 #### Pestaña 2: `COTIZACIÓN`
@@ -417,7 +417,7 @@ sequenceDiagram
 * **RN-FIJ-001 (Control de Acceso RBAC y Segregación de Roles):** El acceso a la consulta general requiere Permiso DB 292. El acceso al sub-módulo de Gestión exige el permiso *"Gestión IP Madre"*, y el acceso al Análisis Económico exige el permiso *"Analisis Economico"*. La EECC tiene acceso exclusivo de solo lectura sobre sus obras asignadas.
 * **RN-FIJ-002 (Trazabilidad y Auditoría Transaccional):** Toda consulta, descarga de reporte, actualización de cotización o cancelación genera registros inmutables en bitácoras de auditoría (`Log OP`, `Log Firmas`, `Log OC`).
 * **RN-FIJ-015 (Validación Atómica de Itemplan Hijos en Grilla y Modales):** Los costos consolidados de materiales y mano de obra mostrados en la grilla y en el modal de hijos integran la sumatoria de todas las partidas ejecutadas en `planobra_po`.
-* **RN-FIJ-016 (Límite de Parámetros Masivos en Consulta):** El filtro de búsqueda rápida acepta un máximo estricto de hasta **15 códigos de ItemPlan Madre** (`M-XX-XX-XXX`) separados por coma para resguardar la latencia de la base de datos.
+* **RN-FIJ-016 (Límite de Parámetros Masivos en Consulta):** El filtro de búsqueda rápida acepta un máximo estricto de hasta **15 códigos de ItemPlan Madre** (`M-AA-MM-XXX`) separados por coma para resguardar la latencia de la base de datos.
 * **RN-FIJ-017 (Compuertas Secuenciales en Gestión de Obra Pública):** Para avanzar hacia la carga contable en la Pestaña 4 (`DATOS DE FACTURA`), la cotización debe haber sido respondida con convenio formal y el estado de gestión debe registrarse obligatoriamente como **`SUSCRITO`**.
 * **RN-FIJ-018 (Condicionamiento de Campos Contables por Estado de Factura):** Si el estado de factura es `SOLICITADO`, los campos numéricos de facturación se bloquean; únicamente al marcar `EMITIDO` es exigible la captura del comprobante, base imponible, IGV, detracción y depósito.
 * **RN-FIJ-019 (Integridad Documental de Archivos en 40 MB):** Todo reporte Excel cargado en el botón celeste de hijos o carta contractual en PDF cargada en Gestión tiene un tamaño máximo permitido de **40 MB**.
@@ -431,7 +431,7 @@ sequenceDiagram
 
 #### Capacidad 1: Consulta Multicriterio y Grilla de ItemPlan Madre [HU-FIJ-234]
 * **Propósito Operativo:** Proveer la consola `/getConsultaItemMadre` con grilla inicialmente vacía, búsqueda de hasta 15 códigos por coma, controles a 15 filas y visualización de las 18 columnas oficiales con habilitación dinámica de acciones por estado.
-* **Criterios de Entrada:** Usuario autenticado con rol TDP o EECC y Permiso DB 292. Código(s) de obra madre (`M-XX-XX-XXX`).
+* **Criterios de Entrada:** Usuario autenticado con rol TDP o EECC y Permiso DB 292. Código(s) de obra madre (`M-AA-MM-XXX`).
 * **Lógica de Decisión:** Valida sesión y límite de 15 códigos. Consulta `itemplan_madre`. Si el usuario es EECC, filtra solo sus obras asignadas y oculta botones de cancelación y gestión. En estado Cancelado, restringe la grilla a solo 4 botones.
 * **Resultado y Efecto:** Despliegue de la grilla de 18 columnas con paginación reactiva.
 * 📌 *Traza Legacy:* Reemplaza `C_bandeja_consulta/index`, `consultaTablaItemplanMadre` y `v_bandeja_consulta.php`.
@@ -477,4 +477,4 @@ sequenceDiagram
 | :---: | :---: | :--- | :--- |
 | `1.0.0` | 2026-09-25 | Equipo Arquitectura CoE | Creación inicial de la especificación técnica base. |
 | `1.1.0` | 2026-10-05 | Equipo Arquitectura CoE | Reestructuración funcional y desensamblado de scripts legacy. |
-| `2.0.0` | 2026-10-16 | Antigravity AI / Gestor TDP | **Actualización canónica integral y aprobación oficial:**<br>1. Estado del flujo formalizado en **`APROBADO`**.<br>2. Definición exhaustiva de permisos RBAC: segregación de Gestor TDP y EECC, y reglas de redirección para permisos *"Gestión IP Madre"* y *"Analisis Economico"*.<br>3. Especificación del filtro multicriterio de **hasta 15 códigos de ItemPlan Madre por coma** (`M-XX-XX-XXX`) y grilla inicialmente vacía.<br>4. Estandarización de la grilla principal a **18 columnas exactas** con paginación a 15 filas, ajustando la descripción de la columna ACCIÓN a la matriz de estados del Itemplan Madre y depurando el término 'expediente' en todo el documento.<br>5. Detalle de la matriz de acciones dinámicas: doble candado de cancelación (hijos cancelados y sin OC activa fuera de quiebre), los 4 botones únicos en estado `CANCELADO`, botón celeste `REPORTES ITEMPLAN HIJO` (Excel máx. 40 MB), botón verde `DESCARGAR` y botón de `Gestión` exclusivo de `En Certificación` y `CERTIFICADO`.<br>6. Especificación integral del sub-módulo **`GESTION DE OBRA PUBLICA`** en 5 pestañas secuenciales (`INFORMACIÓN`, `COTIZACIÓN`, `RESPUESTA DE COTIZACIÓN` con compuerta `SUSCRITO`, `DATOS DE FACTURA` con selector `SOLICITADO`/`EMITIDO`, y `EVALUACIÓN ECONÓMICA`).<br>7. Actualización de diagramas Mermaid (Flowchart y Secuencia) y alineación INVEST a 3 historias de usuario (`HU-FIJ-234`, `HU-FIJ-235`, `HU-FIJ-236`). |
+| `2.0.0` | 2026-10-16 | Antigravity AI / Gestor TDP | **Actualización canónica integral y aprobación oficial:**<br>1. Estado del flujo formalizado en **`APROBADO`**.<br>2. Definición exhaustiva de permisos RBAC: segregación de Gestor TDP y EECC, y reglas de redirección para permisos *"Gestión IP Madre"* y *"Analisis Economico"*.<br>3. Especificación del filtro multicriterio de **hasta 15 códigos de ItemPlan Madre por coma** (`M-AA-MM-XXX`) y grilla inicialmente vacía.<br>4. Estandarización de la grilla principal a **18 columnas exactas** con paginación a 15 filas, ajustando la descripción de la columna ACCIÓN a la matriz de estados del Itemplan Madre y depurando el término 'expediente' en todo el documento.<br>5. Detalle de la matriz de acciones dinámicas: doble candado de cancelación (hijos cancelados y sin OC activa fuera de quiebre), los 4 botones únicos en estado `CANCELADO`, botón celeste `REPORTES ITEMPLAN HIJO` (Excel máx. 40 MB), botón verde `DESCARGAR` y botón de `Gestión` exclusivo de `En Certificación` y `CERTIFICADO`.<br>6. Especificación integral del sub-módulo **`GESTION DE OBRA PUBLICA`** en 5 pestañas secuenciales (`INFORMACIÓN`, `COTIZACIÓN`, `RESPUESTA DE COTIZACIÓN` con compuerta `SUSCRITO`, `DATOS DE FACTURA` con selector `SOLICITADO`/`EMITIDO`, y `EVALUACIÓN ECONÓMICA`).<br>7. Actualización de diagramas Mermaid (Flowchart y Secuencia) y alineación INVEST a 3 historias de usuario (`HU-FIJ-234`, `HU-FIJ-235`, `HU-FIJ-236`). |

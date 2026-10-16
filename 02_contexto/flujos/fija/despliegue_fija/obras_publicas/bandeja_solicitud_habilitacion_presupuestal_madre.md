@@ -92,7 +92,7 @@ La bandeja centraliza el seguimiento del presupuesto asignado a las obras madre.
 | **1** | **`SOLICITUD`** | Alfanumérico + Íconos | Código identificador unívoco de la solicitud presupuestal (ej: `SHP-2026-10-00004`) acompañado de íconos de acción dinámicos según el estado de la fila. |
 | **2** | **`TRANSACCION`** | Texto | Detalle del tipo de trámite presupuestal (ej: `HABILITACION PEP`). |
 | **3** | **`PEP1`** | Alfanumérico | Código formal de la PEP asignada en SAP ERP (se puebla al liquidar). |
-| **4** | **`IP MADRE`** | Alfanumérico | Código canónico del ItemPlan Madre asociado (`M-XX-XX-XXX`). |
+| **4** | **`IP MADRE`** | Alfanumérico | Código canónico del ItemPlan Madre asociado (`M-AA-MM-XXX`). |
 | **5** | **`CUI`** | Alfanumérico | Código Único de Inversión del Estado Peruano. |
 | **6** | **`ESTADO IP MADRE`** | Badge de Estado | Estado operativo de la obra macro. *(Observación técnica: Actualmente la grilla muestra registros en estado `Cancelado` y `Registrado`, debiendo filtrarse a futuro solo los que estén en `Registrado` - `RN-FIJ-020`).* |
 | **7** | **`ORDEN DE COMPRA`** | Alfanumérico | Número formal de la OC confirmada por SAP ERP. |
@@ -167,7 +167,7 @@ flowchart TD
     AuthCheck -- Sí --> LoadView["Cargar Bandeja getSolHabiPres con Grilla Vacía (0 entries)"]
     LoadView --> SelectStateFilter["Gestor selecciona obligatoriamente un ESTADO (PENDIENTE, GESTIONADO o ATENDIDO)"]
     
-    SelectStateFilter --> OptionalFilters["Opcional: Ingresar código de Solicitud o código de Itemplan Madre (M-XX-XX-XXX)"]
+    SelectStateFilter --> OptionalFilters["Opcional: Ingresar código de Solicitud o código de Itemplan Madre (M-AA-MM-XXX)"]
     OptionalFilters --> ClickConsultar["Gestor presiona botón 'CONSULTAR'"]
     
     ClickConsultar --> ValidateStateSelected{"¿Seleccionó un estado válido?"}
@@ -312,7 +312,7 @@ Las siguientes reglas de negocio del catálogo unificado (`01_glosario/reglas_ne
 
 * **RN-FIJ-001 (Control de Acceso RBAC y Rol Exclusivo Gestor Integratel):** El acceso a la bandeja `/getSolHabiPres` y la ejecución de gestiones y liquidaciones presupuestales exige el permiso `ID_PERMISO_HIJO_BANDEJA_HABILITACION_PRESUPUESTAL = 406`. La totalidad de las acciones son ejercidas por el Gestor de Integratel (TDP); la EECC no interviene en el módulo.
 * **RN-FIJ-002 (Trazabilidad y Auditoría Transaccional):** Toda transición de estado presupuestal registra de forma inmutable el usuario y timestamp oficial: `USUARIO SOLICITUD` / `FECHA SOLICITUD` (nacimiento), `USUARIO GESTION` / `FECHA GESTION` (sustento) y `USUARIO ATENCION` / `FECHA ATENCION` (liquidación con PEP).
-* **RN-FIJ-015 (Nacimiento Automático de Solicitud Presupuestal en PENDIENTE):** Al completarse el registro y alta de un Itemplan Madre en el sistema, se crea automáticamente una solicitud de habilitación presupuestal en estado `PENDIENTE`, vinculada unívocamente al código `M-XX-XX-XXX` de la obra.
+* **RN-FIJ-015 (Nacimiento Automático de Solicitud Presupuestal en PENDIENTE):** Al completarse el registro y alta de un Itemplan Madre en el sistema, se crea automáticamente una solicitud de habilitación presupuestal en estado `PENDIENTE`, vinculada unívocamente al código `M-AA-MM-XXX` de la obra.
 * **RN-FIJ-016 (Obligatoriedad de Selección de Estado en Consulta):** La bandeja no realiza precarga indiscriminada de registros al acceder (la grilla inicial muestra 0 registros). Es regla de negocio obligatoria la selección explícita del parámetro `ESTADO` (`PENDIENTE`, `GESTIONADO` o `ATENDIDO`) para disparar la consulta.
 * **RN-FIJ-017 (Justificación Técnica Obligatoria en Transición a GESTIONADO):** El paso del estado `PENDIENTE` al estado `GESTIONADO` exige el ingreso de un comentario descriptivo no vacío en el modal `GESTIONAR SOLICITUD` y la confirmación explícita del operador en el pop-up preventivo.
 * **RN-FIJ-018 (Asignación Formal de PEP1 en Liquidación):** La liquidación de una solicitud en estado `GESTIONADO` requiere el ingreso de un código PEP1 válido con disponibilidad presupuestal. Tras la confirmación interactiva, la PEP1 se imputa formalmente al expediente del Itemplan Madre.
@@ -328,7 +328,7 @@ Para la implementación en arquitectura moderna (Angular 18+ y Spring Boot 3 / J
 ### 7.1 Catálogo de Capacidades Operativas del Módulo
 
 #### Capacidad 1: Consulta y Filtrado Obligatorio por Estado en Bandeja [HU-FIJ-228]
-* **Propósito Operativo:** Proveer la interfaz `/getSolHabiPres` con carga inicial vacía, filtro mandatorio de `ESTADO` (`PENDIENTE`, `GESTIONADO`, `ATENDIDO`), filtros opcionales por código de solicitud o Itemplan Madre (`M-XX-XX-XXX`), paginación fija a 15 registros y renderizado de las 20 columnas oficiales con descarga de carta PDF.
+* **Propósito Operativo:** Proveer la interfaz `/getSolHabiPres` con carga inicial vacía, filtro mandatorio de `ESTADO` (`PENDIENTE`, `GESTIONADO`, `ATENDIDO`), filtros opcionales por código de solicitud o Itemplan Madre (`M-AA-MM-XXX`), paginación fija a 15 registros y renderizado de las 20 columnas oficiales con descarga de carta PDF.
 * **Criterios de Entrada:** Usuario autenticado con rol Gestor de Integratel y Permiso DB 406. Selección de estado obligatoria.
 * **Lógica de Decisión:** Si no se selecciona estado, bloquea la consulta con `MSG-FIJ-677`. Al seleccionar estado, consulta `solicitud_habilitacion_presupuestal` y renderiza la grilla de 20 columnas habilitando las acciones correspondientes.
 * **Resultado y Efecto:** Despliegue de la tabla interactiva de 20 columnas paginada a 15 filas.

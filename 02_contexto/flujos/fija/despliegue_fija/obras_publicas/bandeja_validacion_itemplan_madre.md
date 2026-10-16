@@ -82,7 +82,7 @@ El presente proceso de negocio norma la administración, consulta técnica y dic
 La bandeja centraliza la supervisión de las obras macro que requieren dictamen técnico previo a la emisión de compromisos contractuales de obra.
 
 #### A. Cabecera y Filtros de Búsqueda
-* **Campo de texto `ITEMPLAN MADRE` (`#txtItemplanMadre`):** Permite ingresar un código específico de ItemPlan Madre (`M-XX-XX-XXX`) para búsqueda focalizada.
+* **Campo de texto `ITEMPLAN MADRE` (`#txtItemplanMadre`):** Permite ingresar un código específico de ItemPlan Madre (`M-AA-MM-XXX`) para búsqueda focalizada.
 * **Botón `CONSULTAR` (`#btnConsultar`):** Dispara la búsqueda aplicando el filtro de texto ingresado.
 * **Comportamiento Inicial:** Al cargar la vista, la grilla principal **lista automáticamente todos los ItemPlan Madre pendientes de validación técnica** que cumplen con la condición de ingreso, sin requerir acciones previas del operador.
 
@@ -96,7 +96,7 @@ La bandeja centraliza la supervisión de las obras macro que requieren dictamen 
 | N° | Columna | Tipo de Control / Dato | Descripción Operativa y Regla de Negocio |
 | :---: | :--- | :--- | :--- |
 | **1** | **Columna de Acciones** | Ícono de Organigrama | Ícono interactivo `Ver ItemPlan Hijos`. Al hacer clic, abre el modal especializado `#modalItemplanHijos` cargando el detalle de las obras hijas asociadas. |
-| **2** | **`ITEMPLAN MADRE`** | Alfanumérico | Código maestro del ItemPlan Madre bajo nomenclatura canónica `M-XX-XX-XXX`. |
+| **2** | **`ITEMPLAN MADRE`** | Alfanumérico | Código maestro del ItemPlan Madre bajo nomenclatura canónica `M-AA-MM-XXX`. |
 | **3** | **`ITEMPLAN HIJOS`** | Numérico Entero | Cantidad total de Itemplan hijos vinculados al ItemPlan Madre. |
 | **4** | **`NOMBRE`** | Texto | Denominación formal descriptiva de la obra pública. |
 | **5** | **`PROYECTO`** | Texto | Proyecto corporativo de asignación (`OBRAS PUBLICAS`). |
