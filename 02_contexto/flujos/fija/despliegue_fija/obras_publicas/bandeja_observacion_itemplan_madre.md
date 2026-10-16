@@ -1,11 +1,11 @@
 ---
 flow_id: "FL-FIJ-RT-BANIMADREOBS"
-name: "Flujo de Gestión y Subsanación de Observaciones de Itemplan Madre en Obras Públicas"
+name: "Flujo de Gestión y Subsanación de Observaciones de ItemPlan Madre en Obras Públicas"
 domain: "fija"
 subdomain: "despliegue_fija"
 application: "Plan Obra 2.0 / HubLean"
-version: "1.0.0"
-status: "IN_REVIEW"
+version: "2.0.0"
+status: "APROBADO"
 jira_metadata:
   parent_epic: "HL-133"
   child_stories:
@@ -16,6 +16,11 @@ jira_metadata:
   successor_stories: []
 legacy_trace:
   route: "/banIMadreObs"
+  related_routes:
+    - "/banIMadreVali"
+    - "/getAnalisisEconomico"
+    - "/lstItemplanHijoObs"
+    - "/itObs"
   permission_db_id: 300
   controller: "controllers/cf_itemplan_madre/C_bandeja_observacion.php"
 target_architecture:
@@ -34,285 +39,337 @@ applicable_business_rules:
   - "RN-FIJ-020"
 ---
 
-# Flujo de Gestión y Subsanación de Observaciones de Itemplan Madre en Obras Públicas (`/banIMadreObs`)
+# Flujo de Gestión y Subsanación de Observaciones de ItemPlan Madre en Obras Públicas (`/banIMadreObs`)
 
 > **Identificador del Flujo:** `FL-FIJ-RT-BANIMADREOBS`  
 > **Dominio de Negocio:** `fija` (Red Fija)  
 > **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
-> **Controlador Backend:** `controllers/cf_itemplan_madre/C_bandeja_observacion.php`  
-> **Permiso ID:** `300` | **Ruta:** `/banIMadreObs`  
+> **Controlador Backend Legacy:** `controllers/cf_itemplan_madre/C_bandeja_observacion.php`  
+> **Permiso ID:** `300` | **Rutas Relacionadas:** `/banIMadreObs`, `/banIMadreVali`, `/getAnalisisEconomico`  
 > **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-222`, `HU-FIJ-223`, `HU-FIJ-224`  
 > **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`, `RN-FIJ-002`, `RN-FIJ-015..020`  
-> **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`  
+> **Estado:** `APROBADO (Homologado con Pruebas Reales y Especificación Funcional v2.0)`  
 
 ---
 
 ## 1. Identificación y Caracterización del Proceso
 
-El presente proceso de negocio norma la administración, consulta, subsanación y levantamiento de observaciones en obras públicas agrupadas bajo la jerarquía de **Itemplan Madre** e **Itemplan Hijos**.
+El presente proceso de negocio norma la administración, consulta técnica, registro detallado de sustentos de no conformidad y gestión de observaciones sobre los **ItemPlan Madre** y sus correspondientes **ItemPlan Hijos** del subproyecto `OBRAS PUBLICAS` que han sido rechazados durante la fase de validación técnica.
 
-* **Ruta de Acceso Web Legacy:** `banIMadreObs` (`cf_itemplan_madre/C_bandeja_observacion.php`).
-* **Vista Principal Legacy:** `vf_itemaplan_madre/v_bandeja_observacion.php`.
-* **Identificador de Permiso RBAC:** `ID_PERMISO_HIJO_BANDEJA_OBSERVACION_IP_MADRE = 300` (Submódulo dependiente del menú `298 - O. Publicas`).
-* **Objetivo de Negocio:** Permitir a los gestores de planta externa y coordinadores de obras públicas auditar los Itemplan Madre cuyos proyectos hijos presentan bloqueos por observaciones de Diseño (`estado_di IN (2, 3)`) u Operaciones (`estado_ope IN (2, 3)`), gestionando la subsanación atómica de cada hijo y la actualización de metadatos/evidencias documentales (cartas de obra pública en formato PDF) para reanudar el ciclo de despliegue.
+* **Ruta de Acceso Web Principal:** `/banIMadreObs` (`cf_itemplan_madre/C_bandeja_observacion.php`).
+* **Identificador de Permiso RBAC:** `ID_PERMISO_HIJO_BANDEJA_OBSERVACION_IP_MADRE = 300`.
+* **Objetivo de Negocio:** Centralizar, tramitar y documentar las observaciones técnicas de los ItemPlan Madre cuyos hijos hayan sido evaluados con dictamen de rechazo en Diseño, en Operación o en ambos frentes desde la bandeja de validación (`/banIMadreVali`), formalizando las instrucciones correctivas para la Empresa Colaboradora (EECC) y coordinando la reactivación automática de la obra una vez subsanada.
 
-### 1.1 Alcance y Participantes del Proceso
-Aplica a los **Gestores de Obras Públicas**, **Coordinadores de Planta Externa**, **Supervisores de Contratista (EECC)** y **Auditores de Calidad** autorizados en la plataforma HubLean con el Permiso DB 300.
+### 1.1 Actor y Responsable Exclusivo del Módulo
 
-### 1.2 Matriz RACI de Roles Operativos
+| Actor / Rol | Responsabilidad y Atribuciones |
+| :--- | :--- |
+| **Gestor de Integratel (TDP)** | **Responsable exclusivo del 100% de la gestión operativa del módulo.** Es el único actor facultado para consultar los ItemPlan Madre observados, acceder al modal de detalle de hijos mediante el ícono de flecha circular, redactar el sustento técnico obligatorio de las no conformidades en Diseño u Operación y confirmar las observaciones que notifican a la contrata. |
+| **Sistema PlanObra 2.0 / HubLean (Core Fija)** | Valida sesión y permiso RBAC 300, filtra y presenta exclusivamente los registros derivados por rechazo desde validación, controla la renderización condicional del lápiz de edición según el frente rechazado, persiste la bitácora de auditoría y coordina la reactivación automática del ícono de lápiz en `/banIMadreVali` al registrarse la subsanación. |
+| **EECC (Empresa Colaboradora)** | **No opera esta bandeja de gestión de observaciones.** La contrata no cuenta con acceso ni permisos para editar o registrar observaciones en `/banIMadreObs`. Su responsabilidad consiste en consultar las notificaciones técnicas generadas, corregir el expediente de diseño ejecutado y cargar los levantamientos para la reevaluación por parte del Gestor TDP. |
 
-| Actor / Rol | Responsabilidad y Atribuciones | Gobernanza RACI |
-| :--- | :--- | :---: |
-| **Gestor de Obras Públicas (TDP)** | Consulta la bandeja general, filtra por Itemplan Madre, subproyecto o rango de fechas, evalúa las observaciones levantadas y actualiza metadatos de prioridad y documentación de soporte. | **A / R** |
-| **Coordinador / Supervisor de Contratista (EECC)** | Revisa el detalle de observaciones asignadas a cada Itemplan Hijo en los frentes de diseño y campo, subsana los impedimentos técnicos y registra el descargo con evidencia para validación. | **R** |
-| **Sistema PlanObra / Core Fija** | Evalúa la integridad de estados de los Itemplan Hijos (`itemplan_vali_madre`), ejecuta transiciones automáticas al resolver observaciones y valida la existencia de partidas y presupuestos asociados. | **S** |
+### 1.2 Objetivo del Módulo y Condición de Ingreso
+
+* **Propósito Central:** Servir de enlace formal y repositorio de sustentos técnicos entre el dictamen de rechazo emitido en validación y las acciones correctivas requeridas en ingeniería y campo.
+* **Condición Estricta de Ingreso a la Bandeja:** Lista exclusivamente aquellos **ItemPlan Madre** que poseen al menos un Itemplan hijo evaluado con dictamen `RECHAZAR` en `DISEÑO`, en `OPERACIÓN` o en ambos frentes desde la `Bandeja de Validación de ItemPlan Madre` (`/banIMadreVali`).
 
 ---
 
 ## 2. Matriz de Componentes UI y Modalidades Operativas
 
-### 2.1 Modalidad Consulta y Filtrado de Itemplan Madre Observados
+### 2.1 Bandeja Principal de Observados (`/banIMadreObs`)
 
-Esta modalidad inicial permite al gestor consultar el inventario de proyectos madre que contienen incidencias técnicas en sus subproyectos hijos.
+La consola principal centraliza el inventario de obras públicas que registran impedimentos técnicos por resolver.
 
-| ID Elemento UI | Etiqueta / Nombre | Tipo Control | Origen de Datos | Evento / Acción | Regla / Validación de Negocio |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `txtItemPlanMadre` | Itemplan Madre | Input de Texto | Entrada del usuario | `onchange` / `keypress` | Búsqueda por código alfanumérico exacto de 13 dígitos (`itemplan_madre`). |
-| `txtNombrePlanMadre` | Nombre del Proyecto | Input de Texto | Entrada del usuario | `onchange` | Búsqueda por coincidencia parcial de texto en denominación de obra pública. |
-| `cmbSubProyecto` | Subproyecto | Desplegable (Select) | `subproyecto` filtrado | `onchange` | Selección opcional de tipología de obra pública o cliente mandante. |
-| `txtFecInic` | Fecha Inicio | Selector de Fecha | Entrada del usuario | `onchange` | Rango inicial de creación de la obra. |
-| `txtFecFin` | Fecha Fin | Selector de Fecha | Entrada del usuario | `onchange` | Rango final de búsqueda. Debe ser mayor o igual a `txtFecInic`. |
-| `btnBuscar` | Filtrar Proyectos | Botón Primario | Acción manual | `onClick` | Invoca endpoint `busqItemplaMadreConObs` para recargar tabla dinámica `#tablaItemplanMadre`. |
-| `btnLimpiar` | Limpiar Filtros | Botón Secundario | Acción manual | `onClick` | Blanquea campos de búsqueda y restablece la grilla al estado por defecto. |
-| `tablaItemplanMadre` | Grilla de Itemplan Madre | Tabla Interactiva | `consultaTablaItemplanMadre` | Paginación / Click | Muestra Itemplan Madre, Nombre, Subproyecto, Cantidad de Hijos Observados y Acciones. |
-| `btnVerHijos` | Ver Hijos Observados | Botón Acción Fila | Icono en grilla | `onClick` | Extrae `itemplanMadre` y abre modal `#modalItemplanHijos` mediante `lstItemplanHijoObs`. |
-| `btnEditarPrioridad` | Editar Metadatos / Prioridad | Botón Acción Fila | Icono en grilla | `onClick` | Abre modal `#modalEditarConPrioridad` o `#modalEditarSinPrioridad` según tipología. |
+#### A. Cabecera y Filtros de Búsqueda
+* **Campo de texto `ITEMPLAN MADRE` (`#txtItemplanMadre`):** Permite ingresar un código de ItemPlan Madre (`M-XX-XX-XXX`) para búsqueda puntual.
+* **Botón `CONSULTAR` (`#btnConsultar`):** Ejecuta la consulta filtrada en la base de datos.
+* **Comportamiento Inicial:** Al cargar la vista, la grilla lista los registros de ItemPlan Madre observados disponibles en el sistema.
 
-### 2.2 Modalidad Revisión y Subsanación de Itemplan Hijos en Modal `#modalItemplanHijos`
+#### B. Controles de Grilla
+* **Buscador rápido en grilla:** Input `Buscar registros...` para filtrado reactivo del lado cliente.
+* **Selector de visualización:** Paginación fija de 15 registros por vista (`15 Filas` por defecto).
+* **Botones utilitarios:** Herramientas para impresión, vista en pantalla completa y descarga de reportes.
 
-Esta modalidad permite inspeccionar los Itemplan Hijos vinculados al Itemplan Madre seleccionado, verificando si la observación proviene del frente de Diseño o del frente de Operaciones y registrando el descargo técnico.
+#### C. Columnas de la Grilla Principal (14 Columnas Oficiales)
 
-| ID Elemento UI | Etiqueta / Nombre | Tipo Control | Origen de Datos | Evento / Acción | Regla / Validación de Negocio |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `modalItemplanHijos` | Detalle de Obras Hijas | Contenedor Modal | Invocado por fila | Apertura modal | Carga el listado de hijos asociados mediante `lstItemplanHijoObs`. |
-| `lblItemMadreModal` | Código Itemplan Madre | Texto Informativo | Fila seleccionada | Visualización | Identificador padre del lote de obras públicas bajo evaluación. |
-| `tblHijosObservados` | Listado de Itemplan Hijos | Tabla Detalle | `hijosItemMadre` | Renderizado | Columnas: Itemplan Hijo, Nombre, Estado Plan, Obs Diseño, Obs Operaciones, Acciones. |
-| `badgeObsDiseno` | Estado Obs Diseño | Etiqueta de Estado | `itemplan_vali_madre.estado_di` | Visualización | `0`: Sin Obs, `1`: Aprobado, `2`: Observado, `3`: En Subsanación. |
-| `badgeObsOperaciones` | Estado Obs Operaciones | Etiqueta de Estado | `itemplan_vali_madre.estado_ope` | Visualización | `0`: Sin Obs, `1`: Aprobado, `2`: Observado, `3`: En Subsanación. |
-| `btnValidarHijo` | Subsanar / Validar Obra | Botón Acción Detalle | Fila de hijo | `onClick` | Abre modal `#modalVali` para registrar el dictamen de levantamiento de observación. |
-| `modalVali` | Validación de Itemplan Hijo | Contenedor Modal | Invocado por hijo | Apertura modal | Formulario de dictamen técnico para el Itemplan Hijo individual. |
-| `txtObsDescargo` | Detalle de Subsanación | Área de Texto | Entrada del usuario | Entrada de texto | Justificación técnica obligatoria del levantamiento de la observación (`itObs`). |
-| `cmbAccionObs` | Dictamen de Validación | Desplegable (Select) | Catálogo de dictamen | `onchange` | Opciones: `Aprobar Subsanación` o `Reiterar Observación`. |
-| `btnGuardarValidacion` | Guardar Dictamen | Botón Primario | Formulario modal | `onClick` | Envía petición a endpoint `itObs` para actualizar `itemplan_vali_madre`. |
-
-### 2.3 Modalidad Actualización y Carga de Evidencia PDF `#modalEditarConPrioridad`
-
-Esta modalidad permite modificar los metadatos de programación de la obra madre (prioridades, fechas comprometidas y carga de la carta PDF oficial de la entidad requirente).
-
-| ID Elemento UI | Etiqueta / Nombre | Tipo Control | Origen de Datos | Evento / Acción | Regla / Validación de Negocio |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `modalEditarConPrioridad` | Edición de Itemplan Madre | Contenedor Modal | Fila seleccionada | Apertura modal | Carga datos de `itemplan_madre_detalle_obras_publicas`. |
-| `txtNumeroCarta` | Número de Carta Entidad | Input de Texto | Registro madre | Entrada de texto | Identificador oficial del documento remitido por la entidad pública mandante. |
-| `fileCartaPdf` | Carta Oficial (PDF) | Selector de Archivo | Almacenamiento local | `onchange` | Archivo obligatorio en formato `.pdf` con tamaño máximo de 10 MB. |
-| `txtFechaEmision` | Fecha Emisión Carta | Selector de Fecha | Entrada del usuario | `onchange` | Fecha en la que la entidad emite el requerimiento de obra pública. |
-| `cmbPrioridadObra` | Nivel de Prioridad | Desplegable (Select) | Catálogo prioridades | `onchange` | Clasificación operativa: `ALTA`, `MEDIA`, `BAJA`. |
-| `btnActualizarPrioridad` | Guardar Cambios | Botón Primario | Formulario modal | `onClick` | Invoca endpoint `updateCprio` o `updateSprio` mediante multipart/form-data. |
+| N° | Columna | Tipo de Control / Dato | Descripción Operativa y Regla de Negocio |
+| :---: | :--- | :--- | :--- |
+| **1** | **Columna de Acciones** | Ícono de Flecha Circular | Muestra **EXCLUSIVAMENTE** el ícono de retorno con flecha circular `Ver hijo de Itemplan Madre`. **No muestra ícono de lápiz en la tabla principal**. Al pulsarlo, despliega el modal `#modalItemplanHijos`. |
+| **2** | **`ITEMPLAN MADRE`** | Alfanumérico | Código canónico del ItemPlan Madre (`M-XX-XX-XXX`). |
+| **3** | **`ITEMPLAN HIJOS`** | Numérico Entero | Cantidad total de Itemplan hijos vinculados a la obra macro. |
+| **4** | **`NOMBRE`** | Texto | Denominación descriptiva de la obra pública. |
+| **5** | **`PROYECTO`** | Texto | Proyecto institucional (`OBRAS PUBLICAS`). |
+| **6** | **`SUB PROYECTO`** | Texto | Subproyecto específico de la obra. |
+| **7** | **`PRIORIDAD`** | Badge (`SI` / `NO`) | Nivel de prioridad asignado a la obra pública. |
+| **8** | **`MONTO`** | Moneda (S/) | Presupuesto total asignado a la obra pública. |
+| **9** | **`SOLICITUD`** | Alfanumérico | Código de la solicitud presupuestal asociada. |
+| **10** | **`ORDEN DE COMPRA`** | Alfanumérico | Número de la Orden de Compra formal emitida (si aplica). |
+| **11** | **`EECC`** | Texto | Empresa Colaboradora responsable de la ejecución. |
+| **12** | **`ENCARGADO`** | Texto | Gestor o supervisor técnico de TDP asignado. |
+| **13** | **`NÚMERO DE CARTA`** | Texto | Número del oficio o carta remitida por la entidad mandante. |
+| **14** | **`FECHA DE RECEPCIÓN`** | Fecha (`DD/MM/YYYY`) | Fecha formal de recepción del requerimiento de obra. |
 
 ---
 
-## 3. Diagrama del Flujo de Proceso
+### 2.2 Modal `ITEMPLAN HIJOS DEL ITEMPLAN MADRE` (Gestión de Observaciones)
 
-El siguiente diagrama detalla la orquestación integral del proceso de visualización, filtrado, levantamiento de observaciones a nivel de Itemplan Hijo y actualización documental del Itemplan Madre:
+Se despliega al hacer clic en el ícono de flecha circular `Ver hijo de Itemplan Madre` de la grilla principal, permitiendo la gestión individualizada de las observaciones técnicas.
+
+#### A. Estructura y Columnas del Modal
+* **Invariante de Estado del Hijo:** Los Itemplan hijos se listan en estado **"Diseño Ejecutado"**.
+* **Columnas de la Grilla de Hijos:**
+  1. **`DISEÑO`:** Columna de estado y edición técnica para el frente de diseño.
+  2. **`OPERACIÓN`:** Columna de estado y edición técnica para el frente operativo.
+  3. **`$` (Análisis Económico):** Botón para auditar costos y partidas. Requiere permiso *"Analisis Economico"* y redirige a `/getAnalisisEconomico?itemplan=[codigo]`.
+  4. **`ITEMPLAN`:** Código único del Itemplan hijo.
+  5. **`PROYECTO`:** Proyecto asignado (`OBRAS PUBLICAS`).
+  6. **`SUBPROYECTO`:** Subproyecto técnico asociado.
+  7. **`EECC`:** Contrata asignada al hijo.
+  8. **`ESTADO`:** Estado técnico, fijado en **"Diseño Ejecutado"**.
+  9. **`COSTO MATERIALES`:** Importe acumulado de materiales (MAT) en soles.
+  10. **`COSTO MANO DE OBRA`:** Importe acumulado de mano de obra (MO) en soles.
+* **Fila de Totales:** Ubicada al pie del modal, totaliza acumulativamente los importes de materiales y mano de obra de la totalidad de hijos.
+
+#### B. Regla Crítica de Habilitación Condicional del Lápiz de Edición
+El ícono de **lápiz interactivo** aparece **ÚNICAMENTE** dentro de este modal y **EXCLUSIVAMENTE** sobre la(s) columna(s) que hayan sido rechazadas previamente en la `Bandeja de Validación de ItemPlan Madre` (`/banIMadreVali`):
+
+* **Caso 1: Rechazo exclusivo en DISEÑO:**
+  * La columna `DISEÑO` muestra el ícono de lápiz para editar y detallar la observación.
+  * La columna `OPERACIÓN` no muestra lápiz de edición (permanece en modo solo lectura).
+* **Caso 2: Rechazo exclusivo en OPERACIÓN:**
+  * La columna `OPERACIÓN` muestra el ícono de lápiz para editar y detallar la observación.
+  * La columna `DISEÑO` no muestra lápiz de edición (permanece en modo solo lectura).
+* **Caso 3: Rechazo en AMBOS frentes (DISEÑO y OPERACIÓN):**
+  * Tanto la columna `DISEÑO` como la columna `OPERACIÓN` muestran el ícono de lápiz de manera independiente, permitiendo registrar observaciones diferenciadas por frente técnico.
+
+---
+
+### 2.3 Modales Secundarios de Sustento y Registro de Observaciones
+
+Al hacer clic sobre el ícono de lápiz habilitado en la grilla del modal de hijos, se abre la ventana especializada correspondiente:
+
+* **Frente Diseño:** Abre el modal **`OBSERVACIÓN DE DISEÑO`**.
+* **Frente Operación:** Abre el modal **`OBSERVACIÓN DE OPERACIÓN`**.
+
+#### Controles del Formulario de Observación:
+* **`Comentario` (Área de Texto Obligatoria):** El Gestor TDP redacta el sustento detallado de la no conformidad técnica, indicando explícitamente los errores en metrados, interferencias, planos o partidas que la Empresa Colaboradora (EECC) debe corregir o rehacer en el diseño ejecutado. Si se intenta guardar sin texto, el sistema emite la advertencia `MSG-FIJ-657`.
+* **Botón `Aceptar`:** Guarda la observación en la base de datos e inserta la traza en la bitácora de auditoría.
+* **Respuesta del Sistema:** Al confirmar satisfactoriamente, el sistema despliega el mensaje de éxito:  
+  **`MSG-FIJ-684`: *"Se validó correctamente"***.
+
+---
+
+### 2.4 Ciclo de Subsanación y Articulación con la Bandeja de Validación
+
+El ciclo operativo entre la observación y la revalidación se gobierna mediante la siguiente secuencia:
+
+1. **Notificación Técnica a la EECC:** Al confirmarse la observación en `banIMadreObs`, la notificación técnica queda formalizada en la plataforma con el comentario registrado por el Gestor TDP.
+2. **Subsanación por la Contrata:** La EECC revisa el requerimiento, realiza las correcciones técnicas en planos, partidas o interferencias del diseño ejecutado y carga los nuevos sustentos.
+3. **Reactivación Automática sin Doble Ingreso:** El proceso **no exige ningún reingreso manual de pantallas ni confirmaciones adicionales** en `banIMadreObs`.
+4. **Habilitación en Validación (`/banIMadreVali`):** Una vez que la EECC registra la subsanación, en la `Bandeja de Validación de ItemPlan Madre` (`banIMadreVali`) **se vuelve a habilitar automáticamente el ícono de lápiz** en el frente observado (Diseño u Operación), permitiendo que el Gestor TDP ejecute una nueva evaluación hasta alcanzar la aprobación definitiva.
+
+---
+
+## 3. Diagrama del Flujo de Proceso (Mermaid Nativo)
 
 ```mermaid
 flowchart TD
-    Start(["Inicio: Usuario accede a /banIMadreObs"]) --> AuthCheck{"¿Usuario posee Permiso 300?"}
+    Start(["🟢 Inicio: Gestor de Integratel accede a /banIMadreObs"]) --> AuthCheck{"¿Usuario posee Permiso DB 300?"}
     
-    AuthCheck -- No --> DenyAccess["Redireccionar a Bandeja Principal con Error de Acceso"]
-    DenyAccess --> EndDenied(["Fin: Acceso Denegado"])
+    AuthCheck -- No --> DenyAccess["🔴 Error 403: Acceso Denegado"]
+    DenyAccess --> EndDenied(["Fin: Proceso Cancelado"])
     
-    AuthCheck -- Sí --> LoadView["Cargar Vista v_bandeja_observacion.php y Filtros"]
-    LoadView --> UserFilter["Usuario define criterios: Itemplan Madre, Subproyecto o Fechas"]
-    UserFilter --> ExecSearch["Enviar Petición AJAX a /busqItemplaMadreConObs"]
+    AuthCheck -- Sí --> LoadGrid["Cargar Bandeja: Lista los ItemPlan Madre derivados por rechazo en banIMadreVali"]
+    LoadGrid --> FilterAction{"¿Desea filtrar por código específico?"}
     
-    ExecSearch --> QueryMadre["Consultar itemplan_madre con Hijos Observados en itemplan_vali_madre"]
-    QueryMadre --> ShowGrid["Renderizar Grilla de Proyectos Madre con Conteo de Hijos Observados"]
+    FilterAction -- Sí --> InputFilter["Ingresar código en 'ITEMPLAN MADRE' y presionar 'CONSULTAR'"]
+    InputFilter --> RenderGrid["Renderizar Grilla Principal (14 columnas oficiales)"]
+    FilterAction -- No --> RenderGrid
     
-    ShowGrid --> UserChoice{"¿Qué gestión operativa desea realizar?"}
+    RenderGrid --> CheckAction["Gestor presiona ícono de flecha circular 'Ver hijo de Itemplan Madre'"]
+    CheckAction --> OpenModalHijos["Abrir Modal: 'ITEMPLAN HIJOS DEL ITEMPLAN MADRE' (10 columnas + fila de totales)"]
     
-    UserChoice -- "Revisar / Subsanar Hijos" --> ClickHijos["Click en 'Ver Hijos' (lstItemplanHijoObs)"]
-    ClickHijos --> FetchHijos["Consultar itemplan_vali_madre y planobra para el Itemplan Madre"]
-    FetchHijos --> OpenModalHijos["Abrir Modal #modalItemplanHijos con Detalle de Hijos"]
+    OpenModalHijos --> ModalChoices{"¿Qué acción ejecuta el Gestor TDP?"}
     
-    OpenModalHijos --> InspectChild["Usuario selecciona Itemplan Hijo y abre Modal #modalVali"]
-    InspectChild --> InputDescargo["Ingresar justificación técnica y seleccionar dictamen"]
-    InputDescargo --> SubmitVali["Enviar Petición AJAX a /itObs"]
+    ModalChoices -- "Auditar Costos ($)" --> CheckEcoPerm{"¿Posee permiso 'Analisis Economico'?"}
+    CheckEcoPerm -- Sí --> RedirectEco["Redirigir a /getAnalisisEconomico?itemplan=[codigo]"]
+    CheckEcoPerm -- No --> AlertNoPerm["Mostrar advertencia: Permiso requerido"]
     
-    SubmitVali --> UpdateVali["Actualizar estado_di / estado_ope en itemplan_vali_madre"]
-    UpdateVali --> CheckAllSolved{"¿Se subsanaron todos los Hijos Observados del Madre?"}
+    ModalChoices -- "Gestionar Observación" --> EvaluateRejection{"¿Cuál fue el frente técnico rechazado en Validación?"}
     
-    CheckAllSolved -- No --> KeepInObs["Itemplan Madre permanece en Bandeja de Observación"]
-    CheckAllSolved -- Sí --> TransitionMadre["Itemplan Madre avanza a Fase de Asignación / Aprobación"]
+    EvaluateRejection -- "Solo Diseño" --> ShowPencilDis["Mostrar lápiz ÚNICAMENTE en columna DISEÑO (Operación bloqueada)"]
+    EvaluateRejection -- "Solo Operación" --> ShowPencilOpe["Mostrar lápiz ÚNICAMENTE en columna OPERACIÓN (Diseño bloqueado)"]
+    EvaluateRejection -- "Ambos Frentes" --> ShowPencilBoth["Mostrar lápiz en AMBAS columnas de forma independiente"]
     
-    UserChoice -- "Actualizar Carta / Prioridad" --> ClickEdit["Click en 'Editar Prioridad / Carta'"]
-    ClickEdit --> OpenModalEdit["Abrir Modal #modalEditarConPrioridad"]
-    OpenModalEdit --> UploadFile["Adjuntar Carta PDF y actualizar metadatos de obra"]
-    UploadFile --> SubmitUpdate["Enviar Formulario a /updateCprio o /updateSprio"]
-    SubmitUpdate --> SaveDocument["Almacenar PDF en repositorio y registrar bitácora"]
+    ShowPencilDis --> ClickPencil["Clic en lápiz habilitado"]
+    ShowPencilOpe --> ClickPencil
+    ShowPencilBoth --> ClickPencil
     
-    TransitionMadre --> RefreshGrid["Recargar Grilla de Proyectos Madre"]
-    KeepInObs --> RefreshGrid
-    SaveDocument --> RefreshGrid
-    RefreshGrid --> EndFlow(["Fin del Flujo Operativo"])
+    ClickPencil --> OpenObsModal{"¿Frente seleccionado?"}
+    OpenObsModal -- "Diseño" --> ModalObsDis["Abrir Modal: 'OBSERVACIÓN DE DISEÑO'"]
+    OpenObsModal -- "Operación" --> ModalObsOpe["Abrir Modal: 'OBSERVACIÓN DE OPERACIÓN'"]
+    
+    ModalObsDis --> FillComment["Ingresar Comentario Técnico Obligatorio detallando correcciones para la EECC"]
+    ModalObsOpe --> FillComment
+    
+    FillComment --> CheckText{"¿Comentario completado?"}
+    CheckText -- No --> AlertEmpty["Alerta MSG-FIJ-657: 'Ingrese comentario'"]
+    AlertEmpty --> FillComment
+    
+    CheckText -- Sí --> ClickAccept["Clic en botón 'Aceptar'"]
+    ClickAccept --> SaveObs["Persistir observación técnica en BD y registrar bitácora de auditoría"]
+    SaveObs --> ShowSuccess["Mensaje MSG-FIJ-684: 'Se validó correctamente'"]
+    
+    ShowSuccess --> FormalizeNotice["Formalizar notificación técnica para subsanación de la EECC"]
+    FormalizeNotice --> EECCSubsana["EECC realiza correcciones en diseño ejecutado y carga subsanación"]
+    
+    EECCSubsana --> AutoReactivate["Core PlanObra reactiva AUTOMÁTICAMENTE el ícono de lápiz en banIMadreVali"]
+    AutoReactivate --> EndFlow(["🟢 Fin: Obra lista para reevaluación en banIMadreVali"])
 ```
 
 ---
 
 ## 4. Diagrama de Secuencia e Interacción de Componentes
 
-La interacción entre el navegador web, el controlador CodeIgniter, la base de datos MySQL y el gestor documental se ilustra en el siguiente diagrama:
-
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Operador as Gestor de Obras Públicas
-    participant UI as Navegador Web (v_bandeja_observacion)
-    participant Ctrl as Controlador (C_bandeja_observacion)
-    participant Model as Modelo (m_itemplan_madre)
-    participant BD as Base de Datos MySQL
-    participant Storage as Repositorio de Documentos PDF
+    actor Gestor as Gestor de Integratel (TDP)
+    participant UI as Navegador Web (banIMadreObs)
+    participant ModalHijos as Modal Hijos (#modalItemplanHijos)
+    participant ModalObs as Modal Observación (#modalObs)
+    participant Backend as Core Fija / API HubLean
+    participant DB as Base de Datos MySQL
+    participant EECC as Empresa Colaboradora (EECC)
+    participant ValiUI as Bandeja Validación (banIMadreVali)
 
-    Operador->>UI: Accede a ruta /banIMadreObs
-    UI->>Ctrl: GET /banIMadreObs
-    Ctrl->>Ctrl: Validar sesión y Permiso ID 300
-    Ctrl->>UI: Renderizar v_bandeja_observacion.php
-    
-    Operador->>UI: Ingresa criterios y presiona "Filtrar"
-    UI->>Ctrl: POST /busqItemplaMadreConObs (txtItemPlanMadre, subproyecto, fechas)
-    Ctrl->>Model: consultaTablaItemplanMadre(filtros)
-    Model->>BD: SELECT en itemplan_madre JOIN itemplan_vali_madre WHERE estado_di/ope IN (2,3)
-    BD-->>Model: Retornar lista de Itemplan Madre con observaciones
-    Model-->>Ctrl: Array de proyectos con recuento de incidencias
-    Ctrl-->>UI: JSON { tabla: html_grilla, status: "OK" }
-    UI-->>Operador: Visualiza proyectos en #tablaItemplanMadre
+    Gestor->>UI: Accede a /banIMadreObs
+    UI->>Backend: GET /banIMadreObs (Valida Permiso DB 300)
+    Backend->>DB: Consultar ItemPlan Madre con rechazos en validación (itemplan_vali_madre)
+    DB-->>Backend: Dataset de obras públicas observadas
+    Backend-->>UI: Carga grilla con 14 columnas oficiales y flecha circular
 
-    Operador->>UI: Presiona botón "Ver Hijos"
-    UI->>Ctrl: POST /lstItemplanHijoObs (itemplanMadre)
-    Ctrl->>Model: hijosItemMadre(itemplanMadre)
-    Model->>BD: SELECT * FROM itemplan_vali_madre WHERE itemplan_madre = ?
-    BD-->>Model: Retornar registros de obras hijas y motivos de observación
-    Model-->>Ctrl: Lista de hijos con estados de diseño y operaciones
-    Ctrl-->>UI: JSON con filas del modal #modalItemplanHijos
-    UI-->>Operador: Despliega modal con detalle técnico de cada hijo
-
-    Operador->>UI: Registra descargo técnico y aprueba subsanación en #modalVali
-    UI->>Ctrl: POST /itObs (itemplan, accion, comentarioDescargo)
-    Ctrl->>Model: validarItemplan(itemplan, nuevoEstado)
-    Model->>BD: UPDATE itemplan_vali_madre SET estado_di/ope = 1, fecha_val = NOW()
-    BD-->>Model: Filas afectadas = 1
-    Model-->>Ctrl: Confirmación de actualización
-    Ctrl-->>UI: JSON { error: 0, mensaje: "Subsanación registrada con éxito" }
-    UI-->>Operador: Notificación toast de éxito y actualización de badge
-
-    opt Actualización de Prioridad y Carta PDF
-        Operador->>UI: Adjunta carta PDF y actualiza metadatos en #modalEditarConPrioridad
-        UI->>Ctrl: POST /updateCprio (multipart: file, idMadre, numeroCarta)
-        Ctrl->>Storage: Guardar archivo PDF en /uploads/obras_publicas/cartas/
-        Storage-->>Ctrl: Ruta relativa del archivo guardado
-        Ctrl->>Model: updateConPrioridad(idMadre, rutaPdf, numeroCarta)
-        Model->>BD: UPDATE itemplan_madre_detalle_obras_publicas SET ruta_carta = ?, carta_pdf = ?
-        BD-->>Model: Actualización exitosa
-        Model-->>Ctrl: OK
-        Ctrl-->>UI: JSON { error: 0, mensaje: "Carta y prioridad actualizadas correctamente" }
-        UI-->>Operador: Refresco de grilla madre confirmando carga documental
+    opt Búsqueda por Código
+        Gestor->>UI: Ingresa código en "ITEMPLAN MADRE" y hace clic en "CONSULTAR"
+        UI->>Backend: POST /busqItemplaMadreConObs (itemplanMadre)
+        Backend->>DB: Consulta filtrada
+        DB-->>Backend: Registros coincidentes
+        Backend-->>UI: Actualiza grilla principal
     end
+
+    Gestor->>UI: Clic en ícono de retorno con flecha circular "Ver hijo de Itemplan Madre"
+    UI->>Backend: POST /lstItemplanHijoObs (itemplanMadre)
+    Backend->>DB: Consultar hijos, frentes rechazados (estado_di, estado_ope) y costos MO/MAT
+    DB-->>Backend: Detalle de hijos y marcas de rechazo
+    Backend-->>UI: Renderiza #modalItemplanHijos
+    Note over UI,ModalHijos: El lápiz se habilita ÚNICAMENTE sobre columnas rechazadas (Diseño u Operación)
+
+    opt Auditoría Económica
+        Gestor->>ModalHijos: Clic en botón "$" (Análisis Económico)
+        ModalHijos->>UI: Valida permiso y redirige a /getAnalisisEconomico
+    end
+
+    Gestor->>ModalHijos: Clic en ícono de lápiz de la columna rechazada
+    ModalHijos->>ModalObs: Abre modal respectivo ("OBSERVACIÓN DE DISEÑO" u "OBSERVACIÓN DE OPERACIÓN")
+    Gestor->>ModalObs: Redacta detalle técnico en "Comentario" y pulsa "Aceptar"
+    ModalObs->>Backend: POST /itObs (itemplan, frente, comentario)
+    Backend->>DB: UPDATE itemplan_vali_madre / INSERT bitácora de observación
+    DB-->>Backend: Confirmación de persistencia
+    Backend-->>ModalObs: JSON { error: 0, msj: "Se validó correctamente" }
+    ModalObs-->>Gestor: Despliega MSG-FIJ-684 ("Se validó correctamente")
+
+    Backend-->>EECC: Formaliza notificación de observaciones pendientes en diseño ejecutado
+    Note over EECC: EECC realiza correcciones técnicas y carga levantamiento de observaciones
+    EECC->>Backend: POST registrarSubsanacionEECC(itemplan)
+    Backend->>DB: Actualizar estado de subsanación técnica
+    Backend-->>ValiUI: Reactivación automática del ícono de lápiz en banIMadreVali para reevaluación
 ```
 
 ---
 
 ## 5. Mensajes de Interfaz y Excepciones de Negocio
 
-La siguiente tabla consolida los códigos de respuesta, mensajes y excepciones del catálogo SSOT aplicables a la bandeja de observaciones de Itemplan Madre:
+La siguiente matriz consolida los códigos oficiales del catálogo SSOT aplicables a la bandeja de observaciones de ItemPlan Madre:
 
 | Código Formal SSOT | Tipo Mensaje | Texto del Mensaje en Pantalla | Causa de Negocio / Condición Disparadora | Acción Requerida del Usuario |
 | :--- | :--- | :--- | :--- | :--- |
-| `MSG-FIJ-651` | Advertencia | *"Debe ingresar al menos un criterio de búsqueda para consultar la bandeja."* | El usuario pulsa 'Filtrar' dejando todos los filtros en blanco y superando el límite general. | Completar el código de Itemplan Madre, seleccionar un subproyecto o ingresar fechas. |
-| `MSG-FIJ-652` | Error | *"La fecha final no puede ser menor a la fecha inicial de búsqueda."* | Inconsistencia lógica en el rango temporal ingresado en `txtFecFin` vs `txtFecInic`. | Corregir los selectores temporales manteniendo coherencia cronológica. |
-| `MSG-FIJ-653` | Informativo | *"No se encontraron proyectos madre con observaciones para los criterios seleccionados."* | La consulta en `itemplan_vali_madre` no arrojó registros observados para los filtros dados. | Verificar los criterios ingresados o corroborar el estado en la bandeja general. |
-| `MSG-FIJ-654` | Error | *"El archivo adjunto no es válido. Solo se permiten cartas en formato PDF de hasta 10 MB."* | Extensión no permitida (ej. `.docx`, `.png`) o archivo supera los límites de tamaño en `updateCprio`. | Seleccionar un archivo `.pdf` optimizado que cumpla con los lineamientos técnicos. |
-| `MSG-FIJ-655` | Éxito | *"La observación del Itemplan Hijo ha sido subsanada y actualizada satisfactoriamente."* | Ejecución correcta de la mutación en `itemplan_vali_madre` vía endpoint `itObs`. | Continuar con la revisión de los demás hijos o cerrar el modal de gestión. |
-| `MSG-FIJ-656` | Advertencia | *"No puede cerrar la obra madre. Aún existen Itemplan Hijos con observaciones pendientes."* | Intento de certificar o aprobar el Itemplan Madre cuando aún existen registros en estado observado. | Subsanar la totalidad de obras hijas observadas antes de solicitar la liberación del madre. |
+| `MSG-FIJ-651` | Advertencia | *"Debe ingresar un código de ItemPlan Madre válido para consultar."* | El usuario pulsa 'CONSULTAR' con caracteres inválidos o formato no conforme. | Ingresar la estructura canónica `M-XX-XX-XXX`. |
+| `MSG-FIJ-653` | Informativo | *"No se encontraron ItemPlan Madre con observaciones para los criterios seleccionados."* | No existen obras públicas derivadas por rechazo para el filtro aplicado. | Verificar el código ingresado o comprobar el estado en la bandeja de validación. |
+| `MSG-FIJ-657` | Advertencia | *"Ingrese comentario"* | Intento de presionar 'Aceptar' en el modal de observación dejando el campo de comentario vacío. | Redactar el sustento técnico obligatorio de la no conformidad. |
+| `MSG-FIJ-681` | Error | *"Hubo problemas al mostrar datos solicitados"* | Fallo en la comunicación o consulta de obras hijas en `/lstItemplanHijoObs`. | Reintentar la operación o contactar al soporte técnico. |
+| `MSG-FIJ-684` | Éxito | *"Se validó correctamente"* | Registro exitoso del sustento y confirmación de la observación técnica en el modal. | Continuar con la revisión de los demás hijos o frentes observados. |
+| `MSG-FIJ-689` | Información | *"Observación técnica registrada. Notificación generada para subsanación por parte de la EECC"* | Formalización del requerimiento correctivo tras guardar el dictamen en `banIMadreObs`. | Esperar la carga de correcciones por parte de la EECC para su revalidación. |
 
 ---
 
 ## 6. Reglas de Negocio Vinculadas
 
-Las siguientes reglas de negocio del catálogo unificado (`01_glosario/reglas_negocio/fija.md`) gobiernan las operaciones de este flujo:
+Las siguientes reglas de negocio del catálogo unificado gobiernan las operaciones de este flujo:
 
-* **RN-FIJ-001 (Control de Acceso RBAC por Módulo):** El acceso a la ruta `banIMadreObs` y a los métodos transaccionales del controlador está restringido a usuarios con permiso activo `ID_PERMISO_HIJO_BANDEJA_OBSERVACION_IP_MADRE = 300` asignado a su perfil.
-* **RN-FIJ-002 (Trazabilidad y Auditoría de Estados de Obra):** Toda modificación en el dictamen de validación de un Itemplan Hijo (`itObs`) y toda alteración de prioridad en la obra madre debe registrar obligatoriamente el usuario, la estampa de tiempo (`NOW()`) y la justificación técnica en las bitácoras del sistema.
-* **RN-FIJ-015 (Validación Atómica de Itemplan Hijos Observados):** Un Itemplan Madre se considera en estado "Observado" mientras exista al menos un Itemplan Hijo con bandera `estado_di IN (2, 3)` o `estado_ope IN (2, 3)`. La liberación de la obra madre no se habilitará hasta la aprobación total de todos sus componentes.
-* **RN-FIJ-016 (Subsanación Independiente por Frente Técnico):** Las observaciones correspondientes al frente de Diseño (`estado_di`) y al frente de Operaciones (`estado_ope`) pueden ser evaluadas y subsanadas de forma independiente, pero ambas deben encontrarse aprobadas (`estado = 1`) para levantar la observación general del hijo.
-* **RN-FIJ-017 (Integridad de Documentos PDF de Obras Públicas):** Toda carta o resolución de entidad requirente cargada mediante `updateCprio` o `updateSprio` debe ser un archivo binario `.pdf` válido, no editable y almacenarse en el volumen documental asegurando su descarga íntegra mediante hash de validación.
-* **RN-FIJ-018 (Consistencia de Estados del Plan de Obra):** Si un Itemplan Hijo es cancelado o paralizado por orden de la entidad pública mientras se encuentra observado, se debe registrar el estado final en `planobra` (`idEstadoPlan IN (6, 10)`) y desvincular la obligatoriedad de su subsanación para no bloquear la liquidación de los demás frentes.
-* **RN-FIJ-019 (Bloqueo de Modificación tras Liberación):** Una vez que un Itemplan Hijo ha sido aprobado y el Itemplan Madre ha sido liberado de la bandeja de observaciones, queda prohibida la edición de descargos sin una reapertura formal autorizada por la jefatura de Obras Públicas.
-* **RN-FIJ-020 (Correlación de Código de Obra Pública):** Los códigos de Itemplan Madre deben cumplir con la estructura canónica de nomenclatura corporativa y mantener correspondencia unívoca con el expediente de interferencia vial o proyecto de infraestructura pública registrado.
+* **RN-FIJ-001 (Control de Acceso RBAC por Módulo):** El acceso a la bandeja `/banIMadreObs` y al registro de observaciones técnicas exige de forma estricta que el usuario cuente con el rol de Gestor de Integratel (TDP) y el permiso `ID_PERMISO_HIJO_BANDEJA_OBSERVACION_IP_MADRE = 300`. La EECC se encuentra excluida de operar este módulo.
+* **RN-FIJ-002 (Trazabilidad y Auditoría de Estados de Obra):** Toda observación registrada debe almacenar de manera inmutable la estampa de tiempo, el usuario del Gestor TDP firmante, el frente evaluado (Diseño u Operación) y el texto íntegro del comentario técnico de rechazo.
+* **RN-FIJ-015 (Condición de Ingreso por Derivación desde Validación):** Un ItemPlan Madre ingresa a `/banIMadreObs` exclusivamente si al menos uno de sus hijos ha sido calificado con dictamen `RECHAZAR` en `DISEÑO`, en `OPERACIÓN` o en ambos desde `/banIMadreVali`.
+* **RN-FIJ-016 (Navegación Exclusiva por Flecha Circular en Grilla Principal):** La primera columna de la grilla principal muestra de manera exclusiva el ícono de retorno con flecha circular `Ver hijo de Itemplan Madre`. Queda prohibido renderizar íconos de edición directa en la grilla macro.
+* **RN-FIJ-017 (Habilitación Condicional del Lápiz por Frente Rechazado):** Dentro del modal `#modalItemplanHijos`, el ícono de lápiz se muestra única y exclusivamente sobre la columna que registró rechazo en validación:
+  * Si solo se rechazó `DISEÑO`: Únicamente `DISEÑO` muestra lápiz.
+  * Si solo se rechazó `OPERACIÓN`: Únicamente `OPERACIÓN` muestra lápiz.
+  * Si se rechazaron ambos: Ambas columnas muestran lápiz de forma independiente.
+* **RN-FIJ-018 (Obligatoriedad del Sustento Técnico):** El registro de la observación exige detallar en el campo `Comentario` las discrepancias técnicas identificadas en planos, metrados, partidas o interferencias que la EECC debe subsanar obligatoriamente.
+* **RN-FIJ-019 (Reactivación Automática en Validación tras Subsanación):** Una vez que la EECC realiza y carga las correcciones técnicas en el diseño ejecutado, el sistema no exige reingresos manuales en `banIMadreObs`; automáticamente en `banIMadreVali` se vuelve a habilitar el ícono de lápiz para que el Gestor TDP ejecute la reevaluación.
+* **RN-FIJ-020 (Acceso Restringido al Análisis Económico):** El botón `$` en el modal de hijos requiere la posesión del permiso `"Analisis Economico"` para redirigir a `/getAnalisisEconomico?itemplan=[codigo]`.
 
 ---
 
 ## 7. Desacoplamiento de Capacidades Funcionales (Historias de Usuario)
 
-Para la implementación en arquitectura moderna (Angular 18+ y Spring Boot 3 / Java 21+), el presente flujo se descompone en 3 microhistorias de usuario atómicas, independientes y negociables según el estándar INVEST:
+Para su desarrollo y despliegue modular en Angular 18+ y Spring Boot 3, el flujo se descompone en tres microhistorias de usuario según el principio INVEST:
 
-### 7.1 Catálogo de Capacidades Operativas del Módulo
+### 7.1 Catálogo de Capacidades del Módulo
 
-#### Capacidad 1: Consulta y Filtrado de Itemplan Madre con Observaciones [HU-FIJ-222]
-* **Propósito Operativo:** Proveer una grilla reactiva y filtros avanzados para consultar y auditar los proyectos Itemplan Madre de obras públicas que presentan incidencias técnicas bloqueantes en sus subproyectos.
-* **Criterios de Entrada:** Usuario autenticado con rol de Gestor de Obras Públicas y permiso RBAC `300`. Parámetros opcionales de Itemplan Madre, Subproyecto y Rango de Fechas.
-* **Lógica de Decisión:** El sistema valida que si se ingresan fechas, `fechaFin >= fechaInicio`. Realiza join indexado entre `itemplan_madre` y los registros de `itemplan_vali_madre` filtrando únicamente aquellos con conteo de observaciones activas mayor a cero.
-* **Resultado y Efecto:** Despliegue de la tabla interactiva con paginación en servidor, badges informativos de recuento de hijos observados y botones de acción contextual.
-* 📌 *Traza Legacy:* Reemplaza `cf_itemplan_madre/C_bandeja_observacion/consultaTablaItemplanMadre` y la vista inicial `v_bandeja_observacion.php`.
+#### Capacidad 1: Consulta y Filtrado de ItemPlan Madre Observados [HU-FIJ-222]
+* **Propósito Operativo:** Proveer la bandeja principal `/banIMadreObs` con filtro por código de ItemPlan Madre, buscador rápido, paginación de 15 filas, controles de tabla y las 14 columnas oficiales, exponiendo exclusivamente el ícono de flecha circular en la primera columna.
+* **Criterios de Entrada:** Gestor de Integratel autenticado con Permiso DB 300.
+* **Lógica de Decisión:** Consulta que extrae ItemPlan Madre con hijos que presentan rechazos en `itemplan_vali_madre`. Renderiza la grilla sin exponer botones de edición en la tabla macro.
+* **Resultado y Efecto:** Visualización clara de obras observadas y acceso directo al modal de hijos mediante la flecha circular.
+* 📌 *Traza Legacy:* Reemplaza `cf_itemplan_madre/C_bandeja_observacion/consultaTablaItemplanMadre` y la vista `v_bandeja_observacion.php`.
 
-#### Capacidad 2: Gestión y Subsanación de Observaciones de Itemplan Hijos [HU-FIJ-223]
-* **Propósito Operativo:** Proveer un modal interactivo para inspeccionar individualmente los Itemplan Hijos observados, auditar los motivos de diseño u operaciones y emitir el descargo técnico para levantar la observación.
-* **Criterios de Entrada:** Selección de un Itemplan Madre desde la grilla principal y apertura del modal de detalle de hijos.
-* **Lógica de Decisión:** El sistema recupera los registros de `itemplan_vali_madre` y `planobra`. Permite al analista registrar un texto de descargo obligatorio y dictaminar si la observación queda subsanada (`estado = 1`) o si se ratifica (`estado = 2`). Al resolver el último hijo observado, actualiza automáticamente la bandera de bloqueo de la obra madre.
-* **Resultado y Efecto:** Actualización de `itemplan_vali_madre`, registro en bitácora de auditoría y recálculo del estado global de la obra madre.
-* 📌 *Traza Legacy:* Reemplaza los métodos legacy `hijosItemMadre`, `validarItemplan` y los modales `#modalItemplanHijos` y `#modalVali`.
+#### Capacidad 2: Inspección de Hijos y Habilitación Condicional de Edición [HU-FIJ-223]
+* **Propósito Operativo:** Desplegar el modal `#modalItemplanHijos` mostrando el desglose de 10 columnas, fila de totales y estado "Diseño Ejecutado", evaluando la condición de rechazo para mostrar el lápiz de edición exclusivamente sobre las columnas rechazadas (`DISEÑO`, `OPERACIÓN` o ambas) y permitiendo el acceso económico vía botón `$`.
+* **Criterios de Entrada:** Clic en ícono de retorno con flecha circular de la grilla principal.
+* **Lógica de Decisión:** Evalúa las banderas de rechazo de cada hijo; renderiza el lápiz únicamente en el frente no conforme y bloquea la edición de frentes conformes.
+* **Resultado y Efecto:** Interfaz de auditoría precisa que restringe la gestión a los componentes efectivamente observados.
+* 📌 *Traza Legacy:* Reemplaza `hijosItemMadre`, `lstItemplanHijoObs` y el modal `#modalItemplanHijos`.
 
-#### Capacidad 3: Actualización de Metadatos de Obra y Carga de Carta PDF [HU-FIJ-224]
-* **Propósito Operativo:** Permitir la actualización de metadatos de prioridad y la carga oficial del documento PDF de la carta emitida por la entidad requirente para dar sustento al expediente de obra pública.
-* **Criterios de Entrada:** Selección de la opción de edición en el Itemplan Madre, archivo PDF válido no superior a 10 MB y número oficial de carta.
-* **Lógica de Decisión:** Validación estricta del tipo MIME del archivo (`application/pdf`) y longitud máxima. Persistencia en repositorio de objetos (S3) y registro de metadatos en tabla de detalle de obras públicas.
-* **Resultado y Efecto:** Persistencia documental en la base de datos, actualización de indicadores de prioridad y vinculación del enlace para descarga segura.
-* 📌 *Traza Legacy:* Reemplaza `updateConPrioridad`, `updateSinPrioridad` y el formulario modal `#modalEditarConPrioridad`.
+#### Capacidad 3: Registro de Sustento Técnico y Circuito de Notificación para Subsanación [HU-FIJ-224]
+* **Propósito Operativo:** Proveer los modales `OBSERVACIÓN DE DISEÑO` y `OBSERVACIÓN DE OPERACIÓN` para capturar el comentario técnico obligatorio del Gestor TDP, guardar la observación con mensaje de éxito `MSG-FIJ-684`, notificar a la EECC y coordinar la reactivación automática del lápiz de validación en `banIMadreVali` al completarse la subsanación.
+* **Criterios de Entrada:** Clic en lápiz habilitado de Diseño u Operación, ingreso obligatorio de comentario técnico y confirmación con botón "Aceptar".
+* **Lógica de Decisión:** Valida la presencia de texto en el comentario, persiste el registro en bitácora, emite notificación técnica a la EECC y establece el enlace de reactivación automática con `/banIMadreVali`.
+* **Resultado y Efecto:** Sustento de no conformidad formalizado, bitácora de auditoría actualizada y flujo preparado para la reevaluación técnica.
+* 📌 *Traza Legacy:* Reemplaza `validarItemplan`, endpoint `/itObs` y modal `#modalVali`.
 
-### 7.2 Impacto en Procesos Consumidores (Downstream Referencial)
-1. **Bandeja de Asignación y Certificación de Obras Públicas:** Recibe las obras madre liberadas una vez que todos los hijos han levantado observaciones.
-2. **Gestión Documental y Repositorio de Cartas:** Almacena y cataloga las cartas de interferencia emitidas por municipios y ministerios.
-3. **Consola Unificada de Detalle de Obra (`/detalleObra`):** Refleja la reactivación de estados en el seguimiento integral del Itemplan.
+### 7.2 Criterios de Aceptación para Historias de Usuario (INVEST)
 
-### 7.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+* **Escenario 1: Navegación Exclusiva por Flecha Circular en Grilla (Happy Path - HU-FIJ-222)**
+  * **Dado que** el Gestor de Integratel accede con Permiso DB 300 a `/banIMadreObs`,
+  * **Cuando** se visualiza la grilla principal de 14 columnas,
+  * **Entonces** la primera columna muestra exclusivamente el ícono de retorno con flecha circular `Ver hijo de Itemplan Madre` sin exponer íconos de lápiz en la tabla macro.
 
-* **Escenario 1: Filtrado Exitoso de Proyectos Madre con Obras Hijas Observadas (Happy Path)**
-  * **Dado que** el Gestor de Obras Públicas accede con Permiso DB 300 a la bandeja `/banIMadreObs`,
-  * **Cuando** ingresa un subproyecto o rango de fechas válido y presiona el botón "Filtrar Proyectos",
-  * **Entonces** el sistema consulta `itemplan_madre` con hijos observados en `itemplan_vali_madre` y renderiza la grilla `#tablaItemplanMadre` con el detalle de proyectos y número de incidencias.
+* **Escenario 2: Habilitación Condicional del Lápiz según Frente Rechazado (Regla de Control - HU-FIJ-223)**
+  * **Dado que** el Gestor TDP abre el modal de hijos de un ItemPlan Madre que solo fue rechazado en el frente de `DISEÑO`,
+  * **Cuando** se renderizan las 10 columnas del modal `#modalItemplanHijos`,
+  * **Entonces** el sistema muestra el ícono de lápiz únicamente en la columna `DISEÑO`, mientras que la columna `OPERACIÓN` permanece sin lápiz y en modo lectura.
 
-* **Escenario 2: Subsanación y Levantamiento de Observación en Itemplan Hijo**
-  * **Dado que** el operador visualiza los hijos observados de una obra madre en el modal `#modalItemplanHijos`,
-  * **Cuando** selecciona un hijo observado, ingresa el descargo técnico en `#modalVali` y confirma la aprobación de la subsanación,
-  * **Entonces** el sistema actualiza el estado en `itemplan_vali_madre`, emite el mensaje `MSG-FIJ-655` y, si era el último hijo con incidencias, libera automáticamente el Itemplan Madre.
-
-* **Escenario 3: Bloqueo de Carga de Carta por Formato No Permitido (Excepción)**
-  * **Dado que** el analista intenta adjuntar un archivo de sustento en `#modalEditarConPrioridad`,
-  * **Cuando** selecciona un documento con extensión distinta a `.pdf` o con tamaño superior a 10 MB,
-  * **Entonces** el sistema interrumpe la carga emitiendo el mensaje `MSG-FIJ-654`: *"El archivo adjunto no es válido. Solo se permiten cartas en formato PDF de hasta 10 MB."* bloqueando el envío del formulario.
+* **Escenario 3: Registro de Comentario Obligatorio y Confirmación (Flujo Operativo - HU-FIJ-224)**
+  * **Dado que** el Gestor TDP hace clic en el lápiz habilitado de un frente observado,
+  * **Cuando** redacta la justificación técnica en el campo `Comentario` y presiona el botón "Aceptar",
+  * **Entonces** el sistema persiste la observación, muestra el mensaje `MSG-FIJ-684`: *"Se validó correctamente"*, formaliza la notificación a la EECC y, tras la subsanación de la contrata, reactiva automáticamente el lápiz en `banIMadreVali`.
 
 ---
 
 ## 8. Control de Cambios y Versiones
+
 | Versión | Fecha | Autor / Rol | Descripción de Modificaciones |
 |---|---|---|---|
-| `1.0.0` | 2026-10-14 | Antigravity AI / Validador CoE | Reestructuración canónica a 8 secciones según SKILL.md: eliminación de secciones de exportación falsas, catálogo de 28 estaciones técnicas, desglose de modalidades 3.1, 3.2 y 3.3, matriz SSOT de excepciones (`MSG-FIJ-651` a `656`), reglas de negocio `RN-FIJ-001`, `002`, `015` a `020`, y alineación INVEST 1:1 de 3 capacidades (`HU-FIJ-222`, `HU-FIJ-223`, `HU-FIJ-224`). |
-
+| `2.0.0` | 2026-10-16 | Antigravity AI / Validador CoE | Homologación integral con especificación funcional extraída de pruebas reales: asignación del rol exclusivo al Gestor de Integratel (TDP), exclusión de la EECC en la gestión de la bandeja, grilla principal con 14 columnas oficiales y navegación exclusiva por ícono de flecha circular (sin lápiz en tabla principal), modal de hijos con 10 columnas, fila de totales y estado inmutable "Diseño Ejecutado", regla crítica de habilitación condicional del lápiz exclusivamente para columnas rechazadas (Diseño, Operación o ambas), modales de sustento con comentario obligatorio y mensaje de éxito "Se validó correctamente", y circuito de notificación técnica con reactivación automática del lápiz en `banIMadreVali` tras subsanación de la EECC. |
+| `1.0.0` | 2026-10-14 | Antigravity AI / Validador CoE | Versión base inicial estructurada según arquetipo y legado PHP. |
