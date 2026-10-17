@@ -42,12 +42,17 @@ priority: "High"
 * **Título de la Historia:** Registro de Sustento Técnico y Circuito de Notificación para Subsanación (✅ Entregado)
 * **Sistema Origen:** Plan Obra 2.0 / HubLean (✅ Entregado)
 * **Módulo Funcional:** Obras Públicas / Modales de Observación Técnica (Diseño y Operación) (✅ Entregado)
-* **Rol de Usuario (Como):** Gestor de Integratel (TDP) (✅ Entregado)
+* **Rol de Usuario (Como):** Gestor de Integratel (TDP) (Perfil oficial `TERRITORIO_INGENIERIA_PUBLICAS_GESTOR`, ID `130`) (✅ Entregado)
 * **Acción / Necesidad (Quiero):** Registrar obligatoriamente el sustento técnico y justificación de no conformidad en los modales de observación de Diseño u Operación de una obra hija, persistir la observación en bitácora inmutable y formalizar la notificación correctiva hacia la Empresa Colaboradora, (✅ Entregado)
 * **Valor / Beneficio (Para):** Garantizar la trazabilidad contractual de las causas de rechazo y habilitar la reactivación automática de la obra en la Bandeja de Validación (`/banIMadreVali`) una vez que la EECC cargue los levantamientos técnicos. (✅ Entregado)
 
 ### 1.1 Perfilamiento, Seguridad y Permisos Requeridos (OAuth2 / ABAC)
-* **Roles RBAC Autorizados (SSOT):** `ROLE_GESTOR_INTEGRATEL_TDP`, `ROLE_SUPERVISOR_OBRAS_PUBLICAS` (✅ Entregado)
+
+* **Perfiles Técnicos Autorizados (SSOT):**
+  * `TERRITORIO_INGENIERIA_PUBLICAS_GESTOR` (ID `130`, scope `fija:op:gestor`): Gestor TDP titular facultado para formalizar y redactar sustentos técnicos de no conformidad.
+  * `TERRITORIO_INGENIERIA_CONTRATAS` (ID `127`, scope `fija:eecc:operador`): Receptor de la observación técnica para la ejecución de la subsanación.
+  * `DESPLIEGUE_SOPORTE` (ID `106`, scope `fija:admin:soporte`): Soporte nacional para asistencia en trazabilidad.
+  * `TI_SOPORTE` (ID `149`, scope `fija:admin:soporte`): Soporte TI y trazabilidad de eventos.
 * **Contrato de Seguridad OAuth2:**
   * **Scope Requerido:** `fija:observacion_itemplan_madre:write` (✅ Entregado)
   * **Claims / Atributos Evaluados (ABAC):** `custom:segmento == "FIJA"`, `custom:modulo == "OBRAS_PUBLICAS"` (✅ Entregado)
@@ -58,11 +63,11 @@ priority: "High"
 
 ## 2. Contexto Operativo y Alcance
 
-* **Contexto de Negocio:** La emisión de un rechazo técnico en megaproyectos de Obra Pública exige sustento pericial documentado para que la contrata corrija planos, cálculos de metrados o estudios de interferencia. Este requerimiento formaliza el registro inmutable de la observación y establece el enlace de reactivación automática hacia la fase de reevaluación (`RN-FIJ-018`, `RN-FIJ-019`). (✅ Entregado)
-* **Paso previo en la operación:** El Gestor TDP hace clic en el lápiz interactivo de Diseño (`icnEditarDiseno`) o de Operación (`icnEditarOperacion`) en el modal de hijos de `HU-FIJ-223`. (✅ Entregado)
-* **Paso posterior en la operación:** La EECC recibe la notificación técnica, corrige el expediente de diseño ejecutado y carga las correcciones, lo que reactiva automáticamente el ícono de lápiz en la Bandeja de Validación (`/banIMadreVali`) para la reevaluación del Gestor TDP (`RN-FIJ-019`). (✅ Entregado)
-* **Premisas de Estado:** El Itemplan hijo se encuentra en estado `Diseño Ejecutado` con dictamen de rechazo activo en el frente correspondiente. (✅ Entregado)
-* 🚫 **Fuera de Alcance:** Reevaluación final o aprobación definitiva de la obra (se gestiona exclusivamente desde `/banIMadreVali`). (✅ Entregado)
+* **Contexto de Negocio:** La emisión de un rechazo técnico en proyectos de Obra Pública exige sustento pericial documentado para que la contrata corrija planos, cálculos de metrados o estudios de interferencia. Este requerimiento formaliza el registro inmutable de la observación y establece el enlace de reactivación automática hacia la fase de reevaluación (`RN-FIJ-018`, `RN-FIJ-019`).
+* **Paso previo en la operación:** El operador hace clic en el lápiz interactivo de Diseño (`icnEditarDiseno`) o de Operación (`icnEditarOperacion`) en el modal de hijos de `HU-FIJ-223`.
+* **Paso posterior en la operación:** La EECC recibe la notificación técnica, corrige el expediente de diseño ejecutado y carga las correcciones, lo que reactiva automáticamente el ícono de lápiz en la Bandeja de Validación (`/banIMadreVali`) para la reevaluación del Gestor TDP (`RN-FIJ-019`).
+* **Premisas de Estado:** El Itemplan hijo se encuentra en estado `Diseño Ejecutado` con dictamen de rechazo activo en el frente correspondiente.
+* 🚫 **Fuera de Alcance:** Reevaluación final o aprobación definitiva de la obra (se gestiona exclusivamente desde `/banIMadreVali`).
 
 ---
 
@@ -85,7 +90,7 @@ priority: "High"
 
 | Código Regla | Nombre de la Regla | Condición Lógica / Validación Algorítmica | Tipo de Control |
 |---|---|---|:---:|
-| `RN-GLO-001` | Control de Acceso RBAC | Exclusivo para Gestor de Integratel (TDP). La EECC no puede registrar observaciones. | Seguridad / Bloqueante |
+| `RN-GLO-001` | Control de Acceso RBAC | Exclusivo para usuarios autenticados con perfiles autorizados (`TERRITORIO_INGENIERIA_PUBLICAS_GESTOR`, `TERRITORIO_INGENIERIA_CONTRATAS`, etc.). | Seguridad / Bloqueante |
 | `RN-GLO-002` | Autenticación Mandatoria JWT | Token Bearer JWT íntegro y vigente en la petición POST de observación. | Seguridad / Autenticación |
 | `RN-FIJ-001` | Control de Acceso por Módulo | Permiso DB 300 para mutación y registro de observaciones. | Seguridad / Autorización |
 | `RN-FIJ-002` | Trazabilidad y Auditoría de Estados | Toda observación debe persistir inmutablemente: fecha y hora oficial, usuario del Gestor TDP, frente evaluado y el texto completo del sustento en `log_itemplan_observacion`. | Auditoría / Persistencia |
@@ -134,6 +139,7 @@ priority: "High"
   * *Feedback Visual al Usuario:* Cierre inmediato del modal con animación de descarte.
 
 ### 6.2 Experiencia de Usuario y Navegación To-Be (Angular 18+)
+
 * **Estructura y Layout:** Subcomponente modal secundario superpuesto a `mdlItemplanHijosObs`. Contenedor `mat-card` con campo de texto `matInput` con directiva `cdkTextareaAutosize` para ajuste dinámico de altura.
 * **Manejo de Estado Reactivo:** Formulario reactivo `FormGroup` con control `comentarioCtrl`. Estado de envío manejado mediante señal booleana `isSubmittingSignal`.
 * **Flujo de Interacción:** El Gestor TDP redacta el sustento de rechazo, verifica el contador de caracteres, presiona "Aceptar", recibe el feedback de confirmación `MSG-FIJ-684` y el sistema deja la obra lista para la notificación a la contrata.
@@ -145,7 +151,7 @@ priority: "High"
 ```gherkin
 @HU-FIJ-224 @smoke @happy_path
 Escenario: Registro exitoso de observación técnica para frente de Diseño
-  Dado que el Gestor de Integratel abre el modal "mdlObservacionFrente" para el frente "DISEÑO"
+  Dado que el Gestor de Integratel con perfil "TERRITORIO_INGENIERIA_PUBLICAS_GESTOR" abre el modal "mdlObservacionFrente" para el frente "DISEÑO"
   Y el modal muestra el título "OBSERVACIÓN DE DISEÑO" y el código del Itemplan hijo correspondiente
   Cuando ingresa en "txtComentario" el sustento: "Plano de interferencia vial presenta discrepancia en sector 3"
   Y presiona el botón "btnAceptar"
@@ -156,14 +162,14 @@ Escenario: Registro exitoso de observación técnica para frente de Diseño
 
 @HU-FIJ-224 @smoke @happy_path
 Escenario: Registro exitoso de observación técnica para frente de Operación
-  Dado que el Gestor de Integratel abre el modal "mdlObservacionFrente" para el frente "OPERACIÓN"
+  Dado que el Gestor de Integratel con perfil "TERRITORIO_INGENIERIA_PUBLICAS_GESTOR" abre el modal "mdlObservacionFrente" para el frente "OPERACIÓN"
   Cuando ingresa un sustento técnico válido en "txtComentario" y pulsa "btnAceptar"
   Entonces el sistema persiste la observación de operación con estampa de tiempo y usuario
   Y notifica a la contrata para el levantamiento de observaciones
 
 @HU-FIJ-224 @negative @validation
 Escenario: Bloqueo de guardado por comentario obligatorio vacío
-  Dado que el Gestor TDP tiene abierto el modal de observación técnica
+  Dado que el usuario tiene abierto el modal de observación técnica
   Cuando deja el campo "txtComentario" vacío o ingresa únicamente espacios en blanco
   Y presiona el botón "btnAceptar"
   Entonces el sistema bloquea el envío hacia el servidor
@@ -172,7 +178,7 @@ Escenario: Bloqueo de guardado por comentario obligatorio vacío
 
 @HU-FIJ-224 @alternative @cancel
 Escenario: Cancelación voluntaria del registro de observación
-  Dado que el Gestor TDP redactó un comentario preliminar en "txtComentario"
+  Dado que el usuario redactó un comentario preliminar en "txtComentario"
   Cuando presiona el botón "btnCancelar" o la tecla Escape
   Entonces el sistema descarta el texto ingresado sin persistir en base de datos
   Y cierra el diálogo modal preservando intacto el estado previo de la obra hija
@@ -192,7 +198,8 @@ Escenario: Reactivación automática de la obra en validación tras subsanación
 - [x] NO se modificó ni tocó ningún archivo en `05_historias/`.
 - [x] La microhistoria representa una única capacidad operativa independiente (INVEST).
 - [x] Cero menciones a controladores PHP, métodos físicos o SQL en la narrativa funcional.
-- [x] El rol `Como` proviene de los perfiles oficiales SSOT del dominio (`Gestor de Integratel (TDP)`).
+- [x] Cero tags HTML (`<br>`, `<div>`, `<span>`) y cero bloques de fórmulas LaTeX `$$`.
+- [x] Los roles provienen de los perfiles oficiales SSOT del dominio (`TERRITORIO_INGENIERIA_PUBLICAS_GESTOR`, `TERRITORIO_INGENIERIA_CONTRATAS`, etc.).
 - [x] Se especificó el perfilamiento de seguridad mediante Scopes OAuth2 (`fija:observacion_itemplan_madre:write`) y atributos ABAC.
 - [x] Todos los mensajes fueron verificados contra el catálogo SSOT (`MSG-FIJ-657`, `MSG-FIJ-684`, `MSG-FIJ-689`).
 - [x] CERO dependencias de capturas/imágenes As-Is (`assets/*.png`); diseño descrito exhaustivamente.

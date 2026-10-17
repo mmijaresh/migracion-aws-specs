@@ -39,16 +39,22 @@ priority: "High"
 * **Código / ID de Historia:** `HU-FIJ-222` (✅ Entregado)
 * **Título de la Historia:** Consulta y Filtrado de ItemPlan Madre Observados (✅ Entregado)
 * **Sistema Origen:** Plan Obra 2.0 / HubLean (✅ Entregado)
-* **Módulo Funcional:** Obras Públicas / Bandeja de Observación de ItemPlan Madre (✅ Entregado)
-* **Rol de Usuario (Como):** Gestor de Integratel (TDP) (✅ Entregado)
+* **Módulo Funcional:** Obras Públicas / Bandeja de Observación de ItemPlan Madre (`/banIMadreObs`) (✅ Entregado)
+* **Rol de Usuario (Como):** Empresa Colaboradora (EECC) / Gestor de Integratel (TDP) (Perfiles oficiales `TERRITORIO_INGENIERIA_CONTRATAS` / `TERRITORIO_INGENIERIA_PUBLICAS_GESTOR`) (✅ Entregado)
 * **Acción / Necesidad (Quiero):** Consultar y filtrar el listado de expedientes de ItemPlan Madre que presentan observaciones técnicas por rechazo en validación, visualizando sus 14 columnas oficiales y accediendo al detalle de sus obras hijas mediante el ícono exclusivo de flecha circular, (✅ Entregado)
-* **Valor / Beneficio (Para):** Identificar de forma oportuna las obras macro que requieren subsanación técnica y coordinar el levantamiento de observaciones con la Empresa Colaboradora sin permitir ediciones indebidas desde la vista consolidada. (✅ Entregado)
+* **Valor / Beneficio (Para):** Identificar de forma oportuna las obras macro que requieren subsanación técnica y coordinar el levantamiento de observaciones sin permitir ediciones indebidas desde la vista consolidada. (✅ Entregado)
 
 ### 1.1 Perfilamiento, Seguridad y Permisos Requeridos (OAuth2 / ABAC)
-* **Roles RBAC Autorizados (SSOT):** `ROLE_GESTOR_INTEGRATEL_TDP`, `ROLE_SUPERVISOR_OBRAS_PUBLICAS` (✅ Entregado)
+
+* **Perfiles Técnicos Autorizados (SSOT):**
+  * `TERRITORIO_INGENIERIA_CONTRATAS` (ID `127`, scope `fija:eecc:operador`): Contrata adjudicada que consulta sus expedientes madre observados para subsanación.
+  * `TERRITORIO_INGENIERIA_PUBLICAS_GESTOR` (ID `130`, scope `fija:op:gestor`): Gestor de Integratel (TDP) responsable del seguimiento técnico.
+  * `TERRITORIO_PEX_HFC_OPERACIONES` (ID `151`, scope `fija:op:gestor`): Operaciones PEX / HFC para auditoría de interferencias.
+  * `DESPLIEGUE_SOPORTE` (ID `106`, scope `fija:admin:soporte`): Soporte de despliegue nacional.
+  * `TI_SOPORTE` (ID `149`, scope `fija:admin:soporte`): Soporte TI y trazabilidad transversal.
 * **Contrato de Seguridad OAuth2:**
-  * **Scope Requerido:** `fija:observacion_itemplan_madre:read` (✅ Entregado)
-  * **Claims / Atributos Evaluados (ABAC):** `custom:segmento == "FIJA"`, `custom:modulo == "OBRAS_PUBLICAS"` (✅ Entregado)
+  * **Scope Requerido:** `fija:observacion_itemplan_madre:read` (asignado a los scopes `fija:eecc:operador`, `fija:op:gestor` y `fija:admin:soporte`).
+  * **Claims / Atributos Evaluados (ABAC):** `custom:segmento == "FIJA"`, `custom:modulo == "OBRAS_PUBLICAS"`. Si el usuario es EECC (`ID 127`), el backend filtra estrictamente por el claim `custom:eecc_id` del token JWT.
 * **Comportamiento en Frontend (Angular 18+):** Acceso a la vista `/banIMadreObs` condicionado a la directiva estructural `*hasPermission="'fija:observacion_itemplan_madre:read'"`. Si el usuario carece del permiso, la ruta se redirige a la consola principal de navegación.
 * **Comportamiento en Backend (Spring Boot 3):** Endpoint `GET /api/v1/obras-publicas/itemplan-madre/observados` protegido mediante `@PreAuthorize("hasAuthority('fija:observacion_itemplan_madre:read')")`. Si el token no cuenta con el scope, el servicio retorna `HTTP 403 Forbidden`.
 
@@ -56,11 +62,11 @@ priority: "High"
 
 ## 2. Contexto Operativo y Alcance
 
-* **Contexto de Negocio:** En el marco de megaproyectos de Obras Públicas, cuando un expediente de obra hija es evaluado en la Bandeja de Validación (`/banIMadreVali`) y recibe un dictamen de `RECHAZAR` en Diseño, en Operación o en ambos frentes, el ItemPlan Madre es derivado automáticamente a esta bandeja para gestionar las correcciones requeridas (`RN-FIJ-015`). (✅ Entregado)
-* **Paso previo en la operación:** Rechazo formal de al menos un Itemplan hijo en la Bandeja de Validación de ItemPlan Madre (`/banIMadreVali`). (✅ Entregado)
-* **Paso posterior en la operación:** El Gestor TDP pulsa el ícono de retorno con flecha circular para abrir el modal de desglose de hijos (`HU-FIJ-223`). (✅ Entregado)
-* **Premisas de Estado:** Lista exclusivamente expedientes de ItemPlan Madre que tengan al menos una obra hija con registro de rechazo activo. (✅ Entregado)
-* 🚫 **Fuera de Alcance:** Edición de metadatos del ItemPlan Madre, registro de observaciones técnicas (cubierto en `HU-FIJ-224`) o gestión de cartas oficiales de alta. La tabla principal tiene expresamente prohibida la renderización de íconos de lápiz (`RN-FIJ-016`). (✅ Entregado)
+* **Contexto de Negocio:** En el marco de proyectos de Obras Públicas, cuando un expediente de obra hija es evaluado en la Bandeja de Validación (`/banIMadreVali`) y recibe un dictamen de `RECHAZAR` en Diseño, en Operación o en ambos frentes, el ItemPlan Madre es derivado automáticamente a esta bandeja para gestionar las correcciones requeridas (`RN-FIJ-015`).
+* **Paso previo en la operación:** Dictamen formal de rechazo de al menos un Itemplan hijo en la Bandeja de Validación de ItemPlan Madre (`/banIMadreVali`, Permiso `299`).
+* **Paso posterior en la operación:** El operador pulsa el ícono de retorno con flecha circular para abrir el modal de desglose de hijos (`HU-FIJ-223`).
+* **Premisas de Estado:** Lista exclusivamente expedientes de ItemPlan Madre que tengan al menos una obra hija con registro de rechazo activo en validación técnica.
+* 🚫 **Fuera de Alcance:** Edición de metadatos del ItemPlan Madre, registro de observaciones técnicas (cubierto en `HU-FIJ-224`) o gestión de cartas oficiales de alta. La tabla principal tiene expresamente prohibida la renderización de íconos de lápiz (`RN-FIJ-016`).
 
 ---
 
@@ -70,7 +76,7 @@ priority: "High"
 
 | Identificador Control (Estándar Java/.NET) | Tipo de Elemento UI | ¿Obligatorio? | Función Operativa y Evento Disparador | Comportamiento y Validación Reactiva (Angular 18+) | Estado Auditoría |
 |---|---|:---:|---|---|:---:|
-| `txtItemplanMadre` | Cuadro de Texto | No | Captura código de ItemPlan Madre para búsqueda focalizada. Dispara `onKeyUp.enter` o clic en consultar. | Admite estructura `M-AA-MM-XXX`. Si se ingresan caracteres no conformes, emite alerta `MSG-FIJ-651`. | ✅ Entregado |
+| `txtItemplanMadre` | Cuadro de Texto | No | Captura código de ItemPlan Madre para búsqueda focalizada. Dispara `onKeyUp.enter` o clic en consultar. | Admite estructura canónica `M-AA-MM-XXX`. Si se ingresan caracteres no conformes, emite alerta `MSG-FIJ-651`. | ✅ Entregado |
 | `btnConsultar` | Botón Primario | Sí | Dispara la consulta filtrada en backend. Evento `onClick`. | Habilitado permanentemente. Muestra spinner de carga reactivo durante la petición. | ✅ Entregado |
 | `txtBuscar` | Cuadro de Texto | No | Filtro reactivo en cliente sobre la grilla cargada. Evento `onInput`. | Filtra en caliente sin llamadas a servidor sobre las 14 columnas de la tabla. | ✅ Entregado |
 | `cboPaginacion` | Selector Desplegable | Sí | Control de tamaño de página. Evento `onChange`. | Fijo por defecto en `15 Filas` con opciones de 15, 25, 50 y 100 registros. | ✅ Entregado |
@@ -86,7 +92,7 @@ priority: "High"
 
 | Código Regla | Nombre de la Regla | Condición Lógica / Validación Algorítmica | Tipo de Control |
 |---|---|---|:---:|
-| `RN-GLO-001` | Control de Acceso RBAC | Requiere autenticación válida y perfil de Gestor de Integratel (TDP). La EECC no opera este módulo. | Seguridad / Bloqueante |
+| `RN-GLO-001` | Control de Acceso RBAC | Requiere autenticación válida y perfil autorizado (`TERRITORIO_INGENIERIA_CONTRATAS`, `TERRITORIO_INGENIERIA_PUBLICAS_GESTOR`, `TERRITORIO_PEX_HFC_OPERACIONES`, `DESPLIEGUE_SOPORTE`, `TI_SOPORTE`). | Seguridad / Bloqueante |
 | `RN-GLO-002` | Autenticación Mandatoria JWT | Token Bearer JWT íntegro y vigente en cada petición HTTP. | Seguridad / Autenticación |
 | `RN-FIJ-001` | Control de Acceso por Módulo | Permiso DB 300 (`ID_PERMISO_HIJO_BANDEJA_OBSERVACION_IP_MADRE`). | Seguridad / Autorización |
 | `RN-FIJ-015` | Condición de Ingreso por Derivación | Un ItemPlan Madre ingresa a la bandeja si al menos uno de sus hijos registra dictamen `RECHAZAR` en Diseño u Operación en `/banIMadreVali`. | Lógica de Negocio / Filtro |
@@ -110,13 +116,13 @@ priority: "High"
 * **`txtItemplanMadre` (Cuadro de Texto de Filtro):**
   * *Función Operativa:* Permite ingresar un código canónico de ItemPlan Madre (`M-AA-MM-XXX`) para acotar los resultados de la bandeja.
   * *Evento / Acción Disparadora:* Evento `onKeyUp.enter` o activación del botón `btnConsultar`.
-  * *Validación y Reglas Asociadas:* Máscara o validación alfanumérica. Si el código ingresado no cumple con la nomenclatura canónica, se emite la advertencia `MSG-FIJ-651`.
+  * *Validación y Reglas Asociadas:* Validación alfanumérica reactiva. Si el código ingresado no cumple con la nomenclatura canónica, se emite la advertencia `MSG-FIJ-651`.
   * *Feedback Visual al Usuario:* Resaltado del input y despliegue de mensaje de validación reactivo.
 
 * **`btnConsultar` (Botón de Búsqueda):**
   * *Función Operativa:* Ejecuta la llamada asíncrona hacia el backend para cargar o refrescar la lista de expedientes observados.
   * *Evento / Acción Disparadora:* Evento `onClick`.
-  * *Validación y Reglas Asociadas:* No bloquea si el campo de texto está vacío (en cuyo caso carga todos los observados disponibles).
+  * *Validación y Reglas Asociadas:* Si el campo de texto está vacío, carga la totalidad de expedientes observados correspondientes a la asignación del usuario.
   * *Feedback Visual al Usuario:* Despliega indicador visual de carga (spinner reactivo) sobre la grilla durante la recuperación de datos.
 
 * **`tblItemplanMadreObs` (Grilla Principal de 14 Columnas):**
@@ -134,7 +140,7 @@ priority: "High"
     11. **EECC:** Empresa Colaboradora asignada.
     12. **ENCARGADO:** Supervisor o gestor TDP responsable.
     13. **NÚMERO DE CARTA:** Oficio de solicitud oficial.
-    14. **ESTADO:** Estado operativo actual del ItemPlan Madre.
+    14. **FECHA DE RECEPCIÓN:** Fecha de recepción de la solicitud de obra (`DD/MM/YYYY`).
   * *Evento / Acción Disparadora:* Ordenamiento por cabecera de columna (`onSort`) y paginación reactiva.
   * *Validación y Reglas Asociadas:* Invariante `RN-FIJ-016`: prohíbe terminantemente la presencia de botones de edición o lápiz en la Columna 1.
   * *Feedback Visual al Usuario:* Filas alternadas con efecto hover y badge visual de criticidad en la columna de prioridad.
@@ -146,9 +152,10 @@ priority: "High"
   * *Feedback Visual al Usuario:* Transición modal fluida con backdrop oscuro bloqueante.
 
 ### 6.2 Experiencia de Usuario y Navegación To-Be (Angular 18+)
+
 * **Estructura y Layout:** Cabecera con tarjeta de filtros superiores (`pnlFiltros`), barra de herramientas utilitarias alineada a la derecha y contenedor principal de grilla `mat-table` con paginador reactivo integrado `mat-paginator`.
 * **Manejo de Estado Reactivo:** Uso de Angular Signals para el estado de carga (`loadingSignal`), signal de expedientes observados (`itemplansMadreObsSignal`) y reactividad en caliente para el buscador interno.
-* **Flujo de Interacción:** El Gestor TDP accede al módulo `/banIMadreObs`, visualiza inmediatamente los expedientes derivados por rechazo, filtra por código si requiere precisión y pulsa el ícono de flecha circular para auditar el detalle de los hijos.
+* **Flujo de Interacción:** El operador accede al módulo `/banIMadreObs`, visualiza inmediatamente los expedientes derivados por rechazo, filtra por código si requiere precisión y pulsa el ícono de flecha circular para auditar el detalle de los hijos.
 
 ---
 
@@ -157,7 +164,7 @@ priority: "High"
 ```gherkin
 @HU-FIJ-222 @smoke @happy_path
 Escenario: Carga inicial y consulta exitosa de ItemPlan Madre observados
-  Dado que el Gestor de Integratel con scope "fija:observacion_itemplan_madre:read" está autenticado
+  Dado que el usuario autenticado posee el perfil "TERRITORIO_INGENIERIA_CONTRATAS" o "TERRITORIO_INGENIERIA_PUBLICAS_GESTOR" y scope "fija:observacion_itemplan_madre:read"
   Cuando accede a la ruta de la bandeja "/banIMadreObs"
   Entonces el sistema despliega la grilla de datos con sus 14 columnas oficiales
   Y la primera columna "Acción" muestra exclusivamente el ícono de retorno con flecha circular
@@ -166,14 +173,14 @@ Escenario: Carga inicial y consulta exitosa de ItemPlan Madre observados
 
 @HU-FIJ-222 @happy_path @filter
 Escenario: Filtrado puntual por código de ItemPlan Madre válido
-  Dado que el Gestor de Integratel se encuentra en la bandeja "/banIMadreObs"
+  Dado que el usuario se encuentra en la bandeja "/banIMadreObs"
   Cuando ingresa el código canónico "M-26-10-016" en el campo "txtItemplanMadre" y presiona "btnConsultar"
   Entonces el sistema consulta en backend y renderiza únicamente las obras coincidentes con el código ingresado
   Y muestra la cantidad exacta de Itemplans hijos asociados y su estado operativo
 
 @HU-FIJ-222 @negative @validation
 Escenario: Advertencia por ingreso de formato no válido en código de ItemPlan Madre
-  Dado que el Gestor TDP ingresa un texto no conforme como "MADRE-123" en "txtItemplanMadre"
+  Dado que el usuario ingresa un texto no conforme como "MADRE-123" en "txtItemplanMadre"
   Cuando presiona el botón "btnConsultar"
   Entonces el sistema detecta la inconsistencia de sintaxis
   Y despliega la notificación de advertencia "MSG-FIJ-651": "Debe ingresar un código de ItemPlan Madre válido para consultar."
@@ -181,13 +188,13 @@ Escenario: Advertencia por ingreso de formato no válido en código de ItemPlan 
 
 @HU-FIJ-222 @negative @not_found
 Escenario: Búsqueda sin registros observados coincidentes
-  Dado que el Gestor TDP ingresa un código de ItemPlan Madre válido que no registra rechazos activos
+  Dado que el usuario ingresa un código de ItemPlan Madre válido que no registra rechazos activos
   Cuando presiona el botón "btnConsultar"
   Entonces el sistema retorna un listado vacío
   Y despliega el mensaje informativo "MSG-FIJ-653": "No se encontraron ItemPlan Madre con observaciones para los criterios seleccionados."
 
 @HU-FIJ-222 @security @access_denied
-Escenario: Bloqueo de acceso a usuario sin permisos de Gestor TDP
+Escenario: Bloqueo de acceso a usuario sin permisos de bandeja de observaciones
   Dado que un usuario sin el permiso RBAC 300 o sin el scope "fija:observacion_itemplan_madre:read" intenta acceder a "/banIMadreObs"
   Cuando invoca la ruta en el navegador
   Entonces el sistema deniega el acceso con error HTTP 403 Forbidden
@@ -201,7 +208,7 @@ Escenario: Bloqueo de acceso a usuario sin permisos de Gestor TDP
 - [x] NO se modificó ni tocó ningún archivo en `05_historias/`.
 - [x] La microhistoria representa una única capacidad operativa independiente (INVEST).
 - [x] Cero menciones a controladores PHP, métodos físicos o SQL en la narrativa funcional.
-- [x] El rol `Como` proviene de los perfiles oficiales SSOT del dominio (`Gestor de Integratel (TDP)`).
+- [x] Los roles provienen de los perfiles oficiales SSOT del dominio (`TERRITORIO_INGENIERIA_CONTRATAS`, `TERRITORIO_INGENIERIA_PUBLICAS_GESTOR`, etc.).
 - [x] Se especificó el perfilamiento de seguridad mediante Scopes OAuth2 (`fija:observacion_itemplan_madre:read`) y atributos ABAC.
 - [x] Todos los mensajes fueron verificados contra el catálogo SSOT (`MSG-FIJ-651`, `MSG-FIJ-653`).
 - [x] CERO dependencias de capturas/imágenes As-Is (`assets/*.png`); diseño descrito exhaustivamente.

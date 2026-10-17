@@ -394,6 +394,14 @@ Para su desarrollo y despliegue modular en Angular 18+ y Spring Boot 3, el flujo
   * **Cuando** redacta la justificación técnica en el campo `Comentario` y presiona el botón "Aceptar",
   * **Entonces** el sistema persiste la observación, muestra el mensaje `MSG-FIJ-684`: *"Se validó correctamente"*, formaliza la notificación a la EECC y, tras la subsanación de la contrata, reactiva automáticamente el lápiz en `banIMadreVali`.
 
+### 7.3 Trazabilidad de Historias de Usuario Derivadas
+
+| Código Historia | Capacidad Operativa | Estado | Archivo Borrador |
+| :---: | :--- | :---: | :--- |
+| `HU-FIJ-222` | Consulta y Filtrado de ItemPlan Madre Observados | `Draft` | [HU-FIJ-222-input.md](../../../../04_borradores/HU-FIJ-222/HU-FIJ-222-input.md) |
+| `HU-FIJ-223` | Inspección de Hijos y Habilitación Condicional de Edición | `Draft` | [HU-FIJ-223-input.md](../../../../04_borradores/HU-FIJ-223/HU-FIJ-223-input.md) |
+| `HU-FIJ-224` | Registro de Sustento Técnico y Circuito de Notificación para Subsanación | `Draft` | [HU-FIJ-224-input.md](../../../../04_borradores/HU-FIJ-224/HU-FIJ-224-input.md) |
+
 ---
 
 ## 8. Control de Cambios y Versiones
