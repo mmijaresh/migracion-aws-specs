@@ -21,7 +21,36 @@ legacy_trace:
     - "/getGestionObraPublica"
     - "/getAnalisisEconomico"
   permission_db_id: 292
+  permission_name: "Consulta Itemplan Madre"
+  sub_permissions:
+    gestion_ip_madre: 450
+    analisis_economico: 449
   controller: "controllers/cf_itemplan_madre/C_bandeja_consulta.php"
+rbac:
+  authorized_profiles:
+    - id: 130
+      name: "TERRITORIO_INGENIERIA_PUBLICAS_GESTOR"
+    - id: 145
+      name: "TERRITORIO_INGENIERIA_GESTOR"
+    - id: 126
+      name: "TERRITORIO_INGENIERIA_SOPORTE"
+    - id: 151
+      name: "TERRITORIO_PEX_HFC_OPERACIONES"
+    - id: 106
+      name: "DESPLIEGUE_SOPORTE"
+    - id: 149
+      name: "TI_SOPORTE"
+    - id: 127
+      name: "TERRITORIO_INGENIERIA_CONTRATAS"
+  deprecated_profiles:
+    - "ADMINISTRADOR (4)"
+    - "CAP (45)"
+    - "TELEFONICA (3)"
+    - "DISENO (9)"
+    - "GESTOR VIP (10)"
+    - "EECC (5)"
+    - "CONSULTOR (21)"
+    - "GESTOR OO.PP (100)"
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
@@ -62,13 +91,23 @@ El presente proceso de negocio norma la consulta integral, trazabilidad 360°, a
 * **Identificador de Permiso RBAC Base:** `ID_PERMISO_HIJO_CONSULTA_MADRE = 292`.
 * **Objetivo de Negocio:** Proveer al Gestor de Integratel y a las áreas de ingeniería y finanzas una consola interactiva para auditar el ciclo de vida de los ItemPlan Madre (`M-AA-MM-XXX`), controlar las acciones dinámicas según su estado operativo, tramitar cancelaciones bloqueantes contra órdenes de compra no quebradas y gestionar el ciclo integral de cotización formal, convenios, facturación contable y liquidación económica final.
 
-### 1.1 Actores y Permisos del Módulo (RBAC)
+### 1.1 Actores, Perfiles Técnicos y Permisos RBAC (`SSOT`)
 
-| Actor / Rol | Alcance y Atribuciones Operativas | Reglas de Control de Acceso por Permiso |
-| :--- | :--- | :--- |
-| **Gestor de Integratel (TDP)** | **Acceso operativo total.** Puede consultar por código individual o masivo, auditar obras hijas, descargar cartas y reportes consolidados, solicitar la cancelación del ItemPlan Madre y acceder a la Gestión de Obra Pública. | • **Permiso "Gestión IP Madre":** Requerido obligatoriamente para accionar el botón `Gestión` (ícono de edificios). Si el usuario no cuenta con este permiso, el sistema bloquea la acción y lo redirige automáticamente al panel inicial.<br>• **Permiso "Analisis Economico":** Requerido para acceder a la vista detallada de desglose económico desde el modal de obras hijas. Sin este permiso, el acceso queda revocado y redirige al panel inicial. |
-| **Empresa Colaboradora (EECC)** | **Acceso restringido de solo consulta.** Puede buscar los ItemPlan Madre donde esté asignada y consultar los logs de auditoría (`Log OC`, `Log OP`, `Log Firmas`). | **Restricción estricta de negocio:** La contrata **NO tiene permisos** para cancelar ItemPlan Madre, ejecutar la acción de Gestión de Obra Pública, ni cargar datos de facturación o convenios. |
-| **Sistema PlanObra 2.0 / HubLean (Core Fija)** | Valida los tokens JWT y scopes de sesión RBAC, procesa búsquedas masivas de hasta 15 códigos, evalúa las compuertas de cancelación, orquesta la máquina de estados y gestiona el almacenamiento documental (S3). | Aplica Poka-Yoke de seguridad y auditoría transaccional en todas las operaciones. |
+Conforme al catálogo maestro [fija_catalogo_permisos_y_perfiles.md](../../../01_glosario/insumos/fija/fija_catalogo_permisos_y_perfiles.md), el acceso a la consulta general (`/getConsultaItemMadre` / `banIMadreCon`, Permiso DB `292`) y sus submódulos dependientes está gobernado por la siguiente matriz de roles y permisos específicos:
+
+| Actor Funcional (Swimlane) | Perfil Técnico Oficial | ID Perfil | Scope JWT Requerido | Permisos DB Habilitados | Nivel de Acceso y Atribuciones |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **Gestor de Integratel (TDP)** | `TERRITORIO_INGENIERIA_PUBLICAS_GESTOR` | `130` | `fija:op:gestor` | `292`, `450`, `449` | **Operativo Total:** Búsqueda individual y masiva (hasta 15 códigos), auditoría de hijos, solicitud de cancelación, acceso a *Gestión IP Madre* (`450`) y *Análisis Económico* (`449`). |
+| **Gestor General de Ingeniería** | `TERRITORIO_INGENIERIA_GESTOR` | `145` | `fija:op:gestor` | `292`, `450`, `449` | **Operativo Total:** Consulta, auditoría jerárquica y acceso a los submódulos de gestión económica y convenios. |
+| **Soporte de Ingeniería** | `TERRITORIO_INGENIERIA_SOPORTE` | `126` | `fija:admin:soporte` | `292`, `450`, `449` | **Soporte Técnico:** Diagnóstico de expedientes, consulta de logs y soporte integral de gestión de obras públicas. |
+| **Operaciones PEX / HFC** | `TERRITORIO_PEX_HFC_OPERACIONES` | `151` | `fija:op:gestor` | `292` | **Consulta Avanzada:** Auditoría de Itemplan Madre y visualización de obras hijas asociadas a planta externa y redes HFC. |
+| **Soporte TI / Despliegue** | `TI_SOPORTE` / `DESPLIEGUE_SOPORTE` | `149` / `106` | `fija:admin:soporte` | `292`, `450`, `449` | **Super-Usuario Operativo:** Acceso irrestricto de consulta, auditoría de cancelaciones y administración documental. |
+| **Empresa Colaboradora (EECC)** | `TERRITORIO_INGENIERIA_CONTRATAS` | `127` | `fija:eecc:operador` | `292` (Exclusivo) | **Consulta Restringida:** Visualiza exclusivamente las obras madre donde la contrata figura asignada. **Bloqueo SoD:** Carece de permisos `450` (Gestión IP Madre) y `449` (Análisis Económico), no pudiendo cancelar obras ni registrar facturas. |
+
+> [!IMPORTANT]
+> **Control de Acceso Dinámico a Submódulos:**
+> - El botón **"Gestión"** (ícono de edificios) evalúa en tiempo de ejecución la presencia del permiso `450` (`Gestion IP Madre`). Si el token carece de este claim, el sistema bloquea la acción y emite el mensaje `MSG-FIJ-403`.
+> - El botón **"Análisis Económico"** evalúa el permiso `449` (`Analisis Economico`). Sin este permiso, el acceso queda revocado de forma inmediata.
 
 ---
 

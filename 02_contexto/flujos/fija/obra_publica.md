@@ -7,13 +7,22 @@ application: Plan Obra 2.0 / HubLean
 version: 2.0.0
 status: APROBADO
 participants:
-  - Gestor Integratel (TDP)
-  - EECC (Empresa Colaboradora)
-  - HubLean (Sistema Orquestador)
-  - ROBOTOC / ROBOTSAP / GETEC / SAP ERP
-  - SIROPE (Sistema de Redes Ópticas y Planta Externa)
-  - Firmantes Digitales (Jefe EECC, Supervisor Integratel, Jefe TDP, Gerente TDP)
-  - Entidades del Estado / MTC / Concesionarios Viales
+  - id: 130
+    name: "TERRITORIO_INGENIERIA_PUBLICAS_GESTOR"
+  - id: 127
+    name: "TERRITORIO_INGENIERIA_CONTRATAS"
+  - id: 112
+    name: "PLANESTRATEGICA_CONTROLADOR"
+  - id: 148
+    name: "TERRITORIO_PEX_SUPERVISOR"
+  - id: 132
+    name: "TERRITORIO_INGENIERIA_JEFE"
+  - id: 128
+    name: "TERRITORIO_GERENTE"
+  - id: 103
+    name: "PLANESTRATEGICA_RPA"
+  - id: 149
+    name: "TI_SOPORTE"
 child_stories:
   - "HU-FIJ-001"
 applicable_business_rules:
@@ -47,13 +56,13 @@ Este flujo opera bajo una **arquitectura desacoplada en dos códigos identificad
    - Actúa como el consolidor presupuestal macro del proyecto.
    - **Financia y liquida exclusivamente los diseños de alta ingeniería** de todos sus Itemplans Hijos vinculados (`11000-0`, `11001-9`, `11002-7`), consolidando el costo total de ingeniería para presentación ante el Estado (MTC / Concesionario).
    - Su ciclo transita por:
-     $$\text{REGISTRADO} \longrightarrow \text{DISEÑO} \longrightarrow \text{DISEÑO EJECUTADO} \longrightarrow \text{TERMINADO} \longrightarrow \text{EN CERTIFICACIÓN} \longrightarrow \text{CERTIFICADO}$$
+     REGISTRADO → DISEÑO → DISEÑO EJECUTADO → TERMINADO → EN CERTIFICACIÓN → CERTIFICADO
 2. **Itemplans Hijos (`AA-XXXXXXXXXX`, ej: `26-6578233610`):**
    - Se crean a nivel de tramo físico o sector de obra una vez atendida la OC del Itemplan Madre.
    - Registran la cotización técnica del diseño de alta complejidad para ser validado por la Madre.
    - **Ejecutan y liquidan exclusivamente las obras físicas en campo (Mano de Obra y Materiales)**, sin duplicar los costos de diseño.
    - Su ciclo transita por:
-     $$\text{PRE-REGISTRO} \longrightarrow \text{DISEÑO} \longrightarrow \text{DISEÑO EJECUTADO} \longrightarrow \text{EN LICENCIA} \longrightarrow \text{EN APROBACIÓN} \longrightarrow \text{EN OBRA} \longrightarrow \text{TERMINADO} \longrightarrow \text{EN CERTIFICACIÓN} \longrightarrow \text{CERTIFICADO}$$
+     PRE-REGISTRO → DISEÑO → DISEÑO EJECUTADO → EN LICENCIA → EN APROBACIÓN → EN OBRA → TERMINADO → EN CERTIFICACIÓN → CERTIFICADO
 
 *(Compuerta Bloqueante Clave: La emisión de Órdenes de Compra de Mano de Obra para los Itemplans Hijos requiere mandatoriamente que el Itemplan Madre se encuentre en estado `EN CERTIFICACIÓN` o `CERTIFICADO` y cuente con la **Factura de diseño cargada** en la opción Gestión de la Consulta de IP Madre).*
 
@@ -85,6 +94,27 @@ Aplica transversalmente a los equipos de **Gestión de Red de Integratel (TDP)**
 | **11.18 Solicitud Certificación OC IP Hijo** | I | I | **A / R** (Crea EN ESPERA DE ACTA) | I | I | I |
 | **11.19 Atención Edición OC IP Hijo** | I | I | **R** (Actualiza a ATENDIDO) | **A / R** (SAP) | I | I |
 | **11.20 Certificación Final IP Hijo** | I | I | **R** (Pasa a CERTIFICADO) | **A / R** (Asigna Cód. Cert.)| **A / R** (4 Niveles) | I |
+
+---
+
+### 1.4 Matriz Integral de Roles RBAC y Permisos Oficiales (SSOT)
+
+Conforme al catálogo maestro de seguridad [fija_catalogo_permisos_y_perfiles.md](../../../01_glosario/insumos/fija/fija_catalogo_permisos_y_perfiles.md), el ciclo de vida de Obras Públicas está gobernado por la siguiente asignación de permisos de base de datos y perfiles técnicos activos:
+
+| Hito del Proceso E2E | Módulo / Ruta Técnica | Permiso DB | Perfil Técnico Responsable | Scope JWT Requerido |
+| :--- | :--- | :---: | :--- | :---: |
+| **11.1 Registro IP Madre** | `/banIMadre` | `285` | `TERRITORIO_INGENIERIA_PUBLICAS_GESTOR` (130) | `fija:op:gestor` |
+| **11.2 Habilitación Presupuestal** | `/banSolHabPre` | `406` | `PLANESTRATEGICA_CONTROLADOR` (112) | `fija:plan:control` |
+| **11.3 Atención OC Madre** | `/createOC` / `/upMasiOcMen` | `295` / `310` | `PLANESTRATEGICA_RPA` (103) / `PLANESTRATEGICA_CONTROLADOR` (112) | `fija:bot:rpa` |
+| **11.4 Registro IP Hijo** | `/getRegItemOp` | `284` | `TERRITORIO_INGENIERIA_PUBLICAS_GESTOR` (130) | `fija:op:gestor` |
+| **11.4 Registro Hijo (Sin Zona)** | `/getRegItemOp?zona=true` | `423` | `DESPLIEGUE_SOPORTE` (106) / `TI_SOPORTE` (149) | `fija:admin:soporte` |
+| **11.5 Cotización IP Hijo (Partidas 11XXX)** | `pqt_consulta` / `detalleObra` | `29` | `TERRITORIO_INGENIERIA_CONTRATAS` (127) | `fija:eecc:operador` |
+| **11.6 Validación Obra IP Madre** | `/banIMadreVali` | `299` | `TERRITORIO_INGENIERIA_PUBLICAS_GESTOR` (130) | `fija:op:gestor` |
+| **11.6.B Subsanación Observaciones** | `/banIMadreObs` | `300` | `TERRITORIO_INGENIERIA_CONTRATAS` (127) | `fija:eecc:operador` |
+| **11.7 Consulta y Facturación** | `/getGestionObraPublica` | `450` | `TERRITORIO_INGENIERIA_PUBLICAS_GESTOR` (130) | `fija:op:gestor` |
+| **11.8 Análisis Económico** | `/getAnalisisEconomico` | `449` | `TERRITORIO_INGENIERIA_PUBLICAS_GESTOR` (130) | `fija:op:gestor` |
+| **11.10 Certificación y Firmas** | `getBandejaPdtActa` / `getBandejaPdtActaOpex` | `346` / `347` | `TERRITORIO_INGENIERIA_CONTRATAS` (127) -> `TERRITORIO_PEX_SUPERVISOR` (148) -> `TERRITORIO_INGENIERIA_JEFE` (132) -> `TERRITORIO_GERENTE` (128) | `fija:firmas:actas` |
+| **11.15 Liquidación PO MO** | `#!` (`Liquidar PO MO`) | `451` | `TERRITORIO_INGENIERIA_CONTRATAS` (127) | `fija:eecc:operador` |
 
 ---
 
@@ -339,7 +369,7 @@ sequenceDiagram
   1. El proceso inicia cuando ROBOTOC o GETEC ingresa a HubLean y descarga el **“Reporte de Órdenes de Compra CAPEX”**, filtrando los casos pendientes de creación de OC de Obra Pública.
   2. En SAP ERP se procesa la creación de la orden de compra y cesta presupuestal de diseño.
   3. ROBOTOC o GETEC ingresa a HubLean, opción **“Atención Masiva de OC Capex/Opex”**, y carga el archivo:
-     $$\text{[cód. Solicitud – cesta – orden de compra – monto SAP]}$$
+     [cód. Solicitud – cesta – orden de compra – monto SAP]
   4. La solicitud de creación OC cambia su estado a **`ATENDIDO`**.
   5. Con esta confirmación, el Itemplan Madre pasa al estado **`DISEÑO`**, hito indispensable que desbloquea y habilita el registro de los Itemplan Hijos.
 
@@ -400,12 +430,12 @@ sequenceDiagram
 
   #### Reglas Matemáticas y Exclusiones del Cálculo:
   * El cálculo se basa en la sumatoria de puntos:
-    $$\text{Puntos} = \sum (\text{Baremo} \times \text{Cantidad})$$
+    *Puntos = Σ (Baremo × Cantidad)*
     de cada partida de las estaciones `FO` y `FO_OC`.
   * **Obra Civil (`11002-7`):** Utiliza exclusivamente las partidas de tipo `CANALIZADOR`.
   * **Ingeniería de Red (`11000-0` / `11001-9`):** Utiliza partidas tipo `CELADOR`. Las partidas tipo `EMPALMADOR` y `EMPALMADOR_FO` son asimiladas normativamente como `CELADOR`.
   * **Partidas Excluidas de la Sumatoria:** Las siguientes partidas **no se toman en cuenta** en el cálculo:
-    $$\text{'21004-8'}, \text{'21001-3'}, \text{'69900-4'}, \text{'69901-2'}, \text{'36900-4'}, \text{'36901-2'}$$
+    21004-8, 21001-3, 69900-4, 69901-2, 36900-4, 36901-2
   * **Criterio de Alta Complejidad (> 1,000 puntos):** Si el puntaje total de red supera los 1,000 puntos, la partida `11000-0` toma exactamente 1,000 puntos y el saldo remanente se asigna a la partida `11001-9`. La partida `11002-7` toma siempre la totalidad de sus puntos propios.
   * **Tipología de Red:**
     - Si la PO diseño es de **Fibra Óptica**, se consideran las familias: `MO_FO`, `MO_FO_OC`, `MO_MULTI`, `MO_ALIM`, `MO_DIST`.
@@ -438,7 +468,7 @@ sequenceDiagram
 * **Estado Resultante del Itemplan Madre:** `TERMINADO`
 * **Detalle Operativo:**
   Una vez validada la obra en su totalidad, el sistema compara:
-  $$\Delta_{\text{madre}} = |\text{Monto Liquidación Diseños Hijos} - \text{Monto Creación OC Madre}|$$
+  *Δ_madre = |Monto Liquidación Diseños Hijos - Monto Creación OC Madre|*
   Si $\Delta_{\text{madre}} > 0$, genera automáticamente una solicitud de tipo **EDICIÓN OC** en estado **`PENDIENTE`**. Si no existe diferencia monetaria, la solicitud no se genera.
 
 ---
@@ -475,7 +505,7 @@ sequenceDiagram
 
   #### a) Firma Digital del IP Madre
   Los firmantes autorizados validan el acta en la **“Bandeja de Firmas Digitales”** respetando el orden secuencial estricto de **`RN-FIJ-020`**:
-  $$\text{1. Jefe EECC} \prec \text{2. Supervisor Integratel} \prec \text{3. Jefe TDP} \prec \text{4. Gerente TDP}$$
+  **1. Jefe EECC** → **2. Supervisor Integratel** → **3. Jefe TDP** → **4. Gerente TDP**
   Al estampar las 4 firmas, la solicitud pasa a `PENDIENTE DE EDICIÓN` (si resta atender la edición en SAP) o a `PENDIENTE` (si la edición ya fue atendida o no existió). Al transicionar a `PENDIENTE`, el IP Madre pasa al estado **`EN CERTIFICACIÓN`**.
 
   #### b) Asignación del Código de Certificación
@@ -495,7 +525,7 @@ sequenceDiagram
 * **Estado Resultante del Itemplan Hijo:** `DISEÑO EJECUTADO`
 * **Detalle Operativo:**
   El gestor (Integratel) ingresa al módulo **“Gestión Masiva de Orden Compra CAPEX”** y descarga la plantilla en Excel. En dicho archivo completa los datos requeridos:
-  $$\text{[Itemplan Hijo – PEP1 – Monto SAP]}$$
+  [Itemplan Hijo – PEP1 – Monto SAP]
   *Regla Contable de Desacoplamiento (`RN-FIJ-018`):* Esta solicitud **toma exclusivamente el monto de Mano de Obra (MO) de los trabajos físicos**, sin incluir el costo de Diseño (puesto que este ya fue financiado, auditado y pagado en el IP Madre). El Itemplan Hijo permanece en estado **`DISEÑO EJECUTADO`**.
 
 ---
@@ -620,7 +650,7 @@ sequenceDiagram
 
   #### a) Firma Digital del Itemplan Hijo
   Los responsables configurados suscriben el acta en la **“Bandeja de Firmas Digitales”** respetando estrictamente el orden secuencial de **`RN-FIJ-020`**:
-  $$\text{1. Jefe EECC} \prec \text{2. Supervisor Integratel} \prec \text{3. Jefe TDP} \prec \text{4. Gerente TDP}$$
+  **1. Jefe EECC** → **2. Supervisor Integratel** → **3. Jefe TDP** → **4. Gerente TDP**
   Al completar las 4 firmas, la solicitud pasa a `PENDIENTE DE EDICIÓN` (si resta atender la edición) o a `PENDIENTE` (si la edición ya fue atendida). En este último caso, el Itemplan Hijo cambia automáticamente a **`EN CERTIFICACIÓN`**.
 
   #### b) Asignación del Código / Número de Certificación

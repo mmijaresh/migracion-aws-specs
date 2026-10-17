@@ -22,7 +22,47 @@ legacy_trace:
   permission_db_id:
     standard: 284
     without_zone_restriction: 423
+  permission_names:
+    standard: "Registro Itemplan OP"
+    without_zone_restriction: "Registro Itemplan OP (Sin Rest. Zona)"
   controller: "controllers/cf_pqt_plan_obra/C_registro_itemplan_op.php"
+rbac:
+  standard_variant:
+    permission_id: 284
+    authorized_profiles:
+      - id: 130
+        name: "TERRITORIO_INGENIERIA_PUBLICAS_GESTOR"
+      - id: 145
+        name: "TERRITORIO_INGENIERIA_GESTOR"
+      - id: 132
+        name: "TERRITORIO_INGENIERIA_JEFE"
+      - id: 151
+        name: "TERRITORIO_PEX_HFC_OPERACIONES"
+      - id: 126
+        name: "TERRITORIO_INGENIERIA_SOPORTE"
+      - id: 106
+        name: "DESPLIEGUE_SOPORTE"
+      - id: 149
+        name: "TI_SOPORTE"
+  unrestricted_variant:
+    permission_id: 423
+    authorized_profiles:
+      - id: 106
+        name: "DESPLIEGUE_SOPORTE"
+      - id: 149
+        name: "TI_SOPORTE"
+      - id: 151
+        name: "TERRITORIO_PEX_HFC_OPERACIONES"
+  forbidden_profiles:
+    - id: 127
+      name: "TERRITORIO_INGENIERIA_CONTRATAS"
+  deprecated_profiles:
+    - "ADMINISTRADOR (4)"
+    - "DISENO (9)"
+    - "GESTOR VIP (10)"
+    - "GESTOR OO.PP (100)"
+    - "GESTOR DE OBRA (92)"
+    - "SOPORTE (101)"
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
@@ -65,13 +105,18 @@ El presente proceso de negocio norma la captura interactiva, validación de inge
 * **Controlador Backend Legacy:** `controllers/cf_pqt_plan_obra/C_registro_itemplan_op.php`.
 * **Objetivo de Negocio:** Registrar un nuevo Itemplan hijo vinculándolo obligatoriamente a un ItemPlan Madre activo perteneciente a un subproyecto de Obras Públicas, definiendo su georreferenciación con Google Maps, fechas operativas de cronograma y la Empresa Colaboradora (EECC) asignada, para dar origen al tramo físico de obra en estado inicial de diseño.
 
-### 1.1 Actor y Responsable Exclusivo del Módulo
+### 1.1 Actores, Perfiles Técnicos y Permisos RBAC (`SSOT`)
 
-| Actor / Rol | Responsabilidad Operativa y Atribuciones |
-| :--- | :--- |
-| **Gestor de Integratel (TDP)** | **Responsable exclusivo del módulo.** Es el único encargado de registrar y asociar los Itemplan hijos de obras públicas a su respectivo ItemPlan Madre. Tiene la potestad de seleccionar el subproyecto, asociar la obra madre, marcar el punto geográfico en el mapa, parametrizar los datos operativos y disparar la acción de guardado. |
-| **HubLean Core (Backend Fija)** | Valida la sesión activa y el permiso RBAC correspondiente (284 o 423), evalúa las compuertas de cronograma y consistencia de contrata madre vs hijo, autogenera el código único del hijo (`[FASE]-[10 DÍGITOS]`) y persiste la obra en estado inicial `DISEÑO`. |
-| **Empresa Colaboradora (EECC)** | **No opera este formulario.** Las contratas externas no tienen acceso ni atribuciones de registro o asociación en esta interfaz. Su participación operativa inicia con la recepción del Itemplan hijo adjudicado en estado de diseño para su cotización y elaboración de ingeniería. |
+Conforme al catálogo maestro [fija_catalogo_permisos_y_perfiles.md](../../../01_glosario/insumos/fija/fija_catalogo_permisos_y_perfiles.md), el formulario de registro de obras hijas de Obras Públicas se encuentra estrictamente reservado para el personal autorizado de Telefónica / Integratel según la variante de ruta:
+
+| Variante de Ruta | Permiso DB | Perfil Técnico Principal | Perfiles Autorizados Adicionales | Scope JWT | Política Territorial SoD |
+| :--- | :---: | :--- | :--- | :---: | :--- |
+| **Estándar:**<br>`/getRegItemOp` | `284` | `TERRITORIO_INGENIERIA_PUBLICAS_GESTOR` (ID `130`) | `TERRITORIO_INGENIERIA_GESTOR` (145)<br>`TERRITORIO_INGENIERIA_JEFE` (132)<br>`TERRITORIO_PEX_HFC_OPERACIONES` (151)<br>`TERRITORIO_INGENIERIA_SOPORTE` (126)<br>`DESPLIEGUE_SOPORTE` (106)<br>`TI_SOPORTE` (149) | `fija:op:gestor` | **Con Restricción de Zona:** La EECC se autocompleta por la central geográfica (`RN-FIJ-OP-01`) y el gestor solo visualiza madres de su jefatura. |
+| **Sin Restricción de Zona:**<br>`/getRegItemOp?zona=true` | `423` | `DESPLIEGUE_SOPORTE` (ID `106`) | `TI_SOPORTE` (149)<br>`TERRITORIO_PEX_HFC_OPERACIONES` (151) | `fija:admin:soporte` | **Nacional / Selección Libre:** La EECC se desbloquea como menú desplegable para selección manual libre (`RN-FIJ-OP-02`) con visibilidad nacional. |
+| **Contratas Externas:**<br>(Cualquier variante) | `N/A` | `TERRITORIO_INGENIERIA_CONTRATAS` (ID `127`) | *Ninguno* | `fija:eecc:operador` | 🚫 **ACCESO PROHIBIDO:** Las EECC tienen estrictamente revocado el acceso al formulario de registro y alta de obras públicas. |
+
+> [!NOTE]
+> **Trazabilidad de Deprecación:** Los perfiles antiguos `ADMINISTRADOR` (4), `DISENO` (9), `GESTOR VIP` (10), `GESTOR OO.PP` (100) y `GESTOR DE OBRA` (92) se encuentran en estado `INACTIVO`.
 
 ### 1.2 Objetivo del Módulo y Principio de Desacoplamiento
 

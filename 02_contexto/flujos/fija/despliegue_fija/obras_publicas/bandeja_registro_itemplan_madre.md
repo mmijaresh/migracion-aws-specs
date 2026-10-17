@@ -22,7 +22,34 @@ legacy_trace:
     - "/getItemplanMadre"
     - "/getItemplanMadre?zona=true"
   permission_db_id: 285
+  permission_name: "Bandeja de registro IP Madre"
   controller: "controllers/cf_itemplan_madre/C_bandeja_registro.php"
+rbac:
+  authorized_profiles:
+    - id: 130
+      name: "TERRITORIO_INGENIERIA_PUBLICAS_GESTOR"
+    - id: 145
+      name: "TERRITORIO_INGENIERIA_GESTOR"
+    - id: 132
+      name: "TERRITORIO_INGENIERIA_JEFE"
+    - id: 151
+      name: "TERRITORIO_PEX_HFC_OPERACIONES"
+    - id: 126
+      name: "TERRITORIO_INGENIERIA_SOPORTE"
+    - id: 106
+      name: "DESPLIEGUE_SOPORTE"
+    - id: 149
+      name: "TI_SOPORTE"
+  forbidden_profiles:
+    - id: 127
+      name: "TERRITORIO_INGENIERIA_CONTRATAS"
+  deprecated_profiles:
+    - "ADMINISTRADOR (4)"
+    - "DISENO (9)"
+    - "GESTOR VIP (10)"
+    - "GESTOR OO.PP (100)"
+    - "SOPORTE (101)"
+    - "GESTOR DE OBRA (92)"
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
@@ -63,13 +90,22 @@ El presente proceso de negocio norma la administración, consulta, auditoría je
 * **Identificador de Permiso RBAC:** `ID_PERMISO_HIJO_BANDEJA_REGISTRO = 285`.
 * **Objetivo de Negocio:** Proveer al Gestor de Integratel una consola centralizada para auditar expedientes macro de obras públicas, consultar y descargar cartas de solicitud oficial en formato PDF, inspeccionar la relación jerárquica con sus Itemplans Hijos vinculados para el pago de POs de Mano de Obra (MO) y Materiales (a excepción del diseño), editar metadatos administrativos y dar de alta nuevos expedientes de Itemplan Madre mediante georreferenciación cartográfica en mapa interactivo con asignación automatizada o manual de Empresa Colaboradora (EECC).
 
-### 1.1 Actor y Responsable Exclusivo del Módulo
+### 1.1 Actores, Perfiles Técnicos y Permisos RBAC (`SSOT`)
 
-| Actor / Rol | Responsabilidad y Atribuciones |
-| :--- | :--- |
-| **Gestor de Integratel (TDP)** | **Responsable exclusivo del 100% de las operaciones del módulo.** Ejecuta la totalidad de las consultas con filtros, descargas de cartas PDF, auditoría de Itemplans Hijos vinculados, edición de cartas/metadatos y altas de nuevos Itemplan Madre (tanto en modalidad estándar como sin restricción de zona). |
-| **Sistema PlanObra 2.0 / HubLean (Core Fija)** | Valida la sesión activa y el permiso RBAC 285, ejecuta consultas con paginación, procesa la georreferenciación satelital en Google Maps API, resuelve o habilita la EECC según el parámetro de zona, valida límites documentales (PDF hasta 40 MB), genera el identificador canónico `M-AA-MM-XXX` y persiste los registros en base de datos. |
-| **EECC (Empresa Colaboradora)** | **No interviene en este submódulo.** La contrata no posee atribuciones, acceso ni interacción operativa en la bandeja `/banIMadre`, formularios de alta ni modales de edición de cartas de Itemplan Madre. |
+Conforme al catálogo maestro de seguridad [fija_catalogo_permisos_y_perfiles.md](../../../01_glosario/insumos/fija/fija_catalogo_permisos_y_perfiles.md), el acceso al módulo `banIMadre` (Permiso DB `285`: *Bandeja de registro IP Madre*) está estrictamente gobernado por los siguientes roles autorizados y directivas de control de acceso:
+
+| Actor Funcional (Swimlane) | Perfil Técnico Oficial | ID Perfil | Scope JWT Requerido | Modalidad / Restricción Territorial | Atribuciones y Responsabilidad Operativa |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **Gestor de Integratel (TDP)** | `TERRITORIO_INGENIERIA_PUBLICAS_GESTOR` | `130` | `fija:op:gestor` | **Con Restricción de Zona** (Filtro por jefatura del token JWT) | **Responsable titular del 100% de la operativa.** Búsqueda, descarga de cartas PDF, auditoría jerárquica de hijos vinculados, edición de cartas/metadatos y alta estándar vía `/getItemplanMadre`. |
+| **Gestor General de Ingeniería** | `TERRITORIO_INGENIERIA_GESTOR` | `145` | `fija:op:gestor` | **Con Restricción de Zona** | Consultas, auditoría de macroproyectos de ingeniería y alta de madres zonales. |
+| **Jefe de Ingeniería TDP** | `TERRITORIO_INGENIERIA_JEFE` | `132` | `fija:jefe:aprobador` | **Sin Restricción de Zona** (Alcance territorial amplio) | Supervisión ejecutiva, alta sin restricción vía `/getItemplanMadre?zona=true` y control de prioridades. |
+| **Operaciones PEX / HFC** | `TERRITORIO_PEX_HFC_OPERACIONES` | `151` | `fija:op:gestor` | **Sin Restricción de Zona** | Gestión de expedientes de interferencias mixtas y contingencias de red. |
+| **Soporte de Ingeniería** | `TERRITORIO_INGENIERIA_SOPORTE` | `126` | `fija:admin:soporte` | **Nacional** | Soporte funcional de segundo nivel y resolución de incidencias en registros madre. |
+| **Soporte Despliegue / TI** | `DESPLIEGUE_SOPORTE` / `TI_SOPORTE` | `106` / `149` | `fija:admin:soporte` | **Nacional** (Acceso a `?zona=true`) | Soporte transversal, alta de expedientes extraordinarios sin filtro de zona y administración de datos. |
+| **Empresa Colaboradora (EECC)** | `TERRITORIO_INGENIERIA_CONTRATAS` | `127` | `fija:eecc:operador` | 🚫 **ACCESO PROHIBIDO** | **Excluida por política SoD.** Las contratas carecen de autorización para acceder a `/banIMadre`, formularios de alta o edición de cartas madre. |
+
+> [!NOTE]
+> **Trazabilidad de Deprecación:** Los roles legados `ADMINISTRADOR` (4), `DISENO` (9), `GESTOR VIP` (10), `GESTOR OO.PP` (100), `SOPORTE` (101) y `GESTOR DE OBRA` (92) se encuentran en estado `INACTIVO` y no deben ser invocados ni aceptados por los nuevos microservicios de Spring Boot 3.
 
 ---
 

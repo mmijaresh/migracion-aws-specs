@@ -19,7 +19,37 @@ legacy_trace:
   related_routes:
     - "/banSolHabPre"
   permission_db_id: 406
+  permission_name: "Bandeja de Habilitacion Presupuestal"
   controller: "controllers/cf_itemplan_madre/C_bandeja_solicitud_habilitacion_presupuestal_madre.php"
+rbac:
+  authorized_profiles:
+    - id: 112
+      name: "PLANESTRATEGICA_CONTROLADOR"
+    - id: 130
+      name: "TERRITORIO_INGENIERIA_PUBLICAS_GESTOR"
+    - id: 145
+      name: "TERRITORIO_INGENIERIA_GESTOR"
+    - id: 132
+      name: "TERRITORIO_INGENIERIA_JEFE"
+    - id: 151
+      name: "TERRITORIO_PEX_HFC_OPERACIONES"
+    - id: 126
+      name: "TERRITORIO_INGENIERIA_SOPORTE"
+    - id: 106
+      name: "DESPLIEGUE_SOPORTE"
+    - id: 149
+      name: "TI_SOPORTE"
+  forbidden_profiles:
+    - id: 127
+      name: "TERRITORIO_INGENIERIA_CONTRATAS"
+  deprecated_profiles:
+    - "ADMINISTRADOR (4)"
+    - "CAP (45)"
+    - "CERTIFICACION (28)"
+    - "VALIDADOR TDP (33)"
+    - "GESTOR GETEC (97)"
+    - "GESTOR DE OBRA (92)"
+    - "SOPORTE (101)"
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
@@ -57,13 +87,22 @@ El presente proceso de negocio norma la administración, consulta, registro de j
 * **Identificador de Permiso RBAC:** `ID_PERMISO_HIJO_BANDEJA_HABILITACION_PRESUPUESTAL = 406`.
 * **Objetivo de Negocio:** Habilitar y asociar el presupuesto formal (código PEP1) a los ItemPlan Madre creados en el sistema, permitiendo la generación automática de su solicitud de emisión de Orden de Compra (OC) en estado PENDIENTE ante SAP ERP conservando el importe parametrizado en el alta de la obra.
 
-### 1.1 Actor y Responsable Exclusivo del Módulo
+### 1.1 Actores, Perfiles Técnicos y Permisos RBAC (`SSOT`)
 
-| Actor / Rol | Responsabilidad y Atribuciones |
-| :--- | :--- |
-| **Gestor de Integratel (TDP)** | **Responsable exclusivo del 100% de la operativa del módulo.** Ejecuta la totalidad del ciclo: consulta con selección obligatoria de estado, evaluación técnica de la carta PDF de sustento, registro del comentario de justificación en el modal `GESTIONAR SOLICITUD`, confirmación interactiva, asignación de la PEP1 en el modal `LIQUIDAR SOLICITUD` y disparo de la solicitud de Orden de Compra. |
-| **Sistema PlanObra 2.0 / HubLean (Core Fija)** | Valida sesión y permiso RBAC 406, genera automáticamente la solicitud presupuestal en estado `PENDIENTE` al crearse un Itemplan Madre, orquesta la máquina de estados secuencial (`PENDIENTE` -> `GESTIONADO` -> `ATENDIDO`), valida la estructura de la PEP1 y ejecuta la creación automática de la Solicitud de Orden de Compra ante SAP ERP. |
-| **EECC (Empresa Colaboradora)** | **No interviene en este submódulo.** La contrata no posee atribuciones, acceso ni interacción operativa en la bandeja presupuestal ni en la asignación de Elementos PEP. |
+Conforme al catálogo maestro [fija_catalogo_permisos_y_perfiles.md](../../../01_glosario/insumos/fija/fija_catalogo_permisos_y_perfiles.md), el acceso a la bandeja de habilitación presupuestal (`/getSolHabiPres` / `banSolHabPre`, Permiso DB `406`) está gobernado por la siguiente matriz de perfiles autorizados y segregación de funciones (SoD):
+
+| Actor Funcional (Swimlane) | Perfil Técnico Oficial | ID Perfil | Scope JWT Requerido | Nivel de Atribuciones | Responsabilidad Operativa en el Proceso |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **Controlador de Planificación** | `PLANESTRATEGICA_CONTROLADOR` | `112` | `fija:plan:control` | **Aprobador FinOps Total** | Revisa solicitudes, evalúa justificación técnica y ejecuta la **liquidación formal con asignación de PEP1** (`RN-FIJ-016`), disparando la Solicitud OC. |
+| **Gestor de Integratel (TDP)** | `TERRITORIO_INGENIERIA_PUBLICAS_GESTOR` | `130` | `fija:op:gestor` | **Gestor Operativo / Solicitante** | Consulta solicitudes de sus obras públicas, evalúa cartas PDF y registra el sustento en `GESTIONAR SOLICITUD` para elevar a FinOps. |
+| **Jefe de Ingeniería TDP** | `TERRITORIO_INGENIERIA_JEFE` | `132` | `fija:jefe:aprobador` | **Aprobador Jefatural** | Autorización ejecutiva de habilitaciones presupuestales de alto valor y gestión directa de PEP1 ante SAP. |
+| **Gestor de Ingeniería** | `TERRITORIO_INGENIERIA_GESTOR` | `145` | `fija:op:gestor` | **Gestor Operativo** | Monitoreo y registro de sustentos técnicos en solicitudes zonales. |
+| **Soporte TI / Despliegue** | `TI_SOPORTE` / `DESPLIEGUE_SOPORTE` | `149` / `106` | `fija:admin:soporte` | **Soporte Técnico / Admin** | Asignación de PEP1 de contingencia, desbloqueo de solicitudes trabadas y soporte operacional nivel 2. |
+| **Operaciones PEX / HFC** | `TERRITORIO_PEX_HFC_OPERACIONES` | `151` | `fija:op:gestor` | **Consulta Zonal** | Seguimiento presupuestal de obras públicas de planta externa y redes HFC. |
+| **Empresa Colaboradora (EECC)** | `TERRITORIO_INGENIERIA_CONTRATAS` | `127` | `fija:eecc:operador` | 🚫 **ACCESO PROHIBIDO** | **Excluida por política SoD.** Las contratas externas no tienen acceso a información presupuestal interna, PEPs ni montos contractuales reservados. |
+
+> [!NOTE]
+> **Trazabilidad de Deprecación:** Los perfiles antiguos `ADMINISTRADOR` (4), `CAP` (45), `CERTIFICACION` (28), `VALIDADOR TDP` (33), `GESTOR GETEC` (97) y `GESTOR DE OBRA` (92) han sido desactivados (`Estado: INACTIVO`).
 
 ---
 

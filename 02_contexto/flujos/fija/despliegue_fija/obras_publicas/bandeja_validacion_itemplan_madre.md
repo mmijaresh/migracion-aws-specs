@@ -22,7 +22,33 @@ legacy_trace:
     - "/lstItemplanHijoVali"
     - "/itValidar"
   permission_db_id: 299
+  permission_name: "Bandeja Validacion de IP madre"
   controller: "controllers/cf_itemplan_madre/C_bandeja_validacion.php"
+rbac:
+  authorized_profiles:
+    - id: 130
+      name: "TERRITORIO_INGENIERIA_PUBLICAS_GESTOR"
+    - id: 145
+      name: "TERRITORIO_INGENIERIA_GESTOR"
+    - id: 132
+      name: "TERRITORIO_INGENIERIA_JEFE"
+    - id: 151
+      name: "TERRITORIO_PEX_HFC_OPERACIONES"
+    - id: 126
+      name: "TERRITORIO_INGENIERIA_SOPORTE"
+    - id: 106
+      name: "DESPLIEGUE_SOPORTE"
+    - id: 149
+      name: "TI_SOPORTE"
+  forbidden_profiles:
+    - id: 127
+      name: "TERRITORIO_INGENIERIA_CONTRATAS"
+  deprecated_profiles:
+    - "ADMINISTRADOR (4)"
+    - "DISENO (9)"
+    - "GESTOR VIP (10)"
+    - "GESTOR OO.PP (100)"
+    - "GESTOR DE OBRA (92)"
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
@@ -60,13 +86,21 @@ El presente proceso de negocio norma la administración, consulta técnica y dic
 * **Identificador de Permiso RBAC:** `ID_PERMISO_HIJO_BANDEJA_VALIDACION_MADRE = 299`.
 * **Objetivo de Negocio:** Validar técnicamente la fase de diseño de los ItemPlan Madre mediante la inspección exhaustiva de cada uno de sus Itemplan hijos, emitiendo dictámenes independientes de Aprobación o Rechazo en Diseño y Operación, gestionando el circuito de observaciones técnicas y gatillando automáticamente la emisión dual de Solicitudes de Orden de Compra ante SAP ERP cuando se alcanza la conformidad técnica plena.
 
-### 1.1 Actor y Responsable Exclusivo del Módulo
+### 1.1 Actores, Perfiles Técnicos y Permisos RBAC (`SSOT`)
 
-| Actor / Rol | Responsabilidad y Atribuciones |
-| :--- | :--- |
-| **Gestor de Integratel (TDP)** | **Responsable exclusivo del 100% de la operativa del módulo.** Realiza la evaluación técnica obligatoria (Aprobación o Rechazo) tanto del frente de **Diseño** como del frente de **Operación** de cada uno de los Itemplan hijos vinculados al ItemPlan Madre. Tiene la facultad exclusiva de registrar comentarios técnicos, auditar el desglose económico y emitir los dictámenes que determinan la continuidad o la observación de la obra. |
-| **Sistema PlanObra 2.0 / HubLean (Core Fija)** | Valida la sesión RBAC con Permiso DB 299, lista automáticamente al cargar la bandeja los ItemPlan Madre pendientes, orquesta la apertura de modales de evaluación, actualiza los indicadores visuales (check verde / aspa roja), gestiona la derivación atómica a la `Bandeja Observacion de IP madre` (`banIMadreObs`) ante rechazos, reactiva los controles tras la subsanación de la EECC y, al completarse la aprobación total, orquesta el pase a `Validado` y dispara las Solicitudes OC hacia SAP ERP. |
-| **EECC (Empresa Colaboradora)** | **No opera esta bandeja de validación.** La contrata no posee acceso ni atribuciones evaluativas en `/banIMadreVali`. Su ámbito de actuación ante discrepancias técnicas se circunscribe a subsanar las observaciones en la `Bandeja Observacion de IP madre` (`banIMadreObs`). |
+Conforme al catálogo maestro [fija_catalogo_permisos_y_perfiles.md](../../../01_glosario/insumos/fija/fija_catalogo_permisos_y_perfiles.md), el acceso a la bandeja de validación (`/banIMadreVali`, Permiso DB `299`: *Bandeja Validacion de IP madre*) se reserva estrictamente a los roles evaluadores de Telefónica / Integratel bajo la siguiente matriz:
+
+| Actor Funcional (Swimlane) | Perfil Técnico Oficial | ID Perfil | Scope JWT Requerido | Atribuciones de Evaluación Técnica |
+| :--- | :--- | :---: | :---: | :--- |
+| **Gestor de Integratel (TDP)** | `TERRITORIO_INGENIERIA_PUBLICAS_GESTOR` | `130` | `fija:op:gestor` | **Validador Titular Exclusivo:** Realiza la evaluación técnica obligatoria (Aprobación / Rechazo) en Diseño y Operación de cada Itemplan hijo, registra observaciones y gatilla el pase a `Validado`. |
+| **Gestor de Ingeniería** | `TERRITORIO_INGENIERIA_GESTOR` | `145` | `fija:op:gestor` | **Validador Zonal:** Dictamen técnico en proyectos zonales de red fija e ingeniería pública. |
+| **Jefe de Ingeniería TDP** | `TERRITORIO_INGENIERIA_JEFE` | `132` | `fija:jefe:aprobador` | **Supervisión y Dirimencia:** Validación de discrepancias complejas, auditoría de rechazos y aprobación de expedientes de alto impacto. |
+| **Operaciones PEX / HFC** | `TERRITORIO_PEX_HFC_OPERACIONES` | `151` | `fija:op:gestor` | **Validador Operativo:** Dictamen especializado en viabilidad técnica del frente de Operación. |
+| **Soporte TI / Despliegue** | `TI_SOPORTE` / `DESPLIEGUE_SOPORTE` | `149` / `106` | `fija:admin:soporte` | **Soporte de Validación:** Monitoreo de colas de validación, reactivación de obras trabadas y auditoría de tramas. |
+| **Empresa Colaboradora (EECC)** | `TERRITORIO_INGENIERIA_CONTRATAS` | `127` | `fija:eecc:operador` | 🚫 **ACCESO PROHIBIDO (SoD):** La contrata evaluada tiene estrictamente denegado el acceso a `/banIMadreVali`. Su participación ante rechazos se realiza exclusivamente a través de la consulta y subsanación en `banIMadreObs` (`300`). |
+
+> [!NOTE]
+> **Trazabilidad de Deprecación:** Los perfiles antiguos `ADMINISTRADOR` (4), `DISENO` (9), `GESTOR VIP` (10), `GESTOR OO.PP` (100) y `GESTOR DE OBRA` (92) se encuentran formalmente en estado `INACTIVO`.
 
 ### 1.2 Objetivo del Módulo y Condición de Ingreso
 

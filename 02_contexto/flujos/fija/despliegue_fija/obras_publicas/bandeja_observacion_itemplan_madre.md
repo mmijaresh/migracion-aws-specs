@@ -22,7 +22,28 @@ legacy_trace:
     - "/lstItemplanHijoObs"
     - "/itObs"
   permission_db_id: 300
+  permission_name: "Bandeja Observacion de IP madre"
   controller: "controllers/cf_itemplan_madre/C_bandeja_observacion.php"
+rbac:
+  authorized_profiles:
+    - id: 127
+      name: "TERRITORIO_INGENIERIA_CONTRATAS"
+    - id: 151
+      name: "TERRITORIO_PEX_HFC_OPERACIONES"
+    - id: 106
+      name: "DESPLIEGUE_SOPORTE"
+    - id: 149
+      name: "TI_SOPORTE"
+  interactor_profiles:
+    - id: 130
+      name: "TERRITORIO_INGENIERIA_PUBLICAS_GESTOR"
+  deprecated_profiles:
+    - "ADMINISTRADOR (4)"
+    - "DISENO (9)"
+    - "GESTOR VIP (10)"
+    - "EECC DISENO (19)"
+    - "GESTOR DE OBRA (92)"
+    - "SOPORTE (101)"
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
@@ -60,13 +81,21 @@ El presente proceso de negocio norma la administración, consulta técnica, regi
 * **Identificador de Permiso RBAC:** `ID_PERMISO_HIJO_BANDEJA_OBSERVACION_IP_MADRE = 300`.
 * **Objetivo de Negocio:** Centralizar, tramitar y documentar las observaciones técnicas de los ItemPlan Madre cuyos hijos hayan sido evaluados con dictamen de rechazo en Diseño, en Operación o en ambos frentes desde la bandeja de validación (`/banIMadreVali`), formalizando las instrucciones correctivas para la Empresa Colaboradora (EECC) y coordinando la reactivación automática de la obra una vez subsanada.
 
-### 1.1 Actor y Responsable Exclusivo del Módulo
+### 1.1 Actores, Perfiles Técnicos y Permisos RBAC (`SSOT`)
 
-| Actor / Rol | Responsabilidad y Atribuciones |
-| :--- | :--- |
-| **Gestor de Integratel (TDP)** | **Responsable exclusivo del 100% de la gestión operativa del módulo.** Es el único actor facultado para consultar los ItemPlan Madre observados, acceder al modal de detalle de hijos mediante el ícono de flecha circular, redactar el sustento técnico obligatorio de las no conformidades en Diseño u Operación y confirmar las observaciones que notifican a la contrata. |
-| **Sistema PlanObra 2.0 / HubLean (Core Fija)** | Valida sesión y permiso RBAC 300, filtra y presenta exclusivamente los registros derivados por rechazo desde validación, controla la renderización condicional del lápiz de edición según el frente rechazado, persiste la bitácora de auditoría y coordina la reactivación automática del ícono de lápiz en `/banIMadreVali` al registrarse la subsanación. |
-| **EECC (Empresa Colaboradora)** | **No opera esta bandeja de gestión de observaciones.** La contrata no cuenta con acceso ni permisos para editar o registrar observaciones en `/banIMadreObs`. Su responsabilidad consiste en consultar las notificaciones técnicas generadas, corregir el expediente de diseño ejecutado y cargar los levantamientos para la reevaluación por parte del Gestor TDP. |
+Conforme al catálogo maestro [fija_catalogo_permisos_y_perfiles.md](../../../01_glosario/insumos/fija/fija_catalogo_permisos_y_perfiles.md), el circuito de gestión y subsanación de observaciones (`/banIMadreObs`, Permiso DB `300`: *Bandeja Observacion de IP madre*) se gobierna mediante la siguiente interacción de roles:
+
+| Actor Funcional (Swimlane) | Perfil Técnico Oficial | ID Perfil | Scope JWT Requerido | Rol en el Circuito de Observaciones |
+| :--- | :--- | :---: | :---: | :--- |
+| **Empresa Colaboradora (EECC)** | `TERRITORIO_INGENIERIA_CONTRATAS` | `127` | `fija:eecc:operador` | **Receptor y Subsanador Principal:** Acceso autorizado a `/banIMadreObs` (`300`) para consultar el listado de obras madre observadas donde está adjudicada, revisar el sustento de la no conformidad y preparar el reingreso de los expedientes corregidos. |
+| **Gestor de Integratel (TDP)** | `TERRITORIO_INGENIERIA_PUBLICAS_GESTOR` | `130` | `fija:op:gestor` | **Emisor de la Observación:** Dictamina `RECHAZAR` y registra los motivos y sustentos técnicos obligatorios en `banIMadreVali` (`299`). Dicha acción alimenta en tiempo real la bandeja de observaciones (`300`). |
+| **Operaciones PEX / HFC** | `TERRITORIO_PEX_HFC_OPERACIONES` | `151` | `fija:op:gestor` | **Auditoría Técnica:** Seguimiento de observaciones en tramos críticos de planta externa y redes coaxiales/ópticas. |
+| **Soporte TI / Despliegue** | `TI_SOPORTE` / `DESPLIEGUE_SOPORTE` | `149` / `106` | `fija:admin:soporte` | **Soporte y Trazabilidad:** Asistencia técnica a contratistas y gestores, trazabilidad de logs de rechazo y reencolamiento de expedientes. |
+
+> [!NOTE]
+> **Dinámica SoD de Validación vs Observación:**
+> - El Gestor TDP opera la compuerta de rechazo desde la **Bandeja de Validación** (`banIMadreVali`, Permiso `299`).
+> - La Contrata EECC ingresa a la **Bandeja de Observación** (`banIMadreObs`, Permiso `300`) para visualizar los detalles y subsanar las observaciones documentadas.
 
 ### 1.2 Objetivo del Módulo y Condición de Ingreso
 
