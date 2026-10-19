@@ -406,6 +406,14 @@ Para la implementación en arquitectura moderna (Angular 18+ y Spring Boot 3 / J
 * **Cuando** presiona el ícono de herramienta/llave (`Liquidar Solicitud`), ingresa el código `P-0000-24-0137-00002` en el modal y confirma con `SÍ` en el pop-up preventivo,
 * **Entonces** el sistema actualiza la solicitud a estado `ATENDIDO`, registra la fecha y usuario de atención, vincula formalmente la PEP1 al ItemPlan Madre, genera automáticamente su Solicitud de Creación de Orden de Compra en estado `PENDIENTE` en SAP conservando el monto de la obra, y despliega el pop-up de confirmación con check verde: *"Se liquidó con éxito la solicitud"*.
 
+### 7.3 Trazabilidad de Historias de Usuario Derivadas
+
+| Código Historia | Capacidad Operativa | Estado | Archivo Borrador |
+| :---: | :--- | :---: | :--- |
+| `HU-FIJ-228` | Consulta y Filtrado Obligatorio por Estado en Bandeja | `Draft` | [HU-FIJ-228-input.md](../../../../04_borradores/HU-FIJ-228/HU-FIJ-228-input.md) |
+| `HU-FIJ-229` | Gestión de Solicitud y Registro de Sustento Técnico Presupuestal | `Draft` | [HU-FIJ-229-input.md](../../../../04_borradores/HU-FIJ-229/HU-FIJ-229-input.md) |
+| `HU-FIJ-230` | Liquidación con Asignación de PEP1 y Disparo Automático de Solicitud de OC | `Draft` | [HU-FIJ-230-input.md](../../../../04_borradores/HU-FIJ-230/HU-FIJ-230-input.md) |
+
 ---
 
 ## 8. Control de Cambios y Versiones
