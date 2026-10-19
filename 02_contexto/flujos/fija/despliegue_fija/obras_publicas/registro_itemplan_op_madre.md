@@ -252,7 +252,7 @@ Al hacer clic en el botón azul **`Guardar Datos`**, el sistema ejecuta en orden
                                                                 ┌────────────────────────────────────────────────────────────┐
                                                                 │ 4. GENERACIÓN EXITOSA DEL ITEMPLAN HIJO (RN-FIJ-OP-04)     │
                                                                 │ • Autogeneración: [FASE]-[10 DÍGITOS] (ej: 26-1549101018)  │
-                                                                │ • Estado inicial: DISEÑO                                   │
+                                                                │ • Generación en PRE-REGISTRO y pase automático a DISEÑO    │
                                                                 │ • MODAL DE CONFIRMACIÓN (Check verde):                     │
                                                                 │   "Se ha creado con éxito el ITEMPLAN [CÓDIGO]"            │
                                                                 │   "Registros correctos: 1"                                 │
@@ -285,7 +285,7 @@ Al hacer clic en el botón azul **`Guardar Datos`**, el sistema ejecuta en orden
   * Los siguientes 10 dígitos corresponden a una serie numérica aleatoria no colisionable generada por el backend.
   * **Ejemplo oficial:** `26-1549101018`.
   * **Expresión regular:** `^[0-9]{2}-[0-9]{10}$`.
-* **Estado Inicial:** El Itemplan hijo se crea formalmente en estado **`DISEÑO`** (listo para la cotización y elaboración de ingeniería por tramo).
+* **Estado Inicial y Transición Automática:** El Itemplan hijo genera su código en estado **`PRE-REGISTRO`** y el sistema lo envía automáticamente a estado **`DISEÑO`** (listo para la cotización y elaboración de ingeniería por tramo).
 * **Ventana Modal de Confirmación:** El sistema despliega una modal con **ícono de check verde** de confirmación:
   * Mensaje principal: **`"Se ha creado con éxito el ITEMPLAN [CÓDIGO]"`**
   * Mensaje secundario: **`"Registros correctos: 1"`**
@@ -346,10 +346,10 @@ flowchart TD
     end
 
     subgraph sub_exito ["6. Generación y Notificación Exitosa"]
-        gen_code["⚙️ Autogenerar Código Itemplan Hijo:<br>[FASE]-[10 DÍGITOS] (ej: 26-1549101018)"]
-        save_db["💾 Persistir en Base de Datos (Estado Inicial: DISEÑO)"]
+        gen_code["⚙️ Autogenerar Código Itemplan Hijo:<br>[FASE]-[10 DÍGITOS] en PRE-REGISTRO"]
+        save_db["💾 Persistir y Enviar Automáticamente a DISEÑO"]
         modal_ok["✅ Modal con Check Verde:<br>'Se ha creado con éxito el ITEMPLAN [CÓDIGO]'<br>'Registros correctos: 1'"]
-        end_ok(["🔴 Fin: Itemplan Hijo Creado y Listo para Diseño"])
+        end_ok(["🔴 Fin: Itemplan Hijo Creado y Enviado a DISEÑO"])
         end_err(["⚠️ Fin: Registro Bloqueado"])
     end
 
@@ -464,9 +464,10 @@ sequenceDiagram
         CORE->>CORE: Bypass de consistencia de contrata autorizado (RN-FIJ-OP-02)
     end
 
-    CORE->>CORE: Autogenerar código Itemplan: [FASE]-[10 DÍGITOS] (ej: 26-1549101018)
-    CORE->>DB: INSERT INTO planobra (itemplan, id_madre, eecc, estado='DISEÑO', ...)
-    DB-->>CORE: Confirmación de persistencia exitosa
+    CORE->>CORE: Autogenerar código Itemplan: [FASE]-[10 DÍGITOS] en PRE-REGISTRO
+    CORE->>DB: INSERT INTO planobra (itemplan, id_madre, eecc, estado='PRE-REGISTRO', ...)
+    CORE->>DB: UPDATE planobra SET estado='DISEÑO' (Transición automática a DISEÑO)
+    DB-->>CORE: Confirmación de persistencia y pase automático a DISEÑO
     CORE-->>UI: 201 Created: { itemplan: "26-1549101018", status: "OK", count: 1 }
 
     UI-->>G: Despliega Modal de Confirmación (Check verde):<br>"Se ha creado con éxito el ITEMPLAN 26-1549101018"<br>"Registros correctos: 1"
@@ -497,7 +498,7 @@ Las siguientes reglas de negocio del catálogo unificado gobiernan las operacion
 * **RN-FIJ-OP-01 (Consistencia de Contrata en Ruta Estándar):** En `/getRegItemOp`, la EECC resuelta por coordenadas debe ser idéntica a la del ItemPlan Madre seleccionado; de lo contrario, se bloquea el guardado con la alerta `MSG-FIJ-702`.
 * **RN-FIJ-OP-02 (Excepción en Ruta Sin Restricción de Zona):** En `/getRegItemOp?zona=true`, la validación `RN-FIJ-OP-01` queda desactivada, permitiendo al Gestor seleccionar libremente la EECC desde la lista desplegable.
 * **RN-FIJ-OP-03 (Cronograma No Retroactivo):** La fecha de inicio programada debe ser estrictamente mayor o igual a la fecha en curso del sistema.
-* **RN-FIJ-OP-04 (Estructura Canónica y Estado Inicial de Obra):** El código se genera con la estructura `[FASE]-[10 DÍGITOS]` (ej: `26-1549101018`) y nace en estado `DISEÑO`.
+* **RN-FIJ-OP-04 (Estructura Canónica, Estado Inicial y Pase Automático a DISEÑO):** El código se genera con la estructura `[FASE]-[10 DÍGITOS]` (ej: `26-1549101018`) en estado `PRE-REGISTRO` y se envía automáticamente al estado `DISEÑO`.
 * **RN-FIJ-OP-05 (Filtrado Exclusivo de ItemPlan Madre en Combo):** El selector de ItemPlan Madre solo muestra obras macro que pertenecen al subproyecto seleccionado, se encuentran en estado activo y no están certificadas.
 
 ---
@@ -523,10 +524,10 @@ Para su desarrollo e implementación desacoplada en Angular 18+ y Spring Boot 3,
 * 📌 *Traza Legacy:* Reemplaza las funciones JavaScript del mapa `#map_canvas` y la resolución de polígonos KMZ.
 
 #### Capacidad 3: Validación de Cronograma, Alta Transaccional y Confirmación [HU-FIJ-239]
-* **Propósito Operativo:** Validar la fecha de inicio no retroactiva (`RN-FIJ-OP-03`), calcular la fecha prevista según SLA, ejecutar la validación de consistencia de contratas, autogenerar el código `[FASE]-[10 DÍGITOS]`, persistir la obra en estado `DISEÑO` y desplegar la ventana modal de confirmación con check verde (`MSG-FIJ-703`).
+* **Propósito Operativo:** Validar la fecha de inicio no retroactiva (`RN-FIJ-OP-03`), calcular la fecha prevista según SLA, ejecutar la validación de consistencia de contratas, autogenerar el código `[FASE]-[10 DÍGITOS]` en estado `PRE-REGISTRO`, enviar automáticamente la obra a estado `DISEÑO` y desplegar la ventana modal de confirmación con check verde (`MSG-FIJ-703`).
 * **Criterios de Entrada:** Formulario completo y clic en botón azul "Guardar Datos".
-* **Lógica de Decisión:** Ejecución secuencial de compuertas bloqueantes y transacción atómica de inserción en base de datos.
-* **Resultado y Efecto:** Creación exitosa del Itemplan hijo listo para la cotización y elaboración de ingeniería.
+* **Lógica de Decisión:** Ejecución secuencial de compuertas bloqueantes, registro en PRE-REGISTRO y pase automático a DISEÑO en base de datos.
+* **Resultado y Efecto:** Creación exitosa del Itemplan hijo con código generado en PRE-REGISTRO y envío automático a estado `DISEÑO` (listo para cotización y diseño técnico).
 * 📌 *Traza Legacy:* Reemplaza el método `/createplanobraop` del controlador.
 
 ### 7.2 Criterios de Aceptación para Historias de Usuario (INVEST)
@@ -537,7 +538,7 @@ Para su desarrollo e implementación desacoplada en Angular 18+ y Spring Boot 3,
   * **Y** marca coordenadas en el mapa dentro de una central asignada a `"DOMINION"`, autocompletándose la EECC en modo bloqueado,
   * **Y** selecciona la empresa eléctrica e ingresa una fecha de inicio igual o posterior a la actual,
   * **Cuando** pulsa el botón azul `"Guardar Datos"`,
-  * **Entonces** el sistema valida que ambas contratas son idénticas, genera el código `26-XXXXXXXXXX` (ej: `26-1549101018`), persiste la obra en estado `DISEÑO`, y despliega la modal con check verde con el título `"Se ha creado con éxito el ITEMPLAN 26-1549101018"` y el subtítulo `"Registros correctos: 1"`.
+  * **Entonces** el sistema valida que ambas contratas son idénticas, genera el código `26-XXXXXXXXXX` (ej: `26-1549101018`) en estado `PRE-REGISTRO`, lo envía automáticamente a `DISEÑO`, y despliega la modal con check verde con el título `"Se ha creado con éxito el ITEMPLAN 26-1549101018"` y el subtítulo `"Registros correctos: 1"`.
 
 * **Escenario 2: Bloqueo por Discrepancia de Contrata en Modalidad Estándar (Excepción - HU-FIJ-238)**
   * **Dado que** el Gestor opera en la ruta estándar `/getRegItemOp` con un ItemPlan Madre asignado a `"DOMINION"`,
@@ -547,12 +548,20 @@ Para su desarrollo e implementación desacoplada en Angular 18+ y Spring Boot 3,
 * **Escenario 3: Alta Exitosa en Modalidad Sin Restricción de Zona (Excepción - HU-FIJ-238)**
   * **Dado que** el Gestor accede a `/getRegItemOp?zona=true` con permiso 423 y un ItemPlan Madre asignado a `"DOMINION"`,
   * **Cuando** marca coordenadas en una central perteneciente a `"TECHTRONIC"` y selecciona manualmente en la lista desplegable la contrata `"DOMINION"`, pulsando `"Guardar Datos"`,
-  * **Entonces** el sistema aplica la excepción `RN-FIJ-OP-02` autorizando el guardado, crea el Itemplan hijo en estado `DISEÑO` y muestra la modal de confirmación con check verde.
+  * **Entonces** el sistema aplica la excepción `RN-FIJ-OP-02` autorizando el guardado, crea el Itemplan hijo en estado `PRE-REGISTRO`, lo envía automáticamente a `DISEÑO` y muestra la modal de confirmación con check verde.
 
 * **Escenario 4: Bloqueo por Fecha de Inicio Retroactiva (Excepción - HU-FIJ-239)**
   * **Dado que** el Gestor ingresa en el selector de fecha una fecha anterior a la fecha actual del sistema,
   * **Cuando** pulsa `"Guardar Datos"`,
   * **Entonces** el sistema bloquea inmediatamente la operación y despliega la alerta modal: `"Verificar la fecha ingresada"`.
+
+### 7.3 Trazabilidad de Historias de Usuario Derivadas
+
+| Código Historia | Capacidad Operativa | Estado | Archivo Borrador |
+| :---: | :--- | :---: | :--- |
+| `HU-FIJ-237` | Filiación de Proyecto y Selección de ItemPlan Madre en Registro de Obra Pública | `Draft` | [HU-FIJ-237-input.md](../../../../04_borradores/HU-FIJ-237/HU-FIJ-237-input.md) |
+| `HU-FIJ-238` | Georreferenciación Cartográfica y Asignación de EECC en Registro de Obra Pública | `Draft` | [HU-FIJ-238-input.md](../../../../04_borradores/HU-FIJ-238/HU-FIJ-238-input.md) |
+| `HU-FIJ-239` | Validación de Cronograma, Alta Transaccional y Confirmación de Itemplan Hijo | `Draft` | [HU-FIJ-239-input.md](../../../../04_borradores/HU-FIJ-239/HU-FIJ-239-input.md) |
 
 ---
 
@@ -560,5 +569,7 @@ Para su desarrollo e implementación desacoplada en Angular 18+ y Spring Boot 3,
 
 | Versión | Fecha | Autor / Rol | Descripción de Modificaciones |
 |---|---|---|---|
+| `2.1.1` | 2026-10-19 | Antigravity AI / Gestor Integratel | Precisión del ciclo de vida del Itemplan Hijo: se genera el código en estado `PRE-REGISTRO` y se envía automáticamente a estado `DISEÑO` (listo para cotización y diseño). |
+| `2.1.0` | 2026-10-19 | Antigravity AI / Gestor Integratel | Incorporación de la tabla de trazabilidad oficial de microhistorias derivadas (`HU-FIJ-237`, `HU-FIJ-238`, `HU-FIJ-239`). |
 | `2.0.0` | 2026-10-17 | Antigravity AI / Gestor Integratel | Reestructuración integral y formalización canónica del flujo base del módulo `getRegItemOp` y su variante `getRegItemOp?zona=true` basada en pruebas reales de producción: rol exclusivo del Gestor de Integratel (TDP), exclusión de la EECC, rutas técnicas y permisos RBAC 284/423, reglas de filtrado de madre (`RN-FIJ-OP-05`), validaciones bloqueantes `RN-FIJ-OP-01` (consistencia contrata) y `RN-FIJ-OP-03` (fecha retroactiva), excepción `RN-FIJ-OP-02` (sin restricción de zona), estructura del código autogenerado `[FASE]-[10 DÍGITOS]`, ventana modal con check verde (`RN-FIJ-OP-04`) y descomposición INVEST en microhistorias (`HU-FIJ-237`, `HU-FIJ-238`, `HU-FIJ-239`). |
 | `1.0.0` | 2026-09-25 | Equipo de Arquitectura CoE | Creación inicial de la especificación del flujo de Registro Itemplan OP. |
