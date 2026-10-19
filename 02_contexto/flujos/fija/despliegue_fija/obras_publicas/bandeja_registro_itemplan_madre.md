@@ -477,6 +477,14 @@ Para la implementación en arquitectura moderna (Angular 18+ y Spring Boot 3 / J
 * **Cuando** presiona el ícono de organigrama/jerarquía (`Ver ItemPlan Hijo`),
 * **Entonces** el sistema despliega el modal `#modalItemplanHijos` listando los Itemplan Hijos generados para el pago de POs de Mano de Obra (MO) y Materiales (excluyendo diseño), con el desglose por tramo y los totalizadores de costos acumulados en el pie de tabla.
 
+### 7.3 Trazabilidad de Historias de Usuario Derivadas
+
+| Código Historia | Capacidad Operativa | Estado | Archivo Borrador |
+| :---: | :--- | :---: | :--- |
+| `HU-FIJ-225` | Consulta y Filtrado en Bandeja Principal de Registros | `Draft` | [HU-FIJ-225-input.md](../../../../04_borradores/HU-FIJ-225/HU-FIJ-225-input.md) |
+| `HU-FIJ-226` | Registro y Alta de Itemplan Madre con y sin Restricción de Zona | `Draft` | [HU-FIJ-226-input.md](../../../../04_borradores/HU-FIJ-226/HU-FIJ-226-input.md) |
+| `HU-FIJ-227` | Edición de Carta de Itemplan Madre e Inspección de Jerarquía de Hijos | `Draft` | [HU-FIJ-227-input.md](../../../../04_borradores/HU-FIJ-227/HU-FIJ-227-input.md) |
+
 ---
 
 ## 8. Control de Cambios y Versiones
