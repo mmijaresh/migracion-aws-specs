@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-224 (Funcional): Registro de Sustento Técnico y Circuito de Notificación para Subsanación</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 480px; height: 600px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-700">Funcional · Fija</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Obras Públicas · Observaciones</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-224: Registro de Sustento Técnico y Circuito de Notificación</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-224-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-224</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Estado: DoR_Ready</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Regla Crítica: RN-FIJ-018</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Scope: fija:observacion_itemplan_madre:write</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Registro de Sustento Técnico y Circuito de Notificación para Subsanación</h1>
+      <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Formulario de captura de no conformidades técnicas por frente (Diseño u Operación), validación reactiva obligatoria, persistencia de auditoría inmutable, emisión de notificaciones a la contrata y coordinación de reactivación automática en validación.</p>
+    </div>
+
+    <!-- Declaración Como / Quiero / Para -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Como</span>
+        <p class="font-semibold text-slate-800 text-sm">Gestor de Integratel (TDP)</p>
+        <span class="text-xs text-slate-500 mt-2 block">Perfil TERRITORIO_INGENIERIA_PUBLICAS_GESTOR (ID 130)</span>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Quiero</span>
+        <p class="font-semibold text-slate-800 text-sm">Registrar obligatoriamente el sustento técnico de no conformidad en los modales de Diseño u Operación de la obra hija</p>
+        <span class="text-xs text-slate-500 mt-2 block">Validando límite de 2000 car. y persistiendo bitácora inmutable</span>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Para</span>
+        <p class="font-semibold text-slate-800 text-sm">Garantizar la trazabilidad contractual del rechazo y formalizar la notificación correctiva hacia la contrata</p>
+        <span class="text-xs text-slate-500 mt-2 block">Reactivando automáticamente el lápiz en validación tras subsanación</span>
+      </div>
+    </div>
+
+    <!-- Matriz de Controles UI -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">1. Matriz de Controles y Componentes de Interfaz</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+              <th class="p-3 font-semibold">Identificador</th>
+              <th class="p-3 font-semibold">Elemento UI</th>
+              <th class="p-3 font-semibold">Función Operativa</th>
+              <th class="p-3 font-semibold">Comportamiento y Validación</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">mdlObservacionFrente</td>
+              <td class="p-3">Diálogo Modal</td>
+              <td class="p-3">Contenedor del formulario de sustento técnico</td>
+              <td class="p-3 text-slate-600">Ventana modal centrada con backdrop bloqueante. Título dinámico contextual: <code>OBSERVACIÓN DE DISEÑO</code> u <code>OBSERVACIÓN DE OPERACIÓN</code>.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">lblItemplanHijoObs</td>
+              <td class="p-3">Etiqueta</td>
+              <td class="p-3">Identificador del tramo constructivo hijo</td>
+              <td class="p-3 text-slate-600">Texto formateado monoespaciado en modo solo lectura.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">lblFrenteEvaluado</td>
+              <td class="p-3">Etiqueta</td>
+              <td class="p-3">Indica el frente técnico auditado</td>
+              <td class="p-3 text-slate-600">Badge resaltado con el nombre del frente técnico (Diseño u Operación).</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">txtComentario</td>
+              <td class="p-3">Área de Texto</td>
+              <td class="p-3">Captura el sustento técnico pericial de rechazo</td>
+              <td class="p-3 text-slate-600"><strong>Regla RN-FIJ-018:</strong> Obligatorio. Si está vacío o contiene solo espacios, bloquea el envío emitiendo <code>MSG-FIJ-657</code>. Límite: 2000 caracteres con contador dinámico.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">btnAceptar</td>
+              <td class="p-3">Botón Primario</td>
+              <td class="p-3">Confirma la observación y dispara la notificación</td>
+              <td class="p-3 text-slate-600">Dispara validación reactiva, spinner de espera, persiste en bitácora (<code>RN-FIJ-002</code>), emite confirmación <code>MSG-FIJ-684</code> y cierra el modal.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">btnCancelar</td>
+              <td class="p-3">Botón Secundario</td>
+              <td class="p-3">Descarta cambios y cierra el modal</td>
+              <td class="p-3 text-slate-600">Descarta texto escrito sin mutar base de datos. Atajo disponible con tecla <code>Escape</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Reglas de Negocio Oficiales -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">2. Reglas de Negocio Vinculadas (SSOT)</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-700">RN-FIJ-018 · Bloqueante</span>
+          <p class="font-bold text-slate-800">Obligatoriedad del Sustento Técnico</p>
+          <p class="text-slate-600">Prohibido registrar o confirmar una observación técnica con el campo de comentario vacío (<code>txtComentario.trim().length > 0</code>). Si el usuario intenta guardar sin contenido, se bloquea el guardado emitiendo <code>MSG-FIJ-657</code>.</p>
+        </div>
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-700">RN-FIJ-019 · Automatización</span>
+          <p class="font-bold text-slate-800">Reactivación Automática tras Subsanación</p>
+          <p class="text-slate-600">Una vez que la EECC carga los levantamientos técnicos en el diseño ejecutado, el sistema no exige reingresos en <code>/banIMadreObs</code>; automáticamente reactiva el lápiz en <code>/banIMadreVali</code> para reevaluación.</p>
+        </div>
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-700">RN-FIJ-002 · Auditoría</span>
+          <p class="font-bold text-slate-800">Trazabilidad Inmutable de Observaciones</p>
+          <p class="text-slate-600">Toda observación técnica debe persistir de manera inmutable: fecha/hora UTC, identificador del Gestor TDP firmante, frente evaluado (Diseño u Operación) y el texto íntegro del sustento técnico redactado.</p>
+        </div>
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-700">RN-FIJ-001 / RN-GLO-001 · RBAC</span>
+          <p class="font-bold text-slate-800">Gobernanza de Acceso y Segregación SoD</p>
+          <p class="text-slate-600">El acceso al registro está reservado exclusivamente para el Gestor TDP con permiso DB 300 y scope <code>fija:observacion_itemplan_madre:write</code>. La EECC tiene rol receptor de notificaciones.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Visor de Flujo Interactivo (Mermaid con Zoom/Pan) -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h2 class="text-lg font-bold text-slate-900">3. Flujo Operativo Funcional</h2>
+        <span class="text-xs text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md border border-blue-200 no-print">💡 Arrastra para desplazar y usa los controles para zoom</span>
+      </div>
+
+      <div class="dv" id="vp">
+        <div class="zt no-print">
+          <button class="zb" onclick="zoom(1.2)" title="Acercar (Zoom In)">+</button>
+          <button class="zb" onclick="zoom(0.8)" title="Alejar (Zoom Out)">-</button>
+          <button class="zb" onclick="resetZ()" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="cv">
+          <pre class="mermaid">
+flowchart TD
+    Start(["🟢 Clic en lápiz de frente observado en HU-FIJ-223"]) --> CheckFrente{"¿Frente accionado?"}
+    
+    CheckFrente -- "Diseño" --> OpenModalDis["Abrir modal 'OBSERVACIÓN DE DISEÑO'"]
+    CheckFrente -- "Operación" --> OpenModalOpe["Abrir modal 'OBSERVACIÓN DE OPERACIÓN'"]
+    
+    OpenModalDis --> RenderForm["Mostrar código Itemplan hijo y campo txtComentario"]
+    OpenModalOpe --> RenderForm
+    
+    RenderForm --> InputText["Gestor redacta sustento técnico detallado"]
+    InputText --> CounterUpdate["Actualizar contador reactivo de caracteres (X / 2000)"]
+    
+    CounterUpdate --> ActionChoice{"¿Qué acción ejecuta el Gestor?"}
+    
+    ActionChoice -- "Cancelar o Escape" --> DiscardAction["Descartar cambios sin persistir"]
+    DiscardAction --> CloseModalCancel["Cerrar modal y volver a lista de hijos"]
+    CloseModalCancel --> EndCancel(["🔴 Fin: Operación cancelada"])
+    
+    ActionChoice -- "Clic en Aceptar" --> ValidateEmpty{"¿Comentario contiene texto válido? (RN-FIJ-018)"}
+    
+    ValidateEmpty -- No --> AlertEmpty["Mostrar alerta MSG-FIJ-657: 'Ingrese comentario'"]
+    AlertEmpty --> FocusText["Resaltar campo en advertencia y mantener foco"]
+    FocusText --> InputText
+    
+    ValidateEmpty -- Sí --> SaveObservation["Persistir observación inmutable en bitácora (RN-FIJ-002)"]
+    SaveObservation --> ShowSuccessToast["Desplegar toast MSG-FIJ-684: 'Se validó correctamente'"]
+    ShowSuccessToast --> SendNoticeEECC["Formalizar notificación técnica hacia la contrata EECC"]
+    SendNoticeEECC --> CloseModalSuccess["Cerrar diálogo modal y refrescar estado en grilla"]
+    
+    CloseModalSuccess --> EECCCorrection["EECC ejecuta correcciones técnicas y carga levantamiento"]
+    EECCCorrection --> AutoReactivate["Reactivación AUTOMÁTICA de lápiz en /banIMadreVali (RN-FIJ-019)"]
+    AutoReactivate --> EndSuccess(["🟢 Fin: Obra lista para reevaluación técnica"])
+          </pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Escenarios BDD Gherkin -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">4. Criterios de Aceptación BDD (Gherkin Oficial)</h2>
+      <pre class="p-4 bg-slate-900 text-slate-200 rounded-xl overflow-x-auto text-xs leading-relaxed font-mono">
+@HU-FIJ-224 @smoke @happy_path
+Escenario: Registro exitoso de sustento técnico para frente de Diseño
+  Dado que el Gestor de Integratel con perfil "TERRITORIO_INGENIERIA_PUBLICAS_GESTOR" abre el modal "mdlObservacionFrente" para el frente "DISEÑO"
+  Y el modal muestra el título "OBSERVACIÓN DE DISEÑO" y el código del Itemplan hijo correspondiente
+  Cuando ingresa en "txtComentario" el sustento: "Plano de interferencia vial presenta discrepancia en sector 3"
+  Y presiona el botón "btnAceptar"
+  Entonces el sistema valida la presencia de texto y persiste el registro en bitácora de auditoría
+  Y muestra la notificación de éxito "MSG-FIJ-684": "Se validó correctamente"
+  Y formaliza la notificación técnica orientada a la EECC
+  Y cierra el modal retornando a la grilla de hijos
+
+@HU-FIJ-224 @smoke @happy_path
+Escenario: Registro exitoso de sustento técnico para frente de Operación
+  Dado que el Gestor de Integratel con perfil "TERRITORIO_INGENIERIA_PUBLICAS_GESTOR" abre el modal "mdlObservacionFrente" para el frente "OPERACIÓN"
+  Cuando ingresa un sustento técnico válido en "txtComentario" y pulsa "btnAceptar"
+  Entonces el sistema persiste la observación de operación con estampa de tiempo y usuario
+  Y notifica a la contrata para el levantamiento de observaciones
+
+@HU-FIJ-224 @negative @validation
+Escenario: Bloqueo de guardado por comentario obligatorio vacío
+  Dado que el usuario tiene abierto el modal de observación técnica
+  Cuando deja el campo "txtComentario" vacío o ingresa únicamente espacios en blanco
+  Y presiona el botón "btnAceptar"
+  Entonces el sistema bloquea el envío hacia el servidor
+  Y despliega la alerta de validación "MSG-FIJ-657": "Ingrese comentario"
+  Y mantiene el modal abierto con foco en el área de texto
+
+@HU-FIJ-224 @alternative @cancel
+Escenario: Cancelación voluntaria del registro de observación
+  Dado que el usuario redactó un comentario preliminar en "txtComentario"
+  Cuando presiona el botón "btnCancelar" o la tecla Escape
+  Entonces el sistema descarta el texto ingresado sin persistir en base de datos
+  Y cierra el diálogo modal preservando intacto el estado previo de la obra hija
+
+@HU-FIJ-224 @integration @reactivacion_automatica
+Escenario: Reactivación automática de la obra en validación tras subsanación de la EECC
+  Dado que se registró exitosamente la observación técnica para el Itemplan hijo
+  Cuando la EECC carga los levantamientos técnicos corregidos en el expediente de diseño ejecutado
+  Entonces el sistema reactiva automáticamente el ícono de lápiz en la Bandeja de Validación "/banIMadreVali"
+  Y no exige reingresos ni pasos adicionales en la bandeja de observaciones
+      </pre>
+    </div>
+
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+
+    let scale = 1, panX = 0, panY = 0, isDragging = false, startX, startY;
+    const cv = document.getElementById('cv');
+    const vp = document.getElementById('vp');
+
+    function applyT() {
+      cv.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+    }
+
+    function zoom(d) {
+      scale = Math.min(Math.max(0.4, scale * d), 3.0);
+      applyT();
+    }
+
+    function resetZ() {
+      scale = 1; panX = 0; panY = 0;
+      applyT();
+    }
+
+    vp.addEventListener('mousedown', e => {
+      if (e.target.closest('.zt')) return;
+      isDragging = true;
+      startX = e.clientX - panX;
+      startY = e.clientY - panY;
+    });
+
+    window.addEventListener('mousemove', e => {
+      if (!isDragging) return;
+      panX = e.clientX - startX;
+      panY = e.clientY - startY;
+      applyT();
+    });
+
+    window.addEventListener('mouseup', () => isDragging = false);
+
+    vp.addEventListener('wheel', e => {
+      e.preventDefault();
+      zoom(e.deltaY < 0 ? 1.1 : 0.9);
+    }, { passive: false });
+  </script>
+</body>
+</html>
