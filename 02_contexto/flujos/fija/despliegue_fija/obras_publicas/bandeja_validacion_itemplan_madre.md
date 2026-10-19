@@ -407,6 +407,14 @@ Para su desarrollo y despliegue desacoplado en Angular 18+ y Spring Boot 3, el f
   * **Cuando** el Gestor TDP emite el dictamen de `APROBAR` con su comentario de sustento,
   * **Entonces** el sistema renderiza el check verde final, retira automáticamente el ItemPlan Madre de `/banIMadreVali`, promueve el diseño de los hijos a estado `Validado`, y genera la Solicitud de `EDICION OC` en estado `PENDIENTE` y la Solicitud de `CERTIFICACION OC` en estado `EN ESPERA ACTA`.
 
+### 7.3 Trazabilidad de Historias de Usuario Derivadas
+
+| Código Historia | Capacidad Operativa | Estado | Archivo Borrador |
+| :---: | :--- | :---: | :--- |
+| `HU-FIJ-231` | Carga Automática y Consulta de ItemPlan Madre para Validación Técnica | `Draft` | [HU-FIJ-231-input.md](../../../../04_borradores/HU-FIJ-231/HU-FIJ-231-input.md) |
+| `HU-FIJ-232` | Evaluación Técnica Bipartita por Frentes y Circuito de Observaciones | `Draft` | [HU-FIJ-232-input.md](../../../../04_borradores/HU-FIJ-232/HU-FIJ-232-input.md) |
+| `HU-FIJ-233` | Cierre de Validación Técnica y Generación Automática Dual de Solicitudes OC | `Draft` | [HU-FIJ-233-input.md](../../../../04_borradores/HU-FIJ-233/HU-FIJ-233-input.md) |
+
 ---
 
 ## 8. Control de Cambios y Versiones
