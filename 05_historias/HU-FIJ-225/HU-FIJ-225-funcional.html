@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-225 (Funcional): Consulta y Filtrado en Bandeja Principal de Registros de Itemplan Madre</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 480px; height: 620px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-700">Funcional · Fija</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Obras Públicas · Bandeja Registro</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-225: Consulta y Filtrado en Bandeja de Itemplan Madre</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-225-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-225</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Estado: DoR_Ready</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Reglas: RN-FIJ-001 / RN-FIJ-020</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Scope: fija:registro_itemplan_madre:read</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Consulta y Filtrado en Bandeja Principal de Registros de Itemplan Madre</h1>
+      <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Consola central de supervisión para Obras Públicas, con grilla oficial de 17 columnas, controles de paginación a 15 filas, búsqueda reactiva, descarga segura de cartas oficiales en PDF y acceso directo a las modalidades de alta.</p>
+    </div>
+
+    <!-- Declaración Como / Quiero / Para -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Como</span>
+        <p class="font-semibold text-slate-800 text-sm">Gestor de Integratel (TDP)</p>
+        <span class="text-xs text-slate-500 mt-2 block">Perfil autorizado con permiso DB 285</span>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Quiero</span>
+        <p class="font-semibold text-slate-800 text-sm">Consultar y filtrar la grilla oficial de 17 columnas de Itemplan Madre con paginación a 15 filas y descarga directa de cartas PDF</p>
+        <span class="text-xs text-slate-500 mt-2 block">Accediendo a las opciones de alta estándar y sin restricción</span>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Para</span>
+        <p class="font-semibold text-slate-800 text-sm">Centralizar la auditoría técnica y administrativa previa a la creación o modificación de obras públicas macro</p>
+        <span class="text-xs text-slate-500 mt-2 block">Asegurando la trazabilidad de EECCs, elementos PEP y OC</span>
+      </div>
+    </div>
+
+    <!-- 17 Columnas Oficiales de la Grilla -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">1. Estructura Oficial de las 17 Columnas de la Grilla Principal</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 font-mono"><strong class="text-blue-600">1. Acciones:</strong> Descarga PDF, Editar carta, Ver hijos</div>
+        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 font-mono"><strong class="text-blue-600">2. ITEMPLAN MADRE:</strong> Código M-AA-MM-XXX</div>
+        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 font-mono"><strong class="text-blue-600">3. CUI:</strong> Código Único de Inversión</div>
+        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 font-mono"><strong class="text-blue-600">4. ITEMPLAN HIJOS:</strong> Badge numérico acumulado</div>
+        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 font-mono"><strong class="text-blue-600">5. NOMBRE PLAN:</strong> Nombre descriptivo de obra</div>
+        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 font-mono"><strong class="text-blue-600">6. PEP:</strong> Código de elemento PEP SAP</div>
+        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 font-mono"><strong class="text-blue-600">7. PROYECTO:</strong> Fijo "OBRAS PUBLICAS"</div>
+        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 font-mono"><strong class="text-blue-600">8. SUB PROYECTO:</strong> Subproyecto específico</div>
+        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 font-mono"><strong class="text-blue-600">9. PRIORIDAD:</strong> Badge (SI / NO)</div>
+        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 font-mono"><strong class="text-blue-600">10. MONTO:</strong> Presupuesto en soles (S/)</div>
+        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 font-mono"><strong class="text-blue-600">11. SOLICITUD:</strong> Código de solicitud de OC</div>
+        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 font-mono"><strong class="text-blue-600">12. ORDEN DE COMPRA:</strong> Número OC en SAP</div>
+        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 font-mono"><strong class="text-blue-600">13. EECC:</strong> Contrata responsable</div>
+        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 font-mono"><strong class="text-blue-600">14. ENCARGADO:</strong> Gestor TDP responsable</div>
+        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 font-mono"><strong class="text-blue-600">15. NÚMERO DE CARTA:</strong> Oficio formal de la entidad</div>
+        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 font-mono"><strong class="text-blue-600">16. FECHA DE RECEPCIÓN:</strong> Fecha formal (YYYY-MM-DD)</div>
+        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 font-mono"><strong class="text-blue-600">17. ESTADO:</strong> Badge de ciclo de vida</div>
+      </div>
+    </div>
+
+    <!-- Matriz de Controles UI -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">2. Controles de Cabecera y Herramientas</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+              <th class="p-3 font-semibold">Identificador</th>
+              <th class="p-3 font-semibold">Elemento UI</th>
+              <th class="p-3 font-semibold">Función Operativa</th>
+              <th class="p-3 font-semibold">Comportamiento y Validación</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">txtItemplanMadre</td>
+              <td class="p-3">Cuadro de Texto</td>
+              <td class="p-3">Filtro por código canónico de Itemplan Madre</td>
+              <td class="p-3 text-slate-600">Formato canónico <code>M-AA-MM-XXX</code>. Si no coincide con la sintaxis, emite alerta <code>MSG-FIJ-661</code>.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">btnConsultar</td>
+              <td class="p-3">Botón Primario</td>
+              <td class="p-3">Dispara búsqueda en servidor</td>
+              <td class="p-3 text-slate-600">Activa spinner de carga <code>spnCarga</code> durante la petición asíncrona.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">btnNuevoItemMadre</td>
+              <td class="p-3">Botón de Acción</td>
+              <td class="p-3">Alta Estándar con restricción de zona</td>
+              <td class="p-3 text-slate-600">Navega hacia <code>/getItemplanMadre</code> (la EECC se autocompleta por el mapa interactivo).</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">btnNuevoItemMadreSinZona</td>
+              <td class="p-3">Botón de Acción</td>
+              <td class="p-3">Alta Sin Restricción de zona</td>
+              <td class="p-3 text-slate-600">Navega hacia <code>/getItemplanMadre?zona=true</code> (la EECC se selecciona libremente desde un combo).</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">icnDescargarPdf</td>
+              <td class="p-3">Ícono en Grilla</td>
+              <td class="p-3">Descarga de carta oficial en PDF</td>
+              <td class="p-3 text-slate-600"><strong>Regla RN-FIJ-019:</strong> Si carece de archivo adjunto, emite <code>MSG-FIJ-663</code> ("SIN PDF PARA DESCARGAR").</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Reglas de Negocio Oficiales -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">3. Reglas de Negocio Vinculadas (SSOT)</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-700">RN-FIJ-001 · Segregación SoD</span>
+          <p class="font-bold text-slate-800">Exclusión Total de Contratistas (EECC)</p>
+          <p class="text-slate-600">Las empresas colaboradoras contratistas tienen prohibido el acceso a la bandeja <code>/banIMadre</code>. El módulo es operado con exclusividad por gestores y personal técnico de TDP.</p>
+        </div>
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-700">RN-FIJ-020 · Nomenclatura</span>
+          <p class="font-bold text-slate-800">Parámetros Fijos y Estructura Canónica</p>
+          <p class="text-slate-600">La columna PROYECTO muestra inmutablemente <code>OBRAS PUBLICAS</code>. Los códigos de expediente responden estrictamente a la sintaxis <code>M-AA-MM-XXX</code>.</p>
+        </div>
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-700">RN-FIJ-019 · Documental</span>
+          <p class="font-bold text-slate-800">Descarga y Validación de Cartas PDF</p>
+          <p class="text-slate-600">La descarga de cartas oficiales se realiza desde almacenamiento documental seguro S3. Si no existe archivo cargado, emite la advertencia <code>MSG-FIJ-663</code>.</p>
+        </div>
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-700">RN-FIJ-002 · Auditoría</span>
+          <p class="font-bold text-slate-800">Trazabilidad Inmutable de Consultas</p>
+          <p class="text-slate-600">Toda consulta, filtrado o descarga de documentos persiste en bitácora inmutable: usuario, dirección IP, fecha/hora oficial UTC y expediente consultado.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Visor de Flujo Interactivo (Mermaid con Zoom/Pan) -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h2 class="text-lg font-bold text-slate-900">4. Flujo Operativo Funcional</h2>
+        <span class="text-xs text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md border border-blue-200 no-print">💡 Arrastra para desplazar y usa los controles para zoom</span>
+      </div>
+
+      <div class="dv" id="vp">
+        <div class="zt no-print">
+          <button class="zb" onclick="zoom(1.2)" title="Acercar (Zoom In)">+</button>
+          <button class="zb" onclick="zoom(0.8)" title="Alejar (Zoom Out)">-</button>
+          <button class="zb" onclick="resetZ()" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="cv">
+          <pre class="mermaid">
+flowchart TD
+    Start(["🟢 Gestor accede a /banIMadre"]) --> AuthCheck{"¿Posee Permiso DB 285?"}
+    
+    AuthCheck -- No --> DenyAccess["Alerta MSG-FIJ-692: Acceso denegado"]
+    DenyAccess --> EndDenied(["🔴 Fin: Proceso cancelado"])
+    
+    AuthCheck -- Sí --> LoadGrid["Cargar bandeja principal y consultar expedientes"]
+    LoadGrid --> RenderGrid["Renderizar grilla de 17 columnas con paginación a 15 filas"]
+    
+    RenderGrid --> ActionChoice{"¿Qué acción ejecuta el Gestor?"}
+    
+    ActionChoice -- "Buscar por código específico" --> InputCode["Ingresar código en txtItemplanMadre"]
+    InputCode --> ValidateFormat{"¿Formato canónico válido? (RN-FIJ-020)"}
+    
+    ValidateFormat -- No --> AlertInvalid["Alerta MSG-FIJ-661: Formato inválido"]
+    AlertInvalid --> InputCode
+    
+    ValidateFormat -- Sí --> ExecuteFilter["Clic en btnConsultar o Enter"]
+    ExecuteFilter --> QueryData{"¿Existen coincidencias?"}
+    
+    QueryData -- No --> EmptyResult["Mensaje MSG-FIJ-662: No se encontraron expedientes"]
+    EmptyResult --> RenderGrid
+    
+    QueryData -- Sí --> UpdateGrid["Actualizar grilla con expediente filtrado"]
+    UpdateGrid --> ActionChoice
+    
+    ActionChoice -- "Descargar carta PDF" --> ClickPdf["Clic en icnDescargarPdf"]
+    ClickPdf --> CheckHasPdf{"¿Posee PDF adjunto? (RN-FIJ-019)"}
+    
+    CheckHasPdf -- No --> AlertNoPdf["Alerta MSG-FIJ-663: SIN PDF PARA DESCARGAR"]
+    AlertNoPdf --> ActionChoice
+    
+    CheckHasPdf -- Sí --> DownloadFile["Descargar archivo Carta_M-AA-MM-XXX.pdf"]
+    DownloadFile --> AuditLog["Registrar evento de auditoría en bitácora"]
+    AuditLog --> ActionChoice
+    
+    ActionChoice -- "Alta Estándar" --> NavAltaStd["Clic en btnNuevoItemMadre"]
+    NavAltaStd --> GoAltaStd["Navegar a /getItemplanMadre (HU-FIJ-226)"]
+    GoAltaStd --> EndFlow(["🟢 Fin: Redirección a alta"])
+    
+    ActionChoice -- "Alta Sin Restricción" --> NavAltaSinZona["Clic en btnNuevoItemMadreSinZona"]
+    NavAltaSinZona --> GoAltaSinZona["Navegar a /getItemplanMadre?zona=true (HU-FIJ-226)"]
+    GoAltaSinZona --> EndFlow
+          </pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Escenarios BDD Gherkin -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">5. Criterios de Aceptación BDD (Gherkin Oficial)</h2>
+      <pre class="p-4 bg-slate-900 text-slate-200 rounded-xl overflow-x-auto text-xs leading-relaxed font-mono">
+@HU-FIJ-225 @smoke @happy_path
+Escenario: Carga inicial exitosa de la bandeja principal con grilla de 17 columnas
+  Dado que el usuario autenticado con perfil "TERRITORIO_INGENIERIA_PUBLICAS_GESTOR" posee el permiso DB 285 y scope "fija:registro_itemplan_madre:read"
+  Cuando navega a la ruta de la bandeja "/banIMadre"
+  Entonces el sistema consulta al microservicio backend y renderiza la grilla de datos
+  Y despliega las 17 columnas oficiales: Acciones, ITEMPLAN MADRE, CUI, ITEMPLAN HIJOS, NOMBRE PLAN, PEP, PROYECTO, SUB PROYECTO, PRIORIDAD, MONTO, SOLICITUD, ORDEN DE COMPRA, EECC, ENCARGADO, NÚMERO DE CARTA, FECHA DE RECEPCIÓN y ESTADO
+  Y la columna PROYECTO muestra el valor fijo "OBRAS PUBLICAS"
+  Y el paginador se inicializa con el valor predeterminado de 15 filas por página
+  Y se visualizan los botones de alta "Nuevo ItemPlan Madre" y "Nuevo ItemPlan Madre (Sin Rest. Zona)"
+
+@HU-FIJ-225 @happy_path @filter
+Escenario: Filtrado exitoso por código canónico de Itemplan Madre
+  Dado que el Gestor de Integratel se encuentra en la bandeja "/banIMadre"
+  Cuando ingresa el código canónico "M-26-10-016" en el campo "txtItemplanMadre" y presiona "btnConsultar"
+  Entonces el sistema ejecuta la consulta filtrada en base de datos
+  Y renderiza únicamente el registro correspondiente al expediente "M-26-10-016"
+  Y muestra la cantidad exacta de obras hijas vinculadas en el badge correspondiente
+
+@HU-FIJ-225 @happy_path @download_pdf
+Escenario: Descarga exitosa de carta oficial en PDF desde la grilla
+  Dado que un expediente de la grilla cuenta con una carta PDF cargada previamente
+  Cuando el Gestor presiona el ícono "icnDescargarPdf" en la columna Acciones
+  Entonces el sistema solicita la descarga segura del documento almacenado en S3
+  Y el navegador descarga el archivo oficial con la denominación "Carta_M-26-10-016.pdf"
+
+@HU-FIJ-225 @negative @no_pdf
+Escenario: Advertencia al intentar descargar carta de expediente sin PDF adjunto
+  Dado que un expediente de la grilla no cuenta con archivo PDF de carta asociado
+  Cuando el Gestor presiona el ícono "icnDescargarPdf" de dicha fila
+  Entonces el sistema interrumpe la solicitud de descarga
+  Y despliega la notificación de advertencia oficial "MSG-FIJ-663": "SIN PDF PARA DESCARGAR"
+      </pre>
+    </div>
+
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+
+    let scale = 1, panX = 0, panY = 0, isDragging = false, startX, startY;
+    const cv = document.getElementById('cv');
+    const vp = document.getElementById('vp');
+
+    function applyT() {
+      cv.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+    }
+
+    function zoom(d) {
+      scale = Math.min(Math.max(0.4, scale * d), 3.0);
+      applyT();
+    }
+
+    function resetZ() {
+      scale = 1; panX = 0; panY = 0;
+      applyT();
+    }
+
+    vp.addEventListener('mousedown', e => {
+      if (e.target.closest('.zt')) return;
+      isDragging = true;
+      startX = e.clientX - panX;
+      startY = e.clientY - panY;
+    });
+
+    window.addEventListener('mousemove', e => {
+      if (!isDragging) return;
+      panX = e.clientX - startX;
+      panY = e.clientY - startY;
+      applyT();
+    });
+
+    window.addEventListener('mouseup', () => isDragging = false);
+
+    vp.addEventListener('wheel', e => {
+      e.preventDefault();
+      zoom(e.deltaY < 0 ? 1.1 : 0.9);
+    }, { passive: false });
+  </script>
+</body>
+</html>
