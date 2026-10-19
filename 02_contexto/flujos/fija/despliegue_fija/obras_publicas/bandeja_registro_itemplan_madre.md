@@ -146,7 +146,7 @@ La consola principal centraliza la búsqueda y visualización de expedientes mac
 | **14** | **`ENCARGADO`** | Texto | Nombre o usuario del Gestor de Integratel responsable del expediente. |
 | **15** | **`NÚMERO DE CARTA`** | Texto / Alfanumérico | Número oficial de carta u oficio de la entidad pública solicitante. |
 | **16** | **`FECHA DE RECEPCIÓN`** | Fecha (`YYYY-MM-DD`) | Fecha formal de ingreso del requerimiento o recepción de la carta. |
-| **17** | **`ESTADO`** | Badge de Estado | Estado del Itemplan Madre (ej: `Pre Registro`, `En Aprobación`, `Ejecución`, etc.). |
+| **17** | **`ESTADO`** | Badge de Estado | Estado del Itemplan Madre (ej: `Registrado`, `Diseño`, `Terminado`, etc.). |
 
 ---
 

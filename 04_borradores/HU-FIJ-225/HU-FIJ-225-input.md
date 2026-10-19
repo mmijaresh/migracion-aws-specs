@@ -98,7 +98,7 @@ priority: "High"
 | `icnEditarCarta` | Ícono de Acción en Fila | Sí | Abre el diálogo modal `Editar carta de ItemPlan Madre` (`mdlEditarCartaMadre`). Evento `onClick`. | Dispara apertura de modal para actualización de metadatos (delegado a `HU-FIJ-227`). | ✅ Entregado |
 | `icnVerHijos` | Ícono de Acción en Fila | Sí | Abre el modal de auditoría de obras hijas asociadas (`mdlItemplanHijos`). Evento `onClick`. | Dispara apertura de modal de desglose de Itemplan Hijos de MO y Materiales (delegado a `HU-FIJ-227`). | ✅ Entregado |
 | `bdgPrioridad` | Badge de Estado | No | Indicador visual de prioridad presupuestal. | Renderizado condicional en verde (`SI`) o gris neutro (`NO`). | ✅ Entregado |
-| `bdgEstado` | Badge de Estado | No | Indicador del ciclo de vida del Itemplan Madre. | Muestra estado operativo (`Pre Registro`, `En Aprobación`, `Ejecución`, etc.) con color semántico. | ✅ Entregado |
+| `bdgEstado` | Badge de Estado | No | Indicador del ciclo de vida del Itemplan Madre. | Muestra estado operativo (`Registrado`, `Diseño`, `Terminado`, etc.) con color semántico. | ✅ Entregado |
 | `spnCarga` | Spinner de Progreso | No | Indicador visual de comunicación asíncrona con el backend. | Se muestra activo durante la carga inicial y peticiones de filtrado en servidor. | ✅ Entregado |
 
 ---

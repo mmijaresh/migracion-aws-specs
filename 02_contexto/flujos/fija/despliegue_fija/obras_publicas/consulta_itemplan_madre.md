@@ -146,7 +146,7 @@ Conforme al catálogo maestro [fija_catalogo_permisos_y_perfiles.md](../../../01
 | **15** | **`ENCARGADO`** | Texto | Nombre o usuario del Gestor de Integratel responsable del Itemplan Madre. |
 | **16** | **`NÚMERO DE CARTA`** | Texto | Número oficial del oficio o carta remitida por la entidad solicitante. |
 | **17** | **`FECHA DE RECEPCIÓN`** | Fecha (`YYYY-MM-DD`) | Fecha formal de recepción física o digital de la carta oficial. |
-| **18** | **`ESTADO`** | Badge de Estado | Estado del ItemPlan Madre (ej: `Pre Registro`, `Terminado`, `Certificado`, etc.). |
+| **18** | **`ESTADO`** | Badge de Estado | Estado del ItemPlan Madre (ej: `Registrado`, `Diseño`, `Terminado`, `Certificado`, etc.). |
 
 ---
 
@@ -156,13 +156,13 @@ La visualización de acciones operativas en la columna `ACCIÓN` es estrictament
 
 ```mermaid
 stateDiagram-v2
-    [*] --> PreRegistro: Alta de Obra
-    PreRegistro --> Diseno: Atención de OC
+    [*] --> Registrado: Alta de Obra
+    Registrado --> Diseno: Atención de OC
     Diseno --> Terminado: Ejecución y Cierre Técnico
     Terminado --> EnCertificacion: Solicitud de Certificación
     EnCertificacion --> Certificado: Conformidad Económica (GT)
     
-    PreRegistro --> Cancelado: Cancelación (Sin OC activa y con Hijos Cancelados)
+    Registrado --> Cancelado: Cancelación (Sin OC activa y con Hijos Cancelados)
     Diseno --> Cancelado: Cancelación en Quiebre
     
     note right of Cancelado
@@ -171,7 +171,7 @@ stateDiagram-v2
     end note
 ```
 
-#### A. Estado `Pre Registro` / `Registro`
+#### A. Estado `Registrado`
 * **Descargar Carta:** Ícono de hoja/flecha para descargar el PDF original de sustento.
 * **Ver ItemPlan Hijos:** Ícono de organigrama que abre el modal `Detalle Itemplan Hijos`.
 * **Ver Log OC:** Ícono de lista para auditar el historial de solicitudes de OC.
@@ -286,7 +286,7 @@ Disponible exclusivamente para los estados `En Certificación` y `Certificado` a
 * **Modal `LOG SOLICITUD OC`:**
   * Grilla histórica de auditoría de órdenes de compra con tipos de solicitud: Creación (1), Edición (2), Certificación (3) y Anulación (4). Incluye un ícono de ojo para visualizar la bitácora y causales de quiebres operativos o rechazos SAP.
 * **Modal de Auditoría con Pestañas (`Log OP` y `Log Firmas`):**
-  * **Pestaña `LOG OP`:** Muestra la trazabilidad cronológica de transiciones de estado del ItemPlan Madre (`Pre Registro` -> `Diseño` -> `Diseño Ejecutado` -> `Terminado` -> `En Certificación` -> `Certificado`), con usuario y estampa temporal.
+  * **Pestaña `LOG OP`:** Muestra la trazabilidad cronológica de transiciones de estado del ItemPlan Madre (`Registrado` -> `Diseño` -> `Diseño Ejecutado` -> `Terminado` -> `En Certificación` -> `Certificado`), con usuario y estampa temporal.
   * **Pestaña `LOG FIRMAS`:** Despliega la matriz del circuito universal de cuatro niveles de firmas digitales para el Acta de Certificación:  
     **Nivel 1: Jefe EECC** → **Nivel 2: Supervisor Integratel** → **Nivel 3: Jefe TDP** → **Nivel 4: Gerente TDP**  
     con indicación explícita de fecha, hora, usuario firmante y estado del visado electrónico.
@@ -313,9 +313,9 @@ flowchart TD
     
     RenderGrid --> StateSwitch{"¿Qué estado tiene el ItemPlan Madre consultado?"}
     
-    %% Estado Pre Registro / Registro
-    StateSwitch -- "Pre Registro / Registro" --> ActPreReg["Habilitar: Descargar Carta, Ver Hijos, Log OC, Log Movimientos y Cancelar"]
-    ActPreReg --> ClickCancel{"¿Gestor solicita Cancelar?"}
+    %% Estado Registrado
+    StateSwitch -- "Registrado" --> ActReg["Habilitar: Descargar Carta, Ver Hijos, Log OC, Log Movimientos y Cancelar"]
+    ActReg --> ClickCancel{"¿Gestor solicita Cancelar?"}
     ClickCancel -- No --> KeepBrowsing["Continuar navegando"]
     ClickCancel -- Sí --> CheckChildren{"¿Todos los Itemplan Hijos están en estado Cancelado?"}
     CheckChildren -- No --> BlockCancelHijos["🔴 Abortar: No se puede cancelar, existen hijos activos (MSG-FIJ-694)"]
@@ -390,7 +390,7 @@ sequenceDiagram
 
     %% Escenario 2: Cancelación Controlada con Validación de Reglas
     Note over Gestor,SAP: ESCENARIO 2: Cancelación Controlada de ItemPlan Madre
-    Gestor->>UI: Clic en ícono de cancelar (Pre Registro)
+    Gestor->>UI: Clic en ícono de cancelar (Registrado)
     UI->>Backend: GET /api/v1/obras-publicas/itemplan-madre/{id}/validar-cancelacion
     Backend->>DB: Consultar si existen hijos con estado != 'CANCELADO'
     Backend->>DB: Consultar si existen solicitudes OC activas no quebradas
@@ -499,7 +499,7 @@ sequenceDiagram
 * **Entonces** el sistema valida que no exceda 15 códigos, consulta en base de datos y renderiza la grilla de 18 columnas paginada a 15 registros mostrando las obras consultadas con sus acciones dinámicas.
 
 #### Escenario 2: Bloqueo de Cancelación por Obras Hijas Activas (Excepción - HU-FIJ-235)
-* **Dado que** el Gestor TDP intenta cancelar un ItemPlan Madre en estado `Pre Registro`,
+* **Dado que** el Gestor TDP intenta cancelar un ItemPlan Madre en estado `Registrado`,
 * **Cuando** presiona el ícono rojo de cancelación en una obra que tiene un Itemplan hijo en estado `En Obra`,
 * **Entonces** el sistema aborta la operación emitiendo el mensaje `MSG-FIJ-694`: *"No puede cancelar el itemplan madre porque tiene itemplans hijos sin cancelar!!"*, manteniendo el ItemPlan Madre en su estado original.
 
@@ -507,6 +507,14 @@ sequenceDiagram
 * **Dado que** el Gestor TDP cuenta con el permiso *"Gestión IP Madre"* y visualiza una obra en estado `En Certificación`,
 * **Cuando** presiona el ícono de edificios, accede a `/getGestionObraPublica` y registra la respuesta de cotización en estado `SUSCRITO`,
 * **Entonces** el sistema habilita la Pestaña 4 (`DATOS DE FACTURA`), y al seleccionar `EMITIDO`, activa los campos para capturar el comprobante de factura, CP sin/con IGV, detracción y depósito, calculando el saldo final en la Pestaña 5.
+
+### 7.3 Trazabilidad de Historias de Usuario Derivadas
+
+| Código Historia | Capacidad Operativa | Estado | Archivo Borrador |
+| :---: | :--- | :---: | :--- |
+| `HU-FIJ-234` | Consulta Multicriterio y Grilla Principal de ItemPlan Madre | `Draft` | [HU-FIJ-234-input.md](../../../../04_borradores/HU-FIJ-234/HU-FIJ-234-input.md) |
+| `HU-FIJ-235` | Auditoría Integral, Trazabilidad de Quiebres y Cancelación Controlada de ItemPlan Madre | `Draft` | [HU-FIJ-235-input.md](../../../../04_borradores/HU-FIJ-235/HU-FIJ-235-input.md) |
+| `HU-FIJ-236` | Sub-Módulo de Gestión de Obra Pública (Convenios, Facturación y Cierre Económico) | `Draft` | [HU-FIJ-236-input.md](../../../../04_borradores/HU-FIJ-236/HU-FIJ-236-input.md) |
 
 ---
 
