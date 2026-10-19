@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-227 (Funcional): Edición de Carta de Itemplan Madre e Inspección de Jerarquía de Hijos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 480px; height: 620px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-700">Funcional · Fija</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Obras Públicas · Modales en Fila</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-227: Edición de Carta e Inspección de Hijos</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-227-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-227</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Estado: DoR_Ready</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Reglas: RN-FIJ-015 / RN-FIJ-018 / RN-FIJ-019</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Scope: fija:registro_itemplan_madre:edit</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Edición de Carta de Itemplan Madre e Inspección de Jerarquía de Hijos</h1>
+      <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Operaciones interactivas por fila en la bandeja de Obras Públicas para rectificar metadatos de expediente, reemplazar opcionalmente la carta oficial en PDF (hasta 40 MB) con fecha de recepción inmutable, y auditar el organigrama de obras hijas con costos acumulados de Mano de Obra y Materiales.</p>
+    </div>
+
+    <!-- Declaración Como / Quiero / Para -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Como</span>
+        <p class="font-semibold text-slate-800 text-sm">Gestor de Integratel (TDP)</p>
+        <span class="text-xs text-slate-500 mt-2 block">Perfil operativo con permiso DB 285</span>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Quiero</span>
+        <p class="font-semibold text-slate-800 text-sm">Editar metadatos y PDF del expediente madre y auditar las obras hijas de MO y Materiales</p>
+        <span class="text-xs text-slate-500 mt-2 block">Manteniendo inmutable la fecha de recepción</span>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Para</span>
+        <p class="font-semibold text-slate-800 text-sm">Mantener la trazabilidad ante adendas y controlar presupuestalmente la obra civil física</p>
+        <span class="text-xs text-slate-500 mt-2 block">Desacoplando diseño y ejecución civil</span>
+      </div>
+    </div>
+
+    <!-- Matriz de Controles UI -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">1. Matriz de Controles y Componentes de Interfaz</h2>
+
+      <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider">A. Modal Edición de Carta de Itemplan Madre (<code>mdlEditarCartaMadre</code>)</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+              <th class="p-3 font-semibold">Identificador</th>
+              <th class="p-3 font-semibold">Elemento UI</th>
+              <th class="p-3 font-semibold">Función Operativa</th>
+              <th class="p-3 font-semibold">Comportamiento y Validación Reactiva</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">lblFecRecepcion</td>
+              <td class="p-3">Cuadro de Texto</td>
+              <td class="p-3">Fecha legal histórica de recepción de la solicitud</td>
+              <td class="p-3 text-slate-600"><strong>Bloqueado para edición (solo lectura inmutable).</strong> Muestra la fecha histórica en formato <code>YYYY-MM-DD</code>.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">txtNombreCliente</td>
+              <td class="p-3">Cuadro de Texto</td>
+              <td class="p-3">Modifica la entidad pública mandante</td>
+              <td class="p-3 text-slate-600">Entrada de texto requerida. Sanitización automática de espacios en blanco.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">txtNumeroCarta</td>
+              <td class="p-3">Cuadro de Texto</td>
+              <td class="p-3">Actualiza el número formal de oficio</td>
+              <td class="p-3 text-slate-600">Entrada alfanumérica requerida. Límite de 100 caracteres.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">txtNombreMadre</td>
+              <td class="p-3">Cuadro de Texto</td>
+              <td class="p-3">Denominación descriptiva de la obra pública</td>
+              <td class="p-3 text-slate-600">Entrada alfanumérica requerida. Límite de 250 caracteres.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">txtCui</td>
+              <td class="p-3">Cuadro de Texto</td>
+              <td class="p-3">Código Único de Inversión del Estado Peruano</td>
+              <td class="p-3 text-slate-600"><strong>Regla RN-FIJ-018:</strong> Entrada alfanumérica requerida. Si se deja en blanco emite <code>MSG-FIJ-665</code>.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">fupActualizarCarta</td>
+              <td class="p-3">Selector Archivo</td>
+              <td class="p-3">Reemplazo opcional del archivo PDF oficial</td>
+              <td class="p-3 text-slate-600"><strong>Regla RN-FIJ-019:</strong> Exclusivo archivos <code>.pdf</code> con tamaño máximo de <strong>40 MB</strong>. Si no es válido emite <code>MSG-FIJ-664</code>.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">txtMonto</td>
+              <td class="p-3">Cuadro Numérico</td>
+              <td class="p-3">Presupuesto monetario referencial base de la obra</td>
+              <td class="p-3 text-slate-600">Valor numérico positivo con máscara de soles y dos decimales. Requerido.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">cboPrioridad</td>
+              <td class="p-3">Selector Desplegable</td>
+              <td class="p-3">Prioridad presupuestal para asignación PEP</td>
+              <td class="p-3 text-slate-600">Opciones: <code>SI</code> y <code>NO</code>.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">btnActualizarCarta</td>
+              <td class="p-3">Botón Primario</td>
+              <td class="p-3">Valida campos y despacha la actualización</td>
+              <td class="p-3 text-slate-600">Botón submit. Activa spinner <code>spnActualizar</code> y emite toast <code>MSG-FIJ-666</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider pt-4">B. Modal Inspección de Jerarquía de Obras Hijas (<code>mdlItemplanHijos</code>)</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+              <th class="p-3 font-semibold">Identificador</th>
+              <th class="p-3 font-semibold">Elemento UI</th>
+              <th class="p-3 font-semibold">Función Operativa</th>
+              <th class="p-3 font-semibold">Comportamiento y Validación Reactiva</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">tblItemplanHijos</td>
+              <td class="p-3">Grilla DataTable</td>
+              <td class="p-3">Despliega los tramos de obras civiles hijas vinculadas</td>
+              <td class="p-3 text-slate-600"><strong>Regla RN-FIJ-015:</strong> 7 columnas oficiales (Itemplan, Proyecto, Subproyecto, EECC, Estado, Costo MAT, Costo MO).</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">lblTotalMateriales</td>
+              <td class="p-3">Etiqueta de Texto</td>
+              <td class="p-3">Costo acumulado consolidado de Materiales</td>
+              <td class="p-3 text-slate-600">Cálculo reactivo de sumatoria de columna <code>Costo Materiales</code>, formateado en <code>S/</code>.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">lblTotalManoObra</td>
+              <td class="p-3">Etiqueta de Texto</td>
+              <td class="p-3">Costo acumulado consolidado de Mano de Obra</td>
+              <td class="p-3 text-slate-600">Cálculo reactivo de sumatoria de columna <code>Costo Mano de Obra</code>, formateado en <code>S/</code>.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">btnAnalisisEconomico</td>
+              <td class="p-3">Enlace por Fila</td>
+              <td class="p-3">Redirige a la auditoría económica de la obra hija</td>
+              <td class="p-3 text-slate-600">Navegación parametrizada hacia <code>/getAnalisisEconomico?itemplan=[itemplan]</code> en nueva pestaña.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Reglas de Negocio y Mensajería Oficial -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">2. Reglas de Negocio Oficiales</h2>
+        <ul class="space-y-3 text-xs text-slate-600">
+          <li><strong class="text-blue-600 font-mono">RN-GLO-001 / RN-GLO-002:</strong> Control RBAC mediante token JWT con claims de segmento Fija y módulo Obras Públicas.</li>
+          <li><strong class="text-blue-600 font-mono">RN-FIJ-001:</strong> Exclusión absoluta a Contratas Colaboradoras (EECC, ID 127) bajo política de Segregación de Funciones (SoD).</li>
+          <li><strong class="text-blue-600 font-mono">RN-FIJ-002:</strong> Trazabilidad y auditoría transaccional con usuario, fecha UTC y delta de cambios en bitácora inmutable.</li>
+          <li><strong class="text-blue-600 font-mono">RN-FIJ-015:</strong> La consulta de obras hijas muestra exclusivamente las obras generadas para el pago de POs de MO y Materiales con totales consolidados.</li>
+          <li><strong class="text-blue-600 font-mono">RN-FIJ-018:</strong> Desacoplamiento de diseño y obra: la madre administra el diseño pericial; las hijas canalizan la obra civil física.</li>
+          <li><strong class="text-blue-600 font-mono">RN-FIJ-019:</strong> La actualización de carta exige que el archivo sea estrictamente formato PDF de hasta 40 MB.</li>
+        </ul>
+      </div>
+
+      <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">3. Mensajería Oficial del Sistema</h2>
+        <div class="space-y-3 text-xs">
+          <div class="p-3 bg-red-50 border border-red-200 rounded-xl">
+            <span class="font-mono font-bold text-red-700">MSG-FIJ-664 [Bloqueante]</span>
+            <p class="text-red-900 mt-1">"El archivo adjunto no es válido. Solo se permiten cartas en formato PDF con un tamaño máximo de 40 MB."</p>
+          </div>
+          <div class="p-3 bg-red-50 border border-red-200 rounded-xl">
+            <span class="font-mono font-bold text-red-700">MSG-FIJ-665 [Bloqueante]</span>
+            <p class="text-red-900 mt-1">"El Código Único de Inversión (CUI) es requerido para registrar o actualizar obras públicas."</p>
+          </div>
+          <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl">
+            <span class="font-mono font-bold text-emerald-700">MSG-FIJ-666 [Éxito]</span>
+            <p class="text-emerald-900 mt-1">"El expediente de Itemplan Madre y su documentación han sido actualizados satisfactoriamente."</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diagrama 1: Flujo de Edición de Carta y Metadatos -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h2 class="text-lg font-bold text-slate-900">4. Flujo Operativo: Edición de Carta y Metadatos</h2>
+        <span class="text-xs text-slate-500 font-medium">Pan & Zoom Interactivo</span>
+      </div>
+      
+      <div class="dv" id="v1">
+        <div class="zt no-print">
+          <button class="zb" onclick="z(1, 0.2)" title="Acercar">+</button>
+          <button class="zb" onclick="z(1, -0.2)" title="Alejar">-</button>
+          <button class="zb" onclick="rz(1)" title="Restablecer">↺</button>
+        </div>
+        <div class="dc" id="c1">
+          <div class="mermaid">
+flowchart TD
+    StartEdit(["🟢 Inicio: Clic en ícono de lápiz en /banIMadre"]) --> OpenModalEdit["Abrir modal mdlEditarCartaMadre"]
+    OpenModalEdit --> RenderFields["Mostrar datos y lblFecRecepcion bloqueado en solo lectura"]
+    
+    RenderFields --> UserModifies["Gestor modifica: Cliente, Carta, Nombre, CUI, Monto, Prioridad"]
+    UserModifies --> CheckReplacePDF{"¿Desea reemplazar PDF oficial?"}
+    
+    CheckReplacePDF -- Sí --> SelectFile["Seleccionar archivo en fupActualizarCarta"]
+    SelectFile --> ValidateFile{"¿Es PDF y tamaño <= 40 MB? (RN-FIJ-019)"}
+    ValidateFile -- No --> AlertInvalidPDF["Alerta MSG-FIJ-664: Archivo no válido o mayor a 40 MB"]
+    AlertInvalidPDF --> SelectFile
+    ValidateFile -- Sí --> AttachValidPDF["Archivo preparado para reemplazo en S3"]
+    AttachValidPDF --> ClickSave["Gestor hace clic en botón 'Actualizar'"]
+    
+    CheckReplacePDF -- No --> ClickSave
+    
+    ClickSave --> ValidateCUI{"¿Campo CUI está completo? (RN-FIJ-018)"}
+    ValidateCUI -- No --> AlertCUIRequired["Alerta MSG-FIJ-665: CUI requerido"]
+    AlertCUIRequired --> UserModifies
+    
+    ValidateCUI -- Sí --> ProcessUpdate["Actualizar metadatos y reemplazar PDF en S3 (RN-FIJ-002)"]
+    ProcessUpdate --> ShowToastSuccess["Desplegar notificación toast MSG-FIJ-666"]
+    ShowToastSuccess --> CloseModalEdit["Cerrar modal mdlEditarCartaMadre"]
+    CloseModalEdit --> RefreshGrid["Refrescar reactivamente fila en grilla /banIMadre"]
+    RefreshGrid --> EndEdit(["🟢 Fin: Expediente madre actualizado"])
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diagrama 2: Flujo de Inspección Jerárquica de Obras Hijas -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h2 class="text-lg font-bold text-slate-900">5. Flujo Operativo: Inspección Jerárquica de Obras Hijas</h2>
+        <span class="text-xs text-slate-500 font-medium">Pan & Zoom Interactivo</span>
+      </div>
+      
+      <div class="dv" id="v2">
+        <div class="zt no-print">
+          <button class="zb" onclick="z(2, 0.2)" title="Acercar">+</button>
+          <button class="zb" onclick="z(2, -0.2)" title="Alejar">-</button>
+          <button class="zb" onclick="rz(2)" title="Restablecer">↺</button>
+        </div>
+        <div class="dc" id="c2">
+          <div class="mermaid">
+flowchart TD
+    StartHijos(["🟢 Inicio: Clic en ícono de organigrama en /banIMadre"]) --> OpenModalHijos["Abrir modal mdlItemplanHijos"]
+    OpenModalHijos --> QueryChildren["Consultar obras hijas para POs de MO y Materiales (RN-FIJ-015)"]
+    QueryChildren --> RenderTable["Desplegar grilla tblItemplanHijos con 7 columnas oficiales"]
+    
+    RenderTable --> CalcTotals["Calcular sumatoria reactiva de Costo Materiales y Costo Mano de Obra"]
+    CalcTotals --> DisplayTotals["Mostrar acumulados consolidados en lblTotalMateriales y lblTotalManoObra"]
+    
+    DisplayTotals --> UserAction{"¿Acción del Gestor?"}
+    
+    UserAction -- "Clic en Enlace Económico" --> GoAnalisis["Navegar a /getAnalisisEconomico?itemplan=[itemplan]"]
+    GoAnalisis --> DisplayDetail["Auditar desglose pormenorizado de partidas de la obra hija"]
+    
+    UserAction -- "Clic en Cerrar" --> CloseModalHijos["Cerrar modal mdlItemplanHijos"]
+    CloseModalHijos --> ReturnToGrid["Retornar foco a la grilla principal /banIMadre"]
+    ReturnToGrid --> EndHijos(["🟢 Fin: Auditoría jerárquica finalizada"])
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prototipos UI -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">6. Wireframes y Prototipos de Pantalla</h2>
+      
+      <div class="grid grid-cols-1 gap-6">
+        <div>
+          <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Modal Edición de Carta de Itemplan Madre (<code>mdlEditarCartaMadre</code>)</h3>
+          <pre class="p-4 bg-slate-900 text-slate-100 rounded-xl overflow-x-auto text-[11px] leading-relaxed font-mono">
++------------------------------------------------------------------------------------+
+|  EDITAR CARTA Y METADATOS DE ITEMPLAN MADRE: M-26-10-016                           |
++------------------------------------------------------------------------------------+
+|  FEC. RECEPCIÓN:    [ 15/02/2026                                              (X)] |
+|  NOMBRE CLIENTE:    [ MUNICIPALIDAD METROPOLITANA DE LIMA                        ] |
+|  NÚMERO CARTA:      [ OF-2026-MML-001-ADENDA                                     ] |
+|  NOMBRE MADRE:      [ AMPLIACION COLECTOR NORTE Y DESVIO RED                     ] |
+|  CUI:               [ 2541890                                                    ] |
+|  MONTO (S/):        [ 185,000.00                                                 ] |
+|  PRIORIDAD:         [ SI                                                       v ] |
+|                                                                                    |
+|  ACTUALIZAR CARTA (PDF): (Opcional)                                                |
+|  [ Seleccionar archivo ] Adenda_Oficial_2026.pdf (18 MB)                           |
+|  [OK] Archivo PDF listo para reemplazar la carta previa en el repositorio.         |
++------------------------------------------------------------------------------------+
+|                                             [ Cancelar ]            [ Actualizar ] |
++------------------------------------------------------------------------------------+
+  Leyenda: (X) = Campo inmutable de solo lectura (fecha legal de recepción original).</pre>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Modal Inspección de Jerarquía de Obras Hijas (<code>mdlItemplanHijos</code>)</h3>
+          <pre class="p-4 bg-slate-900 text-slate-100 rounded-xl overflow-x-auto text-[11px] leading-relaxed font-mono">
++--------------------------------------------------------------------------------------------------------------------+
+|  DESGLOSE DE OBRAS HIJAS VINCULADAS: M-26-10-016                                                                   |
+|  Expediente de Diseño: MEJORAMIENTO AV BRASIL · CUI: 2541890 · EECC Madre: TECHTRONIC                              |
++--------------------------------------------------------------------------------------------------------------------+
+|  Itemplan Hijo   | Proyecto       | Subproyecto      | EECC        | Estado Plan | Costo MAT (S/) | Costo MO (S/)  |
+|------------------+----------------+------------------+-------------+-------------+----------------+----------------|
+|  26-3510900001   | OBRAS PUBLICAS | MUNICIPALIDADES  | TECHTRONIC  | En Obra     |      42,500.00 |      28,300.00 | [$]
+|  26-3510900002   | OBRAS PUBLICAS | MUNICIPALIDADES  | TECHTRONIC  | Terminado   |      51,200.00 |      34,150.00 | [$]
+|  26-3510900003   | OBRAS PUBLICAS | MUNICIPALIDADES  | TECHTRONIC  | En Aprobac. |      18,400.00 |      12,200.00 | [$]
++--------------------------------------------------------------------------------------------------------------------+
+|  TOTALES ACUMULADOS DE LA OBRA CIVIL:                        TOTAL MAT: S/ 112,100.00 |  TOTAL MO: S/ 74,650.00    |
++--------------------------------------------------------------------------------------------------------------------+
+|  Acciones: [$] = Ver Análisis Económico                                                                 [ Cerrar ] |
++--------------------------------------------------------------------------------------------------------------------+
+</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Criterios de Aceptación BDD -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">7. Criterios de Aceptación BDD (Gherkin)</h2>
+      <pre class="p-4 bg-slate-950 text-emerald-400 rounded-xl overflow-x-auto text-xs leading-relaxed font-mono">
+@HU-FIJ-227 @smoke @happy_path @edit
+Escenario: Edición exitosa de metadatos de Itemplan Madre con fecha de recepción bloqueada
+  Dado que el usuario autenticado con perfil "TERRITORIO_INGENIERIA_PUBLICAS_GESTOR" pulsa el ícono de lápiz "icnEditarCarta" en una fila de la bandeja "/banIMadre"
+  Cuando el sistema abre el diálogo modal "mdlEditarCartaMadre"
+  Entonces el campo "lblFecRecepcion" se muestra bloqueado para edición en modo solo lectura con su fecha histórica inalterable
+  Cuando el Gestor modifica el campo "txtNombreMadre" a "AMPLIACION COLECTOR NORTE", actualiza "txtMonto" a "185000.00", selecciona "cboPrioridad" en "SI" y mantiene el CUI válido
+  Y presiona el botón "btnActualizarCarta"
+  Entonces el microservicio backend persiste los cambios en la base de datos y registra la traza de auditoría con el usuario responsable
+  Y despliega la notificación toast oficial "MSG-FIJ-666": "El expediente de Itemplan Madre y su documentación han sido actualizados satisfactoriamente."
+  Y cierra el diálogo modal refrescando los valores en la grilla principal
+
+@HU-FIJ-227 @happy_path @replace_pdf
+Escenario: Reemplazo exitoso del archivo PDF de carta oficial en modal de edición
+  Dado que el Gestor se encuentra en el modal "mdlEditarCartaMadre"
+  Cuando selecciona un nuevo archivo PDF válido de 18 MB en "fupActualizarCarta"
+  Y presiona el botón "btnActualizarCarta"
+  Entonces el sistema valida el tipo MIME y tamaño menor o igual a 40 MB
+  Y reemplaza el archivo digital en el almacenamiento de objetos S3
+  Y actualiza la referencia documental del expediente en base de datos
+  Y emite el mensaje de confirmación oficial "MSG-FIJ-666"
+
+@HU-FIJ-227 @negative @validation_pdf
+Escenario: Error al intentar reemplazar la carta con un archivo no válido o mayor a 40 MB
+  Dado que el Gestor selecciona un archivo con extensión ".xlsx" o un archivo PDF de 48 MB en "fupActualizarCarta"
+  Cuando el control evalúa el archivo adjunto
+  Entonces bloquea la selección y limpia el control
+  Y despliega el mensaje de error oficial "MSG-FIJ-664": "El archivo adjunto no es válido. Solo se permiten cartas en formato PDF con un tamaño máximo de 40 MB."
+
+@HU-FIJ-227 @negative @validation_cui
+Escenario: Bloqueo de actualización por dejar el campo CUI vacío
+  Dado que el Gestor borra el contenido del campo "txtCui" dejándolo en blanco
+  Cuando presiona el botón "btnActualizarCarta"
+  Entonces el sistema bloquea el envío transaccional
+  Y despliega la notificación bloqueante oficial "MSG-FIJ-665": "El Código Único de Inversión (CUI) es requerido para registrar o actualizar obras públicas."
+
+@HU-FIJ-227 @happy_path @view_children
+Escenario: Inspección jerárquica exitosa de Itemplans Hijos para pago de POs de MO y Materiales
+  Dado que el Gestor pulsa el ícono de organigrama "icnVerHijos" ("Ver ItemPlan Hijo") en una fila de la bandeja "/banIMadre"
+  Cuando el sistema abre la ventana modal "mdlItemplanHijos"
+  Entonces consulta en backend y despliega la grilla de 7 columnas oficiales listando los tramos hijos vinculados
+  Y cada fila muestra su código de Itemplan Hijo, Proyecto, Subproyecto, EECC, Estado de Plan, Costo Materiales y Costo Mano de Obra
+  Y el pie de tabla calcula reactivamente la sumatoria total en "lblTotalMateriales" y "lblTotalManoObra"
+  Y cada fila dispone del enlace "btnAnalisisEconomico" para navegar al desglose pormenorizado en "/getAnalisisEconomico?itemplan=[itemplan]"</pre>
+    </div>
+
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose',
+      flowchart: { useMaxWidth: false, htmlLabels: true }
+    });
+
+    const vState = {};
+
+    function initPanZoom(id) {
+      const container = document.getElementById('c' + id);
+      const viewport = document.getElementById('v' + id);
+      if (!container || !viewport) return;
+
+      vState[id] = { scale: 1, pX: 0, pY: 0, isDragging: false, sX: 0, sY: 0 };
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zt')) return;
+        vState[id].isDragging = true;
+        vState[id].sX = e.clientX - vState[id].pX;
+        vState[id].sY = e.clientY - vState[id].pY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!vState[id] || !vState[id].isDragging) return;
+        vState[id].pX = e.clientX - vState[id].sX;
+        vState[id].pY = e.clientY - vState[id].sY;
+        updTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (vState[id]) vState[id].isDragging = false;
+      });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? -0.1 : 0.1;
+        z(id, delta);
+      }, { passive: false });
+    }
+
+    function z(id, delta) {
+      if (!vState[id]) return;
+      vState[id].scale = Math.min(Math.max(vState[id].scale + delta, 0.4), 3.0);
+      updTransform(id);
+    }
+
+    function rz(id) {
+      if (!vState[id]) return;
+      vState[id].scale = 1;
+      vState[id].pX = 0;
+      vState[id].pY = 0;
+      updTransform(id);
+    }
+
+    function updTransform(id) {
+      const c = document.getElementById('c' + id);
+      if (!c || !vState[id]) return;
+      c.style.transform = `translate(${vState[id].pX}px, ${vState[id].pY}px) scale(${vState[id].scale})`;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initPanZoom(1);
+      initPanZoom(2);
+    });
+  </script>
+</body>
+</html>
