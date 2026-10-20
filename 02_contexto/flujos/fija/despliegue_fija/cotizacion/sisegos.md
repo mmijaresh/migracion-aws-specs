@@ -32,7 +32,7 @@ applicable_business_rules:
 > **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
 > **Controlador Backend:** `controllers/cf_cotizacion/C_bandeja_cotizacion_individual.php`  
 > **Permiso ID:** `100` | **Ruta:** `/sisegos`  
-> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-001`  
+> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-045`  
 > **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`
 > **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`
 
