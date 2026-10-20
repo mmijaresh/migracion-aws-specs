@@ -71,8 +71,8 @@
 
 ### `RN-MAS-010`: Imputación Presupuestaria Condicional y Excluyente (OPEX vs CAPEX)
 * **Descripción:** La captura de datos presupuestarios en el alta de obra se rige de forma mutuamente excluyente por el `Tipo Presupuesto` derivado del Subproyecto:
-  - Si es **`OPEX`**: Se exige obligatoriamente la parametrización de gasto operativo (`SISEGO`, `CECO / PEP`, `CUENTA`, `AREA FUNCIONAL`, `TIPO ESTUDIO`, `SEGMENTO`, `SERVICIO`, `VELOCIDAD`) y se inhibe el envío de datos de inversión.
-  - Si es **`CAPEX`**: Se exige obligatoriamente la imputación de proyectos de inversión (`PEP 1` y `PEP 2`), ocultando e inhibiendo los campos operativos.
+  - Si es **`OPEX`**: Se exige obligatoriamente la parametrización de gasto operativo (`SISEGO`, `CECO / PEP`, `CUENTA`, `AREA FUNCIONAL`, `TIPO ESTUDIO`, `SEGMENTO`, `SERVICIO`, `VELOCIDAD`) y se inhibe el envío de datos de inversión. El identificador de producto (`id_producto`) se homologa y deriva obligatoriamente desde la tabla maestra `cuenta_x_producto` a partir de la cuenta contable asignada (aplicable a contratos marco como SBE - `id_contrato_padre = 1`).
+  - Si es **`CAPEX`**: Se exige obligatoriamente la imputación de proyectos de inversión (`PEP 1` y `PEP 2`), ocultando e inhibiendo los campos operativos. El identificador de producto asignado a las órdenes de inversión proviene de la configuración canónica `config_id_producto_capex` (producto predeterminado `5000045046`).
 * **Tipo:** Validación Contable / Dinamismo de Formulario.
 * **Comportamiento en Fallo:** El sistema bloquea el envío transaccional si faltan atributos mandatorios de la modalidad activa o si se envían datos cruzados.
 * **Mensaje Asociado:** `MSG-MAS-010`.

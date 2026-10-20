@@ -9,7 +9,7 @@ participants:
   - Gestor Integratel
   - EECC (Empresa Colaboradora)
   - HubLean (Sistema Orquestador)
-  - GETEC / RPA / SAP
+  - GETEC / SAP ERP
   - Firmantes Digitales
 ---
 
@@ -32,7 +32,7 @@ Aplica transversalmente a los equipos de **Gestión de Red de Integratel**, **Em
 
 ### 1.3 Matriz de Roles y Responsabilidades (RACI)
 
-| Actividad Operativa | Gestor Integratel | EECC (Contratista) | HubLean (Sistema) | GETEC / RPA | Firmantes Digitales |
+| Actividad Operativa | Gestor Integratel | EECC (Contratista) | HubLean (Sistema) | GETEC (Finanzas) | Firmantes Digitales |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **Registro de Itemplan** | **A / R** | I | C | I | - |
 | **Cotización de Obra** | C | **A / R** | C | - | - |
@@ -81,7 +81,8 @@ flowchart TD
         st_certificado["🏷️ Estado: CERTIFICADO<br>Obra Culminada y Pagada"]
     end
 
-    subgraph sub_getec ["Actor: GETEC / RPA / SAP ERP"]
+    subgraph sub_getec ["Actor: GETEC / SAP ERP"]
+
         act_crear_oc_sap["📋 Atención Creación OC en SAP<br>(Carga Masiva: Cesta, OC, Monto)"]
         act_editar_oc_sap["📋 Atención Edición OC en SAP<br>(Carga Masiva: Solicitud, OC, Monto)"]
         act_certificar_oc_sap["📋 Atención Certificación en SAP<br>(Carga Masiva: Cód. Certificación)"]

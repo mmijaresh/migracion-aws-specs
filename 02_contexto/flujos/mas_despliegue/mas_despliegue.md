@@ -132,7 +132,7 @@ flowchart TD
 ## 4. Puntos de Integración Asíncrona y Sistemas Externos
 
 - **GETEC / SAP (Procesamiento por Lote):** Emisión y ajuste masivo de OCs para grandes volúmenes de Itemplan.
-- **RPA:** Carga masiva de datos y sincronización de actas entre HubLean y plataformas financieras.
+- **Carga Masiva (GETEC):** Interfaz por lotes operada por el equipo de GETEC para sincronización de estados de OC y actas con plataformas contables de SAP.
 - **AWS MSK:** Streaming masivo de eventos de liquidación y monitoreo de avance de campaña.
 
 ---
