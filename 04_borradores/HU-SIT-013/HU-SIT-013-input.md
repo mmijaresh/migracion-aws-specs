@@ -1,4 +1,4 @@
-﻿---
+---
 id: HU-SIT-013
 title: Vista de Listado General de Celdas, Consulta Multicriterio
 epic: Gestión y Consulta Individual de Celdas
@@ -18,13 +18,13 @@ applicable_business_rules:
   - RN-SIT-089
   - RN-SIT-090
   - RN-SIT-091
-status: Draft
+status: Validado_Funcional
 priority: High
 ---
 
 # [INPUT BRIEF AVANZADO] Ficha de Levantamiento para Migración de Sistemas
 
-> **Estado del Documento:** Borrador Funcional Traspasado y Auditado  
+> **Estado del Documento:** Validado Funcional  
 > **Dominio Piloto:** `sites_inventory` (Sites Inventory / Plan de Obras)  
 > **Fecha de Traspaso:** 2026-10-01  
 > **Leyenda de Auditoría:**  

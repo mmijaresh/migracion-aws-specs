@@ -4,7 +4,7 @@ title: "Especificación Técnica: Vista de Listado General de Celdas, Consulta M
 domain: sites_inventory
 service: ms-cell-inventory
 bounded_context: gestion_celdas
-status: Generated
+status: Validado_Funcional
 last_updated: 2026-10-20
 ---
 
@@ -13,7 +13,7 @@ last_updated: 2026-10-20
 > **Audiencia:** Desarrolladores Backend (Java 21 / Spring Boot 3.3.x), Desarrolladores Frontend (Angular 17+), DevOps, Cloud Engineers y Arquitectos de Software.  
 > **Microservicio Responsable:** `ms-cell-inventory`  
 > **Nube Destino:** Amazon Web Services (AWS)  
-> **Estado:** Generated  
+> **Estado:** Validado Funcional  
 > **Última Actualización:** 2026-10-20  
 
 ---

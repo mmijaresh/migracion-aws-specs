@@ -3,7 +3,7 @@ id: HU-SIT-013
 title: "Vista de Listado General de Celdas, Consulta Multicriterio, Paginación y Exportación Dual CSV"
 domain: sites_inventory
 bounded_context: gestion_celdas
-status: Generated
+status: Validado_Funcional
 last_updated: 2026-10-20
 ---
 
@@ -21,7 +21,7 @@ last_updated: 2026-10-20
 * **Dependencias Compartidas:** `usuarios` (Autenticación y RBAC)
 * **Historias Prerrequisito:** HU-SIT-001 (Consulta y Listado de Códigos Únicos)
 * **Prioridad:** Alta
-* **Estado:** Generated
+* **Estado:** Validado Funcional (Listo para Revisión Integratel)
 * **Fecha de Emisión:** 2026-10-20
 
 ### 1.2 Control de Versiones

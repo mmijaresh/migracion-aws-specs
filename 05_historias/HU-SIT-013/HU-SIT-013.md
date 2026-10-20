@@ -18,8 +18,9 @@ applicable_business_rules:
   - RN-SIT-089
   - RN-SIT-090
   - RN-SIT-091
-status: Generated
+status: Validado_Funcional
 priority: High
+last_updated: 2026-10-20
 technical_stack:
   frontend: Angular 17+
   backend: Spring Boot 3.3.x (Java 21 LTS)
