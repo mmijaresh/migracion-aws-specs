@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-234 (Funcional): Consulta Multicriterio y Grilla Principal de ItemPlan Madre</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 520px; height: 680px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Funcional · Fija</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Obras Públicas · Consulta Multicriterio</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-234: Consulta y Grilla Principal ItemPlan Madre</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-234-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-234</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Estado: DoR_Ready</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Reglas: RN-FIJ-001 / RN-FIJ-016</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Scope: fija:consulta_itemplan_madre:read</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Consulta Multicriterio y Grilla Principal de ItemPlan Madre</h1>
+      <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Consola de búsqueda especializada mediante código único o lista separada por comas de hasta 15 códigos de ItemPlan Madre (M-AA-MM-XXX), renderizado en grilla de 18 columnas con paginación a 15 filas, filtros reactivos en memoria, y modulación dinámica de acciones por estado con aislamiento SoD para contratas.</p>
+    </div>
+
+    <!-- Declaración Como / Quiero / Para -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Como</span>
+        <p class="font-semibold text-slate-800 text-sm">Gestor de Integratel (TDP) o EECC</p>
+        <span class="text-xs text-slate-500 mt-2 block">Perfiles autorizados con Permiso DB 292</span>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Quiero</span>
+        <p class="font-semibold text-slate-800 text-sm">Buscar obras macro mediante hasta 15 códigos y visualizar la grilla de 18 columnas</p>
+        <span class="text-xs text-slate-500 mt-2 block">Con acciones dinámicas y controles utilitarios</span>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Para</span>
+        <p class="font-semibold text-slate-800 text-sm">Auditar el estado 360° del proyecto macro y coordinar la gestión de compras y cierre</p>
+        <span class="text-xs text-slate-500 mt-2 block">Garantizando la segregación de funciones SoD</span>
+      </div>
+    </div>
+
+    <!-- Sección 1: Controles de Interfaz y Grilla -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">1. Matriz de Componentes UI y Grilla de 18 Columnas</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Controles de Búsqueda y Grilla</h3>
+          <ul class="text-xs space-y-2 text-slate-600">
+            <li><strong class="font-mono text-blue-600">txtItemplanMadre:</strong> Input para ingresar código individual o lista de hasta 15 códigos separados por coma.</li>
+            <li><strong class="font-mono text-blue-600">btnConsultar:</strong> Dispara la consulta al backend mostrando el spinner <code class="font-mono">spnCargaConsulta</code>.</li>
+            <li><strong class="font-mono text-blue-600">txtBuscarRegistros:</strong> Filtrado instantáneo en memoria del lado cliente sobre las 18 columnas.</li>
+            <li><strong class="font-mono text-blue-600">cboPaginacion:</strong> Selector de registros por vista (fijo por defecto en 15 filas: 15, 25, 50, 100).</li>
+            <li><strong class="font-mono text-blue-600">btnImprimir / btnDescargarReporte:</strong> Utilitarios para exportación e impresión tabular.</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Comportamiento Inicial y Reglas de Carga</h3>
+          <div class="p-3 bg-amber-50/80 rounded-xl border border-amber-200 text-xs text-amber-950 space-y-1.5">
+            <span class="font-bold block text-amber-900">Zero-Query Initialization</span>
+            <p>La grilla carga inicialmente en blanco (*"Showing 0 to 0 of 0 entries"*) para garantizar un tiempo de renderizado ultrarrápido sin sobrecargar la base de datos.</p>
+            <p><strong>Regla RN-FIJ-016:</strong> El validador en cliente restringe la lista a un máximo estricto de 15 códigos. Si se supera, despliega <code class="font-mono">MSG-FIJ-697</code> y bloquea la petición.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Listado de las 18 Columnas Oficiales -->
+      <div class="mt-4 pt-4 border-t border-slate-100">
+        <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">Estructura Canónica de las 18 Columnas Oficiales</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 text-xs">
+          <div class="p-2 bg-slate-50 rounded border border-slate-200 font-semibold text-slate-700">1. ACCIÓN</div>
+          <div class="p-2 bg-slate-50 rounded border border-slate-200 font-semibold text-slate-700">2. ITEMPLAN MADRE</div>
+          <div class="p-2 bg-slate-50 rounded border border-slate-200 font-semibold text-slate-700">3. CUI</div>
+          <div class="p-2 bg-slate-50 rounded border border-slate-200 font-semibold text-slate-700">4. ITEMPLAN HIJOS</div>
+          <div class="p-2 bg-slate-50 rounded border border-slate-200 font-semibold text-slate-700">5. ORDEN COMPRA</div>
+          <div class="p-2 bg-slate-50 rounded border border-slate-200 font-semibold text-slate-700">6. ESTADO OC</div>
+          <div class="p-2 bg-slate-50 rounded border border-slate-200 font-semibold text-slate-700">7. NOMBRE</div>
+          <div class="p-2 bg-slate-50 rounded border border-slate-200 font-semibold text-slate-700">8. PEP</div>
+          <div class="p-2 bg-slate-50 rounded border border-slate-200 font-semibold text-slate-700">9. PROYECTO</div>
+          <div class="p-2 bg-slate-50 rounded border border-slate-200 font-semibold text-slate-700">10. SUBPROYECTO</div>
+          <div class="p-2 bg-slate-50 rounded border border-slate-200 font-semibold text-slate-700">11. PRIORIDAD</div>
+          <div class="p-2 bg-slate-50 rounded border border-slate-200 font-semibold text-slate-700">12. MONTO (S/)</div>
+          <div class="p-2 bg-slate-50 rounded border border-slate-200 font-semibold text-slate-700">13. SOLICITUD</div>
+          <div class="p-2 bg-slate-50 rounded border border-slate-200 font-semibold text-slate-700">14. EECC</div>
+          <div class="p-2 bg-slate-50 rounded border border-slate-200 font-semibold text-slate-700">15. ENCARGADO</div>
+          <div class="p-2 bg-slate-50 rounded border border-slate-200 font-semibold text-slate-700">16. N° DE CARTA</div>
+          <div class="p-2 bg-slate-50 rounded border border-slate-200 font-semibold text-slate-700">17. FEC. RECEPCIÓN</div>
+          <div class="p-2 bg-slate-50 rounded border border-slate-200 font-semibold text-slate-700">18. ESTADO</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 2: Diagrama de Proceso Operativo -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">2. Flujo Operativo de Consulta y Acciones Dinámicas</h2>
+          <p class="text-xs text-slate-500">Evaluación de permisos RBAC, validación de límite de 15 códigos y modulación dinámica por estado</p>
+        </div>
+        <span class="px-2.5 py-1 text-xs font-semibold bg-blue-100 text-blue-800 rounded-md">Mermaid Interactivo</span>
+      </div>
+
+      <div class="dv" id="vp-flow">
+        <div class="zt">
+          <button class="zb" onclick="zoom('dc-flow', 0.15)">＋</button>
+          <button class="zb" onclick="zoom('dc-flow', -0.15)">－</button>
+          <button class="zb" onclick="resetZ('dc-flow')">↺</button>
+        </div>
+        <div class="dc" id="dc-flow">
+          <pre class="mermaid">
+flowchart TD
+    Start(["🟢 Inicio: Usuario accede a /getConsultaItemMadre"]) --> CheckAuth{"¿Posee permiso de consulta (292)?"}
+    
+    CheckAuth -- No --> Denied["🔴 Acceso Denegado: MSG-FIJ-692"]
+    Denied --> EndDenied(["🔴 Fin: Redirección al Inicio"])
+    
+    CheckAuth -- Sí --> InitView["Cargar Bandeja con Grilla Vacía (0 entries)"]
+    InitView --> UserInput["Ingresar código individual o hasta 15 códigos separados por coma"]
+    UserInput --> ClickSearch["Presionar botón 'btnConsultar'"]
+    
+    ClickSearch --> ValCount{"¿Cantidad de códigos <= 15?"}
+    ValCount -- No --> BlockSearch["🔴 Bloquear consulta y emitir MSG-FIJ-697"]
+    BlockSearch --> UserInput
+    
+    ValCount -- Sí --> ExecSearch["Consultar registros y evaluar perfil del usuario"]
+    ExecSearch --> CheckEECC{"¿Usuario es Empresa Colaboradora (EECC)?"}
+    
+    CheckEECC -- Sí --> FilterEECC["Filtrar exclusivamente obras asignadas a la contrata"]
+    FilterEECC --> RenderGrid["Renderizar Grilla de 18 Columnas paginada a 15 Filas"]
+    
+    CheckEECC -- No --> RenderGrid
+    
+    RenderGrid --> ActionEval{"Evaluar estado de la obra para acciones dinámicas"}
+    
+    ActionEval -- "Registrado" --> ActsReg["Acciones: Descargar Carta, Ver Hijos, Log OC, Log Movimientos y Cancelar"]
+    ActionEval -- "CANCELADO" --> ActsCanc["Acciones: ÚNICAMENTE 4 botones (Carta, Log OC, Movimientos, Hijos)"]
+    ActionEval -- "Diseño" --> ActsDis["Acciones: Descargar Carta, Ver Hijos, Log OC, Log Movimientos"]
+    ActionEval -- "TERMINADO" --> ActsTerm["Acciones: Reporte Diseños Excel, Reportes IP Hijo, Descargar Montos y consulta"]
+    ActionEval -- "En Certificación / Certificado" --> ActsCert["Acciones: Ver Acta PDF, Acciones de Terminado y Botón Gestión"]
+    
+    ActsReg --> FinalView["Visualización y Auditoría Completa"]
+    ActsCanc --> FinalView
+    ActsDis --> FinalView
+    ActsTerm --> FinalView
+    ActsCert --> FinalView
+    
+    FinalView --> EndSuccess(["🟢 Fin del Flujo Operativo"])
+          </pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 3: Matriz de Acciones por Estado y SoD -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">3. Matriz de Acciones Dinámicas por Fila y Segregación SoD</h2>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
+          <thead class="bg-slate-100 text-slate-700 font-bold uppercase tracking-wider">
+            <tr>
+              <th class="p-3 border-b border-slate-200">Estado ItemPlan Madre</th>
+              <th class="p-3 border-b border-slate-200">Botones Habilitados en Columna ACCIÓN</th>
+              <th class="p-3 border-b border-slate-200">Segregación SoD / Restricciones</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 text-slate-600">
+            <tr class="hover:bg-slate-50">
+              <td class="p-3 font-semibold text-slate-900"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-xs">Registrado</span></td>
+              <td class="p-3">Descargar Carta, Ver Hijos, Ver Log OC, Ver Log de Movimientos, Cancelar ItemPlan Madre (ícono rojo).</td>
+              <td class="p-3 text-red-600 font-medium">Para EECC: Botón Cancelar oculto obligatoriamente (RN-FIJ-001).</td>
+            </tr>
+            <tr class="hover:bg-slate-50 bg-red-50/30">
+              <td class="p-3 font-semibold text-slate-900"><span class="px-2 py-0.5 rounded bg-red-100 text-red-800 text-xs">CANCELADO</span></td>
+              <td class="p-3 font-medium text-red-950">ÚNICAMENTE 4 botones: Descargar Carta, Ver Log OC, Ver Log de Movimientos, Ver ItemPlan Hijos.</td>
+              <td class="p-3 text-slate-700">Bloqueo absoluto de cualquier otra acción operativa.</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="p-3 font-semibold text-slate-900"><span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 text-xs">Diseño / Diseño Ejecutado</span></td>
+              <td class="p-3">Descargar Carta, Ver ItemPlan Hijos, Ver Log OC, Ver Log de Movimientos.</td>
+              <td class="p-3 text-slate-500">Sin acceso a cancelación directa ni gestión.</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="p-3 font-semibold text-slate-900"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-xs">TERMINADO</span></td>
+              <td class="p-3">Descargar Carta, Reporte Diseños Excel, Ver Hijos, Ver Log OC, Ver Log Movimientos, Botón Celeste REPORTES ITEMPLAN HIJO, Botón Verde DESCARGAR (montos).</td>
+              <td class="p-3 text-slate-500">Habilita reportes técnicos especializados. No incluye botón de gestión.</td>
+            </tr>
+            <tr class="hover:bg-slate-50 bg-emerald-50/30">
+              <td class="p-3 font-semibold text-slate-900"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-xs">En Certificación / CERTIFICADO</span></td>
+              <td class="p-3">Totalidad de botones de Terminado + Ver Acta de Certificación (PDF) + Botón Gestión (Edificios).</td>
+              <td class="p-3 text-red-600 font-medium">Para EECC: Botón Gestión oculto obligatoriamente (RN-FIJ-001). TDP requiere permiso "Gestión IP Madre".</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Sección 4: Criterios BDD Gherkin -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">4. Criterios de Aceptación BDD (Gherkin)</h2>
+      <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto font-mono leading-relaxed">
+@HU-FIJ-234 @smoke @happy_path
+Escenario: Consulta exitosa de hasta 15 códigos de ItemPlan Madre en bandeja principal
+  Dado que el usuario con perfil "TERRITORIO_INGENIERIA_PUBLICAS_GESTOR" y permiso de consulta está autenticado
+  Y accede a la ruta "/getConsultaItemMadre" visualizando la grilla inicialmente vacía con "Showing 0 to 0 of 0 entries"
+  Cuando ingresa en "txtItemplanMadre" los códigos "M-26-08-067, M-26-07-081, M-26-10-053" y pulsa el botón "btnConsultar"
+  Entonces el sistema valida que no exceda el límite de 15 códigos
+  Y consulta al servidor retornando los registros correspondientes
+  Y renderiza la tabla "tblItemplanMadreConsulta" con 18 columnas oficiales paginada por defecto a 15 filas
+  Y muestra en la columna de acción los botones operativos correspondientes al estado de cada obra
+
+@HU-FIJ-234 @negative @validation
+Escenario: Bloqueo de consulta por exceder el límite de 15 códigos de ItemPlan Madre
+  Dado que el usuario ingresa 16 o más códigos separados por coma en el campo "txtItemplanMadre"
+  Cuando presiona la tecla Enter o hace clic en el botón "btnConsultar"
+  Entonces el sistema bloquea el envío de la petición hacia el servidor
+  Y resalta el campo "txtItemplanMadre" con indicación de error
+  Y despliega la alerta oficial "MSG-FIJ-697": "Solo se permite la búsqueda de hasta 15 códigos de ItemPlan Madre simultáneos."
+
+@HU-FIJ-234 @security @sod
+Escenario: Restricción de visualización y acciones para Empresa Colaboradora (EECC)
+  Dado que el usuario autenticado posee el perfil "TERRITORIO_INGENIERIA_CONTRATAS"
+  Cuando consulta la lista de ItemPlan Madre en la bandeja
+  Entonces el sistema aplica automáticamente el filtro de contrata retornando únicamente sus obras asignadas
+  Y oculta de forma mandatoria los botones de cancelar obra e ingreso a gestión de obra pública en la columna de acciones
+      </pre>
+    </div>
+
+  </div>
+
+  <footer class="mt-12 py-6 border-t border-slate-200 text-center text-xs text-slate-500 no-print">
+    Framework Docs-as-Code HubLean · Dominio Fija · HU-FIJ-234
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+
+    const scales = {};
+    function zoom(id, delta) {
+      scales[id] = (scales[id] || 1) + delta;
+      if (scales[id] < 0.4) scales[id] = 0.4;
+      if (scales[id] > 2.5) scales[id] = 2.5;
+      const el = document.getElementById(id);
+      if (el) el.style.transform = `scale(${scales[id]})`;
+    }
+    function resetZ(id) {
+      scales[id] = 1;
+      const el = document.getElementById(id);
+      if (el) el.style.transform = 'scale(1)';
+    }
+
+    // Pan interaction
+    document.querySelectorAll('.dv').forEach(dv => {
+      const dc = dv.querySelector('.dc');
+      let isDown = false, startX, startY, scrollLeft, scrollTop;
+      dv.addEventListener('mousedown', (e) => {
+        isDown = true;
+        startX = e.pageX - dv.offsetLeft;
+        startY = e.pageY - dv.offsetTop;
+        scrollLeft = dv.scrollLeft;
+        scrollTop = dv.scrollTop;
+      });
+      dv.addEventListener('mouseleave', () => isDown = false);
+      dv.addEventListener('mouseup', () => isDown = false);
+      dv.addEventListener('mousemove', (e) => {
+        if(!isDown) return;
+        e.preventDefault();
+        const x = e.pageX - dv.offsetLeft;
+        const y = e.pageY - dv.offsetTop;
+        dv.scrollLeft = scrollLeft - (x - startX);
+        dv.scrollTop = scrollTop - (y - startY);
+      });
+    });
+  </script>
+</body>
+</html>
