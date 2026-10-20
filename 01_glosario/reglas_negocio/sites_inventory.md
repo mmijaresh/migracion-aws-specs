@@ -648,7 +648,7 @@
 ### `RN-SIT-089`: Navegación Contextual hacia Formulario de Edición de Celda
 * **Descripción:** Cada fila de la grilla dispone de una columna `Acción` con menú desplegable (`⋮`):
   1. Al seleccionar la opción **"Editar celda"** (ícono de lápiz), el sistema debe capturar de forma unívoca el identificador `Cód. Celda` del registro seleccionado y abrir la ventana modal o formulario de edición técnica de parámetros de la celda.
-  2. Esta acción requiere que el usuario cuente con el permiso de edición respectivo (`Editar Celda`). Si no posee dicho permiso, la opción no se muestra en el menú contextual o se visualiza deshabilitada.
+  2. Esta acción requiere que el usuario cuente con el permiso explícito `"Editar celdas"` (o rol `"Editor Celdas"`). **Control Poka-Yoke de UI:** Si no posee dicho permiso, la opción **no se renderiza en el menú contextual de la grilla**, evitando aperturas innecesarias y eliminando el mensaje de error genérico del sistema legacy (*"Algo salió mal, por favor intente nuevamente."*). A nivel de backend, todo intento de mutación no autorizada se deniega formalmente con `HTTP 403 Forbidden`.
 * **Tipo:** Navegación Contextual y Trazabilidad Operativa / Frontend.
 
 ### `RN-SIT-090`: Trazabilidad y Consulta de Historial de Auditoría (Ver Log) de Celda

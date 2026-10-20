@@ -1,4 +1,4 @@
----
+﻿---
 id: HU-SIT-013
 title: Vista de Listado General de Celdas, Consulta Multicriterio
 epic: Gestión y Consulta Individual de Celdas
@@ -43,8 +43,8 @@ priority: High
   *(✅ Identificado en la evidencia y en la arquitectura del sistema).*
 - **Módulo Funcional:** Cell Inventory / Vista de Listado General de Celdas (`Sites Inventory / Cell Inventory`).  
   *(✅ Módulo indicado en el borrador).*
-- **Rol de Usuario (Como):** Usuario con rol operativo o técnico de radiofrecuencia (RF) que posea el permiso explícito `"Visualizador de Celdas"` (o scope `Visualizar Celdas`).  
-  *(✅ Rol identificado en el requerimiento funcional; ⚠️ El funcional debe validar si los roles contratistas externos tienen vista restringida por empresa).*
+- **Rol de Usuario (Como):** Usuario con rol operativo o técnico de radiofrecuencia (RF) que posea el permiso explícito `"Visualizador de celdas"` (o scope `Visualizar celdas`).  
+  *(✅ Rol y segregación confirmados: conforme a `02_contexto/sites_inventory/permisos_perfiles/permisos_perfiles.md` y `RN-SIT-005`, los roles contratistas externos y empresas colaboradoras [EECC] tienen vista restringida y segregada exclusivamente a los sitios bajo su titularidad de infraestructura, mientras que los perfiles internos de Telefónica/Integratel cuentan con acceso global irrestricto).*
 - **Acción / Necesidad (Quiero):** Permitir la visualización masiva, consulta multicriterio y exportación de datos técnicos, geográficos y de configuración de radiofrecuencia (RF) de las celdas móviles (GSM, UMTS, LTE, NR) asociadas a los sitios y estaciones de la red.  
   *(✅ Enunciado provisto por el analista).*
 - **Valor / Beneficio (Para):** Proveer visibilidad centralizada para auditoría técnica de infraestructura, seguimiento de parámetros de red móvil, exportación de inventario para áreas de planificación/RF y acceso rápido a la gestión individual de cada celda y su historial de modificaciones.  
@@ -75,9 +75,9 @@ priority: High
      - Botón **"REPORTE DE CELDAS"**: Genera la descarga en formato CSV con los atributos técnicos completos (`RN-SIT-088`).
      - Botón **"REPORTE GEO"**: Genera la descarga en formato CSV enfocado en coordenadas y geolocalización (`RN-SIT-088`).
   7. **Navegación en la Tabla:** El usuario se desplaza entre páginas numéricas y utiliza el scroll horizontal para revisar las 42 columnas.
-  8. **Acciones Contextuales por Fila:** Al pulsar el botón de tres puntos verticales (`Acción`), se despliegan las opciones:
-     - **"Editar celda"** (ícono de lápiz): Abre el modal de edición técnica (`RN-SIT-089`).
-     - **"Ver Log"** (ícono de reloj): Consulta el historial de cambios técnicos (`RN-SIT-090`).
+   8. **Acciones Contextuales por Fila:** Al pulsar el botón de tres puntos verticales (Acción), se despliegan las opciones:
+      - **"Editar celda"** (ícono de lápiz): Conduce al formulario modal de edición técnica (RN-SIT-089, detallado en HU-SIT-033). **Control de Visibilidad RBAC (Poka-Yoke):** Esta opción es visible únicamente si el usuario cuenta con el permiso explícito "Editar celdas" (o rol "Editor Celdas"). Si no posee dicho permiso, la opción no se renderiza en la grilla.
+      - **"Ver Log"** (ícono de reloj): Consulta el historial de cambios técnicos y auditoría (RN-SIT-090, detallado en HU-SIT-034).
 - **Premisa de Estado Operativo y Seguridad (✅ Entregado):**  
   La visualización del inventario de celdas está condicionada al perfil RBAC del usuario y a la segregación de datos por empresa colaboradora (`RN-SIT-005` y `RN-SIT-084`).
 
@@ -98,7 +98,7 @@ priority: High
 | **Banda Frecuencia** | Lista desplegable (Select) | No | Filtro avanzado activable desde "+ MÁS". Conectado al catálogo de frecuencias en MHz: `700`, `850`, `900`, `1900`, `2100`, `2600`, `3500`, etc. | ✅ [Dato Entregado]. 12 valores oficiales. |
 | **Propietario [Servicio]** | Lista desplegable (Select) | No | Filtro avanzado activable desde "+ MÁS". Operador titular del servicio (ej: `INTEGRATEL`, `TDP`). | ✅ [Dato Entregado]. |
 | **Subtipo (EBC)** | Lista desplegable (Select) | No | Filtro avanzado activable desde "+ MÁS". Clasificación de estación base: `MACRO-CELDA`, `SMALL-CELL`, `FEMTO-CELDA`, `LAMP-SITE`, `PICO-CELDA`, `MICRO-CELDA`, `NANO-CELDA`. | ✅ [Dato Entregado]. 7 valores oficiales. |
-| **Ordenar por** | Lista desplegable (Select) | No | Filtro avanzado activable desde "+ MÁS". Define el criterio y columna de ordenamiento de la consulta (ej: Código Celda, Código Único, Nombre Estación). | ⚠️ [FALTA AGREGAR / POR DEFINIR]: El funcional debe homologar la lista exhaustiva de campos permitidos para ordenamiento y su dirección por defecto (ASC/DESC). |
+| **Ordenar por** | Lista desplegable (Select) | No | Filtro avanzado activable desde "+ MÁS". Define el criterio y columna de ordenamiento de la consulta. Contiene exactamente 6 opciones homologadas: `S. F. Ascendente`, `S. F. Descendente`, `S. L. Ascendente`, `S. L. Descendente`, `Azimuth Ascendente`, `Azimuth Descendente`. | ✅ [Dato Entregado]. Homologada la lista exhaustiva de 6 criterios de ordenamiento oficiales correspondientes a Sector Físico, Sector Lógico y Azimuth (dirección ASC y DESC). |
 
 ---
 
@@ -180,20 +180,27 @@ La grilla cuenta con paginación de 20 registros por página, scroll horizontal 
 Al hacer clic en el botón de tres puntos verticales (`⋮`) de la columna `Acción`, se despliega un popover contextual con dos opciones:
 
 #### A. Opción "Editar celda" (ícono de lápiz)
-- **Comportamiento As-Is:** Al hacer clic, abre un modal con el formulario de edición técnica de la celda seleccionada, precargando los parámetros de RF, equipamiento y cableado asociados al `Cód. Celda` (`RN-SIT-089`).
-- **Estructura Proyectada del Modal / Tabs Técnicos:**
-  - *Tab / Fieldset 1 - Identificación y Estado:* Cód. Celda, Cód. Único, Nombre Estación, Nodo, Propietario, Estado operativo (`En servicio`, etc.).
-  - *Tab / Fieldset 2 - Parámetros de Red y RF:* Sector Físico/Lógico, Portadora, Tecnología, Banda Frecuencia, Controlador, LAC/TAC, eNodeB, E-UTRAN, Cell ID, ARFCN.
-  - *Tab / Fieldset 3 - Antena y Radiación:* Azimuth, Tilt Mecánico, Tilt Eléctrico, Amplitud Beam, Ganancia Antena, PIRE, Potencia, Altura Antena, Modelo y Vendor de Antena.
-  - *Tab / Fieldset 4 - Equipamiento y Conectividad:* Modelo y Vendor de Equipo, Tipo Conector, Pérdida Conector, Modelo Jumper, Longitud Jumper, Subtipo EBC.
-- ⚠️ **[FALTA AGREGAR / POR DEFINIR]:** El analista funcional debe precisar en la HU hija de edición (`HU-SIT-014` o complementaria) cuáles atributos son de solo lectura y cuáles son editables según el perfil RBAC del usuario.
+- **Comportamiento As-Is vs To-Be y Control de Visibilidad (`RN-SIT-089`):**
+  - **Defecto As-Is (Legacy):** Cualquier usuario con permiso `"Visualizador de celdas"` visualiza la opción "Editar celda" en la grilla y puede abrir el formulario y alterar valores; sin embargo, al presionar guardar, la operación es rechazada por el backend mostrando en pantalla el toast de error genérico: *"Algo salió mal, por favor intente nuevamente."*.
+  - **Comportamiento To-Be (Poka-Yoke):** Si el usuario NO posee el permiso explícito `"Editar celdas"` (o rol `"Editor Celdas"`), la opción **"Editar celda" NO se visualiza ni se renderiza en la grilla** (menú contextual de la columna `Acción`). Esto previene aperturas innecesarias y elimina el mensaje de error confuso del sistema legacy. A nivel de backend, todo intento de mutación no autorizado se bloquea con `HTTP 403 Forbidden` (`RN-SIT-084`).
+- **Comportamiento al Abrir el Modal (`HU-SIT-033`):** Al hacer clic, abre un modal con el formulario de edición técnica de la celda seleccionada, precargando los parámetros de RF, equipamiento y cableado asociados al `Cód. Celda` (`RN-SIT-089`).
+- **Atributos y Modos de Edición (✅ Confirmado):**
+  - **Todos los valores del formulario modal son editables** para los usuarios que cuentan con el permiso `"Editar celdas"` (o rol `"Editor Celdas"`). No existen atributos bloqueados en modo solo lectura dentro del formulario (el identificador unívoco de la celda se expone en la cabecera `EDITAR CELDA {codigo_celda}`).
+  - Campos editables en el modal: `Estado de servicio` (switch "En Servicio"), `Código unico`, `Nombre Nodo`, `Código Cruce *`, `Sector Físico`, `Sector Lógico`, `Banda Frecuencia`, `Tecnología`, `Número Portadora *`, `Eutran *`, `Cell ID *`, `Lac Tac *`, `Enode B *`, `Tilt Mecánico`, `Tilt Eléctrico`, `Azimuth`, `Altura Antena`, `Pérdida Conector`, `Potencia`, `Modelo Jumper`, `Longitud Jumper`, `Modelo Antena`, `Controlador *`, `Fecha Creación`, `Subtipo (EBC)`, `Modelo Equipo` y `ARFCN *`. *(La lógica de persistencia, validaciones de obligatoriedad y guardado integral se especifican en la HU hija `HU-SIT-033`)*.
 
 #### B. Opción "Ver Log" (ícono de reloj)
-- **Comportamiento As-Is:** Al pulsar la opción, despliega un modal o panel lateral que consulta la bitácora de auditoría histórica de la celda seleccionada (`RN-SIT-090`).
-- **Estructura del Historial:**
-  - Muestra una tabla cronológica con: Fecha y hora del cambio, Usuario responsable, Parámetro técnico modificado, Valor anterior y Nuevo valor asignado.
-  - Si la celda no tiene modificaciones registradas, presenta el mensaje `MSG-SIT-INF-012`.
-- ⚠️ **[FALTA AGREGAR / POR DEFINIR]:** Confirmar si el historial admite filtros internos por rango de fechas o usuario responsable.
+- **Comportamiento As-Is y To-Be (`RN-SIT-090` / `HU-SIT-034`):** Al pulsar la opción, despliega la vista/modal `LOG CELDA: {codigo_celda}` que consulta la bitácora de auditoría histórica de la celda seleccionada.
+- **Filtros Internos del Historial (✅ Confirmado):**
+  - El historial cuenta en su barra superior con filtros internos de consulta para acotar los eventos de auditoría:
+    - Campo `Usuario`: Input de texto para filtrar por nombre o identificador del usuario responsable del cambio.
+    - Campo `Fecha`: Selector de fecha / rango de fechas para acotar el período de los eventos.
+    - Botón `FILTRAR`: Botón de acción para ejecutar la búsqueda sobre los registros de log.
+- **Estructura de las Tarjetas de Auditoría (✅ Confirmado):**
+  - Cada tarjeta cronológica detalla: fecha y hora de la acción (`DD/MM/YYYY HH:mm:ss`), tipo de acción (ej: `actualizacion`) y usuario que ejecutó la acción (ej: `ivan araujo araujo`).
+  - Bloque comparativo de cambios técnicos:
+    - `Valores antiguos:` lista de parámetros modificados con sus valores previos (ej: `codigo_cruce`, `sector_logico`, `eutran`, `arfcn`, `controlador`).
+    - `Valores nuevos:` lista de parámetros modificados con sus nuevos valores actualizados.
+  - Si la celda no registra eventos con los filtros seleccionados o carece de modificaciones previas, presenta el mensaje `MSG-SIT-INF-012` o `MSG-SIT-INF-013`.
 
 ---
 
@@ -219,7 +226,7 @@ Al hacer clic en el botón de tres puntos verticales (`⋮`) de la columna `Acci
 | **`RN-SIT-086`** | **Dinamismo y Persistencia de Filtros (+ MÁS)** | Los filtros avanzados incorporados mediante el menú "+ MÁS" permanecen visibles y retienen sus valores en pantalla durante toda la sesión de consulta hasta que se desmarquen o se pulse "LIMPIAR". | ✅ Validado. |
 | **`RN-SIT-087`** | **Paginación Estándar y Conteo General** | Paginación en bloques fijos de 20 registros con contador total de registros y navegación numérica anterior/siguiente. | ✅ Validado. |
 | **`RN-SIT-088`** | **Exportación Dual en Formato CSV** | Permite generar dos reportes CSV independientes: "REPORTE DE CELDAS" (42 columnas técnicas completas) y "REPORTE GEO" (coordenadas y ubicación). Si hay filtros activos, acota al subconjunto; si no hay filtros, descarga el universo completo. Si está vacío, no descarga y emite `MSG-SIT-INF-009`. | ✅ Validado. Emite notificaciones `MSG-SIT-INF-010` y `MSG-SIT-INF-011`. |
-| **`RN-SIT-089`** | **Navegación Contextual hacia Edición** | La opción "Editar celda" captura el `Cód. Celda` y abre el modal de edición técnica garantizando trazabilidad del identificador. Requiere permiso `Editar Celda`. | ⚠️ [FALTA AGREGAR / POR DEFINIR]: Validar si el modal se abre en modo solo lectura si el usuario carece de permiso de edición. |
+| **`RN-SIT-089`** | **Navegación Contextual hacia Edición y Control de Visibilidad** | La opción "Editar celda" captura el `Cód. Celda` y abre el modal de edición técnica (`HU-SIT-033`). **Control de Visibilidad RBAC (Poka-Yoke):** Si el usuario no posee el permiso explícito `"Editar celdas"` (o rol `"Editor Celdas"`), la opción "Editar celda" **no se visualiza en el menú contextual (`⋮`) de la grilla**. En el sistema legacy, un usuario con solo visualización podía abrir el modal y al intentar guardar recibía el error genérico *"Algo salió mal, por favor intente nuevamente."*; en el sistema To-Be se corrige ocultando preventivamente la opción en frontend y denegando con `HTTP 403` a nivel de API REST. | ✅ Validado. Regla de seguridad y ocultamiento dinámico en menú contextual. |
 | **`RN-SIT-090`** | **Trazabilidad y Consulta de Auditoría (Ver Log)** | La opción "Ver Log" recupera y presenta la bitácora cronológica de modificaciones de la celda (fecha, usuario, parámetro, valor anterior, nuevo valor). Si no hay cambios, emite `MSG-SIT-INF-012`. | ✅ Validado. |
 | **`RN-SIT-091`** | **Restablecimiento Completo de Filtros (Reset)** | Al presionar "LIMPIAR", se blanquean todos los campos y selectores, manteniendo los filtros avanzados desplegados y recargando la tabla con la totalidad de registros. | ✅ Validado. |
 
@@ -333,11 +340,31 @@ Al hacer clic en el botón de tres puntos verticales (`⋮`) de la columna `Acci
 
 ---
 
+### Referencia Visual 08: Modal de Edición Individual de Celda (HU-SIT-033)
+* **Archivo local:** [`assets/modal_editar_celda_individualmente.png`](assets/modal_editar_celda_individualmente.png)
+* **Tipo de Referencia:** `[Sistema Actual - As-Is]`
+* **Descripción Funcional (✅ Entregada por el funcional):**  
+  Muestra el formulario modal invocado desde la grilla (`EDITAR CELDA C000193380`). Todos los campos desplegados son editables para usuarios con permiso `"Editar celdas"` (o rol `"Editor Celdas"`). Si el usuario carece de este permiso, la opción no debe renderizarse en la tabla (`RN-SIT-089`).
+
+---
+
+### Referencia Visual 09: Detalle del Log de Auditoría de Celda (HU-SIT-034)
+* **Archivo local:** [`assets/log_auditoria_celda.png`](assets/log_auditoria_celda.png)
+* **Tipo de Referencia:** `[Sistema Actual - As-Is]`
+* **Descripción Funcional (✅ Entregada por el funcional):**  
+  Muestra la consola de auditoría (`LOG CELDA: C000193381`) invocada desde la grilla. Dispone de filtros de búsqueda por `Usuario`, `Fecha` y botón `FILTRAR`, con tarjetas de eventos cronológicos que exponen la comparativa de valores antiguos versus valores nuevos.
+
+---
+
 ## 7. Referencias Documentales y Trazabilidad
 
 - **URL Sistema Actual (Legacy):** `/cell-inventory` *(Path del front del sistema legacy)*
 - **Jira / Ticket Origen:** *(⚠️ Pendiente de definir)*.
 - **Figma / UX:** *(⚠️ Pendiente de homologación por equipo de Diseño UX)*.
+- **HU Hijas Relacionadas:**
+  - [`HU-SIT-033`: Edición Individual de Celda](../HU-SIT-033/HU-SIT-033-input.md)
+  - [`HU-SIT-034`: Log de Auditoría e Historial de Cambios de Celda](../HU-SIT-034/HU-SIT-034-input.md)
+- **Catálogo Oficial de Perfiles y Permisos:** [`02_contexto/sites_inventory/permisos_perfiles/permisos_perfiles.md`](../../02_contexto/sites_inventory/permisos_perfiles/permisos_perfiles.md)
 - **Catálogo Oficial de Campos y Valores:** [`02_contexto/sites_inventory/cell_inventory/catalogo_campos_cell_inventory.md`](../../02_contexto/sites_inventory/cell_inventory/catalogo_campos_cell_inventory.md)
 - **Glosario de Términos del Dominio:** [`01_glosario/dominios/sites_inventory.md`](../../01_glosario/dominios/sites_inventory.md)
 - **Catálogo de Reglas de Negocio:** [`01_glosario/reglas_negocio/sites_inventory.md`](../../01_glosario/reglas_negocio/sites_inventory.md)
