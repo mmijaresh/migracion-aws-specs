@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-226 (Técnica): Registro y Alta de Itemplan Madre</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 520px; height: 640px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(30,41,59,0.9); padding: 6px; border-radius: 10px; border: 1px solid #475569; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #1e293b; border: 1px solid #475569; border-radius: 8px; color: #e2e8f0; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #334155; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Técnica · Backend / Cloud</span>
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Spring Boot 3 · Java 21</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-FIJ-226: Registro y Alta de Itemplan Madre</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-226-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-blue-500/50 text-xs font-medium rounded-lg text-blue-300 bg-blue-950/60 hover:bg-blue-900/60 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges Técnicos -->
+    <div class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-700 text-slate-200">Microservicio: ms-obras-publicas-fija</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">PostgreSQL Aurora</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-900/60 text-blue-300 border border-blue-700/50">Amazon S3 (Cartas PDF)</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Apache Kafka MSK</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-900/60 text-amber-300 border border-amber-700/50">Permiso DB: 285</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Especificación Técnica: Registro y Alta de Itemplan Madre</h1>
+      <p class="mt-2 text-slate-400 text-sm sm:text-base leading-relaxed">Arquitectura backend en Spring Boot 3 para procesamiento multipart (JSON + Carta PDF hasta 40 MB), integración con Google Maps Platform para georreferenciación satelital, almacenamiento documental en S3 y emisión de eventos Kafka.</p>
+    </div>
+
+    <!-- Contrato REST OpenAPI 3.0 -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-6">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-white">1. Contrato REST OpenAPI 3.0 (Multipart / Form-Data)</h2>
+        <span class="px-2.5 py-0.5 rounded text-xs font-mono font-bold bg-blue-950 text-blue-400 border border-blue-800">POST</span>
+      </div>
+
+      <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 font-mono text-xs text-slate-300 space-y-1">
+        <p class="text-purple-400 font-bold">POST /api/v1/obras-publicas/itemplan-madre</p>
+        <p class="text-slate-400">Content-Type: multipart/form-data</p>
+        <p class="text-slate-400">Authorization: Bearer &lt;JWT&gt;</p>
+        <p class="text-slate-500">Parts: datos (application/json) | cartaPdf (application/pdf)</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
+        <div>
+          <span class="text-blue-400 font-bold block mb-2">Request Payload (Part "datos" - CrearItemplanMadreRequestDTO)</span>
+          <pre class="p-4 bg-slate-950 rounded-xl border border-slate-800 text-slate-300 overflow-x-auto text-[11px] leading-relaxed">
+{
+  "subproyectoId": 25,
+  "nombreObra": "MEJORAMIENTO AV BRASIL",
+  "monto": 150000.00,
+  "prioridad": "SI",
+  "cui": "2541890",
+  "nombreCliente": "MUNICIPALIDAD DE LIMA",
+  "numeroCarta": "OF-2026-001",
+  "fechaRecepcion": "2026-02-15",
+  "coordX": -77.04285140,
+  "coordY": -12.08332150,
+  "departamento": "LIMA",
+  "provincia": "LIMA",
+  "distrito": "JESUS MARIA",
+  "eeccId": null,
+  "sinRestriccionZona": false
+}</pre>
+        </div>
+
+        <div>
+          <span class="text-emerald-400 font-bold block mb-2">201 Created — Response Payload (ItemplanMadreCreadoResponseDTO)</span>
+          <pre class="p-4 bg-slate-950 rounded-xl border border-slate-800 text-slate-300 overflow-x-auto text-[11px] leading-relaxed">
+{
+  "itemplanMadre": "M-26-10-016",
+  "codigoMensaje": "MSG-FIJ-667",
+  "mensaje": "Se ha creado con éxito el ITEMPLAN MADRE: M-26-10-016",
+  "nombreArchivoPdf": "Carta_M-26-10-016.pdf",
+  "eeccAsignada": "TECHTRONIC",
+  "estado": "Registrado",
+  "timestamp": "2026-10-19T17:55:00Z"
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modelo de Datos DDL PostgreSQL -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <h2 class="text-lg font-bold text-white border-b border-slate-700 pb-3">2. Modelo Relacional DDL (PostgreSQL Aurora)</h2>
+      <pre class="p-4 bg-slate-950 rounded-xl border border-slate-800 text-slate-300 overflow-x-auto text-xs leading-relaxed font-mono">
+-- Tabla de expedientes de Itemplan Madre
+CREATE TABLE IF NOT EXISTS itemplan_madre (
+    id BIGSERIAL PRIMARY KEY,
+    itemplan_madre VARCHAR(20) NOT NULL UNIQUE,
+    proyecto VARCHAR(50) DEFAULT 'OBRAS PUBLICAS' NOT NULL,
+    subproyecto_id BIGINT NOT NULL REFERENCES subproyecto(id),
+    fase INT DEFAULT 2026 NOT NULL,
+    nombre_madre VARCHAR(255) NOT NULL,
+    monto NUMERIC(15,2) NOT NULL,
+    prioridad VARCHAR(2) DEFAULT 'NO' NOT NULL CHECK (prioridad IN ('SI', 'NO')),
+    cui VARCHAR(50) NOT NULL,
+    nombre_cliente VARCHAR(255) NOT NULL,
+    numero_carta VARCHAR(100) NOT NULL,
+    fecha_recepcion DATE NOT NULL,
+    coord_x NUMERIC(12,8) NOT NULL,
+    coord_y NUMERIC(12,8) NOT NULL,
+    departamento VARCHAR(100) NOT NULL,
+    provincia VARCHAR(100) NOT NULL,
+    distrito VARCHAR(100) NOT NULL,
+    mdf_id BIGINT REFERENCES central(id),
+    eecc_id BIGINT NOT NULL REFERENCES eecc(id),
+    sin_restriccion_zona BOOLEAN DEFAULT FALSE NOT NULL,
+    ruta_carta_pdf VARCHAR(500) NOT NULL,
+    nombre_archivo_pdf VARCHAR(255) NOT NULL,
+    estado VARCHAR(50) DEFAULT 'Registrado' NOT NULL,
+    usuario_registro VARCHAR(50) NOT NULL,
+    fecha_registro TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+
+CREATE INDEX idx_itemplan_madre_num ON itemplan_madre (itemplan_madre);
+CREATE INDEX idx_itemplan_madre_subp ON itemplan_madre (subproyecto_id);</pre>
+    </div>
+
+    <!-- Evento de Integración Kafka MSK -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <h2 class="text-lg font-bold text-white border-b border-slate-700 pb-3">3. Event Broker Kafka MSK (Tópico de Integración)</h2>
+      <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 text-xs font-mono space-y-2">
+        <p class="text-indigo-400 font-bold">Topic: fija.obras-publicas.itemplan-madre-creado.v1 | Key: itemplanMadre</p>
+        <pre class="text-slate-300 overflow-x-auto text-[11px] leading-relaxed">
+{
+  "eventId": "c71a39d2-938b-4b11-a8cf-89104ef91b72",
+  "eventType": "ITEMPLAN_MADRE_CREADO",
+  "timestamp": "2026-10-19T17:55:00Z",
+  "version": "1.0.0",
+  "data": {
+    "itemplanMadre": "M-26-10-016",
+    "subproyectoId": 25,
+    "nombrePlan": "MEJORAMIENTO AV BRASIL",
+    "monto": 150000.00,
+    "cui": "2541890",
+    "eeccId": 18,
+    "coordenadas": { "x": -77.04285140, "y": -12.08332150 },
+    "departamento": "LIMA",
+    "provincia": "LIMA",
+    "distrito": "JESUS MARIA",
+    "gestorUsuario": "C99812",
+    "sinRestriccionZona": false
+  }
+}</pre>
+      </div>
+    </div>
+
+    <!-- Diagrama de Secuencia E2E (Mermaid Nativo Dark) -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h2 class="text-lg font-bold text-white">4. Diagrama de Secuencia E2E</h2>
+        <span class="text-xs text-purple-400 bg-purple-950/60 px-2.5 py-1 rounded-md border border-purple-800 no-print">💡 Arrastra para desplazar y usa los controles para zoom</span>
+      </div>
+
+      <div class="dv" id="vp">
+        <div class="zt no-print">
+          <button class="zb" onclick="zoom(1.2)" title="Acercar (Zoom In)">+</button>
+          <button class="zb" onclick="zoom(0.8)" title="Alejar (Zoom Out)">-</button>
+          <button class="zb" onclick="resetZ()" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="cv">
+          <pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Gestor as Gestor Integratel (TDP)
+    participant UI as Formulario Angular 18+ (/getItemplanMadre)
+    participant Maps as Google Maps Platform
+    participant Gateway as AWS API Gateway
+    participant Backend as ms-obras-publicas-fija
+    participant DB as PostgreSQL Aurora Serverless v2
+    participant S3 as Amazon S3 Bucket
+    participant MSK as Apache Kafka (AWS MSK)
+
+    Gestor->>UI: Completa datos generales y adjunta carta PDF
+    Gestor->>UI: Hace clic sobre el mapa satelital
+    UI->>Maps: Geocoding Request (lat, lng)
+    Maps-->>UI: Retorna Ubigeo y dirección política
+    UI->>UI: Autocompleta Coordenadas X/Y y Ubigeo sin permitir edición manual
+
+    alt Modalidad Estándar
+        UI->>Backend: GET /api/v1/centrales/resolver-mdf?lat=...&lng=...
+        Backend-->>UI: Retorna MDF y EECC adjudicada
+        UI->>UI: Bloquea campo EECC con contrata autocompletada
+    else Modalidad Sin Restricción (?zona=true)
+        UI->>UI: Habilita cboEecc como menú desplegable para selección libre
+        Gestor->>UI: Selecciona contrata manualmente
+    end
+
+    Gestor->>UI: Hace clic en botón "Registrar"
+    UI->>Gateway: POST /api/v1/obras-publicas/itemplan-madre (Multipart FormData)
+    Gateway->>Gateway: Valida token JWT y scope fija:registro_itemplan_madre:write
+    Gateway->>Backend: Forward multipart request con X-Correlation-ID
+
+    Backend->>Backend: Valida reglas de negocio (CUI, PDF, Monto, Coordenadas)
+    Backend->>S3: PutObject (Carta_M-AA-MM-XXX.pdf)
+    S3-->>Backend: S3 ETag confirmation
+    Backend->>DB: INSERT INTO itemplan_madre (código M-AA-MM-XXX, estado 'Registrado')
+    DB-->>Backend: Inserción confirmada
+    Backend->>MSK: Publicar evento fija.obras-publicas.itemplan-madre-creado.v1
+    Backend-->>Gateway: HTTP 201 Created (MSG-FIJ-667)
+    Gateway-->>UI: HTTP 201 Created
+    UI-->>Gestor: Despliega pop-up modal con check verde y código generado
+    Gestor->>UI: Clic en "OK" del pop-up modal
+    UI-->>Gestor: Redirección automática hacia /banIMadre
+          </pre>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });
+
+    let scale = 1, panX = 0, panY = 0, isDragging = false, startX, startY;
+    const cv = document.getElementById('cv');
+    const vp = document.getElementById('vp');
+
+    function applyT() {
+      cv.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+    }
+
+    function zoom(d) {
+      scale = Math.min(Math.max(0.4, scale * d), 3.0);
+      applyT();
+    }
+
+    function resetZ() {
+      scale = 1; panX = 0; panY = 0;
+      applyT();
+    }
+
+    vp.addEventListener('mousedown', e => {
+      if (e.target.closest('.zt')) return;
+      isDragging = true;
+      startX = e.clientX - panX;
+      startY = e.clientY - panY;
+    });
+
+    window.addEventListener('mousemove', e => {
+      if (!isDragging) return;
+      panX = e.clientX - startX;
+      panY = e.clientY - startY;
+      applyT();
+    });
+
+    window.addEventListener('mouseup', () => isDragging = false);
+
+    vp.addEventListener('wheel', e => {
+      e.preventDefault();
+      zoom(e.deltaY < 0 ? 1.1 : 0.9);
+    }, { passive: false });
+  </script>
+</body>
+</html>

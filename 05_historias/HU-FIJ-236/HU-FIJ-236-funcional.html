@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-236 (Funcional): Sub-Módulo de Gestión de Obra Pública (Convenios, Facturación y Cierre)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 520px; height: 680px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Funcional · Fija</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Obras Públicas · Convenios y Facturación</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-236: Gestión de Obra Pública</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-236-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-236</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Estado: DoR_Ready</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Reglas: RN-FIJ-017 / RN-FIJ-018</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Scope: fija:gestion_ip_madre:write</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Sub-Módulo de Gestión de Obra Pública (Convenios, Facturación y Cierre Económico)</h1>
+      <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Consola especializada en 5 pestañas secuenciales para la administración documental de cartas oficiales, trazabilidad histórica de cotizaciones formales, compuerta operativa de convenio SUSCRITO, registro de comprobantes tributarios con condicionamiento de campos y tablero de balance financiero con semáforo de saldo verde/rojo.</p>
+    </div>
+
+    <!-- Declaración Como / Quiero / Para -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Como</span>
+        <p class="font-semibold text-slate-800 text-sm">Gestor de Integratel (TDP)</p>
+        <span class="text-xs text-slate-500 mt-2 block">Perfil titular con Permiso DB 450</span>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Quiero</span>
+        <p class="font-semibold text-slate-800 text-sm">Administrar en 5 pestañas cotizaciones, convenios, facturas y saldos</p>
+        <span class="text-xs text-slate-500 mt-2 block">Con compuerta de convenio SUSCRITO</span>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Para</span>
+        <p class="font-semibold text-slate-800 text-sm">Garantizar el estricto cumplimiento tributario y la liquidación conforme</p>
+        <span class="text-xs text-slate-500 mt-2 block">Previniendo descalces financieros</span>
+      </div>
+    </div>
+
+    <!-- Sección 1: Estructura de las 5 Pestañas -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">1. Estructura Operativa en 5 Pestañas Secuenciales</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-5 gap-3 text-xs">
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+          <span class="font-bold text-blue-600 block">Pestaña 1</span>
+          <strong class="text-slate-800 block">INFORMACIÓN</strong>
+          <p class="text-slate-500">Datos maestros de la obra, visor cartográfico y actualización de carta PDF (máx. 40 MB).</p>
+        </div>
+
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+          <span class="font-bold text-blue-600 block">Pestaña 2</span>
+          <strong class="text-slate-800 block">COTIZACIÓN</strong>
+          <p class="text-slate-500">Historial y registro de cotizaciones con desglose de costos base calculados.</p>
+        </div>
+
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+          <span class="font-bold text-blue-600 block">Pestaña 3</span>
+          <strong class="text-slate-800 block">RESPUESTA</strong>
+          <p class="text-slate-500">Registro de carta estatal y estado de gestión. Compuerta: requiere <code class="font-mono text-emerald-700">SUSCRITO</code>.</p>
+        </div>
+
+        <div class="p-3 bg-emerald-50/80 rounded-xl border border-emerald-200 space-y-1">
+          <span class="font-bold text-emerald-600 block">Pestaña 4</span>
+          <strong class="text-slate-800 block">DATOS FACTURA</strong>
+          <p class="text-slate-600">Selector SOLICITADO / EMITIDO con validación contable estricta de base + IGV.</p>
+        </div>
+
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+          <span class="font-bold text-blue-600 block">Pestaña 5</span>
+          <strong class="text-slate-800 block">EVALUACIÓN</strong>
+          <p class="text-slate-500">Balance final de costos vs facturado y semáforo semántico de saldo verde/rojo.</p>
+        </div>
+      </div>
+
+      <!-- Regla de Compuerta RN-FIJ-017 y Contabilidad RN-FIJ-018 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+        <div class="p-4 bg-amber-50/80 rounded-xl border border-amber-200 text-xs text-amber-950 space-y-1">
+          <strong class="text-amber-900 block font-semibold">Regla RN-FIJ-017: Compuerta de Convenio SUSCRITO</strong>
+          <p>La Pestaña 4 (<code class="font-mono">DATOS DE FACTURA</code>) permanece bloqueada con candado hasta que en la Pestaña 3 el estado de gestión se actualice formalmente a <strong class="text-amber-900">SUSCRITO</strong>. Todo intento de acceso previo genera <code class="font-mono">MSG-FIJ-698</code>.</p>
+        </div>
+
+        <div class="p-4 bg-blue-50/80 rounded-xl border border-blue-200 text-xs text-blue-950 space-y-1">
+          <strong class="text-blue-900 block font-semibold">Regla RN-FIJ-018: Condicionamiento de Factura</strong>
+          <p>Al seleccionar <strong class="text-blue-900">EMITIDO</strong>, se tornan obligatorios el número de comprobante, CP sin IGV, IGV, CP con IGV, importe total y detracción/depósito, verificando cuadre exacto de impuestos.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 2: Diagrama de Flujo Operativo -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">2. Flujo Operativo y Compuertas Secuenciales</h2>
+          <p class="text-xs text-slate-500">Proceso completo desde la verificación de permisos RBAC hasta el balance final con semáforo</p>
+        </div>
+        <span class="px-2.5 py-1 text-xs font-semibold bg-blue-100 text-blue-800 rounded-md">Mermaid Interactivo</span>
+      </div>
+
+      <div class="dv" id="vp-gest">
+        <div class="zt">
+          <button class="zb" onclick="zoom('dc-gest', 0.15)">＋</button>
+          <button class="zb" onclick="zoom('dc-gest', -0.15)">－</button>
+          <button class="zb" onclick="resetZ('dc-gest')">↺</button>
+        </div>
+        <div class="dc" id="dc-gest">
+          <pre class="mermaid">
+flowchart TD
+    Start(["🟢 Inicio: Gestor hace clic en ícono de Edificios (Gestión)"]) --> CheckAuth{"¿Posee permiso 'Gestión IP Madre' (450)?"}
+    
+    CheckAuth -- No --> DenyAccess["🔴 Acceso Denegado: MSG-FIJ-692"]
+    DenyAccess --> RedirectConsult["Redirigir a bandeja de consulta"]
+    RedirectConsult --> EndDenied(["🔴 Fin: Acceso Revocado"])
+    
+    CheckAuth -- Sí --> LoadGestion["Cargar /getGestionObraPublica"]
+    LoadGestion --> Tab1["Pestaña 1: INFORMACIÓN (Datos base, mapa, actualizar carta PDF)"]
+    
+    Tab1 --> Tab2["Pestaña 2: COTIZACIÓN (Historial y registro de costos base MO/MAT con PDF)"]
+    Tab2 --> Tab3["Pestaña 3: RESPUESTA DE COTIZACIÓN (Formulario de convenio)"]
+    
+    Tab3 --> CheckSuscrito{"¿Estado de Gestión == 'SUSCRITO'?"}
+    
+    CheckSuscrito -- No --> BlockFactura["🔴 Pestaña 4 bloqueada con ícono de candado (MSG-FIJ-698)"]
+    BlockFactura --> StayTab3["Permanecer en Pestaña 3 hasta suscripción formal"]
+    
+    CheckSuscrito -- Sí --> EnableTab4["🟢 Habilitar Pestaña 4: DATOS DE FACTURA"]
+    EnableTab4 --> Tab4["Pestaña 4: DATOS DE FACTURA"]
+    
+    Tab4 --> CheckModoFactura{"¿Estado Factura en selector?"}
+    
+    CheckModoFactura -- "SOLICITADO" --> RegSolicitud["Bloquear campos contables y registrar solo solicitud administrativa"]
+    CheckModoFactura -- "EMITIDO" --> RegFacturaEmitida["Exigir Factura, CP sin IGV, IGV, CP con IGV, Detracción y Depósito"]
+    
+    RegSolicitud --> Tab5["Pestaña 5: EVALUACIÓN ECONÓMICA"]
+    RegFacturaEmitida --> Tab5
+    
+    Tab5 --> CalcBalance["Calcular Balance: Costo MAT + Costo MO vs Facturado"]
+    CalcBalance --> CheckSaldo{"¿Saldo >= 0?"}
+    
+    CheckSaldo -- Sí --> SemaforoVerde["🟢 Semáforo en VERDE: Conformidad y Superávit Presupuestal"]
+    CheckSaldo -- No --> SemaforoRojo["🔴 Semáforo en ROJO: Déficit Presupuestal"]
+    
+    SemaforoVerde --> EndSuccess(["🟢 Fin del Flujo de Gestión"])
+    SemaforoRojo --> EndSuccess
+          </pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 3: Criterios BDD Gherkin -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">3. Criterios de Aceptación BDD (Gherkin)</h2>
+      <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto font-mono leading-relaxed">
+@HU-FIJ-236 @smoke @happy_path
+Escenario: Acceso a Gestión de Obra Pública y habilitación secuencial de facturación por convenio suscrito
+  Dado que el usuario "TERRITORIO_INGENIERIA_PUBLICAS_GESTOR" cuenta con scope "fija:gestion_ip_madre:write"
+  Y visualiza en consulta una obra pública en estado "En Certificación"
+  Cuando hace clic en el ícono de edificios ("Gestión")
+  Entonces el sistema valida su permiso y despliega la consola "/getGestionObraPublica" en la pestaña "INFORMACIÓN"
+  Y cuando navega a "RESPUESTA DE COTIZACIÓN" y actualiza el campo "cboEstadoGestion" a "SUSCRITO"
+  Entonces el sistema desbloquea operativamente la pestaña "DATOS DE FACTURA"
+
+@HU-FIJ-236 @business_rule @gate
+Escenario: Bloqueo de la Pestaña de Facturación por convenio no suscrito
+  Dado que el usuario se encuentra en la consola de Gestión de Obra Pública
+  Y la Respuesta de Cotización se encuentra en estado "EN GESTIÓN" u "OBSERVADO"
+  Cuando el usuario intenta hacer clic sobre la pestaña "DATOS DE FACTURA"
+  Entonces el sistema mantiene la pestaña deshabilitada con ícono de candado
+  Y muestra la alerta oficial "MSG-FIJ-698": "La Pestaña de Facturación requiere que la Respuesta de Cotización esté en estado SUSCRITO."
+
+@HU-FIJ-236 @business_rule @tax_fields
+Escenario: Activación obligatoria de campos contables al marcar factura EMITIDO
+  Dado que el usuario tiene habilitada la pestaña "DATOS DE FACTURA"
+  Cuando selecciona la opción "EMITIDO" en "cboEstadoFactura"
+  Entonces el sistema activa como campos obligatorios:
+    | Campo Contable |
+    | txtNumeroFactura |
+    | txtCpSinIgv |
+    | txtMontoIgv |
+    | txtCpConIgv |
+    | txtImporteTotal |
+    | cboModalidadDetraccionDeposito |
+    | cboAplicaDetraccion |
+  Y bloquea la confirmación mediante "btnActualizarDatosConvenio" si alguno de estos campos permanece vacío
+      </pre>
+    </div>
+
+  </div>
+
+  <footer class="mt-12 py-6 border-t border-slate-200 text-center text-xs text-slate-500 no-print">
+    Framework Docs-as-Code HubLean · Dominio Fija · HU-FIJ-236
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+
+    const scales = {};
+    function zoom(id, delta) {
+      scales[id] = (scales[id] || 1) + delta;
+      if (scales[id] < 0.4) scales[id] = 0.4;
+      if (scales[id] > 2.5) scales[id] = 2.5;
+      const el = document.getElementById(id);
+      if (el) el.style.transform = `scale(${scales[id]})`;
+    }
+    function resetZ(id) {
+      scales[id] = 1;
+      const el = document.getElementById(id);
+      if (el) el.style.transform = 'scale(1)';
+    }
+
+    // Pan interaction
+    document.querySelectorAll('.dv').forEach(dv => {
+      const dc = dv.querySelector('.dc');
+      let isDown = false, startX, startY, scrollLeft, scrollTop;
+      dv.addEventListener('mousedown', (e) => {
+        isDown = true;
+        startX = e.pageX - dv.offsetLeft;
+        startY = e.pageY - dv.offsetTop;
+        scrollLeft = dv.scrollLeft;
+        scrollTop = dv.scrollTop;
+      });
+      dv.addEventListener('mouseleave', () => isDown = false);
+      dv.addEventListener('mouseup', () => isDown = false);
+      dv.addEventListener('mousemove', (e) => {
+        if(!isDown) return;
+        e.preventDefault();
+        const x = e.pageX - dv.offsetLeft;
+        const y = e.pageY - dv.offsetTop;
+        dv.scrollLeft = scrollLeft - (x - startX);
+        dv.scrollTop = scrollTop - (y - startY);
+      });
+    });
+  </script>
+</body>
+</html>

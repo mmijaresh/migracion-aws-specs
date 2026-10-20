@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-239 (Técnica): Validación de Cronograma, Alta Transaccional y Confirmación</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 540px; height: 720px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(30,41,59,0.9); padding: 6px; border-radius: 10px; border: 1px solid #475569; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #1e293b; border: 1px solid #475569; border-radius: 8px; color: #e2e8f0; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #334155; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Técnica · Backend / Cloud</span>
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Spring Boot 3 · Java 21</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-FIJ-239: Alta Transaccional y Pase a DISEÑO</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-239-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-blue-500/50 text-xs font-medium rounded-lg text-blue-300 bg-blue-950/60 hover:bg-blue-900/60 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges Técnicos -->
+    <div class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-700 text-slate-200">Microservicio: fija-obras-publicas-service</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">PostgreSQL Aurora</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-900/60 text-amber-300 border border-amber-700/50">Transacción ACID</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-900/60 text-blue-300 border border-blue-700/50">Scope: fija:registro_itemplan_op:write</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Regla RN-FIJ-OP-04</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Especificación Técnica: Alta Transaccional y Confirmación de Itemplan Hijo</h1>
+      <p class="mt-2 text-slate-400 text-sm sm:text-base leading-relaxed">Arquitectura backend en Spring Boot 3 para la validación no retroactiva de cronograma (RN-FIJ-OP-03), autogeneración canónica de código en estado PRE-REGISTRO y pase automático a DISEÑO (RN-FIJ-OP-04) sobre Amazon Aurora Serverless v2.</p>
+    </div>
+
+    <!-- Contratos REST OpenAPI 3.0 -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-6">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-white">1. Contratos REST OpenAPI 3.0</h2>
+        <span class="text-xs text-slate-400 font-mono">RESTful JSON · Standard RFC 7807</span>
+      </div>
+
+      <div class="p-4 bg-slate-900/80 rounded-xl border border-slate-700 space-y-3">
+        <div class="flex items-center space-x-2">
+          <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-blue-600 text-white font-mono">POST</span>
+          <code class="text-xs text-sky-300">/api/v1/obras-publicas/itemplan-hijo</code>
+        </div>
+        <p class="text-xs text-slate-400">Persiste el nuevo Itemplan Hijo, valida cronograma y ejecuta la transición atómica PRE-REGISTRO a DISEÑO.</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Request Body</span>
+            <pre class="bg-slate-950 p-3 rounded-lg text-xs font-mono text-emerald-400 overflow-x-auto">{
+  "itemplanMadre": "M-26-10-016",
+  "idSubproyecto": 101,
+  "idCentral": 45,
+  "idEmpresaColab": 8,
+  "idEmpresaElectrica": 3,
+  "latitud": -12.121540,
+  "longitud": -77.029810,
+  "nombrePlan": "M-26-10-016 - MIRAFLORES - TRAMO 01",
+  "fechaInicio": "2026-10-25",
+  "fase": "2026",
+  "modalidadSinRestriccion": false
+}</pre>
+          </div>
+          <div>
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Response 201 Created (MSG-FIJ-703)</span>
+            <pre class="bg-slate-950 p-3 rounded-lg text-xs font-mono text-cyan-300 overflow-x-auto">{
+  "itemplan": "26-1549101018",
+  "itemplanMadre": "M-26-10-016",
+  "estado": "DISEÑO",
+  "estadoAnterior": "PRE-REGISTRO",
+  "status": "OK",
+  "count": 1,
+  "message": "Se ha creado con éxito el ITEMPLAN 26-1549101018"
+}</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modelo de Datos DDL PostgreSQL -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-white">2. Persistencia Transaccional (Aurora Serverless v2)</h2>
+        <span class="text-xs text-slate-400 font-mono">DDL Relacional & Auditoría</span>
+      </div>
+      <div class="bg-slate-950 p-4 rounded-xl text-xs font-mono text-emerald-400 overflow-x-auto">
+<span class="text-slate-500">-- Tabla Principal de Obras de Red Fija</span>
+<span class="text-purple-400">CREATE TABLE IF NOT EXISTS</span> fija_obras_publicas.planobra (
+    itemplan <span class="text-blue-400">VARCHAR(20) PRIMARY KEY</span>,
+    itemplan_madre <span class="text-blue-400">VARCHAR(20) NOT NULL REFERENCES</span> fija_obras_publicas.itemplan_madre(itemplan_madre),
+    id_subproyecto <span class="text-blue-400">INT NOT NULL REFERENCES</span> fija_catalogo.subproyecto(id_subproyecto),
+    id_central <span class="text-blue-400">INT NOT NULL REFERENCES</span> fija_catalogo.central(id_central),
+    id_empresa_colab <span class="text-blue-400">INT NOT NULL REFERENCES</span> fija_catalogo.empresa_colaboradora(id_empresa_colab),
+    id_empresa_electrica <span class="text-blue-400">INT NOT NULL REFERENCES</span> fija_catalogo.empresa_electrica(id_empresa_electrica),
+    nombre_plan <span class="text-blue-400">VARCHAR(250) NOT NULL</span>,
+    fecha_inicio <span class="text-blue-400">DATE NOT NULL</span>,
+    fecha_prevista_ejecucion <span class="text-blue-400">DATE NOT NULL</span>,
+    fase <span class="text-blue-400">VARCHAR(10) NOT NULL</span>,
+    estado <span class="text-blue-400">VARCHAR(30) NOT NULL DEFAULT</span> 'PRE-REGISTRO',
+    id_usuario_registro <span class="text-blue-400">VARCHAR(50) NOT NULL</span>,
+    fecha_registro <span class="text-blue-400">TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP</span>,
+    <span class="text-purple-400">CONSTRAINT</span> chk_cronograma_no_retroactivo <span class="text-purple-400">CHECK</span> (fecha_inicio &gt;= CURRENT_DATE)
+);
+
+<span class="text-slate-500">-- Trazabilidad y Pase Automático a DISEÑO (RN-FIJ-OP-04)</span>
+<span class="text-purple-400">CREATE TABLE IF NOT EXISTS</span> fija_auditoria.trazabilidad_obra (
+    id_trazabilidad <span class="text-blue-400">SERIAL PRIMARY KEY</span>,
+    itemplan <span class="text-blue-400">VARCHAR(20) NOT NULL</span>,
+    estado_anterior <span class="text-blue-400">VARCHAR(30)</span>,
+    estado_nuevo <span class="text-blue-400">VARCHAR(30) NOT NULL</span>,
+    id_usuario <span class="text-blue-400">VARCHAR(50) NOT NULL</span>,
+    fecha_transicion <span class="text-blue-400">TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP</span>
+);
+      </div>
+    </div>
+
+    <!-- Diagrama de Secuencia E2E -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-white">3. Diagrama de Secuencia E2E (Mermaid Nativo)</h2>
+        <span class="text-xs text-slate-400 font-medium">Controles: Arrastrar para mover · Botones para Zoom</span>
+      </div>
+      
+      <div class="dv" id="diagram-viewport">
+        <div class="zt">
+          <button class="zb" onclick="zoomIn()" title="Acercar">+</button>
+          <button class="zb" onclick="zoomOut()" title="Alejar">−</button>
+          <button class="zb" onclick="resetZoom()" title="Restablecer">↺</button>
+        </div>
+        <div class="dc" id="diagram-content">
+          <pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Gestor as Gestor TDP
+    participant UI as Formulario Angular 18+
+    participant Gateway as API Gateway (Kong / AWS)
+    participant Core as Backend Spring Boot 3
+    participant DB as Aurora PostgreSQL
+
+    Note over Gestor,DB: Fase 1: Solicitud de Guardado Transaccional
+    Gestor->>UI: Clic en botón azul "Guardar Datos"
+    UI->>UI: Validar campos obligatorios y formato de fecha
+    UI->>Gateway: POST /api/v1/obras-publicas/itemplan-hijo (Payload)
+    Gateway->>Core: Validar JWT (Scope fija:registro_itemplan_op:write)
+
+    Note over Core: Fase 2: Validaciones de Negocio Bloqueantes
+    Core->>Core: Validar fechaInicio >= fechaActual (RN-FIJ-OP-03)
+    alt Fecha Retroactiva
+        Core-->>Gateway: HTTP 400 Bad Request (MSG-FIJ-701)
+        Gateway-->>UI: HTTP 400 Bad Request
+        UI-->>Gestor: Despliega Alerta: "Verificar la fecha ingresada"
+    end
+
+    alt Modalidad Estándar
+        Core->>Core: Validar EECC Hijo == EECC Madre (RN-FIJ-OP-01)
+        alt Discrepancia de Contrata
+            Core-->>Gateway: HTTP 422 Unprocessable Entity (MSG-FIJ-702)
+            Gateway-->>UI: HTTP 422 Unprocessable Entity
+            UI-->>Gestor: Despliega Alerta: "La EECC del Itemplan hijo debe ser igual..."
+        end
+    end
+
+    Note over Core,DB: Fase 3: Doble Transacción y Pase a DISEÑO (RN-FIJ-OP-04)
+    Core->>Core: Autogenerar Código Canónico: [FASE]-[10 DÍGITOS] (ej: 26-1549101018)
+    Core->>DB: INSERT INTO planobra VALUES (..., estado='PRE-REGISTRO')
+    Core->>DB: UPDATE planobra SET estado='DISEÑO' WHERE itemplan='26-1549101018'
+    Core->>DB: INSERT INTO trazabilidad_obra VALUES ('PRE-REGISTRO' -> 'DISEÑO')
+    DB-->>Core: Transacción Confirmada (Commit ACID)
+
+    Core-->>Gateway: HTTP 201 Created: { itemplan: "26-1549101018", status: "OK", count: 1 }
+    Gateway-->>UI: HTTP 201 Created
+
+    Note over UI,Gestor: Fase 4: Notificación Modal Exitosa
+    UI-->>Gestor: Desplegar Modal con Check Verde (MSG-FIJ-703):<br>"Se ha creado con éxito el ITEMPLAN 26-1549101018"<br>"Registros correctos: 1"
+          </pre>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });
+
+    let scale = 1;
+    let panX = 0;
+    let panY = 0;
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+
+    const viewport = document.getElementById('diagram-viewport');
+    const content = document.getElementById('diagram-content');
+
+    function updateTransform() {
+      content.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+    }
+
+    function zoomIn() {
+      scale = Math.min(scale * 1.2, 3);
+      updateTransform();
+    }
+
+    function zoomOut() {
+      scale = Math.max(scale / 1.2, 0.4);
+      updateTransform();
+    }
+
+    function resetZoom() {
+      scale = 1;
+      panX = 0;
+      panY = 0;
+      updateTransform();
+    }
+
+    viewport.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.zt')) return;
+      isDragging = true;
+      startX = e.clientX - panX;
+      startY = e.clientY - panY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      panX = e.clientX - startX;
+      panY = e.clientY - startY;
+      updateTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+    });
+
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      if (e.deltaY < 0) zoomIn();
+      else zoomOut();
+    }, { passive: false });
+  </script>
+</body>
+</html>

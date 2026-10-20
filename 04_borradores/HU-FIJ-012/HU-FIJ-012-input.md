@@ -3,6 +3,7 @@ id: HU-FIJ-012
 title: "Georreferenciacion WGS84, Geocercado Bounding Box Peru y Deteccion Espacial de Central por Proximidad"
 epic: Dominio Fija / Gestion de Obras (PO-001)
 domain: fija
+parent_flow: "FL-FIJ-RT-CONSULTA-OBRAS"
 bounded_context: gestion_obras
 shared_dependencies:
   - usuarios

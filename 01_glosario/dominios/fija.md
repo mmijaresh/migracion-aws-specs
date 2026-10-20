@@ -9,17 +9,16 @@
 
 ## 1. Alcance y Contexto del Dominio Fija
 
-El dominio **Fija** administra la planificación, ingeniería, despliegue, mantenimiento, liquidación y certificación de la infraestructura física de telecomunicaciones de red fija, cubriendo los 10 subprocesos del negocio:
+El dominio **Fija** administra la planificación, ingeniería, despliegue, mantenimiento, liquidación y certificación de la infraestructura física de telecomunicaciones de red fija, cubriendo los 9 subprocesos del negocio:
 1. **Planta Externa (`FLUJO-FIJ-PEXT`):** Red de transporte, postes, ductos y tendido aéreo/subterráneo con diseño y licencias.
 2. **Planta Interna (`FLUJO-FIJ-PIN`):** Centrales telefónicas, salas de datos, MDFs y racks.
 3. **Rutas (`FLUJO-FIJ-RUTAS`):** Mantenimiento de troncales ópticas con cálculo automático de MO (23109-6) y 12 materiales.
 4. **Sisegos (`FLUJO-FIJ-SISEGOS`):** Enlaces corporativos y circuitos B2B integrados con Web SMART y SIROPE.
-5. **Emergencias (`FLUJO-FIJ-EMERGENCIAS`):** Reparación inmediata con Vale de Reserva y regularización de OC ex-post.
+5. **Emergencias (`FLUJO-FIJ-EMERGENCIAS`):** Reparación prioritaria con bifurcación por PO_MAT (VR Express sin esperar OC previa) y regularización obligatoria antes de validar la liquidación final.
 6. **Mayorista (`FLUJO-FIJ-MAYORISTA`):** Compartición de fibra con imputación obligatoria de PEP/Combinatoria y Grafo.
-7. **Cableado de Edificios (`FLUJO-FIJ-EDIFICIOS`):** Verticalización en edificios y condominios con partidas 10001-3 / DC.
+7. **Cableado de Edificios / Crecimiento Vertical (`FLUJO-FIJ-EDIFICIOS`):** Verticalización en edificios y condominios con partidas de diseño Complejidad Media (`10001-3`) / Complejidad Baja (`DC-BAJA`), y soporte dual para Flujo Regular y Flujo de Pago de Cotización con `PO COTIZACIÓN`.
 8. **Monetización (`FLUJO-FIJ-MONETIZACION`):** Adecuación y monetización de activos de infraestructura fija.
-9. **OC Grupal (`FLUJO-FIJ-OC-GRUPAL`):** Agrupación transaccional con doble máquina de estados (Madre consolidada e Hijas de ejecución).
-10. **Obra Pública (`FLUJO-FIJ-OBRA-PUBLICA`):** Desacoplamiento presupuestal (Madre financia diseño, Hijos ejecutan obra en tramos).
+9. **Obra Pública (`FLUJO-FIJ-OBRA-PUBLICA`):** Desacoplamiento presupuestal (Madre financia diseño, Hijos ejecutan obra en tramos).
 
 ---
 
@@ -88,9 +87,9 @@ El dominio **Fija** administra la planificación, ingeniería, despliegue, mante
 | `MSG-FIJ-010` | Error | `Para Planta Externa es obligatorio contar con Diseño Aprobado, Licencias y Vale de Reserva antes de ejecutar obra.` | `RN-FIJ-010` | Hitos PEXT |
 | `MSG-FIJ-012` | Info | `Se calculó automáticamente la partida MO 23109-6 y el paquete de 12 materiales según la Cantidad de Rutas ingresada.` | `RN-FIJ-012` | Alta de Rutas |
 | `MSG-FIJ-013` | Error | `No se puede liquidar el Sisego; se requiere la validación conforme de los Estados 3 y 4 en SIROPE y Código CL.` | `RN-FIJ-013` | Liquidación Sisegos |
-| `MSG-FIJ-014` | Alerta | `Obra de Emergencia iniciada con VR Express. Se generará la solicitud de Creación de OC en fase de regularización.` | `RN-FIJ-014` | Declaración de Emergencia |
+| `MSG-FIJ-014` | Error | `No se puede validar la obra de Emergencia: la Solicitud de Creación de OC debe estar atendida en SAP ERP.` | `RN-FIJ-014` | Validación de Emergencia |
 | `MSG-FIJ-015` | Error | `Debe ingresar el código PEP / Combinatoria y el Grafo de imputación contable para validar la cotización Mayorista.` | `RN-FIJ-015` | Cotización Mayorista |
-| `MSG-FIJ-016` | Error | `Debe adjuntar el formato masivo CV y parametrizar la PO de diseño con partidas 10001-3 / DC.` | `RN-FIJ-016` | Cableado de Edificios |
+| `MSG-FIJ-016` | Error | `Debe registrar los parámetros de diseño válidos (Complejidad Media 10001-3 o Baja DC-BAJA).` | `RN-FIJ-016` | Cableado de Edificios / Crecimiento Vertical |
 | `MSG-FIJ-017` | Alerta | `La OC Grupal Madre no puede certificarse hasta que el 100% de las obras hijas asociadas estén validadas.` | `RN-FIJ-017` | Cierre OC Grupal |
 | `MSG-FIJ-018` | Info | `El Itemplan Madre financia el expediente de diseño; las obras físicas se ejecutarán en los Itemplans Hijos por tramo.` | `RN-FIJ-018` | Obra Pública |
 | `MSG-FIJ-019` | Error | `Liquidación incompleta: debe conciliar POs, evidencias As-Built, Vales de Reserva y montos antes de terminar la obra.` | `RN-FIJ-019` | Puntos de control liquidación |

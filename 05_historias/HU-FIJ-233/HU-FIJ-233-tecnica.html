@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-233 (Técnica): Cierre de Validación Técnica y Generación Automática Dual de Solicitudes OC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 520px; height: 660px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(30,41,59,0.9); padding: 6px; border-radius: 10px; border: 1px solid #475569; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #1e293b; border: 1px solid #475569; border-radius: 8px; color: #e2e8f0; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #334155; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Técnica · Backend / Cloud</span>
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Spring Boot 3 · Java 21</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-FIJ-233: Cierre Técnico y Dual OC</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-233-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-blue-500/50 text-xs font-medium rounded-lg text-blue-300 bg-blue-950/60 hover:bg-blue-900/60 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges Técnicos -->
+    <div class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-700 text-slate-200">Microservicio: ms-obras-publicas-fija</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">PostgreSQL Aurora</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Apache Kafka MSK</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-900/60 text-amber-300 border border-amber-700/50">Permiso DB: 299</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-900/60 text-blue-300 border border-blue-700/50">Scope: fija:validacion_itemplan_madre:evaluate</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Especificación Técnica: Cierre de Validación Técnica y Generación Automática Dual de Solicitudes OC</h1>
+      <p class="mt-2 text-slate-400 text-sm sm:text-base leading-relaxed">Arquitectura backend en Spring Boot 3 para la verificación atómica del 100% de aprobación bipartita, promoción de hijos a estado 'Validado', cierre de la obra madre e inserción dual de Solicitudes de Orden de Compra ante SAP ERP.</p>
+    </div>
+
+    <!-- Contratos REST OpenAPI 3.0 -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-6">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-white">1. Contrato REST OpenAPI 3.0</h2>
+        <span class="text-xs font-mono text-purple-400">Endpoint POST /evaluar (con Orquestación de Cierre)</span>
+      </div>
+
+      <div class="space-y-4">
+        <div class="p-3 bg-slate-900/80 rounded-xl border border-slate-700/80 flex items-center space-x-3">
+          <span class="px-2.5 py-1 text-xs font-bold rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">POST</span>
+          <code class="text-xs text-purple-300 font-mono flex-1">/api/v1/obras-publicas/validacion-itemplan-madre/evaluar</code>
+          <span class="text-xs text-slate-400 font-mono">Scope: fija:validacion_itemplan_madre:evaluate</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Request Body (POST /evaluar)</h3>
+            <pre class="bg-slate-950 p-4 rounded-xl text-xs font-mono text-emerald-400 border border-slate-800 overflow-x-auto">
+public record EvaluarFrenteHijoRequestDTO(
+    @NotBlank String itemplanMadre,
+    @NotBlank String itemplanHijo,
+    @NotNull FrenteEvaluacion frente,
+    @NotNull AccionDictamen accion,
+    @NotBlank(message = "MSG-FIJ-682")
+    @Size(min = 5, max = 1000)
+    String comentario
+) {}</pre>
+          </div>
+
+          <div>
+            <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Response Body con Cierre Total (200 OK)</h3>
+            <pre class="bg-slate-950 p-4 rounded-xl text-xs font-mono text-blue-400 border border-slate-800 overflow-x-auto">
+public record DictamenEvaluacionResponseDTO(
+    String itemplanMadre,
+    String itemplanHijo,
+    String frente,
+    String accion,
+    String estadoDiseno,
+    String estadoOperacion,
+    boolean derivadoObservacion,
+    boolean flgValidacionCompleta,
+    Long idSolicitudEdicionOc,
+    Long idSolicitudCertificacionOc,
+    String mensaje
+) {}</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diagrama de Secuencia E2E Interactivo con Pan/Zoom -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <div>
+          <h2 class="text-base font-bold text-white">2. Diagrama de Secuencia E2E (Mermaid Nativo)</h2>
+          <p class="text-xs text-slate-400">Interacción completa: Gestor TDP, Frontend Angular 18, API Gateway, Spring Boot 3, Aurora PostgreSQL, Kafka MSK y SAP ERP.</p>
+        </div>
+        <span class="px-2.5 py-1 text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50 rounded-md">Sequence E2E</span>
+      </div>
+
+      <div class="dv" id="v2">
+        <div class="zt">
+          <button class="zb" onclick="z(2, 0.15)" title="Acercar">+</button>
+          <button class="zb" onclick="z(2, -0.15)" title="Alejar">−</button>
+          <button class="zb" onclick="rz(2)" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="c2">
+          <pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Gestor as Gestor TDP (Integratel)
+    participant UI as Frontend (Angular 18)
+    participant GW as API Gateway (AWS)
+    participant Ctrl as ValidacionCierreCtrl
+    participant Svc as ValidacionCierreSvc
+    participant DB as Aurora PostgreSQL
+    participant MSK as Apache Kafka (MSK)
+    participant SAP as SAP ERP Adapter
+
+    Gestor->>UI: Emite APROBAR sobre último frente pendiente
+    UI->>GW: POST /api/v1/obras-publicas/validacion-itemplan-madre/evaluar
+    GW->>Ctrl: Forward con Correlation-ID y JWT
+    Ctrl->>Svc: procesarDictamenYCierre(request, "JESUS.SALAZAR")
+    
+    rect rgb(30, 41, 59)
+        Note over Svc,DB: Transacción ACID (Isolation READ_COMMITTED)
+        Svc->>DB: INSERT INTO itemplan_hijo_validacion_frente (...)
+        Svc->>DB: UPDATE itemplan_hijo SET estado_validacion_operacion = 'APROBADO'
+        Svc->>DB: SELECT * FROM itemplan_hijo WHERE itemplan_madre = 'M-26-10-016'
+        Note over Svc: Constatación: 100% de hijos y frentes APROBADOS
+        Svc->>DB: UPDATE itemplan_hijo SET estado = 'Validado' WHERE madre = 'M-26-10-016'
+        Svc->>DB: UPDATE itemplan_madre SET estado_validacion_tecnica = 'VALIDADO'
+        Svc->>DB: INSERT INTO solicitud_orden_compra_madre (EDICION_OC, PENDIENTE)
+        Svc->>DB: INSERT INTO solicitud_orden_compra_madre (CERTIFICACION_OC, EN ESPERA ACTA)
+        Svc->>DB: INSERT INTO itemplan_madre_validacion_log (...)
+    end
+
+    Svc->>MSK: Publicar fija.obras-publicas.validacion-itemplan-madre-completada.v1
+    MSK-->>SAP: Encolamiento para creación de pedidos en SAP
+    Svc-->>Ctrl: DictamenEvaluacionResponseDTO (flgValidacionCompleta = true)
+    Ctrl-->>GW: HTTP 200 OK + payload
+    GW-->>UI: HTTP 200 OK
+    UI->>UI: Desplegar mdlExitoCierreValidacion con check verde (MSG-FIJ-688)
+    Gestor->>UI: Clic en btnOkCierre
+    UI->>UI: Cerrar modales y retirar fila M-26-10-016 de /banIMadreVali
+          </pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- SQL y Eventos Kafka -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+        <h2 class="text-base font-bold text-white border-b border-slate-700 pb-2">3. Transaccionalidad ACID Dual OC (Aurora PostgreSQL)</h2>
+        <pre class="bg-slate-950 p-4 rounded-xl text-xs font-mono text-cyan-300 border border-slate-800 overflow-x-auto">
+-- Promover hijos a Validado
+UPDATE itemplan_hijo SET estado = 'Validado', updated_at = NOW()
+WHERE itemplan_madre = :itemplanMadre;
+
+-- Cierre de obra madre
+UPDATE itemplan_madre SET estado_validacion_tecnica = 'VALIDADO',
+    fecha_cierre_validacion = NOW(), usuario_cierre_validacion = :usuario
+WHERE itemplan_madre = :itemplanMadre;
+
+-- Solicitud EDICION OC (PENDIENTE)
+INSERT INTO solicitud_orden_compra_madre (
+    itemplan_madre, pep1, monto_oc, moneda,
+    tipo_solicitud, origen, estado, usuario_creacion, fecha_creacion
+) VALUES (:itemplanMadre, :pep1, :montoObra, 'PEN', 'EDICION_OC', 'VALIDACION_TECNICA', 'PENDIENTE', :usuario, NOW());
+
+-- Solicitud CERTIFICACION OC (EN ESPERA ACTA)
+INSERT INTO solicitud_orden_compra_madre (
+    itemplan_madre, pep1, monto_oc, moneda,
+    tipo_solicitud, origen, estado, usuario_creacion, fecha_creacion
+) VALUES (:itemplanMadre, :pep1, :montoObra, 'PEN', 'CERTIFICACION_OC', 'VALIDACION_TECNICA', 'EN ESPERA ACTA', :usuario, NOW());</pre>
+      </div>
+
+      <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+        <h2 class="text-base font-bold text-white border-b border-slate-700 pb-2">4. Evento Kafka MSK (Cierre de Validación)</h2>
+        <pre class="bg-slate-950 p-4 rounded-xl text-xs font-mono text-amber-300 border border-slate-800 overflow-x-auto">
+{
+  "eventId": "e9b0c1d2-3456-7890-abcd-ef1234567890",
+  "eventType": "ValidacionItemplanMadreCompletadaEvent",
+  "timestamp": "2026-10-19T22:50:00Z",
+  "data": {
+    "itemplanMadre": "M-26-10-016",
+    "totalHijos": 3,
+    "solicitudEdicionOcId": 7001,
+    "estadoEdicionOc": "PENDIENTE",
+    "solicitudCertificacionOcId": 7002,
+    "estadoCertificacionOc": "EN ESPERA ACTA",
+    "usuarioCierre": "JESUS.SALAZAR",
+    "fechaCierre": "2026-10-19T22:50:00Z"
+  }
+}</pre>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      securityLevel: 'loose',
+      sequence: { useMaxWidth: false, showSequenceNumbers: true }
+    });
+
+    const vState = {};
+
+    function initPanZoom(id) {
+      const container = document.getElementById('c' + id);
+      const viewport = document.getElementById('v' + id);
+      if (!container || !viewport) return;
+
+      vState[id] = { scale: 1, pX: 0, pY: 0, isDragging: false, sX: 0, sY: 0 };
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zt')) return;
+        vState[id].isDragging = true;
+        vState[id].sX = e.clientX - vState[id].pX;
+        vState[id].sY = e.clientY - vState[id].pY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!vState[id] || !vState[id].isDragging) return;
+        vState[id].pX = e.clientX - vState[id].sX;
+        vState[id].pY = e.clientY - vState[id].sY;
+        updTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (vState[id]) vState[id].isDragging = false;
+      });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? -0.1 : 0.1;
+        z(id, delta);
+      }, { passive: false });
+    }
+
+    function z(id, delta) {
+      if (!vState[id]) return;
+      vState[id].scale = Math.min(Math.max(vState[id].scale + delta, 0.4), 3.0);
+      updTransform(id);
+    }
+
+    function rz(id) {
+      if (!vState[id]) return;
+      vState[id].scale = 1;
+      vState[id].pX = 0;
+      vState[id].pY = 0;
+      updTransform(id);
+    }
+
+    function updTransform(id) {
+      const c = document.getElementById('c' + id);
+      if (!c || !vState[id]) return;
+      c.style.transform = `translate(${vState[id].pX}px, ${vState[id].pY}px) scale(${vState[id].scale})`;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initPanZoom(2);
+    });
+  </script>
+</body>
+</html>

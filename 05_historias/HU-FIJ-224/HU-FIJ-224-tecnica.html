@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-224 (Técnica): Registro de Sustento Técnico y Circuito de Notificación</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 520px; height: 640px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(30,41,59,0.9); padding: 6px; border-radius: 10px; border: 1px solid #475569; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #1e293b; border: 1px solid #475569; border-radius: 8px; color: #e2e8f0; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #334155; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Técnica · Backend / Cloud</span>
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Spring Boot 3 · Java 21</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-FIJ-224: Registro de Sustento Técnico y Circuito de Notificación</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-224-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-blue-500/50 text-xs font-medium rounded-lg text-blue-300 bg-blue-950/60 hover:bg-blue-900/60 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges Técnicos -->
+    <div class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-700 text-slate-200">Microservicio: ms-obras-publicas-fija</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">PostgreSQL Aurora</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-900/60 text-blue-300 border border-blue-700/50">Apache Kafka MSK</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">OAuth2 Scope: fija:observacion_itemplan_madre:write</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-900/60 text-amber-300 border border-amber-700/50">Permiso DB: 300</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Especificación Técnica: Registro de Sustento Técnico y Circuito de Notificación</h1>
+      <p class="mt-2 text-slate-400 text-sm sm:text-base leading-relaxed">Arquitectura backend desacoplada en Spring Boot 3 con persistencia transaccional ACID en Amazon Aurora PostgreSQL, publicación de eventos asíncronos en AWS MSK, validaciones Jakarta y auditoría inmutable.</p>
+    </div>
+
+    <!-- Contrato REST OpenAPI 3.0 -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-6">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-white">1. Contrato REST OpenAPI 3.0</h2>
+        <span class="px-2.5 py-0.5 rounded text-xs font-mono font-bold bg-blue-950 text-blue-400 border border-blue-800">POST</span>
+      </div>
+
+      <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 font-mono text-xs text-slate-300 space-y-1">
+        <p class="text-purple-400 font-bold">POST /api/v1/obras-publicas/itemplan-hijo/{idHijo}/observacion</p>
+        <p class="text-slate-400">Authorization: Bearer &lt;JWT&gt;</p>
+        <p class="text-slate-400">Content-Type: application/json</p>
+        <p class="text-slate-500">Path Param: idHijo = 26-1549101018</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
+        <div>
+          <span class="text-blue-400 font-bold block mb-2">Request Payload (RegistrarObservacionRequestDTO)</span>
+          <pre class="p-4 bg-slate-950 rounded-xl border border-slate-800 text-slate-300 overflow-x-auto text-[11px] leading-relaxed">
+{
+  "frente": "DISENO",
+  "comentario": "El plano de interferencias presenta discrepancias en el cruce de tuberías del sector 3. Se solicita replanteo topográfico.",
+  "origen": "BAN_MADRE_OBS"
+}</pre>
+        </div>
+
+        <div>
+          <span class="text-emerald-400 font-bold block mb-2">200 OK — Response Payload (ObservacionRegistradaResponseDTO)</span>
+          <pre class="p-4 bg-slate-950 rounded-xl border border-slate-800 text-slate-300 overflow-x-auto text-[11px] leading-relaxed">
+{
+  "idObservacion": 45892,
+  "itemplan": "26-1549101018",
+  "frente": "DISENO",
+  "estado": "OBSERVADO",
+  "codigoMensaje": "MSG-FIJ-684",
+  "mensaje": "Se validó correctamente",
+  "notificacionEeccGenerada": true,
+  "timestamp": "2026-10-19T17:35:00Z"
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modelo de Datos DDL PostgreSQL -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <h2 class="text-lg font-bold text-white border-b border-slate-700 pb-3">2. Modelo Relacional DDL (PostgreSQL Aurora)</h2>
+      <pre class="p-4 bg-slate-950 rounded-xl border border-slate-800 text-slate-300 overflow-x-auto text-xs leading-relaxed font-mono">
+-- Bitácora inmutable de observaciones técnicas de obras hijas
+CREATE TABLE IF NOT EXISTS itemplan_observacion_log (
+    id BIGSERIAL PRIMARY KEY,
+    itemplan VARCHAR(30) NOT NULL,
+    frente VARCHAR(20) NOT NULL CHECK (frente IN ('DISENO', 'OPERACION')),
+    comentario TEXT NOT NULL,
+    usuario_registro VARCHAR(50) NOT NULL,
+    fecha_registro TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    notificado_eecc BOOLEAN DEFAULT TRUE NOT NULL,
+    activo BOOLEAN DEFAULT TRUE NOT NULL,
+    CONSTRAINT chk_obs_comentario_not_empty CHECK (LENGTH(TRIM(comentario)) > 0)
+);
+
+CREATE INDEX idx_itemplan_obs_log_itemplan ON itemplan_observacion_log (itemplan, frente);
+CREATE INDEX idx_itemplan_obs_log_fecha ON itemplan_observacion_log (fecha_registro DESC);</pre>
+    </div>
+
+    <!-- Integración Asíncrona Kafka MSK -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <h2 class="text-lg font-bold text-white border-b border-slate-700 pb-3">3. Event Broker Kafka MSK (Tópico de Notificación)</h2>
+      <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 text-xs font-mono space-y-2">
+        <p class="text-indigo-400 font-bold">Topic: fija.obras-publicas.observacion-registrada.v1 | Key: itemplan</p>
+        <pre class="text-slate-300 overflow-x-auto text-[11px] leading-relaxed">
+{
+  "eventId": "e67b9c24-4f81-4b13-8a9d-53182b8a01f9",
+  "eventType": "OBSERVACION_TECNICA_REGISTRADA",
+  "timestamp": "2026-10-19T17:35:00Z",
+  "version": "1.0.0",
+  "data": {
+    "itemplanHijo": "26-1549101018",
+    "itemplanMadre": "M-26-10-016",
+    "frente": "DISENO",
+    "comentario": "El plano de interferencias presenta discrepancias en el cruce de tuberías del sector 3.",
+    "eeccId": 45,
+    "gestorUsuario": "C99812",
+    "requiresValidationReactivation": true
+  }
+}</pre>
+      </div>
+    </div>
+
+    <!-- Diagrama de Secuencia E2E (Mermaid Nativo Dark) -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h2 class="text-lg font-bold text-white">4. Diagrama de Secuencia E2E</h2>
+        <span class="text-xs text-purple-400 bg-purple-950/60 px-2.5 py-1 rounded-md border border-purple-800 no-print">💡 Arrastra para desplazar y usa los controles para zoom</span>
+      </div>
+
+      <div class="dv" id="vp">
+        <div class="zt no-print">
+          <button class="zb" onclick="zoom(1.2)" title="Acercar (Zoom In)">+</button>
+          <button class="zb" onclick="zoom(0.8)" title="Alejar (Zoom Out)">-</button>
+          <button class="zb" onclick="resetZ()" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="cv">
+          <pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Gestor as Gestor Integratel (TDP)
+    participant Modal as Modal Observación (Angular 18+)
+    participant Gateway as AWS API Gateway
+    participant Backend as ms-obras-publicas-fija
+    participant DB as PostgreSQL Aurora Serverless v2
+    participant MSK as Apache Kafka (AWS MSK)
+    participant Worker as Notification Worker / SES
+    participant Contrata as Empresa Colaboradora (EECC)
+
+    Gestor->>Modal: Redacta sustento en txtComentario y pulsa "Aceptar"
+    Modal->>Modal: Validación reactiva (txtComentario no vacío, max 2000 car.)
+    
+    alt Comentario Vacío
+        Modal-->>Gestor: Muestra alerta MSG-FIJ-657 ("Ingrese comentario") y bloquea envío
+    else Comentario Válido
+        Modal->>Gateway: POST /itemplan-hijo/{id}/observacion (Bearer JWT)
+        Gateway->>Gateway: Valida firma JWT y scope fija:observacion_itemplan_madre:write
+        Gateway->>Backend: Forward request con X-Correlation-ID
+        
+        Backend->>Backend: Valida perfiles ABAC y rechazo previo en frente
+        Backend->>DB: INSERT INTO itemplan_observacion_log (RN-FIJ-002)
+        Backend->>DB: UPDATE itemplan_vali_madre (observacion, subsanado=FALSE)
+        DB-->>Backend: Commit transaccional exitoso
+        
+        Backend->>MSK: Publicar evento en fija.obras-publicas.observacion-registrada.v1
+        Backend-->>Gateway: 200 OK (MSG-FIJ-684: "Se validó correctamente")
+        Gateway-->>Modal: HTTP 200 OK
+        Modal-->>Gestor: Despliega Toast MSG-FIJ-684 y cierra el modal
+        
+        MSK->>Worker: Consume evento OBSERVACION_TECNICA_REGISTRADA
+        Worker->>Contrata: Notificación formal para subsanación técnica
+        
+        Note over Contrata,DB: EECC corrige planos y carga nuevo expediente
+        Contrata->>Backend: Carga subsanación en diseño ejecutado
+        Backend->>DB: UPDATE itemplan_vali_madre SET subsanado=TRUE
+        Note over Backend,DB: RN-FIJ-019: Reactiva automáticamente lápiz en /banIMadreVali
+    end
+          </pre>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });
+
+    let scale = 1, panX = 0, panY = 0, isDragging = false, startX, startY;
+    const cv = document.getElementById('cv');
+    const vp = document.getElementById('vp');
+
+    function applyT() {
+      cv.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+    }
+
+    function zoom(d) {
+      scale = Math.min(Math.max(0.4, scale * d), 3.0);
+      applyT();
+    }
+
+    function resetZ() {
+      scale = 1; panX = 0; panY = 0;
+      applyT();
+    }
+
+    vp.addEventListener('mousedown', e => {
+      if (e.target.closest('.zt')) return;
+      isDragging = true;
+      startX = e.clientX - panX;
+      startY = e.clientY - panY;
+    });
+
+    window.addEventListener('mousemove', e => {
+      if (!isDragging) return;
+      panX = e.clientX - startX;
+      panY = e.clientY - startY;
+      applyT();
+    });
+
+    window.addEventListener('mouseup', () => isDragging = false);
+
+    vp.addEventListener('wheel', e => {
+      e.preventDefault();
+      zoom(e.deltaY < 0 ? 1.1 : 0.9);
+    }, { passive: false });
+  </script>
+</body>
+</html>

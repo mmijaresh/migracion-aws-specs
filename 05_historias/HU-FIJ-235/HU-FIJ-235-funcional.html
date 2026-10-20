@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-235 (Funcional): Auditoría Integral, Trazabilidad de Quiebres y Cancelación Controlada</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 520px; height: 680px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Funcional · Fija</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Obras Públicas · Auditoría y Cancelación</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-235: Auditoría y Cancelación Controlada</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-235-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-235</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Estado: DoR_Ready</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Reglas: RN-FIJ-015 / RN-FIJ-020</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Scope: fija:consulta_itemplan_madre:cancel</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Auditoría Integral, Trazabilidad de Quiebres y Cancelación Controlada de ItemPlan Madre</h1>
+      <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Suite de modales interactivos de auditoría 360° para inspección jerárquica de obras hijas con sumatoria acumulada, historial de solicitudes de compra con bitácora de quiebres, trazabilidad de estados y matriz de 4 firmas digitales, junto con la cancelación controlada sujeta al cumplimiento de doble candado operativo.</p>
+    </div>
+
+    <!-- Declaración Como / Quiero / Para -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Como</span>
+        <p class="font-semibold text-slate-800 text-sm">Gestor de Integratel (TDP) o EECC</p>
+        <span class="text-xs text-slate-500 mt-2 block">Perfiles autorizados con Permiso DB 292</span>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Quiero</span>
+        <p class="font-semibold text-slate-800 text-sm">Inspeccionar modales de auditoría y cancelar la obra bajo doble candado</p>
+        <span class="text-xs text-slate-500 mt-2 block">Validando hijos cancelados y sin OC activa</span>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Para</span>
+        <p class="font-semibold text-slate-800 text-sm">Garantizar la transparencia técnica y prevenir descuadres contractuales con SAP ERP</p>
+        <span class="text-xs text-slate-500 mt-2 block">Sin compromisos desatendidos</span>
+      </div>
+    </div>
+
+    <!-- Sección 1: Componentes y Modales de Auditoría -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">1. Modales de Auditoría e Inspección Técnica</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+          <span class="font-bold text-slate-800 block text-sm">mdlDetalleItemplanHijos</span>
+          <p class="text-slate-600">Grilla de 8 columnas de obras hijas vinculadas: código, proyecto, subproyecto, contrata, estado, costo materiales, mano de obra y botón <strong class="text-blue-600 font-mono">$</strong> (Análisis Económico, Permiso 449).</p>
+          <span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">Fila Totales Acumulados</span>
+        </div>
+
+        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+          <span class="font-bold text-slate-800 block text-sm">mdlLogSolicitudOc</span>
+          <p class="text-slate-600">Historial completo de solicitudes de Orden de Compra ante SAP ERP: tipos 1 (Creación), 2 (Edición), 3 (Certificación) y 4 (Anulación). Detalle de estados y causales de quiebre o rechazo técnico.</p>
+          <span class="inline-block px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Trazabilidad SAP</span>
+        </div>
+
+        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+          <span class="font-bold text-slate-800 block text-sm">mdlLogMovimientos</span>
+          <p class="text-slate-600">Diálogo de doble pestaña: <strong class="font-mono text-purple-600">tabLogOp</strong> (línea de tiempo de cambios de estado) y <strong class="font-mono text-purple-600">tabLogFirmas</strong> (matriz de 4 niveles de firmas de certificación: EECC, Supervisor, Jefe y Gerente).</p>
+          <span class="inline-block px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-semibold">Firmas 4 Niveles</span>
+        </div>
+      </div>
+
+      <!-- Regla de Doble Candado -->
+      <div class="p-4 bg-red-50/80 rounded-xl border border-red-200 space-y-2 text-xs text-red-950">
+        <span class="font-bold text-red-900 block text-sm">Regla RN-FIJ-020: Doble Candado de Cancelación</span>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+          <div class="p-3 bg-white/80 rounded-lg border border-red-100">
+            <strong class="text-red-800 block">Candado 1: 100% Obras Hijas Canceladas</strong>
+            <p class="text-slate-600 mt-1">Si existe al menos una obra hija en estado diferente a <code class="font-mono text-red-700">Cancelado</code>, el sistema aborta inmediatamente emitiendo <code class="font-mono">MSG-FIJ-694</code>.</p>
+          </div>
+          <div class="p-3 bg-white/80 rounded-lg border border-red-100">
+            <strong class="text-red-800 block">Candado 2: Sin Solicitudes OC Activas fuera de Quiebre</strong>
+            <p class="text-slate-600 mt-1">Si la obra registra solicitudes de Orden de Compra en trámite normal o pendiente de atención ante SAP, bloquea emitiendo <code class="font-mono">MSG-FIJ-693</code>.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 2: Diagrama de Proceso de Cancelación -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">2. Flujo Operativo de Cancelación con Doble Candado</h2>
+          <p class="text-xs text-slate-500">Comprobación algorítmica de precondiciones y captura obligatoria de justificación</p>
+        </div>
+        <span class="px-2.5 py-1 text-xs font-semibold bg-blue-100 text-blue-800 rounded-md">Mermaid Interactivo</span>
+      </div>
+
+      <div class="dv" id="vp-cancel">
+        <div class="zt">
+          <button class="zb" onclick="zoom('dc-cancel', 0.15)">＋</button>
+          <button class="zb" onclick="zoom('dc-cancel', -0.15)">－</button>
+          <button class="zb" onclick="resetZ('dc-cancel')">↺</button>
+        </div>
+        <div class="dc" id="dc-cancel">
+          <pre class="mermaid">
+flowchart TD
+    Start(["🟢 Inicio: Gestor presiona ícono de Cancelar en fila Registrado"]) --> CheckAuth{"¿Posee permiso de cancelación?"}
+    
+    CheckAuth -- No --> DenyCancel["🔴 Acceso Denegado: MSG-FIJ-692"]
+    DenyCancel --> EndDenied(["🔴 Fin: Operación Bloqueada"])
+    
+    CheckAuth -- Sí --> PreCheckHijos{"¿Todos los Itemplan Hijos están en estado Cancelado?"}
+    
+    PreCheckHijos -- No --> BlockHijos["🔴 Abortar: Existen hijos activos (MSG-FIJ-694)"]
+    BlockHijos --> KeepState["Mantener obra en estado Registrado"]
+    KeepState --> EndAbort(["🔴 Fin: Cancelación Rechazada"])
+    
+    PreCheckHijos -- Sí --> PreCheckOc{"¿Tiene solicitudes OC activas fuera de quiebre?"}
+    
+    PreCheckOc -- Sí --> BlockOc["🔴 Abortar: Solicitud OC pendiente en trámite (MSG-FIJ-693)"]
+    BlockOc --> KeepState
+    
+    PreCheckOc -- No --> OpenModal["Abrir modal 'mdlCancelarItemplanMadre'"]
+    OpenModal --> UserInputs["Seleccionar motivo y redactar comentario obligatorio"]
+    UserInputs --> ValidateInputs{"¿Motivo seleccionado y comentario >= 10 caracteres?"}
+    
+    ValidateInputs -- No --> RequireFields["🔴 Advertencia: Completar campos obligatorios (MSG-FIJ-695)"]
+    RequireFields --> UserInputs
+    
+    ValidateInputs -- Sí --> ConfirmAction["Presionar botón 'btnConfirmarCancelacion'"]
+    ConfirmAction --> ExecuteCancel["Persistir cancelación y tramitar anulación de OC en SAP ERP si existía orden"]
+    ExecuteCancel --> NotifySuccess["Emitir notificación de éxito MSG-FIJ-696"]
+    NotifySuccess --> RefreshRow["Actualizar fila a CANCELADO restringiendo a 4 botones únicos"]
+    RefreshRow --> EndSuccess(["🟢 Fin del Flujo de Cancelación"])
+          </pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 3: Criterios BDD Gherkin -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">3. Criterios de Aceptación BDD (Gherkin)</h2>
+      <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto font-mono leading-relaxed">
+@HU-FIJ-235 @smoke @happy_path
+Escenario: Cancelación exitosa de ItemPlan Madre con hijos cancelados y sin OC activa
+  Dado que el usuario "TERRITORIO_INGENIERIA_PUBLICAS_GESTOR" con permiso de cancelación visualiza una obra en estado "Registrado"
+  Y la totalidad de sus Itemplans hijos asociados se encuentran en estado "Cancelado"
+  Y no registra solicitudes de Orden de Compra activas fuera de quiebre
+  Cuando hace clic en el ícono de cancelar y se abre el modal "mdlCancelarItemplanMadre"
+  Y selecciona el motivo "Desistimiento de Entidad Pública" en "cboMotivoCancelacion"
+  Y redacta "Se cancela obra por cambio de traza municipal" en "txtComentarioCancelacion"
+  Y confirma presionando "btnConfirmarCancelacion"
+  Entonces el sistema actualiza el estado de la obra madre a "CANCELADO"
+  Y tramita la anulación de la OC en SAP ERP si existía orden aprobada
+  Y muestra la notificación oficial "MSG-FIJ-696": "El Itemplan Madre fue cancelado con éxito y se tramitó la anulación de OC."
+  Y la grilla conmuta la fila a estado CANCELADO mostrando ÚNICAMENTE 4 botones de auditoría
+
+@HU-FIJ-235 @negative @business_rule
+Escenario: Bloqueo de cancelación por presencia de Itemplan hijos activos
+  Dado que el usuario intenta cancelar un ItemPlan Madre en estado "Registrado"
+  Y la obra madre registra al menos un Itemplan hijo en estado "En Obra" o diferente a "Cancelado"
+  Cuando hace clic en el ícono de cancelación
+  Entonces el sistema bloquea inmediatamente la apertura del modal de cancelación
+  Y despliega la alerta bloqueante "MSG-FIJ-694": "No puede cancelar el itemplan madre porque tiene itemplans hijos sin cancelar!!"
+  Y mantiene la obra madre en su estado operativo actual
+
+@HU-FIJ-235 @negative @business_rule
+Escenario: Bloqueo de cancelación por solicitudes de OC pendientes de atención
+  Dado que el usuario intenta cancelar un ItemPlan Madre cuyos hijos están cancelados
+  Pero registra una solicitud de Orden de Compra activa en estado de trámite fuera de quiebre
+  Cuando intenta ejecutar la acción de cancelación
+  Entonces el sistema rechaza la operación de forma bloqueante
+  Y emite el mensaje oficial "MSG-FIJ-693": "No se puede Solicitar la Cancelación del IP. Actualmente se tiene una solicitud de OC Pendiente de Atención."
+  Y no modifica los registros en base de datos
+      </pre>
+    </div>
+
+  </div>
+
+  <footer class="mt-12 py-6 border-t border-slate-200 text-center text-xs text-slate-500 no-print">
+    Framework Docs-as-Code HubLean · Dominio Fija · HU-FIJ-235
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+
+    const scales = {};
+    function zoom(id, delta) {
+      scales[id] = (scales[id] || 1) + delta;
+      if (scales[id] < 0.4) scales[id] = 0.4;
+      if (scales[id] > 2.5) scales[id] = 2.5;
+      const el = document.getElementById(id);
+      if (el) el.style.transform = `scale(${scales[id]})`;
+    }
+    function resetZ(id) {
+      scales[id] = 1;
+      const el = document.getElementById(id);
+      if (el) el.style.transform = 'scale(1)';
+    }
+
+    // Pan interaction
+    document.querySelectorAll('.dv').forEach(dv => {
+      const dc = dv.querySelector('.dc');
+      let isDown = false, startX, startY, scrollLeft, scrollTop;
+      dv.addEventListener('mousedown', (e) => {
+        isDown = true;
+        startX = e.pageX - dv.offsetLeft;
+        startY = e.pageY - dv.offsetTop;
+        scrollLeft = dv.scrollLeft;
+        scrollTop = dv.scrollTop;
+      });
+      dv.addEventListener('mouseleave', () => isDown = false);
+      dv.addEventListener('mouseup', () => isDown = false);
+      dv.addEventListener('mousemove', (e) => {
+        if(!isDown) return;
+        e.preventDefault();
+        const x = e.pageX - dv.offsetLeft;
+        const y = e.pageY - dv.offsetTop;
+        dv.scrollLeft = scrollLeft - (x - startX);
+        dv.scrollTop = scrollTop - (y - startY);
+      });
+    });
+  </script>
+</body>
+</html>

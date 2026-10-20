@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-239 (Funcional): Validación de Cronograma, Alta Transaccional y Confirmación</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 540px; height: 720px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Funcional · Fija</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Obras Públicas · Registro de Obra</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-239: Alta Transaccional y Confirmación</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-239-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-239</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Estado: DoR_Ready</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Reglas: RN-FIJ-OP-03 / RN-FIJ-OP-04</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Permisos: 284 / 423</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Validación de Cronograma, Alta Transaccional y Confirmación de Itemplan Hijo</h1>
+      <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Captura de empresa eléctrica, nombre estructurado y fecha de inicio no retroactiva, ejecutando el guardado transaccional que autogenera el código de 10 dígitos [FASE]-[10 DÍGITOS] en PRE-REGISTRO y lo envía automáticamente a DISEÑO, confirmando la operación mediante modal con check verde.</p>
+    </div>
+
+    <!-- Declaración Como / Quiero / Para -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Como</span>
+        <p class="text-xs text-slate-600 leading-relaxed">Gestor de Integratel (TDP) autorizado con permisos RBAC 284 o 423 para registro de obras públicas de red fija.</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-indigo-600 block uppercase text-xs mb-1">Quiero</span>
+        <p class="text-xs text-slate-600 leading-relaxed">Capturar la empresa eléctrica, nombre de obra y fecha de inicio no retroactiva (RN-FIJ-OP-03), para generar el código canónico en PRE-REGISTRO y enviarlo automáticamente a DISEÑO (RN-FIJ-OP-04), recibiendo la confirmación modal con check verde.</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-emerald-600 block uppercase text-xs mb-1">Para</span>
+        <p class="text-xs text-slate-600 leading-relaxed">Concluir formalmente el alta del tramo físico de obra pública asegurando la consistencia de cronogramas y habilitándolo de inmediato para cotización y diseño técnico.</p>
+      </div>
+    </div>
+
+    <!-- Matriz de Componentes UI -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-900">1. Matriz de Componentes de Interfaz (Estándar Java/.NET)</h2>
+        <span class="text-xs text-slate-500 font-medium">Controles Operativos y Modal de Confirmación</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-200 text-xs text-left">
+          <thead class="bg-slate-50 font-bold text-slate-600">
+            <tr>
+              <th class="px-3 py-2.5">Identificador</th>
+              <th class="px-3 py-2.5">Tipo UI</th>
+              <th class="px-3 py-2.5 text-center">¿Obligatorio?</th>
+              <th class="px-3 py-2.5">Función Operativa y Evento Disparador</th>
+              <th class="px-3 py-2.5">Comportamiento y Validación Reactiva</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="px-3 py-2 font-mono font-semibold text-indigo-600">cboEmpresaElectrica</td>
+              <td class="px-3 py-2">Selector Desplegable</td>
+              <td class="px-3 py-2 text-center text-emerald-600 font-bold">Sí</td>
+              <td class="px-3 py-2">Distribuidoras eléctricas (ENEL, LUZ DEL SUR, etc.). Evento onSelect.</td>
+              <td class="px-3 py-2">Carga asíncrona de concesionarias vigentes. Requerido (MSG-FIJ-704).</td>
+            </tr>
+            <tr class="bg-slate-50/50">
+              <td class="px-3 py-2 font-mono font-semibold text-indigo-600">txtNombrePlan</td>
+              <td class="px-3 py-2">Cuadro de Texto</td>
+              <td class="px-3 py-2 text-center text-emerald-600 font-bold">Sí</td>
+              <td class="px-3 py-2">Denominación estructurada de obra. Evento onInput.</td>
+              <td class="px-3 py-2">Formato concatenado: [Cod Madre] - [Distrito] - [Texto libre].</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono font-semibold text-indigo-600">dtpFechaInicio</td>
+              <td class="px-3 py-2">DatePicker</td>
+              <td class="px-3 py-2 text-center text-emerald-600 font-bold">Sí</td>
+              <td class="px-3 py-2">Fecha programada para inicio en campo. Evento onChange.</td>
+              <td class="px-3 py-2">Validación RN-FIJ-OP-03: Debe ser >= fecha actual. Si no, alerta MSG-FIJ-701.</td>
+            </tr>
+            <tr class="bg-slate-50/50">
+              <td class="px-3 py-2 font-mono font-semibold text-indigo-600">txtFechaPrevistaEjecucion</td>
+              <td class="px-3 py-2">Cuadro de Texto</td>
+              <td class="px-3 py-2 text-center text-emerald-600 font-bold">Sí</td>
+              <td class="px-3 py-2">Fecha estimada de término de la obra.</td>
+              <td class="px-3 py-2">Bloqueado (solo lectura). Calculada sumando días de SLA técnico del subproyecto.</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono font-semibold text-indigo-600">txtFase</td>
+              <td class="px-3 py-2">Cuadro de Texto</td>
+              <td class="px-3 py-2 text-center text-emerald-600 font-bold">Sí</td>
+              <td class="px-3 py-2">Año operativo fiscal en curso (ej: 2026).</td>
+              <td class="px-3 py-2">Bloqueado (solo lectura). Fija el prefijo del código autogenerado (26-).</td>
+            </tr>
+            <tr class="bg-slate-50/50">
+              <td class="px-3 py-2 font-mono font-semibold text-indigo-600">btnGuardarDatos</td>
+              <td class="px-3 py-2">Botón Primario</td>
+              <td class="px-3 py-2 text-center text-emerald-600 font-bold">Sí</td>
+              <td class="px-3 py-2">Dispara validación global y persistencia. Evento onClick.</td>
+              <td class="px-3 py-2">Verifica compuertas y ejecuta submit con spinner reactivo spnGuardando.</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono font-semibold text-indigo-600">mdlConfirmacionExito</td>
+              <td class="px-3 py-2">Diálogo Modal</td>
+              <td class="px-3 py-2 text-center text-slate-400">No</td>
+              <td class="px-3 py-2">Ventana modal con check verde tras persistencia exitosa.</td>
+              <td class="px-3 py-2">Despliega MSG-FIJ-703: "Se ha creado con éxito el ITEMPLAN [CÓDIGO]".</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Reglas de Negocio Oficiales -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-900">2. Reglas de Negocio Oficiales y Mensajería</h2>
+        <span class="text-xs text-slate-500 font-medium">SSOT Desduplicada</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+        <div class="p-4 bg-amber-50/50 border border-amber-200 rounded-xl space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-amber-800">RN-FIJ-OP-03</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-200 text-amber-800">Bloqueante</span>
+          </div>
+          <p class="font-semibold text-slate-800">Cronograma No Retroactivo</p>
+          <p class="text-slate-600">La fecha de inicio ingresada debe ser estrictamente mayor o igual a la fecha en curso del sistema. Si es anterior o inválida, bloquea el guardado emitiendo la alerta modal MSG-FIJ-701.</p>
+          <p class="text-amber-900 font-mono text-[11px] pt-1">Mensaje: "Verificar la fecha ingresada" (MSG-FIJ-701)</p>
+        </div>
+        <div class="p-4 bg-emerald-50/50 border border-emerald-200 rounded-xl space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-emerald-800">RN-FIJ-OP-04</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-200 text-emerald-800">Generación / Estado</span>
+          </div>
+          <p class="font-semibold text-slate-800">Estructura Canónica y Pase a DISEÑO</p>
+          <p class="text-slate-600">Código autogenerado [FASE]-[10 DÍGITOS] (ej: 26-1549101018). Se genera en PRE-REGISTRO y se envía automáticamente a DISEÑO, desplegando modal con check verde.</p>
+          <p class="text-emerald-900 font-mono text-[11px] pt-1">Modal: "Se ha creado con éxito el ITEMPLAN [CÓDIGO]" / "Registros correctos: 1"</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diagrama Mermaid Interactivo con Pan / Zoom -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-900">3. Flujo Transaccional y Ciclo de Estados (Mermaid Nativo)</h2>
+        <span class="text-xs text-slate-500 font-medium">Controles: Arrastrar para mover · Botones para Zoom</span>
+      </div>
+      
+      <div class="dv" id="diagram-viewport">
+        <div class="zt">
+          <button class="zb" onclick="zoomIn()" title="Acercar">+</button>
+          <button class="zb" onclick="zoomOut()" title="Alejar">−</button>
+          <button class="zb" onclick="resetZoom()" title="Restablecer">↺</button>
+        </div>
+        <div class="dc" id="diagram-content">
+          <pre class="mermaid">
+flowchart TD
+    Start(["🟢 Inicio: Georreferenciación resuelta en HU-FIJ-238"]) --> FillData["Gestor completa datos operativos:<br>• Empresa Eléctrica<br>• Nombre del Plan<br>• Fecha de Inicio"]
+    
+    FillData --> CalcDate["Calcular reactivamente txtFechaPrevistaEjecucion según SLA"]
+    CalcDate --> ClickSave["Gestor hace clic en botón azul 'Guardar Datos'"]
+    
+    ClickSave --> ValidateFields{"¿Campos obligatorios completos?"}
+    ValidateFields -->|No| WarnFields["⚠️ Alerta: MSG-FIJ-704<br>'Debe completar todos los campos obligatorios'"]
+    WarnFields --> EndErr(["🔴 Fin: Formulario Pendiente"])
+    
+    ValidateFields -->|Sí| CheckDate{"¿Fecha Inicio >= Fecha Actual?<br>(RN-FIJ-OP-03)"}
+    CheckDate -->|No: Retroactiva| AlertDate["⚠️ Alerta Modal: MSG-FIJ-701<br>'Verificar la fecha ingresada'"]
+    AlertDate --> EndErr
+    
+    CheckDate -->|Sí: Conforme| CheckRoute{"¿Modalidad Estándar (/getRegItemOp)?"}
+    
+    CheckRoute -->|Sí| CheckEecc{"¿EECC Hijo == EECC Madre?<br>(RN-FIJ-OP-01)"}
+    CheckEecc -->|No| AlertEecc["⚠️ Alerta Modal: MSG-FIJ-702<br>'La EECC del Itemplan hijo debe ser igual a la del Itemplan Madre.'"]
+    AlertEecc --> EndErr
+    
+    CheckEecc -->|Sí| ProcessCreation["Iniciar persistencia transaccional (spnGuardando activo)"]
+    CheckRoute -->|No: Sin Restricción| ProcessCreation
+    
+    ProcessCreation --> GenCode["⚙️ Autogenerar Código Canónico:<br>[FASE]-[10 DÍGITOS] (ej: 26-1549101018)"]
+    GenCode --> InsertPreReg["💾 Persistir registro en estado PRE-REGISTRO"]
+    InsertPreReg --> UpdateDiseno["🔄 Actualizar y enviar automáticamente a estado DISEÑO (RN-FIJ-OP-04)"]
+    
+    UpdateDiseno --> ShowModal["✅ Desplegar Modal con Check Verde (MSG-FIJ-703):<br>'Se ha creado con éxito el ITEMPLAN [CÓDIGO]'<br>'Registros correctos: 1'"]
+    ShowModal --> ClickOk["Gestor presiona botón 'OK'"]
+    ClickOk --> ResetForm["Limpiar formulario y preparar para nuevo registro"]
+    ResetForm --> EndSuccess(["🟢 Fin: Obra Creada y Enviada a DISEÑO"])
+          </pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Criterios BDD Gherkin -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-900">4. Criterios de Aceptación BDD (Gherkin)</h2>
+        <span class="text-xs text-slate-500 font-medium">Validación Funcional Automatizable</span>
+      </div>
+      <div class="bg-slate-900 rounded-xl p-5 text-slate-200 text-xs font-mono overflow-x-auto space-y-3 leading-relaxed">
+        <p><span class="text-purple-400">@HU-FIJ-239</span> <span class="text-emerald-400">@smoke</span> <span class="text-blue-400">@happy_path</span></p>
+        <p><span class="text-amber-400">Escenario:</span> Alta exitosa de Itemplan Hijo generado en PRE-REGISTRO y enviado a DISEÑO</p>
+        <p class="pl-4"><span class="text-sky-400">Dado que</span> el Gestor de Integratel ha seleccionado un ItemPlan Madre válido y completado la georreferenciación</p>
+        <p class="pl-4"><span class="text-sky-400">Y</span> selecciona la empresa eléctrica "ENEL" en "cboEmpresaElectrica"</p>
+        <p class="pl-4"><span class="text-sky-400">Y</span> define una fecha de inicio igual o posterior a la actual en "dtpFechaInicio"</p>
+        <p class="pl-4"><span class="text-sky-400">Cuando</span> hace clic en el botón azul "btnGuardarDatos"</p>
+        <p class="pl-4"><span class="text-sky-400">Entonces</span> el sistema valida que la fecha no sea retroactiva</p>
+        <p class="pl-4"><span class="text-sky-400">Y</span> autogenera el código con prefijo de fase "26-XXXXXXXXXX" en estado "PRE-REGISTRO"</p>
+        <p class="pl-4"><span class="text-sky-400">Y</span> envía automáticamente el nuevo Itemplan Hijo al estado "DISEÑO"</p>
+        <p class="pl-4"><span class="text-sky-400">Y</span> despliega la ventana modal "mdlConfirmacionExito" con check verde</p>
+        <p class="pl-4"><span class="text-sky-400">Y</span> muestra el título "Se ha creado con éxito el ITEMPLAN 26-XXXXXXXXXX" y el subtítulo "Registros correctos: 1"</p>
+        <br>
+        <p><span class="text-purple-400">@HU-FIJ-239</span> <span class="text-red-400">@negative</span> <span class="text-amber-400">@business_rule</span></p>
+        <p><span class="text-amber-400">Escenario:</span> Bloqueo de alta por ingreso de fecha de inicio retroactiva</p>
+        <p class="pl-4"><span class="text-sky-400">Dado que</span> el Gestor intenta registrar la obra con una fecha anterior a la fecha actual del sistema</p>
+        <p class="pl-4"><span class="text-sky-400">Cuando</span> hace clic en el botón "btnGuardarDatos"</p>
+        <p class="pl-4"><span class="text-sky-400">Entonces</span> el sistema bloquea inmediatamente la transacción</p>
+        <p class="pl-4"><span class="text-sky-400">Y</span> despliega la alerta modal "MSG-FIJ-701": "Verificar la fecha ingresada"</p>
+        <p class="pl-4"><span class="text-sky-400">Y</span> no genera ningún registro en base de datos manteniendo el formulario en pantalla</p>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+
+    let scale = 1;
+    let panX = 0;
+    let panY = 0;
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+
+    const viewport = document.getElementById('diagram-viewport');
+    const content = document.getElementById('diagram-content');
+
+    function updateTransform() {
+      content.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+    }
+
+    function zoomIn() {
+      scale = Math.min(scale * 1.2, 3);
+      updateTransform();
+    }
+
+    function zoomOut() {
+      scale = Math.max(scale / 1.2, 0.4);
+      updateTransform();
+    }
+
+    function resetZoom() {
+      scale = 1;
+      panX = 0;
+      panY = 0;
+      updateTransform();
+    }
+
+    viewport.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.zt')) return;
+      isDragging = true;
+      startX = e.clientX - panX;
+      startY = e.clientY - panY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      panX = e.clientX - startX;
+      panY = e.clientY - startY;
+      updateTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+    });
+
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      if (e.deltaY < 0) zoomIn();
+      else zoomOut();
+    }, { passive: false });
+  </script>
+</body>
+</html>

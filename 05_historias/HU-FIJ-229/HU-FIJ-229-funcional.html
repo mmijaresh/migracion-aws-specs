@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-229 (Funcional): Gestión de Solicitud y Registro de Sustento Técnico Presupuestal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 480px; height: 620px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-700">Funcional · Fija</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Obras Públicas · Gestión Presupuestal</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-229: Gestión y Sustento Técnico</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-229-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-229</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Estado: DoR_Ready</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Reglas: RN-FIJ-002 / RN-FIJ-017</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Scope: fija:habilitacion_presupuestal:manage</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Gestión de Solicitud y Registro de Sustento Técnico Presupuestal</h1>
+      <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Operaciones interactivas en ventana modal para fundamentar técnicamente el requerimiento financiero de obras macro, ratificar la operación en pop-up preventivo, transicionar la solicitud de PENDIENTE a GESTIONADO y auditar en modo solo lectura el sustento registrado.</p>
+    </div>
+
+    <!-- Declaración Como / Quiero / Para -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Como</span>
+        <p class="font-semibold text-slate-800 text-sm">Gestor de Integratel (TDP)</p>
+        <span class="text-xs text-slate-500 mt-2 block">Perfil titular con permiso DB 406</span>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Quiero</span>
+        <p class="font-semibold text-slate-800 text-sm">Registrar el sustento técnico obligatorio de la solicitud y confirmar en pop-up interactivo</p>
+        <span class="text-xs text-slate-500 mt-2 block">Transicionando el estado a GESTIONADO</span>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Para</span>
+        <p class="font-semibold text-slate-800 text-sm">Justificar los fondos ante Planificación Financiera previo a la asignación de PEP1 en SAP</p>
+        <span class="text-xs text-slate-500 mt-2 block">Garantizando la auditoría pericial</span>
+      </div>
+    </div>
+
+    <!-- Matriz de Controles UI -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">1. Matriz de Controles y Componentes de Interfaz</h2>
+
+      <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider">A. Modal GESTIONAR SOLICITUD (<code>mdlGestionarSolicitud</code>)</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+              <th class="p-3 font-semibold">Identificador</th>
+              <th class="p-3 font-semibold">Elemento UI</th>
+              <th class="p-3 font-semibold">Función Operativa</th>
+              <th class="p-3 font-semibold">Comportamiento y Validación Reactiva</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">lblSolicitudHeader</td>
+              <td class="p-3">Etiqueta</td>
+              <td class="p-3">Identificador en cabecera del modal</td>
+              <td class="p-3 text-slate-600">Solo lectura. Refleja el código de la solicitud (ej: <code>SOLICITUD: SHP-2026-10-00004</code>).</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">txtComentario</td>
+              <td class="p-3">Área de Texto</td>
+              <td class="p-3">Captura el sustento técnico de requerimiento presupuestal</td>
+              <td class="p-3 text-slate-600"><strong>Regla RN-FIJ-017: Mandatorio.</strong> Mínimo 10 y máximo 1000 caracteres. Si está vacío emite <code>MSG-FIJ-671</code>.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">btnGestionar</td>
+              <td class="p-3">Botón Primario</td>
+              <td class="p-3">Valida y abre el pop-up preventivo</td>
+              <td class="p-3 text-slate-600">Evalúa longitud y no vaciedad; dispara el pop-up <code>mdlConfirmacionPreventiva</code>.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">btnCancelarGestion</td>
+              <td class="p-3">Botón Secundario</td>
+              <td class="p-3">Descarta y cierra el modal</td>
+              <td class="p-3 text-slate-600">Cierra la ventana modal sin alterar datos ni registrar cambios en backend.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider pt-4">B. Pop-up Preventivo de Confirmación (<code>mdlConfirmacionPreventiva</code>)</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+              <th class="p-3 font-semibold">Identificador</th>
+              <th class="p-3 font-semibold">Elemento UI</th>
+              <th class="p-3 font-semibold">Función Operativa</th>
+              <th class="p-3 font-semibold">Comportamiento y Validación Reactiva</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">btnConfirmarSi</td>
+              <td class="p-3">Botón Primario</td>
+              <td class="p-3">Ratifica la operación de gestión</td>
+              <td class="p-3 text-slate-600">Despacha la solicitud PUT hacia el backend, activa spinner y emite toast <code>MSG-FIJ-679</code>.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">btnConfirmarNo</td>
+              <td class="p-3">Botón Secundario</td>
+              <td class="p-3">Cancela la ratificación preventiva</td>
+              <td class="p-3 text-slate-600">Cierra el pop-up y retorna al modal de gestión preservando el texto en <code>txtComentario</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider pt-4">C. Modal Informativo de Sustento Registrado (<code>mdlVerComentario</code>)</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+              <th class="p-3 font-semibold">Identificador</th>
+              <th class="p-3 font-semibold">Elemento UI</th>
+              <th class="p-3 font-semibold">Función Operativa</th>
+              <th class="p-3 font-semibold">Comportamiento y Validación Reactiva</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">lblComentarioRegistrado</td>
+              <td class="p-3">Área de Texto</td>
+              <td class="p-3">Exhibe el sustento técnico registrado</td>
+              <td class="p-3 text-slate-600"><strong>Bloqueado para edición (solo lectura).</strong> Muestra el texto histórico inalterable.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">btnCerrarVerComentario</td>
+              <td class="p-3">Botón Primario</td>
+              <td class="p-3">Cierra el diálogo informativo</td>
+              <td class="p-3 text-slate-600">Cierra la ventana modal retornando el foco a la bandeja.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Reglas de Negocio y Mensajería Oficial -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">2. Reglas de Negocio Oficiales</h2>
+        <ul class="space-y-3 text-xs text-slate-600">
+          <li><strong class="text-blue-600 font-mono">RN-GLO-001 / RN-GLO-002:</strong> Control RBAC mediante token JWT con claims de segmento Fija y módulo Obras Públicas.</li>
+          <li><strong class="text-blue-600 font-mono">RN-FIJ-001:</strong> Exclusión terminante a Contratistas (EECC, ID 127) de la justificación o consulta presupuestal interna.</li>
+          <li><strong class="text-blue-600 font-mono">RN-FIJ-002:</strong> Registro inmutable en bitácora de auditoría del usuario responsable y fecha/hora UTC oficial.</li>
+          <li><strong class="text-blue-600 font-mono">RN-FIJ-017:</strong> La transición a GESTIONADO exige comentario no vacío, precondición de estado PENDIENTE y ratificación en pop-up preventivo.</li>
+        </ul>
+      </div>
+
+      <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">3. Mensajería Oficial del Sistema</h2>
+        <div class="space-y-3 text-xs">
+          <div class="p-3 bg-red-50 border border-red-200 rounded-xl">
+            <span class="font-mono font-bold text-red-700">MSG-FIJ-671 [Bloqueante]</span>
+            <p class="text-red-900 mt-1">"Debe ingresar un comentario para gestionar la solicitud."</p>
+          </div>
+          <div class="p-3 bg-red-50 border border-red-200 rounded-xl">
+            <span class="font-mono font-bold text-red-700">MSG-FIJ-672 [Bloqueante]</span>
+            <p class="text-red-900 mt-1">"Solo puede pasar a gestionado la solicitud si esta en estado pendiente."</p>
+          </div>
+          <div class="p-3 bg-blue-50 border border-blue-200 rounded-xl">
+            <span class="font-mono font-bold text-blue-700">MSG-FIJ-678 [Confirmación]</span>
+            <p class="text-blue-900 mt-1">"¿Está seguro de realizar la siguiente operación? Asegúrese de validar la información"</p>
+          </div>
+          <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl">
+            <span class="font-mono font-bold text-emerald-700">MSG-FIJ-679 [Éxito]</span>
+            <p class="text-emerald-900 mt-1">"Se gestionó con éxito la solicitud"</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diagrama: Flujo Operativo Funcional -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h2 class="text-lg font-bold text-slate-900">4. Flujo Operativo de Gestión de Solicitud</h2>
+        <span class="text-xs text-slate-500 font-medium">Pan & Zoom Interactivo</span>
+      </div>
+      
+      <div class="dv" id="v1">
+        <div class="zt no-print">
+          <button class="zb" onclick="z(1, 0.2)" title="Acercar">+</button>
+          <button class="zb" onclick="z(1, -0.2)" title="Alejar">-</button>
+          <button class="zb" onclick="rz(1)" title="Restablecer">↺</button>
+        </div>
+        <div class="dc" id="c1">
+          <div class="mermaid">
+flowchart TD
+    Start(["🟢 Inicio: Clic en ícono de check en fila de /getSolHabiPres"]) --> CheckState{"¿Cuál es el estado de la fila?"}
+    
+    CheckState -- "PENDIENTE" --> OpenModalGestion["Abrir modal mdlGestionarSolicitud"]
+    OpenModalGestion --> RenderHeader["Mostrar cabecera con código SOLICITUD: SHP-..."]
+    RenderHeader --> InputComentario["Gestor redacta sustento técnico en txtComentario"]
+    
+    InputComentario --> ClickGestionar["Gestor hace clic en botón 'Gestionar'"]
+    ClickGestionar --> ValidateComentario{"¿Comentario no vacío y >= 10 caracteres? (RN-FIJ-017)"}
+    
+    ValidateComentario -- No --> AlertEmptyComentario["Alerta MSG-FIJ-671: Debe ingresar un comentario"]
+    AlertEmptyComentario --> InputComentario
+    
+    ValidateComentario -- Sí --> OpenConfirmPop["Abrir pop-up preventivo mdlConfirmacionPreventiva (MSG-FIJ-678)"]
+    OpenConfirmPop --> UserConfirm{"¿Usuario presiona 'SÍ' o 'NO'?"}
+    
+    UserConfirm -- "NO" --> CloseConfirmPop["Cerrar pop-up preventivo y preservar texto en txtComentario"]
+    CloseConfirmPop --> InputComentario
+    
+    UserConfirm -- "SÍ" --> SendUpdate["Despachar actualización de estado a GESTIONADO"]
+    SendUpdate --> CheckPrecondition{"¿Solicitud sigue en PENDIENTE?"}
+    CheckPrecondition -- No --> AlertInvalidState["Alerta MSG-FIJ-672: Solo puede pasar a gestionado si está pendiente"]
+    AlertInvalidState --> RefreshGrid
+    
+    CheckPrecondition -- Sí --> ProcessTransition["Persistir estado GESTIONADO, usuario y timestamp (RN-FIJ-002)"]
+    ProcessTransition --> ShowSuccessToast["Desplegar notificación oficial MSG-FIJ-679"]
+    ShowSuccessToast --> CloseModals["Cerrar modales interactivos"]
+    CloseModals --> RefreshGrid["Refrescar fila reactivamente en la bandeja con badge GESTIONADO"]
+    RefreshGrid --> EndFlow(["🟢 Fin: Solicitud gestionada"])
+
+    CheckState -- "GESTIONADO" --> OpenModalVer["Abrir modal informativo mdlVerComentario"]
+    OpenModalVer --> DisplayReadOnly["Mostrar código de solicitud y sustento en solo lectura"]
+    DisplayReadOnly --> ClickCloseVer["Gestor presiona botón 'Cerrar'"]
+    ClickCloseVer --> EndFlow
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prototipos UI -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">5. Wireframes y Prototipos de Pantalla</h2>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Modal GESTIONAR SOLICITUD (<code>mdlGestionarSolicitud</code>)</h3>
+          <pre class="p-4 bg-slate-900 text-slate-100 rounded-xl overflow-x-auto text-[11px] leading-relaxed font-mono">
++------------------------------------------------------------------------------------+
+|  GESTIONAR SOLICITUD: SHP-2026-10-00004                                            |
++------------------------------------------------------------------------------------+
+|                                                                                    |
+|  INGRESE COMENTARIO / SUSTENTO TÉCNICO: (*)                                        |
+|  +------------------------------------------------------------------------------+  |
+|  | Se requiere habilitar una pep con 50000 soles para estudio de mecánica de    |  |
+|  | suelos, elaboración de expediente técnico y pago de tasas municipales ante   |  |
+|  | la Municipalidad Metropolitana de Lima para la obra colectora norte.          |  |
+|  +------------------------------------------------------------------------------+  |
+|  Caracteres restantes: 792 / 1000                                                  |
+|                                                                                    |
++------------------------------------------------------------------------------------+
+|                                             [ Cancelar ]              [ Gestionar ]|
++------------------------------------------------------------------------------------+</pre>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Pop-up Preventivo de Confirmación (<code>mdlConfirmacionPreventiva</code>)</h3>
+          <pre class="p-4 bg-slate-900 text-slate-100 rounded-xl overflow-x-auto text-[11px] leading-relaxed font-mono">
++--------------------------------------------------------------------------+
+|                                                                          |
+|                                 ( ? )                                    |
+|                       CONFIRMACIÓN DE OPERACIÓN                          |
+|                                                                          |
+|         ¿Está seguro de realizar la siguiente operación?                 |
+|         Asegúrese de validar la información                              |
+|                                                                          |
+|                     [ NO ]                  [ SÍ ]                       |
+|                                                                          |
++--------------------------------------------------------------------------+</pre>
+        </div>
+      </div>
+
+      <div class="pt-4">
+        <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Modal Informativo de Sustento en Solo Lectura (<code>mdlVerComentario</code>)</h3>
+        <pre class="p-4 bg-slate-900 text-slate-100 rounded-xl overflow-x-auto text-[11px] leading-relaxed font-mono">
++------------------------------------------------------------------------------------+
+|  CONSULTA DE SUSTENTO: SHP-2026-10-00004                                           |
++------------------------------------------------------------------------------------+
+|                                                                                    |
+|  SUSTENTO TÉCNICO REGISTRADO POR EL GESTOR:                                        |
+|  +------------------------------------------------------------------------------+  |
+|  | Se requiere habilitar una pep con 50000 soles para estudio de mecánica de    |  |
+|  | suelos, elaboración de expediente técnico y pago de tasas municipales ante   |  |
+|  | la Municipalidad Metropolitana de Lima para la obra colectora norte.     (X) |  |
+|  +------------------------------------------------------------------------------+  |
+|  Registrado por: C99812 (Gestor Integratel TDP) · Fecha: 19/10/2026 20:25:00 UTC   |
+|                                                                                    |
++------------------------------------------------------------------------------------+
+|                                                                         [ Cerrar ] |
++------------------------------------------------------------------------------------+
+  Leyenda: (X) = Campo inmutable de solo lectura.</pre>
+      </div>
+    </div>
+
+    <!-- Criterios de Aceptación BDD -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">6. Criterios de Aceptación BDD (Gherkin)</h2>
+      <pre class="p-4 bg-slate-950 text-emerald-400 rounded-xl overflow-x-auto text-xs leading-relaxed font-mono">
+@HU-FIJ-229 @smoke @happy_path @gestionar
+Escenario: Transición exitosa de solicitud de PENDIENTE a GESTIONADO con sustento técnico
+  Dado que el usuario autenticado con perfil "TERRITORIO_INGENIERIA_PUBLICAS_GESTOR" visualiza en la grilla una solicitud en estado "PENDIENTE" con código "SHP-2026-10-00004"
+  Cuando presiona el ícono de check "icnGestionar"
+  Entonces el sistema abre el diálogo modal "mdlGestionarSolicitud" mostrando en cabecera "SOLICITUD: SHP-2026-10-00004"
+  Cuando ingresa en "txtComentario" el texto "Se requiere habilitar una pep con 50000 soles para estudio de suelos y licencias"
+  Y presiona el botón "btnGestionar"
+  Entonces el sistema despliega el pop-up interactivo "mdlConfirmacionPreventiva" con el mensaje oficial "MSG-FIJ-678": "¿Está seguro de realizar la siguiente operación? Asegúrese de validar la información"
+  Cuando el usuario presiona el botón "btnConfirmarSi" ("SÍ")
+  Entonces el microservicio backend actualiza el estado a "GESTIONADO", registra el usuario y fecha actual de gestión
+  Y emite la notificación oficial "MSG-FIJ-679": "Se gestionó con éxito la solicitud"
+  Y cierra los modales refrescando la fila en la grilla con el badge "GESTIONADO"
+
+@HU-FIJ-229 @negative @validation_comentario_vacio
+Escenario: Bloqueo de gestión por omitir el comentario técnico obligatorio
+  Dado que el Gestor se encuentra en el modal "mdlGestionarSolicitud" con el campo "txtComentario" vacío
+  Cuando presiona el botón "btnGestionar"
+  Entonces el sistema bloquea el avance al pop-up preventivo
+  Y despliega la alerta de validación oficial "MSG-FIJ-671": "Debe ingresar un comentario para gestionar la solicitud."
+  Y mantiene el foco en el área de texto
+
+@HU-FIJ-229 @happy_path @ver_comentario
+Escenario: Visualización en solo lectura del comentario técnico en estado GESTIONADO
+  Dado que el Gestor visualiza en la grilla una solicitud que ya se encuentra en estado "GESTIONADO"
+  Cuando presiona el ícono de check "icnVerComentario"
+  Entonces el sistema abre el diálogo modal informativo "mdlVerComentario"
+  Y el campo "lblComentarioRegistrado" se muestra bloqueado para edición en modo solo lectura exhibiendo el sustento histórico
+  Cuando presiona el botón "btnCerrarVerComentario"
+  Entonces el modal se cierra retornando el foco a la bandeja sin aplicar cambios</pre>
+    </div>
+
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose',
+      flowchart: { useMaxWidth: false, htmlLabels: true }
+    });
+
+    const vState = {};
+
+    function initPanZoom(id) {
+      const container = document.getElementById('c' + id);
+      const viewport = document.getElementById('v' + id);
+      if (!container || !viewport) return;
+
+      vState[id] = { scale: 1, pX: 0, pY: 0, isDragging: false, sX: 0, sY: 0 };
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zt')) return;
+        vState[id].isDragging = true;
+        vState[id].sX = e.clientX - vState[id].pX;
+        vState[id].sY = e.clientY - vState[id].pY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!vState[id] || !vState[id].isDragging) return;
+        vState[id].pX = e.clientX - vState[id].sX;
+        vState[id].pY = e.clientY - vState[id].sY;
+        updTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (vState[id]) vState[id].isDragging = false;
+      });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? -0.1 : 0.1;
+        z(id, delta);
+      }, { passive: false });
+    }
+
+    function z(id, delta) {
+      if (!vState[id]) return;
+      vState[id].scale = Math.min(Math.max(vState[id].scale + delta, 0.4), 3.0);
+      updTransform(id);
+    }
+
+    function rz(id) {
+      if (!vState[id]) return;
+      vState[id].scale = 1;
+      vState[id].pX = 0;
+      vState[id].pY = 0;
+      updTransform(id);
+    }
+
+    function updTransform(id) {
+      const c = document.getElementById('c' + id);
+      if (!c || !vState[id]) return;
+      c.style.transform = `translate(${vState[id].pX}px, ${vState[id].pY}px) scale(${vState[id].scale})`;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initPanZoom(1);
+    });
+  </script>
+</body>
+</html>

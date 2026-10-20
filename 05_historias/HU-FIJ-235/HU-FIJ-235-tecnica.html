@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-235 (Técnica): Auditoría Integral, Trazabilidad de Quiebres y Cancelación Controlada</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 520px; height: 660px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(30,41,59,0.9); padding: 6px; border-radius: 10px; border: 1px solid #475569; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #1e293b; border: 1px solid #475569; border-radius: 8px; color: #e2e8f0; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #334155; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Técnica · Backend / Cloud</span>
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Spring Boot 3 · Java 21</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-FIJ-235: Cancelación Controlada y Auditoría</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-235-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-blue-500/50 text-xs font-medium rounded-lg text-blue-300 bg-blue-950/60 hover:bg-blue-900/60 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges Técnicos -->
+    <div class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-700 text-slate-200">Microservicio: fija-obras-publicas-service</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">PostgreSQL Aurora</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Apache Kafka MSK</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-900/60 text-amber-300 border border-amber-700/50">SAP ERP Gateway</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-900/60 text-blue-300 border border-blue-700/50">Scope: fija:consulta_itemplan_madre:cancel</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Especificación Técnica: Auditoría Integral, Trazabilidad de Quiebres y Cancelación Controlada</h1>
+      <p class="mt-2 text-slate-400 text-sm sm:text-base leading-relaxed">Arquitectura backend en Spring Boot 3 para la validación previa de doble candado (hijos cancelados y sin OC activa), transacción atómica de cancelación con emisión de anulación a SAP ERP, publicación de eventos Kafka MSK y servicios de auditoría e inspección técnica.</p>
+    </div>
+
+    <!-- Contratos REST OpenAPI 3.0 -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-6">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-white">1. Contratos REST OpenAPI 3.0</h2>
+        <span class="px-2.5 py-0.5 rounded text-xs font-mono font-semibold bg-emerald-900/70 text-emerald-300 border border-emerald-700/50">Transaccional / Validación</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Pre-Flight Check: GET /validar-cancelacion (200 OK)</h3>
+          <pre class="bg-slate-950 p-4 rounded-xl text-xs font-mono text-emerald-400 border border-slate-800 overflow-x-auto">
+{
+  "itemplanMadre": "M-26-08-067",
+  "elegibleCancelacion": true,
+  "hijosTotal": 3,
+  "hijosCancelados": 3,
+  "solicitudesOcActivas": 0,
+  "requiereAnulacionSap": true
+}
+          </pre>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Pre-Flight Check: Error por Hijos Activos (409 Conflict)</h3>
+          <pre class="bg-slate-950 p-4 rounded-xl text-xs font-mono text-red-400 border border-slate-800 overflow-x-auto">
+{
+  "timestamp": "2026-10-19T23:25:00Z",
+  "status": 409,
+  "error": "Conflict",
+  "code": "MSG-FIJ-694",
+  "message": "No puede cancelar el itemplan madre porque tiene itemplans hijos sin cancelar!!",
+  "detalles": {
+    "hijosActivos": [
+      { "itemplan": "26-00123-01", "estado": "En Obra" }
+    ]
+  }
+}
+          </pre>
+        </div>
+      </div>
+
+      <div class="mt-4 pt-4 border-t border-slate-700 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Request Body: POST /cancelar</h3>
+          <pre class="bg-slate-950 p-4 rounded-xl text-xs font-mono text-slate-300 border border-slate-800 overflow-x-auto">
+{
+  "idMotivo": 12,
+  "comentario": "Se cancela obra por modificación de traza municipal y desistimiento de la entidad"
+}
+          </pre>
+        </div>
+        <div>
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Response 200 OK: Cancelación Confirmada</h3>
+          <pre class="bg-slate-950 p-4 rounded-xl text-xs font-mono text-emerald-400 border border-slate-800 overflow-x-auto">
+{
+  "itemplanMadre": "M-26-08-067",
+  "estado": "CANCELADO",
+  "anulacionOcGenerada": true,
+  "codigoSolicitudAnulacion": "SOL-ANUL-2026-0089",
+  "code": "MSG-FIJ-696",
+  "message": "El Itemplan Madre fue cancelado con éxito y se tramitó la anulación de OC."
+}
+          </pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diagrama de Secuencia E2E -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <div>
+          <h2 class="text-lg font-bold text-white">2. Diagrama de Secuencia E2E (Cancelación Atómica)</h2>
+          <p class="text-xs text-slate-400">Interacción Angular 18+, API Gateway, Spring Boot 3, Aurora PostgreSQL, Kafka MSK y SAP ERP</p>
+        </div>
+        <span class="px-2.5 py-1 text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50 rounded-md">Mermaid Nativo</span>
+      </div>
+
+      <div class="dv" id="vp-seq">
+        <div class="zt">
+          <button class="zb" onclick="zoom('dc-seq', 0.15)">＋</button>
+          <button class="zb" onclick="zoom('dc-seq', -0.15)">－</button>
+          <button class="zb" onclick="resetZ('dc-seq')">↺</button>
+        </div>
+        <div class="dc" id="dc-seq">
+          <pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Gestor as Gestor TDP
+    participant UI as Frontend Angular (HubLean)
+    participant Gateway as API Gateway (Kong / AWS)
+    participant Backend as Backend Spring Boot 3
+    participant DB as Aurora PostgreSQL
+    participant Kafka as Apache Kafka (MSK)
+    participant SAP as SAP ERP Gateway
+
+    Note over Gestor,SAP: Fase 1: Pre-Flight Check de Doble Candado
+    Gestor->>UI: Clic en ícono rojo de cancelar en fila Registrado
+    UI->>Gateway: GET /api/v1/obras-publicas/itemplan-madre/{id}/validar-cancelacion
+    Gateway->>Backend: Validar token JWT y scope fija:consulta_itemplan_madre:cancel
+    Backend->>DB: Consultar si existen hijos con estado != 'CANCELADO'
+    Backend->>DB: Consultar si existen solicitudes OC activas fuera de quiebre
+    
+    alt Existen Hijos Activos
+        DB-->>Backend: count(hijos_activos) > 0
+        Backend-->>UI: HTTP 409 Conflict (MSG-FIJ-694)
+        UI-->>Gestor: Toast bloqueante: "No puede cancelar porque tiene hijos sin cancelar!!"
+    else Existe Solicitud OC Pendiente
+        DB-->>Backend: count(solicitudes_pendientes) > 0
+        Backend-->>UI: HTTP 409 Conflict (MSG-FIJ-693)
+        UI-->>Gestor: Toast bloqueante: "Solicitud de OC pendiente de atención"
+    else Doble Candado Conforme (Elegible)
+        Backend-->>UI: HTTP 200 OK { elegibleCancelacion: true }
+        UI-->>Gestor: Abre modal mdlCancelarItemplanMadre (Motivo y Comentario)
+        
+        Note over Gestor,SAP: Fase 2: Confirmación y Transacción Atómica
+        Gestor->>UI: Selecciona motivo, ingresa sustento y presiona Confirmar
+        UI->>Gateway: POST /api/v1/obras-publicas/itemplan-madre/{id}/cancelar
+        Gateway->>Backend: Enrutar petición autenticada
+        
+        rect rgb(20, 25, 40)
+            Note over Backend,DB: Transacción Atómica @Transactional
+            Backend->>DB: UPDATE itemplan_madre SET estado = 'CANCELADO', fecha_modificacion = NOW()
+            Backend->>DB: INSERT INTO bitacora_cancelacion_madre (...)
+            Backend->>DB: INSERT INTO log_itemplan_madre_estado (...)
+            opt Tenía Orden de Compra Aprobada
+                Backend->>DB: INSERT INTO solicitud_orden_compra_madre (tipo = 4, estado = 'PENDIENTE')
+                Backend->>SAP: Enviar Solicitud Anulación Tipo 4
+            end
+            Backend->>Kafka: Publicar fija.obras-publicas.itemplan-madre-cancelado.v1
+        end
+        
+        Backend-->>Gateway: HTTP 200 OK (MSG-FIJ-696)
+        Gateway-->>UI: HTTP 200 OK
+        UI-->>Gestor: Notificación de éxito MSG-FIJ-696 y actualiza fila a CANCELADO (4 botones)
+    end
+          </pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Script DDL PostgreSQL -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <h2 class="text-lg font-bold text-white border-b border-slate-700 pb-3">3. Script DDL PostgreSQL (Aurora Serverless v2)</h2>
+      <pre class="bg-slate-950 p-4 rounded-xl text-xs font-mono text-cyan-300 border border-slate-800 overflow-x-auto leading-relaxed">
+-- Tabla de Bitácora Inmutable de Cancelaciones de ItemPlan Madre
+CREATE TABLE IF NOT EXISTS fija_obras_publicas.bitacora_cancelacion_madre (
+    id_cancelacion BIGSERIAL PRIMARY KEY,
+    itemplan_madre VARCHAR(20) NOT NULL REFERENCES fija_obras_publicas.itemplan_madre(itemplan_madre),
+    id_motivo INT NOT NULL,
+    motivo VARCHAR(150) NOT NULL,
+    comentario TEXT NOT NULL,
+    usuario_cancelacion VARCHAR(100) NOT NULL,
+    perfil_usuario VARCHAR(100) NOT NULL,
+    ip_origen VARCHAR(45) NOT NULL,
+    solicitud_anulacion_oc VARCHAR(50),
+    fecha_cancelacion TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_bitacora_canc_ipm ON fija_obras_publicas.bitacora_cancelacion_madre(itemplan_madre);
+
+-- Tabla de Trazabilidad Histórica de Estados (Log OP)
+CREATE TABLE IF NOT EXISTS fija_obras_publicas.log_itemplan_madre_estado (
+    id_log BIGSERIAL PRIMARY KEY,
+    itemplan_madre VARCHAR(20) NOT NULL,
+    estado_anterior VARCHAR(30) NOT NULL,
+    estado_nuevo VARCHAR(30) NOT NULL,
+    usuario VARCHAR(100) NOT NULL,
+    fecha_transicion TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    comentarios TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_log_ipm_estado ON fija_obras_publicas.log_itemplan_madre_estado(itemplan_madre);
+      </pre>
+    </div>
+
+  </div>
+
+  <footer class="mt-12 py-6 border-t border-slate-800 text-center text-xs text-slate-500 no-print">
+    Framework Docs-as-Code HubLean · Dominio Fija · HU-FIJ-235 Técnica
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });
+
+    const scales = {};
+    function zoom(id, delta) {
+      scales[id] = (scales[id] || 1) + delta;
+      if (scales[id] < 0.4) scales[id] = 0.4;
+      if (scales[id] > 2.5) scales[id] = 2.5;
+      const el = document.getElementById(id);
+      if (el) el.style.transform = `scale(${scales[id]})`;
+    }
+    function resetZ(id) {
+      scales[id] = 1;
+      const el = document.getElementById(id);
+      if (el) el.style.transform = 'scale(1)';
+    }
+
+    // Pan interaction
+    document.querySelectorAll('.dv').forEach(dv => {
+      const dc = dv.querySelector('.dc');
+      let isDown = false, startX, startY, scrollLeft, scrollTop;
+      dv.addEventListener('mousedown', (e) => {
+        isDown = true;
+        startX = e.pageX - dv.offsetLeft;
+        startY = e.pageY - dv.offsetTop;
+        scrollLeft = dv.scrollLeft;
+        scrollTop = dv.scrollTop;
+      });
+      dv.addEventListener('mouseleave', () => isDown = false);
+      dv.addEventListener('mouseup', () => isDown = false);
+      dv.addEventListener('mousemove', (e) => {
+        if(!isDown) return;
+        e.preventDefault();
+        const x = e.pageX - dv.offsetLeft;
+        const y = e.pageY - dv.offsetTop;
+        dv.scrollLeft = scrollLeft - (x - startX);
+        dv.scrollTop = scrollTop - (y - startY);
+      });
+    });
+  </script>
+</body>
+</html>
