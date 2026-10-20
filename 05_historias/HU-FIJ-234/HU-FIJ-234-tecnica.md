@@ -1,3 +1,14 @@
+---
+id: HU-FIJ-234
+title: "Especificación Técnica: Consulta Multicriterio y Grilla Principal de ItemPlan Madre"
+epic: "HL-133"
+domain: fija
+bounded_context: obras_publicas
+status: Validado_Funcional
+priority: High
+last_updated: 2026-10-20
+---
+
 # Especificación Técnica: HU-FIJ-234 — Consulta Multicriterio y Grilla Principal de ItemPlan Madre
 
 ## 1. Alcance General y Propósito del Componente

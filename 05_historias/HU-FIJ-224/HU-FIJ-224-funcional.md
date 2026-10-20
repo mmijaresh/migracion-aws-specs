@@ -1,3 +1,21 @@
+---
+id: HU-FIJ-224
+title: "Especificación Funcional: Registro de Sustento Técnico y Circuito de Notificación para Subsanación"
+epic: "HL-133"
+domain: fija
+bounded_context: obras_publicas
+applicable_business_rules:
+  - RN-GLO-001
+  - RN-GLO-002
+  - RN-FIJ-001
+  - RN-FIJ-002
+  - RN-FIJ-018
+  - RN-FIJ-019
+status: Validado_Funcional
+priority: High
+last_updated: 2026-10-20
+---
+
 # HU-FIJ-224 — Especificación Funcional Detallada
 
 > **Código:** `HU-FIJ-224`  
@@ -8,6 +26,8 @@
 > **Flujo Origen:** `FL-FIJ-RT-BANIMADREOBS` ([bandeja_observacion_itemplan_madre.md](file:///c:/GESOSIS/migracion-aws-specs/02_contexto/flujos/fija/despliegue_fija/obras_publicas/bandeja_observacion_itemplan_madre.md))  
 > **Audiencia:** Product Owners, Analistas Funcionales, Diseñadores UX/UI, QA y Líderes Operativos  
 > **Prerrequisito Funcional:** `HU-FIJ-223` (Inspección de Hijos y Habilitación Condicional de Edición)  
+> **Estado:** Validado Funcional (Listo para Revisión Integratel)  
+> **Última Actualización:** 2026-10-20  
 
 ---
 

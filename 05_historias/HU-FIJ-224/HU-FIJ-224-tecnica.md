@@ -4,9 +4,9 @@ title: "Especificación Técnica: Registro de Sustento Técnico y Circuito de No
 epic: "HL-133"
 domain: fija
 bounded_context: obras_publicas
-status: DoR_Ready
+status: Validado_Funcional
 priority: High
-last_updated: 2026-10-19
+last_updated: 2026-10-20
 ---
 
 # HU-FIJ-224 — Especificación Técnica: Registro de Sustento Técnico y Circuito de Notificación para Subsanación

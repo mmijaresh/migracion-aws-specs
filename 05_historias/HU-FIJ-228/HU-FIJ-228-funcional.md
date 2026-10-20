@@ -1,3 +1,22 @@
+---
+id: HU-FIJ-228
+title: "Especificación Funcional: Consulta y Filtrado Obligatorio por Estado en Bandeja de Habilitación Presupuestal"
+epic: "HL-133"
+domain: fija
+bounded_context: obras_publicas
+applicable_business_rules:
+  - RN-GLO-001
+  - RN-GLO-002
+  - RN-FIJ-001
+  - RN-FIJ-002
+  - RN-FIJ-015
+  - RN-FIJ-016
+  - RN-FIJ-020
+status: Validado_Funcional
+priority: High
+last_updated: 2026-10-20
+---
+
 # HU-FIJ-228 — Especificación Funcional Detallada
 
 > **Código:** `HU-FIJ-228`  
@@ -8,6 +27,8 @@
 > **Flujo Origen:** `FL-FIJ-RT-BANSOLHABPRE` ([bandeja_solicitud_habilitacion_presupuestal_madre.md](file:///c:/GESOSIS/migracion-aws-specs/02_contexto/flujos/fija/despliegue_fija/obras_publicas/bandeja_solicitud_habilitacion_presupuestal_madre.md))  
 > **Audiencia:** Product Owners, Analistas Funcionales, Diseñadores UX/UI, QA y Líderes Operativos  
 > **Prerrequisito Funcional:** Ninguno (Capacidad 1 de Entrada a la Gestión Presupuestal)  
+> **Estado:** Validado Funcional (Listo para Revisión Integratel)  
+> **Última Actualización:** 2026-10-20  
 
 ---
 

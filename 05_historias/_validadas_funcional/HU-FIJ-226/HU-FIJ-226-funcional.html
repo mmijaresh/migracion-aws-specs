@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-226 (Funcional): Registro y Alta de Itemplan Madre</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 480px; height: 620px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-700">Funcional · Fija</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Obras Públicas · Alta Itemplan Madre</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-226: Registro y Alta de Itemplan Madre</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-226-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-226</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Estado: Validado Funcional</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Reglas: RN-FIJ-016 / RN-FIJ-017</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Scope: fija:registro_itemplan_madre:write</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Registro y Alta de Itemplan Madre con y sin Restricción de Zona</h1>
+      <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Formularios de captura de expedientes macro de Obras Públicas, con georreferenciación cartográfica obligatoria en Google Maps, validación estricta de cartas en PDF de hasta 40 MB, resolución dinámica de EECC (por central o menú libre) y confirmación interactiva con check verde.</p>
+    </div>
+
+    <!-- Declaración Como / Quiero / Para -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Como</span>
+        <p class="font-semibold text-slate-800 text-sm">Gestor de Integratel (TDP)</p>
+        <span class="text-xs text-slate-500 mt-2 block">Perfil autorizado con permiso DB 285</span>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Quiero</span>
+        <p class="font-semibold text-slate-800 text-sm">Registrar y dar de alta un nuevo Itemplan Madre georreferenciando en Google Maps y adjuntando la carta en PDF</p>
+        <span class="text-xs text-slate-500 mt-2 block">Resolviendo la EECC según la modalidad de acceso</span>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Para</span>
+        <p class="font-semibold text-slate-800 text-sm">Aperturar expedientes macro de infraestructura pública con respaldo documental y demarcación satelital precisa</p>
+        <span class="text-xs text-slate-500 mt-2 block">Habilitando la posterior vinculación de obras hijas</span>
+      </div>
+    </div>
+
+    <!-- Matriz de Controles UI -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">1. Matriz de Controles y Componentes de Interfaz</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+              <th class="p-3 font-semibold">Identificador</th>
+              <th class="p-3 font-semibold">Elemento UI</th>
+              <th class="p-3 font-semibold">Función Operativa</th>
+              <th class="p-3 font-semibold">Comportamiento y Validación</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">pnlMapa</td>
+              <td class="p-3">Google Maps</td>
+              <td class="p-3">Georreferenciación satelital obligatoria</td>
+              <td class="p-3 text-slate-600"><strong>Regla RN-FIJ-016:</strong> Sin tipeo manual. El clic en el mapa autocompleta X, Y y Ubigeo. Si se omite, emite <code>MSG-FIJ-668</code>.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">fupCartaPdf</td>
+              <td class="p-3">Selector Archivo</td>
+              <td class="p-3">Carga obligatoria de carta oficial en PDF</td>
+              <td class="p-3 text-slate-600"><strong>Regla RN-FIJ-019:</strong> Máximo 40 MB en formato <code>.pdf</code>. Si no es válido emite <code>MSG-FIJ-664</code>; si está vacío, <code>MSG-FIJ-669</code>.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">txtEecc / cboEecc</td>
+              <td class="p-3">Input / Select</td>
+              <td class="p-3">Asignación de Empresa Colaboradora</td>
+              <td class="p-3 text-slate-600"><strong>Regla RN-FIJ-017:</strong> En modo estándar (<code>txtEecc</code>) bloqueado por MDF de central; en modo <code>?zona=true</code> (<code>cboEecc</code>) desplegable libre.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">txtProyecto / txtFase</td>
+              <td class="p-3">Inputs Texto</td>
+              <td class="p-3">Parámetros fijos inmutables</td>
+              <td class="p-3 text-slate-600"><strong>Regla RN-FIJ-020:</strong> Bloqueados permanentemente en <code>OBRAS PUBLICAS</code> y <code>2026</code>.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">txtCui</td>
+              <td class="p-3">Cuadro de Texto</td>
+              <td class="p-3">Código Único de Inversión</td>
+              <td class="p-3 text-slate-600">Obligatorio. Si se intenta registrar sin CUI, emite la alerta bloqueante <code>MSG-FIJ-665</code>.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">mdlConfirmacionExito</td>
+              <td class="p-3">Pop-up Modal</td>
+              <td class="p-3">Confirmación oficial con check verde</td>
+              <td class="p-3 text-slate-600">Despliega <code>MSG-FIJ-667</code> con código canónico <code>M-AA-MM-XXX</code> y botón OK para volver a <code>/banIMadre</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Reglas de Negocio Oficiales -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">2. Reglas de Negocio Vinculadas (SSOT)</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-700">RN-FIJ-016 · Cartografía</span>
+          <p class="font-bold text-slate-800">Georreferenciación Obligatoria sin Tipeo</p>
+          <p class="text-slate-600">Prohibido el ingreso manual de coordenadas por teclado. El operador debe marcar la posición en Google Maps para autocompletar coordenadas y ubigeo.</p>
+        </div>
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-700">RN-FIJ-017 · Régimen EECC</span>
+          <p class="font-bold text-slate-800">Asignación de Contrata según Modalidad</p>
+          <p class="text-slate-600">En ruta estándar <code>/getItemplanMadre</code>, la EECC se autocompleta bloqueada por la central MDF. En ruta <code>?zona=true</code>, se habilita el selector para elección libre.</p>
+        </div>
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-700">RN-FIJ-019 · Documental</span>
+          <p class="font-bold text-slate-800">Carga Obligatoria de Carta PDF (Máx. 40 MB)</p>
+          <p class="text-slate-600">El alta exige el archivo oficial en formato PDF. Si no se adjunta, emite <code>MSG-FIJ-669</code>; si supera 40 MB o no es PDF, emite <code>MSG-FIJ-664</code>.</p>
+        </div>
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-700">RN-FIJ-020 · Estándar</span>
+          <p class="font-bold text-slate-800">Estructura Canónica y Estado Inicial</p>
+          <p class="text-slate-600">Proyecto fijo en <code>OBRAS PUBLICAS</code> y Fase en <code>2026</code>. Código canónico generado <code>M-AA-MM-XXX</code> con estado inicial <code>Registrado</code>.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Visor de Flujo Interactivo (Mermaid con Zoom/Pan) -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h2 class="text-lg font-bold text-slate-900">3. Flujo Operativo Funcional</h2>
+        <span class="text-xs text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md border border-blue-200 no-print">💡 Arrastra para desplazar y usa los controles para zoom</span>
+      </div>
+
+      <div class="dv" id="vp">
+        <div class="zt no-print">
+          <button class="zb" onclick="zoom(1.2)" title="Acercar (Zoom In)">+</button>
+          <button class="zb" onclick="zoom(0.8)" title="Alejar (Zoom Out)">-</button>
+          <button class="zb" onclick="resetZ()" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="cv">
+          <pre class="mermaid">
+flowchart TD
+    Start(["🟢 Clic en 'Nuevo ItemPlan Madre' desde /banIMadre"]) --> EvalRoute{"¿Modalidad de acceso?"}
+    
+    EvalRoute -- "Estándar" --> LoadFormStd["Cargar /getItemplanMadre: EECC bloqueada por MDF"]
+    EvalRoute -- "Sin Rest. Zona" --> LoadFormSinZona["Cargar /getItemplanMadre?zona=true: EECC libre desplegable"]
+    
+    LoadFormStd --> RenderFixed["Mostrar PROYECTO fijo 'OBRAS PUBLICAS' y FASE '2026'"]
+    LoadFormSinZona --> RenderFixed
+    
+    RenderFixed --> FillGeneralData["Gestor completa datos: Subproyecto, Nombre, Monto, CUI, Cliente, Carta"]
+    FillGeneralData --> UploadPDF["Adjuntar archivo de Carta Oficial en fupCartaPdf"]
+    
+    UploadPDF --> ValidatePDF{"¿Es archivo PDF y tamaño <= 40 MB? (RN-FIJ-019)"}
+    ValidatePDF -- No --> AlertPDF["Alerta MSG-FIJ-664: Archivo no válido o mayor a 40 MB"]
+    AlertPDF --> UploadPDF
+    
+    ValidatePDF -- Sí --> InteractMap["Gestor hace clic sobre Google Maps (pnlMapa)"]
+    InteractMap --> AutoCoords["Autocompletar reactivamente Coordenadas X/Y y Ubigeo (RN-FIJ-016)"]
+    
+    AutoCoords --> CheckModeEECC{"¿Modalidad de ruta activa?"}
+    CheckModeEECC -- "Estándar" --> ResolveMDF["Resolver central técnica MDF y autocompletar EECC bloqueada (RN-FIJ-017)"]
+    CheckModeEECC -- "Sin Restricción" --> SelectManualEECC["Gestor selecciona EECC manualmente desde cboEecc (RN-FIJ-017)"]
+    
+    ResolveMDF --> ClickSave["Gestor hace clic en botón 'Registrar'"]
+    SelectManualEECC --> ClickSave
+    
+    ClickSave --> ValidateFields{"¿Todos los campos obligatorios completos?"}
+    ValidateFields -- "Falta CUI" --> AlertCUI["Alerta MSG-FIJ-665: CUI requerido"]
+    ValidateFields -- "Sin punto en mapa" --> AlertMap["Alerta MSG-FIJ-668: Debe ubicar proyecto en mapa"]
+    ValidateFields -- "Sin PDF" --> AlertNoPDF["Alerta MSG-FIJ-669: Carta PDF obligatoria"]
+    ValidateFields -- "Falta Subp/Nombre/Monto" --> AlertGeneral["Alerta MSG-FIJ-670: Campos requeridos"]
+    
+    AlertCUI --> FillGeneralData
+    AlertMap --> InteractMap
+    AlertNoPDF --> UploadPDF
+    AlertGeneral --> FillGeneralData
+    
+    ValidateFields -- Sí --> ProcessCreation["Persistir expediente en BD y subir carta PDF a S3 (RN-FIJ-002)"]
+    ProcessCreation --> GenerateCode["Generar código canónico M-AA-MM-XXX en estado Registrado (RN-FIJ-020)"]
+    GenerateCode --> ShowSuccessPopup["Desplegar pop-up modal con check verde y MSG-FIJ-667"]
+    
+    ShowSuccessPopup --> ClickOkPopup["Gestor hace clic en 'OK' del pop-up modal"]
+    ClickOkPopup --> RedirectBan["Redirigir automáticamente a bandeja /banIMadre"]
+    RedirectBan --> EndFlow(["🟢 Fin: Expediente creado y visible en grilla"])
+          </pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Escenarios BDD Gherkin -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">4. Criterios de Aceptación BDD (Gherkin Oficial)</h2>
+      <pre class="p-4 bg-slate-900 text-slate-200 rounded-xl overflow-x-auto text-xs leading-relaxed font-mono">
+@HU-FIJ-226 @smoke @happy_path
+Escenario: Alta exitosa de Itemplan Madre estándar con georreferenciación y autocompletado de EECC por MDF
+  Dado que el usuario autenticado con perfil "TERRITORIO_INGENIERIA_PUBLICAS_GESTOR" accede a la ruta estándar "/getItemplanMadre"
+  Y el formulario presenta los campos "txtProyecto" en "OBRAS PUBLICAS" y "txtFase" en "2026" bloqueados
+  Cuando selecciona el subproyecto "MUNICIPALIDADES", ingresa el nombre "MEJORAMIENTO AV BRASIL", monto "150000.00", prioridad "SI", CUI "2541890", cliente "MUNICIPALIDAD DE LIMA" y número de carta "OF-2026-001"
+  Y adjunta un archivo PDF válido de 12 MB en "fupCartaPdf"
+  Y hace clic sobre el mapa interactivo "pnlMapa" en un punto geográfico de Lima
+  Entonces el sistema autocompleta las coordenadas X/Y y el ubigeo sin permitir edición manual
+  Y el campo "txtEecc" se muestra bloqueado autocompletando automáticamente la contrata "TECHTRONIC" asignada al MDF de la central
+  Cuando presiona el botón "btnRegistrar"
+  Entonces el microservicio persiste el registro generando el código canónico "M-26-10-016"
+  Y almacena el archivo PDF en el repositorio documental S3
+  Y despliega el pop-up modal "mdlConfirmacionExito" con check verde mostrando el mensaje oficial "MSG-FIJ-667": "Se ha creado con éxito el ITEMPLAN MADRE: M-26-10-016"
+  Cuando el usuario presiona el botón "btnOkPopup"
+  Entonces el sistema redirige automáticamente a la bandeja principal "/banIMadre"
+
+@HU-FIJ-226 @happy_path @sin_restriccion_zona
+Escenario: Alta exitosa de Itemplan Madre sin restricción de zona con selección manual libre de EECC
+  Dado que el Gestor con perfil "TERRITORIO_INGENIERIA_JEFE" accede a la ruta "/getItemplanMadre?zona=true"
+  Cuando completa los campos requeridos y marca un punto en el mapa interactivo "pnlMapa"
+  Entonces el sistema autocompleta las coordenadas y demarcación política
+  Y habilita el campo de Empresa Colaboradora como menú desplegable interactivo "cboEecc"
+  Cuando el Gestor selecciona manualmente una contrata distinta del catálogo de EECC activas (ej: "COBRA PERU")
+  Y presiona el botón "btnRegistrar"
+  Entonces el sistema procesa el alta asignando la contrata seleccionada manualmente
+  Y despliega el pop-up modal de éxito con el código canónico generado
+      </pre>
+    </div>
+
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+
+    let scale = 1, panX = 0, panY = 0, isDragging = false, startX, startY;
+    const cv = document.getElementById('cv');
+    const vp = document.getElementById('vp');
+
+    function applyT() {
+      cv.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+    }
+
+    function zoom(d) {
+      scale = Math.min(Math.max(0.4, scale * d), 3.0);
+      applyT();
+    }
+
+    function resetZ() {
+      scale = 1; panX = 0; panY = 0;
+      applyT();
+    }
+
+    vp.addEventListener('mousedown', e => {
+      if (e.target.closest('.zt')) return;
+      isDragging = true;
+      startX = e.clientX - panX;
+      startY = e.clientY - panY;
+    });
+
+    window.addEventListener('mousemove', e => {
+      if (!isDragging) return;
+      panX = e.clientX - startX;
+      panY = e.clientY - startY;
+      applyT();
+    });
+
+    window.addEventListener('mouseup', () => isDragging = false);
+
+    vp.addEventListener('wheel', e => {
+      e.preventDefault();
+      zoom(e.deltaY < 0 ? 1.1 : 0.9);
+    }, { passive: false });
+  </script>
+</body>
+</html>

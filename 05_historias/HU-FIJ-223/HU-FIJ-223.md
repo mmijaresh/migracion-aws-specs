@@ -14,7 +14,7 @@ applicable_business_rules:
   - RN-FIJ-001
   - RN-FIJ-017
   - RN-FIJ-020
-status: DoR_Ready
+status: Validado_Funcional
 priority: High
 technical_stack:
   frontend: "Angular 18+ (Reactive Forms / Signals / MatDialog)"
@@ -22,7 +22,7 @@ technical_stack:
   database: "PostgreSQL 15+ (Amazon Aurora Serverless v2)"
   event_broker: "Apache Kafka (AWS MSK)"
   object_storage: "AWS S3"
-last_updated: 2026-10-19
+last_updated: 2026-10-20
 ---
 
 # HU-FIJ-223 — Inspección de Hijos y Habilitación Condicional de Edición

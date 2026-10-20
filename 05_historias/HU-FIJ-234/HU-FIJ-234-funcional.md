@@ -1,3 +1,21 @@
+---
+id: HU-FIJ-234
+title: "Especificación Funcional: Consulta Multicriterio y Grilla Principal de ItemPlan Madre"
+epic: "HL-133"
+domain: fija
+bounded_context: obras_publicas
+applicable_business_rules:
+  - RN-GLO-001
+  - RN-GLO-002
+  - RN-FIJ-001
+  - RN-FIJ-002
+  - RN-FIJ-015
+  - RN-FIJ-016
+status: Validado_Funcional
+priority: High
+last_updated: 2026-10-20
+---
+
 # Especificación Funcional: HU-FIJ-234 — Consulta Multicriterio y Grilla Principal de ItemPlan Madre
 
 ## 1. Declaración de la Historia de Usuario

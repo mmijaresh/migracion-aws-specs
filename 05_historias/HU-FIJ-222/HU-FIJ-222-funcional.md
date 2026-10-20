@@ -4,9 +4,9 @@ title: "Especificación Funcional: Consulta y Filtrado de ItemPlan Madre Observa
 epic: "HL-133"
 domain: fija
 bounded_context: obras_publicas
-status: DoR_Ready
+status: Validado_Funcional
 priority: High
-last_updated: 2026-10-19
+last_updated: 2026-10-20
 ---
 
 # HU-FIJ-222 — Especificación Funcional: Consulta y Filtrado de ItemPlan Madre Observados
@@ -15,6 +15,8 @@ last_updated: 2026-10-19
 > **Módulo:** HubLean → Obras Públicas → Bandeja de Observación de ItemPlan Madre (`/banIMadreObs`)  
 > **Flujo Origen:** `FL-FIJ-RT-BANIMADREOBS`  
 > **Épica Relacionada:** `HL-133` (Mantenimiento de Obras Públicas)
+> **Estado:** Validado Funcional (Listo para Revisión Integratel)  
+> **Última Actualización:** 2026-10-20  
 
 ---
 

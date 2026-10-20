@@ -509,3 +509,34 @@
 * **Descripción:** Valida la completitud, formato y unicidad de los parámetros obligatorios requeridos antes de autorizar la persistencia de transacciones en la plataforma Fija / HubLean.
 * **Tipo:** Bloqueante Funcional y Control de Calidad de Datos.
 * **Mensaje:** `MSG-FIJ-007` ("Verificación de integridad de datos procesada.").
+
+
+### `RN-FIJ-OP-01`: Consistencia Territorial de Contrata en Ruta Estándar de Obras Públicas
+* **Descripción:** En la ruta estándar `/getRegItemOp`, al procesar un nuevo Itemplan Hijo de Obra Pública, la Empresa Colaboradora (EECC) resuelta geoespacialmente por coordenadas debe ser estrictamente idéntica a la EECC titular del ItemPlan Madre asociado (`eecc_hijo == eecc_madre`). Si se detecta discrepancia territorial, el sistema bloquea preventivamente el registro desplegando la alerta `MSG-FIJ-702` ("La EECC no coincide con la del Itemplan Madre").
+* **Tipo:** Control Bloqueante de Consistencia Territorial.
+* **Mensaje:** `MSG-FIJ-702`.
+
+
+### `RN-FIJ-OP-02`: Excepción de Asignación Libre de Contrata en Ruta Sin Restricción de Zona
+* **Descripción:** En la ruta operativa sin restricción territorial `/getRegItemOp?zona=true` (habilitada bajo permiso específico `423`), la validación bloqueante de concordancia territorial de contrata queda desactivada. El sistema renderiza un selector interactivo libre (`cboEmpresaColaboradora`), facultando al gestor autorizado a seleccionar manualmente cualquier EECC activa del catálogo corporativo.
+* **Tipo:** Regla de Excepción Operativa / Flexibilidad Territorial.
+* **Mensaje:** `MSG-FIJ-037`.
+
+
+### `RN-FIJ-OP-03`: Validación Bloqueante de Cronograma No Retroactivo
+* **Descripción:** La `FECHA DE INICIO` programada para el nuevo Itemplan Hijo debe ser estrictamente mayor o igual que la fecha actual del sistema (`fechaInicio >= fechaActual`). Si el usuario ingresa una fecha pretérita o anterior al día en curso, el sistema interrumpe el procesamiento transaccional emitiendo el mensaje bloqueante `MSG-FIJ-701` ("Verificar la fecha ingresada, no puede ser anterior a la actual").
+* **Tipo:** Control Bloqueante de Calidad de Datos / Cronograma.
+* **Mensaje:** `MSG-FIJ-701`.
+
+
+### `RN-FIJ-OP-04`: Estructura Canónica, Estado Inicial y Pase Automático a DISEÑO
+* **Descripción:** Al persistir un nuevo Itemplan Hijo de Obra Pública, el sistema autogenera un código unívoco de 10 dígitos precedido por la fase anual activa (`[FASE]-[10 DÍGITOS]`). La persistencia transaccional se ejecuta en dos etapas inmediatas: nace formalmente en estado `PRE-REGISTRO` y transiciona de manera automática y desatendida al estado `DISEÑO`, desplegando la confirmación modal con check verde y conteo exitoso `MSG-FIJ-703`.
+* **Tipo:** Ciclo de Vida de Estados / Automatización Transaccional.
+* **Mensaje:** `MSG-FIJ-703`.
+
+
+### `RN-FIJ-OP-05`: Filtrado Exclusivo de ItemPlan Madre Elegibles en Selector de Registro
+* **Descripción:** En el formulario de alta de Obras Públicas, el selector reactivo de expedientes macro (`cboItemplanMadre`) lista única y exclusivamente los ItemPlan Madre que cumplan simultáneamente con tres condiciones bloqueantes: (1) Pertenecer al mismo subproyecto seleccionado (`subproyecto_id == subproyecto_seleccionado`), (2) Encontrarse en estado operativo activo (`estado != 'CANCELADO'`), y (3) No registrar certificación final (`estado != 'CERTIFICADO'`).
+* **Tipo:** Filtro de Integridad de Catálogo y Dependencia Jerárquica.
+* **Mensaje:** `MSG-FIJ-007`.
+

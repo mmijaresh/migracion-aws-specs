@@ -15,7 +15,7 @@ applicable_business_rules:
   - RN-FIJ-015
   - RN-FIJ-016
   - RN-FIJ-020
-status: DoR_Ready
+status: Validado_Funcional
 priority: High
 technical_stack:
   frontend: "Angular 18+ (Reactive Forms / MatTable / Angular Signals)"
@@ -23,7 +23,7 @@ technical_stack:
   database: "PostgreSQL 15+ (Amazon Aurora Serverless v2)"
   object_storage: "AWS S3 (Cartas Oficiales PDF)"
   event_broker: "Apache Kafka (AWS MSK)"
-last_updated: 2026-10-19
+last_updated: 2026-10-20
 ---
 
 # HU-FIJ-228 — Consulta y Filtrado Obligatorio por Estado en Bandeja de Habilitación Presupuestal

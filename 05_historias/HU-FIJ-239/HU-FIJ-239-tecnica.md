@@ -1,3 +1,14 @@
+---
+id: HU-FIJ-239
+title: "Especificación Técnica: Validación de Cronograma, Alta Transaccional y Confirmación de Itemplan Hijo"
+epic: "HL-133"
+domain: fija
+bounded_context: obras_publicas
+status: Validado_Funcional
+priority: High
+last_updated: 2026-10-20
+---
+
 # Especificación Técnica: HU-FIJ-239 — Validación de Cronograma, Alta Transaccional y Confirmación de Itemplan Hijo
 
 ## 1. Alcance General y Propósito del Componente

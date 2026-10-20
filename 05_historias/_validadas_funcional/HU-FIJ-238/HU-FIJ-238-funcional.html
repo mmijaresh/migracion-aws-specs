@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-238 (Funcional): Georreferenciación Cartográfica y Asignación de EECC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 540px; height: 720px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Funcional · Fija</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Obras Públicas · Registro de Obra</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-238: Georreferenciación y Asignación de EECC</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-238-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-238</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Estado: Validado Funcional</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Reglas: RN-FIJ-OP-01 / RN-FIJ-OP-02</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Permisos: 284 / 423</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Georreferenciación Cartográfica y Asignación de EECC en Registro de Obra Pública</h1>
+      <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Integración con Google Maps para ubicación física y captura de coordenadas X/Y, resolución de central, jefatura y zonal por intersección KMZ, y asignación de Empresa Colaboradora condicionada a la modalidad de acceso: bloqueada por cobertura en ruta estándar vs editable libremente en ruta sin restricción.</p>
+    </div>
+
+    <!-- Declaración Como / Quiero / Para -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Como</span>
+        <p class="text-xs text-slate-600 leading-relaxed">Gestor de Integratel (TDP) autorizado con permisos RBAC 284 o 423 para registro de obras públicas de red fija.</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-indigo-600 block uppercase text-xs mb-1">Quiero</span>
+        <p class="text-xs text-slate-600 leading-relaxed">Marcar en Google Maps la posición de la obra o ingresar coordenadas X/Y, resolviendo central/zonal por polígonos KMZ, autocompletando la EECC en modo bloqueado en ruta estándar (/getRegItemOp) o permitiendo selección libre en ruta sin restricción (/getRegItemOp?zona=true).</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-emerald-600 block uppercase text-xs mb-1">Para</span>
+        <p class="text-xs text-slate-600 leading-relaxed">Garantizar la precisión cartográfica de la infraestructura, hacer cumplir la correspondencia contractual de contratas respecto a la obra madre y permitir flexibilidad operativa en contingencias.</p>
+      </div>
+    </div>
+
+    <!-- Matriz de Componentes UI -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-900">1. Matriz de Componentes de Interfaz (Estándar Java/.NET)</h2>
+        <span class="text-xs text-slate-500 font-medium">Convención de Nomenclatura Estricta</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-200 text-xs text-left">
+          <thead class="bg-slate-50 font-bold text-slate-600">
+            <tr>
+              <th class="px-3 py-2.5">Identificador</th>
+              <th class="px-3 py-2.5">Tipo UI</th>
+              <th class="px-3 py-2.5 text-center">¿Obligatorio?</th>
+              <th class="px-3 py-2.5">Función Operativa y Evento Disparador</th>
+              <th class="px-3 py-2.5">Comportamiento y Validación Reactiva</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="px-3 py-2 font-mono font-semibold text-indigo-600">pnlMapaGeoreferenciacion</td>
+              <td class="px-3 py-2">Google Maps</td>
+              <td class="px-3 py-2 text-center text-emerald-600 font-bold">Sí</td>
+              <td class="px-3 py-2">Visor cartográfico para ubicar o arrastrar pin. Eventos onClick / onDragEnd.</td>
+              <td class="px-3 py-2">Captura coordenadas WGS84 y dispara resolución asíncrona KMZ.</td>
+            </tr>
+            <tr class="bg-slate-50/50">
+              <td class="px-3 py-2 font-mono font-semibold text-indigo-600">txtCoordX</td>
+              <td class="px-3 py-2">Cuadro Numérico</td>
+              <td class="px-3 py-2 text-center text-emerald-600 font-bold">Sí</td>
+              <td class="px-3 py-2">Longitud decimal WGS84 (ej: -77.0365). Eventos onInput / onBlur.</td>
+              <td class="px-3 py-2">Autocompletado desde mapa o digitado manual con máscara decimal.</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono font-semibold text-indigo-600">txtCoordY</td>
+              <td class="px-3 py-2">Cuadro Numérico</td>
+              <td class="px-3 py-2 text-center text-emerald-600 font-bold">Sí</td>
+              <td class="px-3 py-2">Latitud decimal WGS84 (ej: -12.0464). Eventos onInput / onBlur.</td>
+              <td class="px-3 py-2">Autocompletado desde mapa o digitado manual con máscara decimal.</td>
+            </tr>
+            <tr class="bg-slate-50/50">
+              <td class="px-3 py-2 font-mono font-semibold text-indigo-600">txtCentral</td>
+              <td class="px-3 py-2">Cuadro de Texto</td>
+              <td class="px-3 py-2 text-center text-emerald-600 font-bold">Sí</td>
+              <td class="px-3 py-2">Muestra código y nombre de Central (MDF).</td>
+              <td class="px-3 py-2">Bloqueado (solo lectura). Resuelto por polígonos KMZ.</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono font-semibold text-indigo-600">txtJefatura</td>
+              <td class="px-3 py-2">Cuadro de Texto</td>
+              <td class="px-3 py-2 text-center text-emerald-600 font-bold">Sí</td>
+              <td class="px-3 py-2">Muestra jefatura técnica responsable.</td>
+              <td class="px-3 py-2">Bloqueado (solo lectura). Derivado de la central.</td>
+            </tr>
+            <tr class="bg-slate-50/50">
+              <td class="px-3 py-2 font-mono font-semibold text-indigo-600">txtZonal</td>
+              <td class="px-3 py-2">Cuadro de Texto</td>
+              <td class="px-3 py-2 text-center text-emerald-600 font-bold">Sí</td>
+              <td class="px-3 py-2">Muestra zona geográfica operativa (ej: LIMA).</td>
+              <td class="px-3 py-2">Bloqueado (solo lectura). Derivado de la central.</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono font-semibold text-indigo-600">txtEmpresaColaboradora</td>
+              <td class="px-3 py-2">Cuadro de Texto</td>
+              <td class="px-3 py-2 text-center text-amber-600 font-bold">Condicional</td>
+              <td class="px-3 py-2">Muestra la EECC de la central en ruta estándar.</td>
+              <td class="px-3 py-2">Visible y bloqueado exclusivamente en /getRegItemOp. Evalúa RN-FIJ-OP-01.</td>
+            </tr>
+            <tr class="bg-slate-50/50">
+              <td class="px-3 py-2 font-mono font-semibold text-indigo-600">cboEmpresaColaboradora</td>
+              <td class="px-3 py-2">Selector Desplegable</td>
+              <td class="px-3 py-2 text-center text-amber-600 font-bold">Condicional</td>
+              <td class="px-3 py-2">Selector libre de Empresa Colaboradora. Evento onSelect.</td>
+              <td class="px-3 py-2">Visible y editable exclusivamente en /getRegItemOp?zona=true. Aplica RN-FIJ-OP-02.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Reglas de Negocio Oficiales -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-900">2. Reglas de Negocio Oficiales y Mensajería</h2>
+        <span class="text-xs text-slate-500 font-medium">SSOT Desduplicada</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+        <div class="p-4 bg-amber-50/50 border border-amber-200 rounded-xl space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-amber-800">RN-FIJ-OP-01</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-200 text-amber-800">Bloqueante</span>
+          </div>
+          <p class="font-semibold text-slate-800">Consistencia de Contrata en Ruta Estándar</p>
+          <p class="text-slate-600">En /getRegItemOp, la EECC resuelta por coordenadas debe coincidir con la EECC de la Madre (eecc_hijo == eecc_madre). Si difieren, bloquea el guardado con MSG-FIJ-702.</p>
+          <p class="text-amber-900 font-mono text-[11px] pt-1">Mensaje: "La EECC del Itemplan hijo debe ser igual a la del Itemplan Madre." (MSG-FIJ-702)</p>
+        </div>
+        <div class="p-4 bg-blue-50/50 border border-blue-200 rounded-xl space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-blue-800">RN-FIJ-OP-02</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-200 text-blue-800">Excepción</span>
+          </div>
+          <p class="font-semibold text-slate-800">Excepción en Ruta Sin Restricción de Zona</p>
+          <p class="text-slate-600">En /getRegItemOp?zona=true (permiso 423), la validación RN-FIJ-OP-01 queda desactivada, permitiendo al gestor seleccionar libremente la EECC desde el menú desplegable.</p>
+          <p class="text-blue-900 font-mono text-[11px] pt-1">Bypass autorizado para contingencias o redistribución de carga técnica.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diagrama Mermaid Interactivo con Pan / Zoom -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-900">3. Flujo Operativo Cartográfico (Mermaid Nativo)</h2>
+        <span class="text-xs text-slate-500 font-medium">Controles: Arrastrar para mover · Botones para Zoom</span>
+      </div>
+      
+      <div class="dv" id="diagram-viewport">
+        <div class="zt">
+          <button class="zb" onclick="zoomIn()" title="Acercar">+</button>
+          <button class="zb" onclick="zoomOut()" title="Alejar">−</button>
+          <button class="zb" onclick="resetZoom()" title="Restablecer">↺</button>
+        </div>
+        <div class="dc" id="diagram-content">
+          <pre class="mermaid">
+flowchart TD
+    Start(["🟢 Inicio: Madre seleccionada en HU-FIJ-237"]) --> CheckVariant{"¿Variante de Ruta Técnica?"}
+    
+    CheckVariant -->|Ruta Estándar: /getRegItemOp| ModeStd["🔒 Modalidad Estándar (Permiso 284):<br>txtEmpresaColaboradora visible y bloqueado"]
+    CheckVariant -->|Sin Restricción: /getRegItemOp?zona=true| ModeUnres["🔓 Modalidad Sin Restricción (Permiso 423):<br>cboEmpresaColaboradora visible y editable"]
+    
+    ModeStd --> UserInteracts["Gestor hace clic en Google Maps o digita Coord X / Coord Y"]
+    ModeUnres --> UserInteracts
+    
+    UserInteracts --> UpdateCoords["Actualizar txtCoordX y txtCoordY en tiempo real"]
+    UpdateCoords --> QueryKmz["Consultar intersección espacial de polígonos KMZ"]
+    
+    QueryKmz --> ResolveTerritory["Autocompletar txtCentral, txtJefatura y txtZonal"]
+    
+    ResolveTerritory --> EvalRoute{"¿Modalidad Activa?"}
+    
+    EvalRoute -->|Modalidad Estándar| ResolveEeccStd["Autocompletar txtEmpresaColaboradora con EECC de Central"]
+    ResolveEeccStd --> CompareEecc{"¿EECC Hijo == EECC Madre?<br>(RN-FIJ-OP-01)"}
+    
+    CompareEecc -->|Difieren| WarnMismatch["⚠️ Mostrar advertencia preventiva en pantalla:<br>EECC difiere de la Madre"]
+    WarnMismatch --> ReadyToValidate["Habilitar transición a datos operativos"]
+    
+    CompareEecc -->|Coinciden| MarkConsistent["✅ Consistencia territorial verificada"]
+    MarkConsistent --> ReadyToValidate
+    
+    EvalRoute -->|Modalidad Sin Restricción| EnableComboEecc["Poblar cboEmpresaColaboradora con catálogo de contratas"]
+    EnableComboEecc --> UserSelectsEecc["Gestor selecciona libremente la EECC (RN-FIJ-OP-02)"]
+    UserSelectsEecc --> ReadyToValidate
+    
+    ReadyToValidate --> EndReady(["🟢 Fin: Listo para Datos Operativos HU-FIJ-239"])
+          </pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Criterios BDD Gherkin -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-900">4. Criterios de Aceptación BDD (Gherkin)</h2>
+        <span class="text-xs text-slate-500 font-medium">Validación Funcional Automatizable</span>
+      </div>
+      <div class="bg-slate-900 rounded-xl p-5 text-slate-200 text-xs font-mono overflow-x-auto space-y-3 leading-relaxed">
+        <p><span class="text-purple-400">@HU-FIJ-238</span> <span class="text-emerald-400">@smoke</span> <span class="text-blue-400">@happy_path</span></p>
+        <p><span class="text-amber-400">Escenario:</span> Georreferenciación interactiva y coincidencia de contrata en ruta estándar</p>
+        <p class="pl-4"><span class="text-sky-400">Dado que</span> el Gestor opera en la ruta estándar "/getRegItemOp" con permiso 284</p>
+        <p class="pl-4"><span class="text-sky-400">Y</span> ha seleccionado un ItemPlan Madre asignado a la contrata "DOMINION"</p>
+        <p class="pl-4"><span class="text-sky-400">Cuando</span> hace clic en el mapa sobre coordenadas de la central "MIRAFLORES" atendida por "DOMINION"</p>
+        <p class="pl-4"><span class="text-sky-400">Entonces</span> el sistema actualiza "txtCoordX" y "txtCoordY"</p>
+        <p class="pl-4"><span class="text-sky-400">Y</span> autocompleta "txtCentral", "txtJefatura" y "txtZonal"</p>
+        <p class="pl-4"><span class="text-sky-400">Y</span> autocompleta "txtEmpresaColaboradora" con "DOMINION" en modo bloqueado</p>
+        <p class="pl-4"><span class="text-sky-400">Y</span> autoriza el avance operativo sin alertas</p>
+        <br>
+        <p><span class="text-purple-400">@HU-FIJ-238</span> <span class="text-red-400">@negative</span> <span class="text-amber-400">@business_rule</span></p>
+        <p><span class="text-amber-400">Escenario:</span> Bloqueo de transacción por discrepancia de contrata en ruta estándar</p>
+        <p class="pl-4"><span class="text-sky-400">Dado que</span> el Gestor opera en "/getRegItemOp" con un ItemPlan Madre asignado a "DOMINION"</p>
+        <p class="pl-4"><span class="text-sky-400">Cuando</span> ingresa coordenadas que resuelven una central atendida por "TECHTRONIC"</p>
+        <p class="pl-4"><span class="text-sky-400">Y</span> el sistema autocompleta "txtEmpresaColaboradora" con "TECHTRONIC"</p>
+        <p class="pl-4"><span class="text-sky-400">Y</span> el usuario procede a presionar el botón de guardado</p>
+        <p class="pl-4"><span class="text-sky-400">Entonces</span> el sistema bloquea inmediatamente la transacción</p>
+        <p class="pl-4"><span class="text-sky-400">Y</span> despliega la alerta modal "MSG-FIJ-702": "La EECC del Itemplan hijo debe ser igual a la del Itemplan Madre."</p>
+        <br>
+        <p><span class="text-purple-400">@HU-FIJ-238</span> <span class="text-emerald-400">@exception</span> <span class="text-blue-400">@unrestricted_zone</span></p>
+        <p><span class="text-amber-400">Escenario:</span> Habilitación de selector libre de contrata en modalidad sin restricción de zona</p>
+        <p class="pl-4"><span class="text-sky-400">Dado que</span> el Gestor accede a "/getRegItemOp?zona=true" con permiso 423</p>
+        <p class="pl-4"><span class="text-sky-400">Y</span> ha seleccionado un ItemPlan Madre asignado a "DOMINION"</p>
+        <p class="pl-4"><span class="text-sky-400">Cuando</span> marca coordenadas pertenecientes a una central atendida por "TECHTRONIC"</p>
+        <p class="pl-4"><span class="text-sky-400">Entonces</span> el sistema mantiene habilitado "cboEmpresaColaboradora"</p>
+        <p class="pl-4"><span class="text-sky-400">Cuando</span> el usuario selecciona en "cboEmpresaColaboradora" la contrata "DOMINION"</p>
+        <p class="pl-4"><span class="text-sky-400">Entonces</span> el sistema aplica el bypass de excepción "RN-FIJ-OP-02"</p>
+        <p class="pl-4"><span class="text-sky-400">Y</span> autoriza la continuidad de la transacción sin bloqueo por discrepancia territorial</p>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+
+    let scale = 1;
+    let panX = 0;
+    let panY = 0;
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+
+    const viewport = document.getElementById('diagram-viewport');
+    const content = document.getElementById('diagram-content');
+
+    function updateTransform() {
+      content.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+    }
+
+    function zoomIn() {
+      scale = Math.min(scale * 1.2, 3);
+      updateTransform();
+    }
+
+    function zoomOut() {
+      scale = Math.max(scale / 1.2, 0.4);
+      updateTransform();
+    }
+
+    function resetZoom() {
+      scale = 1;
+      panX = 0;
+      panY = 0;
+      updateTransform();
+    }
+
+    viewport.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.zt')) return;
+      isDragging = true;
+      startX = e.clientX - panX;
+      startY = e.clientY - panY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      panX = e.clientX - startX;
+      panY = e.clientY - startY;
+      updateTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+    });
+
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      if (e.deltaY < 0) zoomIn();
+      else zoomOut();
+    }, { passive: false });
+  </script>
+</body>
+</html>

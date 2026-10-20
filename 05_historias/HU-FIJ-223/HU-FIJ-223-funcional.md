@@ -4,9 +4,9 @@ title: "Especificación Funcional: Inspección de Hijos y Habilitación Condicio
 epic: "HL-133"
 domain: fija
 bounded_context: obras_publicas
-status: DoR_Ready
+status: Validado_Funcional
 priority: High
-last_updated: 2026-10-19
+last_updated: 2026-10-20
 ---
 
 # HU-FIJ-223 — Especificación Funcional: Inspección de Hijos y Habilitación Condicional de Edición
@@ -16,6 +16,8 @@ last_updated: 2026-10-19
 > **Flujo Origen:** `FL-FIJ-RT-BANIMADREOBS`  
 > **Épica Relacionada:** `HL-133` (Mantenimiento de Obras Públicas)  
 > **Prerrequisito Funcional:** `HU-FIJ-222` (Consulta y Filtrado en Bandeja Principal)
+> **Estado:** Validado Funcional (Listo para Revisión Integratel)  
+> **Última Actualización:** 2026-10-20  
 
 ---
 

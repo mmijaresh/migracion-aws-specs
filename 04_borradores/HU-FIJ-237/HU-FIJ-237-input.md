@@ -26,7 +26,7 @@ legacy_reference:
 target_architecture:
   frontend: "Angular 18+ (Reactive Forms)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
-status: "Draft"
+status: Validado_Funcional
 priority: "High"
 ---
 
@@ -34,7 +34,7 @@ priority: "High"
 
 > **Identificador:** `HU-FIJ-237`  
 > **Flujo Origen:** `FL-FIJ-RT-GETREGITEMOP`  
-> **Estado:** Borrador Funcional Nuclear  
+> **Estado:** Validado Funcional
 > **Leyenda de Auditoría:** ✅ **[Dato Entregado]** | ⚠️ **[FALTA AGREGAR / POR DEFINIR]**
 
 ---

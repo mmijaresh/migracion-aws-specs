@@ -15,14 +15,14 @@ applicable_business_rules:
   - RN-FIJ-015
   - RN-FIJ-016
   - RN-FIJ-020
-status: DoR_Ready
+status: Validado_Funcional
 priority: High
 technical_stack:
   frontend: "Angular 18+ (LTS / Signals / Angular Material Table)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
   database: "PostgreSQL 15+ (Amazon Aurora Serverless v2)"
   event_broker: "Apache Kafka (AWS MSK)"
-last_updated: 2026-10-19
+last_updated: 2026-10-20
 ---
 
 # HU-FIJ-231 — Carga Automática y Consulta de ItemPlan Madre para Validación Técnica

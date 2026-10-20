@@ -14,7 +14,7 @@ applicable_business_rules:
   - RN-FIJ-002
   - RN-FIJ-019
   - RN-FIJ-020
-status: DoR_Ready
+status: Validado_Funcional
 priority: High
 technical_stack:
   frontend: "Angular 18+ (Signals / Reactive Forms / MatTable)"
@@ -22,7 +22,7 @@ technical_stack:
   database: "PostgreSQL 15+ (Amazon Aurora Serverless v2)"
   object_storage: "AWS S3 (Cartas Oficiales PDF)"
   event_broker: "Apache Kafka (AWS MSK)"
-last_updated: 2026-10-19
+last_updated: 2026-10-20
 ---
 
 # HU-FIJ-225 — Consulta y Filtrado en Bandeja Principal de Registros de Itemplan Madre
