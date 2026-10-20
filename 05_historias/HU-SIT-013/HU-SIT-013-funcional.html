@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-013 (Funcional): Vista de Listado General de Celdas, Consulta Multicriterio y Exportación Dual CSV</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f0fdf4', 100: '#dcfce7', 600: '#16a34a', 700: '#15803d', 900: '#14532d' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .gherkin-kw { color: #16a34a; font-weight: 700; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 580px;
+      height: 660px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Especificación Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <span class="text-xs font-bold text-slate-600">Sites Inventory / Cell Inventory</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-013: Vista de Listado General de Celdas y Exportación Dual CSV</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-013-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-brand-300 text-xs font-medium rounded-lg text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition shadow-sm">
+          ⚙️ Ver Especificación Técnica
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          🖨️ Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Table of Contents Sidebar -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice de Secciones</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">1. Identificación y Control</a>
+            <a href="#sec-2" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">2. Resumen Ejecutivo</a>
+            <a href="#sec-3" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">3. Actores y Permisos (RBAC)</a>
+            <a href="#sec-4" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">4. Diagrama de Flujo</a>
+            <a href="#sec-5" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">5. Matriz de Campos y Grilla</a>
+            <a href="#sec-6" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">6. Reglas de Negocio</a>
+            <a href="#sec-7" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">7. Catálogo de Mensajes</a>
+            <a href="#sec-8" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">8. Criterios de Aceptación (BDD)</a>
+            <a href="#sec-9" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">9. Evidencias Visuales</a>
+            <a href="#sec-10" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">10. Quality Gates</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Title Card -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700 font-mono">HU-SIT-013</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Sites Inventory</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-800">Priority: High</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Vista de Listado General de Celdas, Consulta Multicriterio, Paginación y Exportación Dual CSV</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">
+            Consola centralizada para la consulta, filtrado bajo demanda, navegación paginada de 42 columnas técnicas de radiofrecuencia, exportación masiva dual en CSV y despacho contextual seguro hacia edición y auditoría histórica.
+          </p>
+        </div>
+
+        <!-- Section 1: Identificación -->
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Identificación y Metadatos</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="block text-xs font-semibold text-slate-400 uppercase">Épica Madre</span>
+              <span class="font-bold text-slate-800">HL-SIT-002: Gestión y Consulta Individual de Celdas</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="block text-xs font-semibold text-slate-400 uppercase">Bounded Context</span>
+              <span class="font-mono font-bold text-slate-800">gestion_celdas (ms-cell-inventory)</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="block text-xs font-semibold text-slate-400 uppercase">Dependencia Compartida</span>
+              <span class="font-bold text-slate-800">usuarios (RBAC, JWT, Segregación por Empresa)</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="block text-xs font-semibold text-slate-400 uppercase">Historias Relacionadas</span>
+              <span class="font-bold text-slate-800">HU-SIT-001 (Códigos Únicos), HU-SIT-033 (Edición), HU-SIT-034 (Log)</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Resumen Ejecutivo -->
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Resumen Ejecutivo y Objetivos de Negocio</h2>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            La plataforma consolida la visualización técnica de celdas móviles de tecnologías 2G, 3G, 4G y 5G a nivel nacional. La solución reemplaza la vista legacy optimizando el rendimiento mediante consultas server-side bajo demanda, incorpora 6 criterios cerrados de ordenamiento en cabecera y aplica un mecanismo preventivo <strong>Poka-Yoke</strong> que oculta la acción "Editar celda" si el usuario carece del permiso de modificación, erradicando los mensajes genéricos de error.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+            <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-100 text-center">
+              <span class="text-xs font-bold text-emerald-800 uppercase">Columnas Técnicas</span>
+              <span class="block text-xl font-extrabold text-emerald-700">42 Atributos</span>
+            </div>
+            <div class="p-3 bg-blue-50 rounded-xl border border-blue-100 text-center">
+              <span class="text-xs font-bold text-blue-800 uppercase">Paginación Fija</span>
+              <span class="block text-xl font-extrabold text-blue-700">20 Reg / Pág</span>
+            </div>
+            <div class="p-3 bg-purple-50 rounded-xl border border-purple-100 text-center">
+              <span class="text-xs font-bold text-purple-800 uppercase">Exportación Dual</span>
+              <span class="block text-xl font-extrabold text-purple-700">CSV Técnico & Geo</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Actores y Permisos -->
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Actores y Permisos (RBAC y Segregación)</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 uppercase font-bold border-b border-slate-200">
+                  <th class="p-3">Rol / Perfil</th>
+                  <th class="p-3">Permiso Específico</th>
+                  <th class="p-3">Alcance de Datos</th>
+                  <th class="p-3">Capacidad en Pantalla</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td class="p-3 font-bold">Ingeniero RF / Operaciones</td>
+                  <td class="p-3"><code class="bg-slate-100 px-1 py-0.5 rounded">Visualizar celdas</code></td>
+                  <td class="p-3">Global (TDP / Integratel)</td>
+                  <td class="p-3">Búsqueda, ordenamiento, exportación CSV dual y consulta "Ver Log".</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold">Editor Celdas / Despliegue</td>
+                  <td class="p-3"><code class="bg-slate-100 px-1 py-0.5 rounded">Visualizar celdas</code> + <code class="bg-slate-100 px-1 py-0.5 rounded">Editar celdas</code></td>
+                  <td class="p-3">Global / Asignado</td>
+                  <td class="p-3">Todas las anteriores más visualización y apertura de "Editar celda" (HU-SIT-033).</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold">Contratista Externo (EECC)</td>
+                  <td class="p-3"><code class="bg-slate-100 px-1 py-0.5 rounded">Visualizar celdas</code></td>
+                  <td class="p-3"><span class="text-amber-700 font-semibold">Segregado por Empresa (RN-SIT-005)</span></td>
+                  <td class="p-3">Acceso restringido a celdas montadas sobre sitios de su titularidad.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 4: Diagrama de Flujo (Mermaid) -->
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">4</span>
+              <h2 class="text-xl font-bold text-slate-900">4. Diagrama de Flujo Funcional del Proceso</h2>
+            </div>
+            <span class="text-xs text-brand-600 bg-brand-50 px-2 py-0.5 rounded border border-brand-200 no-print">💡 Arrastra para mover o usa la rueda para zoom</span>
+          </div>
+
+          <div class="diagram-viewport" id="flowchart-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram('flowchart', 1.2)" title="Acercar (Zoom In)">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram('flowchart', 0.8)" title="Alejar (Zoom Out)">-</button>
+              <button class="zoom-btn" onclick="resetDiagram('flowchart')" title="Restablecer Posición">⟲</button>
+            </div>
+            <div class="diagram-content" id="flowchart-content">
+              <pre class="mermaid">
+flowchart TD
+    subgraph sub_usuario ["Actor: Usuario / RF / Contratista"]
+        start_node(["🟢 Inicio: Consulta Cell Inventory"])
+        act_nav["📋 Navegación: Sidebar > Cell Inventory"]
+        act_view_grid["📋 Visualizar Grilla de Celdas (20 reg/pág)<br>Filtros Fijos: Celda y Código Único"]
+        decision_accion{"¿Qué acción<br>desea ejecutar?"}
+        
+        act_mas_filtros["📋 Desplegar '+ MÁS' y seleccionar campos:<br>Estación, Nodo, Vendor, Banda, etc."]
+        act_enter_filter["📋 Presionar 'FILTRAR' o tecla Enter"]
+        act_click_limpiar["📋 Clic en botón 'LIMPIAR'"]
+        act_click_exp_celdas["📋 Clic en 'REPORTE DE CELDAS'"]
+        act_click_exp_geo["📋 Clic en 'REPORTE GEO'"]
+        
+        act_click_row_menu["📋 Clic en botón Acción (⋮) de fila"]
+        decision_row_opcion{"¿Opción<br>seleccionada?"}
+        act_select_edit["📋 Seleccionar: Editar celda"]
+        act_select_log["📋 Seleccionar: Ver Log"]
+    end
+
+    subgraph sub_frontend ["Microfrontend Angular 17+"]
+        ui_check_rbac{"¿Tiene permiso<br>Visualizar celdas?"}
+        ui_hide_sidebar["🔴 Ocultar ítem en sidebar"]
+        ui_render_grid["📋 Renderizar tabla 42 columnas,<br>paginador y contador general"]
+        ui_show_edit_option{"¿Posee permiso<br>Editar celdas? (Poka-Yoke)"}
+        ui_render_edit["📋 Renderizar opción 'Editar celda'"]
+        ui_hide_edit["🚫 Ocultar opción 'Editar celda'<br>(Evita error al guardar)"]
+        ui_open_modal_edit["📋 Abrir Modal Editar Celda (HU-SIT-033)"]
+        ui_open_modal_log["📋 Abrir Vista/Modal Log Celda (HU-SIT-034)"]
+        ui_send_filter_req["📋 Despachar petición con filtros activos"]
+        ui_reset_inputs["📋 Blanquear campos de entrada y selectores"]
+        ui_notify_export["📋 Emitir Toast Informativo<br>(MSG-SIT-INF-010 / MSG-SIT-INF-011)"]
+    end
+
+    subgraph sub_sistema ["Servicios de Backend / Seguridad"]
+        be_eval_empresa["🔒 Aplicar filtro por titularidad<br>de empresa (RN-SIT-005)"]
+        be_query_celdas["📋 Recuperar celdas paginadas y ordenadas"]
+        be_count_total["📋 Calcular Total de Registros Coincidentes"]
+        be_stream_csv["📋 Generar descarga streaming CSV<br>(Respetando filtros activos)"]
+    end
+
+    start_node --> act_nav
+    act_nav --> ui_check_rbac
+    ui_check_rbac -->|"No"| ui_hide_sidebar
+    ui_check_rbac -->|"Sí"| be_eval_empresa
+    be_eval_empresa --> be_query_celdas
+    be_query_celdas --> be_count_total
+    be_count_total --> ui_render_grid
+    ui_render_grid --> act_view_grid
+    act_view_grid --> decision_accion
+
+    decision_accion -->|"Configurar filtros"| act_mas_filtros
+    act_mas_filtros --> act_enter_filter
+    decision_accion -->|"Filtrar directo"| act_enter_filter
+    act_enter_filter --> ui_send_filter_req
+    ui_send_filter_req --> be_query_celdas
+
+    decision_accion -->|"Restablecer"| act_click_limpiar
+    act_click_limpiar --> ui_reset_inputs
+    ui_reset_inputs --> be_query_celdas
+
+    decision_accion -->|"Descargar Reporte Celdas"| act_click_exp_celdas
+    act_click_exp_celdas --> ui_notify_export
+    ui_notify_export --> be_stream_csv
+
+    decision_accion -->|"Descargar Reporte Geo"| act_click_exp_geo
+    act_click_exp_geo --> ui_notify_export
+
+    decision_accion -->|"Acción por Celda"| act_click_row_menu
+    act_click_row_menu --> ui_show_edit_option
+    ui_show_edit_option -->|"Sí"| ui_render_edit
+    ui_show_edit_option -->|"No"| ui_hide_edit
+    ui_render_edit --> decision_row_opcion
+    decision_row_opcion -->|"Editar celda"| act_select_edit
+    decision_row_opcion -->|"Ver Log"| act_select_log
+    act_select_edit --> ui_open_modal_edit
+    act_select_log --> ui_open_modal_log
+              </pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 5: Matriz de Campos -->
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Matriz de Controles y 42 Columnas de Grilla</h2>
+          </div>
+          
+          <div class="space-y-4">
+            <h3 class="text-base font-bold text-slate-800">5.1 Controles de Cabecera y Filtros Avanzados (+ MÁS)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+                <span class="font-bold text-slate-700">Celda (Filtro Fijo):</span> Input de texto libre alfanumérico. Búsqueda por código unívoco de celda.
+              </div>
+              <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+                <span class="font-bold text-slate-700">Código Único (Filtro Fijo):</span> Input de texto con botón interactivo 'X' de borrado rápido.
+              </div>
+              <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+                <span class="font-bold text-slate-700">Filtros Dinámicos (+ MÁS):</span> Nombre Estación, Nombre Nodo, Vendor Equipo, Tecnología, Banda Frecuencia, Propietario, Subtipo EBC.
+              </div>
+              <div class="p-3 bg-emerald-50 rounded-lg border border-emerald-200">
+                <span class="font-bold text-emerald-800">Criterios Homologados de "Ordenar por":</span> Exactamente 6 opciones: `S. F. Ascendente`, `S. F. Descendente`, `S. L. Ascendente`, `S. L. Descendente`, `Azimuth Ascendente`, `Azimuth Descendente`.
+              </div>
+            </div>
+
+            <h3 class="text-base font-bold text-slate-800 pt-3">5.2 Estructura de las 42 Columnas Técnicas</h3>
+            <div class="overflow-x-auto max-h-96 border border-slate-200 rounded-xl">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead class="sticky top-0 bg-slate-100 text-slate-700 uppercase font-bold border-b border-slate-200">
+                  <tr>
+                    <th class="p-2.5">#</th>
+                    <th class="p-2.5">Cabecera UI</th>
+                    <th class="p-2.5">Campo Funcional</th>
+                    <th class="p-2.5">Tipo</th>
+                    <th class="p-2.5">Descripción / Valores Oficiales</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-700">
+                  <tr><td class="p-2">1</td><td class="p-2 font-bold">Acción</td><td class="p-2">Menú Contextual</td><td class="p-2">Popover</td><td class="p-2">Botón ⋮ con opciones Editar celda (RBAC) y Ver Log.</td></tr>
+                  <tr><td class="p-2">2</td><td class="p-2 font-bold">Cód. Celda</td><td class="p-2">Código Celda</td><td class="p-2">Alfanumérico</td><td class="p-2">Identificador unívoco (ej: C000192827).</td></tr>
+                  <tr><td class="p-2">3</td><td class="p-2 font-bold">Propietario [servicio]</td><td class="p-2">Propietario Servicio</td><td class="p-2">Texto</td><td class="p-2">INTEGRATEL, TDP.</td></tr>
+                  <tr><td class="p-2">4</td><td class="p-2 font-bold">Cód. Único</td><td class="p-2">Código Único Sitio</td><td class="p-2">Alfanumérico</td><td class="p-2">Código del sitio físico portante (ej: LI07185).</td></tr>
+                  <tr><td class="p-2">5</td><td class="p-2 font-bold">Nombre Estación</td><td class="p-2">Nombre Estación</td><td class="p-2">Texto</td><td class="p-2">Nombre formal de la estación base (ej: OCOÑA, ASGARD).</td></tr>
+                  <tr><td class="p-2">6</td><td class="p-2 font-bold">Lat.</td><td class="p-2">Latitud</td><td class="p-2">Decimal</td><td class="p-2">Coordenada WGS84 negativa (ej: -16.43158).</td></tr>
+                  <tr><td class="p-2">7</td><td class="p-2 font-bold">Long.</td><td class="p-2">Longitud</td><td class="p-2">Decimal</td><td class="p-2">Coordenada WGS84 negativa (ej: -73.10412).</td></tr>
+                  <tr><td class="p-2">8</td><td class="p-2 font-bold">Cód. Cruce</td><td class="p-2">Código Cruce</td><td class="p-2">Alfanumérico</td><td class="p-2">Código de cruce asociado al sitio o celda.</td></tr>
+                  <tr><td class="p-2">9</td><td class="p-2 font-bold">Nombre Nodo</td><td class="p-2">Nombre Nodo</td><td class="p-2">Texto</td><td class="p-2">Identificador del nodo de red (ej: SRAR1_URA_OCONA).</td></tr>
+                  <tr><td class="p-2">10</td><td class="p-2 font-bold">S. F.</td><td class="p-2">Sector Físico</td><td class="p-2">Entero</td><td class="p-2">Sector físico en la estructura/torre (1, 2, 3...).</td></tr>
+                  <tr><td class="p-2">11</td><td class="p-2 font-bold">S. L.</td><td class="p-2">Sector Lógico</td><td class="p-2">Entero</td><td class="p-2">Sector lógico configurado en el controlador/BBU.</td></tr>
+                  <tr><td class="p-2">12</td><td class="p-2 font-bold">N Port.</td><td class="p-2">Número Portadora</td><td class="p-2">Alfanumérico</td><td class="p-2">Código de portadora (L1, L2, C1, C2, N1, etc.).</td></tr>
+                  <tr><td class="p-2">13</td><td class="p-2 font-bold">Tecn.</td><td class="p-2">Tecnología</td><td class="p-2">Alfanumérico</td><td class="p-2">GSM, UMTS, LTE, NR, 1X, CAMBIUM.</td></tr>
+                  <tr><td class="p-2">14</td><td class="p-2 font-bold">B. F.</td><td class="p-2">Banda Frecuencia</td><td class="p-2">Alfanumérico</td><td class="p-2">Banda en MHz (700, 850, 900, 1900, 2100, 2600, etc.).</td></tr>
+                  <tr><td class="p-2">15</td><td class="p-2 font-bold">Controlador</td><td class="p-2">Controlador BSC/RNC</td><td class="p-2">Alfanumérico</td><td class="p-2">Identificador del equipo BSC/RNC (ej: BSC05HLV).</td></tr>
+                  <tr><td class="p-2">16</td><td class="p-2 font-bold">Lac Tac</td><td class="p-2">LAC / TAC</td><td class="p-2">Entero</td><td class="p-2">Código de área de localización / seguimiento.</td></tr>
+                  <tr><td class="p-2">17</td><td class="p-2 font-bold">Enode B</td><td class="p-2">eNodeB</td><td class="p-2">Alfanumérico</td><td class="p-2">Identificador de radiobase LTE (ej: 107185).</td></tr>
+                  <tr><td class="p-2">18</td><td class="p-2 font-bold">Eutran</td><td class="p-2">E-UTRAN Cell ID</td><td class="p-2">Alfanumérico</td><td class="p-2">Identificador global de celda LTE (ej: 27439369).</td></tr>
+                  <tr><td class="p-2">19</td><td class="p-2 font-bold">Cell ID</td><td class="p-2">Cell ID</td><td class="p-2">Entero</td><td class="p-2">Identificador local en la estación (ej: 45251).</td></tr>
+                  <tr><td class="p-2">20</td><td class="p-2 font-bold">Azimuth</td><td class="p-2">Azimuth</td><td class="p-2">Decimal</td><td class="p-2">Orientación horizontal en grados (0° a 360°).</td></tr>
+                  <tr><td class="p-2">21</td><td class="p-2 font-bold">Tilt M.</td><td class="p-2">Tilt Mecánico</td><td class="p-2">Decimal</td><td class="p-2">Inclinación mecánica del soporte en grados.</td></tr>
+                  <tr><td class="p-2">22</td><td class="p-2 font-bold">Tilt E.</td><td class="p-2">Tilt Eléctrico</td><td class="p-2">Decimal</td><td class="p-2">Inclinación eléctrica del haz en grados.</td></tr>
+                  <tr><td class="p-2">23</td><td class="p-2 font-bold">A. Beam</td><td class="p-2">Amplitud Beam</td><td class="p-2">Decimal</td><td class="p-2">Ancho de haz horizontal a -3dB (Beamwidth).</td></tr>
+                  <tr><td class="p-2">24</td><td class="p-2 font-bold">G. Ant.</td><td class="p-2">Ganancia Antena</td><td class="p-2">Decimal</td><td class="p-2">Ganancia de antena en dBi.</td></tr>
+                  <tr><td class="p-2">25</td><td class="p-2 font-bold">Pire</td><td class="p-2">PIRE</td><td class="p-2">Decimal</td><td class="p-2">Potencia Isótropa Radiada Equivalente.</td></tr>
+                  <tr><td class="p-2">26</td><td class="p-2 font-bold">Potencia</td><td class="p-2">Potencia Transmisor</td><td class="p-2">Decimal</td><td class="p-2">Potencia de salida en Watts.</td></tr>
+                  <tr><td class="p-2">27</td><td class="p-2 font-bold">H. Ant.</td><td class="p-2">Altura Antena</td><td class="p-2">Decimal</td><td class="p-2">Altura sobre el terreno en metros.</td></tr>
+                  <tr><td class="p-2">28</td><td class="p-2 font-bold">ARFCN</td><td class="p-2">ARFCN</td><td class="p-2">Entero</td><td class="p-2">Número de canal de radiofrecuencia asignado.</td></tr>
+                  <tr><td class="p-2">29</td><td class="p-2 font-bold">Fecha Crea.</td><td class="p-2">Fecha Creación</td><td class="p-2">Fecha</td><td class="p-2">Fecha de alta inicial en el inventario.</td></tr>
+                  <tr><td class="p-2">30</td><td class="p-2 font-bold">T. Con.</td><td class="p-2">Tipo Conector</td><td class="p-2">Texto</td><td class="p-2">Tipo de conector y cable coaxial RF.</td></tr>
+                  <tr><td class="p-2">31</td><td class="p-2 font-bold">P. Con.</td><td class="p-2">Pérdida Conector</td><td class="p-2">Decimal</td><td class="p-2">Pérdida de inserción en dB.</td></tr>
+                  <tr><td class="p-2">32</td><td class="p-2 font-bold">Modelo Jumper</td><td class="p-2">Modelo Jumper</td><td class="p-2">Alfanumérico</td><td class="p-2">Código de jumper homologado (ej: FSJ4-50B).</td></tr>
+                  <tr><td class="p-2">33</td><td class="p-2 font-bold">L. J.</td><td class="p-2">Longitud Jumper</td><td class="p-2">Decimal</td><td class="p-2">Longitud del jumper en metros.</td></tr>
+                  <tr><td class="p-2">34</td><td class="p-2 font-bold">Estado</td><td class="p-2">Estado Celda</td><td class="p-2">Texto</td><td class="p-2">En servicio, Apagada, En mantenimiento.</td></tr>
+                  <tr><td class="p-2">35</td><td class="p-2 font-bold">Departamento</td><td class="p-2">Departamento</td><td class="p-2">Texto</td><td class="p-2">Ubigeo Perú (LIMA, PIURA, AREQUIPA, etc.).</td></tr>
+                  <tr><td class="p-2">36</td><td class="p-2 font-bold">Provincia</td><td class="p-2">Provincia</td><td class="p-2">Texto</td><td class="p-2">Ubigeo Perú.</td></tr>
+                  <tr><td class="p-2">37</td><td class="p-2 font-bold">Distrito</td><td class="p-2">Distrito</td><td class="p-2">Texto</td><td class="p-2">Ubigeo Perú.</td></tr>
+                  <tr><td class="p-2">38</td><td class="p-2 font-bold">Modelo Antena</td><td class="p-2">Modelo Antena</td><td class="p-2">Alfanumérico</td><td class="p-2">Modelo oficial de antena de radiodifusión.</td></tr>
+                  <tr><td class="p-2">39</td><td class="p-2 font-bold">V. Antena</td><td class="p-2">Vendor Antena</td><td class="p-2">Texto</td><td class="p-2">Fabricante de la antena (HUAWEI, ESB, etc.).</td></tr>
+                  <tr><td class="p-2">40</td><td class="p-2 font-bold">Modelo Equipo</td><td class="p-2">Modelo Equipo</td><td class="p-2">Alfanumérico</td><td class="p-2">Modelo de la unidad base BBU/BTS (ej: BBU5900).</td></tr>
+                  <tr><td class="p-2">41</td><td class="p-2 font-bold">V. Equipo</td><td class="p-2">Vendor Equipo</td><td class="p-2">Texto</td><td class="p-2">Fabricante del equipo celular (HUAWEI, ERICSSON).</td></tr>
+                  <tr><td class="p-2">42</td><td class="p-2 font-bold">Subtipo (EBC)</td><td class="p-2">Subtipo Estación</td><td class="p-2">Texto</td><td class="p-2">MACRO-CELDA, SMALL-CELL, LAMP-SITE, etc.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 6: Reglas de Negocio -->
+        <section id="sec-6" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">6</span>
+            <h2 class="text-xl font-bold text-slate-900">6. Catálogo de Reglas de Negocio Oficiales</h2>
+          </div>
+          <div class="space-y-3">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-700 text-xs font-mono">RN-SIT-005: Segregación por Empresa</span>
+              <p class="text-xs text-slate-600 mt-1">Los usuarios pertenecientes a EECC únicamente visualizan celdas montadas en sitios bajo su titularidad de infraestructura. Personal TDP/Integratel tiene acceso irrestricto.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-700 text-xs font-mono">RN-SIT-084: Control de Acceso RBAC para Cell Inventory</span>
+              <p class="text-xs text-slate-600 mt-1">El acceso exige el permiso explícito <code>Visualizar celdas</code>. Si el usuario carece de él, el ítem en el sidebar no se renderiza y la API deniega con HTTP 403 (<code>MSG-SIT-ERR-069</code>).</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-700 text-xs font-mono">RN-SIT-085: Filtrado Bajo Demanda</span>
+              <p class="text-xs text-slate-600 mt-1">Los inputs y selects no disparan consultas automáticas. La búsqueda se ejecuta al pulsar "FILTRAR" o presionar Enter. Si no hay coincidencias, emite <code>MSG-SIT-INF-009</code>.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-700 text-xs font-mono">RN-SIT-086: Dinamismo y Persistencia de Filtros (+ MÁS)</span>
+              <p class="text-xs text-slate-600 mt-1">Los filtros avanzados activados permanecen visibles y retienen sus valores en pantalla durante toda la sesión hasta ser desmarcados o pulsar "LIMPIAR".</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-700 text-xs font-mono">RN-SIT-087: Paginación Estándar y Conteo General</span>
+              <p class="text-xs text-slate-600 mt-1">Paginación fija en bloques de 20 registros con contador numérico total y desplazamiento horizontal para 42 columnas.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-700 text-xs font-mono">RN-SIT-088: Exportación Dual en Formato CSV</span>
+              <p class="text-xs text-slate-600 mt-1">Descarga masiva streaming de "REPORTE DE CELDAS" (42 columnas) y "REPORTE GEO" respetando los filtros activos en pantalla.</p>
+            </div>
+            <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-200">
+              <span class="font-bold text-emerald-800 text-xs font-mono">RN-SIT-089: Navegación Contextual hacia Edición (Poka-Yoke UI)</span>
+              <p class="text-xs text-slate-700 mt-1">Abre el modal de edición técnica (HU-SIT-033). Si el usuario no tiene permiso <code>Editar celdas</code>, la opción <strong>no se renderiza en la grilla</strong>, eliminando el error confuso del sistema legacy (*"Algo salió mal, por favor intente nuevamente."*).</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-700 text-xs font-mono">RN-SIT-090: Trazabilidad y Consulta de Auditoría (Ver Log)</span>
+              <p class="text-xs text-slate-600 mt-1">Despliega la consola de historial (HU-SIT-034) con filtros de Usuario y Fecha, detallando valores antiguos vs valores nuevos.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-700 text-xs font-mono">RN-SIT-091: Restablecimiento Completo de Filtros (Reset)</span>
+              <p class="text-xs text-slate-600 mt-1">Al presionar "LIMPIAR", se blanquean todos los campos y selectores, conservando los filtros de "+ MÁS" visibles y recargando desde la página 1.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 7: Catálogo de Mensajes -->
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">7</span>
+            <h2 class="text-xl font-bold text-slate-900">7. Catálogo Oficial de Mensajes</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-100">
+              <span class="font-bold text-emerald-800">MSG-SIT-SUC-006:</span> La descarga del reporte de celdas se ha generado exitosamente.
+            </div>
+            <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-100">
+              <span class="font-bold text-emerald-800">MSG-SIT-SUC-007:</span> La descarga del reporte geográfico se ha generado exitosamente.
+            </div>
+            <div class="p-3 bg-blue-50 rounded-xl border border-blue-100">
+              <span class="font-bold text-blue-800">MSG-SIT-INF-009:</span> No se encontraron celdas que coincidan con los criterios de búsqueda seleccionados.
+            </div>
+            <div class="p-3 bg-blue-50 rounded-xl border border-blue-100">
+              <span class="font-bold text-blue-800">MSG-SIT-INF-010:</span> Se ha iniciado la generación del reporte de celdas en formato CSV. La descarga comenzará en breve.
+            </div>
+            <div class="p-3 bg-blue-50 rounded-xl border border-blue-100">
+              <span class="font-bold text-blue-800">MSG-SIT-INF-011:</span> Se ha iniciado la generación del reporte geográfico en formato CSV. La descarga comenzará en breve.
+            </div>
+            <div class="p-3 bg-blue-50 rounded-xl border border-blue-100">
+              <span class="font-bold text-blue-800">MSG-SIT-INF-012:</span> No se registran eventos de auditoría para la celda seleccionada.
+            </div>
+            <div class="p-3 bg-rose-50 rounded-xl border border-rose-100">
+              <span class="font-bold text-rose-800">MSG-SIT-ERR-069:</span> No cuenta con permisos suficientes para acceder al inventario de celdas.
+            </div>
+            <div class="p-3 bg-rose-50 rounded-xl border border-rose-100">
+              <span class="font-bold text-rose-800">MSG-SIT-ERR-070:</span> La celda con código {codigo_celda} no existe o no se encuentra disponible.
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 8: BDD Gherkin -->
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Criterios de Aceptación BDD (Gherkin Oficial)</h2>
+          </div>
+          
+          <div class="space-y-4 text-xs font-mono">
+            <div class="bg-slate-900 text-slate-200 p-4 rounded-xl space-y-1">
+              <span class="text-amber-400 font-bold">@HU-SIT-013 @smoke @happy_path @listado_base</span>
+              <p><span class="gherkin-kw">Scenario:</span> Consulta y carga inicial paginada del inventario de celdas</p>
+              <p class="pl-4"><span class="gherkin-kw">Given</span> el usuario autenticado con rol "OPERACIONES_RF" y permiso "Visualizar celdas" accede a la plataforma</p>
+              <p class="pl-4"><span class="gherkin-kw">When</span> navega hacia el módulo "Cell Inventory" desde el sidebar</p>
+              <p class="pl-4"><span class="gherkin-kw">Then</span> el sistema valida la autorización RBAC con status HTTP 200</p>
+              <p class="pl-4"><span class="gherkin-kw">And</span> presenta la grilla de celdas con paginación fija de 20 registros por página</p>
+              <p class="pl-4"><span class="gherkin-kw">And</span> muestra el contador total general de registros autorizados en el pie de página</p>
+              <p class="pl-4"><span class="gherkin-kw">And</span> expone visibles en cabecera los filtros fijos "Celda" y "Código Único"</p>
+              <p class="pl-4"><span class="gherkin-kw">And</span> la grilla cuenta con scroll horizontal para visualizar las 42 columnas técnicas</p>
+            </div>
+
+            <div class="bg-slate-900 text-slate-200 p-4 rounded-xl space-y-1">
+              <span class="text-amber-400 font-bold">@HU-SIT-013 @happy_path @filtros_ordenamiento</span>
+              <p><span class="gherkin-kw">Scenario:</span> Filtrado multicriterio avanzado con ordenamiento homologado</p>
+              <p class="pl-4"><span class="gherkin-kw">Given</span> el usuario se encuentra en la vista de Cell Inventory</p>
+              <p class="pl-4"><span class="gherkin-kw">When</span> hace clic en el botón "+ MÁS" y marca los filtros "Tecnología", "Banda Frecuencia" y "Ordenar por"</p>
+              <p class="pl-4"><span class="gherkin-kw">And</span> selecciona Tecnología "LTE", Banda Frecuencia "700" y Ordenar por "Azimuth Ascendente"</p>
+              <p class="pl-4"><span class="gherkin-kw">And</span> hace clic en el botón primario "FILTRAR"</p>
+              <p class="pl-4"><span class="gherkin-kw">Then</span> el backend procesa la consulta aplicando los criterios seleccionados</p>
+              <p class="pl-4"><span class="gherkin-kw">And</span> la tabla recarga los resultados posicionándose en la página 1</p>
+              <p class="pl-4"><span class="gherkin-kw">And</span> las celdas listadas corresponden a tecnología LTE en banda 700 ordenadas de menor a mayor Azimuth</p>
+            </div>
+
+            <div class="bg-slate-900 text-slate-200 p-4 rounded-xl space-y-1">
+              <span class="text-amber-400 font-bold">@HU-SIT-013 @security @poka_yoke_edicion</span>
+              <p><span class="gherkin-kw">Scenario:</span> Ocultamiento de la opción Editar Celda para usuarios sin permiso de mutación</p>
+              <p class="pl-4"><span class="gherkin-kw">Given</span> un usuario autenticado cuenta únicamente con el permiso "Visualizar celdas" y carece de "Editar celdas"</p>
+              <p class="pl-4"><span class="gherkin-kw">When</span> visualiza la grilla de celdas y pulsa el botón de opciones "Acción" (⋮) de una fila</p>
+              <p class="pl-4"><span class="gherkin-kw">Then</span> el menú contextual únicamente renderiza la opción "Ver Log"</p>
+              <p class="pl-4"><span class="gherkin-kw">And</span> la opción "Editar celda" no se muestra en el menú desplegable</p>
+              <p class="pl-4"><span class="gherkin-kw">And</span> si el usuario intenta invocar la API de edición directamente el backend deniega con HTTP 403 Forbidden</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 9: Evidencias Visuales -->
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">9</span>
+            <h2 class="text-xl font-bold text-slate-900">9. Evidencias Visuales As-Is</h2>
+          </div>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="text-xs font-bold text-slate-700">Ref 01: Pantalla Inicial Cell Inventory</span>
+              <img src="assets/vista_listado_celdas_pantalla_inicial.png" alt="Pantalla Inicial" class="rounded-lg border border-slate-300 w-full object-cover">
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="text-xs font-bold text-slate-700">Ref 02: Despliegue de Filtros (+ MÁS)</span>
+              <img src="assets/vista_listado_celdas_filtros_expandidos.png" alt="Filtros Expandidos" class="rounded-lg border border-slate-300 w-full object-cover">
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="text-xs font-bold text-slate-700">Ref 04: Menú de Acciones por Fila</span>
+              <img src="assets/vista_listado_celdas_menu_acciones.png" alt="Menú Acciones" class="rounded-lg border border-slate-300 w-full object-cover">
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="text-xs font-bold text-slate-700">Ref 08: Modal Editar Celda (HU-SIT-033)</span>
+              <img src="assets/modal_editar_celda_individualmente.png" alt="Modal Editar Celda" class="rounded-lg border border-slate-300 w-full object-cover">
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2 md:col-span-2">
+              <span class="text-xs font-bold text-slate-700">Ref 09: Consola de Auditoría e Historial de Cambios (HU-SIT-034)</span>
+              <img src="assets/log_auditoria_celda.png" alt="Log Auditoría" class="rounded-lg border border-slate-300 w-full object-cover">
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 10: Quality Gates -->
+        <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">10</span>
+            <h2 class="text-xl font-bold text-slate-900">10. Dependencias y Quality Gates</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-200 space-y-2">
+              <span class="font-bold text-emerald-800 uppercase block">Definition of Ready (DoR)</span>
+              <ul class="space-y-1 text-slate-700 list-disc list-inside">
+                <li>Borrador funcional homologado sin campos ambiguos.</li>
+                <li>6 opciones cerradas de ordenamiento validadas.</li>
+                <li>Poka-Yoke de visibilidad documentado.</li>
+              </ul>
+            </div>
+            <div class="p-4 bg-blue-50 rounded-xl border border-blue-200 space-y-2">
+              <span class="font-bold text-blue-800 uppercase block">Definition of Done (DoD)</span>
+              <ul class="space-y-1 text-slate-700 list-disc list-inside">
+                <li>100% de criterios BDD Gherkin verificados.</li>
+                <li>Evidencias visuales vinculadas localmente.</li>
+                <li>Visor HTML con Mermaid interactivo y badge Generado.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose',
+      flowchart: { useMaxWidth: false, htmlLabels: true, curve: 'basis' }
+    });
+
+    const state = {
+      flowchart: { scale: 1, pointX: 0, pointY: 0, panning: false, startX: 0, startY: 0 }
+    };
+
+    function updateTransform(id) {
+      const content = document.getElementById(`${id}-content`);
+      if (content) {
+        content.style.transform = `translate(${state[id].pointX}px, ${state[id].pointY}px) scale(${state[id].scale})`;
+      }
+    }
+
+    function zoomDiagram(id, delta) {
+      state[id].scale = Math.min(Math.max(state[id].scale * delta, 0.4), 3.0);
+      updateTransform(id);
+    }
+
+    function resetDiagram(id) {
+      state[id].scale = 1;
+      state[id].pointX = 0;
+      state[id].pointY = 0;
+      updateTransform(id);
+    }
+
+    function setupPanZoom(id) {
+      const viewport = document.getElementById(`${id}-viewport`);
+      if (!viewport) return;
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        state[id].panning = true;
+        state[id].startX = e.clientX - state[id].pointX;
+        state[id].startY = e.clientY - state[id].pointY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!state[id].panning) return;
+        state[id].pointX = e.clientX - state[id].startX;
+        state[id].pointY = e.clientY - state[id].startY;
+        updateTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        state[id].panning = false;
+      });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? 0.9 : 1.1;
+        state[id].scale = Math.min(Math.max(state[id].scale * delta, 0.4), 3.0);
+        updateTransform(id);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupPanZoom('flowchart');
+    });
+  </script>
+</body>
+</html>
