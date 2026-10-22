@@ -842,13 +842,16 @@
 * **Descripción:** La actualización masiva de la pérdida de conector está aislada operativamente. Ningún otro parámetro de la celda (potencia, azimut, tilts, modelo de antena, equipo, sectores) debe sufrir modificaciones por esta transacción, más allá de los recálculos derivados definidos en la `RN-SIT-123`.
 * **Tipo:** Regla de Aislamiento / Backend.
 
-### `RN-SIT-125`: Validación Estricta de Catálogo de Estados (Estado Servicio)
-* **Descripción:** En actualizaciones masivas, el valor de `Estado Servicio` proporcionado debe coincidir estrictamente con un registro activo dentro del catálogo maestro de Estados de Servicio (ej. Activo, Desmontado, En Proyecto). Si no se halla coincidencia, se rechaza la fila.
-* **Tipo:** Validación de Catálogo / Backend.
+### `RN-SIT-125`: Catálogo Bivalente y Efecto de Baja por Estado "Fuera de Servicio" (As-Is)
+* **Descripción:** En la gestión y edición masiva del ciclo de vida de celdas, el catálogo de `Estado Servicio` es bivalente y consta exclusivamente de dos estados oficiales: `"En servicio"` y `"Fuera de servicio"`.
+  1. **Estado Inicial:** Toda celda registrada nace en estado `"En servicio"`.
+  2. **Efecto de Transición a "Fuera de servicio":** Cuando una celda se actualiza al estado `"Fuera de servicio"` (ya sea a través del Importador Masivo o desde el modal "Editar celda"), el sistema ejecuta la baja del registro, haciendo que desaparezca de la grilla principal de `Cell Inventory`. No existen estados intermedios ni servicios adicionales dependientes que requieran alertas.
+  3. **Validación de Catálogo:** Si se informa un valor que no corresponda a uno de estos dos estados, la fila es rechazada (`MSG-SIT-ERR-090`).
+* **Tipo:** Validación de Catálogo, Ciclo de Vida y Transición de Baja / Backend.
 
-### `RN-SIT-126`: Validación de Integridad de Fecha (Fecha de Creación)
-* **Descripción:** La fecha provista en `Fecha Creación / Puesta Serv.` debe cumplir con el formato estructurado `DD/MM/AAAA` y ser una fecha cronológicamente válida en el calendario. Valores con formato incorrecto o fechas inexistentes generan error.
-* **Tipo:** Validación de Formato y Fecha / Backend.
+### `RN-SIT-126`: Validación Estructural y Permisividad de Fechas Pasadas y Futuras (As-Is)
+* **Descripción:** El campo `Fecha Creación / Puesta Serv.` debe cumplir con el formato estructurado `DD/MM/AAAA` y ser una fecha cronológicamente válida en el calendario. El sistema opera bajo una política temporal permisiva: no bloquea ni restringe fechas de puesta en servicio futuras ni pasadas, admitiendo cualquier fecha anterior, igual o posterior a la fecha actual sin emitir advertencias de activación programada.
+* **Tipo:** Validación de Formato y Política Temporal Permisiva / Backend.
 
 ### `RN-SIT-127`: Prohibición de vaciado en Estado de Servicio
 * **Descripción:** A diferencia de otros campos donde el token `"null"` limpia el valor, una celda no puede existir sin un `Estado de Servicio`. Por ende, el envío explícito de `"null"` o su equivalente en este campo está terminantemente prohibido y ocasiona rechazo en la validación.
@@ -1547,6 +1550,13 @@
   2. **Tratamiento de Valor Cero, Vacío o "null":** Si en el archivo se ingresa `0`, un campo vacío (en blanco) o el literal `"null"`, el sistema asume que no se debe realizar ninguna modificación sobre la celda, omitiendo la actualización y preservando intacto el valor original preexistente en base de datos (`RN-SIT-103`, `RN-SIT-104`).
   3. **Rechazo por Exceso de Límite Máximo:** Si el valor ingresado supera el límite de `999.99` dB, el sistema rechaza la fila en la grilla de verificación emitiendo el mensaje de error: *"Valor fuera de rango permitido: 999.99"* (`MSG-SIT-ERR-075`).
 * **Tipo:** Validación de Rango Numérico, Tratamiento de Datos y Preservación / Backend.
+
+### `RN-SIT-234`: Ciclo de Vida Bivalente de Celdas y Flexibilidad de Fechas Operacionales (As-Is)
+* **Descripción:** En la gestión y actualización del ciclo de vida operativo de celdas:
+  1. **Catálogo Bivalente y Efecto de Baja:** Los únicos dos estados oficiales admitidos son `"En servicio"` y `"Fuera de servicio"`. Toda celda nace como `"En servicio"`; al modificarse su estado a `"Fuera de servicio"` (desde la carga masiva o desde el botón de acción "Editar celda"), el registro se elimina lógicamente y desaparece de la vista principal de inventario de celdas.
+  2. **Permisividad de Fechas de Puesta en Servicio:** El sistema admite cualquier fecha estructurada `DD/MM/AAAA` cronológicamente válida, ya sea pasada, presente o futura (admitiendo fechas posteriores a la actual sin bloqueos ni requerir workflows de activación programada).
+* **Tipo:** Regla de Negocio Core / Ciclo de Vida, Eliminación y Regla Temporal.
+
 
 
 

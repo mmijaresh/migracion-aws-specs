@@ -9,6 +9,8 @@ shared_dependencies:
 prerequisites:
   - HU-SIT-014
 applicable_business_rules:
+  - RN-SIT-095
+  - RN-SIT-096
   - RN-SIT-103
   - RN-SIT-104
   - RN-SIT-105
@@ -17,30 +19,46 @@ applicable_business_rules:
   - RN-SIT-126
   - RN-SIT-127
   - RN-SIT-128
+  - RN-SIT-223
+  - RN-SIT-234
 status: Draft
 priority: High
 ---
 
-# Levantamiento Funcional: Carga Masiva - Edición Segmentada del Estado de Servicio y Fecha Operacional de Celdas
+# [INPUT BRIEF AVANZADO] Ficha de Levantamiento para Migración de Sistemas
+
+> **Estado del Documento:** Borrador Funcional Traspasado y Auditado (Definiciones Consolidadas)  
+> **Dominio Piloto:** `sites_inventory` (Sites Inventory / Plan de Obras)  
+> **Fecha de Traspaso:** 2026-10-09  
+> **Fecha de Actualización:** 2026-10-22  
+> **Leyenda de Auditoría:**  
+> - ✅ **[Dato Entregado]:** Información que el analista funcional especificó en su borrador.  
+> - ⚠️ **[FALTA AGREGAR / POR DEFINIR]:** Información omitida o pendiente (0 pendientes tras aclaración).
+
+---
 
 ## 1. Identificación del Requerimiento
 
-- **Dominio / Bounded Context:** `sites_inventory`
-- **Epic:** Operaciones Masivas y Actualización en Lote de Celdas
-- **Código / ID de Historia:** `HU-SIT-INV-010`
-- **Título de la Historia:** Carga Masiva: Edición Segmentada del Estado de Servicio y Fecha Operacional de Celdas
-- **Prerrequisito Arquitectural:** Motor de Importación y Actualización Masiva (`HU-SIT-INV-002`)
-- **Sistema Origen:** Sites Inventory / Plan de Obras (Web Legacy)
-- **Módulo Funcional:** Cell Inventory > Importador Masivo (Opción: "Editar celdas: Estado de Servicio y Fecha de Creación")
-- **Rol de Usuario (Como):** Usuario de Operaciones / Control de Gestión de Red con permiso de "Edición de Celdas".
-- **Acción / Necesidad (Quiero):** Cargar un archivo CSV para actualizar de forma masiva el ciclo de vida operacional (estado de servicio activo/inactivo/en proyecto) y la fecha de puesta en servicio/creación de celdas existentes, validando que el estado pertenezca al catálogo oficial y la fecha sea cronológicamente coherente.
-- **Valor / Beneficio (Para):** Gestionar puestas en marcha comerciales, suspensiones temporales y regularizaciones de inventario en lote sin intervenir en atributos técnicos de radiofrecuencia ni equipamiento físico.
+- **Código / ID de Historia:** `HU-SIT-022`  
+  *(✅ Correlativo asignado para la edición segmentada de estado de servicio y fecha operacional).*
+- **Título de la Historia:** Carga Masiva: Edición Segmentada del Estado de Servicio y Fecha Operacional de Celdas  
+  *(✅ Dato entregado).*
+- **Sistema Origen (Legacy):** Sites Inventory / Plan de Obras (Web Legacy)  
+  *(✅ Dato entregado).*
+- **Módulo Funcional:** Cell Inventory > Importador Masivo (Opción: "Editar celdas: Estado Servicio y Fecha Creación")  
+  *(✅ Dato entregado).*
+- **Rol de Usuario (Como):** Usuario de Operaciones / Control de Gestión de Red con permiso de "Editar celdas".  
+  *(✅ Dato entregado).*
+- **Acción / Necesidad (Quiero):** Cargar un archivo CSV para actualizar de forma masiva el ciclo de vida operacional (estado de servicio "En servicio" / "Fuera de servicio") y la fecha de creación/puesta en marcha de celdas existentes, validando que el estado pertenezca al catálogo bivalente oficial y admitiendo fechas pasadas, presentes o futuras sin recálculos de ingeniería.  
+  *(✅ Dato entregado).*
+- **Valor / Beneficio (Para):** Gestionar puestas en marcha comerciales y bajas lógicas de celdas en lote de forma ágil y segura sin intervenir en atributos técnicos de radiofrecuencia ni equipamiento físico.  
+  *(✅ Dato entregado).*
 
 ---
 
 ## 2. Contexto Operativo y Flujo del Proceso
 
-El flujo hereda el wizard de 3 pasos del framework base (`HU-SIT-INV-002`), enfocado en la actualización administrativa del ciclo de vida de la celda.
+El flujo hereda el wizard de 3 pasos del framework base (`HU-SIT-014`), enfocado en la actualización administrativa del ciclo de vida de la celda.
 
 ### Paso 1: Importar Archivo
 - El usuario adjunta el archivo CSV delimitado por comas.
@@ -70,9 +88,17 @@ El flujo hereda el wizard de 3 pasos del framework base (`HU-SIT-INV-002`), enfo
 
 | Campo en Pantalla / Columna | Tipo de Dato / Control | Obligatoriedad | Comportamiento Funcional y Rangos de Validación | Estado / Detalle |
 | :--- | :--- | :---: | :--- | :--- |
-| **Celda / Código Celda** | Texto alfanumérico | **MANDATORIO (Sí)** | Identificador clave de la celda existente. Si viene vacío o no existe en inventario, la fila es rechazada (RN-SIT-107). | ✅ [Dato Entregado] |
-| **Estado Servicio** | Selector / Catálogo | Opcional (si se informa, se actualiza) | Debe coincidir estrictamente con un estado vigente en el catálogo maestro (RN-SIT-125). No admite vaciado `null` (RN-SIT-127). | ✅ [Dato Entregado] |
-| **Fecha Creación / Puesta Serv.** | Fecha (Texto estructurado) | Opcional (si se informa, se actualiza) | Fecha de inicio o integración. Formato requerido: DD/MM/AAAA válido (RN-SIT-126). | ✅ [Dato Entregado] |
+| **Celda / Código Celda** | Texto alfanumérico | **MANDATORIO (Sí)** | Identificador clave de la celda existente. Si viene vacío o no existe en inventario, la fila es rechazada de inmediato (`RN-SIT-107`). | ✅ [Dato Entregado] |
+| **Estado Servicio** | Selector / Catálogo | Opcional (si se informa, se actualiza) | Catálogo bivalente oficial: `"En servicio"` o `"Fuera de servicio"` (`RN-SIT-125`, `RN-SIT-234`). Al cambiar a `"Fuera de servicio"`, se ejecuta la baja del elemento y desaparece de la grilla principal. Se prohíbe el vaciado explícito mediante `"null"` (`RN-SIT-127`). Si viene en blanco, preserva valor original (`RN-SIT-103`). | ✅ [Dato Entregado] |
+| **Fecha Creación / Puesta Serv.** | Fecha (Texto estructurado) | Opcional (si se informa, se actualiza) | Fecha de inicio o integración en formato `DD/MM/AAAA` válido (`RN-SIT-126`, `RN-SIT-234`). Se permite cualquier fecha (pasada, presente o futura). Si viene en blanco o no informada, preserva el valor original (`RN-SIT-103`). | ✅ [Dato Entregado] |
+
+> 📌 **Definiciones Críticas Consolidadas por el Analista Funcional:**
+> 1. **Catálogo Bivalente y Efecto de Baja por "Fuera de Servicio" (As-Is):**  
+>    Los únicos dos estados de las celdas en el sistema son **`"En servicio"`** y **`"Fuera de servicio"`**. Toda celda nace como `"En servicio"`. Al modificarse a `"Fuera de servicio"` (desde la carga masiva o desde el botón de acción "Editar celda"), el registro se elimina lógicamente del inventario y **desaparece de la grilla principal** de Cell Inventory (`RN-SIT-125`, `RN-SIT-234`). No existen estados intermedios ni servicios adicionales dependientes que requieran alertas.
+> 2. **Permisividad de Fechas Pasadas, Presentes y Futuras (As-Is):**  
+>    El sistema admite registrar cualquier fecha cronológicamente válida en formato `DD/MM/AAAA`, ya sea anterior, igual o posterior a la fecha actual, sin bloqueos ni flujos de activación programada (`RN-SIT-126`, `RN-SIT-234`).
+> 3. **Independencia Operacional y Prohibición de Vaciado:**  
+>    La actualización del estado de servicio y fecha no afecta balances de potencia ni parámetros de antena, por lo que **no se recalcula** PIRE, haz ni ganancia (`RN-SIT-128`). Toda celda requiere un estado de servicio; se rechaza el envío explícito de `"null"` en este atributo (`RN-SIT-127`).
 
 ---
 
@@ -80,14 +106,16 @@ El flujo hereda el wizard de 3 pasos del framework base (`HU-SIT-INV-002`), enfo
 
 | Código | Nombre de la Regla | Condición Funcional | ⚠️ Qué falta precisar por el Funcional |
 | :--- | :--- | :--- | :--- |
-| **`RN-SIT-125`** | Validación Estricta de Catálogo de Estados (Estado Servicio) | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-126`** | Validación de Integridad de Fecha (Fecha de Creación) | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-127`** | Prohibición de vaciado en Estado de Servicio | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-128`** | Independencia Operacional (Estado y Fecha) | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-107`** | Validación de Existencia de Celda | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-103`** | Regla de No Alteración por Campo Vacío | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-104`** | Regla de Vaciado Explícito | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-105`** | Omisión Segura de Filas Sin Cambios | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
+| **`RN-SIT-125`** | Catálogo Bivalente y Efecto de Baja ("Fuera de Servicio") | Estados válidos: "En servicio" / "Fuera de servicio"; este último elimina de grilla. | ✅ [Dato Entregado] |
+| **`RN-SIT-126`** | Validación Estructural y Permisividad de Fechas | Estructura DD/MM/AAAA; admite fechas pasadas, presentes y futuras. | ✅ [Dato Entregado] |
+| **`RN-SIT-127`** | Prohibición de vaciado en Estado de Servicio | El envío explícito de "null" o blanco en estado ocasiona rechazo en validación. | ✅ [Dato Entregado] |
+| **`RN-SIT-128`** | Independencia Operacional (Estado y Fecha) | La actualización administrativa no altera parámetros técnicos ni recalcula PIRE. | ✅ [Dato Entregado] |
+| **`RN-SIT-107`** | Validación de Existencia de Celda | La clave de celda debe existir activamente en la base de datos de inventario. | ✅ [Dato Entregado] |
+| **`RN-SIT-103`** | Regla de No Alteración por Campo Vacío | Campos en blanco en CSV no borran ni sobreescriben valores preexistentes en BD. | ✅ [Dato Entregado] |
+| **`RN-SIT-104`** | Política de No Vaciado de Atributos por "null" | Valores en blanco o "null" omiten el campo y preservan el valor anterior. | ✅ [Dato Entregado] |
+| **`RN-SIT-105`** | Omisión Segura de Filas Sin Cambios | Omite transacciones redundantes si ningún atributo difiere del estado actual en BD. | ✅ [Dato Entregado] |
+| **`RN-SIT-223`** | Asignación Automática de Estado Inicial ("En servicio") | Toda nueva celda registrada o creada nace en estado "En servicio". | ✅ [Dato Entregado] |
+| **`RN-SIT-234`** | Ciclo de Vida Bivalente y Fechas Operacionales (As-Is) | Estados binarios ("En servicio"/"Fuera de servicio") y fechas sin restricción futura. | ✅ Validado por funcional. |
 
 ---
 
@@ -120,8 +148,10 @@ Se utilizará la infraestructura visual estándar del framework de carga masiva:
 
 ## 7. Referencias Documentales y Trazabilidad
 
-- **URL Sistema Actual:** Sites Inventory (Módulo Cargas Masivas)
+- **URL Sistema Actual:** Sites Inventory (Módulo Cargas Masivas > "Editar celdas: Estado Servicio y Fecha Creación")
 - **Jira / Ticket Origen:** N/A
-- **Puntos por Definir por el Analista Funcional:**
-  1. ⚠️ **[POR DEFINIR]:** Definir si el sistema debe prohibir fechas de puesta en servicio futuras o si se permiten como fecha programada de activación comercial.
-  2. ⚠️ **[POR DEFINIR]:** Precisar si el paso de una celda a un estado específico (ej. "Desmontada" o "Inoperativa") debe deshabilitar o alertar automáticamente servicios de valor agregado dependientes.
+- **Puntos Definidos por el Analista Funcional (✅ Resueltos e Incorporados):**
+  1. ✅ **[Dato Entregado]: Admisión de fechas de puesta en servicio futuras:**  
+     Actualmente el sistema permite ingresar cualquier fecha en formato `DD/MM/AAAA`, sea anterior, igual o posterior a la fecha actual, sin restricciones de negocio ni bloqueos temporales. *(Reglas `RN-SIT-126` y `RN-SIT-234`)*.
+  2. ✅ **[Dato Entregado]: Catálogo de estados de celda y comportamiento al pasar a "Fuera de Servicio":**  
+     Los únicos dos estados de las celdas en el sistema son `"En servicio"` y `"Fuera de servicio"`. El registro nace automáticamente como `"En servicio"`, y cuando se cambia a `"Fuera de servicio"` (desde el importador masivo o desde el botón "Editar celda"), el sistema elimina lógicamente el registro y desaparece de la grilla principal de Cell Inventory. *(Reglas `RN-SIT-125` y `RN-SIT-234`)*.
