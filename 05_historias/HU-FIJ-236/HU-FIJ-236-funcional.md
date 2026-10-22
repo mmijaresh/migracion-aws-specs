@@ -1,3 +1,22 @@
+---
+id: HU-FIJ-236
+title: "Especificación Funcional: Sub-Módulo de Gestión de Obra Pública (Convenios, Facturación y Cierre Económico)"
+epic: "HL-133"
+domain: fija
+bounded_context: obras_publicas
+applicable_business_rules:
+  - RN-GLO-001
+  - RN-GLO-002
+  - RN-FIJ-001
+  - RN-FIJ-002
+  - RN-FIJ-017
+  - RN-FIJ-018
+  - RN-FIJ-019
+status: Validado_Funcional
+priority: High
+last_updated: 2026-10-20
+---
+
 # Especificación Funcional: HU-FIJ-236 — Sub-Módulo de Gestión de Obra Pública (Convenios, Facturación y Cierre Económico)
 
 ## 1. Declaración de la Historia de Usuario

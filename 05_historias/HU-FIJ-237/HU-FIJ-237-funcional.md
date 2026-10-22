@@ -1,3 +1,21 @@
+---
+id: HU-FIJ-237
+title: "Especificación Funcional: Filiación de Proyecto y Selección de ItemPlan Madre en Registro de Obra Pública"
+epic: "HL-133"
+domain: fija
+bounded_context: obras_publicas
+applicable_business_rules:
+  - RN-GLO-001
+  - RN-GLO-002
+  - RN-FIJ-001
+  - RN-FIJ-002
+  - RN-FIJ-018
+  - RN-FIJ-OP-05
+status: Validado_Funcional
+priority: High
+last_updated: 2026-10-20
+---
+
 # Especificación Funcional: HU-FIJ-237 — Filiación de Proyecto y Selección de ItemPlan Madre en Registro de Obra Pública
 
 ## 1. Declaración de la Historia de Usuario

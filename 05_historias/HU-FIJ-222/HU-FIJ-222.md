@@ -13,7 +13,7 @@ applicable_business_rules:
   - RN-FIJ-001
   - RN-FIJ-015
   - RN-FIJ-016
-status: DoR_Ready
+status: Validado_Funcional
 priority: High
 technical_stack:
   frontend: "Angular 18+ (Reactive Forms / Signals / Angular Material)"
@@ -21,7 +21,7 @@ technical_stack:
   database: "PostgreSQL 15+ (Amazon Aurora Serverless v2)"
   event_broker: "Apache Kafka (AWS MSK)"
   object_storage: "AWS S3"
-last_updated: 2026-10-19
+last_updated: 2026-10-20
 ---
 
 # HU-FIJ-222 — Consulta y Filtrado de ItemPlan Madre Observados

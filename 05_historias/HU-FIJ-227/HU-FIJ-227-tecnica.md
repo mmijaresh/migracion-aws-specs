@@ -4,9 +4,9 @@ title: "Especificación Técnica: Edición de Carta de Itemplan Madre e Inspecci
 epic: "HL-133"
 domain: fija
 bounded_context: obras_publicas
-status: DoR_Ready
+status: Validado_Funcional
 priority: Medium
-last_updated: 2026-10-19
+last_updated: 2026-10-20
 ---
 
 # HU-FIJ-227 — Especificación Técnica: Edición de Carta de Itemplan Madre e Inspección de Jerarquía de Hijos

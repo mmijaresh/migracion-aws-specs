@@ -1,224 +1,332 @@
 ---
 flow_id: "FL-FIJ-RT-GETVALIDARCOTIZACIONPEX"
 name: "Flujo Oficial de Validar Cotización Mayorista PEX"
-domain: fija
-application: Plan Obra 2.0 / HubLean
+domain: "fija"
+subdomain: "despliegue_fija"
+application: "Plan Obra 2.0 / HubLean"
 version: "1.0.0"
 status: "IN_REVIEW"
-permission_db_id: 217
+permission_db_id: 420
+permission_parent_id: 230
+module_id: 2
 route: "/getValidarCotizacionPex"
-controller: "controllers/cf_cotizacion/C_validar_cotizacion.php"
-view: "vf_cotizacion/v_validar_cotizacion.php"
-model: "mf_cotizacion/m_validar_cotizacion.php"
+legacy_controller: "cf_cotizacion_smart/C_validar_cotizacion_pex"
+legacy_view: "vf_cotizacion_smart/v_validar_cotizacion_pex"
+legacy_model: "mf_cotizacion_smart/m_validar_cotizacion_smart"
 parent_epic: "HL-133"
 child_stories:
   - "HU-FIJ-043"
 participants:
+  - "GESTOR MAYORISTA (ID: 95)"
   - "GESTOR DE OBRA (ID: 92)"
   - "JEFE DE OBRA EECC (ID: 91)"
-  - "VALIDADOR PQT (ID: 51)"
+  - "VALIDADOR PEX / PQT (ID: 51)"
   - "GESTOR VR (ID: 78)"
   - "HUBLEAN CORE / ORQUESTADOR"
 applicable_business_rules:
   - "RN-GLO-001"
   - "RN-GLO-002"
   - "RN-FIJ-001"
+  - "RN-FIJ-002"
+  - "RN-FIJ-015"
+  - "RN-FIJ-016"
+  - "RN-FIJ-017"
+  - "RN-FIJ-018"
+  - "RN-FIJ-019"
+  - "RN-FIJ-020"
+target_architecture:
+  frontend: "Angular 18+ (LTS)"
+  backend: "Genesis / Spring Boot 3 (Java 21+)"
 ---
 
-# Flujo Oficial de Validar Cotización Mayorista PEX
+# Flujo Oficial de Validación de Cotización Mayorista PEX (`/getValidarCotizacionPex`)
 
 > **Identificador del Flujo:** `FL-FIJ-RT-GETVALIDARCOTIZACIONPEX`  
-> **Dominio de Negocio:** `fija` (Red Fija)  
+> **Dominio de Negocio:** `fija` (Red Fija) | **Subdominio:** `despliegue_fija`  
 > **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
-> **Controlador Backend:** `controllers/cf_cotizacion/C_validar_cotizacion.php`  
-> **Permiso ID:** `217` | **Ruta:** `/getValidarCotizacionPex`  
-> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-001`  
-> **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`
-> **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`
+> **Controlador Backend:** `controllers/cf_cotizacion_smart/C_validar_cotizacion_pex.php`  
+> **Permiso ID:** `420` (Padre: `224`, Módulo: `2`) | **Ruta:** `/getValidarCotizacionPex`  
+> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-043`  
+> **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`, `RN-FIJ-002`, `RN-FIJ-015`, `RN-FIJ-016`, `RN-FIJ-017`, `RN-FIJ-018`, `RN-FIJ-019`, `RN-FIJ-020`  
+> **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`  
 
+---
 
-## 1. Objetivo y Alcance
+## 1. Objetivo, Alcance y Gobernanza RACI
 
-### 1.1 Objetivo
-Establecer la especificación operativa y técnica oficial para la capacidad de negocio **Flujo Oficial de Validar Cotización Mayorista PEX** (`/getValidarCotizacionPex`), gobernando la interacción de la consola de usuario, la validación de perfiles, la ejecución transaccional backend en `cf_cotizacion/C_validar_cotizacion.php` y el impacto en el ciclo de vida del Itemplan / Orden de Pedido.
+### 1.1 Objetivo del Proceso y Bounded Context
+El módulo **Cotización Mayorista PEX** (`/getValidarCotizacionPex`) norma la revisión técnica, control presupuestal y dictamen formal de las propuestas de cotización de infraestructura de planta externa (PEX) para proyectos del segmento de clientes Mayoristas y operadores de telecomunicaciones en compartición de red.
 
-### 1.2 Alcance
-Aplica a todos los perfiles autorizados (**ID: 92 - GESTOR DE OBRA**, **ID: 91 - JEFE DE OBRA EECC**, **ID: 51 - VALIDADOR PQT** y **ID: 78 - GESTOR VR**) autorizados para interactuar con la ruta `/getValidarCotizacionPex` en el ecosistema PlanObra 2.0 / Red Fija.
+Permite a los gestores mayoristas de Telefónica y validadores técnicos PEX auditar los expedientes en evaluación económica, verificar los metrados de tendido de fibra, ductería, empalmes y cámaras, revisar los sustentos técnicos y planos de canalización georreferenciados (KML), y formalizar el dictamen resolutivo:
+- **Aprobación de Cotización Mayorista:** Conmuta el estado a `COTIZACION APROBADA`, asienta la reserva de inversión en la PEP correspondiente y genera automáticamente la solicitud de emisión de Orden de Compra Capex hacia SAP ERP.
+- **Rechazo de Cotización Mayorista:** Devuelve la propuesta a la empresa colaboradora (EECC) con las observaciones técnicas normadas para su reformulación, reseteando a estado pendiente.
+
+### 1.2 Actores Responsables del Módulo
+- **Gestor Mayorista / Validador PEX (ID: 95 / 51):** Rol facultado para auditar la consistencia de precios unitarios según acuerdos marco mayoristas, inspeccionar la planimetría KML y emitir el dictamen vinculante (Aprobación o Rechazo).
+- **Jefe de Obra EECC (ID: 91):** Formula la cotización PEX, adjunta memoria descriptiva, planos de tendido y subsana observaciones en caso de devolución.
+- **HubLean Core / Orquestador:** Valida permisos RBAC (Permiso DB 420), procesa la transacción atómica, gestiona la reserva presupuestal y emite eventos hacia SAP ERP.
 
 ### 1.3 Matriz de Gobernanza RACI y Mapeo RBAC por Swimlane
-*Consulta en Glosario SSOT: [`01_glosario/permisos/fija/perfiles_fija.md`](../../../01_glosario/permisos/fija/perfiles_fija.md).*
+*Consulta en Glosario SSOT: [`01_glosario/dominios/usuarios.md`](../../../../01_glosario/dominios/usuarios.md).*
 
 #### 1.3.1 Matriz RACI por Hito Operativo
 (**R** = Responsible/Ejecuta, **A** = Accountable/Aprueba, **C** = Consulted/Valida, **I** = Informed/Notificado):
 
-| Hito Operativo / Acción | GESTOR DE OBRA (ID: 92) | JEFE DE OBRA EECC (ID: 91) | VALIDADOR PQT (ID: 51) | HubLean Core |
-| :--- | :---: | :---: | :---: | :---: |
-| **1. Acceso a la Ruta (/getValidarCotizacionPex)** | **A / R** | C | I | **C** (Valida Permiso 217) |
-| **2. Filtrado y Selección de Obra / Registro** | **A / R** | C | I | **A** (Ejecuta cf_cotizacion/C_validar_cotizacion.php) |
-| **3. Procesamiento y Transacción BD** | I | C | **A** | **A / R** (Commit en DB) |
-| **4. Notificación y Carga Visual de Interfaz UI** | I | I | I | **A / R** (Respuesta vf_cotizacion/v_validar_cotizacion.php) |
+| Hito Operativo / Acción | GESTOR MAYORISTA / VALIDADOR PEX | JEFE DE OBRA EECC | HubLean Core / Backend |
+| :--- | :---: | :---: | :---: |
+| **1. Consulta y Filtrado de Bandeja Mayorista (/getValidarCotizacionPex)** | **A / R** | - | **C** (Valida Permiso DB 420) |
+| **2. Inspección Técnica de Planimetría y Archivos KML** | **A / R** | - | **A** (Sirve archivos de sustento) |
+| **3. Ejecutar Aprobación de Cotización Mayorista y Disparo de OC** | **A / R** | **I** (Notificado de aprobación) | **A / R** (Transacciona estado y emite solicitud OC SAP) |
+| **4. Ejecutar Rechazo de Cotización Mayorista con Observaciones** | **A / R** | **I** (Recibe expediente para recotizar) | **A / R** (Conmuta estado y registra log de rechazo) |
 
 #### 1.3.2 Mapeo RBAC y Scopes JWT por Swimlane
+
 | Swimlane Mermaid | Actor RACI | Perfil BD del Dominio | Rol en RACI | Scopes JWT Target |
 | :--- | :--- | :---: | :---: | :--- |
-| `sub_gestor` | Gestor de Obra | `ID: 92 - GESTOR DE OBRA` | **A / R** | `fija:itemplan:view` |
-| `sub_validador` | Validador PQT | `ID: 51 - VALIDADOR PQT` | **A** | `fija:itemplan:approve` |
-| `sub_orquestador` | HubLean Core | `SYSTEM_ORCHESTRATOR` | **A / R** | `fija:itemplan:execute` |
+| `sub_gestor` | Gestor Mayorista / Validador PEX | `ID: 95 - GESTOR MAYORISTA` | **A / R** | `fija:cotizacion_mayorista:validate` |
+| `sub_eecc` | Contratista | `ID: 91 - JEFE DE OBRA EECC` | **I** | `fija:cotizacion_mayorista:view` |
+| `sub_orquestador` | HubLean Core | `SYSTEM_ORCHESTRATOR` | **A / R** | `fija:cotizacion_mayorista:orchestrate` |
 
+---
 
-## 2. Diagramas de Proceso e Interacción de Componentes (Mermaid Nativo)
+## 2. Precondiciones y Catálogos de Dominio
 
-### 2.1 Diagrama de Flujo de Proceso de Negocio (Flowchart Nativo Mermaid)
+### 2.1 Precondiciones de Entorno, Seguridad y Sesión
+1. **Autenticación Obligatoria (`RN-GLO-002`):** Sesión corporativa activa del usuario (`usernameSession` / `idPersonaSession`) o token Bearer JWT válido.
+2. **Autorización RBAC (`RN-GLO-001`):** Asignación mandatoria del Permiso DB `420` adscrito al permiso agrupador `224` y módulo paquetizado `2`.
+3. **Estado Operativo del Expediente (`RN-FIJ-001`):** La obra debe registrar una cotización mayorista en estado `COTIZADO / EN REVISION` remitida por la EECC.
+4. **Presupuesto y Planimetría PEX (`RN-FIJ-015` / `RN-FIJ-002`):** Todo expediente mayorista debe contar con sustentos de planimetría georreferenciada (archivo KML) y validar consistencia con baremos mayoristas.
+
+### 2.2 Catálogos de Dominio y Matriz de Transición de Estados
+
+#### Catálogo de Parámetros Maestros
+| Catálogo / Parámetro | Tabla BD Origen | Campo Clave | Descripción y Regla de Negocio |
+| :--- | :--- | :--- | :--- |
+| **Subproyectos PEX** | `subproyecto` | `idSubProyecto`, `subProyectoDesc` | Tipologías de planta externa mayorista (ej. Bucle PEX, Enlaces Mayoristas). |
+| **Empresas Colaboradoras** | `empresacolab` | `idEmpresaColab`, `empresaColabDesc` | Contratas homologadas para despliegue de infraestructura de red compartida. |
+| **Baremos y Precios Unitarios** | `planobra_cluster` | `idCluster`, `costo_total` | Matriz de costos baremados y partidas de obra civil y fibra óptica. |
+
+#### Matriz de Transición de Estados del Expediente
+| Estado Origen | Evento / Acción | Estado Destino | Condición / Regla de Validación |
+| :--- | :--- | :--- | :--- |
+| `COTIZADO / EN REVISION` | Aprobación por Validador PEX | `COTIZACION APROBADA` | Costos dentro de baremos mayoristas; dispara solicitud OC en SAP (`RN-FIJ-002`, `RN-FIJ-019`). |
+| `COTIZADO / EN REVISION` | Rechazo por discrepancias | `PDT COTIZACION` | Devolución a la contrata con observaciones normadas obligatorias (`RN-FIJ-020`). |
+| `COTIZACION APROBADA` | Generación de OC en SAP | `EN OBRA` | Habilitación para apertura de Itemplan y despliegue físico de fibra. |
+
+---
+
+## 3. Operativa Secuencial por Pestañas / Modalidades
+
+### 3.1 Modalidad 1: Consulta y Filtrado de Cotizaciones Mayoristas PEX
+1. El operador accede a `/getValidarCotizacionPex`. El sistema comprueba credenciales y perfil de cotizaciones mayoristas.
+2. Se despliegan los filtros superiores de búsqueda:
+   - **Operador / Cliente Mayorista:** Selector del operador solicitante de la compartición de red.
+   - **Subproyecto PEX:** Desplegable del subproyecto de planta externa.
+   - **Empresa Colaboradora (EECC):** Contrata encargada de la formulación técnica.
+   - **Zonal:** Demarcación territorial operativa.
+   - **Rango de Fechas:** Intervalo temporal de envío de cotizaciones.
+3. Al pulsar `BUSCAR`, se consulta la base de datos y se renderiza la grilla interactiva `#data-table` con información de metrados, costos MO/MAT, costo total valorizado, central MDF y estado actual del expediente.
+
+### 3.2 Modalidad 2: Inspección Técnica de Planimetría y Sustentos PEX
+1. El gestor selecciona una cotización en grilla para auditar el detalle técnico.
+2. Examina las partidas paquetizadas de obra civil (canalización, cámaras) y tendido de cable óptico de alta densidad.
+3. Pulsa el botón de descarga documental para obtener y visualizar:
+   - Archivo de trazado georreferenciado KML con la ruta proyectada de fibra.
+   - Perfiles de canalización y memoria técnica descriptiva.
+4. Contrasta los metrados solicitados contra las capacidades de infraestructura existente en la zona.
+
+### 3.3 Modalidad 3: Dictamen de Validación y Generación de Solicitud de OC
+El gestor emite su resolución formal mediante dos caminos excluyentes:
+- **Aprobación Conforme (`validarCotizacion`):**
+  - Confirma que los precios y metrados se ajustan a los baremos marco mayoristas.
+  - El sistema procesa la aprobación presupuestal, actualiza el estado del expediente a `COTIZACION APROBADA`, asienta la bitácora inmutable en `log_cotizacion_ind` y genera la solicitud de Orden de Compra Capex hacia SAP ERP garantizando la integridad de las tablas maestras.
+  - Emite `MSG-FIJ-846` y refresca la bandeja retirando el expediente evaluado.
+- **Rechazo Documentado (`rechazarCotizacion`):**
+  - Abre ventana modal de rechazo que exige el ingreso obligatorio de observaciones técnicas detalladas.
+  - Al confirmar, el sistema resetea el estado a `PDT COTIZACION`, asienta las observaciones en bitácora de auditoría y devuelve el expediente a la bandeja de la EECC para su recotización (`MSG-FIJ-847`).
+
+---
+
+## 4. Diagramas del Proceso (Mermaid Nativo)
+
+### 4.1 Diagrama de Navegación Operativa (Flowchart Nativo)
 
 ```mermaid
 flowchart TD
-    start_node["🟢 Inicio: Acceso a Validar Cotización Mayorista (/getValidarCotizacionPex - Permiso 217)"] --> act_init["Cargar Bandeja de Validación Mayorista (Pantalla Principal de la Consola)"]
-    
-    act_init --> act_sql["Consultar Registros en Repositorio de Datos"]
-    act_sql --> act_render["Desplegar Grilla #data-table con Acciones de Validación"]
-    
-    act_render --> gw_eval{"❓ ¿Decisión de Validación Mayorista?"}
-    
-    gw_eval -- "Aprobar propuesta" --> act_ok["click Validar (validarCotizacion)"]
-    act_ok --> act_ok_db["Conmutar Estado a COTIZACION APROBADA y Generar Solicitud OC"]
-    act_ok_db --> end_ok["🔴 Cotización Mayorista Aprobada"]
-    
-    gw_eval -- "Rechazar propuesta" --> act_err["click Rechazar"]
-    act_err --> act_err_db["Devolver Cotización a EECC con Observaciones"]
-    act_err_db --> end_err["🔴 Cotización Mayorista Devuelta"]
+    subgraph sub_ingreso ["1. Acceso y Filtrado"]
+        st_start(["🟢 Inicio: Acceso a Consola Mayorista PEX (/getValidarCotizacionPex)"]) --> act_permiso["Verificar Autenticación y Perfil de Cotización Mayorista"]
+        act_permiso --> act_filtros["Aplicar Filtros: Operador, Subproyecto PEX, EECC, Zonal"]
+        act_filtros --> act_consulta["Consultar Cotizaciones Mayoristas en Base de Datos"]
+        act_consulta --> act_grilla["Desplegar Grilla Interactiva #data-table con Costos PEX"]
+    end
 
+    subgraph sub_gestor ["2. Gestor Mayorista / Validador PEX"]
+        act_grilla --> act_inspeccion["Auditar Metrados, Partidas Baremos y Descargar Archivo KML"]
+        act_inspeccion --> gw_decision{"❓ Decisión de Dictamen<br>(Gestor Mayorista PEX)"}
+
+        %% Opción Aprobar
+        gw_decision -- "Aprobar Cotización" --> act_click_app["Seleccionar Cotización y Confirmar Aprobación"]
+        act_click_app --> act_proc_app["Disparar Aprobación Presupuestal"]
+
+        %% Opción Rechazar
+        gw_decision -- "Rechazar Cotización" --> act_modal_rec["Desplegar Modal de Rechazo e Ingresar Observaciones"]
+        act_modal_rec --> act_confirm_rec["Confirmar Rechazo con Justificación Técnica"]
+        act_confirm_rec --> act_proc_rec["Disparar Devolución con Observaciones"]
+    end
+
+    subgraph sub_backend ["3. HubLean Core / Backend"]
+        %% Impacto Aprobación
+        act_proc_app --> act_db_app["Actualizar estado a COTIZACION APROBADA<br>Asentar bitácora en log_cotizacion_ind<br>Generar Solicitud de OC Capex hacia SAP ERP<br>Consolidar cambios en base de datos"]
+        act_db_app --> end_app(["🔴 Cotización Mayorista Aprobada y Solicitud OC Generada"])
+
+        %% Impacto Rechazo
+        act_proc_rec --> act_db_rec["Resetear estado a PDT COTIZACION<br>Asentar observaciones normativas en log_cotizacion_ind<br>Reabrir expediente para recotización de la contrata"]
+        act_db_rec --> end_rec(["🔴 Cotización Mayorista Devuelta a la EECC"])
+    end
 ```
 
-### 2.2 Diagrama de Secuencia de Interacción de Componentes (Sequence Diagram Nativo Mermaid)
+### 4.2 Diagrama de Secuencia E2E (Sequence Diagram Nativo)
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor U as GESTOR DE OBRA (ID: 92) / Usuario
-    participant FE as Frontend View (vf_cotizacion/Consola de Interfaz de Usuario)
-    participant BE as Backend Controller (cf_cotizacion/Servicio Orquestador Backend)
-    participant DB as Modelo SQL (mf_cotizacion/Base de Datos Repositorio)
-    participant EXT as Sistema Externo / SAP
+    actor Gestor as Gestor Mayorista / Validador PEX
+    participant UI as Consola Web (/getValidarCotizacionPex)
+    participant BE as Backend Controller (C_validar_cotizacion_pex)
+    participant DB as Repositorio Base de Datos (planobra / cotizacion)
+    participant SAP as Sistema SAP ERP
+    actor EECC as Empresa Colaboradora (EECC)
 
-    U->>FE: 1. Navega a /getValidarCotizacionPex e interactúa con UI
-    FE->>BE: 2. Envía Petición HTTP POST / HTTP POST / Servicio Backend
-    BE->>DB: 3. Ejecuta Consultas SQL / Stored Procedures
-    DB-->>BE: 4. Retorna Dataset / Estado de Transacción
-    BE-->>FE: 5. Retorna Respuesta Estructurada / HTML Despliegue Visual
-    FE-->>U: 6. Muestra Mensaje de Confirmación en Pantalla
+    Gestor->>UI: 1. Accede a la consola mayorista PEX
+    UI->>BE: 2. Solicitar carga de consola y filtros mayoristas
+    BE->>DB: 3. Validar sesión y Permiso DB 420 (Padre 230, Módulo 2)
+    DB-->>BE: 4. Permisos confirmados
+    BE->>DB: 5. Consultar cotizaciones mayoristas pendientes
+    DB-->>BE: 6. Retorna dataset de expedientes PEX
+    BE-->>UI: 7. Renderizar grilla interactiva #data-table
+    
+    alt Aprobación y Disparo de Solicitud OC (RN-FIJ-002, RN-FIJ-019)
+        Gestor->>UI: 8. Selecciona cotización conforme y pulsa "Validar Propuesta"
+        UI->>BE: 9. Transmitir aprobación presupuestal (idCotizacion, montos)
+        BE->>DB: 10. Persistir aprobación y actualizar expediente
+        BE->>DB: 11. Actualizar estado a COTIZACION APROBADA
+        BE->>DB: 12. Insertar bitácora en log_cotizacion_ind
+        BE->>SAP: 13. Enviar solicitud de creación de OC Capex
+        SAP-->>BE: 14. Confirmación de recepción de solicitud OC
+        BE->>DB: 15. Consolidar actualización transaccional de costos
+        BE-->>UI: 16. Retornar respuesta exitosa (MSG-FIJ-846)
+        UI-->>Gestor: 17. Desplegar alerta de éxito y refrescar grilla
+    else Rechazo y Devolución a EECC (RN-FIJ-020)
+        Gestor->>UI: 18. Selecciona cotización y pulsa "Rechazar Propuesta"
+        UI->>Gestor: 19. Despliega modal exigiendo observaciones técnicas
+        Gestor->>UI: 20. Ingresa justificación y confirma rechazo
+        UI->>BE: 21. Transmitir rechazo con observaciones normativas
+        BE->>DB: 22. Registrar observaciones técnicas y justificación
+        BE->>DB: 23. Resetear estado a PDT COTIZACION
+        BE->>DB: 24. Asentar observaciones y log de rechazo
+        BE->>DB: 25. Consolidar reapertura de cotización para contrata
+        BE-->>UI: 26. Retornar confirmación de devolución (MSG-FIJ-847)
+        UI-->>Gestor: 27. Notificar rechazo y actualizar estado en pantalla
+        Note over DB,EECC: El expediente retorna a la bandeja de la EECC para recotizar
+    end
 ```
 
+---
 
-## 3. Matriz de Transiciones de Estado
+## 5. Catálogo de Insumos y Componentes de Interfaz
 
-| Estado Origen | Acción / Evento Disparador | Estado Destino | Condición de Validación | Impacto en Sistema |
-| :--- | :--- | :--- | :--- | :--- |
-| `PENDIENTE` | Registro / Invocación de Operación | `EN_PROCESO` | Datos obligatorios completos | Registro en tabla de control |
-| `EN_PROCESO` | Aprobación / Validación Exitosa | `COMPLETADO` | Confirmación de transacción SQL | Actualización de bandera y fecha |
+### 5.1 Componentes de Formulario y Controles UI
+- `cboOperador`: Selector desplegable de cliente u operador de telecomunicaciones mayorista.
+- `cboSubProyectoPex`: Selector desplegable de subproyectos PEX asociados.
+- `cboEmpresaColab`: Selector desplegable de empresas colaboradoras contratistas.
+- `cboZonal`: Selector desplegable de demarcación territorial zonal.
+- `txtFechaRango`: Control selector de rango de fechas de despacho de cotización.
+- `btnBuscar`: Botón disparador de la consulta asíncrona hacia la base de datos.
+- `#data-table`: Grilla interactiva DataTables para visualización de costos MO/MAT, metrados y estados.
+- `modalRechazo`: Ventana modal interactiva con textarea obligatorio para el registro de observaciones técnicas de rechazo.
+- `btnDescargarKml`: Control de descarga directa de planimetría georreferenciada KML y sustentos.
 
+### 5.2 Controladores, Vistas y Modelos Backend
+- **Controlador Legacy:** `cf_cotizacion_smart/C_validar_cotizacion_pex.php`
+- **Vista Legacy:** `vf_cotizacion_smart/v_validar_cotizacion_pex.php`
+- **Modelo SQL Legacy:** `mf_cotizacion_smart/m_validar_cotizacion_smart.php`
+- **Modelos Adicionales Vinculados:**
+  - `mf_cotizacion/m_validar_cotizacion.php`: Gestión de estados de cotización y persistencia.
+  - `mf_mantenimiento/m_subproy_pep_grafo.php`: Verificación de asignación de grafos y PEPs presupuestales.
+  - `mf_plantaInterna/M_aprobacion_interna.php`: Validaciones de consistencia de planta interna y enlaces.
+  - `mf_itemplan_madre/m_bandeja_adjudicacion.php`: Verificación de reglas de adjudicación territorial.
+  - `mf_utils/m_utils.php`: Funciones utilitarias transversales y catálogos de soporte.
 
-## 4. Integración Asíncrona y Sistemas Externos
+---
 
-- **Integración SAP / Sirope / SIOM:** Comunicación asíncrona mediante servicios REST / SOAP y colas de mensajes Kafka para la actualización de estados de obra y sincronización presupuestal.
+## 6. Matriz de Excepciones y Respuestas de Control
 
+| Causa / Disparador del Error | Código Formal SSOT | Condición de Control / Excepción | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Caducidad de la sesión activa del usuario | `MSG-FIJ-841` | `Sesión de usuario expirada` | Seguridad y Accesos | Redirige al login bloqueando operaciones transaccionales | "Su sesión ha caducado. Recargue la página y vuelva a iniciar sesión." |
+| Perfil sin permiso asignado para módulo mayorista | `MSG-FIJ-842` | `Perfil sin autorización para cotizaciones mayoristas` | Seguridad y Accesos | Deniega el acceso a la consola de validación | "Acceso denegado: Se requiere Permiso DB 420 para validar cotizaciones mayoristas PEX." |
+| Consulta sin registros que coincidan con filtros | `MSG-FIJ-843` | `VAL_NO_DATA_FOUND` | Validación Funcional | Muestra grilla vacía con indicación informativa | "No se encontraron cotizaciones mayoristas que coincidan con los filtros aplicados." |
+| Intento de rechazo sin registrar motivo técnico | `MSG-FIJ-844` | `VAL_REJECTION_REASON_EMPTY` | Control Operativo | Bloquea confirmación y exige sustento obligatorio | "Debe ingresar una observación detallada para proceder con el rechazo de la cotización." |
+| Falla en la comunicación con servicio SAP ERP | `MSG-FIJ-845` | `ERR_SAP_COMMUNICATION` | Soporte Técnico / SAP | Alerta de timeout o error y preserva la pantalla | "Hubo problemas al comunicar la solicitud de Orden de Compra con SAP ERP." |
+| Transacción atómica de aprobación completada | `MSG-FIJ-846` | `VALIDATION_SUCCESS` | Gestión de Operaciones | Emite confirmación de éxito y refresca grilla | "La cotización mayorista fue validada exitosamente y se generó la solicitud de OC." |
+| Devolución a estado pendiente completada | `MSG-FIJ-847` | `REJECTION_SUCCESS` | Gestión de Operaciones | Notifica retorno a EECC y actualiza estado | "La cotización mayorista ha sido rechazada y devuelta a la empresa colaboradora." |
 
-## 5. Especificación de Procedimientos Almacenados y Consultas SQL
+---
 
-- **Lógica Transaccional Backend:** Inspección física del controlador `cf_cotizacion/C_validar_cotizacion.php` y modelo `mf_cotizacion/m_validar_cotizacion.php` en `obra2.0/application/`.
-- **Propuesta de Optimización Arquitectura TO-BE (Spring Boot 3 / FastData / Redis):**
-  - Refactorización de Stored Procedures legacy hacia microservicios asíncronos Spring Boot 3 con caché Redis y eventos Kafka.
+## 7. Reglas de Negocio Vinculadas (SSOT)
 
+- **RN-GLO-001 (Control de Acceso RBAC por Módulo):** El acceso a la consola exige autenticación activa y asignación del Permiso DB 420 bajo el permiso padre 224 y módulo paquetizado 2.
+- **RN-GLO-002 (Trazabilidad y Auditoría Transaccional):** Toda aprobación o rechazo debe registrar usuario, fecha/hora y montos validados en bitácora inmutable (`log_cotizacion_ind`).
+- **RN-FIJ-001 (Invariante de Estados de Itemplan):** Las cotizaciones mayoristas respetan la máquina de estados oficial de Red Fija, transitando desde `COTIZADO / EN REVISION` hasta `COTIZACION APROBADA` o `PDT COTIZACION`.
+- **RN-FIJ-002 (Control de Presupuesto y Baremos Mayoristas):** La valorización debe contrastar las partidas contra el catálogo de precios y baremos acordados con operadores mayoristas.
+- **RN-FIJ-015 (Validación Mandatoria de Planimetría PEX):** Todo proyecto mayorista exige la existencia y descarga de planos georreferenciados de canalización y tendido óptico en formato KML.
+- **RN-FIJ-016 (Auditoría de Demarcación Zonal):** La asignación de la obra debe respetar la zonificación territorial y la empresa colaboradora homologada.
+- **RN-FIJ-017 (Inmutabilidad de Propuestas Aprobadas):** Una vez aprobada la cotización y emitida la solicitud de OC, los valores económicos quedan estrictamente bloqueados contra edición.
+- **RN-FIJ-018 (Consistencia de Cálculo Presupuestal):** El monto total valorizado equivale exactamente a la sumatoria del costo de materiales más el costo de mano de obra.
+- **RN-FIJ-019 (Integración Bidireccional con SAP):** La aprobación gatilla la reserva presupuestal y la solicitud de emisión de Orden de Compra Capex en SAP ERP.
+- **RN-FIJ-020 (Notificación Inmediata de Rechazo):** La devolución de un expediente alerta automáticamente a la contrata para su reformulación y reenvío prioritario.
 
-## 6. Entidades de Base de Datos Afectadas
+---
 
-| Tabla SQL | Operación (CRUD) | Columnas Clave Modificadas | Descripción del Cambio |
-| :--- | :---: | :--- | :--- |
-| `itemplan` | Actualizar Registros / Consultar Registros | `estado`, `fecha_registro` | Control de estado de avance |
+## 8. Desglose Operacional y Desacoplamiento (Base para Jira)
 
+Para la implementación y desacoplamiento en microhistorias de usuario independientes y negociables según el estándar INVEST, el presente flujo se descompone en 1 historia atómica:
 
-## 7. Consultas SQL Clave y Control de Auditoría
+### 8.1 Catálogo de Capacidades Operativas del Módulo
 
-```sql
--- Consulta de Verificación de Integridad de Flujo en obra2.0 (/getValidarCotizacionPex)
-Consultar Registros * FROM itemplan WHERE itemplan = 'IP_EJEMPLO';
-```
+#### Capacidad 1: Procesamiento, Validación y Control de Cotizaciones Mayoristas PEX [HU-FIJ-043]
+* **Propósito Operativo:** Proveer una consola centralizada para auditar cotizaciones de infraestructura de planta externa (PEX) para clientes y operadores mayoristas, inspeccionar metrados y planos de tendido georreferenciados (KML), y dictaminar su aprobación formal con emisión automática de solicitud de OC en SAP ERP o su rechazo documentado con devolución a la contrata.
+* **Criterios de Entrada:** Usuario autenticado con rol de Gestor Mayorista / Validador PEX y Permiso DB 420. Criterios de filtrado opcionales por operador, subproyecto, EECC y zonal. Expediente en estado `COTIZADO / EN REVISION`.
+* **Lógica de Decisión:** Consulta `planobra` y tablas de cotización filtrando por tipología mayorista, valida consistencia de precios unitarios contra acuerdos marco, permite revisar planos de canalización, y en aprobación actualiza estado a `COTIZACION APROBADA` disparando la solicitud de OC a SAP, o en rechazo resetea a `PDT COTIZACION` con registro obligatorio de observaciones técnicas.
+* **Resultado y Efecto:** Formalización de la aprobación presupuestal con integración a SAP ERP o devolución documentada a la empresa colaboradora.
+* 📌 *Traza Legacy:* Reemplaza `cf_cotizacion_smart/C_validar_cotizacion_pex/index`, `validarCotizacion`, `rechazarCotizacion` y la vista `v_validar_cotizacion_pex.php`.
 
+### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
+1. **Sistema SAP ERP / Core Financiero:** Recibe la solicitud de creación de Orden de Compra Capex para reserva de presupuesto.
+2. **Consola de Detalle de Obra (`/detallePI`):** Recibe las obras aprobadas para apertura formal del Itemplan e inicio de trabajos de tendido.
+3. **Bandeja de Contratistas EECC:** Recibe las cotizaciones observadas en estado `PDT COTIZACION` para su reformulación y reingreso.
 
-## 8. Reglas de Negocio Vinculadas
+### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
 
-- **[`RN-GLO-001`](../../../../../01_glosario/reglas_negocio/globales.md):** Secuencia Obligatoria de Estados del Itemplan.
-- **[`RN-GLO-002`](../../../../../01_glosario/reglas_negocio/globales.md):** Prerrequisito de Autenticación y Rol Activo (RBAC / JWT).
-- **[`RN-FIJ-001`](../../../../../01_glosario/reglas_negocio/fija.md):** Validación de Ítem Plan y Estado Operativo.
+* **Escenario 1: Aprobación Conforme de Cotización Mayorista PEX (Happy Path)**
+  * **Dado que** el Gestor Mayorista accede con Permiso DB 420 a `/getValidarCotizacionPex`,
+  * **Cuando** selecciona una cotización conforme y pulsa "Validar Propuesta",
+  * **Entonces** el sistema actualiza el estado a `COTIZACION APROBADA`, genera la solicitud de OC hacia SAP ERP, emite `MSG-FIJ-846` y refresca la bandeja.
 
+* **Escenario 2: Rechazo Documentado por Exceso de Metrado en Obra Civil**
+  * **Dado que** el validador detecta metrados de canalización que exceden la factibilidad aprobada,
+  * **Cuando** abre el modal de rechazo, digita la justificación técnica obligatoria y confirma la acción,
+  * **Entonces** el sistema devuelve la cotización a estado `PDT COTIZACION`, emite `MSG-FIJ-847` y notifica a la contratista para subsanación.
 
-## 9. Detalle Empírico de Proceso y Componentes del Sistema Legacy (PlanObra 2.0 / CodeIgniter)
+* **Escenario 3: Descarga y Visualización de Planos de Recorrido KML**
+  * **Dado que** el gestor requiere auditar la traza de tendido óptico,
+  * **Cuando** hace clic en el enlace de visualización de plano en la grilla,
+  * **Entonces** el sistema descarga el archivo KML georreferenciado permitiendo comprobar la ruta proyectada de fibra.
 
-> **Propósito de Conservación:** Preservar al 100% la lógica operacional y transaccional del sistema legacy PlanObra 2.0 (AS-IS), garantizando que el equipo de arquitectura target cuente con los elementos exactos del sistema original extraídos del respaldo oficial (BACKdespliegue_fija).
+---
 
-> **Ruta Real HTTP:** `http://po.localhost/obra2.0/getValidarCotizacionPex`  
-> **ID Permiso DB:** `217` (`VALIDAR COTIZACION MAYORISTA`, Padre ID `224`, Módulo Paquetizado `2`)  
-> **Controlador Backend:** `C_validar_cotizacion.php` (`application/controllers/cf_cotizacion/`)  
-> **Vista Física UI:** `v_validar_cotizacion.php` (`application/views/vf_cotizacion/`)  
-> **Modelo SQL Backend:** `m_validar_cotizacion.php` (`application/models/mf_cotizacion/`)  
-> **Tablas DB Involucradas:** `planobra`, `cotizacion_analisis`, `evidencias_cotizacion`  
-> **Fidelidad Físico-Lógica:** `100%` (Desensamblado empíricamente en 4 pasos: Controlador, Vista, Modelo SQL y Permisos DB)
+## 9. Control de Cambios y Versiones
 
-#### 9.9.1 Objetivo y Alcance
-
-### 9.1.1 Objetivo
-Módulo de validación y aprobación de cotizaciones de Planta Externa (PEX) para proyectos Mayoristas y B2B. Permite auditar el desglose económico de mano de obra y materiales, inspeccionar las evidencias técnicas adjuntas y aprobar o rechazar la propuesta formal.
-
-### 9.1.2 Alcance y Componentes de Interfaz UI
-Aplica a **Supervisores de Cotizaciones Mayoristas TDP** y **Jefes de Red Fija**. La pantalla integra:
-- **Barra de Filtros:** Dropdowns de `Proyecto`, `Empresa Colaboradora` e input text de `Itemplan`.
-- **Grilla DataTables (`#data-table`):** Muestra el listado de propuestas con acciones directas de confirmación y rechazo.
-
-#### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Validar Cotización Mayorista (/getValidarCotizacionPex - Permiso 217)"] --> act_init["Cargar Bandeja de Validación Mayorista (Vista de Pantalla)"]
-    
-    act_init --> act_sql["Ejecutar getItemplanPreRegistro en Modelo de Datos"]
-    act_sql --> act_render["Desplegar Grilla #data-table con Acciones de Validación"]
-    
-    act_render --> gw_eval{"❓ ¿Decisión de Validación Mayorista?"}
-    
-    gw_eval -- "Aprobar propuesta" --> act_ok["click Validar (validarCotizacion)"]
-    act_ok --> act_ok_db["Conmutar Estado a COTIZACION APROBADA y Generar Solicitud OC"]
-    act_ok_db --> end_ok["🔴 Cotización Mayorista Aprobada"]
-    
-    gw_eval -- "Rechazar propuesta" --> act_err["click Rechazar"]
-    act_err --> act_err_db["Devolver Cotización a EECC con Observaciones"]
-    act_err_db --> end_err["🔴 Cotización Mayorista Devuelta"]
-```
-
-#### 9.9.3 Matriz Canónica de Componentes y Datos de Interfaz
-
-### 9.3.1 Grilla de Resultados (`#data-table` / `$tablaAsigGrafo`)
-
-| Columna | Encabezado en Pantalla | Campo BD / Array PHP | Lógica y Significado de Negocio |
-|:---:|---|---|---|
-| 1 | `Acción` | `$btnValidar` + `$btnRechazar` | Botones de validación y rechazo. |
-| 2 | `ITEMPLAN` | `itemplan` | Código único de obra Mayorista PEX. |
-| 3 | `SUBPROYECTO` | `subProyectoDesc` | Subproyecto asignado. |
-| 4 | `EECC` | `empresaColabDesc` | Empresa Colaboradora / Contratista. |
-| 5 | `ZONAL` | `zonalDesc` | Zona geográfica de despliegue. |
-| 6 | `FECHA REGISTRO` | `fecha_registro` | Fecha de formulación de la propuesta. |
-| 7 | `COSTO MO` | `costo_mano_obra` | Importe valorizado de mano de obra (S/). |
-| 8 | `COSTO MAT` | `costo_materiales` | Importe valorizado de materiales (S/). |
-| 9 | `COSTO TOTAL` | `costo_total` | Importe total de la propuesta de cotización (S/). |
-| 10 | `EVIDENCIAS` | `$btnEvidencias` | Enlace para abrir el modal `#data-table2` con los archivos de evidencia adjuntos. |
-
-#### 9.9.4 Inspección de Modelos, Consultas SQL y Permisos DB
-
-### 9.4.1 Permisos DB
-- **ID Permiso Hijo:** `217` (`VALIDAR COTIZACION MAYORISTA`).
-- **ID Permiso Padre:** `224` (`ID_PERMISO_PADRE_NUEVO_MODELO_COTIZACION`).
-- **Módulo Paquetizado:** `ID_MODULO_PAQUETIZADO = 2`.
-- **Validación en Controlador:** `$result = $this->lib_utils->getHTMLPermisos($permisos, 224, 217, 2);`
-
-#### 9.9.5 Reglas de Negocio Vinculadas (`01_glosario/reglas_negocio/`)
-
-- `RN-GLO-001`: Control de Acceso RBAC (Permiso DB `217`, Padre `224`).
-- `RN-FIJ-002`: Protocolo de Validación Mayorista PEX.
+| Versión | Fecha | Autor / Rol | Descripción de Modificaciones |
+| :--- | :--- | :--- | :--- |
+| `1.0.0` | 2026-10-19 | Antigravity AI / Validador CoE | Reestructuración canónica integral a 8 secciones según SKILL.md: preservación del contexto humano operativo (modalidades 3.1 a 3.3, auditoría de planimetría KML, matriz de transición de estados y dictamen aprobatorio/rechazo), matriz RACI, diagramas Mermaid estandarizados, matriz SSOT de excepciones (`MSG-FIJ-841` a `847`), reglas de negocio (`RN-GLO-001`, `002`, `RN-FIJ-001`, `002`, `015..020`), y alineación INVEST 1:1 con 5 ejes operativos para microhistoria (`HU-FIJ-043`). |

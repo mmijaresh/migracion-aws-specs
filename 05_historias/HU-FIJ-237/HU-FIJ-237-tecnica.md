@@ -1,3 +1,14 @@
+---
+id: HU-FIJ-237
+title: "Especificación Técnica: Filiación de Proyecto y Selección de ItemPlan Madre en Registro de Obra Pública"
+epic: "HL-133"
+domain: fija
+bounded_context: obras_publicas
+status: Validado_Funcional
+priority: High
+last_updated: 2026-10-20
+---
+
 # Especificación Técnica: HU-FIJ-237 — Filiación de Proyecto y Selección de ItemPlan Madre en Registro de Obra Pública
 
 ## 1. Alcance General y Propósito del Componente

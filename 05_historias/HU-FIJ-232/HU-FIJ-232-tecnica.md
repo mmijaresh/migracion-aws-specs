@@ -4,9 +4,9 @@ title: "Especificación Técnica: Evaluación Técnica Bipartita por Frentes y C
 epic: "HL-133"
 domain: fija
 bounded_context: obras_publicas
-status: DoR_Ready
+status: Validado_Funcional
 priority: High
-last_updated: 2026-10-19
+last_updated: 2026-10-20
 ---
 
 # HU-FIJ-232 — Especificación Técnica: Evaluación Técnica Bipartita por Frentes y Circuito de Observaciones

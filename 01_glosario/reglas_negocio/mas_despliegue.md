@@ -118,6 +118,12 @@
 * **Comportamiento:** Fija la posición en `1` para todas las solicitudes y órdenes tramitadas hacia GETEC/SAP.
 * **Mensaje Asociado:** `MSG-MAS-016`.
 
+### `RN-MAS-017`: Inicialización del Correlativo Base para Estructura Presupuestal PEP 2
+* **Descripción:** El correlativo base de la estructura presupuestal PEP 2 para subproyectos de Más Despliegue se inicializa de forma predeterminada en `001`. El sistema exige que el campo mantenga un formato numérico estricto de tres dígitos con relleno de ceros a la izquierda (`001`, `002`, etc.) para asegurar la integridad de la jerarquía WBS en SAP.
+* **Tipo:** Integridad Presupuestal / Formato de Datos.
+* **Comportamiento:** Inicializa en `001` y valida formato numérico de 3 dígitos.
+* **Mensaje Asociado:** `MSG-MAS-017`.
+
 ### `RN-MAS-018`: Unicidad de PO Activa de Mano de Obra por Itemplan en Cotización
 * **Descripción:** Un Itemplan u obra en Más Despliegue solo puede poseer **una única Orden de Compra / PO de Mano de Obra (MO) activa** registrada. Durante el proceso de creación de PO en la estación móvil (`REGISTRO PO / ITEMPLAN`), el sistema valida la existencia de POs previas:
   - Si ya existe una PO de MO activa (en estado no cancelado: por ejemplo, en aprobación, aprobada, etc.), el sistema bloquea cualquier nuevo intento de registro para prevenir duplicidad presupuestaria.

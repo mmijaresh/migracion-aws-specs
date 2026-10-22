@@ -17,7 +17,7 @@ applicable_business_rules:
   - RN-FIJ-018
   - RN-FIJ-OP-03
   - RN-FIJ-OP-04
-status: DoR_Ready
+status: Validado_Funcional
 priority: High
 technical_stack:
   frontend: "Angular 18+ (Reactive Forms / MatDialog / Signals)"

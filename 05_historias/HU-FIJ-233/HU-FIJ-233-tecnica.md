@@ -4,9 +4,9 @@ title: "Especificación Técnica: Cierre de Validación Técnica y Generación A
 epic: "HL-133"
 domain: fija
 bounded_context: obras_publicas
-status: DoR_Ready
+status: Validado_Funcional
 priority: High
-last_updated: 2026-10-19
+last_updated: 2026-10-20
 ---
 
 # HU-FIJ-233 — Especificación Técnica: Cierre de Validación Técnica y Generación Automática Dual de Solicitudes OC

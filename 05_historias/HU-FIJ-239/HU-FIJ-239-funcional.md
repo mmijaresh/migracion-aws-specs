@@ -1,3 +1,22 @@
+---
+id: HU-FIJ-239
+title: "Especificación Funcional: Validación de Cronograma, Alta Transaccional y Confirmación de Itemplan Hijo"
+epic: "HL-133"
+domain: fija
+bounded_context: obras_publicas
+applicable_business_rules:
+  - RN-GLO-001
+  - RN-GLO-002
+  - RN-FIJ-001
+  - RN-FIJ-002
+  - RN-FIJ-018
+  - RN-FIJ-OP-03
+  - RN-FIJ-OP-04
+status: Validado_Funcional
+priority: High
+last_updated: 2026-10-20
+---
+
 # Especificación Funcional: HU-FIJ-239 — Validación de Cronograma, Alta Transaccional y Confirmación de Itemplan Hijo
 
 ## 1. Declaración de la Historia de Usuario

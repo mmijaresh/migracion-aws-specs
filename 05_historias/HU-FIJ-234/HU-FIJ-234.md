@@ -14,14 +14,14 @@ applicable_business_rules:
   - RN-FIJ-002
   - RN-FIJ-015
   - RN-FIJ-016
-status: DoR_Ready
+status: Validado_Funcional
 priority: High
 technical_stack:
   frontend: "Angular 18+ (Reactive Forms / Angular Signals / DataTable)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
   database: "PostgreSQL 15+ (Amazon Aurora Serverless v2)"
   event_broker: "Apache Kafka (AWS MSK)"
-last_updated: 2026-10-19
+last_updated: 2026-10-20
 ---
 
 # HU-FIJ-234 — Consulta Multicriterio y Grilla Principal de ItemPlan Madre

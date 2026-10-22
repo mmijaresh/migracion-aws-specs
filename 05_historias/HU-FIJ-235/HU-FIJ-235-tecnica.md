@@ -1,3 +1,14 @@
+---
+id: HU-FIJ-235
+title: "Especificación Técnica: Auditoría Integral, Trazabilidad de Quiebres y Cancelación Controlada de ItemPlan Madre"
+epic: "HL-133"
+domain: fija
+bounded_context: obras_publicas
+status: Validado_Funcional
+priority: High
+last_updated: 2026-10-20
+---
+
 # Especificación Técnica: HU-FIJ-235 — Auditoría Integral, Trazabilidad de Quiebres y Cancelación Controlada de ItemPlan Madre
 
 ## 1. Alcance General y Propósito del Componente

@@ -15,7 +15,7 @@ applicable_business_rules:
   - RN-FIJ-002
   - RN-FIJ-OP-01
   - RN-FIJ-OP-02
-status: DoR_Ready
+status: Validado_Funcional
 priority: High
 technical_stack:
   frontend: "Angular 18+ (@angular/google-maps / Reactive Forms / Signals)"

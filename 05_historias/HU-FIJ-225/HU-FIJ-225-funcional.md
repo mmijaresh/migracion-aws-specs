@@ -1,3 +1,21 @@
+---
+id: HU-FIJ-225
+title: "Especificación Funcional: Consulta y Filtrado en Bandeja Principal de Registros de Itemplan Madre"
+epic: "HL-133"
+domain: fija
+bounded_context: obras_publicas
+applicable_business_rules:
+  - RN-GLO-001
+  - RN-GLO-002
+  - RN-FIJ-001
+  - RN-FIJ-002
+  - RN-FIJ-019
+  - RN-FIJ-020
+status: Validado_Funcional
+priority: High
+last_updated: 2026-10-20
+---
+
 # HU-FIJ-225 — Especificación Funcional Detallada
 
 > **Código:** `HU-FIJ-225`  
@@ -8,6 +26,8 @@
 > **Flujo Origen:** `FL-FIJ-RT-BANIMADRE` ([bandeja_registro_itemplan_madre.md](file:///c:/GESOSIS/migracion-aws-specs/02_contexto/flujos/fija/despliegue_fija/obras_publicas/bandeja_registro_itemplan_madre.md))  
 > **Audiencia:** Product Owners, Analistas Funcionales, Diseñadores UX/UI, QA y Líderes Operativos  
 > **Prerrequisito Funcional:** Ninguno (Capacidad inicial e independiente)  
+> **Estado:** Validado Funcional (Listo para Revisión Integratel)  
+> **Última Actualización:** 2026-10-20  
 
 ---
 

@@ -16,7 +16,7 @@ applicable_business_rules:
   - RN-FIJ-015
   - RN-FIJ-018
   - RN-FIJ-019
-status: DoR_Ready
+status: Validado_Funcional
 priority: Medium
 technical_stack:
   frontend: "Angular 18+ (Reactive Forms / MatDialog / Angular Signals)"
@@ -24,7 +24,7 @@ technical_stack:
   database: "PostgreSQL 15+ (Amazon Aurora Serverless v2)"
   object_storage: "AWS S3 (Cartas Oficiales PDF)"
   event_broker: "Apache Kafka (AWS MSK)"
-last_updated: 2026-10-19
+last_updated: 2026-10-20
 ---
 
 # HU-FIJ-227 — Edición de Carta de Itemplan Madre e Inspección de Jerarquía de Hijos

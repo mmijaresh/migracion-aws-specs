@@ -17,14 +17,14 @@ applicable_business_rules:
   - RN-FIJ-016
   - RN-FIJ-017
   - RN-FIJ-020
-status: DoR_Ready
+status: Validado_Funcional
 priority: High
 technical_stack:
   frontend: "Angular 18+ (Reactive Forms / MatDialog / Angular Signals)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
   database: "PostgreSQL 15+ (Amazon Aurora Serverless v2)"
   event_broker: "Apache Kafka (AWS MSK)"
-last_updated: 2026-10-19
+last_updated: 2026-10-20
 ---
 
 # HU-FIJ-232 — Evaluación Técnica Bipartita por Frentes y Circuito de Observaciones

@@ -1,3 +1,23 @@
+---
+id: HU-FIJ-232
+title: "Especificación Funcional: Evaluación Técnica Bipartita por Frentes y Circuito de Observaciones"
+epic: "HL-133"
+domain: fija
+bounded_context: obras_publicas
+applicable_business_rules:
+  - RN-GLO-001
+  - RN-GLO-002
+  - RN-FIJ-001
+  - RN-FIJ-002
+  - RN-FIJ-015
+  - RN-FIJ-016
+  - RN-FIJ-017
+  - RN-FIJ-020
+status: Validado_Funcional
+priority: High
+last_updated: 2026-10-20
+---
+
 # HU-FIJ-232 — Especificación Funcional Detallada
 
 > **Código:** `HU-FIJ-232`  
@@ -8,6 +28,8 @@
 > **Flujo Origen:** `FL-FIJ-RT-BANIMADREVALI` ([bandeja_validacion_itemplan_madre.md](file:///c:/GESOSIS/migracion-aws-specs/02_contexto/flujos/fija/despliegue_fija/obras_publicas/bandeja_validacion_itemplan_madre.md))  
 > **Audiencia:** Product Owners, Analistas Funcionales, Diseñadores UX/UI, QA y Líderes Operativos  
 > **Prerrequisito Funcional:** `HU-FIJ-231` (Carga Automática y Consulta de ItemPlan Madre para Validación Técnica)  
+> **Estado:** Validado Funcional (Listo para Revisión Integratel)  
+> **Última Actualización:** 2026-10-20  
 
 ---
 

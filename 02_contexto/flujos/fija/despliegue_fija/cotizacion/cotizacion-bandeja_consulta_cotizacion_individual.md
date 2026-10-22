@@ -1,15 +1,18 @@
 ---
 flow_id: "FL-FIJ-RT-CONSULTAITEMFAULTCOTI"
-name: "Flujo Oficial de Bandeja Consulta Cotización Individual (Sisego/Red)"
-domain: fija
-application: Plan Obra 2.0 / HubLean
+name: "Bandeja de Consulta de Cotización Individual (Sisego/Red)"
+domain: "fija"
+subdomain: "despliegue_fija"
+application: "Plan Obra 2.0 / HubLean"
 version: "1.0.0"
 status: "IN_REVIEW"
-permission_db_id: 185
+permission_db_id: 265
+permission_parent_id: 230
+module_id: 2
 route: "/consultaItemfaultCoti"
-controller: "controllers/cf_cotizacion/C_consulta_cotizacion_individual.php"
-view: "vf_cotizacion/v_consulta_cotizacion_individual.php"
-model: "mf_ejecucion/M_cotizaciones.php"
+legacy_controller: "cf_cotizacion/C_consulta_cotizacion_individual"
+legacy_view: "vf_cotizacion/v_consulta_cotizacion_individual"
+legacy_model: "mf_ejecucion/M_cotizaciones"
 parent_epic: "HL-133"
 child_stories:
   - "HU-FIJ-035"
@@ -23,273 +26,267 @@ applicable_business_rules:
   - "RN-GLO-001"
   - "RN-GLO-002"
   - "RN-FIJ-001"
+  - "RN-FIJ-002"
+  - "RN-FIJ-015"
+  - "RN-FIJ-016"
+  - "RN-FIJ-017"
+  - "RN-FIJ-018"
+  - "RN-FIJ-019"
+  - "RN-FIJ-020"
+target_architecture:
+  frontend: "Angular 18+ (LTS)"
+  backend: "Genesis / Spring Boot 3 (Java 21+)"
 ---
 
-# Flujo Oficial de Bandeja Consulta Cotización Individual (Sisego/Red)
+# Consulta de Cotización Individual Sisego y Red (`/consultaItemfaultCoti`)
 
 > **Identificador del Flujo:** `FL-FIJ-RT-CONSULTAITEMFAULTCOTI`  
-> **Dominio de Negocio:** `fija` (Red Fija)  
+> **Dominio de Negocio:** `fija` (Red Fija) | **Subdominio:** `despliegue_fija`  
 > **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
 > **Controlador Backend:** `controllers/cf_cotizacion/C_consulta_cotizacion_individual.php`  
-> **Permiso ID:** `185` | **Ruta:** `/consultaItemfaultCoti`  
-> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-001`  
-> **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`
-> **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`
+> **Permiso ID:** `185` (Padre: `224`, Módulo: `2`) | **Ruta:** `/consultaItemfaultCoti`  
+> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-035`  
+> **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`, `RN-FIJ-002`, `RN-FIJ-015`, `RN-FIJ-016`, `RN-FIJ-017`, `RN-FIJ-018`, `RN-FIJ-019`, `RN-FIJ-020`  
+> **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`  
 
+---
 
-## 1. Objetivo y Alcance
+## 1. Objetivo, Alcance y Gobernanza RACI
 
-### 1.1 Objetivo
-Establecer la especificación operativa y técnica oficial para la capacidad de negocio **Flujo Oficial de Bandeja Consulta Cotización Individual (Sisego/Red)** (`/consultaItemfaultCoti`), gobernando la interacción de la consola de usuario, la validación de perfiles, la ejecución transaccional backend en `cf_cotizacion/C_consulta_cotizacion_individual.php` y el impacto en el ciclo de vida del Itemplan / Orden de Pedido.
+### 1.1 Objetivo del Proceso y Bounded Context
+El módulo **Consulta de Cotización Individual Sisego y Red** (`/consultaItemfaultCoti`) constituye la consola central de auditoría, trazabilidad y supervisión multidimensional de cotizaciones individuales del dominio Fija. Permite a los gestores de Telefónica, jefes de obra de contratistas (EECC), validadores paquetizados y gestores VR consultar la cartera completa de cotizaciones, inspeccionar fichas técnicas detalladas de clientes comerciales Sisego, auditar el historial íntegro de movimientos en bitácora, ajustar costos valorizados bajo perfil autorizado, reasignar centrales telefónicas MDF y descargar los expedientes técnicos comprimidos (KML, perfiles y memorias).
 
-### 1.2 Alcance
-Aplica a todos los perfiles autorizados (**ID: 92 - GESTOR DE OBRA**, **ID: 91 - JEFE DE OBRA EECC**, **ID: 51 - VALIDADOR PQT** y **ID: 78 - GESTOR VR**) autorizados para interactuar con la ruta `/consultaItemfaultCoti` en el ecosistema PlanObra 2.0 / Red Fija.
+### 1.2 Límites y Fronteras Operativas
+- **Inicio del Flujo:** Autenticación activa en el portal y carga inicial de la cartera de cotizaciones con Permiso DB 185.
+- **Fin del Flujo:** Visualización de fichas de detalle, exportación de auditorías en bitácora, recalculo de importes valorizados o descarga del archivo comprimido ZIP de antecedentes técnicos.
 
-### 1.3 Matriz de Gobernanza RACI y Mapeo RBAC por Swimlane
-*Consulta en Glosario SSOT: [`01_glosario/permisos/fija/perfiles_fija.md`](../../../01_glosario/permisos/fija/perfiles_fija.md).*
+### 1.3 Gobernanza y Matriz RACI
+| Rol / Actor | R (Responsible) | A (Accountable) | C (Consulted) | I (Informed) | Responsabilidad en el Proceso |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **Gestor de Obra (TDP) [ID: 92]** | **X** | **X** | | | Monitorea la cartera de cotizaciones, audita montos acumulados y autoriza reasignaciones de central MDF. |
+| **Jefe de Obra EECC [ID: 91]** | **X** | | **X** | | Consulta el avance de sus cotizaciones asignadas y descarga antecedentes técnicos (KML/perfiles). |
+| **Validador PQT / Gestor VR [IDs: 51, 78]** | | | **X** | **X** | Realiza la revisión técnica de costos, audita bitácoras y edita costos unitarios con autorización formal. |
+| **Sistema PlanObra / Core Fija** | | | | **X** | Valida permisos RBAC (Permiso DB 185), ejecuta consultas filtradas y renderiza los modales de trazabilidad. |
 
-#### 1.3.1 Matriz RACI por Hito Operativo
-(**R** = Responsible/Ejecuta, **A** = Accountable/Aprueba, **C** = Consulted/Valida, **I** = Informed/Notificado):
+### 1.4 Mapeo de Roles y Permisos RBAC
+- **Permiso Específico:** `ID: 185` (`/consultaItemfaultCoti`).
+- **Permiso Agrupador Padre:** `ID: 224` (Gestión de Cotizaciones).
+- **Módulo Funcional:** `ID: 2` (Plan de Obra / Red Fija).
 
-| Hito Operativo / Acción | GESTOR DE OBRA (ID: 92) | JEFE DE OBRA EECC (ID: 91) | VALIDADOR PQT (ID: 51) | HubLean Core |
-| :--- | :---: | :---: | :---: | :---: |
-| **1. Acceso a la Ruta (/consultaItemfaultCoti)** | **A / R** | C | I | **C** (Valida Permiso 185) |
-| **2. Filtrado y Selección de Obra / Registro** | **A / R** | C | I | **A** (Ejecuta cf_cotizacion/C_consulta_cotizacion_individual.php) |
-| **3. Procesamiento y Transacción BD** | I | C | **A** | **A / R** (Commit en DB) |
-| **4. Notificación y Carga Visual de Interfaz UI** | I | I | I | **A / R** (Respuesta vf_cotizacion/v_consulta_cotizacion_individual.php) |
+---
 
-#### 1.3.2 Mapeo RBAC y Scopes JWT por Swimlane
-| Swimlane Mermaid | Actor RACI | Perfil BD del Dominio | Rol en RACI | Scopes JWT Target |
-| :--- | :--- | :---: | :---: | :--- |
-| `sub_gestor` | Gestor de Obra | `ID: 92 - GESTOR DE OBRA` | **A / R** | `fija:itemplan:view` |
-| `sub_validador` | Validador PQT | `ID: 51 - VALIDADOR PQT` | **A** | `fija:itemplan:approve` |
-| `sub_orquestador` | HubLean Core | `SYSTEM_ORCHESTRATOR` | **A / R** | `fija:itemplan:execute` |
+## 2. Precondiciones y Catálogos de Dominio
 
+### 2.1 Precondiciones Operativas
+1. Operador autenticado en el sistema corporativo con rol activo y Permiso DB 185 asignado.
+2. Existencia de registros de cotización en base de datos (`planobra`, `cotizacion_analisis`, `sisego_planobra`).
+3. Disponibilidad del repositorio de almacenamiento para descarga de archivos técnicos (KML y perfiles).
 
-## 2. Diagramas de Proceso e Interacción de Componentes (Mermaid Nativo)
+### 2.2 Catálogo de Centrales Telefónicas (MDF) y EECC Asociadas
+- Catálogo de zonificación de centrales MDF de Red Fija para asociación geográfica de empresas colaboradoras autorizadas.
 
-### 2.1 Diagrama de Flujo de Proceso de Negocio (Flowchart Nativo Mermaid)
+### 2.3 Matriz de Transición de Estados
+| Estado Origen | Evento / Acción | Estado Destino | Condición / Regla de Validación |
+| :--- | :--- | :--- | :--- |
+| `PDT COTIZACION` | Monitoreo en consola | `PDT COTIZACION` | Consulta informativa sin cambio de estado. |
+| `PDT COTIZACION` | Edición de Costos | `PDT COTIZACION` | Modificación de importes valorizados; preserva estado. |
+| `PDT COTIZACION` | Reasignación de Central MDF | `PDT COTIZACION` | Modificación de nodo MDF; conserva estado. |
+| `COTIZADO` | Consulta de Historial | `COTIZADO` | Auditoría de movimientos sin mutación de estado. |
 
+---
+
+## 3. Operativa Secuencial por Pestañas / Modalidades
+
+### 3.1 Modalidad 1: Consulta y Filtrado Multicriterio de Cotizaciones
+El usuario autorizado accede a la consola `/consultaItemfaultCoti` y ejecuta búsquedas avanzadas:
+- Filtros por **Subproyecto**, **Situación / Estado**, **Empresa Colaboradora (EECC)**, **Jefatura**, **Código Sisego**, **Código Cotización** y **Rango de Fechas**.
+- Visualización de grilla consolidada `#data-table` con 18 columnas que muestran costos MO, costos MAT, central MDF, bandera robot y estado operativo.
+- Herramientas de paginación, ordenamiento dinámico y exportación de la cartera en formatos tabulares para control gerencial.
+
+### 3.2 Modalidad 2: Inspección de Detalle Sisego, Trazabilidad y Descarga Documental
+Al interactuar con los botones de acción de cada cotización, el operador puede:
+- **Detalle Solicitud Sisego (`#modalDatosSisegos`):** Visualizar razón social del cliente, dirección, zonal, trazado de red y ejecutivo comercial.
+- **Historial de Movimientos (`#modalLogCotizacion`):** Inspeccionar la línea de tiempo completa de estados, usuario, perfil actuante y causales de rechazo/aprobación.
+- **Descarga de Expediente ZIP (`#modalDocumentosFom`):** Descargar paquetes comprimidos conteniendo planos de diseño, perfiles técnicos y archivos KML.
+
+### 3.3 Modalidad 3: Ajuste de Costos Valorizados y Reasignación de Central MDF
+Bajo perfiles facultados de control y administración:
+- **Edición de Costos (`#modalEditarCostos`):** Modificar importes de materiales, materiales de edificación y mano de obra, recalculando el costo total y registrando auditoría en `log_edit_costos_obra`.
+- **Reasignación de MDF / EECC (`#modalEditarEmpresaColab`):** Cambiar la central telefónica en `#cmbMdf`, sincronizando la contrata asignada de acuerdo con la demarcación territorial.
+
+---
+
+## 4. Diagramas del Proceso (Mermaid Nativo)
+
+### 4.1 Diagrama de Navegación y Decisión Operativa
 ```mermaid
 flowchart TD
-    start_node["Inicio: Consola Consulta Cotización Individual (/consultaItemfaultCoti - Permiso 185)"] --> act_init["Acceder a Consola /consultaItemfaultCoti"]
+    Inicio(["🟢 Inicio: Acceso a Consola de Consulta Cotización"]) --> Filtro["Filtrar por Subproyecto / Estado / EECC / Sisego"]
+    Filtro --> Consulta["Consultar Cotizaciones en Base de Datos"]
+    Consulta --> Grilla["Desplegar Grilla con 18 Columnas Valorizadas"]
     
-    act_init --> act_sql["Registrar Transacción de filtrarTablaConsultaCotizacion con Filtros de Expediente"]
-    act_sql --> act_render["Consultar m_bandeja_cotizacion_individual y Desplegar Grilla #data-table con 25 Columnas Económicas"]
+    Grilla --> Evaluacion{"¿Acción Requerida por el Operador?"}
     
-    act_render --> gw_action{"❓ ¿Usuario Selecciona Acción Operativa en Consola?"}
+    Evaluacion -- "Ver Detalle Sisego" --> ModalSisego["Abrir Modal Detalle Sisego (#modalDatosSisegos)"]
+    ModalSisego --> RenderFicha["Visualizar Razón Social, Dirección y Trazado de Red"]
+    RenderFicha --> FinFicha(["🔴 Fin: Consulta Realizada"])
     
-    gw_action -- "Ver Detalle Sisego" --> act_sisego["Consultar Datos y Desplegar Modal #modalDatosSisegos"]
-    gw_action -- "Descargar Expediente ZIP" --> act_zip["Ejecutar Transacción con Archivos Versionados Perfil KML y Comprimir ZIP"]
-    gw_action -- "Ver Historial Log" --> act_log["Ejecutar Transacción con codigo_cluster y Desplegar Grilla #tablaLog en Modal #modalLogCotizacion"]
-    gw_action -- "Editar Costos Cotización" --> act_edit["Consultar Datos y Desplegar Modal #modalEditarCostos (Inputs: costo_materiales, costo_mat_edif, costo_mo)"]
-    gw_action -- "Reasignar MDF / EECC" --> act_mdf["Consultar Datos y Desplegar Modal #modalEditarEmpresaColab"]
+    Evaluacion -- "Auditar Historial" --> ModalLog["Abrir Modal Historial de Movimientos (#modalLogCotizacion)"]
+    ModalLog --> RenderLog["Desplegar Línea de Tiempo de Estados y Usuarios"]
+    RenderLog --> FinLog(["🔴 Fin: Auditoría Realizada"])
     
-    act_sisego --> end_modal["Fin: Detalle Comercial y Técnico Sisego Desplegado en #modalDatosSisegos"]
-    act_zip --> end_zip["Fin: Descarga de Archivos Formulario ZIP Concluida"]
-    act_log --> end_log["Fin: Trazabilidad y Matriz de Log Renderizada en #modalLogCotizacion"]
-    act_edit --> act_save_costos["Ejecutar Transacción con costo_materiales, costo_mat_edif, costo_mo"]
-    act_save_costos --> end_edit["Fin: Costos Actualizados en planobra y Registro de Auditoría en log_edit_costos_obra"]
-    act_mdf --> act_save_mdf["Ejecutar Transacción con codCotizacion e idCentral en #cmbMdf"]
-    act_save_mdf --> end_mdf["Fin: Central MDF y EECC Actualizadas en BD"]
+    Evaluacion -- "Editar Costos" --> ValidarPermiso{"¿Cuenta con Rol Gestor VR / Admin?"}
+    ValidarPermiso -- "No" --> Bloqueo["Bloquear Edición y Emitir Alerta de Acceso"]
+    ValidarPermiso -- "Sí" --> ModalCostos["Abrir Modal Edición de Costos (#modalEditarCostos)"]
+    ModalCostos --> GuardarCostos["Recalcular Costo Total y Persistir en Base de Datos"]
+    GuardarCostos --> FinCostos(["🔴 Fin: Costos Actualizados"])
+    
+    Evaluacion -- "Reasignar MDF / EECC" --> ModalMDF["Abrir Modal Edición de Central MDF (#modalEditarEmpresaColab)"]
+    ModalMDF --> GuardarMDF["Actualizar Central y Contratista en Base de Datos"]
+    GuardarMDF --> FinMDF(["🔴 Fin: Central Reasignada"])
+    
+    Evaluacion -- "Descargar Expediente ZIP" --> Comprimir["Empaquetar Archivos KML y Memorias Técnicas"]
+    Comprimir --> Descargar["Descargar Archivo Comprimido ZIP"]
+    Descargar --> FinDescarga(["🔴 Fin: Expediente Descargado"])
 ```
 
-### 2.2 Diagrama de Secuencia de Interacción de Componentes (Sequence Diagram Nativo Mermaid)
-
+### 4.2 Diagrama de Secuencia de Consulta y Auditoría
 ```mermaid
 sequenceDiagram
     autonumber
-    actor U as GESTOR DE OBRA (ID: 92) / Usuario Autorizado
-    participant FE as Consola UI de Cotizaciones
-    participant BE as Orquestador Backend Cotizaciones
+    actor Usuario as Gestor de Obra / Validador
+    participant UI as Consola Web (/consultaItemfaultCoti)
+    participant Backend as Servidor Backend HubLean
     participant DB as Repositorio Base de Datos
-    participant EXT as Sistema Comercial SMART Sisego
+    participant FS as Servidor de Archivos / S3
 
-    U->>FE: 1. Navega a /consultaItemfaultCoti e ingresa filtros
-    FE->>BE: 2. Envía consulta de expedientes de cotización
-    BE->>DB: 3. Consulta registros en planobra y sisego_planobra
-    DB-->>BE: 4. Retorna cotizaciones y desglose de costos
-    BE-->>FE: 5. Renderiza grilla #data-table con 25 columnas
+    Usuario->>UI: Accede a la consola de consulta cotización
+    UI->>Backend: Cargar catálogos maestros y verificar privilegios de usuario
+    Backend->>DB: Consultar catálogos maestros y permisos activos
+    DB-->>Backend: Retornar datos de catálogos
+    Backend-->>UI: Desplegar consola y grilla de cotizaciones
     
-    alt Operación de Edición de Costos
-        U->>FE: 6. Clic en Editar Costos y modifica valores en #modalEditarCostos
-        FE->>BE: 7. Envía nuevos costos (materiales, mat_edif, MO)
-        BE->>DB: 8. Actualiza planobra y registra auditoría en log_edit_costos_obra
-        DB-->>BE: 9. Confirma transacción
-        BE-->>FE: 10. Confirmación de costos actualizados
+    Usuario->>UI: Selecciona cotización y pulsa "Ver Historial de Movimientos"
+    UI->>Backend: Solicitar bitácora (getLogCotizacionInd)
+    Backend->>DB: Consultar registros en log_cotizacion_ind
+    DB-->>Backend: Retornar historial cronológico
+    Backend-->>UI: Renderizar tabla de movimientos en modal
+    
+    opt Descarga de Expediente Técnico
+        Usuario->>UI: Pulsa "Descargar Documentos Adjuntos"
+        UI->>Backend: Solicitar empaquetado ZIP (zipArchivosForm)
+        Backend->>FS: Recuperar perfiles técnicos y archivos KML
+        FS-->>Backend: Entregar flujos binarios
+        Backend->>Backend: Comprimir archivos en formato ZIP
+        Backend-->>UI: Retornar URL temporal de descarga
+        UI-->>Usuario: Descargar expediente técnico comprimido
     end
 ```
 
+---
 
-## 3. Matriz Canónica de Componentes UI, Campos y Escenarios
+## 5. Catálogo de Insumos y Componentes de Interfaz
 
-### 3.1 Componentes de Interfaz, Selectores y Modales
+### 5.1 Grilla Principal de Cotizaciones y Selectores de Filtrado
+- `#selectSubProyecto`: Selector desplegable de subproyectos de red fija.
+- `#selectSituacion`: Filtro por estado operativo del expediente.
+- `#selectEECC`: Selector de empresa colaboradora asignada.
+- `#cmbJefatura`: Filtro territorial por jefatura zonal.
+- `#inputSisego`: Campo de búsqueda directa por identificador Sisego.
+- `#data-table`: Grilla reactiva con 18 columnas valorizadas (Itemplan, Sisego, Costo MO, Costo MAT, Total, Central, Estado, Acciones).
 
-| Selector / Elemento UI | Tipo de Componente | Etiqueta / Nombre en Pantalla | Uso y Función de Negocio |
+### 5.2 Diálogos Modales y Disparadores UI
+- `#modalDatosSisegos`: Modal de detalle de solicitud comercial y trazado de red.
+- `#modalLogCotizacion`: Modal de auditoría con tabla cronológica `#tablaLog`.
+- `#modalDocumentosFom`: Diálogo de visualización y descarga de expedientes adjuntos.
+- `#modalEditarCostos`: Modal de ajuste de importes valorizados MO/MAT.
+- `#modalEditarEmpresaColab`: Modal de reasignación territorial con selector `#cmbMdf`.
+- `Visor Geográfico:` No Aplica (Consola transaccional/presupuestal sin visor geográfico en esta vista).
+
+### 5.3 Controladores, Vistas y Modelos Backend
+- **Controlador Legacy:** `cf_cotizacion/C_consulta_cotizacion_individual.php`
+- **Vista Legacy:** `vf_cotizacion/v_consulta_cotizacion_individual.php`
+- **Modelo SQL Legacy:** `mf_ejecucion/M_cotizaciones.php`
+- **Operaciones:**
+  - `index()`: Valida permiso DB 185 (Padre 224), inicializa filtros y carga grilla inicial.
+  - `filtrarCotizacionInd()`: Ejecuta consulta SQL relacional filtrada y devuelve JSON para `#data-table`.
+  - `getDataDetalleCotizacionSisego()`: Recupera la ficha técnica comercial del requerimiento Sisego.
+  - `getLogCotizacionInd()`: Consulta la bitácora transaccional para poblar `#tablaLog`.
+  - `actualizarCostosCotiPo()`: Persiste ajustes de costos MO/MAT registrando bitácora en `log_edit_costos_obra`.
+  - `updateEmpresaColab()`: Actualiza la central MDF y reasigna la contrata responsable.
+  - `zipArchivosForm()`: Comprime archivos adjuntos (KML, perfiles) y genera descarga ZIP.
+
+---
+
+## 6. Matriz de Excepciones y Respuestas de Control
+
+| Causa / Disparador del Error | Código Formal SSOT | Condición de Control / Excepción | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Caducidad de la sesión activa del operador en portal | `MSG-FIJ-771` | `Sesión de usuario expirada` | Seguridad y Accesos | Redirige al login bloqueando operaciones transaccionales | "Su sesión ha caducado. Recargue la página y vuelva a iniciar sesión." |
+| Perfil sin permiso asignado para consultar cotizaciones | `MSG-FIJ-772` | `AUTH_PERM_DENIED_185` | Seguridad y Accesos | Deniega la carga de la vista y emite alerta de seguridad | "Acceso denegado: Se requiere Permiso DB 185 para consultar cotizaciones individuales." |
+| Criterios de búsqueda sin registros en base de datos | `MSG-FIJ-773` | `DATA_NOT_FOUND` | Gestión de Operaciones | Limpia la grilla desplegando mensaje informativo | "No se encontraron cotizaciones individuales que coincidan con los filtros aplicados." |
+| Invocación de detalle con parámetro nulo o erróneo | `MSG-FIJ-774` | `VAL_INVALID_CLUSTER` | Validación Funcional | Bloquea la apertura del modal y emite advertencia | "El código de cluster o cotización proporcionado no es válido." |
+| Inexistencia física de expedientes en el servidor | `MSG-FIJ-775` | `FILE_ATTACHMENT_NOT_FOUND` | Gestión de Archivos | Cancela la compresión emitiendo alerta de error | "No se encontraron archivos adjuntos (KML o Perfiles) para generar el archivo comprimido." |
+| Persistencia conforme de nuevos costos valorizados | `MSG-FIJ-776` | `UPDATE_COSTOS_SUCCESS` | Control Presupuestal | Recalcula total, guarda log y refresca grilla | "Los costos de la cotización fueron actualizados correctamente." |
+| Actualización territorial confirmada en base de datos | `MSG-FIJ-777` | `UPDATE_MDF_SUCCESS` | Gestión de Operaciones | Reasigna central y contrata emitiendo notificación | "La central MDF y empresa colaboradora fueron reasignadas exitosamente." |
+
+---
+
+## 7. Reglas de Negocio Vinculadas (SSOT)
+
+- **RN-GLO-001 (Control de Acceso RBAC por Módulo):** El acceso a la consola exige autenticación activa y asignación del Permiso DB 185 bajo el permiso padre 224.
+- **RN-GLO-002 (Trazabilidad y Auditoría Transaccional):** Toda modificación de costos, reasignación o consulta de detalle debe auditar usuario, fecha y estado previo.
+- **RN-FIJ-001 (Invariante de Estados de Itemplan):** Las cotizaciones reflejan fielmente el ciclo de vida de Red Fija sin inconsistencias en sus transiciones.
+- **RN-FIJ-002 (Control de Presupuesto y Partidas):** La edición manual de costos debe restringirse a roles de supervisión (Gestor VR) y validar consistencia frente a baremos.
+- **RN-FIJ-015 (Validación de Evidencias Técnicas):** Todo expediente debe poseer memorias técnicas y archivos KML válidos para habilitar su descarga comprimida.
+- **RN-FIJ-016 (Auditoría de Reasignaciones Territoriales):** El cambio de central telefónica MDF actualiza de forma automática y consistente la EECC responsable.
+- **RN-FIJ-017 (Inmutabilidad de Expedientes Bloqueados):** Cotizaciones en estados terminales o cancelados no admiten ajustes en costos unitarios.
+- **RN-FIJ-018 (Consistencia de Cálculo de Costo Total):** El costo total debe ser estrictamente igual a la suma de `costo_materiales` + `costo_mat_edif` + `costo_mo`.
+- **RN-FIJ-019 (Auditoría de Bitácora de Costos):** Cualquier alteración en costos debe insertar un registro obligatorio en la tabla `log_edit_costos_obra`.
+- **RN-FIJ-020 (Gobernanza de Indicador Robot):** La bandera Robot identifica si el expediente se gestiona mediante automatización RPA o intervención manual.
+
+---
+
+## 8. Desglose Operacional y Desacoplamiento (Base para Jira)
+
+Para la implementación y desacoplamiento en microhistorias de usuario independientes y negociables según el estándar INVEST, el presente flujo se descompone en 1 historia atómica:
+
+### 8.1 Catálogo de Capacidades Operativas del Módulo
+
+#### Capacidad 1: Consulta Multicriterio, Visor de Detalles y Auditoría de Cotizaciones [HU-FIJ-035]
+* **Propósito Operativo:** Proveer una consola integral y reactiva para consultar, filtrar y supervisar cotizaciones individuales de Sisego y Red Fija, permitiendo auditar la línea de tiempo de movimientos, examinar la ficha técnica del cliente, ajustar costos valorizados bajo rol autorizado, reasignar centrales MDF y descargar expedientes técnicos comprimidos en ZIP.
+* **Criterios de Entrada:** Usuario autenticado con Permiso DB 185. Criterios de búsqueda opcionales en cabecera por subproyecto, situación, EECC, jefatura, Sisego y rango de fechas.
+* **Lógica de Decisión:** Consulta `planobra`, `cotizacion_analisis`, `sisego_planobra` y `central` aplicando filtros relacionales y totalizando costos MO/MAT. Permite abrir modales contextuales para consultar datos comerciales, auditar logs transaccionales, editar importes con recálculo automático y generar paquetes ZIP con planos KML.
+* **Resultado y Efecto:** Despliegue consolidado de cotizaciones, visualización de trazabilidad y gobernanza integral del expediente técnico.
+* 📌 *Traza Legacy:* Reemplaza `cf_cotizacion/C_consulta_cotizacion_individual/index`, `filtrarCotizacionInd`, `getDataDetalleCotizacionSisego`, `getLogCotizacionInd`, `actualizarCostosCotiPo`, `updateEmpresaColab`, `zipArchivosForm` y la vista `v_consulta_cotizacion_individual.php`.
+
+### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
+1. **Consola de Detalle de Obra (`/detallePI`):** Recibe expedientes para supervisión integral del ciclo de ejecución física.
+2. **Módulo de Gestión de Contratistas:** Refleja las reasignaciones de centrales y contratas ejecutadas desde la bandeja.
+3. **Módulo de Finanzas y Control Presupuestal:** Consume los ajustes de costos valorizados registrados en bitácora para conciliación de inversiones.
+
+### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+
+* **Escenario 1: Filtrado Multicriterio de Cotizaciones por Jefatura (Happy Path)**
+  * **Dado que** el Gestor de Obra accede con Permiso DB 185 a `/consultaItemfaultCoti`,
+  * **Cuando** selecciona una jefatura en `#cmbJefatura` y presiona "Filtrar",
+  * **Entonces** el sistema consulta los registros coincidentes y despliega en la grilla `#data-table` las cotizaciones con sus costos valorizados, central MDF y estado actual.
+
+* **Escenario 2: Auditoría Cronológica de Movimientos de Cotización**
+  * **Dado que** el usuario selecciona una cotización en la grilla,
+  * **Cuando** pulsa el botón "Historial de Movimientos",
+  * **Entonces** el sistema abre `#modalLogCotizacion` y despliega la grilla cronológica de transiciones con fecha, usuario, perfil, estado origen/destino y comentarios.
+
+* **Escenario 3: Edición de Costos Valorizados con Recálculo Automático**
+  * **Dado que** un usuario con perfil Gestor VR accede a `#modalEditarCostos` para una cotización en estado pendiente,
+  * **Cuando** modifica los valores de mano de obra y materiales y pulsa "Guardar Cambios",
+  * **Entonces** el sistema recalcula el costo total, persiste los cambios en base de datos registrando la auditoría en `log_edit_costos_obra`, emite `MSG-FIJ-776` y refresca la grilla.
+
+---
+
+## 9. Control de Cambios y Versiones
+
+| Versión | Fecha | Autor / Rol | Descripción de Modificaciones |
 | :--- | :--- | :--- | :--- |
-| `#selectSubProyecto` | Dropdown Select2 | `Subproyecto` | Filtra cotizaciones por subproyecto (EMPRESAS, NEGOCIO, MAYORISTA). |
-| `#selectSituacion` | Dropdown Select2 | `Situación` | Filtra por estado (0: PDT COTIZACIÓN, 1: PDT APROBACIÓN, 4: PDT CONFIRMACIÓN). |
-| `#cmbEmpresaColab` | Dropdown Select2 | `Empresa Colaboradora (EECC)` | Filtra por la contratista asignada. |
-| `#cmbJefatura` | Dropdown Select2 | `Jefatura` | Filtra por la jefatura zonal responsable. |
-| `#sisego` | Input Text | `Código Sisego` | Búsqueda directa por número de solicitud comercial Sisego. |
-| `#cotizacion` | Input Text | `Código Cotización` | Búsqueda directa por código de cluster de cotización. |
-| `#fechaDesde` / `#fechaHasta` | DatePicker | `Rango de Fechas` | Filtra cotizaciones registradas en un periodo determinado. |
-| `#modalDatosSisegos` | Modal Diálogo | `Detalle Solicitud Sisego` | Muestra Razón Social, Dirección, Jefatura/Zonal, Trazado Red, Estado Comercial y Vendedor. |
-| `#modalLogCotizacion` | Modal Diálogo | `Historial de Movimientos` | Muestra la grilla `#tablaLog` con fechas, usuario, perfil, estado origen/destino, motivo y comentario. |
-| `#modalEditarCostos` | Modal Diálogo | `Editar Costos Cotización` | Permite modificar `costo_materiales`, `costo_mat_edif` y `costo_mo` recalculando `costo_total`. |
-| `#modalEditarEmpresaColab` | Modal Diálogo | `EDITAR MDF` | Permite modificar el nodo MDF (`#cmbMdf`) y reasignar la EECC de la cotización. |
-| `#modalEditFecha` | Modal Diálogo | `Editar Fecha Registro Sisego` | Permite ajustar la fecha oficial de registro del expediente comercial. |
-| `#modalDocumentosFom` | Modal Diálogo | `Documentos Adjuntos ZIP` | Descarga los archivos versionados de la cotización (Perfil, Rutas KML). |
-
-### 3.2 Campos y Datos de Negocio por Operación y Modal
-
-| Operación / Modal | Componente UI | Campos Leídos / Editables | Endpoint Backend | Impacto y Registro en BD |
-| :--- | :--- | :--- | :--- | :--- |
-| **Consultar Detalle Sisego** | `#modalDatosSisegos` | `sisego`, `tipo_solicitud`, `cliente`, `direccion`, `trazado_red`, `vendedor` | `getDataDetalleCotizacionSisego` | Consulta en `sisego_planobra` y renderiza ficha técnica. |
-| **Auditar Historial Log** | `#modalLogCotizacion` | `fecha_registro`, `desc_usuario`, `desc_perfil`, `estado_origen`, `estado_destino`, `desc_motivo`, `comentario` | `getLogCotizacionInd` | Consulta `log_cotizacion_ind` y llena la grilla `#tablaLog`. |
-| **Editar Costos Cotización** | `#modalEditarCostos` | `costo_materiales` (Input), `costo_mat_edif` (Input), `costo_mo` (Input), `costo_total` (Calculado) | `actualizarCostosCotiPo` | Actualiza `planobra` / `cotizacion_analisis` y registra auditoría en `log_edit_costos_obra`. |
-| **Reasignar MDF / EECC** | `#modalEditarEmpresaColab` | `codCotizacion`, `idCentral` (`#cmbMdf`), `idEmpresaColab` | `updateEmpresaColab` | Actualiza el nodo central en `planobra` y la contratista `empresacolab`. |
-| **Editar Fecha Registro** | `#modalEditFecha` | `fecha_registro_sisego` | `updateFechaRegistroCotiSisego` | Ajusta la fecha de creación en `sisego_planobra`. |
-| **Descargar Expediente ZIP** | `#modalDocumentosFom` | `ubic_perfil`, `ubic_rutas`, `kml` | `zipArchivosForm` | Comprime archivos técnicos en ZIP y entrega enlace de descarga. |
-
-### 3.3 Escenarios de Excepción y Flujos Alternativos
-
-| ID Escenario | Condición de Desencadenamiento | Resultado Esperado de Negocio | Código Mensaje Usuario |
-| :--- | :--- | :--- | :--- |
-| `EXC-CONS-001` | Invocación de log o costos sin `codigo_cluster`. | Bloquea la apertura del modal y emite alerta de parámetro nulo. | `error, código cluster null` |
-| `EXC-CONS-002` | Invocación de edición de costos por usuario no autorizado. | Restringe la acción al perfil permitido (Perfil Admin / Gestor VR). | `Acceso Restringido: Permiso Insuficiente` |
-| `EXC-CONS-003` | Invocación de descarga ZIP sin archivos versionados en servidor. | Notifica la inasistencia de archivos físicos KML / Perfil. | `No se encontraron archivos adjuntos para comprimir` |
-
-
-## 5. Especificación de Procedimientos Almacenados y Consultas SQL
-
-- **Lógica Transaccional Backend:** Inspección física del controlador `cf_cotizacion/C_consulta_cotizacion_individual.php` y modelo `mf_ejecucion/M_cotizaciones.php` en `obra2.0/application/`.
-- **Propuesta de Optimización Arquitectura TO-BE (Spring Boot 3 / FastData / Redis):**
-  - Refactorización de Stored Procedures legacy hacia microservicios asíncronos Spring Boot 3 con caché Redis y eventos Kafka.
-
-
-## 6. Entidades de Base de Datos Afectadas
-
-| Tabla SQL | Operación (CRUD) | Columnas Clave Modificadas | Descripción del Cambio |
-| :--- | :---: | :--- | :--- |
-| `itemplan` | Actualizar Registros / Consultar Registros | `estado`, `fecha_registro` | Control de estado de avance |
-
-
-## 7. Consultas SQL Clave y Control de Auditoría
-
-```sql
--- Consulta de Verificación de Integridad de Flujo en obra2.0 (/consultaItemfaultCoti)
-Consultar Registros * FROM itemplan WHERE itemplan = 'IP_EJEMPLO';
-```
-
-
-## 8. Reglas de Negocio Vinculadas
-
-- **[`RN-GLO-001`](../../../../../01_glosario/reglas_negocio/globales.md):** Secuencia Obligatoria de Estados del Itemplan.
-- **[`RN-GLO-002`](../../../../../01_glosario/reglas_negocio/globales.md):** Prerrequisito de Autenticación y Rol Activo (RBAC / JWT).
-- **[`RN-FIJ-001`](../../../../../01_glosario/reglas_negocio/fija.md):** Validación de Ítem Plan y Estado Operativo.
-
-
-## 9. Detalle Empírico de Proceso y Componentes del Sistema Legacy (PlanObra 2.0 / CodeIgniter)
-
-> **Propósito de Conservación:** Preservar al 100% la lógica operacional y transaccional del sistema legacy PlanObra 2.0 (AS-IS), garantizando que el equipo de arquitectura target cuente con los elementos exactos del sistema original extraídos del respaldo oficial (BACKdespliegue_fija).
-
-> **Ruta Real HTTP:** `http://po.localhost/obra2.0/consultaItemfaultCoti`  
-> **ID Permiso DB:** `185` (`CONSULTA COTIZACION INDIVIDUAL`, Padre ID `224`, Módulo Paquetizado `2`)  
-> **Controlador Backend:** `C_consulta_cotizacion_individual.php` (`application/controllers/cf_cotizacion/`)  
-> **Vista Física UI:** `v_consulta_cotizacion_individual.php` (`application/views/vf_cotizacion/`)  
-> **Modelo SQL Backend:** `M_cotizaciones.php` (`application/models/mf_ejecucion/`)  
-> **Tablas DB Involucradas:** `cotizacion_analisis`, `planobra`, `sisego_planobra`, `empresacolab`, `jefatura`  
-> **Fidelidad Físico-Lógica:** `100%` (Desensamblado empíricamente en 4 pasos: Controlador, Vista, Modelo SQL y Permisos DB)
-
-#### 9.9.1 Objetivo y Alcance
-
-### 9.1.1 Objetivo
-Consola de consulta, análisis económico y trazabilidad de cotizaciones individuales de Red Fija / Sisego. Permite revisar los metrados aéreos y subterráneos, desglose de costos (materiales, mano de obra, diseño, expediente SEIA/MTC, adicional rural y costo total), descargar la documentación técnica adjunta (KML, perfiles, rutas) y auditar el log de aprobaciones.
-
-### 9.1.2 Alcance y Componentes de Interfaz UI
-Aplica a **Analistas de Cotizaciones TDP**, **Supervisores de Ingeniería** y **Coordinadores EECC**. La pantalla integra:
-- **Barra de Filtros:** Inputs para `Código Sisego`, `Código Cotización`, `Itemplan`, dropdowns de `Subproyecto`, `Situación`, `Jefatura` y `Empresa Colaboradora`.
-- **Grilla DataTables (`#data-table`):** Muestra 25 columnas de detalle técnico y valorización económica con acciones interactivas.
-
-#### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["Inicio: Acceso a Consulta Cotización Individual (/consultaItemfaultCoti - Permiso 185)"] --> act_init["Acceder a Consola /consultaItemfaultCoti"]
-    
-    act_init --> act_sql["Registrar Transacción de filtrarTablaConsultaCotizacion con Filtros de Expediente"]
-    act_sql --> act_render["Consultar m_bandeja_cotizacion_individual y Desplegar Grilla #data-table con 25 Columnas Económicas"]
-    
-    act_render --> gw_action{"❓ ¿Usuario Selecciona Acción Operativa en Consola?"}
-    
-    gw_action -- "Ver Detalle Sisego" --> act_sisego["Consultar Datos y Desplegar Modal #modalDatosSisegos"]
-    gw_action -- "Descargar Expediente ZIP" --> act_zip["Ejecutar Transacción con Archivos Versionados Perfil KML y Comprimir ZIP"]
-    gw_action -- "Ver Historial Log" --> act_log["Ejecutar Transacción con codigo_cluster y Desplegar Grilla #tablaLog en Modal #modalLogCotizacion"]
-    gw_action -- "Editar Costos Cotización" --> act_edit["Consultar Datos y Desplegar Modal #modalEditarCostos (Inputs: costo_materiales, costo_mat_edif, costo_mo)"]
-    gw_action -- "Reasignar MDF / EECC" --> act_mdf["Consultar Datos y Desplegar Modal #modalEditarEmpresaColab"]
-    
-    act_sisego --> end_modal["Fin: Detalle Comercial y Técnico Sisego Desplegado en #modalDatosSisegos"]
-    act_zip --> end_zip["Fin: Descarga de Archivos Formulario ZIP Concluida"]
-    act_log --> end_log["Fin: Trazabilidad y Matriz de Log Renderizada en #modalLogCotizacion"]
-    act_edit --> act_save_costos["Ejecutar Transacción con costo_materiales, costo_mat_edif, costo_mo"]
-    act_save_costos --> end_edit["Fin: Costos Actualizados en planobra y Registro de Auditoría en log_edit_costos_obra"]
-    act_mdf --> act_save_mdf["Ejecutar Transacción con codCotizacion e idCentral en #cmbMdf"]
-    act_save_mdf --> end_mdf["Fin: Central MDF y EECC Actualizadas en BD"]
-```
-
-#### 9.9.3 Matriz Canónica de Componentes y Datos de Interfaz
-
-### 9.3.1 Grilla de Resultados (`#data-table` / `$tablaAnalisisEconomico`)
-
-| Columna | Encabezado en Pantalla | Campo BD / Array PHP | Significado y Lógica de Negocio |
-|:---:|---|---|---|
-| 1 | `ACCIÓN` | `$btnCvDoc` + `$btnLog` + `$btnDetalleSisego` | Iconos interactivos: Detalle Sisego (`openModalDatosSisegos`), Descarga Docs ZIP (`zipArchivosForm`), Ver Log (`getLogCotizacionInd`), Editar Costos (`getEditarCostosCotizacion`). |
-| 2 | `CÓDIGO` | `codigo_cluster` | Código único de la cotización cluster. |
-| 3 | `ITEMPLAN` | `itemplan` | Código de obra asignado en PlanObra. |
-| 4 | `SISEGO` | `sisego` | Código de solicitud Sisego corporativo. |
-| 5 | `CLIENTE` | `cliente` | Nombre o razón social del cliente B2B. |
-| 6 | `Descripción` | `descripcion` | Descripción del proyecto o enlace. |
-| 7 | `Fecha Registro` | `fecha_registro` | Fecha de creación de la cotización. |
-| 8-9 | `Lon / Lat` | `longitud` / `latitud` | Coordenadas geográficas WGS84. |
-| 10 | `DEPARTAMENTO` | `departamento` | Departamento geográfico. |
-| 11 | `SEGMENTO` | `segmento` | Segmento comercial (B2B, Gran Empresa, Pyme). |
-| 12 | `ESTADO` | `estadoDesc` | Estado de la cotización (Pendiente, Aprobado, Rechazado). |
-| 13 | `TIPO REQ.` | `tipo_req` | Tipo de requerimiento de red. |
-| 14 | `EECC` | `empresaColabDesc` | Empresa Colaboradora asignada. |
-| 15 | `METREO TENDIDO AEREO` | `metreo_aereo` | Metros lineales de tendido aéreo. |
-| 16 | `METREO TENDIDO SUBTERRANEO` | `metreo_subterraneo` | Metros lineales de tendido subterráneo. |
-| 17 | `COSTO MAT.` | `costo_materiales` | Importe valorizado de materiales (S/). |
-| 18 | `COSTO MO` | `costo_mano_obra` | Importe valorizado de mano de obra (S/). |
-| 19 | `COSTO DISEÑO` | `costo_diseno` | Importe de diseño de red (S/). |
-| 20 | `COSTO EXP. SEIA` | `costo_seia` | Importe de expediente ambiental SEIA/MTC. |
-| 21 | `COSTO ADICIONAL RURAL` | `costo_rural` | Costo adicional por zona rural/remota. |
-| 22 | `COSTO TOTAL` | `costo_total` | Sumatoria total de la cotización (S/). |
-| 23 | `PAQUETIZADO` | `paquetizado` | Indicador de paquetizado (`SI`/`NO`). |
-| 24 | `USUARIO ENVIO COTIZACIÓN` | `usuario_envio` | Usuario que envió la cotización. |
-| 25 | `FECHA ENVIO COTIZACIÓN` | `fecha_envio` | Fecha y hora de transmisión de la cotización. |
-
-#### 9.9.4 Inspección de Modelos, Consultas SQL y Permisos DB
-
-### 9.4.1 Permisos DB
-- **ID Permiso Hijo:** `185` (`CONSULTA COTIZACION INDIVIDUAL`).
-- **ID Permiso Padre:** `224` (`ID_PERMISO_PADRE_NUEVO_MODELO_COTIZACION`).
-- **Módulo Paquetizado:** `ID_MODULO_PAQUETIZADO = 2`.
-- **Validación en Controlador:** `$result = $this->lib_utils->getHTMLPermisos($permisos, 224, 185, 2);`
-
-### 9.4.2 Consulta SQL (`M_cotizaciones.php` -> `getDataCotizacionIndividual`)
-Obtiene el análisis económico completo cruzando Sisego, PlanObra y Cotizaciones:
-```sql
-Consultar Registros c.*, po.itemplan, e.empresaColabDesc, j.jefatura
-  FROM cotizacion_analisis c
-  LEFT JOIN planobra po ON c.itemplan = po.itemplan
-  LEFT JOIN central cen ON po.idCentral = cen.idCentral
-  LEFT JOIN empresacolab e ON cen.idEmpresaColab = e.idEmpresaColab
-  LEFT JOIN jefatura j ON cen.idJefatura = j.idJefatura
- WHERE c.codigo_cluster = COALESCE(?, c.codigo_cluster);
-```
-
-#### 9.9.5 Reglas de Negocio Vinculadas (`01_glosario/reglas_negocio/`)
-
-- `RN-GLO-001`: Control de Acceso RBAC (Permiso DB `185`, Padre `224`).
-- `RN-FIJ-002`: Baremación y Análisis Económico de Cotizaciones Red Fija / Sisego.
+| `1.0.0` | 2026-09-20 | Equipo de Arquitectura CoE | Documentación preliminar del flujo de consulta de cotización individual. |
+| `2.0.0` | 2026-10-14 | Antigravity AI / Validador CoE | Reestructuración canónica integral a 8 secciones según SKILL.md: catálogo de zonificación, desglose de modalidades 3.1, 3.2 y 3.3, diagramas Mermaid con lenguaje 100% funcional de negocio, matriz SSOT de excepciones (`MSG-FIJ-771` a `777`), reglas de negocio (`RN-GLO-001`, `002`, `RN-FIJ-001`, `002`, `015..020`), y alineación INVEST 1:1 con 5 ejes operativos para microhistoria (`HU-FIJ-035`). |

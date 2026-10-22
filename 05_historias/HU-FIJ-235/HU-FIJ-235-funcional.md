@@ -1,3 +1,22 @@
+---
+id: HU-FIJ-235
+title: "Especificación Funcional: Auditoría Integral, Trazabilidad de Quiebres y Cancelación Controlada de ItemPlan Madre"
+epic: "HL-133"
+domain: fija
+bounded_context: obras_publicas
+applicable_business_rules:
+  - RN-GLO-001
+  - RN-GLO-002
+  - RN-FIJ-001
+  - RN-FIJ-002
+  - RN-FIJ-015
+  - RN-FIJ-019
+  - RN-FIJ-020
+status: Validado_Funcional
+priority: High
+last_updated: 2026-10-20
+---
+
 # Especificación Funcional: HU-FIJ-235 — Auditoría Integral, Trazabilidad de Quiebres y Cancelación Controlada de ItemPlan Madre
 
 ## 1. Declaración de la Historia de Usuario

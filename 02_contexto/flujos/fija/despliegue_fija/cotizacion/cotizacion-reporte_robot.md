@@ -1,21 +1,24 @@
 ---
 flow_id: "FL-FIJ-RT-GETREPORTEROBOT"
-name: "Flujo Oficial de Reporte Robot Cotización"
-domain: fija
-application: Plan Obra 2.0 / HubLean
+name: "Reporte Robot Cotización"
+domain: "fija"
+subdomain: "despliegue_fija"
+application: "Plan Obra 2.0 / HubLean"
 version: "1.0.0"
 status: "IN_REVIEW"
 permission_db_id: 323
+permission_parent_id: 230
+module_id: 2
 route: "/getReporteRobot"
-controller: "controllers/cf_cotizacion/C_reporte_robot.php"
-view: "vf_cotizacion/v_reporte_robot.php"
-model: "mf_cotizacion/m_cotizacion_alcance_robot.php"
+legacy_controller: "cf_cotizacion/C_reporte_robot"
+legacy_view: "vf_cotizacion/v_reporte_robot"
+legacy_model: "mf_cotizacion/m_cotizacion_alcance_robot"
 parent_epic: "HL-133"
 child_stories:
   - "HU-FIJ-041"
 participants:
+  - "OPERADOR ROBOT RPA (ID: 105)"
   - "GESTOR DE OBRA (ID: 92)"
-  - "JEFE DE OBRA EECC (ID: 91)"
   - "VALIDADOR PQT (ID: 51)"
   - "GESTOR VR (ID: 78)"
   - "HUBLEAN CORE / ORQUESTADOR"
@@ -23,204 +26,254 @@ applicable_business_rules:
   - "RN-GLO-001"
   - "RN-GLO-002"
   - "RN-FIJ-001"
+  - "RN-FIJ-002"
+  - "RN-FIJ-015"
+  - "RN-FIJ-016"
+  - "RN-FIJ-017"
+  - "RN-FIJ-018"
+  - "RN-FIJ-019"
+  - "RN-FIJ-020"
+target_architecture:
+  frontend: "Angular 18+ (LTS)"
+  backend: "Genesis / Spring Boot 3 (Java 21+)"
 ---
 
-# Flujo Oficial de Reporte Robot Cotización
+# Reporte Robot Cotización (`/getReporteRobot`)
 
 > **Identificador del Flujo:** `FL-FIJ-RT-GETREPORTEROBOT`  
-> **Dominio de Negocio:** `fija` (Red Fija)  
+> **Dominio de Negocio:** `fija` (Red Fija) | **Subdominio:** `despliegue_fija`  
 > **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
 > **Controlador Backend:** `controllers/cf_cotizacion/C_reporte_robot.php`  
-> **Permiso ID:** `323` | **Ruta:** `/getReporteRobot`  
-> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-001`  
-> **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`
-> **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`
+> **Permiso ID:** `323` (Padre: `230`, Módulo: `2`) | **Ruta:** `/getReporteRobot`  
+> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-041`  
+> **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`, `RN-FIJ-002`, `RN-FIJ-015`, `RN-FIJ-016`, `RN-FIJ-017`, `RN-FIJ-018`, `RN-FIJ-019`, `RN-FIJ-020`  
+> **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`  
 
+---
 
-## 1. Objetivo y Alcance
+## 1. Objetivo, Alcance y Gobernanza RACI
 
-### 1.1 Objetivo
-Establecer la especificación operativa y técnica oficial para la capacidad de negocio **Flujo Oficial de Reporte Robot Cotización** (`/getReporteRobot`), gobernando la interacción de la consola de usuario, la validación de perfiles, la ejecución transaccional backend en `cf_cotizacion/C_reporte_robot.php` y el impacto en el ciclo de vida del Itemplan / Orden de Pedido.
+### 1.1 Objetivo del Proceso y Bounded Context
+El módulo **Reporte Robot Cotización** (`/getReporteRobot`) es la consola técnica, analítica y de diagnóstico encargada de la simulación masiva, supervisión de rendimiento y auditoría de cotizaciones automatizadas por bots RPA para solicitudes de Red Fija y Sisegos.
 
-### 1.2 Alcance
-Aplica a todos los perfiles autorizados (**ID: 92 - GESTOR DE OBRA**, **ID: 91 - JEFE DE OBRA EECC**, **ID: 51 - VALIDADOR PQT** y **ID: 78 - GESTOR VR**) autorizados para interactuar con la ruta `/getReporteRobot` en el ecosistema PlanObra 2.0 / Red Fija.
+Permite a los operadores de automatización RPA, administradores y gestores de obra ingresar planillas Excel con solicitudes de estudio comercial (hasta un tope normativo de 500 registros por lote), contrastar la factibilidad técnica contra catálogos maestros y precios baremos, desplegar métricas consolidadas de efectividad y quiebres en grilla interactiva, y exportar reportes detallados para calibración continua de los algoritmos de automatización.
 
-### 1.3 Matriz de Gobernanza RACI y Mapeo RBAC por Swimlane
-*Consulta en Glosario SSOT: [`01_glosario/permisos/fija/perfiles_fija.md`](../../../01_glosario/permisos/fija/perfiles_fija.md).*
+### 1.2 Límites y Fronteras Operativas
+- **Inicio del Flujo:** Autenticación con Permiso DB 323 y carga de planilla Excel en `/getReporteRobot`.
+- **Fin del Flujo:** Renderizado de la grilla con métricas de cotización estimada y quiebres tipificados, o descarga del informe analítico en Excel.
 
-#### 1.3.1 Matriz RACI por Hito Operativo
-(**R** = Responsible/Ejecuta, **A** = Accountable/Aprueba, **C** = Consulted/Valida, **I** = Informed/Notificado):
+### 1.3 Gobernanza y Matriz RACI
+| Rol / Actor | R (Responsible) | A (Accountable) | C (Consulted) | I (Informed) | Responsabilidad en el Proceso |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **Operador Robot RPA [ID: 105] / Administrador** | **X** | **X** | | | Prepara lotes, ejecuta simulaciones y analiza causas de quiebre. |
+| **Gestor de Obra TDP [ID: 92] / Validador PQT [ID: 51]** | | | **X** | **X** | Monitorea volúmenes procesados y tasa de éxito de la automatización. |
+| **Sistema PlanObra / Core Fija** | | | | **X** | Valida tope de 500 filas, calcula baremos y compila dataset analítico. |
 
-| Hito Operativo / Acción | GESTOR DE OBRA (ID: 92) | JEFE DE OBRA EECC (ID: 91) | VALIDADOR PQT (ID: 51) | HubLean Core |
-| :--- | :---: | :---: | :---: | :---: |
-| **1. Acceso a la Ruta (/getReporteRobot)** | **A / R** | C | I | **C** (Valida Permiso 323) |
-| **2. Filtrado y Selección de Obra / Registro** | **A / R** | C | I | **A** (Ejecuta cf_cotizacion/C_reporte_robot.php) |
-| **3. Procesamiento y Transacción BD** | I | C | **A** | **A / R** (Commit en DB) |
-| **4. Notificación y Carga Visual de Interfaz UI** | I | I | I | **A / R** (Respuesta vf_cotizacion/v_reporte_robot.php) |
+### 1.4 Mapeo de Roles y Permisos RBAC
+- **Permiso Específico:** `ID: 323` (`Reporte Robot Cotización`).
+- **Permiso Agrupador Padre:** `ID: 230` (Gestión de Cotizaciones).
+- **Módulo Funcional:** `ID: 2` (Plan de Obra / Red Fija).
 
-#### 1.3.2 Mapeo RBAC y Scopes JWT por Swimlane
-| Swimlane Mermaid | Actor RACI | Perfil BD del Dominio | Rol en RACI | Scopes JWT Target |
-| :--- | :--- | :---: | :---: | :--- |
-| `sub_gestor` | Gestor de Obra | `ID: 92 - GESTOR DE OBRA` | **A / R** | `fija:itemplan:view` |
-| `sub_validador` | Validador PQT | `ID: 51 - VALIDADOR PQT` | **A** | `fija:itemplan:approve` |
-| `sub_orquestador` | HubLean Core | `SYSTEM_ORCHESTRATOR` | **A / R** | `fija:itemplan:execute` |
+---
 
+## 2. Precondiciones y Catálogos de Dominio
 
-## 2. Diagramas de Proceso e Interacción de Componentes (Mermaid Nativo)
+### 2.1 Precondiciones Operativas
+1. Operador autenticado en la plataforma con Permiso DB 323 asignado.
+2. Archivo en formato Excel (`.xls`, `.xlsx`) con estructura de solicitudes conforme.
+3. Cantidad de registros en la planilla no mayor a 500 filas (`RN-FIJ-015`).
 
-### 2.1 Diagrama de Flujo de Proceso de Negocio (Flowchart Nativo Mermaid)
+### 2.2 Catálogo de Tipologías de Quiebre y Parámetros de Simulación
+- **Tope de Ingesta:** Límite máximo de 500 registros por transacción para prevenir sobrecarga de memoria en el servidor PHP.
+- **Catálogo de Quiebres RPA (`RN-FIJ-016`):**
+  - `QUIEBRE_MDF_NO_PARAMETRIZADO`: Central telefónica no localizada en `pqt_central`.
+  - `QUIEBRE_SIN_COBERTURA_DISPERSION`: Ausencia de terminales ópticos en radio de cobertura.
+  - `QUIEBRE_PARTIDA_INEXISTENTE`: Partida baremada no homologada para el subproyecto.
 
+### 2.3 Matriz de Transición de Estados
+| Estado Origen | Evento / Acción | Estado Destino | Naturaleza Operativa |
+| :--- | :--- | :--- | :--- |
+| Solicitud en archivo | Simulación con baremo conforme | `SIMULADO / EXITOSO` | Presupuesto valorizado correctamente sin anomalías de catálogos. |
+| Solicitud en archivo | Central ausente o baremo no encontrado | `QUIEBRE / FALLA` | Registro segregado como quiebre para optimización de scripts. |
+| Lote en evaluación | Fin de procesamiento del archivo | `REPORTE EMITIDO` | Grilla compilada con métricas globales y descarga habilitada. |
+
+---
+
+## 3. Operativa Secuencial por Pestañas / Modalidades
+
+### 3.1 Modalidad 1: Carga de Planilla de Solicitudes y Control de Límites
+1. El operador ingresa a `/getReporteRobot`.
+2. Selecciona la planilla Excel con solicitudes de cotización mediante el control de carga.
+3. El sistema evalúa la cantidad total de filas (`RN-FIJ-015`). Si excede los 500 registros, cancela el proceso y emite la alerta `MSG-FIJ-833`.
+4. Si el conteo es conforme ($\le 500$), habilita el botón "Generar Cotizaciones Robot".
+
+### 3.2 Modalidad 2: Simulación de Cotización y Cálculo de Baremos
+1. El usuario acciona "Generar Cotizaciones Robot" (`getDataCotizacion`).
+2. El backend procesa el archivo en memoria y cruza el alcance técnico contra la tabla maestra de baremos.
+3. Calcula de forma individual los subtotales estimados de Mano de Obra y Materiales.
+4. Renderiza la grilla interactiva `#data-table` discriminando registros exitosos frente a quiebres.
+
+### 3.3 Modalidad 3: Diagnóstico de Quiebres y Exportación de Resultados
+1. El operador analiza las causales de error desplegadas en la grilla.
+2. Aplica filtros rápidos para aislar inconsistencias por central o por partida.
+3. Pulsa el botón "Exportar a Excel" para descargar el informe consolidado con todas las columnas de diagnóstico y montos calculados.
+
+---
+
+## 4. Diagramas del Proceso (Mermaid Nativo)
+
+### 4.1 Diagrama de Navegación y Decisión Operativa
 ```mermaid
 flowchart TD
-    start_node["🟢 Inicio: Acceso a Reporte Robot Cotización (/getReporteRobot - Permiso 323)"] --> act_init["Cargar Formulario Pantalla Principal de la Consola"]
+    Inicio(["🟢 Inicio: Acceso a Consola Reporte Robot"]) --> Auth["Verificar Autenticación y Perfil de Operador RPA"]
+    Auth --> CargarArchivo["Seleccionar Archivo Excel de Solicitudes"]
+    CargarArchivo --> EnviarSimulacion["Pulsar Generar Cotizaciones Robot"]
     
-    act_init --> act_up["📤 Adjuntar Excel de Solicitudes (Máx 500 filas)"]
-    act_up --> act_submit["click Botón [Generar Cotizaciones Robot] (getDataCotizacion)"]
+    EnviarSimulacion --> ValidarTope{"¿Cantidad de Filas > 500 Registros? (RN-FIJ-015)"}
     
-    act_submit --> gw_limit{"❓ ¿Cantidad de Filas > 500?"}
+    ValidarTope -- "Sí: Excede Límite" --> RechazarCarga["Emitir Alerta MSG-FIJ-833: Límite Máximo 500 Filas"]
+    RechazarCarga --> CargarArchivo
     
-    gw_limit -- "Excede Límite" --> act_err["Lanzar Excepción: Cantidad excede lo permitido (500)"]
-    act_err --> end_err["🔴 Carga Rechazada por Límite"]
+    ValidarTope -- "No: Cantidad Conforme" --> EjecutarSimulacion["Simular Asignación de Partidas y Baremos en Base de Datos"]
+    EjecutarSimulacion --> CompilarResultados["Segregar Cotizaciones Exitosas vs Quiebres RPA"]
+    CompilarResultados --> RenderGrilla["Desplegar Grilla Interactiva #data-table con Métricas"]
     
-    gw_limit -- "Válido (<= 500)" --> act_simu["Ejecutar Simulación con Base de Datos Repositorio"]
-    act_simu --> act_render["Desplegar Reporte en Grilla #data-table"]
-    act_render --> end_ok["🔴 Cotizaciones Robot Procesadas y Exportadas"]
-
+    RenderGrilla --> EvaluacionOperador{"¿Acción Requerida por el Operador?"}
+    
+    EvaluacionOperador -- "Exportar Reporte" --> GenerarExcel["Compilar Dataset Completo y Descargar Archivo Excel"]
+    GenerarExcel --> FinReporte(["🔴 Fin: Reporte Tabular Descargado"])
+    
+    EvaluacionOperador -- "Auditar Quiebres" --> AnalizarFallas["Filtrar Registros No Cotizables para Calibración RPA"]
+    AnalizarFallas --> FinAuditoria(["🔴 Fin: Diagnóstico de Quiebres Concluido"])
 ```
 
-### 2.2 Diagrama de Secuencia de Interacción de Componentes (Sequence Diagram Nativo Mermaid)
-
+### 4.2 Diagrama de Secuencia E2E de Simulación Robot
 ```mermaid
 sequenceDiagram
     autonumber
-    actor U as GESTOR DE OBRA (ID: 92) / Usuario
-    participant FE as Frontend View (vf_cotizacion/Consola de Interfaz de Usuario)
-    participant BE as Backend Controller (cf_cotizacion/Servicio Orquestador Backend)
-    participant DB as Modelo SQL (mf_cotizacion/Base de Datos Repositorio)
-    participant EXT as Sistema Externo / SAP
+    actor Operador as Operador RPA / Administrador
+    participant UI as Consola Web (/getReporteRobot)
+    participant Backend as Servidor Backend HubLean
+    participant Parser as Motor de Lectura Excel
+    participant DB as Repositorio Base de Datos Transaccional
 
-    U->>FE: 1. Navega a /getReporteRobot e interactúa con UI
-    FE->>BE: 2. Envía Petición HTTP POST / HTTP POST / Servicio Backend
-    BE->>DB: 3. Ejecuta Consultas SQL / Stored Procedures
-    DB-->>BE: 4. Retorna Dataset / Estado de Transacción
-    BE-->>FE: 5. Retorna Respuesta Estructurada / HTML Despliegue Visual
-    FE-->>U: 6. Muestra Mensaje de Confirmación en Pantalla
+    Operador->>UI: Accede a la consola /getReporteRobot
+    UI->>Backend: Verificar sesión activa y privilegios de simulación robot
+    Backend->>DB: Consultar credenciales en módulo paquetizado
+    DB-->>Backend: Permiso 323 confirmado
+    Backend-->>UI: Renderizar interfaz de carga de solicitudes
+    
+    Operador->>UI: Carga archivo Excel y pulsa "Generar Cotizaciones Robot"
+    UI->>Backend: Enviar archivo multipart (getDataCotizacion)
+    Backend->>Parser: Parsear hoja de cálculo y contar filas
+    Parser-->>Backend: Retornar conteo de registros
+    
+    alt Filas > 500 Registros
+        Backend-->>UI: Retornar excepción MSG-FIJ-833 (Límite superado)
+        UI-->>Operador: Mostrar alerta de rechazo por exceso de filas
+    else Filas <= 500 Registros
+        Backend->>DB: Consultar baremos, precios unitarios y centrales
+        DB-->>Backend: Retornar datos maestros de costeo
+        Backend->>Backend: Calcular importes estimados MO/MAT y clasificar quiebres
+        Backend-->>UI: Retornar grilla compilada con indicadores
+        UI-->>Operador: Desplegar grilla interactiva #data-table y habilitar exportación
+    end
+
+    opt Exportación de Resultados
+        Operador->>UI: Pulsa "Exportar a Excel"
+        UI->>Backend: Solicitar sábana analítica de resultados
+        Backend->>Backend: Compilar libro Excel con diagnósticos
+        Backend-->>UI: Descargar archivo Excel consolidado
+    end
 ```
 
+---
 
-## 3. Matriz
+## 5. Catálogo de Insumos y Componentes de Interfaz
 
-### 3.3 Estructura de Campos Exportados (Matriz Consolidada Excel / CSV)
+### 5.1 Componentes de Formulario y Controles UI
+- `fileExcel`: Control input de tipo archivo para adjuntar la planilla de solicitudes (`.xls`, `.xlsx`).
+- `btnGenerar`: Botón disparador de la simulación asíncrona hacia el backend.
+- `#data-table`: Grilla interactiva de visualización de resultados, costos valorizados y motivos de quiebre.
+- `btnExportar`: Disparador de compilación y descarga del reporte tabular en formato Excel.
 
-| Columna | Campo BD / Origen | Descripción del Campo | Valor de Negocio y Trazabilidad |
-|:---:|---|---|---|
-| 1 | `itemplan` | Código único de la obra en Red Fija | Identificador unívoco del proyecto. |
-| 2 | `subproyecto` | Subproyecto asignado | Clasificación comercial y operacional. |
-| 3 | `eecc` | Empresa Colaboradora | Contratista a cargo de la ejecución. |
-| 4 | `jefatura` | Jefatura Zonal | Ubicación territorial de la obra. |
-| 5 | `estado` | Estado actual de avance | Avance en la máquina de estados. |
-| 6 | `fecha_registro` | Fecha de creación del expediente | Control de tiempos de atención (SLA). |
- de Transiciones de Estado
+### 5.2 Controladores, Vistas y Modelos Backend
+- **Controlador Legacy:** `cf_cotizacion/C_reporte_robot.php`
+- **Vista Legacy:** `vf_cotizacion/v_reporte_robot.php`
+- **Modelo SQL Legacy:** `mf_cotizacion/m_cotizacion_alcance_robot.php`
+- **Operaciones:**
+  - `index()`: Valida sesión, permisos y renderiza la pantalla principal.
+  - `getDataCotizacion()`: Procesa la planilla, aplica la restricción de 500 filas, ejecuta el costeo y genera la grilla `#data-table`.
 
-| Estado Origen | Acción / Evento Disparador | Estado Destino | Condición de Validación | Impacto en Sistema |
-| :--- | :--- | :--- | :--- | :--- |
-| `PENDIENTE` | Registro / Invocación de Operación | `EN_PROCESO` | Datos obligatorios completos | Registro en tabla de control |
-| `EN_PROCESO` | Aprobación / Validación Exitosa | `COMPLETADO` | Confirmación de transacción SQL | Actualización de bandera y fecha |
+---
 
+## 6. Matriz de Excepciones y Respuestas de Control
 
-## 4. Integración Asíncrona y Sistemas Externos
+| Causa / Disparador del Error | Código Formal SSOT | Condición de Control / Excepción | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Caducidad de la sesión activa del usuario | `MSG-FIJ-831` | `Sesión de usuario caducada` | Seguridad y Accesos | Redirige al login bloqueando operaciones transaccionales | "Su sesión ha caducado. Recargue la página y vuelva a iniciar sesión." |
+| Perfil sin permiso asignado para reporte robot | `MSG-FIJ-832` | `Perfil sin privilegios para reporte robot` | Seguridad y Accesos | Deniega el acceso a la consola analítica | "Acceso denegado: Se requiere Permiso DB 323 para consultar el reporte robot de cotización." |
+| Cantidad de filas superior a 500 en archivo | `MSG-FIJ-833` | `Límite de 500 registros superado` | Validación Funcional | Interrumpe la simulación y emite alerta obligatoria | "La cantidad de registros en el archivo excede el límite máximo permitido de 500 filas." |
+| Archivo corrupto o sin estructura tabular válida | `MSG-FIJ-834` | `Estructura o extensión de archivo inválida` | Validación Funcional | Cancela la lectura y exige verificar formato | "El archivo cargado no contiene un formato Excel válido o la hoja se encuentra vacía." |
+| Fallo en la comunicación con la base de datos | `MSG-FIJ-835` | `Falla de comunicación con base de datos` | Soporte Técnico / Base de Datos | Emite alerta de error y preserva la pantalla | "Hubo problemas al consultar la base de datos para la simulación de cotizaciones." |
+| Simulación masiva completada satisfactoriamente | `MSG-FIJ-836` | `Simulación concluida con éxito` | Gestión de Operaciones | Renderiza la grilla y habilita descarga Excel | "Simulación de cotizaciones robot completada con éxito. Se desplegó el reporte de resultados." |
 
-- **Integración SAP / Sirope / SIOM:** Comunicación asíncrona mediante servicios REST / SOAP y colas de mensajes Kafka para la actualización de estados de obra y sincronización presupuestal.
+---
 
+## 7. Reglas de Negocio Vinculadas (SSOT)
 
-## 5. Especificación de Procedimientos Almacenados y Consultas SQL
+- **RN-GLO-001 (Control de Acceso RBAC por Módulo):** El acceso a la consola exige autenticación activa y asignación del Permiso DB 323 bajo el permiso agrupador 230.
+- **RN-GLO-002 (Trazabilidad y Auditoría de Simulaciones):** Cada corrida masiva debe registrar usuario, fecha/hora y nombre de archivo en bitácoras pasivas.
+- **RN-FIJ-001 (Invariante de Estados de Itemplan):** Las simulaciones operan analíticamente sin mutar directamente estados de obras en producción.
+- **RN-FIJ-002 (Control de Presupuesto y Baremos):** Los importes simulados se calculan estrictamente contra los precios unitarios y baremos normativos vigentes.
+- **RN-FIJ-015 (Restricción de Tamaño Máximo de Lote):** Ningún archivo puede contener más de 500 filas de solicitudes para prevenir bloqueos por sobrecarga.
+- **RN-FIJ-016 (Auditoría y Clasificación de Quiebres RPA):** Cada registro no cotizable debe tipificarse con un código de quiebre específico para calibrar los bots.
+- **RN-FIJ-017 (Carácter Informativo y de Simulación):** La consola opera como simulador analítico y generador de métricas; no persiste obras vivas sin pasar por ingesta formal.
+- **RN-FIJ-018 (Consistencia de Centrales MDF):** La simulación valida la existencia de la central telefónica asignada en el catálogo maestro `pqt_central`.
+- **RN-FIJ-019 (Integridad de Totales Simulados):** El costo total simulado equivale exactamente a la suma de costo de materiales más costo de mano de obra.
+- **RN-FIJ-020 (Exportabilidad Completa de Diagnósticos):** El reporte descargable en Excel debe preservar el diagnóstico y motivo de cada quiebre detectado.
 
-- **Lógica Transaccional Backend:** Inspección física del controlador `cf_cotizacion/C_reporte_robot.php` y modelo `mf_cotizacion/m_cotizacion_alcance_robot.php` en `obra2.0/application/`.
-- **Propuesta de Optimización Arquitectura TO-BE (Spring Boot 3 / FastData / Redis):**
-  - Refactorización de Stored Procedures legacy hacia microservicios asíncronos Spring Boot 3 con caché Redis y eventos Kafka.
+---
 
+## 8. Desglose Operacional y Desacoplamiento (Base para Jira)
 
-## 6. Entidades de Base de Datos Afectadas
+Para la implementación y desacoplamiento en microhistorias de usuario independientes y negociables según el estándar INVEST, el presente flujo se descompone en 1 historia atómica:
 
-| Tabla SQL | Operación (CRUD) | Columnas Clave Modificadas | Descripción del Cambio |
-| :--- | :---: | :--- | :--- |
-| `itemplan` | Actualizar Registros / Consultar Registros | `estado`, `fecha_registro` | Control de estado de avance |
+### 8.1 Catálogo de Capacidades Operativas del Módulo
 
+#### Capacidad 1: Consola de Logs, Análisis de Quiebres y Métricas Robot RPA [HU-FIJ-041]
+* **Propósito Operativo:** Proveer una consola interactiva para simular cotizaciones automatizadas en lote a partir de archivos Excel (máximo 500 filas), evaluar quiebres por incompatibilidad de catálogos, desplegar métricas en grilla reactiva y exportar reportes para optimización del robot RPA.
+* **Criterios de Entrada:** Usuario autenticado con rol de Operador RPA / Administrador y Permiso DB 323. Archivo Excel con hasta 500 solicitudes cargado en formulario.
+* **Lógica de Decisión:** Valida tope de 500 filas, parsea campos, cruza datos con baremos de base de datos, clasifica solicitudes cotizadas y quiebres, renderiza grilla `#data-table` con indicadores de efectividad y permite la descarga tabular del informe.
+* **Resultado y Efecto:** Despliegue de métricas de simulación robot, reporte de quiebres y exportación de archivo Excel.
+* 📌 *Traza Legacy:* Reemplaza `cf_cotizacion/C_reporte_robot/index`, `getDataCotizacion` y la vista `v_reporte_robot.php`.
 
-## 7. Consultas SQL Clave y Control de Auditoría
+### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
+1. **Módulo de Mantenimiento de Motivos de Quiebre:** Consume los quiebres detectados para retroalimentar las reglas de negocio del bot.
+2. **Consola de Carga Masiva Robot (`/getCargaArchivoRobot`):** Recibe las planillas depuradas para la inserción definitiva de cotizaciones.
+3. **Tableros de Productividad RPA:** Consolida las tasas de éxito y tiempos de respuesta de la automatización de cotizaciones.
 
-```sql
--- Consulta de Verificación de Integridad de Flujo en obra2.0 (/getReporteRobot)
-Consultar Registros * FROM itemplan WHERE itemplan = 'IP_EJEMPLO';
-```
+### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
 
+* **Escenario 1: Simulación Exitosa de Lote de Cotizaciones (Happy Path)**
+  * **Dado que** el Operador RPA accede con Permiso DB 323 a `/getReporteRobot`,
+  * **Cuando** carga un archivo Excel con 200 solicitudes y pulsa "Generar Cotizaciones Robot",
+  * **Entonces** el sistema ejecuta la simulación contra baremos, emite `MSG-FIJ-836` y despliega en `#data-table` el resumen de cotizaciones calculadas y quiebres.
 
-## 8. Reglas de Negocio Vinculadas
+* **Escenario 2: Bloqueo por Superar el Límite de 500 Registros (Excepción)**
+  * **Dado que** el usuario intenta subir un archivo con 650 filas de solicitudes,
+  * **Cuando** se valida la cantidad de registros en backend,
+  * **Entonces** el sistema cancela la ejecución, emite el mensaje de validación `MSG-FIJ-833` y no ejecuta consultas a base de datos.
 
-- **[`RN-GLO-001`](../../../../../01_glosario/reglas_negocio/globales.md):** Secuencia Obligatoria de Estados del Itemplan.
-- **[`RN-GLO-002`](../../../../../01_glosario/reglas_negocio/globales.md):** Prerrequisito de Autenticación y Rol Activo (RBAC / JWT).
-- **[`RN-FIJ-001`](../../../../../01_glosario/reglas_negocio/fija.md):** Validación de Ítem Plan y Estado Operativo.
+* **Escenario 3: Exportación de Resultados y Detalle de Quiebres a Excel**
+  * **Dado que** la simulación ha finalizado y se muestran resultados en la grilla,
+  * **Cuando** el operador pulsa el botón de exportación,
+  * **Entonces** el sistema compila la hoja de cálculo conteniendo la totalidad de solicitudes evaluadas con sus montos calculados o causas de quiebre y descarga el archivo.
 
+---
 
-## 9. Detalle Empírico de Proceso y Componentes del Sistema Legacy (PlanObra 2.0 / CodeIgniter)
+## 9. Control de Cambios y Versiones
 
-> **Propósito de Conservación:** Preservar al 100% la lógica operacional y transaccional del sistema legacy PlanObra 2.0 (AS-IS), garantizando que el equipo de arquitectura target cuente con los elementos exactos del sistema original extraídos del respaldo oficial (BACKdespliegue_fija).
-
-> **Ruta Real HTTP:** `http://po.localhost/obra2.0/getReporteRobot`  
-> **ID Permiso DB:** `323` (`REPORTE ROBOT COTIZACION`, Padre ID `230`, Módulo Paquetizado `2`)  
-> **Controlador Backend:** `C_reporte_robot.php` (`application/controllers/cf_cotizacion/`)  
-> **Vista Física UI:** `v_reporte_robot.php` (`application/views/vf_cotizacion/`)  
-> **Modelo SQL Backend:** `m_cotizacion_alcance_robot.php` (`application/models/mf_cotizacion/`)  
-> **Tablas DB Involucradas:** `cotizacion_analisis`, `robot_cv`, `cto_ubicacion`  
-> **Fidelidad Físico-Lógica:** `100%` (Desensamblado empíricamente en 4 pasos: Controlador, Vista, Modelo SQL y Permisos DB)
-
-#### 9.9.1 Objetivo y Alcance
-
-### 9.1.1 Objetivo
-Módulo de procesamiento y reporte de simulación de alcance de Robot de Cotizaciones. Permite cargar lotes de solicitudes (clasificación, tipo cliente, tipo enlace, tendido externo, segmento y coordenadas geográficas) con un límite máximo de 500 filas por archivo Excel (`getDataCotizacion`), generando el informe de cotizaciones automatizadas.
-
-### 9.1.2 Alcance y Componentes de Interfaz UI
-Aplica a **Analistas de Cotización**, **Supervisores de Ingeniería TDP** y **Planificadores**. La pantalla integra:
-- **Formulario de Ingesta:** Input File Excel (`.xls, .xlsx`) con validación de límite de 500 filas.
-- **Grilla DataTables (`#data-table`):** Muestra el reporte procesado `$tablaReporte` con los importes y rutas estimadas.
-
-#### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Reporte Robot Cotización (/getReporteRobot - Permiso 323)"] --> act_init["Cargar Formulario Vista de Pantalla"]
-    
-    act_init --> act_up["📤 Adjuntar Excel de Solicitudes (Máx 500 filas)"]
-    act_up --> act_submit["click Botón [Generar Cotizaciones Robot] (getDataCotizacion)"]
-    
-    act_submit --> gw_limit{"❓ ¿Cantidad de Filas > 500?"}
-    
-    gw_limit -- "Excede Límite" --> act_err["Lanzar Excepción: Cantidad excede lo permitido (500)"]
-    act_err --> end_err["🔴 Carga Rechazada por Límite"]
-    
-    gw_limit -- "Válido (<= 500)" --> act_simu["Ejecutar Simulación con Modelo de Datos"]
-    act_simu --> act_render["Desplegar Reporte en Grilla #data-table"]
-    act_render --> end_ok["🔴 Cotizaciones Robot Procesadas y Exportadas"]
-```
-
-#### 9.9.3 Matriz Canónica de Componentes y Datos de Interfaz
-
-### 9.3.1 Formulario de Ingesta del Robot
-
-| Selector / Elemento UI | Tipo de Componente | Etiqueta en Pantalla | Significado y Lógica de Negocio |
-|---|---|---|---|
-| `#file` | Input File (`.xls, .xlsx`) | `Archivo Cotizaciones Robot` | Adjunta la plantilla con clasificación, tipo cliente, tendido y coordenadas (máx. 500 filas). |
-| Botón Procesar | Botón Action | `Generar Cotizaciones` | Procesa e invoca el motor de simulación de rutas. |
-
-#### 9.9.4 Inspección de Modelos, Consultas SQL y Permisos DB
-
-### 9.4.1 Permisos DB
-- **ID Permiso Hijo:** `323` (`REPORTE ROBOT COTIZACION`).
-- **ID Permiso Padre:** `230` (`ID_PERMISO_PADRE_COTIZACIONES`).
-- **Módulo Paquetizado:** `ID_MODULO_PAQUETIZADO = 2`.
-- **Validación en Controlador:** `$result = $this->lib_utils->getHTMLPermisos($permisos, 230, 323, 2);`
-
-#### 9.9.5 Reglas de Negocio Vinculadas (`01_glosario/reglas_negocio/`)
-
-- `RN-GLO-001`: Control de Acceso RBAC (Permiso DB `323`, Padre `230`).
-- `RN-FIJ-002`: Simulación Automática de Alcance y Cotización Robot.
+| Versión | Fecha | Autor / Rol | Descripción de Modificaciones |
+| :--- | :--- | :--- | :--- |
+| `1.0.0` | 2026-10-19 | Antigravity AI / Validador CoE | Reestructuración canónica integral a 8 secciones según SKILL.md: matriz RACI, precondiciones con tope de 500 filas (`RN-FIJ-015`), catálogo de quiebres RPA (`RN-FIJ-016`), modalidades 3.1 a 3.3, diagramas Mermaid con lenguaje 100% de negocio y estadios estandarizados, matriz SSOT de excepciones (`MSG-FIJ-831` a `836`), y alineación INVEST 1:1 con 5 ejes operativos para microhistoria (`HU-FIJ-041`). |

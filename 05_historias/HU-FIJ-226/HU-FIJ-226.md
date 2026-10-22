@@ -17,7 +17,7 @@ applicable_business_rules:
   - RN-FIJ-017
   - RN-FIJ-019
   - RN-FIJ-020
-status: DoR_Ready
+status: Validado_Funcional
 priority: High
 technical_stack:
   frontend: "Angular 18+ (Reactive Forms / Signals / Google Maps JS SDK)"
@@ -26,7 +26,7 @@ technical_stack:
   object_storage: "AWS S3 (Cartas Oficiales PDF)"
   event_broker: "Apache Kafka (AWS MSK)"
   external_services: "Google Maps Platform (Geocoding API)"
-last_updated: 2026-10-19
+last_updated: 2026-10-20
 ---
 
 # HU-FIJ-226 — Registro y Alta de Itemplan Madre con y sin Restricción de Zona
