@@ -796,8 +796,8 @@
 * **Descripción:** La operación masiva "Editar celdas: Banda Frecuencia y Número Portadora" tiene alcance de escritura exclusivo sobre los campos indicados y los campos derivados calculados. Los demás parámetros configurados (potencia, azimut, tilt, equipo, jumper, sectores) permanecen estrictamente intactos.
 * **Tipo:** Regla de Persistencia de Datos / Backend.
 
-### `RN-SIT-115`: Reglas de Rango Estricto para Parámetros Físicos
-* **Descripción:** En la edición masiva, los campos `Tilt Mecánico`, `Tilt Eléctrico` y `Altura Antena` deben encontrarse estrictamente dentro del rango de validación `[-999.99 a 999.99]`. Para el campo `Azimuth`, el rango permitido es de `[0 a 4294967295]`. Cualquier valor fuera de estos límites conlleva al rechazo de la fila.
+### `RN-SIT-115`: Reglas de Rango Estricto para Parámetros Físicos y Lógicos
+* **Descripción:** En la edición masiva, los campos `Tilt Mecánico`, `Tilt Eléctrico` y `Altura Antena` deben ser números que no superen el límite técnico de `999.99` (admitiendo decimales). Para los campos `EUTRAN`, `Cell ID` y `Azimuth`, el sistema valida números enteros hasta un valor máximo de `999999999` (para el Azimuth no se aplica restricción de ángulo geográfico de 0° a 360°). Cualquier valor que supere estos límites máximos o presente formatos incompatibles conlleva al rechazo de la fila (`MSG-SIT-ERR-075`).
 * **Tipo:** Validación de Rango / Backend.
 
 ### `RN-SIT-116`: Validación de Tipos Numéricos en Parámetros Físicos
@@ -816,9 +816,12 @@
 * **Descripción:** En operaciones masivas, el valor informado para `Modelo Jumper` debe existir de forma exacta y activa en el catálogo maestro de Modelos de Jumper. En caso contrario, se rechaza la fila.
 * **Tipo:** Validación de Catálogo / Backend.
 
-### `RN-SIT-120`: Validación de Rango Numérico para Longitud de Jumper
-* **Descripción:** El campo `Longitud Jumper` exige un valor numérico entero comprendido dentro del rango técnico `[0 a 65535]`. No se admiten números negativos, valores decimales, ni magnitudes que excedan el límite técnico de base de datos.
-* **Tipo:** Validación de Rango y Tipo / Backend.
+### `RN-SIT-120`: Validación de Unidad, Rango Máximo y Redondeo para Longitud de Jumper (As-Is)
+* **Descripción:** En la edición masiva de cableado jumper, la `Longitud Jumper` se gestiona bajo los siguientes criterios operativos:
+  1. **Unidad de Medida:** La magnitud está expresada en metros.
+  2. **Límite Máximo Permitido:** El sistema valida números positivos hasta un límite máximo técnico de `9999.99` metros. No existen advertencias ni restricciones operativas por longitudes superiores a 30 metros. Valores mayores a 9999.99 conllevan al rechazo de la fila (`MSG-SIT-ERR-075`).
+  3. **Admisión de Decimales y Política de Redondeo:** Si en el archivo se ingresan valores con decimales, el sistema aplica redondeo numérico estándar hacia el entero más cercano: redondea hacia arriba si la parte decimal es mayor o igual a `0.5` (ej: `3.5 m` $\rightarrow$ `4 m`) y redondea hacia abajo si es menor a `0.5` (ej: `3.2 m` $\rightarrow$ `3 m`).
+* **Tipo:** Validación de Rango Numérico y Transformación / Backend.
 
 ### `RN-SIT-121`: Independencia de Parámetros de Radiofrecuencia (Jumpers)
 * **Descripción:** La modificación o actualización de las especificaciones del cableado jumper (modelo homologado y longitud física) no afecta los valores de potencia ni modelo de antena, por consiguiente, el sistema **no dispara recálculos automáticos** de PIRE, haz, ni ganancia.
@@ -1521,6 +1524,21 @@
 ### `RN-SIT-230`: Universalidad de Bandas de Frecuencia sin Restricción Tecnológica (As-Is)
 * **Descripción:** En el sistema no existen bandas de frecuencia exclusivas o restringidas por tecnología móvil. Toda `Banda Frecuencia` activa y vigente en el catálogo maestro puede ser asociada válidamente a cualquier tecnología registrada en la celda (`LTE`, `GSM`, `UMTS`, `CAMBIUM`, `NR`), sin que el motor de validación restrinja, condicione o rechace la combinación banda-tecnología.
 * **Tipo:** Regla de Negocio y Compatibilidad de Catálogo / Backend.
+
+### `RN-SIT-231`: Tolerancias Técnicas y Límites Máximos en Parámetros Físicos y de Identificación Lógica (As-Is)
+* **Descripción:** En la edición masiva de parámetros de radio e instalación física de celdas:
+  1. **Parámetros Físicos de Antena (`Tilt Mecánico`, `Tilt Eléctrico` y `Altura Antena`):** El sistema valida exclusivamente que sean valores numéricos y que no superen el límite técnico de `999.99` (admitiendo decimales mediante punto). No se aplican validaciones restrictivas de ingeniería de radiofrecuencia (ej: no se limita el rango operativo de tilts a [-15°, +15°] ni se restringe la altura de antena).
+  2. **Identificadores Lógicos y Orientación (`EUTRAN`, `Cell ID` y `Azimuth`):** El sistema valida que sean números enteros positivos hasta un valor máximo de `999999999`. En particular, para el campo `Azimuth` no se restringe el valor al ángulo geográfico convencional de `[0° a 360°]`, permitiéndose cualquier valor entero hasta `999999999`.
+* **Tipo:** Validación de Rango Numérico y Comportamiento Permisivo / Backend.
+
+### `RN-SIT-232`: Unidad en Metros, Límite Máximo y Política de Redondeo de Jumper (As-Is)
+* **Descripción:** En la actualización masiva de celdas respecto a cables jumper:
+  1. **Unidad Estándar:** La longitud se especifica en metros.
+  2. **Tolerancia Máxima:** El motor valida que el valor numérico no supere el límite máximo de `9999.99` metros (sin emitir advertencias de longitud operacional o parcheo por superar 30 metros).
+  3. **Regla de Redondeo:** El sistema admite el ingreso de valores decimales en la plantilla, aplicando una conversión de redondeo estándar al entero más cercano: si la fracción decimal es mayor o igual a `0.5` redondea hacia arriba (ej: `3.5 m` $\rightarrow$ `4 m`), y si es menor a `0.5` redondea hacia abajo (ej: `3.2 m` $\rightarrow$ `3 m`).
+* **Tipo:** Comportamiento Funcional, Validación y Redondeo / Backend.
+
+
 
 
 
