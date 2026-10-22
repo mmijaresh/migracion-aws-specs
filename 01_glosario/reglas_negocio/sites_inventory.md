@@ -1514,6 +1514,15 @@
 * **Descripción:** En el proceso de edición masiva de sectores, el motor no realiza validaciones restrictivas de exclusividad o colisión intra-sitio. El sistema permite asignar a una celda del mismo sitio/nodo un sector físico o lógico idéntico al de otra celda preexistente en dicho sitio (incluso bajo la misma banda de frecuencia), operando bajo el comportamiento permisivo As-Is sin generar alertas ni bloqueos transaccionales.
 * **Tipo:** Regla de Negocio y Validación Permisiva / Backend.
 
+### `RN-SIT-229`: Independencia Operativa entre Banda de Frecuencia y Modelo de Antena (As-Is)
+* **Descripción:** En la edición masiva (y registro de celdas), el sistema no valida la compatibilidad física ni el rango operativo entre la nueva `Banda Frecuencia` asignada y el `Modelo Antena` preexistente en la celda. El motor no bloquea ni rechaza la actualización si la banda seleccionada cae fuera del espectro o límites operativos de la antena instalada; en caso de no existir correspondencia en el datasheet de la antena, el backend aplica el algoritmo heurístico de aproximación al límite más cercano o asigna nulo a los parámetros derivados sin interrumpir la persistencia de la banda (`RN-SIT-101`).
+* **Tipo:** Regla de Negocio y Validación Permisiva / Backend.
+
+### `RN-SIT-230`: Universalidad de Bandas de Frecuencia sin Restricción Tecnológica (As-Is)
+* **Descripción:** En el sistema no existen bandas de frecuencia exclusivas o restringidas por tecnología móvil. Toda `Banda Frecuencia` activa y vigente en el catálogo maestro puede ser asociada válidamente a cualquier tecnología registrada en la celda (`LTE`, `GSM`, `UMTS`, `CAMBIUM`, `NR`), sin que el motor de validación restrinja, condicione o rechace la combinación banda-tecnología.
+* **Tipo:** Regla de Negocio y Compatibilidad de Catálogo / Backend.
+
+
 
 
 
