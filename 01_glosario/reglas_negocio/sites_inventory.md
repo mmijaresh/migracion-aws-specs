@@ -1483,3 +1483,16 @@
   *(Homologa RN-CTRL-015).*
 * **Tipo:** Comportamiento Funcional (UX), Reactividad y Manejo de Errores / Frontend y Backend.
 
+### `RN-SIT-222`: Nomenclatura y Correlativo Secuencial de Código de Celda
+* **Descripción:** Al crearse una celda en el sistema (tanto por alta masiva como por registro individual), el backend genera automáticamente un identificador único denominado código de celda. La nomenclatura responde a un correlativo global estricto bajo el formato `C00000000X`, compuesto por el prefijo literal `C` en mayúscula seguido de un número correlativo secuencial de 9 dígitos con relleno de ceros a la izquierda. Este correlativo es de ámbito global e independiente del Código Único de sitio asociado o configurado, habiendo iniciado históricamente desde `C000000001` hasta `C000193381`; la próxima celda que se registre en el sistema será unívocamente `C000193382`.
+* **Tipo:** Generación de Identificador Único / Autonumérico Backend.
+
+### `RN-SIT-223`: Asignación Automática por Defecto de Estado de Servicio en Alta Masiva
+* **Descripción:** En la creación y alta masiva de celdas de telefonía móvil, el campo Estado de Servicio no forma parte de las columnas de la plantilla de importación. El motor transaccional asigna automáticamente a toda nueva celda persistida el estado operativo `"En servicio"`. Si se requiere modificar el estado de servicio a otro valor del catálogo maestro (ej: `"Desmontado"`, `"En Proyecto"`), dicha actualización debe gestionarse con posterioridad a través del botón de acción `"Editar celda"` en el inventario individual o mediante el proceso masivo en la opción `"Editar celdas: Estado Servicio y Fecha Creación"`.
+* **Tipo:** Inicialización de Atributo de Ciclo de Vida / Backend.
+
+### `RN-SIT-224`: Política Permisiva de Duplicidad de Configuración de Celda (As-Is)
+* **Descripción:** En el proceso de validación y persistencia de celdas en el sistema As-Is, se permite registrar celdas que compartan la misma combinación técnica de atributos (`Sector Físico`, `Banda Frecuencia`, `Tecnología` y `Código Único`). El motor de validación no emite advertencias, errores ni alertas de duplicidad para esta casuística, procediendo con la creación y asignación de un nuevo código de celda correlativo independiente para cada registro válido.
+* **Tipo:** Regla de Negocio y Validación Permisiva / Backend.
+
+
