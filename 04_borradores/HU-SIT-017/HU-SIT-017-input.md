@@ -18,30 +18,46 @@ applicable_business_rules:
   - RN-SIT-108
   - RN-SIT-109
   - RN-SIT-110
+  - RN-SIT-227
+  - RN-SIT-228
 status: Draft
 priority: High
 ---
 
-# Levantamiento Funcional: Carga Masiva - Edición Segmentada de Sector Físico y Sector Lógico de Celdas
+# [INPUT BRIEF AVANZADO] Ficha de Levantamiento para Migración de Sistemas
+
+> **Estado del Documento:** Borrador Funcional Traspasado y Auditado (Definiciones Consolidadas)  
+> **Dominio Piloto:** `sites_inventory` (Sites Inventory / Plan de Obras)  
+> **Fecha de Traspaso:** 2026-10-09  
+> **Fecha de Actualización:** 2026-10-22  
+> **Leyenda de Auditoría:**  
+> - ✅ **[Dato Entregado]:** Información que el analista funcional especificó en su borrador.  
+> - ⚠️ **[FALTA AGREGAR / POR DEFINIR]:** Información omitida o pendiente (0 pendientes tras aclaración).
+
+---
 
 ## 1. Identificación del Requerimiento
 
-- **Dominio / Bounded Context:** `sites_inventory`
-- **Epic:** Operaciones Masivas y Actualización en Lote de Celdas
-- **Código / ID de Historia:** `HU-SIT-INV-005`
-- **Título de la Historia:** Carga Masiva: Edición Segmentada de Sector Físico y Sector Lógico de Celdas
-- **Prerrequisito Arquitectural:** Motor de Importación y Actualización Masiva (`HU-SIT-INV-002`)
-- **Sistema Origen:** Sites Inventory / Plan de Obras (Web Legacy)
-- **Módulo Funcional:** Cell Inventory > Importador Masivo (Opción: "Editar celdas: Sector Físico y Sector Lógico")
-- **Rol de Usuario (Como):** Usuario de Operaciones con permiso de "Edición de Celdas".
-- **Acción / Necesidad (Quiero):** Cargar un archivo CSV específico para actualizar de forma masiva y exclusiva los sectores físicos y lógicos de las celdas existentes, garantizando que el resto de atributos permanezcan inalterados.
-- **Valor / Beneficio (Para):** Agilizar reconfiguraciones de sectores en la red móvil mediante una plantilla ligera y focalizada, reduciendo el riesgo de sobreescritura accidental sobre otros parámetros de radiofrecuencia o equipamiento.
+- **Código / ID de Historia:** `HU-SIT-017`  
+  *(✅ Correlativo asignado para la edición segmentada de sectores).*
+- **Título de la Historia:** Carga Masiva: Edición Segmentada de Sector Físico y Sector Lógico de Celdas  
+  *(✅ Dato entregado).*
+- **Sistema Origen (Legacy):** Sites Inventory / Plan de Obras (Web Legacy)  
+  *(✅ Dato entregado).*
+- **Módulo Funcional:** Cell Inventory > Importador Masivo (Opción: "Editar celdas: Sector Físico y Sector Lógico")  
+  *(✅ Dato entregado).*
+- **Rol de Usuario (Como):** Usuario de Operaciones con permiso de "Editar celdas".  
+  *(✅ Dato entregado).*
+- **Acción / Necesidad (Quiero):** Cargar un archivo CSV específico para actualizar de forma masiva y exclusiva los sectores físicos y lógicos de las celdas existentes, garantizando que el resto de atributos permanezcan inalterados.  
+  *(✅ Dato entregado).*
+- **Valor / Beneficio (Para):** Agilizar reconfiguraciones de sectores en la red móvil mediante una plantilla ligera y focalizada, reduciendo el riesgo de sobreescritura accidental sobre otros parámetros de radiofrecuencia o equipamiento.  
+  *(✅ Dato entregado).*
 
 ---
 
 ## 2. Contexto Operativo y Flujo del Proceso
 
-El flujo hereda el wizard de 3 pasos del framework base (`HU-SIT-INV-002`), adaptado a la actualización exclusiva de los atributos de sector.
+El flujo hereda el wizard de 3 pasos del framework base (`HU-SIT-014`), adaptado a la actualización exclusiva de los atributos de sector.
 
 ### Paso 1: Importar Archivo
 - El usuario adjunta un archivo CSV delimitado por comas.
@@ -72,9 +88,17 @@ El flujo hereda el wizard de 3 pasos del framework base (`HU-SIT-INV-002`), adap
 
 | Campo en Pantalla / Columna | Tipo de Dato | Obligatoriedad | Comportamiento Funcional y Reglas | Estado / Detalle |
 | :--- | :--- | :---: | :--- | :--- |
-| **Celda / Código Celda** | Texto alfanumérico | **MANDATORIO (Sí)** | Identificador clave de la celda existente. Si viene vacío o no existe en inventario, la fila es rechazada de inmediato. | ✅ [Dato Entregado] |
-| **Sector Físico** | Entero numérico | Opcional (si se informa, se actualiza) | Debe ser un número entero. Si viene vacío (celda en blanco en CSV), se mantiene el valor actual de la celda en BD (RN-SIT-103). | ✅ [Dato Entregado] |
-| **Sector Lógico** | Entero numérico | Opcional (si se informa, se actualiza) | Debe ser un número entero. Admite vaciado explícito vía "null" para GSM/UMTS, pero rechaza el vaciado si la celda es de tecnología LTE (RN-SIT-110). | ✅ [Dato Entregado] |
+| **Celda / Código Celda** | Texto alfanumérico | **MANDATORIO (Sí)** | Identificador clave de la celda existente. Si viene vacío o no existe en inventario, la fila es rechazada de inmediato (`RN-SIT-107`). | ✅ [Dato Entregado] |
+| **Sector Físico** | Entero numérico | Opcional (si se informa, se actualiza) | Rango válido [1 a 255]. Si viene vacío o con valor `0`, se mantiene el valor actual de la celda en BD (`RN-SIT-103`, `RN-SIT-227`). Si es mayor a 255, se ajusta automáticamente a 255 (`RN-SIT-227`). Permite asignar el mismo sector a varias celdas del mismo sitio (`RN-SIT-228`). | ✅ [Dato Entregado] |
+| **Sector Lógico** | Entero numérico | Opcional (si se informa, se actualiza) | Rango válido [1 a 255]. Si viene vacío o con valor `0`, se mantiene el valor actual de la celda en BD (`RN-SIT-103`, `RN-SIT-227`). Si es mayor a 255, se ajusta automáticamente a 255 (`RN-SIT-227`). Permite asignar el mismo sector a varias celdas del mismo sitio (`RN-SIT-228`). | ✅ [Dato Entregado] |
+
+> 📌 **Definiciones Críticas Consolidadas por el Analista Funcional:**
+> 1. **Rango Numérico, Tratamiento de Cero y Clamping Máximo:**  
+>    El rango operativo permitido para `Sector Físico` y `Sector Lógico` es de **`1` a `255`**. Si el usuario ingresa **`0`**, el sistema **no cambia el valor original**, comportándose de forma análoga a un campo vacío o nulo (preservación del valor preexistente). Si se coloca un número mayor a `255` (ejemplo: `2133`), el sistema aplica un tope o ajuste automático (*clamping*), persistiendo de forma automática el valor máximo de **`255`** (`RN-SIT-227`).
+> 2. **Política de Duplicidad de Sectores por Sitio (As-Is):**  
+>    No existe validación restrictiva de unicidad de sector intra-sitio. El sistema permite asignar de forma permisiva el mismo sector físico o lógico a múltiples celdas pertenecientes al mismo sitio o nodo de infraestructura (`RN-SIT-228`).
+> 3. **Aislamiento Estricto de Parámetros:**  
+>    Esta operación afecta exclusiva y estrictamente a los campos `Sector Físico` y `Sector Lógico`. Todos los demás atributos de la celda permanecen inalterados y no se detonan recálculos automáticos de ingeniería de RF (haz, ganancia, PIRE) (`RN-SIT-108`).
 
 ---
 
@@ -82,12 +106,14 @@ El flujo hereda el wizard de 3 pasos del framework base (`HU-SIT-INV-002`), adap
 
 | Código | Nombre de la Regla | Condición Funcional | ⚠️ Qué falta precisar por el Funcional |
 | :--- | :--- | :--- | :--- |
-| **`RN-SIT-108`** | Aislamiento de Atributos | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-109`** | Validación de Tipo Numérico | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-110`** | Instrucción de Vaciado Condicionado | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-107`** | Validación de Existencia de Celda | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-103`** | Regla de No Alteración por Campo Vacío | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-105`** | Omisión Segura de Filas Sin Cambios | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
+| **`RN-SIT-108`** | Aislamiento de Atributos | La edición solo afecta Sector Físico y Sector Lógico; el resto de parámetros permanece intacto. | ✅ [Dato Entregado] |
+| **`RN-SIT-109`** | Validación de Tipo Numérico | Exige valores numéricos enteros. Rechaza caracteres alfabéticos, símbolos o decimales. | ✅ [Dato Entregado] |
+| **`RN-SIT-110`** | Restricción de Vaciado Condicionado | Control de consistencia condicional de sector lógico para tecnologías móviles. | ✅ [Dato Entregado] |
+| **`RN-SIT-107`** | Validación de Existencia de Celda | La clave de celda debe existir activamente en la base de datos de inventario. | ✅ [Dato Entregado] |
+| **`RN-SIT-103`** | Regla de No Alteración por Campo Vacío | Campos en blanco en CSV no borran ni sobreescriben valores preexistentes en BD. | ✅ [Dato Entregado] |
+| **`RN-SIT-105`** | Omisión Segura de Filas Sin Cambios | Omite transacciones redundantes si ningún atributo difiere del estado actual en BD. | ✅ [Dato Entregado] |
+| **`RN-SIT-227`** | Rango de Sectores, Tratamiento de Cero y Clamping a 255 | Rango válido [1..255]. Ingresar '0' preserva el valor anterior. Valores > 255 se fijan automáticamente en 255. | ✅ Validado por funcional. |
+| **`RN-SIT-228`** | Política Permisiva de Sectores Homólogos por Sitio | Permite asignar el mismo sector físico o lógico a múltiples celdas del mismo sitio sin bloqueos de duplicidad. | ✅ Validado por funcional. |
 
 ---
 
@@ -118,8 +144,10 @@ Se utilizará la infraestructura visual estándar del framework de carga masiva:
 
 ## 7. Referencias Documentales y Trazabilidad
 
-- **URL Sistema Actual:** Sites Inventory (Módulo Cargas Masivas)
+- **URL Sistema Actual:** Sites Inventory (Módulo Cargas Masivas > "Editar celdas: Sector Físico y Sector Lógico")
 - **Jira / Ticket Origen:** N/A
-- **Puntos por Definir por el Analista Funcional:**
-  1. ⚠️ **[POR DEFINIR]:** Definir si existe un rango límite máximo (ej. límite duro de `1` a `99`) para los valores numéricos ingresados en Sector Físico y Sector Lógico.
-  2. ⚠️ **[POR DEFINIR]:** Precisar si el motor debe efectuar una validación transaccional adicional para evitar duplicidad de Sector Físico dentro del mismo sitio/nodo (ej. bloquear asignación si otra celda de la misma banda ya ocupa dicho sector).
+- **Puntos Definidos por el Analista Funcional (✅ Resueltos e Incorporados):**
+  1. ✅ **[Dato Entregado]: Rango numérico, tratamiento de valor cero y ajuste máximo de sectores:**  
+     Se permite ingresar números del **`1` al `255`**. Si se coloca **`0`**, el sistema no cambia el valor original de la celda en base de datos (opera como campo vacío u omitido, preservando el dato preexistente). Si se coloca un número mayor a `255` (ejemplo: `2133`), el sistema aplica un ajuste automático (*clamping*), asignando de forma automática el valor máximo de **`255`**. *(Regla `RN-SIT-227`)*.
+  2. ✅ **[Dato Entregado]: Validación transaccional de duplicidad de sector dentro del mismo sitio:**  
+     No existe ninguna validación restrictiva ni bloqueo. El sistema permite asignar a una celda del mismo sitio el mismo sector físico o lógico que otra celda ya posee, operando bajo el comportamiento permisivo As-Is. *(Regla `RN-SIT-228`)*.

@@ -1503,5 +1503,17 @@
 * **Descripción:** La exportación generada desde la previsualización del Importador Masivo (Paso 2 / Paso 3) tiene un alcance netamente transaccional sobre el lote en proceso, incluyendo el identificador de celda, su estado de procesamiento (`OK`, `ERROR`, `ACTUALIZADO`) y la descripción de errores observados; no incluye columnas comparativas históricas de auditoría (*"Valor Anterior"* vs *"Valor Nuevo"*). La trazabilidad histórica completa de cambios comparativos por celda se encuentra desacoplada y se visualiza a través del módulo especializado `MANTENIMIENTO > Seguimiento / Auditoría` mediante los perfiles de soporte y auditoría del sistema.
 * **Tipo:** Comportamiento de Reporte y Segregación de Módulos / Frontend y Backend.
 
+### `RN-SIT-227`: Rango Operativo, Tratamiento de Cero y Ajuste Automático (Clamping) en Sectores Físico y Lógico
+* **Descripción:** En la actualización masiva de sectores (`Sector Físico` y `Sector Lógico`), los valores válidos corresponden a números enteros dentro del rango operativo `[1 a 255]`:
+  1. **Rango Estándar [1 a 255]:** Se persiste el número entero ingresado si se ubica entre 1 y 255.
+  2. **Ingreso de Cero (`0`):** Si en el archivo se envía el valor `0`, el sistema **no modifica el valor previo** de la celda en base de datos; actúa de manera equivalente a un campo vacío o nulo, omitiendo el campo y preservando íntegro el dato original preexistente (`RN-SIT-103`).
+  3. **Valores Mayores a 255:** Si el valor numérico ingresado supera el límite de 255 (ej: `2133`), el sistema no rechaza la fila, sino que aplica un ajuste automático (*clamping*), registrando de forma automática el valor máximo permitido de `255`.
+* **Tipo:** Validación y Transformación de Rango Numérico / Backend.
+
+### `RN-SIT-228`: Política Permisiva de Asignación Homóloga de Sectores por Sitio (As-Is)
+* **Descripción:** En el proceso de edición masiva de sectores, el motor no realiza validaciones restrictivas de exclusividad o colisión intra-sitio. El sistema permite asignar a una celda del mismo sitio/nodo un sector físico o lógico idéntico al de otra celda preexistente en dicho sitio (incluso bajo la misma banda de frecuencia), operando bajo el comportamiento permisivo As-Is sin generar alertas ni bloqueos transaccionales.
+* **Tipo:** Regla de Negocio y Validación Permisiva / Backend.
+
+
 
 
