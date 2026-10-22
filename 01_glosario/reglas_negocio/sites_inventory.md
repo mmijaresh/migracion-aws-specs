@@ -827,9 +827,12 @@
 * **Descripción:** La modificación o actualización de las especificaciones del cableado jumper (modelo homologado y longitud física) no afecta los valores de potencia ni modelo de antena, por consiguiente, el sistema **no dispara recálculos automáticos** de PIRE, haz, ni ganancia.
 * **Tipo:** Regla de Arquitectura y Cálculos / Backend.
 
-### `RN-SIT-122`: Validación de Rango Numérico Estricto (Pérdida Conector)
-* **Descripción:** El valor de pérdida de conector debe ser estrictamente numérico (admitiendo decimales mediante punto) y encontrarse dentro del rango técnico `[-999.99 a 999.99]`. Si se excede este rango, la fila es rechazada.
-* **Tipo:** Validación Numérica / Backend.
+### `RN-SIT-122`: Validación de Rango y Preservación por Cero o "null" en Pérdida de Conector (As-Is)
+* **Descripción:** En la edición masiva de pérdida de conector:
+  1. **Rango de Actualización (> 0):** Para actualizar el valor, el número ingresado debe ser estrictamente mayor a `0` y menor o igual al límite máximo técnico de `999.99` dB (admitiendo decimales mediante punto).
+  2. **Tratamiento de Cero, Vacío o "null":** Si en el archivo se ingresa `0`, se envía en blanco o se especifica `"null"`, el sistema asume que no se realiza ninguna modificación sobre la celda y preserva el valor preexistente en base de datos.
+  3. **Error por Exceso de Rango:** Si el valor ingresado supera el límite de `999.99`, la fila es rechazada en la grilla de verificación con el mensaje: *"Valor fuera de rango permitido: 999.99"* (`MSG-SIT-ERR-075`).
+* **Tipo:** Validación de Rango Numérico y Preservación / Backend.
 
 ### `RN-SIT-123`: Impacto Obligatorio en Cálculos de Radiofrecuencia (Backend)
 * **Descripción:** La modificación del campo `Pérdida Conector` altera directamente la ecuación de balance de enlace (`PIRE = Potencia + Ganancia de Antena - Pérdida de Conector`). El sistema debe recalcular el valor de PIRE, así como revalidar los parámetros derivados de amplitud de haz y ganancia de antena asociados a la celda.
@@ -1537,6 +1540,14 @@
   2. **Tolerancia Máxima:** El motor valida que el valor numérico no supere el límite máximo de `9999.99` metros (sin emitir advertencias de longitud operacional o parcheo por superar 30 metros).
   3. **Regla de Redondeo:** El sistema admite el ingreso de valores decimales en la plantilla, aplicando una conversión de redondeo estándar al entero más cercano: si la fracción decimal es mayor o igual a `0.5` redondea hacia arriba (ej: `3.5 m` $\rightarrow$ `4 m`), y si es menor a `0.5` redondea hacia abajo (ej: `3.2 m` $\rightarrow$ `3 m`).
 * **Tipo:** Comportamiento Funcional, Validación y Redondeo / Backend.
+
+### `RN-SIT-233`: Criterios de Actualización, Límite Máximo y Preservación por Cero o "null" en Pérdida de Conector (As-Is)
+* **Descripción:** En la actualización masiva de la pérdida de conector de celdas:
+  1. **Condición de Actualización (> 0):** Para actualizar el valor de atenuación, el dato ingresado en el archivo debe ser estrictamente mayor a `0` (`> 0`) y encontrarse dentro del límite técnico máximo de `999.99` dB (admitiendo decimales mediante punto).
+  2. **Tratamiento de Valor Cero, Vacío o "null":** Si en el archivo se ingresa `0`, un campo vacío (en blanco) o el literal `"null"`, el sistema asume que no se debe realizar ninguna modificación sobre la celda, omitiendo la actualización y preservando intacto el valor original preexistente en base de datos (`RN-SIT-103`, `RN-SIT-104`).
+  3. **Rechazo por Exceso de Límite Máximo:** Si el valor ingresado supera el límite de `999.99` dB, el sistema rechaza la fila en la grilla de verificación emitiendo el mensaje de error: *"Valor fuera de rango permitido: 999.99"* (`MSG-SIT-ERR-075`).
+* **Tipo:** Validación de Rango Numérico, Tratamiento de Datos y Preservación / Backend.
+
 
 
 
