@@ -748,9 +748,9 @@
 * **Descripción:** En el proceso de edición masiva, cualquier campo editable que se reciba en blanco o vacío dentro del archivo CSV **NO borra ni sobreescribe** el dato preexistente en la base de datos para la celda indicada. El sistema conservará el valor original.
 * **Tipo:** Regla de Persistencia / Integridad de Datos.
 
-### `RN-SIT-104`: Regla de Vaciado Explícito en Edición Masiva
-* **Descripción:** Si el usuario envía explícitamente la palabra literal `"null"` o `"NULL"` en un campo que admita valores nulos, el motor transaccional interpretará la instrucción para vaciar, limpiar o setear en nulo dicho atributo en la base de datos.
-* **Tipo:** Comportamiento Funcional / Tratamiento de Datos.
+### `RN-SIT-104`: Política de No Vaciado de Atributos por Valor Vacío o "null"
+* **Descripción:** En la edición masiva de celdas no existe el vaciado o limpieza de atributos preexistentes. Si en el archivo CSV un campo editable se envía en blanco, vacío o con el valor literal `"null"` / `"NULL"`, el sistema no altera el dato registrado previamente en base de datos para dicha celda, limitándose a omitir la actualización de ese atributo y preservando íntegro su valor anterior.
+* **Tipo:** Comportamiento Funcional / Tratamiento de Datos y Preservación.
 
 ### `RN-SIT-105`: Omisión Segura de Filas Sin Cambios Detectados
 * **Descripción:** Durante el Paso 2 (Validación), si una fila contiene un código de celda válido pero el backend determina que ninguno de sus valores informados difiere del estado actual en base de datos, el sistema la marca como procesada sin cambios relevantes, evitando transacciones redundantes.
@@ -1494,5 +1494,14 @@
 ### `RN-SIT-224`: Política Permisiva de Duplicidad de Configuración de Celda (As-Is)
 * **Descripción:** En el proceso de validación y persistencia de celdas en el sistema As-Is, se permite registrar celdas que compartan la misma combinación técnica de atributos (`Sector Físico`, `Banda Frecuencia`, `Tecnología` y `Código Único`). El motor de validación no emite advertencias, errores ni alertas de duplicidad para esta casuística, procediendo con la creación y asignación de un nuevo código de celda correlativo independiente para cada registro válido.
 * **Tipo:** Regla de Negocio y Validación Permisiva / Backend.
+
+### `RN-SIT-225`: Reasignación de Sitio / Código Único en Edición de Celda
+* **Descripción:** En la edición masiva de celdas (y en la edición individual), el sistema permite modificar el `Código Único` asociado a una celda existente. El usuario puede informar un `Código Único` distinto al actual, ante lo cual el backend valida que el nuevo identificador exista activamente en el catálogo de sitios y reasigna formalmente la celda al nuevo sitio de infraestructura física.
+* **Tipo:** Regla de Negocio / Integridad Referencial y Reasignación.
+
+### `RN-SIT-226`: Alcance de Reporte de Exportación y Auditoría en Mantenimiento
+* **Descripción:** La exportación generada desde la previsualización del Importador Masivo (Paso 2 / Paso 3) tiene un alcance netamente transaccional sobre el lote en proceso, incluyendo el identificador de celda, su estado de procesamiento (`OK`, `ERROR`, `ACTUALIZADO`) y la descripción de errores observados; no incluye columnas comparativas históricas de auditoría (*"Valor Anterior"* vs *"Valor Nuevo"*). La trazabilidad histórica completa de cambios comparativos por celda se encuentra desacoplada y se visualiza a través del módulo especializado `MANTENIMIENTO > Seguimiento / Auditoría` mediante los perfiles de soporte y auditoría del sistema.
+* **Tipo:** Comportamiento de Reporte y Segregación de Módulos / Frontend y Backend.
+
 
 

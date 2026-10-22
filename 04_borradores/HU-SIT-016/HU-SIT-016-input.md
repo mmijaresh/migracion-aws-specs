@@ -14,18 +14,21 @@ applicable_business_rules:
   - RN-SIT-105
   - RN-SIT-106
   - RN-SIT-107
+  - RN-SIT-225
+  - RN-SIT-226
 status: Draft
 priority: High
 ---
 
 # [INPUT BRIEF AVANZADO] Ficha de Levantamiento para Migración de Sistemas
 
-> **Estado del Documento:** Borrador Funcional Traspasado y Auditado  
+> **Estado del Documento:** Borrador Funcional Traspasado y Auditado (Definiciones Consolidadas)  
 > **Dominio Piloto:** `sites_inventory` (Sites Inventory / Plan de Obras)  
 > **Fecha de Traspaso:** 2026-10-09  
+> **Fecha de Actualización:** 2026-10-22  
 > **Leyenda de Auditoría:**  
 > - ✅ **[Dato Entregado]:** Información que el analista funcional especificó en su borrador.  
-> - ⚠️ **[FALTA AGREGAR / POR DEFINIR]:** Información omitida, dejada como ejemplo genérico `(Ej: ...)` o inconsistencias que el funcional debe precisar.
+> - ⚠️ **[FALTA AGREGAR / POR DEFINIR]:** Información omitida o pendiente (0 pendientes tras aclaración).
 
 ---
 
@@ -55,7 +58,7 @@ priority: High
 - **Paso previo en la operación (✅ Entregado):**  
   El usuario ingresa al Motor de Importación Masiva.
 - **Paso posterior en la operación (✅ Entregado):**  
-  El usuario exporta el detalle de los errores, o consulta las celdas actualizadas en el inventario.
+  El usuario exporta el detalle de los errores, o consulta las celdas actualizadas en el inventario. Para el seguimiento de cambios comparativos ("Valor Anterior" vs "Valor Nuevo"), la auditoría histórica se consulta a través del módulo MANTENIMIENTO > Seguimiento/Auditoría.
 - **Premisa de Estado Operativo (✅ Entregado):**  
   El usuario debe contar obligatoriamente con el permiso "Editar Celdas" para poder visualizar y ejecutar esta opción en el Wizard.
 
@@ -78,20 +81,28 @@ El flujo en el Asistente sigue el modelo de 3 pasos del Framework:
 | **Selectores de Mapeo** | Dropdowns Dinámicos | **Sí** | Se presentan los selectores dinámicos correspondientes a la edición. | ✅ Dato entregado. |
 | **Botón Validar** | Botón Primario | **Sí** | Verifica preexistencia de celdas y valida sintaxis/catálogos solo sobre campos con datos. | ✅ Dato entregado. |
 | **Tabla de Resultados** | Grilla de Datos | **Sí** | Despliega filas con Badge `OK` o `ERROR` (indicando si la celda no existe o qué campo falló). | ✅ Dato entregado. |
-| **Botón Exportar** | Botón Secundario | No | Permite exportar los resultados preliminares a Excel. | ✅ Dato entregado. |
+| **Botón Exportar** | Botón Secundario | No | Permite exportar los resultados preliminares a Excel (reporta estado y mensaje de validación; no incluye comparativa de valor anterior vs nuevo). | ✅ Dato entregado. |
 
 ### Paso 3: Confirmar e Importar
 | Componente | Tipo de Control | Comportamiento en el Borrador | ⚠️ Estado / Qué falta definir |
 | :--- | :--- | :--- | :--- |
-| **Confirmar e importar** | Botón Primario | **Sí** | Persiste exclusivamente filas en estado `OK` sin sobreescribir no informados, y recalcula RF si corresponde. | ✅ Dato entregado. |
-| **Feedback Visual** | Badges y Toast | **Sí** | Muestra registros en estado `ACTUALIZADO`, omite con `ERROR` y presenta Toast de éxito. | ✅ Dato entregado. |
+| **Confirmar e importar** | Botón Primario | **Sí** | Persiste exclusivamente filas en estado `OK` sin sobreescribir no informados ni vaciar campos con "null", y recalcula RF si corresponde. | ✅ Dato entregado. |
+| **Feedback Visual** | Badges y Toast | **Sí** | Muestra registros en estado `ACTUALIZADO`, omite con `ERROR` y presenta Toast de éxito `MSG-SIT-SUC-011`. | ✅ Dato entregado. |
+
+> 📌 **Definiciones Críticas Consolidadas por el Analista Funcional:**
+> 1. **Permisión de Reasignación de Sitio (Código Único):**  
+>    En la edición masiva se permite la reasignación de sitio. El usuario puede colocar un `Código Único` distinto al actual para transferir la celda a otra estación existente, validando que dicho código exista en el catálogo maestro de sitios (`RN-SIT-225`).
+> 2. **Política de No Vaciado de Datos (Tratamiento de campos vacíos o "null"):**  
+>    No existe vaciado de datos en edición masiva. Si en el formato CSV se coloca un dato en blanco, vacío o el texto literal `"null"`, el sistema no cambia el dato anterior registrado en base de datos; únicamente omite la actualización de ese campo y preserva íntegro su valor preexistente (`RN-SIT-103`, `RN-SIT-104`).
+> 3. **Reporte de Importación vs. Auditoría en Mantenimiento:**  
+>    El reporte de exportación del Asistente no incluye columnas comparativas de auditoría ("Valor Anterior" vs "Valor Nuevo"). Esta información histórica se gestiona y visualiza de forma desacoplada en el módulo de `MANTENIMIENTO > Seguimiento / Auditoría`, disponible para el equipo a través de soporte (`RN-SIT-226`).
 
 ### Matriz de Lógica de Actualización en Edición
 
 | Columna | Tipo de Dato | Obligatoriedad | Regla de Negocio / Rango / Catálogo | Estado |
 | :--- | :--- | :---: | :--- | :--- |
 | **Celda / Código de Celda** | Alfanumérico | **MANDATORIO (Sí)** | **Clave principal de búsqueda**. Debe existir en BD. Si vacío o no existe, fila rechazada. | ✅ Validado |
-| **Código Único** | Alfanumérico | Opcional | Si se envía, valida existencia en catálogo de sitios y coincidencia con la celda. | ✅ Validado |
+| **Código Único** | Alfanumérico | Opcional | Si se envía, valida existencia en catálogo de sitios. Se permite la reasignación del sitio (asociar la celda a otro Código Único). | ✅ Validado |
 | **Sector Físico** | Entero | Opcional | Si se informa, valida que sea numérico entero. | ✅ Validado |
 | **Sector Lógico** | Entero | Opcional | Si se informa, valida numérico y consistencia para LTE. | ✅ Validado |
 | **Banda Frecuencia** | Selector / Catálogo | Opcional | Si se altera, debe existir en catálogo maestro. Dispara recálculo de RF. | ✅ Validado |
@@ -119,17 +130,22 @@ El flujo en el Asistente sigue el modelo de 3 pasos del Framework:
 | **ARFCN** | Texto | Opcional | Si se envía, longitud máxima hasta 200 caracteres. | ✅ Validado |
 | **Subtipo EBC** | Selector / Catálogo | Opcional | Si se altera, debe existir en catálogo de subtipos. | ✅ Validado |
 
+> ℹ️ **Regla de Persistencia Selectiva en Edición:**  
+> Los campos editables recibidos en blanco, vacíos o con `"null"` no sobreescriben ni limpian los valores preexistentes en la base de datos (`RN-SIT-103`, `RN-SIT-104`).
+
 ---
 
 ## 4. Reglas de Negocio y Validaciones Aplicables
 
 | Código | Nombre de la Regla | Condición Funcional | ⚠️ Qué falta precisar por el Funcional |
 | :--- | :--- | :--- | :--- |
-| **`RN-SIT-103`** | Regla de No Alteración por Campo Vacío | (Ver regla en catálogo oficial) | ✅ Validado. |
-| **`RN-SIT-104`** | Regla de Vaciado Explícito | (Ver regla en catálogo oficial) | ✅ Validado. |
-| **`RN-SIT-105`** | Omisión Segura de Filas Sin Cambios | (Ver regla en catálogo oficial) | ✅ Validado. |
-| **`RN-SIT-106`** | Disparadores de Recálculo Automático RF | (Ver regla en catálogo oficial) | ✅ Validado. |
-| **`RN-SIT-107`** | Casuísticas de Rechazo Exclusivas Edición | (Ver regla en catálogo oficial) | ✅ Validado. |
+| **`RN-SIT-103`** | Regla de No Alteración por Campo Vacío | Campos en blanco en CSV no borran ni sobreescriben valores preexistentes en BD. | ✅ Validado. |
+| **`RN-SIT-104`** | Política de No Vaciado por "null" | El envío explícito de "null" o vacío no vacía el atributo; omite el campo y preserva el dato anterior. | ✅ Validado por funcional. |
+| **`RN-SIT-105`** | Omisión Segura de Filas Sin Cambios | Omite transacciones redundantes si ningún atributo difiere del estado actual en BD. | ✅ Validado. |
+| **`RN-SIT-106`** | Disparadores de Recálculo Automático RF | Recalcula haz, ganancia y PIRE si se altera banda, antena, potencia o conector. | ✅ Validado. |
+| **`RN-SIT-107`** | Casuísticas de Rechazo Exclusivas Edición | Rechaza filas con código de celda inexistente, nulo o valores fuera de rangos/catálogos. | ✅ Validado. |
+| **`RN-SIT-225`** | Reasignación de Sitio / Código Único en Edición de Celda | Permite reasignar una celda a otro Código Único existente en base de datos durante la edición. | ✅ Validado por funcional. |
+| **`RN-SIT-226`** | Alcance de Reporte de Exportación y Auditoría en Mantenimiento | El reporte de importación no incluye comparativo de auditoría ("Valor Anterior vs Nuevo"); dicha trazabilidad reside en MANTENIMIENTO > Seguimiento/Auditoría. | ✅ Validado por funcional. |
 
 ---
 
@@ -155,9 +171,12 @@ El flujo en el Asistente sigue el modelo de 3 pasos del Framework:
 
 ## 7. Referencias Documentales y Trazabilidad
 
-- **URL Sistema Actual:** Sites Inventory (Módulo Cargas Masivas)
+- **URL Sistema Actual:** Sites Inventory (Módulo Cargas Masivas > "Editar celdas")
 - **Jira / Ticket Origen:** N/A
-- **Puntos por Definir por el Analista Funcional:**
-  1. ⚠️ **[POR DEFINIR]:** Definir si se bloquea la edición del Código Único para evitar traslados involuntarios de estación o si se permite la reasignación de sitio.
-  2. ⚠️ **[POR DEFINIR]:** Confirmar campos específicos con prohibición de vaciado explícito mediante "null" (ej. Sector Físico o Tecnología).
-  3. ⚠️ **[POR DEFINIR]:** Precisar si el reporte final debe incluir columna comparativa de auditoría ("Valor Anterior" vs "Valor Nuevo").
+- **Puntos Definidos por el Analista Funcional (✅ Resueltos e Incorporados):**
+  1. ✅ **[Dato Entregado]: Reasignación de Código Único en Edición:**  
+     Actualmente el sistema permite la reasignación del sitio. Se puede colocar otro Código Único a la celda en el archivo de edición, validando su existencia en el catálogo maestro de sitios. *(Regla `RN-SIT-225`)*.
+  2. ✅ **[Dato Entregado]: Política de vaciado de campos mediante "null":**  
+     No hay vaciado de datos. Si en el formato se coloca un dato vacío o `"null"`, el sistema no cambia el dato anterior registrado en base de datos; simplemente omite ese campo y preserva el valor existente. *(Reglas `RN-SIT-103` y `RN-SIT-104`)*.
+  3. ✅ **[Dato Entregado]: Reporte final y comparativa de auditoría ("Valor Anterior" vs "Valor Nuevo"):**  
+     Actualmente el reporte de importación no incluye columnas comparativas de auditoría. La información histórica comparativa de cambios se visualiza de forma separada en el módulo `MANTENIMIENTO > Seguimiento / Auditoría`, disponible para el equipo a través de soporte. *(Regla `RN-SIT-226`)*.
