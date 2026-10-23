@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-016 (Funcional): Carga Masiva: Edición y Actualización Integral de Celdas Existentes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f0fdf4', 100: '#dcfce7', 600: '#16a34a', 700: '#15803d', 900: '#14532d' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .gherkin-kw { color: #16a34a; font-weight: 700; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 580px;
+      height: 660px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Especificación Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <span class="text-xs font-bold text-slate-600">Sites Inventory / Cell Inventory</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-016: Carga Masiva: Edición y Actualización Integral de Celdas</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-016-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">
+          ⚙️ Ver Especificación Técnica
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          🖨️ Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Table of Contents Sidebar -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice de Secciones</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">1. Identificación y Control</a>
+            <a href="#sec-2" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">2. Resumen Ejecutivo</a>
+            <a href="#sec-3" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">3. Actores y Permisos (RBAC)</a>
+            <a href="#sec-4" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">4. Diagrama de Flujo</a>
+            <a href="#sec-5" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">5. Matriz y Lógica de Edición</a>
+            <a href="#sec-6" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">6. Reglas de Negocio</a>
+            <a href="#sec-7" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">7. Catálogo de Mensajes</a>
+            <a href="#sec-8" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">8. Criterios de Aceptación (BDD)</a>
+            <a href="#sec-9" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">9. Evidencias Visuales</a>
+            <a href="#sec-10" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">10. Quality Gates</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Title Card -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700 font-mono">HU-SIT-016</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Sites Inventory</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-800">Priority: High</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Carga Masiva: Edición y Actualización Integral de Celdas Existentes</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">
+            Módulo transaccional para la actualización masiva de parámetros técnicos de celdas móviles: búsqueda obligatoria por <code>Código de Celda</code>, política estricta de no vaciado por campos en blanco o "null", reasignación permitida de <code>Código Único</code> y recálculo automático de variables derivadas de RF.
+          </p>
+        </div>
+
+        <!-- Section 1: Identificación -->
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Identificación y Metadatos</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="block text-xs font-semibold text-slate-400 uppercase">Épica Madre</span>
+              <span class="font-bold text-slate-800">HL-SIT-002: Operaciones Masivas y Actualización en Lote de Celdas</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="block text-xs font-semibold text-slate-400 uppercase">Bounded Context</span>
+              <span class="font-mono font-bold text-slate-800">gestion_celdas (ms-cell-inventory)</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="block text-xs font-semibold text-slate-400 uppercase">Dependencia Compartida</span>
+              <span class="font-bold text-slate-800">usuarios (RBAC, JWT, Segregación por Empresa)</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="block text-xs font-semibold text-slate-400 uppercase">Historia Prerrequisito</span>
+              <span class="font-bold text-slate-800">HU-SIT-014 (Motor Transaccional en 3 Pasos)</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Resumen Ejecutivo -->
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Resumen Ejecutivo y Objetivos de Negocio</h2>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            La edición masiva de celdas móviles permite actualizar configuraciones operativas de radiofrecuencia a escala nacional sin riesgos de pérdida involuntaria de datos. La arquitectura asegura que solo los campos informados sean modificados, preservando intactos los valores vigentes cuando una columna se recibe en blanco o con el literal <code>"null"</code>. Adicionalmente, permite la reasignación de estación física y recalcula en memoria la PIRE y Ganancia electromagnética.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+            <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-100 text-center">
+              <span class="text-xs font-bold text-emerald-800 uppercase">Política de No Vaciado</span>
+              <span class="block text-lg font-extrabold text-emerald-700">Preservación Total</span>
+            </div>
+            <div class="p-3 bg-blue-50 rounded-xl border border-blue-100 text-center">
+              <span class="text-xs font-bold text-blue-800 uppercase">Reasignación de Sitio</span>
+              <span class="block text-lg font-extrabold text-blue-700">Permitida</span>
+            </div>
+            <div class="p-3 bg-purple-50 rounded-xl border border-purple-100 text-center">
+              <span class="text-xs font-bold text-purple-800 uppercase">Auditoría Histórica</span>
+              <span class="block text-lg font-extrabold text-purple-700">Desacoplada</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Actores y Permisos -->
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Actores y Permisos (RBAC y Segregación)</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 uppercase font-bold border-b border-slate-200">
+                  <th class="p-3">Rol / Perfil</th>
+                  <th class="p-3">Permiso Requerido</th>
+                  <th class="p-3">Alcance de Datos</th>
+                  <th class="p-3">Capacidad en el Asistente</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td class="p-3 font-bold">Ingeniero RF / Planificador</td>
+                  <td class="p-3"><code class="bg-slate-100 px-1 py-0.5 rounded">Editar Celda</code></td>
+                  <td class="p-3">Global (TDP / Integratel)</td>
+                  <td class="p-3">Modifica parámetros de celdas a nivel nacional.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold">Gestor de Operaciones / Soporte</td>
+                  <td class="p-3"><code class="bg-slate-100 px-1 py-0.5 rounded">Editar Celda</code></td>
+                  <td class="p-3">Global / Asignado</td>
+                  <td class="p-3">Reasigna sitios y actualiza estados de servicio.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold">Contratista Externo (EECC)</td>
+                  <td class="p-3"><code class="bg-slate-100 px-1 py-0.5 rounded">Editar Celda</code></td>
+                  <td class="p-3">Segregado por Empresa</td>
+                  <td class="p-3">Modifica únicamente celdas en sitios de su titularidad (RN-SIT-005).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 4: Diagrama de Flujo -->
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">4</span>
+            <h2 class="text-xl font-bold text-slate-900">4. Diagrama de Flujo del Proceso de Edición Masiva</h2>
+          </div>
+          <p class="text-xs text-slate-500">Diagrama interactivo del flujo de validación selectiva y recálculo de RF.</p>
+          <div class="diagram-viewport" id="flowchart-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram('flowchart', 1.15)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram('flowchart', 0.85)" title="Alejar">−</button>
+              <button class="zoom-btn" onclick="resetDiagram('flowchart')" title="Restablecer">↺</button>
+            </div>
+            <div class="diagram-content" id="flowchart-content">
+              <pre class="mermaid">
+flowchart TD
+    subgraph sub_paso1 ["Paso 1: Ingesta"]
+        start_node(["🟢 Inicio: Carga Masiva > Editar Celdas"]) --> act_sel_edit["Seleccionar 'Editar celdas'"]
+        act_sel_edit --> act_descarga["Descargar Plantilla Base CSV"]
+        act_descarga --> act_upload["Cargar Archivo CSV con Celdas a Modificar"]
+        act_upload --> act_siguiente["Clic en 'Siguiente'"]
+    end
+
+    subgraph sub_paso2 ["Paso 2: Validación en Memoria"]
+        act_siguiente --> srv_validar["Backend evalúa en memoria:<br>1. Existencia obligatoria de Código de Celda (RN-SIT-107)<br>2. Descarte de columnas vacías o 'null' (RN-SIT-103, 104)<br>3. Validación de nuevo Código Único si se informa (RN-SIT-225)"]
+        srv_validar --> srv_check_rf{"¿Modifica banda, antena,<br>potencia o conector? (RN-SIT-106)"}
+        srv_check_rf -- "Sí" --> srv_recalc["Recalcular PIRE, Ganancia y Haz de Antena"]
+        srv_check_rf -- "No" --> srv_grilla["Renderizar Grilla de Previsualización<br>Badges OK / ERROR y detalle de cambios"]
+        srv_recalc --> srv_grilla
+        srv_grilla --> act_confirmar["Clic en 'Confirmar' (Paso 3)"]
+    end
+
+    subgraph sub_paso3 ["Paso 3: Persistencia y Actualización"]
+        act_confirmar --> srv_update["Ejecutar UPDATE selectivo sobre campos informados<br>(Preservando datos no informados en BD)"]
+        srv_update --> srv_origen["Grabar auditoría: origen = 'carga masiva' (RN-SIT-099)"]
+        srv_origen --> ui_resultado["Presentar celdas en estado ACTUALIZADO<br>Toast MSG-SIT-SUC-011"]
+        ui_resultado --> end_node(["🔴 Fin: Inventario Actualizado con Éxito"])
+    end
+              </pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 5: Matriz de Edición -->
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Matriz y Lógica de Edición de Campos</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 uppercase font-bold border-b border-slate-200">
+                  <th class="p-2.5">Columna</th>
+                  <th class="p-2.5">Tipo</th>
+                  <th class="p-2.5">¿Mandatorio?</th>
+                  <th class="p-2.5">Comportamiento si viene Vacío o "null"</th>
+                  <th class="p-2.5">Validación al Informar Dato</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700 font-mono text-[11px]">
+                <tr class="bg-amber-50/50">
+                  <td class="p-2 font-bold text-slate-900">Código de Celda</td>
+                  <td>Texto</td>
+                  <td class="text-rose-700 font-bold">MANDATORIO</td>
+                  <td class="text-rose-700 font-bold">Fila rechazada con ERROR</td>
+                  <td>Clave primaria. Debe existir en BD (RN-SIT-107).</td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-bold text-slate-900">Código Único</td>
+                  <td>Texto</td>
+                  <td class="text-slate-500">Opcional</td>
+                  <td class="text-emerald-700">Preserva el sitio actual en BD</td>
+                  <td>Valida existencia en catálogo. Permite reasignar (RN-SIT-225).</td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-bold text-slate-900">Sector Físico / Lógico</td>
+                  <td>Entero</td>
+                  <td class="text-slate-500">Opcional</td>
+                  <td class="text-emerald-700">Preserva los sectores actuales en BD</td>
+                  <td>Valida tipo entero y consistencia LTE.</td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-bold text-slate-900">Banda / Portadora</td>
+                  <td>Select</td>
+                  <td class="text-slate-500">Opcional</td>
+                  <td class="text-emerald-700">Preserva valores actuales en BD</td>
+                  <td>Debe coincidir con catálogo. Dispara recálculo de RF.</td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-bold text-slate-900">Tilts (Mec. y Eléc.)</td>
+                  <td>Decimal</td>
+                  <td class="text-slate-500">Opcional</td>
+                  <td class="text-emerald-700">Preserva tilts actuales en BD</td>
+                  <td>Valida rango [-999.99 a 999.99].</td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-bold text-slate-900">Azimuth / Altura</td>
+                  <td>Numérico</td>
+                  <td class="text-slate-500">Opcional</td>
+                  <td class="text-emerald-700">Preserva valores actuales en BD</td>
+                  <td>Valida rangos permitidos (Azimuth 0 a 4294967295).</td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-bold text-slate-900">Potencia / Pérdida</td>
+                  <td>Decimal</td>
+                  <td class="text-slate-500">Opcional</td>
+                  <td class="text-emerald-700">Preserva valores actuales en BD</td>
+                  <td>Valida rango [-999.99 a 999.99]. Recalcula PIRE (RN-SIT-106).</td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-bold text-slate-900">Modelo Antena</td>
+                  <td>Select</td>
+                  <td class="text-slate-500">Opcional</td>
+                  <td class="text-emerald-700">Preserva modelo actual en BD</td>
+                  <td>Debe existir en catálogo. Recalcula Haz y Ganancia.</td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-bold text-slate-900">Estado Servicio</td>
+                  <td>Select</td>
+                  <td class="text-slate-500">Opcional</td>
+                  <td class="text-emerald-700">Preserva estado actual en BD</td>
+                  <td>"En servicio" o "Fuera de servicio" (RN-SIT-234).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 6: Reglas de Negocio -->
+        <section id="sec-6" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">6</span>
+            <h2 class="text-xl font-bold text-slate-900">6. Catálogo de Reglas de Negocio Aplicables</h2>
+          </div>
+          <div class="space-y-3 text-xs">
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-bold text-slate-900">RN-SIT-103: Regla de No Alteración por Campo Vacío</span>
+                <span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-semibold">Preservación</span>
+              </div>
+              <p class="text-slate-600">Columnas en blanco en el CSV no borran ni sobreescriben valores en BD; el motor omite selectivamente la actualización de esos campos.</p>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-bold text-slate-900">RN-SIT-104: Política de No Vaciado por "null"</span>
+                <span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-semibold">Preservación</span>
+              </div>
+              <p class="text-slate-600">El envío explícito de "null" o cadenas vacías no anula atributos; el sistema descarta el campo y preserva íntegro el valor vigente.</p>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-bold text-slate-900">RN-SIT-106: Disparadores de Recálculo Automático de Radiofrecuencia</span>
+                <span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded font-semibold">Autocálculo</span>
+              </div>
+              <p class="text-slate-600">Al modificar potencia, conector, banda o modelo de antena, el backend recalcula de forma obligatoria PIRE, Ganancia y Amplitud Beam.</p>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-bold text-slate-900">RN-SIT-225: Reasignación de Sitio / Código Único en Edición de Celda</span>
+                <span class="bg-purple-100 text-purple-800 px-2 py-0.5 rounded font-semibold">Integridad</span>
+              </div>
+              <p class="text-slate-600">Permite transferir una celda a otra estación física informando un Código Único distinto, validando su preexistencia en el catálogo de sitios.</p>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-bold text-slate-900">RN-SIT-226: Desacoplamiento de Auditoría Histórica hacia Mantenimiento</span>
+                <span class="bg-slate-200 text-slate-800 px-2 py-0.5 rounded font-semibold">Desacoplamiento</span>
+              </div>
+              <p class="text-slate-600">El reporte del asistente no incluye comparativo ("Valor Anterior vs Nuevo"); dicha trazabilidad reside en MANTENIMIENTO > Seguimiento/Auditoría.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 7: Catálogo de Mensajes -->
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">7</span>
+            <h2 class="text-xl font-bold text-slate-900">7. Catálogo Oficial de Mensajes del Sistema</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 uppercase font-bold border-b border-slate-200">
+                  <th class="p-3">Código</th>
+                  <th class="p-3">Tipo</th>
+                  <th class="p-3">Texto Oficial del Mensaje</th>
+                  <th class="p-3">Disparador Funcional</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td class="p-3 font-mono font-bold text-emerald-700">MSG-SIT-SUC-011</td>
+                  <td class="p-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-semibold">Éxito</span></td>
+                  <td class="p-3">Archivo procesado con éxito.</td>
+                  <td class="p-3">Toast superior al consolidar los cambios en el Paso 3.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-mono font-bold text-rose-700">MSG-SIT-ERR-078</td>
+                  <td class="p-3"><span class="bg-rose-100 text-rose-800 px-2 py-0.5 rounded font-semibold">Error</span></td>
+                  <td class="p-3">Celda no encontrada: {codigo_celda} no existe en inventario.</td>
+                  <td class="p-3">Código de Celda inexistente en BD (RN-SIT-107).</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-mono font-bold text-rose-700">MSG-SIT-ERR-077</td>
+                  <td class="p-3"><span class="bg-rose-100 text-rose-800 px-2 py-0.5 rounded font-semibold">Error</span></td>
+                  <td class="p-3">El identificador base (Código Único / Código de Celda) no existe en la base de datos.</td>
+                  <td class="p-3">Nuevo Código Único informado no existe en sitios (RN-SIT-225).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 8: BDD -->
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Criterios de Aceptación BDD (Gherkin Oficial)</h2>
+          </div>
+          <div class="bg-slate-900 text-slate-100 p-5 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">
+            <span class="text-slate-400">@HU-SIT-016 @smoke @happy_path @edicion_masiva_exitosa</span><br>
+            <span class="gherkin-kw">Scenario:</span> Actualización masiva de celdas preservando campos vacíos y recalculando PIRE<br>
+            &nbsp;&nbsp;<span class="gherkin-kw">Given</span> el usuario autenticado cuenta con rol "INGENIERO_RF" y permiso "Editar celdas"<br>
+            &nbsp;&nbsp;<span class="gherkin-kw">And</span> accede al asistente de Carga Masiva y selecciona la operación "Editar celdas"<br>
+            &nbsp;&nbsp;<span class="gherkin-kw">When</span> sube un archivo CSV con 20 filas conteniendo códigos de celda válidos (ej: "C000192827")<br>
+            &nbsp;&nbsp;<span class="gherkin-kw">And</span> el archivo actualiza únicamente "Potencia" y "Pérdida Conector", dejando las demás columnas en blanco<br>
+            &nbsp;&nbsp;<span class="gherkin-kw">And</span> hace clic en "Siguiente" y valida la previsualización en el Paso 2<br>
+            &nbsp;&nbsp;<span class="gherkin-kw">And</span> pulsa el botón "Confirmar" en el Paso 3<br>
+            &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el backend actualiza en base de datos las 20 celdas<br>
+            &nbsp;&nbsp;<span class="gherkin-kw">And</span> recalcula automáticamente el valor de PIRE en base a la nueva potencia y pérdida<br>
+            &nbsp;&nbsp;<span class="gherkin-kw">And</span> los atributos no informados (Azimuth, Tilts, Frecuencias) preservan exactamente sus valores preexistentes<br>
+            &nbsp;&nbsp;<span class="gherkin-kw">And</span> se graba el atributo "origen = 'carga masiva'"<br>
+            &nbsp;&nbsp;<span class="gherkin-kw">And</span> la grilla final muestra las celdas en estado "ACTUALIZADO" y emite el toast "MSG-SIT-SUC-011"<br><br>
+
+            <span class="text-slate-400">@HU-SIT-016 @happy_path @reasignacion_sitio</span><br>
+            <span class="gherkin-kw">Scenario:</span> Reasignación exitosa de sitio (Código Único) durante la edición masiva<br>
+            &nbsp;&nbsp;<span class="gherkin-kw">Given</span> la celda "C000193001" se encuentra asociada al sitio "LI07185"<br>
+            &nbsp;&nbsp;<span class="gherkin-kw">When</span> el usuario carga en el archivo de edición la celda "C000193001" con Código Único "AR00026" (sitio existente en catálogo)<br>
+            &nbsp;&nbsp;<span class="gherkin-kw">And</span> ejecuta la validación y confirmación del lote<br>
+            &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el sistema valida la existencia de "AR00026" en la base de datos de sitios<br>
+            &nbsp;&nbsp;<span class="gherkin-kw">And</span> actualiza la celda "C000193001" reasociándola al sitio "AR00026"<br>
+            &nbsp;&nbsp;<span class="gherkin-kw">And</span> la fila se consolida con estado "ACTUALIZADO"<br><br>
+
+            <span class="text-slate-400">@HU-SIT-016 @negative @rechazo_celda_inexistente</span><br>
+            <span class="gherkin-kw">Scenario:</span> Rechazo de fila por código de celda inexistente en base de datos<br>
+            &nbsp;&nbsp;<span class="gherkin-kw">Given</span> el usuario carga en el archivo la celda "C999999999" que no existe en el inventario<br>
+            &nbsp;&nbsp;<span class="gherkin-kw">When</span> el sistema ejecuta la validación en el Paso 2<br>
+            &nbsp;&nbsp;<span class="gherkin-kw">Then</span> asigna a la fila el badge visual "ERROR"<br>
+            &nbsp;&nbsp;<span class="gherkin-kw">And</span> la columna de observaciones indica "MSG-SIT-ERR-078: Celda no encontrada: C999999999 no existe en inventario"<br>
+            &nbsp;&nbsp;<span class="gherkin-kw">And</span> el registro es omitido de la persistencia en el Paso 3
+          </div>
+        </section>
+
+        <!-- Section 9: Evidencias Visuales -->
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">9</span>
+            <h2 class="text-xl font-bold text-slate-900">9. Evidencias Visuales As-Is</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="text-xs font-bold text-slate-700 block">Paso 1: Configuración inicial del Asistente</span>
+              <img src="assets/carga_masiva_cell_inventory_1.png" alt="Paso 1 Inicial" class="rounded-lg border border-slate-200 w-full hover:scale-105 transition duration-200">
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="text-xs font-bold text-slate-700 block">Paso 1: Selección de opción "Editar celdas"</span>
+              <img src="assets/carga_masiva_cell_inventory_2.png" alt="Paso 1 Selección" class="rounded-lg border border-slate-200 w-full hover:scale-105 transition duration-200">
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="text-xs font-bold text-slate-700 block">Paso 1: Insumos y catálogo de referencia</span>
+              <img src="assets/carga_masiva_cell_inventory_3.png" alt="Paso 1 Insumos" class="rounded-lg border border-slate-200 w-full hover:scale-105 transition duration-200">
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="text-xs font-bold text-slate-700 block">Paso 2: Grilla de verificación y mapeo de edición</span>
+              <img src="assets/carga_masiva_cell_inventory_4.png" alt="Paso 2 Mapeo" class="rounded-lg border border-slate-200 w-full hover:scale-105 transition duration-200">
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2 md:col-span-2">
+              <span class="text-xs font-bold text-slate-700 block">Paso 3: Ejecución final y celdas actualizadas</span>
+              <img src="assets/carga_masiva_cell_inventory_5.png" alt="Paso 3 Final" class="rounded-lg border border-slate-200 w-full max-h-96 object-contain mx-auto hover:scale-105 transition duration-200">
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 10: Quality Gates -->
+        <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">10</span>
+            <h2 class="text-xl font-bold text-slate-900">10. Dependencias y Quality Gates</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-200 space-y-2">
+              <span class="font-bold text-emerald-800 uppercase block">Definition of Ready (DoR)</span>
+              <ul class="space-y-1 text-slate-700 list-disc list-inside">
+                <li>Política de no vaciado por blanco o "null" formalizada.</li>
+                <li>Reasignación de Código Único aprobada.</li>
+                <li>Auditoría desacoplada hacia Mantenimiento acordada.</li>
+              </ul>
+            </div>
+            <div class="p-4 bg-blue-50 rounded-xl border border-blue-200 space-y-2">
+              <span class="font-bold text-blue-800 uppercase block">Definition of Done (DoD)</span>
+              <ul class="space-y-1 text-slate-700 list-disc list-inside">
+                <li>100% de escenarios BDD Gherkin cubiertos.</li>
+                <li>5 evidencias visuales vinculadas localmente en assets/.</li>
+                <li>Visor HTML interactivo validado con Mermaid nativo.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose',
+      flowchart: { useMaxWidth: false, htmlLabels: true, curve: 'basis' }
+    });
+
+    const state = {
+      flowchart: { scale: 1, pointX: 0, pointY: 0, panning: false, startX: 0, startY: 0 }
+    };
+
+    function updateTransform(id) {
+      const content = document.getElementById(`${id}-content`);
+      if (content) {
+        content.style.transform = `translate(${state[id].pointX}px, ${state[id].pointY}px) scale(${state[id].scale})`;
+      }
+    }
+
+    function zoomDiagram(id, delta) {
+      state[id].scale = Math.min(Math.max(state[id].scale * delta, 0.4), 3.0);
+      updateTransform(id);
+    }
+
+    function resetDiagram(id) {
+      state[id].scale = 1;
+      state[id].pointX = 0;
+      state[id].pointY = 0;
+      updateTransform(id);
+    }
+
+    function setupPanZoom(id) {
+      const viewport = document.getElementById(`${id}-viewport`);
+      if (!viewport) return;
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        state[id].panning = true;
+        state[id].startX = e.clientX - state[id].pointX;
+        state[id].startY = e.clientY - state[id].pointY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!state[id].panning) return;
+        state[id].pointX = e.clientX - state[id].startX;
+        state[id].pointY = e.clientY - state[id].startY;
+        updateTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        state[id].panning = false;
+      });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? 0.9 : 1.1;
+        state[id].scale = Math.min(Math.max(state[id].scale * delta, 0.4), 3.0);
+        updateTransform(id);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupPanZoom('flowchart');
+    });
+  </script>
+</body>
+</html>
