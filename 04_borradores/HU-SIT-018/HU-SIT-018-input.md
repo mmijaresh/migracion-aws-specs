@@ -1,4 +1,4 @@
----
+﻿---
 id: HU-SIT-018
 title: Carga Masiva: Edición Segmentada de Banda de Frecuencia y Número de Portadora
 epic: Operaciones Masivas y Actualización en Lote de Celdas
@@ -21,7 +21,7 @@ applicable_business_rules:
   - RN-SIT-114
   - RN-SIT-229
   - RN-SIT-230
-status: Draft
+status: Validado_Funcional
 priority: High
 ---
 

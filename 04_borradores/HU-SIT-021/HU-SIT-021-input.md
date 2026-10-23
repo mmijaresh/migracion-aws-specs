@@ -1,4 +1,4 @@
----
+﻿---
 id: HU-SIT-021
 title: Carga Masiva: Edición Segmentada de Pérdida de Conector y Recálculo de PIRE
 epic: Operaciones Masivas y Actualización en Lote de Celdas
@@ -19,7 +19,7 @@ applicable_business_rules:
   - RN-SIT-123
   - RN-SIT-124
   - RN-SIT-233
-status: Draft
+status: Validado_Funcional
 priority: High
 ---
 

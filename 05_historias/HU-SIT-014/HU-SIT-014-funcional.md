@@ -1,10 +1,10 @@
----
+﻿---
 id: HU-SIT-014
 title: "Motor Transaccional y Asistente Base de Importación Masiva Celdas"
 domain: sites_inventory
 bounded_context: gestion_celdas
-status: Generated
-last_updated: 2026-10-22
+status: Validado_Funcional
+last_updated: 2026-10-23
 ---
 
 # HU-SIT-014 -- Especificación Funcional: Motor Transaccional y Asistente Base de Importación Masiva Celdas
@@ -21,7 +21,7 @@ last_updated: 2026-10-22
 * **Dependencias Compartidas:** `usuarios` (Autenticación y Control de Acceso RBAC)
 * **Historias Prerrequisito:** HU-SIT-001 (Consulta de Códigos Únicos), HU-SIT-013 (Listado General de Celdas)
 * **Prioridad:** Alta
-* **Estado:** Generado (Listo para Revisión del Analista Funcional)
+* **Estado:** Validado Funcional (Listo para Revisión Integratel)
 * **Fecha de Emisión:** 2026-10-22
 
 ### 1.2 Control de Versiones

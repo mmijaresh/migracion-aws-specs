@@ -1,4 +1,4 @@
----
+﻿---
 id: HU-SIT-015
 title: Carga Masiva Creación y Alta Masiva de Celdas de Telefonía Móvil
 epic: Operaciones Masivas y Actualización en Lote de Celdas
@@ -16,7 +16,7 @@ applicable_business_rules:
   - RN-SIT-222
   - RN-SIT-223
   - RN-SIT-224
-status: Draft
+status: Validado_Funcional
 priority: High
 ---
 

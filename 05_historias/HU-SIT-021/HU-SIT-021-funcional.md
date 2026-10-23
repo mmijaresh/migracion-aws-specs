@@ -1,12 +1,12 @@
----
+﻿---
 id: HU-SIT-021
 title: "Especificación Funcional: Carga Masiva: Edición Segmentada de Pérdida de Conector y Recálculo de PIRE"
 domain: sites_inventory
 service: ms-cell-inventory
 bounded_context: gestion_celdas
 epic: "Operaciones Masivas y Actualización en Lote de Celdas"
-status: Generated
-last_updated: 2026-10-22
+status: Validado_Funcional
+last_updated: 2026-10-23
 ---
 
 # HU-SIT-021 -- Especificación Funcional: Carga Masiva: Edición Segmentada de Pérdida de Conector y Recálculo de PIRE

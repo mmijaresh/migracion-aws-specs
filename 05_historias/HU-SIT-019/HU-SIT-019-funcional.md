@@ -1,10 +1,10 @@
----
+﻿---
 id: HU-SIT-019
 title: "Carga Masiva: Edición Segmentada de Parámetros de Radio, Inclinación y Orientación Física de Celdas"
 domain: sites_inventory
 bounded_context: gestion_celdas
-status: Generated
-last_updated: 2026-10-22
+status: Validado_Funcional
+last_updated: 2026-10-23
 ---
 
 # HU-SIT-019 -- Especificación Funcional: Carga Masiva: Edición Segmentada de Parámetros de Radio, Inclinación y Orientación Física de Celdas
@@ -21,7 +21,7 @@ last_updated: 2026-10-22
 * **Dependencias Compartidas:** `usuarios` (Autenticación y Control de Acceso RBAC)
 * **Historias Prerrequisito:** HU-SIT-014 (Motor Transaccional y Asistente Base de Importación Masiva en 3 Pasos)
 * **Prioridad:** Alta
-* **Estado:** Generado (Listo para Revisión del Analista Funcional)
+* **Estado:** Validado Funcional (Listo para Revisión Integratel)
 * **Fecha de Emisión:** 2026-10-22
 
 ### 1.2 Control de Versiones

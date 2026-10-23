@@ -1,4 +1,4 @@
----
+﻿---
 id: HU-SIT-019
 title: "Carga Masiva: Edición Segmentada de Parámetros de Radio, Inclinación y Orientación Física de Celdas"
 epic: "Operaciones Masivas y Actualización en Lote de Celdas"
@@ -20,9 +20,9 @@ applicable_business_rules:
   - RN-SIT-118
   - RN-SIT-231
   - RN-SIT-099
-status: Generated
+status: Validado_Funcional
 priority: High
-last_updated: 2026-10-22
+last_updated: 2026-10-23
 technical_stack:
   frontend: Angular 17+
   backend: Spring Boot 3.3.x (Java 21 LTS)

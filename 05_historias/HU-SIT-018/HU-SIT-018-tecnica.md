@@ -1,11 +1,11 @@
----
+﻿---
 id: HU-SIT-018
 title: "Especificación Técnica: Carga Masiva: Edición Segmentada de Banda de Frecuencia y Número de Portadora"
 domain: sites_inventory
 service: ms-cell-inventory
 bounded_context: gestion_celdas
-status: Generated
-last_updated: 2026-10-22
+status: Validado_Funcional
+last_updated: 2026-10-23
 ---
 
 # HU-SIT-018 -- Especificación Técnica: Carga Masiva: Edición Segmentada de Banda de Frecuencia y Número de Portadora
@@ -13,8 +13,8 @@ last_updated: 2026-10-22
 > **Audiencia:** Desarrolladores Backend (Java 21 / Spring Boot 3.3.x), Desarrolladores Frontend (Angular 17+), DevOps, Cloud Engineers y Arquitectos de Software.  
 > **Microservicio Responsable:** `ms-cell-inventory`  
 > **Nube Destino:** Amazon Web Services (AWS)  
-> **Estado:** Generado  
-> **Última Actualización:** 2026-10-22  
+> **Estado:** Validado Funcional  
+> **Última Actualización:** 2026-10-23  
 
 ---
 

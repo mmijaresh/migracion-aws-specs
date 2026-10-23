@@ -1,4 +1,4 @@
----
+﻿---
 id: HU-SIT-016
 title: Carga Masiva Edición y Actualización Integral de Celdas Existentes
 epic: Operaciones Masivas y Actualización en Lote de Celdas
@@ -16,7 +16,7 @@ applicable_business_rules:
   - RN-SIT-107
   - RN-SIT-225
   - RN-SIT-226
-status: Draft
+status: Validado_Funcional
 priority: High
 ---
 

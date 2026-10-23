@@ -1,4 +1,4 @@
----
+﻿---
 id: HU-SIT-019
 title: Carga Masiva: Edición Segmentada de Parámetros de Radio, Inclinación y Orientación Física de Celdas
 epic: Operaciones Masivas y Actualización en Lote de Celdas
@@ -20,7 +20,7 @@ applicable_business_rules:
   - RN-SIT-117
   - RN-SIT-118
   - RN-SIT-231
-status: Draft
+status: Validado_Funcional
 priority: High
 ---
 

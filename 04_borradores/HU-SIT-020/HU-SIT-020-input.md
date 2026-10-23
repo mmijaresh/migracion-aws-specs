@@ -1,4 +1,4 @@
----
+﻿---
 id: HU-SIT-020
 title: Carga Masiva: Edición Segmentada de Modelo y Longitud de Jumpers de Celdas
 epic: Operaciones Masivas y Actualización en Lote de Celdas
@@ -19,7 +19,7 @@ applicable_business_rules:
   - RN-SIT-120
   - RN-SIT-121
   - RN-SIT-232
-status: Draft
+status: Validado_Funcional
 priority: High
 ---
 
