@@ -9,10 +9,12 @@ status: "IN_REVIEW"
 jira_metadata:
   parent_epic: "HL-134"
   child_stories:
-    - "HU-MAS-ADM-048"
+    - "HU-MAS-085"
+    - "HU-MAS-086"
+    - "HU-MAS-087"
   antecessor_stories:
-    - "HU-MAS-ADM-043"
-    - "HU-MAS-ADM-047"
+    - "HU-MAS-043"
+    - "HU-MAS-047"
   successor_stories: []
 legacy_trace:
   route: "SolicitudOcBolsa/atencionMasiva"
@@ -322,3 +324,12 @@ sequenceDiagram
   * **Dado que** el archivo Excel contiene un número de Orden de Compra que ya se encuentra asignado a otra bolsa en `planobra_bolsa`,
   * **Cuando** se ejecuta `procesarFile`,
   * **Entonces** el sistema marca dicha fila en rojo con el comentario `"ORDEN COMPRA YA EXISTE EN UN ITEMPLAN GRUPAL."` (`MSG-MAS-OCG-024`), excluyendo ese registro de la lista válida para evitar colisiones presupuestales.
+
+### 6.3 Matriz de Trazabilidad a Historias de Usuario (INVEST)
+
+| Subflujo / Capacidad Origen | Código de Historia | Título Oficial de la Historia | Bounded Context | Tipo de Historia | Entregable / Estado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Capacidades 1 y 2: Carga, Parseo y Pre-validación Multicriterio** | `HU-MAS-085` | Consola y Pre-validación Multicriterio de Carga Batch de Solicitudes OC Grupal vía Excel | `certificacion_compras` | Ingesta Multipart / Pre-validación Batch | `04_borradores/HU-MAS-085/` (`Draft`) |
+| **Capacidad 3: Liquidación Transaccional Batch de Solicitudes de Bolsa** | `HU-MAS-086` | Liquidación Transaccional Batch de Solicitudes de Bolsa y Conciliación SAP | `certificacion_compras` | Backend Transaccional Batch / Conciliación | `04_borradores/HU-MAS-086/` (`Draft`) |
+| **Capacidad 4: Orquestación Fast-Track y Despacho de Obras Hijas (RN-MAS-021)** | `HU-MAS-087` | Motor de Herencia Presupuestal y Despacho Automático Fast-Track de Obras Hijas (`RN-MAS-021`) | `certificacion_compras` | Orquestación de Negocio / Fast-Track / Integración | `04_borradores/HU-MAS-087/` (`Draft`) |
+

@@ -9,7 +9,8 @@ status: "IN_REVIEW"
 jira_metadata:
   parent_epic: "HL-134"
   child_stories:
-    - "HU-MAS-ADM-054"
+    - "HU-MAS-078"
+    - "HU-MAS-079"
   antecessor_stories:
     - "HU-MAS-ADM-049"
   successor_stories:
@@ -152,3 +153,11 @@ sequenceDiagram
   * **Dado que** un gestor de despliegue accede a `/mspg`,
   * **Cuando** carga la consola,
   * **Entonces** visualiza las tablas estructuradas con los enlaces vigentes entre subproyectos, elementos PEP 2 y grafos de red de SAP.
+
+### 6.3 Matriz de Trazabilidad a Historias de Usuario (INVEST)
+
+| Subflujo / Capacidad Origen | Código de Historia | Título Oficial de la Historia | Bounded Context | Tipo de Historia | Entregable / Estado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Capacidad 1: Mantenimiento de Relación PEP 2 - Grafo** | `HU-MAS-078` | Consola y Mantenimiento de la Matriz Relacional PEP 2 y Grafo de Operación SAP | `presupuesto` | Consulta / Formulario / Mutación Atómica | `04_borradores/HU-MAS-078/` (`Draft`) |
+| **Capacidad 2: Supervisión de Asignación por Itemplan** | `HU-MAS-079` | Supervisión y Auditoría de Imputación de Obras (Itemplan) a Grafos SAP | `presupuesto` | Consulta y Visualización / Auditoría | `04_borradores/HU-MAS-079/` (`Draft`) |
+

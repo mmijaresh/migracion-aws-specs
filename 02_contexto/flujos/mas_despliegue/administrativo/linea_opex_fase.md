@@ -9,7 +9,10 @@ status: "IN_REVIEW"
 jira_metadata:
   parent_epic: "HL-134"
   child_stories:
-    - "HU-MAS-ADM-056"
+    - "HU-MAS-065"
+    - "HU-MAS-066"
+    - "HU-MAS-067"
+    - "HU-MAS-068"
   antecessor_stories:
     - "HU-MAS-ADM-055"
   successor_stories:
@@ -180,8 +183,9 @@ sequenceDiagram
 
 ### 6.1 Capacidades Operativas
 * **Capacidad 1: Consulta de Presupuestos OPEX por Fase:** Monitoreo del consumo real y proyectado.
-* **Capacidad 2: Transferencia Presupuestal Controlada:** Rebalanceo de fondos entre líneas con control bloqueante de saldo.
-* **Capacidad 3: Importación Masiva Excel:** Carga batch de presupuestos por fase anual.
+* **Capacidad 2: Asignación Unitaria y Ajuste de Presupuesto:** Configuración interactiva de techos presupuestales.
+* **Capacidad 3: Transferencia Presupuestal Controlada:** Rebalanceo de fondos entre líneas con control bloqueante de saldo.
+* **Capacidad 4: Importación Masiva Excel:** Carga batch de presupuestos por fase anual.
 
 ### 6.2 Criterios de Aceptación (BDD)
 * **Escenario 1: Transferencia Presupuestal Exitosa:**
@@ -193,3 +197,12 @@ sequenceDiagram
   * **Dado que** la línea emisora tiene un saldo disponible menor al monto a transferir,
   * **Cuando** se intenta ejecutar la transferencia,
   * **Entonces** el sistema rechaza la operación con el mensaje: `"No existe el monto suficiente"` (`MSG-MAS-LNF-002`).
+
+### 6.3 Matriz de Trazabilidad a Historias de Usuario (INVEST)
+
+| Subflujo / Capacidad Origen | Código de Historia | Título Oficial de la Historia | Bounded Context | Tipo de Historia | Entregable / Estado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Capacidad 1: Consulta de Presupuestos OPEX por Fase** | `HU-MAS-065` | Consola de Consulta y Monitoreo de Presupuestos OPEX por Fase Anual | `presupuesto` | Consulta y Visualización | `04_borradores/HU-MAS-065/` (`Draft`) |
+| **Capacidad 2: Asignación Unitaria y Ajuste de Presupuesto** | `HU-MAS-066` | Asignación Unitaria y Ajuste de Techo Presupuestal OPEX por Línea y Fase | `presupuesto` | Formulario / Mutación Atómica | `04_borradores/HU-MAS-066/` (`Draft`) |
+| **Capacidad 3: Transferencia Presupuestal Controlada** | `HU-MAS-067` | Transferencia y Rebalanceo Presupuestal entre Líneas y Fases OPEX con Control de Sobregiro | `presupuesto` | Transaccional / Rebalanceo | `04_borradores/HU-MAS-067/` (`Draft`) |
+| **Capacidad 4: Importación Masiva Excel** | `HU-MAS-068` | Importación y Procesamiento Masivo de Presupuestos OPEX por Fase vía Archivo Excel | `presupuesto` | Carga Masiva / Procesamiento Batch | `04_borradores/HU-MAS-068/` (`Draft`) |

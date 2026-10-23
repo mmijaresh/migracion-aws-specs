@@ -9,10 +9,10 @@ status: "IN_REVIEW"
 jira_metadata:
   parent_epic: "HL-134"
   child_stories:
-    - "HU-MAS-ADM-055"
-    - "HU-MAS-ADM-056"
-    - "HU-MAS-ADM-057"
-    - "HU-MAS-ADM-058"
+    - "HU-MAS-080"
+    - "HU-MAS-081"
+    - "HU-MAS-082"
+    - "HU-MAS-083"
   antecessor_stories: []
   successor_stories:
     - "HU-MAS-ADM-009"
@@ -357,3 +357,13 @@ Este módulo actúa como el guardián presupuestal para la contratación operati
   * **Dado que** un usuario autenticado carece del permiso DB `344`,
   * **Cuando** intenta acceder a `/getMantLineaOpexProveedor`,
   * **Entonces** el sistema bloquea el acceso y lo redirige a la pantalla de login (`MSG-MAS-PRV-002`).
+
+### 6.4 Matriz de Trazabilidad a Historias de Usuario (INVEST)
+
+| Subflujo / Capacidad Origen | Código de Historia | Título Oficial de la Historia | Bounded Context | Tipo de Historia | Entregable / Estado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Capacidad 1: Consulta Multicriterio y Filtrado Dinámico de Asignaciones OPEX por Proveedor** | `HU-MAS-080` | Consola de Consulta y Filtrado Multicriterio de Líneas OPEX por Proveedor | `presupuesto` | Consulta / Filtrado Multicriterio | `04_borradores/HU-MAS-080/` (`Draft`) |
+| **Capacidad 2: Registro Unitario y Validación de Cuádrupla Contractual** | `HU-MAS-081` | Registro Unitario Interactivo de Asignación Cuádrupla Promotor-Línea-Proveedor | `presupuesto` | Formulario Modal / Cascada Reactiva / Mutación Atómica | `04_borradores/HU-MAS-081/` (`Draft`) |
+| **Capacidad 3: Edición y Suspensión Lógica de Asignación Presupuestal (Soft Delete)** | `HU-MAS-082` | Edición y Suspensión Lógica (Soft Delete) de Asignación Línea OPEX Proveedor | `presupuesto` | Edición / Soft Delete / Integridad | `04_borradores/HU-MAS-082/` (`Draft`) |
+| **Capacidad 4: Carga Batch, Validación de Catálogos y Procesamiento Masivo vía Excel** | `HU-MAS-083` | Importación y Procesamiento Masivo de Líneas OPEX por Proveedor vía Archivo Excel | `presupuesto` | Ingesta Multipart / Pre-validación Batch / Transacción Masiva | `04_borradores/HU-MAS-083/` (`Draft`) |
+

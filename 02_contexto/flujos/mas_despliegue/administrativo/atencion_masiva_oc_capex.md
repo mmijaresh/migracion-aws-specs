@@ -9,11 +9,11 @@ status: "IN_REVIEW"
 jira_metadata:
   parent_epic: "HL-134"
   child_stories:
-    - "HU-MAS-ADM-016"
-    - "HU-MAS-ADM-017"
-    - "HU-MAS-ADM-018"
-    - "HU-MAS-ADM-019"
-    - "HU-MAS-ADM-020"
+    - "HU-MAS-010"
+    - "HU-MAS-017"
+    - "HU-MAS-013"
+    - "HU-MAS-014"
+    - "HU-MAS-019"
   antecessor_stories: []
   successor_stories: []
 legacy_trace:

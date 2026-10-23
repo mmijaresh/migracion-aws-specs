@@ -9,13 +9,14 @@ status: "IN_REVIEW"
 jira_metadata:
   parent_epic: "HL-134"
   child_stories:
-    - "HU-MAS-ADM-009"
-    - "HU-MAS-ADM-010"
-    - "HU-MAS-ADM-011"
-    - "HU-MAS-ADM-012"
-    - "HU-MAS-ADM-013"
-    - "HU-MAS-ADM-014"
-    - "HU-MAS-ADM-015"
+    - "HU-MAS-029"
+    - "HU-MAS-030"
+    - "HU-MAS-031"
+    - "HU-MAS-032"
+    - "HU-MAS-033"
+    - "HU-MAS-034"
+    - "HU-MAS-035"
+    - "HU-MAS-036"
   antecessor_stories: []
   successor_stories: []
 legacy_trace:
@@ -402,3 +403,17 @@ Las resoluciones transaccionales ejecutadas en esta bandeja alimentan a los sigu
   * **Dado que** una obra carece de saldo presupuestal en su línea OPEX asignada,
   * **When** el gestor hace clic en el icono de quiebre (X), selecciona el motivo `"SIN SALDO LINEA OPEX"` (`idMotivo = 86`), redacta el comentario justificativo y presiona confirmar,
   * **Entonces** el sistema actualiza la obra a estado de quiebre, inserta la auditoría en `log_bandeja_quiebre` y notifica el desvío exitoso a la Bandeja de Quiebres Opex.
+
+### 6.4 Matriz de Trazabilidad a Historias de Usuario (INVEST)
+
+| Subflujo / Capacidad Origen | Código de Historia | Título Oficial de la Historia | Bounded Context | Tipo de Historia | Entregable / Estado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Capacidad 1: Bandeja y Filtros con Imputación Contable** | `HU-MAS-029` | Bandeja de Consulta y Filtrado Multicriterio de Solicitudes de OC OPEX con Imputación Contable y Gobernanza B2B | `atencion_orden_compra` | Consulta y Visualización | `04_borradores/HU-MAS-029/` (`Draft`) |
+| **Capacidad 2: Detalle de Obra y Partidas de PO** | `HU-MAS-030` | Auditoría e Inspección Modal de Detalle de Obra y Partidas de Mano de Obra (POs) en OC OPEX | `atencion_orden_compra` | Consulta / Auditoría Modal | `04_borradores/HU-MAS-030/` (`Draft`) |
+| **Capacidad 3: Acta de Certificación en PDF** | `HU-MAS-031` | Generación, Consulta y Descarga de Acta de Certificación OPEX en PDF con Firmas Digitales | `atencion_orden_compra` | Consulta y Descarga Documental | `04_borradores/HU-MAS-031/` (`Draft`) |
+| **Capacidad 4: Validación de Edición de OC OPEX** | `HU-MAS-032` | Validación Transaccional de Solicitudes de Edición de OC OPEX y Conciliación Financiera | `atencion_orden_compra` | Formulario / Mutación Atómica | `04_borradores/HU-MAS-032/` (`Draft`) |
+| **Capacidad 5: Certificación Individual OPEX** | `HU-MAS-033` | Certificación Operativa Individual de Solicitudes de OC OPEX con Asignación de Código Contable | `atencion_orden_compra` | Formulario / Mutación Atómica | `04_borradores/HU-MAS-033/` (`Draft`) |
+| **Capacidad 6: Anulación de Posición OC OPEX** | `HU-MAS-034` | Validación y Confirmación de Anulación de Posición de Orden de Compra OPEX | `atencion_orden_compra` | Formulario / Mutación Atómica | `04_borradores/HU-MAS-034/` (`Draft`) |
+| **Capacidad 7: Desvío a Quiebres Opex** | `HU-MAS-035` | Suspensión Presupuestal y Desvío de Solicitudes de OC a Bandeja de Quiebres OPEX | `atencion_orden_compra` | Dictamen / Transición de Estado | `04_borradores/HU-MAS-035/` (`Draft`) |
+| **Capacidad 8: Evidencias Técnicas AWS S3** | `HU-MAS-036` | Inspección y Descarga de Evidencias Fotográficas y Técnicas de Obra OPEX en AWS S3 | `atencion_orden_compra` | Consulta y Descarga Documental | `04_borradores/HU-MAS-036/` (`Draft`) |
+

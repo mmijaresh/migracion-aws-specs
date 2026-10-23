@@ -9,9 +9,10 @@ status: "IN_REVIEW"
 jira_metadata:
   parent_epic: "HL-134"
   child_stories:
-    - "HU-MAS-ADM-043"
-    - "HU-MAS-ADM-044"
-    - "HU-MAS-ADM-045"
+    - "HU-MAS-088"
+    - "HU-MAS-089"
+    - "HU-MAS-090"
+    - "HU-MAS-091"
   antecessor_stories: []
   successor_stories:
     - "HU-MAS-ADM-046"
@@ -363,3 +364,13 @@ Desplegado al pulsar `.btn-quiebre` sobre solicitudes en estado `PENDIENTE`:
   * **Dado que** un usuario autenticado carece del permiso DB `452`,
   * **Cuando** intenta acceder a `/SolicitudOcBolsa/getBandeja`,
   * **Entonces** el sistema bloquea el acceso y lo redirige a la pantalla de login (`MSG-MAS-OCG-002`).
+
+### 6.3 Matriz de Trazabilidad a Historias de Usuario (INVEST)
+
+| Subflujo / Capacidad Origen | Código de Historia | Título Oficial de la Historia | Bounded Context | Tipo de Historia | Entregable / Estado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Capacidad 1: Consulta y Monitoreo Multicriterio de Bandeja** | `HU-MAS-088` | Consola de Consulta y Monitoreo Multicriterio de Solicitudes de Orden de Compra Grupal | `mas_despliegue` | Frontend / Operativo / Paginación | `04_borradores/HU-MAS-088/` (`Draft`) |
+| **Capacidad 2: Auditoría Jerárquica y Desglose Financiero de Obras Hijas** | `HU-MAS-089` | Auditoría Jerárquica y Desglose Financiero de Obras Hijas en Solicitudes de Bolsa | `mas_despliegue` | Frontend / Modal / Auditoría Financiera | `04_borradores/HU-MAS-089/` (`Draft`) |
+| **Capacidad 3: Trazabilidad y Log de Movimientos Históricos** | `HU-MAS-090` | Inspección Histórica y Trazabilidad Cronológica de Movimientos de Solicitud de Bolsa | `mas_despliegue` | Frontend / Modal / Trazabilidad Histórica | `04_borradores/HU-MAS-090/` (`Draft`) |
+| **Capacidad 4: Desvío Preventivo y Envío de Solicitud de Bolsa a Quiebre** | `HU-MAS-091` | Desvío Preventivo y Retención por Quiebre Presupuestal de Solicitud de Bolsa | `mas_despliegue` | Frontend / Transaccional / Gestión Quiebres | `04_borradores/HU-MAS-091/` (`Draft`) |
+

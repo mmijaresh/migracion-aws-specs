@@ -9,12 +9,14 @@ status: "IN_REVIEW"
 jira_metadata:
   parent_epic: "HL-134"
   child_stories:
-    - "HU-MAS-ADM-046"
-    - "HU-MAS-ADM-047"
+    - "HU-MAS-092"
+    - "HU-MAS-093"
+    - "HU-MAS-094"
   antecessor_stories:
-    - "HU-MAS-ADM-045"
+    - "HU-MAS-091"
   successor_stories:
-    - "HU-MAS-ADM-048"
+    - "HU-MAS-085"
+    - "HU-MAS-086"
 legacy_trace:
   route: "SolicitudOcBolsa/getBandejaQuiebre"
   permission_db_id: 453
@@ -272,3 +274,12 @@ sequenceDiagram
   * **Dado que** un usuario autenticado no posee asignado el permiso DB `453`,
   * **Cuando** intenta navegar hacia `/SolicitudOcBolsa/getBandejaQuiebre`,
   * **Entonces** el sistema bloquea el acceso y lo redirige a la pantalla de login (`MSG-MAS-OCG-003`).
+
+### 6.3 Matriz de Trazabilidad a Historias de Usuario (INVEST)
+
+| Subflujo / Capacidad Origen | Código de Historia | Título Oficial de la Historia | Bounded Context | Tipo de Historia | Entregable / Estado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Capacidad 1: Consulta y Filtrado de Solicitudes de Bolsa en Quiebre** | `HU-MAS-092` | Consola de Consulta y Monitoreo Especializado de Solicitudes de Bolsa en Quiebre Presupuestal | `certificacion_compras` | Frontend / Operativo / Bandeja Especializada | `04_borradores/HU-MAS-092/` (`Draft`) |
+| **Capacidad 2: Inspección de Causa Raíz y Desglose Financiero de Hijos** | `HU-MAS-093` | Inspección de Causa Raíz y Desglose Financiero de Obras Hijas en Solicitudes de Bolsa en Quiebre | `certificacion_compras` | Frontend / Modal / Auditoría Granular | `04_borradores/HU-MAS-093/` (`Draft`) |
+| **Capacidad 3: Dictamen Resolutivo y Liberación Transaccional de Quiebre** | `HU-MAS-094` | Dictamen Resolutivo y Liberación Transaccional de Solicitudes de Bolsa en Quiebre Presupuestal | `certificacion_compras` | Frontend / Backend Transaccional / Liberación | `04_borradores/HU-MAS-094/` (`Draft`) |
+

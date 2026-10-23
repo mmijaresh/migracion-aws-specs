@@ -9,12 +9,17 @@ status: "IN_REVIEW"
 jira_metadata:
   parent_epic: "HL-134"
   child_stories:
-    - "HU-MAS-ADM-043"
-    - "HU-MAS-ADM-044"
-    - "HU-MAS-ADM-045"
-    - "HU-MAS-ADM-046"
-    - "HU-MAS-ADM-047"
-    - "HU-MAS-ADM-048"
+    - "HU-MAS-095"
+    - "HU-MAS-088"
+    - "HU-MAS-089"
+    - "HU-MAS-090"
+    - "HU-MAS-091"
+    - "HU-MAS-092"
+    - "HU-MAS-093"
+    - "HU-MAS-094"
+    - "HU-MAS-085"
+    - "HU-MAS-086"
+    - "HU-MAS-087"
   antecessor_stories: []
   successor_stories: []
 legacy_trace:
@@ -155,12 +160,19 @@ flowchart TD
 
 ---
 
-## 6. Desglose Operacional y Desacoplamiento (Base para Jira)
+## 6. Desglose Operacional y Matriz de Trazabilidad Consolidada (Épica HL-134)
 
-### Mapeo de Historias de Usuario Hijas (Épica Padre `HL-134`):
-1. **`HU-MAS-ADM-043` (Consulta Multicriterio de Solicitudes Grupales):** Especificada en [`bandeja_orden_compra_grupal.md`](bandeja_orden_compra_grupal.md).
-2. **`HU-MAS-ADM-044` (Auditoría Jerárquica de Desglose de Obras Hijas):** Especificada en [`bandeja_orden_compra_grupal.md`](bandeja_orden_compra_grupal.md).
-3. **`HU-MAS-ADM-045` (Desvío Preventivo a Quiebre Presupuestal):** Especificada en [`bandeja_orden_compra_grupal.md`](bandeja_orden_compra_grupal.md).
-4. **`HU-MAS-ADM-046` (Bandeja de Quiebres de Solicitudes de Bolsa):** Especificada en [`bandeja_quiebres_oc_grupal.md`](bandeja_quiebres_oc_grupal.md).
-5. **`HU-MAS-ADM-047` (Liberación Resolutiva de Quiebres por GETEC):** Especificada en [`bandeja_quiebres_oc_grupal.md`](bandeja_quiebres_oc_grupal.md).
-6. **`HU-MAS-ADM-048` (Atención Masiva y Fast-Track de Obras Hijas hacia EN OBRA):** Especificada en [`atencion_masiva_oc_grupal.md`](atencion_masiva_oc_grupal.md).
+### 6.1 Historia de Usuario Nuclear del Hub de Navegación
+
+| Código HU | Título Oficial de la Historia | Bounded Context | Tipo de Operación | Estado / Entregable |
+| :--- | :--- | :--- | :--- | :--- |
+| **`HU-MAS-095`** | Consola Hub y Enrutador de Navegación de Orden de Compra IP Grupal (Bolsa de Compras / Itemplan Grupal) | `certificacion_compras` | Frontend / Navegación y Control RBAC Padre (451) | `04_borradores/HU-MAS-095/` (`Draft`) |
+
+### 6.2 Matriz de Subflujos Operacionales y Portafolio de Historias Hijas
+
+| Submódulo Operacional | Ruta Legacy / Permiso | Flujo de Proceso Dedicado | Historias de Usuario Asociadas (INVEST) |
+| :--- | :--- | :--- | :--- |
+| **1. Bandeja de Orden de Compra Grupal** | `/SolicitudOcBolsa/getBandeja` (452) | [`bandeja_orden_compra_grupal.md`](bandeja_orden_compra_grupal.md) | `HU-MAS-088`, `HU-MAS-089`, `HU-MAS-090`, `HU-MAS-091` |
+| **2. Bandeja de Quiebres de OC Grupal** | `/SolicitudOcBolsa/getBandejaQuiebre` (453) | [`bandeja_quiebres_oc_grupal.md`](bandeja_quiebres_oc_grupal.md) | `HU-MAS-092`, `HU-MAS-093`, `HU-MAS-094` |
+| **3. Atención Masiva de Solicitudes Grupal** | `/SolicitudOcBolsa/atencionMasiva` (451/452) | [`atencion_masiva_oc_grupal.md`](atencion_masiva_oc_grupal.md) | `HU-MAS-085`, `HU-MAS-086`, `HU-MAS-087` |
+

@@ -9,6 +9,9 @@ shared_dependencies:
   - sites_inventory
 prerequisites:
   - HU-MAS-008
+successor_stories:
+  - HU-MAS-010 # Atención Masiva Creación OC CAPEX
+  - HU-MAS-016 # Atención Masiva Creación OC OPEX
 applicable_business_rules:
   - RN-GLO-001
   - RN-GLO-002
@@ -79,14 +82,18 @@ priority: High
      - **Actualización de la Orden de Compra / PO de Mano de Obra:** La PO de cotización de Mano de Obra pasa formalmente del estado pendiente al estado **`APROBADO`**.
      - **Bifurcación de Enrutamiento y Transición de Estado:**
        - *Ruta Fast-Track (OC Bolsa / Itemplan Hijo - `RN-MAS-021`):* Si la obra opera bajo modalidad OC Bolsa o es un Itemplan Hijo vinculado a una bolsa contenedora, el sistema hereda la Orden de Compra y Cesta de la bolsa, marca la OC como atendida y transiciona directamente la obra al estado **`EN OBRA`** (`MSG-MAS-028`).
-       - *Ruta Estándar:* Si es una obra regular individual, el sistema descuenta el presupuesto disponible, genera la solicitud de `CREACIÓN OC` en estado `PENDIENTE` para atención por GETEC y transiciona el Itemplan al estado **`PDT. OC`** (`MSG-MAS-SUC-003`).
+       - *Ruta Estándar (CAPEX / OPEX):* Si es una obra regular individual, el sistema descuenta el presupuesto disponible, genera la solicitud de `CREACIÓN OC` en estado `PENDIENTE` para atención por GETEC y transiciona el Itemplan al estado **`PDT. OC`** (`MSG-MAS-SUC-003`). La solicitud hereda el `tipo_presupuesto` del subproyecto/obra:
+         - **Si es CAPEX:** La solicitud de creación de OC queda enrutada hacia la sub-consola de **Atención Masiva de Creación OC CAPEX** (`HU-MAS-010` / `/upMasiOc`).
+         - **Si es OPEX:** La solicitud de creación de OC queda enrutada hacia la sub-consola de **Atención Masiva de Creación OC OPEX** (`HU-MAS-016` / `/getAtencionMasivoOpex`).
      - **Refresco Visual de la Bandeja:** Al finalizar el procesamiento, el sistema emite el mensaje de confirmación de aprobación, refresca automáticamente la grilla DataTable de `Consulta +Despliegues` y muestra el nuevo estado `Pendiente de Orden de Compra` (o `En Obra`).
   5. **Comportamiento ante Rechazo (`Rechazar`):**
      - El sistema anula la solicitud de cotización actual y cambia el estado de la PO de Mano de Obra a **`CANCELADO`** (lo que según `RN-MAS-018` habilita formalmente a la contrata para registrar una nueva PO).
      - Transiciona automáticamente el Itemplan del estado `EN APROBACIÓN` al estado **`REGISTRADO`** (`RN-MAS-002`).
      - Registra la bitácora de auditoría y emite el mensaje `MSG-MAS-029`, refrescando la vista y notificando a la contratista para que efectúe el reajuste de partidas y recotice.
 - **Paso posterior en la operación (✅ Entregado):**  
-  - Si la obra avanzó a `PDT. OC`: GETEC descarga la solicitud y tramita la emisión formal de la OC en SAP (`HL-115`).
+  - Si la obra avanzó a `PDT. OC`: GETEC atiende la solicitud de creación de OC según la modalidad presupuestaria:
+    * **Modalidad CAPEX:** Atención masiva en lote mediante [HU-MAS-010](file:///c:/Users/Fernando/PhpstormProjects/migracion-aws-specs/04_borradores/HU-MAS-010/HU-MAS-010-input.md) (`FLUJO-MAS-ADM-OC-MAS-CRE` / `C_registro_oc_solicitud_masivo`).
+    * **Modalidad OPEX:** Atención masiva en lote mediante [HU-MAS-016](file:///c:/Users/Fernando/PhpstormProjects/migracion-aws-specs/04_borradores/HU-MAS-016/HU-MAS-016-input.md) (`FLUJO-MAS-ADM-OC-MAS-CRE-OPEX` / `C_atencion_solicitud_oc_masivo_opex`).
   - Si la obra avanzó a `EN OBRA` (Fast-Track): La contrata queda inmediatamente habilitada para iniciar labores en campo y posterior liquidación (`HL-116`).
   - Si retornó a `REGISTRADO`: La contrata vuelve a ingresar a cotizar partidas (`HU-MAS-008`).
 - **Premisa de Estado Operativo:**  
@@ -173,15 +180,26 @@ priority: High
 @dominio_mas_despliegue @validacion_cotizacion
 Característica: Validación y Decisión de Cotización de Obra con Enrutamiento Fast-Track
 
-  @happy_path @ruta_estandar
+  @happy_path @ruta_estandar @capex
   Escenario: Validación exitosa de cotización para obra estándar CAPEX con pase a PDT. OC
-    Dado que el Gestor Integratel consulta un Itemplan estándar en estado "EN APROBACIÓN"
+    Dado que el Gestor Integratel consulta un Itemplan estándar en estado "EN APROBACIÓN" con tipo de presupuesto "CAPEX"
     Y el proveedor cuenta con Contrato Marco activo y vigente
     Y el monto de la cotización supera el umbral mínimo de S/ 30.00
     Y existe disponibilidad presupuestal suficiente en el elemento PEP asignado
     Cuando el gestor abre el modal de acción y presiona "validar"
     Entonces el sistema descuenta el saldo del elemento PEP
-    Y genera la solicitud de "CREACIÓN OC" en estado "PENDIENTE"
+    Y genera la solicitud de "CREACIÓN OC" en estado "PENDIENTE" vinculada a la atención masiva CAPEX (HU-MAS-010)
+    Y transiciona el estado del Itemplan a "PDT. OC" emitiendo el mensaje "MSG-MAS-SUC-003"
+
+  @happy_path @ruta_estandar @opex
+  Escenario: Validación exitosa de cotización para obra estándar OPEX con pase a PDT. OC
+    Dado que el Gestor Integratel consulta un Itemplan estándar en estado "EN APROBACIÓN" con tipo de presupuesto "OPEX"
+    Y el proveedor cuenta con Contrato Marco activo y vigente
+    Y el monto de la cotización supera el umbral mínimo de S/ 30.00
+    Y existe disponibilidad presupuestal suficiente en la línea presupuestal OPEX (CECO/Cuenta) asignada
+    Cuando el gestor abre el modal de acción y presiona "validar"
+    Entonces el sistema descuenta el saldo presupuestal proyectado de la bolsa OPEX
+    Y genera la solicitud de "CREACIÓN OC" en estado "PENDIENTE" vinculada a la atención masiva OPEX (HU-MAS-016)
     Y transiciona el estado del Itemplan a "PDT. OC" emitiendo el mensaje "MSG-MAS-SUC-003"
 
   @happy_path @fast_track @oc_bolsa

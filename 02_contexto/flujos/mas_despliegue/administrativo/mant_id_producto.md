@@ -9,7 +9,8 @@ status: "IN_REVIEW"
 jira_metadata:
   parent_epic: "HL-134"
   child_stories:
-    - "HU-MAS-ADM-059"
+    - "HU-MAS-071"
+    - "HU-MAS-072"
   antecessor_stories: []
   successor_stories:
     - "HU-MAS-ADM-001"
@@ -175,3 +176,11 @@ sequenceDiagram
   * **Dado que** el analista de GETEC tiene permiso `343`,
   * **Cuando** accede a la pestaña CAPEX en `/getMantIdProducto`, ingresa un nuevo ID Producto y guarda,
   * **Entonces** el sistema persiste el registro en `config_id_producto_capex` con estado activo y actualiza la grilla.
+
+### 6.3 Matriz de Trazabilidad a Historias de Usuario (INVEST)
+
+| Subflujo / Capacidad Origen | Código de Historia | Título Oficial de la Historia | Bounded Context | Tipo de Historia | Entregable / Estado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Capacidad 1: Mantenimiento de ID Producto CAPEX** | `HU-MAS-071` | Consola y Gestión Integral de Identificadores de Producto CAPEX (Inversión) | `presupuesto` | Consulta / Formulario / Mutación Atómica | `04_borradores/HU-MAS-071/` (`Draft`) |
+| **Capacidad 2: Mantenimiento de Cuenta por Producto OPEX** | `HU-MAS-072` | Consola y Parametrización de Cuentas Contables por Producto OPEX (Gasto Corriente) | `presupuesto` | Consulta / Formulario / Mutación Atómica | `04_borradores/HU-MAS-072/` (`Draft`) |
+

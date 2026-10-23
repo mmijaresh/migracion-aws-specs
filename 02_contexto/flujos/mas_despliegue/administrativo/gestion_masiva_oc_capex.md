@@ -9,11 +9,11 @@ status: "IN_REVIEW"
 jira_metadata:
   parent_epic: "HL-134"
   child_stories:
-    - "HU-MAS-ADM-038"
-    - "HU-MAS-ADM-039"
-    - "HU-MAS-ADM-040"
-    - "HU-MAS-ADM-041"
-    - "HU-MAS-ADM-042"
+    - "HU-MAS-053"
+    - "HU-MAS-054"
+    - "HU-MAS-055"
+    - "HU-MAS-056"
+    - "HU-MAS-057"
   antecessor_stories: []
   successor_stories: []
 legacy_trace:
@@ -262,3 +262,13 @@ Este hub actúa como compuerta de origen que alimenta la tubería transaccional 
   * **Dado que** el gestor interactúa con el selector `#selectOptionCho`,
   * **Cuando** visualiza la opción "CERTIFICACION (NO DISPONIBLE)",
   * **Entonces** el sistema la mantiene permanentemente en estado deshabilitado (`disabled`), impidiendo su selección por regla de gobernanza documental (`RN-MAS-007`, `RN-MAS-008`).
+
+### 6.4 Matriz de Trazabilidad a Historias de Usuario (INVEST)
+
+| Subflujo / Capacidad Origen | Código de Historia | Título Oficial de la Historia | Bounded Context | Tipo de Historia | Entregable / Estado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Capacidad 1: Autenticación RBAC y Menú Dinámico** | `HU-MAS-053` | Consola Hub y Menú Dinámico de Gestión Masiva de Solicitudes de Orden de Compra CAPEX | `administrativo` | Navegación / Hub Central | `04_borradores/HU-MAS-053/` (`Draft`) |
+| **Capacidad 2: Selección y Despacho Operativo** | `HU-MAS-054` | Selector y Despacho Operativo de Modalidades Batch de Compra CAPEX | `administrativo` | Selector / Despacho Router | `04_borradores/HU-MAS-054/` (`Draft`) |
+| **Capacidad 3: Carga Masiva de Creación OC** | `HU-MAS-055` | Carga y Procesamiento Masivo de Solicitudes de Creación de OC CAPEX vía Archivo Excel | `administrativo` | Carga Masiva / Procesamiento Batch | `04_borradores/HU-MAS-055/` (`Draft`) |
+| **Capacidad 4: Carga Masiva de Edición OC** | `HU-MAS-056` | Carga y Procesamiento Masivo de Solicitudes de Edición de OC CAPEX (Adendas) vía Archivo Excel | `administrativo` | Carga Masiva / Adendas Presupuestales | `04_borradores/HU-MAS-056/` (`Draft`) |
+| **Capacidad 5: Carga Masiva de Anulación OC** | `HU-MAS-057` | Carga y Procesamiento Masivo de Solicitudes de Anulación de Posición OC CAPEX vía Archivo Excel | `administrativo` | Carga Masiva / Anulación Batch | `04_borradores/HU-MAS-057/` (`Draft`) |

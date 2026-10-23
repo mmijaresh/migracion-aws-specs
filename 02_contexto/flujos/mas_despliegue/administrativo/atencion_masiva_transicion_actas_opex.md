@@ -9,7 +9,7 @@ status: "IN_REVIEW"
 jira_metadata:
   parent_epic: "HL-134"
   child_stories:
-    - "HU-MAS-ADM-024"
+    - "HU-MAS-020"
   antecessor_stories:
     - "FLUJO-MAS-ADM-OC-MAS-OPEX"
   successor_stories: []
@@ -238,3 +238,10 @@ sequenceDiagram
   * **Dado que** un usuario no cuenta con el claim `SCOPE_ADMIN_OC_ACTAS` ni rol de Soporte N2,
   * **Cuando** intenta acceder a la sub-consola de regularización de actas OPEX,
   * **Entonces** el sistema deniega el acceso con código HTTP 403 Forbidden y redirige a la consola principal de órdenes de compra.
+
+### 6.3 Matriz de Trazabilidad a Historias de Usuario (INVEST)
+
+| Subflujo / Capacidad Origen | Código de Historia | Título Oficial de la Historia | Bounded Context | Tipo de Historia | Entregable / Estado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Transición Masiva Actas OPEX** | `HU-MAS-020` | Transición Masiva en Lote de Solicitudes de Certificación a Pendiente OPEX | `atencion_orden_compra` | Acción Masiva o por Lote | `04_borradores/HU-MAS-020/` (`Draft`) |
+

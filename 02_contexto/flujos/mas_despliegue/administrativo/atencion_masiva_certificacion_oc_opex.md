@@ -9,7 +9,7 @@ status: "IN_REVIEW"
 jira_metadata:
   parent_epic: "HL-134"
   child_stories:
-    - "HU-MAS-ADM-023"
+    - "HU-MAS-015"
   antecessor_stories:
     - "FLUJO-MAS-ADM-OC-MAS-OPEX"
   successor_stories: []
@@ -263,3 +263,10 @@ sequenceDiagram
   * **Dado que** la obra certificada es una obra hija (`flg_hijo = 1`) asociada a una obra bolsa (`itemplan_bolsa`),
   * **Cuando** se confirma la persistencia del lote de certificación,
   * **Entonces** el sistema actualiza la bolsa matriz a estado `ID_ESTADO_PRE_LIQUIDADO` y genera la traza correspondiente en `itemplan_bolsa_log`.
+
+### 6.3 Matriz de Trazabilidad a Historias de Usuario (INVEST)
+
+| Subflujo / Capacidad Origen | Código de Historia | Título Oficial de la Historia | Bounded Context | Tipo de Historia | Entregable / Estado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Atención Masiva Certificación OPEX** | `HU-MAS-015` | Atención Masiva en Lote de Certificación de Orden de Compra OPEX | `atencion_orden_compra` | Acción Masiva o por Lote | `04_borradores/HU-MAS-015/` (`Draft`) |
+

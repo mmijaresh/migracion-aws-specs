@@ -9,12 +9,12 @@ status: "IN_REVIEW"
 jira_metadata:
   parent_epic: "HL-134"
   child_stories:
-    - "HU-MAS-ADM-032"
-    - "HU-MAS-ADM-033"
-    - "HU-MAS-ADM-034"
-    - "HU-MAS-ADM-035"
-    - "HU-MAS-ADM-036"
-    - "HU-MAS-ADM-037"
+    - "HU-MAS-043"
+    - "HU-MAS-044"
+    - "HU-MAS-045"
+    - "HU-MAS-046"
+    - "HU-MAS-047"
+    - "HU-MAS-048"
   antecessor_stories: []
   successor_stories: []
 legacy_trace:
@@ -396,3 +396,15 @@ Esta consola es la compuerta de desahogo y regularización previa para dos grand
   * **Dado que** el analista pulsa la acción de devolución de obra,
   * **Cuando** confirma el diálogo sin ingresar ningún texto en el campo de comentario,
   * **Entonces** el sistema bloquea el envío y despliega la alerta `"Debe Ingresar un comentario!"` (`MSG-MAS-QBO-008`).
+
+### 6.4 Matriz de Trazabilidad a Historias de Usuario (INVEST)
+
+| Subflujo / Capacidad Origen | Código de Historia | Título Oficial de la Historia | Bounded Context | Tipo de Historia | Entregable / Estado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Capacidad 1: Consulta y Filtrado Multicriterio** | `HU-MAS-043` | Bandeja de Consulta y Filtrado Multicriterio de Solicitudes en Quiebre OPEX con Imputación Contable y Gobernanza B2B | `atencion_orden_compra` | Consulta y Visualización | `04_borradores/HU-MAS-043/` (`Draft`) |
+| **Capacidad 2: Dictamen de Liberación Presupuestal** | `HU-MAS-044` | Dictamen de Liberación Presupuestal y Reasignación Contable OPEX con Vinculación SBE | `atencion_orden_compra` | Formulario / Mutación Atómica | `04_borradores/HU-MAS-044/` (`Draft`) |
+| **Capacidad 3: Consulta Dinámica de Combinatorias** | `HU-MAS-045` | Inspección Modal y Selección Unívoca de Combinatorias de Línea OPEX con Saldos Proyectados | `atencion_orden_compra` | Consulta / Selección Modal | `04_borradores/HU-MAS-045/` (`Draft`) |
+| **Capacidad 4: Devolución y Rollback de Obra** | `HU-MAS-046` | Devolución y Rollback Transaccional de Obra OPEX a Estado Pre-Liquidado | `atencion_orden_compra` | Dictamen / Transición de Estado | `04_borradores/HU-MAS-046/` (`Draft`) |
+| **Capacidad 5: Cancelación Unitaria de Solicitud** | `HU-MAS-047` | Cancelación Atómica y Desvinculación de Solicitud de OC en Quiebre OPEX | `atencion_orden_compra` | Mutación / Cancelación Atómica | `04_borradores/HU-MAS-047/` (`Draft`) |
+| **Capacidad 6: Liberación Administrativa Directa** | `HU-MAS-048` | Liberación Administrativa Directa de Solicitud en Quiebre OPEX | `atencion_orden_compra` | Mutación / Atribución Especial | `04_borradores/HU-MAS-048/` (`Draft`) |
+
