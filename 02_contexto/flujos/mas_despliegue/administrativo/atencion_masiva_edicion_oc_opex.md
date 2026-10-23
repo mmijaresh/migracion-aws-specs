@@ -9,7 +9,7 @@ status: "IN_REVIEW"
 jira_metadata:
   parent_epic: "HL-134"
   child_stories:
-    - "HU-MAS-ADM-022"
+    - "HU-MAS-018"
   antecessor_stories:
     - "FLUJO-MAS-ADM-OC-MAS-OPEX"
   successor_stories: []
@@ -253,3 +253,10 @@ sequenceDiagram
   * **Dado que** una solicitud de edición registra bandera de quiebre presupuestal (`flg_presupuesto_oc = 2`),
   * **Cuando** el analista sube el archivo Excel,
   * **Entonces** la fila se resalta en color rojo `#ffcece` con la observación `"Tiene una solicitud en quiebre"` y no se incluye en el lote a persistir.
+
+### 6.3 Matriz de Trazabilidad a Historias de Usuario (INVEST)
+
+| Subflujo / Capacidad Origen | Código de Historia | Título Oficial de la Historia | Bounded Context | Tipo de Historia | Entregable / Estado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Atención Masiva Edición OC OPEX** | `HU-MAS-018` | Atención Masiva en Lote de Edición de Orden de Compra OPEX | `atencion_orden_compra` | Acción Masiva o por Lote | `04_borradores/HU-MAS-018/` (`Draft`) |
+

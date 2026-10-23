@@ -9,7 +9,9 @@ status: "IN_REVIEW"
 jira_metadata:
   parent_epic: "HL-134"
   child_stories:
-    - "HU-MAS-ADM-052"
+    - "HU-MAS-073"
+    - "HU-MAS-074"
+    - "HU-MAS-075"
   antecessor_stories:
     - "HU-MAS-ADM-049"
   successor_stories:
@@ -197,3 +199,12 @@ sequenceDiagram
   * **Dado que** el analista de GETEC tiene permiso `323` y selecciona un PEP 1 en `/getMargenPep`,
   * **Cuando** pulsa el icono de margen, ingresa un monto de tolerancia y confirma,
   * **Entonces** el sistema actualiza el registro en `pep1_margen`, recalcula el saldo proyectado y actualiza la fila en la grilla.
+
+### 6.3 Matriz de Trazabilidad a Historias de Usuario (INVEST)
+
+| Subflujo / Capacidad Origen | Código de Historia | Título Oficial de la Historia | Bounded Context | Tipo de Historia | Entregable / Estado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Capacidad 1: Supervisión de Métricas Financieras SAP** | `HU-MAS-073` | Consola de Consulta y Supervisión de Métricas Financieras y Saldos SAP por PEP | `presupuesto` | Consulta y Visualización / Monitoreo | `04_borradores/HU-MAS-073/` (`Draft`) |
+| **Capacidad 2: Asignación Interactiva de Margen de Maniobra** | `HU-MAS-074` | Asignación y Ajuste Interactivo de Margen de Maniobra Presupuestal por PEP | `presupuesto` | Formulario / Mutación Atómica | `04_borradores/HU-MAS-074/` (`Draft`) |
+| **Capacidad 3: Clasificación y Tipificación de Margen** | `HU-MAS-075` | Clasificación y Tipificación Operativa de Margen de Maniobra en Elementos PEP | `presupuesto` | Formulario / Mutación Atómica | `04_borradores/HU-MAS-075/` (`Draft`) |
+

@@ -9,7 +9,10 @@ status: "IN_REVIEW"
 jira_metadata:
   parent_epic: "HL-134"
   child_stories:
-    - "HU-MAS-ADM-057"
+    - "HU-MAS-061"
+    - "HU-MAS-062"
+    - "HU-MAS-063"
+    - "HU-MAS-064"
   antecessor_stories:
     - "HU-MAS-ADM-056"
   successor_stories:
@@ -169,9 +172,19 @@ sequenceDiagram
 * **Capacidad 1: Consulta de Enlaces Subproyecto - Línea OPEX:** Monitoreo del mapeo contable de obras operativas.
 * **Capacidad 2: Asignación Unitaria de Subproyecto:** Registro controlado con validación de no-duplicidad.
 * **Capacidad 3: Procesamiento Masivo vía Excel:** Alta batch de enlaces entre subproyectos y combinatorias.
+* **Capacidad 4: Desvinculación Controlada de Enlace:** Baja lógica o retiro de vigencia con auditoría inmutable.
 
 ### 6.2 Criterios de Aceptación (BDD)
 * **Escenario 1: Asociación Exitosa de Subproyecto a Línea OPEX:**
   * **Dado que** el analista de GETEC accede a `/getLineaOpexFaseSubproyecto`,
   * **Cuando** selecciona un subproyecto no vinculado, una línea de fase activa y una combinatoria válida y confirma el guardado,
   * **Entonces** el sistema persiste el enlace en `subproyecto_lineaopex_combinatoria` y habilita la cotización de obras sobre dicho subproyecto.
+
+### 6.3 Matriz de Trazabilidad a Historias de Usuario (INVEST)
+
+| Subflujo / Capacidad Origen | Código de Historia | Título Oficial de la Historia | Bounded Context | Tipo de Historia | Entregable / Estado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Capacidad 1: Consulta de Enlaces Subproyecto - Línea OPEX** | `HU-MAS-061` | Consola de Consulta y Visualización de Enlaces Subproyecto - Línea OPEX | `presupuesto` | Consulta y Visualización | `04_borradores/HU-MAS-061/` (`Draft`) |
+| **Capacidad 2: Asignación Unitaria de Subproyecto** | `HU-MAS-062` | Asignación Unitaria de Subproyecto a Línea OPEX y Combinatoria Contable | `presupuesto` | Formulario / Mutación Atómica | `04_borradores/HU-MAS-062/` (`Draft`) |
+| **Capacidad 3: Procesamiento Masivo vía Excel** | `HU-MAS-063` | Importación y Procesamiento Masivo de Enlaces Subproyecto - Línea OPEX vía Archivo Excel | `presupuesto` | Carga Masiva / Procesamiento Batch | `04_borradores/HU-MAS-063/` (`Draft`) |
+| **Capacidad 4: Desvinculación Controlada de Enlace** | `HU-MAS-064` | Desvinculación Controlada de Subproyecto y Línea OPEX con Auditoría Inmutable | `presupuesto` | Mutación / Soft Delete | `04_borradores/HU-MAS-064/` (`Draft`) |

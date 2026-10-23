@@ -9,7 +9,8 @@ status: "IN_REVIEW"
 jira_metadata:
   parent_epic: "HL-134"
   child_stories:
-    - "HU-MAS-ADM-053"
+    - "HU-MAS-076"
+    - "HU-MAS-077"
   antecessor_stories: []
   successor_stories:
     - "HU-MAS-ADM-049"
@@ -155,3 +156,11 @@ sequenceDiagram
   * **Dado que** un gestor de despliegue accede a `/mPepOrigen`,
   * **Cuando** ingresa un código PEP válido en el buscador,
   * **Entonces** el sistema despliega el registro con su monto inicial, monto temporal y estado de situación reportado por SAP ERP.
+
+### 6.3 Matriz de Trazabilidad a Historias de Usuario (INVEST)
+
+| Subflujo / Capacidad Origen | Código de Historia | Título Oficial de la Historia | Bounded Context | Tipo de Historia | Entregable / Estado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Capacidad 1: Consulta y Filtrado de PEPs Origen SAP** | `HU-MAS-076` | Consola de Consulta y Monitoreo de Elementos PEP 1 Origen SAP WBS | `presupuesto` | Consulta y Visualización / Monitoreo | `04_borradores/HU-MAS-076/` (`Draft`) |
+| **Capacidad 2: Búsqueda Asíncrona de Disponibilidad** | `HU-MAS-077` | Búsqueda Reactiva y Verificación de Disponibilidad Operativa de Elementos PEP | `presupuesto` | Búsqueda Reactiva / Validación | `04_borradores/HU-MAS-077/` (`Draft`) |
+

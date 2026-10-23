@@ -9,7 +9,7 @@ status: "IN_REVIEW"
 jira_metadata:
   parent_epic: "HL-134"
   child_stories:
-    - "HU-MAS-ADM-019"
+    - "HU-MAS-014"
   antecessor_stories:
     - "FLUJO-MAS-ADM-OC-MAS-CAPEX"
   successor_stories: []
@@ -231,3 +231,10 @@ sequenceDiagram
   * **Dado que** la solicitud de certificación se encuentra retenida en espera de acta (`estado = 5`),
   * **Cuando** se procesa la fila en el archivo Excel,
   * **Entonces** el sistema detecta que faltan firmas jerárquicas y muestra la observación `"SOLICITUD EN ESPERA DE ACTA"`.
+
+### 6.3 Matriz de Trazabilidad a Historias de Usuario (INVEST)
+
+| Subflujo / Capacidad Origen | Código de Historia | Título Oficial de la Historia | Bounded Context | Tipo de Historia | Entregable / Estado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Atención Masiva Certificación OC** | `HU-MAS-014` | Atención Masiva en Lote de Certificación de Orden de Compra CAPEX | `atencion_orden_compra` | Acción Masiva o por Lote | `04_borradores/HU-MAS-014/` (`Draft`) |
+

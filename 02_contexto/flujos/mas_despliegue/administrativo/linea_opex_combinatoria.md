@@ -9,7 +9,9 @@ status: "IN_REVIEW"
 jira_metadata:
   parent_epic: "HL-134"
   child_stories:
-    - "HU-MAS-ADM-058"
+    - "HU-MAS-058"
+    - "HU-MAS-059"
+    - "HU-MAS-060"
   antecessor_stories:
     - "HU-MAS-ADM-055"
   successor_stories:
@@ -166,3 +168,11 @@ sequenceDiagram
   * **Dado que** el analista de GETEC accede a `/getLineaOpexCombinatoria`,
   * **Cuando** ingresa un CECO, Cuenta y Área Funcional no registrados previamente y guarda,
   * **Entonces** el sistema persiste la combinatoria en `combinatoria_opex` y la despliega en la grilla.
+
+### 6.3 Matriz de Trazabilidad a Historias de Usuario (INVEST)
+
+| Subflujo / Capacidad Origen | Código de Historia | Título Oficial de la Historia | Bounded Context | Tipo de Historia | Entregable / Estado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Capacidad 1: Consulta del Catálogo de Combinatorias** | `HU-MAS-058` | Consola de Consulta y Visualización del Catálogo de Combinatorias Contables OPEX | `presupuesto` | Consulta y Visualización | `04_borradores/HU-MAS-058/` (`Draft`) |
+| **Capacidad 2: Alta Unitaria de Combinatoria** | `HU-MAS-059` | Registro Unitario Interactivo de Combinatoria Contable OPEX con Validación de Unicidad | `presupuesto` | Formulario / Mutación Atómica | `04_borradores/HU-MAS-059/` (`Draft`) |
+| **Capacidad 3: Procesamiento Batch Masivo** | `HU-MAS-060` | Importación y Procesamiento Batch Masivo de Combinatorias Contables OPEX vía Archivo Excel | `presupuesto` | Carga Masiva / Procesamiento Batch | `04_borradores/HU-MAS-060/` (`Draft`) |

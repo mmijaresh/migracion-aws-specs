@@ -9,7 +9,7 @@ status: "IN_REVIEW"
 jira_metadata:
   parent_epic: "HL-134"
   child_stories:
-    - "HU-MAS-ADM-020"
+    - "HU-MAS-019"
   antecessor_stories:
     - "FLUJO-MAS-ADM-OC-MAS-CAPEX"
   successor_stories: []
@@ -224,3 +224,10 @@ sequenceDiagram
   * **Dado que** la solicitud se encuentra retenida por adenda económica en trámite (`estado = 4`),
   * **Cuando** se procesa la fila en esta consola,
   * **Entonces** el sistema rechaza la fila con la observación `"SOLICITUD SE ENCUENTRA PDT DE EDICION"`.
+
+### 6.3 Matriz de Trazabilidad a Historias de Usuario (INVEST)
+
+| Subflujo / Capacidad Origen | Código de Historia | Título Oficial de la Historia | Bounded Context | Tipo de Historia | Entregable / Estado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Transición Masiva Actas CAPEX** | `HU-MAS-019` | Transición Masiva en Lote de Solicitudes de Certificación a Pendiente CAPEX | `atencion_orden_compra` | Acción Masiva o por Lote | `04_borradores/HU-MAS-019/` (`Draft`) |
+

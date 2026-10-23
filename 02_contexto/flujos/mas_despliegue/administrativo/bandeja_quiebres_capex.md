@@ -9,12 +9,12 @@ status: "IN_REVIEW"
 jira_metadata:
   parent_epic: "HL-134"
   child_stories:
-    - "HU-MAS-ADM-026"
-    - "HU-MAS-ADM-027"
-    - "HU-MAS-ADM-028"
-    - "HU-MAS-ADM-029"
-    - "HU-MAS-ADM-030"
-    - "HU-MAS-ADM-031"
+    - "HU-MAS-037"
+    - "HU-MAS-038"
+    - "HU-MAS-039"
+    - "HU-MAS-040"
+    - "HU-MAS-041"
+    - "HU-MAS-042"
   antecessor_stories: []
   successor_stories: []
 legacy_trace:
@@ -389,3 +389,15 @@ Esta consola es la compuerta de desahogo y regularización previa para dos grand
   * **Dado que** una obra registra quiebre documental por falta de expediente (motivo 114),
   * **Cuando** el usuario adjunta un archivo en formato `.zip` y confirma la subida,
   * **Entonces** el sistema transfiere el archivo al bucket seguro S3, registra las rutas en `siom_obra_evidencias`, actualiza `flg_regu_evi_quiebre = 1` y muestra la confirmación de regularización exitosa.
+
+### 6.4 Matriz de Trazabilidad a Historias de Usuario (INVEST)
+
+| Subflujo / Capacidad Origen | Código de Historia | Título Oficial de la Historia | Bounded Context | Tipo de Historia | Entregable / Estado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Capacidad 1: Consulta y Filtrado Multicriterio** | `HU-MAS-037` | Bandeja de Consulta y Filtrado Multicriterio de Solicitudes en Quiebre CAPEX con Segmentación B2B y Análisis de Déficit SAP | `atencion_orden_compra` | Consulta y Visualización | `04_borradores/HU-MAS-037/` (`Draft`) |
+| **Capacidad 2: Dictamen de Liberación Presupuestal** | `HU-MAS-038` | Dictamen de Liberación Presupuestal y Reasignación de PEP 1 en Solicitudes de OC CAPEX | `atencion_orden_compra` | Formulario / Mutación Atómica | `04_borradores/HU-MAS-038/` (`Draft`) |
+| **Capacidad 3: Regularización de Evidencias** | `HU-MAS-039` | Regularización y Carga de Evidencias Técnicas/Fotográficas en S3 para Solicitudes en Quiebre CAPEX | `atencion_orden_compra` | Formulario / Carga de Archivos | `04_borradores/HU-MAS-039/` (`Draft`) |
+| **Capacidad 4: Devolución y Rollback de Obra** | `HU-MAS-040` | Devolución y Rollback Transaccional de Obra CAPEX a Estado Pre-Liquidado | `atencion_orden_compra` | Dictamen / Transición de Estado | `04_borradores/HU-MAS-040/` (`Draft`) |
+| **Capacidad 5: Cancelación Unitaria de Solicitud** | `HU-MAS-041` | Cancelación Atómica y Desvinculación de Solicitud de OC en Quiebre CAPEX | `atencion_orden_compra` | Mutación / Cancelación Atómica | `04_borradores/HU-MAS-041/` (`Draft`) |
+| **Capacidad 6: Liberación Administrativa Directa** | `HU-MAS-042` | Liberación Administrativa Directa de Contingencia Presupuestal CAPEX | `atencion_orden_compra` | Mutación / Atribución Especial | `04_borradores/HU-MAS-042/` (`Draft`) |
+

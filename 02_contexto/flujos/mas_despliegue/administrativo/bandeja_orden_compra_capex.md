@@ -9,14 +9,14 @@ status: "IN_REVIEW"
 jira_metadata:
   parent_epic: "HL-134"
   child_stories:
-    - "HU-MAS-ADM-001"
-    - "HU-MAS-ADM-002"
-    - "HU-MAS-ADM-003"
-    - "HU-MAS-ADM-004"
-    - "HU-MAS-ADM-005"
-    - "HU-MAS-ADM-006"
-    - "HU-MAS-ADM-007"
-    - "HU-MAS-ADM-008"
+    - "HU-MAS-021"
+    - "HU-MAS-022"
+    - "HU-MAS-023"
+    - "HU-MAS-024"
+    - "HU-MAS-025"
+    - "HU-MAS-026"
+    - "HU-MAS-027"
+    - "HU-MAS-028"
   antecessor_stories: []
   successor_stories: []
 legacy_trace:
@@ -411,3 +411,17 @@ Las transacciones resueltas en esta bandeja alimentan de forma directa e indirec
   * **Dado que** el gestor tiene abierto el modal `#modaldQuiebre`,
   * **Cuando** selecciona un motivo pero deja vacío el campo de comentario y presiona confirmar,
   * **Entonces** el sistema interrumpe la transacción y muestra el mensaje bloqueante `"Debe ingresar un comentario"` (`MSG-MAS-ADM-004`).
+
+### 6.4 Matriz de Trazabilidad a Historias de Usuario (INVEST)
+
+| Subflujo / Capacidad Origen | Código de Historia | Título Oficial de la Historia | Bounded Context | Tipo de Historia | Entregable / Estado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Capacidad 1: Bandeja y Filtros con RBAC B2B** | `HU-MAS-021` | Bandeja de Consulta y Filtrado Multicriterio de Solicitudes de OC CAPEX con Gobernanza RBAC B2B | `atencion_orden_compra` | Consulta y Visualización | `04_borradores/HU-MAS-021/` (`Draft`) |
+| **Capacidad 2: Detalle de Obra y POs** | `HU-MAS-022` | Auditoría e Inspección Modal de Detalle de Obra y Purchase Orders (POs) en OC CAPEX | `atencion_orden_compra` | Consulta / Auditoría Modal | `04_borradores/HU-MAS-022/` (`Draft`) |
+| **Capacidad 3: Validación Edición Costo SAP** | `HU-MAS-023` | Conciliación y Validación Transaccional de Solicitudes de Edición de OC CAPEX con Costo SAP | `atencion_orden_compra` | Formulario / Mutación Atómica | `04_borradores/HU-MAS-023/` (`Draft`) |
+| **Capacidad 4: Certificación Operativa Individual** | `HU-MAS-024` | Certificación Operativa Individual de Solicitudes de OC CAPEX con Asignación de Código Contable | `atencion_orden_compra` | Formulario / Mutación Atómica | `04_borradores/HU-MAS-024/` (`Draft`) |
+| **Capacidad 5: Anulación de Posición OC** | `HU-MAS-025` | Validación y Confirmación de Anulación de Posición de Orden de Compra CAPEX | `atencion_orden_compra` | Formulario / Mutación Atómica | `04_borradores/HU-MAS-025/` (`Draft`) |
+| **Capacidad 6: Desvío a Quiebre Capex** | `HU-MAS-026` | Suspensión Presupuestal y Desvío de Solicitudes de OC a Bandeja de Quiebres CAPEX | `atencion_orden_compra` | Dictamen / Transición de Estado | `04_borradores/HU-MAS-026/` (`Draft`) |
+| **Capacidad 7: Visualización y Descarga Acta PDF** | `HU-MAS-027` | Generación, Visualización y Descarga de Acta de Certificación CAPEX en PDF con Firmas Digitales | `atencion_orden_compra` | Consulta y Descarga Documental | `04_borradores/HU-MAS-027/` (`Draft`) |
+| **Capacidad 8: Evidencias Técnicas AWS S3** | `HU-MAS-028` | Exploración y Descarga de Evidencias Fotográficas y Técnicas de Obra en AWS S3 | `atencion_orden_compra` | Consulta y Descarga Documental | `04_borradores/HU-MAS-028/` (`Draft`) |
+

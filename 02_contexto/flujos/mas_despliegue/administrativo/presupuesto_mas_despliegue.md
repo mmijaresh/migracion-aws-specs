@@ -9,22 +9,42 @@ status: "IN_REVIEW"
 jira_metadata:
   parent_epic: "HL-134"
   child_stories:
-    - "HU-MAS-ADM-049"
-    - "HU-MAS-ADM-050"
-    - "HU-MAS-ADM-051"
-    - "HU-MAS-ADM-052"
-    - "HU-MAS-ADM-053"
-    - "HU-MAS-ADM-054"
-    - "HU-MAS-ADM-055"
-    - "HU-MAS-ADM-056"
-    - "HU-MAS-ADM-057"
-    - "HU-MAS-ADM-058"
-    - "HU-MAS-ADM-059"
+    - "HU-MAS-084"
+    - "HU-MAS-049"
+    - "HU-MAS-050"
+    - "HU-MAS-051"
+    - "HU-MAS-052"
+    - "HU-MAS-058"
+    - "HU-MAS-059"
+    - "HU-MAS-060"
+    - "HU-MAS-061"
+    - "HU-MAS-062"
+    - "HU-MAS-063"
+    - "HU-MAS-064"
+    - "HU-MAS-065"
+    - "HU-MAS-066"
+    - "HU-MAS-067"
+    - "HU-MAS-068"
+    - "HU-MAS-069"
+    - "HU-MAS-070"
+    - "HU-MAS-071"
+    - "HU-MAS-072"
+    - "HU-MAS-073"
+    - "HU-MAS-074"
+    - "HU-MAS-075"
+    - "HU-MAS-076"
+    - "HU-MAS-077"
+    - "HU-MAS-078"
+    - "HU-MAS-079"
+    - "HU-MAS-080"
+    - "HU-MAS-081"
+    - "HU-MAS-082"
+    - "HU-MAS-083"
   antecessor_stories: []
   successor_stories:
-    - "HU-MAS-ADM-001"
-    - "HU-MAS-ADM-009"
-    - "HU-MAS-ADM-021"
+    - "HU-MAS-001"
+    - "HU-MAS-009"
+    - "HU-MAS-021"
 legacy_trace:
   menu_name: "Presupuesto + Despliegues"
   permission_db_id: 319
@@ -257,18 +277,26 @@ flowchart TD
 
 ---
 
-## 6. Desglose Operacional y Matriz de Trazabilidad Jira (Épica HL-134)
+## 6. Desglose Operacional y Matriz de Trazabilidad Consolidada (Épica HL-134)
 
-| Historia de Usuario Jira | Título Funcional | Submódulo Operativo | Flujo de Referencia |
-|---|---|---|---|
-| **`HU-MAS-ADM-049`** | Consulta y Filtrado Multicriterio de Bolsas PEP | Bolsa PEP | [`bolsa_pep.md`](bolsa_pep.md) |
-| **`HU-MAS-ADM-050`** | Registro Interactivo y Baja Lógica de Bolsa PEP | Bolsa PEP | [`bolsa_pep.md`](bolsa_pep.md) |
-| **`HU-MAS-ADM-051`** | Carga e Importación Masiva Excel de Bolsas PEP | Bolsa PEP | [`bolsa_pep.md`](bolsa_pep.md) |
-| **`HU-MAS-ADM-052`** | Parametrización de Margen PEP y Monitoreo SAP | Margen PEP | [`margen_pep.md`](margen_pep.md) |
-| **`HU-MAS-ADM-053`** | Consulta y Búsqueda de PEPs Disponibles SAP WBS | PEP Disponibles | [`pep_disponibles.md`](pep_disponibles.md) |
-| **`HU-MAS-ADM-054`** | Mapeo Estructural Subproyecto, PEP 2 y Grafo SAP | Subproyecto, PEP, Grafo | [`subproyecto_pep_grafo.md`](subproyecto_pep_grafo.md) |
-| **`HU-MAS-ADM-055`** | Mantenimiento de Línea OPEX Base | Línea OPEX Base | [`linea_opex.md`](linea_opex.md) |
-| **`HU-MAS-ADM-056`** | Asignación Anual y Transferencia Presupuestal OPEX| Línea OPEX por Fase | [`linea_opex_fase.md`](linea_opex_fase.md) |
-| **`HU-MAS-ADM-057`** | Configuración de Línea OPEX por Subproyecto | Conf. Subproyecto | [`linea_opex_fase_subproyecto.md`](linea_opex_fase_subproyecto.md) |
-| **`HU-MAS-ADM-058`** | Parametrización de Combinatorias Contables OPEX | Combinatoria OPEX | [`linea_opex_combinatoria.md`](linea_opex_combinatoria.md) |
-| **`HU-MAS-ADM-059`** | Mantenimiento de ID Producto CAPEX y OPEX | Mant. ID Producto | [`mant_id_producto.md`](mant_id_producto.md) |
+### 6.1 Historia de Usuario Nuclear del Hub de Navegación
+
+| Código HU | Título Oficial de la Historia | Bounded Context | Tipo de Operación | Estado / Entregable |
+| :--- | :--- | :--- | :--- | :--- |
+| **`HU-MAS-084`** | Consola Hub y Enrutador de Navegación de Presupuesto + Despliegues (CAPEX, OPEX e ID Producto) | `presupuesto` | Frontend / Navegación y Control RBAC Padre (319) | `04_borradores/HU-MAS-084/` (`Draft`) |
+
+### 6.2 Matriz de Subflujos Operacionales y Portafolio de Historias Hijas
+
+| Pilar Financiero | Submódulo Operacional | Flujo de Proceso Dedicado | Historias de Usuario Asociadas (INVEST) |
+| :--- | :--- | :--- | :--- |
+| **Pilar A: Estructura Financiera CAPEX** | 1. Gestión de Bolsas PEP (`/getBoPep`) | [`bolsa_pep.md`](bolsa_pep.md) | `HU-MAS-049`, `HU-MAS-050`, `HU-MAS-051`, `HU-MAS-052` |
+| **Pilar A: Estructura Financiera CAPEX** | 2. Margen PEP y Monitoreo SAP (`/getMargenPep`) | [`margen_pep.md`](margen_pep.md) | `HU-MAS-073`, `HU-MAS-074`, `HU-MAS-075` |
+| **Pilar A: Estructura Financiera CAPEX** | 3. PEP Disponibles SAP WBS (`/mPepOrigen`) | [`pep_disponibles.md`](pep_disponibles.md) | `HU-MAS-076`, `HU-MAS-077` |
+| **Pilar A: Estructura Financiera CAPEX** | 4. Matriz Subproyecto, PEP y Grafo (`/mspg`) | [`subproyecto_pep_grafo.md`](subproyecto_pep_grafo.md) | `HU-MAS-078`, `HU-MAS-079` |
+| **Pilar B: Arquitectura Presupuestal OPEX** | 5. Mantenimiento de Línea OPEX Base (`/getLineaOpex`) | [`linea_opex.md`](linea_opex.md) | `HU-MAS-069`, `HU-MAS-070` |
+| **Pilar B: Arquitectura Presupuestal OPEX** | 6. Mantenimiento de Combinatoria OPEX (`/getLineaOpexCombinatoria`) | [`linea_opex_combinatoria.md`](linea_opex_combinatoria.md) | `HU-MAS-058`, `HU-MAS-059`, `HU-MAS-060` |
+| **Pilar B: Arquitectura Presupuestal OPEX** | 7. Línea OPEX por Fase y Transferencias (`/getLineaOpexFase`) | [`linea_opex_fase.md`](linea_opex_fase.md) | `HU-MAS-065`, `HU-MAS-066`, `HU-MAS-067`, `HU-MAS-068` |
+| **Pilar B: Arquitectura Presupuestal OPEX** | 8. Conf. Línea OPEX SubProyecto (`/getLineaOpexFaseSubproyecto`) | [`linea_opex_fase_subproyecto.md`](linea_opex_fase_subproyecto.md) | `HU-MAS-061`, `HU-MAS-062`, `HU-MAS-063`, `HU-MAS-064` |
+| **Pilar B: Arquitectura Presupuestal OPEX** | 9. Mantenimiento Línea OPEX Proveedor (`/getMantLineaOpexProveedor`) | [`presupuesto.md`](presupuesto.md) | `HU-MAS-080`, `HU-MAS-081`, `HU-MAS-082`, `HU-MAS-083` |
+| **Pilar C: ID Producto y Cuentas** | 10. Mantenimiento ID Producto (`/getMantIdProducto`) | [`mant_id_producto.md`](mant_id_producto.md) | `HU-MAS-071`, `HU-MAS-072` |
+

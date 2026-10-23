@@ -9,7 +9,7 @@ status: "IN_REVIEW"
 jira_metadata:
   parent_epic: "HL-134"
   child_stories:
-    - "HU-MAS-ADM-018"
+    - "HU-MAS-013"
   antecessor_stories:
     - "FLUJO-MAS-ADM-OC-MAS-CAPEX"
   successor_stories: []
@@ -221,3 +221,10 @@ sequenceDiagram
   * **Dado que** la solicitud registra un quiebre presupuestal activo (`flg_presupuesto_oc IN [1, 2, 3]`),
   * **Cuando** se procesa la fila en la consola de anulación masiva,
   * **Entonces** el sistema rechaza la fila con el mensaje `"Tiene una solicitud en quiebre"`.
+
+### 6.3 Matriz de Trazabilidad a Historias de Usuario (INVEST)
+
+| Subflujo / Capacidad Origen | Código de Historia | Título Oficial de la Historia | Bounded Context | Tipo de Historia | Entregable / Estado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Atención Masiva Anulación OC** | `HU-MAS-013` | Atención Masiva en Lote de Anulación de Posiciones de Orden de Compra CAPEX | `atencion_orden_compra` | Acción Masiva o por Lote | `04_borradores/HU-MAS-013/` (`Draft`) |
+

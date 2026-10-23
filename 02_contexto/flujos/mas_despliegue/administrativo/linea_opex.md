@@ -9,12 +9,13 @@ status: "IN_REVIEW"
 jira_metadata:
   parent_epic: "HL-134"
   child_stories:
-    - "HU-MAS-ADM-055"
+    - "HU-MAS-069"
+    - "HU-MAS-070"
   antecessor_stories: []
   successor_stories:
-    - "HU-MAS-ADM-056"
-    - "HU-MAS-ADM-057"
-    - "HU-MAS-ADM-058"
+    - "HU-MAS-058"
+    - "HU-MAS-061"
+    - "HU-MAS-065"
 legacy_trace:
   route: "getLineaOpex"
   permission_db_id: 324
@@ -161,3 +162,11 @@ sequenceDiagram
   * **Dado que** un analista de GETEC tiene permiso `324`,
   * **Cuando** accede a `/getLineaOpex`, ingresa una nueva denominación y fase en el modal y pulsa "Guardar",
   * **Entonces** el sistema persiste la línea en `lineaopex` con estado activo y refresca la grilla.
+
+### 6.3 Matriz de Trazabilidad a Historias de Usuario (INVEST)
+
+| Subflujo / Capacidad Origen | Código de Historia | Título Oficial de la Historia | Bounded Context | Tipo de Historia | Entregable / Estado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Capacidad 1: Consulta del Catálogo de Líneas OPEX** | `HU-MAS-069` | Consola de Consulta y Exportación del Catálogo Maestro de Líneas OPEX Base | `presupuesto` | Consulta y Visualización / Exportación | `04_borradores/HU-MAS-069/` (`Draft`) |
+| **Capacidad 2: Registro Interactivo de Nueva Línea OPEX** | `HU-MAS-070` | Registro Unitario Interactivo de Nueva Línea OPEX Base con Validación de Unicidad | `presupuesto` | Formulario / Mutación Atómica | `04_borradores/HU-MAS-070/` (`Draft`) |
+

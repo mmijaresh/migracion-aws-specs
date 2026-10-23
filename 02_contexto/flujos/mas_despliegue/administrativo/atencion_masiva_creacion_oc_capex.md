@@ -9,7 +9,7 @@ status: "IN_REVIEW"
 jira_metadata:
   parent_epic: "HL-134"
   child_stories:
-    - "HU-MAS-ADM-016"
+    - "HU-MAS-010"
   antecessor_stories:
     - "FLUJO-MAS-ADM-OC-MAS-CAPEX"
   successor_stories: []
@@ -262,3 +262,10 @@ sequenceDiagram
   * **Dado que** una solicitud registra bandera de quiebre activo (`flg_presupuesto_oc = 1`),
   * **Cuando** se procesa la fila en el archivo Excel,
   * **Entonces** el sistema rechaza la fila con el mensaje `"Tiene una solicitud en quiebre"`.
+
+### 6.3 Matriz de Trazabilidad a Historias de Usuario (INVEST)
+
+| Subflujo / Capacidad Origen | Código de Historia | Título Oficial de la Historia | Bounded Context | Tipo de Historia | Entregable / Estado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Atención Masiva Creación OC** | `HU-MAS-010` | Atención Masiva de Solicitudes de Creación de Orden de Compra CAPEX | `atencion_orden_compra` | Acción Masiva o por Lote | `04_borradores/HU-MAS-010/` (`Draft`) |
+

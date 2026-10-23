@@ -9,12 +9,12 @@ status: "IN_REVIEW"
 jira_metadata:
   parent_epic: "HL-134"
   child_stories:
-    - "HU-MAS-ADM-049"
-    - "HU-MAS-ADM-050"
-    - "HU-MAS-ADM-051"
+    - "HU-MAS-049"
+    - "HU-MAS-050"
+    - "HU-MAS-051"
+    - "HU-MAS-052"
   antecessor_stories: []
-  successor_stories:
-    - "HU-MAS-ADM-052"
+  successor_stories: []
 legacy_trace:
   route: "getBoPep"
   permission_db_id: 320
@@ -265,3 +265,13 @@ sequenceDiagram
   * **Dado que** existe una bolsa PEP en estado `ACTIVO`,
   * **Cuando** el usuario pulsa el icono de eliminar fila y confirma la acción,
   * **Entonces** el sistema actualiza `estado = 2`, fecha de cancelación y usuario cancela en la base de datos, impidiendo que dicha bolsa respalde futuras compras.
+
+### 6.3 Matriz de Trazabilidad a Historias de Usuario (INVEST)
+
+| Subflujo / Capacidad Origen | Código de Historia | Título Oficial de la Historia | Bounded Context | Tipo de Historia | Entregable / Estado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Capacidad 1: Consulta Multicriterio de Bolsas PEP** | `HU-MAS-049` | Consola de Consulta y Filtrado Multicriterio de Bolsas PEP CAPEX con Cálculo de Días Operativos | `presupuesto` | Consulta y Visualización | `04_borradores/HU-MAS-049/` (`Draft`) |
+| **Capacidad 2: Registro Interactivo Unitario** | `HU-MAS-050` | Registro Interactivo Unitario de Bolsa PEP CAPEX con Asignación Múltiple | `presupuesto` | Formulario / Mutación Atómica | `04_borradores/HU-MAS-050/` (`Draft`) |
+| **Capacidad 3: Procesamiento Batch Masivo vía Excel** | `HU-MAS-051` | Importación y Procesamiento Batch Masivo de Bolsas PEP CAPEX vía Excel | `presupuesto` | Carga Masiva / Procesamiento Batch | `04_borradores/HU-MAS-051/` (`Draft`) |
+| **Capacidad 4: Inactivación Lógica (Soft Delete)** | `HU-MAS-052` | Inactivación y Baja Lógica (Soft Delete) de Bolsa PEP CAPEX con Auditoría Inmutable | `presupuesto` | Mutación / Soft Delete | `04_borradores/HU-MAS-052/` (`Draft`) |
+
