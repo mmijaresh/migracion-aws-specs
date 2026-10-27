@@ -50,7 +50,7 @@ El flujo hereda el wizard de 3 pasos del framework base (`HU-SIT-INV-002`), enfo
 - La grilla de mapeo despliega 2 selectores de columnas: Código de Celda y Columna Código Cruce.
 - Al presionar "Validar", el sistema comprueba:
   - Existencia de la celda en la base de datos.
-  - Que el texto no sobrepase los 31 caracteres máximos permitidos.
+  - Que el texto no sobrepase los 31 caracteres máximos permitidos (`RN-SIT-129`). Admite cualquier valor numérico, alfabético, caracteres especiales y espacios. No se valida unicidad (múltiples celdas pueden compartir el mismo código de cruce).
 - Despliega la tabla con estados `OK` y `ERROR` (detallando si la celda no existe o si se excede la longitud).
 - Permite exportar los resultados a Excel.
 
@@ -66,8 +66,14 @@ El flujo hereda el wizard de 3 pasos del framework base (`HU-SIT-INV-002`), enfo
 
 | Campo en Pantalla / Columna | Tipo de Dato / Control | Obligatoriedad | Comportamiento Funcional y Rangos de Validación | Estado / Detalle |
 | :--- | :--- | :---: | :--- | :--- |
-| **Celda / Código Celda** | Texto alfanumérico | **MANDATORIO (Sí)** | Identificador clave de la celda existente. Si viene vacío o no existe en inventario, la fila es rechazada (RN-SIT-107). | ✅ [Dato Entregado] |
-| **Código Cruce** | Texto alfanumérico | Opcional (si se informa, se actualiza) | Identificador externo o clave de cruce. Longitud máxima: `31 caracteres` (RN-SIT-129). | ✅ [Dato Entregado] |
+| **Celda / Código Celda** | Texto alfanumérico | **MANDATORIO (Sí)** | Identificador clave de la celda existente. Si viene vacío o no existe en inventario, la fila es rechazada (`RN-SIT-107`). | ✅ [Dato Entregado] |
+| **Código Cruce** | Texto libre (alfanumérico / caracteres especiales / espacios) | Opcional (si se informa, se actualiza) | Identificador externo o clave de cruce. Admite cualquier valor numérico, alfabético, alfanumérico, caracteres especiales y espacios. No requiere unicidad (múltiples celdas pueden compartir el mismo código de cruce). Longitud máxima: `31 caracteres` (`RN-SIT-129`). Si viene en blanco, preserva valor original (`RN-SIT-103`). Admite vaciado explícito mediante `"null"` (`RN-SIT-104`). | ✅ [Dato Entregado] |
+
+> 📌 **Definiciones Críticas Consolidadas por el Analista Funcional:**
+> 1. **Permisividad Total de Caracteres y Formato (As-Is):**  
+>    El sistema no aplica filtros restrictivos por expresiones regulares ni formatos rígidos (como solo mayúsculas o guiones); se admite cualquier combinación de caracteres alfanuméricos, alfabéticos, numéricos, símbolos especiales y espacios, condicionado únicamente a respetar la longitud máxima de 31 caracteres (`RN-SIT-129`).
+> 2. **Sin Restricción de Unicidad entre Celdas (As-Is):**  
+>    El código de cruce es un identificador de integración referencial y no un campo único. El sistema permite que múltiples celdas (sean del mismo o de distintos proyectos/sitios) compartan idéntico código de cruce sin generar alertas ni bloqueos (`RN-SIT-130`, `RN-SIT-129`).
 
 ---
 
@@ -75,12 +81,12 @@ El flujo hereda el wizard de 3 pasos del framework base (`HU-SIT-INV-002`), enfo
 
 | Código | Nombre de la Regla | Condición Funcional | ⚠️ Qué falta precisar por el Funcional |
 | :--- | :--- | :--- | :--- |
-| **`RN-SIT-129`** | Control Estricto de Longitud de Cadena (Código Cruce) | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-130`** | Independencia Funcional de Código de Cruce | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-107`** | Validación de Existencia de Celda | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-103`** | Regla de No Alteración por Campo Vacío | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-104`** | Regla de Vaciado Explícito | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-105`** | Omisión Segura de Filas Sin Cambios | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
+| **`RN-SIT-129`** | Control Estricto de Longitud de Cadena (Código Cruce) | Longitud máxima de 31 caracteres. Permite cualquier valor numérico, alfabético, caracteres especiales y espacios sin restricción de formato ni exigencia de unicidad entre celdas. | ✅ [Dato Entregado] |
+| **`RN-SIT-130`** | Independencia Funcional de Código de Cruce | La modificación o vaciado del código de cruce tiene cero impacto técnico (no recalcula PIRE, haz ni ganancia). Su uso es referencial / externo. | ✅ [Dato Entregado] |
+| **`RN-SIT-107`** | Validación de Existencia de Celda | La clave de celda debe existir activamente en la base de datos de inventario. | ✅ [Dato Entregado] |
+| **`RN-SIT-103`** | Regla de No Alteración por Campo Vacío | Campos en blanco en CSV no borran ni sobreescriben valores preexistentes en BD. | ✅ [Dato Entregado] |
+| **`RN-SIT-104`** | Regla de Vaciado Explícito | Admite vaciado explícito mediante la palabra reservada `"null"`. | ✅ [Dato Entregado] |
+| **`RN-SIT-105`** | Omisión Segura de Filas Sin Cambios | Omite transacciones redundantes si ningún atributo difiere del estado actual en BD. | ✅ [Dato Entregado] |
 
 ---
 
@@ -112,6 +118,8 @@ Se utilizará la infraestructura visual estándar del framework de carga masiva:
 
 - **URL Sistema Actual:** Sites Inventory (Módulo Cargas Masivas)
 - **Jira / Ticket Origen:** N/A
-- **Puntos por Definir por el Analista Funcional:**
-  1. ⚠️ **[POR DEFINIR]:** Definir si se debe permitir cualquier carácter especial o restringir a un patrón de formato alfanumérico estandarizado (ej. solo mayúsculas, guiones y números).
-  2. ⚠️ **[POR DEFINIR]:** Precisar si el código de cruce debe ser único por celda o si múltiples celdas de un mismo proyecto pueden compartir el mismo código de cruce.
+- **Puntos Definidos por el Analista Funcional (✅ Resueltos e Incorporados):**
+  1. ✅ **[Dato Entregado]: Formato y Caracteres Permitidos en Código de Cruce:**  
+     Se permite el ingreso de cualquier valor numérico, alfabético, alfanumérico, caracteres especiales, espacios, etc., sin restricción de formato estandarizado ni patrones excluyentes. El único control funcional aplicado es el límite máximo de 31 caracteres (`RN-SIT-129`).
+  2. ✅ **[Dato Entregado]: Admisión de Concurrencia y No Unicidad de Código de Cruce:**  
+     El sistema admite que exista el mismo código de cruce en múltiples celdas; no existe ninguna restricción de unicidad a nivel de proyecto, sitio o celda (`RN-SIT-129`, `RN-SIT-130`).

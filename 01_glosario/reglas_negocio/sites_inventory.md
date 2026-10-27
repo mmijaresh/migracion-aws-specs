@@ -862,7 +862,7 @@
 * **Tipo:** Regla de Aislamiento y Arquitectura / Backend.
 
 ### `RN-SIT-129`: Control Estricto de Longitud de Cadena (Código Cruce)
-* **Descripción:** El campo `Código Cruce` tiene una limitante técnica de tamaño. La cadena alfanumérica informada no puede superar la longitud máxima de 31 caracteres. Si el valor tiene 32 o más caracteres, la fila se rechaza con error de longitud excedida.
+* **Descripción:** El campo `Código Cruce` tiene una limitante funcional y técnica de tamaño. Admite cualquier valor numérico, alfabético, alfanumérico, caracteres especiales y espacios sin restricción de formato estandarizado ni exigencia de unicidad entre celdas (múltiples celdas pueden compartir el mismo código de cruce). La cadena informada no puede superar la longitud máxima de 31 caracteres. Si el valor tiene 32 o más caracteres, la fila se rechaza con error de longitud excedida.
 * **Tipo:** Validación de Longitud y Formato / Backend.
 
 ### `RN-SIT-130`: Independencia Funcional de Código de Cruce
@@ -878,12 +878,12 @@
 * **Tipo:** Regla de Integridad de Datos / Backend.
 
 ### `RN-SIT-133`: Recálculos Automáticos Derivados en Backend (Modelo Antena)
-* **Descripción:** El cambio del modelo de antena detona obligatoriamente el recálculo y actualización de tres parámetros técnicos derivados para la celda afectada: amplitud del haz (cruce de banda operativa contra datasheet de antena), ganancia máxima/nominal de la antena en esa banda, y recálculo total del PIRE (`Potencia + Ganancia Antena - Pérdida Conector`). En caso de discrepancia frecuencial, se utiliza el algoritmo de aproximación al valor del datasheet más cercano.
+* **Descripción:** El cambio del modelo de antena detona obligatoriamente el recálculo y actualización de los parámetros técnicos derivados para la celda afectada (amplitud del haz, ganancia de antena y recálculo total del PIRE: `Potencia + G. Ant. - P. Con`). El sistema no emite alertas si el rango de frecuencias del nuevo modelo no cubre la banda actual de la celda (aplica el cambio directamente) ni requiere identificadores de puerto/sub-antena para antenas multibanda.
 * **Tipo:** Regla de Arquitectura y Cálculos Complejos / Backend.
 
-### `RN-SIT-134`: Control Estricto de Longitud (Nombre Nodo)
-* **Descripción:** El campo `Nombre Nodo` tiene una limitante técnica de tamaño. La cadena no puede superar la longitud máxima de 127 caracteres. Si el valor tiene 128 o más caracteres, la fila se rechaza con error de longitud excedida.
-* **Tipo:** Validación de Longitud / Backend.
+### `RN-SIT-134`: Control Estricto de Longitud y Formato Permisivo (Nombre Nodo)
+* **Descripción:** El campo `Nombre Nodo` admite texto libre (valores numéricos, alfabéticos, alfanuméricos, caracteres especiales y espacios) sin forzar mayúsculas ni restringir caracteres especiales, y sin exigir coincidencia contra el nombre del sitio en Códigos Únicos. Tiene una limitante técnica de tamaño: la cadena no puede superar la longitud máxima de 127 caracteres. Si el valor tiene 128 o más caracteres, la fila se rechaza con error de longitud excedida.
+* **Tipo:** Validación de Longitud y Formato / Backend.
 
 ### `RN-SIT-135`: Prohibición de Vaciado en Nombre Nodo
 * **Descripción:** Toda celda debe pertenecer o referenciar a un nombre de nodo. No se permite enviar de manera explícita el valor `"null"` para vaciar el campo.
@@ -894,7 +894,7 @@
 * **Tipo:** Regla de Aislamiento / Backend.
 
 ### `RN-SIT-137`: Validación Estricta de Catálogos (Tecnología y Controlador)
-* **Descripción:** Si la `Tecnología` informada no existe en el catálogo maestro (ej. GSM, UMTS, LTE), se rechaza la fila. Asimismo, si el `Controlador` informado no existe en el catálogo maestro (ej. BSC, RNC), se rechaza la fila.
+* **Descripción:** Si la `Tecnología` informada no existe en el catálogo maestro (ej. GSM, UMTS, LTE), se rechaza la fila. Asimismo, si el `Controlador` informado no existe en el catálogo maestro (ej. BSC, RNC), se rechaza la fila. El sistema no valida que la celda cuente previamente con los atributos mandatorios de la nueva tecnología (ej. Sector Lógico o EUTRAN) ni valida coherencia entre la tecnología y el tipo de controlador (no existe restricción relacional entre ambos atributos en el sistema actual).
 * **Tipo:** Validación de Catálogo / Backend.
 
 ### `RN-SIT-138`: Prohibición de Vaciado en Tecnología
@@ -906,16 +906,16 @@
 * **Tipo:** Regla de Negocio / Backend.
 
 ### `RN-SIT-140`: Validación de Rango (LAC/TAC)
-* **Descripción:** El campo `LAC/TAC` debe ser un valor numérico entero que se encuentre dentro del rango `[-32768 a 32767]`. Valores fuera de este rango son rechazados.
+* **Descripción:** El campo `LAC/TAC` admite valores numéricos tanto positivos como negativos. Su rango permitido es estrictamente `[-9999.99 a 9999.99]`. Valores que excedan este límite o fuera de rango son rechazados con error de validación.
 * **Tipo:** Validación de Rango / Backend.
 
-### `RN-SIT-141`: Validación de Rango (Potencia)
-* **Descripción:** El campo `Potencia` debe ser un número decimal (o entero) que se encuentre estrictamente dentro del rango `[-999.99 a 999.99]`.
-* **Tipo:** Validación de Rango / Backend.
+### `RN-SIT-141`: Validación de Rango y Unidad de Medida (Potencia)
+* **Descripción:** El campo `Potencia` representa la potencia de transmisión expresada directamente en **dBm** (sin conversión automática de unidades). Admite valores decimales o enteros tanto positivos como negativos dentro del rango `[-999.99 a 999.99] dBm`. Valores fuera de este rango son rechazados.
+* **Tipo:** Validación de Rango y Formato / Backend.
 
-### `RN-SIT-142`: Validación de Tipo de Dato (eNodeB)
-* **Descripción:** El campo `eNodeB` (`Enode B`) debe ser un valor numérico entero válido.
-* **Tipo:** Validación de Tipo / Backend.
+### `RN-SIT-142`: Formato Libre de Identificador (eNodeB)
+* **Descripción:** El campo `eNodeB` (`Enode B`) admite formato libre (alfanumérico o numérico) sin restricción rígida de tipo entero. Si se informa, se actualiza en la celda correspondiente.
+* **Tipo:** Validación de Formato / Backend.
 
 ### `RN-SIT-143`: Recálculo de PIRE por Actualización de Potencia
 * **Descripción:** Al actualizarse el campo `Potencia`, el backend reevalúa automáticamente la ecuación de balance (`PIRE = Nueva Potencia + Ganancia de Antena - Pérdida de Conector`). Se actualiza el valor de PIRE registrado en la celda y se confirma la consistencia de los parámetros de radiación derivados.
@@ -926,7 +926,7 @@
 * **Tipo:** Regla de Integridad de Datos / Backend.
 
 ### `RN-SIT-145`: Validación Estricta de Catálogo de Equipos (Modelo Equipo)
-* **Descripción:** Todo `Modelo Equipo` informado debe encontrarse activo en el catálogo maestro del sistema. Si el valor enviado no coincide, la fila es rechazada.
+* **Descripción:** Todo `Modelo Equipo` informado debe encontrarse activo en el catálogo maestro del sistema. Si el valor enviado no coincide, la fila es rechazada. El sistema no valida coherencia entre el fabricante o modelo de equipo y la tecnología móvil de la celda, y la actualización opera de manera puntual e independiente por código de celda (sin sincronizar forzosamente a las demás celdas del mismo nodo físico).
 * **Tipo:** Validación de Catálogo / Backend.
 
 ### `RN-SIT-146`: Prohibición de Vaciado en Modelo Equipo
@@ -937,9 +937,9 @@
 * **Descripción:** La modificación del modelo de equipo no altera antenas, potencias, tilt, azimut, banda, sectores ni cálculos de radiofrecuencia (PIRE).
 * **Tipo:** Regla de Aislamiento / Backend.
 
-### `RN-SIT-148`: Control de Longitud Máxima (ARFCN)
-* **Descripción:** La cadena enviada en el campo `ARFCN` no puede superar los 200 caracteres de longitud. Si excede este límite, la fila se rechaza.
-* **Tipo:** Validación de Longitud / Backend.
+### `RN-SIT-148`: Control de Longitud Máxima y Permisividad de Formato (ARFCN)
+* **Descripción:** El campo `ARFCN` admite texto libre (valores numéricos enteros, decimales, negativos, alfabéticos, alfanuméricos y espacios) con una extensión máxima de hasta 200 caracteres. El sistema no valida concordancia matemática ni relación alguna entre el valor informado de ARFCN y la banda de frecuencia activa de la celda. Si el valor supera los 200 caracteres, la fila se rechaza con error de longitud excedida.
+* **Tipo:** Validación de Longitud y Formato / Backend.
 
 ### `RN-SIT-149`: Preservación y Vaciado Condicional (ARFCN)
 * **Descripción:** El envío de un campo vacío en el archivo CSV preserva el ARFCN original registrado en base de datos. El envío explícito del valor `"null"` limpia el canal asignado a la celda en base de datos.
@@ -950,7 +950,7 @@
 * **Tipo:** Regla de Aislamiento / Backend.
 
 ### `RN-SIT-151`: Validación Estricta de Catálogo de Subtipos EBC
-* **Descripción:** El valor enviado para el campo `Subtipo (EBC)` debe coincidir exactamente con una entrada activa en el catálogo maestro de Subtipos (ej. Macro, Micro, Pico, DAS). Si no coincide, la fila es rechazada.
+* **Descripción:** El valor enviado para el campo `Subtipo (EBC)` debe coincidir exactamente con una entrada activa en el catálogo maestro de Subtipos (ej. Macro, Micro, Pico, DAS). Si no coincide, la fila es rechazada. El sistema no valida coherencia entre el subtipo EBC y la tipología de estructura física del sitio, y la actualización opera estrictamente por código de celda (no de nodo), permitiendo subtipos heterogéneos entre celdas que conviven en el mismo nodo físico o Código Único.
 * **Tipo:** Validación de Catálogo / Backend.
 
 ### `RN-SIT-152`: Prohibición de Vaciado en Subtipo EBC
@@ -969,24 +969,24 @@
 * **Descripción:** La eliminación opera por fila. Si un archivo contiene celdas existentes y celdas inexistentes, se procede con la eliminación de las válidas y se reporta el rechazo de las inválidas.
 * **Tipo:** Regla de Ejecución Parcial / Backend.
 
-### `RN-SIT-156`: Política de Eliminación (Lógica vs. Física)
-* **Descripción:** El sistema debe aplicar la política corporativa de baja. Esto implica, por defecto, un borrado lógico (soft delete) cambiando el estado de la celda a "Eliminado" para preservar el historial, salvo que la definición funcional exija borrado físico.
-* **Tipo:** Regla de Integridad de Datos / Backend.
+### `RN-SIT-156`: Política de Baja Lógica (Soft Delete) e Independencia de Tráfico
+* **Descripción:** La eliminación de celdas se ejecuta estrictamente mediante baja lógica (*soft delete*), preservando la integridad referencial, el histórico de configuraciones y la auditoría en base de datos. En el flujo masivo (Paso 3) no se requiere ventana modal de confirmación crítica adicional, dado que el acceso a la opción está gobernado por el permiso RBAC restrictivo del perfil del usuario (`RN-SIT-154`). Asimismo, el sistema no bloquea la eliminación por tráfico activo ni tickets de avería abiertos en sistemas integrados, ya que los parámetros de tráfico, operatividad y estado de implementación residen y se gestionan a nivel del Código Único (sitio), para el cual las celdas actúan como insumos de alimentación independientes.
+* **Tipo:** Regla de Integridad de Datos y Operaciones / Backend.
 
 ### `RN-SIT-157`: Control de Permisos (Creación de Frecuencias)
 * **Descripción:** La operación de alta masiva de frecuencias exige que el usuario posea el permiso de backend "Creación de Frecuencias". De no contar con él, la petición es rechazada sin procesamiento.
 * **Tipo:** Regla de Seguridad / Backend.
 
-### `RN-SIT-158`: Consistencia Lógica de Frecuencias (Inf < Sup)
-* **Descripción:** Se valida que la magnitud ingresada para `Frecuencia Inferior` sea estrictamente menor a la magnitud de `Frecuencia Superior`.
+### `RN-SIT-158`: Consistencia Lógica de Frecuencias (Inf < Sup) y Rango Numérico
+* **Descripción:** Se valida que la magnitud ingresada para `Frecuencia Inferior` sea estrictamente menor a la magnitud de `Frecuencia Superior`. El sistema admite valores numéricos negativos y decimales en el rango `[-9999.99 a 9999.99]` en todos los campos de frecuencias, anchos de haz y ganancias. Asimismo, el sistema tolera el solapamiento (*overlapping*) y el registro de datos idénticos de frecuencia para un mismo modelo de antena sin emitir alertas ni bloqueos.
 * **Tipo:** Validación Lógica / Backend.
 
 ### `RN-SIT-159`: Consistencia Lógica de Ganancias (Min <= Max)
-* **Descripción:** Si se informa el valor opcional de `Ganancia Mínima`, el sistema valida que este sea menor o igual al valor de `Ganancia Máxima`.
+* **Descripción:** Si se informa el valor opcional de `Ganancia Mínima`, el sistema valida que este sea menor o igual al valor de `Ganancia Máxima`. Admite valores numéricos negativos y decimales dentro del rango `[-9999.99 a 9999.99]`.
 * **Tipo:** Validación Lógica / Backend.
 
-### `RN-SIT-160`: Impacto en Motor de Cálculos (Maestro Técnico)
-* **Descripción:** Los rangos registrados alimentan el maestro técnico de radiofrecuencia, permitiendo al sistema derivar automáticamente el ancho de haz, ganancia nominal y calcular la PIRE durante el alta y edición de celdas según su modelo de antena y banda operativa.
+### `RN-SIT-160`: Impacto en Motor de Cálculos y Tolerancia de Overlapping
+* **Descripción:** Los rangos registrados alimentan el maestro técnico de radiofrecuencia, permitiendo al sistema derivar automáticamente el ancho de haz, ganancia nominal y calcular la PIRE durante el alta y edición de celdas según su modelo de antena y banda operativa. El sistema tolera el registro de solapamientos o datos idénticos de frecuencia, ancho de haz y ganancia para un mismo modelo de antena sin restricciones de unicidad ni bloqueos de concurrencia.
 * **Tipo:** Regla de Arquitectura de Datos / Transversal.
 
 ---

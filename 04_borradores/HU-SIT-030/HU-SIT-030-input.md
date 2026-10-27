@@ -50,9 +50,11 @@ El flujo hereda el wizard de 3 pasos del framework base (`HU-SIT-INV-002`), enfo
 ### Paso 2: Verificar y Validar
 - La grilla de mapeo despliega 2 selectores de columnas: Código de Celda y Columna Subtipo (EBC) (con ícono de catálogo maestro).
 - Al presionar "Validar", el sistema comprueba:
-  - Existencia de la celda en la base de datos.
-  - Que el subtipo EBC informado exista activamente en el catálogo maestro.
-  - Que no se intente vaciar explícitamente (`"null"`) el subtipo de la celda.
+  - Existencia de la celda en la base de datos (`RN-SIT-107`).
+  - Que el subtipo EBC informado exista activamente en el catálogo maestro (`RN-SIT-151`).
+  - Que no se intente vaciar explícitamente (`"null"`) el subtipo de la celda (`RN-SIT-152`).
+  - No valida coherencia contra la estructura física del sitio asignado.
+  - La actualización opera a nivel de código de celda, admitiendo subtipos heterogéneos entre celdas del mismo nodo físico o Código Único.
 - Despliega la tabla con estados `OK` y `ERROR` (detallando subtipos no encontrados o celdas inexistentes).
 - Permite exportar los resultados a Excel.
 
@@ -68,8 +70,14 @@ El flujo hereda el wizard de 3 pasos del framework base (`HU-SIT-INV-002`), enfo
 
 | Campo en Pantalla / Columna | Tipo de Dato / Control | Obligatoriedad | Comportamiento Funcional y Rangos de Validación | Estado / Detalle |
 | :--- | :--- | :---: | :--- | :--- |
-| **Celda / Código Celda** | Texto alfanumérico | **MANDATORIO (Sí)** | Identificador clave de la celda existente. Si viene vacío o no existe en inventario, la fila es rechazada (RN-SIT-107). | ✅ [Dato Entregado] |
-| **Subtipo (EBC)** | Selector / Catálogo | Opcional (si se informa, se actualiza) | Clasificación tipológica de la estación (ej. Macro, Micro, Pico, DAS). Debe existir estrictamente en el catálogo de Subtipos EBC (RN-SIT-151). Se prohíbe el vaciado explícito (`"null"`) (RN-SIT-152). | ✅ [Dato Entregado] |
+| **Celda / Código Celda** | Texto alfanumérico | **MANDATORIO (Sí)** | Identificador clave de la celda existente. Si viene vacío o no existe en inventario, la fila es rechazada (`RN-SIT-107`). | ✅ [Dato Entregado] |
+| **Subtipo (EBC)** | Selector / Catálogo | Opcional (si se informa, se actualiza) | Clasificación tipológica de la estación (ej. Macro, Micro, Pico, DAS). Debe existir estrictamente en el catálogo de Subtipos EBC (`RN-SIT-151`). Se prohíbe el vaciado explícito (`"null"`) (`RN-SIT-152`). No valida compatibilidad con la estructura física del sitio y se asigna puntualmente por código de celda sin exigir homogeneidad en el nodo. Si viene en blanco, preserva valor original (`RN-SIT-103`). | ✅ [Dato Entregado] |
+
+> 📌 **Definiciones Críticas Consolidadas por el Analista Funcional:**
+> 1. **Ausencia de Restricción Frente a la Estructura Física del Sitio (As-Is):**  
+>    El sistema no aplica validaciones cruzadas entre el `Subtipo (EBC)` y la tipología de estructura física del sitio asignado (ej. no restringe "Macro" únicamente a torres ni "DAS" a interiores). La validación se restringe estrictamente a la existencia del valor en el catálogo maestro (`RN-SIT-151`).
+> 2. **Alcance a Nivel de Celda y Admisión de Subtipos Heterogéneos en el Nodo (As-Is):**  
+>    Todas las operaciones del importador masivo se gestionan a nivel de código de celda y no de nodo físico. Por ende, distintas celdas asociadas a un mismo nodo o Código Único pueden mantener o ser actualizadas con diferentes Subtipos EBC sin bloqueos (`RN-SIT-151`, `RN-SIT-153`).
 
 ---
 
@@ -77,12 +85,12 @@ El flujo hereda el wizard de 3 pasos del framework base (`HU-SIT-INV-002`), enfo
 
 | Código | Nombre de la Regla | Condición Funcional | ⚠️ Qué falta precisar por el Funcional |
 | :--- | :--- | :--- | :--- |
-| **`RN-SIT-151`** | Validación Estricta de Catálogo de Subtipos EBC | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-152`** | Prohibición de Vaciado en Subtipo EBC | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-153`** | Aislamiento Técnico (Subtipo EBC) | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-107`** | Validación de Existencia de Celda | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-103`** | Regla de No Alteración por Campo Vacío | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-105`** | Omisión Segura de Filas Sin Cambios | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
+| **`RN-SIT-151`** | Validación Estricta de Catálogo de Subtipos EBC | Debe existir en catálogo maestro. No valida coherencia con estructura física ni exige homogeneidad en celdas del mismo nodo. | ✅ [Dato Entregado] |
+| **`RN-SIT-152`** | Prohibición de Vaciado en Subtipo EBC | Toda celda requiere un subtipo asignado; se prohíbe el envío explícito de `"null"` o vaciado. | ✅ [Dato Entregado] |
+| **`RN-SIT-153`** | Aislamiento Técnico (Subtipo EBC) | No altera potencias, azimut, tilt, modelos de antena, sectores ni cálculos de radiofrecuencia. | ✅ [Dato Entregado] |
+| **`RN-SIT-107`** | Validación de Existencia de Celda | La clave de celda debe existir activamente en la base de datos de inventario. | ✅ [Dato Entregado] |
+| **`RN-SIT-103`** | Regla de No Alteración por Campo Vacío | Campos en blanco en CSV no borran ni sobreescriben valores preexistentes en BD. | ✅ [Dato Entregado] |
+| **`RN-SIT-105`** | Omisión Segura de Filas Sin Cambios | Omite transacciones redundantes si ningún atributo difiere del estado actual en BD. | ✅ [Dato Entregado] |
 
 ---
 
@@ -116,6 +124,8 @@ Se utilizará la infraestructura visual estándar del framework de carga masiva:
 
 - **URL Sistema Actual:** Sites Inventory (Módulo Cargas Masivas)
 - **Jira / Ticket Origen:** N/A
-- **Puntos por Definir por el Analista Funcional:**
-  1. ⚠️ **[POR DEFINIR]:** Definir si el Subtipo EBC debe guardar coherencia con la tipología de estructura física del sitio asignado (ej. restringir "Macro" únicamente a torres o monopolos, y "DAS" a edificios/interiores).
-  2. ⚠️ **[POR DEFINIR]:** Precisar si todas las celdas de un mismo nodo deben compartir obligatoriamente el mismo Subtipo EBC o si se admiten subtipos heterogéneos en un mismo nodo.
+- **Puntos Definidos por el Analista Funcional (✅ Resueltos e Incorporados):**
+  1. ✅ **[Dato Entregado]: Coherencia entre Subtipo EBC y Estructura Física del Sitio:**  
+     Actualmente no existe ninguna validación en el sistema que restrinja o relacione el Subtipo EBC con la tipología de estructura física del sitio asignado; únicamente se valida que exista en el catálogo maestro (`RN-SIT-151`).
+  2. ✅ **[Dato Entregado]: Granularidad de Actualización y Heterogeneidad en el Nodo:**  
+     La relación de todas las cargas masivas opera exclusivamente a nivel de código de celda y no de nodo físico. Por consiguiente, se pueden actualizar distintas celdas a diferentes subtipos EBC, independientemente de si pertenecen al mismo nodo o Código Único (`RN-SIT-151`, `RN-SIT-153`).

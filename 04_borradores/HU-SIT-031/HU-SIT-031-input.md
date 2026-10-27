@@ -51,8 +51,9 @@ El flujo hereda el wizard de 3 pasos del framework base (`HU-SIT-INV-002`), adap
 - Permite exportar los resultados a Excel.
 
 ### Paso 3: Confirmar e Importar
-- El usuario pulsa "Confirmar e importar" (acción destructiva controlada).
-- El backend ejecuta la eliminación exclusivamente de las celdas en estado `OK` (RN-SIT-155).
+- El usuario pulsa "Confirmar e importar" (sin requerir modales de confirmación crítica adicionales, dado que el acceso a la opción está restringido por permisos RBAC de alta criticidad en el rol del usuario).
+- El backend ejecuta la eliminación lógica (*soft delete*) exclusivamente de las celdas en estado `OK` (`RN-SIT-155`, `RN-SIT-156`), preservando su histórico y trazabilidad.
+- La eliminación procede sin bloqueos por tráfico activo o tickets de avería, ya que dichos atributos se gestionan a nivel del Código Único del sitio (`RN-SIT-156`).
 - Presenta la tabla final con estado `ELIMINADO`, omite filas con error y emite el toast de confirmación.
 
 ---
@@ -61,7 +62,15 @@ El flujo hereda el wizard de 3 pasos del framework base (`HU-SIT-INV-002`), adap
 
 | Campo en Pantalla / Columna | Tipo de Dato / Control | Obligatoriedad | Comportamiento Funcional y Rangos de Validación | Estado / Detalle |
 | :--- | :--- | :---: | :--- | :--- |
-| **Celda / Código Celda** | Texto alfanumérico | **MANDATORIO (Sí)** | Identificador único de la celda a eliminar. Si viene vacío o no existe en la base de datos, la fila es rechazada (RN-SIT-107). | ✅ [Dato Entregado] |
+| **Celda / Código Celda** | Texto alfanumérico | **MANDATORIO (Sí)** | Identificador único de la celda a dar de baja/eliminar. Si viene vacío o no existe en inventario, la fila es rechazada (`RN-SIT-107`). Si existe, se procesa su baja lógica (*soft delete*) preservando el historial (`RN-SIT-156`). | ✅ [Dato Entregado] |
+
+> 📌 **Definiciones Críticas Consolidadas por el Analista Funcional:**
+> 1. **Mecanismo de Baja Lógica (Soft Delete) con Preservación Histórica (As-Is):**  
+>    La eliminación de celdas se realiza estrictamente mediante borrado lógico (*soft delete*). El registro desaparece de la vista operativa activa de Cell Inventory pero se preserva en base de datos para trazabilidad y auditoría histórica (`RN-SIT-156`).
+> 2. **Sin Modales de Advertencia Adicionales en Paso 3 (As-Is):**  
+>    El flujo no solicita ventanas modales de confirmación crítica ni advertencias destructivas adicionales antes de ejecutar el borrado. La opción "Eliminar celdas" del importador masivo está gobernada por un permiso RBAC restrictivo (`RN-SIT-154`), por lo que los usuarios facultados ya conocen y asumen el alcance de la operación.
+> 3. **Independencia de Estado Operativo, Tráfico y Tickets (As-Is):**  
+>    El sistema no bloquea la baja si la celda registra tráfico activo o incidencias en sistemas externos. Las métricas de tráfico, operatividad y estado de implementación pertenecen al **Código Único** (sitio), el cual utiliza a las celdas como insumos alimentadores independientes (`RN-SIT-156`).
 
 ---
 
@@ -69,10 +78,10 @@ El flujo hereda el wizard de 3 pasos del framework base (`HU-SIT-INV-002`), adap
 
 | Código | Nombre de la Regla | Condición Funcional | ⚠️ Qué falta precisar por el Funcional |
 | :--- | :--- | :--- | :--- |
-| **`RN-SIT-154`** | Control de Permisos Específicos (Eliminación de Celdas) | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-107`** | Validación de Existencia de Celda | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-155`** | Comportamiento Transaccional y Parcial (Eliminación) | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-156`** | Política de Eliminación (Lógica vs. Física) | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
+| **`RN-SIT-154`** | Control de Permisos Específicos (Eliminación de Celdas) | Requiere permiso RBAC de eliminación; restringe el acceso al dropdown y procesamiento. | ✅ [Dato Entregado] |
+| **`RN-SIT-107`** | Validación de Existencia de Celda | La clave de celda debe existir activamente en la base de datos de inventario. | ✅ [Dato Entregado] |
+| **`RN-SIT-155`** | Comportamiento Transaccional y Parcial (Eliminación) | Opera fila por fila; elimina las celdas en estado OK y reporta el rechazo de inválidas. | ✅ [Dato Entregado] |
+| **`RN-SIT-156`** | Política de Baja Lógica (Soft Delete) e Independencia de Tráfico | Borrado lógico (*soft delete*) preservando histórico. Sin modales adicionales ni bloqueos por tráfico/tickets (asociados a Código Único). | ✅ [Dato Entregado] |
 
 ---
 
@@ -104,7 +113,10 @@ Se utilizará la infraestructura visual estándar del motor:
 
 - **URL Sistema Actual:** Sites Inventory (Módulo Cargas Masivas)
 - **Jira / Ticket Origen:** N/A
-- **Puntos por Definir por el Analista Funcional:**
-  1. ⚠️ **[POR DEFINIR]:** Definir si la eliminación es lógica (soft-delete preservando histórico) o borrado físico de la base de datos.
-  2. ⚠️ **[POR DEFINIR]:** Precisar si debe solicitarse un modal de confirmación crítica adicional con advertencia de impacto antes de ejecutar la eliminación en el Paso 3.
-  3. ⚠️ **[POR DEFINIR]:** Confirmar si el sistema debe bloquear la eliminación de una celda si tiene servicios de tráfico activos o tickets de falla abiertos en sistemas integrados.
+- **Puntos Definidos por el Analista Funcional (✅ Resueltos e Incorporados):**
+  1. ✅ **[Dato Entregado]: Tipo de Eliminación (Lógica vs. Física):**  
+     La eliminación es de tipo lógico (*soft delete*), preservando el histórico y la trazabilidad de la celda en base de datos (`RN-SIT-156`).
+  2. ✅ **[Dato Entregado]: Modal de Confirmación Crítica Adicional:**  
+     No existe ventana modal de advertencia ni confirmación adicional en el Paso 3. Cada opción del importador masivo está restringida por un permiso específico del perfil/rol, por lo que el usuario autorizado ya conoce el impacto del proceso (`RN-SIT-154`, `RN-SIT-156`).
+  3. ✅ **[Dato Entregado]: Bloqueo por Tráfico Activo o Tickets de Avería:**  
+     No se bloquea la eliminación. El tráfico, operatividad y estado de implementación residen y se registran a nivel de Código Único (sitio); las celdas constituyen insumos alimentadores y no bloquean el proceso de depuración (`RN-SIT-156`).
