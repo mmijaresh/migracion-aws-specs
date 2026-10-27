@@ -648,7 +648,7 @@
 ### `RN-SIT-089`: Navegación Contextual hacia Formulario de Edición de Celda
 * **Descripción:** Cada fila de la grilla dispone de una columna `Acción` con menú desplegable (`⋮`):
   1. Al seleccionar la opción **"Editar celda"** (ícono de lápiz), el sistema debe capturar de forma unívoca el identificador `Cód. Celda` del registro seleccionado y abrir la ventana modal o formulario de edición técnica de parámetros de la celda.
-  2. Esta acción requiere que el usuario cuente con el permiso de edición respectivo (`Editar Celda`). Si no posee dicho permiso, la opción no se muestra en el menú contextual o se visualiza deshabilitada.
+  2. Esta acción requiere que el usuario cuente con el permiso explícito `"Editar celdas"` (o rol `"Editor Celdas"`). **Control Poka-Yoke de UI:** Si no posee dicho permiso, la opción **no se renderiza en el menú contextual de la grilla**, evitando aperturas innecesarias y eliminando el mensaje de error genérico del sistema legacy (*"Algo salió mal, por favor intente nuevamente."*). A nivel de backend, todo intento de mutación no autorizada se deniega formalmente con `HTTP 403 Forbidden`.
 * **Tipo:** Navegación Contextual y Trazabilidad Operativa / Frontend.
 
 ### `RN-SIT-090`: Trazabilidad y Consulta de Historial de Auditoría (Ver Log) de Celda
@@ -748,9 +748,9 @@
 * **Descripción:** En el proceso de edición masiva, cualquier campo editable que se reciba en blanco o vacío dentro del archivo CSV **NO borra ni sobreescribe** el dato preexistente en la base de datos para la celda indicada. El sistema conservará el valor original.
 * **Tipo:** Regla de Persistencia / Integridad de Datos.
 
-### `RN-SIT-104`: Regla de Vaciado Explícito en Edición Masiva
-* **Descripción:** Si el usuario envía explícitamente la palabra literal `"null"` o `"NULL"` en un campo que admita valores nulos, el motor transaccional interpretará la instrucción para vaciar, limpiar o setear en nulo dicho atributo en la base de datos.
-* **Tipo:** Comportamiento Funcional / Tratamiento de Datos.
+### `RN-SIT-104`: Política de No Vaciado de Atributos por Valor Vacío o "null"
+* **Descripción:** En la edición masiva de celdas no existe el vaciado o limpieza de atributos preexistentes. Si en el archivo CSV un campo editable se envía en blanco, vacío o con el valor literal `"null"` / `"NULL"`, el sistema no altera el dato registrado previamente en base de datos para dicha celda, limitándose a omitir la actualización de ese atributo y preservando íntegro su valor anterior.
+* **Tipo:** Comportamiento Funcional / Tratamiento de Datos y Preservación.
 
 ### `RN-SIT-105`: Omisión Segura de Filas Sin Cambios Detectados
 * **Descripción:** Durante el Paso 2 (Validación), si una fila contiene un código de celda válido pero el backend determina que ninguno de sus valores informados difiere del estado actual en base de datos, el sistema la marca como procesada sin cambios relevantes, evitando transacciones redundantes.
@@ -796,8 +796,8 @@
 * **Descripción:** La operación masiva "Editar celdas: Banda Frecuencia y Número Portadora" tiene alcance de escritura exclusivo sobre los campos indicados y los campos derivados calculados. Los demás parámetros configurados (potencia, azimut, tilt, equipo, jumper, sectores) permanecen estrictamente intactos.
 * **Tipo:** Regla de Persistencia de Datos / Backend.
 
-### `RN-SIT-115`: Reglas de Rango Estricto para Parámetros Físicos
-* **Descripción:** En la edición masiva, los campos `Tilt Mecánico`, `Tilt Eléctrico` y `Altura Antena` deben encontrarse estrictamente dentro del rango de validación `[-999.99 a 999.99]`. Para el campo `Azimuth`, el rango permitido es de `[0 a 4294967295]`. Cualquier valor fuera de estos límites conlleva al rechazo de la fila.
+### `RN-SIT-115`: Reglas de Rango Estricto para Parámetros Físicos y Lógicos
+* **Descripción:** En la edición masiva, los campos `Tilt Mecánico`, `Tilt Eléctrico` y `Altura Antena` deben ser números que no superen el límite técnico de `999.99` (admitiendo decimales). Para los campos `EUTRAN`, `Cell ID` y `Azimuth`, el sistema valida números enteros hasta un valor máximo de `999999999` (para el Azimuth no se aplica restricción de ángulo geográfico de 0° a 360°). Cualquier valor que supere estos límites máximos o presente formatos incompatibles conlleva al rechazo de la fila (`MSG-SIT-ERR-075`).
 * **Tipo:** Validación de Rango / Backend.
 
 ### `RN-SIT-116`: Validación de Tipos Numéricos en Parámetros Físicos
@@ -816,17 +816,23 @@
 * **Descripción:** En operaciones masivas, el valor informado para `Modelo Jumper` debe existir de forma exacta y activa en el catálogo maestro de Modelos de Jumper. En caso contrario, se rechaza la fila.
 * **Tipo:** Validación de Catálogo / Backend.
 
-### `RN-SIT-120`: Validación de Rango Numérico para Longitud de Jumper
-* **Descripción:** El campo `Longitud Jumper` exige un valor numérico entero comprendido dentro del rango técnico `[0 a 65535]`. No se admiten números negativos, valores decimales, ni magnitudes que excedan el límite técnico de base de datos.
-* **Tipo:** Validación de Rango y Tipo / Backend.
+### `RN-SIT-120`: Validación de Unidad, Rango Máximo y Redondeo para Longitud de Jumper (As-Is)
+* **Descripción:** En la edición masiva de cableado jumper, la `Longitud Jumper` se gestiona bajo los siguientes criterios operativos:
+  1. **Unidad de Medida:** La magnitud está expresada en metros.
+  2. **Límite Máximo Permitido:** El sistema valida números positivos hasta un límite máximo técnico de `9999.99` metros. No existen advertencias ni restricciones operativas por longitudes superiores a 30 metros. Valores mayores a 9999.99 conllevan al rechazo de la fila (`MSG-SIT-ERR-075`).
+  3. **Admisión de Decimales y Política de Redondeo:** Si en el archivo se ingresan valores con decimales, el sistema aplica redondeo numérico estándar hacia el entero más cercano: redondea hacia arriba si la parte decimal es mayor o igual a `0.5` (ej: `3.5 m` $\rightarrow$ `4 m`) y redondea hacia abajo si es menor a `0.5` (ej: `3.2 m` $\rightarrow$ `3 m`).
+* **Tipo:** Validación de Rango Numérico y Transformación / Backend.
 
 ### `RN-SIT-121`: Independencia de Parámetros de Radiofrecuencia (Jumpers)
 * **Descripción:** La modificación o actualización de las especificaciones del cableado jumper (modelo homologado y longitud física) no afecta los valores de potencia ni modelo de antena, por consiguiente, el sistema **no dispara recálculos automáticos** de PIRE, haz, ni ganancia.
 * **Tipo:** Regla de Arquitectura y Cálculos / Backend.
 
-### `RN-SIT-122`: Validación de Rango Numérico Estricto (Pérdida Conector)
-* **Descripción:** El valor de pérdida de conector debe ser estrictamente numérico (admitiendo decimales mediante punto) y encontrarse dentro del rango técnico `[-999.99 a 999.99]`. Si se excede este rango, la fila es rechazada.
-* **Tipo:** Validación Numérica / Backend.
+### `RN-SIT-122`: Validación de Rango y Preservación por Cero o "null" en Pérdida de Conector (As-Is)
+* **Descripción:** En la edición masiva de pérdida de conector:
+  1. **Rango de Actualización (> 0):** Para actualizar el valor, el número ingresado debe ser estrictamente mayor a `0` y menor o igual al límite máximo técnico de `999.99` dB (admitiendo decimales mediante punto).
+  2. **Tratamiento de Cero, Vacío o "null":** Si en el archivo se ingresa `0`, se envía en blanco o se especifica `"null"`, el sistema asume que no se realiza ninguna modificación sobre la celda y preserva el valor preexistente en base de datos.
+  3. **Error por Exceso de Rango:** Si el valor ingresado supera el límite de `999.99`, la fila es rechazada en la grilla de verificación con el mensaje: *"Valor fuera de rango permitido: 999.99"* (`MSG-SIT-ERR-075`).
+* **Tipo:** Validación de Rango Numérico y Preservación / Backend.
 
 ### `RN-SIT-123`: Impacto Obligatorio en Cálculos de Radiofrecuencia (Backend)
 * **Descripción:** La modificación del campo `Pérdida Conector` altera directamente la ecuación de balance de enlace (`PIRE = Potencia + Ganancia de Antena - Pérdida de Conector`). El sistema debe recalcular el valor de PIRE, así como revalidar los parámetros derivados de amplitud de haz y ganancia de antena asociados a la celda.
@@ -836,13 +842,16 @@
 * **Descripción:** La actualización masiva de la pérdida de conector está aislada operativamente. Ningún otro parámetro de la celda (potencia, azimut, tilts, modelo de antena, equipo, sectores) debe sufrir modificaciones por esta transacción, más allá de los recálculos derivados definidos en la `RN-SIT-123`.
 * **Tipo:** Regla de Aislamiento / Backend.
 
-### `RN-SIT-125`: Validación Estricta de Catálogo de Estados (Estado Servicio)
-* **Descripción:** En actualizaciones masivas, el valor de `Estado Servicio` proporcionado debe coincidir estrictamente con un registro activo dentro del catálogo maestro de Estados de Servicio (ej. Activo, Desmontado, En Proyecto). Si no se halla coincidencia, se rechaza la fila.
-* **Tipo:** Validación de Catálogo / Backend.
+### `RN-SIT-125`: Catálogo Bivalente y Efecto de Baja por Estado "Fuera de Servicio" (As-Is)
+* **Descripción:** En la gestión y edición masiva del ciclo de vida de celdas, el catálogo de `Estado Servicio` es bivalente y consta exclusivamente de dos estados oficiales: `"En servicio"` y `"Fuera de servicio"`.
+  1. **Estado Inicial:** Toda celda registrada nace en estado `"En servicio"`.
+  2. **Efecto de Transición a "Fuera de servicio":** Cuando una celda se actualiza al estado `"Fuera de servicio"` (ya sea a través del Importador Masivo o desde el modal "Editar celda"), el sistema ejecuta la baja del registro, haciendo que desaparezca de la grilla principal de `Cell Inventory`. No existen estados intermedios ni servicios adicionales dependientes que requieran alertas.
+  3. **Validación de Catálogo:** Si se informa un valor que no corresponda a uno de estos dos estados, la fila es rechazada (`MSG-SIT-ERR-090`).
+* **Tipo:** Validación de Catálogo, Ciclo de Vida y Transición de Baja / Backend.
 
-### `RN-SIT-126`: Validación de Integridad de Fecha (Fecha de Creación)
-* **Descripción:** La fecha provista en `Fecha Creación / Puesta Serv.` debe cumplir con el formato estructurado `DD/MM/AAAA` y ser una fecha cronológicamente válida en el calendario. Valores con formato incorrecto o fechas inexistentes generan error.
-* **Tipo:** Validación de Formato y Fecha / Backend.
+### `RN-SIT-126`: Validación Estructural y Permisividad de Fechas Pasadas y Futuras (As-Is)
+* **Descripción:** El campo `Fecha Creación / Puesta Serv.` debe cumplir con el formato estructurado `DD/MM/AAAA` y ser una fecha cronológicamente válida en el calendario. El sistema opera bajo una política temporal permisiva: no bloquea ni restringe fechas de puesta en servicio futuras ni pasadas, admitiendo cualquier fecha anterior, igual o posterior a la fecha actual sin emitir advertencias de activación programada.
+* **Tipo:** Validación de Formato y Política Temporal Permisiva / Backend.
 
 ### `RN-SIT-127`: Prohibición de vaciado en Estado de Servicio
 * **Descripción:** A diferencia de otros campos donde el token `"null"` limpia el valor, una celda no puede existir sin un `Estado de Servicio`. Por ende, el envío explícito de `"null"` o su equivalente en este campo está terminantemente prohibido y ocasiona rechazo en la validación.
@@ -1482,4 +1491,77 @@
   5. **Manejo de Errores y Preservación de Datos:** Si la persistencia falla por error de red o backend (`HTTP 500`), el modal permanece abierto preservando el texto modificado por el usuario, el botón se rehabilita y se despliega la notificación de error `MSG-SIT-ERR-154` (*"Ocurrió un error al intentar actualizar el controlador. Por favor, intente nuevamente."*).
   *(Homologa RN-CTRL-015).*
 * **Tipo:** Comportamiento Funcional (UX), Reactividad y Manejo de Errores / Frontend y Backend.
+
+### `RN-SIT-222`: Nomenclatura y Correlativo Secuencial de Código de Celda
+* **Descripción:** Al crearse una celda en el sistema (tanto por alta masiva como por registro individual), el backend genera automáticamente un identificador único denominado código de celda. La nomenclatura responde a un correlativo global estricto bajo el formato `C00000000X`, compuesto por el prefijo literal `C` en mayúscula seguido de un número correlativo secuencial de 9 dígitos con relleno de ceros a la izquierda. Este correlativo es de ámbito global e independiente del Código Único de sitio asociado o configurado, habiendo iniciado históricamente desde `C000000001` hasta `C000193381`; la próxima celda que se registre en el sistema será unívocamente `C000193382`.
+* **Tipo:** Generación de Identificador Único / Autonumérico Backend.
+
+### `RN-SIT-223`: Asignación Automática por Defecto de Estado de Servicio en Alta Masiva
+* **Descripción:** En la creación y alta masiva de celdas de telefonía móvil, el campo Estado de Servicio no forma parte de las columnas de la plantilla de importación. El motor transaccional asigna automáticamente a toda nueva celda persistida el estado operativo `"En servicio"`. Si se requiere modificar el estado de servicio a otro valor del catálogo maestro (ej: `"Desmontado"`, `"En Proyecto"`), dicha actualización debe gestionarse con posterioridad a través del botón de acción `"Editar celda"` en el inventario individual o mediante el proceso masivo en la opción `"Editar celdas: Estado Servicio y Fecha Creación"`.
+* **Tipo:** Inicialización de Atributo de Ciclo de Vida / Backend.
+
+### `RN-SIT-224`: Política Permisiva de Duplicidad de Configuración de Celda (As-Is)
+* **Descripción:** En el proceso de validación y persistencia de celdas en el sistema As-Is, se permite registrar celdas que compartan la misma combinación técnica de atributos (`Sector Físico`, `Banda Frecuencia`, `Tecnología` y `Código Único`). El motor de validación no emite advertencias, errores ni alertas de duplicidad para esta casuística, procediendo con la creación y asignación de un nuevo código de celda correlativo independiente para cada registro válido.
+* **Tipo:** Regla de Negocio y Validación Permisiva / Backend.
+
+### `RN-SIT-225`: Reasignación de Sitio / Código Único en Edición de Celda
+* **Descripción:** En la edición masiva de celdas (y en la edición individual), el sistema permite modificar el `Código Único` asociado a una celda existente. El usuario puede informar un `Código Único` distinto al actual, ante lo cual el backend valida que el nuevo identificador exista activamente en el catálogo de sitios y reasigna formalmente la celda al nuevo sitio de infraestructura física.
+* **Tipo:** Regla de Negocio / Integridad Referencial y Reasignación.
+
+### `RN-SIT-226`: Alcance de Reporte de Exportación y Auditoría en Mantenimiento
+* **Descripción:** La exportación generada desde la previsualización del Importador Masivo (Paso 2 / Paso 3) tiene un alcance netamente transaccional sobre el lote en proceso, incluyendo el identificador de celda, su estado de procesamiento (`OK`, `ERROR`, `ACTUALIZADO`) y la descripción de errores observados; no incluye columnas comparativas históricas de auditoría (*"Valor Anterior"* vs *"Valor Nuevo"*). La trazabilidad histórica completa de cambios comparativos por celda se encuentra desacoplada y se visualiza a través del módulo especializado `MANTENIMIENTO > Seguimiento / Auditoría` mediante los perfiles de soporte y auditoría del sistema.
+* **Tipo:** Comportamiento de Reporte y Segregación de Módulos / Frontend y Backend.
+
+### `RN-SIT-227`: Rango Operativo, Tratamiento de Cero y Ajuste Automático (Clamping) en Sectores Físico y Lógico
+* **Descripción:** En la actualización masiva de sectores (`Sector Físico` y `Sector Lógico`), los valores válidos corresponden a números enteros dentro del rango operativo `[1 a 255]`:
+  1. **Rango Estándar [1 a 255]:** Se persiste el número entero ingresado si se ubica entre 1 y 255.
+  2. **Ingreso de Cero (`0`):** Si en el archivo se envía el valor `0`, el sistema **no modifica el valor previo** de la celda en base de datos; actúa de manera equivalente a un campo vacío o nulo, omitiendo el campo y preservando íntegro el dato original preexistente (`RN-SIT-103`).
+  3. **Valores Mayores a 255:** Si el valor numérico ingresado supera el límite de 255 (ej: `2133`), el sistema no rechaza la fila, sino que aplica un ajuste automático (*clamping*), registrando de forma automática el valor máximo permitido de `255`.
+* **Tipo:** Validación y Transformación de Rango Numérico / Backend.
+
+### `RN-SIT-228`: Política Permisiva de Asignación Homóloga de Sectores por Sitio (As-Is)
+* **Descripción:** En el proceso de edición masiva de sectores, el motor no realiza validaciones restrictivas de exclusividad o colisión intra-sitio. El sistema permite asignar a una celda del mismo sitio/nodo un sector físico o lógico idéntico al de otra celda preexistente en dicho sitio (incluso bajo la misma banda de frecuencia), operando bajo el comportamiento permisivo As-Is sin generar alertas ni bloqueos transaccionales.
+* **Tipo:** Regla de Negocio y Validación Permisiva / Backend.
+
+### `RN-SIT-229`: Independencia Operativa entre Banda de Frecuencia y Modelo de Antena (As-Is)
+* **Descripción:** En la edición masiva (y registro de celdas), el sistema no valida la compatibilidad física ni el rango operativo entre la nueva `Banda Frecuencia` asignada y el `Modelo Antena` preexistente en la celda. El motor no bloquea ni rechaza la actualización si la banda seleccionada cae fuera del espectro o límites operativos de la antena instalada; en caso de no existir correspondencia en el datasheet de la antena, el backend aplica el algoritmo heurístico de aproximación al límite más cercano o asigna nulo a los parámetros derivados sin interrumpir la persistencia de la banda (`RN-SIT-101`).
+* **Tipo:** Regla de Negocio y Validación Permisiva / Backend.
+
+### `RN-SIT-230`: Universalidad de Bandas de Frecuencia sin Restricción Tecnológica (As-Is)
+* **Descripción:** En el sistema no existen bandas de frecuencia exclusivas o restringidas por tecnología móvil. Toda `Banda Frecuencia` activa y vigente en el catálogo maestro puede ser asociada válidamente a cualquier tecnología registrada en la celda (`LTE`, `GSM`, `UMTS`, `CAMBIUM`, `NR`), sin que el motor de validación restrinja, condicione o rechace la combinación banda-tecnología.
+* **Tipo:** Regla de Negocio y Compatibilidad de Catálogo / Backend.
+
+### `RN-SIT-231`: Tolerancias Técnicas y Límites Máximos en Parámetros Físicos y de Identificación Lógica (As-Is)
+* **Descripción:** En la edición masiva de parámetros de radio e instalación física de celdas:
+  1. **Parámetros Físicos de Antena (`Tilt Mecánico`, `Tilt Eléctrico` y `Altura Antena`):** El sistema valida exclusivamente que sean valores numéricos y que no superen el límite técnico de `999.99` (admitiendo decimales mediante punto). No se aplican validaciones restrictivas de ingeniería de radiofrecuencia (ej: no se limita el rango operativo de tilts a [-15°, +15°] ni se restringe la altura de antena).
+  2. **Identificadores Lógicos y Orientación (`EUTRAN`, `Cell ID` y `Azimuth`):** El sistema valida que sean números enteros positivos hasta un valor máximo de `999999999`. En particular, para el campo `Azimuth` no se restringe el valor al ángulo geográfico convencional de `[0° a 360°]`, permitiéndose cualquier valor entero hasta `999999999`.
+* **Tipo:** Validación de Rango Numérico y Comportamiento Permisivo / Backend.
+
+### `RN-SIT-232`: Unidad en Metros, Límite Máximo y Política de Redondeo de Jumper (As-Is)
+* **Descripción:** En la actualización masiva de celdas respecto a cables jumper:
+  1. **Unidad Estándar:** La longitud se especifica en metros.
+  2. **Tolerancia Máxima:** El motor valida que el valor numérico no supere el límite máximo de `9999.99` metros (sin emitir advertencias de longitud operacional o parcheo por superar 30 metros).
+  3. **Regla de Redondeo:** El sistema admite el ingreso de valores decimales en la plantilla, aplicando una conversión de redondeo estándar al entero más cercano: si la fracción decimal es mayor o igual a `0.5` redondea hacia arriba (ej: `3.5 m` $\rightarrow$ `4 m`), y si es menor a `0.5` redondea hacia abajo (ej: `3.2 m` $\rightarrow$ `3 m`).
+* **Tipo:** Comportamiento Funcional, Validación y Redondeo / Backend.
+
+### `RN-SIT-233`: Criterios de Actualización, Límite Máximo y Preservación por Cero o "null" en Pérdida de Conector (As-Is)
+* **Descripción:** En la actualización masiva de la pérdida de conector de celdas:
+  1. **Condición de Actualización (> 0):** Para actualizar el valor de atenuación, el dato ingresado en el archivo debe ser estrictamente mayor a `0` (`> 0`) y encontrarse dentro del límite técnico máximo de `999.99` dB (admitiendo decimales mediante punto).
+  2. **Tratamiento de Valor Cero, Vacío o "null":** Si en el archivo se ingresa `0`, un campo vacío (en blanco) o el literal `"null"`, el sistema asume que no se debe realizar ninguna modificación sobre la celda, omitiendo la actualización y preservando intacto el valor original preexistente en base de datos (`RN-SIT-103`, `RN-SIT-104`).
+  3. **Rechazo por Exceso de Límite Máximo:** Si el valor ingresado supera el límite de `999.99` dB, el sistema rechaza la fila en la grilla de verificación emitiendo el mensaje de error: *"Valor fuera de rango permitido: 999.99"* (`MSG-SIT-ERR-075`).
+* **Tipo:** Validación de Rango Numérico, Tratamiento de Datos y Preservación / Backend.
+
+### `RN-SIT-234`: Ciclo de Vida Bivalente de Celdas y Flexibilidad de Fechas Operacionales (As-Is)
+* **Descripción:** En la gestión y actualización del ciclo de vida operativo de celdas:
+  1. **Catálogo Bivalente y Efecto de Baja:** Los únicos dos estados oficiales admitidos son `"En servicio"` y `"Fuera de servicio"`. Toda celda nace como `"En servicio"`; al modificarse su estado a `"Fuera de servicio"` (desde la carga masiva o desde el botón de acción "Editar celda"), el registro se elimina lógicamente y desaparece de la vista principal de inventario de celdas.
+  2. **Permisividad de Fechas de Puesta en Servicio:** El sistema admite cualquier fecha estructurada `DD/MM/AAAA` cronológicamente válida, ya sea pasada, presente o futura (admitiendo fechas posteriores a la actual sin bloqueos ni requerir workflows de activación programada).
+* **Tipo:** Regla de Negocio Core / Ciclo de Vida, Eliminación y Regla Temporal.
+
+
+
+
+
+
+
+
 

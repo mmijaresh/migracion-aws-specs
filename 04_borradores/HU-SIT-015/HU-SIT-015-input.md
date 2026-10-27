@@ -1,4 +1,4 @@
----
+﻿---
 id: HU-SIT-015
 title: Carga Masiva Creación y Alta Masiva de Celdas de Telefonía Móvil
 epic: Operaciones Masivas y Actualización en Lote de Celdas
@@ -13,18 +13,22 @@ applicable_business_rules:
   - RN-SIT-100
   - RN-SIT-101
   - RN-SIT-102
-status: Draft
+  - RN-SIT-222
+  - RN-SIT-223
+  - RN-SIT-224
+status: Validado_Funcional
 priority: High
 ---
 
 # [INPUT BRIEF AVANZADO] Ficha de Levantamiento para Migración de Sistemas
 
-> **Estado del Documento:** Borrador Funcional Traspasado y Auditado  
+> **Estado del Documento:** Borrador Funcional Traspasado y Auditado (Definiciones Consolidadas)  
 > **Dominio Piloto:** `sites_inventory` (Sites Inventory / Plan de Obras)  
 > **Fecha de Traspaso:** 2026-10-09  
+> **Fecha de Actualización:** 2026-10-22  
 > **Leyenda de Auditoría:**  
 > - ✅ **[Dato Entregado]:** Información que el analista funcional especificó en su borrador.  
-> - ⚠️ **[FALTA AGREGAR / POR DEFINIR]:** Información omitida, dejada como ejemplo genérico `(Ej: ...)` o inconsistencias que el funcional debe precisar.
+> - ⚠️ **[FALTA AGREGAR / POR DEFINIR]:** Información omitida o pendiente (0 pendientes tras aclaración).
 
 ---
 
@@ -83,8 +87,16 @@ El flujo en el Asistente sigue el modelo de 3 pasos del Framework:
 ### Paso 3: Confirmar e Importar
 | Componente | Tipo de Control | Comportamiento en el Borrador | ⚠️ Estado / Qué falta definir |
 | :--- | :--- | :--- | :--- |
-| **Confirmación de Importación** | Acción | **Sí** | Persiste exclusivamente filas en estado `OK`, calcula variables derivadas y asigna origen "carga masiva". | ✅ Dato entregado. |
-| **Feedback Visual** | Badges y Toast | **Sí** | Muestra registros en estado `CREADO`, omite los de error (mantienen `ERROR`) y presenta Toast de éxito. | ✅ Dato entregado. |
+| **Confirmación de Importación** | Acción | **Sí** | Persiste exclusivamente filas en estado `OK`, genera automáticamente el código de celda correlativo `C00000000X` (`RN-SIT-222`), inicializa el estado en `"En servicio"` (`RN-SIT-223`), calcula variables derivadas de RF (haz, ganancia, PIRE) y asigna origen "carga masiva" (`RN-SIT-099`). | ✅ Dato entregado. |
+| **Feedback Visual** | Badges y Toast | **Sí** | Muestra registros en estado `CREADO` con el código asignado, omite los de error (mantienen `ERROR`) y presenta Toast de éxito `MSG-SIT-SUC-011`. | ✅ Dato entregado. |
+
+> 📌 **Definiciones Críticas Consolidadas por el Analista Funcional:**
+> 1. **Nomenclatura y Correlativo Automático de Código de Celda:**  
+>    El código de celda **no** es ingresado en el archivo CSV. El sistema genera automáticamente para cada celda creada un identificador único correlativo bajo el formato **`C00000000X`** (prefijo literal `C` en mayúscula seguido de 9 dígitos numéricos correlativos con ceros a la izquierda, iniciando históricamente desde `C000000001` hasta `C000193381`). La próxima celda a registrar en el sistema será unívocamente **`C000193382`**, independientemente del Código Único asociado o de la configuración técnica (`RN-SIT-222`).
+> 2. **Política de Duplicidad de Celda (Sector, Banda, Tecnología, Código Único):**  
+>    En el comportamiento As-Is, el sistema es **permisivo**: permite colocar la misma configuración técnica de otra celda existente en el mismo Código Único (mismo Sector Físico, Banda y Tecnología). **No emite ninguna alerta de duplicidad ni bloqueo**, simplemente permite registrar la nueva celda con su propio código correlativo independiente (`RN-SIT-224`).
+> 3. **Estado de Servicio Asignado por Defecto:**  
+>    El campo `Estado de Servicio` **no** se incluye en las 26 columnas de la plantilla de carga masiva de alta. Al generarse la celda, el sistema la coloca automáticamente en estado **`"En servicio"`** (`RN-SIT-223`). Si se requiere cambiar de estado (ej: a "Desmontado" o "En Proyecto"), se realiza con posterioridad desde el botón de acción > **"Editar celda"** en la grilla individual (`HU-SIT-033`) o mediante el importador masivo en la opción **"Editar celdas: Estado Servicio y Fecha Creación"** (`HU-SIT-021`).
 
 ### Matriz de Payload de Alta (Columnas de la Plantilla)
 
@@ -117,6 +129,10 @@ El flujo en el Asistente sigue el modelo de 3 pasos del Framework:
 | **ARFCN** | Texto | No | Máx. 200 caracteres. | ✅ Validado |
 | **Subtipo (EBC)** | Selector / Catálogo | **Sí** | Debe existir en catálogo. | ✅ Validado |
 
+> ℹ️ **Campos del Inventario Excluidos de la Plantilla de Alta (Asignados por Backend):**
+> - **`Código de Celda`**: No se incluye en la plantilla; se autogenera en backend con correlativo global `C00000000X` (`RN-SIT-222`).
+> - **`Estado de Servicio`**: No se incluye en la plantilla; se inicializa automáticamente por defecto en `"En servicio"` (`RN-SIT-223`).
+
 ---
 
 ## 4. Reglas de Negocio y Validaciones Aplicables
@@ -127,6 +143,9 @@ El flujo en el Asistente sigue el modelo de 3 pasos del Framework:
 | **`RN-SIT-100`** | Cálculos Automáticos de Ingeniería RF | Deriva Amplitud Beam y Ganancia usando Frecuencia y Modelo. Calcula PIRE. | ✅ Validado. |
 | **`RN-SIT-101`** | Aproximación por Límites de Frecuencia | Aproxima frecuencia al límite válido más cercano o devuelve nulo si no hay coincidencia. | ✅ Validado. |
 | **`RN-SIT-102`** | Casuísticas de Rechazo por Fila en Alta Masiva | Controla existencia de Código Único, dependencias tecnológicas (LTE/UMTS), consistencia de 8 catálogos y rangos numéricos. | ✅ Validado. |
+| **`RN-SIT-222`** | Nomenclatura y Correlativo Automático de Código de Celda | Generación de identificador único correlativo bajo formato `C00000000X` (secuencia global de 9 dígitos con ceros a la izquierda y prefijo 'C', iniciando en `C000000001` hasta `C000193381`; próxima celda `C000193382`). | ✅ Validado por funcional. |
+| **`RN-SIT-223`** | Asignación Automática por Defecto de Estado de Servicio en Alta | La celda creada se inicializa automáticamente como `"En servicio"`. Su modificación se realiza posteriormente vía "Editar celda" o importador masivo ("Editar celdas: Estado Servicio y Fecha Creación"). | ✅ Validado por funcional. |
+| **`RN-SIT-224`** | Política Permisiva de Duplicidad de Configuración de Celda (As-Is) | Permite registrar configuraciones idénticas (Sector, Banda, Tecnología, Código Único) sin alertas ni bloqueos en el sistema As-Is. | ✅ Validado por funcional. |
 
 ---
 
@@ -154,7 +173,10 @@ El flujo en el Asistente sigue el modelo de 3 pasos del Framework:
 
 - **URL Sistema Actual:** Sites Inventory (Módulo Cargas Masivas)
 - **Jira / Ticket Origen:** N/A
-- **Puntos por Definir por el Analista Funcional:**
-  1. ⚠️ **[POR DEFINIR]:** Política de nomenclatura automática para el código de celda generado.
-  2. ⚠️ **[POR DEFINIR]:** Alerta de duplicidad (Sector, Banda, Tecnología, Cód Único).
-  3. ⚠️ **[POR DEFINIR]:** Estado de Servicio asignable desde plantilla o por defecto.
+- **Puntos Definidos por el Analista Funcional (✅ Resueltos e Incorporados):**
+  1. ✅ **[Dato Entregado]: Política de nomenclatura automática para el código de celda generado:**  
+     La nomenclatura responde a un correlativo global secuencial bajo el formato **`C00000000X`** (prefijo literal `C` en mayúscula seguido de 9 dígitos numéricos correlativos con ceros a la izquierda, iniciando históricamente desde `C000000001` hasta `C000193381`). La próxima celda a registrar en el sistema, sea cual sea el Código Único asociado o configurado, será unívocamente **`C000193382`**. *(Regla `RN-SIT-222`)*.
+  2. ✅ **[Dato Entregado]: Alerta de duplicidad (Sector, Banda, Tecnología, Cód Único):**  
+     Actualmente el sistema As-Is opera bajo comportamiento permisivo: permite colocar la misma configuración de otra celda existente en el mismo Código Único (mismo Sector Físico, Banda y Tecnología) sin emitir ninguna alerta ni bloqueo de duplicidad, procediendo con el registro regular y asignación de un nuevo código correlativo independiente. *(Regla `RN-SIT-224`)*.
+  3. ✅ **[Dato Entregado]: Estado de Servicio asignable desde plantilla o por defecto:**  
+     Cuando se genera la celda, el sistema automáticamente le asigna por defecto el estado **`"En servicio"`**. No se solicita en la plantilla de alta. Si se requiere cambiar de estado, se efectúa posteriormente desde el botón de acción > **"Editar celda"** (`HU-SIT-033`) o desde el importador masivo en la opción **"Editar celdas: Estado Servicio y Fecha Creación"** (`HU-SIT-021`). *(Regla `RN-SIT-223`)*.
