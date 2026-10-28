@@ -15,7 +15,7 @@ applicable_business_rules:
   - RN-SIT-137
   - RN-SIT-138
   - RN-SIT-139
-status: Generated
+status: Validado_Funcional
 priority: High
 ---
 

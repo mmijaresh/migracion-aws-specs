@@ -17,7 +17,7 @@ applicable_business_rules:
   - RN-SIT-142
   - RN-SIT-143
   - RN-SIT-144
-status: Generated
+status: Validado_Funcional
 priority: High
 complexity: Alta
 estimated_hours:

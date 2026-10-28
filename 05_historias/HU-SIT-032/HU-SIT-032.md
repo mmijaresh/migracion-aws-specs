@@ -14,7 +14,7 @@ applicable_business_rules:
   - RN-SIT-158
   - RN-SIT-159
   - RN-SIT-160
-status: Generated
+status: Validado_Funcional
 priority: High
 ---
 

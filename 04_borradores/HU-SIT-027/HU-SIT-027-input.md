@@ -17,7 +17,7 @@ applicable_business_rules:
   - RN-SIT-142
   - RN-SIT-143
   - RN-SIT-144
-status: Draft
+status: Validado_Funcional
 priority: High
 ---
 

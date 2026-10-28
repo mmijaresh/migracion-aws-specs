@@ -18,7 +18,7 @@ applicable_business_rules:
   - RN-SIT-134
   - RN-SIT-135
   - RN-SIT-136
-status: Generated
+status: Validado_Funcional
 priority: High
 last_updated: 2026-10-28
 technical_stack:

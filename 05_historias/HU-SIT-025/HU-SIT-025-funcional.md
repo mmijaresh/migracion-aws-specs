@@ -5,7 +5,7 @@ domain: sites_inventory
 service: ms-cell-inventory
 bounded_context: gestion_celdas
 epic: "Operaciones Masivas y Actualización en Lote de Celdas"
-status: Generated
+status: Validado_Funcional
 last_updated: 2026-10-28
 ---
 
@@ -14,7 +14,7 @@ last_updated: 2026-10-28
 > **Audiencia:** Analistas Funcionales, Product Owners, Diseñadores UX/UI, Ingenieros QA y Desarrolladores Frontend/Backend.  
 > **Sistema Origen:** Sites Inventory (Módulo Cargas Masivas > "Editar celdas: Nombre Nodo")  
 > **Microservicio Responsable:** `ms-cell-inventory`  
-> **Estado:** Generado  
+> **Estado:** Validado Funcional  
 > **Última Actualización:** 2026-10-28  
 
 ---
