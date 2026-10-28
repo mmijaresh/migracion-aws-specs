@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-031 (Funcional): Carga Masiva: Baja y Eliminación Masiva de Celdas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f0fdf4', 100: '#dcfce7', 600: '#16a34a', 700: '#15803d', 900: '#14532d' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      height: 580px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Especificación Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <span class="text-xs font-bold text-slate-600">Sites Inventory / Cell Inventory</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-031: Baja y Eliminación Masiva de Celdas</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-031-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">
+          ⚙️ Ver Especificación Técnica
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          🖨️ Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Table of Contents Sidebar -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
+          <h3 class="font-bold text-slate-400 uppercase tracking-wider">Índice de Secciones</h3>
+          <nav class="space-y-1">
+            <a href="#sec-1" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition font-medium">1. Identificación y Objetivos</a>
+            <a href="#sec-2" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition font-medium">2. Actores y Permisos RBAC</a>
+            <a href="#sec-3" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition font-medium">3. Flujo Funcional y Proceso</a>
+            <a href="#sec-4" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition font-medium">4. Matriz de Datos y Campos</a>
+            <a href="#sec-5" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition font-medium">5. Reglas de Negocio</a>
+            <a href="#sec-6" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition font-medium">6. Mensajería al Usuario</a>
+            <a href="#sec-7" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition font-medium">7. Criterios de Aceptación (BDD)</a>
+            <a href="#sec-8" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition font-medium">8. Evidencias Visuales</a>
+            <a href="#sec-9" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition font-medium">9. Casos de Prueba</a>
+            <a href="#sec-10" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition font-medium">10. Control de Cambios</a>
+          </nav>
+
+          <div class="pt-4 border-t border-slate-100 text-[11px] text-slate-500 space-y-1">
+            <p><strong>Bounded Context:</strong> gestion_celdas</p>
+            <p><strong>Épica:</strong> HL-SIT-002</p>
+            <p><strong>Prerrequisito:</strong> HU-SIT-014</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Header Card -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-32 h-32 bg-emerald-50 rounded-bl-full -z-0 opacity-60"></div>
+          <div class="relative z-10 space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-slate-100 text-slate-800 tracking-wide font-mono">HU-SIT-031</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-rose-100 text-rose-800">Opción: Eliminar celdas</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              Carga Masiva: Baja y Eliminación Masiva de Celdas
+            </h1>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Mecanismo masivo para procesar la baja lógica (<code class="font-mono text-emerald-700">soft delete</code>) de celdas de telefonía móvil mediante archivo CSV, garantizando control RBAC de alta criticidad (<code class="font-mono text-emerald-700">RN-SIT-154</code>), ejecución parcial tolerante a fallos (<code class="font-mono text-emerald-700">RN-SIT-155</code>), preservación de trazabilidad histórica sin modales destructivos adicionales e independencia de métricas de tráfico y averías (<code class="font-mono text-emerald-700">RN-SIT-156</code>).
+            </p>
+          </div>
+        </div>
+
+        <!-- Section 1: Identificación y Objetivos -->
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Identificación y Objetivos de Negocio</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-slate-500 uppercase block mb-1">Como</span>
+              <p class="text-slate-800 font-medium">Usuario de Operaciones / Administrador con permiso crítico de "Eliminación de Celdas".</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-slate-500 uppercase block mb-1">Quiero</span>
+              <p class="text-slate-800 font-medium">Cargar un CSV de celdas para validar su existencia y confirmar su baja masiva.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-slate-500 uppercase block mb-1">Para</span>
+              <p class="text-slate-800 font-medium">Agilizar el apagado de redes legadas y desmantelamiento de celdas preservando auditoría.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Actores y Permisos RBAC -->
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Actores y Matriz de Permisos RBAC</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-slate-600">
+                  <th class="py-2.5 px-3 font-semibold">Rol Operativo</th>
+                  <th class="py-2.5 px-3 font-semibold">Nivel de Acceso</th>
+                  <th class="py-2.5 px-3 font-semibold">Operaciones Permitidas</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold">Administrador / Jefe de Operaciones</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-100 text-rose-800">Eliminación Total</span></td>
+                  <td class="py-2.5 px-3">Acceso a la opción "Eliminar celdas", carga masiva, pre-validación y ejecución.</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold">Gestor de Despliegue Móvil / Desmontajes</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-100 text-rose-800">Eliminación / Baja</span></td>
+                  <td class="py-2.5 px-3">Carga de archivos de apagado tecnológico, validación y confirmación de baja lógica.</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold">Operador de Inventario / Soporte Técnico</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-800">Solo Consulta</span></td>
+                  <td class="py-2.5 px-3">No visualiza la opción "Eliminar celdas" en el menú desplegable del importador.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 3: Flujo Funcional y Proceso -->
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">3</span>
+              <h2 class="text-xl font-bold text-slate-900">3. Flujo Funcional del Proceso (Wizard de 3 Pasos)</h2>
+            </div>
+            <span class="text-xs text-slate-400 font-medium">Pan y Zoom interactivo habilitado</span>
+          </div>
+
+          <!-- Mermaid Diagram Viewport -->
+          <div class="diagram-viewport" id="flow-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram('flow', 1.2)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram('flow', 0.8)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetDiagram('flow')" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="flow-content">
+              <div class="mermaid">
+flowchart TD
+    id_start(["🟢 Inicio"]) --> Step1["Paso 1: Carga de Archivo CSV"]
+    Step1 --> OptSelect["Seleccionar Opción: Eliminar celdas"]
+    OptSelect --> RBACCheck{"¿Usuario posee permiso de Eliminación? (RN-SIT-154)"}
+    
+    RBACCheck -- No --> ErrRBAC["Bloquear opción en UI (MSG-SIT-ERR-110)"]
+    RBACCheck -- Sí --> TemplateDL["Descargar Plantilla Base (Columna única: Celda)"]
+    
+    TemplateDL --> UploadFile["Adjuntar Archivo CSV delimitado por comas"]
+    UploadFile --> Step2["Paso 2: Validación y Mapeo Dinámico"]
+    
+    Step2 --> MapCol["Mapear selector: Código de Celda"]
+    MapCol --> CheckCell{"¿Celda existe y está activa en inventario? (RN-SIT-107)"}
+    
+    CheckCell -- No --> ErrCell["Marcar ERROR: MSG-SIT-ERR-078"]
+    CheckCell -- Sí --> CheckTraffic["Verificar independencia de tráfico y tickets (RN-SIT-156)"]
+    CheckTraffic --> RowOK["Marcar fila OK (Apta para baja)"]
+    
+    RowOK --> Step3["Paso 3: Confirmación e Importación Definitiva"]
+    ErrCell --> Step3Summary["Resumen de Validación (Exportable a Excel)"]
+    
+    Step3 --> DirectConfirm["Confirmar e Importar (Sin modales adicionales - RN-SIT-156)"]
+    DirectConfirm --> SoftDelete["Baja Lógica (Soft Delete): Celda pasa a estado Eliminado (RN-SIT-156)"]
+    SoftDelete --> PartialExec["Procesamiento Parcial Tolerante a Fallos (RN-SIT-155)"]
+    PartialExec --> AuditLog["Registro de auditoría histórica con fecha y usuario"]
+    AuditLog --> id_end(["🔴 Fin: Grilla final ELIMINADO + Toast MSG-SIT-SUC-011"])
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4: Matriz de Datos y Campos -->
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">4</span>
+            <h2 class="text-xl font-bold text-slate-900">4. Matriz de Datos y Campos de la Interfaz</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-slate-600">
+                  <th class="py-2.5 px-3 font-semibold">Campo / Columna</th>
+                  <th class="py-2.5 px-3 font-semibold">Tipo de Control</th>
+                  <th class="py-2.5 px-3 font-semibold">Obligatoriedad</th>
+                  <th class="py-2.5 px-3 font-semibold">Comportamiento y Reglas</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold">Celda / Código Celda</td>
+                  <td class="py-2.5 px-3 font-mono text-slate-600">Texto Alfanumérico</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-100 text-rose-800">Mandatorio</span></td>
+                  <td class="py-2.5 px-3">Identificador clave de la celda a dar de baja. Si no existe o ya está dada de baja, se rechaza (<code class="font-mono text-rose-700">RN-SIT-107</code>). Si existe, se procesa su baja lógica (<code class="font-mono text-emerald-700">RN-SIT-156</code>).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 5: Reglas de Negocio -->
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Reglas de Negocio Detalladas</h2>
+          </div>
+          <div class="space-y-3 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+              <span class="font-bold text-slate-800 block text-sm">RN-SIT-154: Control de Permisos Específicos (Eliminación de Celdas)</span>
+              <p class="text-slate-600">
+                La acción de eliminación requiere obligatoriamente que el usuario posea el permiso de "Eliminación de Celdas". De no tenerlo, la opción no se renderiza en la interfaz y cualquier invocación a la API devuelve HTTP 403 con <code class="font-mono text-rose-700">MSG-SIT-ERR-110</code>.
+              </p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+              <span class="font-bold text-slate-800 block text-sm">RN-SIT-107: Validación de Existencia de Celda</span>
+              <p class="text-slate-600">
+                La clave de celda debe existir activamente en el inventario. Si no existe, se rechaza la fila con código <code class="font-mono text-rose-700">MSG-SIT-ERR-078</code>.
+              </p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+              <span class="font-bold text-slate-800 block text-sm">RN-SIT-155: Comportamiento Transaccional y Parcial (Eliminación)</span>
+              <p class="text-slate-600">
+                La eliminación opera por fila. En un lote mixto, se procede con la baja de las celdas válidas y se reporta el rechazo de las inválidas sin abortar la operación completa.
+              </p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+              <span class="font-bold text-slate-800 block text-sm">RN-SIT-156: Política de Baja Lógica (Soft Delete) e Independencia de Tráfico</span>
+              <p class="text-slate-600">
+                La eliminación se ejecuta mediante baja lógica (*soft delete*), preservando la trazabilidad y auditoría. No se solicitan modales de confirmación crítica adicionales y no se bloquea por tráfico activo ni averías (asociados al Código Único de sitio).
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 6: Mensajería al Usuario -->
+        <section id="sec-6" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">6</span>
+            <h2 class="text-xl font-bold text-slate-900">6. Catálogo de Mensajería y Feedback al Usuario</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-slate-600">
+                  <th class="py-2.5 px-3 font-semibold">Código</th>
+                  <th class="py-2.5 px-3 font-semibold">Tipo</th>
+                  <th class="py-2.5 px-3 font-semibold">Mensaje Oficial</th>
+                  <th class="py-2.5 px-3 font-semibold">Condición Disparadora</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td class="py-2.5 px-3 font-mono font-bold text-rose-700">MSG-SIT-ERR-078</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-100 text-rose-800">Error</span></td>
+                  <td class="py-2.5 px-3"><em>"La celda '{codigo_celda}' no existe en el inventario."</em></td>
+                  <td class="py-2.5 px-3">Celda no encontrada en el inventario (<code class="font-mono">RN-SIT-107</code>).</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-mono font-bold text-rose-700">MSG-SIT-ERR-110</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-100 text-rose-800">Error</span></td>
+                  <td class="py-2.5 px-3"><em>"El usuario no posee permisos para ejecutar la eliminación de celdas."</em></td>
+                  <td class="py-2.5 px-3">Intento de acceso o ejecución sin permiso RBAC (<code class="font-mono">RN-SIT-154</code>).</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-mono font-bold text-emerald-700">MSG-SIT-SUC-011</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-100 text-emerald-800">Éxito</span></td>
+                  <td class="py-2.5 px-3"><em>"Carga procesada exitosamente. Se eliminaron {n} celdas de {total} evaluadas."</em></td>
+                  <td class="py-2.5 px-3">Confirmación satisfactoria de baja masiva.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 7: Criterios de Aceptación (BDD) -->
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">7</span>
+            <h2 class="text-xl font-bold text-slate-900">7. Escenarios de Aceptación (BDD Gherkin)</h2>
+          </div>
+          <div class="space-y-3">
+            <div class="p-4 bg-slate-900 text-slate-100 rounded-xl text-xs font-mono overflow-x-auto leading-relaxed">
+              <p class="text-purple-300 font-bold">Escenario: Validación y baja lógica conforme de celdas existentes</p>
+              <p class="text-slate-300">Dado que el usuario cuenta con el permiso activo de "Eliminación de Celdas"</p>
+              <p class="text-slate-300">Y accede al importador masivo seleccionando la opción "Eliminar celdas"</p>
+              <p class="text-amber-300">Cuando sube un archivo CSV con las celdas "LIM-SJL-0010-L1" y "LIM-MFL-0005-U1"</p>
+              <p class="text-amber-300">Y pulsa el botón "Validar" en el Paso 2</p>
+              <p class="text-emerald-300">Entonces el sistema comprueba que ambas celdas existen activamente en el inventario</p>
+              <p class="text-emerald-300">Y clasifica las dos filas con el estado "OK"</p>
+              <p class="text-emerald-300">Y al pulsar "Confirmar e importar" en el Paso 3 sin modales adicionales</p>
+              <p class="text-emerald-300">Entonces el sistema ejecuta la baja lógica (soft delete) de ambas celdas</p>
+              <p class="text-emerald-300">Y presenta las filas en estado "ELIMINADO" emitiendo el mensaje MSG-SIT-SUC-011</p>
+            </div>
+            <div class="p-4 bg-slate-900 text-slate-100 rounded-xl text-xs font-mono overflow-x-auto leading-relaxed">
+              <p class="text-rose-300 font-bold">Escenario: Detección y rechazo de celdas inexistentes en el inventario</p>
+              <p class="text-slate-300">Dado que el usuario procesa un archivo CSV en el Paso 2 de validación</p>
+              <p class="text-amber-300">Cuando una fila contiene el identificador "CEL-INEXISTENTE-01"</p>
+              <p class="text-rose-300">Entonces el sistema constata que el código no existe en el inventario</p>
+              <p class="text-rose-300">Y marca la fila con estado "ERROR" y código MSG-SIT-ERR-078</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 8: Evidencias Visuales -->
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Evidencias Visuales y Maquetas de Interfaz</h2>
+          </div>
+          
+          <div class="space-y-4">
+            <h3 class="text-sm font-bold text-slate-700">8.1 Selección de la Opción en Menú</h3>
+            <div class="rounded-xl overflow-hidden border border-slate-200 shadow-sm">
+              <img src="assets/carga_masiva_cell_inventory_2.png" alt="Paso 1: Selección de opción Eliminar celdas" class="w-full h-auto">
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <h3 class="text-sm font-bold text-slate-700">8.2 Descarga de Plantilla Base</h3>
+            <div class="rounded-xl overflow-hidden border border-slate-200 shadow-sm">
+              <img src="assets/carga_masiva_cell_inventory_3.png" alt="Acceso a Plantilla Base" class="w-full h-auto">
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <h3 class="text-sm font-bold text-slate-700">8.3 Mapeo y Verificación Previa (Paso 2)</h3>
+            <div class="rounded-xl overflow-hidden border border-slate-200 shadow-sm">
+              <img src="assets/carga_masiva_cell_inventory_4.png" alt="Paso 2: Mapeo y Verificación Previa" class="w-full h-auto">
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <h3 class="text-sm font-bold text-slate-700">8.4 Confirmación e Importación Definitiva (Paso 3)</h3>
+            <div class="rounded-xl overflow-hidden border border-slate-200 shadow-sm">
+              <img src="assets/carga_masiva_cell_inventory_5.png" alt="Paso 3: Confirmación Final y Notificación" class="w-full h-auto">
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 9: Casos de Prueba -->
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">9</span>
+            <h2 class="text-xl font-bold text-slate-900">9. Casos de Prueba Funcionales</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-slate-600">
+                  <th class="py-2.5 px-3 font-semibold">ID</th>
+                  <th class="py-2.5 px-3 font-semibold">Tipo</th>
+                  <th class="py-2.5 px-3 font-semibold">Condición de Prueba</th>
+                  <th class="py-2.5 px-3 font-semibold">Resultado Esperado</th>
+                  <th class="py-2.5 px-3 font-semibold">Regla</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td class="py-2.5 px-3 font-mono font-bold">TC-SIT-31-01</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-100 text-emerald-800">Positivo</span></td>
+                  <td class="py-2.5 px-3">Celda existente en inventario (<code class="font-mono">LIM-SJL-0010-L1</code>).</td>
+                  <td class="py-2.5 px-3">Fila OK, baja lógica exitosa y mensaje MSG-SIT-SUC-011.</td>
+                  <td class="py-2.5 px-3 font-mono">RN-SIT-107, RN-SIT-156</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-mono font-bold">TC-SIT-31-02</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-100 text-rose-800">Negativo</span></td>
+                  <td class="py-2.5 px-3">Celda inexistente (<code class="font-mono">CEL-NO-EXISTE-999</code>).</td>
+                  <td class="py-2.5 px-3">Fila ERROR y notificación MSG-SIT-ERR-078.</td>
+                  <td class="py-2.5 px-3 font-mono">RN-SIT-107</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-mono font-bold">TC-SIT-31-03</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-100 text-emerald-800">Positivo</span></td>
+                  <td class="py-2.5 px-3">Lote mixto con 2 celdas válidas y 1 inexistente.</td>
+                  <td class="py-2.5 px-3">Baja de 2 celdas, 1 rechazada (tolerancia a fallos).</td>
+                  <td class="py-2.5 px-3 font-mono">RN-SIT-155</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-mono font-bold">TC-SIT-31-04</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-100 text-rose-800">Negativo</span></td>
+                  <td class="py-2.5 px-3">Usuario sin permiso de "Eliminación de Celdas".</td>
+                  <td class="py-2.5 px-3">Opción oculta en UI; API bloqueada con MSG-SIT-ERR-110.</td>
+                  <td class="py-2.5 px-3 font-mono">RN-SIT-154</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 10: Control de Cambios -->
+        <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">10</span>
+            <h2 class="text-xl font-bold text-slate-900">10. Control de Cambios y Versionamiento</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-slate-600">
+                  <th class="py-2.5 px-3 font-semibold">Versión</th>
+                  <th class="py-2.5 px-3 font-semibold">Fecha</th>
+                  <th class="py-2.5 px-3 font-semibold">Autor</th>
+                  <th class="py-2.5 px-3 font-semibold">Descripción del Cambio</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td class="py-2.5 px-3 font-mono font-bold">1.0.0</td>
+                  <td class="py-2.5 px-3">2026-10-28</td>
+                  <td class="py-2.5 px-3 font-semibold">IA Antigravity</td>
+                  <td class="py-2.5 px-3">Elaboración inicial completa basada en <code class="font-mono">HU-SIT-031-input.md</code>. Estado: <code class="font-mono font-semibold text-blue-700">Generated</code>.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose',
+      flowchart: { useMaxWidth: false, htmlLabels: true }
+    });
+
+    const state = {
+      flow: { scale: 1, pointX: 0, pointY: 0, panning: false, startX: 0, startY: 0 }
+    };
+
+    function updateTransform(id) {
+      const content = document.getElementById(`${id}-content`);
+      if (content) {
+        content.style.transform = `translate(${state[id].pointX}px, ${state[id].pointY}px) scale(${state[id].scale})`;
+      }
+    }
+
+    function zoomDiagram(id, delta) {
+      state[id].scale = Math.min(Math.max(state[id].scale * delta, 0.4), 3.0);
+      updateTransform(id);
+    }
+
+    function resetDiagram(id) {
+      state[id].scale = 1;
+      state[id].pointX = 0;
+      state[id].pointY = 0;
+      updateTransform(id);
+    }
+
+    function setupPanZoom(id) {
+      const viewport = document.getElementById(`${id}-viewport`);
+      if (!viewport) return;
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        state[id].panning = true;
+        state[id].startX = e.clientX - state[id].pointX;
+        state[id].startY = e.clientY - state[id].pointY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!state[id].panning) return;
+        state[id].pointX = e.clientX - state[id].startX;
+        state[id].pointY = e.clientY - state[id].startY;
+        updateTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        state[id].panning = false;
+      });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? 0.9 : 1.1;
+        state[id].scale = Math.min(Math.max(state[id].scale * delta, 0.4), 3.0);
+        updateTransform(id);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupPanZoom('flow');
+    });
+  </script>
+</body>
+</html>

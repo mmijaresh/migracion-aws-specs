@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-028 (Funcional): Carga Masiva: Edición Segmentada del Modelo de Equipo en Celdas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#faf5ff', 100: '#f3e8ff', 600: '#9333ea', 700: '#7e22ce', 900: '#581c87' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 540px;
+      height: 600px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Especificación Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <span class="text-xs font-bold text-slate-600">Sites Inventory / Cell Inventory</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-028: Carga Masiva Modelo de Equipo</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-028-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">
+          ⚙️ Ver Especificación Técnica
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          🖨️ Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Table of Contents Sidebar -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
+          <h3 class="font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1">
+            <a href="#sec-1" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-purple-50 hover:text-purple-700 transition font-medium">1. Identificación y Objetivos</a>
+            <a href="#sec-2" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-purple-50 hover:text-purple-700 transition font-medium">2. Actores y Permisos</a>
+            <a href="#sec-3" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-purple-50 hover:text-purple-700 transition font-medium">3. Flujo Funcional E2E</a>
+            <a href="#sec-4" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-purple-50 hover:text-purple-700 transition font-medium">4. Asistente en 3 Pasos</a>
+            <a href="#sec-5" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-purple-50 hover:text-purple-700 transition font-medium">5. Matriz de Campos</a>
+            <a href="#sec-6" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-purple-50 hover:text-purple-700 transition font-medium">6. Reglas de Negocio</a>
+            <a href="#sec-7" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-purple-50 hover:text-purple-700 transition font-medium">7. Mensajería Oficial</a>
+            <a href="#sec-8" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-purple-50 hover:text-purple-700 transition font-medium">8. Escenarios BDD</a>
+            <a href="#sec-9" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-purple-50 hover:text-purple-700 transition font-medium">9. Evidencias Visuales</a>
+            <a href="#sec-10" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-purple-50 hover:text-purple-700 transition font-medium">10. Matriz de Trazabilidad</a>
+          </nav>
+
+          <div class="pt-4 border-t border-slate-100 text-[11px] text-slate-500 space-y-1">
+            <p><strong>Épica:</strong> HL-SIT-002</p>
+            <p><strong>Prerrequisito:</strong> HU-SIT-014</p>
+            <p><strong>Dominio:</strong> sites_inventory</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Header Card -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-32 h-32 bg-purple-50 rounded-bl-full -z-0 opacity-60"></div>
+          <div class="relative z-10 space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-purple-100 text-purple-800 tracking-wide font-mono">HU-SIT-028</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Opción: Modelo Equipo</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              Especificación Funcional: Carga Masiva: Edición Segmentada del Modelo de Equipo en Celdas
+            </h1>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Mecanismo operativo para la actualización masiva del modelo de equipamiento de hardware (BTS, BBU, eNodeB) asociado a celdas celulares. Incorpora validación estricta de pertenencia al catálogo maestro de equipos homologados, desacoplamiento respecto a tecnología y nodo físico, prohibición de vaciado mediante <code class="font-mono text-purple-700">"null"</code> y aislamiento electromagnético total (cero recálculo de PIRE).
+            </p>
+          </div>
+        </div>
+
+        <!-- Section 1: Identificación y Objetivos -->
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Identificación y Objetivos de Negocio</h2>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Permite mantener al día el inventario de equipamiento activo tras modernizaciones de hardware (hardware swap), renovaciones tecnológicas o cambios de proveedor mediante un archivo CSV simplificado, garantizando que todo modelo pertenezca a la homologación corporativa.
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+              <span class="font-bold text-slate-800">Equipamiento Homologado</span>
+              <p class="text-slate-600">Verifica que cada modelo informado coincida exactamente con los registros activos del catálogo maestro corporativo de equipos.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+              <span class="font-bold text-slate-800">Aislamiento y Granularidad</span>
+              <p class="text-slate-600">Actualiza puntualmente a nivel de código de celda sin propagación forzada al nodo físico ni alteraciones en diagramas de radiación.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Actores y Permisos -->
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Actores y Matriz de Permisos</h2>
+          </div>
+          <div class="overflow-x-auto text-xs">
+            <table class="w-full text-left border-collapse border border-slate-200 rounded-lg">
+              <thead class="bg-slate-100 text-slate-700 font-semibold">
+                <tr>
+                  <th class="p-2.5 border border-slate-200">Rol de Usuario</th>
+                  <th class="p-2.5 border border-slate-200">Acciones Autorizadas</th>
+                  <th class="p-2.5 border border-slate-200">Restricciones Operativas</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-slate-600">
+                <tr>
+                  <td class="p-2.5 font-bold border border-slate-200">Operaciones / Gestión de Hardware</td>
+                  <td class="p-2.5 border border-slate-200">Carga CSV, validación de catálogo, visualización de errores y confirmación de importación.</td>
+                  <td class="p-2.5 border border-slate-200">Requiere permiso "Edición de Celdas". No puede forzar modelos no homologados.</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-bold border border-slate-200">Ingeniero de Acceso Móvil</td>
+                  <td class="p-2.5 border border-slate-200">Descarga de plantilla base, consulta de catálogo maestro y exportación de reportes.</td>
+                  <td class="p-2.5 border border-slate-200">No puede vaciar el campo Modelo de Equipo.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 3: Flujo Funcional E2E -->
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">3</span>
+              <h2 class="text-xl font-bold text-slate-900">3. Flujo Funcional del Proceso E2E</h2>
+            </div>
+            <span class="text-xs font-medium text-slate-400 no-print">Usa la rueda o arrastra para navegar</span>
+          </div>
+
+          <!-- Viewport Pan / Zoom -->
+          <div class="diagram-viewport" id="flow-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram('flow', 1.2)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram('flow', 0.8)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetDiagram('flow')" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="flow-content">
+              <pre class="mermaid">
+flowchart TD
+    Inicio(["🟢 Inicio"]) --> Paso1["Paso 1: Importar Archivo<br>- Seleccionar 'Editar celdas: Modelo Equipo'<br>- Descargar Plantilla y Catálogo<br>- Cargar archivo CSV"]
+    Paso1 --> ClickContinuar{"¿Archivo cargado y opción seleccionada?"}
+    ClickContinuar -- No --> ErrorPaso1["Mostrar advertencia y solicitar selección"]
+    ClickContinuar -- Sí --> Paso2["Paso 2: Verificar y Validar<br>- Mapear columnas: Celda, Modelo Equipo<br>- Presionar botón 'Validar'"]
+    
+    Paso2 --> ValidaCelda{"¿Existe la Celda en inventario?<br>(RN-SIT-107)"}
+    ValidaCelda -- No --> ErrorCelda["Marcar fila ERROR:<br>MSG-SIT-ERR-078"]
+    ValidaCelda -- Sí --> ValidaVacio{"¿Modelo Equipo vacío o 'null'?<br>(RN-SIT-146)"}
+    
+    ValidaVacio -- "null" explícito --> ErrorNull["Marcar fila ERROR:<br>MSG-SIT-ERR-106"]
+    ValidaVacio -- Celda en blanco --> ConservaOriginal["Preservar modelo actual de la celda<br>(RN-SIT-103)"]
+    ValidaVacio -- Con valor --> ValidaCatalogo{"¿Existe en catálogo de Equipos?<br>(RN-SIT-145)"}
+    
+    ValidaCatalogo -- No --> ErrorCatalogo["Marcar fila ERROR:<br>MSG-SIT-ERR-105"]
+    ValidaCatalogo -- Sí --> FilaConforme["Marcar fila con estado OK"]
+    ConservaOriginal --> FilaConforme
+    
+    ErrorCelda --> ResumenValidacion["Generar Resumen de Validación<br>- Conteo OK / ERROR<br>- Exportación a Excel"]
+    ErrorNull --> ResumenValidacion
+    ErrorCatalogo --> ResumenValidacion
+    FilaConforme --> ResumenValidacion
+    
+    ResumenValidacion --> Paso3["Paso 3: Confirmar e Importar<br>- Presionar botón 'Confirmar Carga'"]
+    Paso3 --> Persistencia["Actualizar celdas conformes<br>- Registrar auditoría de cambios<br>- Omitir filas sin cambios (RN-SIT-105)"]
+    Persistencia --> NotificaExito["Desplegar Toast de Éxito<br>MSG-SIT-SUC-011<br>Estado: ACTUALIZADO"]
+    NotificaExito --> Fin(["🔴 Fin"])
+              </pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4: Asistente en 3 Pasos -->
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">4</span>
+            <h2 class="text-xl font-bold text-slate-900">4. Asistente en 3 Pasos</h2>
+          </div>
+          <div class="space-y-3 text-xs text-slate-600 leading-relaxed">
+            <p><strong>Paso 1 (Importar Archivo):</strong> Se selecciona la opción <em>"Editar celdas: Modelo Equipo"</em> y se descarga la plantilla reducida con 2 columnas (<code class="font-mono">Celda</code> y <code class="font-mono">Modelo Equipo</code>), junto al catálogo maestro de equipos.</p>
+            <p><strong>Paso 2 (Verificar y Validar):</strong> Presenta dos selectores de mapeo de columnas. Al pulsar Validar, evalúa existencia en base de datos, pertenencia al catálogo maestro y reglas de no vaciado, desplegando los estados <code class="font-bold text-emerald-600">OK</code> o <code class="font-bold text-rose-600">ERROR</code>.</p>
+            <p><strong>Paso 3 (Confirmar e Importar):</strong> Ejecuta la persistencia atómica de las celdas conformes sin tocar balances electromagnéticos, emitiendo notificación final con estado <code class="font-bold text-blue-600">ACTUALIZADO</code>.</p>
+          </div>
+        </section>
+
+        <!-- Section 5: Matriz de Campos -->
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Matriz de Campos y Reglas de Entrada</h2>
+          </div>
+          <div class="overflow-x-auto text-xs">
+            <table class="w-full text-left border-collapse border border-slate-200 rounded-lg">
+              <thead class="bg-slate-100 text-slate-700 font-semibold">
+                <tr>
+                  <th class="p-2.5 border border-slate-200">Campo / Columna</th>
+                  <th class="p-2.5 border border-slate-200">Tipo de Dato</th>
+                  <th class="p-2.5 border border-slate-200">Obligatoriedad</th>
+                  <th class="p-2.5 border border-slate-200">Comportamiento y Rangos de Validación</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-slate-600">
+                <tr>
+                  <td class="p-2.5 font-bold border border-slate-200">Celda</td>
+                  <td class="p-2.5 border border-slate-200 font-mono">Alfanumérico</td>
+                  <td class="p-2.5 border border-slate-200 text-rose-600 font-bold">MANDATORIO</td>
+                  <td class="p-2.5 border border-slate-200">Identificador unívoco en inventario. Si no existe, se rechaza la fila (<code class="font-mono text-purple-700">RN-SIT-107</code>).</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-bold border border-slate-200">Modelo Equipo</td>
+                  <td class="p-2.5 border border-slate-200 font-mono">Catálogo</td>
+                  <td class="p-2.5 border border-slate-200 text-amber-600 font-semibold">Opcional</td>
+                  <td class="p-2.5 border border-slate-200">Debe existir en el catálogo maestro de Equipos (<code class="font-mono text-purple-700">RN-SIT-145</code>). Prohibido "null" (<code class="font-mono text-purple-700">RN-SIT-146</code>). En blanco conserva original (<code class="font-mono text-purple-700">RN-SIT-103</code>). No valida compatibilidad con tecnología.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 6: Reglas de Negocio -->
+        <section id="sec-6" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">6</span>
+            <h2 class="text-xl font-bold text-slate-900">6. Catálogo de Reglas de Negocio Aplicables</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+              <span class="font-bold text-slate-800">RN-SIT-145: Catálogo de Equipos Homologados</span>
+              <p class="text-slate-600 leading-relaxed">Debe existir en el catálogo maestro. Desacoplado de la tecnología de la celda y con alcance granular celda por celda.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+              <span class="font-bold text-slate-800">RN-SIT-146: Prohibición de Vaciado</span>
+              <p class="text-slate-600 leading-relaxed">Se prohíbe el envío explícito del literal <code class="font-mono text-purple-700">"null"</code> o vaciado en Modelo de Equipo, rechazando con MSG-SIT-ERR-106.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+              <span class="font-bold text-slate-800">RN-SIT-147: Aislamiento Técnico Total</span>
+              <p class="text-slate-600 leading-relaxed">No altera antenas, potencias, tilt, azimut, banda ni balances electromagnéticos (cero recálculo de PIRE).</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+              <span class="font-bold text-slate-800">RN-SIT-103: Preservación ante Campos Vacíos</span>
+              <p class="text-slate-600 leading-relaxed">Columnas en blanco en el CSV conservan el valor original preexistente en la base de datos.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 7: Mensajería Oficial -->
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">7</span>
+            <h2 class="text-xl font-bold text-slate-900">7. Catálogo de Mensajes al Usuario</h2>
+          </div>
+          <div class="overflow-x-auto text-xs">
+            <table class="w-full text-left border-collapse border border-slate-200 rounded-lg">
+              <thead class="bg-slate-100 text-slate-700 font-semibold">
+                <tr>
+                  <th class="p-2.5 border border-slate-200">Código</th>
+                  <th class="p-2.5 border border-slate-200">Tipo</th>
+                  <th class="p-2.5 border border-slate-200">Texto Oficial del Mensaje</th>
+                  <th class="p-2.5 border border-slate-200">Regla Asociada</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-slate-600">
+                <tr>
+                  <td class="p-2.5 font-mono font-bold text-rose-600 border border-slate-200">MSG-SIT-ERR-078</td>
+                  <td class="p-2.5 border border-slate-200">Error</td>
+                  <td class="p-2.5 border border-slate-200">Celda inexistente en el inventario de celdas.</td>
+                  <td class="p-2.5 border border-slate-200 font-mono">RN-SIT-107</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-mono font-bold text-rose-600 border border-slate-200">MSG-SIT-ERR-105</td>
+                  <td class="p-2.5 border border-slate-200">Error</td>
+                  <td class="p-2.5 border border-slate-200">Modelo Equipo: El valor no coincide con nuestro catálogo, por favor verifique: {valor}</td>
+                  <td class="p-2.5 border border-slate-200 font-mono">RN-SIT-145</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-mono font-bold text-rose-600 border border-slate-200">MSG-SIT-ERR-106</td>
+                  <td class="p-2.5 border border-slate-200">Error</td>
+                  <td class="p-2.5 border border-slate-200">Modelo Equipo: No se permite vaciar el modelo de equipo de la celda.</td>
+                  <td class="p-2.5 border border-slate-200 font-mono">RN-SIT-146</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-mono font-bold text-emerald-600 border border-slate-200">MSG-SIT-SUC-011</td>
+                  <td class="p-2.5 border border-slate-200">Éxito</td>
+                  <td class="p-2.5 border border-slate-200">Carga procesada exitosamente. Se actualizaron {total} registros.</td>
+                  <td class="p-2.5 border border-slate-200 font-mono">Proceso Final</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 8: Escenarios BDD -->
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Casos de Uso Detallados y Escenarios Gherkin BDD</h2>
+          </div>
+          
+          <div class="space-y-4 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="font-bold text-slate-800 uppercase block">Escenario 1: Actualización Exitosa de Modelo de Equipo</span>
+              <pre class="bg-slate-900 text-slate-100 p-3 rounded-lg overflow-x-auto"><code>Dado que el usuario accede a "Editar celdas: Modelo Equipo"
+Cuando sube un archivo CSV con la fila:
+  | Celda           | Modelo Equipo     |
+  | LIM-SJL-0010-L1 | BBU5900_HUAWEI_V2 |
+Y presiona "Validar"
+Entonces la fila es evaluada con estado "OK"
+Cuando confirma la importación
+Entonces el sistema actualiza la celda en base de datos y despliega MSG-SIT-SUC-011</code></pre>
+            </div>
+
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="font-bold text-slate-800 uppercase block">Escenario 2: Rechazo por Modelo Inexistente en Catálogo</span>
+              <pre class="bg-slate-900 text-slate-100 p-3 rounded-lg overflow-x-auto"><code>Dado que el usuario procesa un archivo CSV
+Cuando la fila contiene:
+  | Celda           | Modelo Equipo       |
+  | LIM-ATE-0022-L1 | BTS_GENERICA_CUSTOM |
+Y presiona "Validar"
+Entonces el sistema detecta que el modelo no existe en el catálogo maestro
+Y marca la fila con estado "ERROR"
+Y muestra MSG-SIT-ERR-105: "Modelo Equipo: El valor no coincide con nuestro catálogo, por favor verifique: BTS_GENERICA_CUSTOM"</code></pre>
+            </div>
+
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="font-bold text-slate-800 uppercase block">Escenario 3: Rechazo por Vaciado de Modelo de Equipo ("null")</span>
+              <pre class="bg-slate-900 text-slate-100 p-3 rounded-lg overflow-x-auto"><code>Dado que el usuario procesa un archivo CSV
+Cuando la fila contiene:
+  | Celda           | Modelo Equipo |
+  | LIM-MFL-0005-U1 | null          |
+Y presiona "Validar"
+Entonces el sistema detecta intento de vaciado (RN-SIT-146)
+Y marca la fila con estado "ERROR"
+Y muestra MSG-SIT-ERR-106: "Modelo Equipo: No se permite vaciar el modelo de equipo de la celda."</code></pre>
+            </div>
+
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="font-bold text-slate-800 uppercase block">Escenario 4: Preservación de Modelo Preexistente</span>
+              <pre class="bg-slate-900 text-slate-100 p-3 rounded-lg overflow-x-auto"><code>Dado que la celda "LIM-LIN-0033-L1" tiene registrado el modelo "DBS3900"
+Cuando el usuario sube una fila con:
+  | Celda           | Modelo Equipo |
+  | LIM-LIN-0033-L1 |               |
+Y presiona "Validar"
+Entonces el sistema aplica RN-SIT-103 y mantiene el valor original "DBS3900"</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 9: Evidencias Visuales -->
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">9</span>
+            <h2 class="text-xl font-bold text-slate-900">9. Evidencias Visuales del Proceso</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
+            <div class="space-y-2">
+              <span class="font-semibold text-slate-700 block">Paso 1: Importar Archivo y Selección de Operación</span>
+              <img src="assets/carga_masiva_cell_inventory_1.png" alt="Paso 1 Carga" class="rounded-xl border border-slate-200 shadow-sm w-full">
+            </div>
+            <div class="space-y-2">
+              <span class="font-semibold text-slate-700 block">Opción "Editar celdas: Modelo Equipo"</span>
+              <img src="assets/carga_masiva_cell_inventory_2.png" alt="Selección Opción" class="rounded-xl border border-slate-200 shadow-sm w-full">
+            </div>
+            <div class="space-y-2">
+              <span class="font-semibold text-slate-700 block">Modal de Descarga de Catálogo de Equipos</span>
+              <img src="assets/carga_masiva_cell_inventory_3.png" alt="Descarga Catálogos" class="rounded-xl border border-slate-200 shadow-sm w-full">
+            </div>
+            <div class="space-y-2">
+              <span class="font-semibold text-slate-700 block">Paso 2: Mapeo y Grilla de Validación (OK / ERROR)</span>
+              <img src="assets/carga_masiva_cell_inventory_4.png" alt="Validación y Mapeo" class="rounded-xl border border-slate-200 shadow-sm w-full">
+            </div>
+          </div>
+          <div class="space-y-2 text-xs">
+            <span class="font-semibold text-slate-700 block">Paso 3: Confirmación y Resumen Final (ACTUALIZADO)</span>
+            <img src="assets/carga_masiva_cell_inventory_5.png" alt="Confirmación y Persistencia" class="rounded-xl border border-slate-200 shadow-sm max-w-xl mx-auto">
+          </div>
+        </section>
+
+        <!-- Section 10: Matriz de Trazabilidad -->
+        <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">10</span>
+            <h2 class="text-xl font-bold text-slate-900">10. Matriz de Trazabilidad Funcional</h2>
+          </div>
+          <div class="overflow-x-auto text-xs">
+            <table class="w-full text-left border-collapse border border-slate-200 rounded-lg">
+              <thead class="bg-slate-100 text-slate-700 font-semibold">
+                <tr>
+                  <th class="p-2.5 border border-slate-200">Requerimiento</th>
+                  <th class="p-2.5 border border-slate-200">Regla</th>
+                  <th class="p-2.5 border border-slate-200">Mensaje Oficial</th>
+                  <th class="p-2.5 border border-slate-200">Escenario Asociado</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-slate-600">
+                <tr>
+                  <td class="p-2.5 border border-slate-200">Existencia de celda</td>
+                  <td class="p-2.5 border border-slate-200 font-mono">RN-SIT-107</td>
+                  <td class="p-2.5 border border-slate-200 font-mono">MSG-SIT-ERR-078</td>
+                  <td class="p-2.5 border border-slate-200">Escenario 1</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 border border-slate-200">Catálogo de equipos homologados</td>
+                  <td class="p-2.5 border border-slate-200 font-mono">RN-SIT-145</td>
+                  <td class="p-2.5 border border-slate-200 font-mono">MSG-SIT-ERR-105</td>
+                  <td class="p-2.5 border border-slate-200">Escenario 2</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 border border-slate-200">Prohibición de vaciado</td>
+                  <td class="p-2.5 border border-slate-200 font-mono">RN-SIT-146</td>
+                  <td class="p-2.5 border border-slate-200 font-mono">MSG-SIT-ERR-106</td>
+                  <td class="p-2.5 border border-slate-200">Escenario 3</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 border border-slate-200">Aislamiento electromagnético</td>
+                  <td class="p-2.5 border border-slate-200 font-mono">RN-SIT-147</td>
+                  <td class="p-2.5 border border-slate-200">Aislamiento</td>
+                  <td class="p-2.5 border border-slate-200">Escenario 1</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 border border-slate-200">Preservación por campo vacío</td>
+                  <td class="p-2.5 border border-slate-200 font-mono">RN-SIT-103</td>
+                  <td class="p-2.5 border border-slate-200">Preservación</td>
+                  <td class="p-2.5 border border-slate-200">Escenario 4</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose',
+      flowchart: { useMaxWidth: false, htmlLabels: true }
+    });
+
+    const state = {
+      flow: { scale: 1, pointX: 0, pointY: 0, panning: false, startX: 0, startY: 0 }
+    };
+
+    function updateTransform(id) {
+      const content = document.getElementById(`${id}-content`);
+      if (content) {
+        content.style.transform = `translate(${state[id].pointX}px, ${state[id].pointY}px) scale(${state[id].scale})`;
+      }
+    }
+
+    function zoomDiagram(id, delta) {
+      state[id].scale = Math.min(Math.max(state[id].scale * delta, 0.4), 3.0);
+      updateTransform(id);
+    }
+
+    function resetDiagram(id) {
+      state[id].scale = 1;
+      state[id].pointX = 0;
+      state[id].pointY = 0;
+      updateTransform(id);
+    }
+
+    function setupPanZoom(id) {
+      const viewport = document.getElementById(`${id}-viewport`);
+      if (!viewport) return;
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        state[id].panning = true;
+        state[id].startX = e.clientX - state[id].pointX;
+        state[id].startY = e.clientY - state[id].pointY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!state[id].panning) return;
+        state[id].pointX = e.clientX - state[id].startX;
+        state[id].pointY = e.clientY - state[id].startY;
+        updateTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        state[id].panning = false;
+      });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? 0.9 : 1.1;
+        state[id].scale = Math.min(Math.max(state[id].scale * delta, 0.4), 3.0);
+        updateTransform(id);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupPanZoom('flow');
+    });
+  </script>
+</body>
+</html>

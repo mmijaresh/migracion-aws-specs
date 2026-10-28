@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-032 (Funcional): Carga Masiva: Registro de Rangos de Frecuencia y Parámetros Técnicos por Modelo de Antena</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f0fdf4', 100: '#dcfce7', 600: '#16a34a', 700: '#15803d', 900: '#14532d' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      height: 580px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Especificación Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <span class="text-xs font-bold text-slate-600">Sites Inventory / Cell Inventory</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-032: Frecuencias por Modelo de Antena</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-032-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">
+          ⚙️ Ver Especificación Técnica
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          🖨️ Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Table of Contents Sidebar -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
+          <h3 class="font-bold text-slate-400 uppercase tracking-wider">Índice de Secciones</h3>
+          <nav class="space-y-1">
+            <a href="#sec-1" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition font-medium">1. Identificación y Objetivos</a>
+            <a href="#sec-2" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition font-medium">2. Actores y Permisos RBAC</a>
+            <a href="#sec-3" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition font-medium">3. Flujo Funcional y Proceso</a>
+            <a href="#sec-4" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition font-medium">4. Matriz de Datos y Campos</a>
+            <a href="#sec-5" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition font-medium">5. Reglas de Negocio</a>
+            <a href="#sec-6" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition font-medium">6. Mensajería al Usuario</a>
+            <a href="#sec-7" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition font-medium">7. Criterios de Aceptación (BDD)</a>
+            <a href="#sec-8" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition font-medium">8. Evidencias Visuales</a>
+            <a href="#sec-9" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition font-medium">9. Casos de Prueba</a>
+            <a href="#sec-10" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition font-medium">10. Control de Cambios</a>
+          </nav>
+
+          <div class="pt-4 border-t border-slate-100 text-[11px] text-slate-500 space-y-1">
+            <p><strong>Bounded Context:</strong> gestion_celdas</p>
+            <p><strong>Épica:</strong> HL-SIT-002</p>
+            <p><strong>Prerrequisito:</strong> HU-SIT-014</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Header Card -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-32 h-32 bg-emerald-50 rounded-bl-full -z-0 opacity-60"></div>
+          <div class="relative z-10 space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-slate-100 text-slate-800 tracking-wide font-mono">HU-SIT-032</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Opción: Crear frecuencias</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              Carga Masiva: Registro de Rangos de Frecuencia y Parámetros Técnicos por Modelo de Antena
+            </h1>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Mecanismo masivo para dar de alta rangos de frecuencia operativa, aperturas de haz horizontal/vertical y rangos de ganancia asociados a modelos de antena existentes, garantizando validación contra catálogo maestro (<code class="font-mono text-emerald-700">RN-SIT-145</code>), consistencia lógica de límites (<code class="font-mono text-emerald-700">RN-SIT-158</code>, <code class="font-mono text-emerald-700">RN-SIT-159</code>) y tolerancia a solapamiento o registros idénticos (<code class="font-mono text-emerald-700">RN-SIT-160</code>).
+            </p>
+          </div>
+        </div>
+
+        <!-- Section 1: Identificación y Objetivos -->
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Identificación y Objetivos de Negocio</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-slate-500 uppercase block mb-1">Como</span>
+              <p class="text-slate-800 font-medium">Usuario de Operaciones / Ingeniería de RF con permiso de "Creación de Frecuencias".</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-slate-500 uppercase block mb-1">Quiero</span>
+              <p class="text-slate-800 font-medium">Cargar masivamente rangos de frecuencia, aperturas de haz y ganancias por modelo de antena.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-slate-500 uppercase block mb-1">Para</span>
+              <p class="text-slate-800 font-medium">Poblar el maestro técnico que calcula automáticamente la ganancia y PIRE en celdas.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Actores y Permisos RBAC -->
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Actores y Matriz de Permisos RBAC</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-slate-600">
+                  <th class="py-2.5 px-3 font-semibold">Rol Operativo</th>
+                  <th class="py-2.5 px-3 font-semibold">Nivel de Acceso</th>
+                  <th class="py-2.5 px-3 font-semibold">Operaciones Permitidas</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold">Ingeniero de RF / Planificador</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-100 text-emerald-800">Creación / Edición</span></td>
+                  <td class="py-2.5 px-3">Carga masiva, mapeo, validación lógica de rangos y confirmación de importación.</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold">Administrador de Inventario / Catálogos</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-100 text-blue-800">Creación / Consulta</span></td>
+                  <td class="py-2.5 px-3">Descarga de plantillas base, consulta de catálogos y gestión de antenas.</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold">Operador de Mantenimiento / Soporte</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-800">Solo Consulta</span></td>
+                  <td class="py-2.5 px-3">No visualiza la opción "Crear frecuencias" en el menú desplegable del importador.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 3: Flujo Funcional y Proceso -->
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">3</span>
+              <h2 class="text-xl font-bold text-slate-900">3. Flujo Funcional del Proceso (Wizard de 3 Pasos)</h2>
+            </div>
+            <span class="text-xs text-slate-400 font-medium">Pan y Zoom interactivo habilitado</span>
+          </div>
+
+          <!-- Mermaid Diagram Viewport -->
+          <div class="diagram-viewport" id="flow-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram('flow', 1.2)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram('flow', 0.8)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetDiagram('flow')" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="flow-content">
+              <div class="mermaid">
+flowchart TD
+    id_start(["🟢 Inicio"]) --> Step1["Paso 1: Carga de Archivo CSV"]
+    Step1 --> OptSelect["Seleccionar Opción: Crear frecuencias"]
+    OptSelect --> RBACCheck{"¿Usuario posee permiso Creación de Frecuencias? (RN-SIT-157)"}
+    
+    RBACCheck -- No --> ErrRBAC["Bloquear opción en UI (MSG-SIT-ERR-110)"]
+    RBACCheck -- Sí --> TemplateDL["Descargar Plantilla Base (7 Columnas Técnicas)"]
+    
+    TemplateDL --> UploadFile["Adjuntar Archivo CSV delimitado por comas"]
+    UploadFile --> Step2["Paso 2: Validación y Mapeo Dinámico"]
+    
+    Step2 --> MapCols["Mapear 7 selectores técnicos"]
+    MapCols --> CheckAnt{"¿Modelo Antena existe en catálogo maestro? (RN-SIT-145)"}
+    
+    CheckAnt -- No --> ErrAnt["Marcar ERROR: MSG-SIT-ERR-070"]
+    CheckAnt -- Sí --> CheckRangeNum{"¿Valores numéricos dentro de [-9999.99 a 9999.99]? (RN-SIT-158)"}
+    
+    CheckRangeNum -- No --> ErrNum["Marcar ERROR: MSG-SIT-ERR-113"]
+    CheckRangeNum -- Sí --> CheckFrec{"¿Frecuencia Inferior < Frecuencia Superior? (RN-SIT-158)"}
+    
+    CheckFrec -- No --> ErrFrec["Marcar ERROR: MSG-SIT-ERR-112"]
+    CheckFrec -- Sí --> CheckGan{"¿Ganancia Mínima <= Ganancia Máxima? (RN-SIT-159)"}
+    
+    CheckGan -- No --> ErrGan["Marcar ERROR: MSG-SIT-ERR-112"]
+    CheckGan -- Sí --> AllowOverlap["Admitir solapamiento y duplicidad técnica (RN-SIT-158, RN-SIT-160)"]
+    AllowOverlap --> RowOK["Marcar fila OK"]
+    
+    RowOK --> Step3["Paso 3: Confirmación e Importación Definitiva"]
+    ErrAnt --> Step3Summary["Resumen de Validación (Exportable a Excel)"]
+    ErrNum --> Step3Summary
+    ErrFrec --> Step3Summary
+    ErrGan --> Step3Summary
+    
+    Step3 --> PersistDB["Persistencia en Maestro de Radiofrecuencia"]
+    PersistDB --> FeedCalc["Alimentar motor de cálculo de PIRE y azimut (RN-SIT-160)"]
+    FeedCalc --> id_end(["🔴 Fin: Grilla final CREADO + Toast MSG-SIT-SUC-011"])
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4: Matriz de Datos y Campos -->
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">4</span>
+            <h2 class="text-xl font-bold text-slate-900">4. Matriz de Datos y Campos de la Interfaz</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-slate-600">
+                  <th class="py-2.5 px-3 font-semibold">Campo / Columna</th>
+                  <th class="py-2.5 px-3 font-semibold">Tipo de Control</th>
+                  <th class="py-2.5 px-3 font-semibold">Obligatoriedad</th>
+                  <th class="py-2.5 px-3 font-semibold">Comportamiento y Reglas</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold">Modelo Antena</td>
+                  <td class="py-2.5 px-3 font-mono text-slate-600">Selector / Catálogo</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-100 text-rose-800">Mandatorio</span></td>
+                  <td class="py-2.5 px-3">Debe existir en catálogo maestro (<code class="font-mono text-rose-700">RN-SIT-145</code>). Tolera rangos solapados o idénticos (<code class="font-mono">RN-SIT-158</code>, <code class="font-mono">RN-SIT-160</code>).</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold">Frecuencia Inferior</td>
+                  <td class="py-2.5 px-3 font-mono text-slate-600">Decimal Numérico</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-100 text-rose-800">Mandatorio</span></td>
+                  <td class="py-2.5 px-3">Límite inferior en MHz. Admite negativos en [-9999.99 a 9999.99]. Debe ser &lt; Frecuencia Superior (<code class="font-mono">RN-SIT-158</code>).</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold">Frecuencia Superior</td>
+                  <td class="py-2.5 px-3 font-mono text-slate-600">Decimal Numérico</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-100 text-rose-800">Mandatorio</span></td>
+                  <td class="py-2.5 px-3">Límite superior en MHz. Admite negativos en [-9999.99 a 9999.99] (<code class="font-mono">RN-SIT-158</code>).</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold">Ancho Haz Vertical</td>
+                  <td class="py-2.5 px-3 font-mono text-slate-600">Decimal Numérico</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-100 text-rose-800">Mandatorio</span></td>
+                  <td class="py-2.5 px-3">Apertura vertical en grados. Admite negativos en [-9999.99 a 9999.99].</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold">Ancho Haz Horizontal</td>
+                  <td class="py-2.5 px-3 font-mono text-slate-600">Decimal Numérico</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-100 text-rose-800">Mandatorio</span></td>
+                  <td class="py-2.5 px-3">Apertura horizontal en grados. Admite negativos en [-9999.99 a 9999.99].</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold">Ganancia Mínima</td>
+                  <td class="py-2.5 px-3 font-mono text-slate-600">Decimal Numérico</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-700">Opcional</span></td>
+                  <td class="py-2.5 px-3">Ganancia mínima en dBi. Si se informa, debe ser &lt;= Ganancia Máxima (<code class="font-mono">RN-SIT-159</code>).</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold">Ganancia Máxima</td>
+                  <td class="py-2.5 px-3 font-mono text-slate-600">Decimal Numérico</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-100 text-rose-800">Mandatorio</span></td>
+                  <td class="py-2.5 px-3">Ganancia máxima en dBi. Admite negativos en [-9999.99 a 9999.99].</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 5: Reglas de Negocio -->
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Reglas de Negocio Detalladas</h2>
+          </div>
+          <div class="space-y-3 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+              <span class="font-bold text-slate-800 block text-sm">RN-SIT-157: Control de Permisos (Creación de Frecuencias)</span>
+              <p class="text-slate-600">
+                La operación exige poseer el permiso de "Creación de Frecuencias". De no contar con él, la opción se oculta en la interfaz y la API bloquea el procesamiento con <code class="font-mono text-rose-700">MSG-SIT-ERR-110</code>.
+              </p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+              <span class="font-bold text-slate-800 block text-sm">RN-SIT-145: Validación Estricta de Catálogo de Modelos de Antena</span>
+              <p class="text-slate-600">
+                Todo modelo informado debe coincidir con un registro activo en el catálogo maestro. De no existir, la fila es rechazada con <code class="font-mono text-rose-700">MSG-SIT-ERR-070</code>.
+              </p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+              <span class="font-bold text-slate-800 block text-sm">RN-SIT-158: Consistencia Lógica de Frecuencias y Rango Numérico</span>
+              <p class="text-slate-600">
+                Valida que <code class="font-mono">Frecuencia Inferior &lt; Frecuencia Superior</code>. Admite magnitudes numéricas negativas en el rango [-9999.99 a 9999.99] y tolera registros idénticos o solapamiento (*overlapping*) por modelo.
+              </p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+              <span class="font-bold text-slate-800 block text-sm">RN-SIT-159: Consistencia Lógica de Ganancias</span>
+              <p class="text-slate-600">
+                Si se informa Ganancia Mínima, esta debe ser &lt;= Ganancia Máxima. Admite valores negativos en [-9999.99 a 9999.99]. De incumplirse, rechazo con <code class="font-mono text-rose-700">MSG-SIT-ERR-112</code>.
+              </p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+              <span class="font-bold text-slate-800 block text-sm">RN-SIT-160: Impacto en Motor de Cálculos (Maestro Técnico)</span>
+              <p class="text-slate-600">
+                Los registros alimentan los cálculos de PIRE y aperturas de haz de celdas; el motor tolera registros repetidos o solapados por modelo de antena.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 6: Mensajería al Usuario -->
+        <section id="sec-6" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">6</span>
+            <h2 class="text-xl font-bold text-slate-900">6. Catálogo de Mensajería y Feedback al Usuario</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-slate-600">
+                  <th class="py-2.5 px-3 font-semibold">Código</th>
+                  <th class="py-2.5 px-3 font-semibold">Tipo</th>
+                  <th class="py-2.5 px-3 font-semibold">Mensaje Oficial</th>
+                  <th class="py-2.5 px-3 font-semibold">Condición Disparadora</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td class="py-2.5 px-3 font-mono font-bold text-rose-700">MSG-SIT-ERR-070</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-100 text-rose-800">Error</span></td>
+                  <td class="py-2.5 px-3"><em>"El modelo de antena '{modelo_antena}' no existe en el catálogo maestro."</em></td>
+                  <td class="py-2.5 px-3">Modelo no encontrado en catálogo (<code class="font-mono">RN-SIT-145</code>).</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-mono font-bold text-rose-700">MSG-SIT-ERR-111</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-100 text-rose-800">Error</span></td>
+                  <td class="py-2.5 px-3"><em>"El campo '{campo}' es obligatorio y no puede quedar vacío."</em></td>
+                  <td class="py-2.5 px-3">Columna requerida en blanco en el CSV.</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-mono font-bold text-rose-700">MSG-SIT-ERR-112</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-100 text-rose-800">Error</span></td>
+                  <td class="py-2.5 px-3"><em>"Inconsistencia lógica de rango: El valor inferior ({val_inf}) debe ser menor que el valor superior ({val_sup})."</em></td>
+                  <td class="py-2.5 px-3">Frecuencia Inf &gt;= Sup o Ganancia Min &gt; Max (<code class="font-mono">RN-SIT-158</code>, <code class="font-mono">RN-SIT-159</code>).</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-mono font-bold text-rose-700">MSG-SIT-ERR-113</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-100 text-rose-800">Error</span></td>
+                  <td class="py-2.5 px-3"><em>"Valor numérico fuera del rango técnico permitido [-9999.99 a 9999.99]."</em></td>
+                  <td class="py-2.5 px-3">Valor fuera de rango permitido (<code class="font-mono">RN-SIT-158</code>).</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-mono font-bold text-emerald-700">MSG-SIT-SUC-011</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-100 text-emerald-800">Éxito</span></td>
+                  <td class="py-2.5 px-3"><em>"Carga procesada exitosamente. Se crearon {n} rangos de frecuencia de {total} evaluados."</em></td>
+                  <td class="py-2.5 px-3">Confirmación satisfactoria de creación masiva.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 7: Criterios de Aceptación (BDD) -->
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">7</span>
+            <h2 class="text-xl font-bold text-slate-900">7. Escenarios de Aceptación (BDD Gherkin)</h2>
+          </div>
+          <div class="space-y-3">
+            <div class="p-4 bg-slate-900 text-slate-100 rounded-xl text-xs font-mono overflow-x-auto leading-relaxed">
+              <p class="text-purple-300 font-bold">Escenario: Registro exitoso de rangos de frecuencia para antena homologada</p>
+              <p class="text-slate-300">Dado que el usuario posee el permiso de "Creación de Frecuencias"</p>
+              <p class="text-slate-300">Y accede al importador masivo con la opción "Crear frecuencias"</p>
+              <p class="text-amber-300">Cuando sube un archivo CSV con el modelo "APXVLL19P-C", Frecuencia Inferior "1710.00" y Superior "2170.00"</p>
+              <p class="text-amber-300">Y Anchos de Haz "6.50" (Vertical) y "65.00" (Horizontal), con Ganancias "17.20" (Mínima) y "18.50" (Máxima)</p>
+              <p class="text-emerald-300">Entonces el sistema confirma que el modelo de antena existe en el catálogo maestro</p>
+              <p class="text-emerald-300">Y comprueba que la Frecuencia Inferior es menor a la Superior</p>
+              <p class="text-emerald-300">Y marca la fila con estado "OK"</p>
+              <p class="text-emerald-300">Y al confirmar en el Paso 3, persiste el rango en el maestro y emite MSG-SIT-SUC-011</p>
+            </div>
+            <div class="p-4 bg-slate-900 text-slate-100 rounded-xl text-xs font-mono overflow-x-auto leading-relaxed">
+              <p class="text-rose-300 font-bold">Escenario: Rechazo de fila por inconsistencia en límites de frecuencia</p>
+              <p class="text-slate-300">Dado que el usuario valida un lote en el Paso 2</p>
+              <p class="text-amber-300">Cuando una fila registra Frecuencia Inferior "2600.00" y Frecuencia Superior "2500.00"</p>
+              <p class="text-rose-300">Entonces el sistema detecta que el límite inferior supera al superior</p>
+              <p class="text-rose-300">Y marca la fila con estado "ERROR" y código MSG-SIT-ERR-112</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 8: Evidencias Visuales -->
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Evidencias Visuales y Maquetas de Interfaz</h2>
+          </div>
+          
+          <div class="space-y-4">
+            <h3 class="text-sm font-bold text-slate-700">8.1 Selección de la Opción en Menú</h3>
+            <div class="rounded-xl overflow-hidden border border-slate-200 shadow-sm">
+              <img src="assets/carga_masiva_cell_inventory_2.png" alt="Paso 1: Selección de opción Crear frecuencias" class="w-full h-auto">
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <h3 class="text-sm font-bold text-slate-700">8.2 Descarga de Plantilla Base y Catálogos</h3>
+            <div class="rounded-xl overflow-hidden border border-slate-200 shadow-sm">
+              <img src="assets/carga_masiva_cell_inventory_3.png" alt="Acceso a Plantilla Base y Catálogos" class="w-full h-auto">
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <h3 class="text-sm font-bold text-slate-700">8.3 Mapeo y Verificación Previa (Paso 2)</h3>
+            <div class="rounded-xl overflow-hidden border border-slate-200 shadow-sm">
+              <img src="assets/carga_masiva_cell_inventory_4.png" alt="Paso 2: Mapeo y Verificación Previa" class="w-full h-auto">
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <h3 class="text-sm font-bold text-slate-700">8.4 Confirmación e Importación Definitiva (Paso 3)</h3>
+            <div class="rounded-xl overflow-hidden border border-slate-200 shadow-sm">
+              <img src="assets/carga_masiva_cell_inventory_5.png" alt="Paso 3: Confirmación Final y Notificación" class="w-full h-auto">
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 9: Casos de Prueba -->
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">9</span>
+            <h2 class="text-xl font-bold text-slate-900">9. Casos de Prueba Funcionales</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-slate-600">
+                  <th class="py-2.5 px-3 font-semibold">ID</th>
+                  <th class="py-2.5 px-3 font-semibold">Tipo</th>
+                  <th class="py-2.5 px-3 font-semibold">Condición de Prueba</th>
+                  <th class="py-2.5 px-3 font-semibold">Resultado Esperado</th>
+                  <th class="py-2.5 px-3 font-semibold">Regla</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td class="py-2.5 px-3 font-mono font-bold">TC-SIT-32-01</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-100 text-emerald-800">Positivo</span></td>
+                  <td class="py-2.5 px-3">Modelo homologado + Frec Inf &lt; Sup + Gan Min &lt;= Max.</td>
+                  <td class="py-2.5 px-3">Fila OK, persistencia y mensaje MSG-SIT-SUC-011.</td>
+                  <td class="py-2.5 px-3 font-mono">RN-SIT-145, RN-SIT-158</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-mono font-bold">TC-SIT-32-02</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-100 text-rose-800">Negativo</span></td>
+                  <td class="py-2.5 px-3">Modelo no catalogado (<code class="font-mono">ANT-DESCONOCIDA</code>).</td>
+                  <td class="py-2.5 px-3">Fila ERROR y notificación MSG-SIT-ERR-070.</td>
+                  <td class="py-2.5 px-3 font-mono">RN-SIT-145</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-mono font-bold">TC-SIT-32-03</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-100 text-rose-800">Negativo</span></td>
+                  <td class="py-2.5 px-3">Frecuencia Inferior &gt;= Frecuencia Superior.</td>
+                  <td class="py-2.5 px-3">Fila ERROR, rechazo con MSG-SIT-ERR-112.</td>
+                  <td class="py-2.5 px-3 font-mono">RN-SIT-158</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-mono font-bold">TC-SIT-32-04</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-100 text-rose-800">Negativo</span></td>
+                  <td class="py-2.5 px-3">Ganancia Mínima &gt; Ganancia Máxima.</td>
+                  <td class="py-2.5 px-3">Fila ERROR, rechazo con MSG-SIT-ERR-112.</td>
+                  <td class="py-2.5 px-3 font-mono">RN-SIT-159</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-mono font-bold">TC-SIT-32-05</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-100 text-emerald-800">Positivo</span></td>
+                  <td class="py-2.5 px-3">Rangos solapados o duplicados para un mismo modelo.</td>
+                  <td class="py-2.5 px-3">Fila OK, persistencia sin restricciones de unicidad.</td>
+                  <td class="py-2.5 px-3 font-mono">RN-SIT-158, RN-SIT-160</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 10: Control de Cambios -->
+        <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">10</span>
+            <h2 class="text-xl font-bold text-slate-900">10. Control de Cambios y Versionamiento</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-slate-600">
+                  <th class="py-2.5 px-3 font-semibold">Versión</th>
+                  <th class="py-2.5 px-3 font-semibold">Fecha</th>
+                  <th class="py-2.5 px-3 font-semibold">Autor</th>
+                  <th class="py-2.5 px-3 font-semibold">Descripción del Cambio</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td class="py-2.5 px-3 font-mono font-bold">1.0.0</td>
+                  <td class="py-2.5 px-3">2026-10-28</td>
+                  <td class="py-2.5 px-3 font-semibold">IA Antigravity</td>
+                  <td class="py-2.5 px-3">Elaboración inicial completa basada en <code class="font-mono">HU-SIT-032-input.md</code>. Estado: <code class="font-mono font-semibold text-blue-700">Generated</code>.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose',
+      flowchart: { useMaxWidth: false, htmlLabels: true }
+    });
+
+    const state = {
+      flow: { scale: 1, pointX: 0, pointY: 0, panning: false, startX: 0, startY: 0 }
+    };
+
+    function updateTransform(id) {
+      const content = document.getElementById(`${id}-content`);
+      if (content) {
+        content.style.transform = `translate(${state[id].pointX}px, ${state[id].pointY}px) scale(${state[id].scale})`;
+      }
+    }
+
+    function zoomDiagram(id, delta) {
+      state[id].scale = Math.min(Math.max(state[id].scale * delta, 0.4), 3.0);
+      updateTransform(id);
+    }
+
+    function resetDiagram(id) {
+      state[id].scale = 1;
+      state[id].pointX = 0;
+      state[id].pointY = 0;
+      updateTransform(id);
+    }
+
+    function setupPanZoom(id) {
+      const viewport = document.getElementById(`${id}-viewport`);
+      if (!viewport) return;
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        state[id].panning = true;
+        state[id].startX = e.clientX - state[id].pointX;
+        state[id].startY = e.clientY - state[id].pointY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!state[id].panning) return;
+        state[id].pointX = e.clientX - state[id].startX;
+        state[id].pointY = e.clientY - state[id].startY;
+        updateTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        state[id].panning = false;
+      });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? 0.9 : 1.1;
+        state[id].scale = Math.min(Math.max(state[id].scale * delta, 0.4), 3.0);
+        updateTransform(id);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupPanZoom('flow');
+    });
+  </script>
+</body>
+</html>
