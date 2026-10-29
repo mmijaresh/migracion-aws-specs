@@ -1,0 +1,14 @@
+#!/usr/bin/env sh
+set -eu
+
+if command -v python3 >/dev/null 2>&1; then
+  PYTHON_BIN="python3"
+elif command -v python >/dev/null 2>&1; then
+  PYTHON_BIN="python"
+else
+  echo "❌ No se encontró Python (python3/python). No se puede validar BOM."
+  exit 1
+fi
+
+$PYTHON_BIN scripts/check_no_bom.py --staged --fix
+
