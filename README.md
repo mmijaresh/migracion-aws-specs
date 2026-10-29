@@ -57,13 +57,23 @@ migracion-aws-specs/
 │   ├── 📄 terminos-compartidos.md            # Conceptos cross-domain (Itemplan, Baremo, Jerarquía)
 │   ├── 📄 terminos-generales.md              # Siglas y Nomenclatura transversal (AWS, SAP, JWT)
 │   ├── 📁 dominios/                          # Glosarios por Bounded Context (fija, mas_despliegue, site, etc.)
-│   └── 📁 reglas_negocio/                    # Catálogo Oficial de Reglas de Negocio (RN)
+│   ├── 📁 reglas_negocio/                    # Catálogo Oficial de Reglas de Negocio (RN)
+│   └── 📁 insumos/                           # Catálogos estructurales base por dominio (no adivinación)
+│       ├── 📁 fija/                          # Ej.: proyectos, subproyectos, gerencias, permisos, estados
+│       ├── 📁 mas_despliegue/                # Catálogos operativos del dominio +Despliegue
+│       ├── 📁 sites_inventory/               # Catálogos para desmontaje/reubicación/B&S
+│       └── 📁 usuarios/                      # Catálogos de perfiles, permisos y trazabilidad RBAC
 │
 ├── 📁 02_contexto/                           # FASE 2: Arquitectura Cloud Target, Flujos y Lineamientos
 │   ├── 📄 stack-tecnologico.md               # Matriz oficial de tecnologías (Java 21, Spring Boot 3, Aurora, MSK)
 │   ├── 📄 target-springboot-aws-to-be.md     # Convenciones del arquetipo de microservicios
 │   ├── 📄 matriz_procesos_operaciones.csv    # Matriz operacional de 144 procesos y subtareas
-│   ├── 📁 flujos/                            # Flujos de Procesos Digitalizados (17 diagramas nativos)
+│   ├── 📁 matrices/                          # Trazabilidad de borradores HU-[DOM]-XXX por dominio
+│   │   ├── 📄 matriz_fija.csv                # Secuencia oficial de borradores Fija
+│   │   ├── 📄 matriz_mas_despliegue.csv      # Secuencia oficial de borradores +Despliegue
+│   │   ├── 📄 matriz_sites_inventory.csv     # Secuencia oficial de borradores Sites Inventory
+│   │   └── 📄 matriz_usuarios.csv            # Secuencia oficial de borradores Usuarios/RBAC
+│   ├── 📁 flujos/                            # Flujos de Procesos Digitalizados (nativos por dominio)
 │   │   ├── 📁 fija/                          # 10 flujos (PE, PI, Rutas, Sisegos, Emergencias, etc.)
 │   │   ├── 📁 mas_despliegue/                # Flujos de Obras y Procesos +Despliegue
 │   │   └── 📁 sites_inventory/               # Flujos Desmontaje NR, Reubicación R y B&S
@@ -101,25 +111,77 @@ migracion-aws-specs/
 │   └── 🌐 presentacion-gerencial-framework-hu-lean.html # Dashboard Ejecutivo interactivo
 │
 ├── 📁 .gemini/skills/                        # Motor de Inferencia Portable para Antigravity
-│   ├── 📁 generar-historia-usuario/          # Generación inicial e incremental con anclaje Anti-Drift
+│   ├── 📁 crear-borradores-desde-flujos/     # Descompone flujos operativos en borradores atómicos en 04_borradores/
+│   │   └── 📄 SKILL.md                       # Instrucciones operativas para fragmentar flujo a microhistorias
+│   ├── 📁 generar-historia-usuario/          # Generación inicial e incremental de historias en 05_historias/
 │   │   └── 📄 SKILL.md                       # Instrucciones operativas del agente
 │   ├── 📁 sincronizar-historias-funcionales/ # Quality Gate funcional, staging y chancado para Integratel
+│   │   └── 📄 SKILL.md                       # Regla de validación y promoción funcional
 │   ├── 📁 alinear-reglas-negocio/            # Centralización bidireccional SSOT de reglas en 01_glosario/
-│   └── 📁 revisar-advertencias/              # Auditoría automatizada de definiciones pendientes en borradores
-│
-├── 📄 AGENTS.md                              # System Prompt y reglas maestras del orquestador IA
-└── 📄 README.md                              # Guía principal del framework
+│   │   └── 📄 SKILL.md                       # Alineación de RN/MSG con la fuente de verdad
+│   ├── 📁 revisar-advertencias/              # Auditoría automatizada de definiciones pendientes en borradores
+│   │   └── 📄 SKILL.md                       # Detección de huecos y definiciones por completar
+│   │
+│   ├── 📄 AGENTS.md                          # System Prompt y reglas maestras del orquestador IA
+│   └── 📄 README.md                          # Guía principal del framework
 ```
+
+**Relación operativa para evitar adivinación y gasto de tokens:** `01_glosario/insumos/<dominio>/` y `01_glosario/permisos/<dominio>/` definen los catálogos estructurales y RBAC base; `02_contexto/matrices/matriz_<dominio>.csv` lleva el inventario secuencial de borradores esperados; y `04_borradores/` materializa cada HU en carpeta física. La regla es mantener consistencia 1:1 entre matriz y carpeta de borrador.
+
+**Regla de exclusión por dominio (obligatoria):** al procesar una HU, cargar solo el contexto del dominio objetivo en `02_contexto/` (`flujos/<dominio>/`, `matrices/matriz_<dominio>.csv` y, si aplica, `02_contexto/<dominio>/`). Está prohibido mezclar fuentes de otro dominio salvo dependencias compartidas explícitas (`shared_dependencies`).
+
+### Skills principales y su papel dentro del framework
+
+El repositorio no define una sola habilidad aislada, sino un conjunto de capacidades operativas que se encadenan en el pipeline de trabajo:
+
+- `crear-borradores-desde-flujos`: toma un flujo de proceso desde `02_contexto/flujos/`, identifica capacidades operativas atómicas y genera borradores funcionales en `04_borradores/HU-[DOM]-XXX/`. Su propósito es descomponer un flujo maestro en microhistorias nucleares, sin tocar `05_historias/`.
+- `generar-historia-usuario`: toma un borrador en `04_borradores/`, cruza flujos (`02_contexto/flujos/`) + glosario/reglas (`01_glosario/`) y genera/actualiza la suite oficial en `05_historias/<codigo>/` en modo limpio o incremental (anti-drift).
+- `sincronizar-historias-funcionales`: ejecuta el quality gate funcional en modo **O(1)** usando `05_historias/relacion_historias_estado.csv` como índice local; enruta por criterios de elegibilidad (`tiene_funcional == true` y `estado_borrador == 'Validado_Funcional'`) y promueve de forma aislada desde `05_historias/<ID>/` con `python scripts/promover_historia.py <ID>`.
+- `alinear-reglas-negocio`: audita reglas dictaminadas en borradores, centraliza reglas huérfanas en `01_glosario/reglas_negocio/<dominio>.md` y normaliza referencias al código oficial RN/MSG del SSOT.
+- `revisar-advertencias`: audita pendientes (`⚠️`), contradicciones y campos por definir en `04_borradores/`, y actualiza el inventario oficial en `06_docs/ELEMENTOS_PENDIENTES_POR_DEFINICION.md`.
+
+Dependencia Python por skill:
+- `revisar-advertencias` **sí** usa script Python oficial versionado: `python scripts/auditar_advertencias.py`.
+- `sincronizar-historias-funcionales` usa scripts versionados para operación local sin escaneos masivos:
+  - `python scripts/sincronizar_relacion_historias.py`
+  - `python scripts/promover_historia.py <ID>`
+- Los demás skills de este bloque no requieren Python obligatorio para su operación base.
+- Los scripts Python **locales auxiliares** (pruebas/adaptadores) deben nombrarse como `*.local.py` o ubicarse en `scripts/local/` o `scripts/_local/` para quedar excluidos por `.gitignore`.
+
+Índice local de correlación (fuente de enrutamiento para sincronización funcional):
+- Archivo: `05_historias/relacion_historias_estado.csv`
+- Objetivo del cambio: reducir a cero el consumo de tokens por escaneo de carpetas, evitar comandos dependientes de SO (`cp`, `sed`) y estabilizar ejecución multiplataforma.
+- Columnas críticas:
+  - `tiene_funcional`: confirma existencia de `<ID>-funcional.md`.
+  - `estado_borrador`: estado del requerimiento tomado de `04_borradores/<ID>/<ID>-input.md` (debe ser `Validado_Funcional`).
+  - `validada_funcional`: confirma presencia previa en `_validadas_funcional`.
+  - `no_modificar_funcional`: bandera de idempotencia (si `true`, no reescribir funcional).
+  - `fecha_last_updated_historia`: fecha tomada del YAML (`last_updated`) de `05_historias/<ID>/<ID>-funcional.md` (fallback: `<ID>.md`; luego `mtime` en formato `YYYY-MM-DD`).
+  - `fecha_primera_deteccion_validada` y `fecha_ultima_revision`: timestamps del índice, no del contenido funcional.
+
+Estándar de control BOM (cross-platform para todo el equipo):
+- Convención base de texto: **UTF-8 + LF + sin BOM**.
+- Hook versionado en `.githooks/pre-commit` que ejecuta `scripts/check_no_bom.py --staged --fix`.
+- Instalación en cada clon:
+  - Linux/macOS: `sh scripts/setup-hooks.sh`
+  - Windows: `scripts\\setup-hooks.bat`
+- Refuerzo obligatorio en CI: `.github/workflows/no-bom.yml` (GitHub) y `bitbucket-pipelines.yml` (Bitbucket), ambos validan/corrigen BOM en el repo.
+
+La habilidad `crear-borradores-desde-flujos` es, por tanto, la etapa previa a la generación formal de historias: fragmenta el flujo de negocio, normaliza reglas y crea la base de trabajo que luego será convertida en entregables oficiales.
 
 ---
 
 ## 🚀 Guía de Operación Rápida
 
 ### 1. Ingesta y Preparación del Requerimiento (`04_borradores/`)
-1. Crear una subcarpeta dentro de `04_borradores/` con el código de la historia (ej: `04_borradores/HU-PO-002/`).
-2. Copiar `03_plantillas/template-input-brief-avanzado.md` a `04_borradores/HU-PO-002/HU-PO-002-input.md`.
-3. Guardar las capturas de pantalla o mockups dentro de `04_borradores/HU-PO-002/assets/`.
-4. El analista funcional valida el borrador y alinea reglas huérfanas si aplica (`alinear-reglas-negocio`).
+1. Consultar `01_glosario/insumos/<dominio>/` para cargar catálogos base del dominio (proyectos, subproyectos, gerencias, permisos, estados, etc.).
+2. Consultar `01_glosario/permisos/<dominio>/` para validar perfiles/permisos RBAC aplicables.
+3. Verificar en `02_contexto/matrices/matriz_<dominio>.csv` el correlativo HU y evitar duplicidades o saltos.
+4. Aplicar exclusión de dominio en `02_contexto/`: usar solo `flujos/<dominio>/`, `matriz_<dominio>.csv` y contexto técnico de ese dominio.
+5. Crear la subcarpeta en `04_borradores/` con el código de la historia (ej: `04_borradores/HU-PO-002/`).
+6. Copiar `03_plantillas/template-input-brief-avanzado.md` a `04_borradores/HU-PO-002/HU-PO-002-input.md`.
+7. Guardar las capturas de pantalla o mockups dentro de `04_borradores/HU-PO-002/assets/`.
+8. El analista funcional valida el borrador y alinea reglas huérfanas si aplica (`alinear-reglas-negocio`).
 
 ### 2. Generación con Agente de IA
 Ejecutar la instrucción al agente de IA (Antigravity):
@@ -130,22 +192,53 @@ Procesa el borrador 04_borradores/HU-PO-002/HU-PO-002-input.md y genera la suite
 * **Modo B (Regeneración Incremental / Anti-Drift):** Si la carpeta ya existe (post-observación de Integratel), la IA carga la versión previa como Línea Base Inmutable, preserva el 100% de secciones no observadas y solo aplica ediciones quirúrgicas en las tablas o reglas corregidas.
 
 ### 3. Validación Funcional y Promoción a Staging (`sincronizar-historias-funcionales`)
+Esta skill implementa el **quality gate funcional** que promueve las historias generadas desde `05_historias/<ID>/` hacia `05_historias/_validadas_funcional/<ID>/` en modo O(1), una vez que su borrador en `04_borradores/` cuenta con validación funcional: usa el índice CSV local para enrutar IDs sin escanear directorios completos, sincroniza estado y promueve copia funcional aislada para Integratel.
+
 1. El analista funcional audita `05_historias/<codigo>/<codigo>-funcional.md` para verificar que coincide al 100% con el borrador.
 2. Marca el borrador en `04_borradores/<codigo>/<codigo>-input.md` con `status: Validado_Funcional`.
-3. Ejecuta la sincronización:
+3. Actualiza el índice local de correlación (o deja que el skill lo auto-sincronice):
+   ```bash
+   python scripts/sincronizar_relacion_historias.py
+   ```
+4. Ejecuta la sincronización:
    ```text
    El borrador HU-PO-002 revisado funcional
    ```
    *(También soporta rangos como `"borradores HU-SIT-001 a HU-SIT-005 revisado funcional"` o barrido general `"revisado funcional"`).*
-4. La skill actualiza el estado en `05_historias/<codigo>/<codigo>-funcional.md` a `Validado_Funcional` y aprovisiona (o chanca) la copia en `05_historias/_validadas_funcional/<codigo>/`.
+5. La skill enruta solo IDs elegibles del CSV (`tiene_funcional == true` y `estado_borrador == 'Validado_Funcional'`), promueve de forma aislada desde `05_historias/<ID>/` con `python scripts/promover_historia.py <ID>` y dispara la auto-sincronización del índice CSV.
 
-### 4. Revisión Final y Aprobación de Integratel
-El equipo de Integratel revisa la historia funcional aislada desde `05_historias/_validadas_funcional/` (o exportada a Jira/Confluence). Al aprobarse formalmente, adquiere la certificación DoR para paso a Sprint de desarrollo.
+Notas operativas:
+- La promoción física y la sincronización del índice se ejecutan mediante scripts Python locales (`scripts/promover_historia.py` y `scripts/sincronizar_relacion_historias.py`) para garantizar atomicidad y costo $0.00 en tokens.
+- Los archivos personales de contexto local del agente deben mantenerse fuera del versionado según lo establecido en `.gitignore`.
+
+### 4. Descomposición del flujo a borradores (`crear-borradores-desde-flujos`)
+Antes de crear historias oficiales, el flujo de negocio debe fragmentarse en capacidades operativas atómicas:
+
+1. Seleccionar el documento origen en `02_contexto/flujos/<dominio>/`.
+2. Identificar la sección de capacidades operativas / subprocesos y sus dependencias.
+3. Consultar matrices y glosarios del dominio para validar correlativos, roles, reglas y mensajes SSOT.
+4. Generar carpetas `04_borradores/HU-[DOM]-XXX/` con archivos `<ID>-input.md`.
+5. Registrar la relación con el flujo origen y la matriz del dominio; no se deben crear entregables en `05_historias/` desde esta etapa.
+
+Esta habilidad se invoca para convertir un flujo maestro en microhistorias listables y verificables para la siguiente fase.
 
 ---
 
-### 5. Suite de Entregables Resultante en `05_historias/`
+## 🚀  Suite de Entregables Resultante en `05_historias/`
 1. 📄 **`<codigo>.md`:** Entregable unificado de 5 secciones con frontmatter YAML para el aprobador líder.
 2. 📋 **`<codigo>-funcional.md` y `.html`:** Especificación funcional con flujo Mermaid y escenarios BDD Gherkin para Product Owners y QA.
 3. ⚙️ **`<codigo>-tecnica.md` y `.html`:** Especificación técnica con endpoints REST, contratos OpenAPI, modelo PostgreSQL y Diagrama de Secuencia E2E en Mermaid.
+---
+## ✅ Revisión Final y Aprobación de Integratel
+El equipo de Integratel revisa la historia funcional aislada desde `05_historias/_validadas_funcional/` (o exportada a Jira/Confluence) para confirmar que el entregable cumple los criterios de negocio, trazabilidad y formato definidos por el framework.
 
+Criterios mínimos de aprobación:
+1. **Alineación funcional:** el contenido refleja fielmente el borrador validado y no introduce reglas fuera de dominio.
+2. **Trazabilidad completa:** se conserva el vínculo entre flujo de proceso, reglas de negocio (RN/MSG) y entregable funcional.
+3. **Calidad documental:** estructura, estado y artefactos (`.md`, `.html`, `assets/`) consistentes con el estándar Docs-as-Code.
+
+Resultado del gate:
+- Si **aprueba**, la historia adquiere certificación **DoR** y queda lista para entrar a Sprint de desarrollo.
+- Si **observa**, retorna al ciclo de ajuste incremental con correcciones puntuales antes de una nueva revisión.
+
+---
