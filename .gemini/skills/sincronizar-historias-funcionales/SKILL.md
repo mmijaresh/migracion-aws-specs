@@ -5,8 +5,10 @@ description: Activar cuando el usuario solicite sincronizar, promover o registra
 
 # Habilidad: Sincronización Funcional O(1) basada en índice local
 
-Esta habilidad elimina escaneo masivo de carpetas y fuerza bruta de comparación de archivos.  
-Opera sobre una sola fuente de enrutamiento: `05_historias/relacion_historias_estado.csv`.
+Esta habilidad elimina el escaneo masivo de carpetas y la fuerza bruta de comparación de archivos.  
+Opera sobre un acelerador de lectura local: `05_historias/relacion_historias_estado.csv` (excluido de Git vía `.gitignore` para control puramente local a $0.00 tokens).
+
+> 📌 **Aclaración de SSOT:** El estado funcional nace y se gobierna exclusivamente en el borrador (`04_borradores/<ID>/<ID>-input.md`). El archivo CSV no constituye una capa de estados independiente ni persistida en el repositorio; es un índice cache local derivado para optimizar el consumo de tokens en los agentes de IA.
 
 ---
 
@@ -65,9 +67,10 @@ python scripts/promover_historia.py <ID>
 
 El script es el responsable de:
 
-- copiar `-funcional.md` y `-funcional.html`,
-- copiar `assets/`,
-- sobrescribir estado en destino a `Validado_Funcional`.
+- actualizar el estado a `Validado_Funcional` en los archivos oficiales de origen (`05_historias/<ID>/`),
+- preparar el staging temporal `.tmp_<ID>` garantizando atomicidad,
+- copiar `-funcional.md`, `-funcional.html` y `assets/`,
+- aprovisionar la copia aislada en `05_historias/_validadas_funcional/<ID>/` para revisión de Integratel.
 
 ### Paso 4: Disparo de sincronización automática del índice CSV
 

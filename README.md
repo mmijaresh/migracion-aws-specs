@@ -134,30 +134,30 @@ migracion-aws-specs/
 
 El repositorio no define una sola habilidad aislada, sino un conjunto de capacidades operativas que se encadenan en el pipeline de trabajo:
 
-- `crear-borradores-desde-flujos`: toma un flujo de proceso desde `02_contexto/flujos/`, identifica capacidades operativas atómicas y genera borradores funcionales en `04_borradores/HU-[DOM]-XXX/`. Su propósito es descomponer un flujo maestro en microhistorias nucleares, sin tocar `05_historias/`.
+- `crear-borradores-desde-flujos`: toma un flujo de proceso desde `02_contexto/flujos/`, identifica capacidades operativas atómicas y genera borradores funcionales en `04_borradores/HU-[DOM]-XXX/`. Su propósito es descomponer un flujo maestro en microhistorias nucleares, sin tocar `05_historias/`. *(Nota: este mecanismo top-down complementa el levantamiento directo mediante `template-input-brief-avanzado.md`, el cual no está bloqueado por la ausencia de flujos previos).*
 - `generar-historia-usuario`: toma un borrador en `04_borradores/`, cruza flujos (`02_contexto/flujos/`) + glosario/reglas (`01_glosario/`) y genera/actualiza la suite oficial en `05_historias/<codigo>/` en modo limpio o incremental (anti-drift).
-- `sincronizar-historias-funcionales`: ejecuta el quality gate funcional en modo **O(1)** usando `05_historias/relacion_historias_estado.csv` como índice local; enruta por criterios de elegibilidad (`tiene_funcional == true` y `estado_borrador == 'Validado_Funcional'`) y promueve de forma aislada desde `05_historias/<ID>/` con `python scripts/promover_historia.py <ID>`.
+- `sincronizar-historias-funcionales`: ejecuta el quality gate funcional en modo **O(1)** acelerado por `05_historias/relacion_historias_estado.csv` como índice local; enruta por criterios de elegibilidad del borrador (`tiene_funcional == true` y `estado_borrador == 'Validado_Funcional'`) y promueve atómicamente actualizando tanto la historia en `05_historias/<ID>/` como la copia aislada de staging en `05_historias/_validadas_funcional/<ID>/` mediante `python scripts/promover_historia.py <ID>`.
 - `alinear-reglas-negocio`: audita reglas dictaminadas en borradores, centraliza reglas huérfanas en `01_glosario/reglas_negocio/<dominio>.md` y normaliza referencias al código oficial RN/MSG del SSOT.
 - `revisar-advertencias`: audita pendientes (`⚠️`), contradicciones y campos por definir en `04_borradores/`, y actualiza el inventario oficial en `06_docs/ELEMENTOS_PENDIENTES_POR_DEFINICION.md`.
 
 Dependencia Python por skill:
 - `revisar-advertencias` **sí** usa script Python oficial versionado: `python scripts/auditar_advertencias.py`.
 - `sincronizar-historias-funcionales` usa scripts versionados para operación local sin escaneos masivos:
-  - `python scripts/sincronizar_relacion_historias.py`
-  - `python scripts/promover_historia.py <ID>`
+  - `python scripts/promover_historia.py <ID>` (promoción atómica bidireccional hacia staging y origen)
+  - `python scripts/sincronizar_relacion_historias.py` (actualización del índice local derivado)
 - Los demás skills de este bloque no requieren Python obligatorio para su operación base.
 - Los scripts Python **locales auxiliares** (pruebas/adaptadores) deben nombrarse como `*.local.py` o ubicarse en `scripts/local/` o `scripts/_local/` para quedar excluidos por `.gitignore`.
 
-Índice local de correlación (fuente de enrutamiento para sincronización funcional):
-- Archivo: `05_historias/relacion_historias_estado.csv`
-- Objetivo del cambio: reducir a cero el consumo de tokens por escaneo de carpetas, evitar comandos dependientes de SO (`cp`, `sed`) y estabilizar ejecución multiplataforma.
+Índice local de correlación (acelerador de enrutamiento O(1) para sincronización funcional):
+- Archivo: `05_historias/relacion_historias_estado.csv` (Excluido de Git vía `.gitignore`).
+- Principio SSOT y Control Local: **El estado de la historia funcional nace exclusivamente en el borrador (`04_borradores/<ID>/<ID>-input.md`)**. El archivo CSV no crea ni administra estados independientes; está configurado intencionalmente como un artefacto local no versionado (`.gitignore`) cuya única función es actuar como una **cache/índice local de lectura rápida $\mathcal{O}(1)$ derivada de los archivos físicos**. Esto permite a los agentes de IA resolver IDs en milisegundos a costo **$0.00 de tokens**, sin generar escaneos masivos de disco ni provocar conflictos de merge en Git entre colaboradores.
 - Columnas críticas:
   - `tiene_funcional`: confirma existencia de `<ID>-funcional.md`.
   - `estado_borrador`: estado del requerimiento tomado de `04_borradores/<ID>/<ID>-input.md` (debe ser `Validado_Funcional`).
   - `validada_funcional`: confirma presencia previa en `_validadas_funcional`.
   - `no_modificar_funcional`: bandera de idempotencia (si `true`, no reescribir funcional).
   - `fecha_last_updated_historia`: fecha tomada del YAML (`last_updated`) de `05_historias/<ID>/<ID>-funcional.md` (fallback: `<ID>.md`; luego `mtime` en formato `YYYY-MM-DD`).
-  - `fecha_primera_deteccion_validada` y `fecha_ultima_revision`: timestamps del índice, no del contenido funcional.
+  - `fecha_primera_deteccion_validada` y `fecha_ultima_revision`: timestamps operativos del índice, no del contenido funcional.
 
 Estándar de control BOM (cross-platform para todo el equipo):
 - Convención base de texto: **UTF-8 + LF + sin BOM**.
@@ -192,8 +192,9 @@ Procesa el borrador 04_borradores/HU-PO-002/HU-PO-002-input.md y genera la suite
 * **Modo B (Regeneración Incremental / Anti-Drift):** Si la carpeta ya existe (post-observación de Integratel), la IA carga la versión previa como Línea Base Inmutable, preserva el 100% de secciones no observadas y solo aplica ediciones quirúrgicas en las tablas o reglas corregidas.
 
 ### 3. Validación Funcional y Promoción a Staging (`sincronizar-historias-funcionales`)
-Esta skill implementa el **quality gate funcional** que promueve las historias generadas desde `05_historias/<ID>/` hacia `05_historias/_validadas_funcional/<ID>/` en modo O(1), una vez que su borrador en `04_borradores/` cuenta con validación funcional: usa el índice CSV local para enrutar IDs sin escanear directorios completos, sincroniza estado y promueve copia funcional aislada para Integratel.
+Esta skill implementa el **quality gate funcional** que promueve las historias generadas actualizando su estado oficial en `05_historias/<ID>/` y aprovisionando la copia en `05_historias/_validadas_funcional/<ID>/` en modo O(1), una vez que su borrador en `04_borradores/` cuenta con validación funcional.
 
+El borrador (`04_borradores/<ID>/<ID>-input.md`) actúa como la **Fuente Única de Verdad (SSOT)**:
 1. El analista funcional audita `05_historias/<codigo>/<codigo>-funcional.md` para verificar que coincide al 100% con el borrador.
 2. Marca el borrador en `04_borradores/<codigo>/<codigo>-input.md` con `status: Validado_Funcional`.
 3. Actualiza el índice local de correlación (o deja que el skill lo auto-sincronice):
@@ -205,22 +206,27 @@ Esta skill implementa el **quality gate funcional** que promueve las historias g
    El borrador HU-PO-002 revisado funcional
    ```
    *(También soporta rangos como `"borradores HU-SIT-001 a HU-SIT-005 revisado funcional"` o barrido general `"revisado funcional"`).*
-5. La skill enruta solo IDs elegibles del CSV (`tiene_funcional == true` y `estado_borrador == 'Validado_Funcional'`), promueve de forma aislada desde `05_historias/<ID>/` con `python scripts/promover_historia.py <ID>` y dispara la auto-sincronización del índice CSV.
+5. La skill enruta solo IDs elegibles del CSV (`tiene_funcional == true` y `estado_borrador == 'Validado_Funcional'`), ejecuta la promoción con `python scripts/promover_historia.py <ID>` (actualizando el estado a `Validado_Funcional` tanto en la historia oficial como en staging) y dispara la auto-sincronización del índice CSV.
 
 Notas operativas:
 - La promoción física y la sincronización del índice se ejecutan mediante scripts Python locales (`scripts/promover_historia.py` y `scripts/sincronizar_relacion_historias.py`) para garantizar atomicidad y costo $0.00 en tokens.
 - Los archivos personales de contexto local del agente deben mantenerse fuera del versionado según lo establecido en `.gitignore`.
 
 ### 4. Descomposición del flujo a borradores (`crear-borradores-desde-flujos`)
-Antes de crear historias oficiales, el flujo de negocio debe fragmentarse en capacidades operativas atómicas:
+Antes de crear historias oficiales, el flujo de negocio debe fragmentarse en capacidades operativas atómicas. Esta habilidad procesa y descompone documentos de flujo de procesos (`02_contexto/flujos/`) en microhistorias de usuario nucleares en `04_borradores/HU-[DOM]-XXX/`, alineadas a los estándares **INVEST** e **IEEE 29148**:
 
-1. Seleccionar el documento origen en `02_contexto/flujos/<dominio>/`.
-2. Identificar la sección de capacidades operativas / subprocesos y sus dependencias.
-3. Consultar matrices y glosarios del dominio para validar correlativos, roles, reglas y mensajes SSOT.
-4. Generar carpetas `04_borradores/HU-[DOM]-XXX/` con archivos `<ID>-input.md`.
-5. Registrar la relación con el flujo origen y la matriz del dominio; no se deben crear entregables en `05_historias/` desde esta etapa.
+1. **Seleccionar el documento origen:** Se indica la ruta del flujo en `02_contexto/flujos/<dominio>/` (ej. `02_contexto/flujos/fija/administrativo/porcentaje_oc.md`) o su ruta de acceso web (`route:`).
+2. **Identificar capacidades operativas atómicas:** Mapea de forma determinística 1:1 cada capacidad operativa formalizada en la **Sección 6.1 del Flujo de Proceso origen** (Bandejas de consulta, Formularios/mutaciones, Acciones masivas o Dictámenes/transiciones de estado), evitando fragmentaciones artificiales.
+3. **Cero código legacy en la narrativa funcional:** Desacopla la lógica de negocio de llamadas SQL, controladores PHP o métodos físicos; la referencia legacy se confina exclusivamente al frontmatter YAML (`legacy_reference:`).
+4. **Seguridad y nomenclatura UI estandarizada:**
+   - Define permisos y scopes OAuth2 jerárquicos (`dominio:recurso:accion`) y claims ABAC sin acoplarse a IDs numéricos de base de datos.
+   - Describe exhaustivamente cada control UI bajo nomenclatura canónica Java/.NET/Web (`txt...`, `lbl...`, `btn...`, `cbo...`, `tbl...`, `mdl...`, etc.) sin depender de capturas de pantalla As-Is del sistema legacy.
+5. **Normalización SSOT con glosarios y matrices:** Consulta índices y catálogos de mensajes (`MSG-[DOM]-XXX`), reglas de negocio (`RN-[DOM]-XXX`) y catálogos estructurales (`01_glosario/insumos/<dominio>/`). Asigna el siguiente correlativo secuencial desde `02_contexto/matrices/matriz_<dominio>.csv`.
+6. **Generar carpetas físicas en `04_borradores/`:** Crea `04_borradores/HU-[DOM]-XXX/<ID>-input.md` con estado inicial `Draft` o `IN_REVIEW`.
+7. **Frontera estricta de trabajo:** Registra la trazabilidad hacia el flujo origen y la matriz del dominio; **queda estrictamente prohibido crear, modificar o tocar entregables en `05_historias/` desde esta etapa**.
 
-Esta habilidad se invoca para convertir un flujo maestro en microhistorias listables y verificables para la siguiente fase.
+> 💡 **Nota sobre las Vías de Levantamiento de Requerimientos:**  
+> Esta habilidad representa la **Vía Top-Down** (descomposición formal desde procesos modelados). Sin embargo, el framework también soporta de forma nativa la **Vía Bottom-Up / Pragmática Directa** (levantamiento ágil desde el sistema legacy con la plantilla oficial `03_plantillas/template-input-brief-avanzado.md`). **La ausencia previa de un flujo digitalizado en `02_contexto/flujos/` NO es un prerrequisito bloqueante** para levantar borradores ni para que la habilidad `generar-historia-usuario` procese un borrador válido, garantizando que el flujo de trabajo ágil no se detenga.
 
 ---
 

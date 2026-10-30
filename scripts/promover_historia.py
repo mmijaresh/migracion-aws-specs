@@ -22,13 +22,14 @@ portable entre sistemas operativos (Linux, macOS, Windows) sin depender de coman
    - `05_historias/<ID>/<ID>-funcional.html`
 3. Prepara un espacio temporal de staging (`.tmp_<ID>`) para garantizar atomicidad:
    si el proceso falla a mitad de camino, el destino previo no se corrompe.
-4. Copia los archivos funcionales y el directorio de evidencias visuales (`assets/`)
-   preservando enlaces relativos e imágenes.
-5. Aplica una edición quirúrgica en el YAML Frontmatter del Markdown destino:
-   - Sobrescribe la clave `status:` a `status: Validado_Funcional`.
-6. Aplica una edición quirúrgica en el visor HTML interactivo destino:
-   - Actualiza el badge visual superior a `Estado: Validado Funcional`.
-7. Mueve atómicamente el directorio temporal al destino final:
+4. Actualiza quirúrgicamente el estado a `status: Validado_Funcional` en los archivos
+   oficiales de ORIGEN (`05_historias/<ID>/`), satisfaciendo la Regla de Oro 12 de AGENTS.md:
+   - `<ID>-funcional.md`
+   - `<ID>-funcional.html` (badge visual)
+   - `<ID>.md` (entregable unificado, si existe).
+5. Copia los archivos funcionales actualizados y el directorio de evidencias visuales (`assets/`)
+   hacia el directorio temporal preservando enlaces relativos e imágenes.
+6. Mueve atómicamente el directorio temporal al destino final de staging para Integratel:
    - `05_historias/_validadas_funcional/<ID>/` (reemplazando versiones previas si existían).
 
 ========================================================================================
@@ -130,7 +131,16 @@ def main() -> int:
     tmp_md = temporal / origen_md.name
     tmp_html = temporal / origen_html.name
 
-    # Copia de artefactos funcionales
+    # Actualización quirúrgica de estados en ORIGEN (05_historias/<ID>/) según Regla 12 de AGENTS.md
+    _rewrite_markdown_status(origen_md)
+    _rewrite_html_badge(origen_html)
+
+    # Si existe el entregable unificado en origen (<ID>.md), actualizar también su frontmatter
+    origen_unificada = origen / f"{historia_id}.md"
+    if origen_unificada.exists():
+        _rewrite_markdown_status(origen_unificada)
+
+    # Copia de artefactos funcionales ya actualizados hacia el staging temporal
     shutil.copy2(origen_md, tmp_md)
     shutil.copy2(origen_html, tmp_html)
 
@@ -138,17 +148,14 @@ def main() -> int:
     if origen_assets.exists() and origen_assets.is_dir():
         shutil.copytree(origen_assets, temporal / "assets")
 
-    # Actualización quirúrgica de estados
-    _rewrite_markdown_status(tmp_md)
-    _rewrite_html_badge(tmp_html)
-
     # Reemplazo atómico del directorio de destino final
     if destino.exists():
         shutil.rmtree(destino)
     shutil.move(str(temporal), str(destino))
 
-    print(f"OK: Historia {historia_id} promovida exitosamente a staging:")
-    print(f"    Destino: {destino}")
+    print(f"OK: Historia {historia_id} promovida exitosamente:")
+    print(f"    Origen:  {origen} (Estado actualizado a Validado_Funcional)")
+    print(f"    Destino: {destino} (Staging para Integratel)")
     print(f"    Estado:  Validado_Funcional")
     return 0
 
