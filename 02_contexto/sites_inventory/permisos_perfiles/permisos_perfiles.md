@@ -1,22 +1,32 @@
-# Catálogo Funcional de Perfiles, Capacidades y Rutas - Dominio Sites Inventory
+# Catálogo Funcional de Roles/Perfiles y Permisos/Accesos - Dominio Sites Inventory
 
-> **Propósito:** Documentar la matriz de capacidades de negocio (rutas, endpoints y módulos operativos) y su correspondencia con los microservicios Target en AWS (Spring Boot 3 / Angular 17+) a partir del levantamiento de roles y permisos del dominio **Sites Inventory**.
+> **Propósito:** Documentar la matriz oficial de roles/perfiles de usuario y permisos/accesos (acciones y vistas operativas), así como su correspondencia con los microservicios Target en AWS (Spring Boot 3 / Angular 17+) a partir del levantamiento de seguridad del dominio **Sites Inventory**.
 
 ---
 
-## 1. Resumen Ejecutivo del Modelo de Seguridad
+## 1. Resumen Ejecutivo y Distinción Conceptual del Modelo de Seguridad (RBAC)
 
-El modelo de control de acceso basado en roles (RBAC) para el dominio **Sites Inventory** gobierna la administración de infraestructura física y lógica de estaciones de telecomunicaciones mediante tres niveles jerárquicos:
+El modelo de control de acceso basado en roles (RBAC) para el dominio **Sites Inventory** se fundamenta en la distinción estricta entre dos conceptos clave:
 
-1. **Perfiles de Usuario (`Roles`):** Agrupadores de responsabilidades de negocio asignados según la función operativa y contractual del usuario (53 roles identificados entre personal interno de Telefónica/Integratel, Empresas Colaboradoras/EECC, Empresas Torreras, Gestión Legal y Mantenimiento).
-2. **Capacidades Funcionales (`Permisos`):** Acciones atómicas de negocio (103 capacidades levantadas que abarcan alta de sitios, búsqueda y saneamiento, licenciamiento municipal, contratos marco, inventario de celdas/antenas, desmantelamiento/bajas y gobierno documental).
-3. **Mapeo a Microservicios Target:** Las rutas y pantallas del sistema legacy (`siteinventory.plandeobras.com`) se desacoplan hacia contratos de API REST en Spring Boot 3 (`ms-sites-inventory`, `ms-sanitation-bys`, `ms-cell-inventory`, `ms-removal-sites`, `ms-document-manager`, `ms-usuarios-iam`, `ms-fastdata`) y microfrontends en Angular 17+.
+1. **Roles o Perfiles (Asociados a nivel de Usuario):**
+   * Son las identidades y perfiles de responsabilidad que se asocian directamente a las **cuentas de usuarios** en la plataforma.
+   * Definen qué rol operativo, técnico o contractual desempeña una persona o cuenta de servicio.
+   * **Ejemplos oficiales:** `Designador`, `Legal`, `Administrador`, `Visualizador C.U`, `Operaciones`, `Contratista`, `Torrero`, `Implementador`, etc. (Total: **53 roles/perfiles oficiales**).
+   * Un usuario puede tener asignados uno o múltiples roles de forma acumulativa conforme a la regla [`RN-SIT-005`](../../01_glosario/reglas_negocio/sites_inventory.md#rn-sit-005-permisos-de-acceso-segregación-y-confidencialidad-del-inventario-por-empresa).
+
+2. **Permisos o Accesos (Acciones y Vistas en la Aplicación):**
+   * Representan la **acción concreta que se puede realizar** (crear, editar, eliminar, validar, listar, registrar, etc.) o la **vista/pantalla a la que se tiene acceso** dentro del sistema.
+   * Son los privilegios atómicos que están contenidos dentro de los roles o perfiles y que gobiernan la visibilidad de opciones en interfaz (Angular) y la autorización de endpoints en el backend (Spring Boot 3).
+   * **Ejemplos oficiales:** `Visualizar celdas`, `Visualizar Codigo Unico`, `Crear Codigo Unico`, `Crear Rol`, `Editar celdas`, `Eliminar Codigo Unico`, `Validar LPE`, etc. (Total: **103 permisos/accesos únicos oficiales**).
+
+3. **Mapeo a Microservicios Target en AWS:**
+   * Las vistas y acciones del sistema legacy (`siteinventory.plandeobras.com`) se desacoplan hacia contratos de API REST en Spring Boot 3 (`ms-sites-inventory`, `ms-sanitation-bys`, `ms-cell-inventory`, `ms-removal-sites`, `ms-document-manager`, `ms-usuarios-iam`, `ms-fastdata`) y microfrontends en Angular 17+, protegidos por tokens JWT con claims y authorities derivados de los permisos y accesos del usuario.
 
 ---
 
 ## 2. Matriz de Módulos Funcionales y Capacidades
 
-| Módulo Operativo Legacy | URL Legacy (`siteinventory.plandeobras.com`) | Módulo Target (Angular 17+) | Microservicio AWS Target | Principales Capacidades / Permisos Levantados |
+| Módulo Operativo Legacy | URL Legacy (`siteinventory.plandeobras.com`) | Módulo Target (Angular 17+) | Microservicio AWS Target | Permisos o Accesos Asociados (Acciones y Vistas) |
 | :--- | :--- | :--- | :--- | :--- |
 | **Gestión de Códigos Únicos (Core Sites)** | `/uniquecodes/` | `sites-uniquecodes` | `ms-sites-inventory` | `Visualizar Codigo Unico`, `Crear Codigo Unico`, `Editar Codigo Unico`, `Eliminar Codigo Unico`, `Edit estado sitio`, `Edit fecha trafico`, `Edit fecha puesta en servicio`, `Edit fecha fin contrato`, `Edit disolucion contractual`, `Edit fecha trunco`, `Edit Codigo anterior`, `Api Access`. |
 | **Parámetros Técnicos y Carga Masiva** | `/uniquecodes/import-masive` | `sites-import-masivo` | `ms-sites-inventory` / `ms-fastdata` | `Edit Nombre estacion`, `Edit Tipo estacion`, `Edit infra`, `Edit piso`, `Edit servi`, `Edit tipo de instalacion`, `Edit operatividad sitio`, `Edit Leyenda torre`, `Edit Leyenda ubicacion`, `Enlazar Ran sharing`. |
@@ -33,7 +43,7 @@ El modelo de control de acceso basado en roles (RBAC) para el dominio **Sites In
 
 ---
 
-## 3. Catálogo de Perfiles Clave y Capacidades Asignadas
+## 3. Catálogo de Roles/Perfiles Clave y Permisos/Accesos Asignados
 
 ```mermaid
 graph TD
@@ -149,14 +159,14 @@ graph TD
 
 ---
 
-## 5. Matriz Oficial Exhaustiva de Roles y Permisos (53 Roles, 103 Permisos, 300 Asignaciones)
+## 5. Matriz Oficial Exhaustiva de Roles/Perfiles y Permisos/Accesos (53 Roles, 103 Permisos, 300 Asignaciones)
 
 > **Línea Base Oficial:** Especificación extraída directamente del módulo `SiteInventory` (Legacy HubLean / Core Sites).  
 > **Totales Auditados:** 53 Roles | 103 Permisos Únicos | 300 Asignaciones Efectivas.
 
-### 5.1 Matriz Consolidada de los 53 Roles Oficiales
+### 5.1 Matriz Consolidada de los 53 Roles o Perfiles (Asociados al Usuario)
 
-| # | Rol Oficial | N° Permisos | Capacidades Asignadas (Nomenclatura Oficial Legacy) | Microservicio AWS Target Principal |
+| # | Rol o Perfil (Asignado al Usuario) | N° Permisos | Permisos o Accesos Asignados (Acciones y Vistas) | Microservicio AWS Target Principal |
 | :-: | :--- | :-: | :--- | :--- |
 | 1 | **`Acceso API`** | 2 | `Api Access`, `Visualizar Codigo Unico` | `ms-sites-inventory` |
 | 2 | **`Administracion`** | 1 | `Crear req. baja sitio` | `ms-removal-sites` |
@@ -214,9 +224,9 @@ graph TD
 
 ---
 
-### 5.2 Catálogo Alfabético de los 103 Permisos Únicos y Cobertura de Roles
+### 5.2 Catálogo Alfabético de los 103 Permisos o Accesos Únicos (Acciones y Vistas)
 
-| # | Permiso Oficial (Nomenclatura Exacta) | Módulo Funcional / Entidad | Cobertura de Asignación por Roles |
+| # | Permiso o Acceso Oficial (Acción / Vista) | Módulo Funcional / Entidad | Roles o Perfiles que lo poseen (Asignados al Usuario) |
 | :-: | :--- | :--- | :--- |
 | 1 | `Api Access` | Búsqueda y Saneamiento (BYS) | 2 roles (`Acceso API`, `Visualizador C.U`) |
 | 2 | `Asignar Req. Alta` | Búsqueda y Saneamiento (BYS) | 2 roles (`Administrador`, `Designador`) |
@@ -326,7 +336,7 @@ graph TD
 
 ### 5.3 Mapeo Arquitectónico de Roles Atómicos / Mono-Permiso (15 Roles)
 
-En el sistema legacy, estos 15 roles fueron diseñados como "chips/etiquetas" de asignación unitaria acumulativa (`RN-SIT-005`). Para la arquitectura Target en **Spring Boot 3 / AWS IAM (Cognito / Keycloak)**, se recomienda mapearlos como **OAuth2 Scopes / Authorities granulares** dentro del token JWT:
+En el sistema legacy, existen 15 casos donde el **Rol o Perfil asociado al usuario** contiene un único **Permiso o Acceso** atómico (por ejemplo, el perfil `Nombre estacion` otorga únicamente la acción `Edit Nombre estacion`, o el perfil `Facilities` otorga únicamente la vista `Visualizar Codigo Unico`). Para la arquitectura Target en **Spring Boot 3 / AWS IAM (Cognito / Keycloak)**, estos permisos y accesos se modelan directamente como **OAuth2 Scopes / Authorities granulares** dentro del token JWT:
 
 | # | Rol Legacy Mono-Permiso | Permiso Único Asignado | Scope OAuth2 Recomendado (AWS Target) | Recomendación Arquitectónica To-Be |
 | :-: | :--- | :--- | :--- | :--- |
