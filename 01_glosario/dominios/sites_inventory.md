@@ -204,7 +204,7 @@ La partición funcional incluye:
 | **`MSG-SIT-ERR-098`** | `Tecnología: El valor no coincide con nuestro catálogo, por favor verifique: {valor}` | Error de validación de catálogo en tecnología (`RN-SIT-137`). |
 | **`MSG-SIT-ERR-099`** | `Controlador: El valor no coincide con nuestro catálogo, por favor verifique: {valor}` | Error de validación de catálogo en controlador (`RN-SIT-137`). |
 | **`MSG-SIT-ERR-100`** | `Tecnología: No se permite vaciar la tecnología de la celda.` | Intento de anular tecnología (`RN-SIT-138`). |
-| **`MSG-SIT-ERR-101`** | `LAC/TAC: Valor fuera de rango permitido (-32768 a 32767): {valor}` | Error de rango en LAC/TAC (`RN-SIT-140`). |
+| **`MSG-SIT-ERR-101`** | `LAC/TAC: Valor fuera de rango permitido (-9999.99 a 9999.99): {valor}` | Error de rango en LAC/TAC (`RN-SIT-140`). |
 | **`MSG-SIT-ERR-102`** | `Potencia: Valor fuera de rango permitido (-999.99 a 999.99): {valor}` | Error de rango en Potencia (`RN-SIT-141`). |
 | **`MSG-SIT-ERR-103`** | `Enode B: Se esperaba un valor numérico entero y se recibió: {valor}` | Error de tipo en eNodeB (`RN-SIT-142`). |
 | **`MSG-SIT-ERR-104`** | `Enode B: No se permite vaciar el identificador eNodeB para celdas de tecnología LTE.` | Intento de anular eNodeB en LTE (`RN-SIT-144`). |

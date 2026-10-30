@@ -15,7 +15,7 @@ applicable_business_rules:
   - RN-SIT-137
   - RN-SIT-138
   - RN-SIT-139
-status: Draft
+status: Validado_Funcional
 priority: High
 ---
 
@@ -50,10 +50,12 @@ El flujo hereda el wizard de 3 pasos del framework base (`HU-SIT-INV-002`), enfo
 ### Paso 2: Verificar y Validar
 - La grilla de mapeo despliega 3 selectores de columnas: Código de Celda, Columna Tecnología y Columna Controlador (ambos con ícono de catálogo maestro).
 - Al presionar "Validar", el sistema comprueba:
-  - Existencia de la celda en la base de datos.
-  - Que la tecnología informada exista activamente en su catálogo maestro.
-  - Que el controlador informado exista en el catálogo maestro (si se provee).
-  - Que no se esté intentando vaciar la tecnología de la celda.
+  - Existencia de la celda en la base de datos (`RN-SIT-107`).
+  - Que la tecnología informada exista activamente en su catálogo maestro (`RN-SIT-137`).
+  - Que el controlador informado exista en el catálogo maestro, si se provee (`RN-SIT-137`).
+  - Que no se esté intentando vaciar la tecnología de la celda (`RN-SIT-138`).
+  - No valida que la celda cuente con atributos mandatorios de la nueva tecnología (ej. Sector Lógico, EUTRAN).
+  - No valida coherencia cruzada ni relación técnica entre el tipo de controlador y la tecnología seleccionada.
 - Despliega la tabla con estados `OK` y `ERROR` (detallando catálogos no encontrados o celdas inválidas).
 - Permite exportar los resultados a Excel.
 
@@ -69,9 +71,15 @@ El flujo hereda el wizard de 3 pasos del framework base (`HU-SIT-INV-002`), enfo
 
 | Campo en Pantalla / Columna | Tipo de Dato / Control | Obligatoriedad | Comportamiento Funcional y Rangos de Validación | Estado / Detalle |
 | :--- | :--- | :---: | :--- | :--- |
-| **Celda / Código Celda** | Texto alfanumérico | **MANDATORIO (Sí)** | Identificador clave de la celda existente. Si viene vacío o no existe en inventario, la fila es rechazada (RN-SIT-107). | ✅ [Dato Entregado] |
-| **Tecnología** | Selector / Catálogo | Opcional (si se informa, se actualiza) | Debe existir estrictamente en el catálogo de tecnologías (ej. GSM, UMTS, LTE) (RN-SIT-137). No se permite envío de `"null"` (RN-SIT-138). | ✅ [Dato Entregado] |
-| **Controlador** | Selector / Catálogo | Opcional (si se informa, se actualiza) | Debe existir en el catálogo de controladores (ej. BSC, RNC) (RN-SIT-137). Opcional si la tecnología no utiliza controlador centralizado, se permite enviar `"null"` (RN-SIT-139). | ✅ [Dato Entregado] |
+| **Celda / Código Celda** | Texto alfanumérico | **MANDATORIO (Sí)** | Identificador clave de la celda existente. Si viene vacío o no existe en inventario, la fila es rechazada (`RN-SIT-107`). | ✅ [Dato Entregado] |
+| **Tecnología** | Selector / Catálogo | Opcional (si se informa, se actualiza) | Debe existir estrictamente en el catálogo de tecnologías (ej. GSM, UMTS, LTE) (`RN-SIT-137`). No se permite envío de `"null"` (`RN-SIT-138`). No valida preexistencia de atributos específicos de la nueva tecnología (ej. Sector Lógico o EUTRAN). Si viene en blanco, preserva valor original (`RN-SIT-103`). | ✅ [Dato Entregado] |
+| **Controlador** | Selector / Catálogo | Opcional (si se informa, se actualiza) | Debe existir en el catálogo de controladores (ej. BSC, RNC) (`RN-SIT-137`). Admite envío explícito de `"null"` para desasociar (`RN-SIT-139`). No valida compatibilidad o relación técnica con la tecnología asignada. Si viene en blanco, preserva valor original (`RN-SIT-103`). | ✅ [Dato Entregado] |
+
+> 📌 **Definiciones Críticas Consolidadas por el Analista Funcional:**
+> 1. **Independencia de Atributos Mandatorios por Cambio de Tecnología (As-Is):**  
+>    Al cambiar la tecnología de una celda (ej. de GSM a LTE), el sistema no valida que la celda cuente previamente con los atributos específicos o mandatorios de dicha generación de red (como Sector Lógico, EUTRAN o parámetros afines). La actualización se ejecuta directamente validando únicamente la existencia en el catálogo maestro (`RN-SIT-137`).
+> 2. **Desacoplamiento Total entre Controlador y Tecnología (As-Is):**  
+>    El sistema no valida coherencia ni compatibilidad técnica entre el controlador asignado y la tecnología de la celda (ej. no restringe asociar un BSC a una celda LTE ni un RNC a GSM). Ambos atributos operan de forma desacoplada en el modelo funcional actual (`RN-SIT-137`, `RN-SIT-139`).
 
 ---
 
@@ -79,12 +87,12 @@ El flujo hereda el wizard de 3 pasos del framework base (`HU-SIT-INV-002`), enfo
 
 | Código | Nombre de la Regla | Condición Funcional | ⚠️ Qué falta precisar por el Funcional |
 | :--- | :--- | :--- | :--- |
-| **`RN-SIT-137`** | Validación Estricta de Catálogos (Tecnología y Controlador) | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-138`** | Prohibición de Vaciado en Tecnología | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-139`** | Vaciado Condicional en Controlador | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-107`** | Validación de Existencia de Celda | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-103`** | Regla de No Alteración por Campo Vacío | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-105`** | Omisión Segura de Filas Sin Cambios | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
+| **`RN-SIT-137`** | Validación Estricta de Catálogos (Tecnología y Controlador) | Validación contra catálogos maestros. No valida atributos mandatorios de nueva tecnología ni relación/coherencia entre tecnología y controlador. | ✅ [Dato Entregado] |
+| **`RN-SIT-138`** | Prohibición de Vaciado en Tecnología | La tecnología es mandatoria en la celda; se prohíbe el envío de `"null"` o vaciado. | ✅ [Dato Entregado] |
+| **`RN-SIT-139`** | Vaciado Condicional en Controlador | Admite envío explícito de `"null"` en el campo Controlador para desasociar el elemento. | ✅ [Dato Entregado] |
+| **`RN-SIT-107`** | Validación de Existencia de Celda | La clave de celda debe existir activamente en la base de datos de inventario. | ✅ [Dato Entregado] |
+| **`RN-SIT-103`** | Regla de No Alteración por Campo Vacío | Campos en blanco en CSV no borran ni sobreescriben valores preexistentes en BD. | ✅ [Dato Entregado] |
+| **`RN-SIT-105`** | Omisión Segura de Filas Sin Cambios | Omite transacciones redundantes si ningún atributo difiere del estado actual en BD. | ✅ [Dato Entregado] |
 
 ---
 
@@ -119,6 +127,8 @@ Se utilizará la infraestructura visual estándar del framework de carga masiva:
 
 - **URL Sistema Actual:** Sites Inventory (Módulo Cargas Masivas)
 - **Jira / Ticket Origen:** N/A
-- **Puntos por Definir por el Analista Funcional:**
-  1. ⚠️ **[POR DEFINIR]:** Definir si cambiar la tecnología de una celda (ej. de GSM a LTE) debe validar que la celda ya cuente con los atributos mandatorios de la nueva tecnología (como Sector Lógico o EUTRAN) para evitar inconsistencias funcionales.
-  2. ⚠️ **[POR DEFINIR]:** Precisar si debe validarse la coherencia de tipo de controlador con la tecnología asignada (ej. evitar asociar un BSC a una celda LTE o un RNC a GSM).
+- **Puntos Definidos por el Analista Funcional (✅ Resueltos e Incorporados):**
+  1. ✅ **[Dato Entregado]: Validación de Atributos Mandatorios por Cambio de Tecnología:**  
+     El sistema actualmente no valida que la celda cuente con los atributos mandatorios de la nueva tecnología (como Sector Lógico o EUTRAN); únicamente ejecuta el cambio de tecnología verificando que exista en el catálogo maestro (`RN-SIT-137`).
+  2. ✅ **[Dato Entregado]: Coherencia y Relación entre Tecnología y Controlador:**  
+     Actualmente el sistema no valida coherencia ni compatibilidad técnica entre el tipo de controlador y la tecnología asignada. El controlador no tiene ninguna relación obligatoria con la tecnología en la lógica actual (`RN-SIT-137`, `RN-SIT-139`).

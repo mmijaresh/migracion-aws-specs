@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-031 (Técnica): Carga Masiva: Baja y Eliminación Masiva de Celdas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#faf5ff', 100: '#f3e8ff', 600: '#9333ea', 700: '#7e22ce', 900: '#581c87' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 560px;
+      height: 640px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Especificación Técnica</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <span class="text-xs font-bold text-slate-600">Sites Inventory / ms-cell-inventory</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-031: Backend & Arquitectura Cloud Target</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-031-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-brand-300 text-xs font-medium rounded-lg text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition shadow-sm">
+          📋 Ver Especificación Funcional
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          🖨️ Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Table of Contents Sidebar -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
+          <h3 class="font-bold text-slate-400 uppercase tracking-wider">Índice Técnico</h3>
+          <nav class="space-y-1">
+            <a href="#sec-1" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-purple-50 hover:text-purple-700 transition font-medium">1. Alcance General</a>
+            <a href="#sec-2" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-purple-50 hover:text-purple-700 transition font-medium">2. Infraestructura Cloud</a>
+            <a href="#sec-3" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-purple-50 hover:text-purple-700 transition font-medium">3. Resiliencia y Errores</a>
+            <a href="#sec-4" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-purple-50 hover:text-purple-700 transition font-medium">4. Narrativa de Proceso</a>
+            <a href="#sec-5" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-purple-50 hover:text-purple-700 transition font-medium">5. Endpoints y Request</a>
+            <a href="#sec-6" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-purple-50 hover:text-purple-700 transition font-medium">6. Parámetros de Response</a>
+            <a href="#sec-7" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-purple-50 hover:text-purple-700 transition font-medium">7. Payloads JSON</a>
+            <a href="#sec-8" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-purple-50 hover:text-purple-700 transition font-medium">8. Eventos Kafka MSK</a>
+            <a href="#sec-9" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-purple-50 hover:text-purple-700 transition font-medium">9. Modelo DDL Aurora</a>
+            <a href="#sec-10" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-purple-50 hover:text-purple-700 transition font-medium">10. Diagrama Secuencia E2E</a>
+            <a href="#sec-11" class="flex items-center px-3 py-2 rounded-lg text-slate-600 hover:bg-purple-50 hover:text-purple-700 transition font-medium">11. Quality Gates Técnicos</a>
+          </nav>
+
+          <div class="pt-4 border-t border-slate-100 text-[11px] text-slate-500 space-y-1">
+            <p><strong>Stack:</strong> Java 21 / Spring Boot 3.3.x</p>
+            <p><strong>BD:</strong> Aurora PostgreSQL 16 (Serverless v2)</p>
+            <p><strong>Mensajería:</strong> Apache Kafka MSK</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Header Card -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-32 h-32 bg-purple-50 rounded-bl-full -z-0 opacity-60"></div>
+          <div class="relative z-10 space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-purple-100 text-purple-800 tracking-wide font-mono">HU-SIT-031</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-rose-100 text-rose-800">Opción: Eliminar celdas</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              Especificación Técnica: Carga Masiva: Baja y Eliminación Masiva de Celdas
+            </h1>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Diseño de contratos OpenAPI, control RBAC restrictivo con scope <code class="font-mono text-purple-700">sites:cells:delete</code> (<code class="font-mono text-purple-700">RN-SIT-154</code>), procesamiento parcial tolerante a fallos (<code class="font-mono text-purple-700">RN-SIT-155</code>), política de baja lógica (*soft delete*) con preservación histórica (<code class="font-mono text-purple-700">RN-SIT-156</code>), persistencia optimizada JDBC Batching en Aurora PostgreSQL y emisión de eventos CloudEvents a Kafka MSK.
+            </p>
+          </div>
+        </div>
+
+        <!-- Section 1: Alcance General -->
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Alcance General y Contexto Arquitectural</h2>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Norma el diseño e implementación backend del microservicio <code class="font-mono text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded">ms-cell-inventory</code> para procesar la baja lógica masiva de celdas de telefonía móvil mediante archivo plano CSV.
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs pt-2">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="font-bold text-slate-800 block text-sm">Control RBAC Crítico (RN-SIT-154)</span>
+              <p class="text-slate-600">
+                Verificación mandatoria del scope <code class="font-mono text-purple-700">sites:cells:delete</code>. Si el token no cuenta con dicho permiso, se deniega la llamada con <code class="font-mono text-rose-700">HTTP 403 Forbidden</code> (<code class="font-mono">MSG-SIT-ERR-110</code>).
+              </p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="font-bold text-slate-800 block text-sm">Baja Lógica (Soft Delete) (RN-SIT-156)</span>
+              <p class="text-slate-600">
+                Las celdas no sufren eliminación física. Se actualiza <code class="font-mono">estado = 'ELIMINADO'</code> con marca temporal y usuario, preservando la trazabilidad y auditoría.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Infraestructura Cloud -->
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Componentes e Infraestructura Cloud AWS Target</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-slate-600">
+                  <th class="py-2.5 px-3 font-semibold">Componente</th>
+                  <th class="py-2.5 px-3 font-semibold">Servicio AWS Target</th>
+                  <th class="py-2.5 px-3 font-semibold">Responsabilidad Técnica</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold">Frontend SPA</td>
+                  <td class="py-2.5 px-3 font-mono text-slate-600">CloudFront + S3</td>
+                  <td class="py-2.5 px-3">Portal web en Angular/React con subida de archivo CSV y confirmación directa sin modales adicionales.</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold">Ingress / Balanceador</td>
+                  <td class="py-2.5 px-3 font-mono text-slate-600">ALB</td>
+                  <td class="py-2.5 px-3">Terminación TLS 1.3, validación de Bearer JWT y enrutamiento hacia Fargate.</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold">Microservicio</td>
+                  <td class="py-2.5 px-3 font-mono text-slate-600">ECS Fargate (Java 21 / Spring Boot 3.3)</td>
+                  <td class="py-2.5 px-3"><code class="font-mono text-purple-700">ms-cell-inventory</code>: Parsing RFC 4180, validación existencial y batch soft delete.</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold">Base de Datos</td>
+                  <td class="py-2.5 px-3 font-mono text-slate-600">Aurora PostgreSQL Serverless v2</td>
+                  <td class="py-2.5 px-3">Tablas transaccionales <code class="font-mono">tbl_celdas</code> (índices parciales activos) y <code class="font-mono">tbl_auditoria_celdas</code>.</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold">Broker Mensajería</td>
+                  <td class="py-2.5 px-3 font-mono text-slate-600">Amazon MSK (Apache Kafka)</td>
+                  <td class="py-2.5 px-3">Publicación del evento CloudEvents <code class="font-mono">cell.inventory.cell.deleted.v1</code>.</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold">Observabilidad</td>
+                  <td class="py-2.5 px-3 font-mono text-slate-600">CloudWatch + AWS X-Ray</td>
+                  <td class="py-2.5 px-3">Trazas distribuidas, métricas de latencia batch e ingesta de logs estructurados en JSON.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 3: Resiliencia y Errores -->
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Estrategias de Resiliencia, Fallback y Manejo de Errores</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="font-bold text-slate-800 block">Validación Aislada en Memoria</span>
+              <p class="text-slate-600">
+                La invocación a <code class="font-mono text-purple-700">/validar</code> evalúa el archivo CSV sin generar bloqueos en Aurora. Identifica celdas inexistentes (<code class="font-mono text-rose-700">MSG-SIT-ERR-078</code>) o previamente eliminadas.
+              </p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="font-bold text-slate-800 block">Ejecución Parcial Tolerante</span>
+              <p class="text-slate-600">
+                La invocación a <code class="font-mono text-purple-700">/ejecutar</code> aplica el soft delete exclusivamente sobre las celdas en estado <code class="font-mono text-emerald-700">OK</code>. Las celdas inválidas son descartadas sin abortar la operación masiva del resto.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4: Narrativa de Proceso -->
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">4</span>
+            <h2 class="text-xl font-bold text-slate-900">4. Narrativa de Proceso Técnico de Ejecución</h2>
+          </div>
+          <ol class="list-decimal list-inside space-y-2 text-xs text-slate-700 leading-relaxed">
+            <li><strong>Recepción del Archivo:</strong> El frontend envía el multipart a <code class="font-mono text-purple-700">/api/v1/celdas/masivo/eliminar/validar</code>.</li>
+            <li><strong>Parsing Stream CSV:</strong> Apache Commons CSV procesa el archivo validando la cabecera obligatoria <code class="font-mono">Celda</code>.</li>
+            <li><strong>Validación Batch Existencial:</strong> Consulta en bloque <code class="font-mono">SELECT id_celda, estado FROM tbl_celdas WHERE id_celda IN (...) AND estado = 'ACTIVO'</code> en lotes de hasta 1,000 registros.</li>
+            <li><strong>Clasificación de Estados:</strong> Se marcan las celdas encontradas en conformidad (<code class="font-mono text-emerald-700">OK</code>) y las no encontradas como (<code class="font-mono text-rose-700">ERROR</code>).</li>
+            <li><strong>Confirmación y Batch Soft Delete:</strong> El usuario invoca <code class="font-mono text-purple-700">/ejecutar</code>, el servicio ejecuta JDBC batching actualizando <code class="font-mono">estado = 'ELIMINADO'</code> e inserta auditoría.</li>
+            <li><strong>Publicación a Kafka MSK:</strong> Emisión atómica del evento CloudEvents a <code class="font-mono">cell.inventory.cell.deleted.v1</code> con garantía <code class="font-mono">acks=all</code>.</li>
+          </ol>
+        </section>
+
+        <!-- Section 5: Endpoints y Request -->
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Definición de Endpoints y Parámetros de Request</h2>
+          </div>
+          <div class="space-y-4 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <div class="flex items-center space-x-2">
+                <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-100 text-blue-700">POST</span>
+                <span class="font-mono font-bold text-slate-800">/api/v1/celdas/masivo/eliminar/validar</span>
+              </div>
+              <p class="text-slate-600">Valida la existencia de las celdas en el inventario activo sin alterar la base de datos.</p>
+              <div class="text-[11px] text-slate-500 font-mono">Content-Type: multipart/form-data | Param: file (CSV) | Header: Authorization Bearer JWT</div>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <div class="flex items-center space-x-2">
+                <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-rose-700">POST</span>
+                <span class="font-mono font-bold text-slate-800">/api/v1/celdas/masivo/eliminar/ejecutar</span>
+              </div>
+              <p class="text-slate-600">Aplica la baja lógica (*soft delete*) sobre las celdas válidas y registra la bitácora de auditoría.</p>
+              <div class="text-[11px] text-slate-500 font-mono">Content-Type: multipart/form-data | Param: file (CSV) | Header: Authorization Bearer JWT</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 6: Parámetros de Response -->
+        <section id="sec-6" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">6</span>
+            <h2 class="text-xl font-bold text-slate-900">6. Parámetros de Response y Códigos HTTP</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-slate-600">
+                  <th class="py-2.5 px-3 font-semibold">Código HTTP</th>
+                  <th class="py-2.5 px-3 font-semibold">Escenario Técnico</th>
+                  <th class="py-2.5 px-3 font-semibold">Contenido / Payload de Retorno</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td class="py-2.5 px-3 font-mono font-bold text-emerald-700">200 OK</td>
+                  <td class="py-2.5 px-3">Validación exitosa o baja completada.</td>
+                  <td class="py-2.5 px-3"><code class="font-mono">ResumenValidacionDTO</code> o <code class="font-mono">ResumenEjecucionDTO</code>.</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-mono font-bold text-amber-700">400 Bad Request</td>
+                  <td class="py-2.5 px-3">Archivo no adjunto o cabeceras faltantes.</td>
+                  <td class="py-2.5 px-3"><code class="font-mono">ProblemDetail</code> (RFC 7807) con detalle de parsing.</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-mono font-bold text-rose-700">401 / 403</td>
+                  <td class="py-2.5 px-3">Token inválido o sin scope <code class="font-mono">sites:cells:delete</code>.</td>
+                  <td class="py-2.5 px-3"><code class="font-mono">ProblemDetail</code> con código de autorización denegada (<code class="font-mono">MSG-SIT-ERR-110</code>).</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-mono font-bold text-rose-700">422 Unprocessable</td>
+                  <td class="py-2.5 px-3">Lote completo con identificadores inexistentes.</td>
+                  <td class="py-2.5 px-3"><code class="font-mono">ProblemDetail</code> con desglose de filas observadas.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 7: Payloads JSON -->
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">7</span>
+            <h2 class="text-xl font-bold text-slate-900">7. Ejemplos de Payloads JSON</h2>
+          </div>
+          
+          <div class="space-y-3">
+            <span class="text-xs font-bold text-slate-700 block">7.1 Respuesta de Validación con Observaciones (HTTP 200 OK)</span>
+            <pre class="p-4 bg-slate-900 text-slate-100 rounded-xl text-xs overflow-x-auto"><code>{
+  "codigoTransaccion": "VAL-20261028-1120",
+  "totalRegistros": 3,
+  "registrosConformes": 2,
+  "registrosRechazados": 1,
+  "puedeEjecutar": true,
+  "errores": [
+    {
+      "fila": 3,
+      "idCelda": "CEL-INEXISTENTE-01",
+      "codigoError": "MSG-SIT-ERR-078",
+      "mensaje": "La celda 'CEL-INEXISTENTE-01' no existe en el inventario."
+    }
+  ],
+  "registrosValidos": [
+    {
+      "fila": 1,
+      "idCelda": "LIM-SJL-0010-L1",
+      "estadoActual": "ACTIVO"
+    },
+    {
+      "fila": 2,
+      "idCelda": "LIM-MFL-0005-U1",
+      "estadoActual": "ACTIVO"
+    }
+  ]
+}</code></pre>
+          </div>
+
+          <div class="space-y-3 pt-2">
+            <span class="text-xs font-bold text-slate-700 block">7.2 Respuesta de Ejecución Exitosa (HTTP 200 OK)</span>
+            <pre class="p-4 bg-slate-900 text-slate-100 rounded-xl text-xs overflow-x-auto"><code>{
+  "codigoOperacion": "OP-MAS-20261028-3390",
+  "estado": "PROCESADO",
+  "mensaje": "Carga procesada exitosamente. Se eliminaron 2 celdas de 3 evaluadas.",
+  "codigoMensaje": "MSG-SIT-SUC-011",
+  "actualizados": 2,
+  "omitidos": 1,
+  "timestamp": "2026-10-28T15:12:00Z"
+}</code></pre>
+          </div>
+        </section>
+
+        <!-- Section 8: Eventos Kafka MSK -->
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Eventos Kafka MSK (Arquitectura EDA)</h2>
+          </div>
+          <div class="text-xs text-slate-600 space-y-1">
+            <p><strong>Tópico:</strong> <code class="font-mono text-purple-700">cell.inventory.cell.deleted.v1</code> | <strong>Formato:</strong> CloudEvents v1.0 | <strong>Particionamiento:</strong> <code class="font-mono">codigoOperacion</code></p>
+          </div>
+          <pre class="p-4 bg-slate-900 text-slate-100 rounded-xl text-xs overflow-x-auto"><code>{
+  "specversion": "1.0",
+  "type": "pe.telefonica.sites.cell.batch.deleted",
+  "source": "/inventory/cells/batch",
+  "id": "evt-1100-eeaa-9988",
+  "time": "2026-10-28T15:12:00Z",
+  "datacontenttype": "application/json",
+  "data": {
+    "codigoOperacion": "OP-MAS-20261028-3390",
+    "usuario": "jgonzales",
+    "totalEliminados": 2,
+    "items": [
+      {
+        "idCelda": "LIM-SJL-0010-L1",
+        "codigoSitio": "LIM-0010",
+        "tecnologia": "LTE",
+        "accion": "SOFT_DELETE"
+      },
+      {
+        "idCelda": "LIM-MFL-0005-U1",
+        "codigoSitio": "LIM-0005",
+        "tecnologia": "UMTS",
+        "accion": "SOFT_DELETE"
+      }
+    ]
+  }
+}</code></pre>
+        </section>
+
+        <!-- Section 9: Modelo DDL Aurora -->
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">9</span>
+            <h2 class="text-xl font-bold text-slate-900">9. Modelo de Datos DDL Aurora PostgreSQL</h2>
+          </div>
+          <pre class="p-4 bg-slate-900 text-slate-100 rounded-xl text-xs overflow-x-auto"><code>-- Tabla principal de celdas con soporte de soft delete
+CREATE TABLE IF NOT EXISTS tbl_celdas (
+    id_celda VARCHAR(50) PRIMARY KEY,
+    codigo_sitio VARCHAR(20) NOT NULL,
+    tecnologia VARCHAR(20) NOT NULL,
+    estado VARCHAR(20) NOT NULL DEFAULT 'ACTIVO',
+    usuario_creacion VARCHAR(50) NOT NULL,
+    fecha_creacion TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    usuario_modificacion VARCHAR(50),
+    fecha_modificacion TIMESTAMP WITH TIME ZONE,
+    usuario_eliminacion VARCHAR(50),
+    fecha_eliminacion TIMESTAMP WITH TIME ZONE
+);
+
+-- Índices parciales para optimizar búsquedas operativas de celdas activas
+CREATE INDEX IF NOT EXISTS idx_celdas_activas ON tbl_celdas (id_celda) WHERE estado = 'ACTIVO';
+CREATE INDEX IF NOT EXISTS idx_celdas_sitio_activo ON tbl_celdas (codigo_sitio) WHERE estado = 'ACTIVO';
+
+-- Tabla de auditoría
+CREATE TABLE IF NOT EXISTS tbl_auditoria_celdas (
+    id_auditoria BIGSERIAL PRIMARY KEY,
+    id_celda VARCHAR(50) NOT NULL,
+    campo_modificado VARCHAR(50) NOT NULL,
+    valor_anterior TEXT,
+    valor_nuevo TEXT,
+    codigo_operacion VARCHAR(50) NOT NULL,
+    usuario VARCHAR(50) NOT NULL,
+    fecha_registro TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_auditoria_celdas_op ON tbl_auditoria_celdas (codigo_operacion);</code></pre>
+        </section>
+
+        <!-- Section 10: Diagrama de Secuencia E2E -->
+        <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">10</span>
+              <h2 class="text-xl font-bold text-slate-900">10. Diagrama de Secuencia E2E de Procesamiento</h2>
+            </div>
+            <span class="text-xs text-slate-400 font-medium">Pan y Zoom interactivo habilitado</span>
+          </div>
+
+          <div class="diagram-viewport" id="seq-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram('seq', 1.2)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram('seq', 0.8)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetDiagram('seq')" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="seq-content">
+              <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor User as Usuario Operativo / Admin
+    participant UI as Portal Web (S3/CloudFront)
+    participant ALB as ALB / Ingress
+    participant API as ms-cell-inventory (ECS)
+    participant DB as Aurora PostgreSQL
+    participant KFK as Apache Kafka MSK
+
+    User->>UI: Carga archivo CSV con celdas a eliminar
+    UI->>ALB: POST /api/v1/celdas/masivo/eliminar/validar
+    ALB->>API: Enruta request multipart con JWT
+    API->>API: Valida permiso RBAC (sites:cells:delete)
+    API->>API: Parsea CSV (RFC 4180) y extrae identificadores
+    API->>DB: Consulta celdas activas WHERE id_celda IN (...) AND estado = 'ACTIVO'
+    DB-->>API: Retorna celdas existentes
+    API->>API: Clasifica OK (existentes) y ERROR (inexistentes)
+    API-->>UI: Retorna JSON Resumen (conteo válidos / errores)
+    UI-->>User: Despliega grilla con estados OK y ERROR y habilita "Confirmar Carga"
+
+    User->>UI: Clic en "Confirmar e importar" (Sin modales adicionales)
+    UI->>ALB: POST /api/v1/celdas/masivo/eliminar/ejecutar
+    ALB->>API: Ejecuta baja masiva
+    API->>DB: BEGIN TRANSACTION
+    API->>DB: Batch UPDATE tbl_celdas SET estado = 'ELIMINADO', fecha_eliminacion = NOW() WHERE id_celda = ?
+    API->>DB: Batch INSERT INTO tbl_auditoria_celdas (campo = 'estado', valor_anterior = 'ACTIVO', valor_nuevo = 'ELIMINADO', ...)
+    API->>DB: COMMIT TRANSACTION
+    API->>KFK: Emite evento cell.inventory.cell.deleted.v1
+    API-->>UI: Retorna HTTP 200 OK (MSG-SIT-SUC-011)
+    UI-->>User: Muestra estado ELIMINADO y emite Toast de confirmación
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 11: Quality Gates Técnicos -->
+        <section id="sec-11" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">11</span>
+            <h2 class="text-xl font-bold text-slate-900">11. Quality Gates Técnicos (DoR / DoD) y Lineamientos CoE</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-purple-50 rounded-xl border border-purple-200 space-y-2">
+              <span class="font-bold text-purple-800 uppercase block">Definition of Ready (DoR)</span>
+              <ul class="space-y-1 text-slate-700 list-disc list-inside">
+                <li>Contratos OpenAPI 3.0 definidos para endpoints <code class="font-mono">/validar</code> y <code class="font-mono">/ejecutar</code>.</li>
+                <li>Permiso RBAC <code class="font-mono">sites:cells:delete</code> configurado en el catálogo de seguridad.</li>
+                <li>Índices parciales sobre celdas activas verificados en el schema DDL de Aurora.</li>
+              </ul>
+            </div>
+            <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-200 space-y-2">
+              <span class="font-bold text-emerald-800 uppercase block">Definition of Done (DoD)</span>
+              <ul class="space-y-1 text-slate-700 list-disc list-inside">
+                <li>Pruebas unitarias de validación existencial y ejecución de soft delete con cobertura &gt;= 85%.</li>
+                <li>Verificación de persistencia de trazabilidad histórica: celda mantiene integridad en auditoría.</li>
+                <li>Diagrama de secuencia Mermaid E2E validado sintácticamente.</li>
+                <li>Métricas Micrometer de ejecución batch integradas en CloudWatch.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose',
+      sequence: { useMaxWidth: false, showSequenceNumbers: true }
+    });
+
+    const state = {
+      seq: { scale: 1, pointX: 0, pointY: 0, panning: false, startX: 0, startY: 0 }
+    };
+
+    function updateTransform(id) {
+      const content = document.getElementById(`${id}-content`);
+      if (content) {
+        content.style.transform = `translate(${state[id].pointX}px, ${state[id].pointY}px) scale(${state[id].scale})`;
+      }
+    }
+
+    function zoomDiagram(id, delta) {
+      state[id].scale = Math.min(Math.max(state[id].scale * delta, 0.4), 3.0);
+      updateTransform(id);
+    }
+
+    function resetDiagram(id) {
+      state[id].scale = 1;
+      state[id].pointX = 0;
+      state[id].pointY = 0;
+      updateTransform(id);
+    }
+
+    function setupPanZoom(id) {
+      const viewport = document.getElementById(`${id}-viewport`);
+      if (!viewport) return;
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        state[id].panning = true;
+        state[id].startX = e.clientX - state[id].pointX;
+        state[id].startY = e.clientY - state[id].pointY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!state[id].panning) return;
+        state[id].pointX = e.clientX - state[id].startX;
+        state[id].pointY = e.clientY - state[id].startY;
+        updateTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        state[id].panning = false;
+      });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? 0.9 : 1.1;
+        state[id].scale = Math.min(Math.max(state[id].scale * delta, 0.4), 3.0);
+        updateTransform(id);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupPanZoom('seq');
+    });
+  </script>
+</body>
+</html>
