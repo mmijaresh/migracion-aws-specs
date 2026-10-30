@@ -44,8 +44,8 @@ priority: High
   *(✅ Identificado en el contexto operativo y evidencias visuales As-Is).*
 - **Módulo Funcional:** Cell Inventory / Gestión de Inventario de Celdas (`Sites Inventory / Cell Inventory / Edición Individual`).  
   *(✅ Módulo indicado en el borrador funcional).*
-- **Rol de Usuario (Como):** Editor de Celdas (usuario con rol operativo o técnico de Radiofrecuencia que posea el permiso explícito asignado `"Editar celdas"` / scope `Editar Celdas` en Sites Inventory).  
-  *(✅ Rol identificado en el requerimiento funcional; ⚠️ El funcional debe confirmar si contratistas externos tienen permisos de edición restringidos por titularidad de sitio).*
+- **Rol de Usuario (Como):** Editor de Celdas (usuario interno de Integratel / Telefónica / TDP con rol operativo o técnico de Radiofrecuencia que posea el permiso explícito asignado `"Editar celdas"` / scope `Editar Celdas` en Sites Inventory).  
+  *(✅ Rol y alcance confirmado por el funcional: Las empresas colaboradoras, contratistas y torreras externas NO tienen permisos ni accesos para editar información a menos que haya sido información original que ellos mismos hayan cargado, como en el proceso de Búsqueda & Saneamiento. En resumen, no pueden editar Códigos Únicos, celdas, usuarios, roles y accesos, ni realizar actualizaciones masivas).*
 - **Acción / Necesidad (Quiero):** Poder acceder a la opción de edición individual desde la grilla principal de Cell Inventory, abrir una ventana modal con la información actual precargada de la celda seleccionada, modificar sus atributos técnicos, de radiofrecuencia, infraestructura física y estado de servicio, y guardar los cambios de forma atómica.  
   *(✅ Enunciado provisto por el analista).*
 - **Valor / Beneficio (Para):** Mantener actualizado el inventario técnico de las celdas de la red móvil corporativa, garantizando la integridad de datos con los catálogos maestros y el Código Único del sitio portante, y asegurando la correcta asignación de parámetros operativos sin afectar otras celdas asociadas al nodo.  
@@ -80,6 +80,7 @@ priority: High
 
 - **Premisas de Estado Operativo y Seguridad (✅ Entregado):**  
   - El usuario debe poseer el permiso explícito de edición de celdas (`RN-SIT-161`). Si carece de él, el sistema bloquea preventivamente la acción antes de abrir la modal o deniega la solicitud en backend con estado `HTTP 403 Forbidden` (`MSG-SIT-ERR-114`).
+  - **Restricción de Edición para Empresas Colaboradoras (`RN-SIT-005`):** Las empresas colaboradoras (contratistas, proveedores y torreras externas) no tienen permisos ni accesos para editar celdas bajo ninguna circunstancia (ni individual ni masivamente), sin importar la titularidad del sitio portante. Su permiso de edición se circunscribe exclusivamente a la información original que ellos mismos hayan cargado en procesos específicos como Búsqueda & Saneamiento. No pueden editar Códigos Únicos, celdas, usuarios, roles y accesos, ni realizar actualizaciones masivas.
   - La celda editada debe mantener en todo momento una relación válida y activa con un Código Único del inventario (`RN-SIT-162`).
 
 ---
@@ -115,7 +116,7 @@ La ventana modal presenta 26 campos técnicos y operativos estructurados en cuat
 | Campo en Pantalla | Tipo de Control | ¿Obligatorio? | Comportamiento / Regla Visual As-Is | ⚠️ Estado / Qué falta definir (Auditoría) |
 | :--- | :--- | :---: | :--- | :--- |
 | **Sector Físico** | Input numérico entero | **Sí** | Número entero que identifica la posición física del sector en la torre (ej: `3`). No admite negativos ni decimales. | ✅ [Dato Entregado]. |
-| **Sector Lógico** | Input numérico entero | Condicional | Número entero del sector lógico configurado en la BBU (ej: `1`, `7`). Obligatorio según la tecnología seleccionada (`RN-SIT-165`). | ⚠️ [FALTA AGREGAR / POR DEFINIR]: El funcional debe confirmar si para GSM/UMTS se permite nulo o si siempre viaja el mismo valor del sector físico. |
+| **Sector Lógico** | Input numérico entero | No (Opcional) | Número entero del sector lógico configurado en la BBU (ej: `1`, `7`). Opcional; admite valor nulo o vacío en todas las tecnologías (`RN-SIT-165`). | ✅ [Confirmado por el Funcional]: Se permite valor nulo/vacío; no existe relación de dependencia estricta entre el número colocado en los sectores y la tecnología. |
 | **Banda Frecuencia** | Lista desplegable (Select) | **Sí** | Selector conectado al catálogo maestro de bandas homologadas (ej: `850`, `1900`, `AWS`, `700`, `2600`). 12 opciones oficiales. | ✅ [Dato Entregado]. Valida contra catálogo activo (`RN-SIT-163`). |
 | **Tecnología** | Lista desplegable (Select) | **Sí** | Selector de tecnología de red: `1X`, `GSM`, `UMTS`, `LTE`, `CAMBIUM`, `NR`. Condiciona la obligatoriedad de otros campos (`RN-SIT-165`). | ✅ [Dato Entregado]. 6 valores oficiales en catálogo. |
 | **Número Portadora \*** | Lista desplegable (Select) | **Sí** | Dropdown rotulado con asterisco `*`. Conectado al catálogo de 16 portadoras homologadas (ej: `L1`, `L2`, `C1`, `C2`, `N1`). | ✅ [Dato Entregado]. Obligatorio en interfaz. |
@@ -123,7 +124,7 @@ La ventana modal presenta 26 campos técnicos y operativos estructurados en cuat
 | **Cell ID \*** | Input numérico entero | **Sí** | Identificador único de celda a nivel radioeléctrico (ej: `14506`). Rotulado con asterisco `*`. Numérico estricto. | ✅ [Dato Entregado]. |
 | **Lac Tac \*** | Input numérico entero | **Sí** | Local Area Code (GSM/UMTS) o Tracking Area Code (LTE) (ej: `7308`). Rotulado con `*`. Rango numérico `[-32768 a 32767]`. | ✅ [Dato Entregado]. |
 | **Enode B \*** | Input numérico entero | **Sí** | Identificador de estación base eNodeB (ej: `736399`). Rotulado con asterisco `*`. Obligatorio para tecnología LTE. | ✅ [Dato Entregado]. |
-| **Controlador \*** | Lista desplegable (Select) con clear | **Sí** | Selector de controlador BSC/RNC (ej: `BSC01HTR`). Posee botón `(X)` de deselección pero está rotulado con asterisco `*`. | ⚠️ [FALTA AGREGAR / POR DEFINIR]: El funcional debe precisar si para tecnologías sin controlador centralizado (ej: LTE/NR con arquitectura distribuida) este campo admite valor nulo. |
+| **Controlador** | Lista desplegable (Select) con clear | No (Opcional) | Selector de controlador BSC/RNC (ej: `BSC01HTR`). Posee botón `(X)` de deselección. A pesar del asterisco visual heredado del legacy, a nivel de frontend, API y base de datos es opcional. | ✅ [Confirmado por el Funcional]: No es obligatorio para ninguna tecnología (incluyendo GSM, UMTS, LTE, NR/5G); admite valor nulo o vacío tanto en importador masivo como en edición individual. |
 | **ARFCN \*** | Input numérico / texto | **Sí** | Absolute Radio Frequency Channel Number asignado a la portadora. Rotulado con asterisco `*`. Longitud máx. 200 caracteres. | ✅ [Dato Entregado]. Obligatorio en interfaz. |
 | **Subtipo (EBC)** | Lista desplegable (Select) | **Sí** | Selector de catálogo de subtipos de estación base: `MACRO-CELDA`, `SMALL-CELL`, `FEMTO-CELDA`, `LAMP-SITE`, `PICO-CELDA`, `MICRO-CELDA`, `NANO-CELDA`. | ✅ [Dato Entregado]. 7 valores oficiales en catálogo. |
 | **Modelo Equipo** | Lista desplegable (Select) | **Sí** | Selector de modelo de equipamiento / unidad base BBU (ej: `BBU5900`, `DBS3900`). 36 modelos homologados. | ✅ [Dato Entregado]. Catálogo activo (`RN-SIT-163`). |
@@ -152,8 +153,8 @@ La ventana modal presenta 26 campos técnicos y operativos estructurados en cuat
 
 | Botón / Control | Tipo de Control | ¿Obligatorio? | Comportamiento en el Borrador / As-Is | ⚠️ Estado / Qué falta definir (Auditoría) |
 | :--- | :--- | :---: | :--- | :--- |
-| **Botón `GUARDAR`** | Botón de Acción Primaria (Submit) | **Sí** | Botón con ícono de disquete. Al pulsar, dispara las validaciones de negocio en frontend y envía la carga útil de los 26 atributos al backend. | ⚠️ [FALTA AGREGAR / POR DEFINIR]: El funcional debe definir si el botón permanece deshabilitado hasta completar todos los campos requeridos, o si valida al hacer clic (On-Submit). |
-| **Botón Cerrar `(X)`** | Botón de Cierre | No | Ubicado en la esquina superior derecha de la modal. Cierra la ventana. Si hubo modificaciones no guardadas, debe solicitar confirmación (`MSG-SIT-CNF-001`). | ⚠️ [FALTA AGREGAR / POR DEFINIR]: Confirmar si el cierre por clic en backdrop o tecla `Esc` queda habilitado o bloqueado preventivamente. |
+| **Botón `GUARDAR`** | Botón de Acción Primaria (Submit) | **Sí** | Botón con ícono de disquete. Permanece habilitado permitiendo modificar 1, 2, varios o todos los datos. Al hacer clic (evento On-Submit), valida los campos en frontend; si son correctos, despliega el modal de confirmación `MSG-SIT-CNF-011` antes de persistir atómicamente. | ✅ [Confirmado por el Funcional]: El botón no permanece deshabilitado reactivamente; valida al hacer clic (On-Submit) y permite cambiar 1 o más datos. |
+| **Botón Cerrar `(X)`** | Botón de Cierre | No | Ubicado en la esquina superior derecha de la modal. Cierra la ventana. El cierre interactivo por clic en backdrop o tecla `Esc` queda habilitado. Si hubo modificaciones sin guardar, solicita confirmación con `MSG-SIT-CNF-001`. | ✅ [Confirmado por el Funcional]: Cierre habilitado mediante botón `(X)`, clic en backdrop y pulsación de tecla `Esc`. |
 
 ---
 
@@ -173,13 +174,13 @@ La ventana modal presenta 26 campos técnicos y operativos estructurados en cuat
 
 | Código Oficial | Nombre de la Regla | Condición Funcional | Homologación Input | ⚠️ Qué falta precisar por el Funcional |
 | :--- | :--- | :--- | :--- | :--- |
-| **`RN-SIT-005`** | **Permisos de Acceso y Segregación por Empresa** | El usuario debe poseer un rol activo habilitado. Gestores globales (Integratel/TDP) operan todo el inventario; colaboradores externos solo celdas de sitios bajo su titularidad. | Regla transversal de seguridad | ✅ Validado. Regla macro de seguridad RBAC. |
+| **`RN-SIT-005`** | **Permisos de Acceso y Segregación por Empresa** | El usuario debe poseer un rol activo habilitado. Gestores globales (Integratel/TDP) operan todo el inventario; las empresas colaboradoras (contratistas/torreras) no tienen permisos para editar celdas, Códigos Únicos, usuarios, roles ni ejecutar actualizaciones masivas (su edición se restringe estrictamente a información original cargada por ellos en Búsqueda & Saneamiento). | Regla transversal de seguridad | ✅ Confirmado por el funcional. Restricción absoluta de edición de celdas para contratistas externos. |
 | **`RN-SIT-089`** | **Navegación Contextual hacia Edición** | La opción *"Editar celda"* en el menú contextual (`⋮`) captura unívocamente el `Cód. Celda` y abre la modal de edición precargando sus 26 parámetros. | As-Is de navegación en grilla | ✅ Validado. Permite la apertura de la modal. |
-| **`RN-SIT-161`** | **Control de Acceso y Autorización para Edición** | El usuario debe contar con el permiso específico `Editar celdas` asignado. De carecer de él, la acción se bloquea preventivamente y el backend deniega con `HTTP 403` y `MSG-SIT-ERR-114`. | `RN-CEL-001` | ✅ Validado. Control de acceso granular. |
+| **`RN-SIT-161`** | **Control de Acceso y Autorización para Edición** | El usuario debe contar con el permiso específico `Editar celdas` asignado. Reservado exclusivamente a perfiles internos autorizados (no otorgable a contratistas externos ni torreras). De carecer de él, la acción se bloquea preventivamente y el backend deniega con `HTTP 403` y `MSG-SIT-ERR-114`. | `RN-CEL-001` | ✅ Validado. Control de acceso granular interno. |
 | **`RN-SIT-162`** | **Integridad Referencial con Código Único** | Toda celda editada debe estar estrictamente vinculada a un registro válido y activo en el maestro de Códigos Únicos. No se permiten celdas huérfanas o con códigos inexistentes (`MSG-SIT-ERR-117`). | `RN-CEL-002` | ✅ Validado. Integridad referencial mandatoria. |
 | **`RN-SIT-163`** | **Validación de Catálogos Activos y Vigentes** | Los valores seleccionados en Banda, Portadora, Modelo Antena, Modelo Equipo, Jumper, Subtipo EBC y Controlador deben corresponder a registros vigentes en los catálogos maestros (`catalogo_campos_cell_inventory.md`). Discrepancias emiten `MSG-SIT-ERR-117`. | `RN-CEL-003` | ✅ Validado contra 8 catálogos oficiales. |
 | **`RN-SIT-164`** | **Validación de Tipos de Datos y Rangos Numéricos** | Azimuth debe estar en el rango angular `[0 a 360]` (`MSG-SIT-ERR-118`). Tilts, Potencia, Altura, Pérdida Conector, Longitud Jumper, Sector Físico y ARFCN deben cumplir tipo numérico válido y rangos permitidos (`MSG-SIT-ERR-116`). | `RN-CEL-004` | ✅ Validado. Validación de formato y límites operativos. |
-| **`RN-SIT-165`** | **Obligatoriedad Condicionada por Tecnología** | Para LTE es obligatorio ingresar Sector Lógico, eNodeB, Eutran, Cell ID y Lac Tac. Para UMTS, Portadora y Cell ID. Para GSM, Cell ID y Lac Tac. Campos con asterisco `*` son mandatorios (`MSG-SIT-ERR-115`). | `RN-CEL-005` | ⚠️ [FALTA AGREGAR / POR DEFINIR]: El funcional debe homologar si Controlador admite valor nulo en LTE/NR. |
+| **`RN-SIT-165`** | **Obligatoriedad Condicionada por Tecnología** | Para LTE es obligatorio eNodeB, Eutran, Cell ID y Lac Tac. Para UMTS, Portadora y Cell ID. Para GSM, Cell ID y Lac Tac. Sector Físico es obligatorio. `Controlador` y `Sector Lógico` son opcionales y admiten valor nulo en todas las tecnologías (`MSG-SIT-ERR-115`). | `RN-CEL-005` | ✅ Confirmado por el funcional: Controlador y Sector Lógico admiten nulo/vacío en todas las tecnologías. |
 | **`RN-SIT-166`** | **Formato Temporal y Fecha de Creación** | La fecha de creación debe ingresarse en formato estándar `DD/MM/YYYY`, ser una fecha calendario válida y no ser una fecha futura no permitida por la operativa de red. | `RN-CEL-006` | ✅ Validado. |
 | **`RN-SIT-167`** | **Atomicidad y Consistencia Transaccional** | La actualización de los parámetros de la celda debe ejecutarse de forma atómica (principio ACID All-or-Nothing). Si falla alguna validación, se revierte la transacción. Al persistir con éxito, emite `MSG-SIT-SUC-012`. | `RN-CEL-007` | ✅ Validado. Integridad transaccional garantizada. |
 
@@ -196,8 +197,8 @@ La ventana modal presenta 26 campos técnicos y operativos estructurados en cuat
 - **Mensajes de Confirmación:**
   - `MSG-SIT-CNF-001`: *"¿Está seguro de que desea salir? Se perderán los datos no guardados en el formulario."*  
     *(✅ Modal de alerta interactivo al intentar cerrar la modal `(X)` o presionar cancelar cuando existen modificaciones en los campos sin guardar).*
-  - `MSG-SIT-CNF-011` *(Sugerido)*: *"¿Está seguro de que desea guardar los cambios de la celda {codigo_celda}?"*  
-    *(⚠️ Diálogo de confirmación previo a persistir la edición, pendiente de confirmación por el analista funcional).*
+  - `MSG-SIT-CNF-011`: *"¿Está seguro de que desea guardar los cambios de la celda {codigo_celda}?"*  
+    *(✅ Confirmado por el funcional: Diálogo modal interactivo previo a persistir los cambios al pulsar "GUARDAR").*
 
 - **Mensajes de Error y Validación de Formulario:**
   - `MSG-SIT-ERR-114` *(Homologa `MSG-ERR-CEL-001`)*: *"No cuenta con los permisos necesarios para modificar esta celda."*  
@@ -213,10 +214,12 @@ La ventana modal presenta 26 campos técnicos y operativos estructurados en cuat
   - `MSG-SIT-ERR-070`: *"La celda con código {codigo_celda} no existe o no se encuentra disponible."*  
     *(✅ Validación al intentar abrir la modal para una celda eliminada concurrentemente o no encontrada).*
 
-- **Preguntas abiertas / Puntos a precisar por el Funcional (Auditoría):**
-  - ⚠️ **[FALTA AGREGAR / POR DEFINIR]:** Definir si el botón `"GUARDAR"` permanece deshabilitado hasta que todos los campos requeridos contengan valores válidos (validación reactiva en tiempo real) o si valida al hacer clic en el evento Submit.
-  - ⚠️ **[FALTA AGREGAR / POR DEFINIR]:** Aclarar si se requiere un modal de confirmación previo antes del guardado (`¿Está seguro de que desea guardar los cambios de la celda {codigo_celda}?` - `MSG-SIT-CNF-011`) o si persiste directamente como en el sistema As-Is.
-  - ⚠️ **[FALTA AGREGAR / POR DEFINIR]:** Precisar si para tecnologías móviles avanzadas (LTE, NR/5G) el campo `Controlador` admite valor nulo o deselección mediante el botón `(X)`, dado que en el As-Is presenta botón de borrado pero mantiene el rótulo con asterisco `*`.
+- **Resolución de Puntos y Preguntas Funcionales (✅ 100% Homologado y Cerrado por el Analista):**
+  - ✅ **Validación de Botón GUARDAR:** El botón permanece habilitado y valida al hacer clic (evento Submit). Se permite modificar 1, 2, varios o todos los datos.
+  - ✅ **Modal de Confirmación previo al Guardado:** Confirmado. Se requiere el modal interactivo con el mensaje `MSG-SIT-CNF-011` (*"¿Está seguro de que desea guardar los cambios de la celda {codigo_celda}?"*) antes de persistir la edición.
+  - ✅ **Campo Controlador Opcional:** Confirmado para todas las tecnologías (GSM, UMTS, LTE, NR/5G). A pesar del asterisco visual heredado del legacy, a nivel de frontend, backend y base de datos es opcional y admite valor nulo o vacío (tanto en importador masivo como en edición individual).
+  - ✅ **Sector Lógico Opcional:** Confirmado. Admite valor nulo o vacío; no existe relación de dependencia ni restricción entre el número colocado en los sectores y la tecnología.
+  - ✅ **Cierre de Modal (Backdrop y Tecla Esc):** Confirmado. El cierre interactivo mediante clic fuera de la modal (backdrop) o pulsando la tecla `Esc` queda habilitado, solicitando confirmación con `MSG-SIT-CNF-001` si existen modificaciones sin guardar.
 
 ---
 

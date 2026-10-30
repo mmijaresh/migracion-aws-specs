@@ -36,6 +36,7 @@
   1. **Segregación Territorial y por Empresa:** El usuario debe contar con un rol activo con permisos sobre el inventario de sitios. Los gestores de Integratel/Telefónica con atribuciones globales pueden consultar y operar la totalidad del inventario, mientras que las empresas colaboradoras (EECC), contratistas y proveedores externos únicamente pueden visualizar u operar aquellos sitios cuya empresa figure en la titularidad de infraestructura.
   2. **Combinación Múltiple de Roles (Multi-Role Support):** Se permite la asignación combinada de múltiples roles para un mismo usuario (mediante componentes multi-select de etiquetas/chips en seguridad). Los privilegios y capacidades funcionales son estrictamente acumulativos a través de la agregación de roles y scopes en el token JWT/claims de sesión.
   3. **Denegación Silenciosa por Filtrado Reactivo en Interfaz:** En componentes de selección de operaciones o módulos masivos (ej: selector desplegable "¿Qué vas a actualizar?" del Importador Masivo), si el usuario no cuenta con el rol o permiso habilitante para una casuística específica, dicha opción **no se renderiza en la lista desplegable** (ocultamiento dinámico sin mensajes de error disruptivos). A nivel de API REST/Backend, toda petición no autorizada se bloquea formalmente con estado `HTTP 403 Forbidden`.
+  4. **Restricción Estricta de Edición para Empresas Colaboradoras (Contratistas y Torreras):** Las empresas colaboradoras (contratistas, proveedores y torreras externas) no tienen permisos o accesos para editar información en el sistema a menos que haya sido información original que ellos mismos hayan cargado (como en el flujo de Búsqueda & Saneamiento). Específicamente, tienen prohibida de forma absoluta la edición de Códigos Únicos, celdas (tanto en edición individual como masiva), usuarios, roles y accesos, así como la ejecución de actualizaciones masivas, independientemente de la titularidad del sitio.
 * **Tipo:** Seguridad y Autorización RBAC / Bloqueante y Filtrado Reactivo.
 
 ### `RN-SIT-006`: Identificación Unívoca de Nombre de Estación
@@ -994,7 +995,7 @@
 ## Reglas de Edición Individual de Celdas (Cell Inventory)
 
 ### `RN-SIT-161`: Control de Acceso y Autorización para Edición de Celda Individual
-* **Descripción:** La modificación de parámetros de una celda individual en el inventario requiere obligatoriamente que el usuario posea un rol activo con el permiso específico `Editar celdas` (o scope equivalente en seguridad). Si el usuario carece de dicho permiso, el sistema bloquea preventivamente la acción en el frontend (no apertura del formulario modal o controles deshabilitados) y el backend deniega cualquier solicitud con estado `HTTP 403 Forbidden` y el mensaje de error `MSG-SIT-ERR-114`. *(Homologa RN-CEL-001).*
+* **Descripción:** La modificación de parámetros de una celda individual en el inventario requiere obligatoriamente que el usuario posea un rol activo con el permiso específico `Editar celdas` (o scope equivalente en seguridad). Este permiso está reservado de manera estricta a perfiles internos de Integratel / Telefónica / TDP. Conforme a `RN-SIT-005`, las empresas colaboradoras (contratistas y torreras externas) tienen prohibida la edición de celdas de forma absoluta, incluso en sitios portantes bajo su titularidad de infraestructura. Si el usuario carece de dicho permiso, el sistema bloquea preventivamente la acción en el frontend (no apertura del formulario modal o controles deshabilitados) y el backend deniega cualquier solicitud con estado `HTTP 403 Forbidden` y el mensaje de error `MSG-SIT-ERR-114`. *(Homologa RN-CEL-001).*
 * **Tipo:** Seguridad y Control de Acceso RBAC / Bloqueante.
 
 ### `RN-SIT-162`: Integridad Referencial con Código Único en Edición de Celda
@@ -1020,10 +1021,11 @@
 
 ### `RN-SIT-165`: Obligatoriedad de Identificadores y Parámetros Condicionada por Tecnología
 * **Descripción:** La obligatoriedad de los identificadores de red y sectores se encuentra condicionada por la `Tecnología` y `Banda Frecuencia` seleccionadas:
-  1. **Tecnología LTE:** Es estrictamente mandatorio el ingreso de `eNodeB`, `Eutran`, `Cell ID`, `Lac Tac`, `Sector Físico` y `Sector Lógico`.
+  1. **Tecnología LTE:** Es estrictamente mandatorio el ingreso de `eNodeB`, `Eutran`, `Cell ID`, `Lac Tac` y `Sector Físico`.
   2. **Tecnología UMTS:** Es mandatorio el ingreso de `Número Portadora`, `Cell ID`, `Lac Tac` y `Sector Físico`.
   3. **Tecnología GSM:** Es mandatorio el ingreso de `Cell ID`, `Lac Tac`, `Sector Físico` y `ARFCN`.
-  Asimismo, los campos rotulados con asterisco (`*`) en la interfaz (`Código Cruce`, `Fecha Creación`, etc.) son de diligenciamiento obligatorio. De presentarse omisiones, se detiene el guardado con `MSG-SIT-ERR-115`. *(Homologa RN-CEL-005).*
+  4. **Carácter Opcional de Controlador y Sector Lógico:** Para todas las tecnologías (`GSM`, `UMTS`, `LTE`, `NR/5G`, `1X`, `CAMBIUM`), los campos `Controlador` y `Sector Lógico` son de carácter opcional y admiten valor nulo o vacío tanto en la creación y edición individual como en la importación masiva.
+  Asimismo, los campos rotulados con asterisco (`*`) en la interfaz (`Código Cruce`, `Fecha Creación`, etc.) son de diligenciamiento obligatorio. De presentarse omisiones en campos obligatorios, se detiene el guardado con `MSG-SIT-ERR-115`. *(Homologa RN-CEL-005).*
 * **Tipo:** Validación Condicional de Arquitectura de Red / Formulario y Backend.
 
 ### `RN-SIT-166`: Formato Temporal y Consistencia de Fecha de Creación

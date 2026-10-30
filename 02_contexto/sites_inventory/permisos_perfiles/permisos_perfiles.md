@@ -124,7 +124,9 @@ graph TD
 ## 4. Agrupación Funcional de Familias de Roles
 
 ### A. Dominio Búsqueda y Saneamiento (BYS / Altas)
-* **`Contratista` y `Torrero` (29 capacidades cada uno):** Roles operativos ejecutores. Tienen permisos para registrar y editar los hitos documentales y técnicos de campo: Carta de Inicio, Anteproyecto, Licencia Municipal, LPE, RF, Contratos, Renta, DC (Diseño y Construcción) y Acta de Aceptación.
+* **`Contratista` y `Torrero` (29 capacidades cada uno):** Roles operativos ejecutores de campo. Comparten 27 permisos sobre los hitos de B&S (Carta de Inicio, Anteproyecto, Licencia Municipal, LPE, RF, Contratos, Renta, DC y Acta de Aceptación). Difieren estrictamente en una capacidad por segregación funcional (SoD):
+  * **`Contratista`:** Posee `Editar valor renta` (negociación económica) y NO tiene `Editar Codigo Real State`.
+  * **`Torrero`:** Posee `Editar Codigo Real State` (gestión catastral/inmobiliaria de infraestructura pasiva) y NO tiene `Editar valor renta`.
 * **`Designador`:** Responsable del gobierno inicial de la solicitud de alta. Asigna el requerimiento a la contrata, valida el anteproyecto y posee la potestad de truncar el requerimiento si es inviable.
 * **`Implementador` / `Despliegue Implementador`:** Valida formalmente la Carta de Inicio y el Acta de Aceptación de la obra, actualiza el estado del requerimiento de alta y controla la fecha de puesta en servicio (P.E.S.).
 * **`Rf` & `Gestor de Energía`:** Roles especialistas técnicos. `Rf` registra y valida parámetros de radiofrecuencia; `Gestor de Energía` valida hitos de suministro eléctrico (AC/DC y factibilidad LPE).
@@ -144,3 +146,229 @@ graph TD
 * **`Planning`:** Evalúa el impacto de cobertura y decide observar o dar curso a la baja del sitio.
 * **`Desmontador` & `Gestor de Desmontaje`:** Coordinan el desmantelamiento físico de la infraestructura y fijan la fecha oficial de baja.
 * **`Reubicador` & `Despliegue Reubicador`:** Mantienen la trazabilidad histórica de la estación, vinculando el nuevo código único con el código anterior para garantizar la continuidad del inventario.
+
+---
+
+## 5. Matriz Oficial Exhaustiva de Roles y Permisos (53 Roles, 103 Permisos, 300 Asignaciones)
+
+> **Línea Base Oficial:** Especificación extraída directamente del módulo `SiteInventory` (Legacy HubLean / Core Sites).  
+> **Totales Auditados:** 53 Roles | 103 Permisos Únicos | 300 Asignaciones Efectivas.
+
+### 5.1 Matriz Consolidada de los 53 Roles Oficiales
+
+| # | Rol Oficial | N° Permisos | Capacidades Asignadas (Nomenclatura Oficial Legacy) | Microservicio AWS Target Principal |
+| :-: | :--- | :-: | :--- | :--- |
+| 1 | **`Acceso API`** | 2 | `Api Access`, `Visualizar Codigo Unico` | `ms-sites-inventory` |
+| 2 | **`Administracion`** | 1 | `Crear req. baja sitio` | `ms-removal-sites` |
+| 3 | **`Administrador`** | 73 | `Asignar Req. Alta`, `Borrar Documento`, `Crea comentario Codigo Unico`, `Crear Codigo Unico`, `Crear Documento`, `Crear Modelo Antenas`, `Crear Req. Alta`, `Crear contrato marco`, `Crear controladores`, `Crear frecuencias`, `Crear valor renta`, `Edit Leyenda torre`, `Edit comentario Codigo Unico`, `Edit estado sitio`, `Edit operatividad sitio`, `Editar AC`, `Editar Acta Aceptacion`, `Editar Anteproyecto`, `Editar Carta Inicio`, `Editar Codigo Real State`, `Editar Codigo Unico`, `Editar Contrato Inicial`, `Editar Contratos`, `Editar DC`, `Editar Documento`, `Editar LPE`, `Editar Licencia`, `Editar Modelo Antena`, `Editar Modelo Antenas`, `Editar RF`, `Editar Renta`, `Editar contrato marco`, `Editar controladores`, `Editar frecuencias`, `Editar valor renta`, `Eliminar Codigo Unico`, `Eliminar celdas`, `Inactivar contrato marco`, `Listar contrato marco`, `Listar empresas`, `Listar valores renta`, `Registrar AC`, `Registrar Acta Aceptacion`, `Registrar Anteproyecto`, `Registrar Carta Inicio`, `Registrar Codigo Real State`, `Registrar Contrato Inicial`, `Registrar Contratos`, `Registrar DC`, `Registrar LPE`, `Registrar Licencia`, `Registrar RF`, `Registrar Renta`, `Regularizar documentos BYS`, `Validar AC`, `Validar Acta Aceptacion`, `Validar Anteproyecto`, `Validar Carta Inicio`, `Validar Contrato Inicial`, `Validar Contratos`, `Validar DC`, `Validar LPE`, `Validar Licencia`, `Validar RF`, `Validar Renta`, `Ver Documentos`, `Ver Todos los Documentos`, `Visualizar Codigo Unico`, `Visualizar Codigo Unico Bs`, `Visualizar Log Auditoria Cell`, `Visualizar Modelo Antenas`, `Visualizar Repositorio Cell`, `Visualizar Repositorio Reportes` | `ms-sanitation-bys` |
+| 4 | **`Administrador de documentos`** | 4 | `Borrar Documento`, `Crear Documento`, `Editar Documento`, `Ver Documentos` | `ms-document-manager` |
+| 5 | **`Analista Procesos`** | 6 | `Edit Codigos Unicos Similares`, `Edit Nombre estacion`, `Edit Tipo estacion`, `Editar Codigo Unico`, `Visualizar Codigo Unico`, `Visualizar Codigo Unico Bs` | `ms-sites-inventory` |
+| 6 | **`Asociar Cod. Unico a req. alta`** | 1 | `Asociar Codigo Unico a Req. Alta` | `ms-sanitation-bys` |
+| 7 | **`Auditor`** | 1 | `Visualizar Tabla Auditoria` | `ms-usuarios-iam` |
+| 8 | **`Calidad y Desempeño`** | 1 | `Visualizar Codigo Unico` | `ms-sites-inventory` |
+| 9 | **`Consultor`** | 2 | `Visualizar Codigo Unico`, `Visualizar celdas` | `ms-cell-inventory` |
+| 10 | **`Contratista`** | 29 | `Edit Leyenda torre`, `Edit Leyenda ubicacion`, `Edit tipo de instalacion`, `Editar AC`, `Editar Acta Aceptacion`, `Editar Anteproyecto`, `Editar Carta Inicio`, `Editar Contrato Inicial`, `Editar Contratos`, `Editar DC`, `Editar LPE`, `Editar Licencia`, `Editar RF`, `Editar Renta`, `Editar valor renta`, `Listar valores renta`, `Registrar AC`, `Registrar Acta Aceptacion`, `Registrar Anteproyecto`, `Registrar Carta Inicio`, `Registrar Codigo Real State`, `Registrar Contrato Inicial`, `Registrar Contratos`, `Registrar DC`, `Registrar LPE`, `Registrar Licencia`, `Registrar RF`, `Registrar Renta`, `Visualizar Codigo Unico Bs` | `ms-sanitation-bys` |
+| 11 | **`Contratos`** | 9 | `Crear req. baja sitio`, `Edit disolucion contractual`, `Edit fecha fin contrato`, `Edit infra`, `Edit piso`, `Edit servi`, `Edit tipo de instalacion`, `Editar Codigo Unico`, `Visualizar Codigo Unico` | `ms-removal-sites` |
+| 12 | **`Creador C.U`** | 2 | `Crear Codigo Unico`, `Visualizar Codigo Unico` | `ms-sites-inventory` |
+| 13 | **`Creador Celdas`** | 4 | `Crear celdas`, `Eliminar celdas`, `Visualizar Codigo Unico`, `Visualizar celdas` | `ms-cell-inventory` |
+| 14 | **`Crear comentario cu`** | 1 | `Crea comentario Codigo Unico` | `ms-sites-inventory` |
+| 15 | **`Desempeño`** | 3 | `Edit fecha trafico`, `Editar Codigo Unico`, `Visualizar Codigo Unico` | `ms-sites-inventory` |
+| 16 | **`Designador`** | 5 | `Asignar Req. Alta`, `Listar flujos bs`, `Truncar req. alta`, `Validar Anteproyecto`, `Visualizar Codigo Unico Bs` | `ms-sanitation-bys` |
+| 17 | **`Desmontador`** | 5 | `Crea comentario Codigo Unico`, `Edit comentario Codigo Unico`, `Edit fecha baja sitio`, `Editar Codigo Unico`, `Visualizar Codigo Unico` | `ms-removal-sites` |
+| 18 | **`Despliegue`** | 10 | `Crea comentario Codigo Unico`, `Edit Leyenda torre`, `Edit Leyenda ubicacion`, `Edit comentario Codigo Unico`, `Edit estado req. alta`, `Edit fecha puesta en servicio`, `Edit fecha trunco`, `Editar Codigo Unico`, `Enlazar Ran sharing`, `Visualizar Codigo Unico` | `ms-sanitation-bys` |
+| 19 | **`Despliegue Desmontador`** | 8 | `Edit Leyenda torre`, `Edit Leyenda ubicacion`, `Edit fecha baja sitio`, `Edit infra`, `Edit piso`, `Edit servi`, `Editar Codigo Unico`, `Visualizar Codigo Unico` | `ms-removal-sites` |
+| 20 | **`Despliegue Implementador`** | 7 | `Edit Leyenda torre`, `Edit Leyenda ubicacion`, `Edit estado req. alta`, `Edit fecha puesta en servicio`, `Edit fecha trunco`, `Edit operatividad sitio`, `Editar Codigo Unico` | `ms-sanitation-bys` |
+| 21 | **`Despliegue Reubicador`** | 8 | `Edit Codigo anterior`, `Edit Leyenda torre`, `Edit Leyenda ubicacion`, `Edit estado req. alta`, `Edit fecha puesta en servicio`, `Edit fecha trunco`, `Editar Codigo Unico`, `Visualizar Codigo Unico` | `ms-sanitation-bys` |
+| 22 | **`Editar comentario cu`** | 1 | `Edit comentario Codigo Unico` | `ms-sites-inventory` |
+| 23 | **`Editor C.U`** | 3 | `Editar Codigo Unico`, `Eliminar Codigo Unico`, `Visualizar Codigo Unico` | `ms-sites-inventory` |
+| 24 | **`Editor Celdas`** | 3 | `Editar celdas`, `Visualizar Codigo Unico`, `Visualizar celdas` | `ms-cell-inventory` |
+| 25 | **`Facilities`** | 1 | `Visualizar Codigo Unico` | `ms-sites-inventory` |
+| 26 | **`Gestor Contratos Marco`** | 8 | `Crear contrato marco`, `Crear valor renta`, `Editar contrato marco`, `Editar valor renta`, `Inactivar contrato marco`, `Listar contrato marco`, `Listar empresas`, `Listar valores renta` | `ms-sanitation-bys` |
+| 27 | **`Gestor Implementacion`** | 2 | `Visualizar Codigo Unico`, `Visualizar celdas` | `ms-cell-inventory` |
+| 28 | **`Gestor Reubicador`** | 3 | `Observar sol baja sitio`, `Visualizar Baja sitio`, `Visualizar Codigo Unico` | `ms-removal-sites` |
+| 29 | **`Gestor de Desmontaje`** | 2 | `Visualizar Baja sitio`, `Visualizar Codigo Unico` | `ms-removal-sites` |
+| 30 | **`Gestor de Energía`** | 2 | `Validar AC`, `Validar DC` | `ms-sites-inventory` |
+| 31 | **`Gestor de Proyecto`** | 1 | `Validar LPE` | `ms-sanitation-bys` |
+| 32 | **`Gestor de Roles`** | 1 | `Crear Rol` | `ms-usuarios-iam` |
+| 33 | **`Implementador`** | 8 | `Edit estado req. alta`, `Editar Carta Inicio`, `Editar Codigo Real State`, `Registrar Carta Inicio`, `Registrar Codigo Real State`, `Validar Acta Aceptacion`, `Validar Carta Inicio`, `Visualizar Codigo Unico Bs` | `ms-sanitation-bys` |
+| 34 | **`Legal`** | 4 | `Listar valores renta`, `Validar Contratos`, `Validar Renta`, `Visualizar Codigo Unico Bs` | `ms-sanitation-bys` |
+| 35 | **`Nombre estacion`** | 1 | `Edit Nombre estacion` | `ms-sites-inventory` |
+| 36 | **`Operaciones`** | 12 | `Crea comentario Codigo Unico`, `Crear req. baja sitio`, `Edit Leyenda torre`, `Edit Leyenda ubicacion`, `Edit Nombre estacion`, `Edit comentario Codigo Unico`, `Edit estado req. alta`, `Edit estado sitio`, `Edit operatividad sitio`, `Editar Codigo Unico`, `Enlazar Ran sharing`, `Visualizar Codigo Unico` | `ms-sanitation-bys` |
+| 37 | **`Optimización`** | 5 | `Edit Codigo anterior`, `Edit Leyenda torre`, `Edit Leyenda ubicacion`, `Editar Codigo Unico`, `Visualizar Codigo Unico` | `ms-sites-inventory` |
+| 38 | **`Planificador`** | 2 | `Crear Req. Alta`, `Visualizar Codigo Unico Bs` | `ms-sanitation-bys` |
+| 39 | **`Planning`** | 3 | `Observar sol baja sitio`, `Visualizar Baja sitio`, `Visualizar Codigo Unico` | `ms-removal-sites` |
+| 40 | **`Propietario Servicio`** | 2 | `Crear req. baja sitio`, `Edit servi` | `ms-removal-sites` |
+| 41 | **`Regularizador de documentos BYS`** | 1 | `Regularizar documentos BYS` | `ms-document-manager` |
+| 42 | **`Regulatorio`** | 3 | `Edit fecha trafico`, `Editar Codigo Unico`, `Visualizar Codigo Unico` | `ms-sites-inventory` |
+| 43 | **`Reubicador`** | 5 | `Crea comentario Codigo Unico`, `Edit Codigo anterior`, `Edit comentario Codigo Unico`, `Editar Codigo Unico`, `Visualizar Codigo Unico` | `ms-sites-inventory` |
+| 44 | **`Rf`** | 3 | `Registrar RF`, `Validar RF`, `Visualizar Codigo Unico Bs` | `ms-sanitation-bys` |
+| 45 | **`Solicitante TDP`** | 3 | `Crear sol baja sitio`, `Visualizar Baja sitio`, `Visualizar Codigo Unico` | `ms-removal-sites` |
+| 46 | **`Tipo estacion`** | 1 | `Edit Tipo estacion` | `ms-sites-inventory` |
+| 47 | **`Torrero`** | 29 | `Edit Leyenda torre`, `Edit Leyenda ubicacion`, `Edit tipo de instalacion`, `Editar AC`, `Editar Acta Aceptacion`, `Editar Anteproyecto`, `Editar Carta Inicio`, `Editar Codigo Real State`, `Editar Contrato Inicial`, `Editar Contratos`, `Editar DC`, `Editar LPE`, `Editar Licencia`, `Editar RF`, `Editar Renta`, `Listar valores renta`, `Registrar AC`, `Registrar Acta Aceptacion`, `Registrar Anteproyecto`, `Registrar Carta Inicio`, `Registrar Codigo Real State`, `Registrar Contrato Inicial`, `Registrar Contratos`, `Registrar DC`, `Registrar LPE`, `Registrar Licencia`, `Registrar RF`, `Registrar Renta`, `Visualizar Codigo Unico Bs` | `ms-sanitation-bys` |
+| 48 | **`Transporte`** | 2 | `Crear req. baja sitio`, `Visualizar Codigo Unico` | `ms-removal-sites` |
+| 49 | **`Visualizador BYS`** | 1 | `Visualizar Codigo Unico Bs` | `ms-sites-inventory` |
+| 50 | **`Visualizador Baja sitio`** | 1 | `Visualizar Baja sitio` | `ms-removal-sites` |
+| 51 | **`Visualizador C.U`** | 2 | `Api Access`, `Visualizar Codigo Unico` | `ms-sites-inventory` |
+| 52 | **`Visualizador Celdas`** | 2 | `Visualizar Codigo Unico`, `Visualizar celdas` | `ms-cell-inventory` |
+| 53 | **`Visualizador Repositorio Reportes CU`** | 1 | `Visualizar Repositorio Reportes` | `ms-cell-inventory` |
+
+---
+
+### 5.2 Catálogo Alfabético de los 103 Permisos Únicos y Cobertura de Roles
+
+| # | Permiso Oficial (Nomenclatura Exacta) | Módulo Funcional / Entidad | Cobertura de Asignación por Roles |
+| :-: | :--- | :--- | :--- |
+| 1 | `Api Access` | Búsqueda y Saneamiento (BYS) | 2 roles (`Acceso API`, `Visualizador C.U`) |
+| 2 | `Asignar Req. Alta` | Búsqueda y Saneamiento (BYS) | 2 roles (`Administrador`, `Designador`) |
+| 3 | `Asociar Codigo Unico a Req. Alta` | Búsqueda y Saneamiento (BYS) | 1 roles (`Asociar Cod. Unico a req. alta`) |
+| 4 | `Borrar Documento` | Expediente Documental | 2 roles (`Administrador`, `Administrador de documentos`) |
+| 5 | `Crea comentario Codigo Unico` | Core Sites (Códigos Únicos) | 6 roles (`Administrador`, `Crear comentario cu`, `Desmontador`, `Despliegue`, `Operaciones`, `Reubicador`) |
+| 6 | `Crear Codigo Unico` | Core Sites (Códigos Únicos) | 2 roles (`Administrador`, `Creador C.U`) |
+| 7 | `Crear Documento` | Expediente Documental | 2 roles (`Administrador`, `Administrador de documentos`) |
+| 8 | `Crear Modelo Antenas` | Cell Inventory | 1 roles (`Administrador`) |
+| 9 | `Crear Req. Alta` | Búsqueda y Saneamiento (BYS) | 2 roles (`Administrador`, `Planificador`) |
+| 10 | `Crear Rol` | Seguridad y Auditoría | 1 roles (`Gestor de Roles`) |
+| 11 | `Crear celdas` | Cell Inventory | 1 roles (`Creador Celdas`) |
+| 12 | `Crear contrato marco` | Búsqueda y Saneamiento (BYS) | 2 roles (`Administrador`, `Gestor Contratos Marco`) |
+| 13 | `Crear controladores` | Cell Inventory | 1 roles (`Administrador`) |
+| 14 | `Crear frecuencias` | Cell Inventory | 1 roles (`Administrador`) |
+| 15 | `Crear req. baja sitio` | Bajas y Desmontaje | 5 roles (`Administracion`, `Contratos`, `Operaciones`, `Propietario Servicio`, `Transporte`) |
+| 16 | `Crear sol baja sitio` | Bajas y Desmontaje | 1 roles (`Solicitante TDP`) |
+| 17 | `Crear valor renta` | Búsqueda y Saneamiento (BYS) | 2 roles (`Administrador`, `Gestor Contratos Marco`) |
+| 18 | `Edit Codigo anterior` | Core Sites (Códigos Únicos) | 3 roles (`Despliegue Reubicador`, `Optimización`, `Reubicador`) |
+| 19 | `Edit Codigos Unicos Similares` | Core Sites (Códigos Únicos) | 1 roles (`Analista Procesos`) |
+| 20 | `Edit Leyenda torre` | Core Sites (Códigos Únicos) | 9 roles (`Administrador`, `Contratista`, `Despliegue`, `Despliegue Desmontador`, `Despliegue Implementador`, `Despliegue Reubicador`, `Operaciones`, `Optimización`, `Torrero`) |
+| 21 | `Edit Leyenda ubicacion` | Búsqueda y Saneamiento (BYS) | 8 roles (`Contratista`, `Despliegue`, `Despliegue Desmontador`, `Despliegue Implementador`, `Despliegue Reubicador`, `Operaciones`, `Optimización`, `Torrero`) |
+| 22 | `Edit Nombre estacion` | Búsqueda y Saneamiento (BYS) | 3 roles (`Analista Procesos`, `Nombre estacion`, `Operaciones`) |
+| 23 | `Edit Tipo estacion` | Búsqueda y Saneamiento (BYS) | 2 roles (`Analista Procesos`, `Tipo estacion`) |
+| 24 | `Edit comentario Codigo Unico` | Core Sites (Códigos Únicos) | 6 roles (`Administrador`, `Desmontador`, `Despliegue`, `Editar comentario cu`, `Operaciones`, `Reubicador`) |
+| 25 | `Edit disolucion contractual` | Búsqueda y Saneamiento (BYS) | 1 roles (`Contratos`) |
+| 26 | `Edit estado req. alta` | Búsqueda y Saneamiento (BYS) | 5 roles (`Despliegue`, `Despliegue Implementador`, `Despliegue Reubicador`, `Implementador`, `Operaciones`) |
+| 27 | `Edit estado sitio` | Core Sites (Códigos Únicos) | 2 roles (`Administrador`, `Operaciones`) |
+| 28 | `Edit fecha baja sitio` | Bajas y Desmontaje | 2 roles (`Desmontador`, `Despliegue Desmontador`) |
+| 29 | `Edit fecha fin contrato` | Core Sites (Códigos Únicos) | 1 roles (`Contratos`) |
+| 30 | `Edit fecha puesta en servicio` | Core Sites (Códigos Únicos) | 3 roles (`Despliegue`, `Despliegue Implementador`, `Despliegue Reubicador`) |
+| 31 | `Edit fecha trafico` | Core Sites (Códigos Únicos) | 2 roles (`Desempeño`, `Regulatorio`) |
+| 32 | `Edit fecha trunco` | Core Sites (Códigos Únicos) | 3 roles (`Despliegue`, `Despliegue Implementador`, `Despliegue Reubicador`) |
+| 33 | `Edit infra` | Core Sites (Códigos Únicos) | 2 roles (`Contratos`, `Despliegue Desmontador`) |
+| 34 | `Edit operatividad sitio` | Core Sites (Códigos Únicos) | 3 roles (`Administrador`, `Despliegue Implementador`, `Operaciones`) |
+| 35 | `Edit piso` | Core Sites (Códigos Únicos) | 2 roles (`Contratos`, `Despliegue Desmontador`) |
+| 36 | `Edit servi` | Core Sites (Códigos Únicos) | 3 roles (`Contratos`, `Despliegue Desmontador`, `Propietario Servicio`) |
+| 37 | `Edit tipo de instalacion` | Búsqueda y Saneamiento (BYS) | 3 roles (`Contratista`, `Contratos`, `Torrero`) |
+| 38 | `Editar AC` | Búsqueda y Saneamiento (BYS) | 3 roles (`Administrador`, `Contratista`, `Torrero`) |
+| 39 | `Editar Acta Aceptacion` | Búsqueda y Saneamiento (BYS) | 3 roles (`Administrador`, `Contratista`, `Torrero`) |
+| 40 | `Editar Anteproyecto` | Búsqueda y Saneamiento (BYS) | 3 roles (`Administrador`, `Contratista`, `Torrero`) |
+| 41 | `Editar Carta Inicio` | Búsqueda y Saneamiento (BYS) | 4 roles (`Administrador`, `Contratista`, `Implementador`, `Torrero`) |
+| 42 | `Editar Codigo Real State` | Búsqueda y Saneamiento (BYS) | 3 roles (`Administrador`, `Implementador`, `Torrero`) |
+| 43 | `Editar Codigo Unico` | Core Sites (Códigos Únicos) | 14 roles (`Administrador`, `Analista Procesos`, `Contratos`, `Desempeño`, `Desmontador`, `Despliegue`, `Despliegue Desmontador`, `Despliegue Implementador`, `Despliegue Reubicador`, `Editor C.U`, `Operaciones`, `Optimización`, `Regulatorio`, `Reubicador`) |
+| 44 | `Editar Contrato Inicial` | Búsqueda y Saneamiento (BYS) | 3 roles (`Administrador`, `Contratista`, `Torrero`) |
+| 45 | `Editar Contratos` | Búsqueda y Saneamiento (BYS) | 3 roles (`Administrador`, `Contratista`, `Torrero`) |
+| 46 | `Editar DC` | Búsqueda y Saneamiento (BYS) | 3 roles (`Administrador`, `Contratista`, `Torrero`) |
+| 47 | `Editar Documento` | Expediente Documental | 2 roles (`Administrador`, `Administrador de documentos`) |
+| 48 | `Editar LPE` | Búsqueda y Saneamiento (BYS) | 3 roles (`Administrador`, `Contratista`, `Torrero`) |
+| 49 | `Editar Licencia` | Búsqueda y Saneamiento (BYS) | 3 roles (`Administrador`, `Contratista`, `Torrero`) |
+| 50 | `Editar Modelo Antena` | Cell Inventory | 1 roles (`Administrador`) |
+| 51 | `Editar Modelo Antenas` | Cell Inventory | 1 roles (`Administrador`) |
+| 52 | `Editar RF` | Core Sites (Códigos Únicos) | 3 roles (`Administrador`, `Contratista`, `Torrero`) |
+| 53 | `Editar Renta` | Búsqueda y Saneamiento (BYS) | 3 roles (`Administrador`, `Contratista`, `Torrero`) |
+| 54 | `Editar celdas` | Cell Inventory | 1 roles (`Editor Celdas`) |
+| 55 | `Editar contrato marco` | Búsqueda y Saneamiento (BYS) | 2 roles (`Administrador`, `Gestor Contratos Marco`) |
+| 56 | `Editar controladores` | Cell Inventory | 1 roles (`Administrador`) |
+| 57 | `Editar frecuencias` | Cell Inventory | 1 roles (`Administrador`) |
+| 58 | `Editar valor renta` | Búsqueda y Saneamiento (BYS) | 3 roles (`Administrador`, `Contratista`, `Gestor Contratos Marco`) |
+| 59 | `Eliminar Codigo Unico` | Core Sites (Códigos Únicos) | 2 roles (`Administrador`, `Editor C.U`) |
+| 60 | `Eliminar celdas` | Cell Inventory | 2 roles (`Administrador`, `Creador Celdas`) |
+| 61 | `Enlazar Ran sharing` | Core Sites (Códigos Únicos) | 2 roles (`Despliegue`, `Operaciones`) |
+| 62 | `Inactivar contrato marco` | Búsqueda y Saneamiento (BYS) | 2 roles (`Administrador`, `Gestor Contratos Marco`) |
+| 63 | `Listar contrato marco` | Búsqueda y Saneamiento (BYS) | 2 roles (`Administrador`, `Gestor Contratos Marco`) |
+| 64 | `Listar empresas` | Búsqueda y Saneamiento (BYS) | 2 roles (`Administrador`, `Gestor Contratos Marco`) |
+| 65 | `Listar flujos bs` | Búsqueda y Saneamiento (BYS) | 1 roles (`Designador`) |
+| 66 | `Listar valores renta` | Búsqueda y Saneamiento (BYS) | 5 roles (`Administrador`, `Contratista`, `Gestor Contratos Marco`, `Legal`, `Torrero`) |
+| 67 | `Observar sol baja sitio` | Bajas y Desmontaje | 2 roles (`Gestor Reubicador`, `Planning`) |
+| 68 | `Registrar AC` | Búsqueda y Saneamiento (BYS) | 3 roles (`Administrador`, `Contratista`, `Torrero`) |
+| 69 | `Registrar Acta Aceptacion` | Búsqueda y Saneamiento (BYS) | 3 roles (`Administrador`, `Contratista`, `Torrero`) |
+| 70 | `Registrar Anteproyecto` | Búsqueda y Saneamiento (BYS) | 3 roles (`Administrador`, `Contratista`, `Torrero`) |
+| 71 | `Registrar Carta Inicio` | Búsqueda y Saneamiento (BYS) | 4 roles (`Administrador`, `Contratista`, `Implementador`, `Torrero`) |
+| 72 | `Registrar Codigo Real State` | Búsqueda y Saneamiento (BYS) | 4 roles (`Administrador`, `Contratista`, `Implementador`, `Torrero`) |
+| 73 | `Registrar Contrato Inicial` | Búsqueda y Saneamiento (BYS) | 3 roles (`Administrador`, `Contratista`, `Torrero`) |
+| 74 | `Registrar Contratos` | Búsqueda y Saneamiento (BYS) | 3 roles (`Administrador`, `Contratista`, `Torrero`) |
+| 75 | `Registrar DC` | Búsqueda y Saneamiento (BYS) | 3 roles (`Administrador`, `Contratista`, `Torrero`) |
+| 76 | `Registrar LPE` | Búsqueda y Saneamiento (BYS) | 3 roles (`Administrador`, `Contratista`, `Torrero`) |
+| 77 | `Registrar Licencia` | Búsqueda y Saneamiento (BYS) | 3 roles (`Administrador`, `Contratista`, `Torrero`) |
+| 78 | `Registrar RF` | Core Sites (Códigos Únicos) | 4 roles (`Administrador`, `Contratista`, `Rf`, `Torrero`) |
+| 79 | `Registrar Renta` | Búsqueda y Saneamiento (BYS) | 3 roles (`Administrador`, `Contratista`, `Torrero`) |
+| 80 | `Regularizar documentos BYS` | Expediente Documental | 2 roles (`Administrador`, `Regularizador de documentos BYS`) |
+| 81 | `Truncar req. alta` | Búsqueda y Saneamiento (BYS) | 1 roles (`Designador`) |
+| 82 | `Validar AC` | Búsqueda y Saneamiento (BYS) | 2 roles (`Administrador`, `Gestor de Energía`) |
+| 83 | `Validar Acta Aceptacion` | Búsqueda y Saneamiento (BYS) | 2 roles (`Administrador`, `Implementador`) |
+| 84 | `Validar Anteproyecto` | Búsqueda y Saneamiento (BYS) | 2 roles (`Administrador`, `Designador`) |
+| 85 | `Validar Carta Inicio` | Búsqueda y Saneamiento (BYS) | 2 roles (`Administrador`, `Implementador`) |
+| 86 | `Validar Contrato Inicial` | Búsqueda y Saneamiento (BYS) | 1 roles (`Administrador`) |
+| 87 | `Validar Contratos` | Búsqueda y Saneamiento (BYS) | 2 roles (`Administrador`, `Legal`) |
+| 88 | `Validar DC` | Búsqueda y Saneamiento (BYS) | 2 roles (`Administrador`, `Gestor de Energía`) |
+| 89 | `Validar LPE` | Búsqueda y Saneamiento (BYS) | 2 roles (`Administrador`, `Gestor de Proyecto`) |
+| 90 | `Validar Licencia` | Búsqueda y Saneamiento (BYS) | 1 roles (`Administrador`) |
+| 91 | `Validar RF` | Core Sites (Códigos Únicos) | 2 roles (`Administrador`, `Rf`) |
+| 92 | `Validar Renta` | Búsqueda y Saneamiento (BYS) | 2 roles (`Administrador`, `Legal`) |
+| 93 | `Ver Documentos` | Expediente Documental | 2 roles (`Administrador`, `Administrador de documentos`) |
+| 94 | `Ver Todos los Documentos` | Expediente Documental | 1 roles (`Administrador`) |
+| 95 | `Visualizar Baja sitio` | Bajas y Desmontaje | 5 roles (`Gestor Reubicador`, `Gestor de Desmontaje`, `Planning`, `Solicitante TDP`, `Visualizador Baja sitio`) |
+| 96 | `Visualizar Codigo Unico` | Core Sites (Códigos Únicos) | 28 roles (`Acceso API`, `Administrador`, `Analista Procesos`, `Calidad y Desempeño`, `Consultor`, `Contratos`, `Creador C.U`, `Creador Celdas`, `Desempeño`, `Desmontador`, `Despliegue`, `Despliegue Desmontador`, `Despliegue Reubicador`, `Editor C.U`, `Editor Celdas`, `Facilities`, `Gestor Implementacion`, `Gestor Reubicador`, `Gestor de Desmontaje`, `Operaciones`, `Optimización`, `Planning`, `Regulatorio`, `Reubicador`, `Solicitante TDP`, `Transporte`, `Visualizador C.U`, `Visualizador Celdas`) |
+| 97 | `Visualizar Codigo Unico Bs` | Core Sites (Códigos Únicos) | 10 roles (`Administrador`, `Analista Procesos`, `Contratista`, `Designador`, `Implementador`, `Legal`, `Planificador`, `Rf`, `Torrero`, `Visualizador BYS`) |
+| 98 | `Visualizar Log Auditoria Cell` | Seguridad y Auditoría | 1 roles (`Administrador`) |
+| 99 | `Visualizar Modelo Antenas` | Cell Inventory | 1 roles (`Administrador`) |
+| 100 | `Visualizar Repositorio Cell` | Cell Inventory | 1 roles (`Administrador`) |
+| 101 | `Visualizar Repositorio Reportes` | Cell Inventory | 2 roles (`Administrador`, `Visualizador Repositorio Reportes CU`) |
+| 102 | `Visualizar Tabla Auditoria` | Seguridad y Auditoría | 1 roles (`Auditor`) |
+| 103 | `Visualizar celdas` | Cell Inventory | 5 roles (`Consultor`, `Creador Celdas`, `Editor Celdas`, `Gestor Implementacion`, `Visualizador Celdas`) |
+
+---
+
+### 5.3 Mapeo Arquitectónico de Roles Atómicos / Mono-Permiso (15 Roles)
+
+En el sistema legacy, estos 15 roles fueron diseñados como "chips/etiquetas" de asignación unitaria acumulativa (`RN-SIT-005`). Para la arquitectura Target en **Spring Boot 3 / AWS IAM (Cognito / Keycloak)**, se recomienda mapearlos como **OAuth2 Scopes / Authorities granulares** dentro del token JWT:
+
+| # | Rol Legacy Mono-Permiso | Permiso Único Asignado | Scope OAuth2 Recomendado (AWS Target) | Recomendación Arquitectónica To-Be |
+| :-: | :--- | :--- | :--- | :--- |
+| 1 | **`Administracion`** | `Crear req. baja sitio` | `sites:crear:req:baja:sitio` | Migrar a Scope granular; agrupar en roles de negocio compuestos. |
+| 2 | **`Asociar Cod. Unico a req. alta`** | `Asociar Codigo Unico a Req. Alta` | `sites:asociar:codigo:unico:a:req:alta` | Migrar a Scope granular; agrupar en roles de negocio compuestos. |
+| 3 | **`Auditor`** | `Visualizar Tabla Auditoria` | `sites:visualizar:tabla:auditoria` | Migrar a Scope granular; agrupar en roles de negocio compuestos. |
+| 4 | **`Calidad y Desempeño`** | `Visualizar Codigo Unico` | `sites:visualizar:codigo:unico` | Migrar a Scope granular; agrupar en roles de negocio compuestos. |
+| 5 | **`Crear comentario cu`** | `Crea comentario Codigo Unico` | `sites:crea:comentario:codigo:unico` | Migrar a Scope granular; agrupar en roles de negocio compuestos. |
+| 6 | **`Editar comentario cu`** | `Edit comentario Codigo Unico` | `sites:edit:comentario:codigo:unico` | Migrar a Scope granular; agrupar en roles de negocio compuestos. |
+| 7 | **`Facilities`** | `Visualizar Codigo Unico` | `sites:visualizar:codigo:unico` | Migrar a Scope granular; agrupar en roles de negocio compuestos. |
+| 8 | **`Gestor de Proyecto`** | `Validar LPE` | `sites:validar:lpe` | Migrar a Scope granular; agrupar en roles de negocio compuestos. |
+| 9 | **`Gestor de Roles`** | `Crear Rol` | `sites:crear:rol` | Migrar a Scope granular; agrupar en roles de negocio compuestos. |
+| 10 | **`Nombre estacion`** | `Edit Nombre estacion` | `sites:edit:nombre:estacion` | Migrar a Scope granular; agrupar en roles de negocio compuestos. |
+| 11 | **`Regularizador de documentos BYS`** | `Regularizar documentos BYS` | `sites:regularizar:documentos:bys` | Migrar a Scope granular; agrupar en roles de negocio compuestos. |
+| 12 | **`Tipo estacion`** | `Edit Tipo estacion` | `sites:edit:tipo:estacion` | Migrar a Scope granular; agrupar en roles de negocio compuestos. |
+| 13 | **`Visualizador BYS`** | `Visualizar Codigo Unico Bs` | `sites:visualizar:codigo:unico:bs` | Migrar a Scope granular; agrupar en roles de negocio compuestos. |
+| 14 | **`Visualizador Baja sitio`** | `Visualizar Baja sitio` | `sites:visualizar:baja:sitio` | Migrar a Scope granular; agrupar en roles de negocio compuestos. |
+| 15 | **`Visualizador Repositorio Reportes CU`** | `Visualizar Repositorio Reportes` | `sites:visualizar:repositorio:reportes` | Migrar a Scope granular; agrupar en roles de negocio compuestos. |
+
+---
+
+### 5.4 Registro de Decisiones de Negocio y Homologación Técnica
+
+1. **Segregación Funcional `Contratista` vs. `Torrero`:**
+   * Comparten 27 permisos de hitos técnicos de B&S.
+   * `Contratista` tiene `Editar valor renta` y carece de `Editar Codigo Real State`.
+   * `Torrero` tiene `Editar Codigo Real State` y carece de `Editar valor renta`.
+   * *Decisión:* Mantenerlos como roles independientes en el modelo de autorización para salvaguardar la segregación de responsabilidades contractuales e inmobiliarias.
+
+2. **Duplicidad Singular/Plural en `Editar Modelo Antena`:**
+   * El rol `Administrador` posee simultáneamente `Editar Modelo Antena` (singular) y `Editar Modelo Antenas` (plural).
+   * Además posee `Crear Modelo Antenas` y `Visualizar Modelo Antenas` (plural).
+   * *Decisión:* En la base de datos se preservan ambos nombres para compatibilidad legacy. En la API REST de `ms-cell-inventory` se unifica bajo el endpoint `PUT /api/v1/modelos-antena/{id}` con el authority canónico `cell:antennas:update`.
+
+3. **Homogeneidad de Nomenclatura en Comentarios:**
+   * Creación: `Crea comentario Codigo Unico` (verbo en indicativo).
+   * Edición: `Edit comentario Codigo Unico` (verbo en inglés abreviado).
+   * Rol unitario: `Crear comentario cu` / `Editar comentario cu` (uso de acrónimo `cu`).
+   * *Decisión:* En el backend legacy se mantienen los nombres literales. En OpenAPI Target se homogeniza a `POST/PUT /api/v1/sitios/{codigoUnico}/comentarios`.
+
+4. **Roles con Asignaciones 100% Idénticas (Redundancia Funcional Legacy):**
+   * `Acceso API` (2) y `Visualizar C.U` (2): Ambos poseen `Api Access` y `Visualizar Codigo Unico`. Uno tipifica clientes máquina (M2M) y el otro usuarios de consulta básica.
+   * `Consultor` (2), `Visualizador Celdas` (2) y `Gestor Implementacion` (2): Los tres poseen `Visualizar Codigo Unico` y `Visualizar celdas`.
+   * `Desempeño` (3) y `Regulatorio` (3): Ambos poseen `Edit fecha trafico`, `Editar Codigo Unico` y `Visualizar Codigo Unico`.
+   * *Decisión:* En la migración a IAM corporativo, se pueden consolidar como perfiles base heredados con atribuciones territoriales o de área diferenciadas en claims JWT.
