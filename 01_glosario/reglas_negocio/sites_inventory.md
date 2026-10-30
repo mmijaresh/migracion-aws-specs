@@ -1041,7 +1041,7 @@
 ## Reglas de Auditoría y Trazabilidad de Celdas (Cell Inventory - Log de Cambios)
 
 ### `RN-SIT-168`: Control de Acceso y Autorización para Visualización del Log de Celdas
-* **Descripción:** Solo los usuarios autenticados que cuenten con el permiso específico asignado de "Visualizar log auditoría de celdas" (asociado a perfiles operativos como `DESPLIEGUE_MOVIL_GESTOR`, `PLANESTRATEGICA_CONTROLADOR` o auditor de infraestructura móvil) podrán visualizar y accionar la opción "Ver Log" en el menú contextual de la grilla de celdas y acceder directamente a la ruta `/cell-inventory/logdetails/:codigoCelda`. Si el usuario no cuenta con el permiso correspondiente, la opción de menú debe ocultarse preventivamente en frontend y cualquier intento de acceso directo por URL o petición al backend debe ser denegado con código de estado `HTTP 403 Forbidden` y el mensaje de error `MSG-SIT-ERR-121`. *(Homologa RN-SIT-LOG-001).*
+* **Descripción:** Solo los usuarios autenticados que cuenten con un rol o perfil con el permiso o acceso explícito asignado `Visualizar Log Auditoria Cell` (como `Administrador` o perfiles de auditoría autorizados en `permisos_perfiles.md`) podrán visualizar y accionar la opción "Ver Log" en el menú contextual de la grilla de celdas y acceder directamente a la ruta `/cell-inventory/logdetails/:codigoCelda`. Los roles de contratistas externos (`TORRERO`, `CONTRATISTA`) carecen de este permiso en la matriz oficial de seguridad y tienen denegado el acceso de forma absoluta. Si el usuario no cuenta con el permiso correspondiente, la opción de menú debe ocultarse preventivamente en frontend y cualquier intento de acceso directo por URL o petición al backend debe ser denegado con código de estado `HTTP 403 Forbidden` y el mensaje de error `MSG-SIT-ERR-121`. *(Homologa RN-SIT-LOG-001).*
 * **Tipo:** Seguridad y Control de Acceso RBAC / Bloqueante.
 
 ### `RN-SIT-169`: Inmutabilidad del Registro de Auditoría de Celdas
@@ -1061,7 +1061,10 @@
 * **Tipo:** Rendimiento y Optimización / Paginación Backend.
 
 ### `RN-SIT-173`: Filtrado Multicriterio Combinado y Acumulativo de Eventos de Log
-* **Descripción:** La pantalla de auditoría permite acotar la consulta mediante dos criterios de filtro independientes y acumulativos: `Usuario` (búsqueda por coincidencia en identificador o nombre de usuario) y `Fecha` (selector de fecha calendario en formato `DD/MM/YYYY`). Ambos filtros son opcionales. Al pulsar el botón "FILTRAR" sin parámetros ingresados, el sistema reinicia la consulta y presenta el historial completo paginado. Si la fecha ingresada no cumple el formato válido, se notifica con `MSG-SIT-ERR-120`. Si la búsqueda no arroja registros coincidentes, se presenta el mensaje informativo `MSG-SIT-INF-013`. *(Homologa RN-SIT-LOG-006).*
+* **Descripción:** La pantalla de auditoría permite acotar la consulta mediante dos criterios de filtro independientes y acumulativos:
+  1. `Usuario`: Requiere ingresar el nombre exacto del usuario a consultar (no soporta autocompletado reactivo). Cuenta con botón individual `(X)` para limpiar el valor.
+  2. `Fecha`: Selector de fecha calendario en formato `DD/MM/YYYY`. La validación se restringe únicamente al formato sintáctico de calendario sin bloquear fechas futuras. Cuenta con botón individual `(X)` para limpiar el valor.
+  Ambos filtros son opcionales. Al pulsar el botón "FILTRAR" sin parámetros ingresados, el sistema reinicia la consulta y presenta el historial completo paginado. Si la fecha ingresada no cumple la sintaxis válida, se notifica con `MSG-SIT-ERR-120`. Si la búsqueda no arroja registros coincidentes, se presenta el mensaje informativo `MSG-SIT-INF-013`. Asimismo, en la arquitectura To-Be se habilita la exportación a formatos CSV/Excel del historial de eventos consultado. *(Homologa RN-SIT-LOG-006).*
 * **Tipo:** Comportamiento Funcional / Filtros y Consulta.
 
 ---
