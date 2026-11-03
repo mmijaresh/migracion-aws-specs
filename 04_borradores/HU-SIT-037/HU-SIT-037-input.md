@@ -47,8 +47,8 @@ priority: Medium
   1. El usuario accede al menú lateral izquierdo y despliega la sección **"CELL INVENTORY"** (icono de celdas/torre).
   2. Selecciona la opción de submenú **"MODELO ANTENAS"** (opciones hermanas en el módulo: *Importador Masivo*, *Controladores*, *Repositorio Reportes*).  
   *(✅ Entregado en el levantamiento).*
-- **Rol de Usuario (Como):** Administrador Técnico, Gestor de Despliegue Móvil (`DESPLIEGUE_MOVIL_GESTOR`), Controlador de Planificación (`PLANESTRATEGICA_CONTROLADOR`) o perfil de administración técnica (`SOPORTE | Administrador`).  
-  *(✅ Roles identificados; ⚠️ El analista funcional debe confirmar si las empresas colaboradoras [EECC] o contratistas tendrán visibilidad de este catálogo técnico en modo solo lectura).*
+- **Rol de Usuario (Como):** Usuario autenticado que cuente con un rol o perfil que contenga el permiso/acceso oficial **`Visualizar Modelo Antenas`** (tales como `Administrador` o roles técnicos habilitados), conforme a la matriz oficial de perfiles y permisos RBAC (`02_contexto/sites_inventory/permisos_perfiles/permisos_perfiles.md`).  
+  *(✅ Confirmado por el analista funcional: el acceso al catálogo de modelos de antenas se rige estrictamente por RBAC. Todo perfil o rol que contenga el permiso oficial "Visualizar Modelo Antenas" tiene acceso de consulta a la bandeja y al modal de frecuencias, aplicando tanto a personal interno como a colaboradores externos [EECC] o contratistas que cuenten con dicho permiso asignado).*
 - **Acción / Necesidad (Quiero):** Consultar, filtrar y explorar el catálogo de modelos de antenas activos y visualizar el detalle de frecuencias técnicas configuradas por modelo.  
   *(✅ Enunciado provisto por el analista funcional).*
 - **Valor / Beneficio (Para):** Verificar las especificaciones técnicas homologadas de las antenas instaladas o proyectadas en los sitios de la red móvil, asegurando la consistencia de parámetros de radiofrecuencia (haces de radiación vertical y horizontal, rangos de frecuencia y ganancias) utilizados en la asignación de celdas y sectores para reportes ante el MTC y tareas de optimización de red.  
@@ -74,15 +74,15 @@ priority: Medium
 - **Flujo Operativo Paso a Paso (✅ Entregado):**  
   1. **Carga Inicial de Bandeja:** Al acceder a la vista, el sistema valida los privilegios del usuario (`RN-SIT-185`) y ejecuta la consulta de modelos de antenas sin filtros, desplegando 133 registros distribuidos en páginas de 10 registros cada una (14 páginas iniciales), ordenados por fecha de creación descendente (`RN-SIT-186`).
   2. **Ingreso de Criterios de Búsqueda (Opcional):** El usuario puede ingresar texto libre en el campo "Nombre" (ej: `AAU5356`), seleccionar un fabricante en "Proveedor Antena" (ej: `HUAWEI`) y/o una clasificación en "Tipo Antena" (ej: `SECTORIAL X/Y/Z`).
-  3. **Ejecución del Filtrado:** El usuario pulsa el botón secundario "FILTRAR". El sistema consulta el backend aplicando operadores lógicos `AND`, actualiza la grilla y recalcula la paginación y el totalizador (ej: reduce a 18 registros en 2 páginas).
+  3. **Ejecución del Filtrado:** El usuario pulsa el botón secundario "FILTRAR" (la acción requiere obligatoriamente hacer clic sobre el botón "FILTRAR"; la tecla `Enter` no dispara el filtrado de forma automática). El sistema consulta el backend aplicando operadores lógicos `AND`, actualiza la grilla y recalcula la paginación y el totalizador (ej: reduce a 18 registros en 2 páginas).
   4. **Limpieza Selectiva de Filtros:** Si el usuario desea retirar un criterio específico, puede presionar el icono de borrado (`X`) en el selector respectivo sin necesidad de resetear los demás campos (`RN-SIT-187`).
   5. **Despliegue de Menú de Acciones:** En cualquier fila de la grilla, el usuario presiona el botón de tres puntos verticales (`⋮`) de la columna "Acción", desplegando el menú contextual flotante con las opciones "Editar modelo antena" y "Ver Frecuencias".
-  6. **Apertura de Modal "Tabla de frecuencias":** Al seleccionar "Ver Frecuencias", el sistema abre una ventana emergente modal superpuesta con fondo bloqueante (backdrop) y consulta de manera asíncrona las frecuencias vinculadas al modelo (`RN-SIT-188`).
+  6. **Apertura de Modal "Tabla de frecuencias":** Al seleccionar "Ver Frecuencias", el sistema abre una ventana emergente modal con título estático "Tabla de frecuencias" superpuesta con fondo bloqueante (backdrop) y consulta de manera asíncrona las frecuencias vinculadas al modelo (`RN-SIT-188`), operando de manera libre y desacoplada sin dependencias de celdas en otros módulos.
   7. **Exploración de Parámetros RF en Modal:** El usuario examina las cotas inferior/superior, apertura de haz y ganancias en formato decimal (`RN-SIT-189`). Si el listado excede 10 registros, navega entre páginas mediante el paginador interno del modal.
   8. **Cierre de Modal:** El usuario presiona el botón primario "CERRAR" en la esquina inferior derecha del modal. El modal se cierra y el usuario retoma el control sobre la grilla principal conservando la página y los filtros previamente aplicados.
 
 - **Premisa de Estado Operativo y Seguridad (✅ Entregado):**  
-  - La consulta exige rol con permiso explícito de visualización sobre Cell Inventory (`RN-SIT-185`). Usuarios no autorizados reciben denegación de acceso `HTTP 403 Forbidden` (`MSG-SIT-ERR-128`).
+  - La consulta exige rol o perfil con el permiso oficial **`Visualizar Modelo Antenas`** (`RN-SIT-185` y matriz `permisos_perfiles.md`). Usuarios no autorizados reciben denegación de acceso `HTTP 403 Forbidden` (`MSG-SIT-ERR-128`).
   - La consulta del modal es de solo lectura y está estrictamente acotada al identificador del modelo seleccionado (`RN-SIT-188`).
 
 ---
@@ -93,7 +93,7 @@ priority: Medium
 
 | Control en Pantalla | Tipo de Control | ¿Obligatorio? | Comportamiento Funcional en el Borrador | ⚠️ Estado / Qué falta definir (Auditoría) |
 | :--- | :--- | :---: | :--- | :--- |
-| **Filtro "Nombre"** | Input de Texto con placeholder flotante | No | Permite ingresar texto libre o nomenclatura técnica exacta/parcial del modelo de antena (ej: `AAU5356`, `ATR4518R25v06`). Permite borrar el texto ingresado. Búsqueda insensible a mayúsculas/minúsculas. | ✅ [Dato Entregado]. ⚠️ Confirmar si la tecla `Enter` debe accionar automáticamente el botón FILTRAR. |
+| **Filtro "Nombre"** | Input de Texto con placeholder flotante | No | Permite ingresar texto libre o nomenclatura técnica exacta/parcial del modelo de antena (ej: `AAU5356`, `ATR4518R25v06`). Permite borrar el texto ingresado. Búsqueda insensible a mayúsculas/minúsculas. La tecla `Enter` no dispara el filtrado automáticamente; requiere clic explícito en el botón "FILTRAR". | ✅ [Dato Entregado y Confirmado por Funcional]. Clic obligatorio en botón "FILTRAR". |
 | **Filtro "Proveedor Antena"** | Selector Desplegable (Dropdown / Select) con etiqueta flotante | No | Despliega el catálogo de fabricantes homologados (`proveedor_antenas`, 25 registros: `HUAWEI`, `ESB`, `COMBA`, `ANDREW`, `COMMSCOPE`, etc.). Incluye icono de flecha y botón de borrado (`X`) para anular la selección (`RN-SIT-187`). | ✅ [Dato Entregado]. |
 | **Filtro "Tipo Antena"** | Selector Desplegable (Dropdown / Select) con etiqueta flotante | No | Despliega las tipologías de antena homologadas (`tipo_antenas`, 6 registros: `SECTORIAL X/Y/Z`, `MULTIBEAM`, `OMNIDIRECCIONAL`, `QUASI OMNIDIRECCIONAL`, `INDOOR`, `ACCESS POINT SECTOR`). Incluye botón de borrado individual (`X`) (`RN-SIT-187`). | ✅ [Dato Entregado]. |
 | **Botón "FILTRAR"** | Botón Secundario (Azul corporativo) | No | Dispara la consulta al backend combinando los filtros no vacíos mediante `AND`. Actualiza reactivamente la tabla de datos, el paginador y el totalizador (`RN-SIT-186`). | ✅ [Dato Entregado]. |
@@ -106,10 +106,10 @@ priority: Medium
 | Columna en Tabla | Tipo de Dato / Control | Formato / Visualización | Comportamiento Funcional | ⚠️ Estado de Auditoría |
 | :--- | :--- | :--- | :--- | :--- |
 | **Acción** | Botón de Acción por Fila | Icono de tres puntos verticales (`⋮`) | Despliega el menú contextual flotante con opciones para el registro (`Editar modelo antena`, `Ver Frecuencias`). | ✅ [Dato Entregado]. |
-| **Nombre** | Texto Alfanumérico | Texto estándar (ej: `AAU5356`, `ESBANT2R4Y65M`, `ATR4518R25v06`, `HLSNM-1003-150B`, `5UPX0805F`) | Muestra la denominación técnica oficial del modelo de antena registrado. | ✅ [Dato Entregado]. ⚠️ Confirmar si se habilitará ordenamiento (sort) ascendente/descendente al hacer clic en el encabezado. |
-| **Proveedor** | Texto | Texto en mayúsculas (ej: `HUAWEI`, `ESB`, `COMBA`, `ANDREW`, `COMMSCOPE`) | Nombre comercial del fabricante homologado asociado al modelo. | ✅ [Dato Entregado]. ⚠️ Confirmar si se habilitará ordenamiento por proveedor. |
-| **Tipo** | Texto | Texto en mayúsculas (ej: `SECTORIAL X/Y/Z`, `MULTIBEAM`) | Clasificación funcional y estructural de la antena. | ✅ [Dato Entregado]. ⚠️ Confirmar si se habilitará ordenamiento por tipo. |
-| **Fecha Creación** | Timestamp / Fecha y Hora | `D/MM/YYYY H:MM AM/PM` (ej: `1/06/2026 10:51 AM`) | Fecha y hora en que se registró el modelo en el inventario. | ✅ [Dato Entregado]. ⚠️ Confirmar si se habilitará ordenamiento por fecha de creación. |
+| **Nombre** | Texto Alfanumérico | Texto estándar (ej: `AAU5356`, `ESBANT2R4Y65M`, `ATR4518R25v06`, `HLSNM-1003-150B`, `5UPX0805F`) | Muestra la denominación técnica oficial del modelo de antena registrado. Encabezado estático; no realiza ordenamiento (sort) al hacer clic (`RN-SIT-186`). | ✅ [Dato Entregado y Confirmado por Funcional]. Sin sort en encabezado. |
+| **Proveedor** | Texto | Texto en mayúsculas (ej: `HUAWEI`, `ESB`, `COMBA`, `ANDREW`, `COMMSCOPE`) | Nombre comercial del fabricante homologado asociado al modelo. Encabezado estático; no realiza ordenamiento (sort) al hacer clic (`RN-SIT-186`). | ✅ [Dato Entregado y Confirmado por Funcional]. Sin sort en encabezado. |
+| **Tipo** | Texto | Texto en mayúsculas (ej: `SECTORIAL X/Y/Z`, `MULTIBEAM`) | Clasificación funcional y estructural de la antena. Encabezado estático; no realiza ordenamiento (sort) al hacer clic (`RN-SIT-186`). | ✅ [Dato Entregado y Confirmado por Funcional]. Sin sort en encabezado. |
+| **Fecha Creación** | Timestamp / Fecha y Hora | `D/MM/YYYY H:MM AM/PM` (ej: `1/06/2026 10:51 AM`) | Fecha y hora en que se registró el modelo en el inventario. Encabezado estático; no realiza ordenamiento (sort) al hacer clic (`RN-SIT-186`). | ✅ [Dato Entregado y Confirmado por Funcional]. Sin sort en encabezado. |
 
 ---
 
@@ -128,7 +128,7 @@ priority: Medium
 
 | Opción de Menú | Icono Asociado | Tipo de Disparador | Comportamiento al Accionar | ⚠️ Estado de Auditoría |
 | :--- | :---: | :--- | :--- | :--- |
-| **"Editar modelo antena"** | Icono de lápiz (✏️) | Ítem de Menú Flotante | Dirige al flujo de modificación de datos del modelo seleccionado (nombre, proveedor, tipo). | ✅ [Dato Entregado]. *(Alcance detallado en HU-SIT-039).* ⚠️ Confirmar si se valida bloqueo si el modelo tiene celdas activas en inventario. |
+| **"Editar modelo antena"** | Icono de lápiz (✏️) | Ítem de Menú Flotante | Dirige al flujo de modificación de datos del modelo seleccionado (nombre, proveedor, tipo). Operación libre; no depende de bloqueos o modificaciones en otros parámetros o módulos. | ✅ [Dato Entregado y Confirmado por Funcional]. Libre de bloqueos por celdas activas. *(Alcance detallado en HU-SIT-039).* |
 | **"Ver Frecuencias"** | Icono de lista / detalle (📄/📋) | Ítem de Menú Flotante | Abre la ventana modal "Tabla de frecuencias" vinculada al identificador del modelo (`RN-SIT-188`). | ✅ [Dato Entregado]. |
 
 ---
@@ -138,7 +138,7 @@ priority: Medium
 | Componente / Columna | Tipo de Control / Dato | Formato / Visualización | Comportamiento Funcional | ⚠️ Estado de Auditoría |
 | :--- | :--- | :--- | :--- | :--- |
 | **Backdrop Bloqueante** | Capa superpuesta | Fondo oscuro translúcido bloqueante | Impide la interacción con la pantalla de fondo mientras el modal permanece abierto. | ✅ [Dato Entregado]. |
-| **Encabezado Modal** | Título de Nivel 2 | Texto: `Tabla de frecuencias` | Titular centrado/alineado en la cabecera del modal. | ✅ [Dato Entregado]. ⚠️ Indicar si conviene mostrar en el título el nombre del modelo consultado (ej: *Tabla de frecuencias - AAU5356*). |
+| **Encabezado Modal** | Título de Nivel 2 | Texto: `Tabla de frecuencias` | Titular centrado/alineado en la cabecera del modal. Título estándar estático; no es necesario interpolar el nombre del modelo. | ✅ [Dato Entregado y Confirmado por Funcional]. Título estándar estático confirmado. |
 | **Frecuencia Inferior** | Numérico Decimal | `DECIMAL(7,2)` en MHz (ej: `690.00`, `790.00`, `824.00`, `1695.00`) | Cota inferior del rango operativo de radiofrecuencia (`RN-SIT-189`). | ✅ [Dato Entregado]. |
 | **Frecuencia Superior** | Numérico Decimal | `DECIMAL(7,2)` en MHz (ej: `803.00`, `862.00`, `894.00`, `1990.00`) | Cota superior del rango operativo de radiofrecuencia (`RN-SIT-189`). | ✅ [Dato Entregado]. |
 | **Ancho Haz Vertical** | Numérico Decimal | `DECIMAL(5,2)` en grados (ej: `8.80`, `8.00`, `7.80`, `6.00`) | Ángulo de apertura del lóbulo de radiación en el plano vertical. | ✅ [Dato Entregado]. |
@@ -164,12 +164,12 @@ priority: Medium
 
 | Código | Nombre de la Regla | Condición Funcional | ⚠️ Qué falta precisar por el Funcional |
 | :--- | :--- | :--- | :--- |
-| **`RN-SIT-185`** | **Control de Acceso y Autorización RBAC al Catálogo de Modelos de Antenas** | Solo usuarios con roles autorizados (`DESPLIEGUE_MOVIL_GESTOR`, `PLANESTRATEGICA_CONTROLADOR`, `SOPORTE \| Administrador`) y permiso `Visualizar modelos de antenas` pueden acceder a la vista. Acceso denegado responde `HTTP 403 Forbidden` y `MSG-SIT-ERR-128`. *(Homologa RN-ANT-001).* | ✅ [Dato Entregado]. ⚠️ Confirmar si usuarios con rol de auditoría externa o contratistas tendrán acceso en solo lectura. |
-| **`RN-SIT-186`** | **Criterio de Búsqueda y Filtrado Dinámico de Modelos de Antenas** | Los filtros (Nombre, Proveedor, Tipo) son opcionales. Sin filtros se lista el catálogo completo (133 registros). Orden inicial por fecha de creación descendente (`created_at DESC`). Búsqueda con operadores `AND` y totalizador reactivo. Si no hay datos, emite `MSG-SIT-INF-017`. *(Homologa RN-ANT-002).* | ✅ [Dato Entregado]. ⚠️ Definir si se habilitará ordenamiento dinámico por columnas al hacer clic en los encabezados. |
+| **`RN-SIT-185`** | **Control de Acceso y Autorización RBAC al Catálogo de Modelos de Antenas** | Solo usuarios con roles que contengan el permiso oficial `Visualizar Modelo Antenas` pueden acceder a la vista. Aplica a cualquier usuario (interno o colaboradores externos EECC/contratistas) cuyo perfil posea dicho permiso. Acceso denegado responde `HTTP 403 Forbidden` y `MSG-SIT-ERR-128`. *(Homologa RN-ANT-001).* | ✅ Validado y Confirmado por Funcional. Rige estrictamente para todo perfil con permiso `Visualizar Modelo Antenas`. |
+| **`RN-SIT-186`** | **Criterio de Búsqueda y Filtrado Dinámico de Modelos de Antenas** | Los filtros (Nombre, Proveedor, Tipo) son opcionales. Sin filtros se lista el catálogo completo (133 registros). Orden por fecha de creación descendente (`created_at DESC`). No se habilita ordenamiento interactivo (sort) en encabezados de columna. Búsqueda con operadores `AND` y totalizador reactivo. La acción de filtrado requiere clic explícito en "FILTRAR" (Enter no filtra). Si no hay datos, emite `MSG-SIT-INF-017`. *(Homologa RN-ANT-002).* | ✅ Validado y Confirmado por Funcional. Sin ordenamiento sort en encabezados; disparo obligatorio por botón "FILTRAR". |
 | **`RN-SIT-187`** | **Limpieza y Reseteo Selectivo de Filtros de Antenas** | Cada selector desplegable dispone de un icono `X` para anular su valor sin reiniciar los demás filtros. El input de texto permite borrado manual. La limpieza no recarga la grilla hasta pulsar "FILTRAR". *(Homologa RN-ANT-003).* | ✅ [Dato Entregado]. |
 | **`RN-SIT-188`** | **Integridad Relacional y Consulta de Frecuencias Asociadas por Modelo** | Relación relacional 1 a N (`modelo_antena_frecuencias`). La acción "Ver Frecuencias" consulta exclusivamente los registros asociados a ese modelo. Paginación interna de 10 en 10. Si no posee frecuencias, emite `MSG-SIT-INF-020`. Cerrar modal no altera la tabla principal. *(Homologa RN-ANT-004).* | ✅ [Dato Entregado]. |
 | **`RN-SIT-189`** | **Formato, Tratamiento de Valores Nulos y Renderizado de Ganancia Mínima en Frecuencias** | Parámetros numéricos en formato decimal estricto con dos decimales. Si `ganancia_minima_dbi` es nula, se renderiza obligatoriamente un guion (`-`) en lugar de `0.00`, `null` o vacío. Cota inferior debe ser menor a cota superior. *(Homologa RN-ANT-005).* | ✅ [Dato Entregado]. |
-| **`RN-SIT-005`** | **Permisos de Acceso, Segregación y Confidencialidad por Empresa** | Segregación general de datos y soporte multi-rol en la plataforma Sites Inventory. | ✅ [Dato Entregado]. |
+| **`RN-SIT-005`** | **Permisos de Acceso, Segregación y Confidencialidad por Empresa** | El acceso al catálogo técnico de modelos de antenas se rige por la presencia del permiso oficial `Visualizar Modelo Antenas`, sin distinciones ad-hoc de titularidad. | ✅ Validado. Regla macro RBAC complementada. |
 
 ---
 
@@ -260,9 +260,10 @@ priority: Medium
 
 ---
 
-### ⚠️ Puntos a Auditar / Por Definir para el Analista Funcional:
-1. **Ordenamiento por Columnas (Sort):** Confirmar si en la grilla principal se implementará ordenamiento interactivo (ascendente/descendente) al hacer clic sobre los encabezados de columna (`Nombre`, `Proveedor`, `Tipo`, `Fecha Creación`).
-2. **Disparo de Búsqueda con Tecla `Enter`:** Definir si presionar la tecla `Enter` dentro del campo de texto "Nombre" debe ejecutar inmediatamente la acción de filtrado equivalente a presionar el botón "FILTRAR".
-3. **Capacidad de Exportación:** Definir si en la versión To-Be se requerirá habilitar botones de exportación a Excel / CSV para el catálogo de modelos de antenas y/o el listado de frecuencias de un modelo.
-4. **Reglas de Integridad Referencial ante Edición/Baja:** Precisar si existe una regla de bloqueo que impida modificar o eliminar modelos de antena que ya se encuentren asociados a celdas activas en el inventario celular de producción.
-5. **Título Contextual en Modal de Frecuencias:** Precisar si en el encabezado del modal de frecuencias se debe interpolar la nomenclatura del modelo consultado (ej: `Tabla de frecuencias - AAU5356`) para mejorar la orientación contextual del usuario.
+### ✅ Puntos de Auditoría Homologados por el Analista Funcional:
+1. **Ordenamiento por Columnas (Sort):** Confirmado: ninguna columna de la grilla principal (`Nombre`, `Proveedor`, `Tipo`, `Fecha Creación`) cuenta con ordenamiento interactivo (sort) al hacer clic en el encabezado; los encabezados son estáticos y no accionan nada (`RN-SIT-186`).
+2. **Disparo de Búsqueda con Tecla `Enter`:** Confirmado: la búsqueda requiere dar clic siempre al botón "FILTRAR"; presionar la tecla `Enter` en el input de texto no acciona el filtrado automáticamente.
+3. **Capacidad de Exportación:** Confirmado: se mantiene el comportamiento estándar As-Is sin botones de exportación a Excel / CSV en esta historia (alcance acotado a consulta y visualización técnica).
+4. **Reglas de Integridad Referencial ante Edición/Baja:** Confirmado: la gestión del catálogo es libre y no depende ni se bloquea por modificaciones en otros parámetros o celdas activas en inventario.
+5. **Título Contextual en Modal de Frecuencias:** Confirmado: no es necesario interpolar el nombre del modelo; el modal conserva su título estándar estático `"Tabla de frecuencias"` (`RN-SIT-188`).
+6. **Visibilidad para Colaboradores Externos (EECC / Contratistas):** Confirmado: el acceso se rige estrictamente por RBAC para todo perfil o rol que contenga el permiso oficial **`Visualizar Modelo Antenas`** (`RN-SIT-185`).

@@ -11,6 +11,7 @@ prerequisites:
   - HU-SIT-013
 applicable_business_rules:
   - RN-SIT-005
+  - RN-SIT-086
   - RN-SIT-088
   - RN-SIT-174
   - RN-SIT-175
@@ -42,8 +43,8 @@ priority: High
   *(✅ Identificado en el contexto operativo y evidencias visuales As-Is).*
 - **Módulo Funcional:** Cell Inventory / Grilla de Celdas / Exportación Masiva (Ruta funcional: `/uniquecodes/` o `/cell-inventory`).  
   *(✅ Módulo indicado en el borrador funcional).*
-- **Rol de Usuario (Como):** Usuario con permiso específico de visualización/exportación de celdas (perfiles asociados: `DESPLIEGUE_MOVIL_GESTOR`, `PLANESTRATEGICA_CONTROLADOR`, Administrador del Sistema o Personal de Soporte Técnico Especializado).  
-  *(✅ Rol identificado en el requerimiento funcional; ⚠️ El analista funcional debe validar si los roles de contratistas externos o torreras tienen restricción de descarga por titularidad de servicio).*
+- **Rol de Usuario (Como):** Usuario autenticado que cuente con un rol o perfil que contenga el permiso/acceso oficial **`Visualizar celdas`** (tales como `Consultor`, `Creador Celdas`, `Editor Celdas`, `Gestor Implementacion`, `Visualizador Celdas` o `Administrador`), conforme a la matriz oficial de perfiles y permisos RBAC (`02_contexto/sites_inventory/permisos_perfiles/permisos_perfiles.md`).  
+  *(✅ Confirmado por el analista funcional: de acuerdo a la matriz oficial de perfiles y permisos, cualquier usuario cuyo rol o perfil contenga el permiso/acceso `Visualizar celdas` está facultado para consultar y descargar reportes. Los roles de contratistas externos o torreras como `CONTRATISTA` o `TORRERO` carecen por defecto de dicho permiso y por ende no tienen acceso a la descarga de reportes celulares, rigiéndose el acceso estrictamente por RBAC y no por titularidad de servicio).*
 - **Acción / Necesidad (Quiero):** Descargar de manera independiente dos reportes en formato CSV delimitado por plecas (`|`) —el "Reporte de Celdas" (41 columnas) y el "Reporte Geo" (58 columnas)— aplicando los filtros activos en la grilla de búsqueda o descargando la totalidad del inventario nacional si no existen filtros aplicados.  
   *(✅ Enunciado provisto por el analista funcional).*
 - **Valor / Beneficio (Para):** Disponer de información técnica, operativa y de emplazamiento físico de celdas para optimización de radiofrecuencia (RF), cruces analíticos con herramientas GIS y soporte de auditorías regulatorias, mediante generación en streaming continuo HTTP para evitar sobrecargar la memoria RAM del servidor de aplicaciones y eliminar bloqueos o caídas en el navegador ante grandes volúmenes de datos (>119,000 registros).  
@@ -67,19 +68,20 @@ priority: High
     2. El sistema despliega de forma inmediata una notificación flotante (Toast) no intrusiva con el mensaje oficial `"Se está descargando"` (`MSG-SIT-INF-014`).
     3. El backend inicia la transmisión en streaming continuo (Chunked Transfer) de la totalidad del inventario nacional (>119,000 registros).
     4. El navegador web recibe el flujo de datos y descarga el archivo plano `reporte-celdas-DD-MM-YYYY.csv` o `reporte-geo-DD-MM-YYYY.csv` según el botón seleccionado (`RN-SIT-177`).
-  - **Flujo B: Descarga Filtrada Dinámica:**  
-    1. El usuario ingresa un criterio de búsqueda en el campo de filtro (ej: Código Único `PI00399`, nombre de estación o nodo).
-    2. El usuario presiona el botón secundario `"FILTRAR"`. La grilla actualiza las filas visibles y el contador refleja la cantidad acotada (ej: *"Total 12"*).
-    3. Al hacer clic sobre `"REPORTE DE CELDAS"` o `"REPORTE GEO"`, el sistema muestra el Toast `"Se está descargando"` y exporta únicamente las celdas coincidentes con el filtro activo (`RN-SIT-175`).
+  - **Flujo B: Descarga Filtrada Dinámica (Filtros Fijos y Filtros Avanzados `⋮ MÁS`):**  
+    1. El usuario puede ingresar criterios de búsqueda en los filtros fijos de cabecera (`Celda` o `Código Único` ej: `PI00399`).
+    2. Opcionalmente, el usuario pulsa el botón **`[⋮ MÁS]`** (Filtros Avanzados) y marca una o varias casillas en el menú popover desplegable (`Nombre Estación`, `Nombre Nodo`, `Vendor Equipo`, `Tecnología`, `Banda Frecuencia`, `Propietario [Servicio]`, `Subtipo (EBC)`, `Ordenar por`), agregando dinámicamente dichos campos al panel de búsqueda (`RN-SIT-086`).
+    3. El usuario completa los parámetros deseados y presiona el botón secundario `"FILTRAR"`. La grilla actualiza las filas coincidentes y el contador refleja la cantidad acotada (ej: *"Total 12"*).
+    4. Al hacer clic sobre `"REPORTE DE CELDAS"` o `"REPORTE GEO"`, el sistema muestra el Toast `"Se está descargando"` (`MSG-SIT-INF-014`) e inicia el streaming exportando exactamente el universo de celdas resultante de los filtros activos (`RN-SIT-175`).
 
 - **Paso posterior en la operación (✅ Entregado):**  
   - El usuario procesa los archivos CSV descargados en herramientas analíticas locales (Excel, Python, R, QGIS, Google Earth).
   - A fin de mes, una copia congelada de estos reportes completos a nivel nacional se almacena automáticamente en el repositorio cloud del sistema (ver `HU-SIT-031B`).
 
 - **Premisa de Estado Operativo y Seguridad (✅ Entregado):**  
-  - La descarga requiere que el usuario posea el permiso `Visualizar Celdas` o `Exportar Celdas` en su token JWT (`RN-SIT-178`).
-  - Aplica segregación por empresa (`RN-SIT-005`): los gestores corporativos de Integratel/TDP exportan la totalidad del inventario; contratistas externos únicamente reciben celdas bajo su titularidad de servicio o infraestructura.
-  - La descarga no bloquea la navegación ni la interactividad de la grilla de celdas (`RN-SIT-177`).
+  - La consulta y descarga de reportes requiere estrictamente que el usuario cuente con un rol o perfil que posea el permiso/acceso oficial **`Visualizar celdas`** en su token JWT (`RN-SIT-178` y matriz oficial `02_contexto/sites_inventory/permisos_perfiles/permisos_perfiles.md`).
+  - Segregación por perfil y permisos (`RN-SIT-005`): los usuarios con permiso `Visualizar celdas` consultan y exportan el universo de celdas según los filtros activos. Roles de empresas colaboradoras o torreras (`CONTRATISTA`, `TORRERO`) no tienen asignado este permiso en la matriz oficial y por lo tanto no tienen acceso a la vista ni a la descarga de reportes celulares.
+  - La descarga en streaming HTTP (Chunked Transfer) no bloquea la navegación ni la interactividad de la grilla de celdas (`RN-SIT-176`, `RN-SIT-177`).
 
 ---
 
@@ -89,14 +91,16 @@ priority: High
 
 | Componente / Control | Tipo de Control | ¿Obligatorio? | Comportamiento Funcional As-Is | ⚠️ Estado / Qué falta definir (Auditoría) |
 | :--- | :--- | :---: | :--- | :--- |
-| **Input de Filtro Rápido** | Input de texto libre con clear button ('X') | No | Permite ingresar códigos de sitio (ej: `PI00399`), nombres de estación o nodos. Permite borrado rápido con icono 'X'. | ✅ [Dato Entregado]. Comportamiento estándar de búsqueda. |
-| **Botón FILTRAR** | Botón Secundario | No | Dispara la consulta filtrada en base de datos y actualiza la tabla de celdas y el contador de registros. | ✅ [Dato Entregado]. |
-| **Botón LIMPIAR** | Botón Secundario (Outline) | No | Blanquea todos los campos de búsqueda y restablece la grilla al universo total nacional (`RN-SIT-091`). | ✅ [Dato Entregado]. |
-| **Contador de Registros** | Microtexto informativo | N/A | Informa la cantidad de registros evaluados (ej. `119879` total sin filtros, o `Total 12` tras filtrar). | ✅ [Dato Entregado]. Ubicado en el pie/cabecera de grilla. |
-| **Botón REPORTE DE CELDAS** | Botón de Acción Primario | **Sí** | Inicia la generación en streaming y descarga del archivo CSV con los 41 campos técnicos de celdas (`RN-SIT-174`). | ✅ [Dato Entregado]. |
-| **Botón REPORTE GEO** | Botón de Acción Primario | **Sí** | Inicia la generación en streaming y descarga del archivo CSV con los 58 campos (celdas + variables geográficas y de torre) (`RN-SIT-174`). | ✅ [Dato Entregado]. |
-| **Toast de Descarga** | Alerta Flotante (Toast informativo) | N/A | Muestra de forma inmediata el mensaje `"Se está descargando"` (`MSG-SIT-INF-014`) al presionar cualquiera de los dos botones, brindando feedback visual y previniendo clics redundantes. | ✅ [Dato Entregado]. Deshabilita temporalmente el botón durante 3 segundos. |
-| **Grilla de Celdas** | Tabla interactiva paginada | N/A | Muestra las columnas operativas principales de celdas asociadas al sitio con scroll horizontal fluido (`RN-SIT-087`). | ✅ [Dato Entregado]. |
+| **Input Filtro Celda** | Input de texto libre | No | Permite ingresar directamente el identificador alfanumérico de celda (ej: `C000193393`) para búsqueda exacta o coincidencia parcial. Permanece fijo en la barra superior de búsqueda. | ✅ [Dato Entregado]. Filtro base estándar. |
+| **Input Filtro Código Único** | Input de texto libre con clear button ('X') | No | Permite ingresar códigos de sitio portante (ej: `PI00399`, `UC00024`). Cuenta con botón reactivo 'X' para borrado rápido. Permanece fijo en la barra superior. | ✅ [Dato Entregado]. Filtro base estándar. |
+| **Botón `[⋮ MÁS]` (Filtros Avanzados)** | Botón con Popover (Menú flotante con casillas) | No | Despliega un menú emergente vertical con 8 casillas de verificación (checkboxes) que permite añadir o remover dinámicamente parámetros adicionales de búsqueda (`RN-SIT-086`):<br>1. `Nombre Estación`<br>2. `Nombre Nodo`<br>3. `Vendor Equipo`<br>4. `Tecnología`<br>5. `Banda Frecuencia`<br>6. `Propietario [Servicio]`<br>7. `Subtipo (EBC)`<br>8. `Ordenar por`<br>Al marcar una casilla, el input o selector correspondiente se acopla inmediatamente al panel de cabecera; al desmarcarla, se oculta y descarta el filtro. Su estado persiste durante la sesión activa. | ✅ [Dato Entregado y Confirmado por Funcional]. Idéntico al patrón de búsqueda avanzada de Códigos Únicos. |
+| **Botón FILTRAR** | Botón de Acción Secundario (Azul) | No | Ejecuta la consulta contra la base de datos combinando los filtros fijos y los dinámicamente agregados, refrescando la grilla y actualizando el contador de registros coincidentes. | ✅ [Dato Entregado]. |
+| **Botón LIMPIAR** | Botón Secundario (Outline blanco con borde azul) | No | Blanquea todos los campos de búsqueda (fijos y avanzados), desmarca las casillas añadidas y restablece la grilla al universo total nacional (`RN-SIT-091`). | ✅ [Dato Entregado]. |
+| **Botón REPORTE DE CELDAS** | Botón de Acción Primario (Púrpura `#70147B`) | **Sí** | Inicia la generación en streaming y descarga del archivo CSV con los 41 campos técnicos de celdas (`RN-SIT-174`), delimitado por los filtros activos en pantalla o sobre el total nacional si no hay filtros (`RN-SIT-175`). | ✅ [Dato Entregado]. |
+| **Botón REPORTE GEO** | Botón de Acción Primario (Fucsia/Magenta `#E024D9`) | **Sí** | Inicia la generación en streaming y descarga del archivo CSV con los 58 campos (celdas + variables geográficas y de torre) (`RN-SIT-174`), delimitado por los filtros activos en pantalla o sobre el total nacional si no hay filtros (`RN-SIT-175`). | ✅ [Dato Entregado]. |
+| **Toast de Descarga** | Alerta Flotante (Toast informativo) | N/A | Muestra de forma inmediata el mensaje `"Se está descargando"` (`MSG-SIT-INF-014`) al presionar cualquiera de los dos botones de reporte, brindando feedback visual y previniendo clics redundantes. | ✅ [Dato Entregado]. Deshabilita temporalmente el botón durante 3 segundos. |
+| **Contador de Registros** | Microtexto informativo | N/A | Informa la cantidad de registros evaluados (ej. `119879` total sin filtros, o `Total 12` tras filtrar). Ubicado en el pie/cabecera de grilla. | ✅ [Dato Entregado]. |
+| **Grilla de Celdas** | Tabla interactiva paginada | N/A | Muestra las columnas operativas principales de celdas asociadas al sitio con scroll horizontal fluido y paginación en bloques de 20 registros (`RN-SIT-087`). | ✅ [Dato Entregado]. |
 
 ---
 
@@ -110,6 +114,8 @@ priority: High
 | **Delimitador de Cadenas (Quoting)** | Comillas dobles (`"..."`) | Los campos de texto que contengan espacios en blanco o caracteres especiales se encapsulan entre comillas dobles. Las comillas internas se escapan duplicándolas (`""`). | ✅ [Dato Entregado]. |
 | **Patrón de Nomenclatura** | `reporte-celdas-DD-MM-YYYY.csv`<br>`reporte-geo-DD-MM-YYYY.csv` | Nombre determinístico basado en la fecha del sistema (`DD-MM-YYYY`, ej: `reporte-celdas-12-10-2026.csv`) (`RN-SIT-177`). | ✅ [Dato Entregado]. |
 | **Mecanismo de Transferencia** | Streaming HTTP (`Chunked Transfer Encoding`) | Envío progresivo de chunks sin carga en memoria RAM (`heap`) del servidor (`RN-SIT-176`). | ✅ [Dato Entregado]. |
+| **Formato de Fechas Internas** | `DD/MM/YYYY` | Formato estándar peruano (`DD/MM/YYYY`, ej: `08/10/2026`) para todos los campos de fecha contenidos en los reportes, optimizado para consumo directo de usuarios (`RN-SIT-174`). | ✅ [Dato Entregado y Confirmado por Funcional]. |
+| **Compresión de Entrega** | Sin compresión adicional (`identity`) | Entrega directa del archivo plano delimitado sin compresión gzip adicional, manteniendo paridad estricta con el sistema actual As-Is (`RN-SIT-174`). | ✅ [Dato Entregado y Confirmado por Funcional]. |
 
 ---
 
@@ -147,7 +153,7 @@ El "Reporte de Celdas" exporta exactamente 41 columnas técnicas, de red y de eq
 | 26 | `Potencia` | Decimal | `40.00` | Potencia de transmisión en Watts/dBm. | ✅ [Dato Entregado]. |
 | 27 | `H. Ant.` | Decimal | `45.00` | Altura de la antena sobre el nivel del suelo (m). | ✅ [Dato Entregado]. |
 | 28 | `ARFCN` | Alfanumérico | `9360` / `""` | Absolute Radio Frequency Channel Number. | ✅ [Dato Entregado]. |
-| 29 | `Fecha Crea.` | Fecha (`YYYY-MM-DD`) | `2026-10-08` | Fecha de creación o puesta en servicio de la celda. | ✅ [Dato Entregado]. |
+| 29 | `Fecha Crea.` | Fecha (`DD/MM/YYYY`) | `08/10/2026` | Fecha de creación o puesta en servicio de la celda. Formateada estrictamente como `DD/MM/YYYY` para consumo directo de usuarios finales (`RN-SIT-174`). | ✅ [Dato Entregado y Confirmado por Funcional]. |
 | 30 | `T. Con` | Catálogo / Texto | `Cable coaxial superflex 1/2" - 50 ohm` | Tipo y calibre del cable conector coaxial. | ✅ [Dato Entregado]. |
 | 31 | `P. Con` | Decimal | `0.10` | Pérdida de inserción del conector en dB. | ✅ [Dato Entregado]. |
 | 32 | `Modelo Jumper` | Catálogo / Texto | `FSJ4-50B` | Modelo técnico homologado del cable jumper. | ✅ [Dato Entregado]. |
@@ -217,13 +223,14 @@ El "Reporte Geo" hereda los 41 campos del Reporte de Celdas y adiciona 17 campos
 
 | Código Oficial | Nombre de la Regla | Condición Funcional | Homologación Input | ⚠️ Qué falta precisar por el Funcional |
 | :--- | :--- | :--- | :--- | :--- |
-| **`RN-SIT-005`** | **Permisos de Acceso y Segregación por Empresa** | El usuario debe contar con un rol habilitado. Gestores globales de Integratel/Telefónica descargan la totalidad del inventario nacional; colaboradores externos solo descargan celdas de sitios bajo su titularidad de infraestructura/servicio. | Regla macro RBAC | ✅ Validado. Regla transversal corporativa. |
+| **`RN-SIT-005`** | **Permisos de Acceso y Segregación por Empresa** | El usuario debe contar con un rol habilitado con el permiso oficial `Visualizar celdas` (tales como `Consultor`, `Creador Celdas`, `Editor Celdas`, `Gestor Implementacion`, `Visualizador Celdas` o `Administrador`). Contratistas y torreras no poseen este permiso en la matriz oficial y por tanto no acceden a la vista ni descarga. | Regla macro RBAC | ✅ Validado. Rige por presencia del permiso/acceso en matriz RBAC oficial. |
+| **`RN-SIT-086`** | **Dinamismo y Persistencia de Filtros Avanzados (⋮ MÁS)** | Controla el despliegue dinámico y la persistencia del panel de búsqueda multicriterio: 1. Por defecto, en la carga inicial solo se presentan visibles los filtros fijos: `Celda` y `Código Único` (este último con 'X' para borrado rápido). 2. Al presionar el botón `[⋮ MÁS]`, se despliega un popover con 8 casillas de verificación: `Nombre Estación`, `Nombre Nodo`, `Vendor Equipo`, `Tecnología`, `Banda Frecuencia`, `Propietario [Servicio]`, `Subtipo (EBC)` y `Ordenar por`. 3. Los controles activados se acoplan al panel de cabecera y conservan sus valores durante la sesión hasta desmarcar la casilla o presionar "LIMPIAR". | Regla base de UI/UX | ✅ Validado. Homologado según evidencia visual As-Is y comportamiento de Códigos Únicos. |
 | **`RN-SIT-088`** | **Exportación Dual en Formato CSV (Reporte de Celdas y Reporte GEO)** | Dos botones de exportación masiva independientes. La extracción se delimita por los filtros activos en pantalla; si no hay filtros, descarga el universo total. Si no hay coincidencias emite `MSG-SIT-INF-009`. | Regla base de exportación | ✅ Validado. Comportamiento dual consolidado. |
-| **`RN-SIT-174`** | **Delimitador, Codificación y Formato de Salida para Reportes CSV de Cell Inventory** | Salida estricta en archivo plano `.csv` codificado en UTF-8 sin BOM. Separador obligatorio por pleca vertical (`\|`). Prohibido comas o punto y coma. Textos con espacios van entre comillas dobles (`"..."`). Encabezados exactos en fila 1. | `RN-CELL-001` | ✅ Validado. Estándar de formato para interoperabilidad. |
+| **`RN-SIT-174`** | **Delimitador, Codificación y Formato de Salida para Reportes CSV de Cell Inventory** | Salida estricta en archivo plano `.csv` codificado en UTF-8 sin BOM. Separador obligatorio por pleca vertical (`\|`). Prohibido comas o punto y coma. Textos con espacios van entre comillas dobles (`"..."`). Formato interno de campos tipo fecha obligatorio en `DD/MM/YYYY` para consumo de usuarios. Salida directa sin compresión gzip adicional (conforme a sistema As-Is). Encabezados exactos en fila 1. | `RN-CELL-001` | ✅ Validado. Estándar de formato homologado por funcional. |
 | **`RN-SIT-175`** | **Sensibilidad a Filtros Dinámicos y Alcance de Datos Exportados** | Si existen filtros activos en la grilla tras presionar "FILTRAR", el reporte exporta exclusivamente las celdas coincidentes (ej: 12 filas). Si no hay filtros, exporta el inventario completo (>119,000 celdas). Si el resultado es vacío, no genera archivo y notifica con `MSG-SIT-INF-009`. | `RN-CELL-002` | ✅ Validado. Reactividad dinámica frente a grilla. |
 | **`RN-SIT-176`** | **Generación y Descarga Continua en Streaming HTTP (Chunked Transfer)** | Requerimiento No Funcional: La transmisión se ejecuta mediante streaming continuo directo desde base de datos vía Chunked Transfer Encoding sin cargar todo el dataset en memoria RAM del servidor ni congelar el navegador. Si ocurre falla de streaming emite `MSG-SIT-ERR-122`. | `RN-CELL-003` | ✅ Validado. Requerimiento crítico de desempeño. |
 | **`RN-SIT-177`** | **Segregación, Independencia y Nomenclatura Temporal de Reportes** | Cada botón genera su propio archivo de forma independiente sin bloquear la pantalla. Muestra Toast inmediato `MSG-SIT-INF-014` (*"Se está descargando"*). Nombres: `reporte-celdas-DD-MM-YYYY.csv` y `reporte-geo-DD-MM-YYYY.csv`. | `RN-CELL-004` | ✅ Validado. UX y nomenclatura determinística. |
-| **`RN-SIT-178`** | **Control de Acceso y Autorización RBAC para Descarga de Reportes Celulares** | Requiere el permiso específico `Visualizar Celdas` o `Exportar Celdas`. Si un usuario carece del permiso, se deniega la descarga con `HTTP 403 Forbidden` y mensaje `MSG-SIT-ERR-123`. | `RN-CELL-005` | ✅ Validado. Control de acceso granular. |
+| **`RN-SIT-178`** | **Control de Acceso y Autorización RBAC para Descarga de Reportes Celulares** | Requiere que el usuario posea en su token JWT un rol o perfil que contenga el permiso/acceso específico `Visualizar celdas` según la matriz oficial de perfiles y permisos RBAC (`permisos_perfiles.md`). Si un usuario carece del permiso, se deniega la descarga con `HTTP 403 Forbidden` y mensaje `MSG-SIT-ERR-123`. | `RN-CELL-005` | ✅ Validado. Control de acceso granular RBAC. |
 
 ---
 
@@ -247,10 +254,10 @@ El "Reporte Geo" hereda los 41 campos del Reporte de Celdas y adiciona 17 campos
   - `MSG-SIT-ERR-123`: *"No cuenta con los permisos necesarios para descargar los reportes de Cell Inventory."*  
     *(✅ Denegación de acceso cuando un usuario sin el permiso asignado intenta accionar el botón o invocar el endpoint - `RN-SIT-178`).*
 
-- **Preguntas abiertas / Puntos a precisar por el Funcional (Auditoría):**
-  - ⚠️ **[FALTA AGREGAR / POR DEFINIR]:** Precisar si los campos de fecha en el interior de los reportes CSV deben formatearse en formato ISO `YYYY-MM-DD` (recomendado para bases de datos y herramientas GIS) o en formato estándar peruano `DD/MM/YYYY`.
-  - ⚠️ **[FALTA AGREGAR / POR DEFINIR]:** Definir si se requerirá a futuro compresión transparente gzip (`Content-Encoding: gzip`) para clientes que operen con conexiones de bajo ancho de banda en provincias.
-  - ⚠️ **[FALTA AGREGAR / POR DEFINIR]:** Confirmar si el timeout máximo de inactividad de streaming en el API Gateway corporativo está fijado en 300 segundos (5 minutos) para tolerar la extracción de los 119,000 registros completos.
+- **Puntos de Auditoría Homologados por el Analista Funcional:**
+  - ✅ **Formato de Fechas Internas:** Siempre en formato estándar peruano `DD/MM/YYYY` (ej: `08/10/2026`), ya que son reportes consumibles directamente por usuarios finales y analistas de gestión.
+  - ✅ **Compresión de Entrega:** Por el momento tal como está en el sistema actual As-Is, entregando el archivo plano `.csv` directo por streaming HTTP sin compresión gzip adicional.
+  - ✅ **Timeout de Streaming:** Punto de API Gateway descartado por el analista funcional.
 
 ---
 
@@ -284,7 +291,29 @@ El "Reporte Geo" hereda los 41 campos del Reporte de Celdas y adiciona 17 campos
 
 ---
 
-### Referencia Visual 03: Mockup To-Be Propuesto
+### Referencia Visual 03: Menú Popover de Filtros Avanzados (Botón ⋮ MÁS)
+* **Archivo local:** [`assets/vista_listado_celdas_boton_mas_filtros_avanzados.png`](assets/vista_listado_celdas_boton_mas_filtros_avanzados.png)  
+  *(Ubicación de referencia As-Is: Menú emergente desplegado desde el botón "⋮ MÁS" en la cabecera de Cell Inventory).*
+* **Tipo de Referencia:** `[Sistema Actual - As-Is]`
+* **Descripción Funcional (✅ Entregada por el funcional):**  
+  Muestra la barra superior de búsqueda de Cell Inventory con el menú flotante popover desplegado al hacer clic sobre el botón `[⋮ MÁS]`:
+  - Controles fijos visibles en cabecera: Input `Celda` e Input `Código Único`.
+  - Popover vertical con las 8 opciones de filtro configurables mediante casillas de verificación (checkboxes):
+    1. `Nombre Estación`
+    2. `Nombre Nodo`
+    3. `Vendor Equipo`
+    4. `Tecnología`
+    5. `Banda Frecuencia`
+    6. `Propietario [Servicio]`
+    7. `Subtipo (EBC)`
+    8. `Ordenar por`
+  - Botones contiguos en la barra: `"FILTRAR"`, `"LIMPIAR"`, `"REPORTE DE CELDAS"` y `"REPORTE GEO"`.
+* **Comportamiento esperado en el nuevo sistema:**  
+  Implementar el componente reactivo popover para permitir la adición y remoción dinámica de filtros en cabecera sin recarga de pantalla (`RN-SIT-086`), propagando transparentemente los parámetros activos tanto a la grilla como a la petición de streaming de reportes (`RN-SIT-175`).
+
+---
+
+### Referencia Visual 04: Mockup To-Be Propuesto
 * ⚠️ **[FALTA AGREGAR POR EL FUNCIONAL]:** Adjuntar mockups To-Be de Figma cuando se consolide la librería de componentes del Design System corporativo.
 
 ---

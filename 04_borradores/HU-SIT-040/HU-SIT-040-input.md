@@ -49,8 +49,8 @@ priority: Medium
   1. El usuario accede al menú lateral izquierdo y localiza la sección **"CELL INVENTORY"** (resaltada en color morado oscuro al expandirse).
   2. Dentro de las opciones del submenú desplegable, hace clic en **"CONTROLADORES"** (opciones hermanas en el módulo: *Modelo Antenas*, *Importador Masivo*, *Repositorio Reportes*).  
   *(✅ Entregado en el levantamiento).*
-- **Rol de Usuario (Como):** Gestor de Despliegue Móvil (`DESPLIEGUE_MOVIL_GESTOR`), Controlador de Red (`PLANESTRATEGICA_CONTROLADOR`), Administrador Técnico (`SOPORTE | Administrador`) o perfiles con capacidad funcional de lectura sobre el catálogo de controladores (`Visualizar controladores`).  
-  *(✅ Roles identificados; ⚠️ El analista funcional debe confirmar si las empresas contratistas [EECC] o personal de campo tendrán acceso a este catálogo en modo solo lectura).*
+- **Rol de Usuario (Como):** Usuario autenticado que cuente con un rol o perfil que contenga al menos uno de los permisos oficiales: **`Editar controladores`** o **`Crear controladores`** (tales como `Administrador` o roles técnicos autorizados), conforme a la matriz oficial de perfiles y permisos RBAC (`02_contexto/sites_inventory/permisos_perfiles/permisos_perfiles.md`).  
+  *(✅ Confirmado por el analista funcional: el acceso al catálogo de controladores no está abierto a consulta general ni a contratistas/auditores externos en solo lectura; está restringido estrictamente a perfiles que posean el permiso "Editar controladores" o "Crear controladores").*
 - **Acción / Necesidad (Quiero):** Visualizar el listado consolidado de controladores de red móvil registrados en el catálogo maestro, realizar búsquedas y filtros por nombre, y navegar a través de una tabla paginada que ofrezca acceso directo a la edición individual y a la creación de nuevos controladores.  
   *(✅ Enunciado provisto por el analista funcional).*
 - **Valor / Beneficio (Para):** Garantizar la disponibilidad, homologación y consulta rápida del catálogo de controladores de telecomunicaciones (equipos BSC para tecnologías 2G/GSM y RNC para tecnologías 3G/UMTS), permitiendo su correcta asignación técnica a las celdas y sectores celulares a nivel nacional sin inconsistencias ni duplicidades.  
@@ -100,10 +100,10 @@ priority: Medium
      - En la cabecera superior derecha, el usuario con perfil autorizado pulsa el botón primario `CREAR CONTROLADOR` para abrir el modal de creación.
 
 - **Premisas de Estado Operativo y Seguridad (✅ Entregado):**  
-  - La consulta exige rol con permiso explícito de lectura sobre el módulo (`RN-SIT-206`). Usuarios no autorizados reciben denegación de acceso `HTTP 403 Forbidden` (`MSG-SIT-ERR-144`).
+  - El acceso a la vista exige rol o perfil con el permiso oficial **`Editar controladores`** o **`Crear controladores`** (`RN-SIT-206` y matriz `permisos_perfiles.md`). Usuarios sin alguno de estos dos permisos reciben denegación `HTTP 403 Forbidden` (`MSG-SIT-ERR-144`).
   - Solo se listan controladores con estado lógico activo en el inventario (`RN-SIT-210`). Equipos dados de baja o descontinuados quedan excluidos de la vista.
-  - Si el usuario carece del permiso de creación (`ID: 119`), el botón `CREAR CONTROLADOR` no se renderiza en pantalla (`RN-SIT-206`).
-  - Si el usuario carece del permiso de edición (`ID: 118`), la opción `Editar controlador` dentro del popover contextual se oculta o deshabilita (`RN-SIT-206`).
+  - Si el usuario carece del permiso `Crear controladores` (código 13), el botón `CREAR CONTROLADOR` no se renderiza en pantalla (`RN-SIT-206`).
+  - Si el usuario carece del permiso `Editar controladores` (código 56), la opción `Editar controlador` dentro del popover contextual se oculta (`RN-SIT-206`).
 
 ---
 
@@ -114,7 +114,7 @@ priority: Medium
 | Control en Pantalla | Tipo de Control | ¿Obligatorio? | Comportamiento Funcional en el Borrador | ⚠️ Estado / Qué falta definir (Auditoría) |
 | :--- | :--- | :---: | :--- | :--- |
 | **Migas de Pan (Breadcrumbs)** | Enlaces de navegación jerárquica | No | Muestra la ruta de navegación: `Inicio / Cell Inventory`. Permite retorno rápido a la raíz del módulo. | ✅ [Dato Entregado]. |
-| **Filtro "Nombre"** | Input de texto (Input Text) | No | Permite ingresar texto libre o nomenclatura alfanumérica del controlador (ej: `BSC05HLV`, `RNC03HAR`, `BSC`, `RNC`). Placeholder visible: *"Nombre"*. Admite caracteres alfanuméricos y borrado rápido. | ✅ [Dato Entregado]. ⚠️ Confirmar si la pulsación de la tecla `Enter` debe accionar automáticamente el filtrado sin requerir clic manual en el botón. |
+| **Filtro "Nombre"** | Input de texto (Input Text) | No | Permite ingresar texto libre o nomenclatura alfanumérica del controlador (ej: `BSC05HLV`, `RNC03HAR`, `BSC`, `RNC`). Placeholder visible: *"Nombre"*. Admite caracteres alfanuméricos y borrado rápido. La tecla `Enter` no dispara el filtrado; requiere obligatoriamente hacer clic en el botón "FILTRAR". | ✅ [Dato Entregado y Confirmado por Funcional]. Clic obligatorio en "FILTRAR". |
 | **Botón "FILTRAR"** | Botón de acción secundario (Azul corporativo) | No | Ubicado a la derecha del input de nombre. Dispara la consulta al backend aplicando el criterio ingresado. Refresca la grilla, recalcula el totalizador y reinicia a la página 1 (`RN-SIT-207`). | ✅ [Dato Entregado]. |
 | **Botón "CREAR CONTROLADOR"** | Botón de acción primario destacado (Fucsia / Magenta) | No | Ubicado en la esquina superior derecha de la cabecera. Dispara el flujo/modal de registro de un nuevo controlador en el catálogo maestro. Visible solo si el usuario cuenta con permiso de creación (`RN-SIT-206`). | ✅ [Dato Entregado]. *(Alcance detallado en HU-SIT-041).* |
 
@@ -128,7 +128,7 @@ priority: Medium
 | Columna en Tabla | Tipo de Dato / Control | Formato / Visualización | Comportamiento Funcional | ⚠️ Estado de Auditoría |
 | :--- | :--- | :--- | :--- | :--- |
 | **Acción** | Botón de acción contextual por fila | Botón con icono de tres puntos verticales (`⋮`) | Al hacer clic, abre un menú flotante contextual (popover) con las operaciones aplicables a la fila seleccionada (`RN-SIT-211`). | ✅ [Dato Entregado]. |
-| **Nombre** | Texto plano alfanumérico | Texto estándar alineado a la izquierda (ej: `BSC05HLV`, `BSC09HLV`, `BSC14HSI`, `BSC13HSI`, `BSC11HSI`, `RNC21HTR`, `RNC03HAR`, `BSC01HAR`, `BSC02HAR`, `RNC15HSI`) | Muestra la denominación técnica oficial homologada del equipo controlador de red. | ✅ [Dato Entregado]. ⚠️ Confirmar si se habilitará ordenamiento interactivo (sort ascendente/descendente) al hacer clic en el encabezado de la columna. |
+| **Nombre** | Texto plano alfanumérico | Texto estándar alineado a la izquierda (ej: `BSC05HLV`, `BSC09HLV`, `BSC14HSI`, `BSC13HSI`, `BSC11HSI`, `RNC21HTR`, `RNC03HAR`, `BSC01HAR`, `BSC02HAR`, `RNC15HSI`) | Muestra la denominación técnica oficial homologada del equipo controlador de red. Encabezado estático; no realiza ordenamiento interactivo (sort) al hacer clic (`RN-SIT-209`). | ✅ [Dato Entregado y Confirmado por Funcional]. Sin sort en encabezado; orden alfabético ascendente fijo. |
 
 ---
 
@@ -136,7 +136,7 @@ priority: Medium
 
 | Opción de Menú | Icono Asociado | Tipo de Disparador | Comportamiento al Accionar | ⚠️ Estado de Auditoría |
 | :--- | :---: | :--- | :--- | :--- |
-| **"Editar controlador"** | Icono de lápiz (✏️) | Ítem de menú flotante interactivo | Abre el modal / pantalla de edición individual para modificar el nombre u otros atributos del controlador seleccionado, preservando su identificador único (`RN-SIT-206`). | ✅ [Dato Entregado]. *(Alcance detallado en HU-SIT-042).* ⚠️ Confirmar si se debe advertir al usuario en caso de que el controlador tenga celdas operativas activas asociadas. |
+| **"Editar controlador"** | Icono de lápiz (✏️) | Ítem de menú flotante interactivo | Abre el modal / pantalla de edición individual para modificar el nombre del controlador seleccionado (`RN-SIT-206`). No emite advertencias al usuario en caso de que el controlador tenga celdas activas asociadas. | ✅ [Dato Entregado y Confirmado por Funcional]. Acceso directo sin advertencia por celdas activas. *(Alcance detallado en HU-SIT-042).* |
 
 ---
 
@@ -169,10 +169,10 @@ priority: Medium
 
 | Código | Nombre de la Regla | Condición Funcional | ⚠️ Qué falta precisar por el Funcional |
 | :--- | :--- | :--- | :--- |
-| **`RN-SIT-206`** | **Control de Acceso y Autorización Granular en Catálogo de Controladores (RBAC)** | Acceso a `/cell-inventory/controllers` restringido a roles autorizados con capacidad `Visualizar controladores`. Denegación responde `HTTP 403 Forbidden` y `MSG-SIT-ERR-144`. El botón `CREAR CONTROLADOR` exige permiso `Crear controladores` (ID: `119`); si no lo tiene, se oculta. La opción `Editar controlador` exige permiso `Editar controladores` (ID: `118`); si no lo tiene, se oculta/deshabilita. *(Homologa RN-CTRL-001).* | ✅ [Dato Entregado]. ⚠️ Confirmar si usuarios con rol de consulta externa o auditoría tendrán acceso a esta bandeja en modo solo lectura. |
-| **`RN-SIT-207`** | **Criterio de Búsqueda y Filtrado Parcial de Controladores** | Búsqueda por campo `Nombre` opera por coincidencia parcial insensible a mayúsculas/minúsculas (`ILIKE '%' || TRIM(:nombre) || '%'`). Se normalizan espacios (`trim`). Sin filtro se retorna el catálogo completo consolidado. Cada filtrado reinicia la paginación a la página 1. Si no hay resultados, se muestra `MSG-SIT-INF-021` y `Total 0`. Patrones no permitidos disparan `MSG-SIT-ERR-148`. *(Homologa RN-CTRL-002).* | ✅ [Dato Entregado]. ⚠️ Confirmar si la tecla `Enter` debe accionar el filtrado. |
+| **`RN-SIT-206`** | **Control de Acceso y Autorización Granular en Catálogo de Controladores (RBAC)** | Acceso a `/cell-inventory/controllers` restringido a usuarios cuyo perfil contenga el permiso oficial `Editar controladores` (código 56) o `Crear controladores` (código 13). Denegación responde `HTTP 403 Forbidden` y `MSG-SIT-ERR-144`. Usuarios de consulta externa o auditoría no acceden a la vista si no poseen estos permisos. El botón `CREAR CONTROLADOR` exige `Crear controladores`. La opción `Editar controlador` exige `Editar controladores`. *(Homologa RN-CTRL-001).* | ✅ Validado y Confirmado por Funcional. Rige para perfiles con permiso "Editar controladores" o "Crear controladores". |
+| **`RN-SIT-207`** | **Criterio de Búsqueda y Filtrado Parcial de Controladores** | Búsqueda por campo `Nombre` opera por coincidencia parcial insensible a mayúsculas/minúsculas (`ILIKE '%' || TRIM(:nombre) || '%'`). Requiere clic obligatorio en el botón "FILTRAR" (la tecla Enter no dispara la búsqueda). Sin filtro se retorna el catálogo completo consolidado. Cada filtrado reinicia la paginación a la página 1. Si no hay resultados, se muestra `MSG-SIT-INF-021` y `Total 0`. Patrones no permitidos disparan `MSG-SIT-ERR-148`. *(Homologa RN-CTRL-002).* | ✅ Validado y Confirmado por Funcional. Disparo exclusivo por botón "FILTRAR". |
 | **`RN-SIT-208`** | **Paginación Estándar y Conteo Consolidado de Controladores** | Tamaño de página fijo en 10 registros (`pageSize = 10`). Paginación resuelta en base de datos (`LIMIT 10 OFFSET :offset`). Retorna lista paginada y `totalCount` para calcular páginas y etiqueta `Total {N}`. Botones `←` y `→` se deshabilitan en límites. Durante la carga muestra skeleton/spinner (`MSG-SIT-INF-022`). Error de backend responde con `MSG-SIT-ERR-147`. *(Homologa RN-CTRL-003).* | ✅ [Dato Entregado]. |
-| **`RN-SIT-209`** | **Ordenamiento Predeterminado por Nombre de Controlador** | La grilla se lista por defecto con ordenamiento alfabético ascendente (`ORDER BY c.nombre ASC`), garantizando consistencia y estabilidad determinista al paginar. *(Homologa RN-CTRL-004).* | ✅ [Dato Entregado]. ⚠️ Definir si se habilitará ordenamiento interactivo por encabezado de columna. |
+| **`RN-SIT-209`** | **Ordenamiento Predeterminado por Nombre de Controlador** | La grilla se lista por defecto con ordenamiento alfabético ascendente (`ORDER BY c.nombre ASC`), garantizando consistencia y estabilidad determinista al paginar. Encabezado de columna estático sin ordenamiento interactivo (sort). *(Homologa RN-CTRL-004).* | ✅ Validado y Confirmado por Funcional. Sin ordenamiento sort en encabezados. |
 | **`RN-SIT-210`** | **Integridad de Catálogo y Consulta Exclusiva de Controladores Activos** | La consulta filtra estrictamente equipos con vigencia lógica activa (`WHERE c.estado = 'ACTIVO'`), excluyendo controladores descontinuados u obsoletos para evitar asignaciones erróneas en celdas. *(Homologa RN-CTRL-005).* | ✅ [Dato Entregado]. |
 | **`RN-SIT-211`** | **Comportamiento del Menú Contextual de Fila y Cierre Automático (Click-Outside)** | Al pulsar el botón `⋮` se despliega el menú contextual de acciones. Clic fuera del popover o tecla `Escape` cierra el menú inmediatamente. Abrir el menú de otra fila cierra automáticamente el menú previo (exclusividad de menú abierto). *(Homologa RN-CTRL-006).* | ✅ [Dato Entregado]. |
 | **`RN-SIT-005`** | **Permisos de Acceso, Segregación y Confidencialidad por Empresa** | Segregación general de datos, control perimetral por empresa y soporte multi-rol en la plataforma Sites Inventory. | ✅ [Dato Entregado]. |
@@ -255,9 +255,9 @@ priority: Medium
 
 ---
 
-### ⚠️ Puntos a Auditar / Por Definir para el Analista Funcional:
-1. **Accionamiento de Búsqueda por Tecla `Enter`:** Confirmar si se debe permitir disparar la búsqueda directamente al pulsar la tecla `Enter` dentro del input de texto `Nombre`, replicando el comportamiento del botón `FILTRAR`.
-2. **Habilitación de Ordenamiento Interactivo (Sort):** Definir si se requerirá habilitar ordenamiento interactivo (ascendente/descendente) al hacer clic en el encabezado de columna `Nombre`.
-3. **Tratamiento de Duplicados Históricos en Base de Datos:** Según la documentación técnica de inventario ([`catalogo_campos_cell_inventory.md`](../../02_contexto/sites_inventory/cell_inventory/catalogo_campos_cell_inventory.md)), existen 15 nombres de controlador asignados históricamente a múltiples IDs (ej: `BEAQP10` [134, 153], `BSC01HLV` [77, 175], `BSC01HTR` [1, 149], `BSC03HLV` [3, 155], `RNC08HLV` [5, 100], etc.). El analista funcional y el arquitecto de datos deben definir si en la base de datos Target en AWS se ejecutará una limpieza de datos (deduplicación) previa para unificar identificadores unívocos por nombre.
-4. **Enriquecimiento de Atributos Técnicos:** Evaluar si en la versión To-Be de la grilla conviene incorporar columnas adicionales que faciliten la discriminación operativa, tales como `Tecnología` (`2G / GSM` vs `3G / UMTS`) o `Vendor / Fabricante` (`HUAWEI`, `ERICSSON`, `NOKIA`).
-5. **Capacidad de Exportación a Formato Excel / CSV:** Precisar si se requerirá una acción de descarga o exportación rápida del catálogo consolidado de controladores desde esta pantalla o si se delega exclusivamente al repositorio de reportes de Cell Inventory.
+### ✅ Puntos de Auditoría Homologados por el Analista Funcional:
+1. **Accionamiento de Búsqueda por Tecla `Enter`:** Confirmado: se tiene que accionar sí o sí el botón "FILTRAR"; presionar la tecla `Enter` en el input no dispara el filtrado de forma automática (`RN-SIT-207`).
+2. **Habilitación de Ordenamiento Interactivo (Sort):** Confirmado: no se habilitará ordenamiento interactivo por encabezado de columna; la columna `Nombre` presenta encabezado estático y el orden es alfabético ascendente fijo (`RN-SIT-209`).
+3. **Advertencia de Celdas Activas Asociadas:** Confirmado: no se emite advertencia al usuario si el controlador tiene celdas operativas activas asociadas al ingresar a su edición.
+4. **Control de Acceso para Consulta Externa o Auditoría:** Confirmado: no se habilita acceso en modo solo lectura para usuarios externos o auditoría; el acceso a la bandeja está reservado exclusivamente a perfiles que posean los permisos oficiales `Editar controladores` o `Crear controladores` (`RN-SIT-206`).
+5. **Enriquecimiento de Atributos y Exportación:** Confirmado: se mantiene paridad estricta con el sistema As-Is (sin columnas técnicas adicionales de Vendor/Tecnología ni botones de exportación ad-hoc en esta pantalla).
