@@ -4,7 +4,7 @@ name: "Asignación de Partidas por Proyecto y Estación"
 domain: "fija"
 subdomain: "mantenimiento"
 application: "Plan Obra 2.0 / HubLean"
-version: "2.0.0"
+version: "1.0.0"
 status: "IN_REVIEW"
 jira_metadata:
   parent_epic: "HL-133"

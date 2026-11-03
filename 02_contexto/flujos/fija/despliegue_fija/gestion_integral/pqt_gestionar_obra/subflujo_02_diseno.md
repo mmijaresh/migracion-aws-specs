@@ -4,7 +4,7 @@ name: "Sub-Flujo Estación Diseño Oficial de Obra"
 domain: "fija"
 subdomain: "despliegue_fija"
 application: "Plan Obra 2.0 / HubLean"
-version: "1.0.0"
+version: "2.0.0"
 status: "IN_REVIEW"
 parent_flow: "02_contexto/flujos/fija/despliegue_fija/gestion_integral/pqt_gestionar_obra.md"
 child_flows: []
@@ -271,6 +271,8 @@ sequenceDiagram
 * **`RN-FIJ-001` - Validación de Ítem Plan y Estado Operativo:** La estación de Diseño solo puede operar sobre obras que cuenten con Pre-Diseño debidamente validado y adjudicado conforme.
 * **`RN-FIJ-004` - Control Presupuestal de Órdenes de Trabajo:** El valor cuantificado para la Orden de Trabajo de Diseño debe respetar estrictamente los baremos contractuales y partidas de mano de obra autorizadas.
 * **`RN-FIJ-011` - Flujo Directo de Planta Interna (PIN):** En proyectos de Planta Interna, el diseño oficial certifica la distribución física en distribuidores (ODF) y escalerillas sin requerir autorizaciones de servidumbre en vía pública.
+* **`RN-FIJ-2045` - Bloqueo por Parada de Reloj Activa:** Si la obra presenta una solicitud activa de Parada de Reloj pendiente de aprobación (`hasParadaReloj > 0`), la interfaz bloquea preventivamente la aprobación del diseño mostrando el estado `"PARADA DE RELOJ PDT"`.
+* **`RN-FIJ-2047` - Condición de Liquidación en Cascada Madre - Hijos:** En estructuras de Itemplan Madre con obras Hijas (`pan_planobra_hijo`), la liquidación del diseño del Itemplan Madre únicamente se desencadena cuando la verificación de estaciones (`existenAunEnPreDiseno`) confirme que la totalidad de los Itemplans Hijos han completado y liquidado su pre-diseño (`count == 0`).
 
 ---
 
@@ -283,16 +285,18 @@ sequenceDiagram
 * **Criterios de Entrada:** Selección de la Estación 2 (Diseño) en un Itemplan con Pre-Diseño adjudicado conforme y usuario con Permiso DB `204`.
 * **Lógica de Decisión y Reglas de Negocio:**
   - Validar privilegios RBAC de acceso al formulario de diseño.
+  - Verificar que la obra no cuente con Parada de Reloj pendiente de aprobación (`RN-FIJ-2045`).
   - Verificar la inclusión obligatoria de expediente en formato compatible (`.dwg`, `.pdf`, `.zip`) y metrados físicos coherentes (`MSG-FIJ-023A`, `MSG-FIJ-023B`, `MSG-FIJ-023C`).
   - Cuantificar las partidas técnicas de mano de obra y emitir la Orden de Trabajo de Diseño asociada (`RN-FIJ-004`).
-  - Recibir el dictamen de supervisión técnica, verificar la finalización de pre-diseño de las estaciones de la obra y registrar la aprobación oficial (`RN-FIJ-011`).
+  - Recibir el dictamen de supervisión técnica, verificar la finalización de pre-diseño de las estaciones de la obra y registrar la aprobación oficial (`RN-FIJ-011`, `RN-FIJ-2047`).
   - Actualizar el estado del ciclo de vida de la obra hacia la fase de Licencias o Ejecución física (`RN-FIJ-001`).
-* **Resultado y Efecto de Negocio:** Expediente técnico validado, Orden de Trabajo de Diseño expedida y obra habilitada para gestión de licencias municipales o inicio de construcción.
-* 📌 *Traza Legacy de Verificación:* Endpoint `/obtFormularioDiseno` y controlador `cf_pqt_obra_diseno/C_pqt_diseno.php`.
+* **Resultado y Efecto de Negocio:** Expediente técnico validado, métricas físicas persistidas en `diseno_planobra_cluster`, Orden de Trabajo de Diseño expedida y obra habilitada para gestión de licencias municipales o inicio de construcción.
+* 📌 *Traza Legacy de Verificación:* Endpoint `/obtFormularioDiseno` y endpoint de ejecución `/ejecutarPqtDiseno` en controlador `cf_pqt_obra_diseno/C_pqt_diseno.php`.
 
 ### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
 1. **Estación 3: En Licencia (`subflujo_03_en_licencia.md` / `HU-FIJ-024`):** Consume los metrados y planos de trazado aprobados para tramitar las autorizaciones de apertura de zanja y ocupación de vía ante municipalidades.
 2. **Estación 5: En Obra SIOM (`subflujo_05_en_obra_siom.md`):** Recibe las especificaciones de ingeniería y lista de materiales para el replanteo y despliegue físico en terreno.
+3. **Motor de Liquidación de Obras (`/liquidacion`):** Utiliza los metrados de tendido aéreo y subterráneo capturados en `diseno_planobra_cluster` para auditar desviaciones durante la liquidación de Mano de Obra.
 
 ### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
 
