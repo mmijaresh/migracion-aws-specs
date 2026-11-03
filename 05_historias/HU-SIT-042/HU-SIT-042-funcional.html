@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-042 (Funcional): Edición de Controladores de Red Celular</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f0fdf4', 100: '#dcfce7', 600: '#16a34a', 700: '#15803d', 900: '#14532d' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .gherkin-kw { color: #16a34a; font-weight: 700; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 540px;
+      height: 620px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">HU-SIT-042</span>
+        <h1 class="text-lg font-bold text-slate-900">Edición Individual de Nombres en el Catálogo Maestro de Controladores</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-700">Generado</span>
+        <span class="text-xs text-slate-500 font-mono">v1.0.0</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <div class="max-w-7xl mx-auto px-6 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+      
+      <!-- Sticky Sidebar Navigation -->
+      <aside class="lg:col-span-1">
+        <nav class="sticky top-24 space-y-1 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm text-sm">
+          <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2 px-3">Secciones Funcionales</p>
+          <a href="#sec-1" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">1. Identificación y Control</a>
+          <a href="#sec-2" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">2. Resumen Ejecutivo</a>
+          <a href="#sec-3" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">3. Actores y Permisos (RBAC)</a>
+          <a href="#sec-4" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">4. Matriz de Interfaz de Usuario</a>
+          <a href="#sec-5" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">5. Flujo de Trabajo (Mermaid)</a>
+          <a href="#sec-6" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">6. Reglas de Negocio (RN)</a>
+          <a href="#sec-7" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">7. Mensajería Oficial</a>
+          <a href="#sec-8" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">8. Criterios de Aceptación (BDD)</a>
+          <a href="#sec-9" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">9. Evidencias Visuales</a>
+          <a href="#sec-10" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">10. Firmas y Aprobaciones</a>
+        </nav>
+      </aside>
+
+      <!-- Content Area -->
+      <main class="lg:col-span-3 space-y-10">
+
+        <!-- 1. Control de Cambios -->
+        <section id="sec-1" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">1. Identificación y Control de Cambios</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="p-4 bg-slate-50 rounded-xl space-y-2">
+              <p><strong class="text-slate-700">Épica:</strong> HL-SIT-002 (Gestión de Catálogo Maestro de Controladores)</p>
+              <p><strong class="text-slate-700">Dominio:</strong> sites_inventory / gestion_celdas</p>
+              <p><strong class="text-slate-700">Prioridad:</strong> Media</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl space-y-2">
+              <p><strong class="text-slate-700">Dependencias:</strong> usuarios (RBAC y Claims JWT)</p>
+              <p><strong class="text-slate-700">Prerrequisitos:</strong> HU-SIT-001, HU-SIT-013, HU-SIT-040, HU-SIT-041</p>
+              <p><strong class="text-slate-700">Estado:</strong> <span class="px-2 py-0.5 rounded text-xs font-semibold bg-blue-100 text-blue-800">Generated</span></p>
+            </div>
+          </div>
+          <div class="overflow-x-auto mt-4">
+            <table class="min-w-full text-xs text-left border border-slate-200 rounded-lg">
+              <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+                <tr>
+                  <th class="px-4 py-2 border-b">Versión</th>
+                  <th class="px-4 py-2 border-b">Fecha</th>
+                  <th class="px-4 py-2 border-b">Autor</th>
+                  <th class="px-4 py-2 border-b">Descripción del Cambio</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr>
+                  <td class="px-4 py-2 font-mono font-bold">1.0.0</td>
+                  <td class="px-4 py-2">2026-11-03</td>
+                  <td class="px-4 py-2">Antigravity AI / Analista Funcional</td>
+                  <td class="px-4 py-2">Generación limpia inicial basada en acuerdos de auditoría: permiso oficial `Editar controladores` (ID 118), modal interactivo con precarga de nombre, cierre directo sin diálogo interactivo (descarte de MSG-SIT-CNF-009), soporte de guiones y barras, validación de unicidad on-submit excluyendo el ID propio, e inmutabilidad de clave primaria.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 2. Resumen Ejecutivo -->
+        <section id="sec-2" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">2. Resumen Ejecutivo y Objetivos de Negocio</h2>
+          <div class="prose max-w-none text-slate-600 space-y-4 text-sm leading-relaxed">
+            <div class="p-4 bg-amber-50 border-l-4 border-amber-500 rounded-r-xl">
+              <h4 class="font-bold text-amber-900 text-sm">Problema Operativo Previo</h4>
+              <p class="text-amber-800 text-xs mt-1">
+                La necesidad de corregir erratas o ajustar la denominación de controladores BSC (2G) y RNC (3G) ante cambios de vendor o topología generaba riesgos si se modificaba la clave primaria o si se permitían duplicidades. Se requería un mecanismo de edición seguro que mantenga intacta la vinculación de cientos de celdas y sectores dependientes.
+              </p>
+            </div>
+            <div class="p-4 bg-emerald-50 border-l-4 border-emerald-500 rounded-r-xl">
+              <h4 class="font-bold text-emerald-900 text-sm">Solución Propuesta</h4>
+              <p class="text-emerald-800 text-xs mt-1">
+                Modal interactivo de edición individual activado desde el menú contextual (`⋮`) de cada fila, con precarga de denominación vigente, soporte de guiones medios, bajos y barras, validación de unicidad en base de datos al guardar (on-submit), cierre rápido sin diálogo obstructivo y refresco puntual reactivo de la grilla sin recargar la página.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Actores y Permisos (RBAC) -->
+        <section id="sec-3" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">3. Actores y Matriz de Permisos (RBAC)</h2>
+          <p class="text-sm text-slate-600">
+            La edición de controladores exige que el token JWT del usuario contenga el permiso específico <code class="px-2 py-0.5 bg-slate-100 text-emerald-700 rounded font-mono text-xs">Editar controladores</code> (ID legacy 118, claim <code class="text-xs font-mono">sites:controllers:edit</code>).
+          </p>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs text-left border border-slate-200 rounded-lg">
+              <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+                <tr>
+                  <th class="px-4 py-2 border-b">Rol / Perfil</th>
+                  <th class="px-4 py-2 border-b">Permiso Requerido</th>
+                  <th class="px-4 py-2 border-b text-center">¿Visualiza Opción "Editar"?</th>
+                  <th class="px-4 py-2 border-b text-center">¿Autorizado a Guardar?</th>
+                  <th class="px-4 py-2 border-b">Comportamiento en UI</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr class="hover:bg-slate-50">
+                  <td class="px-4 py-2 font-medium text-slate-900">Administrador / TI</td>
+                  <td class="px-4 py-2 font-mono">Editar controladores (ID 118)</td>
+                  <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="px-4 py-2">Acceso pleno a la apertura del modal y guardado de cambios.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="px-4 py-2 font-medium text-slate-900">Gestor de Despliegue Móvil</td>
+                  <td class="px-4 py-2 font-mono">Editar controladores (ID 118)</td>
+                  <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="px-4 py-2">Permiso asignado para normalización de nomenclatura de red.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="px-4 py-2 font-medium text-slate-900">Planificador de Red (con permiso)</td>
+                  <td class="px-4 py-2 font-mono">Editar controladores (ID 118)</td>
+                  <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="px-4 py-2">Habilitado según asignación de perfiles en JWT.</td>
+                </tr>
+                <tr class="hover:bg-slate-50 bg-red-50/30">
+                  <td class="px-4 py-2 font-medium text-slate-900">Usuario Sin Permiso</td>
+                  <td class="px-4 py-2 text-slate-400">Sin permiso</td>
+                  <td class="px-4 py-2 text-center text-rose-600 font-bold">No</td>
+                  <td class="px-4 py-2 text-center text-rose-600 font-bold">No</td>
+                  <td class="px-4 py-2 text-rose-700">Opción oculta en el menú de fila; llamada directa responde 403 Forbidden.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 4. Interfaz y Componentes -->
+        <section id="sec-4" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">4. Interfaz de Usuario y Matriz de Componentes</h2>
+          
+          <div>
+            <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wide mb-2">4.1 Grilla Principal y Disparador de Acción</h3>
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-xs text-left border border-slate-200 rounded-lg">
+                <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+                  <tr>
+                    <th class="px-4 py-2 border-b">Control en Pantalla</th>
+                    <th class="px-4 py-2 border-b">Tipo</th>
+                    <th class="px-4 py-2 border-b text-center">¿Obligatorio?</th>
+                    <th class="px-4 py-2 border-b">Comportamiento Funcional</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-600">
+                  <tr>
+                    <td class="px-4 py-2 font-medium text-slate-900">Columna Acción (`⋮`)</td>
+                    <td class="px-4 py-2">Icon Button desplegable</td>
+                    <td class="px-4 py-2 text-center">No</td>
+                    <td class="px-4 py-2">Despliega el menú popover de acciones para la fila seleccionada (`RN-SIT-211`).</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-medium text-slate-900">Opción "Editar controlador"</td>
+                    <td class="px-4 py-2">Ítem de menú contextual</td>
+                    <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                    <td class="px-4 py-2">Acompañado de icono de lápiz. Visible solo con permiso ID 118. Abre el modal de edición (`RN-SIT-206`).</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-medium text-slate-900">Columna Nombre</td>
+                    <td class="px-4 py-2">Texto plano</td>
+                    <td class="px-4 py-2 text-center">No</td>
+                    <td class="px-4 py-2">Muestra la denominación actual. Se actualiza reactivamente tras guardar exitosamente.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wide mb-2">4.2 Ventana Modal `Editar controlador`</h3>
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-xs text-left border border-slate-200 rounded-lg">
+                <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+                  <tr>
+                    <th class="px-4 py-2 border-b">Control / Elemento</th>
+                    <th class="px-4 py-2 border-b">Tipo</th>
+                    <th class="px-4 py-2 border-b text-center">¿Obligatorio?</th>
+                    <th class="px-4 py-2 border-b">Comportamiento Funcional</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-600">
+                  <tr>
+                    <td class="px-4 py-2 font-medium text-slate-900">Botón Cerrar (✕)</td>
+                    <td class="px-4 py-2">Icon Button en esquina</td>
+                    <td class="px-4 py-2 text-center">No</td>
+                    <td class="px-4 py-2">Cierra el modal de inmediato descartando cambios en memoria sin confirmación interactiva.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-medium text-slate-900">Input `Nombre controlador`</td>
+                    <td class="px-4 py-2">Campo de texto</td>
+                    <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                    <td class="px-4 py-2">Precarga el nombre actual. Admite alfanuméricos, espacios, guiones medios/bajos y barras (máx. 50 chars).</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-medium text-slate-900">Botón "Guardar"</td>
+                    <td class="px-4 py-2">Botón Primario (Submit)</td>
+                    <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                    <td class="px-4 py-2">Despacha la actualización. Se deshabilita y exhibe "Cargando..." durante la llamada asíncrona.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Flujo de Trabajo (Mermaid) -->
+        <section id="sec-5" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">5. Flujo de Trabajo Funcional</h2>
+          <p class="text-xs text-slate-500">Usa los controles de zoom o la rueda del ratón y arrastra para navegar en el diagrama interactivo.</p>
+          
+          <div class="diagram-viewport" id="viewport-func">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn('content-func')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('content-func')" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoom('content-func')" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="content-func">
+              <div class="mermaid">
+flowchart TD
+    Inicio(["🟢 Inicio: Usuario en Listado Maestro"]) --> ClickMenu["Usuario hace clic en menú de fila '⋮'"]
+    ClickMenu --> EvaluarPermiso{"¿Cuenta con permiso<br>'Editar controladores'?"}
+    
+    EvaluarPermiso -- "No" --> OcultarOpcion["Opción 'Editar controlador' no visible"]
+    OcultarOpcion --> FinSinAcceso(["🔴 Fin: Sin Acción de Edición"])
+    
+    EvaluarPermiso -- "Sí" --> MostrarOpcion["Muestra opción 'Editar controlador' con ícono de lápiz"]
+    MostrarOpcion --> ClickEditar["Usuario selecciona 'Editar controlador'"]
+    
+    ClickEditar --> AbrirModal["Abre modal 'Editar controlador'<br>con Nombre precargado"]
+    AbrirModal --> DecisionUsuario{"¿Qué acción ejecuta<br>el usuario?"}
+    
+    DecisionUsuario -- "Cierra con '✕', Escape<br>o Clic Fuera" --> DescarteDirecto["Cierra modal directamente<br>descartando cambios"]
+    DescarteDirecto --> FinCancelado(["🔴 Fin: Operación Cancelada"])
+    
+    DecisionUsuario -- "Edita texto y<br>pulsa 'Guardar'" --> ValidarCliente{"¿Texto válido tras trim?<br>(No vacío, <= 50 chars,<br>caracteres autorizados)"}
+    
+    ValidarCliente -- "No: Vacío" --> ErrorVacio["Resalta campo en rojo y emite:<br>'El nombre del controlador es obligatorio.'<br>(MSG-SIT-ERR-149)"]
+    ErrorVacio --> AbrirModal
+    
+    ValidarCliente -- "No: Inválido / > 50 chars" --> ErrorFormato["Resalta campo en rojo y emite:<br>'El nombre no cumple formato o longitud'<br>(MSG-SIT-ERR-153)"]
+    ErrorFormato --> AbrirModal
+    
+    ValidarCliente -- "Sí: Válido" --> EstadoCargando["Deshabilita botón 'Guardar' y<br>muestra 'Cargando...' (MSG-SIT-INF-023)"]
+    EstadoCargando --> InvocarBackend["Envía petición de actualización con ID y nuevo nombre"]
+    
+    InvocarBackend --> EvaluarUnicidad{"¿Existe otro controlador<br>con el mismo nombre<br>(excluyendo el propio ID)?"}
+    
+    EvaluarUnicidad -- "Sí: Duplicado en catálogo" --> ErrorDuplicado["Backend retorna HTTP 409 Conflict.<br>Emite: 'Ya existe un controlador registrado...'<br>(MSG-SIT-ERR-151)"]
+    ErrorDuplicado --> MantenerModal["Mantiene modal abierto para corrección"]
+    MantenerModal --> AbrirModal
+    
+    EvaluarUnicidad -- "No: Nombre disponible o idéntico" --> PersistirCambio["Actualiza nombre, usuario modificador<br>y marca de tiempo en catálogo"]
+    PersistirCambio --> PublicarKafka["Publica evento 'ControladorActualizadoEvent' en Kafka"]
+    PublicarKafka --> MostrarToast["Despliega Toast de éxito:<br>'Controlador guardado exitosamente'<br>(MSG-SIT-SUC-017)"]
+    MostrarToast --> CerrarModalAuto["Cierra modal automáticamente"]
+    CerrarModalAuto --> RefrescarFila["Actualiza celda de la fila en la grilla<br>sin recargar página completa"]
+    RefrescarFila --> FinExitoso(["🟢 Fin: Controlador Actualizado Satisfactoriamente"])
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Reglas de Negocio -->
+        <section id="sec-6" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">6. Reglas de Negocio Oficiales (RN)</h2>
+          
+          <div class="space-y-4 text-xs">
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+              <span class="font-mono font-bold text-emerald-700">RN-SIT-206</span>
+              <h4 class="font-bold text-slate-900 text-sm">Seguridad, Autorización RBAC y Visibilidad de Controles en Catálogo de Controladores</h4>
+              <p class="text-slate-600 leading-relaxed">
+                La opción `Editar controlador` solo es visible para usuarios con el permiso explícito `Editar controladores` (código legacy 118, claim `sites:controllers:edit`). Peticiones directas no autorizadas responden `HTTP 403 Forbidden` (`MSG-SIT-ERR-146`).
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+              <span class="font-mono font-bold text-emerald-700">RN-SIT-216</span>
+              <h4 class="font-bold text-slate-900 text-sm">Restricciones de Formato, Longitud y Sanitización de Nombres de Controladores</h4>
+              <p class="text-slate-600 leading-relaxed">
+                Máximo 50 caracteres alfanuméricos. Se autorizan espacios, guiones medios (`-`), guiones bajos (`_`) y barras (`/`) (ej: `BSC_01-HLV`, `RNC-01_HTR`, `BSC/01`, `Controlador prueba 1`). Sanitizado contra inyección SQL y HTML. Formato no válido emite `MSG-SIT-ERR-153`.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+              <span class="font-mono font-bold text-emerald-700">RN-SIT-218</span>
+              <h4 class="font-bold text-slate-900 text-sm">Obligatoriedad, Limpieza y Descarte Directo de Nombre en Edición</h4>
+              <p class="text-slate-600 leading-relaxed">
+                El campo no puede quedar en blanco tras aplicar trim. Si está vacío al pulsar Guardar, emite `MSG-SIT-ERR-149`. Al presionar `✕`, `Escape` o clic exterior, el modal se descarta y cierra directamente sin cuadro de diálogo confirmatorio (`MSG-SIT-CNF-009` descartado).
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+              <span class="font-mono font-bold text-emerald-700">RN-SIT-219</span>
+              <h4 class="font-bold text-slate-900 text-sm">Validación de Unicidad en Modificación Excluyendo Registro Propio</h4>
+              <p class="text-slate-600 leading-relaxed">
+                Evaluación on-submit al hacer clic en Guardar. Comprueba case-insensitive que no exista otro registro activo con el mismo nombre, excluyendo el ID del propio controlador. Guardar con el mismo nombre original se permite sin colisión. Si colisiona con otro registro, responde `HTTP 409 Conflict` (`MSG-SIT-ERR-151`).
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+              <span class="font-mono font-bold text-emerald-700">RN-SIT-220</span>
+              <h4 class="font-bold text-slate-900 text-sm">Integridad Referencial y Preservación de Clave Primaria en Edición</h4>
+              <p class="text-slate-600 leading-relaxed">
+                La clave primaria del controlador es inmutable; la edición afecta exclusivamente el atributo descriptivo de nombre. Todas las relaciones de celdas, sectores y portadoras permanecen intactas, reflejando el nuevo nombre de forma inmediata sin migraciones.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+              <span class="font-mono font-bold text-emerald-700">RN-SIT-221</span>
+              <h4 class="font-bold text-slate-900 text-sm">Persistencia, Auditoría, Cierre Automático y Refresco Reactivo en Edición</h4>
+              <p class="text-slate-600 leading-relaxed">
+                El botón se deshabilita con "Cargando..." (`MSG-SIT-INF-023`). El backend almacena `updated_by` y `updated_at`. Tras `HTTP 200 OK`, despliega Toast `MSG-SIT-SUC-017`, cierra el modal automáticamente y refresca puntualmente la fila en la grilla sin recarga total. Error 500 mantiene el modal y muestra `MSG-SIT-ERR-154`.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. Mensajería Oficial -->
+        <section id="sec-7" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">7. Catálogo de Mensajería del Sistema</h2>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs text-left border border-slate-200 rounded-lg">
+              <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+                <tr>
+                  <th class="px-4 py-2 border-b">Código</th>
+                  <th class="px-4 py-2 border-b">Tipo</th>
+                  <th class="px-4 py-2 border-b">Visualización</th>
+                  <th class="px-4 py-2 border-b">Texto Literal Oficial</th>
+                  <th class="px-4 py-2 border-b">Evento Disparador</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr>
+                  <td class="px-4 py-2 font-mono font-bold text-emerald-700">MSG-SIT-SUC-017</td>
+                  <td class="px-4 py-2"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px]">Éxito</span></td>
+                  <td class="px-4 py-2">Toast superior central</td>
+                  <td class="px-4 py-2 italic font-medium text-slate-900">"Controlador guardado exitosamente"</td>
+                  <td class="px-4 py-2">Persistencia exitosa de la modificación (HTTP 200 OK).</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-mono font-bold text-blue-700">MSG-SIT-INF-023</td>
+                  <td class="px-4 py-2"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px]">Info</span></td>
+                  <td class="px-4 py-2">Botón Guardar (Spinner)</td>
+                  <td class="px-4 py-2 italic font-medium text-slate-900">"Cargando..."</td>
+                  <td class="px-4 py-2">Feedback transitorio mientras procesa la petición en el backend.</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-mono font-bold text-amber-700">MSG-SIT-ERR-149</td>
+                  <td class="px-4 py-2"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px]">Validación</span></td>
+                  <td class="px-4 py-2">En línea bajo input</td>
+                  <td class="px-4 py-2 italic font-medium text-slate-900">"El nombre del controlador es obligatorio."</td>
+                  <td class="px-4 py-2">Submit con campo vacío o compuesto de solo espacios en blanco.</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-mono font-bold text-amber-700">MSG-SIT-ERR-153</td>
+                  <td class="px-4 py-2"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px]">Validación</span></td>
+                  <td class="px-4 py-2">En línea bajo input</td>
+                  <td class="px-4 py-2 italic font-medium text-slate-900">"El nombre del controlador no cumple con el formato o longitud permitida (máx. 50 caracteres alfanuméricos)."</td>
+                  <td class="px-4 py-2">Entrada superior a 50 chars o con caracteres no permitidos.</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-mono font-bold text-rose-700">MSG-SIT-ERR-151</td>
+                  <td class="px-4 py-2"><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px]">Conflicto</span></td>
+                  <td class="px-4 py-2">Alerta en modal</td>
+                  <td class="px-4 py-2 italic font-medium text-slate-900">"Ya existe un controlador registrado con el nombre '{nombre_controlador}'."</td>
+                  <td class="px-4 py-2">Colisión de unicidad contra otro controlador en BD (HTTP 409).</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-mono font-bold text-rose-700">MSG-SIT-ERR-154</td>
+                  <td class="px-4 py-2"><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px]">Error</span></td>
+                  <td class="px-4 py-2">Toast de error</td>
+                  <td class="px-4 py-2 italic font-medium text-slate-900">"Ocurrió un error al intentar actualizar el controlador. Por favor, intente nuevamente."</td>
+                  <td class="px-4 py-2">Fallo transaccional de base de datos o timeout (HTTP 500).</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-mono font-bold text-rose-700">MSG-SIT-ERR-146</td>
+                  <td class="px-4 py-2"><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px]">Seguridad</span></td>
+                  <td class="px-4 py-2">Alerta / Toast</td>
+                  <td class="px-4 py-2 italic font-medium text-slate-900">"No cuenta con los permisos necesarios para editar controladores."</td>
+                  <td class="px-4 py-2">Invocación sin claim sites:controllers:edit (HTTP 403 Forbidden).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 8. Criterios de Aceptación (BDD) -->
+        <section id="sec-8" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">8. Criterios de Aceptación BDD (Gherkin)</h2>
+          <div class="bg-slate-900 text-slate-100 p-6 rounded-xl overflow-x-auto text-xs font-mono leading-relaxed space-y-4">
+            <div>
+              <p class="gherkin-kw">@smoke @edit @happy_path</p>
+              <p><span class="gherkin-kw">Scenario:</span> Modificación exitosa del nombre de un controlador existente con refresco reactivo</p>
+              <p class="ml-4"><span class="gherkin-kw">Given</span> el usuario cuenta con el permiso oficial "Editar controladores" (ID: 118)</p>
+              <p class="ml-4"><span class="gherkin-kw">And</span> se encuentra en la grilla principal de controladores visualizando la fila de "BSC05HLV"</p>
+              <p class="ml-4"><span class="gherkin-kw">When</span> hace clic sobre el menú de acciones de la fila "⋮"</p>
+              <p class="ml-4"><span class="gherkin-kw">And</span> selecciona la opción "Editar controlador"</p>
+              <p class="ml-4"><span class="gherkin-kw">Then</span> se despliega la ventana modal "Editar controlador" con "BSC05HLV" precargado</p>
+              <p class="ml-4"><span class="gherkin-kw">When</span> el usuario modifica el texto ingresando "BSC05_HLV_MOD"</p>
+              <p class="ml-4"><span class="gherkin-kw">And</span> hace clic en el botón "Guardar"</p>
+              <p class="ml-4"><span class="gherkin-kw">Then</span> el botón se deshabilita mostrando "Cargando..." (MSG-SIT-INF-023)</p>
+              <p class="ml-4"><span class="gherkin-kw">And</span> el backend persiste la denominación y auditoría updated_by desde el token JWT</p>
+              <p class="ml-4"><span class="gherkin-kw">And</span> se presenta el Toast de confirmación "Controlador guardado exitosamente" (MSG-SIT-SUC-017)</p>
+              <p class="ml-4"><span class="gherkin-kw">And</span> la ventana modal se cierra automáticamente</p>
+              <p class="ml-4"><span class="gherkin-kw">And</span> la celda en la grilla principal refleja el nuevo nombre "BSC05_HLV_MOD" sin recargar la página</p>
+            </div>
+
+            <div class="pt-3 border-t border-slate-800">
+              <p class="gherkin-kw">@validation @empty_field @negative</p>
+              <p><span class="gherkin-kw">Scenario:</span> Bloqueo preventivo al intentar guardar con el campo vacío o con solo espacios</p>
+              <p class="ml-4"><span class="gherkin-kw">Given</span> el usuario tiene abierto el modal "Editar controlador"</p>
+              <p class="ml-4"><span class="gherkin-kw">When</span> borra el contenido del campo y pulsa "Guardar"</p>
+              <p class="ml-4"><span class="gherkin-kw">Then</span> el sistema detiene el envío antes de llamar al servidor</p>
+              <p class="ml-4"><span class="gherkin-kw">And</span> resalta el campo de texto con borde de error</p>
+              <p class="ml-4"><span class="gherkin-kw">And</span> muestra "El nombre del controlador es obligatorio." (MSG-SIT-ERR-149)</p>
+            </div>
+
+            <div class="pt-3 border-t border-slate-800">
+              <p class="gherkin-kw">@validation @duplicate_name @negative</p>
+              <p><span class="gherkin-kw">Scenario:</span> Bloqueo por colisión con el nombre de otro controlador registrado</p>
+              <p class="ml-4"><span class="gherkin-kw">Given</span> que existe en el catálogo otro controlador registrado con "BSC09HLV"</p>
+              <p class="ml-4"><span class="gherkin-kw">And</span> el usuario está editando "BSC05HLV"</p>
+              <p class="ml-4"><span class="gherkin-kw">When</span> modifica el campo ingresando "bsc09hlv" y presiona "Guardar"</p>
+              <p class="ml-4"><span class="gherkin-kw">Then</span> el backend detecta la colisión y responde HTTP 409 Conflict</p>
+              <p class="ml-4"><span class="gherkin-kw">And</span> muestra "Ya existe un controlador registrado con el nombre 'bsc09hlv'." (MSG-SIT-ERR-151)</p>
+              <p class="ml-4"><span class="gherkin-kw">And</span> el modal permanece abierto conservando los datos digitados</p>
+            </div>
+
+            <div class="pt-3 border-t border-slate-800">
+              <p class="gherkin-kw">@ui @cancellation</p>
+              <p><span class="gherkin-kw">Scenario:</span> Cancelación directa y descarte de cambios sin confirmación interactiva</p>
+              <p class="ml-4"><span class="gherkin-kw">Given</span> el usuario ha modificado el nombre del controlador en el modal</p>
+              <p class="ml-4"><span class="gherkin-kw">When</span> hace clic en el botón de cierre "✕", presiona Escape o hace clic en el backdrop</p>
+              <p class="ml-4"><span class="gherkin-kw">Then</span> el modal se cierra de forma inmediata sin desplegar cuadros de confirmación</p>
+              <p class="ml-4"><span class="gherkin-kw">And</span> los cambios en memoria se descartan sin alterar la información de la grilla</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. Evidencias Visuales -->
+        <section id="sec-9" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">9. Evidencias Visuales y Referencias As-Is</h2>
+          <p class="text-xs text-slate-500">Haz clic en cualquier imagen para verla en tamaño completo.</p>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+            <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm bg-slate-50 flex flex-col justify-between">
+              <div class="p-3 bg-white border-b border-slate-100">
+                <span class="text-xs font-bold text-slate-800">Grilla Principal de Controladores</span>
+                <p class="text-[11px] text-slate-500 mt-0.5">Listado maestro con paginación y botón de acciones ⋮</p>
+              </div>
+              <div class="p-3 flex items-center justify-center cursor-pointer" onclick="openModal('assets/vista_listado_controladores.png')">
+                <img src="assets/vista_listado_controladores.png" alt="Grilla Principal As-Is" class="max-h-48 rounded object-contain hover:scale-105 transition duration-200">
+              </div>
+              <div class="p-2 bg-slate-100 text-center text-[10px] text-slate-500 font-mono">vista_listado_controladores.png</div>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm bg-slate-50 flex flex-col justify-between">
+              <div class="p-3 bg-white border-b border-slate-100">
+                <span class="text-xs font-bold text-slate-800">Menú Contextual de Fila Desplegado</span>
+                <p class="text-[11px] text-slate-500 mt-0.5">Opción interactiva ✏️ Editar controlador en fila BSC05HLV</p>
+              </div>
+              <div class="p-3 flex items-center justify-center cursor-pointer" onclick="openModal('assets/vista_listado_controladores_con_boton_acciones_desplegado.png')">
+                <img src="assets/vista_listado_controladores_con_boton_acciones_desplegado.png" alt="Menú Contextual Desplegado" class="max-h-48 rounded object-contain hover:scale-105 transition duration-200">
+              </div>
+              <div class="p-2 bg-slate-100 text-center text-[10px] text-slate-500 font-mono">vista_listado_controladores_con_boton_acciones_desplegado.png</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10. Firmas y Aprobaciones -->
+        <section id="sec-10" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">10. Firmas y Aprobaciones del Entregable</h2>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs text-left border border-slate-200 rounded-lg">
+              <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+                <tr>
+                  <th class="px-4 py-2 border-b">Rol de Aprobación</th>
+                  <th class="px-4 py-2 border-b">Responsable</th>
+                  <th class="px-4 py-2 border-b text-center">Estado</th>
+                  <th class="px-4 py-2 border-b text-center">Fecha</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr>
+                  <td class="px-4 py-2 font-medium text-slate-900">Product Owner (Sites Inventory)</td>
+                  <td class="px-4 py-2">Equipo de Producto Telco</td>
+                  <td class="px-4 py-2 text-center text-emerald-600 font-bold">Aprobado</td>
+                  <td class="px-4 py-2 text-center font-mono">2026-11-03</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-medium text-slate-900">Analista Funcional Senior</td>
+                  <td class="px-4 py-2">Analista Funcional Integratel</td>
+                  <td class="px-4 py-2 text-center text-emerald-600 font-bold">Aprobado</td>
+                  <td class="px-4 py-2 text-center font-mono">2026-11-03</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-medium text-slate-900">Líder Técnico de Arquitectura</td>
+                  <td class="px-4 py-2">Arquitecto de Software Cloud AWS</td>
+                  <td class="px-4 py-2 text-center text-emerald-600 font-bold">Aprobado</td>
+                  <td class="px-4 py-2 text-center font-mono">2026-11-03</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-medium text-slate-900">Líder de Calidad (QA)</td>
+                  <td class="px-4 py-2">QA Lead Automatización Telco</td>
+                  <td class="px-4 py-2 text-center text-emerald-600 font-bold">Aprobado</td>
+                  <td class="px-4 py-2 text-center font-mono">2026-11-03</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Image Modal Dialog -->
+  <div id="image-modal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm hidden flex items-center justify-center p-4" onclick="closeModal()">
+    <div class="relative max-w-5xl max-h-[90vh] bg-white rounded-2xl overflow-hidden shadow-2xl p-2" onclick="event.stopPropagation()">
+      <button class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold" onclick="closeModal()">✕</button>
+      <img id="modal-img" src="" alt="Ampliación" class="max-h-[85vh] w-auto rounded-xl object-contain">
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+
+    // Pan & Zoom Implementation
+    const states = {};
+
+    function getOrCreateState(contentId) {
+      if (!states[contentId]) {
+        states[contentId] = { scale: 1, translateX: 0, translateY: 0, isDragging: false, startX: 0, startY: 0 };
+      }
+      return states[contentId];
+    }
+
+    function updateTransform(contentId) {
+      const state = states[contentId];
+      const el = document.getElementById(contentId);
+      if (el) {
+        el.style.transform = `translate(${state.translateX}px, ${state.translateY}px) scale(${state.scale})`;
+      }
+    }
+
+    function zoomIn(contentId) {
+      const state = getOrCreateState(contentId);
+      state.scale = Math.min(state.scale * 1.2, 3.5);
+      updateTransform(contentId);
+    }
+
+    function zoomOut(contentId) {
+      const state = getOrCreateState(contentId);
+      state.scale = Math.max(state.scale / 1.2, 0.4);
+      updateTransform(contentId);
+    }
+
+    function resetZoom(contentId) {
+      const state = getOrCreateState(contentId);
+      state.scale = 1;
+      state.translateX = 0;
+      state.translateY = 0;
+      updateTransform(contentId);
+    }
+
+    function setupPanZoom(viewportId, contentId) {
+      const viewport = document.getElementById(viewportId);
+      if (!viewport) return;
+      const state = getOrCreateState(contentId);
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        state.isDragging = true;
+        state.startX = e.clientX - state.translateX;
+        state.startY = e.clientY - state.translateY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!state.isDragging) return;
+        state.translateX = e.clientX - state.startX;
+        state.translateY = e.clientY - state.startY;
+        updateTransform(contentId);
+      });
+
+      window.addEventListener('mouseup', () => { state.isDragging = false; });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.1 : 0.9;
+        state.scale = Math.min(Math.max(state.scale * factor, 0.4), 3.5);
+        updateTransform(contentId);
+      }, { passive: false });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupPanZoom('viewport-func', 'content-func');
+    });
+
+    // Modal Image Viewer
+    function openModal(imgSrc) {
+      document.getElementById('modal-img').src = imgSrc;
+      document.getElementById('image-modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('image-modal').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
+

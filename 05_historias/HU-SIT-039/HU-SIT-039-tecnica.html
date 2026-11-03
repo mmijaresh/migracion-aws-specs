@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-039 (Técnica): Edición de Modelos de Antenas y Gestión de Frecuencias</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#faf5ff', 100: '#f3e8ff', 600: '#9333ea', 700: '#7e22ce', 900: '#581c87' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 540px;
+      height: 620px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Especificación Técnica</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <span class="text-xs font-bold text-slate-600">Microservicio: ms-cell-inventory</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-039: Edición de Modelos de Antena y Frecuencias</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-039-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-emerald-300 text-xs font-medium rounded-lg text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition shadow-sm">
+          📋 Ver Especificación Funcional
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          🖨️ Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Sticky Sidebar Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Técnico</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-2 text-slate-600 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition">1. Alcance y Microservicio</a>
+            <a href="#sec-2" class="block px-3 py-2 text-slate-600 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition">2. Infraestructura Cloud</a>
+            <a href="#sec-3" class="block px-3 py-2 text-slate-600 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition">3. Errores y Resiliencia</a>
+            <a href="#sec-4" class="block px-3 py-2 text-slate-600 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition">4. Narrativa del Pipeline</a>
+            <a href="#sec-5" class="block px-3 py-2 text-slate-600 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition">5. Endpoints (Request)</a>
+            <a href="#sec-6" class="block px-3 py-2 text-slate-600 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition">6. Respuestas (Response)</a>
+            <a href="#sec-7" class="block px-3 py-2 text-slate-600 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition">7. Estructuras DTOs</a>
+            <a href="#sec-8" class="block px-3 py-2 text-slate-600 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition">8. Eventos Kafka MSK</a>
+            <a href="#sec-9" class="block px-3 py-2 text-slate-600 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition">9. Modelo DDL & ERD</a>
+            <a href="#sec-10" class="block px-3 py-2 text-slate-600 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition">10. Secuencia E2E</a>
+            <a href="#sec-11" class="block px-3 py-2 text-slate-600 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition">11. Quality Gates (DoD)</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Title & Metadata Card -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-32 h-32 bg-purple-50 rounded-bl-full -z-0 opacity-60"></div>
+          <div class="relative z-10 space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-purple-100 text-purple-800 tracking-wide font-mono">HU-SIT-039</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Target: AWS ECS / Aurora PG 16</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Especificación Técnica: Edición Individual de Modelos de Antenas y Gestión de Frecuencias</h1>
+            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+              Diseño de contratos OpenAPI 3.0, persistencia transaccional diferencial atómica en Aurora PostgreSQL 16, validación de integridad referencial contra celdas operativas activas y emisión de eventos asíncronos en Apache Kafka MSK mediante el microservicio <code>ms-cell-inventory</code>.
+            </p>
+          </div>
+        </div>
+
+        <!-- Section 1: Alcance General -->
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Alcance General y Responsabilidades del Microservicio</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl space-y-2">
+              <span class="font-bold text-slate-800 uppercase block">Responsabilidades Backend</span>
+              <ul class="space-y-1.5 text-slate-600 list-disc list-inside leading-relaxed">
+                <li>Exponer <code>PUT /api/v1/antenas/modelos/{id}</code> para actualización compuesta y reconciliación de frecuencias.</li>
+                <li>Validar unicidad on-submit con exclusión del propio ID del modelo (RN-SIT-203).</li>
+                <li>Exponer endpoint de validación en caliente de celdas activas para frecuencias a eliminar (RN-SIT-204).</li>
+                <li>Persistir bajo transacción atómica <code>@Transactional(rollbackFor = Exception.class)</code>.</li>
+                <li>Publicar evento <code>ModeloAntenaModificadoEvent</code> en el tópico Kafka MSK.</li>
+              </ul>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl space-y-2">
+              <span class="font-bold text-slate-800 uppercase block">Responsabilidades Frontend (Angular 17+)</span>
+              <ul class="space-y-1.5 text-slate-600 list-disc list-inside leading-relaxed">
+                <li>Panel lateral drawer reactivo con precarga de cabecera y colección de frecuencias.</li>
+                <li>Validación en caliente al pulsar papelera consultando uso en celdas antes de remover la fila.</li>
+                <li>Validación preventiva bloqueante al presionar GUARDAR con resaltado en rojo (MSG-SIT-ERR-130..136).</li>
+                <li>Cierre directo sin confirmación preventiva al presionar '✕' o backdrop.</li>
+                <li>Despliegue de Toast MSG-SIT-SUC-015 y refresco de grilla principal tras guardado exitoso.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Conexión e Infraestructura Cloud -->
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Datos de Conexión e Infraestructura Cloud Target</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="p-3">Componente Cloud</th>
+                  <th class="p-3">Recurso AWS / Endpoint Target</th>
+                  <th class="p-3">Configuración Técnica</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">API Gateway</td>
+                  <td class="p-3 font-mono text-purple-700">apigw-sites.telecom.internal</td>
+                  <td class="p-3 text-slate-600">HTTP/2, TLS 1.3, validación claims JWT, timeout 30s.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Microservicio Backend</td>
+                  <td class="p-3 font-mono text-purple-700">ms-cell-inventory (ECS Fargate)</td>
+                  <td class="p-3 text-slate-600">Java 21 LTS, Spring Boot 3.3.x, 2 vCPU / 4 GB RAM.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Base de Datos</td>
+                  <td class="p-3 font-mono text-purple-700">aurora-cell-inventory.cluster...:5432</td>
+                  <td class="p-3 text-slate-600">PostgreSQL 16 Aurora Serverless v2, Read-Committed.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Broker Kafka MSK</td>
+                  <td class="p-3 font-mono text-purple-700">telecom.sites.cellinventory.antenas.v1</td>
+                  <td class="p-3 text-slate-600">Apache Kafka 3.6, cluster MSK gestionado, retención 7 días.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 3: Errores y Resiliencia -->
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Tabla de Errores de Conectividad y Resiliencia</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="p-3">Código Error</th>
+                  <th class="p-3">Condición / Causa</th>
+                  <th class="p-3">Estado HTTP</th>
+                  <th class="p-3">Comportamiento y Mitigación</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono font-bold text-rose-700">ANT-EDIT-RBAC-403</td>
+                  <td class="p-3">Token sin scope sites:antenna-models:edit</td>
+                  <td class="p-3 font-bold">403 Forbidden</td>
+                  <td class="p-3 text-slate-600">Bloqueo por interceptor de seguridad emitiendo MSG-SIT-ERR-140.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono font-bold text-rose-700">ANT-NOT-FOUND-404</td>
+                  <td class="p-3">ID de modelo inexistente o dado de baja</td>
+                  <td class="p-3 font-bold">404 Not Found</td>
+                  <td class="p-3 text-slate-600">Controller Advice emite MSG-SIT-ERR-141.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono font-bold text-amber-700">ANT-DUPLICATE-409</td>
+                  <td class="p-3">Nombre modificado ya existe en otro ID</td>
+                  <td class="p-3 font-bold">409 Conflict</td>
+                  <td class="p-3 text-slate-600">Retorna MSG-SIT-ERR-137 manteniendo los datos en el drawer.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono font-bold text-amber-700">ANT-FREQ-CELL-409</td>
+                  <td class="p-3">Frecuencia a eliminar vinculada a celdas activas</td>
+                  <td class="p-3 font-bold">409 Conflict</td>
+                  <td class="p-3 text-slate-600">Bloqueo transaccional emitiendo MSG-SIT-ERR-142.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono font-bold text-slate-700">ANT-TX-FAIL-500</td>
+                  <td class="p-3">Falla de commit transaccional en BD</td>
+                  <td class="p-3 font-bold">500 Internal Error</td>
+                  <td class="p-3 text-slate-600">Rollback total de transacción y notificación MSG-SIT-ERR-143.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 4: Narrativa Técnica -->
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">4</span>
+            <h2 class="text-xl font-bold text-slate-900">4. Narrativa Técnica del Proceso y Orquestación</h2>
+          </div>
+          <div class="prose max-w-none text-slate-600 text-xs leading-relaxed space-y-3">
+            <p>
+              El flujo de actualización ejecuta una reconciliación diferencial completa. El microservicio valida la unicidad del nombre excluyendo el identificador propio del modelo en edición (<code>WHERE LOWER(TRIM(nombre)) = LOWER(TRIM(:nombre)) AND id != :idActual</code>).
+            </p>
+            <div class="p-3 bg-purple-50 rounded-xl border border-purple-100 font-mono text-[11px] text-purple-900">
+              <strong>Formato de Traza CoE:</strong><br>
+              ms-cell-inventory: code--> 409:message->MSG-SIT-ERR-142: No es posible eliminar la frecuencia porque se encuentra asignada a celdas operativas activas en el inventario.
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 5: Endpoints -->
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Matriz de Endpoints y Parámetros de Entrada</h2>
+          </div>
+          <div class="space-y-4">
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-mono font-bold text-xs">PUT</span>
+              <span class="font-mono text-xs ml-2 font-bold text-slate-900">/api/v1/antenas/modelos/{idModeloAntena}</span>
+              <p class="text-xs text-slate-500 mt-1">Actualización compuesta del modelo y reconciliación diferencial de frecuencias.</p>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-mono font-bold text-xs">GET</span>
+              <span class="font-mono text-xs ml-2 font-bold text-slate-900">/api/v1/antenas/modelos/{idModeloAntena}/frecuencias/{idFrecuencia}/validacion-uso</span>
+              <p class="text-xs text-slate-500 mt-1">Consulta en caliente si una frecuencia técnica tiene celdas operativas activas asociadas.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 7: Estructuras DTOs -->
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">7</span>
+            <h2 class="text-xl font-bold text-slate-900">7. Estructuras de Request y Responses (DTOs)</h2>
+          </div>
+          <div class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">
+<pre><code>public class ActualizarModeloAntenaRequestDto {
+    @NotBlank(message = "El nombre es requerido")
+    @Size(max = 100)
+    private String nombre;
+
+    @NotNull(message = "El proveedor es requerido")
+    private Integer idProveedor;
+
+    @NotNull(message = "El tipo es requerido")
+    private Integer idTipo;
+
+    @NotEmpty(message = "Debe registrar al menos un rango de frecuencias.")
+    @Valid
+    private List&lt;FrecuenciaItemDto&gt; frecuencias;
+
+    public static class FrecuenciaItemDto {
+        private Long idFrecuencia; // null para nuevas frecuencias añadidas
+        private BigDecimal frecuenciaInferior;
+        private BigDecimal frecuenciaSuperior;
+        private BigDecimal anchoHazVertical;
+        private BigDecimal anchoHazHorizontal;
+        private BigDecimal gananciaMinimaDbi;
+        private BigDecimal gananciaMaximaDbi;
+    }
+}</code></pre>
+          </div>
+        </section>
+
+        <!-- Section 8: Eventos Kafka MSK -->
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Event-Driven Architecture (Apache Kafka MSK)</h2>
+          </div>
+          <div class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-xs overflow-x-auto">
+<pre><code>{
+  "eventId": "b3e9a1c2-7d4f-4e8a-9c1b-2f0d4e6a8f1a",
+  "eventType": "MODELO_ANTENA_MODIFICADO",
+  "timestamp": "2026-11-03T16:55:00Z",
+  "source": "ms-cell-inventory",
+  "payload": {
+    "idModeloAntena": 105,
+    "nombreActualizado": "Antena xyz abc",
+    "idProveedor": 2,
+    "proveedorNombre": "ANDREW",
+    "idTipo": 1,
+    "tipoNombre": "SECTORIAL X/Y/Z",
+    "frecuenciasTotal": 3,
+    "frecuenciasAgregadas": 1,
+    "frecuenciasModificadas": 2,
+    "frecuenciasEliminadas": 0
+  }
+}</code></pre>
+          </div>
+        </section>
+
+        <!-- Section 9: DDL & ERD -->
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">9</span>
+            <h2 class="text-xl font-bold text-slate-900">9. Modelo de Datos y Persistencia (Aurora PostgreSQL DDL & ERD)</h2>
+          </div>
+          <div class="diagram-viewport" id="viewport-erd">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn('content-erd')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('content-erd')" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoom('content-erd')" title="Restablecer">↺</button>
+            </div>
+            <div class="diagram-content" id="content-erd">
+              <div class="mermaid">
+erDiagram
+    TBL_MODELO_ANTENAS ||--|{ TBL_MODELO_ANTENA_FRECUENCIAS : "posee (1:N obligatorio)"
+    TBL_MODELO_ANTENA_FRECUENCIAS ||--o{ TBL_CELDAS : "asignada a (0:N)"
+
+    TBL_MODELO_ANTENAS {
+        bigserial id_modelo_antena PK
+        varchar nombre "UK (Antena xyz abc, etc.)"
+        integer id_proveedor_antena FK
+        integer id_tipo_antena FK
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    TBL_MODELO_ANTENA_FRECUENCIAS {
+        bigserial id_frecuencia PK
+        bigint id_modelo_antena FK
+        numeric frecuencia_inferior "MHz > 0"
+        numeric frecuencia_superior "MHz > inferior"
+        numeric ancho_haz_vertical "Grados"
+        numeric ancho_haz_horizontal "Grados"
+        numeric ganancia_minima_dbi "dBi >= 0 (admit 0)"
+        numeric ganancia_maxima_dbi "dBi >= minima"
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    TBL_CELDAS {
+        bigserial id_celda PK
+        varchar codigo_celda UK
+        bigint id_frecuencia FK
+        varchar estado_operativo "ACTIVO/INACTIVO"
+    }
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 10: Secuencia E2E -->
+        <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">10</span>
+            <h2 class="text-xl font-bold text-slate-900">10. Diagrama de Secuencia E2E (Mermaid Nativo)</h2>
+          </div>
+          <div class="diagram-viewport" id="viewport-seq">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn('content-seq')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('content-seq')" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoom('content-seq')" title="Restablecer">↺</button>
+            </div>
+            <div class="diagram-content" id="content-seq">
+              <div class="mermaid">
+sequenceDiagram
+    autonumber
+    participant USR as Usuario / Navegador
+    participant UI as Frontend Angular 17+
+    participant AGW as API Gateway
+    participant MS as ms-cell-inventory (Spring Boot)
+    participant DB as Aurora PostgreSQL 16
+    participant KF as Apache Kafka MSK
+
+    USR->>UI: Clic en 'Editar modelo antena' en menú ⋮
+    UI->>AGW: GET /api/v1/antenas/modelos/{id}
+    AGW->>MS: Enruta consulta de detalle
+    MS->>DB: SELECT * FROM tbl_modelo_antenas WHERE id = :id
+    DB-->>MS: Retorna datos de cabecera y frecuencias
+    MS-->>UI: 200 OK (ModeloAntenaDetalleResponseDto)
+    UI->>UI: Abre drawer y precarga campos y frecuencias
+
+    alt Usuario pulsa botón papelera en frecuencia
+        USR->>UI: Clic en papelera de una fila de frecuencia
+        UI->>AGW: GET /api/v1/antenas/modelos/{id}/frecuencias/{idFreq}/validacion-uso
+        AGW->>MS: Valida celdas activas
+        MS->>DB: SELECT COUNT(*) FROM tbl_celdas WHERE id_frecuencia = :idFreq AND estado = 'ACTIVO'
+        alt Frecuencia con celdas activas
+            DB-->>MS: Conteo > 0
+            MS-->>UI: 409 Conflict (MSG-SIT-ERR-142)
+            UI-->>USR: Bloquea eliminación y muestra alerta en pantalla
+        else Frecuencia sin celdas
+            DB-->>MS: Conteo == 0
+            MS-->>UI: 200 OK (sin_uso)
+            UI->>UI: Remueve la fila de pantalla
+        end
+    end
+
+    USR->>UI: Modifica datos y pulsa "GUARDAR"
+    UI->>UI: Validación preventiva (obligatoriedad, cotas y ganancias)
+    Note over UI: Si falla: resalta bordes en rojo (MSG-SIT-ERR-130..136) y detiene submit
+
+    UI->>AGW: PUT /api/v1/antenas/modelos/{id} (Bearer JWT)
+    AGW->>MS: Valida scope 'sites:antenna-models:edit'
+    
+    MS->>DB: SELECT COUNT(*) FROM tbl_modelo_antenas WHERE LOWER(nombre) = LOWER(:nombre) AND id != :id
+    alt Nombre colisiona con otro modelo
+        DB-->>MS: 1 registro encontrado
+        MS-->>UI: 409 Conflict (MSG-SIT-ERR-137)
+        UI-->>USR: Despliega error de duplicidad manteniendo datos en drawer
+    else Nombre disponible
+        DB-->>MS: 0 registros
+        MS->>DB: BEGIN TRANSACTION
+        MS->>DB: UPDATE tbl_modelo_antenas SET nombre = ..., updated_at = NOW()
+        MS->>DB: UPDATE / INSERT / DELETE tbl_modelo_antena_frecuencias (reconciliación)
+        MS->>DB: COMMIT
+        MS->>KF: Publica ModeloAntenaModificadoEvent (tópico telecom.sites.cellinventory.antenas.v1)
+        MS-->>UI: 200 OK (ModeloAntenaDetalleResponseDto)
+        UI->>UI: Despliega Toast MSG-SIT-SUC-015 ("El modelo de antena ha sido actualizado correctamente.")
+        UI->>UI: Cierra drawer automáticamente
+        UI->>AGW: GET /api/v1/antenas/modelos (refrescar grilla)
+        AGW->>MS: Consulta actualizada
+        MS->>DB: SELECT ...
+        DB-->>MS: Lista de modelos actualizada
+        MS-->>UI: 200 OK (Page)
+        UI-->>USR: Grilla principal refrescada con la información modificada
+    end
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 11: Quality Gates -->
+        <section id="sec-11" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">11</span>
+            <h2 class="text-xl font-bold text-slate-900">11. Quality Gates Técnicos (DoR / DoD)</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl space-y-2">
+              <span class="font-bold text-slate-800 uppercase block">Definition of Ready (DoR)</span>
+              <ul class="space-y-1.5 text-slate-600 list-disc list-inside">
+                <li>Contrato OpenAPI 3.0 documentado para PUT y GET de validación.</li>
+                <li>Reglas físicas y cardinalidad formalizadas (RN-SIT-200..202).</li>
+                <li>Validación on-submit de unicidad con exclusión de ID (RN-SIT-203).</li>
+                <li>Verificación en caliente sobre celdas activas acordada (RN-SIT-204).</li>
+              </ul>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl space-y-2">
+              <span class="font-bold text-slate-800 uppercase block">Definition of Done (DoD)</span>
+              <ul class="space-y-1.5 text-slate-600 list-disc list-inside">
+                <li>Cobertura de pruebas unitarias de servicio ≥ 85%.</li>
+                <li>Prueba de rollback transaccional ante error en reconciliación.</li>
+                <li>Formato de traza CoE validado en logs.</li>
+                <li>Prueba de denegación HTTP 403 por falta de autoridad RBAC.</li>
+                <li>Prueba de publicación de evento en Kafka MSK.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+
+    // Pan & Zoom Implementation
+    const states = {};
+
+    function getOrCreateState(contentId) {
+      if (!states[contentId]) {
+        states[contentId] = { scale: 1, translateX: 0, translateY: 0, isDragging: false, startX: 0, startY: 0 };
+      }
+      return states[contentId];
+    }
+
+    function updateTransform(contentId) {
+      const state = states[contentId];
+      const el = document.getElementById(contentId);
+      if (el) {
+        el.style.transform = `translate(${state.translateX}px, ${state.translateY}px) scale(${state.scale})`;
+      }
+    }
+
+    function zoomIn(contentId) {
+      const state = getOrCreateState(contentId);
+      state.scale = Math.min(state.scale * 1.2, 3.5);
+      updateTransform(contentId);
+    }
+
+    function zoomOut(contentId) {
+      const state = getOrCreateState(contentId);
+      state.scale = Math.max(state.scale / 1.2, 0.4);
+      updateTransform(contentId);
+    }
+
+    function resetZoom(contentId) {
+      const state = getOrCreateState(contentId);
+      state.scale = 1;
+      state.translateX = 0;
+      state.translateY = 0;
+      updateTransform(contentId);
+    }
+
+    function setupPanZoom(viewportId, contentId) {
+      const viewport = document.getElementById(viewportId);
+      if (!viewport) return;
+      const state = getOrCreateState(contentId);
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        state.isDragging = true;
+        state.startX = e.clientX - state.translateX;
+        state.startY = e.clientY - state.translateY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!state.isDragging) return;
+        state.translateX = e.clientX - state.startX;
+        state.translateY = e.clientY - state.startY;
+        updateTransform(contentId);
+      });
+
+      window.addEventListener('mouseup', () => { state.isDragging = false; });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.1 : 0.9;
+        state.scale = Math.min(Math.max(state.scale * factor, 0.4), 3.5);
+        updateTransform(contentId);
+      }, { passive: false });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupPanZoom('viewport-erd', 'content-erd');
+      setupPanZoom('viewport-seq', 'content-seq');
+    });
+  </script>
+</body>
+</html>
+

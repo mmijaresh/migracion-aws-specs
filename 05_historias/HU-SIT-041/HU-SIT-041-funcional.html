@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-041 (Funcional): Creación Dinámica de Controladores</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f0fdf4', 100: '#dcfce7', 600: '#16a34a', 700: '#15803d', 900: '#14532d' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .gherkin-kw { color: #16a34a; font-weight: 700; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 540px;
+      height: 620px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Especificación Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <span class="text-xs font-bold text-slate-600">Sites Inventory / Cell Inventory</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-041: Creación de Controladores</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-041-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">
+          ⚡ Ver Especificación Técnica
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          🖨️ Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Sticky Sidebar Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">1. Control de Cambios</a>
+            <a href="#sec-2" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">2. Resumen Ejecutivo</a>
+            <a href="#sec-3" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">3. Actores y Permisos (RBAC)</a>
+            <a href="#sec-4" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">4. Interfaz y Componentes</a>
+            <a href="#sec-5" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">5. Reglas de Negocio</a>
+            <a href="#sec-6" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">6. Flujo de Proceso (Mermaid)</a>
+            <a href="#sec-7" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">7. Catálogo de Mensajes</a>
+            <a href="#sec-8" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">8. Criterios BDD (Gherkin)</a>
+            <a href="#sec-9" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">9. Matriz de Trazabilidad</a>
+            <a href="#sec-10" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">10. Evidencias Visuales</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="lg:col-span-9 space-y-12">
+        
+        <!-- Header Section -->
+        <section class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
+          <div class="absolute -right-12 -top-12 w-48 h-48 bg-emerald-50 rounded-full opacity-50 pointer-events-none"></div>
+          <div class="relative z-10">
+            <div class="inline-flex items-center space-x-2 text-xs font-mono font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full mb-3">
+              <span>ID: HU-SIT-041</span>
+              <span>•</span>
+              <span>Bounded Context: gestion_celdas</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Creación Individual y Múltiple Dinámica de Controladores</h1>
+            <p class="mt-3 text-base text-slate-600 leading-relaxed">
+              Mecanismo interactivo mediante ventana modal para dar de alta uno o múltiples controladores de red móvil (BSC para 2G y RNC para 3G) en lote atómico de hasta 50 filas, con soporte de guiones medios y bajos, limpieza de texto en fila única y auditoría de usuario creador.
+            </p>
+          </div>
+        </section>
+
+        <!-- 1. Control de Cambios -->
+        <section id="sec-1" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">1. Identificación y Control de Cambios</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="p-4 bg-slate-50 rounded-xl space-y-2">
+              <p><strong class="text-slate-700">Épica:</strong> HL-SIT-002 (Gestión de Catálogo Maestro de Controladores)</p>
+              <p><strong class="text-slate-700">Dominio:</strong> sites_inventory</p>
+              <p><strong class="text-slate-700">Prioridad:</strong> Media</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl space-y-2">
+              <p><strong class="text-slate-700">Dependencias:</strong> usuarios (RBAC y Claims JWT)</p>
+              <p><strong class="text-slate-700">Prerrequisitos:</strong> HU-SIT-001, HU-SIT-013, HU-SIT-040</p>
+              <p><strong class="text-slate-700">Estado:</strong> <span class="px-2 py-0.5 rounded text-xs font-semibold bg-blue-100 text-blue-800">Generated</span></p>
+            </div>
+          </div>
+          <div class="overflow-x-auto mt-4">
+            <table class="min-w-full text-xs text-left border border-slate-200 rounded-lg">
+              <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+                <tr>
+                  <th class="px-4 py-2 border-b">Versión</th>
+                  <th class="px-4 py-2 border-b">Fecha</th>
+                  <th class="px-4 py-2 border-b">Autor</th>
+                  <th class="px-4 py-2 border-b">Descripción del Cambio</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr>
+                  <td class="px-4 py-2 font-mono font-bold">1.0.0</td>
+                  <td class="px-4 py-2">2026-11-03</td>
+                  <td class="px-4 py-2">Antigravity AI / Analista Funcional</td>
+                  <td class="px-4 py-2">Generación limpia inicial basada en acuerdos de auditoría: permiso oficial `Crear controladores` (ID 119), tope máximo de 50 filas por lote, botón papelera que limpia input en fila única, cierre directo del modal sin diálogo interactivo, admisión de guiones medios y bajos, y persistencia de auditoría de usuario creador.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 2. Resumen Ejecutivo -->
+        <section id="sec-2" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">2. Resumen Ejecutivo y Objetivos de Negocio</h2>
+          <div class="prose max-w-none text-slate-600 space-y-4 text-sm leading-relaxed">
+            <div class="p-4 bg-amber-50 border-l-4 border-amber-500 rounded-r-xl">
+              <h4 class="font-bold text-amber-900 text-sm">Problema Operativo Previo</h4>
+              <p class="text-amber-800 text-xs mt-1">
+                La necesidad de incorporar lotes de nuevos controladores en despliegues zonales demandaba registros manuales repetitivos o cargas directas por base de datos, incrementando errores de digitación, duplicidad y falta de registro del usuario responsable.
+              </p>
+            </div>
+            <div class="p-4 bg-emerald-50 border-l-4 border-emerald-500 rounded-r-xl">
+              <h4 class="font-bold text-emerald-900 text-sm">Solución Propuesta</h4>
+              <p class="text-emerald-800 text-xs mt-1">
+                Modal interactivo dinámico (`CREAR CONTROLADOR(ES)`) que permite registrar de 1 a 50 controladores en una única transacción atómica, con validación de unicidad en tiempo real, ergonomía de limpieza en fila única, admisión de guiones y refresco reactivo del catálogo.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Actores y Permisos (RBAC) -->
+        <section id="sec-3" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">3. Actores y Matriz de Permisos (RBAC)</h2>
+          <p class="text-sm text-slate-600">
+            La creación de controladores exige que el token JWT del usuario contenga el permiso específico <code class="px-2 py-0.5 bg-slate-100 text-emerald-700 rounded font-mono text-xs">Crear controladores</code> (ID legacy 119, claim <code class="text-xs font-mono">sites:controllers:create</code>).
+          </p>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs text-left border border-slate-200 rounded-lg">
+              <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+                <tr>
+                  <th class="px-4 py-2 border-b">Rol / Perfil</th>
+                  <th class="px-4 py-2 border-b">Permiso Requerido</th>
+                  <th class="px-4 py-2 border-b text-center">¿Visualiza Botón CREAR?</th>
+                  <th class="px-4 py-2 border-b text-center">¿Autorizado a Guardar?</th>
+                  <th class="px-4 py-2 border-b">Comportamiento en UI</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr class="hover:bg-slate-50">
+                  <td class="px-4 py-2 font-medium text-slate-900">Administrador / TI</td>
+                  <td class="px-4 py-2 font-mono">Crear controladores (ID 119)</td>
+                  <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="px-4 py-2">Acceso pleno a creación individual y múltiple.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="px-4 py-2 font-medium text-slate-900">Gestor de Despliegue Móvil</td>
+                  <td class="px-4 py-2 font-mono">Crear controladores (ID 119)</td>
+                  <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="px-4 py-2">Acceso habilitado para registro de nodos celulares.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="px-4 py-2 font-medium text-slate-900">Contratista EECC (con permiso)</td>
+                  <td class="px-4 py-2 font-mono">Crear controladores (ID 119)</td>
+                  <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="px-4 py-2">Habilitado según asignación RBAC oficial.</td>
+                </tr>
+                <tr class="hover:bg-slate-50 bg-red-50/30">
+                  <td class="px-4 py-2 font-medium text-slate-900">Usuario Sin Permiso</td>
+                  <td class="px-4 py-2 text-slate-400">Sin permiso</td>
+                  <td class="px-4 py-2 text-center text-rose-600 font-bold">No</td>
+                  <td class="px-4 py-2 text-center text-rose-600 font-bold">No</td>
+                  <td class="px-4 py-2 text-rose-700">Botón oculto; llamada directa responde 403 Forbidden.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 4. Interfaz y Componentes -->
+        <section id="sec-4" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">4. Interfaz de Usuario y Matriz de Componentes</h2>
+          
+          <div>
+            <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wide mb-2">4.1 Ventana Modal `CREAR CONTROLADOR(ES)`</h3>
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-xs text-left border border-slate-200 rounded-lg">
+                <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+                  <tr>
+                    <th class="px-4 py-2 border-b">Control en Pantalla</th>
+                    <th class="px-4 py-2 border-b">Tipo</th>
+                    <th class="px-4 py-2 border-b text-center">¿Obligatorio?</th>
+                    <th class="px-4 py-2 border-b">Comportamiento Funcional</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-600">
+                  <tr>
+                    <td class="px-4 py-2 font-medium text-slate-900">Botón Cerrar (✕)</td>
+                    <td class="px-4 py-2">Icon Button</td>
+                    <td class="px-4 py-2 text-center">No</td>
+                    <td class="px-4 py-2">Cierra el modal directamente descartando cambios sin confirmación interactiva.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-medium text-slate-900">Botón "AGREGAR"</td>
+                    <td class="px-4 py-2">Botón Secundario (Azul)</td>
+                    <td class="px-4 py-2 text-center">No</td>
+                    <td class="px-4 py-2">Inserta una nueva fila editable. Se deshabilita preventivamente al alcanzar 50 filas.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-medium text-slate-900">Input `Nombre controlador`</td>
+                    <td class="px-4 py-2">Campo de texto</td>
+                    <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                    <td class="px-4 py-2">Máx. 50 caracteres alfanuméricos, espacios, guiones (`-`) y guiones bajos (`_`). Obligatorio no vacío.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-medium text-slate-900">Botón Papelera (🗑️)</td>
+                    <td class="px-4 py-2">Icon Button por fila</td>
+                    <td class="px-4 py-2 text-center">Condicional</td>
+                    <td class="px-4 py-2">En 2 o más filas remueve la fila; en fila única limpia el texto del campo dejándolo en blanco.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-medium text-slate-900">Botón "GUARDAR"</td>
+                    <td class="px-4 py-2">Botón Primario (Azul/Disquete)</td>
+                    <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                    <td class="px-4 py-2">Valida obligatoriedad, formatos y unicidad intra-modal antes de despachar el lote al backend.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Reglas de Negocio -->
+        <section id="sec-5" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">5. Reglas de Negocio Oficiales</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-700 font-mono">RN-SIT-206</span>: Control de Acceso RBAC
+              <p class="mt-1 text-slate-600">Requiere permiso oficial `Crear controladores` (ID 119). Sin permiso el botón de cabecera se oculta y la API responde 403 Forbidden.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-700 font-mono">RN-SIT-212</span>: Obligatoriedad de Nombre
+              <p class="mt-1 text-slate-600">Ninguna fila puede enviarse vacía o con solo espacios. Saneamiento automático con trim(). Bloquea con MSG-SIT-ERR-149.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-700 font-mono">RN-SIT-213</span>: Límite de 50 Filas y Papelera
+              <p class="mt-1 text-slate-600">Tope máximo de 50 filas por transacción. Papelera en fila única limpia el input. Cierre directo al pulsar ✕ sin diálogo modal.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-700 font-mono">RN-SIT-214 / 215</span>: Unicidad Intra y Global
+              <p class="mt-1 text-slate-600">Prohibidos nombres duplicados en el modal (MSG-SIT-ERR-150) ni colisiones con BD case-insensitive (MSG-SIT-ERR-151).</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-700 font-mono">RN-SIT-216</span>: Nomenclatura y Guiones
+              <p class="mt-1 text-slate-600">Máx. 50 caracteres alfanuméricos, espacios, guiones medios (-) y guiones bajos (_) (ej: BSC_01-HLV, RNC-01_HTR).</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-700 font-mono">RN-SIT-217</span>: Transaccionalidad y Auditoría
+              <p class="mt-1 text-slate-600">Persistencia atómica @Transactional. Guarda usuario creador en `created_by`, emite Toast MSG-SIT-SUC-016 y refresca grilla.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Flujo de Proceso Mermaid -->
+        <section id="sec-6" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-xl font-bold text-slate-900">6. Diagrama de Flujo del Proceso Funcional</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Disparo, adición dinámica, validaciones y persistencia atómica con auditoría</p>
+            </div>
+            <span class="text-xs text-slate-400 font-mono">Arrastra para mover • Botones para zoom</span>
+          </div>
+
+          <div class="diagram-viewport" id="viewport-func">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn('content-func')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('content-func')" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoom('content-func')" title="Restablecer">↺</button>
+            </div>
+            <div class="diagram-content" id="content-func">
+              <div class="mermaid">
+flowchart TD
+    subgraph S1 ["1. Disparo y Apertura del Modal 'CREAR CONTROLADOR(ES)'"]
+        A(["🟢 Inicio: Usuario en vista de Controladores"]) --> B{"¿Posee permiso 'Crear controladores'?"}
+        B -- "No" --> C["Botón CREAR CONTROLADOR no visible en cabecera"]
+        C --> D(["🔴 Fin: Sin Permiso"])
+        B -- "Sí" --> E["Usuario hace clic en botón 'CREAR CONTROLADOR'"]
+        E --> F["Desplegar modal con overlay y 1 fila editable vacía"]
+        F --> G["Usuario ingresa denominación en campo 'Nombre controlador'"]
+    end
+
+    subgraph S2 ["2. Gestión Dinámica de Filas y Descarte"]
+        G --> H{"¿Requiere agregar más controladores?"}
+        H -- "Sí" --> I{"¿Ha alcanzado el límite de 50 filas?"}
+        I -- "Sí" --> J["Botón AGREGAR deshabilitado por regla de tope máximo"]
+        J --> K{"¿Desea eliminar o limpiar filas?"}
+        I -- "No" --> L["Hacer clic en botón 'AGREGAR'"]
+        L --> M["Añadir nueva fila editable al final del listado"]
+        M --> G
+        H -- "No" --> K
+        K -- "Presionar papelera en fila única" --> N["Limpiar texto del input dejándolo vacío"]
+        N --> G
+        K -- "Presionar papelera existiendo 2 o más filas" --> O["Remover la fila seleccionada de la lista"]
+        O --> H
+        K -- "No / Cierre directo" --> P{"¿Presiona botón ✕ o clic fuera del modal?"}
+        P -- "Sí" --> Q["Cerrar modal directamente sin confirmación y descartar cambios"]
+        Q --> R(["🔴 Fin: Creación Cancelada"])
+        P -- "No" --> S["Usuario hace clic en botón 'GUARDAR'"]
+    end
+
+    subgraph S3 ["3. Validación Preventiva y Persistencia Atómica"]
+        S --> T{"¿Alguna fila está vacía o con solo espacios?"}
+        T -- "Sí" --> U["Resaltar campo en rojo y mostrar MSG-SIT-ERR-149"]
+        U --> G
+        T -- "No" --> V{"¿Existen nombres duplicados dentro del modal?"}
+        V -- "Sí" --> W["Bloquear submit y mostrar MSG-SIT-ERR-150"]
+        W --> G
+        V -- "No" --> X{"¿Nombres cumplen formato y máx 50 caracteres?"}
+        X -- "No" --> Y["Mostrar error MSG-SIT-ERR-153"]
+        Y --> G
+        X -- "Sí" --> Z["Enviar lote al backend con token JWT"]
+        Z --> AA{"¿Algún nombre colisiona con la base de datos?"}
+        AA -- "Sí" --> AB["Retornar HTTP 409 y mostrar MSG-SIT-ERR-151"]
+        AB --> G
+        AA -- "No" --> AC["Persistir atómicamente el lote con auditoría created_by"]
+        AC --> AD["Desplegar Toast de éxito MSG-SIT-SUC-016"]
+        AD --> AE["Cerrar modal automáticamente"]
+        AE --> AF["Refrescar grilla e incrementar contador Total N"]
+        AF --> AG(["🔴 Fin: Controladores Registrados con Éxito"])
+    end
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. Catálogo de Mensajes -->
+        <section id="sec-7" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">7. Catálogo Oficial de Mensajes del Sistema</h2>
+          <div class="space-y-3 text-xs">
+            <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center justify-between">
+              <div>
+                <span class="font-mono font-bold text-emerald-800">MSG-SIT-SUC-016</span>: "Controlador(es) guardado exitosamente"
+              </div>
+              <span class="px-2 py-0.5 bg-emerald-200 text-emerald-900 rounded font-semibold text-[10px]">Toast Éxito</span>
+            </div>
+            <div class="p-3 bg-rose-50 border border-rose-200 rounded-lg flex items-center justify-between">
+              <div>
+                <span class="font-mono font-bold text-rose-800">MSG-SIT-ERR-149</span>: "El nombre del controlador es obligatorio."
+              </div>
+              <span class="px-2 py-0.5 bg-rose-200 text-rose-900 rounded font-semibold text-[10px]">Validación En Línea</span>
+            </div>
+            <div class="p-3 bg-rose-50 border border-rose-200 rounded-lg flex items-center justify-between">
+              <div>
+                <span class="font-mono font-bold text-rose-800">MSG-SIT-ERR-150</span>: "No puede ingresar nombres de controladores duplicados en el mismo registro."
+              </div>
+              <span class="px-2 py-0.5 bg-rose-200 text-rose-900 rounded font-semibold text-[10px]">Validación Intra-Modal</span>
+            </div>
+            <div class="p-3 bg-rose-50 border border-rose-200 rounded-lg flex items-center justify-between">
+              <div>
+                <span class="font-mono font-bold text-rose-800">MSG-SIT-ERR-151</span>: "El controlador '{nombre_controlador}' ya se encuentra registrado en el sistema."
+              </div>
+              <span class="px-2 py-0.5 bg-rose-200 text-rose-900 rounded font-semibold text-[10px]">HTTP 409 Conflict</span>
+            </div>
+            <div class="p-3 bg-rose-50 border border-rose-200 rounded-lg flex items-center justify-between">
+              <div>
+                <span class="font-mono font-bold text-rose-800">MSG-SIT-ERR-153</span>: "El nombre del controlador no cumple con el formato o longitud permitida (máx. 50 caracteres alfanuméricos)."
+              </div>
+              <span class="px-2 py-0.5 bg-rose-200 text-rose-900 rounded font-semibold text-[10px]">Validación Formato</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. Criterios BDD -->
+        <section id="sec-8" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">8. Criterios de Aceptación y Escenarios BDD (Gherkin)</h2>
+          <div class="bg-slate-900 text-slate-100 p-5 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">
+            <span class="text-purple-400">@HU-SIT-041 @smoke @batch @happy_path</span><br>
+            <span class="gherkin-kw">Scenario:</span> Registro exitoso en lote de dos nuevos controladores con refresco reactivo de grilla<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">Given</span> que el usuario cuenta con el permiso oficial "Crear controladores"<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">And</span> se encuentra en la pantalla de Controladores con "Total 181"<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">When</span> hace clic sobre el botón "CREAR CONTROLADOR"<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">Then</span> se despliega la ventana modal "CREAR CONTROLADOR(ES)" con una fila inicial editable<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">When</span> el usuario ingresa en la primera fila "Controlador prueba 1"<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">And</span> hace clic en el botón "AGREGAR"<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">And</span> ingresa en la segunda fila "controlador prueba 2"<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">And</span> presiona el botón "GUARDAR"<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">Then</span> el backend persiste atómicamente ambos registros con estado "ACTIVO" y auditoría created_by<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">And</span> el sistema despliega el Toast de éxito "Controlador(es) guardado exitosamente" (MSG-SIT-SUC-016)<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">And</span> el modal se cierra automáticamente<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">And</span> la grilla principal se refresca mostrando ambos controladores en las primeras filas<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">And</span> el contador general de paginación se actualiza a "Total 183"<br><br>
+
+            <span class="text-purple-400">@HU-SIT-041 @ui @trash_single_row</span><br>
+            <span class="gherkin-kw">Scenario:</span> Limpieza de texto al presionar papelera cuando solo existe una fila<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">Given</span> que el usuario se encuentra con una única fila en el modal y ha escrito "CONTROLADOR_TEMP"<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">When</span> hace clic sobre el icono de papelera de dicha fila<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">Then</span> la fila no se elimina y el campo de texto se vacía quedando completamente en blanco
+          </div>
+        </section>
+
+        <!-- 9. Matriz de Trazabilidad -->
+        <section id="sec-9" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">9. Matriz de Trazabilidad</h2>
+          <div class="overflow-x-auto text-xs">
+            <table class="min-w-full text-left border border-slate-200 rounded-lg">
+              <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+                <tr>
+                  <th class="px-4 py-2 border-b">Requerimiento</th>
+                  <th class="px-4 py-2 border-b">Componente UI</th>
+                  <th class="px-4 py-2 border-b">Reglas de Negocio</th>
+                  <th class="px-4 py-2 border-b">Mensajes Oficiales</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr>
+                  <td class="px-4 py-2 font-medium text-slate-900">Acceso RBAC</td>
+                  <td class="px-4 py-2">Botón CREAR CONTROLADOR</td>
+                  <td class="px-4 py-2 font-mono">RN-SIT-206</td>
+                  <td class="px-4 py-2 font-mono text-rose-600">MSG-SIT-ERR-145</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-medium text-slate-900">Obligatoriedad</td>
+                  <td class="px-4 py-2">Input Nombre controlador</td>
+                  <td class="px-4 py-2 font-mono">RN-SIT-212</td>
+                  <td class="px-4 py-2 font-mono text-rose-600">MSG-SIT-ERR-149</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-medium text-slate-900">Límite de 50 Filas</td>
+                  <td class="px-4 py-2">Botón AGREGAR</td>
+                  <td class="px-4 py-2 font-mono">RN-SIT-213</td>
+                  <td class="px-4 py-2">Deshabilitación preventiva</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-medium text-slate-900">Persistencia y Auditoría</td>
+                  <td class="px-4 py-2">Botón GUARDAR y Backend</td>
+                  <td class="px-4 py-2 font-mono">RN-SIT-217</td>
+                  <td class="px-4 py-2 font-mono text-emerald-600">MSG-SIT-SUC-016</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 10. Evidencias Visuales -->
+        <section id="sec-10" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">10. Evidencias Visuales y Referencias de Pantalla</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm bg-slate-50 flex flex-col justify-between">
+              <div class="p-3 bg-white border-b border-slate-100">
+                <span class="text-xs font-bold text-slate-800">Modal Inicial de Creación</span>
+                <p class="text-[11px] text-slate-500 mt-0.5">Estado limpio con una sola fila vacía</p>
+              </div>
+              <div class="p-3 flex items-center justify-center cursor-pointer" onclick="openModal('assets/modal_crear_controlador.png')">
+                <img src="assets/modal_crear_controlador.png" alt="Modal Inicial" class="max-h-44 rounded object-contain hover:scale-105 transition duration-200">
+              </div>
+              <div class="p-2 bg-slate-100 text-center text-[10px] text-slate-500 font-mono">modal_crear_controlador.png</div>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm bg-slate-50 flex flex-col justify-between">
+              <div class="p-3 bg-white border-b border-slate-100">
+                <span class="text-xs font-bold text-slate-800">Múltiples Filas Agregadas</span>
+                <p class="text-[11px] text-slate-500 mt-0.5">Interacción dinámica con botón AGREGAR</p>
+              </div>
+              <div class="p-3 flex items-center justify-center cursor-pointer" onclick="openModal('assets/modal_crear_controlador_2.png')">
+                <img src="assets/modal_crear_controlador_2.png" alt="Múltiples Filas" class="max-h-44 rounded object-contain hover:scale-105 transition duration-200">
+              </div>
+              <div class="p-2 bg-slate-100 text-center text-[10px] text-slate-500 font-mono">modal_crear_controlador_2.png</div>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm bg-slate-50 flex flex-col justify-between">
+              <div class="p-3 bg-white border-b border-slate-100">
+                <span class="text-xs font-bold text-slate-800">Guardado Satisfactorio</span>
+                <p class="text-[11px] text-slate-500 mt-0.5">Toast de éxito y contador incrementado a Total 183</p>
+              </div>
+              <div class="p-3 flex items-center justify-center cursor-pointer" onclick="openModal('assets/crear_controlador_guardado_satisfactorio.png')">
+                <img src="assets/crear_controlador_guardado_satisfactorio.png" alt="Guardado Exitoso" class="max-h-44 rounded object-contain hover:scale-105 transition duration-200">
+              </div>
+              <div class="p-2 bg-slate-100 text-center text-[10px] text-slate-500 font-mono">crear_controlador_guardado_satisfactorio.png</div>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm bg-slate-50 flex flex-col justify-between">
+              <div class="p-3 bg-white border-b border-slate-100">
+                <span class="text-xs font-bold text-slate-800">Botón CREAR CONTROLADOR</span>
+                <p class="text-[11px] text-slate-500 mt-0.5">Cabecera de la sección Controladores</p>
+              </div>
+              <div class="p-3 flex items-center justify-center cursor-pointer" onclick="openModal('assets/vista_listado_controladores.png')">
+                <img src="assets/vista_listado_controladores.png" alt="Botón Crear" class="max-h-44 rounded object-contain hover:scale-105 transition duration-200">
+              </div>
+              <div class="p-2 bg-slate-100 text-center text-[10px] text-slate-500 font-mono">vista_listado_controladores.png</div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Image Modal Dialog -->
+  <div id="image-modal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm hidden flex items-center justify-center p-4" onclick="closeModal()">
+    <div class="relative max-w-5xl max-h-[90vh] bg-white rounded-2xl overflow-hidden shadow-2xl p-2" onclick="event.stopPropagation()">
+      <button class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold" onclick="closeModal()">✕</button>
+      <img id="modal-img" src="" alt="Ampliación" class="max-h-[85vh] w-auto rounded-xl object-contain">
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+
+    // Pan & Zoom Implementation
+    const states = {};
+
+    function getOrCreateState(contentId) {
+      if (!states[contentId]) {
+        states[contentId] = { scale: 1, translateX: 0, translateY: 0, isDragging: false, startX: 0, startY: 0 };
+      }
+      return states[contentId];
+    }
+
+    function updateTransform(contentId) {
+      const state = states[contentId];
+      const el = document.getElementById(contentId);
+      if (el) {
+        el.style.transform = `translate(${state.translateX}px, ${state.translateY}px) scale(${state.scale})`;
+      }
+    }
+
+    function zoomIn(contentId) {
+      const state = getOrCreateState(contentId);
+      state.scale = Math.min(state.scale * 1.2, 3.5);
+      updateTransform(contentId);
+    }
+
+    function zoomOut(contentId) {
+      const state = getOrCreateState(contentId);
+      state.scale = Math.max(state.scale / 1.2, 0.4);
+      updateTransform(contentId);
+    }
+
+    function resetZoom(contentId) {
+      const state = getOrCreateState(contentId);
+      state.scale = 1;
+      state.translateX = 0;
+      state.translateY = 0;
+      updateTransform(contentId);
+    }
+
+    function setupPanZoom(viewportId, contentId) {
+      const viewport = document.getElementById(viewportId);
+      if (!viewport) return;
+      const state = getOrCreateState(contentId);
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        state.isDragging = true;
+        state.startX = e.clientX - state.translateX;
+        state.startY = e.clientY - state.translateY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!state.isDragging) return;
+        state.translateX = e.clientX - state.startX;
+        state.translateY = e.clientY - state.startY;
+        updateTransform(contentId);
+      });
+
+      window.addEventListener('mouseup', () => { state.isDragging = false; });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.1 : 0.9;
+        state.scale = Math.min(Math.max(state.scale * factor, 0.4), 3.5);
+        updateTransform(contentId);
+      }, { passive: false });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupPanZoom('viewport-func', 'content-func');
+    });
+
+    // Modal Image Viewer
+    function openModal(imgSrc) {
+      document.getElementById('modal-img').src = imgSrc;
+      document.getElementById('image-modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('image-modal').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
+

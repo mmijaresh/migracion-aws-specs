@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-039 (Funcional): Edición de Modelos de Antenas y Gestión de Frecuencias</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f0fdf4', 100: '#dcfce7', 600: '#16a34a', 700: '#15803d', 900: '#14532d' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .gherkin-kw { color: #16a34a; font-weight: 700; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 540px;
+      height: 620px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Especificación Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <span class="text-xs font-bold text-slate-600">Sites Inventory / Cell Inventory</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-039: Edición de Modelos de Antenas</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-039-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">
+          ⚡ Ver Especificación Técnica
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          🖨️ Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Sticky Sidebar Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">1. Control de Cambios</a>
+            <a href="#sec-2" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">2. Resumen Ejecutivo</a>
+            <a href="#sec-3" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">3. Actores y Permisos (RBAC)</a>
+            <a href="#sec-4" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">4. Interfaz y Componentes</a>
+            <a href="#sec-5" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">5. Reglas de Negocio</a>
+            <a href="#sec-6" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">6. Flujo de Proceso (Mermaid)</a>
+            <a href="#sec-7" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">7. Catálogo de Mensajes</a>
+            <a href="#sec-8" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">8. Criterios BDD (Gherkin)</a>
+            <a href="#sec-9" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">9. Matriz de Trazabilidad</a>
+            <a href="#sec-10" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">10. Evidencias Visuales</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="lg:col-span-9 space-y-12">
+        
+        <!-- Header Section -->
+        <section class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
+          <div class="absolute -right-12 -top-12 w-48 h-48 bg-emerald-50 rounded-full opacity-50 pointer-events-none"></div>
+          <div class="relative z-10">
+            <div class="inline-flex items-center space-x-2 text-xs font-mono font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full mb-3">
+              <span>ID: HU-SIT-039</span>
+              <span>•</span>
+              <span>Bounded Context: gestion_celdas</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Edición Individual de Modelos de Antenas y Gestión de Frecuencias Asociadas</h1>
+            <p class="mt-3 text-base text-slate-600 leading-relaxed">
+              Mecanismo interactivo mediante panel lateral (drawer) para actualizar datos generales de modelos de antenas homologados (denominación, fabricante y tipología) y gestionar de forma dinámica su matriz técnica de frecuencias (edición en línea, adición de nuevas bandas y eliminación controlada con validación en caliente de celdas asociadas).
+            </p>
+          </div>
+        </section>
+
+        <!-- 1. Control de Cambios -->
+        <section id="sec-1" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">1. Identificación y Control de Cambios</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="p-4 bg-slate-50 rounded-xl space-y-2">
+              <p><strong class="text-slate-700">Épica:</strong> HL-SIT-002 (Catálogos Técnicos de Radiodifusión)</p>
+              <p><strong class="text-slate-700">Dominio:</strong> sites_inventory</p>
+              <p><strong class="text-slate-700">Prioridad:</strong> Alta</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl space-y-2">
+              <p><strong class="text-slate-700">Dependencias:</strong> usuarios (RBAC y Token JWT)</p>
+              <p><strong class="text-slate-700">Prerrequisitos:</strong> HU-SIT-001, HU-SIT-037, HU-SIT-038</p>
+              <p><strong class="text-slate-700">Estado:</strong> <span class="px-2 py-0.5 rounded text-xs font-semibold bg-blue-100 text-blue-800">Generated</span></p>
+            </div>
+          </div>
+          <div class="overflow-x-auto mt-4">
+            <table class="min-w-full text-xs text-left border border-slate-200 rounded-lg">
+              <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+                <tr>
+                  <th class="px-4 py-2 border-b">Versión</th>
+                  <th class="px-4 py-2 border-b">Fecha</th>
+                  <th class="px-4 py-2 border-b">Autor</th>
+                  <th class="px-4 py-2 border-b">Descripción del Cambio</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr>
+                  <td class="px-4 py-2 font-mono font-bold">1.0.0</td>
+                  <td class="px-4 py-2">2026-11-03</td>
+                  <td class="px-4 py-2">Antigravity AI / Analista Funcional</td>
+                  <td class="px-4 py-2">Generación limpia inicial basada en acuerdos de auditoría: control RBAC oficial con permiso `Editar Modelo Antenas`, descarte directo al cerrar sin modal interactivo, validación on-submit de unicidad, soporte de valor 0 en ganancias y validación en caliente al eliminar frecuencias en uso por celdas.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 2. Resumen Ejecutivo -->
+        <section id="sec-2" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">2. Resumen Ejecutivo y Objetivos de Negocio</h2>
+          <div class="prose max-w-none text-slate-600 space-y-4 text-sm leading-relaxed">
+            <div class="p-4 bg-amber-50 border-l-4 border-amber-500 rounded-r-xl">
+              <h4 class="font-bold text-amber-900 text-sm">Problema Operativo Previo</h4>
+              <p class="text-amber-800 text-xs mt-1">
+                La corrección de especificaciones de antenas (fabricantes erróneos, nombres comerciales desactualizados o bandas de frecuencia incompletas) requería procedimientos manuales o duplicación de modelos, lo que distorsionaba los cálculos de ganancia y PIRE en las celdas vinculadas e impedía depurar frecuencias obsoletas con seguridad.
+              </p>
+            </div>
+            <div class="p-4 bg-emerald-50 border-l-4 border-emerald-500 rounded-r-xl">
+              <h4 class="font-bold text-emerald-900 text-sm">Solución Propuesta</h4>
+              <p class="text-emerald-800 text-xs mt-1">
+                Panel lateral interactivo (`EDITAR MODELO DE ANTENA`) con precarga inmediata de datos, adición dinámica de filas mediante botón `AGREGAR`, validación de unicidad on-submit y verificación en caliente de asignación a celdas operativas activas al presionar el botón de eliminación (papelera), garantizando la integridad de red.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Actores y Permisos (RBAC) -->
+        <section id="sec-3" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">3. Actores y Matriz de Permisos (RBAC)</h2>
+          <p class="text-sm text-slate-600">
+            El acceso a la edición de modelos se encuentra restringido a perfiles que posean el permiso oficial <code class="px-2 py-0.5 bg-slate-100 text-emerald-700 rounded font-mono text-xs">Editar Modelo Antenas</code> (ID: 55, claim <code class="text-xs font-mono">sites:antenna-models:edit</code>).
+          </p>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs text-left border border-slate-200 rounded-lg">
+              <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+                <tr>
+                  <th class="px-4 py-2 border-b">Rol / Perfil</th>
+                  <th class="px-4 py-2 border-b">Permiso Requerido</th>
+                  <th class="px-4 py-2 border-b text-center">¿Opción en Menú ⋮?</th>
+                  <th class="px-4 py-2 border-b text-center">¿Autorizado a Guardar?</th>
+                  <th class="px-4 py-2 border-b">Comportamiento en UI</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr class="hover:bg-slate-50">
+                  <td class="px-4 py-2 font-medium text-slate-900">Administrador / Soporte</td>
+                  <td class="px-4 py-2 font-mono">Editar Modelo Antenas</td>
+                  <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="px-4 py-2">Acceso completo a drawer y persistencia.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="px-4 py-2 font-medium text-slate-900">Ingeniero RF / Planificador</td>
+                  <td class="px-4 py-2 font-mono">Editar Modelo Antenas</td>
+                  <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="px-4 py-2">Acceso completo a drawer y persistencia.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="px-4 py-2 font-medium text-slate-900">Contratista EECC (con permiso)</td>
+                  <td class="px-4 py-2 font-mono">Editar Modelo Antenas</td>
+                  <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="px-4 py-2">Habilitado según asignación RBAC oficial.</td>
+                </tr>
+                <tr class="hover:bg-slate-50 bg-red-50/30">
+                  <td class="px-4 py-2 font-medium text-slate-900">Usuario Solo Consulta</td>
+                  <td class="px-4 py-2 text-slate-400">Sin permiso</td>
+                  <td class="px-4 py-2 text-center text-rose-600 font-bold">No</td>
+                  <td class="px-4 py-2 text-center text-rose-600 font-bold">No</td>
+                  <td class="px-4 py-2 text-rose-700">Opción oculta en menú ⋮; endpoint responde 403 Forbidden.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 4. Interfaz y Componentes -->
+        <section id="sec-4" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">4. Interfaz de Usuario y Matriz de Componentes</h2>
+          
+          <div>
+            <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wide mb-2">4.1 Panel Drawer ("EDITAR MODELO DE ANTENA")</h3>
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-xs text-left border border-slate-200 rounded-lg">
+                <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+                  <tr>
+                    <th class="px-4 py-2 border-b">Campo / Control</th>
+                    <th class="px-4 py-2 border-b">Tipo</th>
+                    <th class="px-4 py-2 border-b text-center">¿Obligatorio?</th>
+                    <th class="px-4 py-2 border-b">Comportamiento Funcional y Precarga</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-600">
+                  <tr>
+                    <td class="px-4 py-2 font-medium text-slate-900">Botón Cerrar (✕)</td>
+                    <td class="px-4 py-2">Icon Button</td>
+                    <td class="px-4 py-2 text-center">No</td>
+                    <td class="px-4 py-2">Cierra el panel lateral directamente descartando los cambios sin confirmación.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-medium text-slate-900">Nombre</td>
+                    <td class="px-4 py-2">Input Texto (hasta 100 caracteres)</td>
+                    <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                    <td class="px-4 py-2">Precarga el nombre vigente. Si se vacía al guardar, resalta en rojo con <code class="text-rose-600">MSG-SIT-ERR-130</code>.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-medium text-slate-900">Proveedor</td>
+                    <td class="px-4 py-2">Selector Desplegable (25 opciones)</td>
+                    <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                    <td class="px-4 py-2">Precarga el fabricante vigente. Si se deselecciona, muestra <code class="text-rose-600">MSG-SIT-ERR-131</code>.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-medium text-slate-900">Tipo</td>
+                    <td class="px-4 py-2">Selector Desplegable (6 tipologías)</td>
+                    <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                    <td class="px-4 py-2">Precarga la tipología vigente. Si se deselecciona, muestra <code class="text-rose-600">MSG-SIT-ERR-132</code>.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wide mb-2">4.2 Sección Dinámica de Frecuencias</h3>
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-xs text-left border border-slate-200 rounded-lg">
+                <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+                  <tr>
+                    <th class="px-4 py-2 border-b">Parámetro</th>
+                    <th class="px-4 py-2 border-b">Tipo y Rango</th>
+                    <th class="px-4 py-2 border-b text-center">¿Obligatorio?</th>
+                    <th class="px-4 py-2 border-b">Validaciones Asociadas</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-600">
+                  <tr>
+                    <td class="px-4 py-2 font-medium text-slate-900">Frecuencia Inferior</td>
+                    <td class="px-4 py-2">Numérico (MHz, hasta 5 dec.)</td>
+                    <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                    <td class="px-4 py-2">Debe ser estrictamente menor a Frecuencia Superior (<code class="text-rose-600">MSG-SIT-ERR-135</code>).</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-medium text-slate-900">Frecuencia Superior</td>
+                    <td class="px-4 py-2">Numérico (MHz, hasta 5 dec.)</td>
+                    <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                    <td class="px-4 py-2">Debe ser estrictamente mayor a Frecuencia Inferior (<code class="text-rose-600">MSG-SIT-ERR-135</code>).</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-medium text-slate-900">Ancho Haz Vertical</td>
+                    <td class="px-4 py-2">Numérico (0 a 360°)</td>
+                    <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                    <td class="px-4 py-2">Valor numérico positivo válido requerido (<code class="text-rose-600">MSG-SIT-ERR-133</code>).</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-medium text-slate-900">Ancho Haz Horizontal</td>
+                    <td class="px-4 py-2">Numérico (0 a 360°)</td>
+                    <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                    <td class="px-4 py-2">Valor numérico positivo válido requerido (<code class="text-rose-600">MSG-SIT-ERR-133</code>).</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-medium text-slate-900">Ganancia Mínima dBi</td>
+                    <td class="px-4 py-2">Numérico (admite valor 0)</td>
+                    <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                    <td class="px-4 py-2">Admite valor 0 para ganancia nula/no especificada. Debe ser ≤ Ganancia Máx.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-medium text-slate-900">Ganancia Máxima dBi</td>
+                    <td class="px-4 py-2">Numérico (admite valor 0)</td>
+                    <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                    <td class="px-4 py-2">Debe ser mayor o igual a Ganancia Mínima (<code class="text-rose-600">MSG-SIT-ERR-136</code>).</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-medium text-slate-900">Botón Papelera (Eliminar)</td>
+                    <td class="px-4 py-2">Botón de Fila</td>
+                    <td class="px-4 py-2 text-center">Condicional</td>
+                    <td class="px-4 py-2">Deshabilitado si solo queda 1 fila. Al presionar, valida en caliente si la frecuencia tiene celdas activas; si tiene, bloquea con <code class="text-rose-600">MSG-SIT-ERR-142</code>.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Reglas de Negocio -->
+        <section id="sec-5" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">5. Reglas de Negocio Oficiales</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-700 font-mono">RN-SIT-197</span>: Control de Acceso RBAC
+              <p class="mt-1 text-slate-600">Exige el permiso `Editar Modelo Antenas`. Sin permiso, la opción en el menú contextual se oculta y la API responde 403 Forbidden.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-700 font-mono">RN-SIT-198</span>: Precarga y Cierre de Drawer
+              <p class="mt-1 text-slate-600">Precarga automáticamente los datos vigentes. El cierre por botón ✕ o backdrop se realiza de forma directa sin confirmación.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-700 font-mono">RN-SIT-200</span>: Cardinalidad Mínima
+              <p class="mt-1 text-slate-600">El modelo debe mantener al menos 1 fila de frecuencia. Botón papelera deshabilitado cuando solo queda 1 fila en pantalla.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-700 font-mono">RN-SIT-201 / 202</span>: Formato y Límites RF
+              <p class="mt-1 text-slate-600">6 parámetros numéricos positivos obligatorios. Admite ganancia 0. Frecuencia Superior > Inferior y Ganancia Máx >= Mín.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-700 font-mono">RN-SIT-203</span>: Unicidad On-Submit
+              <p class="mt-1 text-slate-600">Nombre único excluyendo el ID del propio modelo. Evaluado al pulsar GUARDAR. Colisión responde 409 Conflict.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-700 font-mono">RN-SIT-204</span>: Integridad con Celdas Activas
+              <p class="mt-1 text-slate-600">Validación en caliente al pulsar papelera. Bloquea si la frecuencia está en uso en celdas; habilitada previa reasignación.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Flujo de Proceso Mermaid -->
+        <section id="sec-6" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-xl font-bold text-slate-900">6. Diagrama de Flujo del Proceso Funcional</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Navegación, precarga, gestión de frecuencias, validaciones y persistencia</p>
+            </div>
+            <span class="text-xs text-slate-400 font-mono">Arrastra para mover • Botones para zoom</span>
+          </div>
+
+          <div class="diagram-viewport" id="viewport-func">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn('content-func')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('content-func')" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoom('content-func')" title="Restablecer">↺</button>
+            </div>
+            <div class="diagram-content" id="content-func">
+              <div class="mermaid">
+flowchart TD
+    subgraph S1 ["1. Selección y Apertura en Drawer 'EDITAR MODELO DE ANTENA'"]
+        A(["🟢 Inicio: Usuario en grilla de Modelos"]) --> B{"¿Posee permiso 'Editar Modelo Antenas'?"}
+        B -- "No" --> C["Opción 'Editar modelo antena' no visible en menú ⋮"]
+        C --> D(["🔴 Fin: Sin Permiso"])
+        B -- "Sí" --> E["Usuario abre menú contextual ⋮ y pulsa 'Editar modelo antena'"]
+        E --> F["Validar existencia del modelo"]
+        F --> G{"¿Modelo existe?"}
+        G -- "No" --> H["Mostrar error MSG-SIT-ERR-141"]
+        H --> I(["🔴 Fin: Registro No Encontrado"])
+        G -- "Sí" --> J["Abrir drawer 'EDITAR MODELO DE ANTENA'"]
+        J --> K["Precargar Nombre, Proveedor, Tipo y matriz de frecuencias"]
+        K --> L{"¿Desea cerrar sin guardar?"}
+        L -- "Sí" --> M["Pulsar botón ✕ o clic fuera del drawer"]
+        M --> N["Cerrar drawer directamente descartando cambios"]
+        N --> O(["🔴 Fin: Edición Cancelada"])
+        L -- "No" --> P["Modificar Nombre, Proveedor o Tipo de Antena"]
+    end
+
+    subgraph S2 ["2. Gestión de Matriz de Frecuencias"]
+        P --> Q{"¿Qué acción realiza en frecuencias?"}
+        Q -- "Modificar valores" --> R["Editar parámetros numéricos en filas precargadas"]
+        Q -- "Agregar nueva fila" --> S["Pulsar botón 'AGREGAR' e ingresar datos"]
+        Q -- "Eliminar fila" --> T{"¿Solo queda 1 fila?"}
+        T -- "Sí" --> U["Botón papelera deshabilitado por regla Poka-Yoke"]
+        U --> R
+        T -- "No" --> V["Pulsar botón papelera en la fila deseada"]
+        V --> W{"¿Frecuencia en uso por celdas activas?"}
+        W -- "Sí" --> X["Bloquear eliminación con alerta MSG-SIT-ERR-142"]
+        X --> R
+        W -- "No" --> Y["Remover fila del arreglo dinámico"]
+        Y --> Z["Usuario presiona botón 'GUARDAR'"]
+        R --> Z
+        S --> Z
+    end
+
+    subgraph S3 ["3. Validación On-Submit y Persistencia Atómica"]
+        Z --> AA{"¿Campos generales completos y válidos?"}
+        AA -- "No" --> AB["Resaltar campos en rojo con MSG-SIT-ERR-130..132"]
+        AB --> P
+        AA -- "Sí" --> AC{"¿Parámetros numéricos válidos en frecuencias?"}
+        AC -- "No" --> AD["Resaltar inputs en rojo con MSG-SIT-ERR-133"]
+        AD --> R
+        AC -- "Sí" --> AE{"¿Frecuencia Superior > Frecuencia Inferior?"}
+        AE -- "No" --> AF["Mostrar mensaje MSG-SIT-ERR-135"]
+        AF --> R
+        AE -- "Sí" --> AG{"¿Ganancia Máxima >= Ganancia Mínima?"}
+        AG -- "No" --> AH["Mostrar mensaje MSG-SIT-ERR-136"]
+        AH --> R
+        AG -- "Sí" --> AI{"¿Nombre modificado duplicado en catálogo?"}
+        AI -- "Sí" --> AJ["Bloquear con error de colisión MSG-SIT-ERR-137"]
+        AJ --> P
+        AI -- "No" --> AK["Persistir atómicamente cabecera y reconciliación de frecuencias"]
+        AK --> AL["Desplegar Toast de éxito MSG-SIT-SUC-015"]
+        AL --> AM["Cerrar drawer automáticamente"]
+        AM --> AN["Refrescar grilla principal mostrando datos actualizados"]
+        AN --> AO(["🔴 Fin: Modelo Actualizado con Éxito"])
+    end
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. Catálogo de Mensajes -->
+        <section id="sec-7" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">7. Catálogo Oficial de Mensajes del Sistema</h2>
+          <div class="space-y-3 text-xs">
+            <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center justify-between">
+              <div>
+                <span class="font-mono font-bold text-emerald-800">MSG-SIT-SUC-015</span>: "El modelo de antena ha sido actualizado correctamente."
+              </div>
+              <span class="px-2 py-0.5 bg-emerald-200 text-emerald-900 rounded font-semibold text-[10px]">Toast Éxito</span>
+            </div>
+            <div class="p-3 bg-rose-50 border border-rose-200 rounded-lg flex items-center justify-between">
+              <div>
+                <span class="font-mono font-bold text-rose-800">MSG-SIT-ERR-130</span>: "El nombre es requerido"
+              </div>
+              <span class="px-2 py-0.5 bg-rose-200 text-rose-900 rounded font-semibold text-[10px]">Validación En Línea</span>
+            </div>
+            <div class="p-3 bg-rose-50 border border-rose-200 rounded-lg flex items-center justify-between">
+              <div>
+                <span class="font-mono font-bold text-rose-800">MSG-SIT-ERR-133</span>: "Ingrese un valor numérico válido"
+              </div>
+              <span class="px-2 py-0.5 bg-rose-200 text-rose-900 rounded font-semibold text-[10px]">Validación En Línea</span>
+            </div>
+            <div class="p-3 bg-rose-50 border border-rose-200 rounded-lg flex items-center justify-between">
+              <div>
+                <span class="font-mono font-bold text-rose-800">MSG-SIT-ERR-135</span>: "La frecuencia superior debe ser estrictamente mayor que la frecuencia inferior."
+              </div>
+              <span class="px-2 py-0.5 bg-rose-200 text-rose-900 rounded font-semibold text-[10px]">Validación RF</span>
+            </div>
+            <div class="p-3 bg-rose-50 border border-rose-200 rounded-lg flex items-center justify-between">
+              <div>
+                <span class="font-mono font-bold text-rose-800">MSG-SIT-ERR-136</span>: "La ganancia máxima dBi debe ser mayor o igual a la ganancia mínima dBi."
+              </div>
+              <span class="px-2 py-0.5 bg-rose-200 text-rose-900 rounded font-semibold text-[10px]">Validación RF</span>
+            </div>
+            <div class="p-3 bg-rose-50 border border-rose-200 rounded-lg flex items-center justify-between">
+              <div>
+                <span class="font-mono font-bold text-rose-800">MSG-SIT-ERR-137</span>: "Ya existe un modelo de antena registrado con el nombre especificado: {nombre_modelo}."
+              </div>
+              <span class="px-2 py-0.5 bg-rose-200 text-rose-900 rounded font-semibold text-[10px]">HTTP 409 Conflict</span>
+            </div>
+            <div class="p-3 bg-rose-50 border border-rose-200 rounded-lg flex items-center justify-between">
+              <div>
+                <span class="font-mono font-bold text-rose-800">MSG-SIT-ERR-142</span>: "No es posible eliminar la frecuencia porque se encuentra asignada a celdas operativas activas en el inventario."
+              </div>
+              <span class="px-2 py-0.5 bg-rose-200 text-rose-900 rounded font-semibold text-[10px]">Bloqueo Integridad</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. Criterios BDD -->
+        <section id="sec-8" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">8. Criterios de Aceptación y Escenarios BDD (Gherkin)</h2>
+          <div class="bg-slate-900 text-slate-100 p-5 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">
+            <span class="text-purple-400">@HU-SIT-039 @smoke @update @happy_path</span><br>
+            <span class="gherkin-kw">Scenario:</span> Modificación exitosa de nombre, fabricante y agregado de nueva frecuencia técnica<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">Given</span> que el usuario cuenta con el permiso oficial "Editar Modelo Antenas"<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">And</span> se encuentra en la pantalla de Modelos de Antenas<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">When</span> hace clic en el menú contextual "⋮" de la fila con modelo "Antena xyz"<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">And</span> selecciona la opción "Editar modelo antena"<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">Then</span> se despliega el panel lateral "EDITAR MODELO DE ANTENA" precargando los datos vigentes<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">When</span> el usuario actualiza el campo Nombre a "Antena xyz abc"<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">And</span> cambia el Proveedor seleccionado a "ANDREW"<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">And</span> pulsa el botón "AGREGAR"<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">And</span> diligencia en la nueva fila: Inferior "10", Superior "11", Haz Vert "22", Haz Horiz "22", Gan Min "21", Gan Max "22"<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">And</span> pulsa el botón "GUARDAR"<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">Then</span> el sistema persiste de forma atómica la cabecera y reconcilia las frecuencias<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">And</span> despliega el Toast de éxito "El modelo de antena ha sido actualizado correctamente." (MSG-SIT-SUC-015)<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">And</span> el panel lateral se cierra automáticamente<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">And</span> la grilla principal refleja de inmediato los cambios mostrando "Antena xyz abc" con proveedor "ANDREW"<br><br>
+
+            <span class="text-purple-400">@HU-SIT-039 @integrity @cells @negative</span><br>
+            <span class="gherkin-kw">Scenario:</span> Bloqueo de eliminación de frecuencia técnica en uso por celdas activas<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">Given</span> un modelo de antena con una frecuencia asignada a 5 celdas operativas en red<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">When</span> el usuario pulsa el ícono de papelera para eliminar dicha frecuencia<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">Then</span> el sistema ejecuta la validación de uso en caliente<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">And</span> detecta que la frecuencia está en uso por celdas operativas activas<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">And</span> bloquea la eliminación emitiendo "No es posible eliminar la frecuencia porque se encuentra asignada a celdas operativas activas en el inventario." (MSG-SIT-ERR-142)<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">And</span> la fila de frecuencia se mantiene visible en el formulario
+          </div>
+        </section>
+
+        <!-- 9. Matriz de Trazabilidad -->
+        <section id="sec-9" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">9. Matriz de Trazabilidad</h2>
+          <div class="overflow-x-auto text-xs">
+            <table class="min-w-full text-left border border-slate-200 rounded-lg">
+              <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+                <tr>
+                  <th class="px-4 py-2 border-b">Requerimiento</th>
+                  <th class="px-4 py-2 border-b">Componente UI</th>
+                  <th class="px-4 py-2 border-b">Reglas de Negocio</th>
+                  <th class="px-4 py-2 border-b">Mensajes Oficiales</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr>
+                  <td class="px-4 py-2 font-medium text-slate-900">Acceso y RBAC</td>
+                  <td class="px-4 py-2">Menú contextual ⋮ (Opción Editar)</td>
+                  <td class="px-4 py-2 font-mono">RN-SIT-197</td>
+                  <td class="px-4 py-2 font-mono text-rose-600">MSG-SIT-ERR-140</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-medium text-slate-900">Precarga de Datos</td>
+                  <td class="px-4 py-2">Drawer EDITAR MODELO DE ANTENA</td>
+                  <td class="px-4 py-2 font-mono">RN-SIT-198</td>
+                  <td class="px-4 py-2 font-mono text-rose-600">MSG-SIT-ERR-141</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-medium text-slate-900">Integridad con Celdas</td>
+                  <td class="px-4 py-2">Botón papelera en fila frecuencia</td>
+                  <td class="px-4 py-2 font-mono">RN-SIT-204</td>
+                  <td class="px-4 py-2 font-mono text-rose-600">MSG-SIT-ERR-142</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-medium text-slate-900">Persistencia Atómica</td>
+                  <td class="px-4 py-2">Botón GUARDAR y Grilla</td>
+                  <td class="px-4 py-2 font-mono">RN-SIT-205</td>
+                  <td class="px-4 py-2 font-mono text-emerald-600">MSG-SIT-SUC-015</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 10. Evidencias Visuales -->
+        <section id="sec-10" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">10. Evidencias Visuales y Referencias de Pantalla</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm bg-slate-50 flex flex-col justify-between">
+              <div class="p-3 bg-white border-b border-slate-100">
+                <span class="text-xs font-bold text-slate-800">Menú de Acciones en Grilla</span>
+                <p class="text-[11px] text-slate-500 mt-0.5">Opción "Editar modelo antena" desplegada</p>
+              </div>
+              <div class="p-3 flex items-center justify-center cursor-pointer" onclick="openModal('assets/vista_modelo_antenas_boton_acciones_desplegado.png')">
+                <img src="assets/vista_modelo_antenas_boton_acciones_desplegado.png" alt="Menú de Acciones" class="max-h-40 rounded object-contain hover:scale-105 transition duration-200">
+              </div>
+              <div class="p-2 bg-slate-100 text-center text-[10px] text-slate-500 font-mono">vista_modelo_antenas_boton_acciones_desplegado.png</div>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm bg-slate-50 flex flex-col justify-between">
+              <div class="p-3 bg-white border-b border-slate-100">
+                <span class="text-xs font-bold text-slate-800">Validaciones en Pantalla</span>
+                <p class="text-[11px] text-slate-500 mt-0.5">Bordes rojos y mensajes en línea</p>
+              </div>
+              <div class="p-3 flex items-center justify-center cursor-pointer" onclick="openModal('assets/vista_modelo_antenas_con_validaciones_campos.png')">
+                <img src="assets/vista_modelo_antenas_con_validaciones_campos.png" alt="Validaciones en Pantalla" class="max-h-40 rounded object-contain hover:scale-105 transition duration-200">
+              </div>
+              <div class="p-2 bg-slate-100 text-center text-[10px] text-slate-500 font-mono">vista_modelo_antenas_con_validaciones_campos.png</div>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm bg-slate-50 flex flex-col justify-between">
+              <div class="p-3 bg-white border-b border-slate-100">
+                <span class="text-xs font-bold text-slate-800">Drawer Completo Validado</span>
+                <p class="text-[11px] text-slate-500 mt-0.5">Datos editados y frecuencias listas</p>
+              </div>
+              <div class="p-3 flex items-center justify-center cursor-pointer" onclick="openModal('assets/vista_modelo_antenas_edicion.png')">
+                <img src="assets/vista_modelo_antenas_edicion.png" alt="Drawer Completo Validado" class="max-h-40 rounded object-contain hover:scale-105 transition duration-200">
+              </div>
+              <div class="p-2 bg-slate-100 text-center text-[10px] text-slate-500 font-mono">vista_modelo_antenas_edicion.png</div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Image Modal Dialog -->
+  <div id="image-modal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm hidden flex items-center justify-center p-4" onclick="closeModal()">
+    <div class="relative max-w-5xl max-h-[90vh] bg-white rounded-2xl overflow-hidden shadow-2xl p-2" onclick="event.stopPropagation()">
+      <button class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold" onclick="closeModal()">✕</button>
+      <img id="modal-img" src="" alt="Ampliación" class="max-h-[85vh] w-auto rounded-xl object-contain">
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+
+    // Pan & Zoom Implementation
+    const states = {};
+
+    function getOrCreateState(contentId) {
+      if (!states[contentId]) {
+        states[contentId] = { scale: 1, translateX: 0, translateY: 0, isDragging: false, startX: 0, startY: 0 };
+      }
+      return states[contentId];
+    }
+
+    function updateTransform(contentId) {
+      const state = states[contentId];
+      const el = document.getElementById(contentId);
+      if (el) {
+        el.style.transform = `translate(${state.translateX}px, ${state.translateY}px) scale(${state.scale})`;
+      }
+    }
+
+    function zoomIn(contentId) {
+      const state = getOrCreateState(contentId);
+      state.scale = Math.min(state.scale * 1.2, 3.5);
+      updateTransform(contentId);
+    }
+
+    function zoomOut(contentId) {
+      const state = getOrCreateState(contentId);
+      state.scale = Math.max(state.scale / 1.2, 0.4);
+      updateTransform(contentId);
+    }
+
+    function resetZoom(contentId) {
+      const state = getOrCreateState(contentId);
+      state.scale = 1;
+      state.translateX = 0;
+      state.translateY = 0;
+      updateTransform(contentId);
+    }
+
+    function setupPanZoom(viewportId, contentId) {
+      const viewport = document.getElementById(viewportId);
+      if (!viewport) return;
+      const state = getOrCreateState(contentId);
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        state.isDragging = true;
+        state.startX = e.clientX - state.translateX;
+        state.startY = e.clientY - state.translateY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!state.isDragging) return;
+        state.translateX = e.clientX - state.startX;
+        state.translateY = e.clientY - state.startY;
+        updateTransform(contentId);
+      });
+
+      window.addEventListener('mouseup', () => { state.isDragging = false; });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.1 : 0.9;
+        state.scale = Math.min(Math.max(state.scale * factor, 0.4), 3.5);
+        updateTransform(contentId);
+      }, { passive: false });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupPanZoom('viewport-func', 'content-func');
+    });
+
+    // Modal Image Viewer
+    function openModal(imgSrc) {
+      document.getElementById('modal-img').src = imgSrc;
+      document.getElementById('image-modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('image-modal').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
+
