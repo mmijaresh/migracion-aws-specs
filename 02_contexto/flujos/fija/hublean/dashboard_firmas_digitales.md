@@ -68,15 +68,11 @@ applicable_business_rules:
 
 
 
-## 1. Objetivo y Alcance Funcional
-
-
+## 1. Objetivo, Alcance y Gobernanza RACI
 
 ### 1.1 Propósito Operativo
 
 Proporcionar a los supervisores de **Certificación, Firmas Digitales y Operaciones** una consola ejecutiva de visibilidad en tiempo real. El módulo analiza el volumen y estado de las actas de certificación de Ordenes de Compra (OC) pendientes de firma digital, agrupando la información por rangos de envejecimiento (0 a 2 días, 3 a 5 días, 6 a 15 días, 16 a 30 días, > 30 días), Empresa Colaboradora (EECC) y Supervisor responsable.
-
-
 
 ### 1.2 Matriz RACI
 
@@ -91,9 +87,34 @@ Proporcionar a los supervisores de **Certificación, Firmas Digitales y Operacio
 
 ---
 
+## 2. Precondiciones y Catálogos de Dominio
 
+### 2.1 Precondiciones de Acceso y Datos
+* **Autenticación Obligatoria:** El usuario debe poseer una sesión válida y el Permiso DB `399` (Dashboard Firmas Digitales) asignado en su rol RBAC.
+* **Existencia de Expedientes de Firma:** El módulo consume la información consolidada de las actas de certificación Capex (`FLUJO-HUB-007`) y Opex (`FLUJO-HUB-008`).
 
-## 2. Diagramas del Proceso (Mermaid)
+### 2.2 Catálogos de Dominio
+* **Catálogo de Estados de Firma Monitoreados (`RN-GLO-007`):**
+  - `Pendiente EECC [1]`
+  - `Atendido EECC [2]`
+  - `Atendido supervisor [3]`
+  - `Atendido jefe obra [4]`
+  - `Atendido gerente [5]`
+  - `Rechazado [6]`
+
+---
+
+## 3. Operativa Secuencial por Pestañas / Modalidades
+
+### 3.1 Consulta de Tablero y Drill-Down Ejecutivo
+1. **Acceso a la Consola:** El usuario ingresa a la vista ejecutiva a través de la ruta `getDashFirmasDigitales` con Permiso DB `399`.
+2. **Carga del Consolidado General:** El sistema recupera y totaliza las firmas digitales clasificadas por estado operativo, días transcurridos y montos de mano de obra comprometidos.
+3. **Desglose por Colaboradora (Drill-Down):** Al seleccionar un estado específico, la interfaz despliega dinámicamente la distribución granular por Empresa Colaboradora (EECC) y Supervisor asignado.
+4. **Descarga Ejecutiva:** El operador puede emitir un reporte comprimido en formato Excel con el consolidado en línea para gestión de comités y auditorías.
+
+---
+
+## 4. Diagramas del Proceso (Mermaid Nativo)
 
 
 
@@ -199,7 +220,7 @@ sequenceDiagram
 
 
 
-    UI->>CTRL: 4. Petición POST /makeHTMLDashFirmasDigitales
+    UI->>CTRL: 4. Solicitar Consolidado Agrupado de Firmas Digitales
 
     CTRL->>MDL: 5. Invoca FirmasDigitalesConsolidado()
 
@@ -215,7 +236,7 @@ sequenceDiagram
 
     U->>UI: 10. Selecciona un estado y hace clic para ver detalle por EECC
 
-    UI->>CTRL: 11. Petición POST /getListaEmpColabDashboardDF (idestadofirma)
+    UI->>CTRL: 11. Solicitar Detalle de Firmas por Contrata y Supervisor (estado_firma)
 
     CTRL->>MDL: 12. Invoca getLisxEstadoFirmasDigitales(idestadofirma)
 
@@ -231,7 +252,7 @@ sequenceDiagram
 
 
 
-## 3. Catálogo de Insumos y Componentes de Interfaz
+## 5. Catálogo de Insumos y Componentes de Interfaz
 
 
 
@@ -248,7 +269,7 @@ sequenceDiagram
 
 
 
-## 4. Matriz de Excepciones y Respuestas de Control
+## 6. Matriz de Excepciones y Respuestas de Control
 
 
 
@@ -264,7 +285,7 @@ sequenceDiagram
 
 
 
-## 5. Reglas de Negocio Vinculadas (SSOT)
+## 7. Reglas de Negocio Vinculadas (SSOT)
 
 
 
@@ -280,35 +301,23 @@ sequenceDiagram
 
 
 
-## 6. Desglose Operacional y Desacoplamiento (Base para Jira)
+## 8. Desglose Operacional y Desacoplamiento (Base para Jira)
 
-### 6.1 Catálogo de Capacidades Operativas del Módulo
+### 8.1 Catálogo de Capacidades Operativas del Módulo
 
-#### Capacidad 1: Monitoreo y Carga de Consolidado de Firmas Digitales
-* **Propósito Operativo:** Permitir la ejecución de la capacidad de monitoreo y carga de consolidado de firmas digitales dentro del módulo.
-* **Criterios de Entrada (Filtros / Datos):** Petición GET a `/getDashFirmasDigitales`.
-* **Lógica de Decisión y Reglas de Negocio:** Verificación de Permiso DB 399 e invocación a `makeHTMLDashFirmasDigitales` para recuperar el resumen agrupado.
-* **Resultado y Efecto de Negocio:** Renderizado de grillas `#tbDashFirmasDigitales` y gráficos analíticos.
-* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
+#### Capacidad 1: Tablero de Control y Monitoreo Ejecutivo de Firmas Digitales [HU-FIJ-075]
+* **Propósito Operativo:** Proveer la consola analítica gerencial para la supervisión global de firmas digitales de actas de certificación (Capex y Opex), permitiendo la evaluación de volumetrías por estado, análisis de envejecimiento por días transcurridos, desglose granular (drill-down) por Empresa Colaboradora y Supervisor, y exportación ejecutiva a Excel.
+* **Criterios de Entrada (Filtros / Datos):** Sesión autenticada con Permiso DB `399`. Selección interactiva de estado de firma para drill-down o comando de descarga de consolidado.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - Verificación del Permiso DB `399` para renderizar el resumen agrupado de firmas (`RN-GLO-002`).
+  - Al pulsar sobre una tarjeta o fila de estado, se filtra y carga en tiempo real la grilla secundaria `#tbEmpColabDashboardDF` con la relación de contratas y supervisores.
+  - La descarga de consolidado procesa el libro de trabajo Excel con desglose de días transcurridos y montos de mano de obra.
+* **Resultado y Efecto de Negocio:** Visibilidad en tiempo real del cuello de botella en el circuito de firmas, facilitando la toma de decisiones gerenciales y la aceleración de liquidaciones.
+* 📌 *Traza Legacy de Verificación:* `controllers/cf_hublean_presupuestal/C_hublean_dashboardFirmasDigitales.php` (`index`, `makeHTMLDashFirmasDigitales`, `getListaEmpColabDashboardDF`, `descargarConsolidadoDF`).
 
-#### Capacidad 2: Drill-Down de Distribución por EECC y Supervisor
-* **Propósito Operativo:** Permitir la ejecución de la capacidad de drill-down de distribución por eecc y supervisor dentro del módulo.
-* **Criterios de Entrada (Filtros / Datos):** Identificador `idestadofirma` enviado vía POST a `/getListaEmpColabDashboardDF`.
-* **Lógica de Decisión y Reglas de Negocio:** Invocación a `getLisxEstadoFirmasDigitales` para filtrar las actas por EECC y Supervisor.
-* **Resultado y Efecto de Negocio:** Respuesta JSON que puebla la grilla `#tbEmpColabDashboardDF`.
-* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
-
-#### Capacidad 3: Exportación de Consolidado Ejecutivo Excel
-* **Propósito Operativo:** Permitir la ejecución de la capacidad de exportación de consolidado ejecutivo excel dentro del módulo.
-* **Criterios de Entrada (Filtros / Datos):** Invocación GET a `/descargarConsolidadoDF`.
-* **Lógica de Decisión y Reglas de Negocio:** Generación del libro de trabajo Excel agregando las columnas de EECC, Supervisor, Días Transcurridos y Montos MO.
-* **Resultado y Efecto de Negocio:** Descarga del archivo comprimido/Excel para análisis offline.
-* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
-
-
-### 6.2 Impacto en Procesos Consumidores (Downstream Referencial)
+### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
 Las transacciones y configuraciones procesadas en este módulo alimentan los flujos downstream de certificación, emisión de Órdenes de Compra (SAP) y auditoría gerencial en el ecosistema PlanObra / HubLean.
 
-### 6.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
 * **Escenario Exitoso (Happy Path):** *Dado que* el usuario cuenta con los permisos correspondientes, *cuando* ejecuta la capacidad operativa, *entonces* el sistema procesa la transacción correctamente y actualiza la pantalla.
 * **Escenario de Excepción / Bloqueo:** *Dado que* la sesión o los datos son inválidos, *cuando* el usuario intenta operar, *entonces* el sistema aplica la regla de bloqueo y presenta el mensaje descriptivo catalogado.

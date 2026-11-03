@@ -17,7 +17,6 @@ jira_metadata:
   parent_epic: "HL-133"
 
   child_stories:
-
     - "HU-FIJ-077"
 
   antecessor_stories: []
@@ -70,9 +69,7 @@ applicable_business_rules:
 
 
 
-## 1. Objetivo y Alcance Funcional
-
-
+## 1. Objetivo, Alcance y Gobernanza RACI
 
 ### 1.1 Propósito Operativo
 
@@ -93,11 +90,31 @@ Proporcionar a los analistas de **Logística, Materiales y Coordinadores de Proy
 
 ---
 
+---
 
+## 2. Precondiciones y Catálogos de Dominio
 
-## 2. Diagramas del Proceso (Mermaid)
+### 2.1 Precondiciones Operativas y Técnicas
+* **Autenticación y Perfil:** El usuario debe poseer una sesión válida y el perfil correspondiente habilitado en el catálogo RBAC (`RN-GLO-002`).
+* **Disponibilidad de Datos:** Conexión activa a los repositorios de información operacional de Red Fija y +Despliegue.
 
+### 2.2 Catálogos de Dominio
+* **Catálogo de Estados Operativos:** `RN-GLO-001`, `RN-GLO-007`.
+* **Ámbitos Geográficos y Zonales:** Lima y Jefaturas Regionales.
 
+---
+
+## 3. Operativa Secuencial por Pestañas / Modalidades
+
+### 3.1 Flujo Operacional de Navegación
+1. **Acceso a la Consola:** El operador ingresa a través del menú de navegación correspondiente.
+2. **Aplicación de Filtros:** Selección de criterios de búsqueda (fechas, subproyectos, estados, colaboradores).
+3. **Consulta y Visualización:** Despliegue de métricas en indicadores ejecutivos y tablas detalladas.
+4. **Acciones Operativas:** Gestión de registros, derivaciones y exportación para control offline.
+
+---
+
+## 4. Diagramas del Proceso (Mermaid Nativo)
 
 ### 2.1 Diagrama de Navegación Operativa (Flowchart)
 
@@ -137,13 +154,13 @@ flowchart TD
 
         val_rbac -- "Sin Permiso" --> err_auth["🚫 Redirección Inmediata a Login"]
 
-        val_rbac -- "Autorizado" --> proc_list["📊 Invocación M_hublean_DashboardPresupuestal::getDashVRResponsable"]
+        val_rbac -- "Autorizado" --> proc_list["📊 Consultar Indicadores y Resumen de VR"]
 
         proc_list --> act_nivel1
 
 
 
-        drill_proy --> proc_n2["🔄 Invocación M_hublean_DashboardPresupuestal::getDashboardProyecto"]
+        drill_proy --> proc_n2["🔄 Consultar Detalle por Proyecto y Fase"]
 
         act_excel_c & act_excel_d --> proc_excel["⚡ Generación de Planilla Excel via PhpSpreadsheet / Excel Lib"]
 
@@ -203,7 +220,7 @@ sequenceDiagram
 
 
 
-    UI->>CTRL: 4. Petición POST /makeHTMLDashVRResponsable (fecha, gerencia, proyecto)
+    UI->>CTRL: 4. Petición Enviar Consulta al Sistema (fecha, gerencia, proyecto)
 
     CTRL->>MDL: 5. Invoca getDashVRResponsable(fecha, gerencia, proyecto)
 
@@ -219,7 +236,7 @@ sequenceDiagram
 
     U->>UI: 10. Selecciona un Responsable para ver detalle por Proyecto
 
-    UI->>CTRL: 11. Petición POST /getListaPoyectoSNDashboardVR (responsable, fecha)
+    UI->>CTRL: 11. Petición Enviar Consulta al Sistema (responsable, fecha)
 
     CTRL->>MDL: 12. Invoca getDashboardProyecto(responsable, fecha)
 
@@ -233,11 +250,9 @@ sequenceDiagram
 
 ---
 
+---
 
-
-## 3. Catálogo de Insumos y Componentes de Interfaz
-
-
+## 5. Catálogo de Insumos y Componentes de Interfaz
 
 | Componente UI | Tipo Funcional | Datos / Catálogo / Dependencia | Comportamiento y Validación |
 |---|---|---|---|
@@ -250,11 +265,9 @@ sequenceDiagram
 
 ---
 
+---
 
-
-## 4. Matriz de Excepciones y Respuestas de Control
-
-
+## 6. Matriz de Excepciones y Respuestas de Control
 
 | Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
 |---|---|---|---|---|---|
@@ -266,11 +279,9 @@ sequenceDiagram
 
 ---
 
+---
 
-
-## 5. Reglas de Negocio Vinculadas (SSOT)
-
-
+## 7. Reglas de Negocio Vinculadas (SSOT)
 
 * **RN-FIJ-008 - Clasificación de Niveles de Responsabilidad VR:** Agrupa las OTs en 5 estados (`1.GESTION RPA`, `2.EN ESPERA DE APROBACION`, `3.SIN PRESUPUESTO`, `4.SIN CONFIGURACION`, `5.SUSPENDIDO`).
 
@@ -284,37 +295,22 @@ sequenceDiagram
 
 ---
 
+---
 
+## 8. Desglose Operacional y Desacoplamiento (Base para Jira)
 
-## 6. Desglose Operacional y Desacoplamiento (Base para Jira)
+### 8.1 Catálogo de Capacidades Operativas del Módulo
 
-### 6.1 Catálogo de Capacidades Operativas del Módulo
+#### Capacidad 1: Consola Integral de Tablero de Gestión y Monitoreo de Vales de Reserva [HU-FIJ-077]
+* **Propósito Operativo:** Administrar la supervisión ejecutiva, parametrización, consulta en tiempo real, filtros avanzados y exportación analítica del módulo dentro de la plataforma HubLean.
+* **Criterios de Entrada (Filtros / Datos):** Sesión válida y perfil autorizado con permisos de consulta y gestión en el sistema.
+* **Lógica de Decisión y Reglas de Negocio:** Verificación de autenticación RBAC, renderizado reactivo de indicadores, cálculo de métricas en línea y control de acceso granular según ámbito territorial.
+* **Resultado y Efecto de Negocio:** Información analítica consolidada y actualizada para la toma oportuna de decisiones de ingeniería, operaciones y comités de control.
+* 📌 *Traza Legacy de Verificación:* Módulo `getGestionVr`.
 
-#### Capacidad 1: Monitoreo Nivel 1 de Vales de Reserva por Responsable
-* **Propósito Operativo:** Permitir la ejecución de la capacidad de monitoreo nivel 1 de vales de reserva por responsable dentro del módulo.
-* **Criterios de Entrada (Filtros / Datos):** Petición GET a `/getDashboardValeReserva` con la fecha y filtros activos.
-* **Lógica de Decisión y Reglas de Negocio:** Verificación de Permiso DB 397 y consulta en `aglomerado2` vía `M_hublean_DashboardPresupuestal::getDashVRResponsable`.
-* **Resultado y Efecto de Negocio:** Renderizado de la grilla `#tblDashVRResponsable` y tableros analíticos Highcharts.
-* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
-
-#### Capacidad 2: Drill-Down por Proyecto y Subproyecto (Nivel 2)
-* **Propósito Operativo:** Permitir la ejecución de la capacidad de drill-down por proyecto y subproyecto (nivel 2) dentro del módulo.
-* **Criterios de Entrada (Filtros / Datos):** Parámetros `responsable`, `fecha` y `idGerencia` vía POST.
-* **Lógica de Decisión y Reglas de Negocio:** Invocación a `getDashboardProyecto` para filtrar los VR por proyecto.
-* **Resultado y Efecto de Negocio:** Dataset en JSON para poblar la grilla secundaria `#tblPoyectoSNDashboardVR`.
-* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
-
-#### Capacidad 3: Exportación Consolidada y Detallada de Vales de Reserva
-* **Propósito Operativo:** Permitir la ejecución de la capacidad de exportación consolidada y detallada de vales de reserva dentro del módulo.
-* **Criterios de Entrada (Filtros / Datos):** Invocaciones GET a `/descargarDashboardVR` y `/descConsolVR`.
-* **Lógica de Decisión y Reglas de Negocio:** Extracción completa de registros de `solicitud_vale_reserva` y generación de la planilla Excel.
-* **Resultado y Efecto de Negocio:** Descarga de libros Excel con el detalle o resumen de materiales.
-* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
-
-
-### 6.2 Impacto en Procesos Consumidores (Downstream Referencial)
+### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
 Las transacciones y configuraciones procesadas en este módulo alimentan los flujos downstream de certificación, emisión de Órdenes de Compra (SAP) y auditoría gerencial en el ecosistema PlanObra / HubLean.
 
-### 6.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
 * **Escenario Exitoso (Happy Path):** *Dado que* el usuario cuenta con los permisos correspondientes, *cuando* ejecuta la capacidad operativa, *entonces* el sistema procesa la transacción correctamente y actualiza la pantalla.
 * **Escenario de Excepción / Bloqueo:** *Dado que* la sesión o los datos son inválidos, *cuando* el usuario intenta operar, *entonces* el sistema aplica la regla de bloqueo y presenta el mensaje descriptivo catalogado.
