@@ -25,9 +25,9 @@ child_stories:
   - "HU-FIJ-033-03"
   - "HU-FIJ-033-04"
 participants:
-  - "GESTOR DE OBRA / INTEGRATEL TDP (ID: 92)"
+  - "GESTOR DE OBRA / INTEGRATEL TDP Perfil Gestor de Cotizaciones / TDP [92]"
   - "EMPRESA COLABORADORA (EECC / CONTRATA)"
-  - "GESTOR B2B (ID: 83)"
+  - "GESTOR B2B Perfil Supervisor Planta Interna [83]"
   - "SISTEMA ORQUESTADOR / HUBLEAN CORE"
   - "API SMART SISEGO"
 applicable_business_rules:
@@ -46,6 +46,24 @@ applicable_business_rules:
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
+jira_metadata:
+  parent_epic: "HL-133"
+  epic_key: "HL-133"
+  epic_name: "Despliegue Fija - Cotizacion"
+  priority: "Major"
+  labels: ["fija", "cotizacion"]
+  child_stories:
+    - "HU-FIJ-033-01"
+    - "HU-FIJ-033-02"
+    - "HU-FIJ-033-03"
+    - "HU-FIJ-033-04"
+legacy_trace:
+  route: "/getBandejaCotizacionIndividual"
+  controller: "C_bandeja_cotizacion_individual"
+  method: "index"
+  permission_db_id: 182
+  tables_read: ["planobra", "cotizacion_sisego"]
+  views: ["v_bandeja_cotizacion_individual"]
 ---
 
 # Bandeja de Cotización Individual de Sisegos (`/getBandejaCotizacionIndividual`)
@@ -85,7 +103,7 @@ Permite a los gestores de obra de Telefónica, analistas B2B y contratistas (EEC
 - **Permiso Específico:** `ID: 182` (`Bandeja Cotización Sisegos`).
 - **Permiso Agrupador Padre:** `ID: 230` (`Cotización`).
 - **Módulo Funcional:** `ID: 2` (Plan de Obra / Red Fija).
-- **Perfiles Autorizados (SSOT):** `ADMINISTRADOR` (Perfil 4), `DISENO` (Perfil 9), `EECC DISENO` / `GESTOR EECC PEXT` (Perfiles 19, 86), `GESTOR B2B` (Perfil 83), `IMPLANTACION_SISEGOS_GESTOR` (Perfil 111) y `TERRITORIO_INGENIERIA_GESTOR` (Perfil 145).
+- **Perfiles Autorizados (SSOT):** `ADMINISTRADOR` (Perfil Administrador TDP [4]), `DISENO` (Perfil Diseño [9]), `EECC DISENO` / `GESTOR EECC PEXT` (Perfiles 19, 86), `GESTOR B2B` (Perfil Supervisor Planta Interna [83]), `IMPLANTACION_SISEGOS_GESTOR` (Perfil Ingeniero de Red Sisego [111]) y `TERRITORIO_INGENIERIA_GESTOR` (Perfil Auditor Financiero [145]).
 
 ### 1.5 Arquitectura de Descomposición en Subflujos Atómicos
 Para evitar monolitos funcionales y habilitar el desarrollo desacoplado según el estándar INVEST, las operaciones de este macro-flujo se dividen en 4 subflujos especializados:
@@ -276,7 +294,7 @@ sequenceDiagram
 #### Capacidad 3: Dictamen de Rechazo Formal y Sincronización con API Sisego [HU-FIJ-033-03]
 * **Propósito Operativo:** Devolver formalmente cotizaciones inviables hacia el sistema comercial SMART / Sisego bajo una transacción distribuida protegida con confirmación atómica o reversión local.
 * **Criterios de Entrada:** Selección de cotización en grilla, captura de causal normativa y justificación técnica.
-* **Lógica de Decisión y Reglas de Negocio:** Invoca síncronamente al WS `rechazarEstudios` de Sisego. Si la API confirma con éxito, consolida el estado cancelado (`idEstadoPlan = 3`) y bitácoras; si falla, ejecuta reversión atómica preservando el estado original.
+* **Lógica de Decisión y Reglas de Negocio:** Invoca síncronamente al WS `rechazarEstudios` de Sisego. Si la API confirma con éxito, consolida el estado cancelado (estado Cancelado [ID: 3]) y bitácoras; si falla, ejecuta reversión atómica preservando el estado original.
 * **Resultado y Efecto de Negocio:** Devolución vinculante a Sisego y liberación de la cartera operativa sin riesgo de inconsistencia entre plataformas.
 * 📌 **Traza Legacy:** Detallado en [`subflujo_03_dictamen_rechazo_sincronizacion_sisego.md`](bandeja_cotizacion_pin_sisego/subflujo_03_dictamen_rechazo_sincronizacion_sisego.md).
 

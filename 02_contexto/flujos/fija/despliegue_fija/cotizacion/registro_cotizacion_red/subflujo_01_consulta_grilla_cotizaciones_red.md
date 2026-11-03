@@ -18,7 +18,7 @@ parent_flow: "02_contexto/flujos/fija/despliegue_fija/cotizacion/cotizacion-regi
 child_stories:
   - "HU-FIJ-040-01"
 participants:
-  - "GESTOR DE OBRA / INTEGRATEL TDP (ID: 92)"
+  - "GESTOR DE OBRA / INTEGRATEL TDP Perfil Gestor de Cotizaciones / TDP [92]"
   - "EMPRESA COLABORADORA (EECC / CONTRATA)"
   - "HUBLEAN CORE / ORQUESTADOR"
 applicable_business_rules:
@@ -30,6 +30,21 @@ applicable_business_rules:
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
+jira_metadata:
+  parent_epic: "HL-133"
+  epic_key: "HL-133"
+  epic_name: "Despliegue Fija - Cotizacion"
+  priority: "Major"
+  labels: ["fija", "cotizacion"]
+  child_stories:
+    - "HU-FIJ-040-01"
+legacy_trace:
+  route: "/Cotizacion/buscar"
+  controller: "C_registrar_cotizacion"
+  method: "index"
+  permission_db_id: 114
+  tables_read: ["planobra", "cotizacion_sisego"]
+  views: ["v_registrar_cotizacion"]
 ---
 
 # Sub-Flujo de Consulta y Filtrado Multicriterio de Obras en Pre-Registro (`/Cotizacion/buscar`)
@@ -49,10 +64,10 @@ target_architecture:
 ## 1. Objetivo, Alcance y Gobernanza RACI
 
 ### 1.1 Propósito Operacional
-Normar la consulta relacional, filtrado paramétrico y renderizado de la cartera de expedientes de obra de Red Fija que se encuentran en estado inicial de pre-registro (`idEstadoPlan = 1`). Este subproceso permite a los gestores de obra de Telefónica y contratistas (EECC) visualizar los proyectos pendientes de costeo en una grilla interactiva DataTables de 16 columnas normativas, aplicando reglas de visibilidad por rol y badges de situación operativa (`SIN EVIDENCIA`, `CON EVIDENCIA`, `EN REVISIÓN`, `DEVUELTO`).
+Normar la consulta relacional, filtrado paramétrico y renderizado de la cartera de expedientes de obra de Red Fija que se encuentran en estado inicial de pre-registro (estado Pre-Registro [ID: 1]). Este subproceso permite a los gestores de obra de Telefónica y contratistas (EECC) visualizar los proyectos pendientes de costeo en una grilla interactiva DataTables de 16 columnas normativas, aplicando reglas de visibilidad por rol y badges de situación operativa (`SIN EVIDENCIA`, `CON EVIDENCIA`, `EN REVISIÓN`, `DEVUELTO`).
 
 ### 1.2 Matriz RACI
-| Actividad Operativa / Fase | Gestor de Obra TDP (ID: 92) | Empresa Colaboradora (EECC) | HubLean Core (Sistema Orquestador) |
+| Actividad Operativa / Fase | Gestor de Obra TDP Perfil Gestor de Cotizaciones / TDP [92] | Empresa Colaboradora (EECC) | HubLean Core (Sistema Orquestador) |
 |---|:---:|:---:|:---:|
 | **1. Configuración de Filtros de Búsqueda** | **A / R** | **A / R** | **S** (Restringe opciones según rol de contrata) |
 | **2. Consulta de Expedientes (`Cotizacion/buscar`)** | **A / R** | **A / R** | **S** (Ejecuta consulta relacional y filtra por estado 1) |
@@ -64,7 +79,7 @@ Normar la consulta relacional, filtrado paramétrico y renderizado de la cartera
 
 ### 2.1 Requisitos de Entrada
 1. **Autenticación Válida:** Sesión activa con rol autorizado y Permiso DB `114`.
-2. **Estado de Plan de Obra:** Exclusivamente obras en estado `idEstadoPlan = 1` (`Pre Registro`). Obras cotizadas o aprobadas se derivan a sus respectivas bandejas.
+2. **Estado de Plan de Obra:** Exclusivamente obras en estado estado Pre-Registro [ID: 1] (`Pre Registro`). Obras cotizadas o aprobadas se derivan a sus respectivas bandejas.
 3. **Segregación RBAC:** Los usuarios de contrata visualizan exclusivamente obras asociadas a su empresa colaboradora. El gestor TDP tiene visibilidad nacional.
 
 ---
@@ -170,7 +185,7 @@ sequenceDiagram
 
 - **`RN-GLO-001` (Control de Acceso RBAC por Módulo):** El acceso a la bandeja requiere sesión activa y asignación del Permiso DB `114` bajo el agrupador `230`.
 - **`RN-GLO-002` (Auditoría Integral de Operaciones):** Las consultas de expedientes quedan registradas en la bitácora pasiva del sistema.
-- **`RN-FIJ-001` (Invariante de Estados de Itemplan):** La bandeja lista exclusivamente obras en estado inicial `idEstadoPlan = 1` (`Pre Registro`).
+- **`RN-FIJ-001` (Invariante de Estados de Itemplan):** La bandeja lista exclusivamente obras en estado inicial estado Pre-Registro [ID: 1] (`Pre Registro`).
 - **`RN-COT-01` (Inicialización y Valores por Defecto):** Toda obra nueva se inicializa con `MONTO MO = 0.00`, `MONTO MAT = 0.00`, `TOTAL = 0.00` y situación `SIN EVIDENCIA`.
 - **`RN-COT-02` (Casuísticas de Derivación por Subproyecto):** Subproyectos con auto-derivación se asignan automáticamente a EECC mostrando `EECC` para el gestor TDP.
 

@@ -5,6 +5,19 @@ domain: fija
 application: Plan Obra 2.0 / HubLean
 version: 1.0.0
 status: IN_REVIEW
+route: "/bandejaCotizacion"
+jira_metadata:
+  epic_key: "HL-133"
+  epic_name: "Despliegue Fija - Planta Interna"
+  priority: "Major"
+  labels: ["fija", "planta_interna", "backend", "frontend"]
+legacy_trace:
+  route: "/bandejaCotizacion"
+  controller: "C_bandeja_cotizacion"
+  method: "bandejaCotizacion"
+  permission_db_id: 54
+  tables_read: ["planobra", "subproyecto", "central"]
+  views: ["v_bandeja_cotizacion"]
 participants:
   - Gestor Integratel
   - EECC (Empresa Colaboradora)
@@ -166,3 +179,32 @@ sequenceDiagram
 Las validaciones y transiciones de este flujo están estrictamente gobernadas por las reglas del dominio en:
 * [`01_glosario/reglas_negocio/fija.md`](../../../01_glosario/reglas_negocio/fija.md) (`RN-FIJ-010` a `RN-FIJ-020`).
 * [`01_glosario/dominios/fija.md`](../../../01_glosario/dominios/fija.md) (Glosario y Mensajes `MSG-FIJ-XXX`).
+
+---
+
+## 6. Desacoplamiento de Capacidades Funcionales (Historias de Usuario)
+
+| Código HU | Título de la Capacidad | Tipo de Capacidad | Rol Primario | Complejidad |
+|:---|:---|:---:|:---:|:---:|
+| `HU-FIJ-PIN-001` | Registro y Alta Directa de Expedientes PIN | Backend / UI | Gestor Integratel | Media |
+| `HU-FIJ-PIN-002` | Cotización y Aprobación Económica en Central Telefónica | Backend / UI | EECC / Validador | Alta |
+| `HU-FIJ-PIN-003` | Validación de Liquidación Técnica y Acta Digital PIN | Fullstack | Supervisor TDP | Alta |
+
+---
+
+## 7. Matriz de Excepciones y Códigos de Error (SSOT)
+
+| Escenario Operativo | Código MSG | Causa Raíz de Negocio | Severidad | Acción de Mitigación |
+|:---|:---:|:---|:---:|:---|
+| **Central Telefónica No Válida** | `MSG-PIN-001` | La central ingresada no pertenece a la red de Planta Interna | Error | Restringir selección a catálogo de centrales activas |
+| **OC No Aprobada en SAP** | `MSG-PIN-002` | Intento de ejecución sin Orden de Compra liberada | Bloqueante | Detener avance hasta sincronización de OC en SAP |
+| **Material Excedente de Kit** | `MSG-PIN-003` | La partida solicitada supera el límite máximo permitido para PIN | Alerta | Derivar a flujo de aprobación especial OPEX |
+
+---
+
+## 8. Control de Cambios y Versiones
+
+| Versión | Fecha | Autor / Rol | Descripción de Modificación |
+|:---:|:---:|:---|:---|
+| `1.0.0` | 2026-10-14 | Analista de Procesos | Levantamiento inicial de especificación y flujo de obras de planta interna. |
+| `2.0.0` | 2026-11-03 | Antigravity AI / CoE | Estandarización a 8 secciones canónicas Docs-as-Code y gobernanza Poka-Yoke. |

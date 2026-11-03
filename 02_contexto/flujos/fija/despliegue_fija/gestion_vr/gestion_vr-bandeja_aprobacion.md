@@ -63,7 +63,7 @@ Aplica a los **Validadores de Liquidación**, **Analistas de Control Presupuesta
 | **Fase 1: Acceso y Validación de Permisos** | **A / R** | I | - | C | **S** (Control de Acceso) |
 | **Fase 2: Filtrado Multidimensional de POs** | **R** | I | - | - | **A** (Consulta BD) |
 | **Fase 3: Asignación de Vale de Reserva (VR)** | **A / R** | C | I | - | **S** (Validación Máscara 7d) |
-| **Fase 4: Transacción y Cambio de Estado de Obra** | I | **A** | - | - | **R** (Transacción Atómica) |
+| **Fase 4: Transacción y Cambio de Estado de Obra** | I | **A** | - | - | **R** (Operación Transaccional Segura) |
 | **Fase 5: Despacho a SIOM y SISEGO** | I | I | **R** | - | **A** (Orquestación HTTP PUT) |
 | **Fase 6: Exportación de Vale de Materiales** | **R** | I | I | - | **S** (Generación Excel) |
 
@@ -135,13 +135,13 @@ La aprobación de POs y asignación de VR impacta sobre el Catálogo Maestro de 
 ### 3.1 Operativa en Modalidad Consulta y Filtrado Multidimensional
 1. **Paso 1 (Acceso e Inicialización de la Consola):** El validador ingresa a `/liqui`. El sistema autentica el Permiso DB `11` y puebla los filtros superiores `#selectSubProy`, `#selectEECC`, `#selectZonal`, `#selectFase`, `#selectEstado`, `#selectMesEjec`, `#selectAno` y `#selectArea`.
 2. **Paso 2 (Ejecución de Filtro Asíncrono):** El usuario ajusta los selectores. El evento `onchange` o el clic en `#btnBuscar` invoca `filtrarTabla()`, enviando una petición AJAX POST hacia `/getDataTable`.
-3. **Paso 3 (Renderizado Dinámico de Grilla):** El backend ejecuta `m_liquidacion::getPtrToLiquidacion` y actualiza `#contTabla`, desplegando `#data-table` con las columnas informativas (PTR, Itemplan, Estado Plan, PEP 2, Grafo, Subproyecto, Zonal, EECC, Fase, Fechas, Horas de Espera, Valor MAT, Valor MO, Estado, Indicador Priorizado y Estado Licencia).
+3. **Paso 3 (Renderizado Dinámico de Grilla):** El backend ejecuta el servicio de liquidaciones y actualiza `#contTabla`, desplegando `#data-table` con las columnas informativas (PTR, Itemplan, Estado Plan, PEP 2, Grafo, Subproyecto, Zonal, EECC, Fase, Fechas, Horas de Espera, Valor MAT, Valor MO, Estado, Indicador Priorizado y Estado Licencia).
 
 ### 3.2 Operativa en Modalidad Transaccional de Asignación de VR (Modales `#modalVR` y `#modalEjecutarVR`)
 1. **Paso 1 (Disparo de Aprobación):** El validador localiza la orden en la grilla y pulsa el ícono `btnCheck` (o `btnCheck2` para la versión 2), ejecutando `addValeReserva(this)` o `addValeReservav2(this)`.
 2. **Paso 2 (Apertura de Modal y Captura):** El sistema limpia `#inputVR` (o `#inputVR2`), transfiere el código PTR a `#botonContinuar` y despliega la modal interactiva `#modalVR` (o `#modalEjecutarVR`).
 3. **Paso 3 (Validación de Máscara y Unicidad):** El operador digita el código VR. El control aplica máscara obligatoria (`data-mask="0000000"`, `maxlength="7"`). Al pulsar `#botonContinuar`, la función `asignarGrafo()` verifica que la longitud sea de 7 dígitos (`RN-FIJ-023`). Paralelamente, el backend valida que el VR no esté previamente registrado (`existVROnAprobacion`); si ya existe, interrumpe el flujo emitiendo `MSG-FIJ-611`.
-4. **Paso 4 (Transacción Atómica):** Tras la confirmación en el diálogo SweetAlert, se transmite el POST a `/asigGrafo`. El backend inicia la transacción (`trans_begin`):
+4. **Paso 4 (Operación Transaccional Segura):** Tras la confirmación en el diálogo SweetAlert, se transmite el POST a `/asigGrafo`. El backend inicia la transacción (`trans_begin`):
    - Actualiza `planobra_po` (`estado_po = 3`, `vale_reserva = $vale_re`).
    - Sincroniza las tablas de enlace `itemplan_pep2_grafo`, `pep2_grafo` y `sisego_pep2_grafo`.
    - Inserta la auditoría en `log_planobra_po` con controlador `'BANDEJA APROB'` y usuario de sesión.
@@ -151,7 +151,7 @@ La aprobación de POs y asignación de VR impacta sobre el Catálogo Maestro de 
 ### 3.3 Operativa en Modalidad Exportación de Vale de Materiales (Excel)
 1. **Paso 1 (Petición de Descarga):** El validador hace clic en el ícono de descarga `btnDownload` de una orden aprobada.
 2. **Paso 2 (Construcción Asíncrona):** La función `generarExcelMat()` puebla `#itemplan`, `#codigopo` e `#idEECC` en el formulario oculto `#formGenerarExcelMat` y envía la solicitud AJAX POST a `/getExcelPOMatAprob`.
-3. **Paso 3 (Descarga de Archivo):** El controlador consulta `m_liquidacion::getMatSapByPO_IP_EECC`, construye el libro de trabajo Excel con centro, almacén y cantidades valorizadas, devolviendo la ruta del archivo para su descarga directa en el cliente.
+3. **Paso 3 (Descarga de Archivo):** El controlador consulta el servicio de liquidaciones, construye el libro de trabajo Excel con centro, almacén y cantidades valorizadas, devolviendo la ruta del archivo para su descarga directa en el cliente.
 
 ---
 
@@ -166,7 +166,7 @@ flowchart TD
         val_rbac -- "No" --> blk_auth["🔴 Bloqueo: Redirección a Login"]
         val_rbac -- "Sí" --> load_grid["📋 Cargar Consola y Grilla de POs Pendientes (#data-table)"]
         load_grid --> act_filter["🔍 Modificar Filtros (Subproyecto, EECC, Zonal, Fase, Estado)"]
-        act_filter --> exec_ajax_filter["⚡ Petición AJAX POST /getDataTable"]
+        act_filter --> exec_ajax_filter["Consultar y renderizar grilla operativa"]
         exec_ajax_filter --> load_grid
     end
 
@@ -180,7 +180,7 @@ flowchart TD
         err_vr --> open_modal
         val_len -- "Sí" --> confirm_swal["❓ Diálogo SweetAlert: ¿Confirmar Asignación de Grafo?"]
         confirm_swal -- "Cancelar" --> open_modal
-        confirm_swal -- "Confirmar" --> start_tx["💾 Iniciar Transacción Atómica en Base de Datos"]
+        confirm_swal -- "Confirmar" --> start_tx["💾 Iniciar Operación Transaccional Segura en Base de Datos"]
         start_tx --> check_dup{"¿VR ya se encuentra registrado?"}
         check_dup -- "Duplicado" --> err_dup["🔴 Error: VR ya registrado (MSG-FIJ-611)"]
         err_dup --> rollback_tx["↩️ Revertir Transacción (trans_rollback)"]
@@ -188,7 +188,7 @@ flowchart TD
         check_dup -- "Disponible" --> upd_po["⚙️ Actualizar planobra_po: estado_po = 3 y vale_reserva"]
         upd_po --> sync_pep["⚙️ Sincronizar itemplan_pep2_grafo y pep2_grafo"]
         sync_pep --> log_po["📝 Registrar Auditoría en log_planobra_po"]
-        log_po --> upd_plan["⚙️ Actualizar planobra: idEstadoPlan = 4 (EN OBRA)"]
+        log_po --> upd_plan["⚙️ Actualizar planobra: Estado del Plan: En Obra [ID: 3]"]
     end
 
     subgraph sub_siom ["3. Orquestación e Integración SIOM y SISEGO"]
@@ -254,7 +254,7 @@ sequenceDiagram
         Model->>DB: 17. UPDATE planobra_po (estado_po=3, vale_reserva)
         Model->>DB: 18. UPDATE itemplan_pep2_grafo y pep2_grafo
         Model->>DB: 19. INSERT log_planobra_po (controlador: 'BANDEJA APROB')
-        Model->>DB: 20. UPDATE planobra (idEstadoPlan=4 EN OBRA)
+        Model->>DB: 20. UPDATE planobra (Estado del Plan: En Obra [ID: 3])
 
         Ctrl->>Utils: 21. Verificar si existe registro previo (getCountSiom)
         alt Registro SIOM Inexistente
@@ -282,10 +282,10 @@ sequenceDiagram
 | Componente UI | Tipo Funcional | Datos / Catálogo / Dependencia | Comportamiento y Validación |
 |---|---|---|---|
 | `#contTabla` | Contenedor HTML | Renderizado AJAX de grilla | Aloja la tabla dinámica `#data-table` refrescada asíncronamente. |
-| `#data-table` | Grilla DataTable | `m_liquidacion::getPtrToLiquidacion` | Despliega POs con columnas PTR, Itemplan, Estado Plan, PEP 2, Grafo, Subproyecto, Zonal, EECC, Fase, Horas, Valor MAT y Valor MO. |
-| `#selectSubProy` | Dropdown Select2 | Catálogo Subproyectos (`m_utils::getAllSubProyecto`) | Filtro multidimensional. Dispara `filtrarTabla()` en evento `onchange`. |
-| `#selectEECC` | Dropdown Select2 | Catálogo Contratas (`m_utils::getAllEECC`) | Filtro multidimensional de empresas colaboradoras habilitadas. |
-| `#selectZonal` | Dropdown Select2 Múltiple | Catálogo Zonales (`m_utils::getAllZonalGroup`) | Permite selección múltiple de zonales territoriales. |
+| `#data-table` | Grilla DataTable | el servicio de liquidaciones | Despliega POs con columnas PTR, Itemplan, Estado Plan, PEP 2, Grafo, Subproyecto, Zonal, EECC, Fase, Horas, Valor MAT y Valor MO. |
+| `#selectSubProy` | Dropdown Select2 | Catálogo Subproyectos (el catálogo oficial del sistema) | Filtro multidimensional. Dispara `filtrarTabla()` en evento `onchange`. |
+| `#selectEECC` | Dropdown Select2 | Catálogo Contratas (el catálogo oficial del sistema) | Filtro multidimensional de empresas colaboradoras habilitadas. |
+| `#selectZonal` | Dropdown Select2 Múltiple | Catálogo Zonales (el catálogo oficial del sistema) | Permite selección múltiple de zonales territoriales. |
 | `#selectHasItemPlan` | Dropdown Select2 | Opciones binarias (`SI` / `NO`) | Filtra registros que cuenten o no con código de Itemplan asociado. |
 | `#selectEstado` | Dropdown Select2 Múltiple | Catálogo Estados de PO (`01`, `003`) | Filtra por estados específicos de la orden de pedido. |
 | `#selectMesEjec` | Dropdown Select2 | Catálogo Meses (01 a 12) | Filtro por mes proyectado de ejecución de la obra. |
@@ -343,7 +343,7 @@ sequenceDiagram
 #### Capacidad 2: Asignación de Vale de Reserva y Aprobación Transaccional de POs [HU-FIJ-212]
 * **Propósito Operativo:** Asignar el código de Vale de Reserva de 7 dígitos a una PO seleccionada, validando unicidad, aprobando la orden y habilitando la ejecución de la obra.
 * **Criterios de Entrada:** `id_ptr` (código PO), `vale_reserva` (7 dígitos numéricos) y `from` (tipo modal).
-* **Lógica de Decisión y Reglas de Negocio:** Validar longitud exacta de 7 dígitos (`RN-FIJ-023`) y verificar que no exista duplicado en base de datos (`existVROnAprobacion`). Ejecutar transacción atómica: actualizar `estado_po = 3`, sincronizar `itemplan_pep2_grafo`, insertar auditoría en `log_planobra_po` y actualizar la obra a `EN OBRA (4)` (`RN-FIJ-025`).
+* **Lógica de Decisión y Reglas de Negocio:** Validar longitud exacta de 7 dígitos (`RN-FIJ-023`) y verificar que no exista duplicado en base de datos (`existVROnAprobacion`). Ejecutar operación transaccional segura: actualizar `estado_po = 3`, sincronizar `itemplan_pep2_grafo`, insertar auditoría en `log_planobra_po` y actualizar la obra a `EN OBRA (4)` (`RN-FIJ-025`).
 * **Resultado y Efecto de Negocio:** PO aprobada formalmente, expediente en estado de ejecución y trazabilidad registrada.
 * 📌 *Traza Legacy de Verificación:* Endpoint POST `/asigGrafo` (`asignarGrafo`) en `C_liquidacion.php`.
 
@@ -352,12 +352,12 @@ sequenceDiagram
 * **Criterios de Entrada:** `itemplan`, `idEstacion`, `estacionDesc`, `idCentralPqt`, `id_eecc_reg` y `codigo_po`.
 * **Lógica de Decisión y Reglas de Negocio:** Validar si ya existe registro en `siom_obra`. De ser nuevo, verificar coincidencia de EECC con el MDF (`getFlgEmpCoincide`). Si coincide, invocar API PUT SIOM; si no coincide, registrar error en `log_tramas_siom` con estado `4` (`RN-FIJ-024`).
 * **Resultado y Efecto de Negocio:** Orden de Servicio generada y trazabilidad completa en `siom_obra` y `log_tramas_estados_siom`.
-* 📌 *Traza Legacy de Verificación:* Métodos internos `sendDataToSiom()`, `nuevaOSTramaSiom()` e invocaciones a `m_liquidacion::insertSiom` en `C_liquidacion.php`.
+* 📌 *Traza Legacy de Verificación:* Métodos internos `sendDataToSiom()`, `nuevaOSTramaSiom()` e invocaciones a el servicio de liquidaciones en `C_liquidacion.php`.
 
 #### Capacidad 4: Generación y Exportación de Vale de Datos de Materiales en Formato Excel [HU-FIJ-214]
 * **Propósito Operativo:** Permitir la descarga del reporte formal de materiales SAP asociados a la PO aprobada para conciliación de almacén y auditoría de compras.
 * **Criterios de Entrada:** `itemplan`, `codigoPO` e `idEmpresaColab`.
-* **Lógica de Decisión y Reglas de Negocio:** Consultar el detalle de materiales en `m_liquidacion::getMatSapByPO_IP_EECC`, estructurar libro Excel con centros y almacenes, y retornar URL de descarga.
+* **Lógica de Decisión y Reglas de Negocio:** Consultar el detalle de materiales en el servicio de liquidaciones, estructurar libro Excel con centros y almacenes, y retornar URL de descarga.
 * **Resultado y Efecto de Negocio:** Archivo `.xls` generado y puesto a disposición del operador en navegador web.
 * 📌 *Traza Legacy de Verificación:* Endpoint POST `/getExcelPOMatAprob` (`getExcelPOMatAprob`) en `C_liquidacion.php`.
 

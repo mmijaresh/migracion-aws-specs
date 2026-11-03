@@ -17,10 +17,10 @@ parent_epic: "HL-133"
 child_stories:
   - "HU-FIJ-036"
 participants:
-  - "GESTOR DE OBRA (ID: 92)"
-  - "JEFE DE OBRA EECC (ID: 91)"
-  - "VALIDADOR PQT (ID: 51)"
-  - "GESTOR VR (ID: 78)"
+  - "GESTOR DE OBRA Perfil Gestor de Cotizaciones / TDP [92]"
+  - "JEFE DE OBRA EECC Perfil Analista de Cotizaciones [91]"
+  - "VALIDADOR PQT Perfil Jefatura Regional [51]"
+  - "GESTOR VR Perfil Analista Sisegos [78]"
   - "HUBLEAN CORE / ORQUESTADOR"
 applicable_business_rules:
   - "RN-GLO-001"
@@ -36,6 +36,21 @@ applicable_business_rules:
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
+jira_metadata:
+  parent_epic: "HL-133"
+  epic_key: "HL-133"
+  epic_name: "Despliegue Fija - Cotizacion"
+  priority: "Major"
+  labels: ["fija", "cotizacion"]
+  child_stories:
+    - "HU-FIJ-036"
+legacy_trace:
+  route: "/getBandejaEspera"
+  controller: "C_bandeja_espera"
+  method: "index"
+  permission_db_id: 295
+  tables_read: ["planobra", "cotizacion_sisego"]
+  views: ["v_bandeja_espera"]
 ---
 
 # Bandeja de Espera de Cotizaciones (`/getBandejaEspera`)
@@ -150,7 +165,7 @@ flowchart TD
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Gestor as Gestor de Obra TDP / EECC (ID: 92 / 91)
+    actor Gestor as Gestor de Obra TDP / EECC Perfil Gestor de Cotizaciones / TDP [92] / Perfil Analista de Cotizaciones [91]
     participant Consola as Consola Web (/getBandejaEspera)
     participant Orquestador as Orquestador de Procesos de Cotización
     participant Repositorio as Repositorio Maestro de Clusters y Obras

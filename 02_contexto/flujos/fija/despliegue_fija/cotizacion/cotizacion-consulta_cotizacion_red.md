@@ -17,10 +17,10 @@ parent_epic: "HL-133"
 child_stories:
   - "HU-FIJ-039"
 participants:
-  - "GESTOR DE OBRA (ID: 92)"
-  - "JEFE DE OBRA EECC (ID: 91)"
-  - "VALIDADOR PQT (ID: 51)"
-  - "GESTOR VR (ID: 78)"
+  - "GESTOR DE OBRA Perfil Gestor de Cotizaciones / TDP [92]"
+  - "JEFE DE OBRA EECC Perfil Analista de Cotizaciones [91]"
+  - "VALIDADOR PQT Perfil Jefatura Regional [51]"
+  - "GESTOR VR Perfil Analista Sisegos [78]"
   - "HUBLEAN CORE / ORQUESTADOR"
 applicable_business_rules:
   - "RN-GLO-001"
@@ -36,6 +36,21 @@ applicable_business_rules:
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
+jira_metadata:
+  parent_epic: "HL-133"
+  epic_key: "HL-133"
+  epic_name: "Despliegue Fija - Cotizacion"
+  priority: "Major"
+  labels: ["fija", "cotizacion"]
+  child_stories:
+    - "HU-FIJ-039"
+legacy_trace:
+  route: "/bandejaCotizacionRed"
+  controller: "C_bandeja_consulta_cotizacion_red"
+  method: "index"
+  permission_db_id: 432
+  tables_read: ["planobra", "cotizacion_sisego"]
+  views: ["v_bandeja_consulta_cotizacion_red"]
 ---
 
 # Consulta Cotización RED (`/bandejaCotizacionRed`)
@@ -63,7 +78,7 @@ Permite a los Gestores de Obra de Telefónica, jefes de obra de empresas colabor
 - **Fin del Flujo:** Renderizado de la grilla de expedientes con costos discriminados, visualización del historial en modal `#modalLogCotizacion` o descarga del reporte en formato Excel.
 
 ### 1.3 Gobernanza y Matriz RACI
-| Rol / Actor | Gestor de Obra (ID: 92) | Jefe de Obra EECC (ID: 91) | Validador PQT (ID: 51) | HubLean Core (Sistema Orquestador) |
+| Rol / Actor | Gestor de Obra Perfil Gestor de Cotizaciones / TDP [92] | Jefe de Obra EECC Perfil Analista de Cotizaciones [91] | Validador PQT Perfil Jefatura Regional [51] | HubLean Core (Sistema Orquestador) |
 |---|:---:|:---:|:---:|:---:|
 | **1. Búsqueda y Filtrado Multicriterio** | **A / R** | **A / R** | C | **S** (Aplica filtros RBAC y renderiza grilla) |
 | **2. Selección en Cascada de Subproyectos** | **A / R** | **A / R** | C | **S** (Puebla selector secundario asíncronamente) |
@@ -265,11 +280,3 @@ sequenceDiagram
 * **Dado que** se ingresa una fecha de inicio mayor a la fecha de fin,
 * **Cuando** se solicita la consulta,
 * **Entonces** el sistema bloquea el envío y muestra la advertencia: `"La fecha inicio no puede ser mayor a la fecha fin."`.
-
----
-
-## 9. Control de Cambios y Versiones
-
-| Versión | Fecha | Autor / Rol | Descripción de Modificaciones |
-| :--- | :--- | :--- | :--- |
-| `1.0.0` | 2026-10-19 | Antigravity AI / Validador CoE | Reestructuración canónica integral a 8 secciones según SKILL.md. |

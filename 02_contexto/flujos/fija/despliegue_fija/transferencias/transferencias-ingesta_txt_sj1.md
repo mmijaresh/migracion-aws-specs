@@ -1,276 +1,293 @@
 ---
-flow_id: "FL-FIJ-RT-TRANSFERENCIAS_INGESTA_TXT_SJ1"
-name: "Flujo de Ingesta y Parsing Jerárquico de Archivo Plano SAP (SJ1)"
-domain: fija
-application: Plan Obra 2.0 / HubLean
+flow_id: "FL-FIJ-RT-UPSF1V2"
+name: "Ingesta y Parsing Jerárquico de Archivo Plano SAP SJ1"
+domain: "fija"
+subdomain: "despliegue_fija"
+application: "Plan Obra 2.0 / HubLean"
 version: "1.0.0"
 status: "IN_REVIEW"
-permission_db_id: 100
-route: "/transferenciasingestatxtsj1"
-controller: "controllers/cf_tranferencias/C_transferencia_siom.php"
-view: "vf_plan_obra/v_consulta.php"
-model: "mf_plan_obra/m_consulta.php"
-parent_epic: "HL-133"
-child_stories:
-  - "HU-FIJ-001"
-participants:
-  - "GESTOR DE OBRA (ID: 92)"
-  - "JEFE DE OBRA EECC (ID: 91)"
-  - "VALIDADOR PQT (ID: 51)"
-  - "GESTOR VR (ID: 78)"
-  - "HUBLEAN CORE / ORQUESTADOR"
+parent_flow: "FL-FIJ-PADRE-231"
+jira_metadata:
+  parent_epic: "HL-133"
+  child_stories:
+    - "HU-FIJ-255"
+  antecessor_stories:
+    - "HU-FIJ-254"
+  successor_stories:
+    - "HU-FIJ-256"
+legacy_trace:
+  route: "/upsf1v2"
+  permission_db_id: 279
+  controller: "cf_tranferencias/C_tranferencia_sap_fija_v2/uploadSj1"
+  trace_file: "00_codigo_fuente/docs/code_docs/fija/traces/trace_sapfiv2.md"
+  rag_collection: "code_docs_fija"
+target_architecture:
+  frontend: "Angular 18+ (LTS)"
+  backend: "Genesis / Spring Boot 3 (Java 21+)"
 applicable_business_rules:
   - "RN-GLO-001"
   - "RN-GLO-002"
   - "RN-FIJ-001"
-# Flujo de Ingesta y Parsing Jerárquico de Archivo Plano SAP (SJ1)
+---
 
-> **Identificador del Flujo:** `FL-FIJ-RT-TRANSFERENCIAS_INGESTA_TXT_SJ1`  
-> **Dominio de Negocio:** `fija` (Red Fija)  
+# Ingesta y Parsing Jerárquico de Archivo Plano SAP SJ1 (`/upsf1v2`)
+
+> **Identificador del Flujo:** `FL-FIJ-RT-UPSF1V2`  
+> **Flujo Orquestador Padre:** `FL-FIJ-PADRE-231` (Transferencias y Cargas Masivas de Red Fija)  
+> **Dominio de Negocio:** `fija` (Red Fija - Parsing y Normalización Presupuestal SAP V2)  
 > **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
-> **Controlador Backend:** `cf_tranferencias/C_transferencia_siom.php`  
-> **Permiso ID:** `100` | **Ruta:** `/transferenciasingestatxtsj1`  
-> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-001`  
-> **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`
-> **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`
+> **Controlador Backend Resuelto:** `cf_tranferencias/C_tranferencia_sap_fija_v2.php` -> `index()`, `uploadSj1()`, `readFileSapFija()`  
+> **Ruta Endpoint AJAX:** `/upsf1v2` | **Permiso DB:** `279` (`Transferencias SAP V2`)  
+> **Módulo:** `2` (Módulo Paquetizado) | **Visibilidad Menú:** `1`  
+> **Archivo de Salida Generado:** `PATH_FILE_UPLOAD_SAP_FIJA_EDIT`  
+> **Estado:** `VALIDATED (Flujo Maestro Oficial Atomizado)`  
 
 ---
 
-## 1. Objetivo y Alcance
+## 1. Objetivo, Alcance y Gobernanza RACI
 
-### 1.1 Objetivo
-Establecer la especificación operativa y técnica oficial para la capacidad de negocio **Flujo de Ingesta y Parsing Jerárquico de Archivo Plano SAP (SJ1)** (`/transferenciasingestatxtsj1`), gobernando la interacción de la consola de usuario, la validación de perfiles, la ejecución transaccional backend en `cf_tranferencias/C_transferencia_siom.php` y el impacto en el ciclo de vida del Itemplan / Orden de Pedido.
+### 1.1 Propósito Operacional
+El endpoint `/upsf1v2` conforma la fase **SJ1 (Ingesta, Validación Estructural y Parsing Jerárquico)** de la consola de Transferencias SAP Fija V2 (`/sapfiv2`).  
+Su objetivo operacional y de negocio consiste en recibir el archivo de texto plano tabulado exportado directamente desde SAP ERP vía multipart (`userfile`), almacenarlo en el directorio local `./uploads/sap/`, validar que cumpla estrictamente con la estructura canónica de 17 columnas (`NUM_COLUM_TXT_SAP_FIJA`), recorrer secuencialmente las líneas mediante `readFileSapFija()` y reconstruir en streaming hacia el archivo normalizado `PATH_FILE_UPLOAD_SAP_FIJA_EDIT` la jerarquía de 3 niveles:
+- **Nivel 1:** Proyecto Macro Padre (Cabecera financiera).
+- **Nivel 2:** Subproyecto Hijo (Estación / Obra).
+- **Nivel 3:** Posición PEP y Detalle Económico (Asociando los identificadores de sesión de los niveles superiores).
 
-### 1.2 Alcance
-Aplica a todos los perfiles autorizados (**ID: 92 - GESTOR DE OBRA**, **ID: 91 - JEFE DE OBRA EECC**, **ID: 51 - VALIDADOR PQT** y **ID: 78 - GESTOR VR**) autorizados para interactuar con la ruta `/transferenciasingestatxtsj1` en el ecosistema PlanObra 2.0 / Red Fija.
+Concluido el procesamiento exitoso de SJ1, se habilita en la interfaz la fase subsiguiente de ingesta a base de datos (SJ2 en `/upsf2v2`).
 
-### 1.3 Matriz de Gobernanza RACI y Mapeo RBAC por Swimlane
-*Consulta en Glosario SSOT: [`01_glosario/permisos/fija/perfiles_fija.md`](../../../01_glosario/permisos/fija/perfiles_fija.md).*
+### 1.2 Matriz RACI
+De acuerdo con la matriz oficial de perfiles de Red Fija para el Permiso ID `279`:
 
-#### 1.3.1 Matriz RACI por Hito Operativo
-(**R** = Responsible/Ejecuta, **A** = Accountable/Aprueba, **C** = Consulted/Valida, **I** = Informed/Notificado):
-
-| Hito Operativo / Acción | GESTOR DE OBRA (ID: 92) | JEFE DE OBRA EECC (ID: 91) | VALIDADOR PQT (ID: 51) | HubLean Core |
-| :--- | :---: | :---: | :---: | :---: |
-| **1. Acceso a la Ruta (/transferenciasingestatxtsj1)** | **A / R** | C | I | **C** (Valida Permiso 100) |
-| **2. Filtrado y Selección de Obra / Registro** | **A / R** | C | I | **A** (Ejecuta cf_tranferencias/C_transferencia_siom.php) |
-| **3. Procesamiento y Transacción BD** | I | C | **A** | **A / R** (Commit en DB) |
-| **4. Notificación y Despliegue Visual en UI** | I | I | I | **A / R** (Respuesta vf_plan_obra/v_consulta.php) |
-
-#### 1.3.2 Mapeo RBAC y Scopes JWT por Swimlane
-| Swimlane Mermaid | Actor RACI | Perfil BD del Dominio | Rol en RACI | Scopes JWT Target |
-| :--- | :--- | :---: | :---: | :--- |
-| `sub_gestor` | Gestor de Obra | `ID: 92 - GESTOR DE OBRA` | **A / R** | `fija:itemplan:view` |
-| `sub_validador` | Validador PQT | `ID: 51 - VALIDADOR PQT` | **A** | `fija:itemplan:approve` |
-| `sub_orquestador` | HubLean Core | `SYSTEM_ORCHESTRATOR` | **A / R** | `fija:itemplan:execute` |
+| Actividad Operativa / Fase | Operador Soporte (ID: 101 SOPORTE) | Administrador Sistema (ID: 4 ADMINISTRADOR) | Control Gestión / CAP (ID: 45 CAP) | Despliegue Soporte (ID: 106) | TI Soporte (ID: 149) | HubLean Core (Spring Boot / CodeIgniter) |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| **1. Acceso a la Consola y Selección de Archivo .txt** | **A / R** | C | C | C | C | **S** |
+| **2. Transmisión Multipart hacia /upsf1v2** | **R** | I | I | I | I | **A / S** |
+| **3. Validación de 17 Columnas (NUM_COLUM_TXT_SAP_FIJA)** | I | I | I | I | I | **A / R** |
+| **4. Parsing Jerárquico en Streaming (readFileSapFija)** | I | I | I | I | I | **A / R** |
+| **5. Generación de PATH_FILE_UPLOAD_SAP_FIJA_EDIT** | I | I | I | I | I | **A / R** |
+| **6. Notificación y Habilitación de Fase SJ2** | I | I | I | I | I | **A / R** |
 
 ---
 
-## 2. Diagramas de Proceso e Interacción de Componentes (Mermaid Nativo)
+## 2. Precondiciones y Catálogos de Dominio
 
-### 2.1 Diagrama de Flujo de Proceso de Negocio (Flowchart Nativo Mermaid)
+### 2.1 Precondiciones de Entorno y Sesión
+1. **Sesión Activa:** El usuario debe contar con autenticación activa en el sistema (`usernameSession`, `idPersonaSession`).
+2. **Autorización RBAC:** El perfil del usuario debe poseer asignado el Permiso DB `279` (autorizado para `ADMINISTRADOR` [ID: 4], `CAP` [ID: 45], `SOPORTE` [ID: 101], `DESPLIEGUE_SOPORTE` [ID: 106] y `TI_SOPORTE` [ID: 149]).
+3. **Estructura Estricta de Entrada:** Archivo de texto plano delimitado por tabulaciones (`\t`) con exactamente 17 columnas tabuladas por línea.
+4. **Permisos en Filesystem:** Permisos de escritura en `./uploads/sap/` y sobre la ruta configurada en la constante `PATH_FILE_UPLOAD_SAP_FIJA_EDIT`.
 
+### 2.2 Estructura y Validación de Columnas Tabuladas (17 Columnas)
+La función `readFileSapFija()` descompone cada línea mediante `preg_split("/[\\t]/", $linea)` y valida contra la constante `NUM_COLUM_TXT_SAP_FIJA` (17):
+
+| Nro. | Campo / Columna Evaluada | Rol en la Jerarquía de Presupuesto SAP |
+|:---:|---|---|
+| 01 | Nivel de Jerarquía / Flag Disparador | Determina el nivel del registro: 1 = Padre Macro, 2 = Subproyecto, 3 = Detalle PEP. |
+| 02 | Código de Proyecto / Identificador PEP | Elemento identificador de la imputación contable. |
+| 03 | Denominación del Objeto Presupuestal | Glosa descriptiva del activo u obra. |
+| 04 | Moneda Origen | Clave de divisa (PEN, USD, EUR). |
+| 05 | Presupuesto Asignado | Monto de inversión inicial aprobado en SAP. |
+| 06 | Presupuesto Actual / Vigente | Monto acumulado con ampliaciones o transferencias. |
+| 07 | Compromisos / Órdenes de Compra | Monto comprometido formalmente en OCs. |
+| 08 | Real / Facturado | Importe económico ejecutado y recibido. |
+| 09 | Disponible | Saldo libre (`Presupuesto Actual - Compromisos - Real`). |
+| 10 | Solicitudes de Pedido | Monto en solicitudes previas a OC. |
+| 11 | Planificado / Proyectado | Importe en fase de estudio o planificación. |
+| 12 | Remanente | Saldo remanente de ejercicios anteriores. |
+| 13 | Centro Gestor | Dependencia operativa responsable del gasto. |
+| 14 | Fondo / Financiador | Fuente de financiamiento del presupuesto. |
+| 15 | Posición Presupuestaria | Partida presupuestaria formal de imputación. |
+| 16 | Estado Contable | Condición contable del elemento PEP. |
+| 17 | Clave de Control / Auditoría | Marca técnica de consistencia en SAP ERP. |
+
+---
+
+## 3. Operativa Secuencial por Pestañas / Modalidades
+
+### 3.1 Operativa de Subida y Parsing Jerárquico SJ1
+1. **Paso 1 (Acceso a la Consola):** El operador ingresa a `/sapfiv2` o `/upsf1v2`. El método `index()` verifica la sesión y el Permiso DB `279`, renderizando la vista `v_tranferencia_sap_fija_v2.php`.
+2. **Paso 2 (Selección del Archivo):** El operador selecciona el archivo plano `.txt` exportado de SAP mediante el input `#csv`.
+3. **Paso 3 (Disparo de Ingesta SJ1):** Al hacer clic en `#btnSubirSj1`, se inicia la transmisión multipart mediante AJAX POST hacia `/upsf1v2`, visualizando el avance en `#contProgres`.
+4. **Paso 4 (Recepción y Almacenamiento en uploads/sap/):**
+   - El método `uploadSj1()` extrae el nombre del archivo (`$_FILES['userfile']['name']`).
+   - Se mueve el archivo con `move_uploaded_file()` a `uploads/sap/<fileName>`.
+   - Se registra log técnico en `$this->fileLogName`.
+5. **Paso 5 (Parsing Jerárquico en Streaming):**
+   - Se invoca `readFileSapFija($uploadfile, PATH_FILE_UPLOAD_SAP_FIJA_EDIT)`.
+   - Se abre el archivo de entrada con `fopen(..., "r")` y el de salida con `fopen(..., "w")`.
+   - Se lee línea por línea con `fgets()`.
+   - Se descompone la línea por tabulaciones (`preg_split("/[\t]/")`).
+   - Si la línea no contiene exactamente 17 columnas (`count($comp) != NUM_COLUM_TXT_SAP_FIJA`), se aborta el ciclo y se lanza la excepción `"Contenido de archivo no valido, valide el contenido y vuelva a intentarlo."`.
+   - Se identifica el nivel jerárquico (Niveles 0 a 3) y se invoca `addRow($initPos, $comp, $file2)` escribiendo la tupla normalizada.
+   - Concluido el archivo, se cierran ambos descriptores mediante `fclose()`.
+6. **Paso 6 (Respuesta y Habilitación de SJ2):**
+   - Retorna `{error: 0, msj: 'Carga exitosa'}`.
+   - El frontend despliega la confirmación en `#respuesta`, oculta `#contProgres` y habilita el botón `#btnSubirSj2` para ejecutar la fase SJ2 (`/upsf2v2`).
+
+---
+
+## 4. Diagramas del Proceso (Mermaid Nativo)
+
+### 4.1 Diagrama de Flujo del Proceso con Subgrafos
 ```mermaid
 flowchart TD
-    start_node["🟢 Inicio: Ingesta y Normalización SJ1"] --> select_file["🖥️ Seleccionar Archivo Plano SAP Fija"]
-    select_file --> upload_file["📤 Cargar Archivo al Servidor"]
-    upload_file --> val_structure{"¿El Archivo Cuenta con 17 Columnas Tabuladas?"}
-    
-    val_structure -- "No" --> err_structure["❌ Notificar Archivo Inválido y Abortar Proceso"]
-    val_structure -- "Sí" --> read_lines["🔄 Recorrer Líneas del Archivo Plano"]
-    
-    read_lines --> check_level{"¿Detecta Nivel 1, 2 o 3?"}
-    check_level -- "Nivel 1 (Padre)" --> set_parent["📌 Registrar Nodo Padre y Asignar a Sesión"]
-    check_level -- "Nivel 2 (Hijo)" --> set_child["📌 Registrar Nodo Hijo e Heredar Nodo Padre"]
-    check_level -- "Nivel 3 (Posición)" --> set_item["📌 Vincular Posición con Nodos Padre e Hijo"]
-    
-    set_parent --> write_row["💾 Escribir Fila Estandarizada en Archivo Intermedio"]
-    set_child --> write_row
-    set_item --> write_row
-    
-    write_row --> has_more{"¿Existen Más Líneas por Procesar?"}
-    has_more -- "Sí" --> read_lines
-    has_more -- "No" --> end_ok["🔴 Fin: Parsing SJ1 Completado Exitosamente"]
+    subgraph UI_INGRESO["Interacción Inicial en Consola SAP Fija V2"]
+        A["Acceder a /upsf1v2 o /sapfiv2"] --> B{"¿Sesión activa y Permiso DB 279?"}
+        B -- "No" --> C["Redireccionar a Login"]
+        B -- "Sí" --> D["Cargar Consola v_tranferencia_sap_fija_v2"]
+        D --> E["Seleccionar Archivo Plano SAP .txt (#csv)"]
+        E --> F["Hacer Clic en Subir Archivo SJ1 (#btnSubirSj1)"]
+    end
 
+    subgraph BACKEND_RECEPCION["Recepción y Filesystem en Servidor"]
+        F --> G["Transmitir Multipart POST hacia /upsf1v2 (uploadSj1)"]
+        G --> H["move_uploaded_file() hacia uploads/sap/<fileName>"]
+        H --> I{"¿Archivo Almacenado Exitosamente?"}
+        I -- "No" --> J["Retornar Excepción: Hubo un problema con la carga del archivo..."]
+    end
 
+    subgraph PARSING_STREAM["Validación de Columnas y Parsing Jerárquico"]
+        I -- "Sí" --> K["Invocar readFileSapFija() en Streaming"]
+        K --> L["fopen() Archivo Entrada (r) y Salida (w)"]
+        L --> M["Leer Línea a Línea con fgets()"]
+        M --> N{"¿count(columnas) == 17 (NUM_COLUM_TXT_SAP_FIJA)?"}
+        N -- "No" --> O["Lanzar Excepción: Contenido de archivo no valido..."]
+        N -- "Sí" --> P["Evaluar Nivel de Jerarquía (1, 2 o 3)"]
+        P --> Q["addRow() con Herencia de Claves y Escribir en file2"]
+        Q --> R{"¿Fin de Archivo (feof)?"}
+        R -- "No" --> M
+        R -- "Sí" --> S["fclose() Descriptores de Archivo"]
+    end
+
+    subgraph CIERRE["Cierre y Notificación"]
+        S --> T["Retornar JSON error = 0, msj = 'Carga exitosa'"]
+        O --> U["fclose() y Retornar JSON error = 1"]
+        J --> U
+        T --> V["Desplegar Confirmación en #respuesta"]
+        V --> W["Habilitar Control Ingesta SJ2 (#btnSubirSj2)"]
+        U --> X["Desplegar Alerta de Formato Inválido en #respuesta"]
+    end
 ```
 
-### 2.2 Diagrama de Secuencia de Interacción de Componentes (Sequence Diagram Nativo Mermaid)
-
+### 4.2 Diagrama de Secuencia E2E
 ```mermaid
 sequenceDiagram
     autonumber
-    actor U as GESTOR DE OBRA (ID: 92) / Usuario
-    participant FE as Frontend View (vf_fija/Consola de Interfaz de Usuario)
-    participant BE as Backend Controller (cf_fija/Servicio Orquestador Backend)
-    participant DB as Modelo SQL (mf_fija/Base de Datos Repositorio)
-    participant EXT as Sistema Externo / SAP
+    actor Operador as Analista Presupuestal (ID: 101)
+    participant UI as Consola Web (#btnSubirSj1)
+    participant Ctrl as C_tranferencia_sap_fija_v2 (uploadSj1)
+    participant FS as Servidor Filesystem (uploads/sap/)
+    participant Parser as Parser Streaming (readFileSapFija)
 
-    U->>FE: 1. Navega a /transferenciasingestatxtsj1 e interactúa con UI
-    FE->>BE: 2. Envía Petición HTTP POST / Servicio Backend
-    BE->>DB: 3. Ejecuta Consultas SQL / Stored Procedures
-    DB-->>BE: 4. Retorna Dataset / Estado de Transacción
-    BE-->>FE: 5. Retorna Respuesta Backend / HTML Despliegue Visual
-    FE-->>U: 6. Muestra Mensaje de Confirmación en Pantalla
+    Operador->>UI: Accede a /upsf1v2
+    UI->>Ctrl: GET /upsf1v2 (index)
+    Ctrl->>Ctrl: Validar sesión y Permiso DB 279
+    Ctrl-->>UI: Renderiza vista vf_tranferencias/v_tranferencia_sap_fija_v2
+
+    Operador->>UI: Selecciona archivo .txt y pulsa #btnSubirSj1
+    UI->>UI: Muestra barra de avance #contProgres
+    UI->>Ctrl: POST /upsf1v2 (FormData Multipart userfile)
+    activate Ctrl
+
+    Ctrl->>FS: move_uploaded_file(uploads/sap/archivo.txt)
+    alt Fallo al mover archivo
+        FS-->>Ctrl: Error de escritura
+        Ctrl-->>UI: Retorna JSON {error: 1, msj: 'Hubo un problema con la carga...'}
+        UI-->>Operador: Alerta de fallo en servidor
+    else Archivo Guardado Exitosamente
+        Ctrl->>Parser: readFileSapFija(uploadfile, PATH_FILE_UPLOAD_SAP_FIJA_EDIT)
+        activate Parser
+        Parser->>FS: fopen(uploadfile, "r") & fopen(output, "w")
+        
+        loop Línea por Línea
+            Parser->>Parser: preg_split(/\t/, linea)
+            alt Columnas != 17
+                Parser->>FS: fclose() descriptores
+                Parser-->>Ctrl: Retorna {error: 1, msj: 'Contenido de archivo no valido...'}
+                Ctrl-->>UI: Retorna JSON Error
+                UI-->>Operador: Alerta: Estructura de archivo inválida
+            else Columnas == 17
+                Parser->>Parser: addRow(initPos, comp, file2)
+            end
+        end
+
+        Parser->>FS: fclose() descriptores
+        Parser-->>Ctrl: Retorna {error: 0, msj: 'Lectura de archivo exitosa'}
+        deactivate Parser
+        Ctrl-->>UI: Retorna JSON {error: 0, msj: 'Carga exitosa'}
+        UI->>UI: Oculta #contProgres y despliega éxito en #respuesta
+        UI->>UI: Habilita botón #btnSubirSj2 (Fase SJ2)
+        UI-->>Operador: Archivo normalizado listo para ingesta
+    end
+    deactivate Ctrl
 ```
 
 ---
 
-## 3. Matriz de Transiciones de Estado
+## 5. Catálogo de Insumos y Componentes de Interfaz
 
-| Estado Origen | Acción / Evento Disparador | Estado Destino | Condición de Validación | Impacto en Sistema |
-| :--- | :--- | :--- | :--- | :--- |
-| `PENDIENTE` | Registro / Invocación de Operación | `EN_PROCESO` | Datos obligatorios completos | Registro en tabla de control |
-| `EN_PROCESO` | Aprobación / Validación Exitosa | `COMPLETADO` | Confirmación de transacción SQL | Actualización de bandera y fecha |
-
----
-
-## 4. Integración Asíncrona y Sistemas Externos
-
-- **Integración SAP / Sirope / SIOM:** Comunicación asíncrona mediante servicios REST / SOAP y colas de mensajes Kafka para la actualización de estados de obra y sincronización presupuestal.
-
----
-
-## 5. Especificación de Procedimientos Almacenados y Consultas SQL
-
-- **Lógica Transaccional Backend:** Inspección física del controlador `cf_tranferencias/C_transferencia_siom.php` y modelo `mf_plan_obra/m_consulta.php` en `obra2.0/application/`.
-- **Propuesta de Optimización Arquitectura TO-BE (Spring Boot 3 / FastData / Redis):**
-  - Refactorización de Stored Procedures legacy hacia microservicios asíncronos Spring Boot 3 con caché Redis y eventos Kafka.
-
----
-
-## 6. Entidades de Base de Datos Afectadas
-
-| Tabla SQL | Operación (CRUD) | Columnas Clave Modificadas | Descripción del Cambio |
-| :--- | :---: | :--- | :--- |
-| `itemplan` | Actualizar Registros / Consultar Registros | `estado`, `fecha_registro` | Control de estado de avance |
-
----
-
-## 7. Consultas SQL Clave y Control de Auditoría
-
-```sql
--- Consulta de Verificación de Integridad de Flujo en obra2.0 (/transferenciasingestatxtsj1)
-Consultar Registros * FROM itemplan WHERE itemplan = 'IP_EJEMPLO';
-```
-
----
-
-## 8. Reglas de Negocio Vinculadas
-
-- **[`RN-GLO-001`](../../../../../01_glosario/reglas_negocio/globales.md):** Secuencia Obligatoria de Estados del Itemplan.
-- **[`RN-GLO-002`](../../../../../01_glosario/reglas_negocio/globales.md):** Prerrequisito de Autenticación y Rol Activo (RBAC / JWT).
-- **[`RN-FIJ-001`](../../../../../01_glosario/reglas_negocio/fija.md):** Validación de Ítem Plan y Estado Operativo.
-
----
-
-## 9. Detalle Empírico de Proceso y Componentes del Sistema Legacy (PlanObra 2.0 / CodeIgniter)
-
-> **Propósito de Conservación:** Preservar al 100% la lógica operacional y transaccional del sistema legacy PlanObra 2.0 (AS-IS), garantizando que el equipo de arquitectura target cuente con los elementos exactos del sistema original extraídos del respaldo oficial (BACKdespliegue_fija).
-
-> **Identificador del Flujo:** `FLUJO-TRA-UPSF1V2`  
-> **Dominio de Negocio:** `fija`  
-> **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
-> **Ruta de Acceso Web Principal:** `/upsf1v2`  
-> **Controlador Backend:** `C_tranferencia_sap_fija_v2.php` (`application/controllers/cf_tranferencias/C_tranferencia_sap_fija_v2.php`)  
-> **Vista Frontend:** `v_tranferencia_sap_fija_v2.php` (`application/views/vf_tranferencias/v_tranferencia_sap_fija_v2.php`)  
-> **Modelo de Datos:** `M_tranferencia_sap_fija_v2.php` (`application/models/mf_tranferencias/M_tranferencia_sap_fija_v2.php`)  
-> **Nivel de Certeza Empírica Físico-Lógica:** `100%` ✅ *(Verificado 1:1 contra código fuente en `C:\Work\CobraGit\0004\PlanObra\obra2.0\application\controllers\cf_tranferencias\C_tranferencia_sap_fija_v2.php`)*
-
----
-#### 9.9.1 Objetivo y Alcance
-
-### 9.1.1 Objetivo
-Procesar, validar y normalizar la estructura del archivo plano de presupuesto proveniente de SAP ERP (formato `.txt` o `.csv` de 17 columnas tabuladas), garantizando la reconstrucción de la estructura jerárquica de 3 niveles (Padre, Hijo y Posiciones PEP).
-
-### 9.1.2 Alcance
-Aplica a la ingesta del insumo inicial SJ1, la verificación del número de columnas, el recorrido de líneas en memoria, la asignación dinámica de nodos contenedores y la generación del archivo intermedio normalizado listo para su inserción en base de datos.
-
-### 9.1.3 Entradas (Insumos de Entrada)
-- **Archivo Plano SAP (.txt / .csv):** Estructura de 17 campos separados por tabulaciones.
-
-### 9.1.4 Salidas (Entregables y Resultados)
-- **Archivo Jerárquico Normalizado:** Archivo procesado en directorio temporal con la asociación completa de nodos Padre e Hijo por cada posición presupuestaria.
-
----
-#### 9.9.2 Diagrama de Flujo del Proceso (Lenguaje Gerencial 100%)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Ingesta y Normalización SJ1"] --> select_file["🖥️ Seleccionar Archivo Plano SAP Fija"]
-    select_file --> upload_file["📤 Cargar Archivo al Servidor"]
-    upload_file --> val_structure{"¿El Archivo Cuenta con 17 Columnas Tabuladas?"}
-    
-    val_structure -- "No" --> err_structure["❌ Notificar Archivo Inválido y Abortar Proceso"]
-    val_structure -- "Sí" --> read_lines["🔄 Recorrer Líneas del Archivo Plano"]
-    
-    read_lines --> check_level{"¿Detecta Nivel 1, 2 o 3?"}
-    check_level -- "Nivel 1 (Padre)" --> set_parent["📌 Registrar Nodo Padre y Asignar a Sesión"]
-    check_level -- "Nivel 2 (Hijo)" --> set_child["📌 Registrar Nodo Hijo e Heredar Nodo Padre"]
-    check_level -- "Nivel 3 (Posición)" --> set_item["📌 Vincular Posición con Nodos Padre e Hijo"]
-    
-    set_parent --> write_row["💾 Escribir Fila Estandarizada en Archivo Intermedio"]
-    set_child --> write_row
-    set_item --> write_row
-    
-    write_row --> has_more{"¿Existen Más Líneas por Procesar?"}
-    has_more -- "Sí" --> read_lines
-    has_more -- "No" --> end_ok["🔴 Fin: Parsing SJ1 Completado Exitosamente"]
-```
-
----
-#### 9.9.3 Descripción Detallada del Proceso Paso a Paso
-
-### 9.3.1 Componentes de Interfaz y Selectores de Pantalla
-
-| Selector / Elemento UI | Tipo de Componente | Etiqueta / Nombre en Pantalla | Uso y Función de Negocio |
+| ID / Selector HTML | Nombre / Etiqueta Funcional | Tipo de Control | Rol Operativo y Regla de Validación |
 |---|---|---|---|
-| `input#csv` | Adjunto de Archivo | Seleccionar Archivo Plano SAP | Carga el archivo `.txt` o `.csv` desde el equipo local. |
-| `btnProcesar` | Botón de Acción | Procesar Archivo con Dashboard | Desencadena la subida SJ1, parsing jerárquico y refresco masivo. |
-| `div#contProgres` | Indicador de Avance | Porcentaje de Procesamiento | Visualiza en gráfico circular el avance de la ingesta. |
-
-### 9.3.2 Campos y Datos de Negocio
-
-| Columna | Nombre de Campo en Pantalla | Tipo de Dato | Significado y Regla de Negocio |
-|---|---|---|---|
-| 1 | Indicador de Nivel | Numérico (1, 2, 3) | Determina si la fila representa un Padre (1), Hijo (2) o Posición (3). |
-| 2 | Código Elemento PEP Padre | Alfanumérico | Identificador del proyecto macro en SAP. |
-| 3 | Código Elemento PEP Hijo | Alfanumérico | Identificador de subproyecto o fase en SAP. |
-| 4..17 | Posiciones Presupuestarias y Montos | Alfanumérico / Decimal | Importe asignado, grafo, fecha de registro y estado. |
-
-### 9.3.3 Contenedores y Alertas Operativas
-
-| Elemento / Alerta | Tipo de Componente | Mensaje / Notificación | Uso y Función de Negocio |
-|---|---|---|---|
-| `alert_error` | Notificación Modal | Contenido de archivo no válido, valide el contenido y vuelva a intentarlo. | Se activa si el número de columnas tabuladas es diferente a 17. |
-| `alert_success` | Notificación Modal | Carga exitosa de archivo SAP. | Confirma la generación del archivo jerárquico normalizado. |
-
-### 9.3.4 Escenarios de Excepción y Flujos Alternativos
-
-| ID Escenario | Condición de Desencadenamiento | Resultado Esperado de Negocio | Código Mensaje Usuario |
-|---|---|---|---|
-| E-01 | Archivo corrupto o sin formato tabulado | Detener el procesamiento y cancelar la importación. | `MSG-ERR-FORMAT-INVALID` |
-| E-02 | Falla de permisos de archivo en servidor | Notificar error al administrador de sistema. | `MSG-ERR-FILE-PERMISSION` |
+| `#csv` | Selector de Archivo Plano SAP | Input File (`type="file"`, `name="userfile"`) | Permite seleccionar el archivo de texto plano tabulado (.txt). |
+| `#btnSubirSj1` | Botón Cargar Archivo SJ1 | Botón de Acción (`onclick`) | Inicia la subida multipart y el parsing jerárquico hacia `/upsf1v2`. |
+| `#contProgres` | Indicador de Progreso | Barra de Progreso Dinámica | Despliega visualmente el porcentaje de subida y procesamiento en curso. |
+| `#respuesta` | Panel de Notificación | Contenedor Alerta HTML | Muestra el mensaje de confirmación o alerta de error retornado por el backend. |
+| `#btnSubirSj2` | Botón Ingesta SJ2 | Botón de Acción | Permanece inhabilitado hasta que la fase SJ1 concluya con éxito. |
 
 ---
-#### 9.9.4 Reglas de Negocio Aplicables
 
-| Código Regla | Nombre de la Regla | Descripción y Criterio de Aceptación |
-|---|---|---|
-| **RN-FIJ-030** | Estructura Estricta SJ1 | Todo archivo de ingesta inicial debe contar exactamente con 17 columnas tabuladas. |
-| **RN-FIJ-031** | Reconstrucción de Jerarquía | Los nodos de nivel 3 deben heredar obligatoriamente las claves de nivel 1 y 2 activos. |
+## 6. Matriz de Excepciones y Respuestas de Control
 
----
-#### 9.9.5 Especificación Técnica y Backend
-
-- **Endpoint REST:** `POST /upsf1v2`
-- **Controlador:** `C_tranferencia_sap_fija_v2::uploadSj1()`
-- **Método Parser:** `readFileSapFija($inputFile, $outputFile)`
-- **Estructura Interna:** Recorrido `fgets` y `preg_split("/[\t]/")`.
+| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Excepción | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+|---|---|---|---|---|---|
+| **Sesión Expirada** | `MSG-GLO-002` | `usernameSession == null` | Seguridad / TI | Bloqueo transaccional y redirección | "La sesión ha expirado, recargue la página." |
+| **Acceso No Autorizado** | `MSG-GLO-003` | `hasPermiso == false` (Permiso 279) | Seguridad / RBAC | Redirección inmediata a login | "No cuenta con privilegios para acceder a este módulo." |
+| **Fallo al Mover Archivo** | `MSG-FIJ-SJ1-001` | `!move_uploaded_file(...)` | Infraestructura / Servidor | Aborto y captura de excepción | "Hubo un problema con la carga del archivo al servidor, comuniquese con el administrador." |
+| **Estructura Inválida (Distinta a 17 Columnas)** | `MSG-FIJ-SJ1-002` | `count($comp) != NUM_COLUM_TXT_SAP_FIJA` | Control Presupuestal / SAP | Interrupción de parsing | "Contenido de archivo no valido, valide el contenido y vuelva a intentarlo." |
+| **Error en Apertura de Archivo** | `MSG-FIJ-SJ1-003` | `fopen() === false` | Servidor / Filesystem | Aborto de ejecución | "Unable to open file!" |
+| **Fallo en Procesamiento General** | `MSG-FIJ-SJ1-004` | `$prossFile['error'] == EXIT_ERROR` | Motor Backend / TI | Registro en log y reporte | "No pudo cargarse el archivo | [fileName]" |
 
 ---
-#### 9.9.6 Control de Cambios
 
-| Versión | Fecha | Autor / Rol | Descripción |
-|:---:|:---:|:---:|---|
-| `1.0.0` | 2026-09-26 | Especialista CoE Docs-as-Code | Especificación formal 1:1 del flujo de ingesta y parsing SJ1. |
+## 7. Reglas de Negocio Vinculadas (SSOT)
+
+* **RN-GLO-001 (Auditoría Transaccional Obligatoria):** Todo proceso de parsing y carga de archivos presupuestales debe registrarse en las bitácoras del servidor (`fileLogName`), auditando el inicio de lectura, nombre de archivo y resultado de la normalización.
+* **RN-GLO-002 (Control de Sesión y Autenticación Activa):** Ningún usuario puede interactuar con la consola de transferencias ni desencadenar el parsing jerárquico sin contar con credenciales válidas y perfil autorizado bajo el Permiso DB `279`.
+* **RN-FIJ-001 (Estructura Estricta de Presupuesto SAP y Normalización Jerárquica):** El archivo plano emitido por SAP debe contener estrictamente 17 columnas tabuladas por registro. Durante el parsing en streaming, cada posición PEP (Nivel 3) debe heredar obligatoriamente las claves activas del Proyecto Macro (Nivel 1) y Subproyecto (Nivel 2) para generar el archivo normalizado `PATH_FILE_UPLOAD_SAP_FIJA_EDIT` requerido por la fase de ingesta SJ2.
+
+---
+
+## 8. Desglose Operacional y Desacoplamiento (Base para Jira)
+
+### 8.1 Catálogo de Capacidades Operativas del Módulo
+
+#### Capacidad 1: Recepción, Validación de Estructura y Parsing Jerárquico SJ1 (`HU-FIJ-255`)
+* **Propósito Operativo:** Proporcionar al analista presupuestal y operador de soporte una interfaz para subir archivos planos de SAP ERP, verificar la presencia exacta de 17 columnas tabuladas y transformar en streaming las relaciones de jerarquía presupuestal en un archivo normalizado intermedio.
+* **Criterios de Entrada:**
+  - Operador autenticado con Permiso DB `279`.
+  - Archivo de texto plano delimitado por tabulaciones (`.txt`).
+* **Lógica de Decisión y Reglas de Negocio:**
+  - Almacenar archivo temporal en `./uploads/sap/`.
+  - Ejecutar `readFileSapFija()`.
+  - Validar que cada línea contenga exactamente 17 columnas tabuladas.
+  - Parsear y reconstruir la jerarquía de 3 niveles con `addRow()`.
+  - Escribir registros en `PATH_FILE_UPLOAD_SAP_FIJA_EDIT`.
+  - Si no hay errores, retornar `{error: 0}` y habilitar en la interfaz el control `#btnSubirSj2`.
+* **Resultado y Efecto de Negocio:**
+  - Archivo normalizado generado en el servidor listo para la fase de persistencia a base de datos.
+  - Mitigación de errores de corrupción de datos previo a la carga masiva en `sap_fija`.
+* 📌 *Traza Legacy de Verificación:* Métodos `index()`, `uploadSj1()` y `readFileSapFija()` en `C_tranferencia_sap_fija_v2.php`.
+
+### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
+El archivo `PATH_FILE_UPLOAD_SAP_FIJA_EDIT` producido por esta capacidad es el insumo físico obligatorio para la fase SJ2 (`/upsf2v2` - `uploadSj2`).
+
+### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+* **Escenario Exitoso (Happy Path):**  
+  *Dado que* el analista cuenta con sesión activa y un archivo plano de presupuesto SAP de 17 columnas,  
+  *cuando* selecciona el archivo en `#csv` y presiona `#btnSubirSj1`,  
+  *entonces* el sistema guarda el archivo en `./uploads/sap/`, genera `PATH_FILE_UPLOAD_SAP_FIJA_EDIT` con la jerarquía normalizada, retorna `{error: 0}` y habilita el botón `#btnSubirSj2`.
+
+* **Escenario de Excepción (Archivo con Número de Columnas Inválido):**  
+  *Dado que* el archivo cargado presenta una cantidad de columnas distinta a 17,  
+  *cuando* se procesa en `readFileSapFija()`,  
+  *entonces* el sistema interrumpe la lectura, elimina los descriptores, retorna el mensaje `"Contenido de archivo no valido, valide el contenido y vuelva a intentarlo."` y mantiene deshabilitada la fase SJ2.

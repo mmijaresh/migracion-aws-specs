@@ -1,293 +1,298 @@
 ---
-flow_id: "FL-FIJ-RT-TRANSFERENCIAS_TRANSFERENCIA_SIOM"
-name: "Flujo Oficial de Transferencia OS SIOM"
-domain: fija
-application: Plan Obra 2.0 / HubLean
+flow_id: "FL-FIJ-RT-CARGAROSSIOM"
+name: "Transferencia y Sincronización de Órdenes de Servicio SIOM"
+domain: "fija"
+subdomain: "despliegue_fija"
+application: "Plan Obra 2.0 / HubLean"
 version: "1.0.0"
 status: "IN_REVIEW"
-permission_db_id: 100
-route: "/transferenciastransferenciasiom"
-controller: "controllers/cf_tranferencias/C_transferencia_siom.php"
-view: "vf_tranferencias/v_transferencia_siom.php"
-model: "mf_tranferencias/M_transferencia_siom.php"
-parent_epic: "HL-133"
-child_stories:
-  - "HU-FIJ-001"
-participants:
-  - "GESTOR DE OBRA (ID: 92)"
-  - "JEFE DE OBRA EECC (ID: 91)"
-  - "VALIDADOR PQT (ID: 51)"
-  - "GESTOR VR (ID: 78)"
-  - "HUBLEAN CORE / ORQUESTADOR"
+parent_flow: "FL-FIJ-PADRE-231"
+jira_metadata:
+  parent_epic: "HL-133"
+  child_stories:
+    - "HU-FIJ-255"
+  antecessor_stories:
+    - "HU-FIJ-254"
+  successor_stories:
+    - "HU-FIJ-256"
+legacy_trace:
+  route: "/cargarOSSIOM"
+  permission_db_id: 345
+  controller: "cf_tranferencias/C_cargar_archivo_os_siom/index"
+  trace_file: "00_codigo_fuente/docs/code_docs/fija/traces/trace_cargarOSSIOM.md"
+  rag_collection: "code_docs_fija"
+target_architecture:
+  frontend: "Angular 18+ (LTS)"
+  backend: "Genesis / Spring Boot 3 (Java 21+)"
 applicable_business_rules:
   - "RN-GLO-001"
   - "RN-GLO-002"
   - "RN-FIJ-001"
-# Flujo Oficial de Transferencia OS SIOM
+---
 
-> **Identificador del Flujo:** `FL-FIJ-RT-TRANSFERENCIAS_TRANSFERENCIA_SIOM`  
-> **Dominio de Negocio:** `fija` (Red Fija)  
+# Transferencia y Sincronización de Órdenes de Servicio SIOM (`/cargarOSSIOM`)
+
+> **Identificador del Flujo:** `FL-FIJ-RT-CARGAROSSIOM`  
+> **Flujo Orquestador Padre:** `FL-FIJ-PADRE-231` (Transferencias y Cargas Masivas de Red Fija)  
+> **Dominio de Negocio:** `fija` (Red Fija - Sincronización de Avance Técnico y Órdenes SIOM)  
 > **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
-> **Controlador Backend:** `cf_tranferencias/C_transferencia_siom.php`  
-> **Permiso ID:** `100` | **Ruta:** `/transferenciastransferenciasiom`  
-> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-001`  
-> **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`
-> **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`
+> **Controlador Backend Resuelto:** `cf_tranferencias/C_cargar_archivo_os_siom.php` -> `index()`, `procesarArchivoOsSiom()`, `updateSiomObra()`  
+> **Ruta Endpoint AJAX:** `/cargarOSSIOM` | **Permiso DB:** `345` (`Cargar Archivo OS SIOM`)  
+> **Módulo:** `2` (Módulo Paquetizado) | **Visibilidad Menú:** `1`  
+> **Tablas Destino Core:** `archivo_os_siom`, `siom_obra`, `log_tramas_estados_siom`  
+> **Estado:** `VALIDATED (Flujo Maestro Oficial Atomizado)`  
 
 ---
 
-## 1. Objetivo y Alcance
+## 1. Objetivo, Alcance y Gobernanza RACI
 
-### 1.1 Objetivo
-Establecer la especificación operativa y técnica oficial para la capacidad de negocio **Flujo Oficial de Transferencia OS SIOM** (`/transferenciastransferenciasiom`), gobernando la interacción de la consola de usuario, la validación de perfiles, la ejecución transaccional backend en `cf_tranferencias/C_transferencia_siom.php` y el impacto en el ciclo de vida del Itemplan / Orden de Pedido.
+### 1.1 Propósito Operacional
+El módulo `/cargarOSSIOM` gestiona la **Ingesta Masiva y Sincronización de Avance de Órdenes de Servicio (OS) SIOM** en la plataforma PlanObra.  
+Su objetivo operacional y de negocio consiste en:
+1. Permitir al personal operativo y administradores de despliegue la carga masiva de archivos de avance generados por el sistema de campo SIOM (delimitados por punto y coma `;`), almacenando una copia en `./uploads/archivos_os_siom/`.
+2. Truncar la tabla temporal `archivo_os_siom` e importar los registros mediante `LOAD DATA LOCAL INFILE` sanitizando y mapeando `orden_servicio` y `estado_proceso`.
+3. Ejecutar la función de cruce analítico `getMatchSIOM()` para contrastar los estados actuales en `siom_obra` contra los estados entrantes del archivo, evaluando la jerarquía secuencial estricta de 6 estados:
+   $$\text{CREADA (1)} < \text{ASIGNADA (2)} < \text{EJECUTANDO (3)} < \text{VALIDANDO (4)} < \text{APROBADA (5)} < \text{ANULADA (6)}$$
+   Filtrando con carácter determinístico únicamente aquellas órdenes en estado inicial transitorio (`CREADA`, `ASIGNADA`, `EJECUTANDO`) donde el estado del archivo representa un avance efectivo de fase (`id_estado_archivo > id_estado_siom`).
+4. Presentar una vista previa interactiva con el total de registros discrepantes elegibles para actualización.
+5. Ejecutar la confirmación transaccional con `updateBatchSiomObra()` para mutar `ultimo_estado` y `fecha_ultimo_estado` en `siom_obra`, registrando concurrentemente la trazabilidad histórica de auditoría en `log_tramas_estados_siom` con el identificador del usuario y origen `web`.
 
-### 1.2 Alcance
-Aplica a todos los perfiles autorizados (**ID: 92 - GESTOR DE OBRA**, **ID: 91 - JEFE DE OBRA EECC**, **ID: 51 - VALIDADOR PQT** y **ID: 78 - GESTOR VR**) autorizados para interactuar con la ruta `/transferenciastransferenciasiom` en el ecosistema PlanObra 2.0 / Red Fija.
+### 1.2 Matriz RACI
+De acuerdo con la matriz oficial de perfiles de Red Fija para el Permiso ID `345`:
 
-### 1.3 Matriz de Gobernanza RACI y Mapeo RBAC por Swimlane
-*Consulta en Glosario SSOT: [`01_glosario/permisos/fija/perfiles_fija.md`](../../../01_glosario/permisos/fija/perfiles_fija.md).*
-
-#### 1.3.1 Matriz RACI por Hito Operativo
-(**R** = Responsible/Ejecuta, **A** = Accountable/Aprueba, **C** = Consulted/Valida, **I** = Informed/Notificado):
-
-| Hito Operativo / Acción | GESTOR DE OBRA (ID: 92) | JEFE DE OBRA EECC (ID: 91) | VALIDADOR PQT (ID: 51) | HubLean Core |
-| :--- | :---: | :---: | :---: | :---: |
-| **1. Acceso a la Ruta (/transferenciastransferenciasiom)** | **A / R** | C | I | **C** (Valida Permiso 100) |
-| **2. Filtrado y Selección de Obra / Registro** | **A / R** | C | I | **A** (Ejecuta cf_tranferencias/C_transferencia_siom.php) |
-| **3. Procesamiento y Transacción BD** | I | C | **A** | **A / R** (Commit en DB) |
-| **4. Notificación y Despliegue Visual en UI** | I | I | I | **A / R** (Respuesta vf_tranferencias/v_transferencia_siom.php) |
-
-#### 1.3.2 Mapeo RBAC y Scopes JWT por Swimlane
-| Swimlane Mermaid | Actor RACI | Perfil BD del Dominio | Rol en RACI | Scopes JWT Target |
-| :--- | :--- | :---: | :---: | :--- |
-| `sub_gestor` | Gestor de Obra | `ID: 92 - GESTOR DE OBRA` | **A / R** | `fija:itemplan:view` |
-| `sub_validador` | Validador PQT | `ID: 51 - VALIDADOR PQT` | **A** | `fija:itemplan:approve` |
-| `sub_orquestador` | HubLean Core | `SYSTEM_ORCHESTRATOR` | **A / R** | `fija:itemplan:execute` |
+| Actividad Operativa / Fase | Operador Administrador (ID: 4 ADMINISTRADOR) | Control Gestión / CAP (ID: 45 CAP) | HubLean Core (Spring Boot / CodeIgniter) | Gestión de Campo (SIOM) |
+|---|:---:|:---:|:---:|:---:|
+| **1. Acceso a Consola y Selección de Archivo SIOM (#archivo)** | **A / R** | **R** | **S** | I |
+| **2. Subida Multipart e Ingesta Temporal en archivo_os_siom** | **R** | **R** | **A / S** | I |
+| **3. Cálculo de Discrepancias y Jerarquías (getMatchSIOM)** | I | I | **A / R** | I |
+| **4. Visualización Previa de Matriz de Avances (#contTabla)** | **A / R** | **R** | **S** | I |
+| **5. Disparo de Confirmación Masiva (#btnUpdate)** | **A / R** | **R** | **S** | I |
+| **6. Transacción ACID: update_batch y log_tramas_estados_siom** | I | I | **A / R** | I |
+| **7. Notificación de Cierre y Limpieza de Consola** | I | I | **A / R** | I |
 
 ---
 
-## 2. Diagramas de Proceso e Interacción de Componentes (Mermaid Nativo)
+## 2. Precondiciones y Catálogos de Dominio
 
-### 2.1 Diagrama de Flujo de Proceso de Negocio (Flowchart Nativo Mermaid)
+### 2.1 Precondiciones de Entorno y Sesión
+1. **Sesión Activa:** El usuario debe contar con autenticación activa en el sistema (`usernameSession`, `idPersonaSession`).
+2. **Autorización RBAC:** El perfil del usuario debe poseer asignado el Permiso DB `345` (`Cargar Archivo OS SIOM`, autorizado para `ADMINISTRADOR` [ID: 4] y `CAP` [ID: 45]).
+3. **Formato de Archivo Válido:** Archivo plano delimitado por punto y coma (`;`), codificado en formato compatible con tipos MIME `application/octet-stream`, `application/vnd.ms-excel` o `text/csv`.
+4. **Directorios del Sistema:** Existencia y permisos de escritura sobre `./uploads/archivos_os_siom/`.
 
+### 2.2 Catálogo Jerárquico de Estados de Órdenes de Servicio SIOM
+La máquina de inferencia de avance técnico aplica la siguiente ponderación ordinal sobre los estados del ciclo de vida de la orden de servicio:
+
+| Nivel Ordinal | Estado SIOM | Significado Operacional de Campo | Elegible como Estado Base en Obra | Regla de Transición |
+|:---:|---|---|:---:|---|
+| **1** | `CREADA` | Orden de servicio generada en SIOM pendiente de designación | **Sí** | Permite avance a niveles 2, 3, 4, 5 ó 6 |
+| **2** | `ASIGNADA` | Cuadrilla de contrata asignada para ejecución | **Sí** | Permite avance a niveles 3, 4, 5 ó 6 |
+| **3** | `EJECUTANDO` | Cuadrilla en faena técnica en campo | **Sí** | Permite avance a niveles 4, 5 ó 6 |
+| **4** | `VALIDANDO` | Trabajos concluidos sujetos a control de calidad y liquidación | No (Estado Avanzado) | No sufre mutación masiva por este flujo |
+| **5** | `APROBADA` | Obra recepcionada y aprobada técnicamente | No (Estado Final) | Estado terminal conforme |
+| **6** | `ANULADA` | Orden cancelada o descartada operativamente | No (Estado Terminal) | Estado terminal de cierre |
+
+---
+
+## 3. Operativa Secuencial por Pestañas / Modalidades
+
+### 3.1 Operativa de Subida, Cruce y Sincronización SIOM
+1. **Paso 1 (Acceso a la Consola):** El usuario autorizado ingresa a `/cargarOSSIOM`. El sistema valida el Permiso DB `345` y renderiza el formulario con el componente `#archivo` y el botón `#btnProcesar`.
+2. **Paso 2 (Selección del Archivo y Confirmación Preliminar):** El operador selecciona el archivo local y hace clic en `#btnProcesar`. Un diálogo modal interactivo solicita confirmación para iniciar el análisis.
+3. **Paso 3 (Ingesta Multipart hacia /procesarArchivoOSSIOM):**
+   - El controlador valida la sesión del usuario (`idPersonaSession`).
+   - Verifica que el tipo MIME pertenezca al catálogo permitido y guarda el archivo en `./uploads/archivos_os_siom/`.
+   - Invoca `$this->m_tranferencia_sap_fija->uploadDataSIOM($file_path)`, iniciando una transacción ACID, ejecutando `TRUNCATE TABLE archivo_os_siom` e ingiriendo los registros con `LOAD DATA LOCAL INFILE`.
+4. **Paso 4 (Evaluación Determinística de Avance en getMatchSIOM):**
+   - Se ejecuta la consulta relacional cruzando `siom_obra` y `archivo_os_siom` bajo las condiciones: `sio.ultimo_estado IN ('CREADA','ASIGNADA','EJECUTANDO')`, `sio.codigoSiom = aos.orden_servicio`, `ultimo_estado != estado_proceso` y `id_estado_archivo > id_estado_siom`.
+   - Se devuelven los registros que representan avances reales de estado.
+5. **Paso 5 (Presentación de Tabla Previa en Interfaz):**
+   - El backend retorna el HTML de la tabla estructurada con `#`, `CODIGO SIOM`, `ESTADO SIOM(WEB PO)` y `ESTADO OS(ARCHIVO)`, junto con el título resumen de cantidad de registros.
+   - El frontend conmuta la visibilidad: oculta `#btnProcesar`, muestra `#btnUpdate` y despliega la tabla `#contTabla`.
+6. **Paso 6 (Confirmación de Sincronización hacia /actualizarSIOMOBRA):**
+   - El operador inspecciona la lista y pulsa `#btnUpdate`.
+   - El sistema solicita confirmación final. Tras la aprobación, se envía la petición AJAX POST a `/actualizarSIOMOBRA`.
+7. **Paso 7 (Persistencia Transaccional y Auditoría):**
+   - El modelo ejecuta `updateBatchSiomObra()` actualizando `ultimo_estado` y `fecha_ultimo_estado = NOW()` en `siom_obra`.
+   - Ejecuta `insertBatchLogTramaEstadoSIOM()` registrando el histórico en `log_tramas_estados_siom` con `usuario_registro = idUsuarioSession` y `origen = 'web'`.
+   - Ambos procesos se resguardan bajo transacciones ACID (`trans_begin`, `trans_commit`, `trans_rollback`).
+8. **Paso 8 (Reinicio de Consola y Notificación):**
+   - El backend retorna `{error: 0, msj: "Se actualizó correctamente los estados de SIOM_OBRA !!"}`.
+   - La vista reinicia el formulario, vacía los arrays temporales, oculta `#btnUpdate` y reactiva `#btnProcesar`.
+
+---
+
+## 4. Diagramas del Proceso (Mermaid Nativo)
+
+### 4.1 Diagrama de Flujo del Proceso con Subgrafos
 ```mermaid
 flowchart TD
-    start_node["🟢 Inicio: Acceso a Flujo Oficial de Transferencia OS SIOM (/transferenciastransferenciasiom)"] --> act_init["Acceder a la Consola Principal del Módulo"]
-    
-    act_init --> act_filter["Ingresar Criterios de Selección y Filtros de Búsqueda"]
-    act_filter --> act_query["Consultar Registros en Repositorio de Datos"]
-    act_query --> act_render["Desplegar Grilla Tabulada de Expedientes"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Selecciona Acción Operativa en Consola?"}
-    
-    gw_eval -- "Procesar / Confirmar Solicitud" --> act_proc["Ejecutar procesarRegistro en Pantalla"]
-    act_proc --> act_ok["Actualizar Estado de Tramitación y Confirmar Transacción BD"]
-    act_ok --> end_ok["🔴 Transacción Completada y Registrada"]
-    
-    gw_eval -- "Rechazar / Observar Expediente" --> act_rej["Ingresar Motivo de Rechazo en Modal"]
-    act_rej --> act_err["Registrar Notificación de Observación"]
-    act_err --> end_rej["🔴 Expediente Rechazado o Devuelto"]
+    subgraph UI_SELECCION["Carga y Selección del Archivo"]
+        A["Acceder a Consola /cargarOSSIOM"] --> B{"¿Sesión Activa y Permiso DB 345?"}
+        B -- "No" --> C["Redireccionar a Login"]
+        B -- "Sí" --> D["Seleccionar Archivo Delimitado SIOM (#archivo)"]
+        D --> E["Pulsar Procesar Data (#btnProcesar)"]
+        E --> F{"¿Confirmación de Procesamiento Aprobada?"}
+        F -- "No" --> Z1["Cancelar Carga"]
+    end
+
+    subgraph BACKEND_INGESTA["Ingesta Masiva y Filtro de Avance"]
+        F -- "Sí" --> G["Transmitir POST /procesarArchivoOSSIOM"]
+        G --> H["Guardar Archivo en ./uploads/archivos_os_siom/"]
+        H --> I["Invocar uploadDataSIOM: Truncate y LOAD DATA LOCAL INFILE"]
+        I --> J["Ejecutar getMatchSIOM: Comparar Jerarquía Ordinal de Estados"]
+        J --> K{"¿Se Identificaron Registros de Avance?"}
+        K -- "No" --> L["Generar Notificación: No hay registros para actualizar"]
+        K -- "Sí" --> M["Construir Tabla HTML de Pre-visualización y Arrays"]
+    end
+
+    subgraph UI_REVISION["Revisión Previa y Disparo de Actualización"]
+        M --> N["Desplegar Matriz en #contTabla y Activar Botón Actualizar (#btnUpdate)"]
+        N --> O["Operador Pulsa #btnUpdate"]
+        O --> P{"¿Confirmación Definitiva Aprobada?"}
+        P -- "No" --> Z2["Cancelar Sincronización"]
+    end
+
+    subgraph TRANSACCION_CIERRE["Persistencia Atómica y Auditoría"]
+        P -- "Sí" --> Q["Transmitir POST /actualizarSIOMOBRA"]
+        Q --> R["Ejecutar updateBatchSiomObra en siom_obra"]
+        R --> S["Ejecutar insertBatchLogTramaEstadoSIOM en log_tramas_estados_siom"]
+        S --> T{"¿Transacción 100% Exitosa?"}
+        T -- "Sí" --> U["Ejecutar trans_commit y Retornar error = 0"]
+        T -- "No" --> V["Ejecutar trans_rollback y Retornar error = 1"]
+        U --> W["Desplegar Notificación Exitosa y Resetear Formulario"]
+        V --> X["Desplegar Alerta de Error en Interfaz"]
+    end
 ```
 
-### 2.2 Diagrama de Secuencia de Interacción de Componentes (Sequence Diagram Nativo Mermaid)
-
+### 4.2 Diagrama de Secuencia E2E
 ```mermaid
 sequenceDiagram
     autonumber
-    actor U as GESTOR DE OBRA (ID: 92) / Usuario
-    participant FE as Frontend View (vf_fija/Consola de Interfaz de Usuario)
-    participant BE as Backend Controller (cf_fija/Servicio Orquestador Backend)
-    participant DB as Modelo SQL (mf_fija/Base de Datos Repositorio)
-    participant EXT as Sistema Externo / SAP
+    actor Operador as Operador / CAP (Permiso DB: 345)
+    participant UI as Consola Web (#formSubirArchivo)
+    participant Ctrl as C_cargar_archivo_os_siom
+    participant Model as M_tranferencia_sap_fija
+    participant BD as Base de Datos MySQL (PlanObra)
 
-    U->>FE: 1. Navega a /transferenciastransferenciasiom e interactúa con UI
-    FE->>BE: 2. Envía Petición HTTP POST / Servicio Backend
-    BE->>DB: 3. Ejecuta Consultas SQL / Stored Procedures
-    DB-->>BE: 4. Retorna Dataset / Estado de Transacción
-    BE-->>FE: 5. Retorna Respuesta Backend / HTML Despliegue Visual
-    FE-->>U: 6. Muestra Mensaje de Confirmación en Pantalla
+    Operador->>UI: Selecciona archivo plano y pulsa #btnProcesar
+    UI->>UI: Modal SweetAlert confirma intención de carga
+    UI->>Ctrl: POST /procesarArchivoOSSIOM (Multipart Form Data)
+    activate Ctrl
+
+    Ctrl->>Ctrl: Guarda copia física en ./uploads/archivos_os_siom/
+    Ctrl->>Model: uploadDataSIOM(file_path)
+    activate Model
+    Model->>BD: TRUNCATE TABLE archivo_os_siom
+    Model->>BD: LOAD DATA LOCAL INFILE (campos orden_servicio, estado_proceso)
+    Model-->>Ctrl: Retorna confirmación de carga temporal
+    deactivate Model
+
+    Ctrl->>Model: getMatchSIOM()
+    activate Model
+    Model->>BD: SELECT tb1.id_siom_obra, tb1.codigoSiom, tb1.ultimo_estado, tb2.estado_proceso
+    BD-->>Model: Retorna registros con avance de estado (id_archivo > id_siom)
+    Model-->>Ctrl: Lista de discrepancias de avance
+    deactivate Model
+
+    Ctrl->>Ctrl: makeHTMLTablaActualizar() conforma tabla y arrays de actualización
+    Ctrl-->>UI: Retorna JSON con tbReporte, titulo, arrayUpdate, arrayInsert
+    deactivate Ctrl
+
+    UI-->>Operador: Muestra tabla pre-visualización y habilita #btnUpdate
+    Operador->>UI: Pulsa #btnUpdate y confirma actualización
+    UI->>Ctrl: POST /actualizarSIOMOBRA
+    activate Ctrl
+
+    Ctrl->>Model: updateBatchSiomObra(arrayUpdateBatch)
+    activate Model
+    Model->>BD: trans_begin() -> update_batch(siom_obra, ultimo_estado, fecha_ultimo_estado)
+    Model->>BD: trans_commit()
+    Model-->>Ctrl: Retorna confirmación de actualización en siom_obra
+    deactivate Model
+
+    Ctrl->>Model: insertBatchLogTramaEstadoSIOM(arrayInsertBatch)
+    activate Model
+    Model->>BD: trans_begin() -> insert_batch(log_tramas_estados_siom)
+    Model->>BD: trans_commit()
+    Model-->>Ctrl: Retorna confirmación de auditoría
+    deactivate Model
+
+    Ctrl-->>UI: Retorna JSON {error: 0, msj: 'Se actualizó correctamente...'}
+    deactivate Ctrl
+    UI-->>Operador: Despliega notificación exitosa, limpia tabla y resetea formulario
 ```
 
 ---
 
-## 3. Matriz de Transiciones de Estado
+## 5. Catálogo de Insumos y Componentes de Interfaz
 
-| Estado Origen | Acción / Evento Disparador | Estado Destino | Condición de Validación | Impacto en Sistema |
-| :--- | :--- | :--- | :--- | :--- |
-| `PENDIENTE` | Registro / Invocación de Operación | `EN_PROCESO` | Datos obligatorios completos | Registro en tabla de control |
-| `EN_PROCESO` | Aprobación / Validación Exitosa | `COMPLETADO` | Confirmación de transacción SQL | Actualización de bandera y fecha |
-
----
-
-## 4. Integración Asíncrona y Sistemas Externos
-
-- **Integración SAP / Sirope / SIOM:** Comunicación asíncrona mediante servicios REST / SOAP y colas de mensajes Kafka para la actualización de estados de obra y sincronización presupuestal.
-
----
-
-## 5. Especificación de Procedimientos Almacenados y Consultas SQL
-
-- **Lógica Transaccional Backend:** Inspección física del controlador `cf_tranferencias/C_transferencia_siom.php` y modelo `mf_tranferencias/M_transferencia_siom.php` en `obra2.0/application/`.
-- **Propuesta de Optimización Arquitectura TO-BE (Spring Boot 3 / FastData / Redis):**
-  - Refactorización de Stored Procedures legacy hacia microservicios asíncronos Spring Boot 3 con caché Redis y eventos Kafka.
-
----
-
-## 6. Entidades de Base de Datos Afectadas
-
-| Tabla SQL | Operación (CRUD) | Columnas Clave Modificadas | Descripción del Cambio |
-| :--- | :---: | :--- | :--- |
-| `itemplan` | Actualizar Registros / Consultar Registros | `estado`, `fecha_registro` | Control de estado de avance |
-
----
-
-## 7. Consultas SQL Clave y Control de Auditoría
-
-```sql
--- Consulta de Verificación de Integridad de Flujo en obra2.0 (/transferenciastransferenciasiom)
-Consultar Registros * FROM itemplan WHERE itemplan = 'IP_EJEMPLO';
-```
-
----
-
-## 8. Reglas de Negocio Vinculadas
-
-- **[`RN-GLO-001`](../../../../../01_glosario/reglas_negocio/globales.md):** Secuencia Obligatoria de Estados del Itemplan.
-- **[`RN-GLO-002`](../../../../../01_glosario/reglas_negocio/globales.md):** Prerrequisito de Autenticación y Rol Activo (RBAC / JWT).
-- **[`RN-FIJ-001`](../../../../../01_glosario/reglas_negocio/fija.md):** Validación de Ítem Plan y Estado Operativo.
-
----
-
-#### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Flujo Oficial de Transferencia OS SIOM (/transferenciastransferenciasiom)"] --> act_init["Invocación C_transferencia_siom.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_transferencia_siom.php"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Aprueba o Solicita Recotización?"}
-    
-    gw_eval -- "Confirmar / Procesar" --> act_proc["Registrar Transacción de Negocio procesarRegistro()"]
-    act_proc --> act_ok["Ejecutar trans_commit() en BD"]
-    act_ok --> end_ok["🔴 Operación Exitosa"]
-    
-    gw_eval -- "Rechazar / Cancelar" --> act_rej["Registrar Transacción de Negocio Motivo de Rechazo"]
-    act_rej --> act_err["Registrar Log de Observación"]
-    act_err --> end_rej["🔴 Registro Cancelado"]
-```
-
-## 9. Detalle Empírico de Proceso y Componentes del Sistema Legacy (PlanObra 2.0 / CodeIgniter)
-
-> **Propósito de Conservación:** Preservar al 100% la lógica operacional y transaccional del sistema legacy PlanObra 2.0 (AS-IS), garantizando que el equipo de arquitectura target cuente con los elementos exactos del sistema original extraídos del respaldo oficial (BACKdespliegue_fija).
-
-> **Identificador del Flujo:** `FLUJO-TRA-SIOM`  
-> **Dominio de Negocio:** `fija`  
-> **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
-> **Ruta de Acceso Web Principal:** `/cargarOSSIOM`  
-> **Controlador de Negocio:** `c_cargar_os_siom.php`  
-> **Nivel de Certeza Empírica Físico-Lógica:** `100%` ✅ *(Verificado contra controlador c_cargar_os_siom.php)*
-
----
-###### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Flujo Oficial de Transferencia OS SIOM (/transferenciastransferenciasiom)"] --> act_init["Invocación C_transferencia_siom.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_transferencia_siom.php"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Aprueba o Solicita Recotización?"}
-    
-    gw_eval -- "Confirmar / Procesar" --> act_proc["Registrar Transacción de Negocio procesarRegistro()"]
-    act_proc --> act_ok["Ejecutar trans_commit() en BD"]
-    act_ok --> end_ok["🔴 Operación Exitosa"]
-    
-    gw_eval -- "Rechazar / Cancelar" --> act_rej["Registrar Transacción de Negocio Motivo de Rechazo"]
-    act_rej --> act_err["Registrar Log de Observación"]
-    act_err --> end_rej["🔴 Registro Cancelado"]
-```
-
-## 9.9.1 Objetivo y Alcance
-
-##### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Flujo Oficial de Transferencia OS SIOM (/transferenciastransferenciasiom)"] --> act_init["Invocación C_transferencia_siom.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_transferencia_siom.php"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Aprueba o Solicita Recotización?"}
-    
-    gw_eval -- "Confirmar / Procesar" --> act_proc["Registrar Transacción de Negocio procesarRegistro()"]
-    act_proc --> act_ok["Ejecutar trans_commit() en BD"]
-    act_ok --> end_ok["🔴 Operación Exitosa"]
-    
-    gw_eval -- "Rechazar / Cancelar" --> act_rej["Registrar Transacción de Negocio Motivo de Rechazo"]
-    act_rej --> act_err["Registrar Log de Observación"]
-    act_err --> end_rej["🔴 Registro Cancelado"]
-```
-
-## 9.1.1 Objetivo
-Carga de archivos de Orden de Servicio (OS) del sistema SIOM para sincronizar el avance técnico en planta externa.
-
----
-###### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Flujo Oficial de Transferencia OS SIOM (/transferenciastransferenciasiom)"] --> act_init["Invocación C_transferencia_siom.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_transferencia_siom.php"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Aprueba o Solicita Recotización?"}
-    
-    gw_eval -- "Confirmar / Procesar" --> act_proc["Registrar Transacción de Negocio procesarRegistro()"]
-    act_proc --> act_ok["Ejecutar trans_commit() en BD"]
-    act_ok --> end_ok["🔴 Operación Exitosa"]
-    
-    gw_eval -- "Rechazar / Cancelar" --> act_rej["Registrar Transacción de Negocio Motivo de Rechazo"]
-    act_rej --> act_err["Registrar Log de Observación"]
-    act_err --> end_rej["🔴 Registro Cancelado"]
-```
-
-## 9.9.2 Diagrama de Flujo (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Transferencia SIOM"] --> nav_reg["🖥️ Acceso a /cargarOSSIOM"]
-    nav_reg --> upload["📡 Ingestar Archivo OS SIOM"]
-    upload --> end_ok["🔴 Fin: Sincronización SIOM Concluida"]
-```
-
----
-###### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Flujo Oficial de Transferencia OS SIOM (/transferenciastransferenciasiom)"] --> act_init["Invocación C_transferencia_siom.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_transferencia_siom.php"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Aprueba o Solicita Recotización?"}
-    
-    gw_eval -- "Confirmar / Procesar" --> act_proc["Registrar Transacción de Negocio procesarRegistro()"]
-    act_proc --> act_ok["Ejecutar trans_commit() en BD"]
-    act_ok --> end_ok["🔴 Operación Exitosa"]
-    
-    gw_eval -- "Rechazar / Cancelar" --> act_rej["Registrar Transacción de Negocio Motivo de Rechazo"]
-    act_rej --> act_err["Registrar Log de Observación"]
-    act_err --> end_rej["🔴 Registro Cancelado"]
-```
-
-## 9.9.3 Control de Cambios
-
-| Versión | Fecha | Autor / Rol | Descripción de Modificaciones |
+| ID / Selector HTML | Nombre / Etiqueta Funcional | Tipo de Control | Rol Operativo y Regla de Validación |
 |---|---|---|---|
-| `1.0.0` | 2026-09-25 | Equipo de Arquitectura CoE | Creación e integración del flujo oficial de Transferencia SIOM. |
+| `#formSubirArchivo` | Formulario de Ingesta SIOM | Formulario Multipart | Contenedor principal para la selección del archivo delimitado y acciones de control. |
+| `#archivo` | Selector de Archivo OS SIOM | Input File (`type="file"`) | Permite seleccionar el archivo de actualización. Requiere extensión delimitada válida. |
+| `#btnProcesar` | Botón Procesar Data | Botón de Acción (`onclick`) | Inicia la subida, ingesta temporal en `archivo_os_siom` y cálculo de discrepancias. |
+| `#btnUpdate` | Botón Actualizar | Botón de Acción (`onclick`) | Oculto inicialmente; se habilita tras procesar coincidencias para ejecutar la persistencia en lote. |
+| `#tituReporte` | Encabezado de Coincidencias | Elemento `<h5>` | Despliega el resumen cuantitativo de registros identificados para actualización. |
+| `#contTabla` | Panel de Pre-visualización | Contenedor Responsivo | Aloja la tabla dinámica `#data-table` con las órdenes y transiciones detectadas. |
+
+---
+
+## 6. Matriz de Excepciones y Respuestas de Control
+
+| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Excepción | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+|---|---|---|---|---|---|
+| **Sesión Expirada** | `MSG-GLO-002` | `idPersonaSession == null` | Seguridad / TI | Bloqueo de petición y notificación de vencimiento | "Su sesión ha expirado, ingrese nuevamente!!" |
+| **Acceso No Autorizado** | `MSG-GLO-003` | `hasPermiso == false` (Permiso 345) | Seguridad / RBAC | Redirección inmediata a login | "No cuenta con privilegios para acceder a este módulo." |
+| **Archivo No Seleccionado** | `MSG-FIJ-SIOM-001` | `count($_FILES) == 0` | Operaciones / Validación UI | Alerta bloqueante previa al procesamiento | "Debe seleccionar un archivo para procesar data!!" |
+| **Formato de Archivo Inválido** | `MSG-FIJ-SIOM-002` | Tipo MIME no permitido | Operaciones / Validación UI | Bloqueo de subida por formato incompatible | "Sólo puede subir archivos de tipo excel (.xls)!!" |
+| **Error en Directorio de Servidor** | `MSG-FIJ-SIOM-003` | Fallo en `mkdir()` / `move_uploaded_file()` | Infraestructura / Servidor Web | Excepción en almacenamiento físico del archivo | "Hubo un error al crear la carpeta archivos_os_siom!!" |
+| **Sin Registros Elegibles de Avance**| `MSG-FIJ-SIOM-004` | `count(arrayUpdateBatch) == 0` | Gestión Operativa / Datos | Advertencia indicando ausencia de novedades | "No hay registros para actualizar!!" |
+| **Error en Carga Masiva SQL** | `MSG-FIJ-SIOM-005` | Error en `uploadDataSIOM` | Base de Datos / Operaciones | Aborto de carga y reporte del fallo SQL | Mensaje específico devuelto por el motor de base de datos |
+| **Fallo en Transacción siom_obra** | `MSG-FIJ-SIOM-006` | Fallo en `updateBatchSiomObra` | Base de Datos / Transaccional | Rollback atómico de la transacción | "Hubo un error al actualizar la tabla siom_obra" |
+| **Fallo en Inserción de Bitácora** | `MSG-FIJ-SIOM-007` | Fallo en `insertBatchLogTrama...` | Base de Datos / Transaccional | Rollback atómico de la transacción | "Hubo un error al insertar en la tabla log_tramas_estados_siom" |
+| **Sincronización Concluida con Éxito**| `MSG-FIJ-SIOM-008`| `EXIT_SUCCESS (error == 0)` | Operaciones / SIOM | Notificación de cierre conforme en interfaz | "Se actualizó correctamente los estados de SIOM_OBRA !!" |
+
+---
+
+## 7. Reglas de Negocio Vinculadas (SSOT)
+
+* **RN-GLO-001 (Auditoría Transaccional Obligatoria):** Todo cambio en los estados de las órdenes de servicio en `siom_obra` debe registrar obligatoriamente una fila de auditoría en `log_tramas_estados_siom` indicando código SIOM, estado nuevo, fecha/hora, usuario de sesión y origen `"web"`.
+* **RN-GLO-002 (Control de Sesión y Autenticación Activa):** Ningún usuario puede procesar archivos de avance ni aplicar sincronizaciones en lote sin contar con sesión válida y perfil autorizado bajo el Permiso DB `345`.
+* **RN-FIJ-001 (Consistencia de Presupuesto SAP, Grafos y Solicitudes SISEGO):** La actualización de estados de avance técnico en SIOM debe respetar la consistencia operativa de la obra en PlanObra, asegurando que las órdenes sólo progresen hacia fases superiores (`id_estado_archivo > id_estado_siom`) y restringiendo la mutación masiva para obras que ya alcanzaron estados avanzados o finales de validación y liquidación.
+
+---
+
+## 8. Desglose Operacional y Desacoplamiento (Base para Jira)
+
+### 8.1 Catálogo de Capacidades Operativas del Módulo
+
+#### Capacidad 1: Ingesta Masiva y Sincronización de Avance SIOM (`HU-FIJ-255`)
+* **Propósito Operativo:** Brindar a los administradores y analistas de operaciones un mecanismo automatizado para cargar archivos de órdenes de servicio de SIOM, identificar discrepancias jerárquicas de avance y aplicar de forma atómica la sincronización de estados con su respectivo registro de trazabilidad histórica.
+* **Criterios de Entrada:**
+  - Operador autenticado con Permiso DB `345`.
+  - Archivo delimitado SIOM adjuntado en la interfaz.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - Validar extensión y guardar archivo temporal.
+  - Vaciar `archivo_os_siom` e importar datos con `LOAD DATA LOCAL INFILE`.
+  - Cruzar con `siom_obra` filtrando únicamente avances de fase sobre obras en estados iniciales (`CREADA`, `ASIGNADA`, `EJECUTANDO`).
+  - Presentar la matriz previa de discrepancias al usuario.
+  - Al recibir confirmación, ejecutar `update_batch` en `siom_obra` e `insert_batch` en `log_tramas_estados_siom` bajo transacciones protegidas.
+  - Si ambas operaciones son exitosas, confirmar la operación y resetear la consola.
+* **Resultado y Efecto de Negocio:**
+  - Ciclo de vida de las obras SIOM actualizado conforme a los partes de trabajo de campo y bitácora de auditoría debidamente alimentada.
+* 📌 *Traza Legacy de Verificación:* Controlador `C_cargar_archivo_os_siom.php` y métodos `uploadDataSIOM()`, `getMatchSIOM()`, `updateBatchSiomObra()` en `M_tranferencia_sap_fija.php`.
+
+### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
+La transición a estados como `APROBADA` o `VALIDANDO` en `siom_obra` desbloquea la liquidación de partidas de mano de obra en PlanObra, la generación de actas de certificación y la imputación financiera de valorizaciones a contratas de planta externa.
+
+### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+* **Escenario Exitoso (Happy Path):**  
+  *Dado que* el operador cuenta con sesión activa y un archivo delimitado SIOM con órdenes en estado de avance,  
+  *cuando* sube el archivo, revisa la pre-visualización y pulsa `#btnUpdate`,  
+  *entonces* el sistema actualiza en lote `siom_obra`, registra la bitácora en `log_tramas_estados_siom`, despliega `"Se actualizó correctamente los estados de SIOM_OBRA !!"` y resetea el formulario.
+
+* **Escenario de Excepción (Sin Novedades de Avance):**  
+  *Dado que* las órdenes del archivo SIOM poseen estados iguales o inferiores a los registrados en PlanObra,  
+  *cuando* se procesa el archivo,  
+  *entonces* la consulta `getMatchSIOM()` devuelve lista vacía, el sistema informa que no hay registros para actualizar y no permite la ejecución del botón de actualización.

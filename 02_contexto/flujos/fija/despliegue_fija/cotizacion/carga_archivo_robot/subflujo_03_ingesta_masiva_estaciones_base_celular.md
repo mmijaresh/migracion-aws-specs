@@ -18,10 +18,10 @@ parent_flow: "02_contexto/flujos/fija/despliegue_fija/cotizacion/cotizacion-carg
 child_stories:
   - "HU-FIJ-038-03"
 participants:
-  - "OPERADOR ROBOT RPA (ID: 105)"
-  - "ADMINISTRADOR (ID: 4)"
-  - "GESTOR DE OBRA (ID: 92)"
-  - "VALIDADOR PQT (ID: 51)"
+  - "OPERADOR ROBOT RPA Perfil Operador Robot Ingesta [105]"
+  - "ADMINISTRADOR [Perfil Administrador]"
+  - "GESTOR DE OBRA Perfil Gestor de Cotizaciones / TDP [92]"
+  - "VALIDADOR PQT Perfil Jefatura Regional [51]"
   - "HUBLEAN CORE / ORQUESTADOR"
 applicable_business_rules:
   - "RN-GLO-001"
@@ -32,6 +32,19 @@ applicable_business_rules:
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
+jira_metadata:
+  parent_epic: "HL-133"
+  epic_key: "HL-133"
+  epic_name: "Despliegue Fija - Cotizacion"
+  priority: "Major"
+  labels: ["fija", "cotizacion", "carga_masiva", "robot"]
+legacy_trace:
+  route: "/insertEbcCotizacion"
+  controller: "C_carga_archivo_robot"
+  method: "insertEbcCotizacion"
+  permission_db_id: 230
+  tables_read: ['planobra', 'cotizacion_sisego']
+  views: ['v_carga_archivo_robot']
 ---
 
 # Sub-Flujo de Ingesta Masiva de Estaciones Base Celular - EBC (`/insertEbcCotizacion`)
@@ -54,7 +67,7 @@ target_architecture:
 Normar, auditar y controlar la ingesta masiva de **Estaciones Base Celular (EBC)** desde la pestaña `#masivo_ebc` de la consola de Carga Archivo Robot. Este subproceso permite registrar y mantener actualizado el inventario geoespacial de sitios móviles, torres y nodos celulares interconectados con la red fija, facilitando la depuración y persistencia por lotes en `ebc_ubicacion` para viabilizar cotizaciones de enlaces de transmisión, fibra óptica de transporte y coubicación de infraestructura móvil.
 
 ### 1.2 Matriz RACI
-| Actividad Operativa / Fase | Operador Robot RPA (ID: 105) | Administrador (ID: 4) | Gestor de Obra (ID: 92) | HubLean Core (Sistema Orquestador) |
+| Actividad Operativa / Fase | Operador Robot RPA Perfil Operador Robot Ingesta [105] | Administrador [Perfil Administrador] | Gestor de Obra Perfil Gestor de Cotizaciones / TDP [92] | HubLean Core (Sistema Orquestador) |
 |---|:---:|:---:|:---:|:---:|
 | **1. Acceso a Pestaña EBC Celular (`#masivo_ebc`)** | **A / R** | C | I | **S** (Verifica autorización y renderiza vista) |
 | **2. Carga de Archivo de Nodos EBC** | **A / R** | I | I | **S** (Valida formato y campos requeridos) |
@@ -122,7 +135,7 @@ flowchart TD
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Operador as Operador RPA / Administrador (ID: 105 / 4)
+    actor Operador as Operador RPA / Administrador Perfil Operador Robot Ingesta [105] / Perfil Administrador TDP [4]
     participant UI as Consola Web (#masivo_ebc)
     participant BE as Orquestador Backend HubLean
     participant DB as Repositorio Base de Datos
@@ -212,9 +225,3 @@ sequenceDiagram
 * **Entonces** interrumpe el flujo y emite: `"Seleccione un archivo válido para procesar."`.
 
 ---
-
-## 9. Control de Cambios y Versiones
-
-| Versión | Fecha | Autor / Rol | Descripción de Modificaciones |
-| :--- | :--- | :--- | :--- |
-| `1.0.0` | 2026-10-20 | Antigravity AI / Validador CoE | Creación y desacoplamiento atómico del subflujo de Ingesta Masiva de EBC a partir de la pestaña #masivo_ebc de cotizacion-carga_archivo_robot.md bajo estándar canónico de 8 secciones, matriz RACI, diagramas Mermaid nativos y capacidad INVEST propia asociada a HU-FIJ-038. |

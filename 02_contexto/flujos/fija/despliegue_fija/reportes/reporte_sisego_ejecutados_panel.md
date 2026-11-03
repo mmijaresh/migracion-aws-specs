@@ -1,150 +1,196 @@
 ---
-flow_id: FL-FIJ-RT-REPSISEGOSV
-name: "Flujo Oficial de Consola Estadistica y Reporte de Sisegos Ejecutados por Region"
-domain: fija
-bounded_context: reportes_sisego
-controller: controllers/cf_reportes_v/C_reporte_sisego_ejecutados.php
-view: vf_reportes_v/v_reporte_sisego_ejecutados.php
-model: mf_reportes_v/m_reporte_sisego_ejecutados.php
-js_script: public/js/js_reporte_sisego/reporte_sisego.js
-route_url: "http://po.localhost/obra2.0/repSisegosV?from=1"
-parent_flow: "FLUJO-USR-PANEL-INTERMEDIO"
-related_stories:
-  - HU-FIJ-001
+flow_id: "FL-FIJ-RT-REPSISEGOSV"
+name: "Consola Estadística y Reporte de Sisegos Ejecutados por Región"
+domain: "fija"
+subdomain: "despliegue_fija"
+application: "Plan Obra 2.0 / HubLean"
+version: "1.0.0"
+status: "IN_REVIEW"
+jira_metadata:
+  parent_epic: "HL-133"
+  epic_key: "HL-133"
+  epic_name: "Despliegue Fija - Reportes de Sisegos"
+  priority: "Major"
+  labels: ["fija", "reportes", "sisego", "ejecutados"]
+  child_stories:
+    - "HU-FIJ-REP-SIS-01"
+    - "HU-FIJ-REP-SIS-02"
+legacy_trace:
+  route: "/repSisegosV"
+  permission_db_id: 239
+  controller: "cf_reportes_v/C_reporte_sisego_ejecutados.php"
+  trace_file: "00_codigo_fuente/docs/code_docs/fija/traces/trace_repSisegosV.md"
+  rag_collection: "code_docs_fija"
+target_architecture:
+  frontend: "Angular 18+ (LTS)"
+  backend: "Genesis / Spring Boot 3 (Java 21+)"
 applicable_business_rules:
-  - RN-GLO-001
-  - RN-FIJ-001
-status: APROBADO
+  - "RN-GLO-001"
+  - "RN-GLO-002"
+  - "RN-FIJ-REP-001"
 ---
 
-# Flujo Oficial de Consola Estadística y Reporte de Sisegos Ejecutados por Región
+# Consola Estadística y Reporte de Sisegos Ejecutados por Región (`/repSisegosV`)
 
 > **Identificador del Flujo:** `FL-FIJ-RT-REPSISEGOSV`  
-> **Dominio de Negocio:** `fija` (Red Fija / Despliegue Fija)  
-> **Controlador Físico:** `controllers/cf_reportes_v/C_reporte_sisego_ejecutados.php`  
-> **Vista Físicamente Asociada:** `vf_reportes_v/v_reporte_sisego_ejecutados.php`  
-> **Ruta URL:** `http://po.localhost/obra2.0/repSisegosV?from=1` (Invocado desde Pestaña "Sisegos" `#tab-5` en `getPanel`)  
-> **Estado:** APROBADO  
+> **Dominio de Negocio:** `fija` (Red Fija) | **Subdominio:** `despliegue_fija`  
+> **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
+> **Controlador Backend:** `controllers/cf_reportes_v/C_reporte_sisego_ejecutados.php`  
+> **Permiso ID:** `239` (`Reportes`, Pestaña Sisegos) | **Ruta:** `/repSisegosV`  
+> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-REP-SIS-01`, `HU-FIJ-REP-SIS-02`  
+> **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-REP-001`  
+> **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`  
 
 ---
 
-## 1. Descripción General del Flujo
+## 1. Objetivo, Alcance y Gobernanza RACI
 
-La **Consola de Reporte de Sisegos Ejecutados** (`repSisegosV`) provee una matriz ejecutiva de control y monitoreo estadístico de obras Sisego distribuidas por Regiones territoriales.
+### 1.1 Propósito Operacional
+Proveer a la Dirección de Operaciones y Gestores Territoriales de Red Fija una consola analítica y estadística para el seguimiento cuantitativo y volumétrico de solicitudes de cotización e infraestructura Sisego. El módulo consolida las obras por regiones territoriales (Lima, Norte, Sur, Centro, Oriente) y estados operativos (Aprobados, En Ejecución, Paralizados, Terminados, Truncos, Cancelados), permitiendo realizar análisis comparativos y descargar informes en hoja de cálculo.
 
-El gestor accede a este reporte desde la pestaña *"Sisegos"* (`#tab-5`) de la consola principal de módulos (`/getPanel`), permitiendo:
-1. **Visualización Multidimensional por Región y Fases:** Agrupamiento de obras por región geográfica (TDP) registrando conteos de Itemplans en fases: *Sin Presupuesto*, *Pendiente OC (GETEC)*, *Despliegue Red* (Diseño, Licencia, Aprobación, En Obra), *Despliegue Acelera*, *Paralizados*, *Terminados*, *Truncos* y *Cancelados*.
-2. **Drill-down y Exportación a Excel por Región/Estado:** Selección interactiva de celdas numéricas para desencadenar la generación del reporte Excel filtrado por región y tipo de estado.
-3. **Análisis Gráfico de Obras Terminadas y Pendientes de Certificación:** Visualización de diagramas estadísticos circulares (Highcharts Pie) y desglose detallado de obras finalizadas en modal de inspección (`#modalDetTerminados2`).
-
----
-
-## 2. Diagrama de Flujo del Proceso (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    subgraph S1 ["1. Invocación desde Panel Operativo (getPanel / #tab-5)"]
-        A["🟢 Inicio: Clic en Pestaña Sisegos del Panel Principal"] --> B["Carga Asíncrona de Datos de Sisegos"]
-        B --> C["Desplegar Matriz Consolidada de Obras por Región"]
-    end
-
-    subgraph S2 ["2. Interacción y Filtrado Operativo de Negocio"]
-        C --> D{"¿Qué Acción Ejecuta el Gestor?"}
-        D -- "Seleccionar Conteo Numérico de Celdas" --> E1["Filtro por Región y Estado Operativo"]
-        D -- "Seleccionar Enlace de Obras Terminadas" --> E2["Consultar Detalle de Obras Finalizadas"]
-    end
-
-    subgraph S3 ["3. Procesamiento y Descarga de Resultados"]
-        E1 --> F1["Procesar Exportación a Planilla Excel"]
-        E2 --> F2["Desplegar Modal con Gráfico Estadístico y Grilla de Certificación"]
-        
-        F1 & F2 --> G["🔴 Fin: Inspección de Reporte Finalizada"]
-    end
-```
+### 1.2 Matriz RACI
+| Actividad Operativa / Fase | Gestor Territorial (TDP) | Supervisor de Ingeniería | Coordinador de Operaciones | HubLean Core (Sistema Orquestador) |
+|---|---|---|---|---|
+| Consulta estadística multidimensional por región | **R** (Responsable) | **C** (Consultado) | **I** (Informado) | **A** (Ejecutor) |
+| Filtrado por subproyecto y período temporal | **R** (Responsable) | **C** (Consultado) | **I** (Informado) | **A** (Servidor de Datos) |
+| Inspección detallada de obras terminadas | **A** (Auditor) | **I** (Informado) | **C** (Consultado) | **R** (Generador) |
+| Exportación de indicadores a hoja de cálculo | **R** (Ejecutor) | **I** (Destinatario) | **I** (Informado) | **A** (Servidor de Archivos) |
 
 ---
 
-## 3. Especificación de Componentes, Campos y Alertas Operativas
+## 2. Precondiciones y Catálogos de Dominio
 
-### 3.1 Componentes de Interfaz y Selectores de Pantalla
+### 2.1 Requisitos Previos y Sesión Activa
+1. **Autenticación en la Plataforma:** Disponer de una sesión activa en el sistema corporativo.
+2. **Asignación de Permiso:** Contar con el Permiso ID `239` habilitado en el árbol de seguridad del perfil operativo.
+3. **Existencia de Obras Sisego:** Obras registradas con vinculación a solicitudes de cotización Sisego y zonales territoriales.
 
-| Selector / Elemento UI | Tipo de Componente | Etiqueta / Nombre en Pantalla | Uso y Función de Negocio |
-| :--- | :--- | :--- | :--- |
-| **`#tab-5`** | Pestaña de Navegación | Sisegos | Acceso directo desde la barra del panel principal `getPanel`. |
-| **`#data-table2`** | Grilla de Datos | Matriz de Reporte Sisego Ejecutados | Tabla estructurada con desglose de obras por Región y Fase. |
-| **`#modalDetTerminados2`** | Modal Emergente | Obras Terminadas | Ventana de inspección detallada para obras finalizadas con gráfico pie. |
-| **`#container2`** | Contenedor Gráfico | Gráfico Estadístico de Certificación | Gráfico circular Highcharts para análisis de porcentaje de obras. |
-
-### 3.2 Campos y Datos de Negocio (Matriz Consolidada Sisego)
-
-| Columna | Nombre de Campo en Pantalla | Tipo de Dato | Significado y Regla de Negocio |
-| :--- | :--- | :--- | :--- |
-| **`region`** | REGION | Texto | Nombre de la Región o demarcación territorial de la obra Sisego. |
-| **`sin_ppto`** | SIN PRESUPUESTO | Numérico | Cantidad de obras Sisego sin cobertura presupuestal asignada. |
-| **`pdt_gtec`** | PEND. OC (GETEC) | Numérico | Obras pendientes de aprobación de Orden de Compra por GETEC. |
-| **`despliege_diseno`** | DISENO | Numérico | Obras en fase de diseño de ingeniería de red fija. |
-| **`despliege_licencia`**| EN LICENCIA | Numérico | Obras en gestión de licencias municipales o autorizaciones. |
-| **`despliege_aprob`** | EN APROBACION | Numérico | Obras en revisión y aprobación técnica de expediente. |
-| **`despliege_obra`** | EN OBRA | Numérico | Obras en ejecución física en campo por la EECC. |
-| **`acelera`** | DESPLIEGUE ACELERA | Numérico | Obras priorizadas bajo programa Acelera. |
-| **`despliege_paralizado`**| PARALIZADOS | Numérico | Obras detenidas por quiebre u observación técnica. |
-| **`terminado`** | IP TERMINADO | Numérico | Obras con ejecución física 100% concluida pendientes de certificación. |
-| **`trunco`** | IP TRUNCO | Numérico | Obras canceladas o no viables técnicamente en campo. |
-| **`cancelado`** | CANCELADO | Numérico | Obras canceladas comercialmente por cliente Sisego. |
-
-### 3.3 Contenedores y Alertas Operativas
-
-| Elemento / Alerta | Tipo de Componente | Mensaje / Notificación | Uso y Función de Negocio |
-| :--- | :--- | :--- | :--- |
-| **`mostrarNotificacion`**| Alerta Flotante | Aviso / Error | Muestra mensajes de estado en la descarga de archivos Excel. |
-| **`#contTablaTerminados2`**| Contenedor HTML | Detalle de Obras Terminadas | Renderiza la tabla de Itemplans finalizados en el modal. |
-
-### 3.4 Escenarios de Excepción y Flujos Alternativos
-
-| ID Escenario | Condición de Desencadenamiento | Resultado Esperado de Negocio | Código Mensaje Usuario |
-| :--- | :--- | :--- | :--- |
-| **ESC-SIS-001** | Sin registros de obras Sisego en la región seleccionada. | Presenta la grilla con contadores en cero (0). | `MSG-SIS-001` |
-| **ESC-SIS-002** | Fallo en la generación del archivo Excel de detalle. | Muestra alerta notificando la inconsistencia en la descarga. | `MSG-SIS-002` |
+### 2.2 Catálogos de Dominio Utilizados
+- **Regiones Territoriales:** Agrupaciones zonales (Lima, Norte, Sur, Centro, Oriente).
+- **Estados Operativos del Plan:** Terminado [ID: 4], Pre Liquidado [ID: 9], En Obra [ID: 3], Trunco [ID: 10], Cancelado [ID: 6].
+- **Subproyectos de Red Fija:** Líneas de despliegue corporativas y mayoristas (B2B [ID: 13], Red Privada Virtual, etc.).
 
 ---
 
-## 4. Diagrama de Secuencia E2E (Mermaid Nativo)
+## 3. Operativa Secuencial por Pestañas / Modalidades
+
+### 3.1 Consulta y Consolidación Regional
+1. **Acceso al Tablero:** El operador accede desde la pestaña Sisegos del panel principal.
+2. **Aplicación de Filtros:** Se configuran parámetros por año, mes, región geográfica y subproyecto.
+3. **Consolidación de Métricas:** El sistema agrupa el conteo de obras según su estado operativo y región territorial.
+4. **Despliegue Gráfico y Tabular:** Se renderizan gráficos estadísticos y tablas comparativas de cumplimiento.
+
+### 3.2 Modal de Detalle de Terminados
+1. **Activación de Modal:** El usuario acciona el enlace de detalle sobre el indicador de obras terminadas.
+2. **Extracción Granular:** Se consultan los expedientes culminados con sus fechas de liquidación y costos finales.
+3. **Descarga en Hoja de Cálculo:** Se habilita la opción de descargar el listado de obras terminadas para control de calidad.
+
+---
+
+## 4. Diagramas del Proceso (Mermaid Nativo)
+
+### 4.1 Diagrama de Navegación y Secuencia Operativa
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Gestor as Gestor de Obra / TDP
-    participant Panel as Panel Operativo (getPanel)
-    participant Ctrl as Controlador de Reportes Sisego
-    participant Model as Modelo de Base de Datos Sisego
-    participant JS as Script Interactivo de Consola
+    actor Operador as Gestor Territorial TDP
+    participant UI as Consola Web (v_reporte_sisego_ejecutados)
+    participant Ctrl as Controlador (C_reporte_sisego_ejecutados)
+    participant Model as Modelo (m_reporte_sisego_ejecutados)
+    participant Repositorio as Almacen de Datos Transaccional
 
-    Gestor->>Panel: Selecciona Pestaña "Sisegos" (#tab-5)
-    Panel->>Ctrl: Petición de Carga de Reporte (repSisegosV)
-    Ctrl->>Model: Consultar Matriz Consolidada de Obras Sisego
-    Model-->>Ctrl: Retorna totales agrupados por Región y Estado
-    Ctrl-->>Panel: Renderiza Vista de Grilla (#data-table2)
-    Gestor->>JS: Hace clic en conteo de región
-    JS->>Ctrl: Invocación de descarga de planilla Excel
-    Ctrl-->>Gestor: Genera y entrega archivo Excel de detalle de Itemplans
+    Operador->>UI: Accede a ruta /repSisegosV
+    UI->>Ctrl: Iniciar vista y validar permisos RBAC
+    Ctrl->>Model: Consultar volumen de obras Sisego por region
+    Model->>Repositorio: Consultar conteos agrupados por zonal y estado
+    Repositorio-->>Model: Retorna matriz de obras y totales regionales
+    Model-->>Ctrl: Registros consolidados
+    Ctrl-->>UI: Renderizar vista estadistica con graficos y grilla
+    UI-->>Operador: Visualizar indicadores ejecutivos por region
 ```
 
 ---
 
-## 5. Estructura de Campos Exportados (CSV / Excel)
+## 5. Catálogo de Insumos y Componentes de Interfaz
 
-| Columna | Tipo de Dato | Fuente BD / Modelo | Descripción y Valor de Negocio |
-| :--- | :--- | :--- | :--- |
-| **`itemplan`** | Texto | `planobra.itemplan` | Código único identificador de la obra Sisego. |
-| **`nombre_obra`** | Texto | `planobra.nombreProyecto` | Denominación funcional de la obra o cliente Sisego. |
-| **`region_nombre`** | Texto | `region.region` | Nombre de la región o zona geográfica. |
-| **`estado_plan`** | Texto | `estadoic.estadoPlanDesc` | Estado operativo actual del Itemplan. |
-| **`eecc_nombre`** | Texto | `empresacolaboradora.empresaColaboradora` | Nombre de la Empresa Colaboradora asignada. |
-| **`fecha_registro`**| Fecha | `planobra.fechaRegistro` | Fecha de creación del Itemplan en el sistema. |
+### 5.1 Componentes UI de la Consola
+| Componente UI | Identificador DOM | Tipo de Control | Catálogo / Datos | Comportamiento y Validación |
+|---|---|---|---|---|
+| **Selector de Región** | `#selectRegion` | Dropdown Select | Regiones Geográficas | Permite filtrar por Lima, Norte, Sur, Centro u Oriente. |
+| **Selector de Subproyecto** | `#selectSubproyecto` | Dropdown Select | Subproyectos Fija | Filtro opcional por línea técnica de negocio. |
+| **Botón Filtrar** | `#btnFiltrarSisego` | Botón Primario | Disparador de Consulta | Actualiza la matriz de métricas y gráficos estadísticos. |
+| **Grilla Regional** | `#tblSisegoRegional` | Grilla Dinámica | Conteo por Estado | Visualiza el resumen consolidado de obras por región y estado del plan. |
+
+### 5.2 Estructura de Campos Exportados (Hoja de Cálculo)
+| Nº | Columna | Tipo de Dato | Descripción Operativa de Negocio |
+|:---:|:---|:---:|:---|
+| 1 | `REGION` | Texto | Región geográfica territorial asignada. |
+| 2 | `ZONAL` | Texto | Jefatura zonal responsable de la supervisión. |
+| 3 | `SUBPROYECTO` | Texto | Denominación del subproyecto técnico. |
+| 4 | `APROBADOS` | Numérico | Cantidad de requerimientos Sisego aprobados. |
+| 5 | `EN EJECUCION` | Numérico | Cantidad de obras en proceso constructivo en campo. |
+| 6 | `PARALIZADOS` | Numérico | Cantidad de obras suspendidas temporalmente. |
+| 7 | `TERMINADOS` | Numérico | Cantidad de obras concluidas formalmente. |
+| 8 | `TOTAL REGIONAL` | Numérico | Sumatoria global de solicitudes por región. |
 
 ---
 
-## 6. Vinculación con Historias de Usuario
+## 6. Matriz de Excepciones y Respuestas de Control
 
-* 📄 **`HU-FIJ-001`**: Bandeja de Gestión de Subproyectos, Filtros Relacionales y Exportación Multiformato.
-* 📄 **`HU-USR-001`**: Autenticación y Selección de Módulos Operativos en el Panel Principal.
+| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+|---|---|---|---|---|---|
+| Sesión inactiva o expirada | `MSG-FIJ-001` | `REDIRECT_LOGIN` | Seguridad / Control de Acceso | Redirección forzosa al formulario de autenticación | "Sesión caducada. Por favor inicie sesión nuevamente." |
+| Usuario sin Permiso DB 239 asignado | `MSG-FIJ-002` | `UNAUTHORIZED_ACCESS` | Seguridad / Gobernanza RBAC | Denegación de acceso y redirección a login | "Acceso denegado: No cuenta con permisos para acceder a esta opción." |
+| Parámetros de consulta sin resultados coincidentes | `MSG-FIJ-003` | `NO_DATA_FOUND` | Gestión Territorial | Muestra notificación informativa de registros vacíos | "No se encontraron registros para los criterios seleccionados." |
+| Error en generación de informe en hoja de cálculo | `MSG-FIJ-004` | `EXPORT_ERROR` | Soporte Técnico / TI | Interrumpe descarga y muestra notificación visual | "Error al generar archivo de reporte estadístico de Sisego." |
+
+---
+
+## 7. Reglas de Negocio Vinculadas (SSOT)
+
+* **RN-GLO-001 (Auditoría Integral de Operaciones):** Todo acceso a la consola y consumo de sus servicios estadísticos debe registrar marca temporal y usuario en la bitácora del sistema.
+* **RN-GLO-002 (Prerrequisito de Autenticación y Rol Activo):** El acceso al módulo exige validación activa de sesión y posesión de permisos en el árbol de seguridad.
+* **RN-FIJ-REP-001 (Consolidación Regional de Sisegos):** La agrupación de solicitudes debe respetar la jerarquía territorial de zonales hacia sus correspondientes regiones oficiales para el balance de cargas de trabajo.
+
+---
+
+## 8. Desglose Operacional y Desacoplamiento (Base para Jira)
+
+### 8.1 Catálogo de Capacidades Operativas del Módulo
+
+#### Capacidad 1: Consulta Estadística y Tablero Regional de Sisegos [HU-FIJ-REP-SIS-01]
+* **Propósito Operativo:** Proveer una visión consolidada del estado de avance y volumetría de obras Sisego por regiones territoriales.
+* **Criterios de Entrada:** Selección voluntaria de parámetros de región, subproyecto y año en el formulario de filtros.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - Validar credenciales de usuario y permisos en el árbol de seguridad.
+  - Consolidar conteos volumétricos de obras por estado de madurez técnica (Aprobadas, En Obra, Paralizadas, Terminadas).
+  - Renderizar la grilla analítica con sumatorias acumuladas y distribución porcentual.
+* **Resultado y Efecto de Negocio:** Visibilidad ejecutiva de la eficiencia operativa y capacidad de atención de requerimientos Sisego por región.
+* 📌 *Traza Legacy de Verificación:* Endpoint `/repSisegosV` (método `index()`) en `controllers/cf_reportes_v/C_reporte_sisego_ejecutados.php`.
+
+#### Capacidad 2: Extracción y Descarga de Detalle Estadístico en Hoja de Cálculo [HU-FIJ-REP-SIS-02]
+* **Propósito Operativo:** Generar informes estructurados en hoja de cálculo con el desglose pormenorizado de indicadores regionales para comités de operaciones.
+* **Criterios de Entrada:** Clic sobre el disparador de exportación tras aplicar los filtros de consulta.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - Compilar la relación de métricas regionales y obras individuales asociadas.
+  - Formatear el archivo de hoja de cálculo con las 8 columnas oficiales de trazabilidad.
+  - Entregar el archivo binario generado para guardado en el navegador del operador.
+* **Resultado y Efecto de Negocio:** Disponibilidad de datos consolidados para análisis de tendencias y planificación de capacidades de Red Fija.
+* 📌 *Traza Legacy de Verificación:* Métodos de exportación en `controllers/cf_reportes_v/C_reporte_sisego_ejecutados.php`.
+
+### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
+1. **Comités Ejecutivos de Operaciones:** Evaluación de tiempos de atención y capacidad de respuesta zonal en solicitudes Sisego.
+2. **Planificación de Infraestructura:** Asignación presupuestal y de recursos contratistas en regiones con mayor demanda acumulada.
+
+### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+
+#### Escenario 1: Consulta Exitosa del Tablero Estadístico Regional (Happy Path)
+* **Dado que** un Gestor Territorial con Permiso DB `239` accede a la ruta `/repSisegosV`,
+* **Cuando** el sistema carga la pantalla principal,
+* **Entonces** se visualiza la matriz analítica consolidando las obras Sisego por región geográfica y estado del plan con sus totales acumulados.
+
+#### Escenario 2: Exportación de Indicadores a Hoja de Cálculo
+* **Dado que** el operador visualiza métricas activas en pantalla,
+* **Cuando** acciona el botón de descarga en hoja de cálculo,
+* **Entonces** el sistema genera y descarga un archivo estructurado con las 8 columnas oficiales de resumen territorial.

@@ -1,218 +1,230 @@
 ---
+title: "Flujo de Proceso - Extractor Reporte Licencia EIA"
 flow_id: "FL-FIJ-RT-REPORTE_LICENCIA_EIA"
-name: "Flujo Oficial de Reporte Licencia EIA"
 domain: fija
+subdomain: despliegue_fija
+category: reportes
 application: Plan Obra 2.0 / HubLean
 version: "1.0.0"
 status: "IN_REVIEW"
-permission_db_id: 28
-route: "/generar_excel_lic_eia"
-controller: "controllers/cf_extractor/C_extractor.php"
-view: "vf_extractor/v_extractor.php"
-model: "mf_extractor/m_extractor.php"
-parent_epic: "HL-133"
-child_stories:
-  - "HU-FIJ-067"
-participants:
-  - "GESTOR DE OBRA (ID: 92)"
-  - "JEFE DE OBRA EECC (ID: 91)"
-  - "VALIDADOR PQT (ID: 51)"
-  - "GESTOR VR (ID: 78)"
-  - "HUBLEAN CORE / ORQUESTADOR"
-applicable_business_rules:
-  - "RN-GLO-001"
-  - "RN-GLO-002"
-  - "RN-FIJ-001"
+author: "CoE Arquitectura & Desarrollo"
+date: "2026-10-29"
+jira_metadata:
+  parent_epic: "HL-133"
+  child_stories:
+    - "HU-FIJ-067"
+  business_rules:
+    - "RN-GLO-001"
+    - "RN-GLO-002"
+    - "RN-FIJ-001"
+legacy_trace:
+  route: "/generar_excel_lic_eia"
+  controller: "controllers/cf_extractor/C_extractor.php"
+  view: "vf_extractor/v_extractor.php"
+  model: "models/mf_extractor/m_extractor.php"
 ---
 
-# Flujo Oficial de Reporte Licencia EIA
+# Flujo de Proceso - Extractor Reporte Licencia EIA (`/generar_excel_lic_eia`)
 
 > **Identificador del Flujo:** `FL-FIJ-RT-REPORTE_LICENCIA_EIA`  
-> **Dominio de Negocio:** `fija` (Red Fija)  
-> **Sistema Orquestador:** `Plan Obra 2.0` (obra2.0 / CodeIgniter) / `HubLean`  
-> **Controlador Backend:** `cf_extractor/C_extractor.php`  
-> **Permiso ID:** `28` | **Ruta:** `/generar_excel_lic_eia`  
-> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-067`  
-> **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`  
-> **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`
+> **Dominio de Negocio:** Red Fija (`fija`) | **Subdominio:** Despliegue Fija (`despliegue_fija`) | **Categoría:** Reportes y Extracción de Datos  
+> **Sistema Orquestador:** Plan Obra 2.0 / HubLean  
+> **Controlador Backend:** `controllers/cf_extractor/C_extractor.php` (Método: `generarLicenciaEIA`)  
+> **Modelo de Datos:** `models/mf_extractor/m_extractor.php` (Método: `getReporteDetalladoLic`)  
+> **Ruta Canónica:** `/generar_excel_lic_eia` | **Permiso DB Vinculado:** Extractor (Permiso de Seguridad 28)  
+> **Épica Madre:** `HL-133` | **Historia Hija Asignada:** `HU-FIJ-067`  
+> **Reglas de Negocio:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`  
+> **Estado:** `IN_REVIEW` (En Proceso de Homologación y Validación SSOT)
 
 ---
 
-## 1. Objetivo y Alcance
+## 1. Objetivo, Alcance y Gobernanza RACI
 
-### 1.1 Objetivo
-Establecer la especificación operativa oficial para **Reporte Licencia EIA** (`/generar_excel_lic_eia`), garantizando la extracción de datos, la validación de perfiles autorizados, la ejecución backend en el Servicio Orquestador de Extracción y la generación de reportes consolidados para gerencia y auditoría.
+### 1.1 Propósito Operacional
+Formalizar la descarga del **Reporte de Licencias de Tipo EIA** (Estudio de Impacto Ambiental) de las obras de Red Fija. El archivo consolida, por cada expediente EIA, la obra, la entidad ante la que se tramita, las fechas de vigencia, el estado de la licencia, el comprobante de pago asociado y los datos de liquidación final.
 
-### 1.2 Alcance
-Aplica a los roles autorizados (**ID: 92 - GESTOR DE OBRA**, **ID: 91 - JEFE DE OBRA EECC**, **ID: 51 - VALIDADOR PQT** y **ID: 78 - GESTOR VR**) autorizados a interactuar con la ruta `/generar_excel_lic_eia` en el ecosistema PlanObra 2.0 / Red Fija.
+### 1.2 Alcance del Proceso
+1. Consulta de los expedientes de licencia de tipo EIA de obras de Red Fija en las estaciones técnicas COAXIAL [2] y FO [5], excluyendo obras en estados Pre Diseño [1], Diseño [2] y Pre Registro [8].
+2. Cruce con empresa colaboradora, estado del plan, fase, distrito, usuarios de registro y liquidación, y comprobante de pago (reembolso).
+3. Generación y descarga directa del archivo `Licencia_EIA.csv` con 24 columnas oficiales y registro del evento de auditoría `EXTRACTOR/LICENCIA EIA.`.
+
+### 1.3 Matriz RACI Institucional
+
+| Actividad Operativa / Fase | Gestor de Obra | Jefe de Obra EECC | Validador PQT | Gestor VR | Sistema Orquestador HubLean |
+|---|:---:|:---:|:---:|:---:|:---:|
+| **1. Solicitud de Descarga del Reporte EIA** | **A / R** | R | C | C | **S** |
+| **2. Verificación de Sesión y Permisos** | I | I | I | I | **A / R** |
+| **3. Consulta de Expedientes EIA** | I | I | I | I | **A / R** |
+| **4. Armado y Descarga del Archivo** | **A** | I | I | I | **R / S** |
 
 ---
 
-## 2. Arquitectura e Interacción de Componentes
+## 2. Precondiciones y Catálogos de Dominio
+
+### 2.1 Precondiciones Operativas
+1. **Autenticación Válida:** sesión activa en la plataforma (`RN-GLO-001`).
+2. **Perfil Autorizado:** permiso del módulo Extractor (Permiso de Seguridad 28) (`RN-GLO-002`).
+3. **Existencia de Expedientes EIA:** licencias de tipo EIA registradas para obras con Itemplan válido (`RN-FIJ-001`).
+
+### 2.2 Perfiles Autorizados
+- **GESTOR DE OBRA** [92]: supervisión técnica de expedientes.
+- **JEFE DE OBRA EECC** [91]: contratista que tramita las licencias.
+- **VALIDADOR PQT** [51]: revisión del sustento y comprobantes.
+- **GESTOR VR** [78]: gestión de vales y reembolsos.
+
+### 2.3 Catálogo de Estaciones Técnicas Involucradas
+
+| ID Estación | Estación Técnica | Alcance |
+|:---:|:---|:---|
+| 02 | `COAXIAL` | Red coaxial de acceso. |
+| 05 | `FO` | Fibra óptica de acceso y transporte. |
+
+### 2.4 Estados de Plan de Obra Excluidos
+
+| ID Estado | Estado Operativo | Tratamiento |
+|:---:|:---|:---|
+| 01 | `Pre Diseño` | Excluido del reporte. |
+| 02 | `Diseño` | Excluido del reporte. |
+| 08 | `Pre Registro` | Excluido del reporte. |
+
+---
+
+## 3. Operativa Secuencial
+
+### 3.1 Descarga del Reporte de Licencias EIA
+1. **Solicitud:** el operador acciona la descarga del reporte de licencias EIA en la consola de extractor.
+2. **Consulta:** el servicio consulta los expedientes de licencia de tipo EIA (clasificación 3) de obras en COAXIAL y FO, uniendo datos de obra, entidad, distrito, usuarios y comprobante de pago.
+3. **Armado del archivo:** si hay registros, escribe la cabecera con 24 columnas y una fila por expediente, normalizando caracteres.
+4. **Descarga:** el archivo `Licencia_EIA.csv` se envía al navegador como adjunto.
+5. **Auditoría:** se registra el evento `EXTRACTOR/LICENCIA EIA.` en la bitácora institucional.
+
+---
+
+## 4. Diagramas del Proceso (Mermaid Nativo)
+
+### 4.1 Diagrama de Flujo de Proceso de Negocio
 
 ```mermaid
 flowchart TD
-    subgraph Swimlane_Usuario [" Consola de Usuario "]
-        U1["Acceso a Consola Extractor BI"] --> U2["Selección de Parámetros de Reporte"]
-        U2 --> U3["Petición de Descarga / Generación"]
-    end
-
-    subgraph Swimlane_Backend [" Servicio Orquestador Backend "]
-        U3 --> B1["Validación RBAC Permiso ID 28"]
-        B1 --> B2["Ejecución del Servicio de Extracción BI"]
-        B2 --> B3["Consulta SQL de Extracción"]
-    end
-
-    subgraph Swimlane_Datos [" Base de Datos Aurora / Repositorio "]
-        B3 --> D1["Tablas: planobra, detalleplan, subproyecto, zonal"]
-        D1 --> D2["Retorno de Registros y Métricas"]
-    end
-
-    subgraph Swimlane_Salida [" Generación de Reporte "]
-        D2 --> S1["Formateo CSV / Excel de Salida"]
-        S1 --> S2["Descarga Directa al Usuario"]
-    end
+    A["🟢 Inicio: Solicitud de Reporte de Licencias EIA"] --> B["Verificar Sesión y Permiso del Extractor"]
+    B --> C{"¿Operador autorizado?"}
+    C -- "No" --> D["Rechazar Acceso y Redirigir a Inicio de Sesión"]
+    C -- "Sí" --> E["Consultar Expedientes de Licencia EIA de Obras COAXIAL y FO"]
+    E --> F{"¿Existen expedientes EIA?"}
+    F -- "No" --> G["Entregar Archivo sin Contenido"]
+    F -- "Sí" --> H["Escribir Cabecera de 24 Columnas y Filas de Expedientes"]
+    H --> I["Descargar Licencia_EIA.csv al Navegador"]
+    I --> J["Registrar Evento de Auditoría EXTRACTOR/LICENCIA EIA"]
+    J --> K["🔴 Descarga Concluida"]
 ```
+
+### 4.2 Diagrama de Secuencia de Interacción
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor Gestor as Gestor de Obra / Usuario
     participant Front as Consola Extractor BI
-    participant Ctrl as Servicio Orquestador Backend
-    participant DB as Base de Datos Aurora
+    participant Orquestador as Servicio Orquestador Backend
+    participant Repositorio as Repositorio Central de Datos
 
-    Gestor->>Front: Selecciona parámetros de filtrado
-    Front->>Ctrl: Solicita generación del reporte (/generar_excel_lic_eia)
-    Ctrl->>Ctrl: Valida sesión JWT y permiso DB 28
-    Ctrl->>DB: Ejecuta consulta SQL de extracción
-    DB-->>Ctrl: Retorna conjunto de datos de obra
-    Ctrl-->>Front: Genera y transmite stream Excel / CSV
-    Front-->>Gestor: Descarga inmediata de reporte consolidado
+    Gestor->>Front: Solicita el reporte de licencias EIA
+    Front->>Orquestador: Solicita generación del reporte (/generar_excel_lic_eia)
+    Orquestador->>Repositorio: Solicita expedientes de licencia EIA y comprobantes de pago asociados
+    Repositorio-->>Orquestador: Retorna expedientes y datos de liquidación
+    Orquestador-->>Front: Entrega archivo Licencia_EIA.csv
+    Front-->>Gestor: Descarga directa del archivo
 ```
 
 ---
 
-## 3. Comportamiento de Interfaz y Reglas de Visualización
+## 5. Catálogo de Insumos y Componentes de Interfaz
 
-### 3.1 Componentes de Interfaz y Selectores de Pantalla
-| Selector / Elemento UI | Tipo de Componente | Etiqueta / Nombre en Pantalla | Uso y Función de Negocio |
-| :--- | :--- | :--- | :--- |
-| `select_zonal` | Dropdown Select | Zonal / Territorio | Filtra los registros según la jurisdicción zonal seleccionada. |
-| `select_eecc` | Dropdown Select | Empresa Colaboradora | Restringe la información a la contratista asignada. |
-| `txt_itemplan` | Input Text | Código de Itemplan | Búsqueda directa por el identificador único de obra de 13 dígitos. |
-| `btn_descargar` | Botón Primario | Invocación de Generación de Reporte Operativo Excel Operativo Excel Operativo Excel Operativo Excel Operativo Excel Excel / CSV | Inicia el procesamiento y la descarga del reporte consolidado. |
+### 5.1 Parámetros de Invocación
 
-### 3.2 Campos y Datos de Negocio (Grilla de N Columnas Reales)
-| Columna | Nombre de Campo en Pantalla | Tipo de Dato | Significado y Regla de Negocio |
-| :--- | :--- | :--- | :--- |
-| 1 | Código Itemplan | Texto | Identificador único de la obra de Red Fija. |
-| 2 | Proyecto / Subproyecto | Texto | Clasificación del tipo de obra e infraestructura. |
-| 3 | Estado Operativo | Texto | Estado actual en el flujo del plan de obra. |
-| 4 | Empresa Colaboradora | Texto | Nombre de la contratista responsable de la ejecución. |
-| 5 | Fecha Registro / Ejecución | Fecha | Marca temporal de hitos clave del proyecto. |
+| Componente / Parámetro | Tipo de Control | Descripción Funcional |
+|---|---|---|
+| Invocador de Reporte | Opción de Menú / Botón | Dispara la descarga del reporte de licencias EIA. |
+| Tipo de Licencia | Valor fijo del servicio | Clasificación 3 = EIA; no es editable por el usuario. |
 
-### 3.3 Contenedores y Alertas Operativas
-| Elemento / Alerta | Tipo de Componente | Mensaje / Notificación | Uso y Función de Negocio |
-| :--- | :--- | :--- | :--- |
-| `modal_progreso` | Modal Diálogo | Generando reporte, por favor espere... | Muestra progreso de compilación para reportes masivos. |
-| `alerta_sin_datos` | Toast / Banner | No se encontraron registros para los filtros seleccionados | Notifica cuando el resultado de la consulta SQL es vacío. |
+### 5.2 Estructura Canónica de las 24 Columnas del Archivo Generado
 
-### 3.4 Escenarios de Excepción y Flujos Alternativos
-| ID Escenario | Condición de Desencadenamiento | Resultado Esperado de Negocio | Código Mensaje Usuario |
-| :--- | :--- | :--- | :--- |
-| `ESC-01` | Sesión caducada o permiso DB invalido | Redirección inmediata a pantalla de login | `MSG-ERR-001` |
-| `ESC-02` | Exceso de límite de registros para exportación | Solicita acotar el rango de fechas | `MSG-ALT-002` |
-
----
-
-## 4. Lógica de Negocio y Transiciones de Estado
-
-```mermaid
-stateDiagram-v2
-    [*] --> IniciarConsulta: Selección de Filtros
-    IniciarConsulta --> ValidarPermisos: Verificación Permiso ID 28
-    ValidarPermisos --> EjecutarExtraccion: Permiso Concedido
-    ValidarPermisos --> RechazarAcceso: Permiso Denegado
-    EjecutarExtraccion --> GenerarArchivo: Datos Extraídos Correctamente
-    GenerarArchivo --> DescargaFinalizada: Transferencia Stream Completa
-    RechazarAcceso --> [*]
-    DescargaFinalizada --> [*]
-```
+| N° | Columna | Descripción de Negocio |
+|:---:|:---|:---|
+| 1 | `ITEMPLAN` | Código de la obra. |
+| 2 | `ESTADO PLAN` | Estado operativo de la obra. |
+| 3 | `EE.CC.` | Empresa colaboradora. |
+| 4 | `ESTACION` | Estación técnica (COAXIAL o FO). |
+| 5 | `ENTIDAD` | Entidad que otorga la licencia. |
+| 6 | `COD. EXPEDIENTE` | Código del expediente. |
+| 7 | `TIPO` | Tipo de licencia (EIA). |
+| 8 | `DISTRITO` | Distrito del trámite. |
+| 9 | `FECHA INICIO` | Inicio de vigencia. |
+| 10 | `FECHA FIN` | Fin de vigencia. |
+| 11 | `USUARIO REG. LIC.` | Usuario que registró la licencia. |
+| 12 | `FECHA REG. LIC.` | Fecha de registro de la licencia. |
+| 13 | `ESTADO LIC.` | PENDIENTE, GESTIONADA, CONCLUIDA o LIQUIDADA. |
+| 14 | `COMPROBANTE` | Descripción del comprobante de pago. |
+| 15 | `FECHA EMISION` | Fecha de emisión del comprobante. |
+| 16 | `MONTO` | Monto del comprobante. |
+| 17 | `FECHA REG. COMPRO.` | Fecha de registro del comprobante. |
+| 18 | `ESTADO COMPRO.` | GESTIONADA, CONCLUIDA o PENDIENTE. |
+| 19 | `CHECK. VALIDACION` | Marca X si se validó la evidencia. |
+| 20 | `CHECK. ADMIN` | Marca X si la pre-liquidación administrativa fue aprobada. |
+| 21 | `COD. EXPE. FINALIZACION` | Expediente de finalización. |
+| 22 | `FECHA FINAL.` | Fecha final del trámite. |
+| 23 | `USUARIO LIQ. FINA` | Usuario que liquidó. |
+| 24 | `FEC. LIQUI.` | Fecha de liquidación. |
 
 ---
 
-## 5. Integraciones y Servicios Externos
+## 6. Matriz de Excepciones y Respuestas de Control
 
-- **Servicio Backend:** Api Rest Java / Spring Boot Target.
-- **Orquestación Asíncrona:** Event Stream Kafka `fija.reportes.eventos`.
-- **Formato Salida:** Stream Binario Excel XLSX / CSV UTF-8.
-
----
-
-## 6. Matriz RACI y Permisos por Actor
-
-| Rol / Actor | ID Perfil DB | Responsable (R) | Aprobador (A) | Consultado (C) | Informado (I) | Scope RBAC / Permiso DB |
-| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **GESTOR DE OBRA** | 92 | **R** | **A** | C | I | Permiso DB `28` |
-| **JEFE DE OBRA EECC** | 91 | **R** | - | C | I | Permiso DB `28` |
-| **VALIDADOR PQT** | 51 | - | **A** | C | I | Permiso DB `28` |
+| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+|---|---|---|---|---|---|
+| Sesión no válida o expirada | `MSG-FIJ-001` | `AUTH_REQUIRED_ERR` | Seguridad Informática / Mesa de Ayuda | Cancela la descarga y redirige al inicio de sesión. | "Su sesión ha expirado o no cuenta con credenciales válidas. Por favor inicie sesión nuevamente." |
+| Operador sin permiso del módulo extractor | `MSG-FIJ-002` | `FORBIDDEN_ACCESS_ERR` | Gestión de Accesos e Identidades | Deniega la ejecución del servicio. | "No cuenta con los privilegios requeridos para descargar el reporte de licencias." |
+| Falla al crear el archivo | `MSG-FIJ-003` | `SYS_EXTRACTOR_FAIL` | Infraestructura / Arquitectura de Datos | Captura la anomalía y responde de forma controlada. | "Error interno, al crear archivo" |
 
 ---
 
-## 7. Entidades de Base de Datos y Modelo Target
+## 7. Reglas de Negocio Vinculadas (SSOT)
 
-- **Tabla Principal:** `planobra` (`itemPlan`, `idSubProyecto`, `idEstadoPlan`, `fecha_creacion`).
-- **Tabla Detalle:** `detalleplan` (`poCod`, `itemPlan`, `idEstacionArea`).
-- **Modelo JPA Target:** `PlanObraEntity`, `DetallePlanEntity`.
-
----
-
-## 8. Trazabilidad a Reglas de Negocio
-
-- **`RN-GLO-001`:** Autenticación obligatoria y control de sesión JWT.
-- **`RN-GLO-002`:** Control de accesos RBAC mediante validación de permiso DB `28`.
+- **`RN-GLO-001`:** Autenticación obligatoria y control de sesión activa.
+- **`RN-GLO-002`:** Control de acceso basado en roles con verificación del permiso del extractor.
 - **`RN-FIJ-001`:** Validación de nomenclatura estándar de Itemplan de 13 dígitos.
 
 ---
 
-#### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
+## 8. Desglose Operacional y Desacoplamiento (Base para Jira)
 
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Flujo Oficial de Reporte Licencia EIA (/generar_excel_lic_eia)"] --> act_init["Invocación C_extractor.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_extractor.php"]
-    
-    act_render --> gw_eval{"❓ ¿Acción de Usuario?"}
-    
-    gw_eval -- "Exportar a CSV / Excel" --> act_export["Invocación de Método de Descarga de Archivo"]
-    act_export --> end_export["🔴 Exportación Finalizada Exitosamente"]
-    
-    gw_eval -- "Consultar en Pantalla" --> act_det["Desplegar Datos en Grilla"]
-    act_det --> end_det["🔴 Visualización Completada"]
-```
+### 8.1 Catálogo de Capacidades Operativas del Módulo
 
-## 9. Detalle Empírico del Sistema Legacy (AS-IS)
+#### Capacidad 1: Descarga del Reporte de Licencias EIA
+* **Propósito Operativo:** entregar al operador el archivo `Licencia_EIA.csv` con los expedientes EIA de obras COAXIAL y FO.
+* **Criterios de Entrada:** solicitud de descarga de un usuario con sesión activa y permiso del extractor.
+* **Lógica de Decisión y Reglas de Negocio:** validar sesión y permiso (`RN-GLO-001`, `RN-GLO-002`); consultar expedientes de clasificación EIA excluyendo obras en Pre Diseño [1], Diseño [2] y Pre Registro [8] (`RN-FIJ-001`); escribir cabecera de 24 columnas y una fila por expediente.
+* **Resultado y Efecto de Negocio:** descarga directa del archivo y registro de auditoría `EXTRACTOR/LICENCIA EIA.`.
+* 📌 *Traza Legacy de Verificación:* `generarLicenciaEIA()` en `controllers/cf_extractor/C_extractor.php`, que invoca `getReporteDetalladoLic()` en `models/mf_extractor/m_extractor.php`.
 
-> **Propósito de Conservación:** Preservar al 100% la lógica operacional y transaccional del sistema legacy PlanObra 2.0 en `obra2.0/application/`.
+### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
+1. **Seguimiento de licencias ambientales:** control de vigencia y estado de los expedientes EIA por entidad.
+2. **Conciliación de reembolsos:** contraste de comprobantes de pago con la liquidación de licencias.
 
-```yaml
-flow_id: "FL-FIJ-RT-REPORTE_LICENCIA_EIA"
-name: "Flujo Oficial de Reporte Licencia EIA"
-domain: "fija"
-application: "Plan Obra 2.0 / CodeIgniter"
-version: "1.0.0"
-status: "IN_REVIEW"
-permission_db_id: 28
-route: "/generar_excel_lic_eia"
-controller: "controllers/cf_extractor/C_extractor.php"
-view: "vf_extractor/v_extractor.php"
-model: "mf_extractor/m_extractor.php"
-db_tables:
-  - "planobra"
-  - "detalleplan"
-  - "subproyecto"
-  - "zonal"
-```
+### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+
+#### Escenario 1: Descarga exitosa del reporte EIA (Happy Path)
+- **Dado que** un Gestor de Obra con sesión activa y permiso del extractor accede a la consola,
+- **cuando** solicita el reporte de licencias EIA,
+- **entonces** el sistema entrega `Licencia_EIA.csv` con las 24 columnas oficiales,
+- **y** registra el evento `EXTRACTOR/LICENCIA EIA.` en la bitácora.
+
+#### Escenario 2: Sesión inválida (Excepción)
+- **Dado que** un usuario sin sesión válida invoca `/generar_excel_lic_eia`,
+- **cuando** el servicio recibe la solicitud,
+- **entonces** cancela la operación y emite `MSG-FIJ-001`: *"Su sesión ha expirado o no cuenta con credenciales válidas. Por favor inicie sesión nuevamente."*
+
+#### Escenario 3: Falla al crear el archivo (Excepción)
+- **Dado que** ocurre una anomalía durante la generación,
+- **cuando** el servicio captura el error,
+- **entonces** responde con `MSG-FIJ-003`: *"Error interno, al crear archivo"*.
