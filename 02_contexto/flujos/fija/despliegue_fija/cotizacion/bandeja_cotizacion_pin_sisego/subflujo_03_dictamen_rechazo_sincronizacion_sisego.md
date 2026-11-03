@@ -18,7 +18,7 @@ parent_flow: "02_contexto/flujos/fija/despliegue_fija/cotizacion/bandeja_cotizac
 child_stories:
   - "HU-FIJ-033-03"
 participants:
-  - "GESTOR DE OBRA / INTEGRATEL TDP (ID: 92)"
+  - "GESTOR DE OBRA / INTEGRATEL TDP Perfil Gestor de Cotizaciones / TDP [92]"
   - "API EXTERNA SMART SISEGO"
   - "SISTEMA ORQUESTADOR / HUBLEAN CORE"
 applicable_business_rules:
@@ -32,6 +32,21 @@ applicable_business_rules:
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
+jira_metadata:
+  parent_epic: "HL-133"
+  epic_key: "HL-133"
+  epic_name: "Despliegue Fija - Cotizacion"
+  priority: "Major"
+  labels: ["fija", "cotizacion"]
+  child_stories:
+    - "HU-FIJ-033-03"
+legacy_trace:
+  route: "/rechazarCotizacionSisego"
+  controller: "C_bandeja_cotizacion_individual"
+  method: "index"
+  permission_db_id: 182
+  tables_read: ["planobra", "cotizacion_sisego"]
+  views: ["v_bandeja_cotizacion_individual"]
 ---
 
 # Sub-Flujo de Dictamen de Rechazo y Sincronización con API SMART Sisego (`/rechazarCotizacionSisego`)
@@ -51,10 +66,10 @@ target_architecture:
 ## 1. Objetivo, Alcance y Gobernanza RACI
 
 ### 1.1 Propósito Operacional
-Normar el dictamen de desestimación formal y devolución vinculante de una cotización individual hacia el sistema comercial SMART / Sisego cuando la viabilidad técnica o económica resulta improcedente. El subproceso orquesta una transacción distribuida protegida que asegura que la cancelación local de la obra (`idEstadoPlan = 3`) únicamente se confirme en base de datos si la API externa de Sisego (`rechazarEstudios`) responde de forma afirmativa (`EXIT_SUCCESS`), garantizando la paridad transaccional absoluta y la inmutabilidad del expediente cancelado.
+Normar el dictamen de desestimación formal y devolución vinculante de una cotización individual hacia el sistema comercial SMART / Sisego cuando la viabilidad técnica o económica resulta improcedente. El subproceso orquesta una transacción distribuida protegida que asegura que la cancelación local de la obra (estado Cancelado [ID: 3]) únicamente se confirme en base de datos si la API externa de Sisego (`rechazarEstudios`) responde de forma afirmativa (`EXIT_SUCCESS`), garantizando la paridad transaccional absoluta y la inmutabilidad del expediente cancelado.
 
 ### 1.2 Matriz RACI
-| Actividad Operativa / Fase | Gestor de Obra TDP (ID: 92) | API SMART Sisego (Sistema Externo) | Sistema Orquestador / HubLean Core |
+| Actividad Operativa / Fase | Gestor de Obra TDP Perfil Gestor de Cotizaciones / TDP [92] | API SMART Sisego (Sistema Externo) | Sistema Orquestador / HubLean Core |
 |---|:---:|:---:|:---:|
 | **1. Disparo de Rechazo y Carga de Motivos** | **A / R** | I | **S** (Recupera catálogo `FLG_MOTIVO_RECHAZO_COTIZACION`) |
 | **2. Justificación y Confirmación Poka-Yoke** | **A / R** | I | **S** (Valida causal y comentario no vacíos) |
@@ -67,7 +82,7 @@ Normar el dictamen de desestimación formal y devolución vinculante de una coti
 ## 2. Precondiciones y Catálogos de Dominio
 
 ### 2.1 Requisitos de Entrada y Autenticación RBAC
-1. **Autenticación y Autorización RBAC:** Sesión activa con el Permiso DB `182` (**`Bandeja Cotización Sisegos`**, Menú Padre `230` - `Cotización`, Módulo `2` - Red Fija), asignado normativamente al **`GESTOR DE OBRA` (Perfil 92 - TDP)** y **`ADMINISTRADOR` (Perfil 4)**.
+1. **Autenticación y Autorización RBAC:** Sesión activa con el Permiso DB `182` (**`Bandeja Cotización Sisegos`**, Menú Padre `230` - `Cotización`, Módulo `2` - Red Fija), asignado normativamente al **`GESTOR DE OBRA` (Perfil Gestor de Cotizaciones / TDP [92] - TDP)** y **`ADMINISTRADOR` (Perfil Administrador TDP [4])**.
 2. **Identificador Técnico Obligatorio:** Código de cotización / cluster no nulo capturado desde la grilla.
 3. **Catálogo Homologado de Causales de Rechazo (`RN-FIJ-026`):** Motivos estandarizados bajo la tabla `FLG_MOTIVO_RECHAZO_COTIZACION`, los cuales contienen la correlación binaria entre el identificador de PlanObra y el código reconocido por la API Sisego (`idMotivoPlanObra|idMotivoSisego`).
 4. **Comentario Técnico Mandatorio:** Justificación detallada del rechazo redactada por el gestor técnico.
@@ -217,7 +232,7 @@ sequenceDiagram
 | **Consola Web** | Petición Multipart POST | `/rechazarCotizacionSisego` | Orquestación transaccional del rechazo y sincronización externa |
 | **Controlador Orquestador** | PHP CodeIgniter | `C_bandeja_cotizacion_individual -> rechazarCotizacionSisego` | Control de la transacción distribuida y manejo de fallos |
 | **Servicio Web Externo** | REST HTTP POST (JSON) | `API SMART Sisego -> /rechazarEstudios` | Transmisión del motivo y justificación al sistema comercial |
-| **Modelo de Obra** | Transacción Relacional DML | `m_planobra -> updateEstadoCluster` | Actualización de estado cancelado (`idEstadoPlan = 3`) |
+| **Modelo de Obra** | Transacción Relacional DML | `m_planobra -> updateEstadoCluster` | Actualización de estado cancelado (estado Cancelado [ID: 3]) |
 | **Auditoría de Integración** | Inserción Relacional | `m_utils -> saveLogSigoplus` | Asiento inmutable de la trama y estado de la sincronización |
 
 ---

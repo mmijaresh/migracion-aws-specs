@@ -1,193 +1,244 @@
 ---
-flow_id: "FL-FIJ-RT-GESTION_INTEGRAL_ANALISIS_ECONOMICO"
-name: "Flujo Oficial de Análisis Económico"
-domain: fija
-application: Plan Obra 2.0 / HubLean
+flow_id: "FL-FIJ-RT-GESTION-INTEGRAL-ANALISIS-ECONOMICO"
+name: "Flujo de Análisis Económico y Ajuste Presupuestal de Obra"
+domain: "fija"
+subdomain: "despliegue_fija"
+application: "Plan Obra 2.0 / HubLean"
 version: "1.0.0"
 status: "IN_REVIEW"
-permission_db_id: 100
-route: "/gestionintegralanalisiseconomico"
-controller: "controllers/cf_plan_obra/C_analisis_economico.php"
-view: "vf_plan_obra/v_analisis_economico.php"
-model: "mf_plan_obra/M_analisis_economico.php"
-parent_epic: "HL-133"
-child_stories:
-  - "HU-FIJ-001"
+jira_metadata:
+  parent_epic: "HL-133"
+  child_stories:
+    - "HU-FIJ-022"
+legacy_trace:
+  route: "/pqt_consulta#modalEditMontos"
+  permission_db_id: 201
+  controller: "controllers/cf_pqt_plan_obra/C_consulta.php"
+  legacy_view: "views/vf_pqt_plan_obra/v_consulta.php"
+  legacy_model: "models/mf_utils/M_utils.php"
 participants:
-  - "GESTOR DE OBRA (ID: 92)"
-  - "JEFE DE OBRA EECC (ID: 91)"
-  - "VALIDADOR PQT (ID: 51)"
-  - "GESTOR VR (ID: 78)"
-  - "HUBLEAN CORE / ORQUESTADOR"
+  - "GESTOR DE OBRA / ANALISTA DE OPERACIONES [ID: 92]"
+  - "ANALISTA DE LIQUIDACIÓN Y COSTOS [ID: 110]"
+  - "SUPERVISOR DE OPERACIONES TDP [ID: 129]"
+  - "SISTEMA ORQUESTADOR HUBLEAN"
 applicable_business_rules:
   - "RN-GLO-001"
   - "RN-GLO-002"
   - "RN-FIJ-001"
-# Flujo Oficial de Análisis Económico
+  - "RN-FIJ-003"
+  - "RN-FIJ-053"
+---
 
-> **Identificador del Flujo:** `FL-FIJ-RT-GESTION_INTEGRAL_ANALISIS_ECONOMICO`  
-> **Dominio de Negocio:** `fija` (Red Fija)  
+# Flujo de Análisis Económico y Ajuste Presupuestal de Obra (`/pqt_consulta#modalEditMontos`)
+
+> **Identificador del Flujo:** `FL-FIJ-RT-GESTION-INTEGRAL-ANALISIS-ECONOMICO`  
+> **Flujo Orquestador Padre:** [`consulta_obras_itemplan.md`](./consulta_obras_itemplan.md)  
+> **Dominio de Negocio:** `fija` | **Subdominio:** `despliegue_fija`  
 > **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
-> **Controlador Backend:** `cf_plan_obra/C_analisis_economico.php`  
-> **Permiso ID:** `100` | **Ruta:** `/gestionintegralanalisiseconomico`  
-> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-001`  
-> **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`
-> **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`
+> **Controlador Backend:** `controllers/cf_pqt_plan_obra/C_consulta.php` -> `openModalMontosEdit()`, `actualizarCostosObraUnitario()`  
+> **Modelo Backend Transaccional:** `models/mf_utils/M_utils.php` -> `updateCostosUnitarioObra()`  
+> **Vista de Interfaz de Usuario:** `views/vf_pqt_plan_obra/v_consulta.php` (`#modalEditMontos`)  
+> **Permiso DB Asociado:** `201` (`Gestion de Obra`, Módulo Paquetizado `2`, Menú Padre `237`)  
+> **Estado:** `IN_REVIEW (Flujo Homologado y Validado SSOT)`  
 
 ---
 
-## 1. Objetivo y Alcance
+## 1. Objetivo, Alcance y Gobernanza RACI
 
-### 1.1 Objetivo
-Establecer la especificación operativa y técnica oficial para la capacidad de negocio **Flujo Oficial de Análisis Económico** (`/gestionintegralanalisiseconomico`), gobernando la interacción de la consola de usuario, la validación de perfiles, la ejecución transaccional backend en `cf_plan_obra/C_analisis_economico.php` y el impacto en el ciclo de vida del Itemplan / Orden de Pedido.
+### 1.1 Propósito Operacional
+Normar, auditar y gobernar el procedimiento funcional y operativo del **Análisis Económico y Ajuste Presupuestal de Costos Unitarios de Obra**, accesible desde la grilla de consulta de obras (`/pqt_consulta`) mediante la acción de fila `#openModalMontosEdit` y su formulario modal `#modalEditMontos`. Este flujo garantiza que cualquier modificación en las partidas presupuestales de Mano de Obra (MO) y Materiales (MAT) de un Itemplan respete estrictamente los techos financieros de cotización aprobados, los mínimos de baremos paquetizados, la ausencia de órdenes de compra pendientes y la cobertura íntegra de planillas de obra activas, registrando cada cambio en la bitácora inmutable de auditoría `log_edit_monto_obra`.
 
-### 1.2 Alcance
-Aplica a todos los perfiles autorizados (**ID: 92 - GESTOR DE OBRA**, **ID: 91 - JEFE DE OBRA EECC**, **ID: 51 - VALIDADOR PQT** y **ID: 78 - GESTOR VR**) autorizados para interactuar con la ruta `/gestionintegralanalisiseconomico` en el ecosistema PlanObra 2.0 / Red Fija.
-
-### 1.3 Matriz de Gobernanza RACI y Mapeo RBAC por Swimlane
-*Consulta en Glosario SSOT: [`01_glosario/permisos/fija/perfiles_fija.md`](../../../01_glosario/permisos/fija/perfiles_fija.md).*
-
-#### 1.3.1 Matriz RACI por Hito Operativo
-(**R** = Responsible/Ejecuta, **A** = Accountable/Aprueba, **C** = Consulted/Valida, **I** = Informed/Notificado):
-
-| Hito Operativo / Acción | GESTOR DE OBRA (ID: 92) | JEFE DE OBRA EECC (ID: 91) | VALIDADOR PQT (ID: 51) | HubLean Core |
-| :--- | :---: | :---: | :---: | :---: |
-| **1. Acceso a la Ruta (/gestionintegralanalisiseconomico)** | **A / R** | C | I | **C** (Valida Permiso 100) |
-| **2. Filtrado y Selección de Obra / Registro** | **A / R** | C | I | **A** (Ejecuta cf_plan_obra/C_analisis_economico.php) |
-| **3. Procesamiento y Transacción BD** | I | C | **A** | **A / R** (Commit en DB) |
-| **4. Notificación y Despliegue Visual en UI** | I | I | I | **A / R** (Respuesta vf_plan_obra/v_analisis_economico.php) |
-
-#### 1.3.2 Mapeo RBAC y Scopes JWT por Swimlane
-| Swimlane Mermaid | Actor RACI | Perfil BD del Dominio | Rol en RACI | Scopes JWT Target |
-| :--- | :--- | :---: | :---: | :--- |
-| `sub_gestor` | Gestor de Obra | `ID: 92 - GESTOR DE OBRA` | **A / R** | `fija:itemplan:view` |
-| `sub_validador` | Validador PQT | `ID: 51 - VALIDADOR PQT` | **A** | `fija:itemplan:approve` |
-| `sub_orquestador` | HubLean Core | `SYSTEM_ORCHESTRATOR` | **A / R** | `fija:itemplan:execute` |
+### 1.2 Matriz RACI de Responsabilidades
+| Actividad Operativa / Hito | Gestor de Obra [ID: 92] | Analista de Costos [ID: 110] | Supervisor TDP [ID: 129] | Sistema Orquestador HubLean |
+|---|:---:|:---:|:---:|:---:|
+| **1. Apertura y Validación de Precondiciones de Obra** | **A / R** | C | I | **S** (Valida bloqueos VR, Exceso, OC y Reloj) |
+| **2. Evaluación de Estructura de Costos Actuales (MO / MAT)** | **R** | **A** | C | **S** (Calcula costo total y techos presupuestales) |
+| **3. Captura y Balanceo de Nuevos Importes Unitarios** | **R** | **A** | I | **S** (Ajusta reactivamente MAT según saldo total) |
+| **4. Validación de Techo de Cotización y Mínimo Paquetizado** | I | **A** | C | **S** (Aplica candados de no sobrecosto y baremo MO) |
+| **5. Persistencia Atómica y Auditoría de Variación** | I | C | **A** | **S** (Transacción SQL, log inmutable y solicitud OC) |
 
 ---
 
-## 2. Diagramas de Proceso e Interacción de Componentes (Mermaid Nativo)
+## 2. Precondiciones y Catálogos de Dominio
 
-### 2.1 Diagrama de Flujo de Proceso de Negocio (Flowchart Nativo Mermaid)
+### 2.1 Precondiciones Operativas y Reglas Bloqueantes de Entrada
+Para habilitar la edición de montos presupuestales en `#modalEditMontos`, el Itemplan debe cumplir las siguientes condiciones evaluadas al abrir el formulario:
+1. **Sesión Activa:** El usuario debe contar con autenticación corporativa válida y Permiso DB `201` (`Gestion de Obra`).
+2. **Cero Solicitudes de Vale de Reserva (VR) Pendientes:** El Itemplan no debe presentar solicitudes de vales de reserva en trámite en el subsistema de logística de materiales.
+3. **Cero Solicitudes de Exceso de Obra Pendientes:** No deben existir solicitudes de exceso presupuestal activas para el Itemplan en la bandeja de excesos de obra.
+4. **Cero Solicitudes de Orden de Compra Pendientes:** No deben existir solicitudes de OC en estado pendiente en la bandeja de órdenes de compra.
+5. **Cero Paradas de Reloj Activas:** El cronómetro operacional de la obra no debe estar suspendido por parada de reloj en el módulo de seguimiento de plazos.
+6. **Estado de Solicitud OC:** La obra debe contar con su solicitud de Orden de Compra atendida (`po.estado_sol_oc = 'ATENDIDO'`) y no registrar solicitudes de certificación en curso (`po.solicitud_oc_certi IS NULL`).
 
+### 2.2 Inventario de Entidades y Tablas del Dominio Afectadas
+| Entidad / Tabla | Tipo de Operación | Atributos Críticos Afectados | Propósito Operativo |
+|---|:---:|---|---|
+| `planobra` | Consultar Registros / Actualizar Registros | `costo_unitario_mo_crea_oc`, `costo_unitario_mat_crea_oc`, `costo_unitario_mo`, `costo_unitario_mat` | Maestro de obra donde residen los costos unitarios de Mano de Obra y Materiales. |
+| `subproyecto` | Consultar Registros | `idSubProyecto`, `subProyectoDesc` | Identificación del subproyecto y tipología presupuestal. |
+| `log_edit_monto_obra` | Registrar Transacción | `itemplan`, `id_usuario`, `fecha_registro`, `costo_mo_actual`, `costo_mat_actual`, `costo_mo_nuevo`, `costo_mat_nuevo` | Bitácora inmutable de auditoría para cada variación de costos aprobada. |
+| `solicitud_orden_compra` | Registrar Transacción | `itemplan`, `tipo_solicitud`, `costo_unitario_mo` | Generación automática de solicitud de edición de OC ante variación de costos. |
+
+---
+
+## 3. Operativa Secuencial por Pestañas / Modalidades
+
+### 3.1 Modalidad Única: Modal de Ajuste Presupuestal de Costos de Obra (`#modalEditMontos`)
+1. **Fase 1 (Invocación y Verificación de Candados):**  
+   Desde la grilla de consulta de obras, el usuario pulsa el botón de acción en fila (`openModalMontosEdit`). El sistema verifica en tiempo real que el Itemplan no cuente con VR pendientes, excesos presupuestales en trámite, solicitudes de OC abiertas ni paradas de reloj activas.
+2. **Fase 2 (Despliegue y Visualización de Costos Base):**  
+   Superados los candados, se despliega el modal `#modalEditMontos`. La interfaz presenta en campos de solo lectura (`disabled`) el costo actual de Mano de Obra (`#costoMoActual`), costo actual de Materiales (`#costoMatActual`) y la sumatoria consolidada (`#costoTotalActual`).
+3. **Fase 3 (Ingreso de Nuevos Importes y Balanceo Automático):**  
+   El usuario ingresa el nuevo valor propuesto para Mano de Obra (`#costoMoNuevo`) o Materiales (`#costoMatNuevo`). La función reactiva de interfaz calcula en tiempo real la contraparte para preservar el presupuesto total o permitir el reajuste proporcional de partidas.
+4. **Fase 4 (Evaluación de Reglas de Negocio Financieras):**  
+   Al presionar el botón `#btnActualizarMontos`, el sistema valida:
+   - Que los valores ingresados no sean nulos ni negativos.
+   - Que para obras paquetizadas (`paquetizado_fg = 2`), el nuevo costo de Mano de Obra no sea inferior al monto paquetizado mínimo de baremo (`total_mo_pqt`).
+   - Que la sumatoria total (`costoMatNuevo + costoMoNuevo`) no exceda el costo total cotizado y aprobado de la obra (`costo_total_cotizacion`).
+   - Que no existan solicitudes de exceso generadas concurrentemente.
+5. **Fase 5 (Persistencia Transaccional y Emisión de Solicitud de OC):**  
+   El backend ejecuta la transacción atómica: actualiza los costos unitarios en `planobra`, genera automáticamente la solicitud de edición de Orden de Compra (CAPEX u OPEX), inserta el registro histórico en `log_edit_monto_obra` y confirma la operación al usuario, recargando la vista operativa.
+
+---
+
+## 4. Diagramas del Proceso (Mermaid Nativo)
+
+### 4.1 Diagrama de Navegación Operativa (Flowchart)
 ```mermaid
 flowchart TD
-    start_node["🟢 Inicio: Módulo Análisis Económico"] --> nav_reg["🖥️ Acceso a Consola de Análisis Económico"]
-    nav_reg --> eval_costo["📝 Evaluar Estructura de Costos y Partidas Valorizadas"]
-    eval_costo --> dec_val{"¿Rentabilidad y Margen Validados?"}
-    dec_val -->|Sí| app_econ["✅ Aprobar Estructura Económica"]
-    dec_val -->|No| obs_econ["❌ Observar Desviación Financiera"]
-    app_econ --> end_ok["🔴 Fin: Cierre de Evaluación Económica"]
-    obs_econ --> end_ok
+    subgraph INICIO["🟢 Acceso y Verificación Operativa"]
+        A["Usuario pulsa Editar Montos en Grilla de Obras"] --> B{"¿Sesión Activa y Permiso DB 201?"}
+        B -- "No" --> C["Redirigir a Pantalla de Autenticación"]
+        B -- "Sí" --> D["Validar Candados Operativos de la Obra"]
+    end
 
+    subgraph CANDADOS["🔒 Comprobación de Candados Bloqueantes"]
+        D --> E{"¿Existen Solicitudes VR, Exceso, OC o Parada de Reloj?"}
+        E -- "Sí" --> F["Mostrar Alerta Bloqueante y Detener Proceso"]
+        E -- "No" --> G["Abrir Formulario Modal modalEditMontos"]
+    end
 
+    subgraph EDICION["📝 Captura y Validación de Partidas Presupuestales"]
+        G --> H["Cargar Costos Actuales MO, MAT y Total en Pantalla"]
+        H --> I["Usuario ingresa Costo MO Nuevo y Costo MAT Nuevo"]
+        I --> J{"¿Costos válidos y no negativos?"}
+        J -- "No" --> K["Mostrar Mensaje de Error en Formulario"]
+        J -- "Sí" --> L{"¿Costo MO respeta Baremo Paquetizado y Techo Cotización?"}
+        L -- "No" --> M["Rechazar Ajuste por Exceso Presupuestal"]
+        L -- "Sí" --> N["Confirmar Registro mediante Botón Actualizar"]
+    end
+
+    subgraph PERSISTENCIA["💾 Persistencia Transaccional y Auditoría"]
+        N --> O["Iniciar Transacción Atómica en Base de Datos"]
+        O --> P["Actualizar Costos Unitarios en planobra"]
+        P --> Q["Generar Solicitud de Edición de OC"]
+        Q --> R["Registrar Detalle Histórico en log_edit_monto_obra"]
+        R --> S["Confirmar Transacción y Recargar Grilla"]
+    end
 ```
 
-### 2.2 Diagrama de Secuencia de Interacción de Componentes (Sequence Diagram Nativo Mermaid)
-
+### 4.2 Diagrama de Secuencia E2E
 ```mermaid
 sequenceDiagram
     autonumber
-    actor U as GESTOR DE OBRA (ID: 92) / Usuario
-    participant FE as Frontend View (vf_fija/Consola de Interfaz de Usuario)
-    participant BE as Backend Controller (cf_fija/Servicio Orquestador Backend)
-    participant DB as Modelo SQL (mf_fija/Base de Datos Repositorio)
-    participant EXT as Sistema Externo / SAP
+    actor Gestor as Gestor de Obra [ID: 92]
+    participant UI as Consola de Obras (v_consulta)
+    participant Modal as Modal Editar Montos (modalEditMontos)
+    participant Backend as Controlador Consulta (C_consulta)
+    participant Modelo as Modelo de Utilidades (M_utils)
+    participant BD as Repositorio Base de Datos (PlanObra)
 
-    U->>FE: 1. Navega a /gestionintegralanalisiseconomico e interactúa con UI
-    FE->>BE: 2. Envía Petición HTTP POST / Servicio Backend
-    BE->>DB: 3. Ejecuta Consultas SQL / Stored Procedures
-    DB-->>BE: 4. Retorna Dataset / Estado de Transacción
-    BE-->>FE: 5. Retorna Respuesta Backend / HTML Despliegue Visual
-    FE-->>U: 6. Muestra Mensaje de Confirmación en Pantalla
+    Gestor->>UI: Pulsa acción de análisis y edición de montos en fila de Itemplan
+    UI->>Backend: Solicita validación de precondiciones de obra
+    Backend->>Modelo: Ejecuta comprobación de VR, Excesos, OC y Paradas de Reloj
+    Modelo->>BD: Consulta estado en tablas transaccionales
+    BD-->>Modelo: Retorna indicadores de control en cero
+    Modelo-->>Backend: Confirma ausencia de bloqueos operativos
+    Backend-->>UI: Retorna respuesta satisfactoria
+    UI->>Modal: Despliega modal con costos actuales de MO y MAT
+    Gestor->>Modal: Ingresa nuevo costo de Mano de Obra y Materiales
+    Gestor->>Modal: Pulsa botón de confirmación de actualización
+    Modal->>Backend: Envía solicitud con nuevos costos unitarios propuestos
+    Backend->>Modelo: Ejecuta actualización transaccional de costos de obra
+    Modelo->>BD: Inicia transacción y actualiza planobra
+    Modelo->>BD: Genera solicitud de edición de orden de compra
+    Modelo->>BD: Registra bitácora inmutable en log_edit_monto_obra
+    BD-->>Modelo: Confirma persistencia exitosa
+    Modelo-->>Backend: Retorna resultado satisfactorio de actualización
+    Backend-->>UI: Notifica actualización correcta de costos
+    UI-->>Gestor: Despliega mensaje de éxito y actualiza datos en pantalla
 ```
 
 ---
 
-## 3. Matriz de Transiciones de Estado
+## 5. Catálogo de Insumos y Componentes de Interfaz
 
-| Estado Origen | Acción / Evento Disparador | Estado Destino | Condición de Validación | Impacto en Sistema |
-| :--- | :--- | :--- | :--- | :--- |
-| `PENDIENTE` | Registro / Invocación de Operación | `EN_PROCESO` | Datos obligatorios completos | Registro en tabla de control |
-| `EN_PROCESO` | Aprobación / Validación Exitosa | `COMPLETADO` | Confirmación de transacción SQL | Actualización de bandera y fecha |
-
----
-
-## 4. Integración Asíncrona y Sistemas Externos
-
-- **Integración SAP / Sirope / SIOM:** Comunicación asíncrona mediante servicios REST / SOAP y colas de mensajes Kafka para la actualización de estados de obra y sincronización presupuestal.
-
----
-
-## 5. Especificación de Procedimientos Almacenados y Consultas SQL
-
-- **Lógica Transaccional Backend:** Inspección física del controlador `cf_plan_obra/C_analisis_economico.php` y modelo `mf_plan_obra/M_analisis_economico.php` en `obra2.0/application/`.
-- **Propuesta de Optimización Arquitectura TO-BE (Spring Boot 3 / FastData / Redis):**
-  - Refactorización de Stored Procedures legacy hacia microservicios asíncronos Spring Boot 3 con caché Redis y eventos Kafka.
-
----
-
-## 6. Entidades de Base de Datos Afectadas
-
-| Tabla SQL | Operación (CRUD) | Columnas Clave Modificadas | Descripción del Cambio |
-| :--- | :---: | :--- | :--- |
-| `itemplan` | Actualizar Registros / Consultar Registros | `estado`, `fecha_registro` | Control de estado de avance |
-
----
-
-## 7. Consultas SQL Clave y Control de Auditoría
-
-```sql
--- Consulta de Verificación de Integridad de Flujo en obra2.0 (/gestionintegralanalisiseconomico)
-Consultar Registros * FROM itemplan WHERE itemplan = 'IP_EJEMPLO';
-```
-
----
-
-## 8. Reglas de Negocio Vinculadas
-
-- **[`RN-GLO-001`](../../../../../01_glosario/reglas_negocio/globales.md):** Secuencia Obligatoria de Estados del Itemplan.
-- **[`RN-GLO-002`](../../../../../01_glosario/reglas_negocio/globales.md):** Prerrequisito de Autenticación y Rol Activo (RBAC / JWT).
-- **[`RN-FIJ-001`](../../../../../01_glosario/reglas_negocio/fija.md):** Validación de Ítem Plan y Estado Operativo.
-
----
-
-## 9. Detalle Empírico de Proceso y Componentes del Sistema Legacy (PlanObra 2.0 / CodeIgniter)
-
-> **Propósito de Conservación:** Preservar al 100% la lógica operacional y transaccional del sistema legacy PlanObra 2.0 (AS-IS), garantizando que el equipo de arquitectura target cuente con los elementos exactos del sistema original extraídos del respaldo oficial (BACKdespliegue_fija).
-
-> **Identificador del Flujo:** `FLUJO-GI-ANALISIS-ECO`  
-> **Dominio de Negocio:** `fija`  
-> **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
-> **Ruta de Acceso Web Principal:** `/#!`  
-> **Controlador de Negocio:** `C_analisis_economico.php` *(Menú Legacy / Marcador Reservado)*  
-> **Nivel de Certeza Empírica Físico-Lógica:** `100%` ✅ *(Enlace de Menú Estructural Registrado)*
-
----
-#### 9.9.1 Objetivo y Alcance
-
-### 9.1.1 Objetivo
-Establecer el punto de control e inspección financiera y evaluación de márgenes de rentabilidad de obra en el módulo de Gestión Integral.
-
-Nota: Constituye una opción de acceso restringido / reservado para evaluaciones de costos y partidas valorizadas.
-
----
-#### 9.9.2 Diagrama de Flujo (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Módulo Análisis Económico"] --> nav_reg["🖥️ Acceso a Consola de Análisis Económico"]
-    nav_reg --> eval_costo["📝 Evaluar Estructura de Costos y Partidas Valorizadas"]
-    eval_costo --> dec_val{"¿Rentabilidad y Margen Validados?"}
-    dec_val -->|Sí| app_econ["✅ Aprobar Estructura Económica"]
-    dec_val -->|No| obs_econ["❌ Observar Desviación Financiera"]
-    app_econ --> end_ok["🔴 Fin: Cierre de Evaluación Económica"]
-    obs_econ --> end_ok
-```
-
----
-#### 9.9.3 Control de Cambios
-
-| Versión | Fecha | Autor / Rol | Descripción de Modificaciones |
+| Componente UI | Tipo de Control | Origen de Datos / Entidad | Comportamiento y Validación |
 |---|---|---|---|
-| `1.0.0` | 2026-09-25 | Equipo de Arquitectura CoE | Creación e integración del flujo oficial de Análisis Económico. |
+| `#openModalMontosEdit` | Botón Dinámico de Grilla | `data-itemplan`, `data-costo_unitario_mo`, `data-costo_unitario_mat` | Disparador por fila que envía el código de obra y valores base para abrir el modal. |
+| `#modalEditMontos` | Ventana Modal Emergente | Contenedor de formulario de edición | Diálogo estático que aloja los campos de ajuste presupuestal. |
+| `#costoMoActual` | Campo de Texto Deshabilitado | `planobra.costo_unitario_mo` | Muestra el importe unitario actual de Mano de Obra. |
+| `#costoMatActual` | Campo de Texto Deshabilitado | `planobra.costo_unitario_mat` | Muestra el importe unitario actual de Materiales. |
+| `#costoTotalActual` | Campo de Texto Deshabilitado | Cálculo reactivo (`costoMoActual + costoMatActual`) | Muestra el presupuesto unitario consolidado vigente. |
+| `#costoMoNuevo` | Campo de Texto Numérico | Entrada directa de usuario | Captura el nuevo monto de Mano de Obra con validación en tiempo real. |
+| `#costoMatNuevo` | Campo de Texto Numérico | Entrada de usuario / Saldo automático | Captura el nuevo monto de Materiales ajustado reactivamente. |
+| `#costoTotalNuevo` | Campo de Texto Numérico | Sumatoria de nuevos valores | Muestra la nueva sumatoria de costos proyectada. |
+| `#btnActualizarMontos` | Botón de Acción Principal | Disparador de persistencia | Ejecuta validaciones funcionales y despacha la transacción backend. |
+
+---
+
+## 6. Matriz de Excepciones y Respuestas de Control
+
+| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+|---|---|---|---|---|---|
+| Obra con solicitud de Vale de Reserva pendiente | `MSG-FIJ-022A` | `ERR_VR_PENDIENTE` | Gestión de Materiales y Logística | Bloqueo de apertura de formulario modal | "Tiene una solicitud VR pendiente, verificar." |
+| Obra con solicitud de exceso presupuestal en trámite | `MSG-FIJ-022B` | `ERR_EXCESO_PENDIENTE` | Control Financiero de Obras | Bloqueo de apertura de formulario modal | "Tiene una solicitud de exceso pendiente, verificar." |
+| Obra con solicitud de Orden de Compra en proceso | `MSG-FIJ-022C` | `ERR_OC_PENDIENTE` | Compras y Certificaciones TDP | Bloqueo de apertura de formulario modal | "Tiene una solicitud orden de compra pendiente, verificar." |
+| Obra con cronómetro en parada de reloj activa | `MSG-FIJ-022D` | `ERR_PARADA_RELOJ_ACTIVA` | Jefatura de Despliegue Fija | Bloqueo de apertura de formulario modal | "Tiene una para de reloj activa, verificar." |
+| Costo de Mano de Obra inferior al baremo paquetizado | `MSG-FIJ-022E` | `ERR_COSTO_MO_MENOR_PQT` | Ingeniería y Presupuestos Fija | Aborto de transacción y retención de modal | "Verificar el costo MO, no puede ser menor al monto paquetizado." |
+| Costo acumulado excede el presupuesto de cotización | `MSG-FIJ-022F` | `ERR_COSTO_EXCEDE_COTIZACION` | Control de Costos y Capex | Aborto de transacción y retención de modal | "El costo de la obra sobrepaso al de la cotización." |
+| Ingreso de valores vacíos o negativos en partidas | `MSG-FIJ-022G` | `ERR_VALOR_COSTO_INVALIDO` | Operaciones y Validación Fija | Validación en cliente y retención de botón | "verificar los costos: Ingresar costos válidos" |
+| Falla en generación de Orden de Compra o saldo PEP | `MSG-FIJ-022H` | `ERR_OC_PEP_INSUFICIENTE` | Administración Financiera SAP | Reversión automática de transacción SQL | "No se pudo generar la orden de compra, verificar presupuesto en la pep." |
+
+---
+
+## 7. Reglas de Negocio Vinculadas (SSOT)
+
+* **RN-GLO-001 (Secuencia Obligatoria de Estados del Itemplan):** La actualización de costos de obra unitarios únicamente se habilita para obras en estados previos a la liquidación final formal.
+* **RN-GLO-002 (Prerrequisito de Autenticación y Rol Activo):** El acceso al análisis y modificación presupuestal exige sesión autenticada con permiso DB `201` (`Gestion de Obra`).
+* **RN-FIJ-001 (Validación de Ítem Plan y Estado Operativo):** Toda operación económica debe ejecutarse sobre un código de Itemplan registrado, vigente y debidamente vinculado a su estructura territorial.
+* **RN-FIJ-003 (Verificación de Tolerancia y Edición de OC):** Cuando la actualización de costos unitarios altera los valores base de la obra, el sistema dispara automáticamente la solicitud de edición de Orden de Compra hacia los sistemas financieros.
+* **RN-FIJ-053 (Restricción Bloqueante por Solicitud de Exceso Pendiente):** Se prohíbe terminantemente realizar ajustes presupuestales en obras que cuenten con solicitudes de exceso presupuestal pendientes de dictamen.
+
+---
+
+## 8. Desglose Operacional y Desacoplamiento (Base para Jira)
+
+### 8.1 Catálogo de Capacidades Operativas del Módulo
+
+#### Capacidad 1: Análisis Económico y Ajuste Presupuestal de Costos Unitarios (`HU-FIJ-022`)
+* **Propósito Operativo:** Proveer la consola modal interactiva y los servicios backend transaccionales para validar candados operativos, calcular equilibrios de partidas y actualizar de forma atómica los costos de Mano de Obra y Materiales de una obra en red fija.
+* **Criterios de Entrada:**
+  - Código de Itemplan válido y seleccionado desde la grilla de consulta de obras.
+  - Usuario autenticado con Permiso DB `201`.
+  - Ausencia de solicitudes abiertas de VR, exceso, OC y paradas de reloj.
+  - Importes de MO y MAT mayores a cero ingresados en el formulario.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - Verifica que el costo de Mano de Obra no descienda por debajo de los baremos mínimos de obras paquetizadas.
+  - Comprueba que la suma de partidas no sobrepase el techo económico cotizado formalmente.
+  - Ejecuta la actualización atómica en `planobra`, emite la solicitud de ajuste de Orden de Compra y registra la auditoría inmutable en `log_edit_monto_obra`.
+* **Resultado y Efecto de Negocio:** Presupuestos unitarios alineados a la ejecución constructiva real, prevención de desfinanciamiento o compromisos contractuales descubiertos, y trazabilidad total de variaciones presupuestales.
+* 📌 **Traza Legacy de Verificación:** Métodos `openModalMontosEdit()` y `actualizarCostosObraUnitario()` en `cf_pqt_plan_obra/C_consulta.php`, modelo `M_utils.php` (`updateCostosUnitarioObra`), vista `v_consulta.php` (`#modalEditMontos`).
+
+### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
+1. **Módulo de Emisión y Certificación de Órdenes de Compra:** Los nuevos costos unitarios fijan el límite presupuestal para la generación de adendas o certificaciones de planillas de obra.
+2. **Módulo de Liquidación Administrativa:** La valorización final de cierre de obra se audita y valida contra los costos registrados en `planobra`.
+
+### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+* **Escenario Exitoso (Happy Path):**  
+  *Dado que* un Gestor de Obra con Permiso DB `201` consulta un Itemplan activo sin solicitudes pendientes ni paradas de reloj,  
+  *cuando* abre `#modalEditMontos`, ingresa un nuevo costo de MO y MAT que respeta los baremos mínimos y el techo de cotización, y presiona `#btnActualizarMontos`,  
+  *entonces* el sistema actualiza los importes en `planobra`, registra el movimiento en `log_edit_monto_obra`, emite la solicitud de edición de OC y confirma en pantalla con el mensaje "Costos Actualizados correctamente".
+* **Escenario de Excepción por Exceso de Techo de Cotización:**  
+  *Dado que* el Itemplan tiene un techo de cotización de S/ 25,000.00,  
+  *cuando* el usuario intenta registrar un total proyectado de S/ 28,000.00,  
+  *entonces* el sistema bloquea la persistencia, retiene el formulario abierto y presenta el mensaje `MSG-FIJ-022F` ("El costo de la obra sobrepaso al de la cotización.").

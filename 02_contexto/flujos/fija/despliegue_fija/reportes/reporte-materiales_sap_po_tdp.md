@@ -1,304 +1,283 @@
 ---
-flow_id: "FL-FIJ-RT-REPORTE_MATERIALES_SAP_PO_TDP"
-name: "Reporte Materiales Sap Po Tdp"
-domain: fija
-application: Plan Obra 2.0 / HubLean
+flow_id: "FL-FIJ-RT-REPMATSAPPO"
+name: "Reporte SAP Materiales PO por Proyecto / PEP (TDP)"
+domain: "fija"
+subdomain: "despliegue_fija"
+application: "Plan Obra 2.0 / HubLean"
 version: "1.0.0"
 status: "IN_REVIEW"
-permission_db_id: 100
-route: "/getreportesapmatpo"
-controller: "controllers/cf_reportes_v/C_reporte_proy_pep_mat_sap_po.php"
-view: "vf_reportes_v/v_reporte_proy_pep_mat_sap_po.php"
-model: "mf_plan_obra/m_consulta.php"
-parent_epic: "HL-133"
-child_stories:
-  - "HU-FIJ-001"
-participants:
-  - "GESTOR DE OBRA (ID: 92)"
-  - "JEFE DE OBRA EECC (ID: 91)"
-  - "VALIDADOR PQT (ID: 51)"
-  - "GESTOR VR (ID: 78)"
-  - "HUBLEAN CORE / ORQUESTADOR"
+parent_flow: null
+jira_metadata:
+  parent_epic: "HL-133"
+  child_stories:
+    - "HU-FIJ-263"
+    - "HU-FIJ-264"
+  antecessor_stories: []
+  successor_stories: []
+legacy_trace:
+  route: "/repMatSapPO"
+  permission_db_id: 340
+  controller: "cf_reportes_v/C_reporte_proy_pep_mat_sap_po.php"
+  trace_file: "00_codigo_fuente/docs/code_docs/fija/traces/trace_repMatSapPO.md"
+  rag_collection: "code_docs_fija"
+target_architecture:
+  frontend: "Angular 18+ (LTS)"
+  backend: "Genesis / Spring Boot 3 (Java 21+)"
 applicable_business_rules:
   - "RN-GLO-001"
   - "RN-GLO-002"
   - "RN-FIJ-001"
-# Reporte Materiales Sap Po Tdp
+---
 
-> **Identificador del Flujo:** `FL-FIJ-RT-REPORTE_MATERIALES_SAP_PO_TDP`  
+# Reporte SAP Materiales PO por Proyecto / PEP (TDP) (`/repMatSapPO`)
+
+> **Identificador del Flujo:** `FL-FIJ-RT-REPMATSAPPO`  
 > **Dominio de Negocio:** `fija` (Red Fija)  
 > **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
 > **Controlador Backend:** `cf_reportes_v/C_reporte_proy_pep_mat_sap_po.php`  
-> **Permiso ID:** `100` | **Ruta:** `/reportematerialessappotdp`  
-> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-001`  
-> **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`
-> **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`
+> **Permiso ID:** `340` (Hijo - Reporte MAT - TDP) | **Permiso Padre:** `239` (Reportes) | **Módulo:** `2` (Paquetizado)  
+> **Ruta Principal:** `/repMatSapPO` | **Endpoints Hermanos:** `/procesarExcelPEPs`, `/getReporteSapMatPO`, `/getExcelRepSapMatPO`  
+> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-263`, `HU-FIJ-264`  
+> **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`  
+> **Estado:** `IN_REVIEW (En Revisión por Analista Funcional)`  
 
 ---
 
-## 1. Objetivo y Alcance
+## 1. Objetivo, Alcance y Gobernanza RACI
 
-### 1.1 Objetivo
-Establecer la especificación operativa y técnica oficial para la capacidad de negocio **Reporte Materiales Sap Po Tdp** (`/reportematerialessappotdp`), gobernando la interacción de la consola de usuario, la validación de perfiles, la ejecución transaccional backend en `cf_reportes_v/C_reporte_proy_pep_mat_sap_po.php` y el impacto en el ciclo de vida del Itemplan / Orden de Pedido.
+### 1.1 Objetivo Operativo
+Proveer a la Gerencia de Control de Gestión y a los Gestores de Red Fija de Telefónica del Perú (TDP) de una consola analítica de control presupuestal para auditar y fiscalizar los materiales de órdenes de compra pendientes de contabilización en SAP, agrupados por Proyecto macro y Elemento PEP SAP, desglosando los importes comprometidos por cada una de las contratas operativas (CAM, Cobra, Comfica, Dominion, Ezentis, Lari, Liteyca) y posibilitando la exportación transaccional a CSV.
 
-### 1.2 Alcance
-Aplica a todos los perfiles autorizados (**ID: 92 - GESTOR DE OBRA**, **ID: 91 - JEFE DE OBRA EECC**, **ID: 51 - VALIDADOR PQT** y **ID: 78 - GESTOR VR**) autorizados para interactuar con la ruta `/reportematerialessappotdp` en el ecosistema PlanObra 2.0 / Red Fija.
+### 1.2 Matriz RACI Operacional
+| Actividad / Hito Operativo | Gestor de Red Fija | Administrador de Sistema | Analista Financiero TDP | HubLean Core / Backend |
+|---|:---:|:---:|:---:|:---:|
+| **1. Ingesta de Listado PEP (`#archivo`, `#btnProcesar`)** | **R / A** | I | C | **S** (`Validar Archivo y Registrar Log`) |
+| **2. Carga y Filtro de Matriz Consolidada (`#tableReporte`)** | **A** | I | I | **S** (`Totalizar Saldos Pendientes por Contrata`) |
+| **3. Exportación Transaccional a CSV (`#btnExcel`)** | **R / A** | I | I | **S** (`Generar Archivo CSV con 15 Columnas`) |
 
-### 1.3 Matriz de Gobernanza RACI y Mapeo RBAC por Swimlane
-*Consulta en Glosario SSOT: [`01_glosario/permisos/fija/perfiles_fija.md`](../../../01_glosario/permisos/fija/perfiles_fija.md).*
-
-#### 1.3.1 Matriz RACI por Hito Operativo
-(**R** = Responsible/Ejecuta, **A** = Accountable/Aprueba, **C** = Consulted/Valida, **I** = Informed/Notificado):
-
-| Hito Operativo / Acción | GESTOR DE OBRA (ID: 92) | JEFE DE OBRA EECC (ID: 91) | VALIDADOR PQT (ID: 51) | HubLean Core |
-| :--- | :---: | :---: | :---: | :---: |
-| **1. Acceso a la Ruta (/reportematerialessappotdp)** | **A / R** | C | I | **C** (Valida Permiso 100) |
-| **2. Filtrado y Selección de Obra / Registro** | **A / R** | C | I | **A** (Ejecuta cf_reportes_v/C_reporte_proy_pep_mat_sap_po.php) |
-| **3. Procesamiento y Transacción BD** | I | C | **A** | **A / R** (Commit en DB) |
-| **4. Notificación y Despliegue Visual en UI** | I | I | I | **A / R** (Respuesta vf_reportes_v/v_reporte_proy_pep_mat_sap_po.php) |
-
-#### 1.3.2 Mapeo RBAC y Scopes JWT por Swimlane
-| Swimlane Mermaid | Actor RACI | Perfil BD del Dominio | Rol en RACI | Scopes JWT Target |
-| :--- | :--- | :---: | :---: | :--- |
-| `sub_gestor` | Gestor de Obra | `ID: 92 - GESTOR DE OBRA` | **A / R** | `fija:itemplan:view` |
-| `sub_validador` | Validador PQT | `ID: 51 - VALIDADOR PQT` | **A** | `fija:itemplan:approve` |
-| `sub_orquestador` | HubLean Core | `SYSTEM_ORCHESTRATOR` | **A / R** | `fija:itemplan:execute` |
+*Definiciones RACI: **R**esponsable de la ejecución, **A**probador final, **C**onsultado, **I**nformado, **S**oporte del sistema.*
 
 ---
 
-## 2. Diagramas de Proceso e Interacción de Componentes (Mermaid Nativo)
+## 2. Precondiciones y Catálogos de Dominio
 
-### 2.1 Diagrama de Flujo de Proceso de Negocio (Flowchart Nativo Mermaid)
+### 2.1 Precondiciones Operativas
+1. El usuario debe poseer una sesión activa en la plataforma.
+2. Contar con el Permiso DB `340` (`Reporte MAT - TDP`) asociado a su perfil operativo.
+3. Carga previa o en sesión de un archivo Excel de Elementos PEP (`listado_pep_reporte_1`) para delimitar el alcance del cruce presupuestal.
 
+### 2.2 Contratas Operativas Evaluadas en Matriz
+| Contrata | Código en Columna | Tipo de Monto Acumulado |
+|---|:---:|---|
+| **CAM Perú** | `CAM` | Suma de Materiales pendiente de contabilizar en SAP (S/.) |
+| **Cobra Perú** | `COBRA` | Suma de Materiales pendiente de contabilizar en SAP (S/.) |
+| **Comfica** | `COMFICA` | Suma de Materiales pendiente de contabilizar en SAP (S/.) |
+| **Dominion** | `DOMINION` | Suma de Materiales pendiente de contabilizar en SAP (S/.) |
+| **Ezentis** | `EZENTIS` | Suma de Materiales pendiente de contabilizar en SAP (S/.) |
+| **Lari** | `LARI` | Suma de Materiales pendiente de contabilizar en SAP (S/.) |
+| **Liteyca** | `LITEYCA` | Suma de Materiales pendiente de contabilizar en SAP (S/.) |
+
+---
+
+## 3. Operativa Secuencial por Pestañas / Modalidades
+
+### 3.1 Modalidad Única: Ingesta de PEPs, Visualización y Exportación
+1. **Fase de Ingesta:** El operador puede subir un nuevo archivo Excel con códigos PEP mediante el control `#archivo` y accionar `#btnProcesar`. El backend procesa las filas, registra el log en `log_carga_listado_pep` y actualiza la etiqueta `#tituLogReporte`.
+2. **Fase de Consulta:** El usuario pulsa `#btnBuscar` para disparar `filtrarTabla()`. El sistema ejecuta la agregación en base de datos cruzando `planobra`, `planobra_po` y `materiales_fija_sap`, renderizando la matriz `#tableReporte` con totales por contrata y total general.
+3. **Fase de Descarga:** Al accionar `#btnExcel`, el sistema ejecuta `getExcelReporte()` generando un stream directo hacia el navegador en formato CSV con el detalle de los materiales.
+
+---
+
+## 4. Diagramas del Proceso (Mermaid Nativo)
+
+### 4.1 Diagrama de Navegación Operativa (Flowchart)
 ```mermaid
 flowchart TD
-    start_node["🟢 Inicio: Acceso a Reporte Materiales Sap Po Tdp (/getreportesapmatpo)"] --> act_init["Configurar Parámetros de Selección (Rango de Fechas, EECC, Zonal)"]
-    
-    act_init --> act_query["Ejecutar Consulta de Extracción de Datos en Repositorio"]
-    act_query --> act_render["Desplegar Vista Previa Tabulada de Resultados"]
-    
-    act_render --> gw_eval{"❓ ¿Acción Operativa sobre Reporte?"}
-    
-    gw_eval -- "Exportar Archivo Estructurado" --> act_export["Generar Volcado Consolidado (CSV / Excel)"]
-    act_export --> end_export["🔴 Archivo de Reporte Generado y Descargado"]
-    
-    gw_eval -- "Consultar Detalle en Pantalla" --> act_det["Visualizar Resumen Estadístico y Filas de Detalle"]
-    act_det --> end_det["🔴 Consulta de Reporte Finalizada"]
+    subgraph INICIO["Autenticación y Carga"]
+        A["🟢 Operador solicita acceso al módulo"] --> B{"¿Sesión iniciada y Permiso DB 340?"}
+        B -- NO --> C["Redirigir a Pantalla de Autenticación"]
+        B -- SÍ --> D["Cargar Consola de Reporte SAP Materiales PO"]
+        D --> E["Recuperar Último Log de Carga de Listado PEP"]
+    end
+
+    subgraph INGESTA["Carga de Archivo PEP"]
+        E --> F{"¿Desea cargar nuevo listado PEP?"}
+        F -- SÍ --> G["Seleccionar Archivo Excel (#archivo)"]
+        G --> H["Pulsar Cargar (#btnProcesar)"]
+        H --> I["Validar e Insertar PEPs en Tabla Temporal"]
+        I --> J["Actualizar Etiqueta de Fecha de Registro"]
+        J --> K["Habilitar Consulta Consolidada"]
+        F -- NO --> K
+    end
+
+    subgraph CONSULTA["Visualización y Exportación"]
+        K --> L["Accionar Botón de Búsqueda (#btnBuscar)"]
+        L --> M["Ejecutar Agregación por Proyecto, PEP y Contratas"]
+        M --> N["Renderizar Grilla de 13 Columnas con Totales"]
+        N --> O{"¿Exportar Data Detallada?"}
+        O -- SÍ --> P["Pulsar Botón Exportar (#btnExcel)"]
+        P --> Q["Generar Archivo CSV con 15 Columnas Transaccionales"]
+        Q --> R["Descarga Automática de reporte.csv"]
+        R --> Z["🔴 Fin del Proceso"]
+        O -- NO --> Z
+    end
 ```
 
-### 2.2 Diagrama de Secuencia de Interacción de Componentes (Sequence Diagram Nativo Mermaid)
-
+### 4.2 Diagrama de Secuencia E2E
 ```mermaid
 sequenceDiagram
     autonumber
-    actor U as GESTOR DE OBRA (ID: 92) / Usuario
-    participant FE as Frontend View (vf_fija/Consola de Interfaz de Usuario)
-    participant BE as Backend Controller (cf_fija/Servicio Orquestador Backend)
-    participant DB as Modelo SQL (mf_fija/Base de Datos Repositorio)
-    participant EXT as Sistema Externo / SAP
+    actor Operador as Gestor de Red Fija
+    participant UI as Consola Web (v_reporte_proy_pep_mat_sap_po)
+    participant Ctrl as Controlador (C_reporte_proy_pep_mat_sap_po)
+    participant Model as Modelo de Datos (M_consulta)
+    participant DB as Base de Datos Transaccional
 
-    U->>FE: 1. Navega a /reportematerialessappotdp e interactúa con UI
-    FE->>BE: 2. Envía Petición HTTP POST / Servicio Backend
-    BE->>DB: 3. Ejecuta Consultas SQL / Stored Procedures
-    DB-->>BE: 4. Retorna Dataset / Estado de Transacción
-    BE-->>FE: 5. Retorna Respuesta Backend / HTML Despliegue Visual
-    FE-->>U: 6. Muestra Mensaje de Confirmación en Pantalla
+    Operador->>UI: Accede a /repMatSapPO
+    UI->>Ctrl: Solicitar Carga de Pantalla Principal
+    Ctrl->>Ctrl: Validar Permiso DB 340
+    Ctrl->>Model: getUltimoLogCargaListadoPEP('1')
+    Model->>DB: Consultar Último Log Registrado
+    DB-->>Model: Retornar Registro de Log
+    Model-->>Ctrl: Fecha y Estado de Carga
+    Ctrl-->>UI: Cargar Vista con Título de Log y Grilla Inicial
+
+    opt Carga de Nuevo Listado PEP
+        Operador->>UI: Selecciona Archivo Excel y pulsa "Cargar"
+        UI->>Ctrl: Enviar Archivo Multipart (procesarExcelPEPs)
+        Ctrl->>Ctrl: Procesar Hoja de Cálculo (leerExcelPEP)
+        Ctrl->>Model: Insertar PEPs en listado_pep_reporte_1 y Registrar Log
+        Model->>DB: Persistir Transacción
+        DB-->>Model: Éxito
+        Model-->>Ctrl: Array de PEPs Procesados
+        Ctrl-->>UI: Retornar Éxito y Nuevo Título de Log
+        UI-->>Operador: Notificación "Se cargó correctamente el archivo y la tabla"
+    end
+
+    Operador->>UI: Pulsa "Buscar"
+    UI->>Ctrl: Solicitar Filtrado (getReporteSapMatPO)
+    Ctrl->>Model: getReporteProyPepMatSapPO(arrayPEP)
+    Model->>DB: Ejecutar Agrupación de Saldos por Proyecto, PEP y Contrata
+    DB-->>Model: Retornar Filas Agrupadas
+    Model-->>Ctrl: Data Procesada
+    Ctrl->>Ctrl: Construir Tabla HTML tableReporte con 13 Columnas
+    Ctrl-->>UI: Retornar HTML de la Grilla
+    UI-->>Operador: Visualizar Saldos Pendientes de Contabilizar por Contrata
+
+    opt Exportación a CSV
+        Operador->>UI: Pulsa "Exportar"
+        UI->>Ctrl: Solicitar Descarga (getExcelRepSapMatPO)
+        Ctrl->>Model: generarExcelRepSapMatPO2(arrayPEP)
+        Model->>DB: Consultar 15 Columnas Transaccionales de Detalle
+        DB-->>Model: Retornar Registros de Detalle
+        Model-->>Ctrl: Array de Materiales
+        Ctrl->>Ctrl: Construir Stream CSV con Tabuladores
+        Ctrl-->>UI: Enlace de Descarga de reporte.csv
+        UI-->>Operador: Descarga de Archivo CSV
+    end
 ```
 
 ---
 
-## 3. Matriz
+## 5. Catálogo de Insumos y Componentes de Interfaz
 
-### 3.3 Estructura de Campos Exportados (Matriz Consolidada Excel / CSV)
+### 5.1 Controles de Formulario y Filtro
+| Elemento UI | Identificador DOM | Tipo de Control | Descripción Operativa |
+|---|---|---|---|
+| **Selector de Archivo** | `#archivo` | Input File | Permite seleccionar el archivo Excel con el listado de Elementos PEP. |
+| **Botón de Carga** | `#btnProcesar` | Botón Primario | Procesa el archivo Excel e inserta los PEPs en la tabla temporal. |
+| **Botón de Búsqueda** | `#btnBuscar` | Botón Primario | Dispara la consulta consolidada y renderiza la grilla `#tableReporte`. |
+| **Botón Exportar CSV** | `#btnExcel` | Botón Éxito | Dispara la generación y descarga directa del archivo CSV transaccional. |
+| **Etiqueta de Log** | `#tituLogReporte` | Label Dinámico | Muestra la fecha y hora del último listado de PEPs cargado. |
+| **Contenedor de Tabla** | `#contTabla` | Contenedor Dinámico | Aloja la matriz principal `#tableReporte`. |
 
-| Columna | Campo BD / Origen | Descripción del Campo | Valor de Negocio y Trazabilidad |
-|:---:|---|---|---|
-| 1 | `itemplan` | Código único de la obra en Red Fija | Identificador unívoco del proyecto. |
-| 2 | `subproyecto` | Subproyecto asignado | Clasificación comercial y operacional. |
-| 3 | `eecc` | Empresa Colaboradora | Contratista a cargo de la ejecución. |
-| 4 | `jefatura` | Jefatura Zonal | Ubicación territorial de la obra. |
-| 5 | `estado` | Estado actual de avance | Avance en la máquina de estados. |
-| 6 | `fecha_registro` | Fecha de creación del expediente | Control de tiempos de atención (SLA). |
- de Transiciones de Estado
-
-| Estado Origen | Acción / Evento Disparador | Estado Destino | Condición de Validación | Impacto en Sistema |
-| :--- | :--- | :--- | :--- | :--- |
-| `PENDIENTE` | Registro / Invocación de Operación | `EN_PROCESO` | Datos obligatorios completos | Registro en tabla de control |
-| `EN_PROCESO` | Aprobación / Validación Exitosa | `COMPLETADO` | Confirmación de transacción SQL | Actualización de bandera y fecha |
-
----
-
-
----
-
-## 3.3 Estructura de Campos y Columnas de Exportación (CSV / Excel)
-
-| N° | Encabezado Reporte | Campo Backend / Clave SQL | Tipo de Dato | Significado y Regla de Negocio |
-| :---: | :--- | :--- | :---: | :--- |
-| 1 | ITEMPLAN | `itemplan` | Texto (13 car.) | Código único identificador de la obra. |
-| 2 | PROYECTO | `proyectoDesc` | Texto | Nombre del macro-proyecto asociado. |
-| 3 | SUBPROYECTO | `subProyectoDesc` | Texto | Subproyecto específico de despliegue. |
-| 4 | EECC | `empresaColabDesc` | Texto | Empresa colaboradora contratista. |
-| 5 | ESTADO | `estadoPlanDesc` | Texto | Estado operativo o administrativo actual. |
-| 6 | IMPORTE | `costo_total` | Decimal | Valorización total o importe de partida. |
-| 7 | FECHA | `fecha_registro` | Fecha | Fecha oficial de registro del movimiento. |
-
-
-## 4. Integración Asíncrona y Sistemas Externos
-
-- **Integración SAP / Sirope / SIOM:** Comunicación asíncrona mediante servicios REST / SOAP y colas de mensajes Kafka para la actualización de estados de obra y sincronización presupuestal.
+### 5.2 Estructura de Campos Exportados (15 Columnas Oficiales en CSV)
+| Nº | Columna | Descripción de Negocio | Tipo de Dato |
+|:---:|:---|:---|:---:|
+| 1 | `ITEMPLAN` | Código identificador único del Itemplan u obra | Alfanumérico |
+| 2 | `PROYECTO` | Nombre descriptivo del macroproyecto | Texto |
+| 3 | `EMPRESA COLABORADORA` | Nombre de la Empresa Colaboradora (EECC) | Texto |
+| 4 | `JEFATURA` | Jefatura zonal responsable de la supervisión | Texto |
+| 5 | `PEP` | Código del Elemento PEP SAP | Alfanumérico |
+| 6 | `CODIGO PO` | Código de la Orden de Compra / Pedido de Obra | Alfanumérico |
+| 7 | `ESTADO PO` | Estado operativo actual del PO | Texto |
+| 8 | `VALE DE RESERVA` | Número del Vale de Reserva de Materiales | Alfanumérico |
+| 9 | `CODIGO MATERIAL` | Código SAP del material utilizado | Alfanumérico |
+| 10 | `DESCRIPCION DE MATERIAL` | Nombre técnico y comercial del material | Texto |
+| 11 | `CANTIDAD SOLICITADA` | Cantidad de material solicitada en el vale | Numérico |
+| 12 | `CANTIDAD RETIRADA` | Cantidad de material efectivamente retirada de almacén | Numérico |
+| 13 | `CANTIDAD PDT A CONTABILIZAR` | Cantidad física pendiente de contabilización en SAP | Numérico |
+| 14 | `DEVOLUCION PDT A CONTABILIZAR` | Cantidad devuelta pendiente de regularizar en SAP | Numérico |
+| 15 | `PRECIO MATERIAL` | Valor unitario valorizado del material | Decimal |
 
 ---
 
-## 5. Especificación de Procedimientos Almacenados y Consultas SQL
+## 6. Matriz de Excepciones y Respuestas de Control
 
-- **Lógica Transaccional Backend:** Inspección física del controlador `cf_reportes_v/C_reporte_proy_pep_mat_sap_po.php` y modelo `M_reporte_solicitud.php` en `obra2.0/application/`.
-- **Propuesta de Optimización Arquitectura TO-BE (Spring Boot 3 / FastData / Redis):**
-  - Refactorización de Stored Procedures legacy hacia microservicios asíncronos Spring Boot 3 con caché Redis y eventos Kafka.
-
----
-
-## 6. Entidades de Base de Datos Afectadas
-
-| Tabla SQL | Operación (CRUD) | Columnas Clave Modificadas | Descripción del Cambio |
-| :--- | :---: | :--- | :--- |
-| `itemplan` | Actualizar Registros / Consultar Registros | `estado`, `fecha_registro` | Control de estado de avance |
+| Escenario de Excepción | Código Formal SSOT | Condición Técnica Evaluada | Tipo de Impacto | Comportamiento del Sistema | Notificación al Usuario |
+|---|:---:|---|:---:|---|---|
+| **Sesión Expirada** | `MSG-GLO-001` | `usernameSession == null` | Bloqueante | Redirección inmediata a login | Redirección sin mensaje emergente |
+| **Acceso Denegado por Permisos** | `MSG-GLO-002` | `hasPermiso == false (Permiso 340)` | Bloqueante | Denegación de acceso | Redirección al inicio de sesión |
+| **Archivo no Seleccionado** | `MSG-FIJ-001` | Adjunto no provisto en la petición | Operativo | Bloqueo de procesamiento | "Debe seleccionar un archivo para cargar" |
+| **Falla al Procesar Excel PEP** | `MSG-FIJ-002` | Error en librería PhpSpreadSheet al leer archivo | Operativo | Bloqueo de ingesta y rollback de log | Notificación emergente de error |
+| **Sin PEPs para Exportación** | `MSG-FIJ-003` | `countListadoPEPReporte1() == 0` | Bloqueante | Bloqueo de generación CSV | "Debe cargar un archivo excel, para generar el reporte!!" |
+| **Error en Conexión a Base de Datos** | `MSG-FIJ-004` | `catch(Exception)` en consultas | Crítico | Retorno de bandera de error con mensaje técnico | Notificación emergente de error |
 
 ---
 
-## 7. Consultas SQL Clave y Control de Auditoría
+## 7. Políticas de Seguridad, Auditoría y Transaccionalidad
 
-```sql
--- Consulta de Verificación de Integridad de Flujo en obra2.0 (/reportematerialessappotdp)
-Consultar Registros * FROM itemplan WHERE itemplan = 'IP_EJEMPLO';
-```
+### 7.1 Control de Acceso Basado en Roles (RBAC)
+- **Permiso Requerido:** Identificador de Permiso DB `340` (`Reporte MAT - TDP`), configurado bajo el nodo padre `239` (Reportes) dentro del módulo paquetizado (`2`).
+- **Verificación de Sesión:** Cada llamada a los endpoints hermanos (`procesarExcelPEPs`, `getReporteSapMatPO`, `getExcelRepSapMatPO`) valida la sesión activa y la correspondencia de permisos del usuario.
 
----
-
-## 8. Reglas de Negocio Vinculadas
-
-- **[`RN-GLO-001`](../../../../../01_glosario/reglas_negocio/globales.md):** Secuencia Obligatoria de Estados del Itemplan.
-- **[`RN-GLO-002`](../../../../../01_glosario/reglas_negocio/globales.md):** Prerrequisito de Autenticación y Rol Activo (RBAC / JWT).
-- **[`RN-FIJ-001`](../../../../../01_glosario/reglas_negocio/fija.md):** Validación de Ítem Plan y Estado Operativo.
+### 7.2 Transaccionalidad y Trazabilidad de Auditoría
+- **Log de Carga PEP:** Toda ingesta de listado PEP registra fecha, usuario transaccional y cantidad de registros en la tabla de auditoría `log_carga_listado_pep`.
+- **Limpieza de Archivos Temporales:** Los archivos temporales generados en el servidor son eliminados tras su lectura o descarga para evitar fuga de memoria o almacenamiento huérfano.
 
 ---
 
-#### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
+## 8. Desglose Operacional y Desacoplamiento (Base para Jira)
 
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Reporte Materiales Sap Po Tdp (/getreportesapmatpo)"] --> act_init["Invocación C_reporte_proy_pep_mat_sap_po.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_reporte_proy_pep_mat_sap_po.php"]
-    
-    act_render --> gw_eval{"❓ ¿Acción de Usuario?"}
-    
-    gw_eval -- "Exportar a CSV / Excel" --> act_export["Invocación de Método de Descarga de Archivo"]
-    act_export --> end_export["🔴 Exportación Finalizada Exitosamente"]
-    
-    gw_eval -- "Consultar en Pantalla" --> act_det["Desplegar Datos en Grilla"]
-    act_det --> end_det["🔴 Visualización Completada"]
-```
+### 8.1 Catálogo de Capacidades Operativas del Módulo
 
-## 9. Detalle Empírico de Proceso y Componentes del Sistema Legacy (PlanObra 2.0 / CodeIgniter)
+#### Capacidad 1: Ingesta de Listado PEP y Tablero de Saldos por Contrata [HU-FIJ-263]
+* **Propósito Operativo:** Permitir la carga del archivo Excel con Elementos PEP y calcular la matriz consolidada de importes de materiales pendientes de contabilizar desglosados por contrata y proyecto.
+* **Criterios de Entrada:** Usuario con Permiso DB `340` autenticado en `/repMatSapPO`.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - Validar estructura del archivo Excel cargado.
+  - Insertar registros en la tabla temporal de PEPs y registrar log de auditoría.
+  - Ejecutar agregaciones con redondeo de importes de materiales por cada una de las 7 contratas operativas.
+* **Resultado y Efecto de Negocio:** Visibilidad inmediata de los importes de materiales comprometidos y pendientes de imputación presupuestal en SAP.
+* 📌 *Traza Legacy de Verificación:* Métodos `index()`, `procesarExcelPEPs()`, `filtrarTabla()` y `makeHTLMTablaConsulta()` en `C_reporte_proy_pep_mat_sap_po.php`.
 
-> **Propósito de Conservación:** Preservar al 100% la lógica operacional y transaccional del sistema legacy PlanObra 2.0 (AS-IS), garantizando que el equipo de arquitectura target cuente con los elementos exactos del sistema original extraídos del respaldo oficial (BACKdespliegue_fija).
+#### Capacidad 2: Exportación Detallada de Materiales a CSV [HU-FIJ-264]
+* **Propósito Operativo:** Generar y descargar el expediente plano en formato CSV con el detalle de los materiales, órdenes de compra y vales de reserva de los PEPs consultados.
+* **Criterios de Entrada:** Pulsar botón `#btnExcel` tras haber cargado un listado PEP válido.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - Verificar que existan registros en `listado_pep_reporte_1`.
+  - Extraer las 15 columnas transaccionales requeridas para comités de finanzas y logística.
+  - Generar stream de salida con tabuladores en codificación compatible.
+* **Resultado y Efecto de Negocio:** Entrega de la base de datos detallada para auditoría contable y conciliación de inventarios con los contratistas.
+* 📌 *Traza Legacy de Verificación:* Métodos `getExcelReporte()` y `getExcelRepSapMatPO` en `C_reporte_proy_pep_mat_sap_po.php`.
 
-> **Dominio:** Fija  
-> **Módulo:** Reportes  
-> **Ruta URL:** `http://po.localhost/obra2.0/repMatSapPO`  
-> **Componentes Físicos Audita 1:1:**  
-> - Controlador: `obra2.0/application/controllers/cf_reportes_v/C_reporte_proy_pep_mat_sap_po.php`  
-> - Vista: `obra2.0/application/views/vf_reportes_v/v_reporte_proy_pep_mat_sap_po.php`  
-> - Modelo: `obra2.0/application/models/mf_plan_obra/m_consulta.php`  
-> **Permisos DB:** Permiso Padre `239` / Permiso Hijo `ID_PERMISO_HIJO_REP_SAP_MAT_PO` / Módulo Paquetizado
+### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
+1. **Contabilidad y Finanzas TDP:** Conciliación mensual de cuentas de materiales en tránsito contra el ERP SAP.
+2. **Auditoría de Almacenes y Logística:** Control de materiales entregados en vales de reserva pendientes de cierre operativo por parte de las contratistas.
 
----
-###### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
+### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
 
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Reporte Materiales Sap Po Tdp (/getreportesapmatpo)"] --> act_init["Invocación C_reporte_proy_pep_mat_sap_po.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_reporte_proy_pep_mat_sap_po.php"]
-    
-    act_render --> gw_eval{"❓ ¿Acción de Usuario?"}
-    
-    gw_eval -- "Exportar a CSV / Excel" --> act_export["Invocación de Método de Descarga de Archivo"]
-    act_export --> end_export["🔴 Exportación Finalizada Exitosamente"]
-    
-    gw_eval -- "Consultar en Pantalla" --> act_det["Desplegar Datos en Grilla"]
-    act_det --> end_det["🔴 Visualización Completada"]
-```
+#### Escenario 1: Carga Exitosa de Archivo PEP y Renderizado de Matriz (Happy Path)
+* **Dado que** un Gestor de Red Fija con Permiso DB `340` accede a `/repMatSapPO`,
+* **Cuando** selecciona un archivo Excel válido con códigos PEP y presiona "Cargar",
+* **Entonces** el sistema procesa el archivo, actualiza la etiqueta de log con la fecha actual y permite consultar la matriz con el desglose de importes para CAM, Cobra, Comfica, Dominion, Ezentis, Lari y Liteyca.
 
-## 9.9.1 Descripcion General del Proceso
+#### Escenario 2: Intento de Exportación sin Carga Previa de PEP
+* **Dado que** el operador no ha cargado ningún archivo PEP en el sistema,
+* **Cuando** pulsa el botón "Exportar",
+* **Entonces** el sistema bloquea la descarga y presenta la notificación emergente de aviso `MSG-FIJ-003`: "Debe cargar un archivo excel, para generar el reporte!!".
 
-El **Reporte SAP Materiales PO por Proyecto / PEP (TDP)** es el consolidado corporativo de control presupuestal de Telefónica del Perú (TDP). Evalúa el presupuesto comprometido pendiente de contabilización en SAP por cada Elemento PEP y Proyecto, consolidando los importes asociados a los vales de materiales emitidos para las contratas operativas.
-
----
-###### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Reporte Materiales Sap Po Tdp (/getreportesapmatpo)"] --> act_init["Invocación C_reporte_proy_pep_mat_sap_po.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_reporte_proy_pep_mat_sap_po.php"]
-    
-    act_render --> gw_eval{"❓ ¿Acción de Usuario?"}
-    
-    gw_eval -- "Exportar a CSV / Excel" --> act_export["Invocación de Método de Descarga de Archivo"]
-    act_export --> end_export["🔴 Exportación Finalizada Exitosamente"]
-    
-    gw_eval -- "Consultar en Pantalla" --> act_det["Desplegar Datos en Grilla"]
-    act_det --> end_det["🔴 Visualización Completada"]
-```
-
-## 9.9.2 Diagrama de Flujo del Proceso
-
-```mermaid
-flowchart TD
-    A["🟢 Inicio: Acceso a Reporte SAP Materiales PO TDP"] --> B["Cargar Ultimo Log de Carga de Listado PEP SAP"]
-    B --> C["Generar Consolidados Presupuestales por Proyecto y Elemento PEP"]
-    C --> D["Desplegar Grilla Corporativa de Materiales Pendientes"]
-
-    D --> E["Auditar Desglose por Contratas: CAM, Cobra, Comfica, Dominion, Ezentis, Lari, Liteyca"]
-    E --> F["Validar Total General de Contabilización Pendiente"]
-    F --> Z["🔴 Fin del Proceso"]
-```
-
----
-###### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Reporte Materiales Sap Po Tdp (/getreportesapmatpo)"] --> act_init["Invocación C_reporte_proy_pep_mat_sap_po.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_reporte_proy_pep_mat_sap_po.php"]
-    
-    act_render --> gw_eval{"❓ ¿Acción de Usuario?"}
-    
-    gw_eval -- "Exportar a CSV / Excel" --> act_export["Invocación de Método de Descarga de Archivo"]
-    act_export --> end_export["🔴 Exportación Finalizada Exitosamente"]
-    
-    gw_eval -- "Consultar en Pantalla" --> act_det["Desplegar Datos en Grilla"]
-    act_det --> end_det["🔴 Visualización Completada"]
-```
-
-## 9.9.3 Subprocesos y Acciones de Interfaz
-
-### 3.1. Estructura de la Grilla (11 Columnas)
-1. **#:** Número de fila.
-2. **PROYECTO:** Nombre del Proyecto macro.
-3. **PEP:** Código de Elemento PEP SAP.
-4. **CAM:** Importe para CAM.
-5. **COBRA:** Importe para Cobra Peru.
-6. **COMFICA:** Importe para Comfica.
-7. **DOMINION:** Importe para Dominion.
-8. **EZENTIS:** Importe para Ezentis.
-9. **LARI:** Importe para Lari.
-10. **LITEYCA:** Importe para Liteyca.
-11. **TOTAL GENERAL:** Total de presupuesto pendiente de contabilizar en el Elemento PEP.
+#### Escenario 3: Generación y Descarga Exitosa de Archivo CSV
+* **Dado que** existe un listado PEP activo y la matriz muestra información de saldos,
+* **Cuando** el usuario hace clic en el botón "Exportar",
+* **Entonces** el sistema genera en tiempo real el archivo `reporte.csv` conteniendo exactamente las 15 columnas transaccionales oficiales.

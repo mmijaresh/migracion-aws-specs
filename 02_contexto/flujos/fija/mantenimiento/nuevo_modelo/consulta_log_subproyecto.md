@@ -1,201 +1,212 @@
 ---
-title: "Flujo Operativo de Mantenimiento de Consulta Log Subproyecto"
+flow_id: "FL-FIJ-RT-GETLOGSUBPROYECTO"
+name: "Consola de Auditoría y Consulta de Log de Subproyectos"
 domain: "fija"
-subdomain: "mantenimiento/nuevo_modelo"
-route: "getLogSubProyecto"
-controller: "controllers/cf_mantenimiento/C_bandeja_log_subproyecto.php"
-view: "views/vf_mantenimiento/v_bandeja_log_subproyecto.php"
-model: "models/mf_utils/m_utils.php"
-rbac_permission: "ID_PERMISO_HIJO_CONSULTA_LOG_SUBPROYECTO"
-parent_flow: "02_contexto/flujos/fija/mantenimiento/nuevo_modelo.md"
-child_flows: []
-child_stories: []
-updated_at: "2026-10-07"
-
-permission_db_id: 369
-fg_modulo: 4
-flow_id: "FL-FIJ-MANT-CONSULTA_LOG_SUBPROYECTO"
-version: "1.0.0"
+subdomain: "mantenimiento"
+application: "Plan Obra 2.0 / HubLean"
+version: "1cp /home/carlo/Proyectos/gestion_ia_globalr-main/02_contexto/flujos/fija/despliegue_fija/planta_interna/registro_individual_planta_interna.md /home/carlo/Proyectos/gestion_ia_globalr-main-alt/02_contexto/flujos/fija/despliegue_fija/planta_interna/registro_individual_planta_interna.md.0.0"
 status: "IN_REVIEW"
+jira_metadata:
+  parent_epic: "HL-133"
+  child_stories:
+    - "HU-FIJ-133"
+  antecessor_stories: []
+  successor_stories: []
+legacy_trace:
+  route: "getLogSubProyecto"
+  permission_db_id: 369
+  controller: "controllers/cf_mantenimiento/C_bandeja_log_subproyecto.php"
+target_architecture:
+  frontend: "Angular 18+ (LTS)"
+  backend: "Genesis / Spring Boot 3 (Java 21+)"
 applicable_business_rules:
-  - RN-GLO-001
-  - RN-GLO-002
-  - RN-FIJ-001
-participants:
-  - sub_gestor
-  - sub_eecc
-  - sub_quiebres
-  - sub_orquestador
+  - "RN-GLO-001"
+  - "RN-GLO-002"
+  - "RN-FIJ-001"
 ---
-
 
 # Flujo Oficial de Consulta Log SubProyecto (`getLogSubProyecto`)
 
 > **Identificador del Flujo:** `FL-FIJ-RT-GETLOGSUBPROYECTO`  
-> **Flujo Padre:** `FL-FIJ-PADRE-241` (`Nuevo Modelo`)  
-> **Dominio:** Red Fija (`fija`)  
-> **Sistema Orquestador:** HubLean (Módulo Red Fija)  
-> **Cobertura de Rutas:** `getLogSubProyecto` (`cf_mantenimiento/c_bandeja_log_subproyecto.php`)  
-> **Reglas Asociadas:** `RN-GLO-001, RN-GLO-002, RN-FIJ-001`
+> **Dominio de Negocio:** `fija` (Red Fija)  
+> **Subdominio / Bounded Context:** `mantenimiento`  
+> **Sistema Orquestador:** `Plan Obra 2.0 / HubLean`  
+> **Controlador Backend:** `controllers/cf_mantenimiento/C_bandeja_log_subproyecto.php`  
+> **Vista de Interfaz:** `views/vf_mantenimiento/v_bandeja_log_subproyecto.php`  
+> **Modelo de Datos:** `models/mf_utils/m_utils.php`  
+> **Permiso ID:** `369` (Consulta Log SubProyecto) | **Ruta:** `getLogSubProyecto`  
+> **Épica Madre:** `HL-133` (Mantenimiento de Proyectos y Subproyectos) | **Historias Hijas:** `HU-FIJ-133`  
+> **Reglas Asociadas:** `RN-GLO-001, RN-GLO-002, RN-FIJ-001`  
+> **Estado:** `IN_REVIEW` (En Proceso de Homologación y Validación SSOT)
 
 ---
 
-## 1. Objetivo y Alcance
+## 1. Objetivo, Alcance y Gobernanza RACI
 
-### 1.1 Objetivo
-Proporcionar la consola de auditoría y trazabilidad histórica de modificaciones parametrizadas sobre los Subproyectos de Red Fija (`getLogSubProyecto`). La capacidad permite inspeccionar no solo el historial cronológico de cambios de un Subproyecto, sino el **Delta Estructurado de Modificación (`json_movimiento`)**, detallando los atributos exactos alterados (ej. reasignación de EECC, cambio de kit de baremos, partidas activas, o estados del subproyecto) con sus valores anteriores y nuevos.
+### 1.1 Propósito Operacional
+Proporcionar la consola unificada de auditoría forense, trazabilidad histórica y consulta de bitácora sobre modificaciones y eventos parametrizados en los Subproyectos de Red Fija (`getLogSubProyecto`).
+
+La solución permite a los administradores e inspectores de quiebres consultar la bitácora cronológica inmutable de transacciones operadas sobre los subproyectos del sistema maestro, auditando la fecha/hora exacta del suceso, la denominación oficial del subproyecto afectado, la actividad tipificada (`REGISTRO` o `ACTUALIZO`) y el usuario institucional responsable del cambio.
 
 ### 1.2 Alcance
-Inspección auditable de cambios contractuales y de configuración sobre la catálogo de subproyectos de Red Fija. Aplica a gestores de mantenimiento, administradores e inspectores de quiebres para verificar qué usuario realizó la modificación, la actividad categorizada, la fecha/hora exacta y el desglose estructurado comparativo del estado previo versus el estado actualizado.
+El alcance operativo comprende:
+1. **Verificación de Seguridad y Sesión RBAC:** Validación restrictiva de autenticación institucional y posesión del Permiso DB `369` en el árbol de permisos de mantenimiento del usuario.
+2. **Extracción y Carga de Bitácora Histórica:** Recuperación de transacciones registradas en la tabla de bitácora (`log_subproyecto`), consolidando subproyectos vigentes y usuarios ejecutores.
+3. **Presentación Tabular de Auditoría:** Despliegue estructurado de los eventos históricos en grilla interactiva, asegurando ordenamiento descendente cronológico por fecha de registro.
+4. **Consulta Focalizada o Consolidada:** Capacidad de auditoría global o filtrada por subproyecto específico mediante el modelo unificado de utilitarios.
 
-### 1.3 Perfiles y Permisos (RBAC SSOT)
+### 1.3 Matriz RACI
+(**R** = Responsible/Ejecuta, **A** = Accountable/Aprueba, **C** = Consulted/Valida, **I** = Informed/Notificado):
 
-#### 1.3.1 Matriz RACI
-
-| Actividad | EECC (ID 91) | Gestor Obra (ID 92) | Gestor Quiebres (ID 102) | Orquestador Target |
-| :--- | :---: | :---: | :---: | :---: |
-| Consulta Log SubProyecto (`getLogSubProyecto`) | **I** (Informed) | **A** (Accountable) | **R** (Responsible) | **C** (Consulted) |
-| Auditoría Delta de Cambio Subproyecto | **I** (Informed) | **A** (Accountable) | **R** (Responsible) | **C** (Consulted) |
-
-#### 1.3.2 Mapeo RBAC y Scopes JWT Target
-
-| Rol / Actor | Perfil BD (`perfiles_fija.md`) | Scope JWT Target | Acciones Permitidas |
-| :--- | :---: | :--- | :--- |
-| **Gestor de Obra / Administrador** | `ID: 92 - GESTOR DE OBRA` / `ADMINISTRADOR` | `fija:core:manage` | Consultar bitácora general de subproyectos e inspeccionar deltas JSON de cambio |
-| **Jefe de Obra EECC** | `ID: 91 - JEFE DE OBRA EECC` | `fija:core:view` | Acceso a la vista de auditoría de subproyectos autorizados |
-| **Gestor Quiebres / Auditor** | `ID: 102 - GESTOR DE QUIEBRES` | `fija:core:audit` | Auditar traza de modificaciones e inconsistencias en la parametrización de subproyectos |
-| **Orquestador HubLean** | `SYSTEM_ORCHESTRATOR` | `fija:core:orchestrate` | Registro automatizado de eventos de log por cambios de configuración |
+| Actividad Operativa / Fase | Administrador del Sistema [Perfil ADMINISTRADOR] | Gestor de Red Fija [Perfil GESTOR DE OBRA] | HubLean (Sistema Orquestador) |
+| :--- | :---: | :---: | :---: |
+| **1. Inicialización de Consola y Control de Acceso** | **A / R** | I | **S** (Valida Sesión y Permisos) |
+| **2. Recuperación de Bitácora Histórica de Subproyectos** | **A / R** | I | **R** (Ejecuta Consulta SQL Indexada) |
+| **3. Despliegue de Grilla Tabular de Auditoría** | **A / R** | I | **R** (Renderiza Registros Cronológicos) |
+| **4. Inspección de Cambios de Subproyecto** | **A / R** | I | **C** (Presenta Trazabilidad de Auditoría) |
 
 ---
 
-## 2. Diagramas de Proceso e Interacción de Negocio (Mermaid Nativo)
+## 2. Precondiciones y Catálogos de Dominio
 
-### 2.1 Diagrama de Flujo Operativo y de Negocio (Flowchart TD Mermaid)
+Para operar satisfactoriamente en la consola `getLogSubProyecto`, deben cumplirse obligatoriamente las siguientes precondiciones de negocio y del sistema:
+
+1. **Sesión Activa y Permisos RBAC:** El usuario debe autenticarse activamente y contar con el Permiso DB `369` (`Consulta Log SubProyecto`, Módulo Mantenimiento ID: 4, Permiso Padre ID: 241 `Nuevo Modelo`), habilitado para el perfil `ADMINISTRADOR`.
+2. **Catálogo Maestro de Subproyectos:** Los subproyectos auditados deben encontrarse tipificados en el catálogo maestro (`subproyecto`), vinculados a sus respectivos proyectos de Red Fija.
+3. **Inmutabilidad de Registros de Bitácora:** Los registros de la tabla `log_subproyecto` se generan mediante disparadores transaccionales ante cada alta o actualización, siendo estrictamente inmutables (solo lectura en esta consola).
+
+| N° | Catálogo de Dominio | Fuente de Datos / Maestro | Alcance Operativo |
+| :---: | :--- | :--- | :--- |
+| 01 | **Catálogo de Subproyectos** | Maestro `subproyecto` | Códigos y descripciones formales de subproyectos de Red Fija |
+| 02 | **Bitácora de Auditoría** | Tabla `log_subproyecto` | Historial de transacciones, actividades y fechas de ejecución |
+| 03 | **Catálogo de Usuarios** | Maestro `usuario` | Identificación institucional y nombre del ejecutor del cambio |
+| 04 | **Tipología de Actividad** | Parámetro `actividad` | Clasificación semántica del evento (`REGISTRO` / `ACTUALIZO`) |
+
+---
+
+## 3. Operativa Secuencial por Pestañas / Modalidades
+
+### 3.1 Carga Inicial y Consulta General de Auditoría
+1. **Acceso a la Consola:** El usuario accede a la ruta `getLogSubProyecto`. El sistema evalúa la sesión activa y verifica la presencia del Permiso DB `369` en el árbol de permisos del usuario.
+2. **Recuperación Automática de Bitácora:** El sistema consulta el historial consolidado de transacciones sobre subproyectos a través del modelo de utilitarios (`getLogSubProyecto`), extrayendo la descripción del subproyecto, la marca temporal, la actividad normalizada y el nombre del usuario.
+3. **Presentación de la Grilla de Auditoría:** El sistema renderiza la tabla interactiva `#data-table` desplegando el consolidado de modificaciones ordenado cronológicamente de forma descendente.
+
+### 3.2 Consulta Focalizada por Subproyecto
+1. **Invocación Parametrizada:** Cuando el sistema orquestador o la consulta operativa recibe un identificador de subproyecto específico, ejecuta la búsqueda filtrada en la bitácora.
+2. **Filtrado Atómico:** La consulta evalúa los registros asociados al subproyecto solicitado respetando la condición de coincidencia exacta.
+3. **Despliegue del Historial Focalizado:** La grilla se refresca presentando exclusivamente la trazabilidad de modificaciones del subproyecto seleccionado.
+
+---
+
+## 4. Diagramas del Proceso (Mermaid Nativo)
+
+### 4.1 Diagrama de Navegación Operativa (Flowchart TD con Subgrafos)
 
 ```mermaid
 flowchart TD
-    subgraph sub_console ["1. Consola de Auditoría de Subproyectos"]
-        st_start(["🟢 Inicio: Acceso a Consola Consulta Log SubProyecto"]) --> act_filters["📋 Filtrar por Subproyecto, Tipo y Rango de Fechas"]
-        act_filters --> act_action["🖱️ Consultar Bitácora Histórica (#btnBuscarLogSubproyecto)"]
+    subgraph sub_acceso ["1. Acceso y Validación de Gobernanza"]
+        st_inicio(["Inicio: Acceso a Consola getLogSubProyecto"]) --> act_valida_sesion["Validar Sesión Activa del Usuario"]
+        act_valida_sesion --> gw_permiso{"¿Usuario cuenta con Permiso DB 369?"}
+        gw_permiso -->|No| act_bloqueo["Redirigir a Inicio de Sesión o Bloquear Acceso"]
+        gw_permiso -->|Sí| act_recupera_log["Consultar Bitácora en log_subproyecto, subproyecto y usuario"]
+        act_recupera_log --> act_despliega_grilla["Renderizar Consola con Grilla Tabular de Auditoría"]
     end
 
-    subgraph sub_engine ["2. Procesamiento de Auditoría y Delta de Cambio"]
-        act_action --> gw_rbac{"❓ ¿Usuario posee Permiso RBAC 369?"}
-        gw_rbac -->|Sí| act_eval["⚡ Recuperar Historial desde log_subproyecto<br>Extraer Actividad, Usuario, Timestamp y json_movimiento"]
-        gw_rbac -->|No| st_denied["🔴 Bloqueo: Notificar Permiso Insuficiente (MSG-GLO-003)"]
-        
-        act_eval --> gw_result{"❓ ¿Existen Registros de Log Encontrados?"}
-        gw_result -->|Sí| act_render["📊 Desplegar Grilla con Bitácora (#contTablaLogSubProyecto)"]
-        gw_result -->|No| act_empty["🔔 Notificar Sin Registros para los Filtros Aplicados"]
-        
-        act_render --> act_detail["🔍 Seleccionar Registro e Inspeccionar Delta (#btnVerDetalleLog)"]
-        act_detail --> act_parse["🧩 Deserializar Payload json_movimiento<br>Construir Matriz Comparativa (Valor Anterior vs. Valor Nuevo)"]
+    subgraph sub_auditoria ["2. Inspección y Análisis de Trazabilidad"]
+        act_despliega_grilla --> act_inspecciona["Inspeccionar Registros de Actividad, Fecha y Usuario Responsable"]
+        act_inspecciona --> gw_filtro{"¿Requiere Análisis Focalizado por Subproyecto?"}
+        gw_filtro -->|Sí| act_consulta_focalizada["Ejecutar Consulta Parametrizada por Subproyecto"]
+        act_consulta_focalizada --> act_actualiza_vista["Actualizar Registros en Grilla Tabular"]
+        gw_filtro -->|No| act_cierre_consulta["Finalizar Revisión de Trazabilidad General"]
     end
 
-    subgraph sub_output ["3. Visualización y Cierre de Auditoría"]
-        act_parse --> act_show_modal["📱 Visualizar Modal de Detalle de Cambio (#modalDetalleLogSubproyecto)"]
-        act_show_modal --> st_end(["🔴 Fin: Auditoría de Cambio de Subproyecto Finalizada"])
-        act_empty --> st_end
+    subgraph sub_cierre ["3. Cierre de Auditoría"]
+        act_actualiza_vista --> st_fin(["Fin: Auditoría de Subproyecto Concluida"])
+        act_cierre_consulta --> st_fin
+        act_bloqueo --> st_fin
     end
 ```
 
-### 2.2 Diagrama de Secuencia de Interacción End-to-End (SequenceDiagram Mermaid)
+### 4.2 Diagrama de Secuencia E2E (Sequence Diagram)
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Auditor as Gestor / Auditor de Mantenimiento
-    participant UI as Consola Web de Auditoría de Subproyectos
-    participant Backend as Controlador Backend de Auditoría
-    participant Modelo as Modelo m_log_subproyecto
-    participant DB as Base de Datos (log_subproyecto)
+    actor Auditor as Administrador / Auditor de Red Fija
+    participant UI as Consola Web getLogSubProyecto
+    participant Backend as Orquestador Backend
+    participant BD as Base de Datos PostgreSQL
 
-    Auditor->>UI: 1. Accede a Consola Consulta Log SubProyecto (getLogSubProyecto)
-    UI->>Backend: 2. Petición GET para cargar filtros e interfaz inicial
-    Backend-->>UI: 3. Retorna vista cargada con selectores de subproyectos y tipos
+    Auditor->>UI: 1. Accede a Consola Consulta Log SubProyecto
+    UI->>Backend: 2. Solicita inicialización de consola de auditoría
+    Backend->>Backend: 3. Valida sesión institucional y Permiso DB 369
     
-    Auditor->>UI: 4. Selecciona Subproyecto y presiona Buscar (#btnBuscarLogSubproyecto)
-    UI->>Backend: 5. Transmite parámetros de búsqueda y rango de fechas
-    Backend->>Backend: 6. Valida Permiso RBAC 369 y token de sesión
-    
-    Backend->>Modelo: 7. Consultar bitácora por idSubProyecto
-    Modelo->>DB: 8. Consultar registros históricos de bitácora por identificador de Subproyecto
-    DB-->>Modelo: 9. Retorna conjunto de registros con actividad y json_movimiento
-    Modelo-->>Backend: 10. Retorna lista estructurada de registros de auditoría
-    Backend-->>UI: 11. Renderiza grilla HTML en contenedor #contTablaLogSubProyecto
-    
-    Auditor->>UI: 12. Hace clic en "Ver Detalle Delta" sobre un registro
-    UI->>UI: 13. Deserializa atributo json_movimiento y extrae delta de atributos
-    UI-->>Auditor: 14. Despliega modal #modalDetalleLogSubproyecto mostrando valor_anterior vs valor_nuevo
+    alt Sesión Inválida o Permiso Insuficiente
+        Backend-->>UI: 4a. Redirige a inicio de sesión seguro
+    else Autorización Conforme
+        Backend->>BD: 4b. Consulta historial de bitácora en log_subproyecto
+        BD-->>Backend: 5b. Retorna registros con subproyecto, fecha, actividad y usuario
+        Backend->>Backend: 6b. Normaliza actividades (REGISTRO / ACTUALIZO)
+        Backend-->>UI: 7b. Renderiza grilla de auditoría #data-table
+        UI-->>Auditor: 8b. Despliega bitácora histórica ordenada cronológicamente
+    end
 ```
 
 ---
 
-## 3. Desglose de Procesos por Módulo Funcional, Selectores UI y Componentes
+## 5. Catálogo de Insumos y Componentes de Interfaz
 
-### 3.3 Contenedores y Ventanas Modales Operativas
+### 5.1 Grilla Principal de Auditoría de Subproyectos (`#data-table`)
 
-| Elemento / Alerta | Tipo de Componente | Mensaje / Notificación | Uso y Función de Negocio |
+| Columna | Etiqueta UI | Tipo de Control | Origen de Datos / Regla de Negocio |
 | :--- | :--- | :--- | :--- |
-| Ventana Modal `#modalRegAlmacen` | Componente Modal | `VENTANA REGALMACEN` | Permite gestionar la operación y captura de datos de REGALMACEN. |
-| Ventana Modal `#contGuardar` | Componente Modal | `VENTANA CONTGUARDAR` | Permite gestionar la operación y captura de datos de CONTGUARDAR. |
-| Ventana Modal `#content` | Componente Modal | `VENTANA CONTENT` | Permite gestionar la operación y captura de datos de CONTENT. |
-| Ventana Modal `#modalEditAlmacen` | Componente Modal | `VENTANA EDITALMACEN` | Permite gestionar la operación y captura de datos de EDITALMACEN. |
-
-### 3.1 Componentes de Interfaz y Selectores HTML/JS
-
-| Componente UI | Selector HTML / Evento JS | Tipo de Control | Función de Negocio |
-| :--- | :--- | :--- | :--- |
-| **Select Subproyecto** | `#selectSubproyecto` | Dropdown Select2 | Filtrar el log por Subproyecto específico (ej. PEX Bucle, Crecimiento Vertical) |
-| **Select Tipo Subproyecto** | `#selectTipoSubproyecto` | Dropdown Select2 | Filtrar el historial por tipología operativa |
-| **Boton Búsqueda Log** | `#btnBuscarLogSubproyecto` / `onClick` | Botón Primario | Disparar la consulta de la bitácora histórica en base a los filtros |
-| **Contenedor Tabla Grilla** | `#contTablaLogSubProyecto` | Div Dinámico | Desplegar la grilla HTML con Fecha, Usuario, Actividad y Botón de Detalle |
-| **Boton Ver Detalle Delta** | `.btnVerDetalleLog` / `onClick` | Botón Acción | Abrir el modal con la matriz comparativa de cambios del `json_movimiento` |
-
-### 3.2 Detalle Estructurado de Cambio (`json_movimiento` / Delta)
-
-| Campo en DB `log_subproyecto` | Tipo de Dato | Propósito en Auditoría | Ejemplo de Valor de Negocio |
-| :--- | :--- | :--- | :--- |
-| **`idlog_subproyecto`** | Int (PK) | Identificador único secuencial del registro de log | `10542` |
-| **`idSubProyecto`** | Int (FK) | Código del Subproyecto alterado | `15` (Crecimiento Vertical B2B) |
-| **`idUsuario`** | Int (FK) | ID del usuario que ejecutó la parametrización | `2401` (Gestor Mantenimiento) |
-| **`fecha_registro`** | Datetime | Timestamp exacto del cambio registrado | `2026-08-24 12:14:57` |
-| **`actividad`** | Varchar(45) | Categoría funcional de la modificación realizada | `Reasignación EECC Predeterminada` |
-| **`idTipoSubProyecto`** | Int | Identificador del tipo de subproyecto | `3` |
-| **`json_movimiento`** | Text (JSON) | **Delta Exacto de Cambio (Before & After)** | `{"campo": "eecc_default", "valor_anterior": "CAMPER", "valor_nuevo": "LARI"}` |
-
-### 3.3 Modales y Alertas Operativas
-
-| Identificador Modal / Alerta | Componente UI | Acción Operativa | Contenido Desplegado |
-| :--- | :--- | :--- | :--- |
-| **Modal Detalle Delta Log** | `#modalDetalleLogSubproyecto` | Inspección de Cambio | Muestra tabla comparativa: Atributo Alterado, Valor Anterior y Valor Nuevo |
-| **Alerta Sin Registros** | `#alertSinLogSubproyecto` | Notificación | Informa que no existen eventos registrados para el Subproyecto o rango seleccionado |
-| **Alerta Permiso Denegado** | `#alertPermisoDenegado` | Restricción RBAC | Bloquea el acceso a usuarios sin Permiso DB `369` (`Consulta Log SubProyecto`) |
-
-### 3.4 Matriz de Excepciones
-
-| Código Mensaje | Condición de Excepción | Causa de Negocio | Acción de Remedición |
-| :--- | :--- | :--- | :--- |
-| **`MSG-001`** | Token JWT Expirado | Sesión de usuario caducada durante la consulta | Redirigir al inicio de sesión seguro |
-| **`MSG-002`** | Subproyecto Inexistente | El ID especificado no existe en el catálogo | Verificar el código de subproyecto seleccionado |
-| **`MSG-003`** | Sin Permisos RBAC | Intento de consulta sin Permiso DB `369` | Solicitar asignación de perfil autorizador al administrador |
+| **Correlativo** | `#` | Texto Numérico | Índice secuencial de filas desplegadas en pantalla. |
+| **Subproyecto** | `SUBPROYECTO` | Texto Descriptivo | Descripción oficial del subproyecto (`subproyecto.subProyectoDesc`). |
+| **Fecha de Registro** | `FECHA` | Texto Fecha / Hora | Marca temporal de la transacción (`log_subproyecto.fecha_registro`). |
+| **Tipo de Actividad** | `ACTIVIDAD` | Texto Clasificador | Actividad ejecutada normalizada (`REGISTRO` ante insert, `ACTUALIZO` ante update). |
+| **Usuario Responsable** | `USUARIO` | Texto Descriptivo | Nombre completo o identificador del usuario ejecutor (`usuario.nombre`). |
 
 ---
 
-## 4. Puntos de Integración Asíncrona y Sistemas Externos
+## 6. Matriz de Excepciones y Respuestas de Control
 
-| Sistema / Componente | Mecanismo de Integración | Evento / Protocolo | Propósito Operativo |
-| :--- | :--- | :--- | :--- |
-| **Bus de Eventos (Kafka MSK)** | Publicación de Evento | `fija.logSubproyecto.audited.v1` | Notificar a sistemas de analítica la auditoría de cambio realizada |
-| **Base de Datos Aurora PostgreSQL** | Consulta SQL Indexada | `SELECT FROM log_subproyecto` | Recuperar registros históricos y el delta JSON de modificación |
+| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Sesión inactiva o expirada | `MSG-FIJ-001` | `ERR_SESSION_EXPIRED` | Seguridad y Accesos | Cierre de transacción y redirección | "Su sesión ha expirado, ingrese nuevamente al sistema." |
+| Permisos RBAC insuficientes | `MSG-FIJ-002` | `ERR_UNAUTHORIZED_ACCESS` | Seguridad y Accesos | Bloqueo preventivo y redirección | "No cuenta con el Permiso 369 para consultar la bitácora de subproyectos." |
+| Subproyecto no encontrado en bitácora | `MSG-FIJ-003` | `WARN_NO_RECORDS_FOUND` | Mantenimiento y Calidad | Despliegue de grilla sin datos | "No se encontraron registros de auditoría para el criterio seleccionado." |
 
 ---
 
-## 5. Reglas de Negocio Vinculadas
+## 7. Reglas de Negocio Vinculadas (SSOT)
 
-| Código RN | Nombre de la Regla | Descripción |
-| :--- | :--- | :--- |
-| **`RN-GLO-001`** | Control RBAC y Scopes JWT | Verificación mandatoria de scopes JWT (`fija:core:manage` / `fija:core:audit`) y Permiso DB `369` en `getLogSubProyecto`. |
-| **`RN-GLO-002`** | Auditoría e Inmutabilidad de Log | El registro en `log_subproyecto` es de solo lectura (insert-only) e inmutable para garantizar la trazabilidad legal y técnica. |
-| **`RN-FIJ-001`** | Trazabilidad Delta de Subproyecto | Toda modificación de parámetros de un subproyecto (EECC, Baremos, Partidas, Tipos) DEBE registrar el payload delta `json_movimiento` especificando el estado anterior y nuevo. |
+* **RN-GLO-001 (Control de Acceso Basado en Roles y Permisos):** El acceso a la consola de auditoría de subproyectos requiere la validación estricta y previa de autenticación de usuario y tenencia del Permiso DB `369` (`Consulta Log SubProyecto`) dentro del módulo de mantenimiento de Red Fija.
+* **RN-GLO-002 (Auditoría e Inmutabilidad de Trazabilidad):** Toda entrada en la tabla `log_subproyecto` constituye un registro de auditoría estricto de solo lectura. Queda prohibida la modificación, sobreescritura o eliminación de filas de bitácora desde la consola funcional.
+* **RN-FIJ-001 (Normalización de Eventos de Subproyecto):** Las transacciones capturadas en bitácora deben presentarse semánticamente categorizadas: eventos de inserción se traducen como `REGISTRO` y modificaciones como `ACTUALIZO`, reflejando la denominación del subproyecto y el operador responsable.
 
+---
+
+## 8. Desglose Operacional y Desacoplamiento (Base para Jira)
+
+### 8.1 Catálogo de Capacidades Operativas del Módulo
+
+#### Capacidad 1: Consulta y Auditoría de Bitácora de Subproyectos [HU-FIJ-133]
+* **Propósito Operativo:** Proveer la consola de inspección histórica de cambios y parametrizaciones efectuadas sobre los subproyectos de Red Fija, garantizando la trazabilidad institucional de usuarios, fechas y actividades.
+* **Criterios de Entrada:** Usuario autenticado con Permiso DB `369` (`Consulta Log SubProyecto`), opcionalmente identificador de subproyecto a filtrar.
+* **Lógica de Decisión y Reglas de Negocio:** Validación de privilegios de acceso, extracción ordenada descendente por marca temporal desde `log_subproyecto` vinculando las tablas `subproyecto` y `usuario`, y traducción semántica de los códigos de actividad a terminología de negocio (`REGISTRO` / `ACTUALIZO`).
+* **Resultado y Efecto de Negocio:** Despliegue de la bitácora transparente e inmutable en grilla tabular `#data-table` para auditoría y control de gobernanza.
+* 📌 *Traza Legacy de Verificación:* `controllers/cf_mantenimiento/C_bandeja_log_subproyecto.php` (`index`, `makeHTLMTablaConsulta`).
+
+### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
+* **Auditoría de Gobernanza y Quiebres:** Permite esclarecer disputas o inconsistencias operativas detectando el momento exacto y el responsable de cualquier alteración en la configuración de subproyectos.
+* **Seguimiento Contractual de Red Fija:** Brinda respaldo auditable ante revisiones técnicas de entidades regulatorias o auditorías internas del despliegue de infraestructura.
+
+### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+* **Escenario 1 (Happy Path - Consulta Exitosa de Bitácora):**
+  - *Dado que* un Administrador con Permiso DB `369` accede a la ruta `getLogSubProyecto`.
+  - *Cuando* el sistema valida la autorización y consulta la base de datos.
+  - *Entonces* se despliega la grilla `#data-table` conteniendo el correlativo, subproyecto, fecha, actividad y usuario responsable ordenados cronológicamente de forma descendente.
+* **Escenario 2 (Control Preventivo - Acceso no Autorizado):**
+  - *Dado que* un usuario sin Permiso DB `369` o con sesión vencida intenta ingresar a `getLogSubProyecto`.
+  - *Cuando* la plataforma evalúa las credenciales en el inicio de la petición.
+  - *Entonces* se bloquea el despliegue del componente y se redirige al inicio de sesión bajo la respuesta de control `MSG-FIJ-002`.

@@ -1,420 +1,217 @@
 ---
-
-
-
 flow_id: "FLUJO-HUB-011"
-
-
-
+name: "Flujo Oficial de Negocio: Mantenimiento de Rangos UIP Paquetizado"
 domain: "fija"
-
-
-
-subdomain: "hublean"
-
-
-
+application: "Plan Obra 2.0 / HubLean"
+version: "1.2.0"
 status: "IN_REVIEW"
-
-
-
-module: "Mantenimiento"
-
-
-
-title: "Mantenimiento de Rangos UIP Paquetizado"
-
-
-
-route: "RangoUip/main"
-
-
-
+jira_metadata:
+  parent_epic: "HL-133"
+  child_stories:
+    - "HU-FIJ-084"
+  antecessor_stories: []
+  successor_stories: []
+legacy_trace:
+  route: "RangoUip/main"
+  permission_db_id: 443
+  controller: "controllers/cf_pqt_mantenimiento/C_mant_rango_uip.php"
+target_architecture:
+  frontend: "Angular 18+ (LTS)"
+  backend: "Genesis / Spring Boot 3 (Java 21+)"
 applicable_business_rules:
+  - "RN-GLO-001"
+  - "RN-GLO-002"
+  - "RN-FIJ-015"
+  - "RN-FIJ-016"
+---
 
+# Flujo Oficial de Negocio: Mantenimiento de Rangos UIP Paquetizado (`RangoUip/main`)
 
-
-  - RN-FIJ-015
-
-
-
-  - RN-FIJ-016
-
-
-
-participants:
-
-
-
-  - "Administrador de Preciarios y Tarifas"
-
-
-
-  - "Sistema PlanObra HubLean"
-
-
-
-parent_flow: null
-
-
-
-child_flows: []
-
-
-
-
-
-
-
-child_stories:
-
-
-
-  - "HU-FIJ-084"
-
-
-
-
-
-
-
-permission_db_id: 443
-
-
-
-fg_modulo: 3
-
-
+> **Identificador del Flujo:** `FLUJO-HUB-011`  
+> **Propósito:** Gestión, parametrización y control operacional del catálogo maestro de Rangos UIP (Unidades de Importe de Partida) para proyectos paquetizados de Red Fija.  
+> **Ruta Legacy de Acceso:** `RangoUip/main` (Permiso DB: 443 - Mantenimiento de Rangos UIP Paquetizado)  
+> **Dominio:** Red Fija / Mantenimiento y Preciarios (`fija`)  
 
 ---
 
+## 1. Objetivo, Alcance y Gobernanza RACI
 
-
-
-
-
-
-# Especificación de Flujo de Proceso: Mantenimiento de Rangos UIP Paquetizado
-
-
-
-
-
-
-
-## 1. Objetivo y Alcance
-
-
-
-
-
-
-
-### 1.1 Objetivo
-
-
-
+### 1.1 Propósito Operativo
 Gestión, parametrización y control operacional del catálogo maestro de Rangos UIP (Unidades de Importe de Partida) para proyectos paquetizados. El proceso permite establecer los umbrales numéricos de inicio y fin de cada tramo tarifario, garantizando la correcta clasificación y valorización de partidas de obra fija.
 
-
-
-
-
-
-
 ### 1.2 Alcance
-
-
-
 Aplica a la consulta, creación, actualización y desvinculación o inactivación de los Rangos UIP desde la consola de administración `RangoUip/main`, abarcando la validación de umbrales numéricos, prevención de solapamientos y auditoría transaccional.
 
+### 1.3 Matriz RACI
 
-
-
-
-
-
-### 1.3 Actores y Permisos RACI
-
-
-
-
-
-
-
-| Rol / Perfil Operativo | Responsabilidad RACI | Función y Ámbito de Control |
-| :--- | :--- | :--- |
-| **Administrador de Preciarios y Tarifas** | Responsable (R) / Aprobador (A) | Define los límites numéricos inicial/final de UIP y la denominación descriptiva de cada rango. |
-| **Supervisor de Obra / Coordinador** | Consultado (C) | Consulta la escala de rangos UIP parametrizada para la validación y liquidación de valorizaciones. |
-| **Sistema PlanObra HubLean** | Informado (I) | Valida las restricciones de umbrales y no solapamiento, actualizando el catálogo maestro de rangos. |
-
-
-
-
-
-
-
-> 🔒 **Control de Acceso (SSOT):** Requiere **Permiso DB 443: Mantenimiento de Rangos UIP Paquetizado** (Roles Autorizados: `ADMINISTRADOR`, `PRESUPUESTO`, `GESTOR PRESUPUESTAL`).
-
-
-
-
-
-
+| Actividad Operativa / Fase | Administrador de Preciarios y Tarifas | Supervisor de Obra / Coordinador | HubLean (Sistema Orquestador) |
+|---|:---:|:---:|:---:|
+| **1. Parametrización de Límites Inicial y Final UIP** | **A / R** | C | **S** |
+| **2. Consulta de Escala Tarifaria y Rangos Activos** | I | **A / R** | **S** |
+| **3. Validación de No Solapamiento y Persistencia** | I | I | **A / R** |
+| **4. Inactivación / Modificación de Tramos UIP** | **A / R** | C | **S** |
 
 ---
 
+## 2. Precondiciones y Catálogos de Dominio
 
+### 2.1 Precondiciones de Acceso y Datos
+* **Autenticación Obligatoria:** El usuario debe poseer una sesión válida y el Permiso DB `443` (Mantenimiento de Rangos UIP Paquetizado) asignado en su rol RBAC.
+* **Consistencia de Datos:** Umbrales numéricos en moneda nacional (PEN) o unidades estándar de baremación UIP.
 
+### 2.2 Catálogos de Dominio
+* **Catálogo de Estados Operacionales:**
+  - `ACTIVO [1]`
+  - `INACTIVO [0]`
 
+---
 
+## 3. Operativa Secuencial por Pestañas / Modalidades
 
+### 3.1 Consulta y Mantenimiento de Rangos UIP
+1. **Acceso a la Consola:** El usuario accede a la consola de administración a través de la ruta `RangoUip/main` con Permiso DB `443`.
+2. **Carga del Catálogo Maestro:** El sistema consulta y despliega la matriz consolidada de rangos UIP registrados con sus límites inferior, superior, descripción y estado operacional.
+3. **Registro / Edición de Rango:** El operador abre el formulario modal `#mdlRangoUIP`, ingresa o modifica el umbral de inicio (`txtRangoInicio`), umbral de fin (`txtRangoFin`) y descripción (`txtDescripcion`).
+4. **Validación y Guardado:** El sistema verifica que los campos obligatorios estén completos, que el rango final sea estrictamente mayor al inicial (`RN-FIJ-015`) y que no exista solapamiento con otros tramos vigentes (`RN-FIJ-016`). Al validar positivamente, persiste la configuración en el catálogo maestro y refresca la bandeja.
 
-## 2. Diagrama de Flujo del Proceso
+---
 
+## 4. Diagramas del Proceso (Mermaid Nativo)
 
-
-
-
-
-
-### 2.1 Flujo Operativo de Creación y Edición de Rangos UIP
-
-
+### 4.1 Diagrama de Navegación Operativa (Flowchart)
 
 ```mermaid
-
-
-
 flowchart TD
-
-
-
-    A["🟢 Inicio: Consola Mantenimiento de Rangos UIP (RangoUip/main)"] --> B["Consultar Matriz Consolidada de Rangos UIP Configurados"]
-
-
-
-    B --> C{"¿Qué Operación Desea Realizar el Usuario?"}
-
-
-
-    
-
-
-
-    C -- "Crear Nuevo Rango UIP" --> D1["Desplegar Modal de Registro de Rango UIP (#mdlRangoUIP)"]
-
-
-
-    C -- "Editar Rango UIP Existente" --> D2["Seleccionar Rango en Grilla y Cargar Umbrales Actuales en Modal"]
-
-
-
-    C -- "Retirar Rango UIP" --> D3["Confirmar Eliminación de Rango UIP"]
-
-
-
-    
-
-
-
-    D1 --> E1["Ingresar Umbral Inicial (txtRangoInicio), Umbral Final (txtRangoFin) y Descripción (txtDescripcion)"]
-
-
-
-    D2 --> E2["Actualizar Umbral Inicial (txtRangoInicio), Umbral Final (txtRangoFin) o Descripción (txtDescripcion)"]
-
-
-
-    
-
-
-
-    E1 --> F1["Ejecutar Guardado de Rango UIP (#btnSaveRangoUIP)"]
-
-
-
-    E2 --> F1
-
-
-
-    
-
-
-
-    F1 --> G1{"¿Todos los Campos Obligatorios Están Completos?"}
-
-
-
-    G1 -- "No" --> H1["🔴 Notificación: Ingrese valores numéricos válidos para rango inicio, rango fin y descripción"]
-
-
-
-    G1 -- "Sí" --> G2{"¿Rango Fin es Mayor a Rango Inicio y Sin Solapamientos?"}
-
-
-
-    
-
-
-
-    G2 -- "No (Umbrales Inválidos/Solapados)" --> H2["🔴 Notificación: El rango final debe ser mayor al inicial y no solaparse con rangos existentes"]
-
-
-
-    G2 -- "Sí (Conforme)" --> H3["Registrar Nuevo Rango UIP en Catálogo Maestro"]
-
-
-
-    
-
-
-
-    H3 --> I1["🟢 Notificación: Rango UIP registrado y guardado correctamente"]
-
-
-
-    I1 --> J1["Actualizar Consola Principal de Rangos UIP"]
-
-
-
-    D3 --> K1["🟢 Retiro de Rango UIP Confirmado"]
-
-
-
+    subgraph sub_admin ["Actor: Administrador de Preciarios y Tarifas"]
+        A(["🟢 Inicio: Consola Mantenimiento de Rangos UIP (RangoUip/main)"]) --> act_cargar["📋 Consultar Matriz Consolidada de Rangos UIP Configurados"]
+        act_cargar --> act_decision{"❓ Acción Seleccionada"}
+        
+        act_decision -- "Crear Nuevo Rango" --> form_crear["📝 Abrir Modal de Registro (#mdlRangoUIP)"]
+        act_decision -- "Editar Rango" --> form_editar["📝 Cargar Umbrales Existentes en Modal"]
+        act_decision -- "Inactivar Rango" --> act_baja["🗑️ Confirmar Retiro de Rango UIP"]
+        
+        form_crear --> inp_datos["✏️ Ingresar Umbral Inicial, Umbral Final y Descripción"]
+        form_editar --> inp_datos
+        inp_datos --> cmd_guardar["💾 Ejecutar Guardado de Rango UIP (#btnSaveRangoUIP)"]
+    end
+
+    subgraph sub_hublean ["Actor: HubLean (Backend & Servicios Transaccionales)"]
+        act_cargar --> val_rbac{"🔐 Validación Permiso RBAC 443"}
+        val_rbac -- "Sin Permiso" --> err_auth["🚫 Redirección Inmediata a Login"]
+        val_rbac -- "Autorizado" --> proc_load["📊 Carga Inicial de Registros"]
+
+        cmd_guardar --> val_req{"❓ ¿Campos Obligatorios Completos?"}
+        val_req -- "No" --> err_req["🔴 Notificación: Ingrese valores válidos de rango y descripción"]
+        val_req -- "Sí" --> val_umbrales{"❓ ¿Rango Fin > Rango Inicio y Sin Solapamiento?"}
+        val_umbrales -- "No" --> err_solap["🔴 Notificación: El rango final debe ser mayor y sin solapamientos"]
+        val_umbrales -- "Sí" --> proc_save["💾 Registrar Nuevo Rango UIP en Catálogo Maestro"]
+        proc_save --> ok_save["🟢 Notificación: Rango UIP guardado correctamente"]
+        ok_save --> proc_load
+        
+        act_baja --> proc_baja["🔄 Inactivación de Rango UIP en BD"]
+        proc_baja --> proc_load
+    end
+
+    proc_load --> F(["🔴 Fin de Operación"])
 ```
 
+### 4.2 Diagrama de Secuencia E2E (Sequence Diagram)
 
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Administrador de Preciarios
+    participant UI as Consola Web (v_mant_rango_uip)
+    participant CTRL as Controlador C_mant_rango_uip
+    participant MDL as Modelo de Mantenimiento UIP
+    participant DB as Base de Datos Aurora
 
+    U->>UI: 1. Navega a RangoUip/main
+    UI->>CTRL: 2. Petición de carga inicial de vista
+    CTRL->>CTRL: 3. Valida Permiso DB 443 asignado
+    alt Sin Permiso RBAC 443
+        CTRL-->>UI: Redirige a Login
+    else Con Permiso RBAC 443
+        CTRL-->>UI: Renderiza vista de mantenimiento
+    end
 
+    UI->>CTRL: 4. Solicitar listado maestro de rangos UIP
+    CTRL->>MDL: 5. Consultar rangos vigentes
+    MDL->>DB: 6. Consulta de registros de rangos configurados
+    DB-->>MDL: 7. Dataset de tramos y umbrales
+    MDL-->>CTRL: 8. Relación de rangos UIP
+    CTRL-->>UI: 9. Responde listado para tabla consolidada
 
-
-
----
-
-
-
-
-
-
-
-## 3. Matriz de Componentes UI, Datos y Reglas de Negocio
-
-
-
-
-
-
-
-### 3.1 Componentes de Interfaz y Selectores de Pantalla
-
-
-
-
-
-
-
-| Elemento UI | Tipo de Componente | Etiqueta / Nombre en Pantalla | Uso y Función de Negocio |
-| :--- | :--- | :--- | :--- |
-| `txtRangoInicio` | Entrada Numérica | Rango Inicio (UIP) | Valor numérico correspondiente al umbral inferior del rango tarifario. |
-| `txtRangoFin` | Entrada Numérica | Rango Fin (UIP) | Valor numérico correspondiente al umbral superior del rango tarifario. |
-| `txtDescripcion` | Entrada de Texto | Descripción Rango | Denominación o nombre descriptivo asignado al tramo de Rango UIP. |
-| `btnSaveRangoUIP` | Botón de Acción | Guardar Rango UIP | Ejecuta la transacción de alta o actualización del Rango UIP previa comprobación. |
-| `tblRangoUIP` | Tabla de Control | Matriz de Rangos UIP | Presenta la grilla consolidada de rangos configurados con sus límites y estado. |
-| `mdlRangoUIP` | Ventana Modal | Gestión de Rango UIP | Formulario emergente para crear o editar los límites del rango tarifario. |
-
-
-
-
-
-
-
-### 3.2 Campos y Datos de Negocio (Matriz de Control)
-
-
-
-
-
-
-
-| Campo de Negocio | Etiqueta en Pantalla | Tipo de Dato | Significado y Regla de Negocio |
-| :--- | :--- | :--- | :--- |
-| `rango_inicio` | RANGO INICIO | Decimal | Umbral inferior del Rango UIP (`txtRangoInicio`). |
-| `rango_fin` | RANGO FIN | Decimal | Umbral superior del Rango UIP (`txtRangoFin`). |
-| `descripcion` | DESCRIPCIÓN | Texto | Denominación descriptiva del rango (`txtDescripcion`). |
-| `estado` | ESTADO | Texto | Estado operacional del parámetro (`ACTIVO` / `INACTIVO`). |
-| `acciones` | ACCIONES | Controles | Botones operacionales para `Editar` o `Eliminar` el rango. |
-
-
-
-
-
-
+    U->>UI: 10. Ingresa datos de rango y pulsa Guardar (#btnSaveRangoUIP)
+    UI->>CTRL: 11. Solicitar guardado de rango UIP (inicio, fin, descripción)
+    CTRL->>CTRL: 12. Validar consistencia numérica y ausencia de solapamiento
+    alt Umbrales inválidos o solapados
+        CTRL-->>UI: Notifica mensaje de error de validación
+    else Validación Conforme
+        CTRL->>MDL: 13. Persistir rango UIP
+        MDL->>DB: 14. Guardar registro en catálogo maestro
+        DB-->>MDL: 15. Confirmación de guardado
+        MDL-->>CTRL: 16. Transacción completada
+        CTRL-->>UI: 17. Confirmación de guardado y actualización de bandeja
+    end
+```
 
 ---
 
+## 5. Catálogo de Insumos y Componentes de Interfaz
 
+| Componente UI | Tipo Funcional | Datos / Catálogo / Dependencia | Comportamiento y Validación |
+|---|---|---|---|
+| `txtRangoInicio` | Entrada Numérica | Formulario modal `#mdlRangoUIP` | Umbral inferior del rango tarifario UIP. Obligatorio, mayor o igual a cero. |
+| `txtRangoFin` | Entrada Numérica | Formulario modal `#mdlRangoUIP` | Umbral superior del rango tarifario UIP. Obligatorio, mayor que `txtRangoInicio`. |
+| `txtDescripcion` | Campo de Texto | Formulario modal `#mdlRangoUIP` | Denominación descriptiva del rango tarifario. |
+| `#btnSaveRangoUIP` | Botón de Acción | Disparador de Guardado | Valida campos y ejecuta la persistencia del rango tarifario. |
+| `tblRangosUIP` | Grilla Datatable | Catálogo Maestro de Rangos | Muestra tramos configurados, estado operacional y opciones de edición/inactivación. |
+| `#mdlRangoUIP` | Ventana Modal | Diálogo Emergente | Contenedor para la creación y edición de rangos tarifarios. |
 
+---
 
-
-
-
-## 4. Matriz de Excepciones y Respuestas de Control
+## 6. Matriz de Excepciones y Respuestas de Control
 
 | Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
 |---|---|---|---|---|---|
-| Acceso no autorizado o sin Permiso DB | `MSG-FIJ-001` | `hasPermiso == 0` | Control de Accesos / Seguridad | Redirección forzada a pantalla de autenticación | Redirección automática a Login (`redirect('login')`) |
-| Parámetros o filtros de formulario requeridos ausentes | `MSG-FIJ-002` | `Validation JS / Bad Request` | Operaciones / Certificación | Bloqueo preventivo en interfaz y alerta al usuario | "Debe seleccionar los criterios de búsqueda requeridos" |
-| Error o interrupción por expiración de sesión | `MSG-FIJ-003` | `Session Expired` | Autenticación / Seguridad | Interrupción transaccional y recarga de página | "Se cerró la sesión, vuelva a cargar la página" |
-
-## 5. Reglas de Negocio y Transiciones Vinculadas
-
-
-
-
-
-
-
-| Código Regla | Nombre de la Regla | Descripción y Control de Negocio | Estado Origen | Estado Destino |
-| :--- | :--- | :--- | :--- | :--- |
-| `RN-FIJ-015` | Inviolabilidad de Umbrales Numéricos | `txtRangoFin` debe ser mayor a `txtRangoInicio` y ambos valores deben ser mayores o iguales a cero. | REGISTRO NUEVO | REGISTRADO |
-| `RN-FIJ-016` | Prohibición de Solapamiento | No se permite la creación o edición de rangos cuyo intervalo numérico se traslape con un rango activo existente. | VALIDANDO | REGISTRADO |
-
-
-
-
-
-
+| Acceso sin Permiso DB 443 | `MSG-FIJ-001` | `hasPermiso == 0` | Control de Accesos / Seguridad | Redirección forzada a Login | Redirección automática a Login (`redirect('login')`) |
+| Umbrales requeridos ausentes o vacíos | `MSG-FIJ-002` | `Validation JS / Missing Fields` | Mantenimiento / Tarifas | Bloqueo preventivo en formulario y alerta | "Ingrese valores numéricos válidos para rango inicio, rango fin y descripción" |
+| Umbral final menor o igual a inicial | `MSG-FIJ-003` | `Invalid Range Limit` | Mantenimiento / Tarifas | Rechazo de transacción | "El rango final debe ser mayor al rango inicial" |
+| Solapamiento de intervalo con rango existente | `MSG-FIJ-004` | `Overlapping Range Conflict` | Mantenimiento / Tarifas | Bloqueo transaccional | "El rango tarifario ingresado se solapa con un rango activo existente" |
+| Sesión de usuario expirada | `MSG-FIJ-005` | `Session Expired` | Autenticación / Seguridad | Interrupción de operación y recarga | "Se cerró la sesión, vuelva a cargar la página" |
 
 ---
 
+## 7. Reglas de Negocio Vinculadas (SSOT)
 
+| Código Regla | Nombre de la Regla | Descripción y Control de Negocio | Estado Origen | Estado Destino |
+|---|---|---|---|---|
+| `RN-GLO-001` | Control de Acceso y Perfiles RBAC | Acceso restringido exclusivamente a roles con Permiso DB 443 asignado. | NO AUTORIZADO | AUTORIZADO |
+| `RN-GLO-002` | Trazabilidad y Auditoría Transaccional | Todo registro o modificación de rangos UIP almacena usuario y marca de tiempo. | EN GESTIÓN | REGISTRADO |
+| `RN-FIJ-015` | Inviolabilidad de Umbrales Numéricos | `txtRangoFin` debe ser estrictamente mayor a `txtRangoInicio` y ambos mayores o iguales a cero. | REGISTRO NUEVO | VALIDADO |
+| `RN-FIJ-016` | Prohibición de Solapamiento | No se permite la creación o edición de rangos cuyo intervalo se traslape con un rango activo. | EN VALIDACIÓN | REGISTRADO |
 
+---
 
+## 8. Desglose Operacional y Desacoplamiento (Base para Jira)
 
+### 8.1 Catálogo de Capacidades Operativas del Módulo
 
+#### Capacidad 1: Mantenimiento de Rangos UIP y Umbrales Presupuestales [HU-FIJ-084]
+* **Propósito Operativo:** Parametrizar, consultar y mantener el catálogo maestro de Rangos UIP (Unidades de Importe de Partida) para contratos paquetizados de Red Fija, validando consistencia de umbrales numéricos y previniendo traslapes tarifarios.
+* **Criterios de Entrada (Filtros / Datos):** Sesión autenticada con Permiso DB `443`. Entrada de umbral inicial, umbral final y descripción en el formulario modal.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - Verificación del Permiso DB `443` para consulta y edición (`RN-GLO-001`).
+  - Validación de que el umbral final sea mayor al inicial (`RN-FIJ-015`).
+  - Verificación de ausencia de solapamiento con tramos tarifarios preexistentes (`RN-FIJ-016`).
+  - Auditoría de usuario creador y fecha de modificación (`RN-GLO-002`).
+* **Resultado y Efecto de Negocio:** Catálogo maestro de rangos tarifarios actualizado, asegurando correcta clasificación de costos de partidas paquetizadas.
+* 📌 *Traza Legacy de Verificación:* `controllers/cf_pqt_mantenimiento/C_mant_rango_uip.php` (`index`, `getRangoUIP`, `saveRangoUIP`, `deleteRangoUIP`).
 
-## 6. Desglose Operacional y Desacoplamiento (Base para Jira)
+### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
+Las configuraciones de rangos UIP alimentan directamente la asignación de partidas paquetizadas (`FLUJO-HUB-012`), la cotización de proyectos de Red Fija y la valorización de liquidaciones de obra.
 
-### 6.1 Catálogo de Capacidades Operativas del Módulo
-
-#### Capacidad 1: Consulta y Parametrización del Módulo
-* **Propósito Operativo:** Permitir la ejecución funcional de la capacidad de consulta y parametrización del módulo dentro del módulo.
-* **Criterios de Entrada (Filtros / Datos):** Filtros y parámetros de entrada seleccionados por el usuario en la interfaz.
-* **Lógica de Decisión y Reglas de Negocio:** Verificación de permisos RBAC asignados y reglas de consistencia de negocio backend.
-* **Resultado y Efecto de Negocio:** Actualización del estado de negocio y renderizado dinámico en la consola.
-* 📌 *Traza Legacy de Verificación:* Método `Consulta y Parametrización del Módulo` en el controlador backend.
-
-#### Capacidad 2: Procesamiento Transaccional y Persistencia
-* **Propósito Operativo:** Permitir la ejecución funcional de la capacidad de procesamiento transaccional y persistencia dentro del módulo.
-* **Criterios de Entrada (Filtros / Datos):** Filtros y parámetros de entrada seleccionados por el usuario en la interfaz.
-* **Lógica de Decisión y Reglas de Negocio:** Verificación de permisos RBAC asignados y reglas de consistencia de negocio backend.
-* **Resultado y Efecto de Negocio:** Actualización del estado de negocio y renderizado dinámico en la consola.
-* 📌 *Traza Legacy de Verificación:* Método `Procesamiento Transaccional y Persistencia` en el controlador backend.
-
-### 6.2 Impacto en Procesos Consumidores (Downstream Referencial)
-Las transacciones y configuraciones procesadas en este módulo alimentan los flujos downstream de certificación, emisión de Órdenes de Compra (SAP) y auditoría gerencial en el ecosistema PlanObra / HubLean.
-
-### 6.3 Criterios de Aceptación para Historias de Usuario (INVEST)
-* **Escenario Exitoso (Happy Path):** *Dado que* el usuario cuenta con los permisos correspondientes, *cuando* ejecuta la capacidad operativa, *entonces* el sistema procesa la transacción correctamente y actualiza la pantalla.
-* **Escenario de Excepción / Bloqueo:** *Dado que* la sesión o los datos son inválidos, *cuando* el usuario intenta operar, *entonces* el sistema aplica la regla de bloqueo y presenta el mensaje descriptivo catalogado.
+### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+* **Escenario Exitoso (Happy Path):** *Dado que* el administrador cuenta con Permiso DB `443`, *cuando* ingresa un rango con inicio 0 y fin 500 y descripción válida, *entonces* el sistema registra el rango, lo muestra en la grilla y confirma el guardado.
+* **Escenario de Excepción / Bloqueo:** *Dado que* el usuario ingresa un rango con fin menor al inicio o que traslapa con un rango existente, *cuando* pulsa Guardar, *entonces* el sistema bloquea la persistencia y emite la alerta correspondiente sin alterar la BD.

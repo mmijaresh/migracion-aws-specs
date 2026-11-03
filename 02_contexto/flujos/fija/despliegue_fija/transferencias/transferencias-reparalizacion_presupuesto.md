@@ -1,260 +1,272 @@
 ---
-flow_id: "FL-FIJ-RT-TRANSFERENCIAS_REPARALIZACION_PRESUPUESTO"
-name: "Flujo de Re-envío de Paralización Personalizada por Presupuesto"
-domain: fija
-application: Plan Obra 2.0 / HubLean
+flow_id: "FL-FIJ-RT-REPARALIZACIONPPTO"
+name: "Re-envío Masivo de Paralización Personalizada por Presupuesto"
+domain: "fija"
+subdomain: "despliegue_fija"
+application: "Plan Obra 2.0 / HubLean"
 version: "1.0.0"
 status: "IN_REVIEW"
-permission_db_id: 100
-route: "/transferenciasreparalizacionpresupuesto"
-controller: "controllers/cf_tranferencias/C_transferencia_siom.php"
-view: "vf_plan_obra/v_consulta.php"
-model: "mf_plan_obra/m_consulta.php"
-parent_epic: "HL-133"
-child_stories:
-  - "HU-FIJ-001"
-participants:
-  - "GESTOR DE OBRA (ID: 92)"
-  - "JEFE DE OBRA EECC (ID: 91)"
-  - "VALIDADOR PQT (ID: 51)"
-  - "GESTOR VR (ID: 78)"
-  - "HUBLEAN CORE / ORQUESTADOR"
+parent_flow: "FL-FIJ-PADRE-231"
+jira_metadata:
+  parent_epic: "HL-133"
+  child_stories:
+    - "HU-FIJ-255"
+  antecessor_stories:
+    - "HU-FIJ-254"
+  successor_stories:
+    - "HU-FIJ-256"
+legacy_trace:
+  route: "/reParalizacionPpto"
+  permission_db_id: 279
+  controller: "cf_tranferencias/C_tranferencia_sap_fija_v2/reenviarParalizacionPersonalizado"
+  trace_file: "00_codigo_fuente/docs/code_docs/fija/traces/trace_sapfiv2.md"
+  rag_collection: "code_docs_fija"
+target_architecture:
+  frontend: "Angular 18+ (LTS)"
+  backend: "Genesis / Spring Boot 3 (Java 21+)"
 applicable_business_rules:
   - "RN-GLO-001"
   - "RN-GLO-002"
   - "RN-FIJ-001"
-# Flujo de Re-envío de Paralización Personalizada por Presupuesto
+---
 
-> **Identificador del Flujo:** `FL-FIJ-RT-TRANSFERENCIAS_REPARALIZACION_PRESUPUESTO`  
-> **Dominio de Negocio:** `fija` (Red Fija)  
+# Re-envío Masivo de Paralización Personalizada por Presupuesto (`/reParalizacionPpto`)
+
+> **Identificador del Flujo:** `FL-FIJ-RT-REPARALIZACIONPPTO`  
+> **Flujo Orquestador Padre:** `FL-FIJ-PADRE-231` (Transferencias y Cargas Masivas de Red Fija)  
+> **Dominio de Negocio:** `fija` (Red Fija - Notificación e Integración Externa de Paralizaciones de Campo)  
 > **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
-> **Controlador Backend:** `cf_tranferencias/C_transferencia_siom.php`  
-> **Permiso ID:** `100` | **Ruta:** `/transferenciasreparalizacionpresupuesto`  
-> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-001`  
-> **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`
-> **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`
+> **Controlador Backend Resuelto:** `cf_tranferencias/C_tranferencia_sap_fija_v2.php` -> `reenviarParalizacionPersonalizado()`  
+> **Ruta Endpoint AJAX:** `/reParalizacionPpto` | **Permiso DB:** `279` (`Transferencias SAP V2`)  
+> **Módulo:** `2` (Módulo Paquetizado) | **Visibilidad Menú:** `1`  
+> **Tablas Destino Core:** `log_sigoplus`, `paralizacion`, `planobra`  
+> **Estado:** `VALIDATED (Flujo Maestro Oficial Atomizado)`  
 
 ---
 
-## 1. Objetivo y Alcance
+## 1. Objetivo, Alcance y Gobernanza RACI
 
-### 1.1 Objetivo
-Establecer la especificación operativa y técnica oficial para la capacidad de negocio **Flujo de Re-envío de Paralización Personalizada por Presupuesto** (`/transferenciasreparalizacionpresupuesto`), gobernando la interacción de la consola de usuario, la validación de perfiles, la ejecución transaccional backend en `cf_tranferencias/C_transferencia_siom.php` y el impacto en el ciclo de vida del Itemplan / Orden de Pedido.
+### 1.1 Propósito Operacional
+El endpoint `/reParalizacionPpto` gestiona el **Re-envío Masivo de Paralizaciones y Desparalizaciones Personalizadas por Presupuesto** dentro de la consola de Transferencias SAP Fija V2 (`/sapfiv2`).  
+Su objetivo operacional y de negocio consiste en:
+1. Evaluar e identificar de forma automatizada las obras (Itemplans) cuya ejecución en planta externa o interna se encuentra detenida por indisponibilidad presupuestal, segregadas por tipología de motivo:
+   - Motivo ID `11`: `SIN PRESUPUESTO_(PEP)`
+   - Motivo ID `75`: `SIN PRESUPUESTO_(PEP) VR` (Vales de Reserva)
+   - Tipología especial: `SIN CONFIGURACION PEP`
+2. Formatear y despachar payloads HTTPS asíncronos y atómicos hacia el servicio centralizador de campo SIGOPLUS / SMART (`https://172.30.5.10:8080/obras2/recibir_par_masivo.php`).
+3. Procesar las solicitudes de desparalización para obras regularizadas (`DESPARALIZAR` con `flg_activo = 0`).
+4. Auditar en bloque en la bitácora `log_sigoplus` cada uno de los Itemplans procesados mediante `insertBatchLogSigoplus()`, tipificando de manera inequívoca el estado de respuesta de la plataforma externa:
+   - Estado `1`: Notificación exitosa (`TRAMA COMPLETADA` / `OPERACION REALIZADA CON EXITO`).
+   - Estado `2`: Rechazo funcional por el hosting externo (`FALLA EN LA RESPUESTA DEL HOSTING` con detalle devuelto por el API).
+   - Estado `3`: Indisponibilidad o timeout de red (`FALLA EN LA RESPUESTA DEL HOSTING` / `OPERACION NO COMPLETADA ERROR EN EL SERVIDOR DEL CLIENTE NO SE LOGRO LA CONEXION`).
 
-### 1.2 Alcance
-Aplica a todos los perfiles autorizados (**ID: 92 - GESTOR DE OBRA**, **ID: 91 - JEFE DE OBRA EECC**, **ID: 51 - VALIDADOR PQT** y **ID: 78 - GESTOR VR**) autorizados para interactuar con la ruta `/transferenciasreparalizacionpresupuesto` en el ecosistema PlanObra 2.0 / Red Fija.
+### 1.2 Matriz RACI
+De acuerdo con la matriz oficial de perfiles de Red Fija para el Permiso ID `279`:
 
-### 1.3 Matriz de Gobernanza RACI y Mapeo RBAC por Swimlane
-*Consulta en Glosario SSOT: [`01_glosario/permisos/fija/perfiles_fija.md`](../../../01_glosario/permisos/fija/perfiles_fija.md).*
-
-#### 1.3.1 Matriz RACI por Hito Operativo
-(**R** = Responsible/Ejecuta, **A** = Accountable/Aprueba, **C** = Consulted/Valida, **I** = Informed/Notificado):
-
-| Hito Operativo / Acción | GESTOR DE OBRA (ID: 92) | JEFE DE OBRA EECC (ID: 91) | VALIDADOR PQT (ID: 51) | HubLean Core |
-| :--- | :---: | :---: | :---: | :---: |
-| **1. Acceso a la Ruta (/transferenciasreparalizacionpresupuesto)** | **A / R** | C | I | **C** (Valida Permiso 100) |
-| **2. Filtrado y Selección de Obra / Registro** | **A / R** | C | I | **A** (Ejecuta cf_tranferencias/C_transferencia_siom.php) |
-| **3. Procesamiento y Transacción BD** | I | C | **A** | **A / R** (Commit en DB) |
-| **4. Notificación y Despliegue Visual en UI** | I | I | I | **A / R** (Respuesta vf_plan_obra/v_consulta.php) |
-
-#### 1.3.2 Mapeo RBAC y Scopes JWT por Swimlane
-| Swimlane Mermaid | Actor RACI | Perfil BD del Dominio | Rol en RACI | Scopes JWT Target |
-| :--- | :--- | :---: | :---: | :--- |
-| `sub_gestor` | Gestor de Obra | `ID: 92 - GESTOR DE OBRA` | **A / R** | `fija:itemplan:view` |
-| `sub_validador` | Validador PQT | `ID: 51 - VALIDADOR PQT` | **A** | `fija:itemplan:approve` |
-| `sub_orquestador` | HubLean Core | `SYSTEM_ORCHESTRATOR` | **A / R** | `fija:itemplan:execute` |
+| Actividad Operativa / Fase | Operador Soporte (ID: 101 SOPORTE) | Administrador Sistema (ID: 4 ADMINISTRADOR) | Control Gestión / CAP (ID: 45 CAP) | Despliegue Soporte (ID: 106) | TI Soporte (ID: 149) | HubLean Core (Spring Boot / CodeIgniter) |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| **1. Disparo de Re-envío (#btnReenviarParalizacion)** | **A / R** | C | C | C | C | **S** |
+| **2. Evaluación de Motivos Presupuestales (11, 75, Sin PEP)** | I | I | I | I | I | **A / R** |
+| **3. Despacho HTTPS hacia recibir_par_masivo.php** | I | I | I | I | I | **A / R** |
+| **4. Registro Batch en log_sigoplus (insertBatchLogSigoplus)** | I | I | I | I | I | **A / R** |
+| **5. Retorno de Confirmación JSON y Notificación UI (#respuesta)** | I | I | I | I | I | **A / R** |
 
 ---
 
-## 2. Diagramas de Proceso e Interacción de Componentes (Mermaid Nativo)
+## 2. Precondiciones y Catálogos de Dominio
 
-### 2.1 Diagrama de Flujo de Proceso de Negocio (Flowchart Nativo Mermaid)
+### 2.1 Precondiciones de Entorno y Sesión
+1. **Sesión Activa:** El usuario debe contar con autenticación activa en el sistema (`usernameSession`, `correo`).
+2. **Autorización RBAC:** El perfil del usuario debe poseer asignado el Permiso DB `279` (autorizado para `ADMINISTRADOR` [ID: 4], `CAP` [ID: 45], `SOPORTE` [ID: 101], `DESPLIEGUE_SOPORTE` [ID: 106] y `TI_SOPORTE` [ID: 149]).
+3. **Consistencia Presupuestal Previa:** Haber ejecutado la sincronización de las fases SJ1 (`/upsf1v2`), SJ2 (`/upsf2v2`) y consolidación presupuestal (`/upPFV2`).
+4. **Disponibilidad de Enlace:** Conectividad bidireccional HTTPS hacia el endpoint de campo `recibir_par_masivo.php` en la red operativa.
 
+### 2.2 Catálogo Maestro de Motivos de Paralización Presupuestal
+El proceso de renotificación opera estrictamente sobre los siguientes motivos del catálogo maestro de fija:
+
+| ID Motivo | Denominación del Motivo de Paralización | Clasificación Operativa | Flag Activo | Origen de Interfaz |
+|:---:|---|---|:---:|---|
+| `11` | `SIN PRESUPUESTO_(PEP)` | Insuficiencia de saldo en elemento PEP principal | `1` (Paralizar) | `TRANFERENCIA SAP FIJA V2` |
+| `75` | `SIN PRESUPUESTO_(PEP) VR` | Insuficiencia de saldo presupuestal para Vales de Reserva | `1` (Paralizar) | `TRANFERENCIA SAP FIJA V2` |
+| `N/A` | `SIN CONFIGURACION PEP` | Ausencia de elemento PEP asignado a la obra | `1` (Paralizar) | `TRANFERENCIA SAP FIJA V2` |
+| `N/A` | `DESPARALIZAR` | Regularización y liberación de presupuesto para ejecución | `0` (Desparalizar) | `TRANFERENCIA SAP FIJA V2` |
+
+---
+
+## 3. Operativa Secuencial por Pestañas / Modalidades
+
+### 3.1 Operativa de Notificación Masiva de Paralizaciones
+1. **Paso 1 (Disparo desde la Consola):** El operador autorizado accede a `/sapfiv2` y pulsa el botón `#btnReenviarParalizacion` (`Reenviar Paralización Personalizado`).
+2. **Paso 2 (Invocación AJAX POST a /reParalizacionPpto):** La consola remite la petición asíncrona hacia el controlador `C_tranferencia_sap_fija_v2->reenviarParalizacionPersonalizado()`.
+3. **Paso 3 (Extracción de Obras por Motivos Presupuestales):**
+   - El modelo `m_tranferencia_sap_fija_v2` evalúa las obras paralizadas para cada tipología presupuestal (`11`, `75` y `SIN CONFIGURACION PEP`).
+   - Se conforma el array de Itemplans y se captura el indicador SISEGO correspondiente a cada uno.
+4. **Paso 4 (Estructuración y Envío de Trama HTTPS Externa):**
+   - Para cada bloque de obras con registros pendientes, se empaqueta el payload JSON (`itemplan`, `motivo`, `flg_activo`, `comentario`, `nombreUsuario`, `correo`, `fecha`).
+   - Se invoca `sendDataToURL()` enviando la trama mediante HTTPS a `https://172.30.5.10:8080/obras2/recibir_par_masivo.php`.
+5. **Paso 5 (Mapeo de Respuesta y Auditoría Batch en log_sigoplus):**
+   - Si no hay respuesta o falla el socket de red: se asigna motivo `FALLA EN LA RESPUESTA DEL HOSTING`, descripción `OPERACION NO COMPLETADA ERROR EN EL SERVIDOR DEL CLIENTE NO SE LOGRO LA CONEXION` y estado `3`.
+   - Si el endpoint responde exitosamente (`error == 0`): se asigna motivo `TRAMA COMPLETADA`, descripción `OPERACION REALIZADA CON EXITO` y estado `1`.
+   - Si el endpoint retorna error de validación: se asigna motivo `FALLA EN LA RESPUESTA DEL HOSTING`, descripción detallada retornada por el servicio y estado `2`.
+   - Se invoca `insertBatchLogSigoplus()` insertando en lote los registros de auditoría para cada Itemplan.
+6. **Paso 6 (Evaluación de Desparalizaciones):**
+   - Se evalúan las obras con presupuesto regularizado para el envío de trama `DESPARALIZAR` (`flg_activo = 0`).
+   - Se remite la trama HTTPS y se audita el resultado bajo el concepto `DESPARALIZACION PRESUPUESTO` en `log_sigoplus`.
+7. **Paso 7 (Respuesta y Notificación al Operador):**
+   - El backend retorna `{error: 0, msj: null}` en formato JSON.
+   - La interfaz despliega la confirmación del proceso en `#respuesta`.
+
+---
+
+## 4. Diagramas del Proceso (Mermaid Nativo)
+
+### 4.1 Diagrama de Flujo del Proceso con Subgrafos
 ```mermaid
 flowchart TD
-    start_node["🟢 Inicio: Re-envío de Paralización por Presupuesto"] --> query_paraliz["🖥️ Consultar Obras Paralizadas por Presupuesto"]
-    query_paraliz --> check_status{"¿Existen Obras con Cambio de Estado Presupuestal?"}
-    
-    check_status -- "No" --> end_no_data["🔴 Fin: Sin Obras Pendientes por Notificar"]
-    check_status -- "Sí" --> format_payload["📦 Estructurar Novedad de Estado y Motivo de Paralización"]
-    
-    format_payload --> send_ws["📡 Enviar Novedad a Sistema SIGOPLUS / SMART"]
-    send_ws --> val_response{"¿Respuesta de Interfaces Favorable?"}
-    
-    val_response -- "Sí" --> save_log["📝 Registrar Envío Exitoso en Bitácora de Interfaces"]
-    val_response -- "No" --> log_retry["⚠️ Registrar Inconsistencia y Encolar Reintento"]
-    
-    save_log --> end_ok["🔴 Fin: Re-envío de Paralización Completado"]
-    log_retry --> end_ok
+    subgraph UI_DISPARO["Interacción en Consola SAP Fija V2"]
+        A["Acceder a Consola /sapfiv2"] --> B{"¿Sesión Activa y Permiso DB 279?"}
+        B -- "No" --> C["Redireccionar a Login"]
+        B -- "Sí" --> D["Pulsar Botón Reenviar Paralización (#btnReenviarParalizacion)"]
+    end
 
+    subgraph BACKEND_EVAL["Controlador y Preparación de Tramas"]
+        D --> E["Transmitir POST /reParalizacionPpto"]
+        E --> F["Invocar m_tranferencia_sap_fija_v2->reenviarParalizacionPersonalizado()"]
+        F --> G["Consultar Obras Paralizadas: Motivo 11 (PEP) y Motivo 75 (PEP VR)"]
+        G --> H{"¿Existen Obras para Notificar?"}
+    end
 
+    subgraph INTEGRACION_EXTERNA["Transmisión HTTPS y Gestión de Respuestas"]
+        H -- "Sí" --> I["Armar Payload JSON con Itemplans y Motivo"]
+        I --> J["Despachar HTTPS a recibir_par_masivo.php"]
+        J --> K{"¿Respuesta de Plataforma Externa?"}
+        K -- "Sin Conexión / Timeout" --> L["Asignar Estado 3: FALLA EN RESPUESTA HOSTING"]
+        K -- "Exitoso (error == 0)" --> M["Asignar Estado 1: TRAMA COMPLETADA / EXITO"]
+        K -- "Error Remoto (error != 0)" --> N["Asignar Estado 2: FALLA HOSTING con Detalle Remoto"]
+    end
+
+    subgraph AUDITORIA_CIERRE["Persistencia en Bitácora y Respuesta"]
+        L --> O["Insertar Batch en log_sigoplus (insertBatchLogSigoplus)"]
+        M --> O
+        N --> O
+        H -- "No" --> P["Omitir Despacho de Paralización"]
+        O --> Q["Evaluar y Despachar Desparalizaciones (DESPARALIZAR)"]
+        P --> Q
+        Q --> R["Retornar JSON error = 0, msj = null"]
+        R --> S["Desplegar Confirmación de Operación en #respuesta"]
+    end
 ```
 
-### 2.2 Diagrama de Secuencia de Interacción de Componentes (Sequence Diagram Nativo Mermaid)
-
+### 4.2 Diagrama de Secuencia E2E
 ```mermaid
 sequenceDiagram
     autonumber
-    actor U as GESTOR DE OBRA (ID: 92) / Usuario
-    participant FE as Frontend View (vf_fija/Consola de Interfaz de Usuario)
-    participant BE as Backend Controller (cf_fija/Servicio Orquestador Backend)
-    participant DB as Modelo SQL (mf_fija/Base de Datos Repositorio)
-    participant EXT as Sistema Externo / SAP
+    actor Operador as Operador / Soporte (ID: 101)
+    participant UI as Consola Web (#btnReenviarParalizacion)
+    participant Ctrl as C_tranferencia_sap_fija_v2 (reenviarParalizacionPersonalizado)
+    participant Model as M_tranferencia_sap_fija_v2
+    participant Ext as SIGOPLUS / SMART (recibir_par_masivo.php)
+    participant BD as Base de Datos MySQL (log_sigoplus)
 
-    U->>FE: 1. Navega a /transferenciasreparalizacionpresupuesto e interactúa con UI
-    FE->>BE: 2. Envía Petición HTTP POST / Servicio Backend
-    BE->>DB: 3. Ejecuta Consultas SQL / Stored Procedures
-    DB-->>BE: 4. Retorna Dataset / Estado de Transacción
-    BE-->>FE: 5. Retorna Respuesta Backend / HTML Despliegue Visual
-    FE-->>U: 6. Muestra Mensaje de Confirmación en Pantalla
+    Operador->>UI: Pulsa #btnReenviarParalizacion
+    UI->>Ctrl: POST /reParalizacionPpto
+    activate Ctrl
+
+    Ctrl->>Model: reenviarParalizacionPersonalizado()
+    activate Model
+    Model->>Model: Evalúa Itemplans con Motivo 11 (PEP) y Motivo 75 (PEP VR)
+
+    alt Existen Obras Paralizadas por Presupuesto
+        Model->>Ext: POST HTTPS recibir_par_masivo.php (Payload JSON)
+        alt Conexión Exitosa y Respuesta Aprobada (error == 0)
+            Ext-->>Model: Retorna {error: 0, mensaje: 'Trama procesada'}
+            Model->>BD: insertBatchLogSigoplus() con Estado 1 (TRAMA COMPLETADA)
+        else Error Funcional en Plataforma Externa
+            Ext-->>Model: Retorna {error: 1, mensaje: 'Detalle de inconsistencia'}
+            Model->>BD: insertBatchLogSigoplus() con Estado 2 (FALLA EN HOSTING)
+        else Falla de Socket / Timeout de Red
+            Ext--xModel: Sin respuesta de hosting
+            Model->>BD: insertBatchLogSigoplus() con Estado 3 (SIN CONEXION)
+        end
+    end
+
+    Model->>Model: Evalúa Itemplans para Desparalización (DESPARALIZAR)
+    opt Existen Obras Desparalizadas
+        Model->>Ext: POST HTTPS recibir_par_masivo.php (flg_activo = 0)
+        Ext-->>Model: Respuesta de recepción
+        Model->>BD: insertBatchLogSigoplus() con Desparalización
+    end
+
+    Model-->>Ctrl: Retorna {error: 0, msj: null}
+    deactivate Model
+    Ctrl-->>UI: Retorna JSON Éxito
+    deactivate Ctrl
+    UI-->>Operador: Muestra confirmación de re-envío en #respuesta
 ```
 
 ---
 
-## 3. Matriz de Transiciones de Estado
+## 5. Catálogo de Insumos y Componentes de Interfaz
 
-| Estado Origen | Acción / Evento Disparador | Estado Destino | Condición de Validación | Impacto en Sistema |
-| :--- | :--- | :--- | :--- | :--- |
-| `PENDIENTE` | Registro / Invocación de Operación | `EN_PROCESO` | Datos obligatorios completos | Registro en tabla de control |
-| `EN_PROCESO` | Aprobación / Validación Exitosa | `COMPLETADO` | Confirmación de transacción SQL | Actualización de bandera y fecha |
-
----
-
-## 4. Integración Asíncrona y Sistemas Externos
-
-- **Integración SAP / Sirope / SIOM:** Comunicación asíncrona mediante servicios REST / SOAP y colas de mensajes Kafka para la actualización de estados de obra y sincronización presupuestal.
-
----
-
-## 5. Especificación de Procedimientos Almacenados y Consultas SQL
-
-- **Lógica Transaccional Backend:** Inspección física del controlador `cf_tranferencias/C_transferencia_siom.php` y modelo `mf_plan_obra/m_consulta.php` en `obra2.0/application/`.
-- **Propuesta de Optimización Arquitectura TO-BE (Spring Boot 3 / FastData / Redis):**
-  - Refactorización de Stored Procedures legacy hacia microservicios asíncronos Spring Boot 3 con caché Redis y eventos Kafka.
-
----
-
-## 6. Entidades de Base de Datos Afectadas
-
-| Tabla SQL | Operación (CRUD) | Columnas Clave Modificadas | Descripción del Cambio |
-| :--- | :---: | :--- | :--- |
-| `itemplan` | Actualizar Registros / Consultar Registros | `estado`, `fecha_registro` | Control de estado de avance |
-
----
-
-## 7. Consultas SQL Clave y Control de Auditoría
-
-```sql
--- Consulta de Verificación de Integridad de Flujo en obra2.0 (/transferenciasreparalizacionpresupuesto)
-Consultar Registros * FROM itemplan WHERE itemplan = 'IP_EJEMPLO';
-```
-
----
-
-## 8. Reglas de Negocio Vinculadas
-
-- **[`RN-GLO-001`](../../../../../01_glosario/reglas_negocio/globales.md):** Secuencia Obligatoria de Estados del Itemplan.
-- **[`RN-GLO-002`](../../../../../01_glosario/reglas_negocio/globales.md):** Prerrequisito de Autenticación y Rol Activo (RBAC / JWT).
-- **[`RN-FIJ-001`](../../../../../01_glosario/reglas_negocio/fija.md):** Validación de Ítem Plan y Estado Operativo.
-
----
-
-## 9. Detalle Empírico de Proceso y Componentes del Sistema Legacy (PlanObra 2.0 / CodeIgniter)
-
-> **Propósito de Conservación:** Preservar al 100% la lógica operacional y transaccional del sistema legacy PlanObra 2.0 (AS-IS), garantizando que el equipo de arquitectura target cuente con los elementos exactos del sistema original extraídos del respaldo oficial (BACKdespliegue_fija).
-
-> **Identificador del Flujo:** `FLUJO-TRA-REPARALIZACION`  
-> **Dominio de Negocio:** `fija`  
-> **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
-> **Ruta de Acceso Web Principal:** `/reParalizacionPpto`  
-> **Controlador Backend:** `C_tranferencia_sap_fija_v2.php` (`application/controllers/cf_tranferencias/C_tranferencia_sap_fija_v2.php`)  
-> **Vista Frontend:** `v_tranferencia_sap_fija_v2.php` (`application/views/vf_tranferencias/v_tranferencia_sap_fija_v2.php`)  
-> **Modelo de Datos:** `M_tranferencia_sap_fija_v2.php` (`application/models/mf_tranferencias/M_tranferencia_sap_fija_v2.php`)  
-> **Nivel de Certeza Empírica Físico-Lógica:** `100%` ✅ *(Verificado 1:1 contra código fuente en `C:\Work\CobraGit\0004\PlanObra\obra2.0\application\controllers\cf_tranferencias\C_tranferencia_sap_fija_v2.php`)*
-
----
-#### 9.9.1 Objetivo y Alcance
-
-### 9.1.1 Objetivo
-Evaluar y re-enviar la condición de paralización de obras detenidas por falta de presupuesto o variaciones de diseño, notificando las novedades hacia los sistemas de gestión operativa de campo (SIGOPLUS / SMART).
-
-### 9.1.2 Alcance
-Comprende la identificación de Itemplans paralizados por presupuesto, la validación de condiciones de desparalización y la transmisión asíncrona de datos de estado.
-
-### 9.1.3 Entradas (Insumos de Entrada)
-- **Lista de Itemplans Paralizados:** Obras con motivo de paralización asociado a presupuesto o SCONF.
-
-### 9.1.4 Salidas (Entregables/Resultados)
-- **Notificación SIGOPLUS:** Transmisión enviada vía Web Service HTTP POST.
-- **Log de Trazabilidad:** Registro insertado en `log_sigoplus`.
-
----
-#### 9.9.2 Diagrama de Flujo del Proceso (Lenguaje Gerencial 100%)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Re-envío de Paralización por Presupuesto"] --> query_paraliz["🖥️ Consultar Obras Paralizadas por Presupuesto"]
-    query_paraliz --> check_status{"¿Existen Obras con Cambio de Estado Presupuestal?"}
-    
-    check_status -- "No" --> end_no_data["🔴 Fin: Sin Obras Pendientes por Notificar"]
-    check_status -- "Sí" --> format_payload["📦 Estructurar Novedad de Estado y Motivo de Paralización"]
-    
-    format_payload --> send_ws["📡 Enviar Novedad a Sistema SIGOPLUS / SMART"]
-    send_ws --> val_response{"¿Respuesta de Interfaces Favorable?"}
-    
-    val_response -- "Sí" --> save_log["📝 Registrar Envío Exitoso en Bitácora de Interfaces"]
-    val_response -- "No" --> log_retry["⚠️ Registrar Inconsistencia y Encolar Reintento"]
-    
-    save_log --> end_ok["🔴 Fin: Re-envío de Paralización Completado"]
-    log_retry --> end_ok
-```
-
----
-#### 9.9.3 Descripción Detallada del Proceso Paso a Paso
-
-### 9.3.1 Componentes de Interfaz y Selectores de Pantalla
-
-| Selector / Elemento UI | Tipo de Componente | Etiqueta / Nombre en Pantalla | Uso y Función de Negocio |
+| ID / Selector HTML | Nombre / Etiqueta Funcional | Tipo de Control | Rol Operativo y Regla de Validación |
 |---|---|---|---|
-| `btnReenviarParalizacion` | Botón de Acción | Reenviar Paralización Personalizado | Invoca la re-evaluación y notificación masiva de paralizaciones. |
-
-### 9.3.2 Campos y Datos de Negocio
-
-| Columna | Nombre de Campo en Pantalla | Tipo de Dato | Significado y Regla de Negocio |
-|---|---|---|---|
-| `itemplan` | Código Itemplan | Alfanumérico | Identificador único de la obra en PlanObra. |
-| `motivo` | Motivo de Paralización | Cadena de Texto | Causal asignada a la detención de la obra. |
-
-### 9.3.3 Contenedores y Alertas Operativas
-
-| Elemento / Alerta | Tipo de Componente | Mensaje / Notificación | Uso y Función de Negocio |
-|---|---|---|---|
-| `logInfo` | Log de Sistema | Reenviar paralización completado | Notifica el término del proceso de retransmisión. |
-
-### 9.3.4 Escenarios de Excepción y Flujos Alternativos
-
-| ID Escenario | Condición de Desencadenamiento | Resultado Esperado de Negocio | Código Mensaje Usuario |
-|---|---|---|---|
-| E-01 | Fallo de conexión con SIGOPLUS | Grabar el error en `log_sigoplus` sin interrumpir la ejecución masiva. | `MSG-WARN-SIGOPLUS-TIMEOUT` |
+| `#btnReenviarParalizacion` | Botón Reenviar Paralización Personalizado | Botón de Acción (`onclick`) | Dispara la petición asíncrona hacia `/reParalizacionPpto` para la retransmisión masiva de paralizaciones. |
+| `#respuesta` | Panel de Notificación | Contenedor Alerta HTML | Despliega los mensajes de confirmación de trama completada o alerta ante fallas de hosting. |
 
 ---
-#### 9.9.4 Reglas de Negocio Aplicables
 
-| Código Regla | Nombre de la Regla | Descripción y Criterio de Aceptación |
-|---|---|---|
-| **RN-FIJ-037** | Trazabilidad de Interfaces | Todo cambio de estado transmitido hacia SIGOPLUS debe dejar evidencia explícita en `log_sigoplus`. |
+## 6. Matriz de Excepciones y Respuestas de Control
+
+| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Excepción | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+|---|---|---|---|---|---|
+| **Sesión Expirada** | `MSG-GLO-002` | `usernameSession == null` | Seguridad / TI | Bloqueo de petición y redirección a login | "La sesión ha expirado, recargue la página." |
+| **Acceso No Autorizado** | `MSG-GLO-003` | `hasPermiso == false` (Permiso 279) | Seguridad / RBAC | Rechazo de acceso y redirección a login | "No cuenta con privilegios para acceder a este módulo." |
+| **Trama Procesada con Éxito** | `MSG-FIJ-PAR-001` | `EXIT_SUCCESS (error == 0)` | Operaciones / Integraciones | Notificación exitosa y log con Estado 1 | "OPERACION REALIZADA CON EXITO" |
+| **Confirmación de Envío Exitoso** | `MSG-FIJ-PAR-002` | `TRAMA COMPLETADA` | Operaciones / Integraciones | Registro conforme en bitácora de campo | "TRAMA COMPLETADA" |
+| **Error en Respuesta del Hosting** | `MSG-FIJ-PAR-003` | `FALLA EN LA RESPUESTA DEL HOSTING` | Plataforma Externa / Campo | Registro con Estado 2 e inclusión de detalle | "FALLA EN LA RESPUESTA DEL HOSTING" |
+| **Falla de Conexión con Servidor Cliente** | `MSG-FIJ-PAR-004` | Error de Socket / Timeout | Infraestructura / Redes | Registro con Estado 3 y tolerancia a fallos | "OPERACION NO COMPLETADA ERROR EN EL SERVIDOR DEL CLIENTE NO SE LOGRO LA CONEXION" |
+| **Excepción Inesperada en Backend** | `MSG-FIJ-PAR-005` | `Exception $e` en controlador | Soporte Aplicativo / TI | Captura de excepción y retorno JSON controlado | "Ocurrio un problema!" |
 
 ---
-#### 9.9.5 Especificación Técnica y Backend
 
-- **Endpoint REST:** `POST /reParalizacionPpto`
-- **Controlador:** `C_tranferencia_sap_fija_v2::reenviarParalizacionPersonalizado()`
-- **Modelo:** `M_tranferencia_sap_fija_v2::reenviarParalizacionPersonalizado()`
-- **Métodos Auxiliares:** `getIPParalizadosPPTO()`, `sendDataToURL()`, `insertBatchLogSigoplus()`.
+## 7. Reglas de Negocio Vinculadas (SSOT)
+
+* **RN-GLO-001 (Auditoría Transaccional Obligatoria):** Toda operación de notificación externa de paralización debe registrar obligatoriamente los asientos correspondientes en la tabla `log_sigoplus` detallando el origen (`TRANFERENCIA SAP FIJA V2`), Itemplan, código SISGO, fecha, motivo de error, descripción, estado devuelto y payload JSON.
+* **RN-GLO-002 (Control de Sesión y Autenticación Activa):** Ningún usuario puede disparar el re-envío de paralizaciones presupuestales sin contar con credenciales activas y perfil autorizado bajo el Permiso DB `279`.
+* **RN-FIJ-001 (Consistencia de Presupuesto SAP, Grafos y Solicitudes SISEGO):** La evaluación de paralizaciones presupuestales debe asociarse estrictamente a las obras afectadas por insuficiencia de fondos en elementos PEP (Motivo ID `11`) o Vales de Reserva (Motivo ID `75`), asegurando que las plataformas de gestión de campo mantengan paridad 1:1 con el estado financiero en SAP.
 
 ---
-#### 9.9.6 Control de Cambios
 
-| Versión | Fecha | Autor / Rol | Descripción |
-|:---:|:---:|:---:|---|
-| `1.0.0` | 2026-09-26 | Especialista CoE Docs-as-Code | Especificación formal 1:1 del flujo de re-paralización por presupuesto. |
+## 8. Desglose Operacional y Desacoplamiento (Base para Jira)
+
+### 8.1 Catálogo de Capacidades Operativas del Módulo
+
+#### Capacidad 1: Re-envío Masivo de Paralizaciones Presupuestales a SIGOPLUS (`HU-FIJ-255`)
+* **Propósito Operativo:** Permitir al analista de soporte y operaciones renotificar de forma asíncrona hacia SIGOPLUS / SMART las obras detenidas por insuficiencia de presupuesto en elementos PEP o Vales de Reserva, auditando exhaustivamente cada respuesta en la bitácora del sistema.
+* **Criterios de Entrada:**
+  - Operador autenticado con Permiso DB `279`.
+  - Disparo manual desde la consola `/sapfiv2`.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - Extraer Itemplans con motivo `11` y `75`.
+  - Si existen obras, construir payload JSON y transmitir mediante HTTPS a `recibir_par_masivo.php`.
+  - Evaluar la respuesta remota: tipificar Estado 1 si es exitosa, Estado 2 si retorna error funcional o Estado 3 si hay timeout de red.
+  - Insertar en bloque los registros en `log_sigoplus`.
+  - Procesar de forma complementaria las obras sujetas a desparalización (`flg_activo = 0`).
+  - Retornar `{error: 0}` y notificar al operador.
+* **Resultado y Efecto de Negocio:**
+  - Obras de campo sincronizadas en tiempo real con su restricción presupuestal y auditoría consolidada en `log_sigoplus`.
+* 📌 *Traza Legacy de Verificación:* Método `reenviarParalizacionPersonalizado()` en `C_tranferencia_sap_fija_v2.php` y `m_tranferencia_sap_fija_v2.php`.
+
+### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
+La actualización en `log_sigoplus` y la comunicación con `recibir_par_masivo.php` informa inmediatamente a las cuadrillas de contrata y supervisores en campo que la obra se encuentra paralizada por fondos, impidiendo la imputación de materiales o avance no respaldado contractualmente.
+
+### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+* **Escenario Exitoso (Happy Path):**  
+  *Dado que* el operador cuenta con sesión activa y existen obras paralizadas por motivo `11` o `75`,  
+  *cuando* presiona `#btnReenviarParalizacion`,  
+  *entonces* el sistema remite la trama HTTPS hacia la plataforma de campo, recibe confirmación exitosa (`error == 0`), persiste los registros en `log_sigoplus` con Estado `1` (`TRAMA COMPLETADA`) y despliega la confirmación en `#respuesta`.
+
+* **Escenario de Excepción (Indisponibilidad de Plataforma Externa):**  
+  *Dado que* el servidor de destino `recibir_par_masivo.php` no responde por incidencia de red,  
+  *cuando* se ejecuta `/reParalizacionPpto`,  
+  *entonces* el sistema captura el timeout, inserta los registros de auditoría en `log_sigoplus` con Estado `3` (`FALLA EN LA RESPUESTA DEL HOSTING`), no interrumpe abruptamente la interfaz y retorna la respuesta controlada al usuario.

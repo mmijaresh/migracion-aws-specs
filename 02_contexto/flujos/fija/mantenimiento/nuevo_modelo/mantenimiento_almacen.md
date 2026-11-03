@@ -1,205 +1,280 @@
 ---
-title: "Flujo Operativo de Mantenimiento de Mantenimiento Almacen"
+flow_id: "FL-FIJ-RT-MANTALMACEN"
+name: "Consola de Mantenimiento de Almacenes Logísticos SAP"
 domain: "fija"
-subdomain: "mantenimiento/nuevo_modelo"
-route: "mantAlmacen"
-controller: "controllers/cf_mantenimiento/C_bandeja_almacen.php"
-view: "views/vf_mantenimiento/v_bandeja_almacen.php"
-model: "models/mf_utils/m_utils.php"
-rbac_permission: "ID_PERMISO_HIJO_MANTENIMIENTO_ALMACEN"
-parent_flow: "02_contexto/flujos/fija/mantenimiento/nuevo_modelo.md"
-child_flows: []
-child_stories: []
-updated_at: "2026-10-07"
-
-permission_db_id: 170
-fg_modulo: 4
-flow_id: "FL-FIJ-MANT-MANTENIMIENTO_ALMACEN"
+subdomain: "mantenimiento"
+application: "Plan Obra 2.0 / HubLean"
 version: "1.0.0"
 status: "IN_REVIEW"
+jira_metadata:
+  parent_epic: "HL-137"
+  child_stories:
+    - "HU-FIJ-137"
+  antecessor_stories: []
+  successor_stories: []
+legacy_trace:
+  route: "mantAlmacen"
+  permission_db_id: 170
+  controller: "controllers/cf_mantenimiento/C_bandeja_almacen.php"
+target_architecture:
+  frontend: "Angular 18+ (LTS)"
+  backend: "Genesis / Spring Boot 3 (Java 21+)"
 applicable_business_rules:
-  - RN-GLO-001
-  - RN-GLO-002
-  - RN-FIJ-001
-participants:
-  - sub_gestor
-  - sub_eecc
-  - sub_quiebres
-  - sub_orquestador
+  - "RN-GLO-001"
+  - "RN-GLO-002"
+  - "RN-FIJ-001"
 ---
 
-
-# Flujo Oficial de Mantenimiento Almacen (`mantAlmacen`)
+# Flujo Oficial de Mantenimiento de Almacenes Logísticos SAP (`mantAlmacen`)
 
 > **Identificador del Flujo:** `FL-FIJ-RT-MANTALMACEN`  
-> **Flujo Padre:** `FL-FIJ-PADRE-241` (`Nuevo Modelo`)  
-> **Dominio:** Red Fija (`fija`)  
-> **Sistema Orquestador:** HubLean (Módulo Red Fija)  
-> **Cobertura de Rutas:** `mantAlmacen` (`cf_mantenimiento/c_bandeja_almacen.php`)  
-> **Reglas Asociadas:** `RN-GLO-001, RN-GLO-002, RN-FIJ-001`
+> **Dominio de Negocio:** `fija` (Red Fija)  
+> **Subdominio / Bounded Context:** `mantenimiento`  
+> **Sistema Orquestador:** `Plan Obra 2.0 / HubLean`  
+> **Controlador Backend:** `controllers/cf_mantenimiento/C_bandeja_almacen.php`  
+> **Vista de Interfaz:** `views/vf_mantenimiento/v_bandeja_almacen.php`  
+> **Modelo de Datos:** `models/mf_utils/m_utils.php`  
+> **Permiso ID:** `170` (Mantenimiento Almacen) | **Ruta:** `mantAlmacen`  
+> **Épica Madre:** `HL-137` (Registro y gestión de almacenes) | **Historias Hijas:** `HU-FIJ-137`  
+> **Reglas Asociadas:** `RN-GLO-001, RN-GLO-002, RN-FIJ-001`  
+> **Estado:** `IN_REVIEW` (En Proceso de Homologación y Validación SSOT)
 
 ---
 
-## 1. Objetivo y Alcance
+## 1. Objetivo, Alcance y Gobernanza RACI
 
-### 1.1 Objetivo
-Proporcionar la consola de administración y mantenimiento de datos maestros para **Almacenes Logísticos SAP (`mantAlmacen`)** en Red Fija. Esta capacidad gestiona la catalogación y homologación de Centros Logísticos SAP (`codCentro`), Almacenes (`codAlmacen`), Jefaturas Territoriales y la adjudicación de la Empresa Colaboradora (EECC) responsable del inventario de materiales de obra.
+### 1.1 Propósito Operacional
+Proporcionar la consola unificada para el mantenimiento y administración del catálogo maestro de **Almacenes Logísticos SAP (`mantAlmacen`)** en el dominio de Red Fija.
+
+Este componente gestiona la vinculación operativa entre Centros Logísticos SAP (`codCentro`), Almacenes Logísticos SAP (`codAlmacen`), Jefaturas Territoriales de Red Fija (`idJefatura`) y la Empresa Colaboradora (contrata / EECC titular `idEECC`) responsable de la custodia de materiales de obra. Sin esta homologación previa en el sistema maestro, queda inhabilitada la emisión de vales de reserva de materiales y la liquidación de consumos en obras de infraestructura de Planta Externa e Interna.
 
 ### 1.2 Alcance
-Gestión de altas, modificaciones de parámetros de almacén, reasignación de EECC titular, vinculación con Jefaturas Sap y bajas lógicas de Almacenes en la base de datos Aurora PostgreSQL. Garantiza que la salida y liquidación de materiales de obra en SAP MM corresponda a un Almacén SAP válido y homologado en Red Fija.
+El alcance comprende:
+1. **Consulta y Visualización de Almacenes:** Despliegue de la grilla de almacenes homologados con su centro logístico, jefatura territorial y empresa colaboradora titular.
+2. **Alta de Nuevo Almacén SAP:** Registro transaccional de un nuevo almacén vinculando centro, almacén, jefatura y contrata, con verificación bloqueante de duplicidad por par territorial y contrata.
+3. **Actualización de Parámetros de Almacén:** Edición de los códigos de centro y almacén SAP asignados a una jefatura y empresa colaboradora previamente parametrizada.
+4. **Trazabilidad y Auditoría Inmutable:** Registro secuencial de cada inserción o modificación en la bitácora de auditoría histórica (`log_jefatura_sap_x_empresacolab`).
 
-### 1.3 Perfiles y Permisos (RBAC SSOT)
+### 1.3 Matriz RACI
+(**R** = Responsible/Ejecuta, **A** = Accountable/Aprueba, **C** = Consulted/Valida, **I** = Informed/Notificado):
 
-#### 1.3.1 Matriz RACI
-
-| Actividad | EECC (ID 91) | Gestor Obra (ID 92) | Gestor Logístico / Admin | Orquestador Target |
-| :--- | :---: | :---: | :---: | :---: |
-| Mantenimiento de Almacén SAP (`mantAlmacen`) | **I** (Informed) | **C** (Consulted) | **A / R** (Accountable & Responsible) | **C** (Consulted) |
-| Asignación de Almacén SAP a EECC y Jefatura | **I** (Informed) | **C** (Consulted) | **A / R** (Accountable & Responsible) | **C** (Consulted) |
-
-#### 1.3.2 Mapeo RBAC y Scopes JWT Target
-
-| Rol / Actor | Perfil BD (`perfiles_fija.md`) | Scope JWT Target | Acciones Permitidas |
-| :--- | :---: | :--- | :--- |
-| **Administrador / Soporte Logístico** | `ADMINISTRADOR` / `DESPLIEGUE_SOPORTE` (Permiso `170`) | `fija:maintenance:manage` | Administrar almacenes SAP, crear registros y asignar EECC/Jefaturas |
-| **Jefe de Obra EECC** | `ID: 91 - JEFE DE OBRA EECC` | `fija:core:view` | Consultar código de almacén SAP adjudicado a su contrata |
-| **Gestor Quiebres / Auditor** | `ID: 102 - GESTOR DE QUIEBRES` | `fija:core:audit` | Auditar consistencia de almacenes SAP en liquidaciones de materiales |
-| **Orquestador HubLean** | `SYSTEM_ORCHESTRATOR` | `fija:core:orchestrate` | Sincronización asíncrona de almacenes con SAP MM |
+| Actividad Operativa / Fase | Gestor Soporte / Administrador [Perfiles ADMINISTRADOR / SOPORTE] | Empresa Colaboradora [Perfiles EECC / JEFE DE OBRA EECC] | HubLean (Sistema Orquestador) |
+| :--- | :---: | :---: | :---: |
+| **1. Inicialización de Consola y Recuperación de Catálogos** | **A / R** | I | **S** (Recupera Catálogos y Grilla) |
+| **2. Consulta de Almacenes Homologados** | **A / R** | I | **R** (Ejecuta Filtros y Renderiza) |
+| **3. Registro Transaccional de Almacén SAP** | **A / R** | I | **R** (Valida Duplicidad y Persiste) |
+| **4. Actualización de Códigos Centro / Almacén** | **A / R** | I | **R** (Actualiza Parámetros y Log) |
+| **5. Consulta de Almacenes en Reserva de Materiales** | I | **A / R** | **C** (Aplica Homologación Vigente) |
 
 ---
 
-## 2. Diagramas de Proceso e Interacción de Negocio (Mermaid Nativo)
+## 2. Precondiciones y Catálogos de Dominio
 
-### 2.1 Diagrama de Flujo Operativo y de Negocio (Flowchart TD Mermaid)
+Para operar satisfactoriamente en la consola `mantAlmacen`, deben cumplirse obligatoriamente las siguientes condiciones de negocio y precondiciones del sistema:
+
+1. **Sesión Activa y Permisos RBAC:** El usuario debe contar con sesión corporativa activa y tener asignado en su árbol de permisos el Permiso DB `170` (`Mantenimiento Almacen`), disponible para los perfiles `ADMINISTRADOR` (Perfil ID: 4) y `SOPORTE` (Perfil ID: 101).
+2. **Catálogo Maestro de Empresas Colaboradoras (EECC):** Las empresas colaboradoras deben encontrarse registradas en estado activo en el catálogo maestro (`empresacolab`). Por regla de negocio, se excluyen los registros internos o inoperativos del catálogo.
+3. **Catálogo Maestro de Jefaturas Territoriales SAP:** Las jefaturas zonales deben encontrarse vigentes en la tabla maestra de jefaturas (`jefatura_sap`), clasificadas por zonales de Lima y Provincias.
+
+| N° | Catálogo de Dominio | Fuente de Datos / Maestro | Alcance Operativo |
+| :---: | :--- | :--- | :--- |
+| 01 | **Empresas Colaboradoras (EECC)** | Maestro `empresacolab` | Contratas homologadas de Red Fija habilitadas para custodia de materiales |
+| 02 | **Jefaturas Territoriales SAP** | Maestro `jefatura_sap` | Sedes zonales de gestión territorial (Lima y Provincias) |
+| 03 | **Centros Logísticos SAP** | Catálogo SAP MM (`codCentro`) | Centros logísticos de suministro y abastecimiento (ej. PR01, PR02) |
+| 04 | **Almacenes SAP** | Catálogo SAP MM (`codAlmacen`) | Ubicaciones físicas y lógicas de inventario asignadas a cada contrata |
+
+---
+
+## 3. Operativa Secuencial por Pestañas / Modalidades
+
+### 3.1 Carga Inicial y Consulta de Catálogo General
+1. **Acceso a la Consola:** El usuario accede a la ruta `mantAlmacen`. El sistema valida la sesión y el Permiso DB `170`.
+2. **Despliegue del Catálogo:** El sistema ejecuta la recuperación del consolidado de almacenes SAP activos cruzando jefaturas y contratas, presentando la grilla principal con el identificador correlativo, centro logístico, código de almacén, jefatura territorial y empresa colaboradora.
+3. **Consulta Focalizada:** Si el usuario requiere inspeccionar un almacén específico, utiliza los selectores de búsqueda para filtrar la grilla por jefatura o empresa colaboradora.
+
+### 3.2 Modalidad de Alta / Registro de Almacén SAP
+1. **Apertura de Formulario de Registro:** El usuario hace clic en la acción de nuevo registro, desplegándose la ventana modal `#modalRegAlmacen`.
+2. **Captura de Parámetros:** El usuario selecciona la Jefatura Territorial (`#idJefatura`) y la Empresa Colaboradora (`#idEECC`) desde las listas desplegables alimentadas por el catálogo maestro.
+3. **Ingreso de Nomenclatura SAP:** El usuario digita el Código de Centro SAP (`#codCentro`) y el Código de Almacén SAP (`#codAlmacen`).
+4. **Validación de Unicidad y Persistencia:** Al confirmar el registro, el sistema valida de manera atómica que no exista un almacén previamente asociado a esa jefatura y contrata. Si la combinación es única, persiste la asignación en la base de datos, genera la entrada en la bitácora de auditoría inmutable y refresca la grilla.
+
+### 3.3 Modalidad de Edición / Actualización de Almacén SAP
+1. **Selección del Registro:** En la grilla de almacenes, el usuario presiona el icono de edición correspondiente a la fila del almacén a modificar.
+2. **Carga de Datos en Formulario:** El sistema recupera el detalle del almacén seleccionado y abre la ventana modal `#modalEditAlmacen`, precargando la jefatura y empresa colaboradora asociadas en modo bloqueado/referencial.
+3. **Actualización de Parámetros SAP:** El usuario actualiza los valores del Código de Centro SAP (`#codCentro2`) y Código de Almacén SAP (`#codAlmacen2`).
+4. **Confirmación y Auditoría:** Al guardar los cambios, el sistema ejecuta la actualización en la base de datos, registra la transacción con marca de tiempo y usuario en la bitácora de auditoría (`log_jefatura_sap_x_empresacolab`) y actualiza la grilla de visualización.
+
+---
+
+## 4. Diagramas del Proceso (Mermaid Nativo)
+
+### 4.1 Diagrama de Navegación Operativa (Flowchart TD con Subgrafos)
 
 ```mermaid
 flowchart TD
-    subgraph sub_console ["1. Consola Mantenimiento de Almacén"]
-        st_start(["🟢 Inicio: Acceso a Mantenimiento de Almacén"]) --> act_filters["📋 Seleccionar Jefatura Territorial y Empresa Colaboradora"]
-        act_filters --> act_action["🖱️ Consultar Almacenes Adjudicados (#getdetalmacen)"]
+    subgraph sub_acceso ["1. Acceso y Validación de Gobernanza"]
+        st_inicio(["Inicio: Acceso a Consola mantAlmacen"]) --> act_valida_sesion["Validar Sesión Activa de Usuario"]
+        act_valida_sesion --> gw_permiso{"¿Usuario cuenta con Permiso DB 170?"}
+        gw_permiso -->|No| act_bloqueo["Redirigir a Inicio de Sesión o Bloquear Acceso"]
+        gw_permiso -->|Sí| act_recupera_maestro["Consultar Almacenes, Jefaturas y Contratas en Base de Datos"]
+        act_recupera_maestro --> act_despliega_grilla["Renderizar Consola con Grilla Principal de Almacenes"]
     end
 
-    subgraph sub_engine ["2. Procesamiento de Negocio y Permiso RBAC 170"]
-        act_action --> gw_rbac{"❓ ¿Usuario posee Permiso RBAC 170?"}
-        gw_rbac -->|Sí| act_eval["⚡ Recuperar Almacenes desde Tabla almacen_sap<br>Obtener Centro SAP, Código Almacén, Jefatura y EECC Adjudicada"]
-        gw_rbac -->|No| st_denied["🔴 Bloqueo: Notificar Acceso Restringido por Perfil (MSG-GLO-003)"]
+    subgraph sub_gestion ["2. Gestión Operativa de Almacenes SAP"]
+        act_despliega_grilla --> gw_tipo_operacion{"¿Qué operación desea ejecutar el Gestor?"}
         
-        act_eval --> gw_result{"❓ ¿Existen Almacenes Encontrados?"}
-        gw_result -->|Sí| act_render["📊 Desplegar Grilla con Almacenes SAP (#contTabla)"]
-        gw_result -->|No| act_empty["🔔 Notificar Sin Almacenes Registrados para la EECC"]
+        gw_tipo_operacion -->|Alta de Almacén| act_abre_modal_alta["Abrir Formulario de Registro de Almacén"]
+        act_abre_modal_alta --> act_captura_alta["Ingresar Jefatura, Contrata, Centro y Almacén SAP"]
+        act_captura_alta --> gw_valida_duplicado{"¿Ya existe almacén para esta Jefatura y Contrata?"}
+        gw_valida_duplicado -->|Sí| act_alerta_duplicado["Notificar Registro Duplicado de Almacén"]
+        act_alerta_duplicado --> act_captura_alta
+        gw_valida_duplicado -->|No| act_persiste_alta["Registrar Nueva Homologación de Almacén en Base de Datos"]
         
-        act_render --> act_manage["⚙️ Seleccionar Acción: Registrar Almacén o Modificar Parámetros"]
-        act_manage --> act_modal["📝 Formular Alta o Edición de Almacén (#modalRegAlmacen)"]
+        gw_tipo_operacion -->|Modificación de Parámetros| act_abre_modal_edicion["Abrir Formulario de Edición de Almacén"]
+        act_abre_modal_edicion --> act_captura_edicion["Actualizar Códigos de Centro y Almacén SAP"]
+        act_captura_edicion --> act_persiste_edicion["Actualizar Parámetros de Almacén en Base de Datos"]
     end
 
-    subgraph sub_output ["3. Persistencia y Cierre Operativo"]
-        act_modal --> act_save["💾 Guardar Registro de Almacén SAP en Base de Datos (#regalmacen)"]
-        act_save --> act_refresh["🔄 Actualizar Grilla y Confirmar Operación Exitosa"]
-        act_refresh --> st_end(["🔴 Fin: Mantenimiento de Almacén Finalizado"])
-        act_empty --> st_end
+    subgraph sub_auditoria ["3. Trazabilidad y Cierre Transaccional"]
+        act_persiste_alta --> act_inserta_log["Insertar Registro en Bitácora de Auditoría"]
+        act_persiste_edicion --> act_inserta_log
+        act_inserta_log --> act_refresca_grilla["Refrescar Grilla de Almacenes Homologados"]
+        act_refresca_grilla --> st_fin(["Fin: Operación de Almacén Finalizada con Éxito"])
+        act_bloqueo --> st_fin
     end
 ```
 
-### 2.2 Diagrama de Secuencia de Interacción End-to-End (SequenceDiagram Mermaid)
+### 4.2 Diagrama de Secuencia E2E (Sequence Diagram)
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Admin as Administrador / Soporte Logístico
-    participant UI as Consola Web Mantenimiento Almacén
-    participant Backend as Controlador Backend de Almacén
-    participant Modelo as Modelo de Almacén SAP
-    participant DB as Base de Datos (almacen_sap)
+    actor Gestor as Gestor Logístico / Administrador
+    participant UI as Consola Web mantAlmacen
+    participant Backend as Orquestador Backend
+    participant BD as Base de Datos PostgreSQL
 
-    Admin->>UI: 1. Accede a Consola Mantenimiento Almacén (mantAlmacen)
-    UI->>Backend: 2. Petición GET para cargar consola y combos de Jefaturas
-    Backend->>Backend: 3. Evalúa Permiso RBAC 170 y token de sesión
-    
-    Backend-->>UI: 4. Retorna vista cargada con combos de Jefatura y EECC
-    Admin->>UI: 5. Selecciona Jefatura/EECC y presiona Buscar
-    UI->>Backend: 6. Consulta almacenes (POST /getdetalmacen)
-    Backend->>Modelo: 7. Consultar almacenes SAP registrados
-    Modelo->>DB: 8. Consultar centros, códigos de almacén, Jefatura y EECC
-    DB-->>Modelo: 9. Retorna registros de almacenes vigentes
-    Modelo-->>Backend: 10. Retorna lista de almacenes SAP
-    Backend-->>UI: 11. Renderiza grilla HTML en tabla (#contTabla)
-    
-    Admin->>UI: 12. Registra nuevo Almacén SAP (#modalRegAlmacen)
-    UI->>Backend: 13. Transmite codCentro, codAlmacen, idJefatura, idEECC (POST /regalmacen)
-    Backend->>Modelo: 14. Registrar o actualizar parámetros en catálogo de almacenes
-    Modelo->>DB: 15. Persistir datos en tabla almacen_sap
-    DB-->>Modelo: 16. Confirmación de almacenamiento exitosa
-    Modelo-->>Backend: 17. Retorna confirmación de registro
-    Backend-->>UI: 18. Actualiza grilla y despliega alerta de confirmación
+    Gestor->>UI: 1. Accede al módulo de Mantenimiento de Almacenes
+    UI->>Backend: 2. Solicita carga de consola y catálogo de almacenes
+    Backend->>Backend: 3. Valida credenciales de sesión y Permiso DB 170
+    Backend->>BD: 4. Consulta almacenes homologados con jefatura y contrata
+    BD-->>Backend: 5. Retorna listado de almacenes activos
+    Backend-->>UI: 6. Presenta pantalla principal con grilla de almacenes
+
+    alt Caso A: Registro de Nuevo Almacén SAP
+        Gestor->>UI: 7a. Abre formulario de alta de almacén
+        UI->>Backend: 8a. Solicita combos de jefaturas y contratas
+        Backend->>BD: 9a. Consulta catálogos maestros de jefaturas y contratas
+        BD-->>Backend: 10a. Retorna opciones para listas desplegables
+        Backend-->>UI: 11a. Renderiza formulario con listas cargadas
+        Gestor->>UI: 12a. Completa formulario con centro, almacén, jefatura y contrata
+        Gestor->>UI: 13a. Presiona botón de guardar almacén
+        UI->>Backend: 14a. Transmite datos de alta de almacén
+        Backend->>BD: 15a. Verifica si existe registro para la jefatura y contrata
+        alt Registro Duplicado
+            BD-->>Backend: 16a. Notifica existencia previa de asignación
+            Backend-->>UI: 17a. Muestra alerta de almacén duplicado para la jefatura y contrata
+        else Asignación Válida
+            Backend->>BD: 18a. Inserta nuevo almacén en tabla de homologación
+            Backend->>BD: 19a. Registra evento en bitácora de auditoría histórica
+            BD-->>Backend: 20a. Confirma persistencia transaccional
+            Backend-->>UI: 21a. Retorna confirmación de alta y grilla actualizada
+            UI-->>Gestor: 22a. Informa registro exitoso y refresca listado
+        end
+    else Caso B: Modificación de Almacén SAP Existente
+        Gestor->>UI: 7b. Selecciona almacén a modificar en la grilla
+        UI->>Backend: 8b. Solicita detalle del almacén seleccionado
+        Backend->>BD: 9b. Consulta datos de homologación por jefatura y contrata
+        BD-->>Backend: 10b. Retorna datos del almacén seleccionado
+        Backend-->>UI: 11b. Despliega modal de edición con datos precargados
+        Gestor->>UI: 12b. Modifica códigos de centro y almacén SAP
+        Gestor->>UI: 13b. Presiona botón de actualizar parámetros
+        UI->>Backend: 14b. Transmite parámetros actualizados
+        Backend->>BD: 15b. Actualiza códigos en tabla de homologación
+        Backend->>BD: 16b. Registra evento de modificación en bitácora de auditoría
+        BD-->>Backend: 17b. Confirma actualización transaccional
+        Backend-->>UI: 18b. Retorna confirmación y grilla actualizada
+        UI-->>Gestor: 19b. Informa actualización exitosa y refresca grilla
+    end
 ```
 
 ---
 
-## 3. Desglose de Procesos por Módulo Funcional, Selectores UI y Componentes
+## 5. Catálogo de Insumos y Componentes de Interfaz
 
-### 3.3 Contenedores y Ventanas Modales Operativas
+### 5.1 Grilla Principal de Almacenes Homologados (`#data-table`)
 
-| Elemento / Alerta | Tipo de Componente | Mensaje / Notificación | Uso y Función de Negocio |
+| Columna | Etiqueta UI | Tipo de Control | Origen de Datos / Regla de Negocio |
 | :--- | :--- | :--- | :--- |
-| Ventana Modal `#contGuardar` | Componente Modal | `VENTANA CONTGUARDAR` | Permite gestionar la operación y captura de datos de CONTGUARDAR. |
-| Ventana Modal `#content` | Componente Modal | `VENTANA CONTENT` | Permite gestionar la operación y captura de datos de CONTENT. |
-| Ventana Modal `#modalEditAlmacen` | Componente Modal | `VENTANA EDITALMACEN` | Permite gestionar la operación y captura de datos de EDITALMACEN. |
+| **Correlativo** | `#` | Texto Numérico | Índice secuencial de filas desplegadas en pantalla. |
+| **Código Centro** | `CODIGO CENTRO` | Texto Alfanumérico | Código de centro logístico SAP (`codCentro`), en mayúsculas. |
+| **Código Almacén** | `CODIGO ALMACEN` | Texto Alfanumérico | Código de almacén logístico SAP (`codAlmacen`), en mayúsculas. |
+| **Jefatura** | `JEFATURA` | Texto Descriptivo | Descripción de la sede territorial asociada (`jefatura_sap.descripcion`). |
+| **Empresa Colaboradora** | `EE.CC.` | Texto Descriptivo | Nombre formal de la empresa colaboradora titular (`empresacolab.empresaColabDesc`). |
+| **Acción** | `ACCIÓN` | Botón Icono de Edición | Desencadena la apertura de la ventana de edición (`#modalEditAlmacen`). |
 
-### 3.1 Componentes de Interfaz y Selectores HTML/JS
+### 5.2 Formulario de Registro de Nuevo Almacén (`#modalRegAlmacen`)
 
-| Componente UI | Selector HTML / Evento JS | Tipo de Control | Función de Negocio |
-| :--- | :--- | :--- | :--- |
-| **Select Jefatura** | `#idJefatura` | Dropdown Select2 | Filtrar el catálogo de almacenes por Jefatura Territorial |
-| **Select Empresa Colaboradora** | `#idEECC` | Dropdown Select2 | Filtrar o asignar la EECC titular del almacén logístico |
-| **Input Código Centro SAP** | `#codCentro` | Campo Texto | Registrar el código de Centro Logístico SAP (ej. `PR02`, `PR01`) |
-| **Input Código Almacén SAP** | `#codAlmacen` | Campo Texto | Registrar el código de Almacén SAP (ej. `BW16`, `BU24`) |
-| **Boton Registrar Almacén** | `openModalRegAlmacen()` / `onClick` | Botón Acción Header | Desplegar el modal de alta/edición de Almacén Logístico SAP |
-
-### 3.2 Campos y Columnas de la Grilla de Almacenes (`#contTabla`)
-
-| Nº | Columna en Vista HTML | Campo DB Orig. (`almacen_sap a`) | Tipo de Dato | Ejemplo de Valor de Negocio |
-| :---: | :--- | :--- | :--- | :--- |
-| 1 | **CENTRO SAP** | `a.codCentro` | Varchar(10) | `PR02` |
-| 2 | **CÓDIGO ALMACÉN** | `a.codAlmacen` | Varchar(10) | `BW16` |
-| 3 | **DESCRIPCIÓN ALMACÉN** | `a.descripcion_almacen` | Varchar(100) | `Almacén Central Materiales Planta Externa Sur` |
-| 4 | **JEFATURA** | `jef.jefaturaDesc` | Varchar(50) | `LIMA SUR` |
-| 5 | **EMPRESA COLABORADORA** | `ec.empresaColabDesc` | Varchar(100) | `CAM PERU S.A.` |
-| 6 | **ESTADO** | `desc_estado` | Varchar(20) | `ACTIVO` (estado = 1) / `INACTIVO` (estado = 0) |
-| 7 | **FECHA REGISTRO** | `a.fecha_registro` | Datetime | `2024-02-10 14:20:00` |
-| 8 | **ACCIONES** | `btnAcciones` | HTML Buttons | Botones para editar almacén, reasignar EECC o inactivar |
-
-### 3.3 Modales y Alertas Operativas
-
-| Identificador Modal / Alerta | Componente UI | Acción Operativa | Contenido Desplegado |
-| :--- | :--- | :--- | :--- |
-| **Modal Alta/Edición Almacén** | `#modalRegAlmacen` | Registro / Edición | Formulario para ingresar Centro SAP, Código Almacén, Jefatura y EECC |
-| **Alerta Sin Almacenes** | `#alertSinAlmacenes` | Notificación | Informa que no existen almacenes registrados para la EECC o Jefatura |
-| **Alerta Permiso Denegado** | `#alertPermisoDenegado` | Restricción RBAC | Bloquea el acceso a usuarios sin Permiso DB `170` (`Mantenimiento Almacen`) |
-
-### 3.4 Matriz de Excepciones
-
-| Código Mensaje | Condición de Excepción | Causa de Negocio | Acción de Remedición |
-| :--- | :--- | :--- | :--- |
-| **`MSG-001`** | Token JWT Expirado | Sesión de usuario caducada durante la administración | Redirigir al inicio de sesión seguro |
-| **`MSG-002`** | Almacén Duplicado | El código de almacén SAP y centro ya se encuentran registrados | Modificar el código o editar la asignación de EECC |
-| **`MSG-003`** | Sin Permiso DB 170 | Intento de acceso sin Permiso `170` de Mantenimiento Almacén | Solicitar habilitación de permiso al administrador del sistema |
-
----
-
-## 4. Puntos de Integración Asíncrona y Sistemas Externos
-
-| Sistema / Componente | Mecanismo de Integración | Evento / Protocolo | Propósito Operativo |
-| :--- | :--- | :--- | :--- |
-| **Bus de Eventos (Kafka MSK)** | Publicación de Evento | `fija.almacenSap.updated.v1` | Notificar a SAP MM la homologación de Almacén y EECC titular |
-| **Base de Datos Aurora PostgreSQL** | Consulta SQL con JOIN | `SELECT almacen_sap JOIN empresacolab` | Carga de grilla de almacenes logísticos y asignaciones territoriales |
-
----
-
-## 5. Reglas de Negocio Vinculadas
-
-| Código RN | Nombre de la Regla | Descripción |
+| Control UI | Tipo de Componente | Regla de Validación y Comportamiento |
 | :--- | :--- | :--- |
-| **`RN-GLO-001`** | Control RBAC y Scopes JWT | Verificación mandatoria de Permiso DB `170` y scopes JWT (`fija:maintenance:manage`) en `mantAlmacen`. |
-| **`RN-GLO-002`** | Auditoría e Inmutabilidad de Trazabilidad | Todo cambio en la asignación de Almacén SAP a EECC genera un registro inmutable de auditoría. |
-| **`RN-FIJ-001`** | Homologación de Almacén SAP en Obras | Toda reserva o consumo de material de obra en Red Fija DEBE asociarse a un Almacén SAP homologado en estado `ACTIVO`. |
+| **Selector Jefatura** | Lista Desplegable (`#idJefatura`) | Selección obligatoria de una Jefatura Territorial SAP vigente. |
+| **Selector Empresa Colaboradora** | Lista Desplegable (`#idEECC`) | Selección obligatoria de una Empresa Colaboradora titular del inventario. |
+| **Código Centro** | Campo de Texto (`#codCentro`) | Código alfanumérico del Centro SAP (ej. PR01, PR02), obligatorio. Se almacena en mayúsculas. |
+| **Código Almacén** | Campo de Texto (`#codAlmacen`) | Código alfanumérico del Almacén SAP (ej. BW16, BU24), obligatorio. Se almacena en mayúsculas. |
+| **Botón Guardar** | Botón de Acción (`#btnSaveMat`) | Valida integridad y unicidad; persiste el nuevo registro de almacén. |
 
+### 5.3 Formulario de Edición de Almacén (`#modalEditAlmacen`)
+
+| Control UI | Tipo de Componente | Regla de Validación y Comportamiento |
+| :--- | :--- | :--- |
+| **Selector Jefatura** | Lista Desplegable (`#idJefatura`) | Visualización bloqueada de la Jefatura Territorial asignada al registro. |
+| **Selector Empresa Colaboradora** | Lista Desplegable (`#idEECC`) | Visualización bloqueada de la Empresa Colaboradora asignada al registro. |
+| **Código Centro** | Campo de Texto (`#codCentro2`) | Modificación del código alfanumérico de Centro SAP. |
+| **Código Almacén** | Campo de Texto (`#codAlmacen2`) | Modificación del código alfanumérico de Almacén SAP. |
+| **Botón Actualizar** | Botón de Acción (`#btnSaveEdit`) | Confirma los cambios y actualiza la homologación en base de datos. |
+
+---
+
+## 6. Matriz de Excepciones y Respuestas de Control
+
+| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Sesión inactiva o expirada | `MSG-FIJ-066` | `ERR_SESSION_EXPIRED` | Seguridad y Accesos | Cierre de transacción y redirección | "Su sesion ha experiado, ingrese nuevamente!!" |
+| Campos obligatorios incompletos | `MSG-FIJ-067` | `ERR_INCOMPLETE_DATA` | Soporte y Operaciones | Bloqueo de persistencia | "Hubo un error al traer los datos a registrar, intentelo de nuevo!!" |
+| Registro de almacén duplicado | `MSG-FIJ-068` | `ERR_DUPLICATE_ALMACEN` | Logística y Abastecimiento | Rechazo de inserción en base de datos | "Ya existe este almacen relacionado con esta jefatura y empresa colaboradora, ingrese otro porfavor!!" |
+| Error en consulta de detalle de almacén | `MSG-FIJ-069` | `ERR_FETCH_DETAIL` | Soporte y Operaciones | Bloqueo de modal de edición | "Hubo un error al traer el almacen!!" |
+
+---
+
+## 7. Reglas de Negocio Vinculadas (SSOT)
+
+* **RN-GLO-001 (Control de Acceso Basado en Roles y Permisos):** Todo acceso a la consola de administración de almacenes exige verificación mandatoria del Permiso DB `170` en el árbol de permisos del usuario (`fija:maintenance:manage`). Intentos de acceso sin las credenciales requeridas son bloqueados y redirigidos al inicio de sesión.
+* **RN-GLO-002 (Auditoría e Inmutabilidad de Trazabilidad):** Toda operación de alta o modificación de un almacén logístico SAP genera un registro inmutable en la tabla de bitácora (`log_jefatura_sap_x_empresacolab`), almacenando el usuario responsable, la fecha/hora del servidor y el tipo de actividad realizada (`insert` o `update`).
+* **RN-FIJ-001 (Homologación Territorial y Unicidad de Almacén SAP por Contrata):** En el dominio de Red Fija, cada combinación de Jefatura Territorial (`idJefatura`) y Empresa Colaboradora (`idEmpresaColab`) admite un único Almacén Logístico SAP homologado en el sistema maestro. Toda solicitud de registro para un par territorial y contrata preexistente es rechazada por regla de unicidad.
+
+---
+
+## 8. Desglose Operacional y Desacoplamiento (Base para Jira)
+
+### 8.1 Catálogo de Capacidades Operativas del Módulo
+
+#### Capacidad 1: Consola de Mantenimiento de Almacenes Logísticos SAP [HU-FIJ-137]
+* **Propósito Operativo:** Administrar la homologación, consulta, alta y edición de Centros Logísticos y Almacenes SAP asociados a Jefaturas Territoriales y Empresas Colaboradoras en Red Fija.
+* **Criterios de Entrada:** Usuario autenticado con Permiso DB `170` (`Mantenimiento Almacen`), parámetros de Centro SAP, Almacén SAP, Jefatura Territorial y Empresa Colaboradora.
+* **Lógica de Decisión y Reglas de Negocio:** Validación de unicidad de almacén por jefatura y contrata (`countAlmacenByJefaEECC`), obligatoriedad de campos alfanuméricos, verificación de sesión y registro de auditoría transaccional.
+* **Resultado y Efecto de Negocio:** Homologación oficial persistida en la base de datos de Red Fija y disponibilidad inmediata de los almacenes para las operaciones de reserva y liquidación de materiales de obra.
+* 📌 *Traza Legacy de Verificación:* `controllers/cf_mantenimiento/C_bandeja_almacen.php` (`mantAlmacen`, `registrarAlmacen`, `updateAlmacen`, `getDetalleAlmacen`).
+
+### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
+* **Gestión de Materiales y Vales de Reserva:** Garantiza que los insumos y materiales despachados a las contratas en órdenes de compra se imputen a un almacén logístico SAP válido y homologado para la jefatura correspondiente.
+* **Liquidación y Auditoría Logística:** Facilita la conciliación entre los consumos reportados en Plan Obra 2.0 y los inventarios reales en los almacenes de SAP MM.
+
+### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+* **Escenario 1 (Happy Path - Alta Exitosa de Almacén):**
+  - *Dado que* un Administrador con Permiso DB `170` accede a la consola `#modalRegAlmacen`.
+  - *Cuando* selecciona una Jefatura y Contrata válidas, ingresa un Centro SAP y Almacén SAP no registrados previamente y presiona guardar.
+  - *Entonces* el sistema persiste la asignación, genera el registro de auditoría en la base de datos y despliega el nuevo registro en la grilla `#data-table`.
+* **Escenario 2 (Validación Bloqueante - Registro Duplicado):**
+  - *Dado que* un Administrador intenta registrar un almacén para una Jefatura y Contrata que ya cuentan con un almacén asociado.
+  - *Cuando* presiona el botón de guardar.
+  - *Entonces* el sistema bloquea la transacción, revierte cualquier cambio y despliega el mensaje literal de excepción `MSG-FIJ-068`.

@@ -18,10 +18,10 @@ parent_flow: "02_contexto/flujos/fija/despliegue_fija/cotizacion/cotizacion-carg
 child_stories:
   - "HU-FIJ-038-06"
 participants:
-  - "OPERADOR ROBOT RPA (ID: 105)"
-  - "ADMINISTRADOR (ID: 4)"
-  - "GESTOR DE OBRA (ID: 92)"
-  - "VALIDADOR PQT (ID: 51)"
+  - "OPERADOR ROBOT RPA Perfil Operador Robot Ingesta [105]"
+  - "ADMINISTRADOR [Perfil Administrador]"
+  - "GESTOR DE OBRA Perfil Gestor de Cotizaciones / TDP [92]"
+  - "VALIDADOR PQT Perfil Jefatura Regional [51]"
   - "HUBLEAN CORE / ORQUESTADOR"
 applicable_business_rules:
   - "RN-GLO-001"
@@ -32,6 +32,19 @@ applicable_business_rules:
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
+jira_metadata:
+  parent_epic: "HL-133"
+  epic_key: "HL-133"
+  epic_name: "Despliegue Fija - Cotizacion"
+  priority: "Major"
+  labels: ["fija", "cotizacion", "carga_masiva", "robot"]
+legacy_trace:
+  route: "/procesarDataCMS"
+  controller: "C_carga_archivo_robot"
+  method: "procesarDataCMS"
+  permission_db_id: 230
+  tables_read: ['planobra', 'cotizacion_sisego']
+  views: ['v_carga_archivo_robot']
 ---
 
 # Sub-Flujo de Ingesta Masiva CMS y Factor Porcentual (`/procesarDataCMS`)
@@ -54,7 +67,7 @@ target_architecture:
 Estandarizar y auditar la ingesta masiva del inventario de infraestructura de telecomunicaciones proveniente del sistema CMS (Cable Management System) y la parametrización de factores porcentuales de costos desde la pestaña `#masivo_cto_edif_cms` de la consola de Carga Archivo Robot. Este subproceso permite cargar archivos de texto plano estructurado (`.txt` delimitado por barras verticales `|`), poblar la tabla maestra de CMS `a_carga_ftp_edificios_cms`, fusionar y clasificar los terminales ópticos en edificaciones dentro de `cto_ubicacion_edificio` combinando bases RFP1 y RFP2, y registrar la trazabilidad operacional en el libro contable de auditoría `log_registro_archivos_ot`.
 
 ### 1.2 Matriz RACI
-| Actividad Operativa / Fase | Operador Robot RPA (ID: 105) | Administrador (ID: 4) | Gestor de Obra (ID: 92) | HubLean Core (Sistema Orquestador) |
+| Actividad Operativa / Fase | Operador Robot RPA Perfil Operador Robot Ingesta [105] | Administrador [Perfil Administrador] | Gestor de Obra Perfil Gestor de Cotizaciones / TDP [92] | HubLean Core (Sistema Orquestador) |
 |---|:---:|:---:|:---:|:---:|
 | **1. Selección de Archivo CMS (`#masivo_cto_edif_cms`)** | **A / R** | C | I | **S** (Valida formato y extensión .txt) |
 | **2. Transmisión y Procesamiento (`procesarDataCMS`)** | **A / R** | I | I | **S** (Almacena temporalmente e inicia ingesta por lotes) |
@@ -115,9 +128,9 @@ flowchart TD
     ClickProcesar --> ConfirmarModal{"¿Confirma Procesamiento del Archivo de Texto?"}
     
     ConfirmarModal -- "No" --> Cancelar["Cancelar Carga y Mantener Estado"]
-    ConfirmarModal -- "Sí" --> EnviarAjax["Transmitir Archivo vía Multipart a procesarDataCMS"]
+    ConfirmarModal -- "Sí" --> EnviarArchivo["Cargar y Transmitir Archivo Tabular a procesarDataCMS"]
     
-    EnviarAjax --> VerificarDirectorio{"¿Existe Directorio de Carga en Servidor?"}
+    EnviarArchivo --> VerificarDirectorio{"¿Existe Directorio de Carga en Servidor?"}
     VerificarDirectorio -- "No" --> CrearCarpeta["Crear Carpeta Local file_listado_edificios_cms"]
     VerificarDirectorio -- "Sí" --> MoverArchivo["Mover Archivo a Directorio Destino"]
     CrearCarpeta --> MoverArchivo
@@ -265,9 +278,3 @@ sequenceDiagram
 * **Entonces** el sistema cancela la transacción (`rollback`), asienta la falla en `log_registro_archivos_ot` con tipo 9 y emite: `"Error al cargar la tabla a_carga_ftp_edificios_cms"`.
 
 ---
-
-## 9. Control de Cambios y Versiones
-
-| Versión | Fecha | Autor / Rol | Descripción de Modificaciones |
-| :--- | :--- | :--- | :--- |
-| `1.0.0` | 2026-10-20 | Antigravity AI / Validador CoE | Creación y desacoplamiento atómico del subflujo de Ingesta Masiva CMS y Factor Porcentual a partir de la pestaña #masivo_cto_edif_cms de cotizacion-carga_archivo_robot.md bajo estándar canónico de 8 secciones, matriz RACI, diagramas Mermaid nativos y capacidad INVEST propia asociada a HU-FIJ-038. |

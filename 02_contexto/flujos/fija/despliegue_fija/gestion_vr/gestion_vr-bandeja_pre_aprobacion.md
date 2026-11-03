@@ -19,6 +19,18 @@ participants:
   - Supervisor EECC / Coordinador de Obra
   - HubLean Core Engine (Spring Boot 3 / API Gateway)
   - Repositorio Aurora PostgreSQL / MySQL PlanObra
+jira_metadata:
+  epic_key: "HL-133"
+  epic_name: "Despliegue Fija - Gestion Vr"
+  priority: "Major"
+  labels: ["fija", "gestion_vr", "backend", "frontend"]
+legacy_trace:
+  route: "/preAprob"
+  controller: "C_gestion_vr"
+  method: "preAprob"
+  permission_db_id: 229
+  tables_read: ['planobra', 'solicitud_vr']
+  views: ['vf_liquidacion/v_bandeja_pre_aprob']
 ---
 
 # Flujo Oficial de Proceso: Bandeja de Pre-Aprobación de Órdenes de Trabajo (PO / PTR)
@@ -93,10 +105,10 @@ La pre-aprobación de órdenes de trabajo impacta sobre el Catálogo Maestro de 
 ### 2.3 Catálogo de Componentes UI y Estados de Órdenes
 | Selector / Componente UI | Tipo de Control | Comportamiento y Origen de Datos |
 |---|---|---|
-| `#selectSubProy` | Dropdown Select2 Múltiple | Subproyectos activos obtenidos desde `m_utils::getAllSubProyecto`. |
-| `#selectEECC` | Dropdown Select2 Simple | Contratistas colaboradoras activas desde `m_utils::getAllEECC` (excluyendo IDs 5, 6, 9, 12). |
-| `#selectFase` | Dropdown Select2 Simple | Fases anuales activas desde `m_utils::getAllFase` (`estado = 1`, `idFase != 1`). |
-| `#selectZonal` | Dropdown Select2 Simple | Áreas zonales operativas desde `m_utils::getAllZonal`. |
+| `#selectSubProy` | Dropdown Select2 Múltiple | Subproyectos activos obtenidos desde el catálogo oficial del sistema. |
+| `#selectEECC` | Dropdown Select2 Simple | Contratistas colaboradoras activas desde el catálogo oficial del sistema (excluyendo IDs 5, 6, 9, 12). |
+| `#selectFase` | Dropdown Select2 Simple | Fases anuales activas desde el catálogo oficial del sistema (`estado = 1`, `idFase != 1`). |
+| `#selectZonal` | Dropdown Select2 Simple | Áreas zonales operativas desde el catálogo oficial del sistema. |
 | `#selectHasItemPlan` | Dropdown Select2 Simple | Filtro binario: con Itemplan asociado (`SI`) o sin asociar (`NO`). |
 | `#selectEstado` | Dropdown Select2 Múltiple | Estados de orden de pedido (`001`, `002`, `003`, `004`, `005`). |
 | `#selectMesEjec` | Dropdown Select2 Simple | Mes previsto de ejecución (`01` a `12`). |
@@ -121,16 +133,16 @@ La pre-aprobación de órdenes de trabajo impacta sobre el Catálogo Maestro de 
 1. **Paso 1 (Acceso e Inicialización de la Consola):** El validador ingresa a `/preAprob`. El controlador backend `C_bandeja_pre_aprob::index()` autentica la sesión del usuario (`usernameSession`) y valida el Permiso DB `12` mediante `lib_utils::getHTMLPermisos`. En caso de denegación, redirige inmediatamente a `/login`.
 2. **Paso 2 (Poblado de Catálogos de Filtro):** El sistema carga las listas maestras de EECC (`getAllEECC`), Zonales (`getAllZonal`), Subproyectos (`getAllSubProyecto`) y Fases (`getAllFase`), desplegando la cabecera de filtros.
 3. **Paso 3 (Ejecución de Filtro Asíncrono):** El usuario ajusta los selectores y presiona el botón Buscar (`#btnBuscar`). La función `filtrarTabla()` desactiva el botón, activa el indicador de carga `#loadGif1` y envía una petición AJAX POST hacia `/getDataTablePre`.
-4. **Paso 4 (Consulta Unificada y Renderizado):** El backend ejecuta `m_liquidacion::getPtrToLiquidacion(...)`, unificando mediante `UNION ALL` los registros de `web_unificada_det` (`origen = 1`) y `planobra_po` (`origen = 2`), calculando tiempos transcurridos (`horas`), estados de licencia municipal y tramas SAP, inyectando el HTML en `#contTabla` e inicializando `#data-table`.
+4. **Paso 4 (Consulta Unificada y Renderizado):** El backend ejecuta `el módulo de persistencia(...)`, unificando mediante `UNION ALL` los registros de `web_unificada_det` (`origen = 1`) y `planobra_po` (`origen = 2`), calculando tiempos transcurridos (`horas`), estados de licencia municipal y tramas SAP, inyectando el HTML en `#contTabla` e inicializando `#data-table`.
 
 ### 3.2 Operativa en Modalidad Transaccional de Pre-Aprobación y Asignación de Grafo
 1. **Paso 1 (Disparo de Pre-Aprobación):** En la grilla `#data-table`, el validador identifica la orden y pulsa el ícono de verificación `circle-check-128.png` contenido en el enlace con función `asignarGrafo(this)`.
 2. **Paso 2 (Confirmación con Diálogo SweetAlert):** Se presenta un diálogo modal interactivo: *"¿Está seguro de actualizar el estado a Preaprobado? ¡Asegúrese de validar la información seleccionada!"*. Si el usuario cancela, el flujo finaliza sin mutaciones.
 3. **Paso 3 (Extracción de Atributos y Petición AJAX):** Al confirmar, el script extrae los atributos `data-ptr`, `data-grafo`, `data-itemplan` y `data-origen`, compilando además los filtros actuales en pantalla y despacha una solicitud AJAX POST hacia `/updtTo01`.
 4. **Paso 4 (Procesamiento Polimórfico en Backend):**
-   - **Caso Origen 1 (Web Unificada):** Invoca `m_liquidacion::updatePtrTo01($ptr, $grafo)`, actualizando `web_unificada_det` y ejecutando `SELECT getGrafoOnePTR($ptr)`.
-   - **Caso Origen 2 (Web PO):** Invoca `m_liquidacion::updatePOTo2($ptr, $itemplanPO, $arrayUpdate, $fechaActual)`, actualizando `planobra_po` con `estado_po = 2`, registrando auditoría en `log_planobra_po` y recalculando el grafo con `getGrafoOnePTR`.
-5. **Paso 5 (Asignación Automática de Presupuesto):** El backend ejecuta `m_utils::execGetGrafosOnePtr($ptr)`, disparando el procedimiento `loadPresupuestoMatOnePtr($ptr)` para reservar el presupuesto de materiales.
+   - **Caso Origen 1 (Web Unificada):** Invoca `el módulo de persistencia($ptr, $grafo)`, actualizando `web_unificada_det` y ejecutando `SELECT getGrafoOnePTR($ptr)`.
+   - **Caso Origen 2 (Web PO):** Invoca `el módulo de persistencia($ptr, $itemplanPO, $arrayUpdate, $fechaActual)`, actualizando `planobra_po` con `estado_po = 2`, registrando auditoría en `log_planobra_po` y recalculando el grafo con `getGrafoOnePTR`.
+5. **Paso 5 (Asignación Automática de Presupuesto):** El backend ejecuta `el módulo de persistencia($ptr)`, disparando el procedimiento `loadPresupuestoMatOnePtr($ptr)` para reservar el presupuesto de materiales.
 6. **Paso 6 (Refresco Dinámico y Notificación):** El controlador reconstruye la grilla con los filtros activos y retorna JSON (`error = 0`, `tablaAsigGrafo`). El cliente emite notificación SweetAlert de éxito y actualiza `#contTabla`.
 
 ---
@@ -147,8 +159,8 @@ flowchart TD
         val_rbac -- "Sí" --> load_console["📋 Cargar Consola y Listas Maestras (EECC, Zonal, Subproyecto, Fase)"]
         load_console --> set_filters["🔍 Configurar Filtros (#selectSubProy, #selectEECC, #selectZonal, #selectFase, #selectArea)"]
         set_filters --> click_search["⚡ Clic en Botón Buscar (#btnBuscar)"]
-        click_search --> exec_ajax_filter["📡 Petición AJAX POST /getDataTablePre"]
-        exec_ajax_filter --> query_union["⚙️ Ejecutar Consulta Polimórfica UNION ALL (m_liquidacion::getPtrToLiquidacion)"]
+        click_search --> exec_ajax_filter["📡 Petición AJAX Consultar datos de la bandeja operativaPre"]
+        exec_ajax_filter --> query_union["⚙️ Ejecutar Consulta Polimórfica UNION ALL (el módulo de persistencia)"]
         query_union --> render_grid["📊 Renderizar Grilla de Órdenes Pendientes (#data-table)"]
     end
 
@@ -156,7 +168,7 @@ flowchart TD
         render_grid --> click_check["✏️ Clic en Ícono de Check en Fila de Orden (circle-check-128.png)"]
         click_check --> confirm_swal{"❓ Diálogo SweetAlert: ¿Confirmar Cambio a Preaprobado?"}
         confirm_swal -- "Cancelar" --> render_grid
-        confirm_swal -- "Confirmar" --> exec_ajax_upd["📡 Petición AJAX POST /updtTo01 (ptr, grafo, itemplan, origen)"]
+        confirm_swal -- "Confirmar" --> exec_ajax_upd["📡 Solicitud asíncrona de datos (ptr, grafo, itemplan, origen)"]
         exec_ajax_upd --> eval_origin{"¿Cuál es el Origen del Registro?"}
         eval_origin -- "Origen 1 (Web Unificada)" --> upd_wud["💾 Actualizar web_unificada_det y getGrafoOnePTR"]
         eval_origin -- "Origen 2 (Web PO)" --> upd_ppo["💾 Actualizar planobra_po: estado_po = 2 e Insertar log_planobra_po"]
@@ -191,7 +203,7 @@ sequenceDiagram
     Ctrl-->>UI: 7. Renderizar vista v_bandeja_pre_aprob con controles select2
 
     Validador->>UI: 8. Configura filtros y presiona Buscar (#btnBuscar)
-    UI->>Ctrl: 9. POST /getDataTablePre (subProy, eecc, zonal, item, mes, area, estado, ano, idFase)
+    UI->>Ctrl: 9. Consultar datos de la bandeja operativaPre (subProy, eecc, zonal, item, mes, area, estado, ano, idFase)
     Ctrl->>Model: 10. getPtrToLiquidacion(...)
     Model->>DB: 11. SELECT con UNION ALL (web_unificada_det y planobra_po)
     DB-->>Model: 12. Retornar dataset de órdenes de trabajo
@@ -234,10 +246,10 @@ sequenceDiagram
 | `/updtTo01` | `POST` | `updateTo01()` | `id_ptr`, `grafo`, `ipPO`, `origen`, `subProy`, `eecc`, `zonal`, `item`, `mes`, `area`, `ano` | `JSON` | Transacción de pre-aprobación polimórfica, asignación de presupuesto y refresco de grilla. |
 
 ### 5.2 Modelos SQL Invocados y Análisis de Persistencia
-- **`m_liquidacion::getPtrToLiquidacion`:** Consulta masiva polimórfica que ejecuta un `UNION ALL` entre `web_unificada_det` y `planobra_po`. Cruza con `central`, `empresacolab`, `fase`, `estacion`, `estadoplan` y `subproyecto`, calculando la diferencia horaria con `SEC_TO_TIME(TIMESTAMPDIFF(SECOND, ..., NOW()))` y verificando bloqueos por paralización o falta de OC.
-- **`m_liquidacion::updatePtrTo01`:** Actualiza el estado en `web_unificada_det` para órdenes de origen legado y ejecuta la función SQL `getGrafoOnePTR`.
-- **`m_liquidacion::updatePOTo2`:** Actualiza `planobra_po` con `estado_po = 2`, registra la traza en `log_planobra_po` con el usuario y fecha actual, y recalcula el grafo con `getGrafoOnePTR`.
-- **`m_utils::execGetGrafosOnePtr`:** Invoca la función almacenada `loadPresupuestoMatOnePtr($ptr)` para reservar el presupuesto de materiales en SAP/PlanObra.
+- **el servicio de liquidaciones:** Consulta masiva polimórfica que ejecuta un `UNION ALL` entre `web_unificada_det` y `planobra_po`. Cruza con `central`, `empresacolab`, `fase`, `estacion`, `estadoplan` y `subproyecto`, calculando la diferencia horaria con `SEC_TO_TIME(TIMESTAMPDIFF(SECOND, ..., NOW()))` y verificando bloqueos por paralización o falta de OC.
+- **el servicio de liquidaciones:** Actualiza el estado en `web_unificada_det` para órdenes de origen legado y ejecuta la función SQL `getGrafoOnePTR`.
+- **el servicio de liquidaciones:** Actualiza `planobra_po` con `estado_po = 2`, registra la traza en `log_planobra_po` con el usuario y fecha actual, y recalcula el grafo con `getGrafoOnePTR`.
+- **el catálogo oficial del sistema:** Invoca la función almacenada `loadPresupuestoMatOnePtr($ptr)` para reservar el presupuesto de materiales en SAP/PlanObra.
 - **Tablas de Lectura:** `area`, `central`, `detalleplan`, `diseno_planobra_cluster`, `empresacolab`, `estacion`, `estacionarea`, `estadoplan`, `fase`, `itemplan_estacion_licencia_det`, `itemplan_expediente`, `log_tramas_rpa_sap`, `planobra`, `planobra_po`, `planobra_po_detalle_partida`, `po_estado`, `pqt_central`, `subproyecto`, `subproyectoestacion`, `web_unificada_det`, `zonal`.
 - **Tablas de Escritura:** `log_planobra_po`, `planobra_po`, `web_unificada_det`.
 
@@ -277,7 +289,7 @@ La siguiente matriz documenta las validaciones, códigos de excepción y mensaje
 #### Capacidad 1: Consulta y Filtrado Multidimensional de Órdenes para Pre-Aprobación [HU-FIJ-217]
 * **Propósito Operativo:** Brindar al Validador de Liquidación una consola interactiva para explorar, filtrar y consultar órdenes de trabajo (PO / PTR) pendientes de validación técnica y asignación de presupuesto.
 * **Criterios de Entrada:** Parámetros de búsqueda `subProy`, `eecc`, `zonal`, `item`, `mes`, `area`, `estado`, `ano` e `idFase` capturados desde los selectores `#selectSubProy`, `#selectEECC`, `#selectZonal`, `#selectFase`, `#selectHasItemPlan`, `#selectEstado`, `#selectMesEjec`, `#selectAno` y `#selectArea`.
-* **Lógica de Decisión:** Validar sesión activa y Permiso RBAC 12. Invocar `m_liquidacion::getPtrToLiquidacion` para unificar registros de `web_unificada_det` y `planobra_po`, validando que no se encuentren en estados bloqueantes (`4`, `5`, `6`, `10`, `23`), evaluando órdenes de compra atendidas y calculando tiempos transcurridos (`horas`) y alertas de licencias (`RN-FIJ-029`).
+* **Lógica de Decisión:** Validar sesión activa y Permiso RBAC 12. Invocar el servicio de liquidaciones para unificar registros de `web_unificada_det` y `planobra_po`, validando que no se encuentren en estados bloqueantes (`4`, `5`, `6`, `10`, `23`), evaluando órdenes de compra atendidas y calculando tiempos transcurridos (`horas`) y alertas de licencias (`RN-FIJ-029`).
 * **Resultado y Efecto:** Actualización asíncrona del contenedor `#contTabla` y renderizado de la grilla `#data-table` con los registros y badges de tiempo.
 * 📌 *Traza Legacy:* Endpoints GET `/preAprob` (`index()`) y POST `/getDataTablePre` (`filtrarTabla()`) en `C_bandeja_pre_aprob.php`.
 
@@ -311,9 +323,3 @@ La siguiente matriz documenta las validaciones, códigos de excepción y mensaje
   * **Entonces** el sistema retorna `error = 1` y despliega la notificación Toast con el código `MSG-FIJ-634` indicando: *"Error al asociar Grafo"*, manteniendo la orden en su estado original sin comprometer la consistencia de datos.
 
 ---
-
-## 9. Control de Cambios y Versiones
-| Versión | Fecha | Autor / Rol | Descripción de Modificaciones |
-|---|---|---|---|
-| `1.0.0` | 2026-09-25 | Equipo de Arquitectura CoE | Creación inicial del borrador del flujo de pre-aprobación de órdenes. |
-| `2.0.0` | 2026-10-14 | Antigravity AI / Validador CoE | Reestructuración canónica completa a 8 secciones según SKILL.md: inclusión de las 28 Estaciones Técnicas, desglose de modalidades 3.1 y 3.2, estandarización de códigos de excepción SSOT (`MSG-FIJ-631` a `636`), reglas de negocio `RN-FIJ-029` a `031`, y desacoplamiento INVEST en microhistorias `HU-FIJ-217` y `HU-FIJ-218`. |

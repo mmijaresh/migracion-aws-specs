@@ -25,9 +25,9 @@ child_stories:
   - "HU-FIJ-044-03"
   - "HU-FIJ-044-04"
 participants:
-  - "GESTOR DE OBRA / INTEGRATEL TDP (ID: 92)"
-  - "SUPERVISOR OBRA EECC (ID: 91)"
-  - "EJECUTIVO COMERCIAL SISEGO (ID: 95)"
+  - "GESTOR DE OBRA / INTEGRATEL TDP Perfil Gestor de Cotizaciones / TDP [92]"
+  - "SUPERVISOR OBRA EECC Perfil Analista de Cotizaciones [91]"
+  - "EJECUTIVO COMERCIAL SISEGO Perfil Validador Sisegos [95]"
   - "HUBLEAN CORE / ORQUESTADOR"
 applicable_business_rules:
   - "RN-GLO-001"
@@ -41,6 +41,24 @@ applicable_business_rules:
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
+jira_metadata:
+  parent_epic: "HL-133"
+  epic_key: "HL-133"
+  epic_name: "Despliegue Fija - Cotizacion"
+  priority: "Major"
+  labels: ["fija", "cotizacion"]
+  child_stories:
+    - "HU-FIJ-044-01"
+    - "HU-FIJ-044-02"
+    - "HU-FIJ-044-03"
+    - "HU-FIJ-044-04"
+legacy_trace:
+  route: "/getConsultaCotizacionInd"
+  controller: "C_consulta_cotizacion_individual"
+  method: "index"
+  permission_db_id: 185
+  tables_read: ["planobra", "cotizacion_sisego"]
+  views: ["v_consulta_cotizacion_individual"]
 ---
 
 # Flujo Oficial de Consultar Cotización Sisegos (`/getConsultaCotizacionInd`)
@@ -49,7 +67,7 @@ target_architecture:
 > **Dominio de Negocio:** `fija` (Red Fija) | **Subdominio:** `despliegue_fija`  
 > **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
 > **Controlador Backend:** `controllers/cf_cotizacion/C_consulta_cotizacion_individual.php`  
-> **Permiso DB:** Permiso DB 185: "Consultar Cotización Sisegos" (Módulo: 2 - Red Fija, Menú Padre: 230 - Cotización). Perfiles autorizados: Gestor de Obra (ID: 92), Supervisor Obra EECC (ID: 91), Ejecutivo Comercial (ID: 95). | **Ruta:** `/getConsultaCotizacionInd`  
+> **Permiso DB:** Permiso DB 185: "Consultar Cotización Sisegos" (Módulo: 2 - Red Fija, Menú Padre: 230 - Cotización). Perfiles autorizados: Gestor de Obra Perfil Gestor de Cotizaciones / TDP [92], Supervisor Obra EECC Perfil Analista de Cotizaciones [91], Ejecutivo Comercial Perfil Validador Sisegos [95]. | **Ruta:** `/getConsultaCotizacionInd`  
 > **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-044-01`, `HU-FIJ-044-02`, `HU-FIJ-044-03`, `HU-FIJ-044-04`  
 > **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`, `RN-FIJ-015..019`  
 > **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`  
@@ -71,13 +89,13 @@ Conforme al estándar de desacoplamiento INVEST (`descomponer-flujo-subprocesos`
 | **Subproceso 4: Descarga KML en ZIP** | `/zipArchivosForm` | [`subflujo_04_descarga_expediente_tecnico_kml_zip.md`](consultar_cotizacion_sisegos/subflujo_04_descarga_expediente_tecnico_kml_zip.md) | `HU-FIJ-044-04` |
 
 ### 1.2 Actores Responsables del Módulo
-- **Gestor Integratel / Gestor de Obra (ID: 92):** Supervisa el cumplimiento de plazos SLA y consistencia técnica de las propuestas.
-- **Supervisor Obra EECC (ID: 91):** Audita expedientes cotizados por su contrata y revisa causales de rechazo para su subsanación.
-- **Ejecutivo Comercial Sisego (ID: 95):** Consulta el avance del presupuesto y viabilidad para informar al cliente corporativo.
+- **Gestor Integratel / Gestor de Obra Perfil Gestor de Cotizaciones / TDP [92]:** Supervisa el cumplimiento de plazos SLA y consistencia técnica de las propuestas.
+- **Supervisor Obra EECC Perfil Analista de Cotizaciones [91]:** Audita expedientes cotizados por su contrata y revisa causales de rechazo para su subsanación.
+- **Ejecutivo Comercial Sisego Perfil Validador Sisegos [95]:** Consulta el avance del presupuesto y viabilidad para informar al cliente corporativo.
 - **HubLean Core / Orquestador:** Valida permisos RBAC (Permiso DB 185), coordina las consultas relacionales y empaqueta expedientes digitales.
 
 ### 1.3 Matriz de Gobernanza RACI
-| Hito Operativo / Acción | Gestor de Obra TDP (ID: 92) | Supervisor EECC (ID: 91) | Ejecutivo Comercial (ID: 95) | HubLean Core / Backend |
+| Hito Operativo / Acción | Gestor de Obra TDP Perfil Gestor de Cotizaciones / TDP [92] | Supervisor EECC Perfil Analista de Cotizaciones [91] | Ejecutivo Comercial Perfil Validador Sisegos [95] | HubLean Core / Backend |
 |---|:---:|:---:|:---:|:---:|
 | **1. Búsqueda y Filtrado Paramétrico** | **A / R** | **R** | **R** | **S** (Valida Permiso DB 185) |
 | **2. Inspección de Ficha Comercial de Cliente** | **A / R** | **I** | **R** | **S** (Recupera `sisego_planobra`) |
@@ -90,7 +108,7 @@ Conforme al estándar de desacoplamiento INVEST (`descomponer-flujo-subprocesos`
 
 ### 2.1 Requisitos de Entrada
 1. **Autenticación Válida (`RN-GLO-002`):** Sesión corporativa activa.
-2. **Autorización RBAC (`RN-GLO-001`):** Asignación obligatoria del Permiso DB 185: "Consultar Cotización Sisegos" (Módulo: 2 - Red Fija, Menú Padre: 230 - Cotización). Perfiles autorizados: Gestor de Obra (ID: 92), Supervisor Obra EECC (ID: 91), Ejecutivo Comercial (ID: 95).
+2. **Autorización RBAC (`RN-GLO-001`):** Asignación obligatoria del Permiso DB 185: "Consultar Cotización Sisegos" (Módulo: 2 - Red Fija, Menú Padre: 230 - Cotización). Perfiles autorizados: Gestor de Obra Perfil Gestor de Cotizaciones / TDP [92], Supervisor Obra EECC Perfil Analista de Cotizaciones [91], Ejecutivo Comercial Perfil Validador Sisegos [95].
 3. **Existencia del Requerimiento (`RN-FIJ-001`):** La solicitud debe constar en la base de datos de Sisegos (`sisego_planobra`).
 4. **Carácter Informativo No Mutacional (`RN-FIJ-017`):** La bandeja opera exclusivamente como visor de auditoría sin alterar estados de obra directamente.
 
@@ -211,7 +229,7 @@ sequenceDiagram
 
 ## 7. Reglas de Negocio Vinculadas (SSOT)
 
-- **`RN-GLO-001` (Control de Acceso RBAC por Módulo):** Requiere sesión corporativa activa y asignación obligatoria del Permiso DB 185: "Consultar Cotización Sisegos" (Módulo: 2 - Red Fija, Menú Padre: 230 - Cotización). Perfiles autorizados: Gestor de Obra (ID: 92), Supervisor Obra EECC (ID: 91), Ejecutivo Comercial (ID: 95).
+- **`RN-GLO-001` (Control de Acceso RBAC por Módulo):** Requiere sesión corporativa activa y asignación obligatoria del Permiso DB 185: "Consultar Cotización Sisegos" (Módulo: 2 - Red Fija, Menú Padre: 230 - Cotización). Perfiles autorizados: Gestor de Obra Perfil Gestor de Cotizaciones / TDP [92], Supervisor Obra EECC Perfil Analista de Cotizaciones [91], Ejecutivo Comercial Perfil Validador Sisegos [95].
 - **`RN-GLO-002` (Auditoría Integral de Operaciones):** Todo acceso a la consola y descarga documental queda registrado en las bitácoras pasivas de trazabilidad.
 - **`RN-FIJ-001` (Invariante de Estados de Itemplan):** La consulta refleja fidedignamente los estados operativos del requerimiento en su ciclo de vida.
 - **`RN-FIJ-015` (Validación de Integridad de Ficha Comercial):** La ficha debe contener obligatoriamente razón social, dirección física de instalación y ejecutivo de cuenta.

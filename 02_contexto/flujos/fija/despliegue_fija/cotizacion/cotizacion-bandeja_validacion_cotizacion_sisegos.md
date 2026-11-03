@@ -17,10 +17,10 @@ parent_epic: "HL-133"
 child_stories:
   - "HU-FIJ-037"
 participants:
-  - "GESTOR DE OBRA (ID: 92)"
-  - "JEFE DE OBRA EECC (ID: 91)"
-  - "VALIDADOR PQT (ID: 51)"
-  - "GESTOR VR (ID: 78)"
+  - "GESTOR DE OBRA Perfil Gestor de Cotizaciones / TDP [92]"
+  - "JEFE DE OBRA EECC Perfil Analista de Cotizaciones [91]"
+  - "VALIDADOR PQT Perfil Jefatura Regional [51]"
+  - "GESTOR VR Perfil Analista Sisegos [78]"
   - "HUBLEAN CORE / ORQUESTADOR"
   - "API SMART SISEGO WEB"
 applicable_business_rules:
@@ -38,6 +38,21 @@ applicable_business_rules:
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
+jira_metadata:
+  parent_epic: "HL-133"
+  epic_key: "HL-133"
+  epic_name: "Despliegue Fija - Cotizacion"
+  priority: "Major"
+  labels: ["fija", "cotizacion"]
+  child_stories:
+    - "HU-FIJ-037"
+legacy_trace:
+  route: "/getBandejaValidCotizacion"
+  controller: "C_bandeja_validacion_cotizacion"
+  method: "index"
+  permission_db_id: 187
+  tables_read: ["planobra", "cotizacion_sisego"]
+  views: ["v_bandeja_validacion_cotizacion"]
 ---
 
 # Bandeja de Validación de Cotizaciones Sisegos (`/getBandejaValidCotizacion`)
@@ -277,11 +292,3 @@ Para la implementación y desacoplamiento en microhistorias de usuario independi
   * **Dado que** el sistema intenta enviar la trama presupuestal a la API SMART pero el servicio externo reporta error de servidor o timeout,
   * **Cuando** se captura la respuesta fallida,
   * **Entonces** el sistema registra el incidente en `log_sigoplus`, notifica al usuario la alerta `MSG-FIJ-795` y preserva la consistencia de los datos en base de datos.
-
----
-
-## 9. Control de Cambios y Versiones
-
-| Versión | Fecha | Autor / Rol | Descripción de Modificaciones |
-| :--- | :--- | :--- | :--- |
-| `1.0.0` | 2026-10-19 | Antigravity AI / Validador CoE | Reestructuración canónica integral a 8 secciones según SKILL.md: matriz RACI, precondiciones de dominio, modalidades 3.1 a 3.3, diagramas Mermaid con lenguaje 100% de negocio, matriz SSOT de excepciones (`MSG-FIJ-791` a `797`), reglas de negocio (`RN-GLO-001`, `002`, `RN-FIJ-001`, `002`, `013`, `015..020`), y alineación INVEST 1:1 con 5 ejes operativos para microhistoria (`HU-FIJ-037`). |

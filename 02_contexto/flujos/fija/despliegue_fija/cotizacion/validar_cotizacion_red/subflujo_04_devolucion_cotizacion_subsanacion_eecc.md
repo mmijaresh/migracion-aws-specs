@@ -18,7 +18,7 @@ parent_flow: "02_contexto/flujos/fija/despliegue_fija/cotizacion/cotizacion-vali
 child_stories:
   - "HU-FIJ-042-04"
 participants:
-  - "GESTOR DE OBRA / INTEGRATEL TDP (ID: 92)"
+  - "GESTOR DE OBRA / INTEGRATEL TDP Perfil Gestor de Cotizaciones / TDP [92]"
   - "EMPRESA COLABORADORA (EECC - PROVEEDOR)"
   - "HUBLEAN CORE / ORQUESTADOR"
 applicable_business_rules:
@@ -29,6 +29,21 @@ applicable_business_rules:
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
+jira_metadata:
+  parent_epic: "HL-133"
+  epic_key: "HL-133"
+  epic_name: "Despliegue Fija - Cotizacion"
+  priority: "Major"
+  labels: ["fija", "cotizacion"]
+  child_stories:
+    - "HU-FIJ-042-04"
+legacy_trace:
+  route: "/validarCotizacion"
+  controller: "C_validar_cotizacion"
+  method: "index"
+  permission_db_id: 115
+  tables_read: ["planobra", "cotizacion_sisego"]
+  views: ["v_validar_cotizacion"]
 ---
 
 # Sub-Flujo de Dictamen de Devolución para Subsanación por Contrata (`/validarCotizacion` - Acción 3)
@@ -51,7 +66,7 @@ target_architecture:
 Normar el circuito de retroalimentación y devolución de una propuesta económica de Red Fija a la Empresa Colaboradora cuando el Gestor de Obra de Telefónica identifica inconsistencias técnicas, omisiones de sustento documental o divergencias en los metrados que requieren subsanación por la contrata. Este subproceso asegura el registro obligatorio de observaciones cualitativas, actualiza la situación en `planobra_cotizacion` a estado devuelto (`5`), asienta el evento en la bitácora inmutable (`log_cotizacion` / `log_validacion_cotizacion`) y retorna la custodia operativa del expediente a la contrata para su reformulación en `/reCoti`.
 
 ### 1.2 Matriz RACI
-| Actividad Operativa / Fase | Gestor de Obra TDP (ID: 92) | Empresa Colaboradora (EECC) | HubLean Core / Backend |
+| Actividad Operativa / Fase | Gestor de Obra TDP Perfil Gestor de Cotizaciones / TDP [92] | Empresa Colaboradora (EECC) | HubLean Core / Backend |
 |---|:---:|:---:|:---:|
 | **1. Disparo de Devolución y Registro de Motivo** | **A / R** | - | **S** (Valida ingreso no vacío máx. 500 car.) |
 | **2. Actualización Transaccional a Devuelto** | **A** | **I** (Recibe expediente devuelto) | **A / R** (Actualiza `planobra_cotizacion.estado = '5'`) |
@@ -63,7 +78,7 @@ Normar el circuito de retroalimentación y devolución de una propuesta económi
 
 ### 2.1 Requisitos de Entrada
 1. **Autenticación Válida (`RN-GLO-002`):** Sesión activa y asignación obligatoria del Permiso DB 115: "Validar Cotizacion RED" (Módulo: 2 - Red Fija, Menú Padre: 230 - Cotización). Perfiles autorizados: Gestor de Obra (92).
-2. **Estado de Plan de Obra (`RN-FIJ-001`):** Itemplan en estado `Pre Registro` (`idEstadoPlan = 8` según catálogo maestro oficial SSOT) con cotización enviada (`planobra_cotizacion.estado = '3'`: enviado para revisión).
+2. **Estado de Plan de Obra (`RN-FIJ-001`):** Itemplan en estado `Pre Registro` (estado Pendiente de Validación [ID: 8] según catálogo maestro oficial SSOT) con cotización enviada (`planobra_cotizacion.estado = '3'`: enviado para revisión).
 3. **Observación Fundamentada (`RN-VAL-03`):** El operador debe ingresar obligatoriamente el motivo de devolución de máximo 500 caracteres (`MSG-FIJ-845`).
 
 ---
@@ -114,7 +129,7 @@ flowchart TD
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Gestor as Gestor Integratel TDP (ID: 92)
+    actor Gestor as Gestor Integratel TDP Perfil Gestor de Cotizaciones / TDP [92]
     participant UI as Consola Web (/valCoti)
     participant Modal as Diálogo Modal SweetAlert
     participant Backend as Controlador C_validar_cotizacion
@@ -159,9 +174,9 @@ sequenceDiagram
 
 ## 7. Reglas de Negocio Vinculadas
 
-- **`RN-GLO-001` (Control de Acceso RBAC por Módulo):** Requiere sesión activa y asignación obligatoria del Permiso DB 115: "Validar Cotizacion RED" (Módulo: 2 - Red Fija, Menú Padre: 230 - Cotización). Perfiles autorizados: Gestor de Obra (ID: 92).
+- **`RN-GLO-001` (Control de Acceso RBAC por Módulo):** Requiere sesión activa y asignación obligatoria del Permiso DB 115: "Validar Cotizacion RED" (Módulo: 2 - Red Fija, Menú Padre: 230 - Cotización). Perfiles autorizados: Gestor de Obra Perfil Gestor de Cotizaciones / TDP [92].
 - **`RN-GLO-002` (Auditoría Integral de Operaciones):** Todo motivo de devolución debe registrarse inmutablemente en la bitácora del expediente (`log_cotizacion` acción 7).
-- **`RN-FIJ-001` (Invariante de Estados de Itemplan):** La devolución mantiene el Itemplan en `Pre Registro` (`idEstadoPlan = 8` según `catalogo_maestro_fija.json`), transfiriendo la custodia de la cotización a la contrata.
+- **`RN-FIJ-001` (Invariante de Estados de Itemplan):** La devolución mantiene el Itemplan en `Pre Registro` (estado Pendiente de Validación [ID: 8] según `catalogo_maestro_fija.json`), transfiriendo la custodia de la cotización a la contrata.
 - **`RN-VAL-03` (Justificación Obligatoria de Observaciones):** La devolución exige el registro mandatorio del motivo (máximo 500 caracteres) y commuta `planobra_cotizacion` a estado devuelto (`estado = '5'`), habilitando la re-edición por la EECC.
 
 ---

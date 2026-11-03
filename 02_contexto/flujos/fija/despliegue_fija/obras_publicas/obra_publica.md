@@ -6,6 +6,18 @@ bounded_context: obra_publica
 application: Plan Obra 2.0 / HubLean
 version: 2.0.0
 status: APROBADO
+jira_metadata:
+  epic_key: "HL-133"
+  epic_name: "Despliegue Fija - Obras Publicas"
+  priority: "Major"
+  labels: ["fija", "obras_publicas", "backend", "frontend"]
+legacy_trace:
+  route: "/getConsultaItemMadre"
+  controller: "C_consulta_item_madre"
+  method: "getConsultaItemMadre"
+  permission_db_id: 285
+  tables_read: ["planobra", "itemplan_madre"]
+  views: ["v_consulta_item_madre"]
 participants:
   - id: 130
     name: "TERRITORIO_INGENIERIA_PUBLICAS_GESTOR"
@@ -756,3 +768,12 @@ Las transiciones y compuertas operativas de este flujo están estrictamente gobe
 * **[`RN-FIJ-018`](../../../01_glosario/reglas_negocio/fija.md):** Desacoplamiento de Diseño y Obra en Obra Pública. El Itemplan Madre financia y tramita exclusivamente las partidas de diseño de alta ingeniería (`11000-0`, `11001-9`, `11002-7`); los Itemplans Hijos ejecutan y liquidan las partidas físicas de obra civil y materiales.
 * **[`RN-FIJ-019`](../../../01_glosario/reglas_negocio/fija.md):** Los 4 Puntos de Control Obligatorios para Liquidar Obra. Validación interna de estaciones 100%, materiales con VR, POs MO liquidadas y sin solicitudes de anulación pendientes previo al paso a `TERMINADO`.
 * **[`RN-FIJ-020`](../../../01_glosario/reglas_negocio/fija.md):** Circuito Universal Jerárquico de Firmas Digitales en Solicitud de Certificación. Orden secuencial inmutable de 4 niveles (`Jefe EECC` $\prec$ `Supervisor Integratel` $\prec$ `Jefe TDP` $\prec$ `Gerente TDP`).
+
+---
+
+## 8. Control de Cambios y Versiones
+
+| Versión | Fecha | Autor / Rol | Descripción de Modificación |
+|:---:|:---:|:---|:---|
+| `1.0.0` | 2026-10-14 | Analista de Procesos | Levantamiento inicial de especificación y flujo de obras públicas madre. |
+| `2.0.0` | 2026-11-03 | Antigravity AI / CoE | Estandarización a 8 secciones canónicas Docs-as-Code y gobernanza Poka-Yoke. |

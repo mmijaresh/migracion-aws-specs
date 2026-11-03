@@ -18,7 +18,7 @@ parent_flow: "02_contexto/flujos/fija/despliegue_fija/cotizacion/cotizacion-regi
 child_stories:
   - "HU-FIJ-040-05"
 participants:
-  - "GESTOR DE OBRA / INTEGRATEL TDP (ID: 92)"
+  - "GESTOR DE OBRA / INTEGRATEL TDP Perfil Gestor de Cotizaciones / TDP [92]"
   - "EMPRESA COLABORADORA (EECC / CONTRATA)"
   - "SISTEMA ORQUESTADOR / HUBLEAN CORE"
 applicable_business_rules:
@@ -29,6 +29,21 @@ applicable_business_rules:
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
+jira_metadata:
+  parent_epic: "HL-133"
+  epic_key: "HL-133"
+  epic_name: "Despliegue Fija - Cotizacion"
+  priority: "Major"
+  labels: ["fija", "cotizacion"]
+  child_stories:
+    - "HU-FIJ-040-05"
+legacy_trace:
+  route: "/Cotizacion/historico"
+  controller: "C_registrar_cotizacion"
+  method: "index"
+  permission_db_id: 114
+  tables_read: ["planobra", "cotizacion_sisego"]
+  views: ["v_registrar_cotizacion"]
 ---
 
 # Sub-Flujo de Auditoría y Bitácora Histórica de Cotización en Modal (`/Cotizacion/historico`)
@@ -51,7 +66,7 @@ target_architecture:
 Proveer la inspección forense y consulta cronológica inmutable de toda la vida transaccional del expediente de cotización de una obra de Red Fija. Este subproceso se activa bajo demanda al accionar el icono de reloj (`zmdi-time`) en la columna `HISTORIAL` de la consola de registro (`/reCoti`). El sistema recupera el registro cronológico desde la bitácora `log_cotizacion`, resolviendo la identidad del operador responsable mediante cruce relacional con la tabla `usuario` y tipificando el evento contra el catálogo normativo `log_cotizacion_acciones`. La información se presenta estructurada en una ventana modal flotante (`#modalLogCotizacion`) sin recargar la pantalla ni perder la vista de trabajo del operador.
 
 ### 1.2 Matriz RACI
-| Actividad Operativa / Fase | Gestor de Obra TDP (ID: 92) | Empresa Colaboradora (EECC) | Sistema Orquestador / HubLean Core |
+| Actividad Operativa / Fase | Gestor de Obra TDP Perfil Gestor de Cotizaciones / TDP [92] | Empresa Colaboradora (EECC) | Sistema Orquestador / HubLean Core |
 |---|:---:|:---:|:---:|
 | **1. Disparo de Consulta de Bitácora** | **A / R** | **A / R** | **S** (Valida código unívoco de obra Itemplan) |
 | **2. Resolución Forense de Eventos y Catálogo** | I | I | **S** (Extrae historial cronológico cruzando usuario y tipificación) |
@@ -63,7 +78,7 @@ Proveer la inspección forense y consulta cronológica inmutable de toda la vida
 ## 2. Precondiciones y Catálogos de Dominio
 
 ### 2.1 Requisitos de Entrada
-1. **Autenticación y Autorización RBAC:** Sesión activa con el Permiso DB `114` (**`Registro de Cotizacion RED`**, Menú Padre `230` - `Cotización`, Módulo `2` - Red Fija), asignado normativamente a los perfiles **`GESTOR DE OBRA` (Perfil 92)**, **`EECC DISENO` / `GESTOR EECC PEXT` (Perfiles 19, 86 - Contratas)**, **`ADMINISTRADOR` (Perfil 4)** y **`TERRITORIO_INGENIERIA_GESTOR` (Perfil 145)** según la matriz oficial del Catálogo Maestro Fija.
+1. **Autenticación y Autorización RBAC:** Sesión activa con el Permiso DB `114` (**`Registro de Cotizacion RED`**, Menú Padre `230` - `Cotización`, Módulo `2` - Red Fija), asignado normativamente a los perfiles **`GESTOR DE OBRA` (Perfil Gestor de Cotizaciones / TDP [92])**, **`EECC DISENO` / `GESTOR EECC PEXT` (Perfiles 19, 86 - Contratas)**, **`ADMINISTRADOR` (Perfil Administrador TDP [4])** y **`TERRITORIO_INGENIERIA_GESTOR` (Perfil Auditor Financiero [145])** según la matriz oficial del Catálogo Maestro Fija.
 2. **Identificador Unívoco de Obra:** Código de Itemplan válido y no nulo capturado desde la fila de la cotización seleccionada.
 3. **Catálogo Oficial de Acciones Tipificadas de Bitácora (`log_cotizacion_acciones` / `RN-COT-05`):**
    - **Acción `1` (`ENVIO DE COTIZACION`):** Remisión vinculante de la cotización hacia la bandeja de validación gerencial de Telefónica.

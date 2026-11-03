@@ -1,425 +1,200 @@
 ---
 flow_id: "FL-FIJ-RT-PAQUETIZADO"
-name: ""
-domain: fija
-application: Plan Obra 2.0 / HubLean
+name: "Consola de Bienvenida y Navegación de Gestión Integral Paquetizado"
+domain: "fija"
+subdomain: "despliegue_fija"
+application: "Plan Obra 2.0 / HubLean"
 version: "1.0.0"
 status: "IN_REVIEW"
-permission_db_id: 100
-route: "/gestionintegralbienvenido"
-controller: "controllers/cf_pqt_plan_obra/C_consulta.php"
-view: "vf_plan_obra/v_consulta.php"
-model: "mf_plan_obra/m_consulta.php"
-parent_epic: "HL-133"
-child_stories:
-  - "HU-FIJ-001"
+jira_metadata:
+  parent_epic: "HL-133"
+  child_stories:
+    - "HU-FIJ-001"
+legacy_trace:
+  route: "paquetizado"
+  permission_db_id: 197
+  controller: "application/controllers/cf_paquetizado/C_paquetizado.php"
 participants:
-  - "GESTOR DE OBRA (ID: 92)"
-  - "JEFE DE OBRA EECC (ID: 91)"
-  - "VALIDADOR PQT (ID: 51)"
-  - "GESTOR VR (ID: 78)"
-  - "HUBLEAN CORE / ORQUESTADOR"
+  - "Gestor de Obra [ID: 92]"
+  - "Jefe de Obra EECC [ID: 91]"
+  - "Validador PQT [ID: 51]"
+  - "Administrador [ID: 4]"
+  - "HubLean / Plan Obra 2.0 (Sistema Orquestador)"
 applicable_business_rules:
   - "RN-GLO-001"
   - "RN-GLO-002"
   - "RN-FIJ-001"
-# 
+---
+# Flujo Oficial de Bienvenido y Navegación Paquetizado (`paquetizado`)
 
 > **Identificador del Flujo:** `FL-FIJ-RT-PAQUETIZADO`  
-> **Dominio de Negocio:** `fija` (Red Fija)  
+> **Flujo Orquestador Hermano:** [`consulta_obras_itemplan.md`](./consulta_obras_itemplan.md)  
+> **Dominio de Negocio:** `fija` (Red Fija) | **Subdominio:** `despliegue_fija`  
 > **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
-> **Controlador Backend:** `cf_pqt_plan_obra/C_consulta.php`  
-> **Permiso ID:** `100` | **Ruta:** `/gestionintegralbienvenido`  
+> **Controlador Backend Resuelto:** `cf_paquetizado/C_paquetizado.php` -> `index()`  
+> **Permiso DB:** `197` (`Bienvenido`, Menú Padre: `237` - `Gestion Integral`, Módulo: `2` - Red Fija) | **Ruta:** `/paquetizado`  
 > **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-001`  
-> **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`
-> **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`
+> **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`  
+> **Estado:** `IN_REVIEW`  
 
 ---
 
-## 1. Objetivo y Alcance
+## 1. Objetivo, Alcance y Gobernanza RACI
 
-### 1.1 Objetivo
-Establecer la especificación operativa y técnica oficial para la capacidad de negocio **** (`/gestionintegralbienvenido`), gobernando la interacción de la consola de usuario, la validación de perfiles, la ejecución transaccional backend en `cf_pqt_plan_obra/C_consulta.php` y el impacto en el ciclo de vida del Itemplan / Orden de Pedido.
+### 1.1 Propósito Operacional
+El presente proceso modela y gobierna la **Consola de Bienvenida y Navegación del Módulo Paquetizado (`paquetizado`)**, correspondiente al subdominio de Gestión Integral de Red Fija. Funciona como la consola de aterrizaje y portal de acceso inicial para los usuarios operativos, validando los permisos RBAC de sesión (`permisosArbol`), construyendo el menú jerárquico de navegación hacia los submódulos de Gestión Integral y evaluando los parámetros de auditoría y depuración operativa (`debug`, `fakeRobot`).
 
-### 1.2 Alcance
-Aplica a todos los perfiles autorizados (**ID: 92 - GESTOR DE OBRA**, **ID: 91 - JEFE DE OBRA EECC**, **ID: 51 - VALIDADOR PQT** y **ID: 78 - GESTOR VR**) autorizados para interactuar con la ruta `/gestionintegralbienvenido` en el ecosistema PlanObra 2.0 / Red Fija.
-
-### 1.3 Matriz de Gobernanza RACI y Mapeo RBAC por Swimlane
-*Consulta en Glosario SSOT: [`01_glosario/permisos/fija/perfiles_fija.md`](../../../01_glosario/permisos/fija/perfiles_fija.md).*
-
-#### 1.3.1 Matriz RACI por Hito Operativo
-(**R** = Responsible/Ejecuta, **A** = Accountable/Aprueba, **C** = Consulted/Valida, **I** = Informed/Notificado):
-
-| Hito Operativo / Acción | GESTOR DE OBRA (ID: 92) | JEFE DE OBRA EECC (ID: 91) | VALIDADOR PQT (ID: 51) | HubLean Core |
-| :--- | :---: | :---: | :---: | :---: |
-| **1. Acceso a la Ruta (/gestionintegralbienvenido)** | **A / R** | C | I | **C** (Valida Permiso 100) |
-| **2. Filtrado y Selección de Obra / Registro** | **A / R** | C | I | **A** (Ejecuta cf_pqt_plan_obra/C_consulta.php) |
-| **3. Procesamiento y Transacción BD** | I | C | **A** | **A / R** (Commit en DB) |
-| **4. Notificación y Despliegue Visual en UI** | I | I | I | **A / R** (Respuesta vf_plan_obra/v_consulta.php) |
-
-#### 1.3.2 Mapeo RBAC y Scopes JWT por Swimlane
-| Swimlane Mermaid | Actor RACI | Perfil BD del Dominio | Rol en RACI | Scopes JWT Target |
-| :--- | :--- | :---: | :---: | :--- |
-| `sub_gestor` | Gestor de Obra | `ID: 92 - GESTOR DE OBRA` | **A / R** | `fija:itemplan:view` |
-| `sub_validador` | Validador PQT | `ID: 51 - VALIDADOR PQT` | **A** | `fija:itemplan:approve` |
-| `sub_orquestador` | HubLean Core | `SYSTEM_ORCHESTRATOR` | **A / R** | `fija:itemplan:execute` |
+### 1.2 Matriz RACI
+| Actividad Operativa / Fase | Gestor de Obra [ID: 92] | Jefe de Obra EECC [ID: 91] | Validador PQT [ID: 51] | HubLean Core (Sistema) |
+|---|:---:|:---:|:---:|:---:|
+| **1. Acceso a la Consola de Bienvenida (`/paquetizado`)** | **A / R** | C | I | **S** (Valida Permiso DB 197) |
+| **2. Construcción Dinámica del Árbol de Permisos** | I | I | I | **A / R** (Resuelve menú Padre 237) |
+| **3. Evaluación de Modo Robot / Depuración (`debug`, `fakeRobot`)** | C | I | I | **S** (Configura parámetros de trazabilidad) |
+| **4. Redirección y Navegación a Submódulos Paquetizados** | **A / R** | **A / R** | **A / R** | **S** (Transfiere sesión autenticada) |
 
 ---
 
-## 2. Diagramas de Proceso e Interacción de Componentes (Mermaid Nativo)
+## 2. Precondiciones y Catálogos de Dominio
 
-### 2.1 Diagrama de Flujo de Proceso de Negocio (Flowchart Nativo Mermaid)
+### 2.1 Precondiciones de Entorno y Sesión
+1. **Autenticación y Sesión Activa:** El usuario debe poseer una sesión válida en el sistema (`usernameSession`, `idPersonaSession`). En caso de sesión nula o expirada, el sistema redirige inmediatamente a la consola de inicio de sesión (`/login`).
+2. **Permiso de Acceso Otorgado:** El perfil del usuario debe contar con el **Permiso DB ID: 197** (`Bienvenido`), asociado al menú Padre `237` (`Gestion Integral`) en el Módulo `2` (Red Fija). Perfiles autorizados: `ADMINISTRADOR` [ID: 4], `EECC` [ID: 5], `GESTOR VIP` [ID: 10], `GESTOR B2B` [ID: 83], `GESTOR EECC PEXT` [ID: 86], `GESTOR EECC PIN` [ID: 88], `JEFE DE OBRA EECC` [ID: 91], `GESTOR DE OBRA` [ID: 92], `JEFE DE OBRA TDP` [ID: 94], `GERENTE DE OBRA` [ID: 95], `GESTOR GETEC` [ID: 97], `GESTOR OO.PP` [ID: 100], `SOPORTE` [ID: 101].
+3. **Catálogo de 28 Estaciones Técnicas:** Aunque la consola de bienvenida no manipula directamente partidas de obra, actúa como puerta de enlace a los submódulos de gestión integral que gobiernan el ciclo de vida en el Catálogo Maestro de **28 Estaciones Técnicas** de Red Fija:
 
+| ID Estación | Denominación Oficial | Ámbito Operativo / Tipo |
+|:---:|:---|:---|
+| 01 | `DISEÑO` | Ingeniería y expediente de diseño técnico |
+| 02 | `COAXIAL` | Red Coaxial HFC |
+| 03 | `OC COAXIAL` | Solicitud / Orden de Compra Coaxial |
+| 04 | `FUENTE` | Alimentación de energía en campo |
+| 05 | `FO` | Fibra Óptica (Tendido y empalmes) |
+| 06 | `OC FO` | Solicitud / Orden de Compra Fibra Óptica |
+| 07 | `ENERGIA` | Sistemas de fuerza y tableros de energía |
+| 08 | `MULTIPAR` | Red de Cobre / Pares de abonado |
+| 09 | `INST. TROBA` | Instalación de Trobadas HFC |
+| 10 | `INTEGRACION TROBA` | Integración y comisión de Trobas |
+| 11 | `PIN` | Planta Interna (Salas MDF / Core) |
+| 12 | `PART. OPTICA` | Partidas de empalme y medición óptica |
+| 13 | `UM` | Última Milla de cliente final |
+| 14 | `AT. CLIENTE` | Atención técnica y acometida |
+| 15 | `FO_ALIM` | Fibra Óptica Alimentadora |
+| 16 | `FO_DIST` | Fibra Óptica Distribuidora |
+| 17 | `ODF` | Distribuidor de Fibra Óptica (Optical Distribution Frame) |
+| 18 | `RETIRO_CABLE` | Desmontaje y retiro de infraestructura en desuso |
+| 19 | `RUTA FO` | Canalización y troncales de fibra óptica |
+| 20 | `LICENCIA` | Gestiones municipales y permisos viales |
+| 21 | `ADICIONALES_EXTRA` | Obras complementarias no estandarizadas |
+| 22 | `MANTENIMIENTO` | Mantenimiento preventivo y correctivo |
+| 23 | `RUTA COAX` | Canalización y tendido coaxial |
+| 24 | `TRANSPORTE` | Enlaces de alta capacidad / Backhaul |
+| 25 | `POSTE` | Izado y mantenimiento de posteado |
+| 26 | `INFRAESTRUCTURA` | Obras civiles, cámaras y canalizaciones |
+| 27 | `SIN TAPA` | Regularización de buzones sin tapa |
+| 28 | `TAPA DAÑADA` | Sustitución de tapas de buzón deterioradas |
+
+---
+
+## 3. Operativa Secuencial por Pestañas / Modalidades
+
+### 3.1 Modalidad Única: Carga de Consola de Bienvenida y Despliegue de Menú de Navegación
+1. **Paso 1 (Petición de Entrada):** El usuario operativo navega a la URL `/paquetizado` en su navegador web.
+2. **Paso 2 (Validación de Sesión):** El orquestador backend verifica la existencia de sesión activa (`usernameSession`). Si no existe, ejecuta redirección a `/login`.
+3. **Paso 3 (Extracción de Contexto y Permisos):** Se extraen las variables de sesión del usuario (`idPersonaSession`, `descPerfilSession`, `zonasSession`, `permisosArbol`).
+4. **Paso 4 (Generación de Opciones de Menú):** La librería de utilidades construye la estructura de navegación HTML evaluando los permisos del árbol bajo el Padre `237` (`Gestion Integral`).
+5. **Paso 5 (Evaluación de Modo Robot y Diagnóstico):** El controlador evalúa los parámetros de entrada `debug` y `fakeRobot`, así como la pertenencia del usuario a la lista de identidades de automatización, determinando las banderas de propagación de prueba.
+6. **Paso 6 (Renderizado de Vista):** Se envía el conjunto de datos a la vista frontend `vf_paquetizado/v_paquetizado.php`, presentando la barra institucional, el menú lateral de accesos permitidos y la tarjeta de bienvenida.
+
+---
+
+## 4. Diagramas del Proceso (Mermaid Nativo)
+
+### 4.1 Diagrama de Navegación Operativa (Flowchart)
 ```mermaid
 flowchart TD
-    start_node["🟢 Inicio: Acceso a   (/gestionintegralbienvenido)"] --> act_init["Acceder a la Consola Principal del Módulo"]
-    
-    act_init --> act_filter["Ingresar Criterios de Selección y Filtros de Búsqueda"]
-    act_filter --> act_query["Consultar Registros en Repositorio de Datos"]
-    act_query --> act_render["Desplegar Grilla Tabulada de Expedientes"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Selecciona Acción Operativa en Consola?"}
-    
-    gw_eval -- "Procesar / Confirmar Solicitud" --> act_proc["Ejecutar asignarExpediente en Pantalla"]
-    act_proc --> act_ok["Actualizar Estado de Tramitación y Confirmar Transacción BD"]
-    act_ok --> end_ok["🔴 Transacción Completada y Registrada"]
-    
-    gw_eval -- "Rechazar / Observar Expediente" --> act_rej["Ingresar Motivo de Rechazo en Modal"]
-    act_rej --> act_err["Registrar Notificación de Observación"]
-    act_err --> end_rej["🔴 Expediente Rechazado o Devuelto"]
+    subgraph INICIO["🟢 Acceso a Consola de Bienvenida"]
+        node_start["Acceso a la ruta /paquetizado"] --> gw_auth{"¿Sesión Activa y Válida?"}
+        gw_auth -- "No" --> act_redir_login["Redireccionar a Pantalla de Autenticación (/login)"]
+        gw_auth -- "Sí" --> act_extract_session["Recuperar Contexto de Usuario y Perfil"]
+    end
+
+    subgraph PROCESO["⚙️ Evaluación de Permisos y Opciones"]
+        act_extract_session --> act_gen_menu["Construir Opciones de Navegación desde Árbol de Permisos"]
+        act_gen_menu --> gw_robot{"¿Modo Robot o Diagnóstico Activo?"}
+        gw_robot -- "Sí" --> act_set_flags["Configurar Banderas de Diagnóstico y Parámetros URL"]
+        gw_robot -- "No" --> act_default_mode["Establecer Modo Operativo Estándar"]
+        act_set_flags --> act_render_view["Cargar Consola de Bienvenida Paquetizado (v_paquetizado.php)"]
+        act_default_mode --> act_render_view
+    end
+
+    subgraph FIN["🔴 Cierre Operativo"]
+        act_render_view --> node_end["Consola de Bienvenida y Menú Desplegados"]
+    end
 ```
 
-### 2.2 Diagrama de Secuencia de Interacción de Componentes (Sequence Diagram Nativo Mermaid)
-
+### 4.2 Diagrama de Secuencia E2E
 ```mermaid
 sequenceDiagram
     autonumber
-    actor U as GESTOR DE OBRA (ID: 92) / Usuario
-    participant FE as Frontend View (vf_fija/Consola de Interfaz de Usuario)
-    participant BE as Backend Controller (cf_fija/Servicio Orquestador Backend)
-    participant DB as Modelo SQL (mf_fija/Base de Datos Repositorio)
-    participant EXT as Sistema Externo / SAP
+    actor Usuario as Usuario Operativo [ID: 92 / ID: 91 / ID: 51]
+    participant UI as Consola de Navegación (v_paquetizado)
+    participant Orquestador as Controlador Backend (C_paquetizado)
+    participant Repositorio as Modelo de Auditoría (m_utils)
 
-    U->>FE: 1. Navega a /gestionintegralbienvenido e interactúa con UI
-    FE->>BE: 2. Envía Petición HTTP POST / Servicio Backend
-    BE->>DB: 3. Ejecuta Consultas SQL / Stored Procedures
-    DB-->>BE: 4. Retorna Dataset / Estado de Transacción
-    BE-->>FE: 5. Retorna Respuesta Backend / HTML Despliegue Visual
-    FE-->>U: 6. Muestra Mensaje de Confirmación en Pantalla
+    Usuario->>UI: Ingresa a la ruta /paquetizado
+    UI->>Orquestador: Solicita carga inicial de módulo
+    Orquestador->>Orquestador: Valida sesión activa y evalúa permisosArbol
+    Orquestador->>Repositorio: Consulta fecha de última actualización (getMaxFechaFileDetallePlan)
+    Repositorio-->>Orquestador: Retorna marca de tiempo de auditoría
+    Orquestador->>Orquestador: Evalúa parámetros de diagnóstico (debug, fakeRobot)
+    Orquestador-->>UI: Renderiza vista de bienvenida con menú de navegación
+    UI-->>Usuario: Muestra consola institucional y opciones autorizadas
 ```
 
 ---
 
-## 3. Matriz de Transiciones de Estado
+## 5. Catálogo de Insumos y Componentes de Interfaz
 
-| Estado Origen | Acción / Evento Disparador | Estado Destino | Condición de Validación | Impacto en Sistema |
-| :--- | :--- | :--- | :--- | :--- |
-| `PENDIENTE` | Registro / Invocación de Operación | `EN_PROCESO` | Datos obligatorios completos | Registro en tabla de control |
-| `EN_PROCESO` | Aprobación / Validación Exitosa | `COMPLETADO` | Confirmación de transacción SQL | Actualización de bandera y fecha |
-
----
-
-## 4. Integración Asíncrona y Sistemas Externos
-
-- **Integración SAP / Sirope / SIOM:** Comunicación asíncrona mediante servicios REST / SOAP y colas de mensajes Kafka para la actualización de estados de obra y sincronización presupuestal.
+| Componente UI | Tipo Funcional | Datos / Catálogo / Dependencia | Comportamiento y Validación |
+|---|---|---|---|
+| `#headerMovistar` | Barra Institucional Superior | Identidad corporativa | Despliega logotipo oficial y datos de sesión de usuario |
+| `#lblTituloModulo` | Encabezado de Navegación | Título "PAQUETIZADO" | Informa al usuario sobre el módulo funcional activo |
+| `#cardBienvenida` | Contenedor de Bienvenida | Texto institucional "Bienvenido" | Área principal de recepción operativa sin captura de datos |
+| `#menuOpciones` | Menú Dinámico de Navegación | Árbol de Permisos (Padre 237) | Presenta enlaces a submódulos de Gestión Integral según perfil RBAC |
+| `#footerCopyright` | Pie de Página Institucional | Créditos y versión | Despliega información de copyright institucional |
 
 ---
 
-## 5. Especificación de Procedimientos Almacenados y Consultas SQL
+## 6. Matriz de Excepciones y Respuestas de Control
 
-- **Lógica Transaccional Backend:** Inspección física del controlador `cf_pqt_plan_obra/C_consulta.php` y modelo `mf_plan_obra/m_consulta.php` en `obra2.0/application/`.
-- **Propuesta de Optimización Arquitectura TO-BE (Spring Boot 3 / FastData / Redis):**
-  - Refactorización de Stored Procedures legacy hacia microservicios asíncronos Spring Boot 3 con caché Redis y eventos Kafka.
-
----
-
-## 6. Entidades de Base de Datos Afectadas
-
-| Tabla SQL | Operación (CRUD) | Columnas Clave Modificadas | Descripción del Cambio |
-| :--- | :---: | :--- | :--- |
-| `itemplan` | Actualizar Registros / Consultar Registros | `estado`, `fecha_registro` | Control de estado de avance |
+| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+|---|---|---|---|---|---|
+| Sesión de usuario no detectada o expirada | `MSG-FIJ-001` | `ERR_SESSION_EXPIRED` | Seguridad y Accesos TI | Redirección obligatoria a login | "Su sesión ha expirado. Inicie sesión nuevamente." |
+| Perfil sin permiso asignado para módulo paquetizado | `MSG-FIJ-002` | `ERR_UNAUTHORIZED_MODULE` | Seguridad y Accesos TI | Inhabilitación de opciones en menú lateral | "No cuenta con permisos para acceder al módulo paquetizado." |
+| Falla de conectividad con repositorio de auditoría | `MSG-FIJ-003` | `WARN_AUDIT_LOG_UNAVAILABLE` | Soporte Operaciones Red Fija | Registro en log y renderizado en modo contingencia | "No se pudo recuperar la fecha de última sincronización." |
 
 ---
 
-## 7. Consultas SQL Clave y Control de Auditoría
+## 7. Reglas de Negocio Vinculadas (SSOT)
 
-```sql
--- Consulta de Verificación de Integridad de Flujo en obra2.0 (/gestionintegralbienvenido)
-Consultar Registros * FROM itemplan WHERE itemplan = 'IP_EJEMPLO';
-```
-
----
-
-## 8. Reglas de Negocio Vinculadas
-
-- **[`RN-GLO-001`](../../../../../01_glosario/reglas_negocio/globales.md):** Secuencia Obligatoria de Estados del Itemplan.
-- **[`RN-GLO-002`](../../../../../01_glosario/reglas_negocio/globales.md):** Prerrequisito de Autenticación y Rol Activo (RBAC / JWT).
-- **[`RN-FIJ-001`](../../../../../01_glosario/reglas_negocio/fija.md):** Validación de Ítem Plan y Estado Operativo.
+* **RN-GLO-001 (Auditoría Transaccional Obligatoria):** Todo acceso a la consola operativa y sus parámetros de depuración quedan sujetos a las políticas de trazabilidad del sistema.
+* **RN-GLO-002 (Control de Sesión y Autenticación Activa):** El acceso a la consola requiere autenticación válida en sesión con perfil operativo autorizado y Permiso DB `197`.
+* **RN-FIJ-001 (Validación de Ítem Plan y Estado Operativo):** Gobierna el marco de navegación hacia los submódulos de Gestión Integral de Red Fija.
 
 ---
 
-#### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
+## 8. Desglose Operacional y Desacoplamiento (Base para Jira)
 
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a   (/gestionintegralbienvenido)"] --> act_init["Invocación C_consulta.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_consulta.php"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Aprueba o Solicita Recotización?"}
-    
-    gw_eval -- "Confirmar / Procesar" --> act_proc["Registrar Transacción de Negocio asignarExpediente()"]
-    act_proc --> act_ok["Ejecutar trans_commit() en BD"]
-    act_ok --> end_ok["🔴 Operación Exitosa"]
-    
-    gw_eval -- "Rechazar / Cancelar" --> act_rej["Registrar Transacción de Negocio Motivo de Rechazo"]
-    act_rej --> act_err["Registrar Log de Observación"]
-    act_err --> end_rej["🔴 Registro Cancelado"]
-```
+### 8.1 Catálogo de Capacidades Operativas del Módulo
+#### Capacidad 1: Consola de Bienvenida y Portal de Acceso Paquetizado (`HU-FIJ-001`)
+* **Propósito Operativo:** Brindar el punto de recepción y enrutamiento inicial para los usuarios autorizados de Gestión Integral de Red Fija, validando permisos y desplegando el menú de navegación correspondiente.
+* **Criterios de Entrada:** Credenciales de usuario autenticadas en sesión y perfil con Permiso DB ID `197`.
+* **Lógica de Decisión y Reglas de Negocio:** Evalúa `usernameSession` en sesión activa; extrae `permisosArbol` para el Padre `237` (`Gestion Integral`); analiza parámetros GET `debug` y `fakeRobot` para determinar el modo de operación; e inyecta la estructura HTML generada hacia la vista.
+* **Resultado y Efecto de Negocio:** Presentación de la pantalla de bienvenida con la cabecera institucional y el árbol de navegación autorizado hacia los submódulos de Gestión Integral.
+* 📌 *Traza Legacy de Verificación:* Invocación del controlador `C_paquetizado.php` -> `index()`, modelo `m_utils.php` -> `getMaxFechaFileDetallePlan()`, librería `lib_utils.php` -> `getHTMLPermisos()` y renderizado de la vista `v_paquetizado.php`.
 
-## 9. Detalle Empírico de Proceso y Componentes del Sistema Legacy (PlanObra 2.0 / CodeIgniter)
+### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
+La consola de bienvenida constituye la puerta de entrada a los procesos de Consulta de Obras ([`consulta_obras_itemplan.md`](./consulta_obras_itemplan.md)), Gestión de Obras ([`pqt_gestionar_obra.md`](./pqt_gestionar_obra.md)), Bandeja SIOM ([`gestion_integral-bandeja_siom.md`](./gestion_integral-bandeja_siom.md)), Cambio PO Diseño y Registro de Itemplan de Red Fija.
 
-> **Propósito de Conservación:** Preservar al 100% la lógica operacional y transaccional del sistema legacy PlanObra 2.0 (AS-IS), garantizando que el equipo de arquitectura target cuente con los elementos exactos del sistema original extraídos del respaldo oficial (BACKdespliegue_fija).
-
-> **Identificador del Flujo:** `FL-FIJ-RT-PAQUETIZADO`  
-> **Flujo Padre:** `FL-FIJ-PADRE-237` (`Gestión Integral / Paquetizado`)  
-> **Dominio:** Red Fija (`fija`)  
-> **Ubicación Código Físico:** `C:\Work\CobraGit\0004\PlanObra\obra2.0\`  
-> **Controlador Backend:** `application/controllers/cf_paquetizado/C_paquetizado.php`  
-> **Vista Frontend:** `application/views/vf_paquetizado/v_paquetizado.php`  
-> **Ruta URL:** `/paquetizado`  
-> **Naturaleza de la Vista:** Landing Page Estática de Inicio  
-> **Reglas Asociadas:** `RN-GLO-001, RN-FIJ-001`  
----
-###### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a   (/gestionintegralbienvenido)"] --> act_init["Invocación C_consulta.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_consulta.php"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Aprueba o Solicita Recotización?"}
-    
-    gw_eval -- "Confirmar / Procesar" --> act_proc["Registrar Transacción de Negocio asignarExpediente()"]
-    act_proc --> act_ok["Ejecutar trans_commit() en BD"]
-    act_ok --> end_ok["🔴 Operación Exitosa"]
-    
-    gw_eval -- "Rechazar / Cancelar" --> act_rej["Registrar Transacción de Negocio Motivo de Rechazo"]
-    act_rej --> act_err["Registrar Log de Observación"]
-    act_err --> end_rej["🔴 Registro Cancelado"]
-```
-
-## 9.9.1 Objetivo y Alcance
-
-##### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a   (/gestionintegralbienvenido)"] --> act_init["Invocación C_consulta.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_consulta.php"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Aprueba o Solicita Recotización?"}
-    
-    gw_eval -- "Confirmar / Procesar" --> act_proc["Registrar Transacción de Negocio asignarExpediente()"]
-    act_proc --> act_ok["Ejecutar trans_commit() en BD"]
-    act_ok --> end_ok["🔴 Operación Exitosa"]
-    
-    gw_eval -- "Rechazar / Cancelar" --> act_rej["Registrar Transacción de Negocio Motivo de Rechazo"]
-    act_rej --> act_err["Registrar Log de Observación"]
-    act_err --> end_rej["🔴 Registro Cancelado"]
-```
-
-## 9.1.1 Objetivo
-Especificar el punto de entrada inicial del **Módulo Paquetizado de Red Fija** (`/paquetizado`). Esta pantalla funciona exclusivamente como una **Landing Page estática de bienvenida**, desplegando la cabecera corporativa de Movistar, el título del módulo y el mensaje inicial de bienvenida. No contiene formularios de entrada de datos, grillas de consulta ni botones transaccionales.
-
-##### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a   (/gestionintegralbienvenido)"] --> act_init["Invocación C_consulta.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_consulta.php"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Aprueba o Solicita Recotización?"}
-    
-    gw_eval -- "Confirmar / Procesar" --> act_proc["Registrar Transacción de Negocio asignarExpediente()"]
-    act_proc --> act_ok["Ejecutar trans_commit() en BD"]
-    act_ok --> end_ok["🔴 Operación Exitosa"]
-    
-    gw_eval -- "Rechazar / Cancelar" --> act_rej["Registrar Transacción de Negocio Motivo de Rechazo"]
-    act_rej --> act_err["Registrar Log de Observación"]
-    act_err --> end_rej["🔴 Registro Cancelado"]
-```
-
-## 9.1.2 Alcance
-Comprende la carga de la pantalla inicial de bienvenida (`v_paquetizado.php`) al acceder a la ruta `/paquetizado`.
-
----
-###### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a   (/gestionintegralbienvenido)"] --> act_init["Invocación C_consulta.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_consulta.php"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Aprueba o Solicita Recotización?"}
-    
-    gw_eval -- "Confirmar / Procesar" --> act_proc["Registrar Transacción de Negocio asignarExpediente()"]
-    act_proc --> act_ok["Ejecutar trans_commit() en BD"]
-    act_ok --> end_ok["🔴 Operación Exitosa"]
-    
-    gw_eval -- "Rechazar / Cancelar" --> act_rej["Registrar Transacción de Negocio Motivo de Rechazo"]
-    act_rej --> act_err["Registrar Log de Observación"]
-    act_err --> end_rej["🔴 Registro Cancelado"]
-```
-
-## 9.9.2 Diagramas de Proceso e Interacción de Negocio (Mermaid Nativo)
-
-##### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a   (/gestionintegralbienvenido)"] --> act_init["Invocación C_consulta.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_consulta.php"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Aprueba o Solicita Recotización?"}
-    
-    gw_eval -- "Confirmar / Procesar" --> act_proc["Registrar Transacción de Negocio asignarExpediente()"]
-    act_proc --> act_ok["Ejecutar trans_commit() en BD"]
-    act_ok --> end_ok["🔴 Operación Exitosa"]
-    
-    gw_eval -- "Rechazar / Cancelar" --> act_rej["Registrar Transacción de Negocio Motivo de Rechazo"]
-    act_rej --> act_err["Registrar Log de Observación"]
-    act_err --> end_rej["🔴 Registro Cancelado"]
-```
-
-## 9.2.1 Diagrama de Flujo de Proceso de Negocio (Flowchart TD Mermaid)
-
-```mermaid
-flowchart TD
-    node_start["🟢 Inicio: Acceso a la ruta /paquetizado"] --> node_landing["Visualizar Landing Page de Bienvenida Paquetizado"]
-    node_landing --> node_end["🔴 Fin: Landing Page Desplegada"]
-```
-
-##### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a   (/gestionintegralbienvenido)"] --> act_init["Invocación C_consulta.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_consulta.php"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Aprueba o Solicita Recotización?"}
-    
-    gw_eval -- "Confirmar / Procesar" --> act_proc["Registrar Transacción de Negocio asignarExpediente()"]
-    act_proc --> act_ok["Ejecutar trans_commit() en BD"]
-    act_ok --> end_ok["🔴 Operación Exitosa"]
-    
-    gw_eval -- "Rechazar / Cancelar" --> act_rej["Registrar Transacción de Negocio Motivo de Rechazo"]
-    act_rej --> act_err["Registrar Log de Observación"]
-    act_err --> end_rej["🔴 Registro Cancelado"]
-```
-
-## 9.2.2 Diagrama de Secuencia Técnico End-to-End (SequenceDiagram Mermaid)
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor U as Usuario Operativo
-    participant C as C_paquetizado (Controlador PHP)
-    participant V as v_paquetizado (Vista HTML)
-
-    U->>C: GET /paquetizado
-    C->>V: load->view('vf_paquetizado/v_paquetizado')
-    V-->>U: Renderiza Landing Page (Cabecera Movistar, Título PAQUETIZADO y Card Bienvenido)
-```
-
----
-###### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a   (/gestionintegralbienvenido)"] --> act_init["Invocación C_consulta.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_consulta.php"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Aprueba o Solicita Recotización?"}
-    
-    gw_eval -- "Confirmar / Procesar" --> act_proc["Registrar Transacción de Negocio asignarExpediente()"]
-    act_proc --> act_ok["Ejecutar trans_commit() en BD"]
-    act_ok --> end_ok["🔴 Operación Exitosa"]
-    
-    gw_eval -- "Rechazar / Cancelar" --> act_rej["Registrar Transacción de Negocio Motivo de Rechazo"]
-    act_rej --> act_err["Registrar Log de Observación"]
-    act_err --> end_rej["🔴 Registro Cancelado"]
-```
-
-## 9.9.3 Componentes Físicos y Elementos de Pantalla
-
-##### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a   (/gestionintegralbienvenido)"] --> act_init["Invocación C_consulta.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_consulta.php"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Aprueba o Solicita Recotización?"}
-    
-    gw_eval -- "Confirmar / Procesar" --> act_proc["Registrar Transacción de Negocio asignarExpediente()"]
-    act_proc --> act_ok["Ejecutar trans_commit() en BD"]
-    act_ok --> end_ok["🔴 Operación Exitosa"]
-    
-    gw_eval -- "Rechazar / Cancelar" --> act_rej["Registrar Transacción de Negocio Motivo de Rechazo"]
-    act_rej --> act_err["Registrar Log de Observación"]
-    act_err --> end_rej["🔴 Registro Cancelado"]
-```
-
-## 9.3.1 Estructura Visual de la Vista (`v_paquetizado.php` - Real en Navegador)
-
-| Elemento UI | Descripción en Pantalla | Uso y Función de Negocio |
-| :--- | :--- | :--- |
-| **Cabecera Principal** | Barra superior azul con Logotipo Movistar | Identificación de la marca y módulo en navegación. |
-| **Título del Módulo** | Encabezado en texto azul: **PAQUETIZADO** | Indica la sección de trabajo activa en el sistema. |
-| **Tarjeta de Contenido** | Card con texto: **Bienvenido** | Contenedor estático de bienvenida inicial al usuario. |
-| **Pie de Página** | Texto: **Copyright...** | Créditos institucionales y versión del sistema. |
-
----
-###### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a   (/gestionintegralbienvenido)"] --> act_init["Invocación C_consulta.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_consulta.php"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Aprueba o Solicita Recotización?"}
-    
-    gw_eval -- "Confirmar / Procesar" --> act_proc["Registrar Transacción de Negocio asignarExpediente()"]
-    act_proc --> act_ok["Ejecutar trans_commit() en BD"]
-    act_ok --> end_ok["🔴 Operación Exitosa"]
-    
-    gw_eval -- "Rechazar / Cancelar" --> act_rej["Registrar Transacción de Negocio Motivo de Rechazo"]
-    act_rej --> act_err["Registrar Log de Observación"]
-    act_err --> end_rej["🔴 Registro Cancelado"]
-```
-
-## 9.9.4 Auditoría de Código e Invariante de Verdad
-
-* **Ubicación Físico-Lógica Comprobada:** `C:\Work\CobraGit\0004\PlanObra\obra2.0\application\controllers\cf_paquetizado\C_paquetizado.php`
-* **Vista Asociada Físicamente:** `C:\Work\CobraGit\0004\PlanObra\obra2.0\application\views\vf_paquetizado\v_paquetizado.php`
-* **Verificación de UI Real:** Confirmado contra la pantalla física en navegador (`po.localhost/obra2.0/paquetizado`). La vista es únicamente una Landing Page estática sin formularios ni botones operacionales.
+### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+* **Escenario Exitoso (Happy Path):** *Dado que* un usuario con sesión activa y perfil autorizado (ej. Gestor de Obra [ID: 92]) accede a la ruta `/paquetizado`, *cuando* el sistema procesa la solicitud, *entonces* valida el Permiso DB `197`, renderiza la vista de bienvenida con la cabecera corporativa y despliega las opciones de navegación correspondientes a Gestión Integral.
+* **Escenario de Excepción (Sin Sesión):** *Dado que* un usuario no autenticado o con sesión expirada intenta ingresar a `/paquetizado`, *cuando* el sistema evalúa la sesión, *entonces* intercepta la petición y redirige al usuario a la pantalla de inicio de sesión (`/login`).

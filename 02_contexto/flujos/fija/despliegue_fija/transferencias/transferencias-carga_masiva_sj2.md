@@ -1,558 +1,268 @@
 ---
-flow_id: "FL-FIJ-RT-TRANSFERENCIAS_CARGA_MASIVA_SJ2"
-name: "Flujo de Carga Masiva de Datos e Ingesta SAP SJ2"
-domain: fija
-application: Plan Obra 2.0 / HubLean
+flow_id: "FL-FIJ-RT-UPSF2V2"
+name: "Carga Masiva de Datos e Ingesta SAP SJ2"
+domain: "fija"
+subdomain: "despliegue_fija"
+application: "Plan Obra 2.0 / HubLean"
 version: "1.0.0"
 status: "IN_REVIEW"
-permission_db_id: 100
-route: "/transferenciascargamasivasj2"
-controller: "controllers/cf_tranferencias/C_transferencia_siom.php"
-view: "vf_plan_obra/v_consulta.php"
-model: "mf_plan_obra/m_consulta.php"
-parent_epic: "HL-133"
-child_stories:
-  - "HU-FIJ-001"
-participants:
-  - "GESTOR DE OBRA (ID: 92)"
-  - "JEFE DE OBRA EECC (ID: 91)"
-  - "VALIDADOR PQT (ID: 51)"
-  - "GESTOR VR (ID: 78)"
-  - "HUBLEAN CORE / ORQUESTADOR"
+parent_flow: "FL-FIJ-PADRE-231"
+jira_metadata:
+  parent_epic: "HL-133"
+  child_stories:
+    - "HU-FIJ-255"
+  antecessor_stories:
+    - "HU-FIJ-254"
+  successor_stories:
+    - "HU-FIJ-256"
+legacy_trace:
+  route: "/upsf2v2"
+  permission_db_id: 279
+  controller: "cf_tranferencias/C_tranferencia_sap_fija_v2/uploadSj2"
+  trace_file: "00_codigo_fuente/docs/code_docs/fija/traces/trace_sapfiv2.md"
+  rag_collection: "code_docs_fija"
+target_architecture:
+  frontend: "Angular 18+ (LTS)"
+  backend: "Genesis / Spring Boot 3 (Java 21+)"
 applicable_business_rules:
   - "RN-GLO-001"
   - "RN-GLO-002"
   - "RN-FIJ-001"
-# Flujo de Carga Masiva de Datos e Ingesta SAP SJ2
+---
 
-> **Identificador del Flujo:** `FL-FIJ-RT-TRANSFERENCIAS_CARGA_MASIVA_SJ2`  
-> **Dominio de Negocio:** `fija` (Red Fija)  
+# Carga Masiva de Datos e Ingesta SAP SJ2 (`/upsf2v2`)
+
+> **Identificador del Flujo:** `FL-FIJ-RT-UPSF2V2`  
+> **Flujo Orquestador Padre:** `FL-FIJ-PADRE-231` (Transferencias y Cargas Masivas de Red Fija)  
+> **Dominio de Negocio:** `fija` (Red Fija - Ingesta Masiva Presupuestal SAP V2)  
 > **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
-> **Controlador Backend:** `cf_tranferencias/C_transferencia_siom.php`  
-> **Permiso ID:** `100` | **Ruta:** `/transferenciascargamasivasj2`  
-> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-001`  
-> **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`
-> **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`
+> **Controlador Backend Resuelto:** `cf_tranferencias/C_tranferencia_sap_fija_v2.php` -> `index()`, `uploadSj2()`, `execPresupuestoFuntions()`  
+> **Ruta Endpoint AJAX:** `/upsf2v2` | **Permiso DB:** `279` (`Transferencias SAP V2`)  
+> **Módulo:** `2` (Módulo Paquetizado) | **Visibilidad Menú:** `1`  
+> **Tablas Destino Core:** `sap_fija`, `sap_detalle`, `log_tranferencia_wu`  
+> **Estado:** `VALIDATED (Flujo Maestro Oficial Atomizado)`  
 
 ---
 
-## 1. Objetivo y Alcance
+## 1. Objetivo, Alcance y Gobernanza RACI
 
-### 1.1 Objetivo
-Establecer la especificación operativa y técnica oficial para la capacidad de negocio **Flujo de Carga Masiva de Datos e Ingesta SAP SJ2** (`/transferenciascargamasivasj2`), gobernando la interacción de la consola de usuario, la validación de perfiles, la ejecución transaccional backend en `cf_tranferencias/C_transferencia_siom.php` y el impacto en el ciclo de vida del Itemplan / Orden de Pedido.
+### 1.1 Propósito Operacional
+El endpoint `/upsf2v2` conforma la fase **SJ2 (Ingesta y Persistencia Atómica)** de la consola de Transferencias SAP Fija V2 (`/sapfiv2`).  
+Su objetivo operacional y de negocio consiste en recibir la confirmación de la fase previa de preparación de archivo (SJ1), ejecutar de forma transaccional la limpieza de datos temporales, cargar masivamente el archivo procesado (`PATH_FILE_UPLOAD_SAP_FIJA_EDIT`) hacia la tabla `sap_fija` mediante `LOAD DATA LOCAL INFILE`, depurar registros previos en `sap_detalle` con tipo 1, registrar el estado diario mediante la función almacenada `saveStatusDay()` y ejecutar el análisis de compatibilidad técnica con las solicitudes de diseño en SIROPE mediante `fn_analizar_sirope_diseno(265)`. Concluida la ingesta, se habilita la sincronización presupuestal downstream y el reenvío de paralizaciones.
 
-### 1.2 Alcance
-Aplica a todos los perfiles autorizados (**ID: 92 - GESTOR DE OBRA**, **ID: 91 - JEFE DE OBRA EECC**, **ID: 51 - VALIDADOR PQT** y **ID: 78 - GESTOR VR**) autorizados para interactuar con la ruta `/transferenciascargamasivasj2` en el ecosistema PlanObra 2.0 / Red Fija.
+### 1.2 Matriz RACI
+De acuerdo con la matriz oficial de perfiles de Red Fija para el Permiso ID `279`:
 
-### 1.3 Matriz de Gobernanza RACI y Mapeo RBAC por Swimlane
-*Consulta en Glosario SSOT: [`01_glosario/permisos/fija/perfiles_fija.md`](../../../01_glosario/permisos/fija/perfiles_fija.md).*
-
-#### 1.3.1 Matriz RACI por Hito Operativo
-(**R** = Responsible/Ejecuta, **A** = Accountable/Aprueba, **C** = Consulted/Valida, **I** = Informed/Notificado):
-
-| Hito Operativo / Acción | GESTOR DE OBRA (ID: 92) | JEFE DE OBRA EECC (ID: 91) | VALIDADOR PQT (ID: 51) | HubLean Core |
-| :--- | :---: | :---: | :---: | :---: |
-| **1. Acceso a la Ruta (/transferenciascargamasivasj2)** | **A / R** | C | I | **C** (Valida Permiso 100) |
-| **2. Filtrado y Selección de Obra / Registro** | **A / R** | C | I | **A** (Ejecuta cf_tranferencias/C_transferencia_siom.php) |
-| **3. Procesamiento y Transacción BD** | I | C | **A** | **A / R** (Commit en DB) |
-| **4. Notificación y Despliegue Visual en UI** | I | I | I | **A / R** (Respuesta vf_plan_obra/v_consulta.php) |
-
-#### 1.3.2 Mapeo RBAC y Scopes JWT por Swimlane
-| Swimlane Mermaid | Actor RACI | Perfil BD del Dominio | Rol en RACI | Scopes JWT Target |
-| :--- | :--- | :---: | :---: | :--- |
-| `sub_gestor` | Gestor de Obra | `ID: 92 - GESTOR DE OBRA` | **A / R** | `fija:itemplan:view` |
-| `sub_validador` | Validador PQT | `ID: 51 - VALIDADOR PQT` | **A** | `fija:itemplan:approve` |
-| `sub_orquestador` | HubLean Core | `SYSTEM_ORCHESTRATOR` | **A / R** | `fija:itemplan:execute` |
+| Actividad Operativa / Fase | Operador Soporte (ID: 101 SOPORTE) | Administrador Sistema (ID: 4 ADMINISTRADOR) | Control Gestión / CAP (ID: 45 CAP) | Despliegue Soporte (ID: 106) | TI Soporte (ID: 149) | HubLean Core (Spring Boot / CodeIgniter) |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| **1. Acceso a la Consola y Consulta PEP** | **A / R** | C | C | C | C | **S** |
+| **2. Disparo de Ingesta SJ2 (#btnSubirSj2)** | **A / R** | C | C | C | C | **S** |
+| **3. Truncate sap_fija y Delete en sap_detalle** | I | I | I | I | I | **A / R** |
+| **4. LOAD DATA LOCAL INFILE de Archivo Normalizado** | I | I | I | I | I | **A / R** |
+| **5. Ejecución saveStatusDay() y fn_analizar_sirope_diseno()** | I | I | I | I | I | **A / R** |
+| **6. Notificación y Cierre en UI (#respuesta)** | I | I | I | I | I | **A / R** |
 
 ---
 
-## 2. Diagramas de Proceso e Interacción de Componentes (Mermaid Nativo)
+## 2. Precondiciones y Catálogos de Dominio
 
-### 2.1 Diagrama de Flujo de Proceso de Negocio (Flowchart Nativo Mermaid)
+### 2.1 Precondiciones de Entorno y Sesión
+1. **Sesión Activa:** El usuario debe contar con autenticación activa en el sistema (`usernameSession`, `idPersonaSession`).
+2. **Autorización RBAC:** El perfil del usuario debe poseer asignado el Permiso DB `279` (autorizado para `ADMINISTRADOR` [ID: 4], `CAP` [ID: 45], `SOPORTE` [ID: 101], `DESPLIEGUE_SOPORTE` [ID: 106] y `TI_SOPORTE` [ID: 149]).
+3. **Precedencia Operativa (Fase SJ1):** Conclusión exitosa de la normalización del archivo SAP en la fase SJ1, garantizando la existencia física del archivo bajo la constante `PATH_FILE_UPLOAD_SAP_FIJA_EDIT`.
+4. **Permisos en Base de Datos:** Privilegios de ejecución sobre rutinas almacenadas (`saveStatusDay`, `fn_analizar_sirope_diseno`) y operaciones DDL/DML sobre `sap_fija` y `sap_detalle`.
 
+### 2.2 Estructura y Mapeo del Archivo Normalizado SAP Fija (`PATH_FILE_UPLOAD_SAP_FIJA_EDIT`)
+El archivo procesado por `loadDataImportSapFija()` contiene registros tabulares delimitados por tabulaciones o comas con los campos de compromiso presupuestal:
+
+| Posición | Campo en Archivo | Tabla Destino Core | Tipo de Dato | Definición y Regla de Negocio Aplicada |
+|:---:|---|---|---|---|
+| 01 | Elemento PEP 1 | `sap_fija.pep1` | VARCHAR(50) | Elemento PEP principal del proyecto de red fija. |
+| 02 | Elemento PEP 2 | `sap_fija.pep2` | VARCHAR(50) | Elemento PEP específico de imputación contable. |
+| 03 | Denominación Objeto | `sap_fija.denominacion` | VARCHAR(255) | Glosa descriptiva del activo/obra en SAP. |
+| 04 | Orden de Compra | `sap_fija.orden_compra` | VARCHAR(50) | Código de la Orden de Compra generada en SAP. |
+| 05 | Posición | `sap_fija.posicion` | VARCHAR(10) | Posición o línea de la Orden de Compra. |
+| 06 | Monto Moneda Origen | `sap_fija.importe` | DECIMAL(14,2) | Valor monetario en moneda extranjera/origen. |
+| 07 | Monto Nacional | `sap_fija.soles` | DECIMAL(14,2) | Importe presupuestal en moneda local (PEN). |
+| 08 | Estado SAP | `sap_fija.estado` | VARCHAR(50) | Condición contable (`CERTIFICADO`, `LIBERADO`, etc.). |
+
+---
+
+## 3. Operativa Secuencial por Pestañas / Modalidades
+
+### 3.1 Operativa de Ingesta Masiva SJ2 y Análisis SIROPE
+1. **Paso 1 (Acceso a la Consola):** El operador ingresa a `/sapfiv2` o `/upsf2v2`. El método `index()` verifica la sesión y el Permiso DB `279`. Consulta `m_tranferencia_sap_fija_v2->getTablaPepConsulta()` y despliega la tabla de evaluación PEP `#data-table`.
+2. **Paso 2 (Disparo de Ingesta SJ2):** El operador pulsa el botón `#btnSubirSj2`.
+3. **Paso 3 (Invocación Backend en uploadSj2):**
+   - Se recibe la petición POST en `/upsf2v2`.
+   - Se registra log técnico inicial mediante `logInfo("Carga de archivo sap")`.
+   - Se invoca `$this->m_tranferencia_sap_fija_v2->loadDataImportSapFija(PATH_FILE_UPLOAD_SAP_FIJA_EDIT)`.
+4. **Paso 4 (Ejecución Transaccional en Base de Datos):**
+   - **Paso 1 DB:** Se inicia la transacción `$db->trans_begin()`, se purga la tabla temporal `$db->from('sap_fija')->truncate()`.
+   - **Paso 2 DB:** Se eliminan los registros existentes en detalle con `$db->delete('sap_detalle', ['tipo' => 1])`.
+   - **Paso 3 DB:** Se ejecuta `LOAD DATA LOCAL INFILE` desde `PATH_FILE_UPLOAD_SAP_FIJA_EDIT` hacia `sap_fija`.
+   - **Paso 4 DB:** Se invoca la función almacenada `$db->query("SELECT saveStatusDay();")` para asentar el hito diario de carga presupuestal.
+   - **Paso 5 DB:** Se invoca `$db->query("SELECT fn_analizar_sirope_diseno(265)")` para cruzar la disponibilidad presupuestal contra los diseños pendientes en SIROPE.
+5. **Paso 5 (Commit o Rollback Transaccional):**
+   - Si todos los pasos concluyen sin error, se ejecuta `$db->trans_commit()` y se retorna `{error: 0, msj: 'Carga sap exitoso'}`.
+   - Si ocurre algún error en cualquiera de los pasos, se ejecuta `$db->trans_rollback()`, se captura el mensaje de error y se retorna `{error: 1, msj: [error]}`.
+6. **Paso 6 (Notificación en UI):** El contenedor `#respuesta` despliega el mensaje de éxito o alerta de error. Se habilita el botón `#btnEjecutaPresupuesto` para disparar la actualización de grafos y funciones complementarias (`execPresupuestoFuntions`).
+
+---
+
+## 4. Diagramas del Proceso (Mermaid Nativo)
+
+### 4.1 Diagrama de Flujo del Proceso con Subgrafos
 ```mermaid
 flowchart TD
-    start_node["🟢 Inicio: Acceso a Flujo de Carga Masiva de Datos e Ingesta SAP SJ2 (/transferenciascargamasivasj2)"] --> act_init["Acceder a la Consola Principal del Módulo"]
-    
-    act_init --> act_filter["Ingresar Criterios de Selección y Filtros de Búsqueda"]
-    act_filter --> act_query["Consultar Registros en Repositorio de Datos"]
-    act_query --> act_render["Desplegar Grilla Tabulada de Expedientes"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Selecciona Acción Operativa en Consola?"}
-    
-    gw_eval -- "Procesar / Confirmar Solicitud" --> act_proc["Ejecutar procesarRegistro en Pantalla"]
-    act_proc --> act_ok["Actualizar Estado de Tramitación y Confirmar Transacción BD"]
-    act_ok --> end_ok["🔴 Transacción Completada y Registrada"]
-    
-    gw_eval -- "Rechazar / Observar Expediente" --> act_rej["Ingresar Motivo de Rechazo en Modal"]
-    act_rej --> act_err["Registrar Notificación de Observación"]
-    act_err --> end_rej["🔴 Expediente Rechazado o Devuelto"]
+    subgraph UI_CONSOLA["Interacción en Consola SAP Fija V2"]
+        A["Acceder a /upsf2v2 o /sapfiv2"] --> B{"¿Sesión activa y Permiso DB 279?"}
+        B -- "No" --> C["Redireccionar a Login"]
+        B -- "Sí" --> D["Renderizar Consola con Tabla de PEPs (#data-table)"]
+        D --> E["Hacer Clic en Ingesta SJ2 (#btnSubirSj2)"]
+    end
+
+    subgraph BACKEND_ORQUESTA["Orquestación en Controlador"]
+        E --> F["Transmitir POST /upsf2v2 hacia uploadSj2()"]
+        F --> G["Registrar logInfo('Carga de archivo sap')"]
+        G --> H["Invocar m_tranferencia_sap_fija_v2->loadDataImportSapFija()"]
+    end
+
+    subgraph DB_TRANSACCION["Secuencia Transaccional ACID en Base de Datos"]
+        H --> I["Iniciar Transacción trans_begin()"]
+        I --> J["Paso 1: TRUNCATE TABLE sap_fija"]
+        J --> K["Paso 2: DELETE FROM sap_detalle WHERE tipo = 1"]
+        K --> L["Paso 3: LOAD DATA LOCAL INFILE hacia sap_fija"]
+        L --> M["Paso 4: Ejecutar SELECT saveStatusDay()"]
+        M --> N["Paso 5: Ejecutar SELECT fn_analizar_sirope_diseno(265)"]
+        N --> O{"¿Todos los Pasos Conformes?"}
+    end
+
+    subgraph CIERRE["Cierre y Notificación"]
+        O -- "Sí" --> P["Ejecutar trans_commit()"]
+        P --> Q["Retornar JSON error = 0, msj = Éxito"]
+        O -- "No" --> R["Ejecutar trans_rollback()"]
+        R --> S["Retornar JSON error = 1, msj = Detalle de Error"]
+        Q --> T["Desplegar Confirmación en #respuesta"]
+        S --> U["Desplegar Alerta de Falla en #respuesta"]
+        T --> V["Habilitar Ejecución Presupuestal (#btnEjecutaPresupuesto)"]
+    end
 ```
 
-### 2.2 Diagrama de Secuencia de Interacción de Componentes (Sequence Diagram Nativo Mermaid)
-
+### 4.2 Diagrama de Secuencia E2E
 ```mermaid
 sequenceDiagram
     autonumber
-    actor U as GESTOR DE OBRA (ID: 92) / Usuario
-    participant FE as Frontend View (vf_fija/Consola de Interfaz de Usuario)
-    participant BE as Backend Controller (cf_fija/Servicio Orquestador Backend)
-    participant DB as Modelo SQL (mf_fija/Base de Datos Repositorio)
-    participant EXT as Sistema Externo / SAP
+    actor Operador as Operador / Soporte (ID: 101)
+    participant UI as Consola Web (#btnSubirSj2)
+    participant Ctrl as C_tranferencia_sap_fija_v2 (uploadSj2)
+    participant Model as M_tranferencia_sap_fija_v2
+    participant BD as Base de Datos MySQL (PlanObra)
 
-    U->>FE: 1. Navega a /transferenciascargamasivasj2 e interactúa con UI
-    FE->>BE: 2. Envía Petición HTTP POST / Servicio Backend
-    BE->>DB: 3. Ejecuta Consultas SQL / Stored Procedures
-    DB-->>BE: 4. Retorna Dataset / Estado de Transacción
-    BE-->>FE: 5. Retorna Respuesta Backend / HTML Despliegue Visual
-    FE-->>U: 6. Muestra Mensaje de Confirmación en Pantalla
+    Operador->>UI: Accede a /upsf2v2
+    UI->>Ctrl: GET /upsf2v2 (index)
+    Ctrl->>Ctrl: Validar sesión y Permiso DB 279
+    Ctrl->>Model: getTablaPepConsulta()
+    Model->>BD: SELECT PEPs consultados
+    BD-->>Model: Registros de PEPs
+    Ctrl-->>UI: Renderiza vista vf_tranferencias/v_tranferencia_sap_fija_v2
+
+    Operador->>UI: Pulsa #btnSubirSj2 (Ingesta SJ2)
+    UI->>Ctrl: POST /upsf2v2 (uploadSj2)
+    activate Ctrl
+
+    Ctrl->>Model: loadDataImportSapFija(PATH_FILE_UPLOAD_SAP_FIJA_EDIT)
+    activate Model
+    Model->>BD: trans_begin()
+    Model->>BD: TRUNCATE TABLE sap_fija
+    Model->>BD: DELETE FROM sap_detalle WHERE tipo = 1
+    Model->>BD: LOAD DATA LOCAL INFILE hacia sap_fija
+    Model->>BD: SELECT saveStatusDay()
+    Model->>BD: SELECT fn_analizar_sirope_diseno(265)
+
+    alt Secuencia Exitosa
+        BD-->>Model: Todos los comandos ejecutados conforme
+        Model->>BD: trans_commit()
+        Model-->>Ctrl: Retorna {error: 0, msj: 'Carga sap exitoso'}
+        Ctrl-->>UI: Retorna JSON Éxito
+        UI->>UI: Despliega confirmación en #respuesta
+        UI->>UI: Habilita control #btnEjecutaPresupuesto
+    else Error Transaccional
+        BD-->>Model: Error en algún paso
+        Model->>BD: trans_rollback()
+        Model-->>Ctrl: Retorna {error: 1, msj: 'Error limpiando/cargando...'}
+        Ctrl-->>UI: Retorna JSON Error
+        UI->>UI: Despliega alerta de falla en #respuesta
+    end
+    deactivate Model
+    deactivate Ctrl
 ```
 
 ---
 
-## 3. Matriz de Transiciones de Estado
+## 5. Catálogo de Insumos y Componentes de Interfaz
 
-| Estado Origen | Acción / Evento Disparador | Estado Destino | Condición de Validación | Impacto en Sistema |
-| :--- | :--- | :--- | :--- | :--- |
-| `PENDIENTE` | Registro / Invocación de Operación | `EN_PROCESO` | Datos obligatorios completos | Registro en tabla de control |
-| `EN_PROCESO` | Aprobación / Validación Exitosa | `COMPLETADO` | Confirmación de transacción SQL | Actualización de bandera y fecha |
-
----
-
-## 4. Integración Asíncrona y Sistemas Externos
-
-- **Integración SAP / Sirope / SIOM:** Comunicación asíncrona mediante servicios REST / SOAP y colas de mensajes Kafka para la actualización de estados de obra y sincronización presupuestal.
-
----
-
-## 5. Especificación de Procedimientos Almacenados y Consultas SQL
-
-- **Lógica Transaccional Backend:** Inspección física del controlador `cf_tranferencias/C_transferencia_siom.php` y modelo `mf_plan_obra/m_consulta.php` en `obra2.0/application/`.
-- **Propuesta de Optimización Arquitectura TO-BE (Spring Boot 3 / FastData / Redis):**
-  - Refactorización de Stored Procedures legacy hacia microservicios asíncronos Spring Boot 3 con caché Redis y eventos Kafka.
-
----
-
-## 6. Entidades de Base de Datos Afectadas
-
-| Tabla SQL | Operación (CRUD) | Columnas Clave Modificadas | Descripción del Cambio |
-| :--- | :---: | :--- | :--- |
-| `itemplan` | Actualizar Registros / Consultar Registros | `estado`, `fecha_registro` | Control de estado de avance |
-
----
-
-## 7. Consultas SQL Clave y Control de Auditoría
-
-```sql
--- Consulta de Verificación de Integridad de Flujo en obra2.0 (/transferenciascargamasivasj2)
-Consultar Registros * FROM itemplan WHERE itemplan = 'IP_EJEMPLO';
-```
-
----
-
-## 8. Reglas de Negocio Vinculadas
-
-- **[`RN-GLO-001`](../../../../../01_glosario/reglas_negocio/globales.md):** Secuencia Obligatoria de Estados del Itemplan.
-- **[`RN-GLO-002`](../../../../../01_glosario/reglas_negocio/globales.md):** Prerrequisito de Autenticación y Rol Activo (RBAC / JWT).
-- **[`RN-FIJ-001`](../../../../../01_glosario/reglas_negocio/fija.md):** Validación de Ítem Plan y Estado Operativo.
-
----
-
-#### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Flujo de Carga Masiva de Datos e Ingesta SAP SJ2 (/transferenciascargamasivasj2)"] --> act_init["Invocación C_transferencia_siom.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_consulta.php"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Aprueba o Solicita Recotización?"}
-    
-    gw_eval -- "Confirmar / Procesar" --> act_proc["Registrar Transacción de Negocio procesarRegistro()"]
-    act_proc --> act_ok["Ejecutar trans_commit() en BD"]
-    act_ok --> end_ok["🔴 Operación Exitosa"]
-    
-    gw_eval -- "Rechazar / Cancelar" --> act_rej["Registrar Transacción de Negocio Motivo de Rechazo"]
-    act_rej --> act_err["Registrar Log de Observación"]
-    act_err --> end_rej["🔴 Registro Cancelado"]
-```
-
-## 9. Detalle Empírico de Proceso y Componentes del Sistema Legacy (PlanObra 2.0 / CodeIgniter)
-
-> **Propósito de Conservación:** Preservar al 100% la lógica operacional y transaccional del sistema legacy PlanObra 2.0 (AS-IS), garantizando que el equipo de arquitectura target cuente con los elementos exactos del sistema original extraídos del respaldo oficial (BACKdespliegue_fija).
-
-> **Identificador del Flujo:** `FLUJO-TRA-UPSF2V2`  
-> **Dominio de Negocio:** `fija`  
-> **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
-> **Ruta de Acceso Web Principal:** `/upsf2v2`  
-> **Controlador Backend:** `C_tranferencia_sap_fija_v2.php` (`application/controllers/cf_tranferencias/C_tranferencia_sap_fija_v2.php`)  
-> **Vista Frontend:** `v_tranferencia_sap_fija_v2.php` (`application/views/vf_tranferencias/v_tranferencia_sap_fija_v2.php`)  
-> **Modelo de Datos:** `M_tranferencia_sap_fija_v2.php` (`application/models/mf_tranferencias/M_tranferencia_sap_fija_v2.php`)  
-> **Nivel de Certeza Empírica Físico-Lógica:** `100%` ✅ *(Verificado 1:1 contra código fuente en `C:\Work\CobraGit\0004\PlanObra\obra2.0\application\controllers\cf_tranferencias\C_tranferencia_sap_fija_v2.php`)*
-
----
-###### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Flujo de Carga Masiva de Datos e Ingesta SAP SJ2 (/transferenciascargamasivasj2)"] --> act_init["Invocación C_transferencia_siom.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_consulta.php"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Aprueba o Solicita Recotización?"}
-    
-    gw_eval -- "Confirmar / Procesar" --> act_proc["Registrar Transacción de Negocio procesarRegistro()"]
-    act_proc --> act_ok["Ejecutar trans_commit() en BD"]
-    act_ok --> end_ok["🔴 Operación Exitosa"]
-    
-    gw_eval -- "Rechazar / Cancelar" --> act_rej["Registrar Transacción de Negocio Motivo de Rechazo"]
-    act_rej --> act_err["Registrar Log de Observación"]
-    act_err --> end_rej["🔴 Registro Cancelado"]
-```
-
-## 9.9.1 Objetivo y Alcance
-
-##### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Flujo de Carga Masiva de Datos e Ingesta SAP SJ2 (/transferenciascargamasivasj2)"] --> act_init["Invocación C_transferencia_siom.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_consulta.php"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Aprueba o Solicita Recotización?"}
-    
-    gw_eval -- "Confirmar / Procesar" --> act_proc["Registrar Transacción de Negocio procesarRegistro()"]
-    act_proc --> act_ok["Ejecutar trans_commit() en BD"]
-    act_ok --> end_ok["🔴 Operación Exitosa"]
-    
-    gw_eval -- "Rechazar / Cancelar" --> act_rej["Registrar Transacción de Negocio Motivo de Rechazo"]
-    act_rej --> act_err["Registrar Log de Observación"]
-    act_err --> end_rej["🔴 Registro Cancelado"]
-```
-
-## 9.1.1 Objetivo
-Ejecutar la ingesta masiva y de alto rendimiento de los registros presupuestales normalizados en la etapa SJ1 hacia las tablas temporales y operativas de base de datos (`sap_fija` y `sap_detalle`), asegurando el vaciado de datos obsoletos y la sincronización con los módulos de diseño SIROPE.
-
-##### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Flujo de Carga Masiva de Datos e Ingesta SAP SJ2 (/transferenciascargamasivasj2)"] --> act_init["Invocación C_transferencia_siom.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_consulta.php"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Aprueba o Solicita Recotización?"}
-    
-    gw_eval -- "Confirmar / Procesar" --> act_proc["Registrar Transacción de Negocio procesarRegistro()"]
-    act_proc --> act_ok["Ejecutar trans_commit() en BD"]
-    act_ok --> end_ok["🔴 Operación Exitosa"]
-    
-    gw_eval -- "Rechazar / Cancelar" --> act_rej["Registrar Transacción de Negocio Motivo de Rechazo"]
-    act_rej --> act_err["Registrar Log de Observación"]
-    act_err --> end_rej["🔴 Registro Cancelado"]
-```
-
-## 9.1.2 Alcance
-Comprende la invocación del endpoint `/upsf2v2`, la ejecución transaccional del comando `LOAD DATA LOCAL INFILE`, la actualización del estado del día y el análisis de compatibilidad con SIROPE.
-
-##### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Flujo de Carga Masiva de Datos e Ingesta SAP SJ2 (/transferenciascargamasivasj2)"] --> act_init["Invocación C_transferencia_siom.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_consulta.php"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Aprueba o Solicita Recotización?"}
-    
-    gw_eval -- "Confirmar / Procesar" --> act_proc["Registrar Transacción de Negocio procesarRegistro()"]
-    act_proc --> act_ok["Ejecutar trans_commit() en BD"]
-    act_ok --> end_ok["🔴 Operación Exitosa"]
-    
-    gw_eval -- "Rechazar / Cancelar" --> act_rej["Registrar Transacción de Negocio Motivo de Rechazo"]
-    act_rej --> act_err["Registrar Log de Observación"]
-    act_err --> end_rej["🔴 Registro Cancelado"]
-```
-
-## 9.1.3 Entradas (Insumos de Entrada)
-- **Archivo Jerárquico Normalizado SJ1:** Archivo `.txt` procesado previamente.
-
-##### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Flujo de Carga Masiva de Datos e Ingesta SAP SJ2 (/transferenciascargamasivasj2)"] --> act_init["Invocación C_transferencia_siom.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_consulta.php"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Aprueba o Solicita Recotización?"}
-    
-    gw_eval -- "Confirmar / Procesar" --> act_proc["Registrar Transacción de Negocio procesarRegistro()"]
-    act_proc --> act_ok["Ejecutar trans_commit() en BD"]
-    act_ok --> end_ok["🔴 Operación Exitosa"]
-    
-    gw_eval -- "Rechazar / Cancelar" --> act_rej["Registrar Transacción de Negocio Motivo de Rechazo"]
-    act_rej --> act_err["Registrar Log de Observación"]
-    act_err --> end_rej["🔴 Registro Cancelado"]
-```
-
-## 9.1.4 Salidas (Entregables y Resultados)
-- **Tabla `sap_fija` Poblada:** Registros presupuestales e información de PEPs insertados en base de datos.
-- **Trazabilidad SIROPE Actualizada:** Ejecución de la rutina de análisis de diseño.
-
----
-###### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Flujo de Carga Masiva de Datos e Ingesta SAP SJ2 (/transferenciascargamasivasj2)"] --> act_init["Invocación C_transferencia_siom.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_consulta.php"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Aprueba o Solicita Recotización?"}
-    
-    gw_eval -- "Confirmar / Procesar" --> act_proc["Registrar Transacción de Negocio procesarRegistro()"]
-    act_proc --> act_ok["Ejecutar trans_commit() en BD"]
-    act_ok --> end_ok["🔴 Operación Exitosa"]
-    
-    gw_eval -- "Rechazar / Cancelar" --> act_rej["Registrar Transacción de Negocio Motivo de Rechazo"]
-    act_rej --> act_err["Registrar Log de Observación"]
-    act_err --> end_rej["🔴 Registro Cancelado"]
-```
-
-## 9.9.2 Diagrama de Flujo del Proceso (Lenguaje Gerencial 100%)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Ingesta Masiva SJ2"] --> req_ingest["🖥️ Iniciar Carga Masiva de Datos Normalizados"]
-    req_ingest --> start_tx["🔒 Iniciar Transacción de Base de Datos"]
-    start_tx --> trunc_temp["🧹 Vaciar Tabla Temporal de Transferencias SAP Fija"]
-    trunc_temp --> del_det["🧹 Eliminar Registros Antiguos de Detalle SAP"]
-    del_det --> load_infile["📥 Cargar Archivo Masivo en Bloque a Base de Datos"]
-    load_infile --> exec_status["📊 Actualizar Estado Diario de Cargas"]
-    exec_status --> exec_sirope["🔍 Analizar Compatibilidad con Solicitudes de Diseño SIROPE"]
-    exec_sirope --> commit_tx["✅ Confirmar Transacción de Base de Datos"]
-    commit_tx --> end_ok["🔴 Fin: Carga Masiva SJ2 Completada"]
-```
-
----
-###### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Flujo de Carga Masiva de Datos e Ingesta SAP SJ2 (/transferenciascargamasivasj2)"] --> act_init["Invocación C_transferencia_siom.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_consulta.php"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Aprueba o Solicita Recotización?"}
-    
-    gw_eval -- "Confirmar / Procesar" --> act_proc["Registrar Transacción de Negocio procesarRegistro()"]
-    act_proc --> act_ok["Ejecutar trans_commit() en BD"]
-    act_ok --> end_ok["🔴 Operación Exitosa"]
-    
-    gw_eval -- "Rechazar / Cancelar" --> act_rej["Registrar Transacción de Negocio Motivo de Rechazo"]
-    act_rej --> act_err["Registrar Log de Observación"]
-    act_err --> end_rej["🔴 Registro Cancelado"]
-```
-
-## 9.9.3 Descripción Detallada del Proceso Paso a Paso
-
-##### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Flujo de Carga Masiva de Datos e Ingesta SAP SJ2 (/transferenciascargamasivasj2)"] --> act_init["Invocación C_transferencia_siom.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_consulta.php"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Aprueba o Solicita Recotización?"}
-    
-    gw_eval -- "Confirmar / Procesar" --> act_proc["Registrar Transacción de Negocio procesarRegistro()"]
-    act_proc --> act_ok["Ejecutar trans_commit() en BD"]
-    act_ok --> end_ok["🔴 Operación Exitosa"]
-    
-    gw_eval -- "Rechazar / Cancelar" --> act_rej["Registrar Transacción de Negocio Motivo de Rechazo"]
-    act_rej --> act_err["Registrar Log de Observación"]
-    act_err --> end_rej["🔴 Registro Cancelado"]
-```
-
-## 9.3.1 Componentes de Interfaz y Selectores de Pantalla
-
-| Selector / Elemento UI | Tipo de Componente | Etiqueta / Nombre en Pantalla | Uso y Función de Negocio |
+| ID / Selector HTML | Nombre / Etiqueta Funcional | Tipo de Control | Rol Operativo y Regla de Validación |
 |---|---|---|---|
-| `div#contSubida` | Formulario de Ingesta | Ingesta Masiva SJ2 | Activa el envío de datos estructurados a la base de datos. |
-| `div#respuesta` | Área de Resultado | Mensaje de Carga | Presenta el estado de confirmación o error de la carga masiva. |
-
-##### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Flujo de Carga Masiva de Datos e Ingesta SAP SJ2 (/transferenciascargamasivasj2)"] --> act_init["Invocación C_transferencia_siom.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_consulta.php"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Aprueba o Solicita Recotización?"}
-    
-    gw_eval -- "Confirmar / Procesar" --> act_proc["Registrar Transacción de Negocio procesarRegistro()"]
-    act_proc --> act_ok["Ejecutar trans_commit() en BD"]
-    act_ok --> end_ok["🔴 Operación Exitosa"]
-    
-    gw_eval -- "Rechazar / Cancelar" --> act_rej["Registrar Transacción de Negocio Motivo de Rechazo"]
-    act_rej --> act_err["Registrar Log de Observación"]
-    act_err --> end_rej["🔴 Registro Cancelado"]
-```
-
-## 9.3.2 Campos y Datos de Negocio
-
-| Columna | Nombre de Campo en Pantalla | Tipo de Dato | Significado y Regla de Negocio |
-|---|---|---|---|
-| Tabla `sap_fija` | Registros Presupuestales | Estructura Tabla SQL | Almacena temporalmente los datos cargados desde el archivo plano. |
-| Tabla `sap_detalle` | Detalle Asignado | Estructura Tabla SQL | Almacena los saldos temporales calculados por PEP. |
-
-##### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Flujo de Carga Masiva de Datos e Ingesta SAP SJ2 (/transferenciascargamasivasj2)"] --> act_init["Invocación C_transferencia_siom.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_consulta.php"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Aprueba o Solicita Recotización?"}
-    
-    gw_eval -- "Confirmar / Procesar" --> act_proc["Registrar Transacción de Negocio procesarRegistro()"]
-    act_proc --> act_ok["Ejecutar trans_commit() en BD"]
-    act_ok --> end_ok["🔴 Operación Exitosa"]
-    
-    gw_eval -- "Rechazar / Cancelar" --> act_rej["Registrar Transacción de Negocio Motivo de Rechazo"]
-    act_rej --> act_err["Registrar Log de Observación"]
-    act_err --> end_rej["🔴 Registro Cancelado"]
-```
-
-## 9.3.3 Contenedores y Alertas Operativas
-
-| Elemento / Alerta | Tipo de Componente | Mensaje / Notificación | Uso y Función de Negocio |
-|---|---|---|---|
-| `logInfo` | Log de Sistema | Éxito de Carga de archivo SAP | Graba el evento exitoso de inserción masiva. |
-| `logError` | Log de Sistema | Error en carga SAP | Graba el fallo o reversión de la transacción. |
-
-##### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Flujo de Carga Masiva de Datos e Ingesta SAP SJ2 (/transferenciascargamasivasj2)"] --> act_init["Invocación C_transferencia_siom.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_consulta.php"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Aprueba o Solicita Recotización?"}
-    
-    gw_eval -- "Confirmar / Procesar" --> act_proc["Registrar Transacción de Negocio procesarRegistro()"]
-    act_proc --> act_ok["Ejecutar trans_commit() en BD"]
-    act_ok --> end_ok["🔴 Operación Exitosa"]
-    
-    gw_eval -- "Rechazar / Cancelar" --> act_rej["Registrar Transacción de Negocio Motivo de Rechazo"]
-    act_rej --> act_err["Registrar Log de Observación"]
-    act_err --> end_rej["🔴 Registro Cancelado"]
-```
-
-## 9.3.4 Escenarios de Excepción y Flujos Alternativos
-
-| ID Escenario | Condición de Desencadenamiento | Resultado Esperado de Negocio | Código Mensaje Usuario |
-|---|---|---|---|
-| E-01 | Falla en comando `LOAD DATA` | Revertir la transacción completa y notificar al usuario. | `MSG-ERR-LOAD-DATA` |
-| E-02 | Error en procedimiento SIROPE | Revertir la transacción y registrar log de error. | `MSG-ERR-SIROPE-PROC` |
+| `#btnSubirSj2` | Botón Ingesta SJ2 | Botón de Acción (`onclick`) | Inicia la petición asíncrona hacia `/upsf2v2` para ejecutar la carga en `sap_fija`. |
+| `#data-table` | Tabla de Evaluación PEP | Grilla HTML Dinámica | Despliega los elementos PEP consultados con su estado y fecha de registro. |
+| `#btnEjecutaPresupuesto` | Botón Ejecutar Presupuesto | Botón de Acción (`onclick`) | Dispara la actualización complementaria de grafos y asignaciones presupuestales pos-ingesta. |
+| `#respuesta` | Panel de Notificación | Contenedor Alerta HTML | Despliega el resultado de confirmación o mensaje de error retornado por el backend. |
 
 ---
-###### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
 
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Flujo de Carga Masiva de Datos e Ingesta SAP SJ2 (/transferenciascargamasivasj2)"] --> act_init["Invocación C_transferencia_siom.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_consulta.php"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Aprueba o Solicita Recotización?"}
-    
-    gw_eval -- "Confirmar / Procesar" --> act_proc["Registrar Transacción de Negocio procesarRegistro()"]
-    act_proc --> act_ok["Ejecutar trans_commit() en BD"]
-    act_ok --> end_ok["🔴 Operación Exitosa"]
-    
-    gw_eval -- "Rechazar / Cancelar" --> act_rej["Registrar Transacción de Negocio Motivo de Rechazo"]
-    act_rej --> act_err["Registrar Log de Observación"]
-    act_err --> end_rej["🔴 Registro Cancelado"]
-```
+## 6. Matriz de Excepciones y Respuestas de Control
 
-## 9.9.4 Reglas de Negocio Aplicables
-
-| Código Regla | Nombre de la Regla | Descripción y Criterio de Aceptación |
-|---|---|---|
-| **RN-FIJ-035** | Vaciado Previo Obligatorio | No se pueden insertar datos nuevos sin haber vaciado previamente `sap_fija` y limpiado `sap_detalle`. |
-| **RN-FIJ-036** | Transaccionalidad Atómica | La ingesta masiva se ejecuta dentro de una transacción única; si algún paso falla, se revierten todos los cambios. |
+| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Excepción | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+|---|---|---|---|---|---|
+| **Sesión Expirada** | `MSG-GLO-002` | `usernameSession == null` | Seguridad / TI | Bloqueo transaccional y redirección | "La sesión ha expirado, recargue la página." |
+| **Acceso No Autorizado** | `MSG-GLO-003` | `hasPermiso == false` (Permiso 279) | Seguridad / RBAC | Redirección inmediata a login | "No cuenta con privilegios para acceder a este módulo." |
+| **Fallo en Limpieza sap_fija** | `MSG-FIJ-SJ2-001` | Error en `truncate sap_fija` | Base de Datos / TI | Ejecución de trans_rollback() | "Error limpiando tabla sap_fija" |
+| **Fallo en Limpieza sap_detalle** | `MSG-FIJ-SJ2-002` | Error en `delete sap_detalle (tipo=1)` | Base de Datos / TI | Ejecución de trans_rollback() | "Error limpiando tabla sap_detalle" |
+| **Error en Inserción LOAD DATA** | `MSG-FIJ-SJ2-003` | Fallo en `LOAD DATA LOCAL INFILE` | Base de Datos / TI | Ejecución de trans_rollback() | "Error insertando el archivo en sap_fija" |
+| **Error en Función saveStatusDay** | `MSG-FIJ-SJ2-004` | Fallo en `SELECT saveStatusDay()` | Procedimientos DB / TI | Ejecución de trans_rollback() | "Error en funcion saveStatusDay" |
+| **Error en Función SIROPE Diseño** | `MSG-FIJ-SJ2-005` | Fallo en `SELECT fn_analizar_sirope_diseno()` | Procedimientos DB / TI | Ejecución de trans_rollback() | "Error en funcion fn_analizar_sirope_diseno" |
 
 ---
-###### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
 
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Flujo de Carga Masiva de Datos e Ingesta SAP SJ2 (/transferenciascargamasivasj2)"] --> act_init["Invocación C_transferencia_siom.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_consulta.php"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Aprueba o Solicita Recotización?"}
-    
-    gw_eval -- "Confirmar / Procesar" --> act_proc["Registrar Transacción de Negocio procesarRegistro()"]
-    act_proc --> act_ok["Ejecutar trans_commit() en BD"]
-    act_ok --> end_ok["🔴 Operación Exitosa"]
-    
-    gw_eval -- "Rechazar / Cancelar" --> act_rej["Registrar Transacción de Negocio Motivo de Rechazo"]
-    act_rej --> act_err["Registrar Log de Observación"]
-    act_err --> end_rej["🔴 Registro Cancelado"]
-```
+## 7. Reglas de Negocio Vinculadas (SSOT)
 
-## 9.9.5 Especificación Técnica y Backend
-
-- **Endpoint REST:** `POST /upsf2v2`
-- **Controlador:** `C_tranferencia_sap_fija_v2::uploadSj2()`
-- **Modelo:** `M_tranferencia_sap_fija_v2::loadDataImportSapFija()`
-- **Comando Clave:** `LOAD DATA LOCAL INFILE`
+* **RN-GLO-001 (Auditoría Transaccional Obligatoria):** Todo proceso de ingesta masiva presupuestal debe registrarse en las bitácoras del sistema (`log_tranferencia_wu`, `fileLogName`), auditando el inicio, éxito o captura de errores con traza de stack.
+* **RN-GLO-002 (Control de Sesión y Autenticación Activa):** Ningún usuario puede ejecutar la ingesta presupuestal SJ2 sin contar con sesión válida y perfil autorizado bajo el Permiso DB `279`.
+* **RN-FIJ-001 (Consistencia de Presupuesto SAP e Integración SIROPE Diseño):** La ingesta de compromisos SAP debe registrar el corte diario en `saveStatusDay()` y analizar la factibilidad de diseño en SIROPE mediante `fn_analizar_sirope_diseno(265)`, asegurando que las obras de planta externa cuenten con validación presupuestal antes de habilitar la asignación de materiales o mano de obra.
 
 ---
-###### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
 
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Flujo de Carga Masiva de Datos e Ingesta SAP SJ2 (/transferenciascargamasivasj2)"] --> act_init["Invocación C_transferencia_siom.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_consulta.php"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Aprueba o Solicita Recotización?"}
-    
-    gw_eval -- "Confirmar / Procesar" --> act_proc["Registrar Transacción de Negocio procesarRegistro()"]
-    act_proc --> act_ok["Ejecutar trans_commit() en BD"]
-    act_ok --> end_ok["🔴 Operación Exitosa"]
-    
-    gw_eval -- "Rechazar / Cancelar" --> act_rej["Registrar Transacción de Negocio Motivo de Rechazo"]
-    act_rej --> act_err["Registrar Log de Observación"]
-    act_err --> end_rej["🔴 Registro Cancelado"]
-```
+## 8. Desglose Operacional y Desacoplamiento (Base para Jira)
 
-## 9.9.6 Control de Cambios
+### 8.1 Catálogo de Capacidades Operativas del Módulo
 
-| Versión | Fecha | Autor / Rol | Descripción |
-|:---:|:---:|:---:|---|
-| `1.0.0` | 2026-09-26 | Especialista CoE Docs-as-Code | Especificación formal 1:1 del flujo de carga masiva SJ2. |
+#### Capacidad 1: Ingesta Masiva y Persistencia Presupuestal SAP SJ2 (`HU-FIJ-255`)
+* **Propósito Operativo:** Proporcionar al operador de soporte y administrador una rutina automatizada para volcar el archivo normalizado de compromisos SAP a las estructuras operativas, ejecutando la actualización diaria y el análisis de factibilidad de diseño con SIROPE.
+* **Criterios de Entrada:**
+  - Operador autenticado con Permiso DB `279`.
+  - Archivo normalizado existente en `PATH_FILE_UPLOAD_SAP_FIJA_EDIT`.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - Iniciar transacción ACID en base de datos.
+  - Purgar `sap_fija` y limpiar `sap_detalle` (`tipo = 1`).
+  - Ejecutar `LOAD DATA LOCAL INFILE`.
+  - Invocar `saveStatusDay()` y `fn_analizar_sirope_diseno(265)`.
+  - Si no hay errores, ejecutar `trans_commit()`; si ocurre un fallo, ejecutar `trans_rollback()`.
+* **Resultado y Efecto de Negocio:**
+  - Estructuras presupuestales actualizadas con la última foto financiera de SAP.
+  - Habilitación del botón para ejecución de funciones presupuestales pos-ingesta.
+* 📌 *Traza Legacy de Verificación:* Métodos `index()` y `uploadSj2()` en `C_tranferencia_sap_fija_v2.php`, y método `loadDataImportSapFija()` en `m_tranferencia_sap_fija_v2.php`.
+
+### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
+Los datos persistidos en `sap_fija` y `sap_detalle` alimentan directamente el cálculo de grafos presupuestales (`ejecutarGrafos`), la liberación automática de órdenes CAPEX/OPEX y la asignación de presupuestos a expedientes de obra.
+
+### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+* **Escenario Exitoso (Happy Path):**  
+  *Dado que* el operador cuenta con sesión activa y el archivo de la fase SJ1 se encuentra disponible,  
+  *cuando* presiona el botón `#btnSubirSj2`,  
+  *entonces* el sistema purga las tablas temporales, ejecuta el `LOAD DATA LOCAL INFILE`, ejecuta `saveStatusDay()` y `fn_analizar_sirope_diseno(265)`, realiza el `trans_commit()` y despliega la notificación de éxito en `#respuesta`.
+
+* **Escenario de Excepción (Error en Limpieza o Carga de Datos):**  
+  *Dado que* ocurre una desconexión o fallo en la tabla temporal durante el proceso,  
+  *cuando* se ejecuta `/upsf2v2`,  
+  *entonces* el sistema realiza el `trans_rollback()`, captura la excepción descriptiva y despliega la alerta correspondiente en `#respuesta` sin comprometer la base de datos.

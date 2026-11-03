@@ -1,311 +1,229 @@
 ---
 flow_id: "FL-FIJ-RT-GETPRUEBAGOOGLEMAPS"
-name: ""
-domain: fija
-application: Plan Obra 2.0 / HubLean
+name: "Consola de Simulación Cartográfica y Evaluación de Pre-Diseño"
+domain: "fija"
+application: "Plan Obra 2.0 / HubLean"
 version: "1.0.0"
 status: "IN_REVIEW"
-permission_db_id: 100
-route: "/gestionintegralprediseno"
-controller: "controllers/cf_pqt_gestion_obra_pre_diseno/C_pre_diseno.php"
-view: "vf_pqt_gestion_obra_pre_diseno/v_pre_diseno.php"
-model: "mf_pre_diseno_digital/M_pre_diseno_mantenimiento.php"
-parent_epic: "HL-133"
-child_stories:
-  - "HU-FIJ-001"
-participants:
-  - "GESTOR DE OBRA (ID: 92)"
-  - "JEFE DE OBRA EECC (ID: 91)"
-  - "VALIDADOR PQT (ID: 51)"
-  - "GESTOR VR (ID: 78)"
-  - "HUBLEAN CORE / ORQUESTADOR"
+jira_metadata:
+  parent_epic: "HL-133"
+  child_stories:
+    - "HU-FIJ-001"
+  antecessor_stories: []
+  successor_stories: []
+legacy_trace:
+  route: "getPruebaGoogleMaps"
+  permission_db_id: 395
+  controller: "controllers/C_prueba_google_maps.php"
+target_architecture:
+  frontend: "Angular 18+ (LTS)"
+  backend: "Genesis / Spring Boot 3 (Java 21+)"
 applicable_business_rules:
   - "RN-GLO-001"
   - "RN-GLO-002"
   - "RN-FIJ-001"
-# 
+  - "RN-FIJ-006"
+---
+
+# Consola de Simulación Cartográfica y Evaluación de Pre-Diseño (`getPruebaGoogleMaps`)
 
 > **Identificador del Flujo:** `FL-FIJ-RT-GETPRUEBAGOOGLEMAPS`  
 > **Dominio de Negocio:** `fija` (Red Fija)  
-> **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
-> **Controlador Backend:** `cf_pqt_gestion_obra_pre_diseno/C_pre_diseno.php`  
-> **Permiso ID:** `100` | **Ruta:** `/gestionintegralprediseno`  
+> **Sistema Orquestador:** `Plan Obra 2.0 / HubLean`  
+> **Controlador Backend:** `controllers/C_prueba_google_maps.php`  
+> **Permiso ID:** `395` | **Ruta:** `getPruebaGoogleMaps`  
 > **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-001`  
-> **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`
-> **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`
+> **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`, `RN-FIJ-006`  
+> **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`  
 
 ---
 
-## 1. Objetivo y Alcance
+## 1. Objetivo, Alcance y Gobernanza RACI
 
-### 1.1 Objetivo
-Establecer la especificación operativa y técnica oficial para la capacidad de negocio **** (`/gestionintegralprediseno`), gobernando la interacción de la consola de usuario, la validación de perfiles, la ejecución transaccional backend en `cf_pqt_gestion_obra_pre_diseno/C_pre_diseno.php` y el impacto en el ciclo de vida del Itemplan / Orden de Pedido.
+### 1.1 Propósito Operacional
+Gobernar la interacción funcional y las validaciones de negocio en la consola de **Simulación Cartográfica y Evaluación de Pre-Diseño** (`getPruebaGoogleMaps`). Este módulo permite a los ingenieros de pre-diseño y gestores de obra simular la viabilidad técnica, trazar la ruta óptima de tendido de fibra óptica hacia facilidades técnicas (Cajas Terminales Ópticas - CTO, Centrales MDF y Nodos EBC), computar penalidades por distancia geográfica, superponer capas cartográficas vectoriales KMZ/KML de restricciones normativas (zonas arqueológicas protegidas, avenidas metropolitanas, distritos con moratoria municipal y áreas naturales reservadas) y estructurar el expediente preliminar de ingeniería para el dimensionamiento del presupuesto y cotización del cliente.
 
-### 1.2 Alcance
-Aplica a todos los perfiles autorizados (**ID: 92 - GESTOR DE OBRA**, **ID: 91 - JEFE DE OBRA EECC**, **ID: 51 - VALIDADOR PQT** y **ID: 78 - GESTOR VR**) autorizados para interactuar con la ruta `/gestionintegralprediseno` en el ecosistema PlanObra 2.0 / Red Fija.
-
-### 1.3 Matriz de Gobernanza RACI y Mapeo RBAC por Swimlane
-*Consulta en Glosario SSOT: [`01_glosario/permisos/fija/perfiles_fija.md`](../../../01_glosario/permisos/fija/perfiles_fija.md).*
-
-#### 1.3.1 Matriz RACI por Hito Operativo
-(**R** = Responsible/Ejecuta, **A** = Accountable/Aprueba, **C** = Consulted/Valida, **I** = Informed/Notificado):
-
-| Hito Operativo / Acción | GESTOR DE OBRA (ID: 92) | JEFE DE OBRA EECC (ID: 91) | VALIDADOR PQT (ID: 51) | HubLean Core |
-| :--- | :---: | :---: | :---: | :---: |
-| **1. Acceso a la Ruta (/gestionintegralprediseno)** | **A / R** | C | I | **C** (Valida Permiso 100) |
-| **2. Filtrado y Selección de Obra / Registro** | **A / R** | C | I | **A** (Ejecuta cf_pqt_gestion_obra_pre_diseno/C_pre_diseno.php) |
-| **3. Procesamiento y Transacción BD** | I | C | **A** | **A / R** (Commit en DB) |
-| **4. Notificación y Despliegue Visual en UI** | I | I | I | **A / R** (Respuesta vf_pqt_gestion_obra_pre_diseno/v_pre_diseno.php) |
-
-#### 1.3.2 Mapeo RBAC y Scopes JWT por Swimlane
-| Swimlane Mermaid | Actor RACI | Perfil BD del Dominio | Rol en RACI | Scopes JWT Target |
-| :--- | :--- | :---: | :---: | :--- |
-| `sub_gestor` | Gestor de Obra | `ID: 92 - GESTOR DE OBRA` | **A / R** | `fija:itemplan:view` |
-| `sub_validador` | Validador PQT | `ID: 51 - VALIDADOR PQT` | **A** | `fija:itemplan:approve` |
-| `sub_orquestador` | HubLean Core | `SYSTEM_ORCHESTRATOR` | **A / R** | `fija:itemplan:execute` |
+### 1.2 Matriz RACI
+| Actividad Operativa / Fase | Diseñador / Ingeniero de Pre-Diseño | Gestor de Obra | Validador Técnico PQT | HubLean Core (Sistema Orquestador) |
+|:---|:---:|:---:|:---:|:---:|
+| **1. Autenticación y Carga de Consola Cartográfica** | **A / R** | C | I | **S** (Valida Permiso DB 395) |
+| **2. Búsqueda y Precarga de Clúster / Obra** | **A / R** | C | I | **S** (Consulta parámetros geográficos) |
+| **3. Simulación de Ruta Óptima y Cálculo de Metrados** | **A / R** | C | C | **S** (Ejecuta algoritmo de distancia y nodos) |
+| **4. Superposición y Validación de Capas Restrictivas KMZ** | **A / R** | C | C | **S** (Calcula cruces con capas protegidas) |
+| **5. Consolidación de Costos y Emisión de Expediente KML** | **A / R** | **A** | C | **S** (Genera expediente descargable) |
 
 ---
 
-## 2. Diagramas de Proceso e Interacción de Componentes (Mermaid Nativo)
+## 2. Precondiciones y Catálogos de Dominio
 
-### 2.1 Diagrama de Flujo de Proceso de Negocio (Flowchart Nativo Mermaid)
+### 2.1 Precondiciones de Sesión y Negocio
+1. **Credenciales y Rol Activo:** El operador debe contar con una sesión válida y perfil autorizado con acceso al permiso DB `395` (`Pre-Diseño`).
+2. **Georreferenciación Válida:** Las coordenadas geográficas ingresadas (Latitud/Longitud) deben situarse estrictamente dentro del territorio nacional peruano.
+3. **Parámetros Comerciales:** Para simulaciones de cotización, debe suministrarse la Clasificación del cliente (`clasificacion`) y el Tipo de Cliente (`tipo_cliente`), así como el Subproyecto técnico asociado.
 
-```mermaid
-flowchart TD
-    subgraph sub_gestor ["1. Diseñador / Ingeniero de Pre-Diseño"]
-        node_start["🟢 Inicio: Acceso a Consola de Prueba de Cotización (/getPruebaGoogleMaps)"] --> node_auth{"¿Cuenta con Permisos Autorizados para Simulación?"}
-        node_auth -- "No" --> node_login["Redireccionar a Consola de Autenticación"]
-        node_auth -- "Sí" --> node_form["Ingresar Parámetros: Código Clúster, Clasificación, Tipo Cliente y Coordenadas X/Y"]
-    end
+### 2.2 Catálogo Maestro de 28 Estaciones Técnicas del Dominio Fija
+El análisis y viabilidad evaluado en la fase de pre-diseño determina los requerimientos técnicos y materiales para las estaciones operativas del despliegue:
 
-    subgraph sub_robot_coti ["2. Motor de Cotización y Cálculo de Ruta Óptima"]
-        node_form --> node_exec_search["Accionar Búsqueda de Nodos y Facilidades Técnicas"]
-        node_exec_search --> node_calc["Buscar Nodos Cercanos (EBC, MDF, CTOs) y Evaluar Distancias con Penalidades"]
-        node_calc --> node_route["Calcular Metrado de Ruta Óptima (OPTIMAL ROUTE)"]
-        node_route --> node_build_view["Consolidar Información de Hilos Disponibles y Ubicación de CTO"]
-    end
-
-    subgraph sub_mapa_capas ["3. Visor Geográfico y Control de Capas KMZ"]
-        node_build_view --> node_render_map["Desplegar Trazado de Ruta sobre Mapa Interactivo"]
-        node_render_map --> node_layers{"Superponer Capas de Restricción KMZ (Opcional):"}
-        
-        node_layers -- "Capas Arqueológicas" --> node_layer_arq["Activar Capa SITIOS ARQUEOLÓGICOS"]
-        node_layers -- "Vías Principales" --> node_layer_vias["Activar Capa VÍAS METROPOLITANAS"]
-        node_layers -- "Restricción Municipal" --> node_layer_dist["Activar Capa DISTRITOS RESTRICTIVOS"]
-        node_layers -- "Reserva Ecológica" --> node_layer_nat["Activar Capa ÁREAS NATURALES"]
-
-        node_layer_arq --> node_export_kml["Generar y Exportar Expediente KML/KMZ de Pre-Diseño"]
-        node_layer_vias --> node_export_kml
-        node_layer_dist --> node_export_kml
-        node_layer_nat --> node_export_kml
-        node_export_kml --> node_end["🔴 Fin: Ruta Óptima y Expediente KMZ Generado Exitosamente"]
-        node_login --> node_end
-    end
-
-
-```
-
-### 2.2 Diagrama de Secuencia de Interacción de Componentes (Sequence Diagram Nativo Mermaid)
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor U as GESTOR DE OBRA (ID: 92) / Usuario
-    participant FE as Frontend View (vf_fija/Consola de Interfaz de Usuario)
-    participant BE as Backend Controller (cf_fija/Servicio Orquestador Backend)
-    participant DB as Modelo SQL (mf_fija/Base de Datos Repositorio)
-    participant EXT as Sistema Externo / SAP
-
-    U->>FE: 1. Navega a /gestionintegralprediseno e interactúa con UI
-    FE->>BE: 2. Envía Petición HTTP POST / Servicio Backend
-    BE->>DB: 3. Ejecuta Consultas SQL / Stored Procedures
-    DB-->>BE: 4. Retorna Dataset / Estado de Transacción
-    BE-->>FE: 5. Retorna Respuesta Backend / HTML Despliegue Visual
-    FE-->>U: 6. Muestra Mensaje de Confirmación en Pantalla
-```
-
----
-
-## 3. Matriz
-
-### 3.3 Estructura de Campos Exportados (Matriz Consolidada Excel / CSV)
-
-| Columna | Campo BD / Origen | Descripción del Campo | Valor de Negocio y Trazabilidad |
+| N° | Estación Operativa | Denominación Oficial | Ámbito Operativo / Alcance Técnico |
 |:---:|---|---|---|
-| 1 | `itemplan` | Código único de la obra en Red Fija | Identificador unívoco del proyecto. |
-| 2 | `subproyecto` | Subproyecto asignado | Clasificación comercial y operacional. |
-| 3 | `eecc` | Empresa Colaboradora | Contratista a cargo de la ejecución. |
-| 4 | `jefatura` | Jefatura Zonal | Ubicación territorial de la obra. |
-| 5 | `estado` | Estado actual de avance | Avance en la máquina de estados. |
-| 6 | `fecha_registro` | Fecha de creación del expediente | Control de tiempos de atención (SLA). |
- de Transiciones de Estado
-
-| Estado Origen | Acción / Evento Disparador | Estado Destino | Condición de Validación | Impacto en Sistema |
-| :--- | :--- | :--- | :--- | :--- |
-| `PENDIENTE` | Registro / Invocación de Operación | `EN_PROCESO` | Datos obligatorios completos | Registro en tabla de control |
-| `EN_PROCESO` | Aprobación / Validación Exitosa | `COMPLETADO` | Confirmación de transacción SQL | Actualización de bandera y fecha |
-
----
-
-## 4. Integración Asíncrona y Sistemas Externos
-
-- **Integración SAP / Sirope / SIOM:** Comunicación asíncrona mediante servicios REST / SOAP y colas de mensajes Kafka para la actualización de estados de obra y sincronización presupuestal.
-
----
-
-## 5. Especificación de Procedimientos Almacenados y Consultas SQL
-
-- **Lógica Transaccional Backend:** Inspección física del controlador `cf_pqt_gestion_obra_pre_diseno/C_pre_diseno.php` y modelo `mf_pre_diseno_digital/M_pre_diseno_mantenimiento.php` en `obra2.0/application/`.
-- **Propuesta de Optimización Arquitectura TO-BE (Spring Boot 3 / FastData / Redis):**
-  - Refactorización de Stored Procedures legacy hacia microservicios asíncronos Spring Boot 3 con caché Redis y eventos Kafka.
-
----
-
-## 6. Entidades de Base de Datos Afectadas
-
-| Tabla SQL | Operación (CRUD) | Columnas Clave Modificadas | Descripción del Cambio |
-| :--- | :---: | :--- | :--- |
-| `itemplan` | Actualizar Registros / Consultar Registros | `estado`, `fecha_registro` | Control de estado de avance |
+| 01 | **1. Pre Diseño** | `DISEÑO` | Ingeniería preliminar, simulación cartográfica y expediente técnico |
+| 02 | **2. Coaxial** | `COAXIAL` | Red Coaxial HFC (tendido, amplificadores y divisores) |
+| 03 | **3. Solicitud OC Coaxial** | `OC COAXIAL` | Solicitud y emisión de Orden de Compra para infraestructura coaxial |
+| 04 | **4. Fuente** | `FUENTE` | Alimentación de energía en campo y fuentes de poder |
+| 05 | **5. Fibra Óptica** | `FO` | Tendido de cable óptico troncal/distribución y empalmes |
+| 06 | **6. Solicitud OC FO** | `OC FO` | Solicitud y emisión de Orden de Compra para fibra óptica |
+| 07 | **7. Energía** | `ENERGIA` | Sistemas de fuerza, rectificadores y tableros eléctricos |
+| 08 | **8. Multipar** | `MULTIPAR` | Red de cobre tradicional y pares de abonado |
+| 09 | **9. Instalación Troba** | `INST. TROBA` | Montaje físico y conexión de nodos ópticos y trobas HFC |
+| 10 | **10. Integración Troba** | `INTEGRACION TROBA` | Balanceo, pruebas de portadora y comisionamiento de troba |
+| 11 | **11. Planta Interna** | `PIN` | Infraestructura en salas de MDF, ODF y cabeceras centrales |
+| 12 | **12. Partida Óptica** | `PART. OPTICA` | Pruebas reflectométricas OTDR y medición de potencia óptica |
+| 13 | **13. Última Milla** | `UM` | Acometida final de fibra óptica hacia predio o cliente corporativo |
+| 14 | **14. Atención Cliente** | `AT. CLIENTE` | Adecuaciones civiles y canalizaciones interiores de cliente |
+| 15 | **15. FO Alimentadora** | `FO_ALIM` | Enlace primario de fibra óptica desde central hacia anillo |
+| 16 | **16. FO Distribuidora** | `FO_DIST` | Red de dispersión secundaria hacia terminales de distribución |
+| 17 | **17. Distribuidor Óptico** | `ODF` | Bastidores y paneles de conectorización en estación |
+| 18 | **18. Retiro de Cable** | `RETIRO_CABLE` | Desmonte y saneamiento de cables coaxiales o cobre en desuso |
+| 19 | **19. Ruta Fibra Óptica** | `RUTA FO` | Postería, canalizaciones subterráneas y tendidos aéreos de FO |
+| 20 | **20. Gestión Licencias** | `LICENCIA` | Tramitación de permisos municipales y viales ante entidades |
+| 21 | **21. Adicionales Extra** | `ADICIONALES_EXTRA` | Obras civiles complementarias y eventos de fuerza mayor |
+| 22 | **22. Mantenimiento** | `MANTENIMIENTO` | Intervenciones correctivas y preventivas sobre la red física |
+| 23 | **23. Ruta Coaxial** | `RUTA COAX` | Infraestructura de soporte canalizada para tendido coaxial |
+| 24 | **24. Transporte** | `TRANSPORTE` | Enlaces metropolitanos de alta capacidad y anillos DWDM |
+| 25 | **25. Postería** | `POSTE` | Suministro, plantado y aplomado de postes de concreto o madera |
+| 26 | **26. Infraestructura Civil** | `INFRAESTRUCTURA` | Construcción de cámaras de empalme, zanjas y ducterías |
+| 27 | **27. Buzón Sin Tapa** | `SIN TAPA` | Regularización y aseguramiento de cámaras subterráneas abiertas |
+| 28 | **28. Tapa Dañada** | `TAPA DAÑADA` | Reparación o sustitución de marcos y tapas de buzón deterioradas |
 
 ---
 
-## 7. Consultas SQL Clave y Control de Auditoría
+## 3. Operativa Secuencial por Pestañas / Modalidades
 
-```sql
--- Consulta de Verificación de Integridad de Flujo en obra2.0 (/gestionintegralprediseno)
-Consultar Registros * FROM itemplan WHERE itemplan = 'IP_EJEMPLO';
-```
+### 3.1 Operativa de Simulación Geográfica Individual (Modalidad Prediseño y Trazado de Ruta)
+1. **Paso 1 (Contextualización e Ingreso de Parámetros):** El diseñador accede a la consola e introduce el Código de Clúster (`cl`) o el Identificador de Obra (`itemplan`). De contar con un expediente en curso, la consola autocompleta la clasificación comercial, el tipo de cliente, las coordenadas geográficas de origen y el subproyecto técnico. De tratarse de un nuevo estudio, el operador introduce manualmente la Latitud y Longitud del punto de atención.
+2. **Paso 2 (Exploración de Nodos y Facilidades):** Al accionar la búsqueda, el motor cartográfico ejecuta la identificación espacial de Cajas Terminales Ópticas (CTO) existentes, centrales telefónicas (MDF) y nodos de soporte en un radio geográfico predefinido. Se descartan elementos sin hilos disponibles y se grafican marcadores diferenciados según su capacidad remanente.
+3. **Paso 3 (Trazado de Ruta Óptima y Cálculo de Metrados):** El sistema computa la ruta óptima de tendido evaluando la distancia física entre el punto del cliente y la CTO seleccionada. El trazado proyecta las canalizaciones subterráneas y tendidos aéreos requeridos, totalizando los metros lineales proyectados.
 
----
-
-## 8. Reglas de Negocio Vinculadas
-
-- **[`RN-GLO-001`](../../../../../01_glosario/reglas_negocio/globales.md):** Secuencia Obligatoria de Estados del Itemplan.
-- **[`RN-GLO-002`](../../../../../01_glosario/reglas_negocio/globales.md):** Prerrequisito de Autenticación y Rol Activo (RBAC / JWT).
-- **[`RN-FIJ-001`](../../../../../01_glosario/reglas_negocio/fija.md):** Validación de Ítem Plan y Estado Operativo.
+### 3.2 Operativa de Superposición de Restricciones Vectoriales (Modalidad Control de Capas KMZ)
+1. **Paso 1 (Activación de Capas Normativas):** El operador activa selectivamente en el panel de control lateral las capas geográficas vectoriales: Sitios Arqueológicos, Vías Metropolitanas con restricción municipal de zanja, Distritos Restrictivos y Áreas Naturales Protegidas.
+2. **Paso 2 (Análisis de Intersección e Impacto):** El visor evalúa si el vector proyectado de la ruta cruza polígonos de zonas restringidas. De existir intersección con avenidas de alto tránsito o zonas patrimoniales, se alerta al diseñador para el recálculo de costos de canalización o zanja abierta.
+3. **Paso 3 (Generación del Expediente KML/KMZ):** Concluida la evaluación técnica, el operador acciona la exportación del expediente geográfico. El sistema compila las polilíneas de ruta, marcadores de nodos y atributos técnicos en un archivo comprimido KML/KMZ apto para descarga y revisión en herramientas SIG corporativas.
 
 ---
 
-## 9. Detalle Empírico de Proceso y Componentes del Sistema Legacy (PlanObra 2.0 / CodeIgniter)
+## 4. Diagramas del Proceso (Mermaid Nativo)
 
-> **Propósito de Conservación:** Preservar al 100% la lógica operacional y transaccional del sistema legacy PlanObra 2.0 (AS-IS), garantizando que el equipo de arquitectura target cuente con los elementos exactos del sistema original extraídos del respaldo oficial (BACKdespliegue_fija).
-
-> **Identificador del Flujo:** `FL-FIJ-RT-GETPRUEBAGOOGLEMAPS` (Ruta: `getPruebaGoogleMaps`)  
-> **Flujo Padre:** `FL-FIJ-PADRE-237` (`Gestión Integral / Pre-Diseño`)  
-> **Dominio:** Red Fija (`fija`)  
-> **Ubicación Código Físico:** `C:\Work\CobraGit\0004\PlanObra\obra2.0\`  
-> **Controlador Backend:** `application/controllers/C_prueba_google_maps.php`  
-> **Vista Frontend:** `application/views/v_prueba_google_maps.php`  
-> **Scripts JS Cliente:** `public/js/js_pre_diseno/js_pre_diseno.js`, `public/js/js_pre_diseno/js_predise_kmz.js`  
-> **Ruta URL:** `/getPruebaGoogleMaps?cl=...` / `/getPruebaGoogleMaps?itemplan=...`  
-> **Permisos DB (Tree ID):** `ID_PERMISO_PADRE: 250`, `ID_PERMISO_HIJO: 301` (`ID_MODULO_ADMINISTRATIVO`)  
-> **Reglas Asociadas:** `RN-GLO-001, RN-GLO-002, RN-FIJ-001, RN-FIJ-010`  
----
-#### 9.9.1 Objetivo y Alcance
-
-### 9.1.1 Objetivo
-Especificar la consola de **Prueba Técnica de Cotización de Pre-Diseño y Trazado de Rutas KMZ** (`/getPruebaGoogleMaps`). Este módulo permite simular el costo de tendido de fibra óptica ingresando el Código de Clúster (`cl`) o `itemplan`. El motor evalúa las coordenadas geográficas, busca los nodos más cercanos (EBC, MDF, CTOs), aplica penalidades de distancia y permite superponer **Capas de Restricción Geográfica KMZ** (Sitios Arqueológicos, Vías Metropolitanas, Distritos Restrictivos, Áreas Naturales) para calcular la ruta óptima de pre-diseño.
-
-### 9.1.2 Alcance
-Comprende el formulario de parámetros `DATOS DEL PRE-DISEÑO`, la consulta de distancias y penalidades, la activación de Capas Geográficas KMZ de restricción y la exportación de trazados KML/KMZ canalizados mediante los módulos cliente `js_pre_diseno.js` y `js_predise_kmz.js`.
-
----
-#### 9.9.2 Diagramas de Proceso e Interacción de Negocio (Mermaid Nativo)
-
-### 9.2.1 Diagrama de Flujo de Proceso de Negocio (Flowchart TD Mermaid - Lenguaje 100% Gerencial)
+### 4.1 Diagrama de Navegación Operativa (Flowchart con Subgrafos)
 
 ```mermaid
 flowchart TD
     subgraph sub_gestor ["1. Diseñador / Ingeniero de Pre-Diseño"]
-        node_start["🟢 Inicio: Acceso a Consola de Prueba de Cotización (/getPruebaGoogleMaps)"] --> node_auth{"¿Cuenta con Permisos Autorizados para Simulación?"}
+        node_start(["Inicio: Acceso a Consola de Simulación Cartográfica"]) --> node_auth{"¿Cuenta con Permiso DB 395 Autorizado?"}
         node_auth -- "No" --> node_login["Redireccionar a Consola de Autenticación"]
-        node_auth -- "Sí" --> node_form["Ingresar Parámetros: Código Clúster, Clasificación, Tipo Cliente y Coordenadas X/Y"]
+        node_auth -- "Sí" --> node_form["Ingresar Parámetros: Código Clúster, Clasificación, Tipo Cliente y Coordenadas Geográficas"]
     end
 
     subgraph sub_robot_coti ["2. Motor de Cotización y Cálculo de Ruta Óptima"]
         node_form --> node_exec_search["Accionar Búsqueda de Nodos y Facilidades Técnicas"]
-        node_exec_search --> node_calc["Buscar Nodos Cercanos (EBC, MDF, CTOs) y Evaluar Distancias con Penalidades"]
-        node_calc --> node_route["Calcular Metrado de Ruta Óptima (OPTIMAL ROUTE)"]
-        node_route --> node_build_view["Consolidar Información de Hilos Disponibles y Ubicación de CTO"]
+        node_exec_search --> node_calc["Buscar Nodos Cercanos (EBC, MDF, CTO) y Evaluar Hilos Disponibles"]
+        node_calc --> node_route["Calcular Metrado y Trazado de Ruta Óptima de Tendido"]
+        node_route --> node_build_view["Consolidar Información de Facilidad Técnica y Metrados"]
     end
 
     subgraph sub_mapa_capas ["3. Visor Geográfico y Control de Capas KMZ"]
         node_build_view --> node_render_map["Desplegar Trazado de Ruta sobre Mapa Interactivo"]
-        node_render_map --> node_layers{"Superponer Capas de Restricción KMZ (Opcional):"}
+        node_render_map --> node_layers{"Superponer Capas de Restricción Geográfica (Opcional):"}
         
-        node_layers -- "Capas Arqueológicas" --> node_layer_arq["Activar Capa SITIOS ARQUEOLÓGICOS"]
-        node_layers -- "Vías Principales" --> node_layer_vias["Activar Capa VÍAS METROPOLITANAS"]
-        node_layers -- "Restricción Municipal" --> node_layer_dist["Activar Capa DISTRITOS RESTRICTIVOS"]
-        node_layers -- "Reserva Ecológica" --> node_layer_nat["Activar Capa ÁREAS NATURALES"]
+        node_layers -- "Zonas Arqueológicas" --> node_layer_arq["Activar Capa SITIOS ARQUEOLÓGICOS"]
+        node_layers -- "Avenidas Principales" --> node_layer_vias["Activar Capa VÍAS METROPOLITANAS"]
+        node_layers -- "Moratoria Municipal" --> node_layer_dist["Activar Capa DISTRITOS RESTRICTIVOS"]
+        node_layers -- "Reservas Naturales" --> node_layer_nat["Activar Capa ÁREAS NATURALES"]
 
         node_layer_arq --> node_export_kml["Generar y Exportar Expediente KML/KMZ de Pre-Diseño"]
         node_layer_vias --> node_export_kml
         node_layer_dist --> node_export_kml
         node_layer_nat --> node_export_kml
-        node_export_kml --> node_end["🔴 Fin: Ruta Óptima y Expediente KMZ Generado Exitosamente"]
+        node_export_kml --> node_end(["Fin: Ruta Óptima y Expediente KMZ Generado Exitosamente"])
         node_login --> node_end
     end
 ```
 
-### 9.2.2 Diagrama de Secuencia Técnico End-to-End (SequenceDiagram Mermaid)
+### 4.2 Diagrama de Secuencia E2E (Sequence Diagram)
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor U as Diseñador Pre-Diseño
-    participant UI as v_prueba_google_maps (Vista HTML)
-    participant JS as js_pre_diseno.js / js_predise_kmz.js (JS Cliente)
-    participant C as C_prueba_google_maps (Controlador)
-    participant MAPS as Google Maps API
+    participant UI as Consola Cartográfica (v_prueba_google_maps)
+    participant JS as Motor Cartográfico Cliente (js_pre_diseno.js / js_predise_kmz.js)
+    participant C as Orquestador de Pre-Diseño (C_prueba_google_maps)
+    participant MAPS as Servicio de Mapas y Cartografía
 
-    U->>UI: Ingresa Código CL / Itemplan y pulsa "Buscar"
-    UI->>C: POST /getPruebaGoogleMaps (coordenadas, clasificacion, subproyecto)
-    C->>C: Invoca __data_robot_coti_v2 y _trama_distancia_robot
-    C-->>UI: Retorna Respuesta Backend con datos de CTO, hilos disponibles y distancia calculada
-    UI->>JS: initMap() / ClickEventHandler(origin, destinoCto)
-    JS->>MAPS: Traza polyline de ruta óptima (OPTIMAL ROUTE)
-    U->>UI: Activa Checkbox de Capas (Sitios Arqueológicos, Vías, Distritos, Áreas Naturales)
-    UI->>JS: Carga capas KML/KMZ (arrayKmzSitiosArqueoGlb, arrayViasMetroGlb, etc.)
-    JS->>MAPS: Superpone capas geográficas sobre el mapa
-    U->>JS: Exportar trazado KML
-    JS->>JS: buildKML(routes, markers, canalizaciones)
-    JS-->>U: Descarga archivo KML/KMZ compilado
+    U->>UI: Ingresa Código Clúster / Obra y selecciona Buscar
+    UI->>C: Solicitar coordenadas y datos de cotización (itemplan, clasificacion, subproyecto)
+    C->>C: Evaluar matriz de puntajes y facilidades de red técnica
+    C-->>UI: Retornar facilidades técnicas, CTO con hilos disponibles y distancias
+    UI->>JS: Inicializar componentes de mapa con origen y destino técnico
+    JS->>MAPS: Renderizar polilínea de ruta óptima proyectada
+    U->>UI: Activar capas normativas (Sitios Arqueológicos, Vías, Distritos, Áreas Naturales)
+    UI->>JS: Cargar coordenadas vectoriales de zonas restringidas
+    JS->>MAPS: Superponer polígonos de restricción sobre el visor cartográfico
+    U->>JS: Solicitar compilación de expediente cartográfico
+    JS->>JS: Estructurar capas, trazados y nodos en formato KML estándar
+    JS-->>U: Descarga final de archivo KML/KMZ consolidado
 ```
 
 ---
-#### 9.9.3 Componentes Físicos y Elementos de Pantalla
 
-### 9.3.1 Formulario DATOS DEL PRE-DISEÑO
+## 5. Catálogo de Insumos y Componentes de Interfaz
 
-| Selector / Campo UI | Tipo de Componente | Nombre en Pantalla | Uso y Función de Negocio |
-| :--- | :--- | :--- | :--- |
-| `#txtItemplan` | Input Texto | **ITEMPLAN:** | Código de obra para cargar coordenadas pre-existentes. |
-| `#txtProyecto` | Input Texto | **PROYECTO** | Nombre descriptivo del proyecto de infraestructura. |
-| `#txtCodigoCL` | Input Texto | **CODIGO CL:** | Código de Clúster (`cl`) de origen para la simulación. |
-| `#selectClasificacion` | Dropdown Select | **CLASIFICACIÓN** | Clasificación del cliente corporativo (B2B, Residencial, Pyme). |
-| `#selectTipoCliente` | Dropdown Select | **TIPO CLIENTE** | Categoría comercial del cliente de red fija. |
-| `#selectSubproyecto` | Dropdown Select | **SUBPROYECTO** | Subproyecto técnico asignado para la simulación. |
-| `#txtCoordX` | Input Texto | **COORDENADA X:** | Longitud geográfica del punto de atención. |
-| `#txtCoordY` | Input Texto | **COORDENADA Y:** | Latitud geográfica del punto de atención. |
-| `#btnBuscar` | Botón Azul | **Buscar** | Inicia el cálculo de ruta óptima y búsqueda de facilidades. |
-| `#txtCodigoFacilidad` | Campo de Salida | **CÓDIGO FACILIDAD:** | Código de la facilidad técnica asignada. |
-| `#txtTipo` | Campo de Salida | **TIPO:** | Tipo de infraestructura o central asignada. |
-| `#txtHilosDisponibles` | Campo de Salida | **HILOS DISPONIBLES:** | Cantidad de hilos de fibra óptica disponibles en la CTO. |
-| `#txtUbicacionCTO` | Campo de Salida | **UBICACIÓN DE CTO:** | Dirección o referencia física de la caja CTO. |
-
-### 9.3.2 Panel Lateral de Capas KMZ (`CAPAS`)
-
-| Checkbox UI | Nombre en Pantalla | Capa KMZ Asociada (`js_predise_kmz.js`) | Función de Negocio y Restricción |
-| :--- | :--- | :--- | :--- |
-| `#chkArqueo` | **SITIOS ARQUEOLÓGICOS** | `window.arrayKmzSitiosArqueoGlb` | Superpone polígonos de zonas arqueológicas protegidas por el MTC/Ministerio de Cultura. |
-| `#chkVias` | **VIAS METROPOLITANAS** | `window.arrayViasMetroGlb` | Muestra avenidas principales con restricciones de canalización subterránea. |
-| `#chkDistritos` | **DISTRITOS RESTRICTIVOS** | `window.arrayPuntaHermosaGlb`, `window.arrayMirafloresGlb` | Muestra distritos con normativas municipales estrictas de permisos de zanja. |
-| `#chkAreasNat` | **AREAS NATURALES** | `window.arrayAreaNatural1Glb`, `window.arrayAreaNatural2Glb` | Muestra reservas naturales y zonas ecológicas protegidas. |
+| Componente UI | Tipo Funcional | Datos / Catálogo / Dependencia | Comportamiento y Validación |
+|:---|:---|:---|:---|
+| `#txtItemplan` | Input Texto | Identificador de obra en Red Fija | Alfanumérico opcional; permite precargar coordenadas registradas previamente. |
+| `#txtCodigoCL` | Input Texto | Código de Clúster de origen | Alfanumérico de clúster técnico; autocompleta parámetros comerciales. |
+| `#selectClasificacion` | Dropdown Select | Catálogo de Segmento Comercial | Obligatorio; opciones Corporativo, Negocios, Residencial, Mayorista. |
+| `#selectTipoCliente` | Dropdown Select | Catálogo Comercial de Tipo de Cliente | Obligatorio; determina el perfil de servicio y redundancia óptica requerida. |
+| `#cmbProyecto` | Dropdown Select | Catálogo de Proyectos (`proyecto`) | Desplegable de macroproyectos de infraestructura en curso. |
+| `#cmbSubSimu` | Dropdown Select | Catálogo de Subproyectos (`subproyecto`) | Desplegable filtrado de subproyectos técnicos del dominio. |
+| `#inputCoordX1` | Input Numérico | Longitud geográfica en grados decimales | Coordenada X válida; debe pertenecer al ámbito del territorio nacional. |
+| `#inputCoordY1` | Input Numérico | Latitud geográfica en grados decimales | Coordenada Y válida; debe pertenecer al ámbito del territorio nacional. |
+| `#btnBuscar` | Botón Primario | Disparador de cálculo de ruta | Ejecuta la simulación espacial y trazado vectorial en pantalla. |
+| `#inputCto` | Campo de Solo Lectura | Identificador de la Caja Terminal Óptica | Visualiza el identificador de la CTO óptima asignada con capacidad libre. |
+| `#h_disponible` | Campo de Solo Lectura | Conteo numérico de hilos libres | Muestra la disponibilidad de hilos ópticos en la facilidad detectada. |
+| `#checkSitiosArq` | Checkbox de Control | Capa vectorial KML de Sitios Arqueológicos | Alterna la visibilidad de áreas patrimoniales protegidas por normativa. |
+| `#checkViaMetro` | Checkbox de Control | Capa vectorial KML de Vías Metropolitanas | Alterna la visualización de avenidas principales con restricción de obra civil. |
+| `#btnExportarKml` | Botón de Acción | Compilación de expediente KML | Empaqueta el trazado vectorial y atributos de ingeniería en un archivo KML descargable. |
 
 ---
-#### 9.9.4 Auditoría de Código e Invariante de Verdad
 
-* **Ubicación Físico-Lógica Comprobada:** `C:\Work\CobraGit\0004\PlanObra\obra2.0\application\controllers\C_prueba_google_maps.php`
-* **Vista Asociada Físicamente:** `C:\Work\CobraGit\0004\PlanObra\obra2.0\application\views\v_prueba_google_maps.php`
-* **Scripts JS Cliente:** `C:\Work\CobraGit\0004\PlanObra\obra2.0\public\js\js_pre_diseno\js_pre_diseno.js` y `js_predise_kmz.js`
-* **Confirmación de No-Alucinación:** Módulo verificado al 100% contra la interfaz física en navegador y código JS en `obra2.0`.
+## 6. Matriz de Excepciones y Respuestas de Control
+
+| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+|:---|:---:|:---:|:---:|:---|:---|
+| Coordenada ingresada fuera del territorio nacional peruano | `MSG-FIJ-001` | `VAL_GEO_NACIONAL` | PRE-DISEÑO | Alerta Modal / Bloqueo | "Debe ingresar una coordenada válida dentro del territorio nacional." |
+| Búsqueda de cotización sin seleccionar Clasificación comercial | `MSG-FIJ-002` | `VAL_CLASIF_REQUERIDA` | PRE-DISEÑO | Alerta Modal / Bloqueo | "Seleccionar clasificación, verificar." |
+| Consulta de expediente sin código de cotización registrado | `MSG-FIJ-003` | `VAL_COTI_NO_INGRESADA` | PRE-DISEÑO | Alerta Modal / Bloqueo | "Ingresar el código de cotización." |
+| No se detectaron facilidades técnicas o CTOs con hilos disponibles en el radio | `MSG-FIJ-004` | `VAL_SIN_FACILIDAD` | PRE-DISEÑO | Advertencia en Visor | "No se encontraron facilidades técnicas con hilos disponibles en el radio de búsqueda." |
+| Intento de acceso sin permisos autorizados de simulación cartográfica | `MSG-FIJ-005` | `VAL_ACCESO_DENEGADO` | SEGURIDAD | Redirección Login | "Usuario no autorizado para realizar simulaciones de pre-diseño cartográfico." |
+
+---
+
+## 7. Reglas de Negocio Vinculadas (SSOT)
+
+* **RN-GLO-001 (Secuencia Obligatoria de Estados del Itemplan):** Las simulaciones de pre-diseño constituyen un estudio técnico de viabilidad previo al alta definitiva de la obra; no modifican unilateralmente el estado del expediente hasta la aprobación de la cotización formal.
+* **RN-GLO-002 (Prerrequisito de Autenticación y Rol Activo):** El acceso al visor cartográfico y motor de rutas exige validación de identidad y concesión expresa del permiso DB `395` en el perfil del usuario.
+* **RN-FIJ-001 (Validación de Ítem Plan y Estado Operativo):** Toda asociación de coordenadas a un Itemplan existente verifica su vigencia operativa y consistencia de datos de cabecera técnica.
+* **RN-FIJ-006 (Validación de Trama Técnica y Factibilidad Óptica):** La factibilidad técnica de la ruta calculada requiere verificar la existencia de hilos libres en la CTO destino y el cumplimiento de distancias máximas permisibles para asegurar niveles adecuados de potencia óptica.
+
+---
+
+## 8. Desglose Operacional y Desacoplamiento (Base para Jira)
+
+### 8.1 Catálogo de Capacidades Operativas del Módulo
+
+#### Capacidad 1: Simulación Cartográfica y Evaluación de Ruta Óptima de Pre-Diseño [HU-FIJ-001]
+* **Propósito Operativo:** Proporcionar al diseñador una herramienta geográfica interactiva para calcular distancias, identificar facilidades técnicas (CTO/MDF/EBC) con capacidad disponible y proyectar la ruta óptima de tendido de fibra óptica.
+* **Criterios de Entrada:** Coordenadas X/Y georreferenciadas, Código Clúster o Itemplan, Clasificación comercial, Tipo de Cliente y Subproyecto técnico.
+* **Lógica de Decisión y Reglas de Negocio:** Validar pertenencia territorial en Perú, evaluar disponibilidad de hilos en nodos cercanos, aplicar penalizaciones de distancia para el trazado vectorial y permitir la superposición de capas normativas de restricción municipal y ambiental.
+* **Resultado y Efecto de Negocio:** Despliegue en pantalla del trazado proyectado de red con sus metrados lineales calculados y generación de expediente cartográfico KML/KMZ descargable.
+* 📌 *Traza Legacy de Verificación:* Controlador `C_prueba_google_maps.php` (métodos `index`, `getDataCoordObraMaps`, `getDataCotizacionPreDiseno`, `getCTOAllGoogleMaps`, `getPostesMapGoogleMaps`, `getCantidadCanalizados`, `getDatoLicenciaPreDiseno`, `getSimularRobot`), vista `v_prueba_google_maps.php`, scripts `js_pre_diseno.js` y `js_predise_kmz.js`.

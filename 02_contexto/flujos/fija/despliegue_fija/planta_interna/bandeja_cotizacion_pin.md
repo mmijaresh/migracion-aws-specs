@@ -179,7 +179,7 @@ sequenceDiagram
     U->>UI: Selecciona filtros de subproyecto y mes previsto y pulsa "Filtrar"
     UI->>C: Enviar parámetros de búsqueda (/filtrarTablaCotizacion)
     C->>M: Consultar cartera filtrada (getPtrConsulta)
-    M->>DB: SELECT en planobra donde idEstadoPlan = 1 y idTipoPlanta = 2
+    M->>DB: SELECT en planobra donde Estado Pre Diseño [ID: 1] y Planta Interna [ID: 2]
     DB-->>M: Devuelve obras y evidencias técnicas
     M-->>C: Retorna datos tabulares
     C->>C: Compilar estructura de tabla HTML con enlaces (makeHTLMTablaConsulta)
@@ -229,7 +229,7 @@ Las siguientes reglas de negocio del catálogo unificado (`01_glosario/reglas_ne
 * **RN-FIJ-015 (Validación Atómica de Itemplan Hijos Observados):** Las obras consultadas deben pertenecer a tipologías autorizadas de Planta Interna (`ID_TIPO_PLANTA_INTERNA = 2`).
 * **RN-FIJ-016 (Subsanación Independiente por Frente Técnico):** La consulta permite identificar de forma discriminada las obras que requieren intervención en ODF ópticos o cabeceras de transmisión.
 * **RN-FIJ-017 (Restricción Territorial por Empresa Colaboradora):** La consulta de expedientes está restringida estrictamente por la contrata vinculada al usuario de sesión (`eeccSession`).
-* **RN-FIJ-018 (Filtro Mandatorio por Estado Pre-Diseño):** La bandeja despliega exclusivamente obras cuyo estado operativo en `planobra` corresponda a Pre-Diseño / Cotización (`idEstadoPlan = 1`).
+* **RN-FIJ-018 (Filtro Mandatorio por Estado Pre-Diseño):** La bandeja despliega exclusivamente obras cuyo estado operativo en `planobra` corresponda a Pre-Diseño / Cotización (Estado: Pre Diseño [ID: 1]).
 * **RN-FIJ-019 (Integridad de Expedientes de Sustento):** Todo expediente listado debe permitir la verificación de la existencia de archivos de diseño o cotización asociados.
 * **RN-FIJ-020 (Enlace Bidireccional con Detalle de Obra):** La bandeja debe proveer enlaces directos e íntegros hacia la consola unificada de control de Itemplan (`/detallePI` o `/detalleObra`).
 
@@ -244,7 +244,7 @@ Para la implementación en arquitectura moderna (Angular 18+ y Spring Boot 3 / J
 #### Capacidad 1: Consulta y Filtrado Reactivo de Cotizaciones PIN [HU-FIJ-243]
 * **Propósito Operativo:** Proveer la consola interactiva para buscar y filtrar expedientes de Planta Interna en cotización aplicando criterios de subproyecto, zonal, mes y usuario.
 * **Criterios de Entrada:** Usuario autenticado con rol de Gestor PIN / EECC y Permiso DB 96. Selección de criterios de búsqueda opcionales.
-* **Lógica de Decisión:** Consulta `planobra` filtrando por `idEstadoPlan = 1` y tipología de planta interna. Aplica filtro de seguridad por la contrata del usuario. Retorna la grilla `#data-table` con indicadores de avance y fechas límite.
+* **Lógica de Decisión:** Consulta `planobra` filtrando por Estado: Pre Diseño [ID: 1] y tipología de planta interna. Aplica filtro de seguridad por la contrata del usuario. Retorna la grilla `#data-table` con indicadores de avance y fechas límite.
 * **Resultado y Efecto:** Despliegue de la tabla interactiva de cotizaciones pendientes de evaluación.
 * 📌 *Traza Legacy:* Reemplaza `cf_plantaInterna/C_bandeja_cotizacion/index`, `filtrarTablaCotizacion` y la vista `V_bandeja_cotizacion.php`.
 

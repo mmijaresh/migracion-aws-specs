@@ -17,7 +17,6 @@ jira_metadata:
   parent_epic: "HL-133"
 
   child_stories:
-
     - "HU-FIJ-076"
 
   antecessor_stories: []
@@ -70,9 +69,7 @@ applicable_business_rules:
 
 
 
-## 1. Objetivo y Alcance Funcional
-
-
+## 1. Objetivo, Alcance y Gobernanza RACI
 
 ### 1.1 Propósito Operativo
 
@@ -93,11 +90,31 @@ Proporcionar a los analistas de **Finanzas, GETEC y Coordinadores de Proyecto** 
 
 ---
 
+---
 
+## 2. Precondiciones y Catálogos de Dominio
 
-## 2. Diagramas del Proceso (Mermaid)
+### 2.1 Precondiciones Operativas y Técnicas
+* **Autenticación y Perfil:** El usuario debe poseer una sesión válida y el perfil correspondiente habilitado en el catálogo RBAC (`RN-GLO-002`).
+* **Disponibilidad de Datos:** Conexión activa a los repositorios de información operacional de Red Fija y +Despliegue.
 
+### 2.2 Catálogos de Dominio
+* **Catálogo de Estados Operativos:** `RN-GLO-001`, `RN-GLO-007`.
+* **Ámbitos Geográficos y Zonales:** Lima y Jefaturas Regionales.
 
+---
+
+## 3. Operativa Secuencial por Pestañas / Modalidades
+
+### 3.1 Flujo Operacional de Navegación
+1. **Acceso a la Consola:** El operador ingresa a través del menú de navegación correspondiente.
+2. **Aplicación de Filtros:** Selección de criterios de búsqueda (fechas, subproyectos, estados, colaboradores).
+3. **Consulta y Visualización:** Despliegue de métricas en indicadores ejecutivos y tablas detalladas.
+4. **Acciones Operativas:** Gestión de registros, derivaciones y exportación para control offline.
+
+---
+
+## 4. Diagramas del Proceso (Mermaid Nativo)
 
 ### 2.1 Diagrama de Navegación Operativa (Flowchart)
 
@@ -207,7 +224,7 @@ sequenceDiagram
 
 
 
-    UI->>CTRL: 4. Petición POST /reportexTipoTransaccionxResponsable (tipoTransaccion, fecha)
+    UI->>CTRL: 4. Petición Enviar Consulta al Sistema (tipoTransaccion, fecha)
 
     CTRL->>MDL: 5. Invoca reporteListResponsable(tipoTransaccion, fecha)
 
@@ -223,7 +240,7 @@ sequenceDiagram
 
     U->>UI: 10. Selecciona un Responsable para ver detalle por Proyecto
 
-    UI->>CTRL: 11. Petición POST /getListaProyectoTercerNivel (tipoTransaccion, responsable, fecha)
+    UI->>CTRL: 11. Petición Enviar Consulta al Sistema (tipoTransaccion, responsable, fecha)
 
     CTRL->>MDL: 12. Invoca reporteListProyecto(tipoTransaccion, responsable, fecha)
 
@@ -237,11 +254,9 @@ sequenceDiagram
 
 ---
 
+---
 
-
-## 3. Catálogo de Insumos y Componentes de Interfaz
-
-
+## 5. Catálogo de Insumos y Componentes de Interfaz
 
 | Componente UI | Tipo Funcional | Datos / Catálogo / Dependencia | Comportamiento y Validación |
 |---|---|---|---|
@@ -255,11 +270,9 @@ sequenceDiagram
 
 ---
 
+---
 
-
-## 4. Matriz de Excepciones y Respuestas de Control
-
-
+## 6. Matriz de Excepciones y Respuestas de Control
 
 | Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
 |---|---|---|---|---|---|
@@ -271,11 +284,9 @@ sequenceDiagram
 
 ---
 
+---
 
-
-## 5. Reglas de Negocio Vinculadas (SSOT)
-
-
+## 7. Reglas de Negocio Vinculadas (SSOT)
 
 * **RN-FIJ-006 - Clasificación de Transacciones de Solicitud OC:** Agrupa las operaciones en 4 tipologías (`CREACION_OC`, `EDICION_OC`, `CERTIFICACION_OC`, `ANULACION_POS_OC`).
 
@@ -289,37 +300,22 @@ sequenceDiagram
 
 ---
 
+---
 
+## 8. Desglose Operacional y Desacoplamiento (Base para Jira)
 
-## 6. Desglose Operacional y Desacoplamiento (Base para Jira)
+### 8.1 Catálogo de Capacidades Operativas del Módulo
 
-### 6.1 Catálogo de Capacidades Operativas del Módulo
+#### Capacidad 1: Consola Integral de Tablero de Gestión de Órdenes de Compra HubLean [HU-FIJ-076]
+* **Propósito Operativo:** Administrar la supervisión ejecutiva, parametrización, consulta en tiempo real, filtros avanzados y exportación analítica del módulo dentro de la plataforma HubLean.
+* **Criterios de Entrada (Filtros / Datos):** Sesión válida y perfil autorizado con permisos de consulta y gestión en el sistema.
+* **Lógica de Decisión y Reglas de Negocio:** Verificación de autenticación RBAC, renderizado reactivo de indicadores, cálculo de métricas en línea y control de acceso granular según ámbito territorial.
+* **Resultado y Efecto de Negocio:** Información analítica consolidada y actualizada para la toma oportuna de decisiones de ingeniería, operaciones y comités de control.
+* 📌 *Traza Legacy de Verificación:* Módulo `getGestionOc`.
 
-#### Capacidad 1: Monitoreo Nivel 1 de Transacciones OC
-* **Propósito Operativo:** Permitir la ejecución de la capacidad de monitoreo nivel 1 de transacciones oc dentro del módulo.
-* **Criterios de Entrada (Filtros / Datos):** Petición GET a `/getDashboardVarios` con la fecha seleccionada.
-* **Lógica de Decisión y Reglas de Negocio:** Verificación de Permiso DB 396 y consulta en `aglomerado` vía `M_hublean_dashboardPresupuestal::getTipoTransaccion`.
-* **Resultado y Efecto de Negocio:** Renderizado del tablero Nivel 1 con saldos por tipo de transacción.
-* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
-
-#### Capacidad 2: Drill-Down Nivel 2 (Responsables) y Nivel 3 (Proyectos)
-* **Propósito Operativo:** Permitir la ejecución de la capacidad de drill-down nivel 2 (responsables) y nivel 3 (proyectos) dentro del módulo.
-* **Criterios de Entrada (Filtros / Datos):** Parámetros `tipoTransaccion`, `responsable` y `fecha` vía POST.
-* **Lógica de Decisión y Reglas de Negocio:** Consultas agregadas vía `reporteListResponsable` y `reporteListProyecto`.
-* **Resultado y Efecto de Negocio:** Datasets en JSON para poblar las grillas secundarias `#tblResponsables` y `#tblProyectos`.
-* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
-
-#### Capacidad 3: Exportación Consolidada de Aglomerado Presupuestal
-* **Propósito Operativo:** Permitir la ejecución de la capacidad de exportación consolidada de aglomerado presupuestal dentro del módulo.
-* **Criterios de Entrada (Filtros / Datos):** Invocación GET a `/descargarDashboard`.
-* **Lógica de Decisión y Reglas de Negocio:** Extracción completa de registros presupuestales y generación del libro Excel (.xlsx).
-* **Resultado y Efecto de Negocio:** Descarga del reporte unificado de solicitudes de OC.
-* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
-
-
-### 6.2 Impacto en Procesos Consumidores (Downstream Referencial)
+### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
 Las transacciones y configuraciones procesadas en este módulo alimentan los flujos downstream de certificación, emisión de Órdenes de Compra (SAP) y auditoría gerencial en el ecosistema PlanObra / HubLean.
 
-### 6.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
 * **Escenario Exitoso (Happy Path):** *Dado que* el usuario cuenta con los permisos correspondientes, *cuando* ejecuta la capacidad operativa, *entonces* el sistema procesa la transacción correctamente y actualiza la pantalla.
 * **Escenario de Excepción / Bloqueo:** *Dado que* la sesión o los datos son inválidos, *cuando* el usuario intenta operar, *entonces* el sistema aplica la regla de bloqueo y presenta el mensaje descriptivo catalogado.
