@@ -3,8 +3,8 @@ id: HU-SIT-042
 title: "Especificación Funcional: Edición Individual de Nombres en el Catálogo Maestro de Controladores de Red Celular"
 domain: sites_inventory
 bounded_context: gestion_celdas
-status: Generated
-last_updated: 2026-11-03
+status: Validado_Funcional
+last_updated: 2026-11-04
 ---
 
 # HU-SIT-042 -- Especificación Funcional: Edición Individual de Nombres en el Catálogo Maestro de Controladores de Red Celular
@@ -21,7 +21,7 @@ last_updated: 2026-11-03
 * **Dependencias Compartidas:** `usuarios` (Autenticación, Roles y Permisos RBAC)
 * **Historias Prerrequisito:** HU-SIT-001 (Consulta y Listado de Códigos Únicos), HU-SIT-013 (Consulta y Edición de Celdas), HU-SIT-040 (Visualización y Búsqueda de Controladores), HU-SIT-041 (Creación Dinámica de Controladores)
 * **Prioridad:** Media
-* **Estado:** Generated (Generado - Pendiente de Validación Funcional)
+* **Estado:** Validado_Funcional (Validado Funcional)
 * **Fecha de Emisión:** 2026-11-03
 
 ### 1.2 Control de Versiones

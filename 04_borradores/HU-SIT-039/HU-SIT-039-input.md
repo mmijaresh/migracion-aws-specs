@@ -22,7 +22,7 @@ applicable_business_rules:
   - RN-SIT-203
   - RN-SIT-204
   - RN-SIT-205
-status: Draft
+status: Validado_Funcional
 priority: High
 ---
 

@@ -19,7 +19,7 @@ applicable_business_rules:
   - RN-SIT-182
   - RN-SIT-183
   - RN-SIT-184
-status: Draft
+status: Validado_Funcional
 priority: Medium-High
 ---
 

@@ -18,7 +18,7 @@ applicable_business_rules:
   - RN-SIT-171
   - RN-SIT-172
   - RN-SIT-173
-status: Draft
+status: Validado_Funcional
 priority: High
 ---
 

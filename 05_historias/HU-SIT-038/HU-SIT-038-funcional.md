@@ -3,8 +3,8 @@ id: HU-SIT-038
 title: "Especificación Funcional: Creación Individual de Modelos de Antenas con Frecuencias Técnicas"
 domain: sites_inventory
 bounded_context: gestion_celdas
-status: Generated
-last_updated: 2026-11-03
+status: Validado_Funcional
+last_updated: 2026-11-04
 ---
 
 # HU-SIT-038 -- Especificación Funcional: Creación Individual de Modelos de Antenas con Frecuencias Técnicas
@@ -21,7 +21,7 @@ last_updated: 2026-11-03
 * **Dependencias Compartidas:** `usuarios` (Autenticación, Roles y Permisos RBAC)
 * **Historias Prerrequisito:** HU-SIT-001 (Consulta y Listado de Códigos Únicos), HU-SIT-037 (Consulta y Visualización de Modelos de Antenas y Frecuencias Asociadas)
 * **Prioridad:** Alta
-* **Estado:** Generated (Generado - Pendiente de Validación Funcional)
+* **Estado:** Validado_Funcional (Validado Funcional)
 * **Fecha de Emisión:** 2026-11-03
 
 ### 1.2 Control de Versiones

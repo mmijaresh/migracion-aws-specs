@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-033 (Funcional): Edición Individual de Parámetros de Celda en Cell Inventory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f0fdf4', 100: '#dcfce7', 600: '#16a34a', 700: '#15803d', 900: '#14532d' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .gherkin-kw { color: #16a34a; font-weight: 700; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 480px;
+      height: 560px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Especificación Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <span class="text-xs font-bold text-slate-600">Sites Inventory / Cell Inventory</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-033: Edición Individual de Parámetros de Celda</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-033-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Sticky Sidebar Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">1. Control de Cambios</a>
+            <a href="#sec-2" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">2. Resumen Ejecutivo</a>
+            <a href="#sec-3" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">3. Actores y Permisos (RBAC)</a>
+            <a href="#sec-4" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">4. Matriz de Campos (26 campos)</a>
+            <a href="#sec-5" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">5. Reglas de Negocio</a>
+            <a href="#sec-6" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">6. Mensajería Oficial</a>
+            <a href="#sec-7" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">7. Flujo Operativo y Negocio</a>
+            <a href="#sec-8" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">8. Criterios BDD Gherkin</a>
+            <a href="#sec-9" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">9. Evidencias Visuales</a>
+            <a href="#sec-10" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">10. Quality Gates</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- 1. Identificación y Control de Cambios -->
+        <section id="sec-1" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+            <h2 class="text-xl font-bold text-slate-900">1. Identificación y Metadatos de la Historia</h2>
+            <span class="px-2.5 py-1 text-xs font-semibold rounded-md bg-blue-100 text-blue-800">Status: Generated</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <p><strong class="text-slate-500">ID Historia:</strong> <span class="font-mono text-slate-900 font-semibold">HU-SIT-033</span></p>
+            <p><strong class="text-slate-500">Épica:</strong> <span class="text-slate-900 font-medium">Gestión y Consulta Individual de Celdas (HL-SIT-002)</span></p>
+            <p><strong class="text-slate-500">Dominio / Bounded Context:</strong> <span class="text-slate-900">sites_inventory / gestion_celdas</span></p>
+            <p><strong class="text-slate-500">Prerrequisitos:</strong> <span class="font-mono text-slate-700">HU-SIT-001, HU-SIT-013</span></p>
+            <p><strong class="text-slate-500">Dependencias Compartidas:</strong> <span class="text-slate-900">usuarios (RBAC, JWT)</span></p>
+            <p><strong class="text-slate-500">Prioridad / Fecha:</strong> <span class="text-slate-900 font-medium">Alta | 2026-11-03</span></p>
+          </div>
+        </section>
+
+        <!-- 2. Resumen Ejecutivo y Objetivos de Negocio -->
+        <section id="sec-2" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-4">2. Resumen Ejecutivo y Objetivos de Negocio</h2>
+          <div class="prose prose-slate max-w-none text-sm space-y-3 text-slate-600">
+            <p><strong>Problema Actual:</strong> En las redes móviles corporativas, los parámetros técnicos de las celdas cambian continuamente por optimización de cobertura, intervenciones en torre y mantenimiento correctivo. Previamente, corregir un parámetro requería generar plantillas masivas complejas. Además, los usuarios sin permisos sufrían bloqueos frustrantes con mensajes genéricos tardíos al pulsar Guardar.</p>
+            <p><strong>Solución To-Be:</strong> Implementar un formulario modal emergente reactivo en Angular 17+ que precarga los 26 parámetros de la celda seleccionada, permite modificar cualquier campo, exige confirmación interactiva previa mediante diálogo modal (<code class="bg-slate-100 px-1 py-0.5 rounded text-xs">MSG-SIT-CNF-011</code>), advierte ante pérdidas accidentales por cierre (<code class="bg-slate-100 px-1 py-0.5 rounded text-xs">MSG-SIT-CNF-001</code>) y oculta preventivamente la opción de edición a usuarios sin permisos (Poka-Yoke).</p>
+          </div>
+        </section>
+
+        <!-- 3. Actores y Permisos (RBAC) -->
+        <section id="sec-3" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-4">3. Actores y Permisos (RBAC y Segregación)</h2>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-left text-xs text-slate-600 border border-slate-200 rounded-lg">
+              <thead class="bg-slate-100 font-semibold text-slate-700">
+                <tr>
+                  <th class="p-3">Rol / Actor</th>
+                  <th class="p-3">Permiso Requerido</th>
+                  <th class="p-3">Ámbito</th>
+                  <th class="p-3">Comportamiento en UI</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr>
+                  <td class="p-3 font-medium text-slate-900">Ingeniero RF / Planificador (Interno)</td>
+                  <td class="p-3 font-mono">Editar celdas</td>
+                  <td class="p-3">Nacional</td>
+                  <td class="p-3">Visualiza opción en menú contextual (⋮), abre modal, edita campos y confirma guardado.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-medium text-slate-900">Consultor / Auditor (Solo Lectura)</td>
+                  <td class="p-3 font-mono">Visualizar celdas</td>
+                  <td class="p-3">Nacional</td>
+                  <td class="p-3">La opción "Editar celda" se oculta en el menú contextual (Poka-Yoke). Solo visualiza "Ver Log".</td>
+                </tr>
+                <tr class="bg-rose-50/50">
+                  <td class="p-3 font-medium text-rose-900">Empresas Colaboradoras (EECC / Torreras)</td>
+                  <td class="p-3 font-mono text-rose-700">Ninguno (Restringido)</td>
+                  <td class="p-3 text-rose-800">Prohibido</td>
+                  <td class="p-3 text-rose-800 font-medium">Restricción total de edición según RN-SIT-005. Opción oculta; solicitudes directas devuelven HTTP 403.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 4. Matriz de Campos -->
+        <section id="sec-4" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-4">4. Matriz Exhaustiva de Campos del Modal (26 Parámetros)</h2>
+          
+          <div class="space-y-4">
+            <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wide bg-slate-50 p-2 rounded">Bloque A: Cabecera, Control Operativo e Identificación del Sitio</h3>
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-left text-xs text-slate-600 border border-slate-200 rounded-lg">
+                <thead class="bg-slate-100 font-semibold text-slate-700">
+                  <tr>
+                    <th class="p-2.5">Campo</th>
+                    <th class="p-2.5">Control</th>
+                    <th class="p-2.5">¿Obligatorio?</th>
+                    <th class="p-2.5">Formato / Catálogo</th>
+                    <th class="p-2.5">Regla y Comportamiento</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  <tr>
+                    <td class="p-2.5 font-bold text-slate-900">Estado de servicio</td>
+                    <td class="p-2.5">Toggle Switch</td>
+                    <td class="p-2.5 font-semibold text-emerald-700">Sí</td>
+                    <td class="p-2.5">En Servicio / Fuera de Servicio</td>
+                    <td class="p-2.5">Switch dinámico reactivo; conmuta la operatividad del servicio celular de la celda.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-bold text-slate-900">Código único</td>
+                    <td class="p-2.5">Select Dropdown</td>
+                    <td class="p-2.5 font-semibold text-emerald-700">Sí</td>
+                    <td class="p-2.5">Catálogo Códigos Únicos</td>
+                    <td class="p-2.5">Vinculación mandatoria al sitio físico activo en inventario (RN-SIT-162).</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-bold text-slate-900">Nombre Nodo</td>
+                    <td class="p-2.5">Input Texto</td>
+                    <td class="p-2.5 text-slate-500">No</td>
+                    <td class="p-2.5">Texto (máx. 127 caracteres)</td>
+                    <td class="p-2.5">Nombre descriptivo del nodo de red (ej: PI00399_MISKIMAYO).</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-bold text-slate-900">Código Cruce *</td>
+                    <td class="p-2.5">Input Texto</td>
+                    <td class="p-2.5 font-semibold text-emerald-700">Sí</td>
+                    <td class="p-2.5">Alfanumérico (máx. 31 car.)</td>
+                    <td class="p-2.5">Identificador técnico de cruce rotulado con asterisco obligatorio.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wide bg-slate-50 p-2 rounded">Bloque B: Parámetros de Red, Tecnología y Frecuencia</h3>
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-left text-xs text-slate-600 border border-slate-200 rounded-lg">
+                <thead class="bg-slate-100 font-semibold text-slate-700">
+                  <tr>
+                    <th class="p-2.5">Campo</th>
+                    <th class="p-2.5">Control</th>
+                    <th class="p-2.5">¿Obligatorio?</th>
+                    <th class="p-2.5">Formato / Catálogo</th>
+                    <th class="p-2.5">Regla y Comportamiento</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  <tr>
+                    <td class="p-2.5 font-bold text-slate-900">Sector Físico</td>
+                    <td class="p-2.5">Input Numérico</td>
+                    <td class="p-2.5 font-semibold text-emerald-700">Sí</td>
+                    <td class="p-2.5">Entero positivo $\ge 1$</td>
+                    <td class="p-2.5">Posición física de instalación en la torre.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-bold text-slate-900">Sector Lógico</td>
+                    <td class="p-2.5">Input Numérico</td>
+                    <td class="p-2.5 text-blue-700 font-semibold">No (Opcional)</td>
+                    <td class="p-2.5">Entero positivo o nulo</td>
+                    <td class="p-2.5 font-medium text-slate-700">Opcional en todas las tecnologías (RN-SIT-165); admite valor nulo.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-bold text-slate-900">Banda Frecuencia</td>
+                    <td class="p-2.5">Select Dropdown</td>
+                    <td class="p-2.5 font-semibold text-emerald-700">Sí</td>
+                    <td class="p-2.5">12 bandas oficiales</td>
+                    <td class="p-2.5">Frecuencia en MHz (700, 850, 1900, AWS, 2600, etc.) (RN-SIT-163).</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-bold text-slate-900">Tecnología</td>
+                    <td class="p-2.5">Select Dropdown</td>
+                    <td class="p-2.5 font-semibold text-emerald-700">Sí</td>
+                    <td class="p-2.5">1X, GSM, UMTS, LTE, CAMBIUM, NR</td>
+                    <td class="p-2.5">Condiciona la obligatoriedad de campos técnicos derivados (RN-SIT-165).</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-bold text-slate-900">Número Portadora *</td>
+                    <td class="p-2.5">Select Dropdown</td>
+                    <td class="p-2.5 font-semibold text-emerald-700">Sí</td>
+                    <td class="p-2.5">16 portadoras oficiales</td>
+                    <td class="p-2.5">Portadora RF asignada (L1, L2, C1, N1).</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-bold text-slate-900">Cell ID *</td>
+                    <td class="p-2.5">Input Numérico</td>
+                    <td class="p-2.5 font-semibold text-emerald-700">Sí</td>
+                    <td class="p-2.5">Entero positivo</td>
+                    <td class="p-2.5">Identificador de celda radioeléctrico.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-bold text-slate-900">Lac Tac *</td>
+                    <td class="p-2.5">Input Numérico</td>
+                    <td class="p-2.5 font-semibold text-emerald-700">Condicional</td>
+                    <td class="p-2.5">[-32768 a 32767]</td>
+                    <td class="p-2.5">Obligatorio para tecnologías GSM, UMTS y LTE.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-bold text-slate-900">Enode B *</td>
+                    <td class="p-2.5">Input Numérico</td>
+                    <td class="p-2.5 font-semibold text-emerald-700">Condicional</td>
+                    <td class="p-2.5">Entero positivo</td>
+                    <td class="p-2.5">Obligatorio mandatorio para tecnología LTE.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-bold text-slate-900">Controlador</td>
+                    <td class="p-2.5">Select con clear (X)</td>
+                    <td class="p-2.5 text-blue-700 font-semibold">No (Opcional)</td>
+                    <td class="p-2.5">Catálogo Controladores o vacío</td>
+                    <td class="p-2.5 font-medium text-slate-700">Opcional en todas las tecnologías (RN-SIT-165); admite valor nulo. Botón (X) para deseleccionar.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-bold text-slate-900">ARFCN *</td>
+                    <td class="p-2.5">Input Texto/Numérico</td>
+                    <td class="p-2.5 font-semibold text-emerald-700">Sí</td>
+                    <td class="p-2.5">Alfanumérico (máx. 200 car.)</td>
+                    <td class="p-2.5">Canalización de frecuencia absoluta de radio.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-bold text-slate-900">Subtipo (EBC)</td>
+                    <td class="p-2.5">Select Dropdown</td>
+                    <td class="p-2.5 font-semibold text-emerald-700">Sí</td>
+                    <td class="p-2.5">7 subtipos oficiales</td>
+                    <td class="p-2.5">Clasificación estructural (MACRO-CELDA, SMALL-CELL, etc.).</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-bold text-slate-900">Modelo Equipo</td>
+                    <td class="p-2.5">Select Dropdown</td>
+                    <td class="p-2.5 font-semibold text-emerald-700">Sí</td>
+                    <td class="p-2.5">36 modelos BBU</td>
+                    <td class="p-2.5">Modelo de unidad base BBU (ej: BBU5900, DBS3900).</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wide bg-slate-50 p-2 rounded">Bloques C y D: Antena, Parámetros RF, Cableado y Fecha</h3>
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-left text-xs text-slate-600 border border-slate-200 rounded-lg">
+                <thead class="bg-slate-100 font-semibold text-slate-700">
+                  <tr>
+                    <th class="p-2.5">Campo</th>
+                    <th class="p-2.5">Control</th>
+                    <th class="p-2.5">¿Obligatorio?</th>
+                    <th class="p-2.5">Rango / Formato</th>
+                    <th class="p-2.5">Validación de Negocio</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  <tr>
+                    <td class="p-2.5 font-bold text-slate-900">Azimuth</td>
+                    <td class="p-2.5">Input Numérico</td>
+                    <td class="p-2.5 font-semibold text-emerald-700">Sí</td>
+                    <td class="p-2.5">[0 a 360] grados</td>
+                    <td class="p-2.5">Dirección angular respecto al norte. Bloquea valores $<0$ o $>360$ con MSG-SIT-ERR-118.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-bold text-slate-900">Tilt Mecánico / Eléctrico</td>
+                    <td class="p-2.5">Input Decimal</td>
+                    <td class="p-2.5 font-semibold text-emerald-700">Sí</td>
+                    <td class="p-2.5">[-999.99 a 999.99]</td>
+                    <td class="p-2.5">Inclinaciones de soporte y haz radioeléctrico en grados.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-bold text-slate-900">Altura Antena</td>
+                    <td class="p-2.5">Input Decimal</td>
+                    <td class="p-2.5 font-semibold text-emerald-700">Sí</td>
+                    <td class="p-2.5">Valor $> 0.00$ metros</td>
+                    <td class="p-2.5">Altura del centro de fase sobre el terreno.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-bold text-slate-900">Potencia</td>
+                    <td class="p-2.5">Input Decimal</td>
+                    <td class="p-2.5 font-semibold text-emerald-700">Sí</td>
+                    <td class="p-2.5">[-999.99 a 999.99]</td>
+                    <td class="p-2.5">Potencia del transmisor en Watts o dBm.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-bold text-slate-900">Modelo Antena</td>
+                    <td class="p-2.5">Select Dropdown</td>
+                    <td class="p-2.5 font-semibold text-emerald-700">Sí</td>
+                    <td class="p-2.5">133 modelos oficiales</td>
+                    <td class="p-2.5">Catálogo maestro de antenas (RN-SIT-163).</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-bold text-slate-900">Pérdida Conector / Jumper</td>
+                    <td class="p-2.5">Input / Select</td>
+                    <td class="p-2.5 font-semibold text-emerald-700">Sí</td>
+                    <td class="p-2.5">Pérdida dB / 18 jumpers</td>
+                    <td class="p-2.5">Atenuación del conector y cable puente coaxial.</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-bold text-slate-900">Fecha Creación</td>
+                    <td class="p-2.5">Datepicker</td>
+                    <td class="p-2.5 font-semibold text-emerald-700">Sí</td>
+                    <td class="p-2.5">DD/MM/YYYY</td>
+                    <td class="p-2.5">Fecha válida de calendario; bloquea fechas futuras (RN-SIT-166).</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Reglas de Negocio -->
+        <section id="sec-5" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-4">5. Reglas de Negocio Oficiales</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+              <span class="font-mono font-bold text-emerald-700 text-sm">RN-SIT-005 / RN-SIT-161</span>
+              <p class="font-bold text-slate-900">Seguridad, Autorización RBAC y Exclusión EECC</p>
+              <p class="text-slate-600">Requiere permiso específico 'Editar celdas'. Las empresas colaboradoras (EECC / torreras) tienen prohibido editar celdas bajo cualquier circunstancia.</p>
+            </div>
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+              <span class="font-mono font-bold text-emerald-700 text-sm">RN-SIT-089</span>
+              <p class="font-bold text-slate-900">Navegación Contextual y Poka-Yoke de UI</p>
+              <p class="text-slate-600">Si el usuario no tiene permiso de edición, la opción 'Editar celda' se oculta dinámicamente del menú contextual de fila (⋮).</p>
+            </div>
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+              <span class="font-mono font-bold text-emerald-700 text-sm">RN-SIT-162 / RN-SIT-163</span>
+              <p class="font-bold text-slate-900">Integridad con Código Único y Catálogos</p>
+              <p class="text-slate-600">La celda debe vincularse obligatoriamente a un Código Único activo. Todos los selectores validan contra catálogos vigentes.</p>
+            </div>
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+              <span class="font-mono font-bold text-emerald-700 text-sm">RN-SIT-164</span>
+              <p class="font-bold text-slate-900">Validación de Tipos y Rangos Numéricos</p>
+              <p class="text-slate-600">Azimuth restringido estrictamente a [0 a 360] grados (MSG-SIT-ERR-118). Tilts y Potencia dentro de rangos operativos.</p>
+            </div>
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+              <span class="font-mono font-bold text-emerald-700 text-sm">RN-SIT-165</span>
+              <p class="font-bold text-slate-900">Obligatoriedad Condicionada y Flexibilidad</p>
+              <p class="text-slate-600">LTE exige eNodeB/Eutran/Cell ID/Lac Tac. Controlador y Sector Lógico son opcionales en todas las tecnologías (admiten vacío).</p>
+            </div>
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+              <span class="font-mono font-bold text-emerald-700 text-sm">RN-SIT-167</span>
+              <p class="font-bold text-slate-900">Atomicidad, Diálogo de Confirmación y Cierre</p>
+              <p class="text-slate-600">Requiere confirmación previa mediante MSG-SIT-CNF-011. Si se intenta cerrar con datos modificados, solicita confirmación con MSG-SIT-CNF-001.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Mensajería Oficial -->
+        <section id="sec-6" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-4">6. Catálogo Oficial de Mensajería</h2>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-left text-xs text-slate-600 border border-slate-200 rounded-lg">
+              <thead class="bg-slate-100 font-semibold text-slate-700">
+                <tr>
+                  <th class="p-3">Código</th>
+                  <th class="p-3">Tipo</th>
+                  <th class="p-3">Texto Oficial del Mensaje</th>
+                  <th class="p-3">Contexto de Uso</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 font-mono">
+                <tr class="bg-emerald-50/40">
+                  <td class="p-3 font-bold text-emerald-800">MSG-SIT-SUC-012</td>
+                  <td class="p-3 text-emerald-700">Éxito</td>
+                  <td class="p-3 font-sans font-medium text-slate-900">"La celda se ha actualizado correctamente."</td>
+                  <td class="p-3 font-sans">Toast superior verde tras guardar con éxito y cerrar modal.</td>
+                </tr>
+                <tr class="bg-blue-50/40">
+                  <td class="p-3 font-bold text-blue-800">MSG-SIT-CNF-011</td>
+                  <td class="p-3 text-blue-700">Confirmación</td>
+                  <td class="p-3 font-sans font-medium text-slate-900">"¿Está seguro de que desea guardar los cambios de la celda {codigo_celda}?"</td>
+                  <td class="p-3 font-sans">Diálogo modal interactivo obligatorio previo a la persistencia.</td>
+                </tr>
+                <tr class="bg-amber-50/40">
+                  <td class="p-3 font-bold text-amber-800">MSG-SIT-CNF-001</td>
+                  <td class="p-3 text-amber-700">Confirmación</td>
+                  <td class="p-3 font-sans font-medium text-slate-900">"¿Está seguro de que desea salir? Se perderán los datos no guardados en el formulario."</td>
+                  <td class="p-3 font-sans">Alerta interactiva al pulsar X, Esc o backdrop con datos modificados.</td>
+                </tr>
+                <tr class="bg-rose-50/40">
+                  <td class="p-3 font-bold text-rose-800">MSG-SIT-ERR-114</td>
+                  <td class="p-3 text-rose-700">Error RBAC</td>
+                  <td class="p-3 font-sans font-medium text-slate-900">"No cuenta con los permisos necesarios para modificar esta celda."</td>
+                  <td class="p-3 font-sans">Bloqueo HTTP 403 a usuarios sin permiso o EECC.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold text-rose-800">MSG-SIT-ERR-115</td>
+                  <td class="p-3 text-rose-700">Validación</td>
+                  <td class="p-3 font-sans font-medium text-slate-900">"Los campos marcados con asterisco (*) son obligatorios. Por favor verifique la información."</td>
+                  <td class="p-3 font-sans">Al presionar GUARDAR con campos obligatorios vacíos.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold text-rose-800">MSG-SIT-ERR-118</td>
+                  <td class="p-3 text-rose-700">Validación</td>
+                  <td class="p-3 font-sans font-medium text-slate-900">"El valor de Azimut debe encontrarse en el rango de 0 a 360 grados."</td>
+                  <td class="p-3 font-sans">Validación angular cuando Azimuth es $<0$ o $>360$.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 7. Flujo Operativo y Negocio -->
+        <section id="sec-7" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+            <h2 class="text-xl font-bold text-slate-900">7. Flujo Operativo del Proceso de Edición</h2>
+            <span class="text-xs text-slate-400">Diagrama Interactivo (Zoom / Pan activo)</span>
+          </div>
+          
+          <div id="flowchart-viewport" class="diagram-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram('flowchart', 1.2)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram('flowchart', 0.8)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetDiagram('flowchart')" title="Restablecer">⟲</button>
+            </div>
+            <div id="flowchart-content" class="diagram-content">
+              <pre class="mermaid">
+flowchart TD
+    start_node(["🟢 Inicio: Clic en Menú Acción ⋮ de Celda"])
+    decision_rbac{"¿Posee permiso<br>Editar celdas?"}
+    hide_option["🚫 Ocultar opción 'Editar celda' (Poka-Yoke)"]
+    show_modal["📋 Abrir Modal 'EDITAR CELDA' con 26 campos precargados"]
+    user_edits["📋 Usuario modifica uno o varios parámetros"]
+    user_submits["📋 Clic en botón 'GUARDAR'"]
+    val_client{"¿Validaciones correctas?<br>(Azimuth 0-360, campos obligatorios)"}
+    show_val_error["⚠️ Mostrar error en pantalla (MSG-SIT-ERR-115 / 118)"]
+    show_confirm["💬 Desplegar Modal Confirmación MSG-SIT-CNF-011"]
+    user_confirms{"¿Usuario confirma<br>el guardado?"}
+    persist_db["💾 Persistir Celda Atómicamente en BD"]
+    toast_success["✅ Toast Superior Verde MSG-SIT-SUC-012"]
+    close_modal["📋 Cerrar Modal y refrescar fila en grilla reactivamente"]
+    end_node(["🔴 Fin: Celda Actualizada"])
+
+    start_node --> decision_rbac
+    decision_rbac -->|"No (o EECC)"| hide_option
+    decision_rbac -->|"Sí"| show_modal
+    show_modal --> user_edits
+    user_edits --> user_submits
+    user_submits --> val_client
+    val_client -->|"Errores"| show_val_error
+    show_val_error --> user_edits
+    val_client -->|"Correcto"| show_confirm
+    show_confirm --> user_confirms
+    user_confirms -->|"Cancelar"| user_edits
+    user_confirms -->|"Aceptar"| persist_db
+    persist_db --> toast_success
+    toast_success --> close_modal
+    close_modal --> end_node
+              </pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. Criterios BDD Gherkin -->
+        <section id="sec-8" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-4">8. Criterios de Aceptación BDD (Gherkin)</h2>
+          <div class="space-y-4 text-xs font-mono bg-slate-900 text-slate-100 p-5 rounded-xl overflow-x-auto">
+            <div>
+              <p class="text-emerald-400 font-bold">@HU-SIT-033 @smoke @happy_path</p>
+              <p><span class="gherkin-kw">Scenario:</span> Modificación exitosa de parámetros operativos y radioeléctricos</p>
+              <p class="pl-4"><span class="gherkin-kw">Given</span> un usuario autenticado con rol interno y permiso "Editar celdas" en Cell Inventory</p>
+              <p class="pl-4"><span class="gherkin-kw">When</span> hace clic en Acción (⋮) de la celda "C000193381" y selecciona "Editar celda"</p>
+              <p class="pl-4"><span class="gherkin-kw">Then</span> el sistema despliega la modal con 26 campos técnicos precargados</p>
+              <p class="pl-4"><span class="gherkin-kw">When</span> modifica el campo "Azimuth" a "225" y presiona "GUARDAR"</p>
+              <p class="pl-4"><span class="gherkin-kw">Then</span> se despliega el diálogo de confirmación "MSG-SIT-CNF-011"</p>
+              <p class="pl-4"><span class="gherkin-kw">When</span> confirma presionando "Aceptar"</p>
+              <p class="pl-4"><span class="gherkin-kw">Then</span> emite toast verde "MSG-SIT-SUC-012" ("La celda se ha actualizado correctamente.")</p>
+              <p class="pl-4"><span class="gherkin-kw">And</span> la modal se cierra y la grilla actualiza la fila reactivamente sin recargar</p>
+            </div>
+
+            <div class="border-t border-slate-800 pt-3">
+              <p class="text-rose-400 font-bold">@HU-SIT-033 @security @bloqueo_eecc</p>
+              <p><span class="gherkin-kw">Scenario:</span> Ocultamiento y denegación de edición para personal de contratistas externos</p>
+              <p class="pl-4"><span class="gherkin-kw">Given</span> un usuario pertenece a una Empresa Colaboradora (EECC)</p>
+              <p class="pl-4"><span class="gherkin-kw">When</span> visualiza la grilla de celdas</p>
+              <p class="pl-4"><span class="gherkin-kw">Then</span> el menú contextual (⋮) no renderiza la opción "Editar celda" (Poka-Yoke)</p>
+              <p class="pl-4"><span class="gherkin-kw">And</span> peticiones directas hacia el servicio son denegadas con HTTP 403 Forbidden</p>
+            </div>
+
+            <div class="border-t border-slate-800 pt-3">
+              <p class="text-amber-400 font-bold">@HU-SIT-033 @validation @azimuth_invalido</p>
+              <p><span class="gherkin-kw">Scenario:</span> Bloqueo ante Azimuth fuera del rango 0 a 360 grados</p>
+              <p class="pl-4"><span class="gherkin-kw">Given</span> el usuario ingresa el valor "365" en "Azimuth"</p>
+              <p class="pl-4"><span class="gherkin-kw">When</span> presiona "GUARDAR"</p>
+              <p class="pl-4"><span class="gherkin-kw">Then</span> el sistema bloquea el envío y muestra "MSG-SIT-ERR-118"</p>
+              <p class="pl-4"><span class="gherkin-kw">And</span> el diálogo modal de confirmación no se despliega</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. Evidencias Visuales -->
+        <section id="sec-9" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-4">9. Evidencias Visuales y Referencias As-Is</h2>
+          
+          <div class="space-y-4">
+            <h3 class="text-sm font-bold text-slate-700">Referencia 01: Opción 'Editar celda' en Menú Contextual (⋮)</h3>
+            <div class="border border-slate-200 rounded-xl overflow-hidden p-2 bg-slate-50">
+              <img src="assets/opcion_editar_celda_individualmente_del_listado_celdas.png" alt="Menú contextual Editar celda" class="w-full h-auto rounded-lg shadow-sm">
+            </div>
+            
+            <h3 class="text-sm font-bold text-slate-700 pt-2">Referencia 02: Ventana Modal As-Is con los 26 Parámetros Técnicos</h3>
+            <div class="border border-slate-200 rounded-xl overflow-hidden p-2 bg-slate-50">
+              <img src="assets/modal_editar_celda_individualmente.png" alt="Modal Editar Celda As-Is" class="w-full h-auto rounded-lg shadow-sm">
+            </div>
+
+            <h3 class="text-sm font-bold text-slate-700 pt-2">Referencia 03: Notificación Toast de Guardado Exitoso</h3>
+            <div class="border border-slate-200 rounded-xl overflow-hidden p-2 bg-slate-50">
+              <img src="assets/mensjae_guardado_exitoso_editar_celda_individualmente.png" alt="Guardado Exitoso Toast" class="w-full h-auto rounded-lg shadow-sm">
+            </div>
+          </div>
+        </section>
+
+        <!-- 10. Trazabilidad y Quality Gates -->
+        <section id="sec-10" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-4">10. Trazabilidad y Quality Gates Funcionales</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/50 space-y-2">
+              <h4 class="font-bold text-emerald-900 text-sm">Quality Gate Funcional: APROBADO</h4>
+              <ul class="list-disc list-inside space-y-1 text-emerald-800">
+                <li>26 campos analizados y validados contra catálogos oficiales.</li>
+                <li>Frontera funcional preservada (cero tablas ni código SQL).</li>
+                <li>Confirmación previa mandatoria y control dirty en salida.</li>
+              </ul>
+            </div>
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+              <h4 class="font-bold text-slate-900 text-sm">Estado de Entrega</h4>
+              <p class="text-slate-600">Entregable formal generado con estado <strong class="text-blue-700">Generated</strong>. Listo para revisión de pares y validación funcional.</p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose',
+      flowchart: { useMaxWidth: false, htmlLabels: true, curve: 'basis' }
+    });
+
+    const state = {
+      flowchart: { scale: 1, pointX: 0, pointY: 0, panning: false, startX: 0, startY: 0 }
+    };
+
+    function updateTransform(id) {
+      const content = document.getElementById(`${id}-content`);
+      if (content) {
+        content.style.transform = `translate(${state[id].pointX}px, ${state[id].pointY}px) scale(${state[id].scale})`;
+      }
+    }
+
+    function zoomDiagram(id, delta) {
+      state[id].scale = Math.min(Math.max(state[id].scale * delta, 0.4), 3.0);
+      updateTransform(id);
+    }
+
+    function resetDiagram(id) {
+      state[id].scale = 1;
+      state[id].pointX = 0;
+      state[id].pointY = 0;
+      updateTransform(id);
+    }
+
+    function setupPanZoom(id) {
+      const viewport = document.getElementById(`${id}-viewport`);
+      if (!viewport) return;
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        state[id].panning = true;
+        state[id].startX = e.clientX - state[id].pointX;
+        state[id].startY = e.clientY - state[id].pointY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!state[id].panning) return;
+        state[id].pointX = e.clientX - state[id].startX;
+        state[id].pointY = e.clientY - state[id].startY;
+        updateTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        state[id].panning = false;
+      });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? 0.9 : 1.1;
+        state[id].scale = Math.min(Math.max(state[id].scale * delta, 0.4), 3.0);
+        updateTransform(id);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupPanZoom('flowchart');
+    });
+  </script>
+</body>
+</html>

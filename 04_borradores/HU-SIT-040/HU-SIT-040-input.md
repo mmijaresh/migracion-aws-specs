@@ -18,7 +18,7 @@ applicable_business_rules:
   - RN-SIT-209
   - RN-SIT-210
   - RN-SIT-211
-status: Draft
+status: Validado_Funcional
 priority: Medium
 ---
 

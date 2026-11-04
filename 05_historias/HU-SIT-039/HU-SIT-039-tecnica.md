@@ -4,8 +4,8 @@ title: "Especificación Técnica: Edición Individual de Modelos de Antenas y Ge
 domain: sites_inventory
 service: ms-cell-inventory
 bounded_context: gestion_celdas
-status: Generated
-last_updated: 2026-11-03
+status: Validado_Funcional
+last_updated: 2026-11-04
 ---
 
 # HU-SIT-039 -- Especificación Técnica: Edición Individual de Modelos de Antenas y Gestión de Frecuencias Asociadas
@@ -13,7 +13,7 @@ last_updated: 2026-11-03
 > **Audiencia:** Desarrolladores Backend (Java 21 / Spring Boot 3.3.x), Desarrolladores Frontend (Angular 17+), DevOps, Cloud Engineers y Arquitectos de Software.  
 > **Microservicio Responsable:** `ms-cell-inventory`  
 > **Nube Destino:** Amazon Web Services (AWS)  
-> **Estado:** Generated (Generado - Pendiente de Validación Técnica)  
+> **Estado:** Validado_Funcional (Validado Funcional)  
 > **Última Actualización:** 2026-11-03  
 
 ---

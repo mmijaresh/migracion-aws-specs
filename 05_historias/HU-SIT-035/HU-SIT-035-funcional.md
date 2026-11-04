@@ -3,8 +3,8 @@ id: HU-SIT-035
 title: "Especificación Funcional: Descarga y Exportación en Streaming de Reportes de Celdas y Geo con Filtros Dinámicos"
 domain: sites_inventory
 bounded_context: gestion_celdas
-status: Generated
-last_updated: 2026-11-03
+status: Validado_Funcional
+last_updated: 2026-11-04
 ---
 
 # HU-SIT-035 -- Especificación Funcional: Descarga y Exportación en Streaming de Reportes de Celdas y Geo con Filtros Dinámicos
@@ -21,7 +21,7 @@ last_updated: 2026-11-03
 * **Dependencias Compartidas:** `usuarios` (Autenticación, Roles y Permisos RBAC)
 * **Historias Prerrequisito:** HU-SIT-001 (Consulta y Listado de Códigos Únicos), HU-SIT-013 (Vista de Listado General de Celdas)
 * **Prioridad:** Alta
-* **Estado:** Generated (Generado - Pendiente de Validación Funcional)
+* **Estado:** Validado_Funcional (Validado Funcional)
 * **Fecha de Emisión:** 2026-11-03
 
 ### 1.2 Control de Versiones
