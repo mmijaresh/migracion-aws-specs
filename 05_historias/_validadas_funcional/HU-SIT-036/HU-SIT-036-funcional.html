@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-036 (Funcional): Respaldo Automático Mensual de Reportes Celulares y Repositorio Reportes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f0fdf4', 100: '#dcfce7', 600: '#16a34a', 700: '#15803d', 900: '#14532d' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .gherkin-kw { color: #16a34a; font-weight: 700; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      height: 600px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Especificación Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <span class="text-xs font-bold text-slate-600">Sites Inventory / Cell Inventory</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-036: Respaldo Mensual Cloud y Repositorio Reportes</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-036-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">
+          ⚡ Ver Especificación Técnica
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          🖨️ Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Sticky Sidebar Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">1. Control de Cambios</a>
+            <a href="#sec-2" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">2. Resumen Ejecutivo</a>
+            <a href="#sec-3" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">3. Actores y Permisos (RBAC)</a>
+            <a href="#sec-4" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">4. Matriz de Componentes</a>
+            <a href="#sec-5" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">5. Reglas de Negocio</a>
+            <a href="#sec-6" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">6. Flujo Operativo (Mermaid)</a>
+            <a href="#sec-7" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">7. Mensajería Oficial</a>
+            <a href="#sec-8" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">8. Criterios de Aceptación (BDD)</a>
+            <a href="#sec-9" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">9. Trazabilidad de Requerimientos</a>
+            <a href="#sec-10" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">10. Evidencias Visuales</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Title & Metadata Card -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-32 h-32 bg-emerald-50 rounded-bl-full -z-0 opacity-60"></div>
+          <div class="relative z-10 space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-100 text-emerald-800 tracking-wide font-mono">HU-SIT-036</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-800">Épica: HL-SIT-002</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Respaldo Automático Mensual de Reportes Celulares en Almacenamiento Cloud y Consulta Histórica en "Repositorio Reportes"</h1>
+            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+              Especificación funcional para la ejecución programada de snapshots consolidados mensuales de celdas (41 columnas) y geo (58 columnas), almacenamiento inmutable WORM en cloud, consulta histórica con filtros temporales y descargas seguras desacopladas mediante enlaces prefirmados (15 min).
+            </p>
+          </div>
+        </div>
+
+        <!-- Section 1: Identificación y Control de Cambios -->
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Identificación y Control de Cambios</h2>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div class="p-3 bg-slate-50 rounded-xl space-y-1">
+              <span class="text-slate-400 font-semibold block uppercase">Código / Dominio</span>
+              <span class="text-slate-800 font-bold font-mono">HU-SIT-036 / sites_inventory (gestion_celdas)</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl space-y-1">
+              <span class="text-slate-400 font-semibold block uppercase">Dependencias Compartidas</span>
+              <span class="text-slate-800 font-bold">usuarios (RBAC, Scopes JWT)</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl space-y-1">
+              <span class="text-slate-400 font-semibold block uppercase">Historias Prerrequisito</span>
+              <span class="text-slate-800 font-bold font-mono">HU-SIT-001, HU-SIT-013, HU-SIT-035</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl space-y-1">
+              <span class="text-slate-400 font-semibold block uppercase">Estado / Prioridad</span>
+              <span class="text-emerald-700 font-bold">Validado Funcional / Prioridad Media-Alta</span>
+            </div>
+          </div>
+          <div class="overflow-x-auto pt-2">
+            <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="p-2.5">Versión</th>
+                  <th class="p-2.5">Fecha</th>
+                  <th class="p-2.5">Autor</th>
+                  <th class="p-2.5">Descripción del Cambio</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr>
+                  <td class="p-2.5 font-bold font-mono text-emerald-700">1.0.0</td>
+                  <td class="p-2.5 text-slate-600">2026-11-03</td>
+                  <td class="p-2.5 text-slate-800 font-medium">Antigravity AI / Analista Funcional</td>
+                  <td class="p-2.5 text-slate-600">Generación limpia inicial de la especificación funcional a partir del borrador auditado y catálogo oficial de reglas de negocio.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 2: Resumen Ejecutivo -->
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Resumen Ejecutivo y Objetivos de Negocio</h2>
+          </div>
+          <div class="space-y-3 text-sm text-slate-600 leading-relaxed">
+            <p>
+              El parque celular de Sites Inventory administra de forma dinámica más de 119,000 celdas activas a nivel nacional. La base de datos operativa únicamente refleja la "fotografía viva" presente de la red. Para responder a auditorías corporativas y requerimientos legales de entes reguladores (OSIPTEL / MTC) que exigen contrastar la configuración histórica sin sobrecargar el servidor transaccional, se implementa una solución desacoplada de snapshots mensuales inmutables.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+              <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-100">
+                <h4 class="font-bold text-emerald-900 text-xs uppercase mb-1">Cortes Programados</h4>
+                <p class="text-xs text-slate-600">Generación desatendida automática a fin de mes (23:59:59 hora Perú) de reportes nacionales completos de Celdas y Geo.</p>
+              </div>
+              <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-100">
+                <h4 class="font-bold text-emerald-900 text-xs uppercase mb-1">Inmutabilidad WORM</h4>
+                <p class="text-xs text-slate-600">Almacenamiento cloud bajo política de solo lectura y bloqueo estricto de borrado o modificación durante mínimo 3 años.</p>
+              </div>
+              <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-100">
+                <h4 class="font-bold text-emerald-900 text-xs uppercase mb-1">Descarga Desacoplada</h4>
+                <p class="text-xs text-slate-600">Enlaces seguros de 15 minutos (Presigned URLs) con transferencia directa de datos que preserva la memoria RAM del servidor.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Actores y Matriz de Permisos (RBAC) -->
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Actores y Matriz de Permisos (RBAC)</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="p-3">Rol / Perfil</th>
+                  <th class="p-3">Permiso Requerido</th>
+                  <th class="p-3 text-center">¿Visualiza Repositorio?</th>
+                  <th class="p-3 text-center">¿Autorizado a Descargar?</th>
+                  <th class="p-3">Comportamiento del Sistema</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Administrador / Visualizador Repositorio Reportes CU</td>
+                  <td class="p-3 font-mono text-purple-700">Visualizar Repositorio Reportes</td>
+                  <td class="p-3 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="p-3 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="p-3 text-slate-600">Acceso total a la consulta cronológica, filtrado y descarga de respaldos.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Ingeniero RF / Planificador / Auditor (con permiso)</td>
+                  <td class="p-3 font-mono text-purple-700">Visualizar Repositorio Reportes</td>
+                  <td class="p-3 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="p-3 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="p-3 text-slate-600">Acceso habilitado para validar y descargar respaldos mensuales congelados.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Usuario Operativo (sin permiso)</td>
+                  <td class="p-3 font-mono text-slate-400">Sin permiso asignado</td>
+                  <td class="p-3 text-center text-red-500 font-bold">No</td>
+                  <td class="p-3 text-center text-red-500 font-bold">No</td>
+                  <td class="p-3 text-slate-600">Pestaña oculta en navegación; intento por URL/API denegado con HTTP 403 (MSG-SIT-ERR-126).</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Empresa Colaboradora (EECC sin permiso)</td>
+                  <td class="p-3 font-mono text-slate-400">Sin permiso asignado</td>
+                  <td class="p-3 text-center text-red-500 font-bold">No</td>
+                  <td class="p-3 text-center text-red-500 font-bold">No</td>
+                  <td class="p-3 text-slate-600">Bloqueo de acceso absoluto conforme a directiva RBAC y RN-SIT-005.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 4: Matriz de Componentes -->
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">4</span>
+            <h2 class="text-xl font-bold text-slate-900">4. Interfaz de Usuario y Matriz de Componentes</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="p-3">Control en Pantalla</th>
+                  <th class="p-3">Tipo de Componente</th>
+                  <th class="p-3">Ubicación</th>
+                  <th class="p-3">Comportamiento Funcional</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Acceso en Navegación</td>
+                  <td class="p-3 text-slate-600">Enlace / Pestaña</td>
+                  <td class="p-3 text-slate-500">Menú Cell Inventory</td>
+                  <td class="p-3 text-slate-600">Acceso a la vista <code>/cell-inventory/repository-reports/</code> si posee permiso oficial.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Selector Rango de Fechas</td>
+                  <td class="p-3 text-slate-600">Date Range Picker Dual</td>
+                  <td class="p-3 text-slate-500">Cabecera de filtros</td>
+                  <td class="p-3 text-slate-600">Permite seleccionar intervalo temporal (ej: <code>01/09/2026 ~ 31/10/2026</code>) con validación cronológica.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Botón "FILTRAR"</td>
+                  <td class="p-3 text-slate-600">Botón Primario</td>
+                  <td class="p-3 text-slate-500">Cabecera de filtros</td>
+                  <td class="p-3 text-slate-600">Consulta los respaldos dentro del rango y refresca la grilla de datos.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Botón "LIMPIAR"</td>
+                  <td class="p-3 text-slate-600">Botón Outline</td>
+                  <td class="p-3 text-slate-500">Cabecera de filtros</td>
+                  <td class="p-3 text-slate-600">Blanquea las fechas y restablece la visualización de todos los respaldos disponibles.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Botón "DESCARGAR"</td>
+                  <td class="p-3 text-slate-600">Botón de Fila (📥)</td>
+                  <td class="p-3 text-slate-500">Columna Acciones</td>
+                  <td class="p-3 text-slate-600">Detona el Toast MSG-SIT-SUC-013, negocia el enlace temporal (15 min) e inicia la descarga directa.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Paginador Inferior</td>
+                  <td class="p-3 text-slate-600">Control Paginación</td>
+                  <td class="p-3 text-slate-500">Pie de grilla</td>
+                  <td class="p-3 text-slate-600">Selector de registros por página (10, 25, 50) y botones de navegación.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 5: Reglas de Negocio -->
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Reglas de Negocio y Lógica de Operación</h2>
+          </div>
+          <div class="space-y-3">
+            <div class="p-4 bg-slate-50 rounded-xl border-l-4 border-emerald-600 space-y-1">
+              <span class="font-bold text-xs font-mono text-emerald-800">RN-SIT-179: Ejecución Automática Programada a Cierre de Mes (Snapshot Batch)</span>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Activación desatendida el último día del mes a las 23:59:59 (hora Perú). Autocalcula fin de mes y años bisiestos. Extrae el parque nacional completo de Celdas (41 col) y Geo (58 col) sin filtros y registra metadatos de auditoría.
+              </p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border-l-4 border-emerald-600 space-y-1">
+              <span class="font-bold text-xs font-mono text-emerald-800">RN-SIT-180: Inmutabilidad, Versionado y Protección WORM en Almacenamiento Cloud</span>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Archivos alojados bajo <code>snapshots/cell-inventory/YYYY/MM/</code> protegidos bajo políticas WORM (Object Lock Compliance). Prohibida modificación, sobreescritura o eliminación durante mínimo 3 años. Verifica hash criptográfico SHA-256 en vuelo.
+              </p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border-l-4 border-emerald-600 space-y-1">
+              <span class="font-bold text-xs font-mono text-emerald-800">RN-SIT-181: Descarga Desacoplada y Segura mediante URLs Prefirmadas (Presigned URLs)</span>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Al accionar DESCARGAR se genera una URL temporal prefirmada con vigencia de 15 minutos (900 s), validada por el funcional como suficiente para cualquier enlace. Descarga directa desde cloud storage sin consumo de RAM en el servidor.
+              </p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border-l-4 border-emerald-600 space-y-1">
+              <span class="font-bold text-xs font-mono text-emerald-800">RN-SIT-182: Política de Retención Histórica y Ciclo de Vida de Snapshots</span>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Disponibilidad activa en grilla durante 36 meses (3 años). Transición a storage de acceso infrecuente a los 12 meses y archivo histórico de largo plazo a los 36 meses.
+              </p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border-l-4 border-emerald-600 space-y-1">
+              <span class="font-bold text-xs font-mono text-emerald-800">RN-SIT-183: Tolerancia a Fallos, Reintentos Exponenciales y Alertas de Observabilidad</span>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Ante interrupciones técnicas nocturnas, ejecuta hasta 3 reintentos con backoff exponencial (5, 15 y 30 min). Si falla, marca estado FALLIDO, emite alerta técnica a soporte y bloquea descarga (MSG-SIT-ERR-125).
+              </p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border-l-4 border-emerald-600 space-y-1">
+              <span class="font-bold text-xs font-mono text-emerald-800">RN-SIT-184: Control de Acceso y Autorización RBAC a la Bandeja de Repositorio de Reportes</span>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Acceso restringido a usuarios que cuenten con el permiso oficial <code>Visualizar Repositorio Reportes</code> en su perfil (personal interno o empresas colaboradoras autorizadas). Intento no autorizado bloquea con HTTP 403 y MSG-SIT-ERR-126.
+              </p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border-l-4 border-emerald-600 space-y-1">
+              <span class="font-bold text-xs font-mono text-emerald-800">RN-SIT-174: Delimitador, Codificación y Formato de Salida para Reportes CSV</span>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Archivos CSV codificados en UTF-8 sin BOM, pleca vertical (|) como delimitador obligatorio, textos entre comillas dobles y formato de fechas en estándar nacional DD/MM/YYYY.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 6: Diagrama de Flujo (Mermaid Nativo con Pan & Zoom) -->
+        <section id="sec-6" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">6</span>
+            <h2 class="text-xl font-bold text-slate-900">6. Flujo Operativo del Proceso (Mermaid Nativo)</h2>
+          </div>
+          
+          <div class="diagram-viewport" id="flow-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram('flow', 1.2)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram('flow', 0.8)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetDiagram('flow')" title="Restablecer">↺</button>
+            </div>
+            <div class="diagram-content" id="flow-content">
+              <div class="mermaid">
+flowchart TD
+    subgraph S1 ["1. Proceso Batch Nocturno (Último Día de Mes)"]
+        A(["🟢 Inicio: 23:59:59 Último Día Mes"]) --> B["Calcular último día calendario y año bisiesto"]
+        B --> C["Extraer parque nacional completo de celdas (41 col) y geo (58 col)"]
+        C --> D["Generar archivos CSV con delimitador pleca '|' y codificación UTF-8"]
+        D --> E["Calcular código de integridad SHA-256"]
+        E --> F["Depositar archivos en Almacenamiento Cloud con bloqueo WORM"]
+        F --> G{"¿Carga exitosa en Cloud?"}
+        G -- "Sí" --> H["Registrar metadatos en estado COMPLETADO"]
+        H --> I(["🔴 Fin Proceso Batch: Respaldos Disponibles"])
+        G -- "No" --> J{"¿Reintentos agotados? (Máx. 3)"}
+        J -- "No" --> K["Reintentar con espera exponencial (5, 15, 30 min)"]
+        K --> F
+        J -- "Sí" --> L["Marcar respaldo en estado FALLIDO y emitir alerta técnica"]
+        L --> M(["🔴 Fin con Error en Proceso Batch"])
+    end
+
+    subgraph S2 ["2. Proceso Interactivo del Usuario ('Repositorio Reportes')"]
+        N(["🟢 Inicio: Usuario navega a Repositorio Reportes"]) --> O{"¿Posee permiso 'Visualizar Repositorio Reportes'?"}
+        O -- "No" --> P["Denegar acceso y mostrar mensaje de error MSG-SIT-ERR-126"]
+        P --> Q(["🔴 Fin: Acceso Bloqueado"])
+        O -- "Sí" --> R["Presentar grilla con respaldos ordenados cronológicamente"]
+        R --> S{"¿Aplica filtro por rango de fechas?"}
+        S -- "Sí" --> T{"¿Fecha inicial <= Fecha final?"}
+        T -- "No" --> U["Mostrar mensaje de error MSG-SIT-ERR-127"]
+        U --> R
+        T -- "Sí" --> V["Actualizar grilla con respaldos del rango"]
+        V --> W{"¿Existen resultados?"}
+        W -- "No" --> X["Mostrar mensaje informativo MSG-SIT-INF-015"]
+        W -- "Sí" --> Y["Mostrar listado filtrado de respaldos"]
+        S -- "No" --> Y
+        Y --> Z["Usuario presiona botón DESCARGAR de una fila"]
+        Z --> AA{"¿Estado del respaldo es COMPLETADO?"}
+        AA -- "No" --> AB["Mostrar mensaje de error MSG-SIT-ERR-125"]
+        AA -- "Sí" --> AC["Emitir notificación de inicio de descarga MSG-SIT-SUC-013"]
+        AC --> AD["Generar enlace seguro temporal (vigencia 15 min)"]
+        AD --> AE["Iniciar descarga directa del archivo CSV en navegador"]
+        AE --> AF(["🔴 Fin: Descarga Exitosa"])
+    end
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 7: Mensajería Oficial -->
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">7</span>
+            <h2 class="text-xl font-bold text-slate-900">7. Catálogo de Mensajes del Sistema</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-200 space-y-2">
+              <span class="font-bold text-emerald-800 uppercase block">Mensajes de Éxito / Feedback</span>
+              <p class="text-slate-700"><code>MSG-SIT-SUC-013</code>: <em>"Iniciando descarga del respaldo correspondiente al periodo {periodo}..."</em></p>
+              <p class="text-slate-500 text-[11px]">Toast flotante inmediato al pulsar DESCARGAR en un respaldo válido.</p>
+            </div>
+            <div class="p-4 bg-red-50 rounded-xl border border-red-200 space-y-2">
+              <span class="font-bold text-red-800 uppercase block">Mensajes de Error y Bloqueo</span>
+              <p class="text-slate-700"><code>MSG-SIT-ERR-124</code>: <em>"El enlace de descarga ha expirado. Por favor, recargue la página e intente nuevamente."</em></p>
+              <p class="text-slate-700"><code>MSG-SIT-ERR-125</code>: <em>"El reporte solicitado se encuentra en proceso de sincronización o no está disponible."</em></p>
+              <p class="text-slate-700"><code>MSG-SIT-ERR-126</code>: <em>"No cuenta con los permisos necesarios para acceder al repositorio de reportes históricos."</em></p>
+              <p class="text-slate-700"><code>MSG-SIT-ERR-127</code>: <em>"El rango de fechas seleccionado es inválido. La fecha inicial no puede ser posterior a la fecha final."</em></p>
+            </div>
+            <div class="p-4 bg-blue-50 rounded-xl border border-blue-200 space-y-2 col-span-1 md:col-span-2">
+              <span class="font-bold text-blue-800 uppercase block">Mensajes Informativos</span>
+              <p class="text-slate-700"><code>MSG-SIT-INF-015</code>: <em>"No se encontraron respaldos históricos que coincidan con los criterios de búsqueda seleccionados."</em></p>
+              <p class="text-slate-700"><code>MSG-SIT-INF-016</code>: <em>"Generando enlace seguro de descarga..."</em></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 8: Criterios de Aceptación (BDD) -->
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Criterios de Aceptación y Escenarios BDD (Gherkin)</h2>
+          </div>
+          
+          <div class="bg-slate-900 rounded-xl p-5 text-slate-100 font-mono text-xs overflow-x-auto space-y-4 leading-relaxed">
+            <div>
+              <span class="text-purple-400 font-bold">@HU-SIT-036 @scheduler @happy_path</span><br>
+              <span class="gherkin-kw">Scenario:</span> Ejecución programada exitosa de snapshots de fin de mes<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Given</span> que es el último día calendario del mes a las 23:59:59 (hora de Perú)<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> el sistema ejecuta de forma automática el proceso desatendido de fin de mes<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> genera el snapshot nacional de "Reporte de Celdas" con 41 columnas delimitadas por pleca "|<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> genera el snapshot nacional de "Reporte Geo" con 58 columnas delimitadas por pleca "|<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> almacena ambos archivos en el repositorio cloud bajo la ruta "snapshots/cell-inventory/YYYY/MM/"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> aplica la política de inmutabilidad y protección WORM para evitar modificaciones<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> registra el estado "COMPLETADO" junto con su código de verificación de integridad
+            </div>
+
+            <div>
+              <span class="text-purple-400 font-bold">@HU-SIT-036 @ui @consult @happy_path</span><br>
+              <span class="gherkin-kw">Scenario:</span> Visualización y navegación en la bandeja "Repositorio Reportes"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Given</span> que el usuario cuenta con el permiso oficial "Visualizar Repositorio Reportes"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> ingresa a la opción "Repositorio Reportes" en el módulo Cell Inventory<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> visualiza la grilla con el catálogo cronológico descendente de cortes mensuales generados<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> cada registro presenta la Fecha y Hora de corte, Nombre de Archivo y el botón de acción "DESCARGAR"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> el paginador inferior permite ajustar la visualización a 10, 25 o 50 registros por página
+            </div>
+
+            <div>
+              <span class="text-purple-400 font-bold">@HU-SIT-036 @ui @filter</span><br>
+              <span class="gherkin-kw">Scenario:</span> Filtrado de cortes mensuales por rango de fechas<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Given</span> que el usuario se encuentra en la pantalla "Repositorio Reportes"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> selecciona en el selector de fechas el rango "01/08/2026" al "31/10/2026" y hace clic en "FILTRAR"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> la grilla se actualiza mostrando únicamente los cortes mensuales comprendidos en dicho rango<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> si no existen registros dentro del intervalo seleccionado se presenta el mensaje "No se encontraron respaldos históricos que coincidan con los criterios de búsqueda seleccionados." (MSG-SIT-INF-015)
+            </div>
+
+            <div>
+              <span class="text-purple-400 font-bold">@HU-SIT-036 @download @happy_path</span><br>
+              <span class="gherkin-kw">Scenario:</span> Descarga exitosa de un respaldo histórico congelado<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Given</span> que el usuario visualiza en la grilla el corte "report-cells-30-09-2026.csv" con estado completado<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> hace clic sobre el botón "DESCARGAR"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el sistema despliega el mensaje "Iniciando descarga del respaldo correspondiente al periodo 2026-09..." (MSG-SIT-SUC-013)<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> genera un enlace seguro temporal con vigencia de 15 minutos<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> el navegador web inicia la descarga del archivo CSV directamente desde el almacenamiento cloud<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> el archivo descargado conserva la estructura de 41 columnas separadas por "|" en codificación UTF-8 sin BOM
+            </div>
+
+            <div>
+              <span class="text-purple-400 font-bold">@HU-SIT-036 @download @expired_link @negative</span><br>
+              <span class="gherkin-kw">Scenario:</span> Intento de descarga mediante enlace con tiempo expirado<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Given</span> que un enlace de descarga ha sobrepasado los 15 minutos desde su emisión<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> el usuario intenta iniciar la transferencia del archivo mediante dicho enlace<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el sistema bloquea la descarga y presenta el mensaje "El enlace de descarga ha expirado. Por favor, recargue la página e intente nuevamente." (MSG-SIT-ERR-124)
+            </div>
+
+            <div>
+              <span class="text-purple-400 font-bold">@HU-SIT-036 @security @rbac @negative</span><br>
+              <span class="gherkin-kw">Scenario:</span> Bloqueo de acceso a usuario sin privilegios asignados<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Given</span> que el usuario no tiene configurado el permiso "Visualizar Repositorio Reportes" en su perfil<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> intenta acceder a la ruta de "Repositorio Reportes"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el sistema deniega el acceso a la pantalla<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> presenta el mensaje informativo "No cuenta con los permisos necesarios para acceder al repositorio de reportes históricos." (MSG-SIT-ERR-126)
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 9: Matriz de Trazabilidad -->
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">9</span>
+            <h2 class="text-xl font-bold text-slate-900">9. Matriz de Trazabilidad de Requerimientos</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="p-3">Requerimiento Funcional</th>
+                  <th class="p-3">Componente UI / Proceso</th>
+                  <th class="p-3">Reglas Asociadas</th>
+                  <th class="p-3">Mensajes Involucrados</th>
+                  <th class="p-3">Escenario BDD</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Corte Automático Fin de Mes</td>
+                  <td class="p-3 text-slate-600">Batch Desatendido</td>
+                  <td class="p-3 font-mono text-emerald-700">RN-SIT-179, RN-SIT-174, RN-SIT-180</td>
+                  <td class="p-3 text-slate-400">N/A (Job nocturno)</td>
+                  <td class="p-3 text-slate-600">Ejecución programada exitosa de snapshots</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Inmutabilidad WORM</td>
+                  <td class="p-3 text-slate-600">Almacenamiento Cloud</td>
+                  <td class="p-3 font-mono text-emerald-700">RN-SIT-180, RN-SIT-182</td>
+                  <td class="p-3 text-slate-400">N/A (Object Lock)</td>
+                  <td class="p-3 text-slate-600">Ejecución programada exitosa de snapshots</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Consulta y Navegación Histórica</td>
+                  <td class="p-3 text-slate-600">Grilla Repositorio Reportes</td>
+                  <td class="p-3 font-mono text-emerald-700">RN-SIT-182, RN-SIT-184</td>
+                  <td class="p-3 font-mono text-blue-700">MSG-SIT-INF-015</td>
+                  <td class="p-3 text-slate-600">Visualización y navegación en Repositorio</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Filtro de Fechas y Consistencia</td>
+                  <td class="p-3 text-slate-600">Date Range Picker + Botón FILTRAR</td>
+                  <td class="p-3 font-mono text-emerald-700">RN-SIT-184</td>
+                  <td class="p-3 font-mono text-red-700">MSG-SIT-ERR-127, MSG-SIT-INF-015</td>
+                  <td class="p-3 text-slate-600">Filtrado de cortes mensuales por fechas</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Descarga Segura (15 min)</td>
+                  <td class="p-3 text-slate-600">Botón DESCARGAR por fila</td>
+                  <td class="p-3 font-mono text-emerald-700">RN-SIT-181</td>
+                  <td class="p-3 font-mono text-emerald-700">MSG-SIT-SUC-013, MSG-SIT-ERR-124</td>
+                  <td class="p-3 text-slate-600">Descarga exitosa de un respaldo histórico</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Gobernanza RBAC Universal</td>
+                  <td class="p-3 text-slate-600">Menú y Control de Acceso</td>
+                  <td class="p-3 font-mono text-emerald-700">RN-SIT-184, RN-SIT-005</td>
+                  <td class="p-3 font-mono text-red-700">MSG-SIT-ERR-126</td>
+                  <td class="p-3 text-slate-600">Bloqueo de acceso a usuario sin privilegios</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 10: Evidencias Visuales -->
+        <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">10</span>
+            <h2 class="text-xl font-bold text-slate-900">10. Evidencias Visuales (Capturas As-Is)</h2>
+          </div>
+          
+          <div class="space-y-6 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="font-bold text-slate-800 block text-sm">Referencia Visual 01: Bandeja General "Repositorio Reportes"</span>
+              <p class="text-slate-600">Vista general con breadcrumb, cabecera de filtro de fechas, botón FILTRAR, grilla de resultados con botón DESCARGAR y paginador inferior.</p>
+              <img src="assets/vista_listado_repositorio_reportes.png" alt="Listado Repositorio Reportes" class="rounded-lg border border-slate-300 max-w-full shadow-sm">
+            </div>
+
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="font-bold text-slate-800 block text-sm">Referencia Visual 02: Despliegue de Selector Calendario Dual (Filtro Fecha 1)</span>
+              <p class="text-slate-600">Selector de fechas interactivo desplegado en pantalla para delimitación del periodo temporal de búsqueda.</p>
+              <img src="assets/filtro_fecha_1_repositorio_reportes.png" alt="Filtro Fecha Selector 1" class="rounded-lg border border-slate-300 max-w-full shadow-sm">
+            </div>
+
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="font-bold text-slate-800 block text-sm">Referencia Visual 03: Confirmación de Rango Seleccionado (Filtro Fecha 2)</span>
+              <p class="text-slate-600">Detalle visual de la selección de fecha final en el calendario interactivo con confirmación de rango.</p>
+              <img src="assets/filtro_fecha_2_repositorio_reportes.png" alt="Filtro Fecha Selector 2" class="rounded-lg border border-slate-300 max-w-full shadow-sm">
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose',
+      flowchart: { useMaxWidth: false, htmlLabels: true }
+    });
+
+    const state = {
+      flow: { scale: 1, pointX: 0, pointY: 0, panning: false, startX: 0, startY: 0 }
+    };
+
+    function updateTransform(id) {
+      const content = document.getElementById(`${id}-content`);
+      if (content) {
+        content.style.transform = `translate(${state[id].pointX}px, ${state[id].pointY}px) scale(${state[id].scale})`;
+      }
+    }
+
+    function zoomDiagram(id, delta) {
+      state[id].scale = Math.min(Math.max(state[id].scale * delta, 0.4), 3.0);
+      updateTransform(id);
+    }
+
+    function resetDiagram(id) {
+      state[id].scale = 1;
+      state[id].pointX = 0;
+      state[id].pointY = 0;
+      updateTransform(id);
+    }
+
+    function setupPanZoom(id) {
+      const viewport = document.getElementById(`${id}-viewport`);
+      if (!viewport) return;
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        state[id].panning = true;
+        state[id].startX = e.clientX - state[id].pointX;
+        state[id].startY = e.clientY - state[id].pointY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!state[id].panning) return;
+        state[id].pointX = e.clientX - state[id].startX;
+        state[id].pointY = e.clientY - state[id].startY;
+        updateTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        state[id].panning = false;
+      });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? 0.9 : 1.1;
+        state[id].scale = Math.min(Math.max(state[id].scale * delta, 0.4), 3.0);
+        updateTransform(id);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupPanZoom('flow');
+    });
+  </script>
+</body>
+</html>
+
