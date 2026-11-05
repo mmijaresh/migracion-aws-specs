@@ -3,9 +3,11 @@ flow_id: "FL-FIJ-RT-BANDPENDIENTES"
 name: "Flujo Oficial de Bandeja de PTR Interna Pendiente de Planta Interna (PIN)"
 domain: "fija"
 subdomain: "despliegue_fija"
-application: "Plan Obra 2.0 / HubLean"
-version: "1.0.0"
-status: "IN_REVIEW"
+bounded_context: "planta_interna"
+application: "HubLean / Plan Obra 2.0"
+version: "2.1.0"
+status: "APROBADO"
+parent_flow: "planta_interna.md"
 jira_metadata:
   parent_epic: "HL-133"
   child_stories:
@@ -17,7 +19,25 @@ jira_metadata:
 legacy_trace:
   route: "/bandPendientes"
   permission_db_id: 65
+  permission_name: "Bandeja Pendiente PIN"
   controller: "controllers/cf_plantaInterna/C_bandeja_pendientes.php"
+rbac:
+  authorized_profiles:
+    - id: 110
+      name: "DESPLIEGUE_REDES_GESTOR"
+      role: "Gestor de Redes (TDP)"
+    - id: 119
+      name: "DESPLIEGUE_REDES_JEFE"
+      role: "Jefatura de Despliegue (TDP)"
+    - id: 127
+      name: "TERRITORIO_INGENIERIA_CONTRATAS"
+      role: "Empresa Colaboradora (EECC)"
+    - id: 106
+      name: "DESPLIEGUE_SOPORTE"
+      role: "Soporte de Despliegue (TDP)"
+    - id: 149
+      name: "TI_SOPORTE"
+      role: "Soporte TI / Super-Usuario (TDP)"
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
@@ -26,8 +46,8 @@ applicable_business_rules:
   - "RN-GLO-002"
   - "RN-FIJ-001"
   - "RN-FIJ-002"
+  - "RN-FIJ-011"
   - "RN-FIJ-015"
-  - "RN-FIJ-016"
   - "RN-FIJ-017"
   - "RN-FIJ-018"
   - "RN-FIJ-019"
@@ -38,247 +58,274 @@ applicable_business_rules:
 
 > **Identificador del Flujo:** `FL-FIJ-RT-BANDPENDIENTES`  
 > **Dominio de Negocio:** `fija` (Red Fija)  
-> **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
-> **Controlador Backend:** `controllers/cf_plantaInterna/C_bandeja_pendientes.php`  
-> **Permiso ID:** `65` | **Ruta:** `/bandPendientes`  
+> **Subdominio / Bounded Context:** `planta_interna` (`despliegue_fija`)  
+> **Sistema Orquestador:** `HubLean` / `Plan Obra 2.0`  
+> **Flujo Macro Maestro:** [planta_interna.md](planta_interna.md) (Monitoreo Pasivo de Obras en Ejecución)  
+> **Flujos Relacionados:** [bandeja_cotizacion_pin.md](bandeja_cotizacion_pin.md), [bandeja_aprobacion_interna_pin.md](bandeja_aprobacion_interna_pin.md)  
+> **Controlador Backend Legacy:** `controllers/cf_plantaInterna/C_bandeja_pendientes.php` (`/bandPendientes`, Permiso ID: 65)  
+> **Permiso Oficial RBAC:** `ID 65` — **Bandeja Pendiente PIN** ([fija_catalogo_permisos_y_perfiles.md](../../../../../01_glosario/insumos/fija/fija_catalogo_permisos_y_perfiles.md))  
 > **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-249`, `HU-FIJ-250`, `HU-FIJ-251`  
-> **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`, `RN-FIJ-002`, `RN-FIJ-015..020`  
-> **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`  
+> **Reglas de Negocio Vinculadas:** [RN-GLO-001](../../../../../01_glosario/reglas_negocio/globales.md), [RN-GLO-002](../../../../../01_glosario/reglas_negocio/globales.md), [RN-FIJ-001](../../../../../01_glosario/reglas_negocio/fija.md), [RN-FIJ-011](../../../../../01_glosario/reglas_negocio/fija.md), [RN-FIJ-017](../../../../../01_glosario/reglas_negocio/fija.md), [RN-FIJ-019](../../../../../01_glosario/reglas_negocio/fija.md)  
+> **Estado de Homologación:** `APROBADO` (Especificación funcional corregida extraída de pruebas reales de producción)  
 
 ---
 
-## 1. Identificación y Caracterización del Proceso
+## 1. Identificación, Caracterización y Gobernanza RBAC
 
-El presente proceso de negocio norma la consulta, monitoreo en tiempo real, auditoría financiera y seguimiento operativo de las Posiciones de Trabajo y Órdenes de Pedido (PTR / PO) de **Planta Interna (PIN)** que se encuentran en fase de ejecución técnica y están pendientes de liquidación y certificación ante SAP ERP.
+### 1.1 Actores y Responsables del Módulo
+El presente módulo opera como una consola especializada de consulta y auditoría técnica y económica de las **Peticiones de Trabajo (PTR)** de Planta Interna. En ella interactúan dos actores complementarios:
 
-* **Ruta de Acceso Web Legacy:** `/bandPendientes` (`cf_plantaInterna/C_bandeja_pendientes.php`).
-* **Vista Principal Legacy:** `vf_plantaInterna/V_bandeja_pendientes.php`.
-* **Identificador de Permiso RBAC:** `ID_PERMISO_HIJO_BANDEJA_PENDIENTE_PIN = 65` (Submódulo dependiente de Planta Interna).
-* **Objetivo de Negocio:** Permitir a los coordinadores de operaciones, supervisores de campo y auditores financieros monitorear la cartera viva de obras de planta interna en ejecución, fiscalizar los acumulados valorizados de mano de obra y materiales, auditar el avance respecto a la fecha prevista de ejecución y derivar ágilmente hacia las consolas de detalle de obra (`/detallePI`).
+* **Gestor de Integratel (TDP):** Fiscaliza y monitorea la cartera viva de PTRs en ejecución, audita los acumulados valorizados de materiales y mano de obra por contrata, supervisa el cumplimiento de las fechas previstas de ejecución y detecta desviaciones presupuestales antes de la liquidación.
+* **Empresa Colaboradora (EECC):** Consulta el estatus de las PTRs activas asignadas a su razón social, verifica los montos registrados para conciliar con sus liquidaciones internas y hace seguimiento a las fechas límite comprometidas.
 
-### Actores y Roles Operativos
+### 1.2 Regla de Operación Estricta: Tablero de Solo Consulta (Read-Only)
+> [!IMPORTANT] Naturaleza No Mutacional y de Solo Lectura
+> La Bandeja de PTR Interna Pendiente es **estrictamente informativa y de solo lectura**.
+> 1. **Cero Acciones Operativas:** No permite ejecutar ninguna acción transaccional, aprobación, rechazo, edición ni cambio de estado sobre los registros.
+> 2. **Cero Hipervínculos:** La tabla no cuenta con enlaces clickeables de navegación; el código del Itemplan se renderiza en **texto plano**, garantizando la inmutabilidad de la vista durante auditorías de control de gestión.
 
-| Actor / Rol | Responsabilidad y Atribuciones |
-| :--- | :--- |
-| **Gestor de Operaciones / Planta Interna (TDP)** | Monitorea la cartera de proyectos en ejecución, audita los desvíos respecto a fechas previstas y gestiona alertas de liquidación. |
-| **Supervisor de Contratista (EECC)** | Controla el avance físico de las PTRs asignadas y prepara la documentación técnica requerida para la liquidación. |
-| **Auditor de Costos / Control de Gestión** | Fiscaliza la acumulación de importes en mano de obra y materiales para prevenir contingencias presupuestales. |
-| **Sistema PlanObra / Core Fija** | Valida sesión RBAC (Permiso DB 65), compila indicadores económicos y renderiza la grilla reactiva de seguimiento. |
+### 1.3 Matriz de Gobernanza RBAC y Perfiles Autorizados (SSOT)
 
----
+Conforme a la matriz oficial de seguridad catalogada en [fija_catalogo_permisos_y_perfiles.md](../../../../../01_glosario/insumos/fija/fija_catalogo_permisos_y_perfiles.md), el acceso a la ruta `/bandPendientes` exige contar con el **Permiso DB ID `65` (`Bandeja Pendiente PIN`)**, asignado a **5 perfiles técnicos activos**:
 
-## 2. Matriz de Componentes UI y Modalidades Operativas
+| ID Perfil | Nombre Oficial del Perfil Técnico | Actor / Área Funcional | Scope JWT Requerido | Rol Operativo en la Bandeja |
+| :---: | :--- | :--- | :---: | :--- |
+| `110` | **`DESPLIEGUE_REDES_GESTOR`** | Gestor TDP (Redes) | `fija:redes:gestor` | **Gestor de Redes:** Monitoreo y fiscalización económica de PTRs en nodos y salas técnicas. |
+| `119` | **`DESPLIEGUE_REDES_JEFE`** | Jefatura TDP | `fija:jefe:aprobador` | **Jefatura de Despliegue:** Auditoría ejecutiva de avance y montos totales en ejecución. |
+| `127` | **`TERRITORIO_INGENIERIA_CONTRATAS`** | Empresa Colaboradora (EECC) | `fija:eecc:operador` | **Operador EECC:** Consulta de PTRs activas y costos valorizados asignados a su contrata. |
+| `106` | **`DESPLIEGUE_SOPORTE`** | Soporte Técnico TDP | `fija:admin:soporte` | **Soporte de Despliegue:** Seguimiento operativo y soporte de control de gestión. |
+| `149` | **`TI_SOPORTE`** | Soporte, Auditoría y SoD TDP | `fija:admin:soporte` | **Soporte TI / Super-Usuario:** Asistencia técnica transversal, auditoría pasiva de logs y resolución de incidencias. |
 
-### 2.1 Modalidad Consulta y Filtrado Multicriterio de PTRs en Ejecución
+### 1.4 Objetivo del Módulo
+Centralizar, listar y transparentar todas las **Peticiones de Trabajo (PTR)** pendientes de tramitación, ejecución o liquidación en Planta Interna, detallando de forma granular sus importes de materiales (`COSTO MAT`), mano de obra (`COSTO MO`) y costos totales consolidados asociados a cada Itemplan.
 
-Permite aplicar filtros relacionales por tipo de planta, proyecto macro, subproyecto, zonal geográfica y código único de Itemplan para dimensionar la cartera viva.
-
-| Selector / Elemento UI | Tipo de Control | Etiqueta / Texto | Función Operativa y Regla de Negocio |
-| :--- | :--- | :--- | :--- |
-| `#selectTipoPlanta` | Combo Select2 | `TIPO PLANTA` | Filtra por la tipología constructiva (fijado por defecto en Planta Interna). |
-| `#selectProy` | Combo Select2 | `PROYECTO` | Filtra las obras según el proyecto marco corporativo. |
-| `#selectSubProy` | Combo Select2 | `SUB PROYECTO` | Filtra las solicitudes según la línea técnica del subproyecto. |
-| `#itemplan` | Combo Select2 / Input | `ITEMPLAN` | Permite la selección o búsqueda puntual de una obra por código unívoco. |
-| `#btnFiltrar` | Botón Primario | `Filtrar` | Dispara POST `/getDataTableItem` actualizando reactivamente `#contTabla`. |
-| `#contTabla` | Grilla DataTable | `Tabla de Pendientes PIN` | Despliega columnas: Itemplan, Subproyecto, Zonal, Central, EECC, Costo MO, Costo MAT, Costo Total, Estado y Acciones. |
-
-### 2.2 Modalidad Auditoría de Expediente y Asignación de Comentarios
-
-Permite al operador abrir modales informativos para revisar las PTRs agrupadas en el expediente y registrar notas de seguimiento operativo.
-
-| Selector / Elemento UI | Tipo de Control | Etiqueta / Texto | Función Operativa y Regla de Negocio |
-| :--- | :--- | :--- | :--- |
-| `#modalExpediente` | Ventana Modal Formulario | `Registrar Expediente` | Permite inspeccionar las órdenes agrupadas en la obra y registrar comentarios de control. |
-| `#btnGuardarComentario` | Botón Acción | `Guardar Nota` | Registra el seguimiento operativo en la bitácora del expediente. |
-
-### 2.3 Modalidad Derivación a Consola Integral de Detalle de Obra
-
-Permite la navegación directa hacia el módulo `/detallePI` para gestionar certificaciones, solicitudes de ampliación o liquidación de PTRs.
-
-| Selector / Elemento UI | Tipo de Control | Etiqueta / Texto | Función Operativa y Regla de Negocio |
-| :--- | :--- | :--- | :--- |
-| `.btnDetalleObra` | Enlace / Botón | `Ver Detalle de Obra` | Redirige al operador hacia la consola unificada `/detallePI` transfiriendo el contexto del Itemplan. |
+### 1.5 Posicionamiento en el Flujo Macro de Planta Interna
+En el marco del ciclo de vida general normado en [planta_interna.md](planta_interna.md), este módulo actúa como un tablero de monitoreo transversal durante la fase de ejecución en sala técnica (**Hito 9.5: Atención de Solicitud OC** y tránsito a **`EN OBRA`**), previo a la fase de **Hito 9.6: Liquidación de Obra**.
 
 ---
 
-## 3. Diagramas de Proceso e Interacción de Componentes (Mermaid Nativo)
+## 2. Filtros Superiores de Búsqueda y Optimización To-Be
 
-### 3.1 Diagrama de Flujo Principal de PTR Pendiente PIN (Flowchart Nativo Mermaid)
+La cabecera superior del módulo contiene los filtros relacionales necesarios para acotar la búsqueda de órdenes:
+
+### 2.1 Catálogo de Filtros Superiores Corregidos
+
+| Filtro / Control | Tipo de Control UI | Valores y Origen de Datos | Función Operativa y Comportamiento |
+| :--- | :--- | :--- | :--- |
+| **PROYECTO** | Menú desplegable (`select`) | Catálogo maestro de proyectos corporativos de red fija. | Filtra las órdenes según el proyecto macro institucional. |
+| **SUB PROYECTO** | Menú desplegable con buscador (`select` con autocompletado) | Lista maestra de subproyectos PIN activos (ej. `OBRAS 020 CAPEX C.T.`, `MICROONDAS CAPEX 2026`, `ADECUACIONES VARIAS`, etc.). | Delimita la consulta por la línea técnica de inversión específica. Dispone de caja de texto interna para autocompletar y filtrar opciones. |
+| **ITEMPLAN** | Campo de texto libre (`input text`) | Alfanumérico (ej. `26-6993469121`). | Permite la localización unívoca y directa de una obra específica. |
+
+### 2.2 Deprecación y Eliminación del Filtro Legacy "TIPO PLANTA" (Directiva Arquitectónica To-Be)
+
+> [!WARNING] Optimización Arquitectónica y Deprecación Funcional (To-Be)
+> En el sistema legacy existía un control denominado `"Combo select - TIPO PLANTA"`.
+> * **Diagnóstico Funcional:** Dicho selector **no aportaba valor ni cargaba datos diferenciados**, ya que la totalidad de los registros de esta bandeja corresponden por definición técnica exclusiva a **PLANTA INTERNA**. Dado que en el modelo de dominio únicamente existen dos tipologías (`PLANTA EXTERNA` y `PLANTA INTERNA`), dicho control resultaba redundante e innecesario.
+> * **Decisión Arquitectónica To-Be (Angular 18+ / Spring Boot 3):** Se elimina formalmente el control `"TIPO PLANTA"` de la interfaz de usuario. En el backend, el servicio fija de manera transparente e inmutable el parámetro `idTipoPlanta = 2` (Planta Interna).
+
+### 2.3 Controles Utilitarios de la Grilla
+
+* **Buscador Rápido Interno ("Buscar registros..."):** Campo de texto reactivo en la cabecera de la grilla que realiza filtrado instantáneo en memoria sobre cualquiera de las 11 columnas.
+* **Selector de Paginación Fija Configurable ("15 Registros"):** Configurado por defecto para desplegar **15 registros por vista**, con controles de paginación numérica (`1`, `2`, `3`...) y flechas de desplazamiento.
+* **Botones Utilitarios de Cabecera:**
+  * **Pantalla Completa (Full Screen):** Maximiza el área visual de la tabla eliminando márgenes de navegación.
+  * **Botón Imprimir:** Genera vista optimizada para reporte físico o guardado en PDF.
+  * **Botón Exportación / Descarga:** Exporta la relación filtrada a formatos **Excel (.xlsx)** y **CSV (texto plano delimitado)** conservando la precisión numérica de los costos.
+
+---
+
+## 3. Estructura de la Grilla Principal (11 Columnas de Solo Lectura)
+
+La tabla presenta la relación detallada de órdenes pendientes. Cuenta estrictamente con **11 columnas operativas de solo lectura**:
+
+| N° | Columna | Tipo de Dato | Formato Visual | Especificación Operativa y Regla de Negocio |
+| :---: | :--- | :--- | :--- | :--- |
+| **1** | **ITEMPLAN** | Alfanumérico (10 car.) | **Texto plano** (sin hipervínculos) | Identificador unívoco de la obra. Se muestra en texto plano sin enlace de navegación para preservar la naturaleza de solo lectura. |
+| **2** | **PTR** | Alfanumérico | Texto estándar | Código identificador de la Petición de Trabajo / Orden de Planta Interna (ej. `2026-0610000001`). |
+| **3** | **SUBPROYECTO** | Texto | Texto descriptivo | Subproyecto técnico asociado a la orden (ej. `OBRAS 020 CAPEX C.T.`). |
+| **4** | **NODO/NODO** | Texto | Identificador de central/nodo | Identificador o denominación del local o estación donde se ubica la infraestructura técnica (ej. `CUS-K'ALLAY`, `CHI-CALLAO`, `ICA-PISCO`, `LOR-IQUITOS IQUITOS`, `PUN-CHUCUITO/JULI`, `AQP-AREQUIPA RTY`, `WNC-SAN MIGUEL`). |
+| **5** | **ZONAL** | Texto | Texto geográfico | Ámbito territorial o zonal asignada (ej. `CUZCO`, `LIMA OESTE`, `ICA`, `IQUITOS`, `PUNO`, `AREQUIPA`, `HUANCAYO`). |
+| **6** | **EECC** | Texto | Razón social | Empresa Colaboradora asignada para los trabajos (ej. `LARI`, `DOMINION`, etc.). |
+| **7** | **FEC. EJEC.** | Fecha (`YYYY-MM-DD`) | Fecha formal programada | **FECHA PREVISTA DE EJECUCIÓN:** Representa exclusivamente la fecha planificada para el desarrollo de los trabajos. (⚠️ **Regla Crítica:** No corresponde bajo ninguna circunstancia a la fecha de pase o transición al estado "EN OBRA"). |
+| **8** | **COSTO MAT** | Decimal Moneda (PEN) | Numérico con decimales | Importe acumulado de materiales asignados y valorizados en la PTR. |
+| **9** | **COSTO MO** | Decimal Moneda (PEN) | Numérico con decimales | Importe acumulado de mano de obra según baremos y partidas cotizadas de la PTR. |
+| **10** | **TOTAL** | Decimal Moneda (PEN) | Numérico con decimales | Importe total consolidado: $\text{TOTAL} = \text{COSTO MAT} + \text{COSTO MO}$. |
+| **11** | **ESTADO** | Numérico Entero | Identificador numérico (ej. `1`) | Estado operativo de la PTR representado mediante su **ID numérico interno** de base de datos conforme al modelo relacional. |
+
+---
+
+## 4. Diagramas de Proceso e Interacción de Componentes (Mermaid Nativo)
+
+### 4.1 Diagrama de Flujo Operativo de Solo Consulta (Flowchart Mermaid)
 
 ```mermaid
 flowchart TD
-    subgraph sub_ingreso ["1. Acceso y Evaluación de Entorno"]
-        A(["🟢 Inicio: Monitoreo de PTRs en Ejecución PIN"])
-        load_page["🖥️ Cargar Consola de PTRs Pendientes (/bandPendientes)"]
-        chk_auth{"¿Usuario cuenta con autorización de seguimiento de Planta Interna?"}
-        view_grid["📊 Desplegar Grilla de Obras Activas en Fase de Ejecución"]
+    subgraph Usuarios ["1. Usuarios Autorizados (Gestor TDP / EECC)"]
+        A(["🟢 Inicio: Monitoreo y Auditoría de PTRs PIN"])
+        open_page["🖥️ Cargar Bandeja PTR Interna Pendiente (/bandPendientes)"]
+        chk_auth{"¿Usuario cuenta con Permiso DB 65 activo?"}
+        set_filters["🎛️ Configurar Filtros: Proyecto, Subproyecto autocompletable o Itemplan"]
+        quick_search["🔍 Opcional: Filtrado reactivo en barra 'Buscar registros...'"]
+        view_grid["📋 Visualizar Grilla Principal (11 Columnas de Solo Lectura | Paginación 15 Reg.)"]
+        dec_util{"¿Requiere control utilitario de reporte?"}
     end
 
-    subgraph sub_filtrado ["2. Filtrado y Auditoría Económica"]
-        apply_filters["🔍 Aplicar Filtros: Proyecto, Subproyecto, Zonal o Código Itemplan"]
-        exec_search["⚡ Ejecutar Búsqueda Dinámica (/getDataTableItem)"]
-        audit_totals["💰 Auditar Acumulados de Mano de Obra, Materiales y Desvíos SLA"]
+    subgraph Utilitarios ["2. Herramientas Utilitarias y Auditoría Pasiva"]
+        op_fullscreen["🖥️ Modo Pantalla Completa (Full Screen)"]
+        op_print["🖨️ Imprimir Reporte Tabular"]
+        op_export["📥 Exportar Set de Datos (Excel .xlsx / CSV texto)"]
+        read_only_notice["👁️ Inspección Pasiva: Verificar Costo MAT, Costo MO, Total y Fec. Prevista"]
     end
 
-    subgraph sub_operaciones ["3. Acciones de Seguimiento"]
-        dec_action{"¿Qué acción requiere ejecutar el usuario?"}
-        op_notes["📝 Registrar Nota de Control en Modal Expediente"]
-        op_detail["🔗 Navegar a Consola Detalle de Obra (/detallePI)"]
+    subgraph FinProceso ["3. Conclusión"]
+        end_ok(["🔴 Fin: Auditoría Económica de Cartera Concluida"])
+        end_err(["⚠️ Fin con Error: Acceso Denegado por Seguridad"])
     end
 
-    subgraph sub_fin ["4. Finalización"]
-        end_ok(["🔴 Fin: Monitoreo o Derivación Concluida"])
-        end_err(["⚠️ Fin con Error: Acceso Denegado"])
-    end
-
-    A --> load_page
-    load_page --> chk_auth
+    A --> open_page
+    open_page --> chk_auth
     chk_auth -->|No Autorizado| end_err
-    chk_auth -->|Autorizado| view_grid
-    
-    view_grid --> apply_filters
-    apply_filters --> exec_search
-    exec_search --> audit_totals
-    audit_totals --> dec_action
-    
-    dec_action -->|Registrar Nota| op_notes
-    op_notes --> end_ok
-    
-    dec_action -->|Ver Detalle| op_detail
-    op_detail --> end_ok
+    chk_auth -->|Autorizado| set_filters
+    set_filters --> quick_search
+    quick_search --> view_grid
+    view_grid --> read_only_notice
+    read_only_notice --> dec_util
+
+    dec_util -->|Pantalla Completa| op_fullscreen
+    dec_util -->|Imprimir| op_print
+    dec_util -->|Exportar Excel/CSV| op_export
+    dec_util -->|Solo Consulta| end_ok
+
+    op_fullscreen --> end_ok
+    op_print --> end_ok
+    op_export --> end_ok
 ```
 
-### 3.2 Diagrama de Secuencia E2E (Sequence Diagram Mermaid)
+### 4.2 Diagrama de Secuencia E2E (Sequence Diagram Mermaid)
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor U as Gestor de Operaciones PIN
+    actor Usuario as Gestor TDP / Empresa Colaboradora (EECC)
     participant UI as Consola Web (/bandPendientes)
-    participant C as Servidor Backend HubLean
-    participant M as Modelo de PTRs Pendientes PIN
-    participant DB as Base de Datos PostgreSQL / MySQL
+    participant Core as HubLean Core Backend (Spring Boot 3)
+    participant DB as Base de Datos (PostgreSQL)
 
-    U->>UI: Accede a Bandeja PTR Interna Pendiente
-    UI->>C: Cargar página principal (index)
-    C->>C: Validar perfil activo y evaluar autorización de acceso
-    C->>M: Obtener Subproyectos, Zonales, Proyectos y Catálogos PIN
-    M->>DB: Consultar catálogos maestros
-    DB-->>M: Devuelve datos
-    M-->>C: Devuelve listas
-    C->>M: Consultar obras en ejecución (getTablePrincipal)
-    M->>DB: SELECT en planobra y ptr_planta_interna en estado activo
-    DB-->>M: Devuelve registros con costos valorizados MO y MAT
-    M-->>C: Retorna datos consolidados
-    C-->>UI: Renderiza vista V_bandeja_pendientes.php con grilla inicial
+    Usuario->>UI: Ingresa a Bandeja PTR Interna Pendiente
+    UI->>Core: GET /api/v1/fija/planta-interna/pendientes/filtros-iniciales
+    Core->>DB: Consultar catálogo de Proyectos y Subproyectos PIN (idTipoPlanta = 2)
+    DB-->>Core: Retorna listas de proyectos y subproyectos
+    Core-->>UI: Devuelve opciones para combos (sin Tipo Planta)
+    UI-->>Usuario: Renderiza cabecera de filtros y grilla vacía / inicial
 
-    U->>UI: Selecciona filtros de proyecto y zonal y pulsa "Filtrar"
-    UI->>C: Enviar parámetros de búsqueda (/getDataTableItem)
-    C->>M: Consultar PTRs filtradas (getPtrConsulta)
-    M->>DB: Ejecutar consulta relacional filtrada
-    DB-->>M: Devuelve registros coincidentes
-    M-->>C: Retorna matriz de obras
-    C->>C: Compilar estructura HTML de tabla con totales (makeHTLMTablaPrincipal)
-    C-->>UI: Retorna grilla actualizada en JSON
-    UI->>U: Despliega cartera en ejecución con montos valorizados
+    Usuario->>UI: Selecciona Proyecto, Subproyecto autocompletable y/o Itemplan
+    UI->>Core: GET /api/v1/fija/planta-interna/pendientes?proy=...&subProy=...&itemplan=...
+    Note over Core: El backend fija automáticamente idTipoPlanta = 2
+    Core->>DB: Consultar ptr_planta_interna y planobra (Costo MAT, Costo MO, Nodo, Fec. Prevista)
+    DB-->>Core: Retorna registros coincidentes de solo lectura
+    Core-->>UI: Devuelve lista paginada de 15 registros con 11 columnas
+    UI-->>Usuario: Despliega tabla (Itemplan en texto plano, sin botones de acción)
+
+    opt Exportación de Reporte de Auditoría
+        Usuario->>UI: Clic en botón "Exportar a Excel"
+        UI->>Core: POST /api/v1/fija/planta-interna/pendientes/exportar (filtros)
+        Core->>DB: Recuperar universo completo filtrado
+        DB-->>Core: Retorna dataset
+        Core-->>UI: Retorna binario estructurado (.xlsx)
+        UI-->>Usuario: Descarga archivo local para control financiero
+    end
 ```
 
 ---
 
-## 4. Desensamblado Profundo de Acciones Backend (`C_bandeja_pendientes.php`)
+## 5. Desensamblado de Acciones Backend y Transiciones de Estado
 
-### 4.1 Métodos del Controlador de Negocio
+### 5.1 Endpoints del Servicio Backend
+* **GET `/api/v1/fija/planta-interna/pendientes/filtros`:** Recupera catálogos de proyectos marco y subproyectos PIN con soporte de búsqueda autocompletable.
+* **GET `/api/v1/fija/planta-interna/pendientes`:** Consulta reactiva de la grilla de pendientes aplicando paginación de 15 registros y ordenamiento por fecha o monto.
+* **POST `/api/v1/fija/planta-interna/pendientes/exportar`:** Genera y descarga el archivo consolidado de auditoría en Excel o CSV.
 
-| Método del Controlador | Ruta / Endpoint HTTP | Operación de Negocio | Parámetros Entrante / Salida |
+### 5.2 Carácter No Mutacional y Matriz de Transiciones de Estado
+Dado que la bandeja opera bajo una gobernanza de **solo lectura e inspección pasiva**, no genera transiciones directas sobre el ciclo de vida del Itemplan ni de la PTR:
+
+| Estado Actual | Evento en `/bandPendientes` | Estado Resultante | Impacto en Base de Datos |
 | :--- | :--- | :--- | :--- |
-| `index()` | GET `/bandPendientes` | Inicializa la consola validando permisos (Permiso DB 65), carga catálogos base y despliega obras en ejecución. | **In:** Sesión activa<br>**Out:** HTML `V_bandeja_pendientes` |
-| `getDataTableItem()` / `filtrarTabla()` | POST `/getDataTableItem` | Filtra las PTRs de planta interna según parámetros de cabecera y compila la grilla HTML con totales valorizados. | **In:** `itemplan`, `proy`, `subProy`, `zonal`, `tipoPlanta`<br>**Out:** JSON con tabla compilada |
+| **EN EJECUCIÓN (ID 1)** | Consulta, filtrado o exportación en la grilla | **EN EJECUCIÓN (ID 1)** | Inmutable. No se alteran registros ni se persisten cambios de estado. |
 
-### 4.2 Matriz de Transiciones de Estado en Bandeja de Pendientes
-
-| Estado Origen | Evento / Acción | Estado Destino | Condición / Regla de Validación |
-| :--- | :--- | :--- | :--- |
-| `EN OBRA (4)` | Seguimiento en `/bandPendientes` | `EN OBRA (4)` | La bandeja mantiene carácter de monitoreo sin alterar el estado operativo. |
-| `EN OBRA (4)` | Finalización técnica en campo | `PRE-LIQUIDADO (5)` / `TERMINADO` | La liquidación se formaliza a través de la consola unificada `/detallePI`. |
-
----
-
-## 5. Matriz de Excepciones y Códigos de Error (SSOT)
+### 5.3 Matriz SSOT de Excepciones y Mensajes Operativos
 
 | Código Formal SSOT | Severidad | Mensaje al Usuario / Sistema | Causa Raíz Operativa | Acción de Remediación |
 | :--- | :--- | :--- | :--- | :--- |
-| `MSG-FIJ-741` | Seguridad | *"Su sesión ha caducado, recargue la página nuevamente."* | Caducidad de la sesión activa del usuario. | Iniciar sesión nuevamente en el portal corporativo. |
-| `MSG-FIJ-742` | Seguridad | *"Acceso denegado: Se requiere Permiso DB 65 para consultar la bandeja de pendientes PIN."* | Perfil sin el permiso `ID_PERMISO_HIJO_BANDEJA_PENDIENTE_PIN = 65`. | Solicitar asignación del perfil de Planta Interna a Seguridad. |
-| `MSG-FIJ-743` | Validación | *"No se encontraron órdenes de Planta Interna pendientes con los filtros aplicados."* | Parámetros de búsqueda sin registros coincidentes en ejecución. | Ajustar los criterios de filtrado en cabecera. |
-| `MSG-FIJ-744` | Error | *"Hubo problemas al filtrar los datos de la bandeja de pendientes."* | Error interno de comunicación con base de datos al consultar registros. | Reintentar la búsqueda o comunicar la incidencia a Soporte. |
-| `MSG-FIJ-745` | Validación | *"El Itemplan ingresado no posee órdenes activas en estado de ejecución."* | Código de obra sin órdenes pendientes de liquidación. | Verificar el estado de la obra en la consola de detalle integral. |
-| `MSG-FIJ-746` | Éxito | *"Consulta de obras de Planta Interna en ejecución completada con éxito."* | Recuperación y despliegue exitoso de la grilla de seguimiento. | Continuar con la auditoría de costos o derivación de expediente. |
+| `MSG-FIJ-741` | Seguridad | *"Su sesión ha caducado, recargue la página nuevamente."* | Expiración del token JWT de sesión activa. | Reautenticarse en el portal de acceso unificado. |
+| `MSG-FIJ-742` | Seguridad | *"Acceso denegado: Se requiere Permiso DB 65 para consultar la bandeja de pendientes PIN."* | Perfil sin el permiso de Bandeja Pendiente PIN. | Solicitar asignación del perfil a través del administrador de seguridad. |
+| `MSG-FIJ-743` | Informativo | *"No se encontraron órdenes de Planta Interna pendientes con los filtros aplicados."* | Criterios de búsqueda sin coincidencias en la cartera viva. | Verificar los criterios seleccionados o consultar por Itemplan específico. |
+| `MSG-FIJ-744` | Error | *"Ocurrió un error al compilar los registros de la bandeja de pendientes."* | Error interno de comunicación con la base de datos relacional. | Reintentar la consulta o reportar la incidencia a Soporte TI. |
+| `MSG-FIJ-746` | Éxito | *"Consulta de órdenes de Planta Interna en ejecución completada con éxito."* | Recuperación conforme de los datos tabulares. | Continuar con la auditoría pasiva o exportación de datos. |
 
 ---
 
 ## 6. Reglas de Negocio Vinculadas
 
-Las siguientes reglas de negocio del catálogo unificado (`01_glosario/reglas_negocio/fija.md`) gobiernan las operaciones de este flujo:
+Las siguientes reglas de negocio del catálogo unificado (`01_glosario/reglas_negocio/fija.md`) norman las operaciones de este flujo:
 
-* **RN-FIJ-001 (Control de Acceso RBAC por Módulo):** El acceso a la bandeja `/bandPendientes` exige contar con el permiso `ID_PERMISO_HIJO_BANDEJA_PENDIENTE_PIN = 65`.
-* **RN-FIJ-002 (Trazabilidad y Auditoría de Estados de Obra):** Toda consulta y apertura de detalle registra auditoría pasiva en los logs de tracking del sistema.
-* **RN-FIJ-015 (Validación Atómica de Itemplan Hijos Observados):** Las órdenes consultadas pertenecen estrictamente al segmento de Planta Interna (`ID_TIPO_PLANTA_INTERNA = 2`).
-* **RN-FIJ-016 (Subsanación Independiente por Frente Técnico):** La consola totaliza por separado los acumulados de Mano de Obra y Materiales para evaluar desviaciones de presupuesto.
-* **RN-FIJ-017 (Carácter Informativo y No Mutacional):** La bandeja actúa exclusivamente como consola de consulta y monitoreo; no realiza transiciones de estado transaccionales directas.
-* **RN-FIJ-018 (Filtro por Obras No Certificadas):** Despliega únicamente aquellas órdenes y obras que se encuentran activas en ejecución y aún no han completado su liquidación financiera.
-* **RN-FIJ-019 (Integridad de Totales Económicos):** Los totales de costo de mano de obra y materiales deben coincidir con la sumatoria exacta de las PTRs activas del expediente.
-* **RN-FIJ-020 (Enlace Bidireccional con Detalle de Obra):** La bandeja debe proveer enlaces directos e íntegros hacia la consola unificada de control de Itemplan (`/detallePI`).
+* **[RN-GLO-001](../../../../../01_glosario/reglas_negocio/globales.md) (Control de Acceso RBAC):** El acceso exige el **Permiso DB ID `65` (`Bandeja Pendiente PIN`)**, reservado estrictamente a los 5 perfiles autorizados (`DESPLIEGUE_REDES_GESTOR` [110], `DESPLIEGUE_REDES_JEFE` [119], `TERRITORIO_INGENIERIA_CONTRATAS` [127], `DESPLIEGUE_SOPORTE` [106] y `TI_SOPORTE` [149]).
+* **[RN-GLO-002](../../../../../01_glosario/reglas_negocio/globales.md) (Trazabilidad y Auditoría Pasiva):** Toda consulta y exportación masiva registra una estampa de auditoría en los logs de tracking del sistema para control de accesos a información financiera.
+* **[RN-FIJ-001](../../../../../01_glosario/reglas_negocio/fija.md) (Validación de Itemplan y Existencia Operativa):** Las órdenes consultadas deben estar asociadas a Itemplans válidos y formalizados en el maestro de obras.
+* **[RN-FIJ-011](../../../../../01_glosario/reglas_negocio/fija.md) (Flujo Directo de Planta Interna PIN):** Las PTRs listadas corresponden a actividades en centrales, nodos y recintos cerrados sin afectación de vía pública.
+* **[RN-FIJ-015](../../../../../01_glosario/reglas_negocio/fija.md) (Segmentación Estricta de Planta Interna):** Todas las órdenes desplegadas pertenecen exclusivamente a tipología de Planta Interna (`idTipoPlanta = 2`), garantizando la homogeneidad técnica de los datos.
+* **[RN-FIJ-017](../../../../../01_glosario/reglas_negocio/fija.md) (Carácter Estrictamente Informativo y Sin Hipervínculos):** La bandeja actúa como un visor de auditoría pasiva de solo lectura. Queda prohibida la inclusión de botones de acción de fila o hipervínculos en el código del Itemplan.
+* **[RN-FIJ-018](../../../../../01_glosario/reglas_negocio/fija.md) (Semántica de la Fecha Prevista de Ejecución):** El campo `FEC. EJEC.` refleja **únicamente la Fecha Prevista de Ejecución programada**. No representa ni debe confundirse con la fecha de transición al estado "EN OBRA".
+* **[RN-FIJ-019](../../../../../01_glosario/reglas_negocio/fija.md) (Integridad y Formulación Matemática de Totales):** El importe de la columna `TOTAL` debe ser exactamente igual a la suma aritmética:
+  $$\text{TOTAL} = \text{COSTO MAT} + \text{COSTO MO}$$
 
 ---
 
-## 7. Desacoplamiento de Capacidades Funcionales (Historias de Usuario)
+## 7. Desacoplamiento de Capacidades Funcionales (Historias de Usuario INVEST)
 
-Para la implementación en arquitectura moderna (Angular 18+ y Spring Boot 3 / Java 21+), el presente flujo se descompone en 3 microhistorias de usuario atómicas, independientes y negociables según el estándar INVEST:
+Para la implementación en frontend moderno (Angular 18+) y servicios backend (Spring Boot 3 / Java 21+), el módulo se descompone en 3 historias de usuario atómicas:
 
-### 7.1 Catálogo de Capacidades Operativas del Módulo
+### 7.1 Catálogo de Capacidades del Módulo
 
-#### Capacidad 1: Consulta y Filtrado Multicriterio de Obras en Ejecución [HU-FIJ-249]
-* **Propósito Operativo:** Proveer la interfaz reactiva para localizar, monitorear y clasificar obras de Planta Interna en ejecución según proyecto, subproyecto, zonal y código de Itemplan.
-* **Criterios de Entrada:** Usuario autenticado con rol de Gestor PIN / Supervisor y Permiso DB 65. Criterios de búsqueda opcionales en cabecera.
-* **Lógica de Decisión:** Consulta `planobra` y `ptr_planta_interna` filtrando por tipología de planta interna y estados en ejecución. Renderiza la grilla `#data-table` con desglose de costos MO, MAT y costo total.
-* **Resultado y Efecto:** Despliegue de la cartera viva de obras pendientes de liquidación.
-* 📌 *Traza Legacy:* Reemplaza `cf_plantaInterna/C_bandeja_pendientes/index`, `getDataTableItem` y la vista `V_bandeja_pendientes.php`.
+#### Capacidad 1: Consulta y Filtrado Multicriterio de PTRs en Ejecución [`HU-FIJ-249`]
+* **Propósito:** Proveer la interfaz reactiva para consultar y clasificar PTRs de Planta Interna mediante los 3 filtros superiores corregidos (Proyecto, Subproyecto autocompletable, Itemplan), buscador rápido dinámico, paginación fija de 15 registros por vista y sin el selector innecesario de Tipo Planta.
+* **Alcance UI/Backend:** Componentes de cabecera, grilla de 11 columnas con paginación de 15 registros y endpoint GET con filtro inmutable de Planta Interna (`idTipoPlanta = 2`).
+* 📌 *Traza Legacy:* Reemplaza `C_bandeja_pendientes::index`, `getDataTableItem` y `V_bandeja_pendientes.php`.
 
-#### Capacidad 2: Auditoría y Fiscalización de Costos Valorizados [HU-FIJ-250]
-* **Propósito Operativo:** Permitir el análisis financiero y la supervisión de costos de mano de obra y materiales acumulados por obra, detectando desvíos presupuestales antes de la liquidación.
-* **Criterios de Entrada:** Selección de una obra o aplicación de filtros agrupados en la grilla principal.
-* **Lógica de Decisión:** Sumariza los importes de `costo_mo` y `costo_mat` de las PTRs asociadas a la obra. Genera indicadores de desvío y totaliza las columnas en la cabecera/pie de la grilla.
-* **Resultado y Efecto:** Visualización consolidada de importes económicos por proyecto y contrata.
-* 📌 *Traza Legacy:* Reemplaza los cálculos de totales implementados en `makeHTLMTablaPrincipal`.
+#### Capacidad 2: Auditoría Económica y Control de Fechas Previstas [`HU-FIJ-250`]
+* **Propósito:** Permitir la fiscalización de los importes acumulados de Costo Materiales (`COSTO MAT`), Costo Mano de Obra (`COSTO MO`) y Total consolidado, visualizando el identificador numérico de estado y garantizando la interpretación de `FEC. EJEC.` como Fecha Prevista de Ejecución.
+* **Alcance Backend/UI:** Modelado de datos DTO con importes monetarios formulados y etiquetas de fechas normalizadas.
+* 📌 *Traza Legacy:* Reemplaza la lógica de consolidación en `makeHTLMTablaPrincipal`.
 
-#### Capacidad 3: Derivación Asistida a Consola de Detalle Integral [HU-FIJ-251]
-* **Propósito Operativo:** Permitir la navegación fluida y contextualizada hacia la consola de control integral de obra (`/detallePI`) para gestionar la liquidación técnica de las órdenes.
-* **Criterios de Entrada:** Pulsación del enlace "Ver Detalle de Obra" en una fila de la grilla.
-* **Lógica de Decisión:** Valida la clave del Itemplan seleccionado y construye la URL parametrizada hacia `/detallePI` conservando el contexto operativo.
-* **Resultado y Efecto:** Redirección exitosa del operador hacia el módulo de gestión de obra.
-* 📌 *Traza Legacy:* Reemplaza los enlaces parametrizados de navegación en la grilla.
+#### Capacidad 3: Tablero Read-Only y Exportación de Auditoría PIN [`HU-FIJ-251`]
+* **Propósito:** Asegurar la inmutabilidad de la grilla mediante formato de texto plano sin hipervínculos ni botones de fila, dotando al módulo de herramientas utilitarias de exportación (Excel `.xlsx`, CSV) e impresión para auditoría pasiva.
+* **Alcance UI:** Controles utilitarios de cabecera y servicio de exportación asíncrona de reportes.
+* 📌 *Traza Legacy:* Reemplaza los enlaces y modales de edición del legacy.
 
-### 7.2 Impacto en Procesos Consumidores (Downstream Referencial)
-1. **Consola de Detalle de Planta Interna (`/detallePI`):** Recibe la navegación para tramitar la liquidación y certificación de la obra.
-2. **Módulo de Gestión de Liquidaciones:** Recibe la cartera auditada para la generación de actas de conformidad.
-3. **Tableros de Control Ejecutivo:** Consolida el volumen de obra viva en ejecución para reportes gerenciales.
+### 7.2 Criterios de Aceptación (Formato Gherkin BDD)
 
-### 7.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+```gherkin
+Característica: Consulta y Auditoría de PTRs Pendientes de Planta Interna
 
-* **Escenario 1: Búsqueda Exitosa de Obras en Ejecución por Subproyecto (Happy Path)**
-  * **Dado que** el Gestor de Planta Interna accede con Permiso DB 65 a la bandeja `/bandPendientes`,
-  * **Cuando** selecciona un subproyecto en `#selectSubProy` y pulsa "Filtrar",
-  * **Entonces** el sistema consulta las obras en ejecución y despliega en la grilla `#data-table` los expedientes coincidentes con los importes totales de mano de obra y materiales calculados.
+  Escenario: Filtrado de PTRs por Proyecto y Subproyecto autocompletable
+    Dado que el Gestor TDP o usuario de EECC accede con Permiso DB 65 a la Bandeja PTR Interna Pendiente
+    Cuando selecciona el Proyecto "PIN" y en el Subproyecto autocompleta "OBRAS 020 CAPEX C.T."
+    Entonces el sistema consulta las órdenes activas fijando idTipoPlanta = 2 sin mostrar selector de Tipo Planta
+    Y despliega la tabla estructurada en 11 columnas con paginación configurada en 15 registros por vista
+    Y muestra el código de Itemplan en formato de texto plano sin hipervínculos.
 
-* **Escenario 2: Bloqueo de Acceso por Permisos Insuficientes (Excepción)**
-  * **Dado que** un usuario sin Permiso DB 65 intenta acceder a `/bandPendientes`,
-  * **Cuando** se valida la sesión activa,
-  * **Entonces** el sistema deniega el acceso emitiendo la excepción `MSG-FIJ-742` y redirige a la consola principal de usuario.
+  Escenario: Verificación de la Fecha Prevista de Ejecución y Consolidación de Costos
+    Dado que el usuario visualiza una orden en la grilla principal
+    Cuando audita los importes de la fila
+    Entonces verifica que la columna "FEC. EJEC." muestra la fecha prevista de ejecución planificada y no la fecha de pase a obra
+    Y comprueba que la columna "TOTAL" es exactamente igual a la suma aritmética de "COSTO MAT" más "COSTO MO"
+    Y constata que la columna "ESTADO" muestra el identificador numérico interno del registro.
 
-* **Escenario 3: Derivación Conforme a Detalle de Obra**
-  * **Dado que** el operador visualiza un expediente en la grilla de pendientes,
-  * **Cuando** hace clic sobre el enlace "Ver Detalle de Obra",
-  * **Entonces** el sistema transfiere el identificador del Itemplan y abre la consola `/detallePI` en una nueva vista conservando los parámetros de consulta.
+  Escenario: Exportación de datos de auditoría a formato Excel
+    Dado que el auditor requiere procesar la cartera de órdenes pendientes fuera de línea
+    Cuando pulsa el botón utilitario de exportación y selecciona "Excel (.xlsx)"
+    Entonces el sistema genera y descarga el archivo estructurado con las 11 columnas del set de datos filtrado
+    Y preserva la exactitud de los valores monetarios y códigos alfanuméricos.
+```
 
 ---
 
@@ -287,4 +334,5 @@ Para la implementación en arquitectura moderna (Angular 18+ y Spring Boot 3 / J
 | Versión | Fecha | Autor / Rol | Descripción de Modificaciones |
 | :--- | :--- | :--- | :--- |
 | `1.0.0` | 2026-09-25 | Equipo de Arquitectura CoE | Creación inicial de la especificación del flujo de Bandeja PTR Interna Pendiente PIN. |
-| `2.0.0` | 2026-10-14 | Antigravity AI / Validador CoE | Reestructuración canónica completa a 8 secciones según SKILL.md: catálogo de 28 estaciones técnicas, desglose de modalidades 3.1, 3.2 y 3.3, diagramas Mermaid con lenguaje 100% funcional de negocio, matriz SSOT de excepciones (`MSG-FIJ-741` a `746`), reglas de negocio `RN-FIJ-001`, `002`, `015` a `020`, y alineación INVEST 1:1 de 3 microhistorias (`HU-FIJ-249`, `HU-FIJ-250`, `HU-FIJ-251`). |
+| `2.0.0` | 2026-10-14 | Antigravity AI / Validador CoE | Reestructuración canónica completa a 8 secciones según SKILL.md. |
+| `2.1.0` | 2026-11-05 | Antigravity AI / Analista Funcional | Actualización y formalización integral con base en pruebas funcionales reales corregidas: formalización del carácter estrictamente informativo de solo consulta (Read-Only) de la grilla sin acciones operativas ni hipervínculos en Itemplan; eliminación explícita del filtro legacy redundante "TIPO PLANTA" en el To-Be; consolidación de los 3 filtros superiores (Proyecto, Subproyecto autocompletable, Itemplan); precisión semántica crítica de que `FEC. EJEC.` es exclusivamente la Fecha Prevista de Ejecución; especificación de la grilla de 11 columnas con paginación fija de 15 registros ("15 Registros"), controles utilitarios de cabecera y visualización de ID numérico en estado; y documentación de la matriz oficial de 5 perfiles autorizados con Permiso DB 65 (`Bandeja Pendiente PIN`). |

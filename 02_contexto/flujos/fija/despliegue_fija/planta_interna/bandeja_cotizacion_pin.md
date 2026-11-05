@@ -1,11 +1,14 @@
 ---
 flow_id: "FL-FIJ-RT-BANDEJACOTIZACION"
-name: "Flujo Oficial de Bandeja de Cotización General de Planta Interna (PIN)"
+name: "Flujo Oficial de Bandeja de Cotización de Planta Interna (PIN)"
 domain: "fija"
 subdomain: "despliegue_fija"
-application: "Plan Obra 2.0 / HubLean"
-version: "1.0.0"
-status: "IN_REVIEW"
+bounded_context: "planta_interna"
+application: "HubLean / Plan Obra 2.0"
+version: "2.1.0"
+status: "APROBADO"
+parent_flow: "planta_interna.md"
+downstream_flow: "bandeja_aprobacion_interna_pin.md"
 jira_metadata:
   parent_epic: "HL-133"
   child_stories:
@@ -13,11 +16,44 @@ jira_metadata:
     - "HU-FIJ-244"
     - "HU-FIJ-245"
   antecessor_stories: []
-  successor_stories: []
+  successor_stories:
+    - "HU-FIJ-240"
+    - "HU-FIJ-241"
+    - "HU-FIJ-242"
 legacy_trace:
   route: "/bandejaCotizacion"
   permission_db_id: 96
+  permission_name: "Bandeja Cotización PIN"
   controller: "controllers/cf_plantaInterna/C_bandeja_cotizacion.php"
+rbac:
+  authorized_profiles:
+    - id: 127
+      name: "TERRITORIO_INGENIERIA_CONTRATAS"
+      role: "Operador EECC / Contratista Titular"
+    - id: 144
+      name: "TERRITORIO_INGENIERIA_PIN_GESTOR"
+      role: "Gestor Titular PIN (TDP)"
+    - id: 145
+      name: "TERRITORIO_INGENIERIA_GESTOR"
+      role: "Gestor Territorial (TDP)"
+    - id: 110
+      name: "DESPLIEGUE_REDES_GESTOR"
+      role: "Gestor de Redes (TDP)"
+    - id: 119
+      name: "DESPLIEGUE_REDES_JEFE"
+      role: "Jefatura de Despliegue (TDP)"
+    - id: 132
+      name: "TERRITORIO_INGENIERIA_JEFE"
+      role: "Jefatura de Ingeniería (TDP)"
+    - id: 126
+      name: "TERRITORIO_INGENIERIA_SOPORTE"
+      role: "Soporte de Ingeniería (TDP)"
+    - id: 106
+      name: "DESPLIEGUE_SOPORTE"
+      role: "Soporte de Despliegue (TDP)"
+    - id: 149
+      name: "TI_SOPORTE"
+      role: "Soporte TI / Super-Usuario (TDP)"
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
@@ -26,263 +62,376 @@ applicable_business_rules:
   - "RN-GLO-002"
   - "RN-FIJ-001"
   - "RN-FIJ-002"
+  - "RN-FIJ-011"
   - "RN-FIJ-015"
-  - "RN-FIJ-016"
   - "RN-FIJ-017"
   - "RN-FIJ-018"
   - "RN-FIJ-019"
   - "RN-FIJ-020"
 ---
 
-# Flujo Oficial de Bandeja de Cotización General de Planta Interna (PIN) (`/bandejaCotizacion`)
+# Flujo Oficial de Bandeja de Cotización de Planta Interna (PIN) (`/bandejaCotizacion`)
 
 > **Identificador del Flujo:** `FL-FIJ-RT-BANDEJACOTIZACION`  
 > **Dominio de Negocio:** `fija` (Red Fija)  
-> **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
-> **Controlador Backend:** `controllers/cf_plantaInterna/C_bandeja_cotizacion.php`  
-> **Permiso ID:** `96` | **Ruta:** `/bandejaCotizacion`  
+> **Subdominio / Bounded Context:** `planta_interna` (`despliegue_fija`)  
+> **Sistema Orquestador:** `HubLean` / `Plan Obra 2.0`  
+> **Flujo Macro Maestro:** [planta_interna.md](planta_interna.md) (Hito 9.2: Cotización de la Obra)  
+> **Flujo Downstream (Validación):** [bandeja_aprobacion_interna_pin.md](bandeja_aprobacion_interna_pin.md) (Hito 9.3: Validación de Cotización)  
+> **Controlador Backend Legacy:** `controllers/cf_plantaInterna/C_bandeja_cotizacion.php` (`/bandejaCotizacion`, Permiso ID: 96)  
+> **Permiso Oficial RBAC:** `ID 96` — **Bandeja Cotización PIN** ([fija_catalogo_permisos_y_perfiles.md](../../../../../01_glosario/insumos/fija/fija_catalogo_permisos_y_perfiles.md))  
 > **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-243`, `HU-FIJ-244`, `HU-FIJ-245`  
-> **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`, `RN-FIJ-002`, `RN-FIJ-015..020`  
-> **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`  
+> **Reglas de Negocio Vinculadas:** [RN-GLO-001](../../../../../01_glosario/reglas_negocio/globales.md), [RN-GLO-002](../../../../../01_glosario/reglas_negocio/globales.md), [RN-FIJ-001](../../../../../01_glosario/reglas_negocio/fija.md), [RN-FIJ-002](../../../../../01_glosario/reglas_negocio/fija.md), [RN-FIJ-011](../../../../../01_glosario/reglas_negocio/fija.md), [RN-FIJ-017](../../../../../01_glosario/reglas_negocio/fija.md), [RN-FIJ-020](../../../../../01_glosario/reglas_negocio/fija.md)  
+> **Estado de Homologación:** `APROBADO` (Especificación funcional basada en pruebas reales de producción)  
 
 ---
 
-## 1. Identificación y Caracterización del Proceso
+## 1. Identificación, Objetivo y Gobernanza RBAC
 
-El presente proceso de negocio norma la consulta, monitoreo, auditoría de avance y seguimiento de la cartera general de expedientes de **Planta Interna (PIN)** en fase de cotización técnica y pre-diseño (`ID_ESTADO_PRE_DISENIO = 1`).
+### 1.1 Actores y Responsabilidades del Módulo
+El presente módulo centraliza la visibilidad y gestión de la cartera de obras de Planta Interna que requieren formulación técnica y económica de presupuesto. Participan dos actores operativos complementarios:
 
-* **Ruta de Acceso Web Legacy:** `/bandejaCotizacion` (`cf_plantaInterna/C_bandeja_cotizacion.php`).
-* **Vista Principal Legacy:** `vf_plantaInterna/V_bandeja_cotizacion.php`.
-* **Identificador de Permiso RBAC:** `ID_PERMISO_HIJO_BANDEJA_COTIZACION_PLANTA_INTERNA = 96` (Submódulo dependiente de Planta Interna).
-* **Objetivo de Negocio:** Proveer una consola centralizada para que gestores de operaciones, coordinadores zonales y empresas colaboradoras (EECC) consulten y auditen la cartera de obras en evaluación económica, descarguen los expedientes de sustento técnico en PDF/Excel, examinen el historial de transiciones de estado en la bitácora transaccional y deriven la gestión hacia las consolas integrales de detalle de obra.
+1. **Empresa Colaboradora (EECC):**
+   * Es el usuario operativo principal del módulo.
+   * Utiliza la bandeja para consultar los Itemplans asignados a su contrata, auditar fechas clave de ejecución, revisar el historial transaccional de la obra y acceder a la pantalla de detalle para ingresar y desglosar las partidas de cotización en la estación técnica **`PIN`**.
+   * Filtro de seguridad mandatorio: Las contratas visualizan estrictamente los expedientes asociados a su propia razón social (`eeccSession`).
 
-### Actores y Roles Operativos
+2. **Gestor de Integratel (TDP):**
+   * Rol de supervisión, auditoría y seguimiento transversal.
+   * Cuenta con visibilidad a nivel nacional o multizonal para monitorear el avance del portafolio en fase de cotización, fiscalizar plazos de formulación técnica por contrata y auditar bitácoras antes de la fase de aprobación.
 
-| Actor / Rol | Responsabilidad y Atribuciones |
-| :--- | :--- |
-| **Gestor de Operaciones / Planta Interna (TDP)** | Monitorea la cartera de cotizaciones a nivel nacional, filtra expedientes por subproyecto o mes previsto y audita el historial de intervenciones. |
-| **Supervisor de Contratista (EECC)** | Consulta las obras asignadas a su contrata (`eeccSession`), verifica fechas límite de cotización y descarga antecedentes técnicos. |
-| **Analista de Control y Calidad / Auditor** | Audita las bitácoras transaccionales de las obras para garantizar trazabilidad antes del dictamen de aprobación presupuestal. |
-| **Sistema PlanObra / Core Fija** | Valida sesión RBAC (Permiso DB 96), aplica el filtro mandatorio por EECC del usuario activo y renderiza la grilla dinámica de expedientes. |
+### 1.2 Matriz de Gobernanza RBAC y Perfiles Autorizados (SSOT)
 
----
+Conforme al catálogo maestro de seguridad y perfiles [fija_catalogo_permisos_y_perfiles.md](../../../../../01_glosario/insumos/fija/fija_catalogo_permisos_y_perfiles.md), el acceso a la ruta `/bandejaCotizacion` exige contar con el **Permiso DB ID `96` (`Bandeja Cotización PIN`)**, asignado a un universo cerrado de **9 perfiles técnicos activos**:
 
-## 2. Matriz de Componentes UI y Modalidades Operativas
+| ID Perfil | Nombre Oficial del Perfil Técnico | Actor / Área Funcional | Scope JWT Requerido | Rol Operativo y Atribuciones en la Bandeja |
+| :---: | :--- | :--- | :---: | :--- |
+| `127` | **`TERRITORIO_INGENIERIA_CONTRATAS`** | Empresa Colaboradora (EECC) | `fija:eecc:operador` | **Operador EECC Titular:** Consulta sus obras asignadas, audita fechas, abre historial y accede a cotizar la estación PIN. |
+| `144` | **`TERRITORIO_INGENIERIA_PIN_GESTOR`** | Gestor de Red TDP (PIN) | `fija:pin:gestor` | **Gestor Titular PIN:** Monitoreo transversal de la cartera PIN en formulación económica previa a aprobación. |
+| `145` | **`TERRITORIO_INGENIERIA_GESTOR`** | Gestor de Red TDP (Territorio) | `fija:pin:gestor` | **Gestor Territorial:** Seguimiento de proyectos de planta interna en ámbito zonal. |
+| `110` | **`DESPLIEGUE_REDES_GESTOR`** | Gestor de Red TDP (Redes) | `fija:redes:gestor` | **Gestor de Redes:** Supervisión de adecuaciones técnicas en centrales y cabeceras ópticas. |
+| `119` | **`DESPLIEGUE_REDES_JEFE`** | Jefatura TDP | `fija:jefe:aprobador` | **Jefatura de Despliegue:** Auditoría ejecutiva de avance y cumplimiento de plazos de cotización. |
+| `132` | **`TERRITORIO_INGENIERIA_JEFE`** | Jefatura TDP | `fija:jefe:aprobador` | **Jefatura de Ingeniería:** Fiscalización de compromisos contractuales de las contratas. |
+| `126` | **`TERRITORIO_INGENIERIA_SOPORTE`** | Soporte Técnico TDP | `fija:admin:soporte` | **Soporte de Ingeniería:** Monitoreo operativo y asistencia técnica en incidencias de cotización. |
+| `106` | **`DESPLIEGUE_SOPORTE`** | Soporte Técnico TDP | `fija:admin:soporte` | **Soporte de Despliegue:** Soporte operativo de flujo y seguimiento al ciclo de vida de obras. |
+| `149` | **`TI_SOPORTE`** | Soporte, Auditoría y SoD TDP | `fija:admin:soporte` | **Soporte TI / Super-Usuario:** Asistencia transversal ante contingencias, auditoría de logs y trazabilidad. |
 
-### 2.1 Modalidad Consulta y Filtrado Multicriterio de Cartera
+> [!NOTE]
+> **Segregación de Funciones (SoD) en el Ecosistema PIN:** A diferencia de la [Bandeja de Aprobación PIN](bandeja_aprobacion_interna_pin.md) (donde las contratas tienen prohibición absoluta de acceso para evitar auto-aprobaciones), en esta **Bandeja de Cotización** el perfil `127` (`TERRITORIO_INGENIERIA_CONTRATAS`) es el actor fundamental de formulación técnica, manteniendo restringido su alcance a la carga de datos sin capacidades de dictamen aprobatorio sobre solicitudes de OC.
 
-Permite aplicar filtros dinámicos combinados para localizar expedientes según la línea de subproyecto, zonal geográfica, mes estimado de ejecución y usuario responsable.
+### 1.3 Objetivo del Módulo
+Centralizar, controlar y agilizar la relación de obras de Planta Interna asignadas a las empresas colaboradoras, permitiendo consultar su estatus operativo, fechas programadas de ejecución, trazabilidad histórica en bitácoras y acceder al detalle técnico de la estación **`PIN`** para el registro de cotizaciones de Mano de Obra (MO) y Materiales (MAT).
 
-| Selector / Elemento UI | Tipo de Control | Etiqueta / Texto | Función Operativa y Regla de Negocio |
-| :--- | :--- | :--- | :--- |
-| `#selectSubProy` | Select2 Multi | `SUB PROYECTO` | Filtra las cotizaciones según las tipologías de subproyecto de Planta Interna. |
-| `#selectZonal` | Select2 Multi | `ZONAL` | Delimita la búsqueda según la región operativa o demarcación territorial. |
-| `#selectMesEjec` | Combo Select2 | `MES PREVISTO EJECUCION` | Filtra por el periodo mensual previsto para el inicio de actividades. |
-| `#selectUsuario` | Select2 Multi | `USUARIO` | Filtra las obras registradas o administradas por un usuario específico. |
-| `#btnFiltrar` | Botón Primario | `Filtrar` | Dispara POST `/filtrarTablaCotizacion` actualizando reactivamente `#contTablaCotizacion`. |
-| `#contTablaCotizacion` | Grilla DataTable | `Tabla de Cotizaciones PIN` | Despliega columnas: Itemplan, Subproyecto, EECC, Zonal, Central, Mes Previsto, Indicador, Estado y Botones de Acción. |
+### 1.4 Posicionamiento en el Flujo Macro de Planta Interna
+En el marco del ciclo de vida integral normado en [planta_interna.md](planta_interna.md), el presente módulo implementa el **Hito 9.2: Cotización de la Obra**:
 
-### 2.2 Modalidad Auditoría de Historial y Consulta de Log
+$$\text{9.1 Registro de Obra PIN} \longrightarrow \mathbf{9.2\text{ Cotización de Obra (bandeja\_cotizacion\_pin.md)}} \longrightarrow \text{9.3 Validación Gestor TDP (bandeja\_aprobacion\_interna\_pin.md)}$$
 
-Permite al usuario inspeccionar la trazabilidad completa del expediente a través de ventanas modales interactivas.
-
-| Selector / Elemento UI | Tipo de Control | Etiqueta / Texto | Función Operativa y Regla de Negocio |
-| :--- | :--- | :--- | :--- |
-| `.btnVerLog` | Botón Icono | `Ver Historial de Obra` | Abre ventana modal con la cronología de estados y bitácoras transaccionales de `log_planobra`. |
-| `#modalHistorial` | Ventana Modal Grilla | `Trazabilidad de Expediente` | Muestra usuario responsable, fecha exacta y detalle descriptivo de cada movimiento registrado. |
-
-### 2.3 Modalidad Gestión Documental y Derivación a Detalle de Obra
-
-Permite descargar los antecedentes técnicos cargados durante el registro y transicionar directamente hacia la consola de detalle integral de la obra.
-
-| Selector / Elemento UI | Tipo de Control | Etiqueta / Texto | Función Operativa y Regla de Negocio |
-| :--- | :--- | :--- | :--- |
-| `.btnDescargar` | Enlace / Botón | `Descargar Expediente` | Permite la descarga local del archivo de cotización técnica o sustento económico asociado a la obra. |
-| `.btnDetalleObra` | Enlace / Icono | `Ver Detalle de Obra` | Redirige al operador hacia `/detallePI` o `/detalleObra` para la gestión profunda del expediente. |
+Si una cotización es rechazada en el Hito 9.3 por el Gestor TDP, el Itemplan es devuelto automáticamente a esta bandeja de cotización para que la EECC ajuste las partidas observadas y vuelva a someter la cotización a revisión.
 
 ---
 
-## 3. Diagramas de Proceso e Interacción de Componentes (Mermaid Nativo)
+## 2. Filtros Superiores de Búsqueda y Herramientas de Grilla
 
-### 3.1 Diagrama de Flujo Principal de Cotización PIN (Flowchart Nativo Mermaid)
+La cabecera superior del módulo dispone de controles selectivos y herramientas interactivas que optimizan la localización de expedientes:
+
+### 2.1 Catálogo de Filtros Superiores de Búsqueda
+
+| Filtro / Control | Tipo de Control UI | Valores y Origen de Datos | Función Operativa y Comportamiento |
+| :--- | :--- | :--- | :--- |
+| **SUB PROYECTO** | Menú desplegable (`select`) | Catálogo maestro de subproyectos PIN (ej. `PIN MODERNIZACION CENTRALES`, `OBRAS PUBLICAS`, etc.). | Delimita las obras según la línea de inversión o programa técnico de planta interna. |
+| **ZONAL** | Menú desplegable (`select`) | Demarcaciones zonales operativas (ej. `LIMA`, `PIURA`, `ICA`, `TRUJILLO`, etc.). | Filtra los expedientes según la región geográfica de la central o sala técnica. |
+| **MES PREVISTO EJECUCIÓN** | Menú desplegable (`select`) | 12 meses del año: `ENERO` a `DICIEMBRE`. | Filtra las obras según el mes calendario programado para el inicio de trabajos. |
+| **USUARIO** | Menú desplegable (`select`) | Catálogo de usuarios del sistema pertenecientes a los roles de gestión y supervisión. | Filtra los registros según el usuario creador o responsable asignado de la obra. |
+
+### 2.2 Controles Utilitarios de la Grilla
+
+* **Buscador Rápido ("Buscar registros..."):** Campo de texto reactivo en cabecera de tabla que filtra instantáneamente los registros mostrados por coincidencia parcial en cualquiera de las columnas (Itemplan, Proyecto, Subproyecto, Nombre de Local, Responsable, Zonal, EECC).
+* **Paginación Fija Configurable ("15 Registros"):** Selector de paginación establecido por defecto en **15 registros por vista**, con controles de avance, retroceso y visualización del rango activo (ej. *"Mostrando 1 a 15 de N registros"*).
+* **Botón Imprimir:** Genera una vista de impresión limpia y estructurada de la tabla filtrada.
+* **Botón Pantalla Completa (Full Screen):** Expande la grilla al área completa del monitor para auditorías masivas de cartera.
+* **Botones de Exportación / Descarga:** Permite la exportación del set de datos tabular a formatos **Excel (.xlsx)** y **CSV (.csv)** con integridad de metadatos.
+
+---
+
+## 3. Estructura de la Tabla Principal (11 Columnas)
+
+La grilla despliega el universo de obras en estado de cotización asignadas a las empresas colaboradoras. Cuenta estrictamente con **11 columnas operativas**:
+
+| N° | Columna | Tipo de Dato | Formato Visual / Comportamiento | Función Operativa y Regla de Negocio |
+| :---: | :--- | :--- | :--- | :--- |
+| **1** | **ITEMPLAN** | Alfanumérico (10 car.) | Enlace clickeable en **texto rojo** (ej. `24-1960413711`). | Identificador unívoco del plan de obra. Al pulsar sobre el enlace, navega a la consola de Detalle de Obra (`/detalleIP?item=...`) para cotizar la estación PIN. |
+| **2** | **PROYECTO** | Texto | Etiqueta estándar (ej. `PIN`). | Código o denominación del macro-proyecto de infraestructura fija. |
+| **3** | **SUBPROYECTO** | Texto | Texto descriptivo (ej. `PIN MODERNIZACION CENTRALES`). | Línea técnica de inversión a la que pertenece la obra. |
+| **4** | **NOMBRE** | Texto | Denominación del nodo o predio (ej. `LOCAL TDP - SAN BORJA ALTO`). | Identificación física de la central telefónica, sala de datos o edificio intervenido. |
+| **5** | **RESPONSABLE** | Texto | Nombre y apellidos del usuario TDP. | Gestor de Integratel o supervisor responsable de la fiscalización técnica de la obra. |
+| **6** | **ZONAL** | Texto | Demarcación territorial (ej. `LIMA`, `PIURA`). | Zona geográfica operativa de la central técnica. |
+| **7** | **EECC** | Texto | Razón social de la contrata (ej. `COBRA`). | Empresa colaboradora asignada para la formulación económica y ejecución física. |
+| **8** | **FEC. REGISTRO** | Fecha (`YYYY-MM-DD`) | Fecha formal de alta. | Momento cronológico en que el Gestor TDP creó el Itemplan en el sistema. |
+| **9** | **FEC. PREV. EJECUCIÓN** | Fecha (`YYYY-MM-DD`) | Fecha límite programada. | Compromiso temporal para la culminación de actividades y liquidación de obra. |
+| **10** | **ESTADO** | Texto / Badge | Denominación operativa (ej. `PRE REGISTRO`, `PRE-DISEÑO`). | Estado operativo del Itemplan en la máquina de estados de Planta Interna. |
+| **11** | **ACCIÓN** | Componente UI / Ícono | Botón con **ícono de ojo**. | Abre el modal interactivo de auditoría y trazabilidad histórica en 3 pestañas. |
+
+---
+
+## 4. Acciones Operativas y Navegación desde la Grilla
+
+Desde la tabla principal se habilitan dos flujos operativos fundamentales:
+
+### 4.1 Consulta de Trazabilidad y Auditoría (Ícono de Ojo en columna ACCIÓN)
+
+Al hacer clic sobre el botón con **ícono de ojo** en la columna **ACCIÓN**, el sistema despliega una ventana modal interactiva con la cabecera:
+$$\mathbf{\text{ITEMPLAN: [CÓDIGO\_ITEMPLAN]}}$$
+
+La ventana modal se encuentra estructurada internamente en **tres pestañas (tabs)** temáticas:
+
+#### Tab 1: "DETALLES OP"
+Muestra el tablero resumen con las fechas críticas que rigen el ciclo de vida contractual y operativo del Itemplan:
+* **FECHA DE CREACIÓN:** Estampa temporal de registro inicial del expediente en la plataforma.
+* **FECHA PREVISTA:** Fecha comprometida para el inicio y desarrollo de labores de planta interna.
+* **FECHA TERMINADO:** Fecha efectiva en que se reportó la finalización física de las partidas.
+* **FECHA PREV VALIDACIÓN:** Plazo límite estimado para la emisión del dictamen de validación por TDP.
+* **FECHA CANCELADO:** Estampa temporal registrada únicamente en caso de que el expediente haya sido dado de baja o anulado.
+
+#### Tab 2: "PLAN DE OBRA"
+Despliega la bitácora transaccional e histórica de movimientos registrados sobre la obra (`log_planobra`), estructurada en una tabla cronológica:
+* **ACCIÓN:** Identificador del hito ejecutado (ej. `CREACION`, `COTIZACION`, `RECHAZO_COTIZACION`, `APROBACION_COTIZACION`).
+* **USUARIO:** Código o identificador de cuenta del operador del sistema que realizó la intervención.
+* **FECHA REGISTRO:** Fecha y hora exacta de la transacción persistida.
+* **OBSERVACIONES:** Detalle textual con las justificaciones técnicas, notas de replanteo o motivos de observación emitidos.
+
+#### Tab 3: "EVIDENCIA"
+Presenta el inventario de antecedentes documentales y sustentos técnicos vinculados a la gestión del plan:
+* **Documentos de Cotización:** Registro y descarga de la carta técnica de sustento (ej. `N° CARTA COTIZACIÓN DE IP MADRE`, especificaciones técnicas de sala, diagramas unifilares).
+* **Archivos Adjuntos:** Enlaces directos para la visualización o descarga de archivos técnicos de respaldo.
+
+* **Control de Cierre:** Botón `"x"` ubicado en la esquina superior derecha del modal para retornar a la grilla principal sin modificar el contexto ni los filtros activos.
+
+---
+
+### 4.2 Acceso al Detalle y Cotización del Itemplan (Clic en Código ITEMPLAN)
+
+Al hacer clic sobre el código del Itemplan renderizado en **enlace de texto rojo** (columna **ITEMPLAN**), el sistema redirige al usuario hacia la pantalla especializada de gestión integral de la obra:
+$$\mathbf{\text{DETALLE ITEMPLAN: [CÓDIGO\_ITEMPLAN]}} \quad \text{(Ruta: } \texttt{/detalleIP?item=[CÓDIGO\_ITEMPLAN]}\text{)}$$
+
+Esta pantalla comprende dos secciones centrales para la contratista:
+
+#### A. Barra Visual de Progresión de Estados del Itemplan
+Muestra una línea de tiempo o *stepper* reactivo que refleja el estado de avance del Itemplan a lo largo de su ciclo de vida:
+
+$$\text{No Aprobado} \longrightarrow \text{Aprobado} \longrightarrow \text{Pendiente de Validación} \longrightarrow \text{Liquidado} \longrightarrow \text{Certificado}$$
+
+*(Estados alternos reflejados condicionalmente: `Cancelado` / `No tiene detalle`).*
+
+#### B. Sección de Estaciones Técnicas y Cotización PIN
+En esta sección se renderizan las tarjetas correspondientes a las estaciones técnicas de la obra:
+1. **Tarjeta de la Estación Planta Interna:** Identificada con la etiqueta destacada **`PIN`**.
+2. **Botón Técnico Interactivo (`act_PIN`):** Botón de acción para la actividad de Planta Interna.
+3. **Flujo de Ingreso y Formulación de Partidas:**
+   * Al accionar el botón `act_PIN`, la contrata accede al formulario de cotización técnica.
+   * La EECC registra el desglose de partidas de **Mano de Obra (MO)** (actividad, precio unitario, baremo, cantidad) y **Materiales (MAT)** (kit de materiales y metrado).
+   * Al confirmar la cotización, los montos totales se consolidan y el expediente transiciona al estado `DISEÑO / COTIZADO`, pasando automáticamente a la cola de la **Bandeja de Aprobación PIN** ([`bandeja_aprobacion_interna_pin.md`](bandeja_aprobacion_interna_pin.md)) para la evaluación resolutiva del Gestor TDP.
+
+---
+
+## 5. Diagramas de Proceso e Interacción de Componentes (Mermaid Nativo)
+
+### 5.1 Diagrama de Flujo Operativo de la Bandeja de Cotización (Flowchart Mermaid)
 
 ```mermaid
 flowchart TD
-    subgraph sub_ingreso ["1. Acceso y Evaluación de Entorno"]
-        A(["🟢 Inicio: Monitoreo de Cartera en Cotización PIN"])
-        load_page["🖥️ Cargar Consola de Cotizaciones PIN (/bandejaCotizacion)"]
-        chk_auth{"¿Usuario cuenta con autorización de consulta de Planta Interna?"}
-        chk_eecc{"¿Usuario pertenece a una Empresa Colaboradora válida?"}
-        view_grid["📊 Desplegar Grilla con Cartera en Estado Pre-Diseño"]
+    subgraph EECC_TDP ["1. Actores: Empresa Colaboradora (EECC) y Gestor TDP"]
+        A(["🟢 Inicio: Acceso a Bandeja de Cotización PIN"])
+        view_bandeja["🖥️ Ingresar a Bandeja de Cotización (/bandejaCotizacion)"]
+        apply_filters["🎛️ Aplicar Filtros: Subproyecto, Zonal, Mes Previsto o Usuario"]
+        quick_search["🔍 Usar Buscador Rápido ('Buscar registros...')"]
+        view_table["📋 Visualizar Tabla Principal (11 Columnas | 15 Registros por Vista)"]
+        dec_nav{"¿Acción a realizar en la grilla?"}
     end
 
-    subgraph sub_filtrado ["2. Filtrado y Selección de Expedientes"]
-        apply_filters["🔍 Aplicar Filtros: Subproyecto, Zonal, Mes o Usuario"]
-        exec_search["⚡ Ejecutar Búsqueda Reactiva (/filtrarTablaCotizacion)"]
-        select_item["📋 Seleccionar Expediente de la Lista"]
+    subgraph Modal_Audit ["2. Auditoría y Trazabilidad (Modal 3 Tabs)"]
+        btn_ojo["👁️ Clic en Ícono de Ojo (Columna ACCIÓN)"]
+        open_modal["🪟 Desplegar Modal: ITEMPLAN [CÓDIGO]"]
+        tab_op["📅 Tab 'DETALLES OP': Fechas de Creación, Prevista, Terminado, Validación"]
+        tab_plan["📜 Tab 'PLAN DE OBRA': Bitácora (Acción, Usuario, Fecha, Observaciones)"]
+        tab_evid["📎 Tab 'EVIDENCIA': Documentos (N° Carta Cotización IP Madre)"]
+        close_x["✖️ Clic en 'x' -> Retorno a Grilla"]
     end
 
-    subgraph sub_operaciones ["3. Acciones Disponibles"]
-        dec_action{"¿Qué acción requiere ejecutar el usuario?"}
-        op_historial["📜 Consultar Bitácora Histórica y Trazabilidad Transaccional"]
-        op_download["📥 Descargar Expediente Técnico y Sustento de Cotización"]
-        op_detail["🔗 Navegar a Consola Detalle de Obra (Planta Interna)"]
+    subgraph Detalle_PIN ["3. Detalle de Obra y Cotización de Estación PIN"]
+        btn_itemplan["🔗 Clic en Código ITEMPLAN (Texto Rojo)"]
+        nav_detalle["🚀 Redirección a Detalle Itemplan (/detalleIP?item=...)"]
+        bar_states["📊 Barra de Estados: No Aprobado → Aprobado → Pendiente Val. → Liquidado → Certificado"]
+        card_pin["🏢 Tarjeta de Estación Técnica 'PIN'"]
+        btn_act_pin["⚙️ Clic en Botón Interactivo 'act_PIN'"]
+        form_cot["📝 Registrar Partidas de Mano de Obra (MO) y Materiales (MAT)"]
+        send_cot["📤 Confirmar y Enviar Cotización"]
+        fin_bandeja(["🔴 Fin: Expediente enviado a Bandeja de Aprobación PIN"])
     end
 
-    subgraph sub_fin ["4. Finalización"]
-        end_ok(["🔴 Fin: Consulta o Derivación Concluida"])
-        end_err(["⚠️ Fin con Error: Acceso Denegado"])
-    end
+    A --> view_bandeja
+    view_bandeja --> apply_filters
+    apply_filters --> view_table
+    quick_search --> view_table
+    view_table --> dec_nav
 
-    A --> load_page
-    load_page --> chk_auth
-    chk_auth -->|No Autorizado| end_err
-    chk_auth -->|Autorizado| chk_eecc
-    chk_eecc -->|Sesión sin EECC| end_err
-    chk_eecc -->|EECC Válida| view_grid
-    
-    view_grid --> apply_filters
-    apply_filters --> exec_search
-    exec_search --> select_item
-    select_item --> dec_action
-    
-    dec_action -->|Historial de Obra| op_historial
-    op_historial --> end_ok
-    
-    dec_action -->|Descargar Sustento| op_download
-    op_download --> end_ok
-    
-    dec_action -->|Detalle de Obra| op_detail
-    op_detail --> end_ok
+    dec_nav -->|Auditar Trazabilidad| btn_ojo
+    btn_ojo --> open_modal
+    open_modal --> tab_op
+    open_modal --> tab_plan
+    open_modal --> tab_evid
+    tab_op --> close_x
+    tab_plan --> close_x
+    tab_evid --> close_x
+    close_x --> view_table
+
+    dec_nav -->|Cotizar Partidas| btn_itemplan
+    btn_itemplan --> nav_detalle
+    nav_detalle --> bar_states
+    bar_states --> card_pin
+    card_pin --> btn_act_pin
+    btn_act_pin --> form_cot
+    form_cot --> send_cot
+    send_cot --> fin_bandeja
 ```
 
-### 3.2 Diagrama de Secuencia E2E (Sequence Diagram Mermaid)
+### 5.2 Diagrama de Secuencia E2E (Sequence Diagram Mermaid)
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor U as Gestor de Operaciones PIN
-    participant UI as Consola Web (/bandejaCotizacion)
-    participant C as Servidor Backend HubLean
-    participant M as Modelos de Consulta de Obras
-    participant DB as Base de Datos PostgreSQL / MySQL
+    actor EECC as Empresa Colaboradora (EECC)
+    participant UI as Bandeja Cotización UI (/bandejaCotizacion)
+    participant Core as HubLean Core Backend
+    participant DB as Base de Datos (PostgreSQL)
+    participant DetUI as Detalle Itemplan UI (/detalleIP)
+    actor Gestor as Gestor Integratel (TDP)
 
-    U->>UI: Accede a Bandeja de Cotización PIN
-    UI->>C: Cargar página principal (index)
-    C->>C: Validar perfil activo y evaluar adscripción de EECC
-    C->>M: Obtener Subproyectos, Zonales y Lista de Usuarios
-    M->>DB: Consultar catálogos de obras en estado Pre-Diseño
-    DB-->>M: Devuelve registros autorizados
-    M-->>C: Devuelve listas estructuradas
-    C-->>UI: Renderiza vista V_bandeja_cotizacion.php con grilla inicial
+    Note over EECC,UI: 1. Consulta y Filtrado de Obras Asignadas
+    EECC->>UI: Ingresa a Bandeja de Cotización PIN
+    UI->>Core: GET /api/v1/fija/planta-interna/cotizaciones?eecc={eeccSession}&filtros...
+    Core->>DB: Consultar obras asignadas a la EECC en estado de cotización (11 col)
+    DB-->>Core: Retorna lista paginada (15 registros)
+    Core-->>UI: Devuelve set de datos estructurado
+    UI-->>EECC: Despliega tabla con Itemplan en texto rojo e ícono de ojo
 
-    U->>UI: Selecciona filtros de subproyecto y mes previsto y pulsa "Filtrar"
-    UI->>C: Enviar parámetros de búsqueda (/filtrarTablaCotizacion)
-    C->>M: Consultar cartera filtrada (getPtrConsulta)
-    M->>DB: SELECT en planobra donde Estado Pre Diseño [ID: 1] y Planta Interna [ID: 2]
-    DB-->>M: Devuelve obras y evidencias técnicas
-    M-->>C: Retorna datos tabulares
-    C->>C: Compilar estructura de tabla HTML con enlaces (makeHTLMTablaConsulta)
-    C-->>UI: Retorna grilla actualizada en JSON
-    UI->>U: Despliega cartera de cotizaciones con enlaces de acción habilitados
+    opt Caso A: Consulta de Trazabilidad en Modal 3 Tabs
+        EECC->>UI: Clic en ícono de ojo (columna ACCIÓN)
+        UI->>Core: GET /api/v1/fija/planta-interna/obras/{itemplan}/trazabilidad
+        Core->>DB: Consultar fechas OP, historial log_planobra y evidencias
+        DB-->>Core: Retorna fechas, bitácora y documentos de sustento
+        Core-->>UI: Devuelve objeto con 3 colecciones (detalles, planObra, evidencias)
+        UI-->>EECC: Despliega modal interactivo con tabs: DETALLES OP, PLAN DE OBRA, EVIDENCIA
+        EECC->>UI: Clic en "x" -> Cierra modal y regresa a tabla
+    end
+
+    Note over EECC,DetUI: 2. Navegación a Detalle de Obra y Cotización PIN
+    EECC->>UI: Clic en código ITEMPLAN (enlace de texto rojo)
+    UI->>DetUI: Redirige a /detalleIP?item={itemplan}
+    DetUI->>Core: GET /api/v1/fija/planta-interna/obras/{itemplan}/detalle-completo
+    Core->>DB: Obtener barra de progresión de estados y estaciones técnicas
+    DB-->>Core: Retorna estados de obra y estación PIN activa
+    Core-->>DetUI: Devuelve detalle de obra y metadata de estación PIN
+    DetUI-->>EECC: Renderiza barra de progresión y tarjeta "PIN" con botón "act_PIN"
+
+    EECC->>DetUI: Clic en botón "act_PIN"
+    DetUI-->>EECC: Abre formulario de ingreso de partidas MO y MAT
+    EECC->>DetUI: Completa metrados, baremos y kits, pulsa "Enviar Cotización"
+    DetUI->>Core: POST /api/v1/fija/planta-interna/obras/{itemplan}/estaciones/PIN/cotizar
+    Core->>DB: Persistir partidas cotizadas y actualizar estado a DISEÑO / COTIZADO
+    Core->>DB: Registrar bitácora en log_planobra
+    DB-->>Core: Confirmación transaccional
+    Core-->>DetUI: Confirmación de envío exitoso (MSG-FIJ-726)
+    DetUI-->>EECC: Alerta de cotización enviada a evaluación
+
+    Note over Core,Gestor: El expediente ingresa automáticamente a la Bandeja de Aprobación PIN
+    Gestor->>Core: Consulta Bandeja Aprobación PIN (/aprobInterna)
+    Core-->>Gestor: El Itemplan aparece listo para dictamen de aprobación o rechazo
 ```
 
 ---
 
-## 4. Desensamblado Profundo de Acciones Backend (`C_bandeja_cotizacion.php`)
+## 6. Reglas de Negocio Vinculadas y Matriz de Transiciones
 
-### 4.1 Métodos del Controlador de Negocio
+### 6.1 Reglas de Negocio Aplicables
 
-| Método del Controlador | Ruta / Endpoint HTTP | Operación de Negocio | Parámetros Entrante / Salida |
-| :--- | :--- | :--- | :--- |
-| `index()` | GET `/bandejaCotizacion` | Carga e inicializa la consola validando permisos (Permiso DB 96) y pertenencia a EECC, poblando filtros iniciales. | **In:** Sesión activa<br>**Out:** HTML `V_bandeja_cotizacion` |
-| `filtrarTablaCotizacion()` | POST `/filtrarTablaCotizacion` | Filtra dinámicamente las obras en cotización según parámetros de cabecera y compila la grilla HTML. | **In:** `subProy`, `eecc`, `zonal`, `item`, `mes`, `idUsuario`<br>**Out:** JSON con tabla compilada |
+* **[RN-GLO-001](../../../../../01_glosario/reglas_negocio/globales.md) (Control de Acceso RBAC y Segregación de Roles):** El acceso a la Bandeja de Cotización exige contar con el **Permiso DB ID `96` (`Bandeja Cotización PIN`)**. Permite interacción de la contrata (`TERRITORIO_INGENIERIA_CONTRATAS` [127]) y de los perfiles de supervisión y gestión de Integratel TDP ([144, 145, 110, 119, 132, 126, 106, 149]).
+* **[RN-GLO-002](../../../../../01_glosario/reglas_negocio/globales.md) (Trazabilidad y Auditoría Transaccional):** Toda consulta de historial en el modal refleja estrictamente los eventos históricos persistidos en `log_planobra`.
+* **[RN-FIJ-001](../../../../../01_glosario/reglas_negocio/fija.md) (Validación de Itemplan y Estado Operativo):** La bandeja lista exclusivamente expedientes en estado apto para cotización (`PRE REGISTRO` / `PRE-DISEÑO`).
+* **[RN-FIJ-011](../../../../../01_glosario/reglas_negocio/fija.md) (Flujo Directo de Planta Interna PIN):** Las obras de Planta Interna no requieren permisos municipales de vía pública; una vez cotizadas y validadas, avanzan directamente a la solicitud de creación de OC.
+* **[RN-FIJ-017](../../../../../01_glosario/reglas_negocio/fija.md) (Aislamiento Territorial y Seguridad por Contrata):** Si el usuario autenticado pertenece a una EECC, la consulta filtra mandatoriamente las obras asignadas a su empresa (`eeccSession`).
+* **[RN-FIJ-020](../../../../../01_glosario/reglas_negocio/fija.md) (Enlace Bidireccional con Detalle de Obra):** El código del Itemplan en la grilla actúa como enlace directo hacia la consola unificada `/detalleIP?item=...`, garantizando la continuidad operativa sin pérdida de contexto.
 
-### 4.2 Matriz de Transiciones de Estado en Bandeja de Cotización
+### 6.2 Matriz de Transiciones de Estado
 
-| Estado Origen | Evento / Acción | Estado Destino | Condición / Regla de Validación |
-| :--- | :--- | :--- | :--- |
-| `REGISTRADO` | Alta inicial de obra | `PRE-DISEÑO / COTIZACIÓN (1)` | Condición de ingreso a la bandeja de cotización PIN. |
-| `PRE-DISEÑO (1)` | Emisión de Dictamen de Cotización | `PENDIENTE OC (8)` / `CANCELADO` | La transición hacia aprobación o rechazo se realiza en la bandeja `/aprobInterna`. |
+| Estado Origen | Acción / Evento | Estado Destino | Entidad Afectada | Efecto Operativo |
+| :--- | :--- | :--- | :--- | :--- |
+| **ALTA DE OBRA** | Gestor TDP registra Itemplan en `regindPI` | **PRE REGISTRO / PRE-DISEÑO (1)** | `planobra` | Ingresa a la cola visible de la Bandeja de Cotización PIN para la EECC asignada. |
+| **PRE-DISEÑO (1)** | EECC ingresa a `/detalleIP` y envía partidas vía `act_PIN` | **DISEÑO / COTIZADO (2)** | `planobra` / `po` | La cotización queda cerrada para la EECC y pasa a la cola de la [Bandeja de Aprobación PIN](bandeja_aprobacion_interna_pin.md). |
+| **RECHAZADO EN APROBACIÓN** | Gestor TDP rechaza cotización en `/aprobInterna` | **PRE-DISEÑO / RE-COTIZAR (1)** | `planobra` / `po` | Retorna a la Bandeja de Cotización PIN para que la EECC reajuste partidas y cantidades. |
 
----
-
-## 5. Matriz de Excepciones y Códigos de Error (SSOT)
+### 6.3 Matriz SSOT de Excepciones y Mensajes Operativos
 
 | Código Formal SSOT | Severidad | Mensaje al Usuario / Sistema | Causa Raíz Operativa | Acción de Remediación |
 | :--- | :--- | :--- | :--- | :--- |
-| `MSG-FIJ-721` | Seguridad | *"Su sesión ha caducado o no cuenta con Empresa Colaboradora asignada."* | Usuario no autenticado o sesión carente del atributo `eeccSession`. | Iniciar sesión con un usuario formalmente vinculado a una EECC o TDP. |
-| `MSG-FIJ-722` | Seguridad | *"Acceso denegado: Se requiere Permiso DB 96 para consultar la bandeja de cotización PIN."* | Perfil sin el permiso `ID_PERMISO_HIJO_BANDEJA_COTIZACION_PLANTA_INTERNA = 96`. | Solicitar asignación del perfil de Planta Interna a Seguridad. |
-| `MSG-FIJ-723` | Validación | *"No se encontraron obras de Planta Interna que coincidan con los filtros aplicados."* | Parámetros de búsqueda sin coincidencias en estado Pre-Diseño. | Ampliar el rango de búsqueda o verificar el estado del expediente en Detalle de Obra. |
-| `MSG-FIJ-724` | Error | *"Ocurrió un error al compilar la grilla de cotizaciones de Planta Interna."* | Error interno de comunicación con base de datos al recuperar registros. | Reintentar la consulta o reportar la incidencia a Soporte Técnico. |
-| `MSG-FIJ-725` | Validación | *"El archivo de sustento técnico no se encuentra disponible para descarga."* | Ruta de archivo no encontrada en el almacenamiento de evidencias. | Verificar la carga del sustento en la consola de detalle de obra. |
-| `MSG-FIJ-726` | Éxito | *"Consulta de cotizaciones de Planta Interna ejecutada con éxito."* | Recuperación y despliegue exitoso de la grilla de obras. | Continuar con la auditoría o derivación del expediente. |
+| `MSG-FIJ-721` | Seguridad | *"Su sesión ha caducado o no cuenta con Empresa Colaboradora asignada."* | Usuario de EECC sin atributo de empresa en sesión JWT. | Reautenticarse con credenciales formalmente vinculadas a una EECC autorizada. |
+| `MSG-FIJ-722` | Seguridad | *"Acceso denegado: Se requiere Permiso DB 96 para consultar la bandeja de cotización PIN."* | Perfil carente del permiso `Bandeja Cotización PIN`. | Solicitar asignación del perfil correspondiente en el módulo de seguridad. |
+| `MSG-FIJ-723` | Validación | *"No se encontraron obras de Planta Interna que coincidan con los filtros aplicados."* | Criterios de búsqueda sin coincidencias en la cartera activa. | Ampliar el rango de filtros o validar la asignación del Itemplan con el Gestor TDP. |
+| `MSG-FIJ-725` | Advertencia | *"El archivo de evidencia técnica no se encuentra disponible para descarga."* | Archivo documental no hallado en el repositorio físico. | Reintentar la descarga o solicitar la recarga de sustentos en Detalle de Obra. |
+| `MSG-FIJ-726` | Éxito | *"Cotización de estación PIN enviada con éxito a la Bandeja de Aprobación."* | Partidas registradas y persistidas correctamente. | El expediente queda en cola de evaluación por el Gestor TDP. |
 
 ---
 
-## 6. Reglas de Negocio Vinculadas
+## 7. Desacoplamiento de Capacidades Funcionales (Historias de Usuario INVEST)
 
-Las siguientes reglas de negocio del catálogo unificado (`01_glosario/reglas_negocio/fija.md`) gobiernan las operaciones de este flujo:
+Para la implementación desacoplada en el frontend moderno (Angular 18+) y servicios backend (Spring Boot 3 / Java 21+), el presente flujo se descompone en 3 microhistorias de usuario atómicas:
 
-* **RN-FIJ-001 (Control de Acceso RBAC por Módulo):** El acceso a la bandeja `/bandejaCotizacion` exige contar con el permiso `ID_PERMISO_HIJO_BANDEJA_COTIZACION_PLANTA_INTERNA = 96`.
-* **RN-FIJ-002 (Trazabilidad y Auditoría de Estados de Obra):** Toda consulta y acceso al historial de obra refleja los eventos registrados cronológicamente en `log_planobra`.
-* **RN-FIJ-015 (Validación Atómica de Itemplan Hijos Observados):** Las obras consultadas deben pertenecer a tipologías autorizadas de Planta Interna (`ID_TIPO_PLANTA_INTERNA = 2`).
-* **RN-FIJ-016 (Subsanación Independiente por Frente Técnico):** La consulta permite identificar de forma discriminada las obras que requieren intervención en ODF ópticos o cabeceras de transmisión.
-* **RN-FIJ-017 (Restricción Territorial por Empresa Colaboradora):** La consulta de expedientes está restringida estrictamente por la contrata vinculada al usuario de sesión (`eeccSession`).
-* **RN-FIJ-018 (Filtro Mandatorio por Estado Pre-Diseño):** La bandeja despliega exclusivamente obras cuyo estado operativo en `planobra` corresponda a Pre-Diseño / Cotización (Estado: Pre Diseño [ID: 1]).
-* **RN-FIJ-019 (Integridad de Expedientes de Sustento):** Todo expediente listado debe permitir la verificación de la existencia de archivos de diseño o cotización asociados.
-* **RN-FIJ-020 (Enlace Bidireccional con Detalle de Obra):** La bandeja debe proveer enlaces directos e íntegros hacia la consola unificada de control de Itemplan (`/detallePI` o `/detalleObra`).
+### 7.1 Catálogo de Capacidades del Módulo
 
----
+#### Capacidad 1: Consulta y Filtrado Reactivo de Cartera PIN [`HU-FIJ-243`]
+* **Propósito:** Proveer la interfaz reactiva para buscar y filtrar expedientes de Planta Interna mediante los 4 filtros superiores (Subproyecto, Zonal, Mes Previsto, Usuario), buscador rápido dinámico, paginación fija de 15 registros por vista y despliegue de la tabla de 11 columnas con aislamiento de contrata.
+* **Alcance UI/Backend:** Componentes de cabecera, grilla con paginador de 15 registros, filtros reactivos y endpoint GET con control de seguridad por `eeccSession`.
+* 📌 *Traza Legacy:* Reemplaza `C_bandeja_cotizacion::index`, `filtrarTablaCotizacion` y `V_bandeja_cotizacion.php`.
 
-## 7. Desacoplamiento de Capacidades Funcionales (Historias de Usuario)
+#### Capacidad 2: Auditoría y Trazabilidad de Itemplan en Modal de 3 Pestañas [`HU-FIJ-244`]
+* **Propósito:** Permitir al usuario inspeccionar en ventana modal el historial transaccional de una obra pulsando el ícono de ojo en la columna ACCIÓN, accediendo a los tabs: **Detalles OP** (fechas clave), **Plan de Obra** (bitácora de acciones) y **Evidencia** (documentos de sustento).
+* **Alcance UI/Backend:** Diálogo modal reactivo en 3 pestañas con consumo del historial de `log_planobra` y repositorio de evidencias.
+* 📌 *Traza Legacy:* Reemplaza enlaces modales generados en `makeHTLMTablaConsulta`.
 
-Para la implementación en arquitectura moderna (Angular 18+ y Spring Boot 3 / Java 21+), el presente flujo se descompone en 3 microhistorias de usuario atómicas, independientes y negociables según el estándar INVEST:
+#### Capacidad 3: Navegación a Detalle de Obra y Cotización de Estación PIN [`HU-FIJ-245`]
+* **Propósito:** Habilitar la transición fluida desde el código rojo del Itemplan hacia la consola unificada `/detalleIP?item=...`, visualizando la barra de progresión de estados y permitiendo a la EECC abrir la tarjeta técnica de estación **`PIN`** (botón `act_PIN`) para cotizar partidas de MO y MAT y enviarlas a validación.
+* **Alcance UI/Backend:** Enlace parametrizado conservando contexto, vista de detalle de obra, tarjeta de estación PIN y formulario de formulación económica.
+* 📌 *Traza Legacy:* Reemplaza enlaces hacia `detalleIP` y controladores de actividad de estación PIN.
 
-### 7.1 Catálogo de Capacidades Operativas del Módulo
+### 7.2 Criterios de Aceptación (Formato Gherkin BDD)
 
-#### Capacidad 1: Consulta y Filtrado Reactivo de Cotizaciones PIN [HU-FIJ-243]
-* **Propósito Operativo:** Proveer la consola interactiva para buscar y filtrar expedientes de Planta Interna en cotización aplicando criterios de subproyecto, zonal, mes y usuario.
-* **Criterios de Entrada:** Usuario autenticado con rol de Gestor PIN / EECC y Permiso DB 96. Selección de criterios de búsqueda opcionales.
-* **Lógica de Decisión:** Consulta `planobra` filtrando por Estado: Pre Diseño [ID: 1] y tipología de planta interna. Aplica filtro de seguridad por la contrata del usuario. Retorna la grilla `#data-table` con indicadores de avance y fechas límite.
-* **Resultado y Efecto:** Despliegue de la tabla interactiva de cotizaciones pendientes de evaluación.
-* 📌 *Traza Legacy:* Reemplaza `cf_plantaInterna/C_bandeja_cotizacion/index`, `filtrarTablaCotizacion` y la vista `V_bandeja_cotizacion.php`.
+```gherkin
+Característica: Gestión y Cotización de Obras en Bandeja de Cotización PIN
 
-#### Capacidad 2: Auditoría y Visualización del Historial Transaccional [HU-FIJ-244]
-* **Propósito Operativo:** Permitir la inspección en ventana modal del historial completo de movimientos, transiciones de estado y bitácoras de auditoría de cada obra en cotización.
-* **Criterios de Entrada:** Pulsación del icono de historial en una fila de la grilla principal.
-* **Lógica de Decisión:** Recupera la cronología de eventos desde `log_planobra` para el Itemplan seleccionado. Ordena por fecha descendente mostrando usuario, estado origen, estado destino y comentario.
-* **Resultado y Efecto:** Apertura del modal interactivo con la línea de tiempo transaccional del expediente.
-* 📌 *Traza Legacy:* Reemplaza los enlaces y modales de historial integrados en `makeHTLMTablaConsulta`.
+  Escenario: Filtrado de cartera asignada a la Empresa Colaboradora
+    Dado que el usuario de la EECC "COBRA" con Permiso DB 96 accede a la Bandeja de Cotización PIN
+    Cuando selecciona el Subproyecto "PIN MODERNIZACION CENTRALES" y el Mes "OCTUBRE"
+    Entonces el sistema consulta las obras y despliega únicamente los Itemplans asignados a "COBRA"
+    Y presenta la tabla estructurada en 11 columnas con paginación de 15 registros por vista
+    Y muestra el código del Itemplan en texto rojo clickeable y el botón de historial en la columna Acción.
 
-#### Capacidad 3: Descarga de Expediente Técnico y Derivación a Detalle de Obra [HU-FIJ-245]
-* **Propósito Operativo:** Facilitar la descarga directa de archivos de sustento técnico y permitir la transición fluida hacia las consolas de detalle integral de obra (`/detallePI`).
-* **Criterios de Entrada:** Selección del botón de descarga de sustento o del icono de navegación a detalle de obra.
-* **Lógica de Decisión:** Valida la existencia física del archivo de sustento en el repositorio documental y descarga el binario. Para la navegación, construye el enlace parametrizado conservando el contexto del Itemplan.
-* **Resultado y Efecto:** Descarga de antecedentes técnicos completada o redirección a la consola unificada de control de obra.
-* 📌 *Traza Legacy:* Reemplaza los disparadores de descarga y enlaces hacia `detallePI` generados por el controlador.
+  Escenario: Inspección de trazabilidad en modal interactivo de 3 pestañas
+    Dado que el operador visualiza un Itemplan en la tabla principal
+    Cuando hace clic en el ícono de ojo de la columna "ACCIÓN"
+    Entonces el sistema despliega una ventana modal con cabecera "ITEMPLAN: [CÓDIGO]"
+    Y permite alternar entre las pestañas "DETALLES OP", "PLAN DE OBRA" y "EVIDENCIA"
+    Y en "DETALLES OP" muestra las fechas de Creación, Prevista, Terminado, Validación y Cancelado
+    Y en "PLAN DE OBRA" lista cronológicamente las acciones, usuarios y observaciones de auditoría
+    Y al pulsar el botón "x" cierra la ventana volviendo a la tabla sin alterar los filtros.
 
-### 7.2 Impacto en Procesos Consumidores (Downstream Referencial)
-1. **Bandeja de Aprobación Interna PIN (`/aprobInterna`):** Recibe las cotizaciones revisadas para la emisión del dictamen formal de aprobación presupuestal.
-2. **Consola de Detalle de Planta Interna (`/detallePI`):** Recibe la navegación directa para la gestión económica de partidas y subproyectos.
-3. **Módulo de Asignación de Contratistas:** Refleja la gestión operativa de las obras asignadas a cada EECC.
-
-### 7.3 Criterios de Aceptación para Historias de Usuario (INVEST)
-
-* **Escenario 1: Filtrado Exitoso de Obras en Cotización por Subproyecto (Happy Path)**
-  * **Dado que** el Gestor de Planta Interna accede con Permiso DB 96 a la bandeja `/bandejaCotizacion`,
-  * **Cuando** selecciona uno o más subproyectos en `#selectSubProy` y pulsa "Filtrar",
-  * **Entonces** el sistema consulta `planobra`, filtra por estado Pre-Diseño y despliega en la grilla `#data-table` los expedientes coincidentes con sus botones de acción habilitados.
-
-* **Escenario 2: Bloqueo de Acceso a Usuario sin EECC Asignada (Excepción)**
-  * **Dado que** un usuario intenta ingresar a la ruta `/bandejaCotizacion`,
-  * **Cuando** la sesión carece de una Empresa Colaboradora vinculada (`eeccSession` nula),
-  * **Entonces** el sistema interrumpe el acceso emitiendo el mensaje `MSG-FIJ-721` y redirige a la pantalla de inicio de sesión.
-
-* **Escenario 3: Consulta Exitosa de Bitácora de Auditoría en Ventana Modal**
-  * **Dado que** el operador visualiza un expediente en la grilla de cotizaciones,
-  * **Cuando** hace clic sobre el icono "Ver Historial de Obra",
-  * **Entonces** el sistema abre la ventana modal desplegando la secuencia histórica de cambios de estado y comentarios registrados en `log_planobra`.
+  Escenario: Navegación al Detalle de Obra y apertura de cotización de estación PIN
+    Dado que la contrata requiere ingresar los costos de mano de obra y materiales de un Itemplan
+    Cuando hace clic sobre el código del Itemplan en texto rojo
+    Entonces el sistema navega a la pantalla "DETALLE ITEMPLAN" (/detalleIP)
+    Y muestra la barra visual de estados de la obra
+    Y presenta la tarjeta técnica de la estación "PIN" con el botón interactivo "act_PIN"
+    Y al pulsar "act_PIN" despliega el formulario para cotizar las partidas de MO y MAT.
+```
 
 ---
 
@@ -291,4 +440,5 @@ Para la implementación en arquitectura moderna (Angular 18+ y Spring Boot 3 / J
 | Versión | Fecha | Autor / Rol | Descripción de Modificaciones |
 | :--- | :--- | :--- | :--- |
 | `1.0.0` | 2026-09-25 | Equipo de Arquitectura CoE | Creación inicial de la especificación del flujo de Bandeja de Cotización PIN. |
-| `2.0.0` | 2026-10-14 | Antigravity AI / Validador CoE | Reestructuración canónica completa a 8 secciones según SKILL.md: catálogo de 28 estaciones técnicas, desglose de modalidades 3.1, 3.2 y 3.3, diagramas Mermaid con lenguaje 100% funcional de negocio, matriz SSOT de excepciones (`MSG-FIJ-721` a `726`), reglas de negocio `RN-FIJ-001`, `002`, `015` a `020`, y alineación INVEST 1:1 de 3 microhistorias (`HU-FIJ-243`, `HU-FIJ-244`, `HU-FIJ-245`). |
+| `2.0.0` | 2026-10-14 | Antigravity AI / Validador CoE | Reestructuración canónica completa a 8 secciones según SKILL.md. |
+| `2.1.0` | 2026-11-05 | Antigravity AI / Analista Funcional | Actualización y formalización integral con base en pruebas funcionales reales: formalización de roles (EECC cotizador vs Gestor TDP auditor); matriz oficial de 9 perfiles técnicos autorizados con Permiso DB 96 (`Bandeja Cotización PIN`); definición de los 4 filtros superiores; tabla principal de 11 columnas con paginación fija de 15 registros ("15 Registros") y controles utilitarios; modal interactivo de trazabilidad en 3 pestañas ("DETALLES OP", "PLAN DE OBRA", "EVIDENCIA"); y navegación desde el código de Itemplan en texto rojo hacia el Detalle de Obra (`/detalleIP`) para la cotización de partidas MO/MAT en la estación técnica PIN (`act_PIN`). |
