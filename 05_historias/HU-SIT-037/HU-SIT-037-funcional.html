@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-037 (Funcional): Consulta de Modelos de Antenas y Frecuencias Asociadas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f0fdf4', 100: '#dcfce7', 600: '#16a34a', 700: '#15803d', 900: '#14532d' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .gherkin-kw { color: #16a34a; font-weight: 700; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      height: 600px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Especificación Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <span class="text-xs font-bold text-slate-600">Sites Inventory / Cell Inventory</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-037: Modelos de Antenas y Frecuencias</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-037-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">
+          ⚡ Ver Especificación Técnica
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          🖨️ Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Sticky Sidebar Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">1. Control de Cambios</a>
+            <a href="#sec-2" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">2. Resumen Ejecutivo</a>
+            <a href="#sec-3" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">3. Actores y Permisos (RBAC)</a>
+            <a href="#sec-4" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">4. Matriz de Componentes</a>
+            <a href="#sec-5" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">5. Reglas de Negocio</a>
+            <a href="#sec-6" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">6. Flujo Operativo (Mermaid)</a>
+            <a href="#sec-7" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">7. Mensajería Oficial</a>
+            <a href="#sec-8" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">8. Criterios de Aceptación (BDD)</a>
+            <a href="#sec-9" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">9. Trazabilidad de Requerimientos</a>
+            <a href="#sec-10" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">10. Evidencias Visuales</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Title & Metadata Card -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-32 h-32 bg-emerald-50 rounded-bl-full -z-0 opacity-60"></div>
+          <div class="relative z-10 space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-100 text-emerald-800 tracking-wide font-mono">HU-SIT-037</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-800">Épica: HL-SIT-002</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Consulta y Visualización de Modelos de Antenas y Frecuencias Asociadas</h1>
+            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+              Especificación funcional para la consulta y exploración del catálogo maestro de modelos de antena homologados, búsqueda multicriterio (Nombre, Proveedor, Tipo), borrado selectivo con icono 'X' y visualización modal desacoplada de cotas de radiofrecuencia, apertura de haces y ganancias dBi.
+            </p>
+          </div>
+        </div>
+
+        <!-- Section 1: Identificación y Control de Cambios -->
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Identificación y Control de Cambios</h2>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div class="p-3 bg-slate-50 rounded-xl space-y-1">
+              <span class="text-slate-400 font-semibold block uppercase">Código / Dominio</span>
+              <span class="text-slate-800 font-bold font-mono">HU-SIT-037 / sites_inventory (gestion_celdas)</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl space-y-1">
+              <span class="text-slate-400 font-semibold block uppercase">Dependencias Compartidas</span>
+              <span class="text-slate-800 font-bold">usuarios (RBAC, Claims JWT)</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl space-y-1">
+              <span class="text-slate-400 font-semibold block uppercase">Historias Prerrequisito</span>
+              <span class="text-slate-800 font-bold font-mono">HU-SIT-001, HU-SIT-013</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl space-y-1">
+              <span class="text-slate-400 font-semibold block uppercase">Estado / Prioridad</span>
+              <span class="text-emerald-700 font-bold">Validado Funcional / Prioridad Media</span>
+            </div>
+          </div>
+          <div class="overflow-x-auto pt-2">
+            <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="p-2.5">Versión</th>
+                  <th class="p-2.5">Fecha</th>
+                  <th class="p-2.5">Autor</th>
+                  <th class="p-2.5">Descripción del Cambio</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr>
+                  <td class="p-2.5 font-bold font-mono text-emerald-700">1.0.0</td>
+                  <td class="p-2.5 text-slate-600">2026-11-03</td>
+                  <td class="p-2.5 text-slate-800 font-medium">Antigravity AI / Analista Funcional</td>
+                  <td class="p-2.5 text-slate-600">Generación limpia inicial de la especificación funcional a partir del borrador auditado, incorporando acuerdos de auditoría: sin sort en encabezados, disparo de filtro por clic en botón y modal estándar de frecuencias.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 2: Resumen Ejecutivo -->
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Resumen Ejecutivo y Objetivos de Negocio</h2>
+          </div>
+          <div class="space-y-3 text-sm text-slate-600 leading-relaxed">
+            <p>
+              El equipamiento de telecomunicaciones móvil instalado en las estaciones de Sites Inventory requiere antenas formalmente homologadas por el área de ingeniería corporativa. Este catálogo centraliza los parámetros de radiación y ganancias para el diseño de cobertura celular y reportes ante el MTC.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+              <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-100">
+                <h4 class="font-bold text-emerald-900 text-xs uppercase mb-1">Catálogo Maestro</h4>
+                <p class="text-xs text-slate-600">133 modelos de antena homologados con proveedores certificados y clasificación técnica oficial.</p>
+              </div>
+              <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-100">
+                <h4 class="font-bold text-emerald-900 text-xs uppercase mb-1">Filtrado Dinámico</h4>
+                <p class="text-xs text-slate-600">Búsqueda combinada por Nombre, Proveedor y Tipo de Antena con icono de borrado individual 'X'.</p>
+              </div>
+              <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-100">
+                <h4 class="font-bold text-emerald-900 text-xs uppercase mb-1">Modal de Frecuencias</h4>
+                <p class="text-xs text-slate-600">Visualización en capa modal de cotas en MHz, anchos de haz y ganancias dBi con formateo decimal.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Actores y Matriz de Permisos (RBAC) -->
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Actores y Matriz de Permisos (RBAC)</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="p-3">Rol / Perfil</th>
+                  <th class="p-3">Permiso Requerido</th>
+                  <th class="p-3 text-center">¿Visualiza Modelo Antenas?</th>
+                  <th class="p-3 text-center">¿Accede a Frecuencias?</th>
+                  <th class="p-3">Comportamiento del Sistema</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Administrador / Ingeniero RF (con permiso)</td>
+                  <td class="p-3 font-mono text-purple-700">Visualizar Modelo Antenas</td>
+                  <td class="p-3 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="p-3 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="p-3 text-slate-600">Acceso irrestricto a la bandeja de modelos y consulta modal de frecuencias.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Contratista EECC / Personal Externo (con permiso)</td>
+                  <td class="p-3 font-mono text-purple-700">Visualizar Modelo Antenas</td>
+                  <td class="p-3 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="p-3 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="p-3 text-slate-600">Acceso habilitado por matriz RBAC para consultar especificaciones de antena.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Usuario Operativo (sin permiso)</td>
+                  <td class="p-3 font-mono text-slate-400">Sin permiso asignado</td>
+                  <td class="p-3 text-center text-red-500 font-bold">No</td>
+                  <td class="p-3 text-center text-red-500 font-bold">No</td>
+                  <td class="p-3 text-slate-600">Opción no visible en menú; intento directo responde con HTTP 403 (MSG-SIT-ERR-128).</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Contratista EECC (sin permiso)</td>
+                  <td class="p-3 font-mono text-slate-400">Sin permiso asignado</td>
+                  <td class="p-3 text-center text-red-500 font-bold">No</td>
+                  <td class="p-3 text-center text-red-500 font-bold">No</td>
+                  <td class="p-3 text-slate-600">Bloqueo absoluto de acceso conforme a la política de seguridad RBAC.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 4: Matriz de Componentes -->
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">4</span>
+            <h2 class="text-xl font-bold text-slate-900">4. Interfaz de Usuario y Matriz de Componentes</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="p-3">Control en Pantalla</th>
+                  <th class="p-3">Tipo de Componente</th>
+                  <th class="p-3">Ubicación</th>
+                  <th class="p-3">Comportamiento Funcional</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Filtro "Nombre"</td>
+                  <td class="p-3 text-slate-600">Input de Texto libre</td>
+                  <td class="p-3 text-slate-500">Cabecera de filtros</td>
+                  <td class="p-3 text-slate-600">Búsqueda textual parcial/exacta. No dispara con Enter; requiere clic en "FILTRAR".</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Filtro "Proveedor Antena"</td>
+                  <td class="p-3 text-slate-600">Select Dropdown con 'X'</td>
+                  <td class="p-3 text-slate-500">Cabecera de filtros</td>
+                  <td class="p-3 text-slate-600">Despliega 25 fabricantes homologados con botón 'X' para borrado individual (RN-SIT-187).</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Filtro "Tipo Antena"</td>
+                  <td class="p-3 text-slate-600">Select Dropdown con 'X'</td>
+                  <td class="p-3 text-slate-500">Cabecera de filtros</td>
+                  <td class="p-3 text-slate-600">Despliega 6 tipos de antena homologados con botón 'X' para borrado individual (RN-SIT-187).</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Botón "FILTRAR"</td>
+                  <td class="p-3 text-slate-600">Botón Secundario (Azul)</td>
+                  <td class="p-3 text-slate-500">Cabecera de filtros</td>
+                  <td class="p-3 text-slate-600">Dispara la consulta combinando criterios con operador AND (RN-SIT-186).</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Botón "CREAR MODELO ANTENA"</td>
+                  <td class="p-3 text-slate-600">Botón Primario (Magenta)</td>
+                  <td class="p-3 text-slate-500">Extremo superior derecho</td>
+                  <td class="p-3 text-slate-600">Abre el flujo de alta técnica de un nuevo modelo (alcance de HU-SIT-038).</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Grilla Principal</td>
+                  <td class="p-3 text-slate-600">Tabla de Datos Tabular</td>
+                  <td class="p-3 text-slate-500">Cuerpo principal</td>
+                  <td class="p-3 text-slate-600">Columnas: Acción (⋮), Nombre, Proveedor, Tipo y Fecha Creación. Encabezados estáticos sin sort.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Modal "Tabla de frecuencias"</td>
+                  <td class="p-3 text-slate-600">Ventana Modal con Backdrop</td>
+                  <td class="p-3 text-slate-500">Capa emergente</td>
+                  <td class="p-3 text-slate-600">Despliega cotas en MHz, anchos de haz y ganancias dBi con botón CERRAR (RN-SIT-188).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 5: Reglas de Negocio -->
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Reglas de Negocio y Lógica de Operación</h2>
+          </div>
+          <div class="space-y-3">
+            <div class="p-4 bg-slate-50 rounded-xl border-l-4 border-emerald-600 space-y-1">
+              <span class="font-bold text-xs font-mono text-emerald-800">RN-SIT-185: Control de Acceso y Autorización RBAC al Catálogo de Modelos de Antenas</span>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Acceso restringido a usuarios que cuenten con el permiso oficial <code>Visualizar Modelo Antenas</code> en su perfil. Aplica a personal interno y colaboradores externos (EECC) habilitados. Deniega con HTTP 403 y MSG-SIT-ERR-128.
+              </p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border-l-4 border-emerald-600 space-y-1">
+              <span class="font-bold text-xs font-mono text-emerald-800">RN-SIT-186: Criterio de Búsqueda y Filtrado Dinámico de Modelos de Antenas</span>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Filtros opcionales combinados con AND. Carga inicial de 133 registros en páginas de 10 ordenados por fecha de creación descendente. Encabezados estáticos sin sort. El filtrado exige clic obligatorio en el botón "FILTRAR" (Enter no busca).
+              </p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border-l-4 border-emerald-600 space-y-1">
+              <span class="font-bold text-xs font-mono text-emerald-800">RN-SIT-187: Limpieza y Reseteo Selectivo de Filtros de Antenas</span>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Cada selector desplegable cuenta con un icono de borrado 'X' que anula individualmente su selección. La limpieza no recarga automáticamente; se requiere pulsar "FILTRAR".
+              </p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border-l-4 border-emerald-600 space-y-1">
+              <span class="font-bold text-xs font-mono text-emerald-800">RN-SIT-188: Integridad Relacional y Consulta de Frecuencias Asociadas por Modelo</span>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Relación 1 a N de modelo con sus rangos de frecuencia. La opción "Ver Frecuencias" abre la modal con título estático "Tabla de frecuencias" y paginación de 10 en 10. Cerrar el modal preserva la grilla de origen intacta.
+              </p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border-l-4 border-emerald-600 space-y-1">
+              <span class="font-bold text-xs font-mono text-emerald-800">RN-SIT-189: Formato, Tratamiento de Valores Nulos y Renderizado de Ganancia Mínima en Frecuencias</span>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Formato decimal estricto con dos dígitos (0.00). Si ganancia_minima_dbi es nula, se renderiza obligatoriamente un guion plano '-' en lugar de 0.00 o null. Cota inferior debe ser menor a cota superior.
+              </p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border-l-4 border-emerald-600 space-y-1">
+              <span class="font-bold text-xs font-mono text-emerald-800">RN-SIT-005: Permisos de Acceso, Segregación y Confidencialidad por Empresa</span>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                El acceso al catálogo técnico nacional se gobierna exclusivamente por el permiso oficial Visualizar Modelo Antenas, sin distinciones ad-hoc de titularidad.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 6: Diagrama de Flujo (Mermaid Nativo con Pan & Zoom) -->
+        <section id="sec-6" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">6</span>
+            <h2 class="text-xl font-bold text-slate-900">6. Flujo Operativo del Proceso (Mermaid Nativo)</h2>
+          </div>
+          
+          <div class="diagram-viewport" id="flow-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram('flow', 1.2)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram('flow', 0.8)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetDiagram('flow')" title="Restablecer">↺</button>
+            </div>
+            <div class="diagram-content" id="flow-content">
+              <div class="mermaid">
+flowchart TD
+    subgraph S1 ["1. Navegación y Consulta de Catálogo de Antenas"]
+        A(["🟢 Inicio: Usuario navega a Modelo Antenas"]) --> B{"¿Posee permiso 'Visualizar Modelo Antenas'?"}
+        B -- "No" --> C["Bloquear acceso y mostrar mensaje MSG-SIT-ERR-128"]
+        C --> D(["🔴 Fin: Acceso Denegado"])
+        B -- "Sí" --> E["Cargar catálogo inicial sin filtros (133 modelos)"]
+        E --> F["Mostrar grilla paginada (Página 1 de 14) y totalizador"]
+        F --> G{"¿Usuario interactúa con filtros?"}
+        G -- "No" --> H["Usuario examina grilla principal"]
+        G -- "Sí" --> I["Ingresar texto en Nombre y/o seleccionar Proveedor/Tipo"]
+        I --> J{"¿Hace clic en botón 'FILTRAR'?"}
+        J -- "No" --> I
+        J -- "Sí" --> K["Consultar modelos combinando filtros con operador AND"]
+        K --> L{"¿Existen registros coincidentes?"}
+        L -- "No" --> M["Mostrar mensaje informativo MSG-SIT-INF-017 en grilla"]
+        L -- "Sí" --> N["Actualizar grilla y recalcular paginador y totalizador"]
+        N --> H
+    end
+
+    subgraph S2 ["2. Menú Contextual y Consulta Modal de Frecuencias"]
+        H --> O["Usuario hace clic en menú de fila '⋮'"]
+        O --> P{"¿Qué opción selecciona?"}
+        P -- "Editar modelo antena" --> Q["Redirigir a flujo de edición (HU-SIT-039)"]
+        P -- "Ver Frecuencias" --> R["Abrir modal 'Tabla de frecuencias' con fondo bloqueante"]
+        R --> S["Consultar frecuencias asociadas al modelo de antena"]
+        S --> T{"¿Posee frecuencias configuradas?"}
+        T -- "No" --> U["Mostrar mensaje informativo MSG-SIT-INF-020 en modal"]
+        T -- "Sí" --> V["Mostrar columnas con cotas, anchos de haz y ganancias"]
+        V --> W{"¿Ganancia mínima es nula o vacía?"}
+        W -- "Sí" --> X["Renderizar guion plano '-' en celda de ganancia mínima"]
+        W -- "No" --> Y["Renderizar valor decimal con 2 dígitos (ej: 14.20)"]
+        X --> Z["Usuario revisa parámetros de radiofrecuencia"]
+        Y --> Z
+        U --> Z
+        Z --> AA["Usuario presiona botón 'CERRAR'"]
+        AA --> AB["Cerrar modal y restituir foco a grilla principal"]
+        AB --> AC(["🔴 Fin: Consulta Completada"])
+    end
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 7: Mensajería Oficial -->
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">7</span>
+            <h2 class="text-xl font-bold text-slate-900">7. Catálogo de Mensajes del Sistema</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-red-50 rounded-xl border border-red-200 space-y-2">
+              <span class="font-bold text-red-800 uppercase block">Mensajes de Error y Bloqueo</span>
+              <p class="text-slate-700"><code>MSG-SIT-ERR-128</code>: <em>"No cuenta con los permisos necesarios para visualizar el catálogo de modelos de antenas."</em></p>
+              <p class="text-slate-700"><code>MSG-SIT-ERR-129</code>: <em>"Ocurrió un error al consultar las frecuencias técnicas del modelo de antena {modelo_nombre}. Por favor, intente nuevamente."</em></p>
+            </div>
+            <div class="p-4 bg-blue-50 rounded-xl border border-blue-200 space-y-2">
+              <span class="font-bold text-blue-800 uppercase block">Mensajes Informativos y Estados</span>
+              <p class="text-slate-700"><code>MSG-SIT-INF-017</code>: <em>"No se encontraron modelos de antena que coincidan con los criterios de búsqueda seleccionados."</em></p>
+              <p class="text-slate-700"><code>MSG-SIT-INF-018</code>: <em>"Cargando catálogo de modelos de antenas..."</em></p>
+              <p class="text-slate-700"><code>MSG-SIT-INF-019</code>: <em>"Cargando tabla de frecuencias..."</em></p>
+              <p class="text-slate-700"><code>MSG-SIT-INF-020</code>: <em>"No se registran frecuencias técnicas parametrizadas para este modelo de antena."</em></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 8: Criterios de Aceptación (BDD) -->
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Criterios de Aceptación y Escenarios BDD (Gherkin)</h2>
+          </div>
+          
+          <div class="bg-slate-900 rounded-xl p-5 text-slate-100 font-mono text-xs overflow-x-auto space-y-4 leading-relaxed">
+            <div>
+              <span class="text-purple-400 font-bold">@HU-SIT-037 @smoke @ui @happy_path</span><br>
+              <span class="gherkin-kw">Scenario:</span> Carga inicial de la bandeja de Modelos de Antena sin filtros aplicados<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Given</span> que el usuario cuenta con el permiso oficial "Visualizar Modelo Antenas"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> ingresa al módulo Cell Inventory y selecciona la opción "MODELO ANTENAS"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el sistema presenta la grilla con 133 modelos de antena ordenados por fecha de creación descendente<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> la paginación refleja "Página 1 de 14" y el totalizador muestra "de un total de 133"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> los encabezados de columna "Nombre", "Proveedor", "Tipo" y "Fecha Creación" son estáticos y no accionan ordenamiento<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> los selectores "Proveedor Antena" y "Tipo Antena" se muestran en estado inicial sin valor seleccionado
+            </div>
+
+            <div>
+              <span class="text-purple-400 font-bold">@HU-SIT-037 @ui @filter</span><br>
+              <span class="gherkin-kw">Scenario:</span> Filtrado combinado de modelos por Proveedor y Tipo de Antena<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Given</span> que el usuario se encuentra en la pantalla "Modelo Antenas"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> selecciona en el selector "Proveedor Antena" el fabricante "HUAWEI"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> selecciona en el selector "Tipo Antena" la clasificación "SECTORIAL X/Y/Z"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> hace clic sobre el botón "FILTRAR"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el sistema ejecuta la consulta aplicando ambos criterios mediante operador "AND"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> la grilla se actualiza mostrando exactamente 18 modelos de antena coincidentes<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> el paginador se recalcula mostrando "Página 1 de 2" y el totalizador muestra "de un total de 18"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> cada selector desplegable muestra su respectivo icono "X" para borrado individual
+            </div>
+
+            <div>
+              <span class="text-purple-400 font-bold">@HU-SIT-037 @ui @filter @empty</span><br>
+              <span class="gherkin-kw">Scenario:</span> Búsqueda de modelo sin coincidencias en catálogo<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Given</span> que el usuario ingresa en el campo Nombre el texto "MODELO_INEXISTENTE_999"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> hace clic sobre el botón "FILTRAR"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> la grilla no presenta filas de datos<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> despliega en el cuerpo de la tabla el mensaje informativo "No se encontraron modelos de antena que coincidan con los criterios de búsqueda seleccionados." (MSG-SIT-INF-017)
+            </div>
+
+            <div>
+              <span class="text-purple-400 font-bold">@HU-SIT-037 @modal @frequencies @happy_path</span><br>
+              <span class="gherkin-kw">Scenario:</span> Consulta y apertura exitosa de la Tabla de Frecuencias de un modelo<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Given</span> que la grilla muestra el modelo de antena "AAU5356"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> el usuario hace clic sobre el botón de tres puntos "⋮" en la columna Acción<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> selecciona la opción "Ver Frecuencias"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el sistema despliega la ventana modal superpuesta con fondo bloqueante y título estático "Tabla de frecuencias"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> la tabla interna muestra las columnas "Frecuencia Inferior", "Frecuencia Superior", "Ancho Haz Vertical", "Ancho Haz Horizontal", "Ganancia Minima dBi" y "Ganancia Máxima dBi"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> todas las métricas numéricas se visualizan en formato decimal con dos dígitos<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> si la ganancia mínima no tiene valor configurado se renderiza obligatoriamente con un guion plano "-"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> al presionar el botón "CERRAR" el modal desaparece y la grilla principal conserva sus filtros intactos
+            </div>
+
+            <div>
+              <span class="text-purple-400 font-bold">@HU-SIT-037 @security @rbac @negative</span><br>
+              <span class="gherkin-kw">Scenario:</span> Bloqueo de acceso por carencia del permiso oficial<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Given</span> que el usuario no tiene configurado el permiso "Visualizar Modelo Antenas" en su perfil<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> intenta acceder a la ruta "/cell-inventory/antenna-models"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el sistema deniega el acceso a la pantalla<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> presenta el mensaje de error "No cuenta con los permisos necesarios para visualizar el catálogo de modelos de antenas." (MSG-SIT-ERR-128)
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 9: Matriz de Trazabilidad -->
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">9</span>
+            <h2 class="text-xl font-bold text-slate-900">9. Matriz de Trazabilidad de Requerimientos</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="p-3">Requerimiento Funcional</th>
+                  <th class="p-3">Componente UI / Proceso</th>
+                  <th class="p-3">Reglas Asociadas</th>
+                  <th class="p-3">Mensajes Involucrados</th>
+                  <th class="p-3">Escenario BDD</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Carga Inicial de Catálogo</td>
+                  <td class="p-3 text-slate-600">Grilla Principal de Modelos</td>
+                  <td class="p-3 font-mono text-emerald-700">RN-SIT-186, RN-SIT-185</td>
+                  <td class="p-3 font-mono text-blue-700">MSG-SIT-INF-018</td>
+                  <td class="p-3 text-slate-600">Carga inicial de la bandeja de Modelos de Antena</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Filtrado Combinado (AND)</td>
+                  <td class="p-3 text-slate-600">Cabecera + Botón FILTRAR</td>
+                  <td class="p-3 font-mono text-emerald-700">RN-SIT-186, RN-SIT-187</td>
+                  <td class="p-3 font-mono text-blue-700">MSG-SIT-INF-017</td>
+                  <td class="p-3 text-slate-600">Filtrado combinado de modelos por Proveedor y Tipo</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Borrado Individual de Filtros</td>
+                  <td class="p-3 text-slate-600">Icono 'X' en selectores</td>
+                  <td class="p-3 font-mono text-emerald-700">RN-SIT-187</td>
+                  <td class="p-3 text-slate-400">N/A (Reactivo UI)</td>
+                  <td class="p-3 text-slate-600">Filtrado combinado de modelos por Proveedor y Tipo</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Modal "Tabla de frecuencias"</td>
+                  <td class="p-3 text-slate-600">Menú contextual '⋮' y Modal</td>
+                  <td class="p-3 font-mono text-emerald-700">RN-SIT-188, RN-SIT-189</td>
+                  <td class="p-3 font-mono text-blue-700">MSG-SIT-INF-019, MSG-SIT-INF-020</td>
+                  <td class="p-3 text-slate-600">Consulta y apertura exitosa de la Tabla de Frecuencias</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Renderizado de Ganancia Nula (-)</td>
+                  <td class="p-3 text-slate-600">Celda Ganancia Minima dBi</td>
+                  <td class="p-3 font-mono text-emerald-700">RN-SIT-189</td>
+                  <td class="p-3 text-slate-400">N/A (Formato visual)</td>
+                  <td class="p-3 text-slate-600">Consulta y apertura exitosa de la Tabla de Frecuencias</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Control de Acceso RBAC</td>
+                  <td class="p-3 text-slate-600">Ruta y Menú Lateral</td>
+                  <td class="p-3 font-mono text-emerald-700">RN-SIT-185, RN-SIT-005</td>
+                  <td class="p-3 font-mono text-red-700">MSG-SIT-ERR-128</td>
+                  <td class="p-3 text-slate-600">Bloqueo de acceso por carencia del permiso oficial</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 10: Evidencias Visuales -->
+        <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">10</span>
+            <h2 class="text-xl font-bold text-slate-900">10. Evidencias Visuales (Capturas As-Is)</h2>
+          </div>
+          
+          <div class="space-y-6 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="font-bold text-slate-800 block text-sm">Referencia Visual 01: Bandeja Principal de "Modelo Antenas" (Catálogo Completo)</span>
+              <p class="text-slate-600">Vista general con breadcrumb, cabecera de filtros con campos Nombre, Proveedor Antena, Tipo Antena, botón FILTRAR y botón CREAR MODELO ANTENA, grilla con 133 registros y paginador inferior en Página 1 de 14.</p>
+              <img src="assets/vista_modelo_antenas.png" alt="Listado Modelos de Antenas" class="rounded-lg border border-slate-300 max-w-full shadow-sm">
+            </div>
+
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="font-bold text-slate-800 block text-sm">Referencia Visual 02: Bandeja con Filtros Aplicados</span>
+              <p class="text-slate-600">Comportamiento reactivo tras filtrar por Proveedor = HUAWEI y Tipo = SECTORIAL X/Y/Z, mostrando 18 resultados distribuidos en 2 páginas con totalizador dinámico.</p>
+              <img src="assets/vista__con_filtros_modelo_antenas.png" alt="Filtro Modelos Antenas" class="rounded-lg border border-slate-300 max-w-full shadow-sm">
+            </div>
+
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="font-bold text-slate-800 block text-sm">Referencia Visual 03: Menú Contextual de Fila (Opciones por Registro)</span>
+              <p class="text-slate-600">Despliegue del menú emergente al pulsar el botón de tres puntos '⋮', exponiendo las opciones "Editar modelo antena" y "Ver Frecuencias".</p>
+              <img src="assets/vista_con_menu_acciones_modelo_antenas.png" alt="Menu Acciones Fila" class="rounded-lg border border-slate-300 max-w-full shadow-sm">
+            </div>
+
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="font-bold text-slate-800 block text-sm">Referencia Visual 04: Modal "Tabla de frecuencias"</span>
+              <p class="text-slate-600">Ventana modal emergente con fondo bloqueante, título estático "Tabla de frecuencias", tabla con métricas decimales y guion plano '-' en ganancia mínima no especificada, paginador interno y botón CERRAR.</p>
+              <img src="assets/vista_con_modal_detalle_frecuencias_modelo_antenas.png" alt="Modal Tabla de Frecuencias" class="rounded-lg border border-slate-300 max-w-full shadow-sm">
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose',
+      flowchart: { useMaxWidth: false, htmlLabels: true }
+    });
+
+    const state = {
+      flow: { scale: 1, pointX: 0, pointY: 0, panning: false, startX: 0, startY: 0 }
+    };
+
+    function updateTransform(id) {
+      const content = document.getElementById(`${id}-content`);
+      if (content) {
+        content.style.transform = `translate(${state[id].pointX}px, ${state[id].pointY}px) scale(${state[id].scale})`;
+      }
+    }
+
+    function zoomDiagram(id, delta) {
+      state[id].scale = Math.min(Math.max(state[id].scale * delta, 0.4), 3.0);
+      updateTransform(id);
+    }
+
+    function resetDiagram(id) {
+      state[id].scale = 1;
+      state[id].pointX = 0;
+      state[id].pointY = 0;
+      updateTransform(id);
+    }
+
+    function setupPanZoom(id) {
+      const viewport = document.getElementById(`${id}-viewport`);
+      if (!viewport) return;
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        state[id].panning = true;
+        state[id].startX = e.clientX - state[id].pointX;
+        state[id].startY = e.clientY - state[id].pointY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!state[id].panning) return;
+        state[id].pointX = e.clientX - state[id].startX;
+        state[id].pointY = e.clientY - state[id].startY;
+        updateTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        state[id].panning = false;
+      });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? 0.9 : 1.1;
+        state[id].scale = Math.min(Math.max(state[id].scale * delta, 0.4), 3.0);
+        updateTransform(id);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupPanZoom('flow');
+    });
+  </script>
+</body>
+</html>
+

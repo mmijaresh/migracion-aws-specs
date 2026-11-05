@@ -270,9 +270,9 @@ La partición funcional incluye:
 | **`MSG-SIT-CNF-006`** | `¿Está seguro de que desea salir? Se perderán las modificaciones no guardadas en el modelo de antena.` | Modal de alerta y confirmación sugerido si el usuario pulsa el botón de cierre (✕) habiendo modificado datos en el formulario de edición. |
 | **`MSG-SIT-CNF-007`** | `¿Está seguro de eliminar esta frecuencia técnica? Si existen celdas asociadas, verifique la continuidad de los cálculos radioeléctricos.` | Diálogo modal de confirmación antes de eliminar una fila de frecuencia técnica en el formulario de edición. |
 | **`MSG-SIT-CNF-008`** | `¿Está seguro de que desea salir? Se perderán los controladores no guardados.` | Modal de alerta y confirmación interactiva al pulsar el botón de cierre (X) existiendo texto digitado en las filas (`RN-SIT-213`). |
-| **`MSG-SIT-CNF-009`** | `¿Está seguro de que desea salir? Se perderán las modificaciones no guardadas en el controlador.` | Modal de alerta y confirmación interactiva al pulsar el botón de cierre (✕) habiendo modificado el nombre del controlador en edición individual. |
+| **`MSG-SIT-CNF-009`** | `[Descartado por definición funcional]` - `¿Está seguro de que desea salir? Se perderán las modificaciones no guardadas en el controlador.` | Modal de alerta descartado: el analista funcional confirmó que el modal se cierra directamente sin diálogo interactivo de confirmación (`RN-SIT-218`). |
 | **`MSG-SIT-CNF-010`** | `¿Está seguro de que desea dar de baja el sitio {nombre_sitio}? Esta acción suspenderá su operación.` | Modal previo a ejecutar el submit de baja. |
-| **`MSG-SIT-CNF-011`** | `¿Está seguro de que desea guardar los cambios de la celda {codigo_celda}?` | Modal de confirmación previo a persistir la edición de celda individual (si aplica por definición funcional). |
+| **`MSG-SIT-CNF-011`** | `¿Está seguro de que desea guardar los cambios de la celda {codigo_celda}?` | Modal de confirmación interactivo obligatorio previo a persistir la edición de celda individual (confirmado por definición funcional en HU-SIT-033). |
 
 ### 3.4 Mensajes informativos (`MSG-SIT-INF`)
 | Código | Texto Oficial del Mensaje | Contexto de Uso |

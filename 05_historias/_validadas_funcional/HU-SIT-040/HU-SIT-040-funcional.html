@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-040 (Funcional): Listado Maestro de Controladores</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f0fdf4', 100: '#dcfce7', 600: '#16a34a', 700: '#15803d', 900: '#14532d' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .gherkin-kw { color: #16a34a; font-weight: 700; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      height: 600px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Especificación Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <span class="text-xs font-bold text-slate-600">Sites Inventory / Cell Inventory</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-040: Catálogo Maestro de Controladores</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-040-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">
+          ⚡ Ver Especificación Técnica
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          🖨️ Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Sticky Sidebar Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">1. Control de Cambios</a>
+            <a href="#sec-2" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">2. Resumen Ejecutivo</a>
+            <a href="#sec-3" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">3. Actores y Permisos (RBAC)</a>
+            <a href="#sec-4" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">4. Interfaz y Componentes</a>
+            <a href="#sec-5" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">5. Reglas de Negocio</a>
+            <a href="#sec-6" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">6. Flujo de Proceso (Mermaid)</a>
+            <a href="#sec-7" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">7. Catálogo de Mensajes</a>
+            <a href="#sec-8" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">8. Criterios BDD (Gherkin)</a>
+            <a href="#sec-9" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">9. Matriz de Trazabilidad</a>
+            <a href="#sec-10" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">10. Evidencias Visuales</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="lg:col-span-9 space-y-12">
+        
+        <!-- Header Section -->
+        <section class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
+          <div class="absolute -right-12 -top-12 w-48 h-48 bg-emerald-50 rounded-full opacity-50 pointer-events-none"></div>
+          <div class="relative z-10">
+            <div class="inline-flex items-center space-x-2 text-xs font-mono font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full mb-3">
+              <span>ID: HU-SIT-040</span>
+              <span>•</span>
+              <span>Bounded Context: gestion_celdas</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Visualización, Búsqueda y Navegación del Listado Maestro de Controladores</h1>
+            <p class="mt-3 text-base text-slate-600 leading-relaxed">
+              Consulta, filtrado por coincidencia parcial y paginación determinista de los controladores de red celular (BSC para 2G y RNC para 3G) homologados a nivel nacional en Sites Inventory, con acceso contextual a la edición individual y botón directo para la creación de nuevos nodos.
+            </p>
+          </div>
+        </section>
+
+        <!-- 1. Control de Cambios -->
+        <section id="sec-1" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">1. Identificación y Control de Cambios</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="p-4 bg-slate-50 rounded-xl space-y-2">
+              <p><strong class="text-slate-700">Épica:</strong> HL-SIT-002 (Catálogo Maestro de Controladores de Red Móvil)</p>
+              <p><strong class="text-slate-700">Dominio:</strong> sites_inventory</p>
+              <p><strong class="text-slate-700">Prioridad:</strong> Media</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl space-y-2">
+              <p><strong class="text-slate-700">Dependencias:</strong> usuarios (RBAC y Claims JWT)</p>
+              <p><strong class="text-slate-700">Prerrequisitos:</strong> HU-SIT-001, HU-SIT-013, HU-SIT-037</p>
+              <p><strong class="text-slate-700">Estado:</strong> <span class="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 text-emerald-800">Validado_Funcional</span></p>
+            </div>
+          </div>
+          <div class="overflow-x-auto mt-4">
+            <table class="min-w-full text-xs text-left border border-slate-200 rounded-lg">
+              <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+                <tr>
+                  <th class="px-4 py-2 border-b">Versión</th>
+                  <th class="px-4 py-2 border-b">Fecha</th>
+                  <th class="px-4 py-2 border-b">Autor</th>
+                  <th class="px-4 py-2 border-b">Descripción del Cambio</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr>
+                  <td class="px-4 py-2 font-mono font-bold">1.0.0</td>
+                  <td class="px-4 py-2">2026-11-03</td>
+                  <td class="px-4 py-2">Antigravity AI / Analista Funcional</td>
+                  <td class="px-4 py-2">Generación limpia inicial basada en acuerdos de auditoría: control de acceso restrictivo con permiso `Editar controladores` o `Crear controladores`, búsqueda disparada exclusivamente por botón FILTRAR (tecla Enter no filtra), orden alfabético ascendente fijo sin sort interactivo y ausencia de advertencias por celdas activas en la navegación base.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 2. Resumen Ejecutivo -->
+        <section id="sec-2" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">2. Resumen Ejecutivo y Objetivos de Negocio</h2>
+          <div class="prose max-w-none text-slate-600 space-y-4 text-sm leading-relaxed">
+            <div class="p-4 bg-amber-50 border-l-4 border-amber-500 rounded-r-xl">
+              <h4 class="font-bold text-amber-900 text-sm">Problema Operativo Previo</h4>
+              <p class="text-amber-800 text-xs mt-1">
+                La falta de una bandeja centralizada y optimizada para consultar los nodos controladores de red celular (BSC para 2G y RNC para 3G) dificultaba la validación de los 181 códigos de controladores homologados, generando riesgos de digitación errónea en la asignación de celdas y pérdida de trazabilidad en las operaciones de red.
+              </p>
+            </div>
+            <div class="p-4 bg-emerald-50 border-l-4 border-emerald-500 rounded-r-xl">
+              <h4 class="font-bold text-emerald-900 text-sm">Solución Propuesta</h4>
+              <p class="text-emerald-800 text-xs mt-1">
+                Bandeja interactiva de consulta con filtrado por coincidencia parcial insensible a mayúsculas accionado por el botón FILTRAR, tabla paginada de 10 registros por vista con orden alfabético determinista, totalizador dinámico y menú contextual de fila para disparar la edición individual o creación de nuevos controladores.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Actores y Permisos (RBAC) -->
+        <section id="sec-3" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">3. Actores y Matriz de Permisos (RBAC)</h2>
+          <p class="text-sm text-slate-600">
+            El acceso a la bandeja se rige estrictamente por la presencia de al menos uno de los permisos oficiales: <code class="px-2 py-0.5 bg-slate-100 text-emerald-700 rounded font-mono text-xs">Editar controladores</code> (claim <code class="text-xs font-mono">sites:controllers:edit</code>) o <code class="px-2 py-0.5 bg-slate-100 text-emerald-700 rounded font-mono text-xs">Crear controladores</code> (claim <code class="text-xs font-mono">sites:controllers:create</code>).
+          </p>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs text-left border border-slate-200 rounded-lg">
+              <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+                <tr>
+                  <th class="px-4 py-2 border-b">Rol / Perfil</th>
+                  <th class="px-4 py-2 border-b">Permiso Requerido</th>
+                  <th class="px-4 py-2 border-b text-center">¿Acceso a Bandeja?</th>
+                  <th class="px-4 py-2 border-b text-center">¿Botón CREAR?</th>
+                  <th class="px-4 py-2 border-b text-center">¿Opción Editar en ⋮?</th>
+                  <th class="px-4 py-2 border-b">Comportamiento en UI</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr class="hover:bg-slate-50">
+                  <td class="px-4 py-2 font-medium text-slate-900">Administrador / TI</td>
+                  <td class="px-4 py-2 font-mono">Editar controladores y Crear controladores</td>
+                  <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="px-4 py-2">Acceso pleno a consulta, creación y edición.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="px-4 py-2 font-medium text-slate-900">Ingeniero RF (Editor)</td>
+                  <td class="px-4 py-2 font-mono">Editar controladores</td>
+                  <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="px-4 py-2 text-center text-rose-600 font-bold">No</td>
+                  <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="px-4 py-2">Acceso a consulta y edición; botón de creación oculto.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="px-4 py-2 font-medium text-slate-900">Ingeniero RF (Creador)</td>
+                  <td class="px-4 py-2 font-mono">Crear controladores</td>
+                  <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="px-4 py-2 text-center text-rose-600 font-bold">No</td>
+                  <td class="px-4 py-2">Acceso a consulta y creación; opción de edición oculta.</td>
+                </tr>
+                <tr class="hover:bg-slate-50 bg-red-50/30">
+                  <td class="px-4 py-2 font-medium text-slate-900">Usuario Solo Consulta</td>
+                  <td class="px-4 py-2 text-slate-400">Sin permisos de controladores</td>
+                  <td class="px-4 py-2 text-center text-rose-600 font-bold">No</td>
+                  <td class="px-4 py-2 text-center text-rose-600 font-bold">No</td>
+                  <td class="px-4 py-2 text-center text-rose-600 font-bold">No</td>
+                  <td class="px-4 py-2 text-rose-700">Denegación total 403 Forbidden (MSG-SIT-ERR-144).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 4. Interfaz y Componentes -->
+        <section id="sec-4" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">4. Interfaz de Usuario y Matriz de Componentes</h2>
+          
+          <div>
+            <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wide mb-2">4.1 Cabecera Superior y Bloque de Filtro</h3>
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-xs text-left border border-slate-200 rounded-lg">
+                <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+                  <tr>
+                    <th class="px-4 py-2 border-b">Control en Pantalla</th>
+                    <th class="px-4 py-2 border-b">Tipo</th>
+                    <th class="px-4 py-2 border-b text-center">¿Obligatorio?</th>
+                    <th class="px-4 py-2 border-b">Comportamiento Funcional</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-600">
+                  <tr>
+                    <td class="px-4 py-2 font-medium text-slate-900">Breadcrumbs</td>
+                    <td class="px-4 py-2">Navegación</td>
+                    <td class="px-4 py-2 text-center">No</td>
+                    <td class="px-4 py-2">Muestra `Inicio / Cell Inventory`.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-medium text-slate-900">Filtro "Nombre"</td>
+                    <td class="px-4 py-2">Input de texto</td>
+                    <td class="px-4 py-2 text-center">No</td>
+                    <td class="px-4 py-2">Placeholder *"Nombre"*. Admite hasta 50 caracteres. La tecla Enter no filtra.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-medium text-slate-900">Botón "FILTRAR"</td>
+                    <td class="px-4 py-2">Botón Secundario (Azul)</td>
+                    <td class="px-4 py-2 text-center">No</td>
+                    <td class="px-4 py-2">Dispara la consulta con filtro de coincidencia parcial y reinicia a la página 1.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-medium text-slate-900">Botón "CREAR CONTROLADOR"</td>
+                    <td class="px-4 py-2">Botón Primario (Fucsia)</td>
+                    <td class="px-4 py-2 text-center">No</td>
+                    <td class="px-4 py-2">Abre el modal de creación múltiple de controladores (HU-SIT-041).</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wide mb-2">4.2 Grilla Principal y Popover de Fila</h3>
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-xs text-left border border-slate-200 rounded-lg">
+                <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+                  <tr>
+                    <th class="px-4 py-2 border-b">Elemento</th>
+                    <th class="px-4 py-2 border-b">Tipo</th>
+                    <th class="px-4 py-2 border-b">Comportamiento en Pantalla</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-600">
+                  <tr>
+                    <td class="px-4 py-2 font-medium text-slate-900">Columna Acción (⋮)</td>
+                    <td class="px-4 py-2">Botón de Fila</td>
+                    <td class="px-4 py-2">Despliega el menú contextual flotante anclado a la fila correspondiente.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-medium text-slate-900">Columna Nombre</td>
+                    <td class="px-4 py-2">Texto alfanumérico</td>
+                    <td class="px-4 py-2">Muestra el código del nodo (ej: BSC05HLV, RNC21HTR). Encabezado estático sin sort.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-medium text-slate-900">Opción "Editar controlador"</td>
+                    <td class="px-4 py-2">Ítem con ícono lápiz</td>
+                    <td class="px-4 py-2">Abre el formulario modal de edición individual (HU-SIT-042).</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-medium text-slate-900">Paginador y Total {N}</td>
+                    <td class="px-4 py-2">Barra de navegación</td>
+                    <td class="px-4 py-2">Navegación numérica (1..19), botones ← / → y etiqueta Total 181.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Reglas de Negocio -->
+        <section id="sec-5" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">5. Reglas de Negocio Oficiales</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-700 font-mono">RN-SIT-206</span>: Control de Acceso RBAC
+              <p class="mt-1 text-slate-600">Acceso exclusivo para perfiles con `Editar controladores` o `Crear controladores`. Sin permisos responde 403 Forbidden.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-700 font-mono">RN-SIT-207</span>: Búsqueda y Botón FILTRAR
+              <p class="mt-1 text-slate-600">Coincidencia parcial con trim(). Disparo obligatorio por botón FILTRAR; tecla Enter no acciona búsqueda.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-700 font-mono">RN-SIT-208</span>: Paginación de 10 Registros
+              <p class="mt-1 text-slate-600">Paginación delegada a base de datos. Retorna 10 filas por vista y totalizador para calcular páginas y etiqueta Total {N}.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-700 font-mono">RN-SIT-209</span>: Orden Alfabético Fijo (A-Z)
+              <p class="mt-1 text-slate-600">Ordenamiento determinista ascendente por nombre. Encabezado de columna estático sin sort interactivo.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-700 font-mono">RN-SIT-210</span>: Consulta de Activos
+              <p class="mt-1 text-slate-600">Filtrado estricto de controladores con vigencia lógica activa (`estado = 'ACTIVO'`), excluyendo descontinuados.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-700 font-mono">RN-SIT-211</span>: Menú Contextual Click-Outside
+              <p class="mt-1 text-slate-600">Popover cerrado automáticamente al hacer clic fuera o presionar Escape. Exclusividad de un único menú abierto.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Flujo de Proceso Mermaid -->
+        <section id="sec-6" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-xl font-bold text-slate-900">6. Diagrama de Flujo del Proceso Funcional</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Acceso RBAC, consulta paginada, filtrado y popover contextual</p>
+            </div>
+            <span class="text-xs text-slate-400 font-mono">Arrastra para mover • Botones para zoom</span>
+          </div>
+
+          <div class="diagram-viewport" id="viewport-func">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn('content-func')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('content-func')" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoom('content-func')" title="Restablecer">↺</button>
+            </div>
+            <div class="diagram-content" id="content-func">
+              <div class="mermaid">
+flowchart TD
+    subgraph S1 ["1. Acceso y Autorización RBAC a la Bandeja de Controladores"]
+        A(["🟢 Inicio: Usuario en menú lateral"]) --> B["Desplegar CELL INVENTORY y pulsar 'CONTROLADORES'"]
+        B --> C{"¿Posee permiso 'Editar controladores' o 'Crear controladores'?"}
+        C -- "No" --> D["Denegar acceso con HTTP 403 y mensaje MSG-SIT-ERR-144"]
+        D --> E(["🔴 Fin: Acceso Denegado"])
+        C -- "Sí" --> F["Cargar bandeja de Controladores y consultar catálogo activo"]
+        F --> G["Renderizar grilla de 10 registros ordenados A-Z con Total 181"]
+    end
+
+    subgraph S2 ["2. Búsqueda y Filtrado por Nombre"]
+        G --> H{"¿Qué acción realiza el usuario?"}
+        H -- "Ingresar texto y presionar Enter" --> I["Tecla Enter no acciona búsqueda; grilla no cambia"]
+        I --> H
+        H -- "Ingresar texto y pulsar botón FILTRAR" --> J["Validar sintaxis del término ingresado"]
+        J --> K{"¿Término contiene caracteres inválidos?"}
+        K -- "Sí" --> L["Mostrar error MSG-SIT-ERR-148"]
+        L --> H
+        K -- "No" --> M{"¿Campo vacío o con espacios?"}
+        M -- "Sí" --> N["Restaurar catálogo completo (Total 181) en página 1"]
+        N --> G
+        M -- "No" --> O["Filtrar en backend por coincidencia parcial insensible a mayúsculas"]
+        O --> P{"¿Existen controladores coincidentes?"}
+        P -- "No" --> Q["Mostrar mensaje MSG-SIT-INF-021 y Total 0"]
+        Q --> H
+        P -- "Sí" --> R["Mostrar lista paginada de coincidencias y reiniciar a página 1"]
+        R --> H
+    end
+
+    subgraph S3 ["3. Navegación Paginada y Acciones Contextuales"]
+        H -- "Pulsar botón numérico o flechas de página" --> S["Consultar bloque de 10 registros correspondiente"]
+        S --> T["Actualizar grilla manteniendo filtros activos"]
+        T --> H
+        H -- "Pulsar botón ⋮ en una fila" --> U["Desplegar popover contextual con 'Editar controlador'"]
+        U --> V{"¿Acción sobre el popover?"}
+        V -- "Clic fuera o pulsar tecla Escape" --> W["Cerrar popover inmediatamente (Click-Outside)"]
+        W --> H
+        V -- "Pulsar 'Editar controlador'" --> X["Abrir modal de edición individual (HU-SIT-042)"]
+        X --> Y(["🔴 Fin: Transición a Edición"])
+        H -- "Pulsar botón 'CREAR CONTROLADOR'" --> Z["Abrir modal de creación múltiple (HU-SIT-041)"]
+        Z --> AA(["🔴 Fin: Transición a Creación"])
+    end
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. Catálogo de Mensajes -->
+        <section id="sec-7" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">7. Catálogo Oficial de Mensajes del Sistema</h2>
+          <div class="space-y-3 text-xs">
+            <div class="p-3 bg-rose-50 border border-rose-200 rounded-lg flex items-center justify-between">
+              <div>
+                <span class="font-mono font-bold text-rose-800">MSG-SIT-ERR-144</span>: "No cuenta con los permisos necesarios para acceder al catálogo de controladores."
+              </div>
+              <span class="px-2 py-0.5 bg-rose-200 text-rose-900 rounded font-semibold text-[10px]">HTTP 403 Forbidden</span>
+            </div>
+            <div class="p-3 bg-rose-50 border border-rose-200 rounded-lg flex items-center justify-between">
+              <div>
+                <span class="font-mono font-bold text-rose-800">MSG-SIT-ERR-147</span>: "No fue posible cargar el catálogo de controladores. Por favor, verifique su conexión o intente nuevamente más tarde."
+              </div>
+              <span class="px-2 py-0.5 bg-rose-200 text-rose-900 rounded font-semibold text-[10px]">HTTP 500 / Timeout</span>
+            </div>
+            <div class="p-3 bg-rose-50 border border-rose-200 rounded-lg flex items-center justify-between">
+              <div>
+                <span class="font-mono font-bold text-rose-800">MSG-SIT-ERR-148</span>: "El término de búsqueda contiene caracteres no válidos."
+              </div>
+              <span class="px-2 py-0.5 bg-rose-200 text-rose-900 rounded font-semibold text-[10px]">Validación Entrada</span>
+            </div>
+            <div class="p-3 bg-sky-50 border border-sky-200 rounded-lg flex items-center justify-between">
+              <div>
+                <span class="font-mono font-bold text-sky-800">MSG-SIT-INF-021</span>: "No se encontraron controladores registrados que coincidan con el criterio de búsqueda especificado."
+              </div>
+              <span class="px-2 py-0.5 bg-sky-200 text-sky-900 rounded font-semibold text-[10px]">Estado Vacío (Total 0)</span>
+            </div>
+            <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between">
+              <div>
+                <span class="font-mono font-bold text-slate-800">MSG-SIT-INF-022</span>: "Cargando catálogo de controladores..."
+              </div>
+              <span class="px-2 py-0.5 bg-slate-200 text-slate-900 rounded font-semibold text-[10px]">Skeleton / Spinner</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. Criterios BDD -->
+        <section id="sec-8" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">8. Criterios de Aceptación y Escenarios BDD (Gherkin)</h2>
+          <div class="bg-slate-900 text-slate-100 p-5 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">
+            <span class="text-purple-400">@HU-SIT-040 @smoke @read @happy_path</span><br>
+            <span class="gherkin-kw">Scenario:</span> Carga inicial exitosa del catálogo de controladores con paginación determinista<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">Given</span> que el usuario cuenta con el permiso oficial "Editar controladores" o "Crear controladores"<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">When</span> navega a la ruta "/cell-inventory/controllers"<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">Then</span> el sistema valida la autorización y consulta los controladores activos<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">And</span> renderiza la grilla mostrando los primeros 10 registros ordenados alfabéticamente de forma ascendente<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">And</span> la columna "Nombre" presenta encabezado estático sin ordenamiento sort<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">And</span> el paginador muestra las páginas disponibles y la etiqueta "Total 181"<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">And</span> el botón de retroceso "←" se encuentra deshabilitado por estar en la página 1<br><br>
+
+            <span class="text-purple-400">@HU-SIT-040 @filter @enter_key @negative</span><br>
+            <span class="gherkin-kw">Scenario:</span> Pulsación de tecla Enter en el input no dispara la búsqueda automáticamente<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">Given</span> que el usuario se encuentra en la bandeja de Controladores con el catálogo completo de 181 registros<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">When</span> ingresa el término "RNC21HTR" en el campo Nombre y presiona la tecla Enter<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">Then</span> el sistema no ejecuta la petición de filtrado al servidor<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">And</span> la grilla permanece mostrando los 10 registros originales sin alteraciones<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">When</span> hace clic sobre el botón "FILTRAR"<br>
+            &nbsp;&nbsp;<span class="text-emerald-400">Then</span> el sistema ejecuta la búsqueda y presenta el controlador "RNC21HTR" con "Total 1"
+          </div>
+        </section>
+
+        <!-- 9. Matriz de Trazabilidad -->
+        <section id="sec-9" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">9. Matriz de Trazabilidad</h2>
+          <div class="overflow-x-auto text-xs">
+            <table class="min-w-full text-left border border-slate-200 rounded-lg">
+              <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+                <tr>
+                  <th class="px-4 py-2 border-b">Requerimiento</th>
+                  <th class="px-4 py-2 border-b">Componente UI</th>
+                  <th class="px-4 py-2 border-b">Reglas de Negocio</th>
+                  <th class="px-4 py-2 border-b">Mensajes Oficiales</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr>
+                  <td class="px-4 py-2 font-medium text-slate-900">Acceso y RBAC</td>
+                  <td class="px-4 py-2">Ruta `/cell-inventory/controllers`</td>
+                  <td class="px-4 py-2 font-mono">RN-SIT-206</td>
+                  <td class="px-4 py-2 font-mono text-rose-600">MSG-SIT-ERR-144</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-medium text-slate-900">Búsqueda por Botón FILTRAR</td>
+                  <td class="px-4 py-2">Input Nombre y Botón FILTRAR</td>
+                  <td class="px-4 py-2 font-mono">RN-SIT-207</td>
+                  <td class="px-4 py-2 font-mono text-sky-600">MSG-SIT-INF-021</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-medium text-slate-900">Paginación de 10 Filas</td>
+                  <td class="px-4 py-2">Paginador Numérico y Total {N}</td>
+                  <td class="px-4 py-2 font-mono">RN-SIT-208</td>
+                  <td class="px-4 py-2 font-mono text-slate-600">MSG-SIT-INF-022</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-medium text-slate-900">Menú Contextual Popover</td>
+                  <td class="px-4 py-2">Botón ⋮ (Acción) y Click-Outside</td>
+                  <td class="px-4 py-2 font-mono">RN-SIT-211</td>
+                  <td class="px-4 py-2">N/A</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 10. Evidencias Visuales -->
+        <section id="sec-10" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">10. Evidencias Visuales y Referencias de Pantalla</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm bg-slate-50 flex flex-col justify-between">
+              <div class="p-3 bg-white border-b border-slate-100">
+                <span class="text-xs font-bold text-slate-800">Vista General del Catálogo</span>
+                <p class="text-[11px] text-slate-500 mt-0.5">Bandeja principal, filtro Nombre, botones y paginador Total 181</p>
+              </div>
+              <div class="p-3 flex items-center justify-center cursor-pointer" onclick="openModal('assets/vista_listado_controladores.png')">
+                <img src="assets/vista_listado_controladores.png" alt="Vista General" class="max-h-48 rounded object-contain hover:scale-105 transition duration-200">
+              </div>
+              <div class="p-2 bg-slate-100 text-center text-[10px] text-slate-500 font-mono">vista_listado_controladores.png</div>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm bg-slate-50 flex flex-col justify-between">
+              <div class="p-3 bg-white border-b border-slate-100">
+                <span class="text-xs font-bold text-slate-800">Menú Contextual de Fila</span>
+                <p class="text-[11px] text-slate-500 mt-0.5">Popover desplegado con la opción "Editar controlador"</p>
+              </div>
+              <div class="p-3 flex items-center justify-center cursor-pointer" onclick="openModal('assets/vista_listado_controladores_con_boton_acciones_desplegado.png')">
+                <img src="assets/vista_listado_controladores_con_boton_acciones_desplegado.png" alt="Menú Contextual" class="max-h-48 rounded object-contain hover:scale-105 transition duration-200">
+              </div>
+              <div class="p-2 bg-slate-100 text-center text-[10px] text-slate-500 font-mono">vista_listado_controladores_con_boton_acciones_desplegado.png</div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Image Modal Dialog -->
+  <div id="image-modal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm hidden flex items-center justify-center p-4" onclick="closeModal()">
+    <div class="relative max-w-5xl max-h-[90vh] bg-white rounded-2xl overflow-hidden shadow-2xl p-2" onclick="event.stopPropagation()">
+      <button class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold" onclick="closeModal()">✕</button>
+      <img id="modal-img" src="" alt="Ampliación" class="max-h-[85vh] w-auto rounded-xl object-contain">
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+
+    // Pan & Zoom Implementation
+    const states = {};
+
+    function getOrCreateState(contentId) {
+      if (!states[contentId]) {
+        states[contentId] = { scale: 1, translateX: 0, translateY: 0, isDragging: false, startX: 0, startY: 0 };
+      }
+      return states[contentId];
+    }
+
+    function updateTransform(contentId) {
+      const state = states[contentId];
+      const el = document.getElementById(contentId);
+      if (el) {
+        el.style.transform = `translate(${state.translateX}px, ${state.translateY}px) scale(${state.scale})`;
+      }
+    }
+
+    function zoomIn(contentId) {
+      const state = getOrCreateState(contentId);
+      state.scale = Math.min(state.scale * 1.2, 3.5);
+      updateTransform(contentId);
+    }
+
+    function zoomOut(contentId) {
+      const state = getOrCreateState(contentId);
+      state.scale = Math.max(state.scale / 1.2, 0.4);
+      updateTransform(contentId);
+    }
+
+    function resetZoom(contentId) {
+      const state = getOrCreateState(contentId);
+      state.scale = 1;
+      state.translateX = 0;
+      state.translateY = 0;
+      updateTransform(contentId);
+    }
+
+    function setupPanZoom(viewportId, contentId) {
+      const viewport = document.getElementById(viewportId);
+      if (!viewport) return;
+      const state = getOrCreateState(contentId);
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        state.isDragging = true;
+        state.startX = e.clientX - state.translateX;
+        state.startY = e.clientY - state.translateY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!state.isDragging) return;
+        state.translateX = e.clientX - state.startX;
+        state.translateY = e.clientY - state.startY;
+        updateTransform(contentId);
+      });
+
+      window.addEventListener('mouseup', () => { state.isDragging = false; });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.1 : 0.9;
+        state.scale = Math.min(Math.max(state.scale * factor, 0.4), 3.5);
+        updateTransform(contentId);
+      }, { passive: false });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupPanZoom('viewport-func', 'content-func');
+    });
+
+    // Modal Image Viewer
+    function openModal(imgSrc) {
+      document.getElementById('modal-img').src = imgSrc;
+      document.getElementById('image-modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('image-modal').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
+

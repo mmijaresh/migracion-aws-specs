@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-036 (Técnica): Respaldo Automático Mensual de Reportes Celulares y Repositorio Reportes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#faf5ff', 100: '#f3e8ff', 600: '#9333ea', 700: '#7e22ce', 900: '#581c87' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      height: 600px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Especificación Técnica</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <span class="text-xs font-bold text-slate-600">Microservicio: ms-cell-inventory</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-036: Respaldo Mensual Cloud y Presigned URLs</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-036-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-emerald-300 text-xs font-medium rounded-lg text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition shadow-sm">
+          📋 Ver Especificación Funcional
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          🖨️ Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Sticky Sidebar Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Técnico</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-2 text-slate-600 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition">1. Alcance y Microservicio</a>
+            <a href="#sec-2" class="block px-3 py-2 text-slate-600 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition">2. Infraestructura Cloud</a>
+            <a href="#sec-3" class="block px-3 py-2 text-slate-600 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition">3. Errores y Resiliencia</a>
+            <a href="#sec-4" class="block px-3 py-2 text-slate-600 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition">4. Narrativa del Pipeline</a>
+            <a href="#sec-5" class="block px-3 py-2 text-slate-600 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition">5. Endpoints (Request)</a>
+            <a href="#sec-6" class="block px-3 py-2 text-slate-600 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition">6. Respuestas (Response)</a>
+            <a href="#sec-7" class="block px-3 py-2 text-slate-600 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition">7. Estructuras DTOs</a>
+            <a href="#sec-8" class="block px-3 py-2 text-slate-600 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition">8. Eventos Kafka MSK</a>
+            <a href="#sec-9" class="block px-3 py-2 text-slate-600 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition">9. Modelo DDL & ERD</a>
+            <a href="#sec-10" class="block px-3 py-2 text-slate-600 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition">10. Secuencia E2E</a>
+            <a href="#sec-11" class="block px-3 py-2 text-slate-600 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition">11. Quality Gates (DoD)</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Title & Metadata Card -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-32 h-32 bg-purple-50 rounded-bl-full -z-0 opacity-60"></div>
+          <div class="relative z-10 space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-purple-100 text-purple-800 tracking-wide font-mono">HU-SIT-036</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Target: AWS ECS / S3 / Aurora</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Especificación Técnica: Respaldo Automático Mensual de Reportes Celulares y Repositorio Reportes</h1>
+            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+              Diseño de arquitectura backend y frontend para la ejecución batch de fin de mes, almacenamiento seguro en Amazon S3 con Object Lock (WORM), API REST de consulta cronológica y emisión de S3 Presigned URLs con TTL de 15 minutos en el microservicio <code>ms-cell-inventory</code>.
+            </p>
+          </div>
+        </div>
+
+        <!-- Section 1: Alcance General -->
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Alcance General y Responsabilidades del Microservicio</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl space-y-2">
+              <span class="font-bold text-slate-800 uppercase block">Responsabilidades Backend</span>
+              <ul class="space-y-1.5 text-slate-600 list-disc list-inside leading-relaxed">
+                <li>Ejecución desatendida nocturna de fin de mes (23:59:59 hora Perú) de reportes Celdas (41 col) y Geo (58 col).</li>
+                <li>Generación de hashes SHA-256 en vuelo mediante <code>DigestOutputStream</code>.</li>
+                <li>Carga inmutable en Amazon S3 con Object Lock (WORM) y SSE-KMS.</li>
+                <li>Exposición de API paginada <code>GET /api/v1/reportes/repositorio</code> con filtros de fechas.</li>
+                <li>Generación de Presigned URLs seguras (15 min) para desacoplamiento y cero consumo de heap.</li>
+              </ul>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl space-y-2">
+              <span class="font-bold text-slate-800 uppercase block">Responsabilidades Frontend (Angular 17+)</span>
+              <ul class="space-y-1.5 text-slate-600 list-disc list-inside leading-relaxed">
+                <li>Bandeja en <code>/cell-inventory/repository-reports/</code> protegida por guard RBAC.</li>
+                <li>Filtro interactivo de rango de fechas con validación <code>fechaInicio <= fechaFin</code>.</li>
+                <li>Manejo de estado de descarga con notificación flotante (Toast MSG-SIT-SUC-013).</li>
+                <li>Apertura y transferencia directa del enlace S3 en el navegador sin intermediación de servidor.</li>
+                <li>Captura de enlaces expirados (>15 min) y despliegue de MSG-SIT-ERR-124.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Conexión e Infraestructura Cloud -->
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Datos de Conexión e Infraestructura Cloud Target</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="p-3">Componente Cloud</th>
+                  <th class="p-3">Recurso AWS / Endpoint Target</th>
+                  <th class="p-3">Configuración Técnica</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">API Gateway</td>
+                  <td class="p-3 font-mono text-purple-700">apigw-sites.telecom.internal</td>
+                  <td class="p-3 text-slate-600">Enrutamiento HTTP/2, TLS 1.3, validación de claims JWT, timeout 30s.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Microservicio Backend</td>
+                  <td class="p-3 font-mono text-purple-700">ms-cell-inventory (ECS Fargate)</td>
+                  <td class="p-3 text-slate-600">Java 21 LTS, Spring Boot 3.3.x, 2 vCPU / 4 GB RAM, autoescalado de 2 a 8 tareas.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Scheduler Batch</td>
+                  <td class="p-3 font-mono text-purple-700">AWS EventBridge Scheduler</td>
+                  <td class="p-3 text-slate-600">Cron <code>59 23 L * ? *</code> (America/Lima) disparando tarea de fin de mes.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Base de Datos</td>
+                  <td class="p-3 font-mono text-purple-700">aurora-cell-inventory.cluster...</td>
+                  <td class="p-3 text-slate-600">PostgreSQL 16 Aurora Serverless v2. Lectura streaming con fetchSize=1000.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Repositorio S3</td>
+                  <td class="p-3 font-mono text-purple-700">s3://telecom-sites-inventory-snapshots-prod/</td>
+                  <td class="p-3 text-slate-600">Object Lock (Compliance 3 años), SSE-KMS, S3 Lifecycle (IA 365d, Glacier 1095d).</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Broker Kafka</td>
+                  <td class="p-3 font-mono text-purple-700">Amazon MSK (Apache Kafka 3.6)</td>
+                  <td class="p-3 text-slate-600">Tópico <code>telecom.sites.cellinventory.snapshots.v1</code> (3 particiones, RF=3).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 3: Tabla de Errores y Resiliencia -->
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Tabla de Errores de Conectividad y Resiliencia</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="p-3">Código Error</th>
+                  <th class="p-3">Condición / Causa</th>
+                  <th class="p-3">Comportamiento del Sistema</th>
+                  <th class="p-3">Estrategia de Mitigación / Resiliencia</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono font-bold text-red-600">SNAP-RBAC-403</td>
+                  <td class="p-3 text-slate-600">Token sin scope <code>sites:reports:repository:read</code></td>
+                  <td class="p-3 text-slate-600">Bloqueo inmediato HTTP 403 Forbidden</td>
+                  <td class="p-3 text-slate-600">Interceptor Spring Security emite mensaje MSG-SIT-ERR-126.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono font-bold text-amber-600">SNAP-DATE-400</td>
+                  <td class="p-3 text-slate-600"><code>fechaInicio > fechaFin</code> en filtro de fechas</td>
+                  <td class="p-3 text-slate-600">Retorno HTTP 400 Bad Request</td>
+                  <td class="p-3 text-slate-600">Validación temprana en DTO/Controller con MSG-SIT-ERR-127.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono font-bold text-red-600">SNAP-NOTFOUND-404</td>
+                  <td class="p-3 text-slate-600">Identificador <code>idSnapshot</code> inexistente</td>
+                  <td class="p-3 text-slate-600">Retorno HTTP 404 Not Found</td>
+                  <td class="p-3 text-slate-600">Respuesta estandarizada con mensaje MSG-SIT-ERR-125.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono font-bold text-amber-600">SNAP-STATUS-409</td>
+                  <td class="p-3 text-slate-600">Snapshot en estado FALLIDO o EN_PROCESO</td>
+                  <td class="p-3 text-slate-600">Retorno HTTP 409 Conflict</td>
+                  <td class="p-3 text-slate-600">Bloqueo de emisión de URL con mensaje MSG-SIT-ERR-125.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono font-bold text-red-600">SNAP-S3-EXP-403</td>
+                  <td class="p-3 text-slate-600">Acceso a Presigned URL expirada (>15 minutos)</td>
+                  <td class="p-3 text-slate-600">S3 retorna HTTP 403 RequestExpired</td>
+                  <td class="p-3 text-slate-600">Frontend captura error y despliega MSG-SIT-ERR-124 solicitando recarga.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono font-bold text-purple-600">SNAP-BATCH-RETRY</td>
+                  <td class="p-3 text-slate-600">Falla transitoria de red o timeout S3 en batch</td>
+                  <td class="p-3 text-slate-600">Reintento automático programado</td>
+                  <td class="p-3 text-slate-600">Spring Retry con backoff exponencial: 3 reintentos (5, 15, 30 min) (RN-SIT-183).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 4: Narrativa del Proceso -->
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">4</span>
+            <h2 class="text-xl font-bold text-slate-900">4. Narrativa Técnica del Proceso y Orquestación</h2>
+          </div>
+          <div class="space-y-4 text-xs text-slate-600 leading-relaxed">
+            <div class="p-4 bg-slate-900 text-slate-200 rounded-xl font-mono">
+              <span class="text-purple-400 font-bold block mb-1">Formato de Traza de Excepciones Técnicas (Estándar CoE):</span>
+              <code>{Servicio}: code--> {code}:message->{message}</code><br>
+              <span class="text-slate-400">ms-cell-inventory: code--> 403:message->MSG-SIT-ERR-126: No cuenta con los permisos necesarios para acceder al repositorio de reportes históricos.</span><br>
+              <span class="text-slate-400">ms-cell-inventory: code--> 400:message->MSG-SIT-ERR-127: El rango de fechas seleccionado es inválido. La fecha inicial no puede ser posterior a la fecha final.</span>
+            </div>
+            
+            <p>
+              <strong>1. Pipeline Batch Nocturno de Fin de Mes:</strong> El job desatendido extrae mediante un cursor relacional de solo lectura en Aurora PostgreSQL los datasets completos de Celdas (41 col) y Geo (58 col). Durante el streaming, se computa en vuelo el hash SHA-256 utilizando <code>DigestOutputStream</code>. Los datos se suben a S3 con Object Lock en modo <code>Compliance</code> (retención 3 años) y cifrado SSE-KMS. Una vez completado, se persisten los metadatos en <code>tbl_control_snapshots_reportes</code> y se emite el evento Kafka correspondiente.
+            </p>
+            <p>
+              <strong>2. Pipeline de Consulta y Descarga Desacoplada:</strong> La grilla invoca <code>GET /api/v1/reportes/repositorio</code> con soporte de paginación y filtros. Al solicitar una descarga, el microservicio valida el estado y utiliza el SDK <code>S3Presigner</code> para emitir una URL temporal con vigencia de 15 minutos (900 s) y cabecera <code>response-content-disposition</code> forzando la descarga del archivo canónico. El navegador descarga directamente los bytes desde Amazon S3 sin sobrecargar el microservicio.
+            </p>
+          </div>
+        </section>
+
+        <!-- Section 5: Endpoints (Request) -->
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Matriz de Endpoints y Parámetros de Entrada (Request)</h2>
+          </div>
+          
+          <div class="space-y-4">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <div class="flex items-center space-x-2">
+                <span class="px-2 py-0.5 rounded text-xs font-bold bg-blue-100 text-blue-800 font-mono">GET</span>
+                <span class="text-xs font-bold font-mono text-slate-800">/api/v1/reportes/repositorio</span>
+              </div>
+              <p class="text-xs text-slate-600">Consulta paginada de metadatos de snapshots con filtro opcional de fechas.</p>
+              <div class="overflow-x-auto pt-1">
+                <table class="w-full text-left text-[11px] border border-slate-200 rounded">
+                  <thead class="bg-slate-100 text-slate-700 font-bold">
+                    <tr><th class="p-2">Parámetro</th><th class="p-2">Tipo</th><th class="p-2">Ubicación</th><th class="p-2">¿Obligatorio?</th><th class="p-2">Descripción</th></tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200">
+                    <tr><td class="p-2 font-mono text-purple-700">fechaInicio</td><td class="p-2">String (ISO)</td><td class="p-2">Query</td><td class="p-2">No</td><td class="p-2">Fecha inicial (ej: <code>2026-09-01</code>).</td></tr>
+                    <tr><td class="p-2 font-mono text-purple-700">fechaFin</td><td class="p-2">String (ISO)</td><td class="p-2">Query</td><td class="p-2">No</td><td class="p-2">Fecha final (ej: <code>2026-10-31</code>).</td></tr>
+                    <tr><td class="p-2 font-mono text-purple-700">page</td><td class="p-2">Integer</td><td class="p-2">Query</td><td class="p-2">No</td><td class="p-2">Índice de página (default 0).</td></tr>
+                    <tr><td class="p-2 font-mono text-purple-700">size</td><td class="p-2">Integer</td><td class="p-2">Query</td><td class="p-2">No</td><td class="p-2">Tamaño de página (default 10, opciones: 10, 25, 50).</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <div class="flex items-center space-x-2">
+                <span class="px-2 py-0.5 rounded text-xs font-bold bg-blue-100 text-blue-800 font-mono">GET</span>
+                <span class="text-xs font-bold font-mono text-slate-800">/api/v1/reportes/repositorio/{idSnapshot}/descargar</span>
+              </div>
+              <p class="text-xs text-slate-600">Genera la Presigned URL de Amazon S3 con 15 minutos de vigencia.</p>
+              <div class="overflow-x-auto pt-1">
+                <table class="w-full text-left text-[11px] border border-slate-200 rounded">
+                  <thead class="bg-slate-100 text-slate-700 font-bold">
+                    <tr><th class="p-2">Parámetro</th><th class="p-2">Tipo</th><th class="p-2">Ubicación</th><th class="p-2">¿Obligatorio?</th><th class="p-2">Descripción</th></tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200">
+                    <tr><td class="p-2 font-mono text-purple-700">idSnapshot</td><td class="p-2">Long</td><td class="p-2">Path</td><td class="p-2 font-bold text-red-600">Sí</td><td class="p-2">ID unívoco del snapshot en la tabla de control.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 6: Parámetros de Salida (Response) -->
+        <section id="sec-6" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">6</span>
+            <h2 class="text-xl font-bold text-slate-900">6. Matriz de Parámetros de Salida (Response)</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="font-bold text-slate-800 block">GET /api/v1/reportes/repositorio</span>
+              <ul class="space-y-1 text-slate-600">
+                <li><strong class="text-emerald-700">200 OK:</strong> <code>Page&lt;SnapshotResponseDto&gt;</code> con lista de cortes y metadatos.</li>
+                <li><strong class="text-amber-700">400 Bad Request:</strong> Error de rango temporal (MSG-SIT-ERR-127).</li>
+                <li><strong class="text-red-700">403 Forbidden:</strong> Carencia de permiso RBAC (MSG-SIT-ERR-126).</li>
+              </ul>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="font-bold text-slate-800 block">GET .../{idSnapshot}/descargar</span>
+              <ul class="space-y-1 text-slate-600">
+                <li><strong class="text-emerald-700">200 OK:</strong> <code>PresignedUrlResponseDto</code> con URL S3 y vigencia 900s.</li>
+                <li><strong class="text-amber-700">404 Not Found:</strong> Snapshot no existe en BD.</li>
+                <li><strong class="text-amber-700">409 Conflict:</strong> Snapshot en estado FALLIDO o EN_PROCESO.</li>
+                <li><strong class="text-red-700">403 Forbidden:</strong> Usuario no autorizado.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 7: Estructuras DTOs -->
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">7</span>
+            <h2 class="text-xl font-bold text-slate-900">7. Estructuras de Request y Responses (DTOs en Java)</h2>
+          </div>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-slate-900 rounded-xl p-4 text-slate-200 font-mono text-[11px] overflow-x-auto space-y-2">
+              <span class="text-purple-400 font-bold block">SnapshotResponseDto.java</span>
+              <pre><code>public class SnapshotResponseDto {
+    private Long idSnapshot;
+    private String periodo;
+    private String tipoReporte;
+    private String nombreArchivo;
+    private Long totalRegistros;
+    private Long tamanoBytes;
+    private String checksumSha256;
+    private LocalDateTime fechaEjecucion;
+    private String estado;
+}</code></pre>
+            </div>
+
+            <div class="bg-slate-900 rounded-xl p-4 text-slate-200 font-mono text-[11px] overflow-x-auto space-y-2">
+              <span class="text-purple-400 font-bold block">PresignedUrlResponseDto.java</span>
+              <pre><code>public class PresignedUrlResponseDto {
+    private Long idSnapshot;
+    private String nombreArchivo;
+    private String urlDescarga;
+    private Long vigenciaSegundos; // 900
+    private String checksumSha256;
+    private String mensajeFeedback;
+}</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 8: Event-Driven Kafka MSK -->
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Matriz de Mapeo y Event-Driven Architecture (Kafka MSK)</h2>
+          </div>
+          <div class="p-4 bg-slate-900 rounded-xl text-slate-200 font-mono text-xs overflow-x-auto space-y-2">
+            <span class="text-purple-400 font-bold block">Tópico: telecom.sites.cellinventory.snapshots.v1 (Evento: SNAPSHOT_COMPLETADO)</span>
+            <pre><code>{
+  "eventId": "e9b2b528-9844-42b7-a8a2-2d93e157790b",
+  "eventType": "SNAPSHOT_COMPLETADO",
+  "timestamp": "2026-09-30T23:59:59Z",
+  "source": "ms-cell-inventory",
+  "payload": {
+    "idSnapshot": 1024,
+    "periodo": "2026-09",
+    "tipoReporte": "CELDAS",
+    "nombreArchivo": "report-cells-30-09-2026.csv",
+    "rutaStorage": "s3://telecom-sites-inventory-snapshots-prod/snapshots/cell-inventory/2026/09/report-cells-30-09-2026.csv",
+    "totalRegistros": 119879,
+    "tamanoBytes": 34567890,
+    "checksumSha256": "3a4b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b",
+    "fechaEjecucion": "2026-09-30T23:59:59Z",
+    "estado": "COMPLETADO"
+  }
+}</code></pre>
+          </div>
+        </section>
+
+        <!-- Section 9: Modelo DDL & ERD -->
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">9</span>
+            <h2 class="text-xl font-bold text-slate-900">9. Modelo de Datos y Persistencia (Aurora PostgreSQL DDL & ERD)</h2>
+          </div>
+          
+          <div class="diagram-viewport" id="erd-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram('erd', 1.2)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram('erd', 0.8)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetDiagram('erd')" title="Restablecer">↺</button>
+            </div>
+            <div class="diagram-content" id="erd-content">
+              <div class="mermaid">
+erDiagram
+    TBL_CONTROL_SNAPSHOTS_REPORTES {
+        bigserial id_snapshot PK
+        varchar periodo "Formato YYYY-MM"
+        varchar tipo_reporte "CELDAS | GEO"
+        varchar nombre_archivo "report-cells-DD-MM-YYYY.csv"
+        varchar ruta_storage "URI S3 s3://..."
+        integer total_registros "Total celdas consolidadas"
+        bigint tamano_bytes "Peso en bytes"
+        varchar checksum_hash "Hash SHA-256"
+        timestamp fecha_ejecucion "Fecha/hora de corte"
+        varchar estado "COMPLETADO | FALLIDO | EN_PROCESO"
+        text error_detalle "Detalle en caso de error"
+        timestamp created_at "Creacion"
+        timestamp updated_at "Modificacion"
+    }
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-slate-900 rounded-xl p-4 text-slate-200 font-mono text-[11px] overflow-x-auto space-y-2">
+            <span class="text-purple-400 font-bold block">DDL: tbl_control_snapshots_reportes (PostgreSQL 16)</span>
+            <pre><code>CREATE TABLE IF NOT EXISTS cell_inventory.tbl_control_snapshots_reportes (
+    id_snapshot         BIGSERIAL PRIMARY KEY,
+    periodo             VARCHAR(7) NOT NULL,
+    tipo_reporte        VARCHAR(10) NOT NULL,
+    nombre_archivo      VARCHAR(255) NOT NULL,
+    ruta_storage        VARCHAR(500) NOT NULL,
+    total_registros     INTEGER NOT NULL DEFAULT 0,
+    tamano_bytes        BIGINT NOT NULL DEFAULT 0,
+    checksum_hash       VARCHAR(64) NOT NULL,
+    fecha_ejecucion     TIMESTAMP WITH TIME ZONE NOT NULL,
+    estado              VARCHAR(20) NOT NULL,
+    error_detalle       TEXT NULL,
+    created_at          TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at          TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+
+    CONSTRAINT chk_tipo_reporte CHECK (tipo_reporte IN ('CELDAS', 'GEO')),
+    CONSTRAINT chk_estado_snapshot CHECK (estado IN ('EN_PROCESO', 'COMPLETADO', 'FALLIDO')),
+    CONSTRAINT uq_periodo_tipo_reporte UNIQUE (periodo, tipo_reporte)
+);
+
+CREATE INDEX IF NOT EXISTS idx_snapshots_fecha_ejecucion 
+    ON cell_inventory.tbl_control_snapshots_reportes (fecha_ejecucion DESC);</code></pre>
+          </div>
+        </section>
+
+        <!-- Section 10: Secuencia E2E -->
+        <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">10</span>
+            <h2 class="text-xl font-bold text-slate-900">10. Diagrama de Secuencia E2E (Mermaid Nativo)</h2>
+          </div>
+          
+          <div class="diagram-viewport" id="seq-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram('seq', 1.2)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram('seq', 0.8)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetDiagram('seq')" title="Restablecer">↺</button>
+            </div>
+            <div class="diagram-content" id="seq-content">
+              <div class="mermaid">
+sequenceDiagram
+    autonumber
+    participant EB as AWS EventBridge
+    participant MS as ms-cell-inventory (Spring Boot)
+    participant DB as Aurora PostgreSQL (Read)
+    participant S3 as Amazon S3 (Object Storage)
+    participant KF as Apache Kafka MSK
+    participant UI as Frontend Angular 17+
+    participant USR as Usuario / Navegador
+
+    Note over EB,S3: FASE 1: Orquestación Batch de Cierre de Mes (23:59:59)
+    EB->>MS: Dispara evento programado fin de mes (cron 59 23 L * ?)
+    MS->>DB: Inserta registro de control (estado: 'EN_PROCESO')
+    MS->>DB: Abre cursor de lectura (Stream celdas/geo, fetchSize=1000)
+    loop Lectura y Cómputo Streaming
+        DB-->>MS: Chunks de registros de celdas
+        MS->>MS: Formatea CSV (delimitador '|', UTF-8) y calcula SHA-256 en vuelo
+    end
+    MS->>S3: PutObject(bucket, key, data, ObjectLock: COMPLIANCE 3 años, SSE-KMS)
+    S3-->>MS: 200 OK (ETag, confirmación de almacenamiento WORM)
+    MS->>DB: Actualiza registro (estado: 'COMPLETADO', totalRegistros, tamano, checksum)
+    MS->>KF: Publica evento SnapshotGeneradoEvent (telecom.sites.cellinventory.snapshots.v1)
+
+    Note over UI,S3: FASE 2: Consulta y Descarga Segura vía Repositorio Reportes
+    USR->>UI: Navega a Cell Inventory > Repositorio Reportes
+    UI->>MS: GET /api/v1/reportes/repositorio?page=0&size=10 (Bearer JWT)
+    MS->>MS: Valida permiso 'Visualizar Repositorio Reportes' (sites:reports:repository:read)
+    MS->>DB: Consulta tbl_control_snapshots_reportes (ORDER BY fecha_ejecucion DESC)
+    DB-->>MS: Lista de snapshots completados
+    MS-->>UI: 200 OK (Page<SnapshotResponseDto>)
+    UI-->>USR: Presenta grilla con fechas, nombres de archivo y botones DESCARGAR
+
+    USR->>UI: Hace clic en botón DESCARGAR
+    UI->>UI: Despliega Toast MSG-SIT-SUC-013 y spinner
+    UI->>MS: GET /api/v1/reportes/repositorio/{idSnapshot}/descargar
+    MS->>DB: Valida estado del snapshot ('COMPLETADO')
+    DB-->>MS: Datos de ubicación S3 del archivo
+    MS->>S3: S3Presigner.presignGetObject(duracion: 15 minutos / 900 s)
+    S3-->>MS: Presigned URL temporal firmada
+    MS-->>UI: 200 OK (PresignedUrlResponseDto con urlDescarga)
+    UI->>S3: Navegador solicita descarga directa GET https://s3.amazonaws.com/... (Presigned URL)
+    S3-->>USR: Descarga directa del archivo CSV (cero consumo de RAM en servidor)
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 11: Quality Gates CoE -->
+        <section id="sec-11" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">11</span>
+            <h2 class="text-xl font-bold text-slate-900">11. Quality Gates Técnicos (DoR / DoD) y Lineamientos CoE</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-purple-50 rounded-xl border border-purple-200 space-y-2">
+              <span class="font-bold text-purple-800 uppercase block">Definition of Ready (DoR)</span>
+              <ul class="space-y-1 text-slate-700 list-disc list-inside">
+                <li>Contrato OpenAPI 3.0 documentado con query params y DTOs.</li>
+                <li>Reglas de negocio catalogadas (RN-SIT-179 a RN-SIT-184).</li>
+                <li>Validación funcional de vigencia de 15 min en Presigned URLs.</li>
+                <li>Política WORM de 36 meses definida para Amazon S3.</li>
+              </ul>
+            </div>
+            <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-200 space-y-2">
+              <span class="font-bold text-emerald-800 uppercase block">Definition of Done (DoD)</span>
+              <ul class="space-y-1 text-slate-700 list-disc list-inside">
+                <li>Pruebas unitarias de servicios y schedulers con cobertura &ge; 85%.</li>
+                <li>Resiliencia con 3 reintentos de backoff exponencial ante fallas.</li>
+                <li>Transferencia directa desacoplada S3 con cero heap en la JVM.</li>
+                <li>Control de acceso RBAC estricto validado en tests de integración.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose',
+      flowchart: { useMaxWidth: false, htmlLabels: true },
+      er: { useMaxWidth: false },
+      sequence: { useMaxWidth: false }
+    });
+
+    const state = {
+      erd: { scale: 1, pointX: 0, pointY: 0, panning: false, startX: 0, startY: 0 },
+      seq: { scale: 1, pointX: 0, pointY: 0, panning: false, startX: 0, startY: 0 }
+    };
+
+    function updateTransform(id) {
+      const content = document.getElementById(`${id}-content`);
+      if (content) {
+        content.style.transform = `translate(${state[id].pointX}px, ${state[id].pointY}px) scale(${state[id].scale})`;
+      }
+    }
+
+    function zoomDiagram(id, delta) {
+      state[id].scale = Math.min(Math.max(state[id].scale * delta, 0.4), 3.0);
+      updateTransform(id);
+    }
+
+    function resetDiagram(id) {
+      state[id].scale = 1;
+      state[id].pointX = 0;
+      state[id].pointY = 0;
+      updateTransform(id);
+    }
+
+    function setupPanZoom(id) {
+      const viewport = document.getElementById(`${id}-viewport`);
+      if (!viewport) return;
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        state[id].panning = true;
+        state[id].startX = e.clientX - state[id].pointX;
+        state[id].startY = e.clientY - state[id].pointY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!state[id].panning) return;
+        state[id].pointX = e.clientX - state[id].startX;
+        state[id].pointY = e.clientY - state[id].startY;
+        updateTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        state[id].panning = false;
+      });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? 0.9 : 1.1;
+        state[id].scale = Math.min(Math.max(state[id].scale * delta, 0.4), 3.0);
+        updateTransform(id);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupPanZoom('erd');
+      setupPanZoom('seq');
+    });
+  </script>
+</body>
+</html>
+
