@@ -20,7 +20,7 @@ participants:
 > **Identificador del Flujo:** `FLUJO-SIT-BYS`  
 > **Dominio de Negocio:** `sites_inventory` (`site`)  
 > **Sistema Orquestador:** `Site Inventory` / `HubLean`  
-> **Fuente Oficial:** `MANUAL OPERATIVO DEL PROCESO DE BÚSQUEDA Y SANEAMIENTO - Versión 1.0`
+> **Fuente Oficial:** `MANUAL OPERATIVO DEL PROCESO DE BÚSQUEDA Y SANEAMIENTO - Versión 1.0 y epica HL-SIT-003`
 
 ---
 
@@ -30,7 +30,7 @@ participants:
 Describir de forma exhaustiva el ciclo de vida completo de adquisición, evaluación técnica, saneamiento legal/administrativo, suministro energético e implementación de nuevos emplazamientos de infraestructura celular y fija, desde la creación del **Requerimiento de Alta** hasta la Puesta en Servicio (**`P.E.S.`**) del sitio.
 
 ### 1.2 Alcance
-Aplica transversalmente a los planes de **Plan de Obras**, **Plan Regulatorio** y **Plan de Reubicaciones**, involucrando a Planificación, Despliegue, Torreros (EECC), Legal/Contratos, Energía, Gestores TDP y la plataforma HubLean.
+Aplica transversalmente a los planes de **Plan de Obras**, **Plan Regulatorio**, **Plan Easy Macros** y **Plan de Reubicaciones**, involucrando a Planificación, Despliegue, Torreros (EECC), Legal/Contratos, Energía, Gestores TDP y la plataforma HubLean.
 
 ### 1.3 Matriz RACI
 
@@ -53,7 +53,7 @@ Aplica transversalmente a los planes de **Plan de Obras**, **Plan Regulatorio** 
 flowchart TD
     subgraph sub_planning ["Fase 1: Planificación (Planning)"]
         start_node(["🟢 Inicio: Nuevo Sitio"])
-        act_crear_alta["📋 Creación Req. Alta<br>(Plan Obras / Regulatorio / Reubicación)"]
+        act_crear_alta["📋 Creación Req. Alta<br>(Plan Obras / Regulatorio / Easy Macros / Reubicación)"]
         st_por_asignar["🏷️ Estado: Por asignar<br>(Cod. Req. Alta Generado)"]
     end
 
@@ -166,7 +166,7 @@ flowchart TD
 
 | # Fase | Fase Operativa | Actor Responsable | Entradas Mandatorias | Actividades Clave | Salidas / Hitos | Estado Resultante |
 | :-: | :--- | :--- | :--- | :--- | :--- | :--- |
-| **1** | **Creación Req. Alta** | Planificación (Planning) | Origen (Plan Obras / Regulatorio / Reubicación), coordenadas, altura ideal, vendor y frecuencias. | Completar formulario y cargar archivo de presentación y datos. | Código de Requerimiento de Alta generado. | `Por asignar` |
+| **1** | **Creación Req. Alta** | Planificación (Planning) | Origen (Plan Obras / Regulatorio / Easy Macros / Reubicación), coordenadas, altura ideal, vendor y frecuencias. | Completar formulario y cargar archivo de presentación y datos. | Código de Requerimiento de Alta generado. | `Por asignar` |
 | **2** | **Recepción y Asignación** | Despliegue | Req. de Alta en estado `Por asignar`. | Designar Tipo de Construcción (`BTS`/`Coubicación`) y Razón Social de Torrero. | Código de Seguimiento generado (`CSA-TOR-...` / `CSR-TOR-...`). | `Asignado` |
 | **3** | **Gestión de Búsqueda** | Torrero / Despliegue | Cod. Seguimiento asignado. | Registrar ubicación, RF, tipo de torre y archivo FVT/TSS. Al aprobar, registrar celdas y sectores. | **Código Único (C.U.)** generado en inventario. | `En Proceso B&S` |
 | **4** | **Gestión de Proyecto** | Torrero / Gestor TDP | Código Único generado. | Carga obligatoria de Fotomontaje, Anteproyecto (\*), Checklist AP (\*) y Póliza (\*). | Anteproyecto técnico validado por Gestor TDP. | `En Proceso B&S` |
