@@ -11,9 +11,9 @@ parent_flow: "planta_interna.md"
 jira_metadata:
   parent_epic: "HL-133"
   child_stories:
-    - "HU-FIJ-290"
-    - "HU-FIJ-291"
-    - "HU-FIJ-292"
+    - "HU-FIJ-255"
+    - "HU-FIJ-256"
+    - "HU-FIJ-257"
   antecessor_stories: []
   successor_stories:
     - "HU-FIJ-243"
@@ -61,7 +61,7 @@ applicable_business_rules:
 > • *Modalidad Especial (Sin Restricción de Zona):* `/regindPI?zona=true` (Permiso Ref: `REF-604` — **Registro Obra PIN (Sin Rest. Zona)**, 9 perfiles TDP)  
 > **Controlador Backend Legacy:** `cf_plan_obra/C_planobra_pi.php` | **Vista Legacy:** `vf_plan_obra/v_registro_individual_pi.php`  
 > **Catálogo Geográfico Insumo:** [fija_catalogo_centrales.csv](../../../../../01_glosario/insumos/fija/fija_catalogo_centrales.csv) (935 centrales y nodos con asignación territorial de EECC)  
-> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-290`, `HU-FIJ-291`, `HU-FIJ-292`  
+> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-255`, `HU-FIJ-256`, `HU-FIJ-257`  
 > **Reglas de Negocio Vinculadas:** [RN-GLO-001](../../../../../01_glosario/reglas_negocio/globales.md), [RN-GLO-002](../../../../../01_glosario/reglas_negocio/globales.md), [RN-FIJ-001](../../../../../01_glosario/reglas_negocio/fija.md), [RN-FIJ-036](../../../../../01_glosario/reglas_negocio/fija.md#rn-fij-036-cascada-reactiva-determinística-central--zonal-jefatura-y-nombre-de-plan-y-factor-de-medición-dinámico-por-subproyecto), [RN-FIJ-037](../../../../../01_glosario/reglas_negocio/fija.md#rn-fij-037-asignación-restricción-y-flexibilidad-de-empresa-colaboradora-eecc-por-zona-y-trazabilidad-geográfica), [RN-FIJ-038](../../../../../01_glosario/reglas_negocio/fija.md#rn-fij-038-control-preventivo-de-cupo-por-fase-proyección-de-fecha-por-sla-y-estado-inicial-variable-según-tipología), [RN-FIJ-039](../../../../../01_glosario/reglas_negocio/fija.md)  
 
 ---
@@ -350,17 +350,17 @@ Para la modernización arquitectural, el módulo se descompone en 3 historias de
 
 ### 8.1 Catálogo de Capacidades del Módulo
 
-#### Capacidad 1: Despliegue de Modal "AGREGAR PLAN OBRA" y Resolución Territorial de Central y EECC [`HU-FIJ-290`]
+#### Capacidad 1: Despliegue de Modal "AGREGAR PLAN OBRA" y Resolución Territorial de Central y EECC [`HU-FIJ-255`]
 * **Propósito:** Proveer la interfaz base y el modal reactivo "AGREGAR PLAN OBRA", gestionando la selección de proyecto, subproyecto dependiente y central técnica con la cascada determinística de Zonal y la conmutación de modo para EECC (fijada en modo estándar vs libre en modo Sin Rest. Zona).
 * **Alcance UI/Backend:** Botón `#btnOpenModalAdd`, modal `#modalRegistrarPlanobra`, selectores en cascada, endpoints de catálogos y resolución territorial a partir de [fija_catalogo_centrales.csv](../../../../../01_glosario/insumos/fija/fija_catalogo_centrales.csv).
 * 📌 *Traza Legacy:* Reemplaza `/regindPI`, `/getEECCPI`, `/getZonalPI` en `C_planobra_pi.php`.
 
-#### Capacidad 2: Formulario de Parámetros Técnicos, Concatenación de Lugar y Gestión de Adjuntos [`HU-FIJ-291`]
+#### Capacidad 2: Formulario de Parámetros Técnicos, Concatenación de Lugar y Gestión de Adjuntos [`HU-FIJ-256`]
 * **Propósito:** Capturar los datos operativos del proyecto PIN, incluyendo el campo obligatorio Lugar con la concatenación automática hacia el Nombre del Plan, selectores de fecha de inicio y previsión, y campos opcionales (Itemplan Planta Externa y carga de archivos).
 * **Alcance UI/Backend:** Formulario `#formAddPlanobra`, lógica reactiva de concatenación de texto, selectores de fecha (`datepicker`), validador de adjuntos y persistencia temporal multipart.
 * 📌 *Traza Legacy:* Reemplaza los componentes del formulario en `v_registro_individual_pi.php`.
 
-#### Capacidad 3: Validación Bloqueante de Cupo por Subproyecto, Emisión de Itemplan PIN y Confirmación Modal [`HU-FIJ-292`]
+#### Capacidad 3: Validación Bloqueante de Cupo por Subproyecto, Emisión de Itemplan PIN y Confirmación Modal [`HU-FIJ-257`]
 * **Propósito:** Validar de forma bloqueante que el subproyecto disponga de cupo de creación ([RN-FIJ-038](../../../../../01_glosario/reglas_negocio/fija.md#rn-fij-038-control-preventivo-de-cupo-por-fase-proyección-de-fecha-por-sla-y-estado-inicial-variable-según-tipología)), procesar la creación transaccional del Itemplan en estado Pre-Diseño [ID: 1], desplegar el modal de confirmación exitosa con el código generado ([RN-FIJ-039](../../../../../01_glosario/reglas_negocio/fija.md)) y reflejarlo en la cabecera superior.
 * **Alcance Backend/UI:** Endpoint transaccional POST `/addPlanobraPI` / `createPlanobraPI`, validación de cupos atómica, asignación de clave única, modal de éxito `#modalExitoRegistro` y notificación superior de plataforma.
 * 📌 *Traza Legacy:* Reemplaza `addPlanobraPI` en `C_planobra_pi.php`.
