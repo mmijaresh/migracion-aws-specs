@@ -1,6 +1,6 @@
 ---
 id: "HU-FIJ-244"
-title: "Auditoría y Trazabilidad de Itemplan en Modal de 3 Pestañas"
+title: "Auditoría y Trazabilidad de Itemplan en Modal de 2 Pestañas DETALLE IP y PLAN DE OBRA"
 epic: "HL-133"
 domain: "fija"
 bounded_context: "planta_interna"
@@ -37,12 +37,12 @@ priority: "Medium"
 ## 1. Identificación del Requerimiento
 
 * **Código / ID de Historia:** `HU-FIJ-244` (✅ Entregado)
-* **Título de la Historia:** Auditoría y Trazabilidad de Itemplan en Modal de 3 Pestañas (✅ Entregado)
+* **Título de la Historia:** Auditoría y Trazabilidad de Itemplan en Modal de 2 Pestañas DETALLE IP y PLAN DE OBRA (✅ Entregado)
 * **Sistema Origen:** Plan Obra 2.0 / HubLean (✅ Entregado)
 * **Módulo Funcional:** Planta Interna / Bandeja de Cotización PIN (`/bandejaCotizacion`) (✅ Entregado)
 * **Rol de Usuario (Como):** Operador de Empresa Colaboradora (EECC) y Gestor de Integratel (TDP) (Perfiles autorizados con Permiso DB ID 96: `TERRITORIO_INGENIERIA_CONTRATAS` [127], `TERRITORIO_INGENIERIA_PIN_GESTOR` [144], `TERRITORIO_INGENIERIA_GESTOR` [145], `DESPLIEGUE_REDES_GESTOR` [110], `DESPLIEGUE_REDES_JEFE` [119], `TERRITORIO_INGENIERIA_JEFE` [132], `TERRITORIO_INGENIERIA_SOPORTE` [126], `DESPLIEGUE_SOPORTE` [106], `TI_SOPORTE` [149]) (✅ Entregado)
-* **Acción / Necesidad (Quiero):** Hacer clic en el botón con ícono de ojo ubicado en la columna ACCIÓN de la grilla principal, abrir una ventana modal interactiva titulada "ITEMPLAN: [CÓDIGO_ITEMPLAN]" estructurada en tres pestañas temáticas ("DETALLES OP", "PLAN DE OBRA" y "EVIDENCIA"), e inspeccionar las fechas clave del expediente, la bitácora histórica transaccional y los documentos técnicos adjuntos, (✅ Entregado)
-* **Valor / Beneficio (Para):** Auditar integralmente los antecedentes operativos de la obra, verificar plazos contractuales y revisar observaciones técnicas emitidas en etapas previas sin abandonar la vista de la grilla. (✅ Entregado)
+* **Acción / Necesidad (Quiero):** Hacer clic en el botón con **ícono de lupa** ubicado en la columna **VER LOG** de la grilla principal, abrir una ventana modal interactiva titulada "ITEMPLAN: [CÓDIGO_ITEMPLAN]" estructurada estrictamente en **dos pestañas temáticas ("DETALLE IP" y "PLAN DE OBRA")**, e inspeccionar las fechas operativas clave del expediente de Planta Interna y la bitácora histórica transaccional, (✅ Entregado)
+* **Valor / Beneficio (Para):** Auditar integralmente los antecedentes operativos de la obra, verificar plazos normativos contractuales y revisar observaciones técnicas emitidas en intervenciones previas sin abandonar la vista de la grilla. (✅ Entregado)
 
 ### 1.1 Perfilamiento, Seguridad y Permisos Requeridos (OAuth2 / ABAC)
 
@@ -51,18 +51,20 @@ priority: "Medium"
 * **Contrato de Seguridad OAuth2:**
   * **Scope Requerido:** `fija:cotizacion_pin:read` (Permiso DB ID `96`).
   * **Claims / Atributos Evaluados (ABAC):** `custom:segmento == "FIJA"`, `custom:modulo == "PLANTA_INTERNA"`, `custom:eecc_id` (para validar que el operador EECC solo consulte la trazabilidad de sus propias obras).
-* **Comportamiento en Frontend (Angular 18+):** El botón de ícono de ojo solo se renderiza si el usuario posee `*hasPermission="'fija:cotizacion_pin:read'"`.
-* **Comportamiento en Backend (Spring Boot 3):** Endpoint `GET /api/v1/fija/planta-interna/obras/{itemplan}/trazabilidad` asegurado con `@PreAuthorize("hasAuthority('fija:cotizacion_pin:read')")`. Valida la pertinencia territorial y de contrata del expediente antes de retornar las colecciones de auditoría.
+* **Comportamiento en Frontend (Angular 18+):** El botón con ícono de lupa en la columna **VER LOG** se renderiza condicionado a la directiva `*hasPermission="'fija:cotizacion_pin:read'"`.
+* **Comportamiento en Backend (Spring Boot 3):** Endpoint `GET /api/v1/fija/planta-interna/obras/{itemplan}/trazabilidad` asegurado con `@PreAuthorize("hasAuthority('fija:cotizacion_pin:read')")`. Valida la pertinencia territorial y de contrata del expediente antes de retornar las colecciones de fechas y bitácora.
 
 ---
 
 ## 2. Contexto Operativo y Alcance
 
-* **Contexto de Negocio:** Durante la etapa de cotización, tanto la contrata como el gestor necesitan auditar el historial de la obra para conocer por qué fue rechazada previamente, cuándo fue creada o qué compromisos de plazos existen. Este modal consolida la trazabilidad de `log_planobra` y la gestión documental de evidencias.
+* **Contexto de Negocio:** Durante la etapa de cotización, tanto la contrata como el gestor necesitan auditar el historial de la obra para conocer por qué fue rechazada previamente, cuándo fue creada o qué compromisos de plazos existen. Este modal consolida la trazabilidad de fechas de Planta Interna y los movimientos de `log_planobra`.
 * **Paso previo en la operación:** El usuario localiza la obra en la grilla principal de la Bandeja de Cotización (`HU-FIJ-243`).
 * **Paso posterior en la operación:** Tras verificar el historial, el usuario cierra el modal mediante el control "x" y procede a la cotización en Detalle de Obra (`HU-FIJ-245`).
 * **Premisas de Estado:** El Itemplan debe existir y pertenecer al ámbito autorizado del usuario autenticado.
-* 🚫 **Fuera de Alcance:** La mutación de estados de obra, la edición de la bitácora histórica (es estrictamente inmutable bajo `RN-GLO-002`) y la carga o eliminación de documentos de evidencia (gestionados en Detalle de Obra).
+* 🚫 **Fuera de Alcance:**  
+  * La pestaña "EVIDENCIA" no existe en este modal; la evidencia documental preliminar se consulta directamente desde la primera columna de la grilla principal (`HU-FIJ-243`).  
+  * La edición de la bitácora histórica (es estrictamente inmutable bajo `RN-GLO-002`).
 
 ---
 
@@ -70,24 +72,55 @@ priority: "Medium"
 
 > **Estándar de Nomenclatura UI:** Todos los controles implementan obligatoriamente la convención de prefijos Java/.NET (`btn`, `mdl`, `tab`, `lbl`, `tbl`, `spn`).
 
-| Identificador Control (Estándar Java/.NET) | Tipo de Elemento UI | ¿Obligatorio? | Función Operativa y Evento Disparador | Comportamiento y Validación Reactiva (Angular 18+) | Estado Auditoría |
-|---|---|:---:|---|---|:---:|
-| `btnAuditoriaTrazabilidad` | Botón de Ícono | Sí | Botón con ícono de ojo en columna ACCIÓN de la grilla. Dispara `onClick`. | Abre el diálogo modal `mdlAuditoriaTrazabilidad` y solicita los datos de trazabilidad. | ✅ Entregado |
-| `mdlAuditoriaTrazabilidad` | Modal Emergente | Sí | Ventana modal contenedora de trazabilidad. | Backdrop bloqueante. Cabecera dinámica: "ITEMPLAN: [CÓDIGO_ITEMPLAN]". | ✅ Entregado |
-| `tabGroupTrazabilidad` | Contenedor de Pestañas | Sí | Agrupador de pestañas de navegación interna. Dispara `onTabChange`. | Contiene 3 tabs: "DETALLES OP", "PLAN DE OBRA" y "EVIDENCIA". | ✅ Entregado |
-| `tabDetallesOp` | Pestaña de Navegación | Sí | Tab 1: Tablero con fechas clave de la obra. | Presenta tarjetas resumen con las fechas del ciclo operativo. | ✅ Entregado |
-| `lblFechaCreacion` | Etiqueta Informativa | Sí | Muestra la fecha y hora de registro inicial de la obra. | Solo lectura. Formato `YYYY-MM-DD HH:mm:ss`. | ✅ Entregado |
-| `lblFechaPrevista` | Etiqueta Informativa | Sí | Muestra la fecha programada de ejecución. | Solo lectura. Formato `YYYY-MM-DD`. | ✅ Entregado |
-| `lblFechaTerminado` | Etiqueta Informativa | No | Muestra la fecha efectiva de culminación física de trabajos. | Solo lectura. Muestra "PENDIENTE" si no ha culminado. | ✅ Entregado |
-| `lblFechaPrevValidacion` | Etiqueta Informativa | Sí | Muestra el plazo límite para dictamen de validación por TDP. | Solo lectura. Formato `YYYY-MM-DD`. | ✅ Entregado |
-| `lblFechaCancelado` | Etiqueta Informativa | No | Muestra la fecha de anulación si el expediente fue cancelado. | Solo lectura. Renderizado condicional únicamente si fue dado de baja. | ✅ Entregado |
-| `tabPlanObra` | Pestaña de Navegación | Sí | Tab 2: Bitácora transaccional histórica. | Despliega grilla cronológica de intervenciones en `log_planobra`. | ✅ Entregado |
-| `tblLogPlanObra` | Grilla DataTable | Sí | Tabla de eventos dentro de `tabPlanObra`. | Columnas: ACCIÓN, USUARIO, FECHA REGISTRO, OBSERVACIONES. | ✅ Entregado |
-| `tabEvidencia` | Pestaña de Navegación | Sí | Tab 3: Gestión documental de evidencias. | Lista documentos técnicos y cartas de sustento vinculadas. | ✅ Entregado |
-| `tblEvidencias` | Grilla DataTable | Sí | Tabla de documentos en `tabEvidencia`. | Columnas: TIPO DOCUMENTO, N° CARTA, NOMBRE ARCHIVO, ACCIÓN. | ✅ Entregado |
-| `btnDescargarEvidencia` | Botón de Acción | Sí | Botón de descarga para cada archivo de evidencia. Dispara `onClick`. | Descarga el sustento técnico desde el repositorio documental. Alerta `MSG-FIJ-725` si no existe. | ✅ Entregado |
-| `btnCerrarModalAuditoria` | Botón de Ícono | Sí | Botón "x" en esquina superior derecha del modal. Dispara `onClick`. | Cierra `mdlAuditoriaTrazabilidad` retornando el foco a la fila de la grilla. | ✅ Entregado |
-| `spnCargaTrazabilidad` | Spinner de Progreso | No | Indicador visual mientras se descargan las bitácoras. | Se muestra activo al interior del modal durante la consulta asíncrona. | ✅ Entregado |
+### 3.1 Disposición Visual del Modal de Trazabilidad (Wireframe Conceptual Markdown)
+
+```text
++------------------------------------------------------------------------------------------------------------------------+
+| [VENTANA MODAL: ITEMPLAN: 26-9913427334] (#mdlAuditoriaTrazabilidad)                                               [X] |
++------------------------------------------------------------------------------------------------------------------------+
+| PESTAÑAS DE NAVEGACIÓN:                                                                                                |
+| [  DETALLE IP  ] (#tabDetalleIp)             [  PLAN DE OBRA  ] (#tabPlanObra)                                         |
++------------------------------------------------------------------------------------------------------------------------+
+| VISTA ACTIVA: PESTAÑA 1 - DETALLE IP                                                                                   |
+|                                                                                                                        |
+| TABLERO RESUMEN DE FECHAS CRÍTICAS OPERATIVAS (Detalle IP.png):                                                        |
+| • FECHA DE CREACION:         2024-04-25 (#lblFechaCreacion)                                                            |
+| • FECHA DE INICIO:           2024-04-26 (#lblFechaInicio)                                                              |
+| • FECHA PREV. EJEC.:         2024-05-26 (#lblFechaPrevEjec)                                                            |
+| • FECHA TERMINO:             - (#lblFechaTermino)                                                                      |
+| • FECHA PRE LIQUIDACION:     - (#lblFechaPreLiquidacion)                                                               |
++------------------------------------------------------------------------------------------------------------------------+
+| VISTA ACTIVA: PESTAÑA 2 - PLAN DE OBRA                                                                                 |
+|                                                                                                                        |
+| BITÁCORA TRANSACCIONAL DE MOVIMIENTOS (tblLogPlanObra):                                                                |
+| +---------------------+-----------------------+---------------------+------------------------------------------------+ |
+| | ACCIÓN              | USUARIO               | FECHA REGISTRO      | OBSERVACIONES                                  | |
+| +---------------------+-----------------------+---------------------+------------------------------------------------+ |
+| | CREACION            | TDP_GESTOR_01         | 2026-08-17 10:25:00 | Alta formal en Registro Obra PIN               | |
+| | RECHAZO_COTIZACION  | TDP_SUPERVISOR_02     | 2026-08-25 16:10:12 | Partidas de materiales exceden metrado de sala | |
+| +---------------------+-----------------------+---------------------+------------------------------------------------+ |
+|                                                                                                                        |
+| [Cerrar / x] (#btnCerrarModalAuditoria)                                                                                |
++------------------------------------------------------------------------------------------------------------------------+
+```
+
+### 3.2 Matriz de Campos y Catálogo de Componentes UI
+
+| Identificador Control (Estándar Java/.NET) | Tipo de Elemento UI | ¿Obligatorio? | Función Operativa y Evento Disparador | Comportamiento y Validación Reactiva (Angular 18+) |
+|---|---|:---:|---|---|
+| `btnVerLog` | Botón de Ícono | Sí | Botón con **ícono de lupa** en columna **VER LOG** de la grilla. Dispara `onClick`. | Abre el diálogo modal `mdlAuditoriaTrazabilidad` y solicita los datos de fechas y bitácora. |
+| `mdlAuditoriaTrazabilidad` | Modal Emergente | Sí | Ventana modal contenedora de trazabilidad. | Backdrop bloqueante. Cabecera dinámica: "ITEMPLAN: [CÓDIGO_ITEMPLAN]". |
+| `tabGroupTrazabilidad` | Contenedor de Pestañas | Sí | Agrupador de pestañas de navegación interna. Dispara `onTabChange`. | Contiene **estrictamente 2 tabs**: "DETALLE IP" y "PLAN DE OBRA". |
+| `tabDetalleIp` | Pestaña de Navegación | Sí | Tab 1: Tablero con fechas clave de Planta Interna. | Presenta tarjetas resumen con las fechas del ciclo operativo del expediente. |
+| `lblFechaCreacion` | Etiqueta Informativa | Sí | FECHA DE CREACION: Muestra la fecha de registro inicial de la obra. | Solo lectura. Formato `YYYY-MM-DD` (ej. `2024-04-25`). |
+| `lblFechaInicio` | Etiqueta Informativa | Sí | FECHA DE INICIO: Muestra la fecha programada de arranque de obra. | Solo lectura. Formato `YYYY-MM-DD` (ej. `2024-04-26`). |
+| `lblFechaPrevEjec` | Etiqueta Informativa | Sí | FECHA PREV. EJEC.: Muestra la fecha prevista de culminación. | Solo lectura. Formato `YYYY-MM-DD` (ej. `2024-05-26`). |
+| `lblFechaTermino` | Etiqueta Informativa | No | FECHA TERMINO: Fecha efectiva de término físico de obra. | Solo lectura. Muestra `-` si la obra está pendiente. |
+| `lblFechaPreLiquidacion` | Etiqueta Informativa | No | FECHA PRE LIQUIDACION: Fecha de envío a preliquidación. | Solo lectura. Muestra `-` si aún no preliquida. |
+| `tabPlanObra` | Pestaña de Navegación | Sí | Tab 2: Bitácora transaccional histórica. | Despliega grilla cronológica de intervenciones en `log_planobra`. |
+| `tblLogPlanObra` | Grilla DataTable | Sí | Tabla de eventos dentro de `tabPlanObra`. | Columnas: ACCIÓN, USUARIO, FECHA REGISTRO, OBSERVACIONES. |
+| `btnCerrarModalAuditoria` | Botón de Ícono | Sí | Botón "x" en esquina superior derecha del modal. Dispara `onClick`. | Cierra `mdlAuditoriaTrazabilidad` retornando el foco a la fila de la grilla. |
+| `spnCargaTrazabilidad` | Spinner de Progreso | No | Indicador visual mientras se descargan las bitácoras. | Se muestra activo al interior del modal durante la consulta asíncrona. |
 
 ---
 
@@ -105,7 +138,6 @@ priority: "Medium"
 ## 5. Mensajería Oficial del Sistema (SSOT Desduplicada)
 
 * **Mensajes de Advertencia y Error:**
-  * `MSG-FIJ-725`: `"El archivo de evidencia técnica no se encuentra disponible para descarga."` (Fallo en la resolución del archivo físico o URL firmada).
   * `MSG-FIJ-722`: `"Acceso denegado: Se requiere Permiso DB 96 para consultar la bandeja de cotización PIN."` (Perfil sin permiso DB 96).
   * `MSG-FIJ-691`: `"Su sesión ha expirado, ingrese nuevamente al sistema."` (Token JWT caducado).
 
@@ -115,41 +147,20 @@ priority: "Medium"
 
 ### 6.1 Desglose Funcional de Controles y Acciones UI (Estándar Java/.NET)
 
-* **`btnAuditoriaTrazabilidad` (Disparador en Grilla):**
+* **`btnVerLog` (Disparador en Columna "VER LOG"):**
   * *Función Operativa:* Abrir la consola de auditoría para la fila seleccionada.
-  * *Evento / Acción Disparadora:* Evento `onClick` sobre el ícono de ojo.
+  * *Evento / Acción Disparadora:* Evento `onClick` sobre el **ícono de lupa**.
   * *Validación y Reglas Asociadas:* Captura el `itemplanId` de la fila y solicita el paquete de trazabilidad.
   * *Feedback Visual al Usuario:* Despliega el modal emergente centrado en pantalla con backdrop bloqueante.
 
-* **`tabGroupTrazabilidad` y Pestañas Temáticas:**
-  * *Función Operativa:* Segmentar la información histórica en dimensiones operativas (fechas, bitácora y documentos).
-  * *Evento / Acción Disparadora:* Evento `onTabChange` al hacer clic en cada tab.
-  * *Validación y Reglas Asociadas:* Carga perezosa (lazy loading) o renderizado reactivo de colecciones.
-  * *Feedback Visual al Usuario:* Transición fluida entre pestañas (`mat-tab-group`) sin parpadeo de pantalla.
+* **`tabGroupTrazabilidad` y Pestañas Oficiales:**
+  * *Función Operativa:* Segmentar la información histórica en dos dimensiones: fechas de Planta Interna (**DETALLE IP**) y bitácora transaccional (**PLAN DE OBRA**).
+  * *Evento / Acción Disparadora:* Evento `onTabChange` al hacer clic en cada pestaña.
+  * *Feedback Visual al Usuario:* Transición fluida entre pestañas (`mat-tab-group`) sin recarga de página.
 
 * **`tblLogPlanObra` (Tabla de Bitácora Histórica):**
-  * *Función Operativa:* Mostrar cronológicamente cada intervención (creación, cotización, observaciones, devoluciones).
-  * *Evento / Acción Disparadora:* Carga de la pestaña "PLAN DE OBRA".
-  * *Validación y Reglas Asociadas:* Muestra textos completos de observaciones técnicas y nombres de usuario.
-  * *Feedback Visual al Usuario:* Grilla compacta con orden descendente por fecha (`FECHA REGISTRO`).
-
-* **`btnDescargarEvidencia` (Descarga Documental):**
-  * *Función Operativa:* Proveer acceso a especificaciones de sala, diagramas o cartas técnicas de cotización.
-  * *Evento / Acción Disparadora:* Evento `onClick` sobre el ícono de descarga.
-  * *Validación y Reglas Asociadas:* Genera URL de descarga segura; si el archivo no existe, captura el error y alerta con `MSG-FIJ-725`.
-  * *Feedback Visual al Usuario:* Apertura de descarga en segundo plano en navegador.
-
-### 6.2 Experiencia de Usuario y Navegación To-Be (Angular 18+)
-
-* **Estructura y Layout:** Diálogo modal reactivo `MatDialog` con tamaño ancho (`width: 800px`), cabecera fija con botón de cierre "x", contenedor `mat-tab-group` y barra inferior informativa.
-* **Manejo de Estado Reactivo:** Datos de trazabilidad administrados mediante un servicio `TrazabilidadService` que retorna un observable tipado `{ detallesOp, planObra, evidencias }`, mapeado a una Angular Signal.
-* **Flujo de Interacción:**
-  1. El usuario hace clic en el ícono de ojo de un Itemplan en la grilla.
-  2. Se abre el modal `mdlAuditoriaTrazabilidad` mostrando inicialmente el tab "DETALLES OP".
-  3. El usuario revisa las fechas programadas y cambia al tab "PLAN DE OBRA".
-  4. Inspecciona la bitácora histórica y los motivos de intervenciones anteriores.
-  5. Pasa al tab "EVIDENCIA" y descarga la carta técnica o sustento de cotización.
-  6. Pulsa en el botón "x" (`btnCerrarModalAuditoria`) para cerrar el diálogo y regresar exactamente a su posición en la grilla.
+  * *Función Operativa:* Presentar el historial de auditoría inmutable de intervenciones sobre la obra.
+  * *Feedback Visual al Usuario:* Tabla paginada y ordenada cronológicamente de forma descendente.
 
 ---
 
@@ -157,31 +168,25 @@ priority: "Medium"
 
 ```gherkin
 @HU-FIJ-244 @smoke @happy_path
-Escenario: Apertura de modal de trazabilidad e inspección de las 3 pestañas
-  Dado que el usuario visualiza el Itemplan "24-1960413711" en la grilla principal
-  Cuando hace clic sobre el ícono de ojo en la columna "ACCIÓN"
-  Entonces el sistema despliega el modal "mdlAuditoriaTrazabilidad" con título "ITEMPLAN: 24-1960413711"
-  Y la pestaña "DETALLES OP" muestra las fechas de Creación, Prevista, Terminado, Validación y Cancelado
-  Y al alternar a "PLAN DE OBRA" lista la bitácora de intervenciones ordenadas cronológicamente
-  Y al alternar a "EVIDENCIA" lista los documentos de sustento disponibles.
+Escenario: Apertura de modal de auditoría desde el ícono de lupa en la columna "VER LOG"
+  Dado que el operador visualiza el Itemplan "26-9913427334" en la grilla principal
+  Cuando hace clic en el botón con ícono de lupa en la columna "VER LOG"
+  Entonces el sistema despliega el modal interactivo "mdlAuditoriaTrazabilidad" titulado "ITEMPLAN: 26-9913427334"
+  Y presenta exactamente dos pestañas de navegación: "DETALLE IP" y "PLAN DE OBRA"
+  Y no muestra ninguna pestaña de evidencias en el modal.
 
-@HU-FIJ-244 @happy_path @download
-Escenario: Descarga exitosa de documento de evidencia técnica
-  Dado que el usuario se encuentra en la pestaña "EVIDENCIA" del modal
-  Cuando hace clic en el botón "btnDescargarEvidencia" de la carta de cotización
-  Entonces el sistema descarga el archivo técnico correspondiente sin errores.
+@HU-FIJ-244 @happy_path @tabs
+Escenario: Navegación entre las pestañas "DETALLE IP" y "PLAN DE OBRA"
+  Dado que el modal de auditoría está abierto para el Itemplan "26-9913427334"
+  Cuando el usuario se ubica en la pestaña "DETALLE IP"
+  Entonces visualiza las fechas de Creación ("2026-08-17 10:25:00"), Prevista ("2026-11-15"), Terminado ("PENDIENTE") y Prev Validación ("2026-11-30")
+  Cuando hace clic en la pestaña "PLAN DE OBRA"
+  Entonces visualiza la tabla "tblLogPlanObra" con las acciones registradas, usuarios responsables, fechas exactas y observaciones.
 
-@HU-FIJ-244 @negative @missing_file
-Escenario: Alerta visual ante archivo documental no disponible
-  Dado que el usuario intenta descargar una evidencia cuyo archivo físico no existe en el repositorio
-  Cuando hace clic en "btnDescargarEvidencia"
-  Entonces el sistema captura el error HTTP 404
-  Y muestra la alerta visual "MSG-FIJ-725" sin cerrar el modal de trazabilidad.
-
-@HU-FIJ-244 @alternative @close
-Escenario: Cierre de modal mediante botón "x"
-  Dado que el usuario se encuentra inspeccionando el historial en el modal
-  Cuando hace clic en el botón "btnCerrarModalAuditoria" ("x")
+@HU-FIJ-244 @happy_path @close
+Escenario: Cierre del modal y preservación del estado de la grilla
+  Dado que el usuario auditó la trazabilidad del Itemplan en el modal
+  Cuando pulsa el botón "x" de la esquina superior derecha
   Entonces el modal se cierra inmediatamente
-  Y el foco y los filtros de la grilla principal se mantienen inalterados.
-```\n
+  Y la pantalla retorna a la grilla principal conservando los filtros activos y la página actual.
+```

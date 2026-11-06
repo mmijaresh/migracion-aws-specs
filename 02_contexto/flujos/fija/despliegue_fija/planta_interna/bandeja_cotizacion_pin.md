@@ -5,7 +5,7 @@ domain: "fija"
 subdomain: "despliegue_fija"
 bounded_context: "planta_interna"
 application: "HubLean / Plan Obra 2.0"
-version: "2.1.0"
+version: "2.2.0"
 status: "APROBADO"
 parent_flow: "planta_interna.md"
 downstream_flow: "bandeja_aprobacion_interna_pin.md"
@@ -93,7 +93,7 @@ El presente módulo centraliza la visibilidad y gestión de la cartera de obras 
 
 1. **Empresa Colaboradora (EECC):**
    * Es el usuario operativo principal del módulo.
-   * Utiliza la bandeja para consultar los Itemplans asignados a su contrata, auditar fechas clave de ejecución, revisar el historial transaccional de la obra y acceder a la pantalla de detalle para ingresar y desglosar las partidas de cotización en la estación técnica **`PIN`**.
+   * Utiliza la bandeja para consultar los Itemplans asignados a su contrata, auditar fechas clave de ejecución, revisar el historial transaccional de la obra a través de la columna **VER LOG** y acceder a la pantalla de detalle para ingresar y desglosar las partidas de cotización en la estación técnica **`PIN`**.
    * Filtro de seguridad mandatorio: Las contratas visualizan estrictamente los expedientes asociados a su propia razón social (`eeccSession`).
 
 2. **Gestor de Integratel (TDP):**
@@ -120,7 +120,7 @@ Conforme al catálogo maestro de seguridad y perfiles [fija_catalogo_permisos_y_
 > **Segregación de Funciones (SoD) en el Ecosistema PIN:** A diferencia de la [Bandeja de Aprobación PIN](bandeja_aprobacion_interna_pin.md) (donde las contratas tienen prohibición absoluta de acceso para evitar auto-aprobaciones), en esta **Bandeja de Cotización** el perfil `127` (`TERRITORIO_INGENIERIA_CONTRATAS`) es el actor fundamental de formulación técnica, manteniendo restringido su alcance a la carga de datos sin capacidades de dictamen aprobatorio sobre solicitudes de OC.
 
 ### 1.3 Objetivo del Módulo
-Centralizar, controlar y agilizar la relación de obras de Planta Interna asignadas a las empresas colaboradoras, permitiendo consultar su estatus operativo, fechas programadas de ejecución, trazabilidad histórica en bitácoras y acceder al detalle técnico de la estación **`PIN`** para el registro de cotizaciones de Mano de Obra (MO) y Materiales (MAT).
+Centralizar, controlar y agilizar la relación de obras de Planta Interna asignadas a las empresas colaboradoras, permitiendo consultar su estatus operativo, fechas programadas de ejecución, evidencias adjuntas, trazabilidad histórica en bitácoras y acceder al detalle técnico de la estación **`PIN`** para el registro de cotizaciones de Mano de Obra (MO) y Materiales (MAT).
 
 ### 1.4 Posicionamiento en el Flujo Macro de Planta Interna
 En el marco del ciclo de vida integral normado en [planta_interna.md](planta_interna.md), el presente módulo implementa el **Hito 9.2: Cotización de la Obra**:
@@ -139,14 +139,14 @@ La cabecera superior del módulo dispone de controles selectivos y herramientas 
 
 | Filtro / Control | Tipo de Control UI | Valores y Origen de Datos | Función Operativa y Comportamiento |
 | :--- | :--- | :--- | :--- |
-| **SUB PROYECTO** | Menú desplegable (`select`) | Catálogo maestro de subproyectos PIN (ej. `PIN MODERNIZACION CENTRALES`, `OBRAS PUBLICAS`, etc.). | Delimita las obras según la línea de inversión o programa técnico de planta interna. |
-| **ZONAL** | Menú desplegable (`select`) | Demarcaciones zonales operativas (ej. `LIMA`, `PIURA`, `ICA`, `TRUJILLO`, etc.). | Filtra los expedientes según la región geográfica de la central o sala técnica. |
+| **SUB PROYECTO** | Menú desplegable (`select`) | Catálogo maestro de subproyectos PIN (ej. `APAGADOS 2026`, `OBRAS CAPEX CT CERCADO REDES IP`, etc.). | Delimita las obras según la línea de inversión o programa técnico de planta interna. |
+| **ZONAL** | Menú desplegable (`select`) | Demarcaciones zonales operativas (ej. `LIMA ESTE`, `LIMA OESTE`, `AREQUIPA`, etc.). | Filtra los expedientes según la región geográfica de la central o sala técnica. |
 | **MES PREVISTO EJECUCIÓN** | Menú desplegable (`select`) | 12 meses del año: `ENERO` a `DICIEMBRE`. | Filtra las obras según el mes calendario programado para el inicio de trabajos. |
 | **USUARIO** | Menú desplegable (`select`) | Catálogo de usuarios del sistema pertenecientes a los roles de gestión y supervisión. | Filtra los registros según el usuario creador o responsable asignado de la obra. |
 
 ### 2.2 Controles Utilitarios de la Grilla
 
-* **Buscador Rápido ("Buscar registros..."):** Campo de texto reactivo en cabecera de tabla que filtra instantáneamente los registros mostrados por coincidencia parcial en cualquiera de las columnas (Itemplan, Proyecto, Subproyecto, Nombre de Local, Responsable, Zonal, EECC).
+* **Buscador Rápido ("Buscar registros..."):** Campo de texto reactivo en cabecera de tabla que filtra instantáneamente los registros mostrados por coincidencia parcial en cualquiera de las columnas (Itemplan, Proyecto, Subproyecto, Nombre, MDF/Nodo, Zonal, EECC).
 * **Paginación Fija Configurable ("15 Registros"):** Selector de paginación establecido por defecto en **15 registros por vista**, con controles de avance, retroceso y visualización del rango activo (ej. *"Mostrando 1 a 15 de N registros"*).
 * **Botón Imprimir:** Genera una vista de impresión limpia y estructurada de la tabla filtrada.
 * **Botón Pantalla Completa (Full Screen):** Expande la grilla al área completa del monitor para auditorías masivas de cartera.
@@ -154,44 +154,54 @@ La cabecera superior del módulo dispone de controles selectivos y herramientas 
 
 ---
 
-## 3. Estructura de la Tabla Principal (11 Columnas)
+## 3. Estructura de la Tabla Principal
 
-La grilla despliega el universo de obras en estado de cotización asignadas a las empresas colaboradoras. Cuenta estrictamente con **11 columnas operativas**:
+La grilla despliega el universo de obras en estado de cotización asignadas a las empresas colaboradoras. Conforme a las evidencias extraídas de pruebas de producción, la grilla está estructurada de la siguiente manera:
 
-| N° | Columna | Tipo de Dato | Formato Visual / Comportamiento | Función Operativa y Regla de Negocio |
+* **Columna Inicial de Evidencia (Sin cabecera en As-Is / To-Be: "Evidencia"):**  
+  En el sistema legado esta primera columna aparece en blanco (sin texto de encabezado). En la arquitectura To-Be se formaliza con la cabecera **`Evidencia`**. Su propósito es mostrar el enlace o ícono de descarga del archivo de sustento técnico adjuntado de manera voluntaria durante el alta de la obra en [registro_individual_planta_interna.md](registro_individual_planta_interna.md). Dado que la carga de dicho archivo es opcional, en los Itemplans sin archivo esta celda se presenta vacía, mientras que en aquellos con archivo cargado se renderiza el botón/ícono directo de descarga.
+* **11 Columnas con Cabecera Formal + Columna Final de Log:**
+
+| N° Col. | Cabecera Oficial | Tipo de Dato | Formato Visual / Comportamiento | Función Operativa y Regla de Negocio |
 | :---: | :--- | :--- | :--- | :--- |
-| **1** | **ITEMPLAN** | Alfanumérico (10 car.) | Enlace clickeable en **texto rojo** (ej. `24-1960413711`). | Identificador unívoco del plan de obra. Al pulsar sobre el enlace, navega a la consola de Detalle de Obra (`/detalleIP?item=...`) para cotizar la estación PIN. |
-| **2** | **PROYECTO** | Texto | Etiqueta estándar (ej. `PIN`). | Código o denominación del macro-proyecto de infraestructura fija. |
-| **3** | **SUBPROYECTO** | Texto | Texto descriptivo (ej. `PIN MODERNIZACION CENTRALES`). | Línea técnica de inversión a la que pertenece la obra. |
-| **4** | **NOMBRE** | Texto | Denominación del nodo o predio (ej. `LOCAL TDP - SAN BORJA ALTO`). | Identificación física de la central telefónica, sala de datos o edificio intervenido. |
-| **5** | **RESPONSABLE** | Texto | Nombre y apellidos del usuario TDP. | Gestor de Integratel o supervisor responsable de la fiscalización técnica de la obra. |
-| **6** | **ZONAL** | Texto | Demarcación territorial (ej. `LIMA`, `PIURA`). | Zona geográfica operativa de la central técnica. |
-| **7** | **EECC** | Texto | Razón social de la contrata (ej. `COBRA`). | Empresa colaboradora asignada para la formulación económica y ejecución física. |
-| **8** | **FEC. REGISTRO** | Fecha (`YYYY-MM-DD`) | Fecha formal de alta. | Momento cronológico en que el Gestor TDP creó el Itemplan en el sistema. |
-| **9** | **FEC. PREV. EJECUCIÓN** | Fecha (`YYYY-MM-DD`) | Fecha límite programada. | Compromiso temporal para la culminación de actividades y liquidación de obra. |
-| **10** | **ESTADO** | Texto / Badge | Denominación operativa (ej. `PRE REGISTRO`, `PRE-DISEÑO`). | Estado operativo del Itemplan en la máquina de estados de Planta Interna. |
-| **11** | **ACCIÓN** | Componente UI / Ícono | Botón con **ícono de ojo**. | Abre el modal interactivo de auditoría y trazabilidad histórica en 3 pestañas. |
+| **0** | **[Evidencia]** *(En blanco As-Is)* | Componente UI / Enlace | Ícono de archivo o celda vacía | Muestra el archivo de sustento técnico preliminar cargado en el alta de obra. Si no se adjuntó archivo, permanece vacía. |
+| **1** | **ITEMPLAN** | Alfanumérico (10 car.) | Enlace clickeable en texto (ej. `26-9913427334`). | Identificador unívoco del plan de obra. Al pulsar sobre el enlace, navega a la consola de Detalle de Obra (`/detalleIP?item=...`) para cotizar la estación PIN. |
+| **2** | **PROYECTO** | Texto | Etiqueta estándar (ej. `APAGADOS 2026`). | Denominación del macro-proyecto de infraestructura fija. |
+| **3** | **SUBPROYECTO** | Texto | Texto descriptivo (ej. `OBRAS CAPEX CT CERCADO REDES IP`). | Línea técnica de inversión a la que pertenece la obra. |
+| **4** | **NOMBRE** | Texto | Nombre del plan concatenado (ej. `VILLA EL SALVADOR - MIRAFLORES - VSU0-VILLA EL SALVADOR`). | Cadena resultante de la concatenación de Central + Lugar generada en el registro de la obra. |
+| **5** | **MDF/NODO** | Texto | Código y nombre de central (ej. `VSU0-VILLA EL SALVADOR`). | Identificación técnica de la central telefónica o MDF donde se ejecuta el trabajo. |
+| **6** | **ZONAL** | Texto | Demarcación territorial (ej. `LIMA ESTE`). | Zona geográfica operativa asociada a la central técnica. |
+| **7** | **EECC** | Texto | Razón social de la contrata (ej. `DOMINION`). | Empresa colaboradora asignada para la formulación económica y ejecución física. |
+| **8** | **FEC. INICIO** | Fecha (`DD/MM/YYYY`) | Fecha formal de arranque (ej. `17/08/2026`). | Fecha programada para el inicio de trabajos registrada en el alta de obra. |
+| **9** | **FEC. PREV. EJECUCION** | Fecha (`DD/MM/YYYY`) | Fecha límite programada (ej. `15/11/2026`). | Compromiso temporal para la culminación de actividades y liquidación de obra. |
+| **10** | **ESTADO** | Texto / Badge | Denominación operativa (ej. `Pre Diseño`). | Estado operativo del Itemplan en la máquina de estados de Planta Interna. |
+| **11** | **ADELANTO FEC** | Texto | Indicador afirmativo/negativo (`NO` / `SI`). | Señaliza si la obra cuenta con una solicitud registrada de adelanto de fecha de ejecución. |
+| **12** | **VER LOG** | Componente UI / Ícono | Botón con **ícono de lupa**. | Abre la ventana modal interactiva de auditoría y trazabilidad histórica estructurada en 2 pestañas ("DETALLE IP" y "PLAN DE OBRA"). |
 
 ---
 
 ## 4. Acciones Operativas y Navegación desde la Grilla
 
-Desde la tabla principal se habilitan dos flujos operativos fundamentales:
+Desde la tabla principal se habilitan tres interacciones operativas fundamentales:
 
-### 4.1 Consulta de Trazabilidad y Auditoría (Ícono de Ojo en columna ACCIÓN)
+### 4.1 Consulta y Descarga de Archivo de Sustento (Columna "Evidencia")
+* Al pulsar sobre el ícono de documento presente en la primera columna, el sistema descarga directamente el archivo técnico de sustento subido en el registro inicial ([registro_individual_planta_interna.md](registro_individual_planta_interna.md)).
+* Si la obra fue registrada sin adjunto opcional, la celda se muestra limpia sin controles interactivos.
 
-Al hacer clic sobre el botón con **ícono de ojo** en la columna **ACCIÓN**, el sistema despliega una ventana modal interactiva con la cabecera:
+### 4.2 Consulta de Trazabilidad y Auditoría (Ícono de Lupa en columna VER LOG)
+
+Al hacer clic sobre el botón con **ícono de lupa** en la columna **VER LOG**, el sistema despliega una ventana modal interactiva con la cabecera:
 $$\mathbf{\text{ITEMPLAN: [CÓDIGO\_ITEMPLAN]}}$$
 
-La ventana modal se encuentra estructurada internamente en **tres pestañas (tabs)** temáticas:
+La ventana modal se encuentra estructurada internamente de forma estricta en **dos pestañas (tabs)** temáticas:
 
-#### Tab 1: "DETALLES OP"
-Muestra el tablero resumen con las fechas críticas que rigen el ciclo de vida contractual y operativo del Itemplan:
-* **FECHA DE CREACIÓN:** Estampa temporal de registro inicial del expediente en la plataforma.
-* **FECHA PREVISTA:** Fecha comprometida para el inicio y desarrollo de labores de planta interna.
-* **FECHA TERMINADO:** Fecha efectiva en que se reportó la finalización física de las partidas.
-* **FECHA PREV VALIDACIÓN:** Plazo límite estimado para la emisión del dictamen de validación por TDP.
-* **FECHA CANCELADO:** Estampa temporal registrada únicamente en caso de que el expediente haya sido dado de baja o anulado.
+#### Tab 1: "DETALLE IP"
+Muestra el tablero resumen con las 5 fechas críticas operativas extraídas de producción (`Detalle IP.png`):
+* **FECHA DE CREACION:** Estampa temporal de registro inicial del expediente en la plataforma (ej. `2024-04-25`).
+* **FECHA DE INICIO:** Fecha formal programada para el inicio físico de los trabajos de Planta Interna (ej. `2024-04-26`).
+* **FECHA PREV. EJEC.:** Fecha límite programada para la culminación de actividades (ej. `2024-05-26`).
+* **FECHA TERMINO:** Fecha efectiva de cierre físico de actividades (se muestra `-` si la obra continúa abierta o en cotización).
+* **FECHA PRE LIQUIDACION:** Fecha registrada al enviar la obra a preliquidación tras culminar trabajos de campo (se muestra `-` si aún no preliquida).
 
 #### Tab 2: "PLAN DE OBRA"
 Despliega la bitácora transaccional e histórica de movimientos registrados sobre la obra (`log_planobra`), estructurada en una tabla cronológica:
@@ -200,18 +210,15 @@ Despliega la bitácora transaccional e histórica de movimientos registrados sob
 * **FECHA REGISTRO:** Fecha y hora exacta de la transacción persistida.
 * **OBSERVACIONES:** Detalle textual con las justificaciones técnicas, notas de replanteo o motivos de observación emitidos.
 
-#### Tab 3: "EVIDENCIA"
-Presenta el inventario de antecedentes documentales y sustentos técnicos vinculados a la gestión del plan:
-* **Documentos de Cotización:** Registro y descarga de la carta técnica de sustento (ej. `N° CARTA COTIZACIÓN DE IP MADRE`, especificaciones técnicas de sala, diagramas unifilares).
-* **Archivos Adjuntos:** Enlaces directos para la visualización o descarga de archivos técnicos de respaldo.
+> [!IMPORTANT]
+> **Aclaración Arquitectural sobre Evidencias:**  
+> En el modal de log **NO existe pestaña de "Evidencia"**. Los documentos de sustento cargados al registrar la obra se gestionan exclusivamente desde la primera columna (**Evidencia**) de la grilla principal.
 
 * **Control de Cierre:** Botón `"x"` ubicado en la esquina superior derecha del modal para retornar a la grilla principal sin modificar el contexto ni los filtros activos.
 
----
+### 4.3 Acceso al Detalle y Cotización del Itemplan (Clic en Código ITEMPLAN)
 
-### 4.2 Acceso al Detalle y Cotización del Itemplan (Clic en Código ITEMPLAN)
-
-Al hacer clic sobre el código del Itemplan renderizado en **enlace de texto rojo** (columna **ITEMPLAN**), el sistema redirige al usuario hacia la pantalla especializada de gestión integral de la obra:
+Al hacer clic sobre el código del Itemplan renderizado en enlace de texto (columna **ITEMPLAN**), el sistema redirige al usuario hacia la pantalla especializada de gestión integral de la obra:
 $$\mathbf{\text{DETALLE ITEMPLAN: [CÓDIGO\_ITEMPLAN]}} \quad \text{(Ruta: } \texttt{/detalleIP?item=[CÓDIGO\_ITEMPLAN]}\text{)}$$
 
 Esta pantalla comprende dos secciones centrales para la contratista:
@@ -221,10 +228,7 @@ Muestra una línea de tiempo o *stepper* reactivo que refleja el estado de avanc
 
 $$\text{No Aprobado} \longrightarrow \text{Aprobado} \longrightarrow \text{Pendiente de Validación} \longrightarrow \text{Liquidado} \longrightarrow \text{Certificado}$$
 
-*(Estados alternos reflejados condicionalmente: `Cancelado` / `No tiene detalle`).*
-
 #### B. Sección de Estaciones Técnicas y Cotización PIN
-En esta sección se renderizan las tarjetas correspondientes a las estaciones técnicas de la obra:
 1. **Tarjeta de la Estación Planta Interna:** Identificada con la etiqueta destacada **`PIN`**.
 2. **Botón Técnico Interactivo (`act_PIN`):** Botón de acción para la actividad de Planta Interna.
 3. **Flujo de Ingreso y Formulación de Partidas:**
@@ -245,21 +249,25 @@ flowchart TD
         view_bandeja["🖥️ Ingresar a Bandeja de Cotización (/bandejaCotizacion)"]
         apply_filters["🎛️ Aplicar Filtros: Subproyecto, Zonal, Mes Previsto o Usuario"]
         quick_search["🔍 Usar Buscador Rápido ('Buscar registros...')"]
-        view_table["📋 Visualizar Tabla Principal (11 Columnas | 15 Registros por Vista)"]
+        view_table["📋 Visualizar Tabla Principal (Columna Evidencia + 11 Col. + VER LOG | 15 Reg.)"]
         dec_nav{"¿Acción a realizar en la grilla?"}
     end
 
-    subgraph Modal_Audit ["2. Auditoría y Trazabilidad (Modal 3 Tabs)"]
-        btn_ojo["👁️ Clic en Ícono de Ojo (Columna ACCIÓN)"]
+    subgraph Evidencia_Action ["2. Descarga de Evidencia Preliminar"]
+        btn_evid["📎 Clic en Archivo (Columna 'Evidencia')"]
+        download_evid["💾 Descargar Sustento Técnico de Alta (S3)"]
+    end
+
+    subgraph Modal_Audit ["3. Auditoría y Trazabilidad (Modal 2 Tabs)"]
+        btn_lupa["🔍 Clic en Ícono de Lupa (Columna VER LOG)"]
         open_modal["🪟 Desplegar Modal: ITEMPLAN [CÓDIGO]"]
-        tab_op["📅 Tab 'DETALLES OP': Fechas de Creación, Prevista, Terminado, Validación"]
+        tab_ip["📅 Tab 'DETALLE IP': Fechas de Creación, Prevista, Terminado, Validación"]
         tab_plan["📜 Tab 'PLAN DE OBRA': Bitácora (Acción, Usuario, Fecha, Observaciones)"]
-        tab_evid["📎 Tab 'EVIDENCIA': Documentos (N° Carta Cotización IP Madre)"]
         close_x["✖️ Clic en 'x' -> Retorno a Grilla"]
     end
 
-    subgraph Detalle_PIN ["3. Detalle de Obra y Cotización de Estación PIN"]
-        btn_itemplan["🔗 Clic en Código ITEMPLAN (Texto Rojo)"]
+    subgraph Detalle_PIN ["4. Detalle de Obra y Cotización de Estación PIN"]
+        btn_itemplan["🔗 Clic en Código ITEMPLAN (Enlace Texto)"]
         nav_detalle["🚀 Redirección a Detalle Itemplan (/detalleIP?item=...)"]
         bar_states["📊 Barra de Estados: No Aprobado → Aprobado → Pendiente Val. → Liquidado → Certificado"]
         card_pin["🏢 Tarjeta de Estación Técnica 'PIN'"]
@@ -275,14 +283,15 @@ flowchart TD
     quick_search --> view_table
     view_table --> dec_nav
 
-    dec_nav -->|Auditar Trazabilidad| btn_ojo
-    btn_ojo --> open_modal
-    open_modal --> tab_op
+    dec_nav -->|Descargar Archivo de Alta| btn_evid
+    btn_evid --> download_evid
+
+    dec_nav -->|Auditar Trazabilidad| btn_lupa
+    btn_lupa --> open_modal
+    open_modal --> tab_ip
     open_modal --> tab_plan
-    open_modal --> tab_evid
-    tab_op --> close_x
+    tab_ip --> close_x
     tab_plan --> close_x
-    tab_evid --> close_x
     close_x --> view_table
 
     dec_nav -->|Cotizar Partidas| btn_itemplan
@@ -304,29 +313,39 @@ sequenceDiagram
     participant UI as Bandeja Cotización UI (/bandejaCotizacion)
     participant Core as HubLean Core Backend
     participant DB as Base de Datos (PostgreSQL)
+    participant S3 as Repositorio S3 Documental
     participant DetUI as Detalle Itemplan UI (/detalleIP)
     actor Gestor as Gestor Integratel (TDP)
 
     Note over EECC,UI: 1. Consulta y Filtrado de Obras Asignadas
     EECC->>UI: Ingresa a Bandeja de Cotización PIN
     UI->>Core: GET /api/v1/fija/planta-interna/cotizaciones?eecc={eeccSession}&filtros...
-    Core->>DB: Consultar obras asignadas a la EECC en estado de cotización (11 col)
-    DB-->>Core: Retorna lista paginada (15 registros)
-    Core-->>UI: Devuelve set de datos estructurado
-    UI-->>EECC: Despliega tabla con Itemplan en texto rojo e ícono de ojo
+    Core->>DB: Consultar obras asignadas a la EECC en estado de cotización
+    DB-->>Core: Retorna lista paginada (15 registros por página)
+    Core-->>UI: Devuelve set de datos estructurado (Evidencia, Itemplan, Fechas, VER LOG)
+    UI-->>EECC: Despliega tabla con columna Evidencia, Itemplan y botón lupa en VER LOG
 
-    opt Caso A: Consulta de Trazabilidad en Modal 3 Tabs
-        EECC->>UI: Clic en ícono de ojo (columna ACCIÓN)
+    opt Descarga de Evidencia Inicial de Alta
+        EECC->>UI: Clic en enlace de archivo en columna "Evidencia"
+        UI->>Core: GET /api/v1/fija/planta-interna/obras/{itemplan}/archivo-alta
+        Core->>S3: Obtener URL firmada de descarga
+        S3-->>Core: URL de descarga temporal
+        Core-->>UI: 200 OK con URL
+        UI-->>EECC: Inicia descarga del archivo de sustento técnico
+    end
+
+    opt Consulta de Trazabilidad en Modal 2 Tabs
+        EECC->>UI: Clic en ícono de lupa (columna VER LOG)
         UI->>Core: GET /api/v1/fija/planta-interna/obras/{itemplan}/trazabilidad
-        Core->>DB: Consultar fechas OP, historial log_planobra y evidencias
-        DB-->>Core: Retorna fechas, bitácora y documentos de sustento
-        Core-->>UI: Devuelve objeto con 3 colecciones (detalles, planObra, evidencias)
-        UI-->>EECC: Despliega modal interactivo con tabs: DETALLES OP, PLAN DE OBRA, EVIDENCIA
+        Core->>DB: Consultar fechas IP e historial log_planobra
+        DB-->>Core: Retorna fechas y bitácora
+        Core-->>UI: Devuelve objeto con 2 colecciones (detalleIp, planObra)
+        UI-->>EECC: Despliega modal interactivo con tabs: DETALLE IP y PLAN DE OBRA
         EECC->>UI: Clic en "x" -> Cierra modal y regresa a tabla
     end
 
     Note over EECC,DetUI: 2. Navegación a Detalle de Obra y Cotización PIN
-    EECC->>UI: Clic en código ITEMPLAN (enlace de texto rojo)
+    EECC->>UI: Clic en código ITEMPLAN (enlace de texto)
     UI->>DetUI: Redirige a /detalleIP?item={itemplan}
     DetUI->>Core: GET /api/v1/fija/planta-interna/obras/{itemplan}/detalle-completo
     Core->>DB: Obtener barra de progresión de estados y estaciones técnicas
@@ -388,49 +407,55 @@ Para la implementación desacoplada en el frontend moderno (Angular 18+) y servi
 
 ### 7.1 Catálogo de Capacidades del Módulo
 
-#### Capacidad 1: Consulta y Filtrado Reactivo de Cartera PIN [`HU-FIJ-243`]
-* **Propósito:** Proveer la interfaz reactiva para buscar y filtrar expedientes de Planta Interna mediante los 4 filtros superiores (Subproyecto, Zonal, Mes Previsto, Usuario), buscador rápido dinámico, paginación fija de 15 registros por vista y despliegue de la tabla de 11 columnas con aislamiento de contrata.
-* **Alcance UI/Backend:** Componentes de cabecera, grilla con paginador de 15 registros, filtros reactivos y endpoint GET con control de seguridad por `eeccSession`.
+#### Capacidad 1: Consulta, Filtrado Reactivo y Visualización de Evidencias en Bandeja de Cotización PIN [`HU-FIJ-243`]
+* **Propósito:** Proveer la interfaz reactiva para buscar y filtrar expedientes de Planta Interna mediante los 4 filtros superiores (Subproyecto, Zonal, Mes Previsto, Usuario), buscador rápido dinámico, paginación fija de 15 registros por vista y despliegue de la tabla con columna inicial de Evidencia, 11 columnas con cabecera y columna final VER LOG con aislamiento de contrata.
+* **Alcance UI/Backend:** Componentes de cabecera, grilla con paginador de 15 registros, filtros reactivos, descarga de archivos de sustento y endpoint GET con control de seguridad por `eeccSession`.
 * 📌 *Traza Legacy:* Reemplaza `C_bandeja_cotizacion::index`, `filtrarTablaCotizacion` y `V_bandeja_cotizacion.php`.
 
-#### Capacidad 2: Auditoría y Trazabilidad de Itemplan en Modal de 3 Pestañas [`HU-FIJ-244`]
-* **Propósito:** Permitir al usuario inspeccionar en ventana modal el historial transaccional de una obra pulsando el ícono de ojo en la columna ACCIÓN, accediendo a los tabs: **Detalles OP** (fechas clave), **Plan de Obra** (bitácora de acciones) y **Evidencia** (documentos de sustento).
-* **Alcance UI/Backend:** Diálogo modal reactivo en 3 pestañas con consumo del historial de `log_planobra` y repositorio de evidencias.
+#### Capacidad 2: Auditoría y Trazabilidad de Itemplan en Modal de 2 Pestañas [`HU-FIJ-244`]
+* **Propósito:** Permitir al usuario inspeccionar en ventana modal el historial transaccional de una obra pulsando el ícono de lupa en la columna VER LOG, accediendo exclusivamente a los tabs: **DETALLE IP** (fechas clave de planta interna) y **PLAN DE OBRA** (bitácora histórica de intervenciones).
+* **Alcance UI/Backend:** Diálogo modal reactivo en 2 pestañas con consumo del historial de `log_planobra` y fechas operativas de la obra.
 * 📌 *Traza Legacy:* Reemplaza enlaces modales generados en `makeHTLMTablaConsulta`.
 
-#### Capacidad 3: Navegación a Detalle de Obra y Cotización de Estación PIN [`HU-FIJ-245`]
-* **Propósito:** Habilitar la transición fluida desde el código rojo del Itemplan hacia la consola unificada `/detalleIP?item=...`, visualizando la barra de progresión de estados y permitiendo a la EECC abrir la tarjeta técnica de estación **`PIN`** (botón `act_PIN`) para cotizar partidas de MO y MAT y enviarlas a validación.
-* **Alcance UI/Backend:** Enlace parametrizado conservando contexto, vista de detalle de obra, tarjeta de estación PIN y formulario de formulación económica.
-* 📌 *Traza Legacy:* Reemplaza enlaces hacia `detalleIP` y controladores de actividad de estación PIN.
+#### Capacidad 3: Creación de PTR de Planta Interna y Cotización por Estación y Área [`HU-FIJ-245`]
+* **Propósito:** Habilitar la transición desde el código de Itemplan hacia la consola `/detalleIP`, acceder al área técnica `MO_PIN` de la estación PIN, desplegar la interfaz de dos tablas vinculadas en "CREACION PTR DEL ITEMPLAN", seleccionar actividades del catálogo superior mediante `CHECK`, capturar cantidades con cómputo algorítmico en tiempo real de Mano de Obra y Materiales, y guardar la PTR generando su identificador único y visualizándola bajo el estado "No Aprobado" en el detalle de obra.
+* **Alcance UI/Backend:** Componentes de Detalle de Itemplan, stepper de 7 estados, áreas `MAT_PIN`/`MO_PIN`, pantalla de creación de PTR con doble grilla interactiva, motor de cálculo en cliente y endpoint POST de generación de PTR.
+* 📌 *Traza Legacy:* Reemplaza enlaces hacia `detalleIP`, `creacionPTR` y controladores de actividades de estación PIN.
 
 ### 7.2 Criterios de Aceptación (Formato Gherkin BDD)
 
 ```gherkin
 Característica: Gestión y Cotización de Obras en Bandeja de Cotización PIN
 
-  Escenario: Filtrado de cartera asignada a la Empresa Colaboradora
-    Dado que el usuario de la EECC "COBRA" con Permiso DB 96 accede a la Bandeja de Cotización PIN
-    Cuando selecciona el Subproyecto "PIN MODERNIZACION CENTRALES" y el Mes "OCTUBRE"
-    Entonces el sistema consulta las obras y despliega únicamente los Itemplans asignados a "COBRA"
-    Y presenta la tabla estructurada en 11 columnas con paginación de 15 registros por vista
-    Y muestra el código del Itemplan en texto rojo clickeable y el botón de historial en la columna Acción.
+  Escenario: Filtrado de cartera asignada a la Empresa Colaboradora y visualización de columnas
+    Dado que el usuario de la EECC "DOMINION" con Permiso DB 96 accede a la Bandeja de Cotización PIN
+    Cuando selecciona el Subproyecto "OBRAS CAPEX CT CERCADO REDES IP" y Zonal "LIMA ESTE"
+    Entonces el sistema consulta las obras y despliega únicamente los Itemplans asignados a "DOMINION"
+    Y presenta la tabla estructurada con la columna inicial de Evidencia y las columnas ITEMPLAN, PROYECTO, SUBPROYECTO, NOMBRE, MDF/NODO, ZONAL, EECC, FEC. INICIO, FEC. PREV. EJECUCION, ESTADO, ADELANTO FEC y VER LOG
+    Y muestra el código del Itemplan "26-9913427334" como enlace clickeable
+    Y muestra en la columna "VER LOG" un botón interactivo con ícono de lupa.
 
-  Escenario: Inspección de trazabilidad en modal interactivo de 3 pestañas
-    Dado que el operador visualiza un Itemplan en la tabla principal
-    Cuando hace clic en el ícono de ojo de la columna "ACCIÓN"
-    Entonces el sistema despliega una ventana modal con cabecera "ITEMPLAN: [CÓDIGO]"
-    Y permite alternar entre las pestañas "DETALLES OP", "PLAN DE OBRA" y "EVIDENCIA"
-    Y en "DETALLES OP" muestra las fechas de Creación, Prevista, Terminado, Validación y Cancelado
+  Escenario: Inspección de trazabilidad en modal interactivo de 2 pestañas
+    Dado que el operador visualiza el Itemplan "26-9913427334" en la tabla principal
+    Cuando hace clic en el ícono de lupa de la columna "VER LOG"
+    Entonces el sistema despliega una ventana modal con cabecera "ITEMPLAN: 26-9913427334"
+    Y permite alternar exclusivamente entre las pestañas "DETALLE IP" y "PLAN DE OBRA"
+    Y en "DETALLE IP" muestra las fechas de Creación, Prevista, Terminado, Validación y Cancelado
     Y en "PLAN DE OBRA" lista cronológicamente las acciones, usuarios y observaciones de auditoría
     Y al pulsar el botón "x" cierra la ventana volviendo a la tabla sin alterar los filtros.
 
-  Escenario: Navegación al Detalle de Obra y apertura de cotización de estación PIN
-    Dado que la contrata requiere ingresar los costos de mano de obra y materiales de un Itemplan
-    Cuando hace clic sobre el código del Itemplan en texto rojo
+  Escenario: Navegación al Detalle de Obra, selección de área MO_PIN y generación de PTR
+    Dado que la contrata requiere formular la cotización técnica y económica de un Itemplan
+    Cuando hace clic sobre el código del Itemplan "26-9913427334"
     Entonces el sistema navega a la pantalla "DETALLE ITEMPLAN" (/detalleIP)
-    Y muestra la barra visual de estados de la obra
-    Y presenta la tarjeta técnica de la estación "PIN" con el botón interactivo "act_PIN"
-    Y al pulsar "act_PIN" despliega el formulario para cotizar las partidas de MO y MAT.
+    Y muestra la barra horizontal de 7 estados y la tarjeta técnica de la estación "PIN"
+    Cuando pulsa sobre el área técnica "MO_PIN"
+    Entonces el sistema abre la pantalla "CREACION PTR DEL ITEMPLAN: 26-9913427334"
+    Y presenta la tabla superior de catálogo de actividades y la tabla inferior de cotización
+    Cuando marca una actividad en el catálogo, ingresa cantidad y pulsa "Guardar"
+    Entonces el sistema genera el código de la PTR
+    Y redirige a "DETALLE ITEMPLAN" mostrando la tarjeta de la PTR bajo el estado "No Aprobado"
+    Y la PTR queda encolada en la Bandeja de Aprobación PIN para el Gestor TDP.
 ```
 
 ---
@@ -441,4 +466,5 @@ Característica: Gestión y Cotización de Obras en Bandeja de Cotización PIN
 | :--- | :--- | :--- | :--- |
 | `1.0.0` | 2026-09-25 | Equipo de Arquitectura CoE | Creación inicial de la especificación del flujo de Bandeja de Cotización PIN. |
 | `2.0.0` | 2026-10-14 | Antigravity AI / Validador CoE | Reestructuración canónica completa a 8 secciones según SKILL.md. |
-| `2.1.0` | 2026-11-05 | Antigravity AI / Analista Funcional | Actualización y formalización integral con base en pruebas funcionales reales: formalización de roles (EECC cotizador vs Gestor TDP auditor); matriz oficial de 9 perfiles técnicos autorizados con Permiso DB 96 (`Bandeja Cotización PIN`); definición de los 4 filtros superiores; tabla principal de 11 columnas con paginación fija de 15 registros ("15 Registros") y controles utilitarios; modal interactivo de trazabilidad en 3 pestañas ("DETALLES OP", "PLAN DE OBRA", "EVIDENCIA"); y navegación desde el código de Itemplan en texto rojo hacia el Detalle de Obra (`/detalleIP`) para la cotización de partidas MO/MAT en la estación técnica PIN (`act_PIN`). |
+| `2.1.0` | 2026-11-05 | Antigravity AI / Analista Funcional | Actualización y formalización integral con base en pruebas funcionales reales: formalización de roles (EECC cotizador vs Gestor TDP auditor); matriz oficial de 9 perfiles técnicos autorizados con Permiso DB 96 (`Bandeja Cotización PIN`). |
+| `2.2.0` | 2026-11-06 | Antigravity AI / Analista Funcional | Corrección estructural conforme a pruebas de producción y assets reales: reemplazo de columna ACCIÓN por VER LOG con ícono de lupa; corrección de Tab 1 a "DETALLE IP" y eliminación definitiva de Tab 3 "EVIDENCIA"; reestructuración completa de las columnas de la tabla principal incorporando la columna inicial "Evidencia" (archivo opcional de registro inicial), columnas MDF/NODO y ADELANTO FEC, y sincronización de historias hijas. |

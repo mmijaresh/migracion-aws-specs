@@ -1,6 +1,6 @@
 ---
 id: "HU-FIJ-243"
-title: "Consulta y Filtrado Reactivo de Cartera PIN en Bandeja de Cotización"
+title: "Consulta, Filtrado Reactivo y Visualización de Evidencias en Bandeja de Cotización PIN"
 epic: "HL-133"
 domain: "fija"
 bounded_context: "planta_interna"
@@ -38,12 +38,12 @@ priority: "High"
 ## 1. Identificación del Requerimiento
 
 * **Código / ID de Historia:** `HU-FIJ-243` (✅ Entregado)
-* **Título de la Historia:** Consulta y Filtrado Reactivo de Cartera PIN en Bandeja de Cotización (✅ Entregado)
+* **Título de la Historia:** Consulta, Filtrado Reactivo y Visualización de Evidencias en Bandeja de Cotización PIN (✅ Entregado)
 * **Sistema Origen:** Plan Obra 2.0 / HubLean (✅ Entregado)
 * **Módulo Funcional:** Planta Interna / Bandeja de Cotización PIN (`/bandejaCotizacion`) (✅ Entregado)
 * **Rol de Usuario (Como):** Operador de Empresa Colaboradora (EECC) y Gestor de Integratel (TDP) (Perfiles técnicos autorizados con Permiso DB ID 96: `TERRITORIO_INGENIERIA_CONTRATAS` [127], `TERRITORIO_INGENIERIA_PIN_GESTOR` [144], `TERRITORIO_INGENIERIA_GESTOR` [145], `DESPLIEGUE_REDES_GESTOR` [110], `DESPLIEGUE_REDES_JEFE` [119], `TERRITORIO_INGENIERIA_JEFE` [132], `TERRITORIO_INGENIERIA_SOPORTE` [126], `DESPLIEGUE_SOPORTE` [106], `TI_SOPORTE` [149]) (✅ Entregado)
-* **Acción / Necesidad (Quiero):** Acceder a la bandeja de cotización de Planta Interna, delimitar los planes de obra asignados mediante 4 filtros relacionales superiores y un buscador reactivo en tiempo real, y visualizar una grilla paginada de 11 columnas operativas con aislamiento territorial por contrata y paginación fija configurable de 15 registros por vista, (✅ Entregado)
-* **Valor / Beneficio (Para):** Identificar rápidamente las obras de Planta Interna pendientes de formulación económica, supervisar sus fechas clave de ejecución y disponer de un punto de acceso directo para la auditoría de trazabilidad y la carga de cotizaciones. (✅ Entregado)
+* **Acción / Necesidad (Quiero):** Acceder a la bandeja de cotización de Planta Interna, delimitar los planes de obra asignados mediante 4 filtros relacionales superiores y un buscador reactivo en tiempo real, visualizar la grilla paginada de 15 registros por vista que presenta la columna inicial de Evidencia (archivo preliminar de alta), las 11 columnas con cabecera y la columna final VER LOG con ícono de lupa, permitiendo la descarga directa de archivos adjuntos y el aislamiento mandatorio por contrata, (✅ Entregado)
+* **Valor / Beneficio (Para):** Identificar rápidamente las obras de Planta Interna pendientes de formulación económica, descargar oportunamente los archivos de sustento técnico preliminar cargados en el alta y disponer de un punto de acceso directo para la auditoría de trazabilidad y la carga de cotizaciones. (✅ Entregado)
 
 ### 1.1 Perfilamiento, Seguridad y Permisos Requeridos (OAuth2 / ABAC)
 
@@ -66,33 +66,74 @@ priority: "High"
 
 * **Contexto de Negocio:** Dentro del ciclo de vida de Planta Interna (`planta_interna.md`), una vez registrada el alta de la obra en el Hito 9.1 (`registro_individual_planta_interna.md`), el Itemplan ingresa al Hito 9.2 (Cotización de la Obra). Esta historia provee la bandeja centralizada donde la EECC monitorea sus obras asignadas y los gestores fiscalizan el avance de la cartera.
 * **Paso previo en la operación:** El Gestor TDP da de alta el Itemplan en el formulario modal "AGREGAR PLAN OBRA" (`registro_individual_planta_interna.md`) o la cotización es devuelta por rechazo desde la Bandeja de Aprobación PIN (`HU-FIJ-242`).
-* **Paso posterior en la operación:** El operador pulsa el ícono de ojo para auditar la trazabilidad (`HU-FIJ-244`) o hace clic en el código rojo del Itemplan para ingresar a `/detalleIP` y registrar partidas de cotización en la estación PIN (`HU-FIJ-245`).
-* **Premisas de Estado:** La bandeja lista expedientes en estados operativos de formulación: `PRE REGISTRO` o `PRE-DISEÑO` (As-Is ID `1`).
+* **Paso posterior en la operación:** El operador pulsa el ícono de lupa en la columna **VER LOG** para auditar la trazabilidad (`HU-FIJ-244`) o hace clic en el código del Itemplan para ingresar a `/detalleIP` y registrar partidas de cotización en la estación PIN (`HU-FIJ-245`).
+* **Premisas de Estado:** La bandeja lista expedientes en estados operativos de formulación: `PRE REGISTRO` o `Pre Diseño` (As-Is ID `1`).
 * 🚫 **Fuera de Alcance:** La apertura y consumo de las pestañas del modal de trazabilidad (cubierto en `HU-FIJ-244`), y la formulación técnica, cálculo de baremos y envío de cotizaciones de la estación PIN (cubierto en `HU-FIJ-245`).
 
 ---
 
 ## 3. Comportamiento de Pantalla y Matriz de Campos
 
-> **Estándar de Nomenclatura UI:** Todos los controles implementan obligatoriamente la convención de prefijos Java/.NET (`cbo`, `txt`, `btn`, `tbl`, `lnk`, `bdg`, `spn`).
+> **Estándar de Nomenclatura UI:** Todos los controles implementan obligatoriamente la convención de prefijos Java/.NET (`cbo`, `txt`, `btn`, `tbl`, `lnk`, `bdg`, `spn`).  
+> **Alineación con Evidencias Reales:** Estructura modelada directamente a partir de las pruebas funcionales de producción (`media_1793996757759_e45c0fba.png`).
 
-| Identificador Control (Estándar Java/.NET) | Tipo de Elemento UI | ¿Obligatorio? | Función Operativa y Evento Disparador | Comportamiento y Validación Reactiva (Angular 18+) | Estado Auditoría |
-|---|---|:---:|---|---|:---:|
-| `cboSubproyecto` | Selector Desplegable | No | Filtra por subproyecto PIN (ej. `PIN MODERNIZACION CENTRALES`, `OBRAS PUBLICAS`). Dispara `onChange`. | Catálogo de subproyectos de Planta Interna. Actualiza reactivamente la consulta de grilla. | ✅ Entregado |
-| `cboZonal` | Selector Desplegable | No | Filtra por demarcación territorial de la central técnica. Dispara `onChange`. | Despliega zonales activas (Lima, Piura, Ica, Trujillo, etc.). | ✅ Entregado |
-| `cboMesPrevisto` | Selector Desplegable | No | Filtra por mes calendario programado para inicio de obra. Dispara `onChange`. | 12 meses cronológicos (Enero a Diciembre). | ✅ Entregado |
-| `cboUsuario` | Selector Desplegable | No | Filtra por usuario responsable o gestor TDP asignado. Dispara `onChange`. | Lista usuarios gestores registrados en el sistema. | ✅ Entregado |
-| `txtBuscadorRapido` | Cuadro de Texto | No | Búsqueda dinámica en tiempo real sobre la grilla. Dispara `onInput` con debounce de 300ms. | Placeholder "Buscar registros...". Coincidencia parcial insensible a mayúsculas/minúsculas en todas las columnas. | ✅ Entregado |
-| `cboPaginacion` | Selector Desplegable | Sí | Selector de registros por vista. Dispara `onChange`. | Configurado por defecto en "15 Registros". Opciones: 15, 30, 50, 100. | ✅ Entregado |
-| `btnImprimir` | Botón de Acción | No | Imprime la tabla formateada. Dispara `onClick`. | Abre diálogo de impresión del navegador con estilos adaptados para reporte. | ✅ Entregado |
-| `btnPantallaCompleta` | Botón de Acción | No | Maximiza la grilla a pantalla completa. Dispara `onClick`. | Oculta barras laterales y expande el área de trabajo para visualización intensiva. | ✅ Entregado |
-| `btnExportarExcel` | Botón de Acción | No | Exporta los registros a archivo `.xlsx`. Dispara `onClick`. | Genera archivo Excel con metadatos y fechas preservadas. | ✅ Entregado |
-| `btnExportarCsv` | Botón de Acción | No | Exporta los datos a formato `.csv` delimitado por comas. Dispara `onClick`. | Descarga codificada en UTF-8 para procesamiento analítico. | ✅ Entregado |
-| `tblBandejaCotizacionPin` | Grilla DataTable | Sí | Grilla principal de 11 columnas operativas. Soporta ordenamiento y selección. | Columnas: ITEMPLAN, PROYECTO, SUBPROYECTO, NOMBRE, RESPONSABLE, ZONAL, EECC, FEC. REGISTRO, FEC. PREV. EJECUCIÓN, ESTADO, ACCIÓN. | ✅ Entregado |
-| `lnkItemplan` | Enlace / Botón | Sí | Código de Itemplan formateado en enlace de texto rojo. Dispara `onClick`. | Redirige al Detalle de Obra (`/detalleIP?item=...`) para la cotización de la estación PIN (`HU-FIJ-245`). | ✅ Entregado |
-| `bdgEstadoObra` | Insignia / Badge | Sí | Visualización del estado del Itemplan. | Renderiza insignias descriptivas (ej. `PRE REGISTRO`, `PRE-DISEÑO`). | ✅ Entregado |
-| `btnAuditoriaTrazabilidad` | Botón de Ícono | Sí | Botón con ícono de ojo en columna ACCIÓN. Dispara `onClick`. | Dispara la apertura del modal interactivo de auditoría y trazabilidad en 3 pestañas (`HU-FIJ-244`). | ✅ Entregado |
-| `spnCargaBandeja` | Spinner de Progreso | No | Indicador de carga asíncrona de la grilla. | Se muestra activo mientras se descargan las obras desde el microservicio. | ✅ Entregado |
+### 3.1 Disposición Visual de la Pantalla Principal (Wireframe Conceptual Markdown)
+
+```text
++--------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| BANDEJA DE COTIZACIÓN PLANTA INTERNA (PIN)                                                                                                  [EECC / TDP] [X] |
++--------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| FILTROS SUPERIORES DE BÚSQUEDA:                                                                                                                              |
+| SUB PROYECTO:                       ZONAL:                             MES PREVISTO EJECUCIÓN:            USUARIO:                                           |
+| [ OBRAS CAPEX CT CERCADO REDES |v]  [ LIMA ESTE                    |v] [ NOVIEMBRE                     |v] [ Todos los Gestores               |v]            |
+| (#cboSubproyecto)                   (#cboZonal)                        (#cboMesPrevisto)                  (#cboUsuario)                                      |
++--------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| BARRA DE HERRAMIENTAS:                                                                                                                                       |
+| [Q Buscar registros...                      ]                         [= 15 Registros |v]   [Imprimir]  [Pantalla Completa]  [Descargar Excel/CSV]             |
+| (#txtBuscadorRapido)                                                  (#cboPaginacion)      (#btnImpr)  (#btnFullscreen)     (#btnExportar)                  |
++--------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| GRILLA PRINCIPAL DE OBRAS (tblBandejaCotizacionPin):                                                                                                         |
+| +----+--------------+---------------+--------------------+-------------------------+---------------+----------+----------+------------+------------+-------+--+---+ |
+| |    | ITEMPLAN     | PROYECTO      | SUBPROYECTO        | NOMBRE                  | MDF/NODO      | ZONAL    | EECC     | FEC.INICIO | FEC.PREV.  | ESTADO|AD|VER| |
+| +----+--------------+---------------+--------------------+-------------------------+---------------+----------+----------+------------+------------+-------+--+---+ |
+| |[v] |26-9913427334 | APAGADOS 2026 | OBRAS CAPEX CT C...| VILLA EL SALVADOR - M...| VSU0-VILLA ...| LIMA ESTE| DOMINION | 17/08/2026 | 15/11/2026 |Pre Dis|NO|[Q]| |
+| |    |26-9913427335 | APAGADOS 2026 | OBRAS CAPEX CT C...| SAN JUAN - SALA BANDA ..| SJU0-SAN JUAN | LIMA ESTE| DOMINION | 20/08/2026 | 30/11/2026 |Pre Dis|NO|[Q]| |
+| +----+--------------+---------------+--------------------+-------------------------+---------------+----------+----------+------------+------------+-------+--+---+ |
+| Leyenda de columnas:                                                                                                                                         |
+| [Col 0: Evidencia (En blanco As-Is / To-Be: Evidencia) - Enlace/ícono de archivo si se cargó en registro_individual_planta_interna.md]                       |
+| [Col 1: ITEMPLAN (Enlace a /detalleIP)] | [Col 11: AD = ADELANTO FEC] | [Col 12: VER = VER LOG con ícono de lupa ([Q])]                                      |
++--------------------------------------------------------------------------------------------------------------------------------------------------------------+
+```
+
+### 3.2 Matriz de Campos y Catálogo de Componentes UI
+
+| Identificador Control (Estándar Java/.NET) | Cabecera / Elemento UI | Tipo de Control | ¿Oblig.? | Función Operativa y Evento Disparador | Comportamiento y Validación Reactiva (Angular 18+) |
+|---|---|---|:---:|---|---|
+| `cboSubproyecto` | `SUB PROYECTO` | Selector Desplegable | No | Filtra por subproyecto PIN (ej. `APAGADOS 2026`, `OBRAS CAPEX CT CERCADO REDES IP`). Dispara `onChange`. | Catálogo de subproyectos de Planta Interna. Actualiza reactivamente la consulta de grilla. |
+| `cboZonal` | `ZONAL` | Selector Desplegable | No | Filtra por demarcación territorial de la central técnica. Dispara `onChange`. | Despliega zonales activas (Lima Este, Lima Oeste, Arequipa, etc.). |
+| `cboMesPrevisto` | `MES PREVISTO EJECUCIÓN` | Selector Desplegable | No | Filtra por mes calendario programado para inicio de obra. Dispara `onChange`. | 12 meses cronológicos (Enero a Diciembre). |
+| `cboUsuario` | `USUARIO` | Selector Desplegable | No | Filtra por usuario responsable o gestor TDP asignado. Dispara `onChange`. | Lista usuarios gestores registrados en el sistema. |
+| `txtBuscadorRapido` | Placeholder: `Buscar registros...` | Cuadro de Texto | No | Búsqueda dinámica en tiempo real sobre la grilla. Dispara `onInput` con debounce de 300ms. | Coincidencia parcial insensible a mayúsculas/minúsculas en todas las columnas. |
+| `cboPaginacion` | `15 Registros` | Selector Desplegable | Sí | Selector de registros por vista. Dispara `onChange`. | Configurado por defecto en "15 Registros". Opciones: 15, 30, 50, 100. |
+| `btnImprimir` | Ícono Impresora | Botón de Acción | No | Imprime la tabla formateada. Dispara `onClick`. | Abre diálogo de impresión del navegador con estilos adaptados para reporte. |
+| `btnPantallaCompleta` | Ícono Pantalla Completa | Botón de Acción | No | Maximiza la grilla a pantalla completa. Dispara `onClick`. | Oculta barras laterales y expande el área de trabajo para visualización intensiva. |
+| `btnExportarExcel` | Botón Exportar Excel | Botón de Acción | No | Exporta los registros a archivo `.xlsx`. Dispara `onClick`. | Genera archivo Excel con metadatos y fechas preservadas. |
+| `btnExportarCsv` | Botón Exportar CSV | Botón de Acción | No | Exporta los datos a formato `.csv` delimitado por comas. Dispara `onClick`. | Descarga codificada en UTF-8 para procesamiento analítico. |
+| `tblBandejaCotizacionPin` | Grilla de Obras | Grilla DataTable | Sí | Grilla principal de obras de Planta Interna. Soporta ordenamiento y selección. | Despliega columna de Evidencia inicial, 11 columnas con cabecera y columna final VER LOG. |
+| `lnkDescargaEvidencia` | Columna inicial `[Evidencia]` | Enlace / Ícono | No | Muestra el archivo adjunto subido en el alta de obra (`regindPI`). Dispara `onClick`. | Si la obra cuenta con archivo cargado, renderiza el ícono de descarga directa desde S3; si no cuenta con archivo, se muestra en blanco. |
+| `lnkItemplan` | `ITEMPLAN` | Enlace de Texto | Sí | Código de Itemplan (ej. `26-9913427334`). Dispara `onClick`. | Redirige al Detalle de Obra (`/detalleIP?item=...`) para la cotización de la estación PIN (`HU-FIJ-245`). |
+| `lblProyecto` | `PROYECTO` | Etiqueta de Texto | Sí | Código o nombre del macro-proyecto (ej. `APAGADOS 2026`). | Solo lectura. |
+| `lblSubproyecto` | `SUBPROYECTO` | Etiqueta de Texto | Sí | Subproyecto técnico (ej. `OBRAS CAPEX CT CERCADO REDES IP`). | Solo lectura. |
+| `lblNombrePlan` | `NOMBRE` | Etiqueta de Texto | Sí | Nombre concatenado del plan (`Central - Lugar`). | Solo lectura. Ej. `VILLA EL SALVADOR - MIRAFLORES - VSU0-VILLA EL SALVADOR`. |
+| `lblMdfNodo` | `MDF/NODO` | Etiqueta de Texto | Sí | Central técnica o nodo (ej. `VSU0-VILLA EL SALVADOR`). | Solo lectura. |
+| `lblZonal` | `ZONAL` | Etiqueta de Texto | Sí | Demarcación zonal (ej. `LIMA ESTE`). | Solo lectura. |
+| `lblEecc` | `EECC` | Etiqueta de Texto | Sí | Empresa colaboradora asignada (ej. `DOMINION`). | Solo lectura. En usuario EECC coincide con su razón social. |
+| `lblFecInicio` | `FEC. INICIO` | Fecha (`DD/MM/YYYY`) | Sí | Fecha programada de arranque (ej. `17/08/2026`). | Solo lectura. |
+| `lblFecPrevEjecucion` | `FEC. PREV. EJECUCION` | Fecha (`DD/MM/YYYY`) | Sí | Fecha comprometida de fin de obra (ej. `15/11/2026`). | Solo lectura. |
+| `bdgEstadoObra` | `ESTADO` | Insignia / Badge | Sí | Visualización del estado operativo (ej. `Pre Diseño`). | Solo lectura con estilo visual distintivo. |
+| `lblAdelantoFec` | `ADELANTO FEC` | Etiqueta de Texto | Sí | Indicador de solicitud de adelanto de fecha (`NO` / `SI`). | Solo lectura. |
+| `btnVerLog` | `VER LOG` | Botón de Ícono | Sí | Botón con **ícono de lupa**. Dispara `onClick`. | Abre el modal interactivo de auditoría y trazabilidad histórica estructurado en 2 pestañas: "DETALLE IP" y "PLAN DE OBRA" (`HU-FIJ-244`). |
+| `spnCargaBandeja` | Spinner de Progreso | Spinner UI | No | Indicador de carga asíncrona de la grilla. | Se muestra activo mientras se descargan las obras desde el microservicio. |
 
 ---
 
@@ -102,7 +143,7 @@ priority: "High"
 |---|---|---|:---:|
 | `RN-GLO-001` | Control de Acceso RBAC y Segregación de Funciones | Acceso restringido a los 9 perfiles técnicos autorizados con Permiso DB ID 96. | Seguridad / Bloqueante |
 | `RN-GLO-002` | Integridad y Trazabilidad Transaccional | Toda consulta preserva la estampa de auditoría y no altera el estado de la obra. | Auditoría |
-| `RN-FIJ-001` | Validación de Itemplan y Estado Operativo | La grilla lista expedientes en estado apto para cotización (`PRE REGISTRO` / `PRE-DISEÑO`). | Integridad de Datos |
+| `RN-FIJ-001` | Validación de Itemplan y Estado Operativo | La grilla lista expedientes en estado apto para cotización (`PRE REGISTRO` / `Pre Diseño`). | Integridad de Datos |
 | `RN-FIJ-011` | Flujo Directo de Planta Interna PIN | Obras de infraestructura interna sin requerimiento de licencias municipales. | Regla de Dominio |
 | `RN-FIJ-017` | Aislamiento Territorial y Seguridad por Contrata | Los operadores de EECC solo pueden consultar obras asignadas a su propia empresa (`eeccSession`). | Seguridad / Filtro Mandatorio |
 | `RN-FIJ-020` | Enlace Bidireccional con Detalle de Obra | El código de Itemplan en la grilla actúa como enlace directo hacia `/detalleIP?item=...`. | Navegabilidad / UX |
@@ -118,6 +159,7 @@ priority: "High"
   * `MSG-FIJ-692`: `"Acceso denegado: No cuenta con el permiso requerido para esta acción."` (Falta de scope en token).
 * **Mensaje Informativo de Grilla:**
   * `MSG-FIJ-723`: `"No se encontraron obras de Planta Interna que coincidan con los filtros aplicados."` (Búsqueda sin coincidencias).
+  * `MSG-FIJ-725`: `"El archivo de evidencia técnica no se encuentra disponible para descarga."` (Fallo en la resolución del archivo físico o URL firmada).
 
 ---
 
@@ -128,31 +170,23 @@ priority: "High"
 * **`cboSubproyecto`, `cboZonal`, `cboMesPrevisto`, `cboUsuario` (Filtros de Búsqueda):**
   * *Función Operativa:* Acotar la cartera de obras por subproyecto técnico, ubicación geográfica, mes previsto de ejecución o gestor responsable.
   * *Evento / Acción Disparadora:* Evento `onChange` al seleccionar cualquier opción.
-  * *Validación y Reglas Asociadas:* Filtros acumulativos; combinan sus parámetros en la petición al backend.
-  * *Feedback Visual al Usuario:* La grilla activa el spinner `spnCargaBandeja` y refresca los registros inmediatamente.
+  * *Validación y Reglas Asociadas:* Operan de manera combinada aditiva.
+  * *Feedback Visual al Usuario:* Bloqueo temporal con spinner `spnCargaBandeja` y refresco reactivo de la tabla.
 
-* **`txtBuscadorRapido` (Búsqueda Dinámica en Grilla):**
-  * *Función Operativa:* Búsqueda interactiva en tiempo real sobre los datos presentados.
+* **`txtBuscadorRapido` (Búsqueda Reactiva en Memoria):**
+  * *Función Operativa:* Filtrado instantáneo por coincidencia en cualquier columna visible.
   * *Evento / Acción Disparadora:* Evento `onInput` con `debounceTime(300ms)`.
-  * *Validación y Reglas Asociadas:* Búsqueda por subcadenas en columnas clave (Itemplan, Proyecto, Subproyecto, Local, Responsable, Zonal, EECC).
-  * *Feedback Visual al Usuario:* Filtra filas en tiempo real. Si no hay coincidencias, despliega la fila vacía con `MSG-FIJ-723`.
+  * *Feedback Visual al Usuario:* Reducción dinámica de filas en la tabla.
 
-* **`tblBandejaCotizacionPin` y `cboPaginacion` (Grilla de 11 Columnas con Paginador Fijo):**
-  * *Función Operativa:* Presentar el portafolio consolidado de obras con paginación establecida por defecto en 15 registros.
-  * *Evento / Acción Disparadora:* Inicialización de vista o cambio de página / tamaño.
-  * *Validación y Reglas Asociadas:* Aislamiento de contrata (`RN-FIJ-017`): el operador EECC solo ve las filas donde `EECC == eeccUsuario`.
-  * *Feedback Visual al Usuario:* Formato tabular limpio, filas alternadas con hover, columna Itemplan destacada en texto rojo y badges de estado descriptivos.
+* **`lnkDescargaEvidencia` (Columna Inicial "Evidencia"):**
+  * *Función Operativa:* Descarga directa del archivo de sustento técnico adjuntado en el alta de obra (`regindPI`).
+  * *Evento / Acción Disparadora:* Evento `onClick` sobre el ícono de archivo.
+  * *Validación y Reglas Asociadas:* Si el registro no cuenta con archivo adjunto, la celda permanece en blanco sin interacción.
 
-### 6.2 Experiencia de Usuario y Navegación To-Be (Angular 18+)
-
-* **Estructura y Layout:** Cabecera con tarjeta de filtros responsiva (`mat-card`), barra utilitaria de exportación y grilla reactiva (`mat-table`) con paginador `MatPaginator` configurado en [15, 30, 50, 100].
-* **Manejo de Estado Reactivo:** Implementado mediante `FormGroup` reactivo y Angular Signals. Las señales `obrasSignal` y `totalRegistrosSignal` alimentan reactivamente la tabla y el indicador de paginación.
-* **Flujo de Interacción:**
-  1. El usuario autenticado (EECC o Gestor TDP) ingresa a `/bandejaCotizacion`.
-  2. El sistema valida el scope `fija:cotizacion_pin:read` y aplica el filtro automático de contrata si corresponde.
-  3. El usuario aplica filtros superiores o escribe en el buscador rápido.
-  4. La grilla actualiza sus 11 columnas con la paginación de 15 registros por vista.
-  5. Desde aquí, el operador puede auditar el historial en modal con el botón de ojo (`HU-FIJ-244`) o navegar al detalle de obra pulsando sobre el código rojo del Itemplan (`HU-FIJ-245`).
+* **`btnVerLog` (Columna "VER LOG"):**
+  * *Función Operativa:* Disparar la apertura del modal interactivo de auditoría y bitácora histórica (`HU-FIJ-244`).
+  * *Evento / Acción Disparadora:* Evento `onClick` sobre el botón con **ícono de lupa**.
+  * *Feedback Visual al Usuario:* Apertura del modal centrado en pantalla mostrando las dos pestañas oficiales: "DETALLE IP" y "PLAN DE OBRA".
 
 ---
 
@@ -160,32 +194,26 @@ priority: "High"
 
 ```gherkin
 @HU-FIJ-243 @smoke @happy_path
-Escenario: Consulta y filtrado de obras asignadas a la Empresa Colaboradora
-  Dado que el operador de la EECC "COBRA" con scope "fija:cotizacion_pin:read" accede a "/bandejaCotizacion"
-  Cuando selecciona el Subproyecto "PIN MODERNIZACION CENTRALES" y el Mes "OCTUBRE"
-  Entonces el sistema consulta las obras pendientes aplicando el aislamiento automático de contrata
-  Y despliega únicamente los Itemplans donde la contrata asignada es "COBRA"
-  Y renderiza la tabla "tblBandejaCotizacionPin" con sus 11 columnas operativas
-  Y la paginación muestra exactamente 15 registros por vista por defecto
-  Y el código de Itemplan se presenta en enlace de texto rojo clickeable.
+Escenario: Carga inicial de la bandeja y despliegue de columnas operativas con aislamiento de EECC
+  Dado que el operador de la EECC "DOMINION" con Permiso DB ID 96 accede a la ruta "/bandejaCotizacion"
+  Cuando el sistema resuelve la sesión del usuario autenticado
+  Entonces consulta únicamente las obras de Planta Interna asignadas a la empresa "DOMINION"
+  Y renderiza la grilla "tblBandejaCotizacionPin" mostrando la columna inicial de Evidencia y las columnas:
+    | ITEMPLAN | PROYECTO | SUBPROYECTO | NOMBRE | MDF/NODO | ZONAL | EECC | FEC. INICIO | FEC. PREV. EJECUCION | ESTADO | ADELANTO FEC | VER LOG |
+  Y la columna "VER LOG" presenta un botón interactivo con ícono de lupa
+  Y la paginación se establece por defecto en 15 registros por vista.
 
-@HU-FIJ-243 @happy_path @tdp_view
-Escenario: Supervisión transversal de cartera por Gestor de Integratel TDP
-  Dado que un Gestor TDP con rol "TERRITORIO_INGENIERIA_PIN_GESTOR" accede a la bandeja
-  Cuando consulta las obras sin seleccionar contrata
-  Entonces el sistema despliega el universo multizonal y multicontrata de obras de Planta Interna
-  Y permite auditar el portafolio completo a nivel nacional.
+@HU-FIJ-243 @happy_path @download
+Escenario: Descarga conforme de archivo de evidencia preliminar desde la primera columna
+  Dado que el operador visualiza el Itemplan "26-9913427334" que cuenta con archivo de sustento técnico preliminar
+  Cuando hace clic sobre el ícono de archivo en la columna "Evidencia"
+  Entonces el sistema solicita la URL firmada al microservicio de almacenamiento S3
+  Y dispara la descarga del documento en el navegador sin alterar la vista de la grilla.
 
 @HU-FIJ-243 @negative @security
-Escenario: Bloqueo de acceso por omisión de permiso DB 96
-  Dado que un usuario sin el permiso DB 96 ni el scope "fija:cotizacion_pin:read" intenta ingresar a "/bandejaCotizacion"
-  Cuando el sistema valida las credenciales en frontend y backend
-  Entonces deniega el acceso respondiendo HTTP 403 Forbidden
-  Y presenta la notificación de seguridad "MSG-FIJ-722".
-
-@HU-FIJ-243 @alternative @empty_search
-Escenario: Búsqueda sin coincidencias en los criterios aplicados
-  Dado que el operador ingresa un término no existente en "txtBuscadorRapido"
-  Cuando transcurre el tiempo de debounce de 300ms
-  Entonces la grilla se actualiza mostrando una fila informativa con el mensaje "MSG-FIJ-723".
-```\n
+Escenario: Bloqueo de acceso a usuario sin permiso DB ID 96
+  Dado que un usuario sin Permiso DB ID 96 intenta acceder a "/bandejaCotizacion"
+  Cuando el sistema valida los scopes del token JWT
+  Entonces bloquea el acceso a la vista
+  Y despliega la notificación de seguridad "MSG-FIJ-722" impidiendo la carga de la bandeja.
+```

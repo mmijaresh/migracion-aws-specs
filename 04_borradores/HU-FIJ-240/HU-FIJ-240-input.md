@@ -40,8 +40,8 @@ priority: "High"
 * **Sistema Origen:** Plan Obra 2.0 / HubLean (✅ Entregado)
 * **Módulo Funcional:** Planta Interna / Bandeja de Aprobación PIN (`/aprobInterna`) (✅ Entregado)
 * **Rol de Usuario (Como):** Gestor de Integratel (TDP) (Perfiles técnicos oficiales autorizados con Permiso DB ID 59: `TERRITORIO_INGENIERIA_PIN_GESTOR` [144], `TERRITORIO_INGENIERIA_GESTOR` [145], `DESPLIEGUE_REDES_GESTOR` [110], `MAYORISTA_GESTOR` [113], `TERRITORIO_INGENIERIA_JEFE` [132], `DESPLIEGUE_REDES_JEFE` [119], `CALIDAD_JEFE` [158], `CALIDAD_BUCLE_GESTOR` [154], `CALIDAD_BUCLE_GESTOR_APROBADOR` [156], `CALIDAD_SBEFLM_GESTOR` [155], `CALIDAD_SBEFLM_GESTOR_APROBADOR` [157], `TERRITORIO_INGENIERIA_SOPORTE` [126], `DESPLIEGUE_SOPORTE` [106], `TI_SOPORTE` [149]) (✅ Entregado)
-* **Acción / Necesidad (Quiero):** Acceder a la bandeja de aprobación de Planta Interna, delimitar las obras pendientes mediante 6 filtros relacionales y un buscador dinámico en tiempo real, visualizar una grilla paginada de 13 columnas con normalización del estado a insignias descriptivas, e inspeccionar el desglose financiero de partidas en el modal de detalle con cálculos automáticos de Mano de Obra y Materiales, (✅ Entregado)
-* **Valor / Beneficio (Para):** Fiscalizar integralmente los costos y metrados de las propuestas económicas formuladas por las empresas colaboradoras antes de emitir cualquier dictamen, garantizando la consistencia tarifaria y previniendo sobrecostos presupuestales. (✅ Entregado)
+* **Acción / Necesidad (Quiero):** Acceder a la bandeja de aprobación de Planta Interna, delimitar las obras pendientes mediante 6 filtros relacionales y un buscador dinámico en tiempo real, visualizar una grilla paginada de 13 columnas operativas con visualización normalizada del estado a insignias descriptivas, e inspeccionar el desglose financiero de partidas en el modal interactivo "COTIZACIÓN" con cálculo algorítmico verificado de Mano de Obra y Materiales, (✅ Entregado)
+* **Valor / Beneficio (Para):** Fiscalizar integralmente los costos y metrados de las propuestas económicas formuladas por las empresas colaboradoras antes de emitir cualquier dictamen resolutivo, garantizando la consistencia tarifaria y previniendo sobrecostos presupuestales. (✅ Entregado)
 
 ### 1.1 Perfilamiento, Seguridad y Permisos Requeridos (OAuth2 / ABAC)
 
@@ -68,39 +68,157 @@ priority: "High"
 * **Contexto de Negocio:** En el flujo macro de Planta Interna (`planta_interna.md`), tras el registro de la obra y la formulación técnica de la cotización por parte de la contratista en `bandeja_cotizacion_pin.md`, el expediente ingresa al Hito 9.3 (Validación de Cotización). Esta historia proporciona la consola de consulta, filtrado y auditoría analítica de partidas para los gestores técnicos de TDP.
 * **Paso previo en la operación:** La EECC culmina el registro de partidas y envía la cotización desde la Bandeja de Cotización Planta Interna (`bandeja_cotizacion_pin.md`).
 * **Paso posterior en la operación:** Con la información auditada, el Gestor de Integratel resuelve el dictamen mediante la aprobación (`HU-FIJ-241`) o el rechazo motivado (`HU-FIJ-242`).
-* **Premisas de Estado:** La grilla lista expedientes en estado de cotización pendiente de dictamen (As-Is ID `2`, normalizado To-Be como `DISEÑO / COTIZADO`).
+* **Premisas de Estado:** La grilla lista expedientes en estado de cotización pendiente de dictamen (As-Is ID `01` / `02`, normalizado To-Be como `DISEÑO / COTIZADO` o `PENDIENTE EVALUACIÓN`).
 * 🚫 **Fuera de Alcance:** La persistencia de dictámenes de aprobación o rechazo (atendidos en `HU-FIJ-241` y `HU-FIJ-242`), la edición o adición de partidas por la contrata, y la gestión de compras ante SAP ERP / ROBOTOC.
 
 ---
 
 ## 3. Comportamiento de Pantalla y Matriz de Campos
 
-> **Estándar de Nomenclatura UI:** Todos los controles implementan obligatoriamente la convención de prefijos Java/.NET (`cbo`, `txt`, `btn`, `tbl`, `mdl`, `lbl`, `bdg`, `spn`).
+> **Estándar de Nomenclatura UI:** Todos los controles implementan obligatoriamente la convención de prefijos Java/.NET (`cbo`, `txt`, `btn`, `tbl`, `mdl`, `lbl`, `bdg`, `spn`).  
+> **Alineación con Evidencias Reales:** Estructura modelada directamente a partir de las capturas del sistema en producción (`assets/Filtros y tabla principal.png` y `assets/Detalle Cotización.png`).
 
-| Identificador Control (Estándar Java/.NET) | Tipo de Elemento UI | ¿Obligatorio? | Función Operativa y Evento Disparador | Comportamiento y Validación Reactiva (Angular 18+) | Estado Auditoría |
-|---|---|:---:|---|---|:---:|
-| `cboSubproyecto` | Selector Desplegable | No | Filtra por subproyecto técnico de PIN. Dispara `onChange`. | Carga asíncrona de subproyectos activos de Planta Interna. Actualiza reactivamente la grilla. | ✅ Entregado |
-| `cboEmpresaColaboradora` | Selector Desplegable | No | Filtra por contrata asignada (EECC). Dispara `onChange`. | Carga el catálogo maestro de contratas activas de Red Fija. | ✅ Entregado |
-| `cboZonal` | Selector Desplegable | No | Filtra por demarcación territorial de la central. Dispara `onChange`. | Despliega zonas operativas (Lima y zonales provinciales). | ✅ Entregado |
-| `cboMesPrevisto` | Selector Desplegable | No | Filtra por mes previsto de ejecución de la obra. Dispara `onChange`. | Lista fija de 12 meses cronológicos (Enero a Diciembre). | ✅ Entregado |
-| `cboArea` | Selector Desplegable | No | Segmenta por tipo de presupuesto (`MAT` o `MO`). Dispara `onChange`. | Opciones: `TODOS`, `MAT` (Materiales), `MO` (Mano de Obra). | ✅ Entregado |
-| `cboUsuario` | Selector Desplegable | No | Filtra por usuario gestor registrado. Dispara `onChange`. | Despliega usuarios activos asociados a los perfiles con Permiso 59. | ✅ Entregado |
-| `txtBuscadorRapido` | Cuadro de Texto | No | Filtrado dinámico en tiempo real sobre la grilla. Dispara `onInput` con debounce de 300ms. | Placeholder "Buscar registros...". Filtra por coincidencia en ItemPlan, Proyecto, Subproyecto, PTR o EECC. | ✅ Entregado |
-| `cboPaginacion` | Selector Desplegable | Sí | Define la cantidad de registros por página. Dispara `onChange`. | Opciones configurables: 10, 25, 50, 100 registros. Por defecto 25. | ✅ Entregado |
-| `btnImprimir` | Botón de Acción | No | Imprime la vista de la grilla formateada. Dispara `onClick`. | Lanza diálogo de impresión del navegador con estilos optimizados para reporte. | ✅ Entregado |
-| `btnPantallaCompleta` | Botón de Acción | No | Alterna la visualización a modo pantalla completa. Dispara `onClick`. | Maximiza el contenedor de la grilla ocultando barras laterales para auditoría. | ✅ Entregado |
-| `btnExportarExcel` | Botón de Acción | No | Exporta los registros filtrados a archivo `.xlsx`. Dispara `onClick`. | Genera archivo Excel con columnas numéricas formateadas y fórmulas preservadas. | ✅ Entregado |
-| `btnExportarCsv` | Botón de Acción | No | Exporta los registros a archivo `.csv` en UTF-8. Dispara `onClick`. | Descarga masiva para conciliación analítica sin pérdida de caracteres especiales. | ✅ Entregado |
-| `tblCotizacionesPin` | Grilla DataTable | Sí | Grilla principal de 13 columnas operativas. Soporta ordenamiento y selección. | Columnas: Acción, PTR, Itemplan, Proyecto, Subproyecto, Zonal, EECC, Área, Fecha Prevista, Valor MAT, Valor MO, Total, Estado. | ✅ Entregado |
-| `bdgEstadoCotizacion` | Insignia / Badge | Sí | Visualización descriptiva del estado de la obra. | Traduce ID numérico As-Is a insignias To-Be: ID 1 (`PRE-DISEÑO`), ID 2 (`DISEÑO / COTIZADO`), ID 8 (`PENDIENTE OC`), ID 3 (`EN OBRA`). | ✅ Entregado |
-| `btnDetalleCotizacion` | Botón de Ícono | Sí | Botón "$" en columna Acción de cada fila. Dispara `onClick`. | Abre el modal interactivo `mdlDetalleCotizacion` cargando el desglose analítico de partidas. | ✅ Entregado |
-| `mdlDetalleCotizacion` | Modal Emergente | No | Contenedor modal del desglose analítico de partidas. | Backdrop bloqueante. Permite revisar actividades, baremos, precios y costos calculados. | ✅ Entregado |
-| `tblPartidasCotizacion` | Grilla DataTable | Sí | Grilla de 8 columnas al interior de `mdlDetalleCotizacion`. | Columnas: Actividad, Precio, Baremo, Cantidad, Costo MO Total, Precio Kit, Costo Material, Total. | ✅ Entregado |
-| `lblSumaMoTotal` | Etiqueta Numérica | Sí | Totalizador acumulado de Mano de Obra al pie del modal. | Calcula reactivamente la sumatoria de Costo MO Total: coincide con columna Valor MO. | ✅ Entregado |
-| `lblSumaMatTotal` | Etiqueta Numérica | Sí | Totalizador acumulado de Materiales al pie del modal. | Calcula reactivamente la sumatoria de Costo Material: coincide con columna Valor MAT. | ✅ Entregado |
-| `lblImporteTotalGeneral` | Etiqueta Numérica | Sí | Total consolidado general de la cotización al pie del modal. | Suma total: Costo MO Total + Costo Material. Coincide con columna Total de grilla. | ✅ Entregado |
-| `btnCerrarModalDetalle` | Botón de Acción | Sí | Cierra el modal de detalle sin realizar cambios. Dispara `onClick`. | Cierra `mdlDetalleCotizacion` y retorna el foco a la fila consultada. | ✅ Entregado |
-| `spnCargaCotizaciones` | Spinner de Progreso | No | Indicador de carga asíncrona de datos. | Se muestra mientras se consumen los endpoints de grilla o detalle. | ✅ Entregado |
+### 3.1 Disposición Visual de la Pantalla Principal (Wireframe Conceptual Markdown)
+
+```text
++------------------------------------------------------------------------------------------------------------------------------------------+
+| BANDEJA DE APROBACION INTERNA                                                                                           [TDP Gestor] [X] |
++------------------------------------------------------------------------------------------------------------------------------------------+
+| PANEL SUPERIOR DE FILTROS MULTICRITERIO (2 Filas x 3 Columnas):                                                                          |
+|                                                                                                                                          |
+| SUB PROYECTO:                           EECC:                                   ZONAL:                                                   |
+| [ Seleccionar Subproyecto           |v] [ Seleccionar EECC                  |v] [ Seleccionar Zonal                      |v]             |
+| (#cboSubproyecto)                       (#cboEmpresaColaboradora)               (#cboZonal)                                              |
+|                                                                                                                                          |
+| MES PREVISTO EJECUCION:                 AREA:                                   USUARIO:                                                 |
+| [ Seleccionar Mes Previsto          |v] [ Seleccionar Área (MO_PIN/...)     |v] [ Seleccionar Gestor Asignado            |v]             |
+| (#cboMesPrevisto)                       (#cboArea)                              (#cboUsuario)                                            |
+|                                                                                                                                          |
++------------------------------------------------------------------------------------------------------------------------------------------+
+| BARRA DE HERRAMIENTAS DE TABLA:                                                                                                          |
+| [Q Buscar registros...                     ]                           [= 15 Registros |v]   [Imprimir]  [Pantalla Comp.]  [Descargar]   |
+| (#txtBuscadorRapido)                                                   (#cboPaginacion)      (#btnImpr)  (#btnFullscreen)  (#btnExport)  |
++------------------------------------------------------------------------------------------------------------------------------------------+
+| GRILLA PRINCIPAL DE COTIZACIONES PENDIENTES (tblCotizacionesPin - 13 Columnas Operativas):                                               |
+| +--------+---------------+---------------+--------------------+---------------+----------+-------+---------+------------+----------+ |
+| | ACCIÓN | PTR           | ITEM PLAN     | PROYECTO           | SUB PROY      | ZONAL    | EECC  | DES.AREA| FEC.PREV.  | VALOR MAT| |
+| +--------+---------------+---------------+--------------------+---------------+----------+-------+---------+------------+----------+ |
+| | [V][$] | 2019-25060013 | 19-2520600013 | PIN INDOOR/OUTDOOR | ADECUACIONES..| ICA      | LARI  | MO_PIN  | 2020-01-01 |     0.00 | |
+| | [V][$] | 2019-26110103 | 19-2611100110 | PIN CREC.Y DESARR. | VIDEO DIGITAL | LIMA OEST| COBRA | MO_PIN  | 2019-12-28 | 4,168.50 | |
+| | [V][$] | 2019-26110104 | 19-2611100113 | PIN CREC.Y DESARR. | VIDEO DIGITAL | LIMA OEST| COBRA | MO_PIN  | 2019-12-28 | 4,367.00 | |
+| | [V][$] | 2019-26110105 | 19-2611100112 | PIN CREC.Y DESARR. | VIDEO DIGITAL | LIMA OEST| COBRA | MO_PIN  | 2019-12-28 | 4,565.50 | |
+| | [V][$] | 2019-26110106 | 19-2611100114 | PIN CREC.Y DESARR. | VIDEO DIGITAL | LIMA OEST| COBRA | MO_PIN  | 2019-12-28 | 4,764.00 | |
+| | [V][$] | 2019-26110107 | 19-2611100115 | PIN CREC.Y DESARR. | VIDEO DIGITAL | LIMA OEST| COBRA | MO_PIN  | 2019-12-28 |   794.00 | |
+| +--------+---------------+---------------+--------------------+---------------+----------+-------+---------+------------+----------+ |
+| (Columnas de Cierre Financiero por Fila: VALOR MO: S/ 129.57 | TOTAL: S/ 129.57 | ESTADO: [ 01 / DISEÑO COTIZADO ])                      |
++------------------------------------------------------------------------------------------------------------------------------------------+
+```
+
+### 3.2 Disposición Visual del Modal Emergente "COTIZACIÓN" (Wireframe Conceptual Markdown)
+
+```text
++------------------------------------------------------------------------------------------------------------------------------------------+
+| [VENTANA MODAL: COTIZACIÓN] (mdlDetalleCotizacion)                                                                                       |
++------------------------------------------------------------------------------------------------------------------------------------------+
+| CABECERA DEL MODAL (Banner Azul Corporativo): COTIZACIÓN                                                                                 |
+|                                                                                                                                          |
+| TABLA ANALÍTICA DE PARTIDAS (tblPartidasCotizacion - 8 Columnas Técnicas):                                                               |
+| +------------------------------------+--------+--------+----------+----------+------------+-----------+----------+                       |
+| | ACTIVIDAD                          | PRECIO | BAREMO | CANTIDAD | COSTO MO | PRECIO KIT | COSTO MAT | TOTAL    |                       |
+| +------------------------------------+--------+--------+----------+----------+------------+-----------+----------+                       |
+| | TECHNICAL SITE SURVEY RESIDENCIAL  |  43.19 |      3 |        1 |   129.57 |          0 |      0.00 |   129.57 |                       |
+| +------------------------------------+--------+--------+----------+----------+------------+-----------+----------+                       |
+|                                                                                                                                          |
+| FÓRMULAS ALGORÍTMICAS DE LIQUIDACIÓN DE LA PARTIDA:                                                                                      |
+| • Costo Mano de Obra: COSTO MO  = PRECIO (43.19) * BAREMO (3) * CANTIDAD (1) = 129.57                                                     |
+| • Costo Materiales:   COSTO MAT = PRECIO KIT (0) * CANTIDAD (1)              = 0.00                                                      |
+| • Monto Total:        TOTAL     = COSTO MO (129.57) + COSTO MAT (0.00)       = 129.57                                                    |
+|                                                                                                                                          |
+| ACCIONES DE CIERRE DEL MODAL:                                                                                                            |
+|                                                                                                                        [ Cerrar ]        |
+|                                                                                                                (#btnCerrarModalDetalle)  |
++------------------------------------------------------------------------------------------------------------------------------------------+
+```
+
+### 3.3 Matriz Exhaustiva de Campos y Catálogo de Componentes UI
+
+A continuación se detalla la matriz integral de controles clasificada por zonas operativas según la evidencia real:
+
+#### Zona A: Panel Superior de Filtros Multicriterio (Tarjeta de Filtros 2x3)
+
+| Identificador UI | Etiqueta en Pantalla | Tipo de Control | ¿Oblig.? | Opciones / Valores Esperados | Evento y Comportamiento Reactivo (Angular 18+) |
+|---|---|---|:---:|---|---|
+| `cboSubproyecto` | `SUB PROYECTO` | Desplegable (`cbo`) | No | Catálogo de subproyectos activos de Planta Interna (`ADECUACIONES INDOOR/OUTDOOR`, `VIDEO DIGITAL`, etc.). | Dispara `onChange`. Filtra la grilla de cotizaciones por la tipología seleccionada. |
+| `cboEmpresaColaboradora` | `EECC` | Desplegable (`cbo`) | No | Empresas colaboradoras asignadas (`LARI`, `COBRA`, `DOMINION`, `COMFICA`, etc.). | Dispara `onChange`. Acota la grilla por la contrata responsable. |
+| `cboZonal` | `ZONAL` | Desplegable (`cbo`) | No | Regiones geográficas y zonales de Planta Interna (`ICA`, `LIMA OESTE`, `AREQUIPA`, etc.). | Dispara `onChange`. Filtra por la demarcación geográfica de la central. |
+| `cboMesPrevisto` | `MES PREVISTO EJECUCION` | Desplegable (`cbo`) | No | Lista cronológica de meses calendario (`Enero` a `Diciembre`). | Dispara `onChange`. Filtra las obras según su fecha programada. |
+| `cboArea` | `AREA` | Desplegable (`cbo`) | No | Áreas técnicas presupuestales (`MO_PIN`, `MAT_PIN`, `TODOS`). | Dispara `onChange`. Filtra por la especialidad operativa. |
+| `cboUsuario` | `USUARIO` | Desplegable (`cbo`) | No | Gestores técnicos TDP registrados en el módulo con Permiso 59. | Dispara `onChange`. Permite auditar expedientes asignados a un gestor específico. |
+
+#### Zona B: Barra de Herramientas de la Grilla (Toolbar)
+
+| Identificador UI | Control / Icono | Tipo de Control | ¿Oblig.? | Valor por Defecto / Formato | Comportamiento y Función Operativa |
+|---|---|---|:---:|---|---|
+| `txtBuscadorRapido` | Placeholder: `Buscar registros...` | Entrada de Texto (`txt`) con lupa | No | Cadena alfanumérica libre | Búsqueda reactiva instantánea (`debounceTime(300ms)`) sobre ItemPlan, PTR, Proyecto, Subproyecto o EECC. |
+| `cboPaginacion` | `15 Registros` | Desplegable (`cbo`) con ícono de lista | Sí | `15 Registros` (configurable: 15, 30, 50, 100) | Define el tamaño de página visible en la grilla sin recargar la vista. |
+| `btnImprimir` | Ícono Impresora | Botón de Acción (`btn`) | No | Ícono vectorial de impresión | Abre la ventana de impresión del navegador con estilos optimizados para reporte tabular. |
+| `btnPantallaCompleta` | Ícono Expandir (4 esquinas) | Botón Toggle (`btn`) | No | Alternancia fullscreen | Maximiza el contenedor de la grilla ocultando menús superiores y laterales. |
+| `btnExportarExcelCsv` | Ícono Descarga (Bandeja con flecha) | Botón Menú (`btn`) | No | Opciones `.xlsx` / `.csv` | Exporta la relación visible o filtrada a formato Excel o CSV con codificación UTF-8. |
+
+#### Zona C: Grilla Principal de Cotizaciones (`tblCotizacionesPin` - 13 Columnas Operativas)
+
+| N° Col. | Cabecera Oficial | Identificador UI | Tipo de Dato / Control | Alineación | Regla y Comportamiento en Celda |
+|:---:|---|---|---|:---:|---|
+| **1** | `ACCIÓN` | `btnEvaluarDictamen` / `btnDetalleCotizacion` | Botones de Icono (`btn`) | Centro | Contiene dos botones: 1. `btnEvaluarDictamen`: Círculo negro con check blanco `[✔]` (dispara modal resolutivo de aprobación/rechazo en `HU-FIJ-241`/`HU-FIJ-242`). 2. `btnDetalleCotizacion`: Rectángulo verde con dólar blanco `[$]` (abre el modal `mdlDetalleCotizacion`). |
+| **2** | `PTR` | `lblColPtr` | Alfanumérico (ej. `2019-25060013`) | Centro | Código unívoco de la petición de trabajo (PTR) generada en cotización. |
+| **3** | `ITEM PLAN` | `lblColItemplan` | Alfanumérico (ej. `19-2520600013`) | Centro | Código identificador de 10 dígitos del Plan de Obra de Planta Interna. |
+| **4** | `PROYECTO` | `lblColProyecto` | Texto (ej. `PIN INDOOR/OUTDOOR`) | Izquierda | Denominación del proyecto maestro de red fija. |
+| **5** | `SUB PROY` | `lblColSubproyecto` | Texto (ej. `ADECUACIONES INDOOR/OUTDOOR`) | Izquierda | Subproyecto técnico dependiente. |
+| **6** | `ZONAL` | `lblColZonal` | Texto (ej. `ICA`, `LIMA OESTE`) | Centro | Zonal territorial de la central o sala técnica. |
+| **7** | `EECC` | `lblColEecc` | Texto (ej. `LARI`, `COBRA`) | Izquierda | Razón social de la Empresa Colaboradora adjudicada. |
+| **8** | `DES. AREA` | `lblColDesArea` | Texto (ej. `MO_PIN`) | Centro | Descripción del área de ejecución presupuestal. |
+| **9** | `FEC. PREVISTA` | `lblColFecPrevista` | Fecha ISO (`YYYY-MM-DD`, ej. `2020-01-01`) | Centro | Fecha comprometida para el término de los trabajos de instalación. |
+| **10** | `VALOR MAT` | `lblColValorMat` | Moneda decimal (ej. `0.00`, `4,168.50`) | Derecha | Costo acumulado de materiales solicitados en la cotización. Formato `S/ #,##0.00`. |
+| **11** | `VALOR MO` | `lblColValorMo` | Moneda decimal (ej. `129.57`, `453.50`) | Derecha | Costo acumulado de Mano de Obra derivado de baremos. Formato `S/ #,##0.00`. |
+| **12** | `TOTAL` | `lblColTotal` | Moneda decimal (ej. `129.57`, `4,622.00`) | Derecha | Importe consolidado: $\text{VALOR MAT} + \text{VALOR MO}$. Formato `S/ #,##0.00`. |
+| **13** | `ESTADO` | `bdgEstadoCotizacion` | Insignia / Badge (`bdg`) | Centro | Código legacy `01` normalizado a badge descriptivo To-Be: `DISEÑO / COTIZADO` o `PENDIENTE EVALUACIÓN`. |
+
+#### Zona D: Modal Emergente de Auditoría "COTIZACIÓN" (`mdlDetalleCotizacion`)
+
+| N° Col. | Cabecera en Modal | Identificador UI | Tipo de Control / Dato | Alineación | Regla y Comportamiento en Modal |
+|:---:|---|---|---|:---:|---|
+| **1** | `ACTIVIDAD` | `lblColActividad` | Texto descriptivo | Izquierda | Nombre oficial de la partida según baremo (ej. `TECHNICAL SITE SURVEY RESIDENCIAL`). |
+| **2** | `PRECIO` | `lblColPrecio` | Numérico decimal (ej. `43.19`) | Derecha | Tarifa unitaria base pactada en el contrato de la EECC. |
+| **3** | `BAREMO` | `lblColBaremo` | Numérico entero (ej. `3`) | Centro | Multiplicador de complejidad o factor baremo de la actividad. |
+| **4** | `CANTIDAD` | `lblColCantidad` | Numérico entero (ej. `1`) | Centro | Metrado o unidades físicas cotizadas por la contrata. |
+| **5** | `COSTO MO` | `lblColCostoMo` | Moneda decimal (ej. `129.57`) | Derecha | Monto calculado de Mano de Obra: $\text{PRECIO} \times \text{BAREMO} \times \text{CANTIDAD}$. |
+| **6** | `PRECIO KIT` | `lblColPrecioKit` | Numérico decimal (ej. `0` o `0.00`) | Derecha | Precio unitario del kit estándar de materiales asociado a la partida. |
+| **7** | `COSTO MAT` | `lblColCostoMat` | Moneda decimal (ej. `0.00`) | Derecha | Monto calculado de Materiales: $\text{PRECIO KIT} \times \text{CANTIDAD}$. |
+| **8** | `TOTAL` | `lblColTotalPartida` | Moneda decimal (ej. `129.57`) | Derecha | Costo total de la partida: $\text{COSTO MO} + \text{COSTO MAT}$. |
+| **Footer** | `Cerrar` | `btnCerrarModalDetalle` | Botón Secundario (`btn`) | Derecha | Cierra la ventana modal sin alterar ningún registro y retorna el foco a la grilla. |
+
+---
+
+### 3.4 Lógica de Fórmulas Matemáticas y Conciliación Financiera
+
+La auditoría analítica del modal `COTIZACIÓN` comprueba y garantiza la consistencia financiera entre el detalle de partidas y la fila resumen en la grilla principal:
+
+1. **Cálculo de Mano de Obra por Partida:**
+   $$\text{COSTO MO} = \text{PRECIO} \times \text{BAREMO} \times \text{CANTIDAD}$$
+   *Ejemplo evidenciado en captura:* $43.19 \times 3 \times 1 = 129.57$
+
+2. **Cálculo de Materiales por Partida:**
+   $$\text{COSTO MAT} = \text{PRECIO KIT} \times \text{CANTIDAD}$$
+   *Ejemplo evidenciado en captura:* $0.00 \times 1 = 0.00$
+
+3. **Total de la Partida:**
+   $$\text{TOTAL PARTIDA} = \text{COSTO MO} + \text{COSTO MAT}$$
+   *Ejemplo evidenciado en captura:* $129.57 + 0.00 = 129.57$
+
+4. **Conciliación Bidireccional Grilla vs Modal:**
+   * La sumatoria de las columnas `COSTO MAT` de todas las partidas del modal debe ser idéntica al valor desplegado en la columna `VALOR MAT` de la grilla principal.
+   * La sumatoria de las columnas `COSTO MO` debe ser idéntica al valor desplegado en la columna `VALOR MO` de la grilla principal.
+   * La sumatoria de las columnas `TOTAL` debe ser idéntica al valor desplegado en la columna `TOTAL` de la grilla principal.
 
 ---
 
@@ -145,17 +263,17 @@ priority: "High"
 * **`tblCotizacionesPin` y `bdgEstadoCotizacion` (Grilla de 13 Columnas con Normalización To-Be):**
   * *Función Operativa:* Presentar el inventario ordenado de cotizaciones con montos financieros de MO y Materiales.
   * *Evento / Acción Disparadora:* Carga inicial de vista o eventos de paginación / ordenamiento.
-  * *Validación y Reglas Asociadas:* Normalización del estado numérico legacy: ID 1 se visualiza como badge gris `PRE-DISEÑO`, ID 2 como badge ámbar `DISEÑO / COTIZADO`, ID 8 como badge azul `PENDIENTE OC`, ID 3 como badge verde `EN OBRA`.
+  * *Validación y Reglas Asociadas:* Normalización del estado numérico legacy: ID 01 se visualiza como badge descriptivo To-Be `DISEÑO / COTIZADO` o `PENDIENTE EVALUACIÓN`.
   * *Feedback Visual al Usuario:* Filas alternadas con efecto hover; montos monetarios alineados a la derecha y formateados en moneda nacional (`S/ #,##0.00`).
 
 * **`btnDetalleCotizacion` y `mdlDetalleCotizacion` (Modal de Desglose Financiero "$"):**
   * *Función Operativa:* Permitir la auditoría granular de actividades, precios unitarios de contrato, factores de baremo y paquetes de kits de materiales.
   * *Evento / Acción Disparadora:* Evento `onClick` sobre el ícono "$" de la fila seleccionada.
-  * *Validación y Reglas Asociadas:* Ejecuta las fórmulas canónicas de liquidación:
+  * *Validación y Reglas Asociadas:* Ejecuta las fórmulas canónicas de liquidación comprobadas en las evidencias reales:
     * $\text{Costo MO Total} = \text{Precio} \times \text{Baremo} \times \text{Cantidad}$
     * $\text{Costo Material} = \text{Precio Kit} \times \text{Cantidad}$
     * $\text{Total Partida} = \text{Costo MO Total} + \text{Costo Material}$
-  * *Feedback Visual al Usuario:* Despliega modal `mdlDetalleCotizacion` con tabla interna de 8 columnas y bloque consolidado al pie con `lblSumaMoTotal`, `lblSumaMatTotal` y `lblImporteTotalGeneral` resaltados en negrita.
+  * *Feedback Visual al Usuario:* Despliega modal `mdlDetalleCotizacion` con tabla interna de 8 columnas y botón `Cerrar`.
 
 ### 6.2 Experiencia de Usuario y Navegación To-Be (Angular 18+)
 
@@ -164,9 +282,9 @@ priority: "High"
 * **Flujo de Interacción:**
   1. El Gestor TDP autenticado accede a la ruta `/aprobInterna`.
   2. El sistema valida el scope `fija:aprobacion_pin:read` y carga las cotizaciones pendientes.
-  3. El usuario aplica filtros (ej. Zonal: `LIMA`, Subproyecto: `PIN MODERNIZACION CENTRALES`).
+  3. El usuario aplica filtros (ej. Zonal: `LIMA OESTE`, Subproyecto: `VIDEO DIGITAL`).
   4. La tabla se actualiza mostrando las 13 columnas operativas con sus montos y badges normalizados.
-  5. El usuario pulsa el botón "$" de una fila; el modal `mdlDetalleCotizacion` se abre instantáneamente mostrando el detalle de partidas y cálculos totalizadores al pie.
+  5. El usuario pulsa el botón "$" de una fila; el modal `mdlDetalleCotizacion` se abre instantáneamente mostrando el detalle de partidas con sus fórmulas algorítmicas calculadas.
   6. El usuario audita la información y cierra el modal mediante `btnCerrarModalDetalle` para retornar a la grilla principal.
 
 ---
@@ -178,19 +296,20 @@ priority: "High"
 Escenario: Carga exitosa, aplicación de filtros combinados y visualización de cotizaciones
   Dado que el usuario con rol "TERRITORIO_INGENIERIA_PIN_GESTOR" y scope "fija:aprobacion_pin:read" está autenticado
   Y existen cotizaciones de Planta Interna registradas en estado "DISEÑO / COTIZADO"
-  Cuando accede a la ruta "/aprobInterna" y selecciona el Subproyecto "PIN MODERNIZACION CENTRALES" y Zonal "LIMA"
+  Cuando accede a la ruta "/aprobInterna" y selecciona el Subproyecto "ADECUACIONES INDOOR/OUTDOOR" y Zonal "ICA"
   Entonces el sistema consulta las cotizaciones que cumplen ambos criterios
   Y renderiza la grilla "tblCotizacionesPin" mostrando las 13 columnas operativas
-  Y la columna Estado muestra la insignia visual "DISEÑO / COTIZADO" en lugar del ID numérico
-  Y los montos de "Valor MAT", "Valor MO" y "Total" se presentan formateados en moneda nacional.
+  Y la columna Estado muestra la insignia visual "DISEÑO / COTIZADO" en lugar del ID numérico "01"
+  Y los montos de "VALOR MAT", "VALOR MO" y "TOTAL" se presentan formateados en moneda nacional.
 
 @HU-FIJ-240 @happy_path @modal
 Escenario: Inspección analítica de partidas y verificación de fórmulas en modal "$"
-  Dado que el gestor visualiza en la grilla el Itemplan "26-6993469121" con Valor MAT "S/ 1,450.00" y Valor MO "S/ 2,830.00"
+  Dado que el gestor visualiza en la grilla el Itemplan "19-2520600013" con PTR "2019-25060013", VALOR MAT "0.00" y VALOR MO "129.57"
   Cuando hace clic en el botón "$" de la columna Acción
-  Entonces el sistema abre el modal interactivo "mdlDetalleCotizacion"
-  Y lista las partidas técnicas en la tabla "tblPartidasCotizacion" detallando Actividad, Precio, Baremo, Cantidad, Costo MO Total, Precio Kit, Costo Material y Total
-  Y calcula en el pie del modal la sumatoria de Mano de Obra en "S/ 2,830.00", Materiales en "S/ 1,450.00" y Total General en "S/ 4,280.00"
+  Entonces el sistema abre el modal interactivo "mdlDetalleCotizacion" con el título "COTIZACIÓN"
+  Y lista las partidas técnicas en la tabla "tblPartidasCotizacion" detallando:
+    | ACTIVIDAD                           | PRECIO | BAREMO | CANTIDAD | COSTO MO | PRECIO KIT | COSTO MAT | TOTAL  |
+    | TECHNICAL SITE SURVEY RESIDENCIAL   | 43.19  | 3      | 1        | 129.57   | 0          | 0.00      | 129.57 |
   Y al hacer clic en "btnCerrarModalDetalle" el modal se cierra preservando la vista de la grilla.
 
 @HU-FIJ-240 @negative @security
@@ -203,7 +322,31 @@ Escenario: Bloqueo de acceso por perfil no autorizado o contratista EECC (SoD)
 @HU-FIJ-240 @alternative @export
 Escenario: Exportación de datos de la grilla a formato Excel y CSV
   Dado que el gestor cuenta con 45 cotizaciones filtradas en la grilla "tblCotizacionesPin"
-  Cuando presiona el botón "btnExportarExcel"
+  Cuando presiona el botón "btnExportarExcelCsv" y selecciona Excel
   Entonces el sistema genera y descarga un archivo ".xlsx" con las 13 columnas y los valores financieros íntegros
-  Y cuando presiona "btnExportarCsv" descarga el archivo ".csv" con codificación UTF-8 sin truncamiento de información.
-```\n
+  Y cuando selecciona exportar CSV descarga el archivo ".csv" con codificación UTF-8 sin truncamiento de información.
+```
+
+---
+
+## 8. Evidencias Visuales y Referencias de Capturas As-Is
+
+A continuación se registran formalmente las capturas de pantalla del sistema en producción almacenadas localmente en el repositorio:
+
+### Referencia Visual 01: Pantalla Principal de la Bandeja de Aprobación
+* **Archivo local:** [`assets/Filtros y tabla principal.png`](assets/Filtros y tabla principal.png)
+* **Tipo de Evidencia:** `[Sistema Actual - As-Is]`
+* **Descripción Funcional:** Presenta la interfaz completa del módulo `/aprobInterna`:
+  1. Título superior central: `BANDEJA DE APROBACION INTERNA`.
+  2. Panel de filtros superiores de 2 filas x 3 campos: `SUB PROYECTO`, `EECC`, `ZONAL`, `MES PREVISTO EJECUCION`, `AREA`, `USUARIO`.
+  3. Toolbar de tabla con buscador dinámico (`Buscar registros...`), selector de página (`15 Registros`) y botones utilitarios (impresión, pantalla completa y descarga).
+  4. Grilla de datos con encabezados azul oscuro y 13 columnas operativas: `ACCIÓN` (botones `[✔]` y `[$]`), `PTR`, `ITEM PLAN`, `PROYECTO`, `SUB PROY`, `ZONAL`, `EECC`, `DES. AREA`, `FEC. PREVISTA`, `VALOR MAT`, `VALOR MO`, `TOTAL` y `ESTADO`.
+
+### Referencia Visual 02: Modal Emergente de Detalle de Cotización
+* **Archivo local:** [`assets/Detalle Cotización.png`](assets/Detalle Cotización.png)
+* **Tipo de Evidencia:** `[Sistema Actual - As-Is]`
+* **Descripción Funcional:** Muestra el modal emergente titulado `COTIZACIÓN` desplegado tras pulsar el botón `[$]` de la primera fila (`PTR: 2019-25060013`):
+  1. Cabecera con banner azul corporativo: `COTIZACIÓN`.
+  2. Tabla analítica de 8 columnas: `ACTIVIDAD`, `PRECIO`, `BAREMO`, `CANTIDAD`, `COSTO MO`, `PRECIO KIT`, `COSTO MAT`, `TOTAL`.
+  3. Contenido real de la partida: actividad `TECHNICAL SITE SURVEY RESIDENCIAL`, precio `43.19`, baremo `3`, cantidad `1`, costo MO `129.57`, precio kit `0`, costo mat `0.00` y total `129.57`.
+  4. Botón de cierre en el pie: `Cerrar`.
