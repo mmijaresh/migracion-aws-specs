@@ -1572,6 +1572,73 @@
   2. **Permisividad de Fechas de Puesta en Servicio:** El sistema admite cualquier fecha estructurada `DD/MM/AAAA` cronológicamente válida, ya sea pasada, presente o futura (admitiendo fechas posteriores a la actual sin bloqueos ni requerir workflows de activación programada).
 * **Tipo:** Regla de Negocio Core / Ciclo de Vida, Eliminación y Regla Temporal.
 
+### `RN-SIT-235`: Matriz de Decisiones de Validación de Gestión de Búsqueda RF
+* **Descripción:** En la evaluación de la propuesta técnica de Búsqueda RF (`Etapa 3.2`), el Especialista RF dispone de tres decisiones mutuamente excluyentes sobre el candidato:
+  1. **Aprobar (`Validado` / id 2):** Requiere confirmación interactiva mediante modal. Valida la idoneidad técnica de la propuesta de campo, marca el nacimiento oficial del Código Único en el inventario general y promueve el expediente a la etapa siguiente según el workflow asignado.
+  2. **Observar (`Devuelto` / id 3):** Exige el ingreso obligatorio de un motivo técnico descriptivo. Registra la observación en la bitácora histórica y devuelve el requerimiento a la sub-pestaña `REGISTRO` para que la empresa colaboradora efectúe la subsanación correspondiente en `HU-SIT-047`.
+  3. **Truncar (`Rechazado` / id 4):** Exige la captura obligatoria de la fecha efectiva de trunco y el motivo o argumento técnico de inviabilidad. Conmuta el estado de validación a `Rechazado` y el estado general del requerimiento y del código de seguimiento a `Trunco en B&S` (id 7), bloqueando permanentemente el candidato para etapas posteriores de B&S.
+* **Tipo:** Control de Workflow y Compuerta Lógica de Evaluación / Formulario y Backend.
+
+### `RN-SIT-236`: Generación Automática del Código Único Correlativo en Inventario desde B&S
+* **Descripción:** Al emitirse la aprobación de la propuesta RF (`Aprobar`), el sistema ejecuta de forma síncrona y automática la creación del Código Único en el maestro general de inventario:
+  1. **Asignación de Correlativo por Departamento:** Consulta la tabla maestra de numeración del departamento donde se emplaza el candidato, obteniendo el prefijo departamental (ej. `LI`, `PI`, `IC`) y el siguiente número correlativo disponible, incrementando de forma atómica el contador. Si el origen es Reubicación (`HU-SIT-044`), se asocia el código pre-reservado con sufijo `_REEM`. Si la numeración departamental estuviese próxima a agotarse, no existe contingencia o alerta preventiva en el sistema (comportamiento idéntico al legacy As-Is).
+  2. **Situación Inicial del Sitio:** El nuevo Código Único se inicializa invariablemente como `Estado Global = Inactivo` (`0`) y `Operatividad Global = Inoperativo` (`0`), con atributo de procedencia o source = `busqueda-saneamiento`.
+  3. **Heredabilidad de Atributos Técnicos:** El registro maestro en inventario hereda de forma integral los datos recopilados en campo: Nombre de estación, Ubicación, Coordenadas (latitud/longitud decimales), Ubigeo (departamento, provincia, distrito, centro poblado), Altitud M.S.N.M., Ubicación de torre (Indoor/Outdoor), Clasificación de torre (Greenfield/Rooftop), Tipo estructural de torre, Altura de torre, Altura de edificio y Mimetizado.
+* **Tipo:** Regla de Negocio Core / Generación de Entidad Maestra y Transición de Inventario.
+
+### `RN-SIT-237`: Estructuración y Límite Máximo de Sectores Físicos por Tecnología
+* **Descripción:** En el módulo de Registro de Celdas (`HU-SIT-048`):
+  1. **Segmentación por Pestañas:** Cada combinación de Tecnología y Frecuencia asociada al requerimiento de alta cuenta con una pestaña independiente en el Drawer de celdas.
+  2. **Límite Físico de Sectores:** Cada tecnología-frecuencia admite como máximo **3 sectores físicos** correlativos (Sector 1, Sector 2 y Sector 3).
+  3. **Bloqueo Reactivo por Límite:** Si la grilla ya cuenta con 3 sectores físicos registrados (`sector_fisico >= 3`), el botón `+ Agregar` se deshabilita para nuevos registros y emite una alerta bloqueante: *"Ya ingresó la cantidad máxima de sectores físicos."*.
+  4. **Parámetros Radiantes Obligatorios y Restricción de Eliminación:** Cada sector físico exige la captura de `Azimuth` (0° a 360°), `Altura de Antena` (decimal en m), `Tilt Mecánico` (grados con signo), `Tilt Eléctrico` (grados) y `Antena` (comentario/modelo). Los sectores creados únicamente pueden ser editados en sus parámetros radiantes; no se contempla la eliminación individual de sectores físicos (comportamiento idéntico al legacy As-Is).
+  5. **Soporte Multi-Portadora:** Para tecnologías con frecuencias divididas en portadoras múltiples (metas como F1, F2), se capturan los mismos parámetros para cada portadora asociada al mismo sector físico de manera agrupada.
+* **Tipo:** Validación de Capacidad Física y Estructuración de Red Celular / Formulario y Backend.
+
+### `RN-SIT-238`: Compuerta de Promoción de Etapa según Workflow de Asignación
+* **Descripción:** Tras la aprobación de la propuesta de Búsqueda RF:
+  1. **Flujo Torrero (`workflow_id == 1`):** El sistema promueve automáticamente el requerimiento a la Etapa 4: **`Gestión de Proyecto`** (`id_etapa_alta = 2`), habilitando en la bandeja de la empresa colaboradora el formulario para la carga del expediente de Anteproyecto (Fotomontaje, Planos, Checklist AP y Póliza).
+  2. **Flujo Contratista (`workflow_id == 2`):** El sistema salta la etapa de anteproyecto e inicializa directamente la Etapa 5: **`Gestión Administrativa`** (`id_etapa_alta = 4`), habilitando la gestión de Licencias Municipales, Declaración Jurada, Renta y Contratos.
+* **Tipo:** Compuerta Lógica OR de Orquestación E2E / Backend.
+
+### `RN-SIT-239`: Exclusividad Operativa de Gestión de Proyecto para Flujo Torrero
+* **Descripción:** La Etapa 4 (`Gestión de Proyecto`) del ciclo de vida de Búsqueda y Saneamiento está reservada con carácter de exclusividad técnica para los requerimientos asignados bajo la modalidad o flujo **Torrero** (`workflow_id == 1`):
+  1. **Visibilidad en Bandeja:** En la bandeja de `Gestión de Proyecto` (sub-pestaña `REGISTRO`), únicamente se visualizan y operan aquellos Códigos de Seguimiento cuyo flujo corresponda a Torrero (`CSA-TOR-...` o `CSR-TOR-...`).
+  2. **Exclusión de Contratistas:** Los requerimientos asignados a Contratistas (`workflow_id == 2`) no generan registros ni movimientos en esta etapa; su flujo salta directamente de la validación de búsqueda (`HU-SIT-048`) a `Gestión Administrativa` (`HU-SIT-051`), imposibilitando el registro o edición de anteproyectos para dicha tipología.
+* **Tipo:** Regla de Negocio / Segregación de Flujo Operativo y Control de Visibilidad.
+
+### `RN-SIT-240`: Composición del Expediente Técnico de Anteproyecto y Obligatoriedad Documental
+* **Descripción:** En el formulario de registro de expediente de Anteproyecto (`HU-SIT-049`):
+  1. **Archivos Obligatorios en Registro:** Para someter por primera vez el anteproyecto a revisión o registrarlo, es mandatorio adjuntar los siguientes dos documentos técnicos:
+     - `Archivo de anteproyecto *` (`plano_arquitectura`): Plano de distribución arquitectónica y diseño estructural propuesto.
+     - `Archivo checklist AP *` (`checklist_ap`): Lista de verificación técnica estandarizada de anteproyecto debidamente suscrita.
+     Si cualquiera de estos dos archivos no es adjuntado en la creación, el sistema bloquea el guardado mediante validación en cliente (Yup) y backend, emitiendo el mensaje de advertencia: *"Por favor cargue/suba su archivo"*.
+  2. **Archivos Opcionales / Complementarios:**
+     - `Archivo para Fotomontaje` (`fotomontaje`): Perspectiva visual simulada de integración paisajística y mimetizado del sitio.
+     - `Póliza de Seguro` (`poliza_seguro`): Documento de cobertura de seguro de responsabilidad civil o riesgos de obra.
+     Ambos archivos pueden cargarse en el registro inicial o actualizarse posteriormente.
+  3. **Especificaciones Técnicas de Archivos:** Todo documento adjunto debe cumplir con:
+     - Formatos permitidos: `.pdf`, `.doc`, `.docx`, `.xls`, `.xlsx`.
+     - Tamaño máximo por archivo: **10 MB** (10,485,760 bytes). De superarse el tamaño o ingresar un formato no soportado, el sistema bloquea el formulario.
+* **Tipo:** Validación Documentaria / Integridad de Expediente y Formatos Permitidos.
+
+### `RN-SIT-241`: Transición de Estado a Pendiente Validación y Bloqueo de Reenvío
+* **Descripción:** Al pulsar el botón "FINALIZAR" en el formulario de registro de anteproyecto:
+  1. **Persistencia y Transición:** Los archivos cargados son transferidos al almacenamiento centralizado y asociados al expediente del seguimiento; el estado de validación de la etapa conmuta inmediatamente a **`Pendiente Validación`** (`id_estado_validacion = 1`, badge ámbar).
+  2. **Bloqueo de Reenvío:** Mientras el expediente permanezca en estado `Pendiente Validación`, el formulario de atención y el botón "FINALIZAR" se inhabilitan para la Empresa Colaboradora Torrero, impidiendo envíos concurrentes o duplicados hasta que el Validador de Integratel emita su dictamen técnico en `HU-SIT-050`.
+  3. **Notificación Operativa:** El sistema emite notificación emergente (Toast) confirmando la acción: *"Los datos se han guardado correctamente."* y notificación de sistema: *"Anteproyecto pendiente de validación: Se registró la información de {seguimiento_codigo}"*.
+* **Tipo:** Transición de Estado y Control de Concurrencia / Frontend y Backend.
+
+### `RN-SIT-242`: Subsanación Reactiva de Expediente de Anteproyecto Observado
+* **Descripción:** Cuando el Validador de Proyectos de Integratel devuelve el expediente con observaciones (`HU-SIT-050`, estado `Devuelto` / `id_estado_validacion = 3`, badge índigo):
+  1. **Reactivación del Formulario:** La fila del candidato en la sub-pestaña `REGISTRO` reactiva el botón de atención (`Atender`), permitiendo al usuario de la EECC ingresar nuevamente al formulario.
+  2. **Contenedor de Observaciones:** Se despliega en la parte superior del formulario el bloque destacado **`OBSERVACIONES`**, listando el historial completo de observaciones técnicas (`Observación N° {i}`) con su fecha y texto explicativo registrado por el evaluador.
+  3. **Descarga y Sustitución de Archivos:** Se muestran los archivos cargados previamente junto con botones interactivos de descarga (`Descargar archivo`). El técnico puede sustituir únicamente los documentos observados adjuntando nuevas versiones válidas.
+  4. **Retorno a Evaluación:** Al pulsar "FINALIZAR", el estado de validación retorna a `Pendiente Validación`, reiniciando el ciclo de revisión por Integratel.
+* **Tipo:** Regla de Negocio / Workflow de Subsanación y Ciclo de Vida de Revisión.
+
+
+
 
 
 
