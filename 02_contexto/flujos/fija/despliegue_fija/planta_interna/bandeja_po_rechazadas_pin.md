@@ -5,7 +5,7 @@ domain: "fija"
 subdomain: "despliegue_fija"
 bounded_context: "planta_interna"
 application: "HubLean / Plan Obra 2.0"
-version: "2.1.0"
+version: "2.2.0"
 status: "OBSERVADO_CRITICO"
 parent_flow: "planta_interna.md"
 jira_metadata:
@@ -102,16 +102,18 @@ Conforme al catálogo maestro [fija_catalogo_permisos_y_perfiles.md](../../../..
 
 La cabecera superior del módulo dispone de los siguientes criterios combinables de filtrado:
 
-### 2.1 Catálogo de Filtros Superiores de Búsqueda
+### 2.1 Catálogo de Filtros Superiores de Búsqueda (Matriz 2x3)
 
-| Filtro / Control | Tipo de Control UI | Valores y Origen de Datos | Función Operativa y Comportamiento |
-| :--- | :--- | :--- | :--- |
-| **SUBPROYECTO** | Menú desplegable (`select`) | Maestro de subproyectos activos de PIN | Delimita las órdenes rechazadas según la tipología técnica de Planta Interna. |
-| **EMPRESA COLABORADORA** | Menú desplegable (`select`) | Catálogo de Empresas Colaboradoras (EECC) | Filtra los expedientes por la contratista que tuvo asignada la orden. |
-| **ZONAL** | Menú desplegable (`select`) | Demarcaciones zonales operativas | Filtra las órdenes según el ámbito geográfico de la central o sala técnica. |
-| **MES PREVISTO EJECUCIÓN** | Menú desplegable (`select`) | 12 meses cronológicos (Enero a Diciembre) | Filtra por el periodo mensual planificado originalmente para la ejecución. |
-| **ÁREA** | Menú desplegable (`select`) | `MAT` (Materiales), `MO` (Mano de Obra) | Permite discriminar las órdenes según la naturaleza de la partida técnica. |
-| **USUARIO** | Menú desplegable (`select`) | Catálogo de usuarios del sistema | Muestra un listado de cuentas (en el legacy responde a una lógica interna no transparente). |
+La cabecera superior dispone de 6 selectores de filtrado organizados visualmente en una cuadrícula de 2 filas por 3 columnas, conforme a la evidencia de producción (`assets/Bandeja PTR Rechazadas.png`):
+
+| N° | Filtro / Control | Tipo de Control UI | Valores y Origen de Datos | Función Operativa y Comportamiento |
+| :---: | :--- | :--- | :--- | :--- |
+| **1** | **SUB PROYECTO** | Menú desplegable (`select`) | Maestro de subproyectos activos de PIN (ej. `ADECUACIONES INDOOR/OUTDOOR`, `VIDEO DIGITAL`, etc.) | Delimita las órdenes rechazadas según la tipología técnica o línea de inversión. |
+| **2** | **EECC** | Menú desplegable (`select`) | Catálogo de Empresas Colaboradoras (ej. `LARI`, `COBRA`, `DOMINION`, etc.) | Filtra las órdenes por la contratista que tuvo asignada la ejecución física. |
+| **3** | **ZONAL** | Menú desplegable (`select`) | Demarcaciones zonales operativas (ej. `ICA`, `LIMA OESTE`, `LIMA ESTE`, etc.) | Filtra las órdenes según el ámbito geográfico de la central técnica o nodo. |
+| **4** | **MES PREVISTO EJECUCION** | Menú desplegable (`select`) | 12 meses cronológicos (Enero a Diciembre) | Filtra por el periodo mensual planificado originalmente para la ejecución. |
+| **5** | **AREA** | Menú desplegable (`select`) | `MO_PIN` (Mano de Obra PIN), `MAT_PIN` (Materiales PIN) | Permite discriminar las órdenes según la naturaleza del presupuesto técnico. |
+| **6** | **USUARIO** | Menú desplegable (`select`) | Catálogo de usuarios y gestores del sistema | Filtra los expedientes por la cuenta del gestor o usuario asignado a la orden. |
 
 ### 2.2 Controles Utilitarios de la Grilla
 
@@ -126,22 +128,35 @@ La cabecera superior del módulo dispone de los siguientes criterios combinables
 
 ## 3. Estructura de la Tabla Principal (12 Columnas)
 
-La grilla consolida la relación de PTRs rechazadas para su auditoría y mantenimiento. Cuenta estrictamente con **12 columnas operativas**:
+La grilla consolida la relación de PTRs rechazadas para su auditoría y mantenimiento. De acuerdo con las evidencias reales de producción (`assets/Bandeja PTR Rechazadas.png`), cuenta estrictamente con **12 columnas operativas**:
 
-| N° | Columna | Tipo de Dato | Formato Visual | Función Operativa y Semántica de Negocio |
+| N° | Cabecera Oficial | Tipo de Dato | Formato Visual | Función Operativa y Semántica de Negocio |
 | :---: | :--- | :--- | :--- | :--- |
-| **1** | **ACCIÓN** | Componente UI | Botón interactivo | Despliega los disparadores operativos: (1) Input disfuncional en blanco (AS IS), y (2) Botón "Editar PTR". |
-| **2** | **PTR** | Alfanumérico | Texto estándar | Código unívoco identificador de la PTR / PO en estado rechazado. |
-| **3** | **ITEMPLAN** | Alfanumérico (10 car.) | Texto plano | Código identificador de la obra vinculada a la orden. |
-| **4** | **SUBPROYECTO** | Texto | Texto descriptivo | Subproyecto técnico al que pertenece la obra. |
-| **5** | **ZONAL** | Texto | Texto geográfico | Demarcación territorial de la central o nodo. |
-| **6** | **EMPRESA COLABORADORA** | Texto | Razón social | Empresa colaboradora asignada para los trabajos de la orden. |
-| **7** | **ÁREA** | Código (`MAT` / `MO`) | Etiqueta estándar | Clasificación técnica del presupuesto: Materiales o Mano de Obra. |
-| **8** | **FECHA PREVISTA** | Fecha (`YYYY-MM-DD`) | Fecha formal | Fecha prevista de ejecución programada originalmente para la PTR. |
-| **9** | **VALOR MATERIAL** | Decimal Moneda (PEN) | Numérico con decimales | Importe acumulado de materiales registrado en la PTR. |
-| **10** | **VALOR MANO DE OBRA** | Decimal Moneda (PEN) | Numérico con decimales | Importe acumulado de mano de obra según partidas y baremos de la PTR. |
-| **11** | **TOTAL** | Decimal Moneda (PEN) | Numérico con decimales | Importe consolidado de la PTR: $\text{TOTAL} = \text{Valor MAT} + \text{Valor MO}$. |
-| **12** | **ESTADO** | Numérico / Texto | ID o denominación | Estado operativo o identificador numérico interno de la PTR en el sistema. |
+| **1** | **ACCIÓN** | Componente UI | Ícono interactivo | Despliega los disparadores operativos: (1) Ícono de valorización `[$]`, y (2) Botón de edición con ícono de lápiz ("Editar PTR"). En el diseño To-Be se elimina cualquier campo de texto en blanco residual. |
+| **2** | **PTR** | Alfanumérico | Texto estándar (ej. `2019-25060013`) | Código unívoco identificador de la PTR / PO en estado rechazado. |
+| **3** | **ITEM PLAN** | Alfanumérico (10 car.) | Texto plano (ej. `19-2520600013`) | Código identificador del Itemplan o plan de obra vinculado a la orden. |
+| **4** | **SUB PROY** | Texto | Texto descriptivo (ej. `ADECUACIONES INDOOR/OUTDOOR`) | Subproyecto técnico al que pertenece la obra (cabecera abreviada en pantalla). |
+| **5** | **ZONAL** | Texto | Texto geográfico (ej. `ICA`, `LIMA OESTE`) | Demarcación territorial de la central o nodo técnico. |
+| **6** | **EECC** | Texto | Razón social (ej. `LARI`, `COBRA`) | Empresa colaboradora asignada para los trabajos de la orden. |
+| **7** | **DES. AREA** | Alfanumérico | Etiqueta estándar (ej. `MO_PIN`) | Clasificación técnica del área presupuestal asignada a la PTR. |
+| **8** | **FEC. PREVISTA** | Fecha (`YYYY-MM-DD`) | Fecha formal (ej. `2020-01-01`) | Fecha prevista de ejecución programada originalmente para la PTR. |
+| **9** | **VALOR MAT** | Decimal Moneda (PEN) | Numérico con decimales (ej. `0.00`, `4,168.50`) | Importe acumulado de materiales registrado en la PTR. |
+| **10** | **VALOR MO** | Decimal Moneda (PEN) | Numérico con decimales (ej. `129.57`, `453.50`) | Importe acumulado de mano de obra según partidas y baremos de la PTR. |
+| **11** | **TOTAL** | Decimal Moneda (PEN) | Numérico con decimales (ej. `129.57`, `4,622.00`) | Importe consolidado de la PTR: $\text{TOTAL} = \text{VALOR MAT} + \text{VALOR MO}$. |
+| **12** | **ESTADO** | Numérico / Badge | Código `01` (As-Is) / Insignia (To-Be) | Estado operativo de la PTR. *(Ver Sección 3.1 para análisis de normalización del campo)*. |
+
+### 3.1 Normalización del Campo ESTADO: Código '01' (As-Is) vs Insignia 'RECHAZADA' (To-Be)
+
+> [!NOTE] Diagnóstico Funcional y Directiva UI To-Be (Poka-Yoke)
+> * **Comportamiento As-Is en Producción:**  
+>   Tal como se evidencia en la captura real (`assets/Bandeja PTR Rechazadas.png`), la columna 12 (**ESTADO**) muestra en todas las filas el valor alfanumérico crudo **`01`**. En el modelo relacional legacy (`ptr_planta_interna`), el valor `01` representa el código de estado interno para las órdenes que han sido rechazadas o devueltas por el gestor técnico.
+> * **Dictamen de Modernización To-Be (Angular 18+):**  
+>   Mostrar un código numérico crudo (`01`) viola las directivas de experiencia de usuario. En el sistema To-Be, el frontend sustituye el valor `01` por un componente visual de insignia (`bdgEstadoPtr` / `mat-chip`) con estilo de rechazo (fondo rojo/ámbar) y texto legible **`RECHAZADA`**, preservando en el DTO de backend el código `01` para interoperabilidad con los servicios de base de datos.
+>
+> **Ejemplos de Registros Reales de Producción (`assets/Bandeja PTR Rechazadas.png`):**
+> * `2019-25060013 | 19-2520600013 | ADECUACIONES INDOOR/OUTDOOR | ICA | LARI | MO_PIN | 2020-01-01 | 0.00 | 129.57 | 129.57 | 01`
+> * `2019-26110103 | 19-2611100110 | VIDEO DIGITAL | LIMA OESTE | COBRA | MO_PIN | 2019-12-28 | 4,168.50 | 453.50 | 4,622.00 | 01`
+> * `2019-26110104 | 19-2611100113 | VIDEO DIGITAL | LIMA OESTE | COBRA | MO_PIN | 2019-12-28 | 4,367.00 | 475.09 | 4,842.09 | 01`
 
 ---
 
@@ -155,20 +170,50 @@ En la grilla actual, la columna **ACCIÓN** presenta dos componentes:
 2. **Botón "Editar PTR":**
    * Botón de acción que redirige a la pantalla o modal de edición directa de la orden rechazada.
 
-### 4.2 Operativa Permitida en la Edición de PTR
-Al ingresar a la interfaz de edición de la PTR, el Gestor TDP cuenta con facultades para:
-* **Agregar Nuevas Partidas:** Incorporar partidas de Mano de Obra o kits de Materiales que no fueron contemplados en la cotización inicial.
-* **Eliminar Partidas Existentes:** Retirar actividades o materiales considerados improcedentes.
-* **Modificar Cantidades y Metrados:** Ajustar las unidades de metrado de Mano de Obra (MO) o Materiales (MAT), recalculando automáticamente los costos totales según el baremo contractual.
+### 4.2 Pantalla Operativa "EDITAR PTR: [CÓDIGO_PTR]" (Estructura de Dos Tablas Vinculadas)
 
-### 4.3 Flujo de Guardado y Reglas Obligatorias
-Para confirmar y persistir las modificaciones realizadas sobre la PTR, el sistema exige estrictamente:
-1. **Carga Obligatoria de Archivo de Sustento:** El gestor debe adjuntar obligatoriamente un archivo de sustento técnico (en cualquier formato: PDF, Excel, imagen, etc.) que justifique el motivo de la modificación de la orden rechazada.
-2. **Comentario Descriptivo Obligatorio:** Redacción de una justificación textual explicativa en el formulario.
+La pantalla de edición y reconfiguración de la orden presenta una estructura funcional idéntica a la pantalla de cotización de Planta Interna ([bandeja_cotizacion_pin.md](bandeja_cotizacion_pin.md) / `HU-FIJ-245`), basada en dos tablas vinculadas reactivamente (`assets/Editar PTR.png`):
 
-### 4.4 Disparo Automático de "Solicitud de Exceso"
-Al procesar exitosamente el guardado de la PTR editada:
-* El sistema **genera y dispara de forma automática una Solicitud de Exceso** en el submódulo de **Bandeja de Excesos** (asociada al circuito de obras nuevas / certificación), imputando el incremento presupuestal resultante de la reconfiguración de partidas.
+1. **Tabla Superior (Catálogo de Actividades Disponibles):**
+   * Dispone de buscador dinámico en tiempo real (`Buscar registros...`), selector de paginación (`5 Filas` por defecto) y herramientas utilitarias (impresión, pantalla completa y descarga).
+   * Columnas: `ACTIVIDAD`, `BAREMO`, `COSTO KIT` y casilla `CHECK`.
+   * **Regla de Interacción:** Al marcar la casilla `CHECK` de una actividad, esta se traslada automáticamente a la tabla inferior inicializándose con `CANTIDAD = 1`.
+
+2. **Tabla Inferior (Desglose de Cotización de la PTR):**
+   * Al acceder al módulo, esta tabla presenta precargadas las partidas que conformaban originalmente la orden rechazada.
+   * Columnas: `PARTIDA`, `PRECIO`, `BAREMO`, `CANTIDAD` (campo numérico editable), `COSTO MO`, `PRECIO KIT`, `COSTO MAT`, `TOTAL` y `ACCIÓN` (ícono de tacho de basura en círculo rojo para remover la fila).
+   * **Fila de Cierre al Pie:** Presenta a la izquierda el botón azul **`Guardar`** y a la derecha el consolidado general **`TOTAL:S/. [Importe Acumulado]`**.
+
+### 4.3 Fórmulas Matemáticas de Recálculo Automático en Tiempo Real
+
+Al ingresar o modificar el valor de cualquier celda en la columna `CANTIDAD`, el frontend computa de forma inmediata:
+
+$$\text{COSTO MO} = \text{PRECIO} \times \text{BAREMO} \times \text{CANTIDAD}$$
+
+$$\text{COSTO MAT} = \text{PRECIO KIT} \times \text{CANTIDAD}$$
+
+$$\text{TOTAL} = \text{COSTO MO} + \text{COSTO MAT}$$
+
+$$\text{TOTAL:S/.} = \sum \text{TOTAL}$$
+
+> **Ejemplo de Cómputo Real en Producción (`assets/Sustento y comentario.png`):**  
+> * Partida 1: `TECHNICAL SITE SURVEY RESIDENCIAL` | Precio: `45.77` | Baremo: `3` | Cantidad: `1` | Costo MO: `129.57` | Precio Kit: `0` | Costo MAT: `0.00` | Total: `129.57`.  
+> * Partida 2 (Añadida): `AMPLIACION MDF` | Precio: `45.77` | Baremo: `11` | Cantidad: `4` | Costo MO: `2013.88` | Precio Kit: `2828.57` | Costo MAT: `11314.28` | Total: `13328.16`.  
+> * **Importe Consolidado:** $\text{TOTAL:S/.} = 129.57 + 13328.16 = \mathbf{13457.73}$.
+
+### 4.4 Modal Interactivo "SOLICITUD EXCESO" y Requisitos de Guardado
+
+Al pulsar el botón **`Guardar`**, el sistema despliega el diálogo modal interactivo **"SOLICITUD EXCESO"** (`assets/Sustento y comentario.png`), el cual condiciona la persistencia de los cambios a dos requisitos obligatorios ([RN-FIJ-016](../../../../../01_glosario/reglas_negocio/fija.md)):
+
+1. **Carga Obligatoria de Archivo de Sustento (`SUBIR EVIDENCIA EXCESO`):** El gestor debe adjuntar obligatoriamente el documento probatorio (en formato PDF, Excel, imagen, etc.) que justifique técnicamente la modificación de la orden rechazada.
+2. **Comentario Técnico Obligatorio (`Ingresar Comentario...`):** Redacción detallada de las razones operativas del ajuste.
+3. **Acciones del Modal:**
+   * **Botón `Si, generar Solicitud!`:** Confirma y persiste los cambios en `ptr_planta_interna`, genera la Solicitud de Exceso en base de datos y registra la auditoría inmutable en `log_planobra`.
+   * **Botón `Cancel`:** Cierra el modal y mantiene la pantalla de edición activa sin persistir transacciones.
+
+### 4.5 Disparo Automático de "Solicitud de Exceso"
+Al procesar exitosamente la confirmación en el modal:
+* El sistema **genera y dispara de forma automática una Solicitud de Exceso** en el submódulo de **Bandeja de Excesos** (asociada al circuito de obras nuevas / certificación), imputando el incremento presupuestal resultante de la reconfiguración de partidas (`HU-FIJ-248`).
 
 ---
 
@@ -222,7 +267,7 @@ flowchart TD
     end
 
     subgraph Edicion ["2. Edición de Partidas y Guardado"]
-        form_edit["📝 Pantalla / Modal de Edición de PTR:<br>Agregar Partidas / Eliminar Partidas / Modificar Cantidades MO y MAT"]
+        form_edit["📝 Pantalla / Modal de Edición de PTR: - Agregar Partidas / Eliminar Partidas / Modificar Cantidades MO y MAT"]
         req_attach["📎 Cargar Archivo de Sustento Obligatorio (Cualquier formato)"]
         req_comment["💬 Redactar Comentario Obligatorio"]
         btn_save["💾 Guardar Cambios en PTR"]
@@ -232,12 +277,12 @@ flowchart TD
         gen_exceso["⚙️ Sistema Dispara Automáticamente 'Solicitud de Exceso'"]
         check_state{"¿En qué estado operativo se encuentra el Itemplan?"}
         
-        flow_early["✅ Estados Tempranos:<br>Diseño, En Obra, Pre Liquidado"]
+        flow_early["✅ Estados Tempranos: - Diseño, En Obra, Pre Liquidado"]
         tram_ok["📄 Exceso es gestionable y tramitado en Bandeja de Excesos"]
         end_ok(["🔴 Fin: PTR Actualizada y Exceso Tramitado"])
         
-        flow_late["❌ Estados Avanzados / Finales:<br>Terminado, En Certificación, Certificado"]
-        orphan_gap["🚨 VACÍO FUNCIONAL CRÍTICO:<br>Solicitud de Exceso queda HUÉRFANA e inatendible"]
+        flow_late["❌ Estados Avanzados / Finales: - Terminado, En Certificación, Certificado"]
+        orphan_gap["🚨 VACÍO FUNCIONAL CRÍTICO: - Solicitud de Exceso queda HUÉRFANA e inatendible"]
         end_err(["⚠️ Fin con Inconsistencia Financiera y Bloqueo Contable"])
     end
 
@@ -369,3 +414,4 @@ Característica: Mantenimiento y Edición Excepcional de PTRs Rechazadas
 | `1.0.0` | 2026-09-25 | Equipo de Arquitectura CoE | Creación inicial de la especificación del flujo de Bandeja de PO Rechazadas PIN. |
 | `2.0.0` | 2026-10-14 | Antigravity AI / Validador CoE | Reestructuración canónica completa a 8 secciones según SKILL.md. |
 | `2.1.0` | 2026-11-05 | Antigravity AI / Analista Funcional | Actualización y formalización integral con base en pruebas funcionales reales y análisis arquitectural crítico: formalización del rol Gestor TDP exclusivo (mantenimiento técnico excepcional fuera de flujo); especificación de los 6 filtros superiores, buscador rápido y grilla de 12 columnas con paginación de 15 registros; dictamen To-Be de eliminación del input disfuncional en blanco de la columna Acción; detalle de la operativa de edición de partidas y guardado con carga obligatoria de archivo y comentario; formalización del disparo automático de Solicitud de Exceso; documentación del **vacío funcional crítico de orfandad administrativa en estados avanzados (`Terminado`, `En Certificación`, `Certificado`)**; y formulación del Dictamen Arquitectural To-Be (Recomendación Primaria de no migración vs Recomendación Alternativa con salvaguarda severa anti-orfandad). |
+| `2.2.0` | 2026-11-06 | Antigravity AI / Analista Funcional | Homologación detallada con evidencias reales de producción (`assets/Bandeja PTR Rechazadas.png`): reorganización de los 6 filtros superiores en matriz 2x3 (`SUB PROYECTO`, `EECC`, `ZONAL` / `MES PREVISTO EJECUCION`, `AREA`, `USUARIO`); alineación exacta de cabeceras de tabla (`ITEM PLAN`, `SUB PROY`, `DES. AREA`, `FEC. PREVISTA`, `VALOR MAT`, `VALOR MO`, `TOTAL`, `ESTADO`); formalización de la directiva de normalización del campo ESTADO (código crudo `01` en As-Is vs insignia reactiva `RECHAZADA` / `bdgEstadoPtr` en To-Be); e incorporación de registros representativos de producción. |
