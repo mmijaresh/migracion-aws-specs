@@ -5,7 +5,7 @@ domain: "fija"
 subdomain: "despliegue_fija"
 bounded_context: "planta_interna"
 application: "HubLean / Plan Obra 2.0"
-version: "2.1.0"
+version: "2.2.0"
 status: "APROBADO"
 parent_flow: "planta_interna.md"
 jira_metadata:
@@ -143,7 +143,7 @@ La tabla presenta la relación detallada de órdenes pendientes. Cuenta estricta
 | **1** | **ITEMPLAN** | Alfanumérico (10 car.) | **Texto plano** (sin hipervínculos) | Identificador unívoco de la obra. Se muestra en texto plano sin enlace de navegación para preservar la naturaleza de solo lectura. |
 | **2** | **PTR** | Alfanumérico | Texto estándar | Código identificador de la Petición de Trabajo / Orden de Planta Interna (ej. `2026-0610000001`). |
 | **3** | **SUBPROYECTO** | Texto | Texto descriptivo | Subproyecto técnico asociado a la orden (ej. `OBRAS 020 CAPEX C.T.`). |
-| **4** | **NODO/NODO** | Texto | Identificador de central/nodo | Identificador o denominación del local o estación donde se ubica la infraestructura técnica (ej. `CUS-K'ALLAY`, `CHI-CALLAO`, `ICA-PISCO`, `LOR-IQUITOS IQUITOS`, `PUN-CHUCUITO/JULI`, `AQP-AREQUIPA RTY`, `WNC-SAN MIGUEL`). |
+| **4** | **MDF/NODO** | Texto | Identificador de central/nodo | Identificador o denominación del local o estación donde se ubica la infraestructura técnica conforme a la evidencia de producción (`assets/consulta.png`) (ej. `CUYA-YAURI`, `CA-CALLAO`, `ICPI-PISCO`, `LOIQ-IQUITOS-IQUITOS`, `PICH-CHULUCANAS`, `ARAR-AREQUIPA PRX`, `MAU2-SAN MIGUEL LIM`). |
 | **5** | **ZONAL** | Texto | Texto geográfico | Ámbito territorial o zonal asignada (ej. `CUZCO`, `LIMA OESTE`, `ICA`, `IQUITOS`, `PUNO`, `AREQUIPA`, `HUANCAYO`). |
 | **6** | **EECC** | Texto | Razón social | Empresa Colaboradora asignada para los trabajos (ej. `LARI`, `DOMINION`, etc.). |
 | **7** | **FEC. EJEC.** | Fecha (`YYYY-MM-DD`) | Fecha formal programada | **FECHA PREVISTA DE EJECUCIÓN:** Representa exclusivamente la fecha planificada para el desarrollo de los trabajos. (⚠️ **Regla Crítica:** No corresponde bajo ninguna circunstancia a la fecha de pase o transición al estado "EN OBRA"). |
@@ -336,3 +336,4 @@ Característica: Consulta y Auditoría de PTRs Pendientes de Planta Interna
 | `1.0.0` | 2026-09-25 | Equipo de Arquitectura CoE | Creación inicial de la especificación del flujo de Bandeja PTR Interna Pendiente PIN. |
 | `2.0.0` | 2026-10-14 | Antigravity AI / Validador CoE | Reestructuración canónica completa a 8 secciones según SKILL.md. |
 | `2.1.0` | 2026-11-05 | Antigravity AI / Analista Funcional | Actualización y formalización integral con base en pruebas funcionales reales corregidas: formalización del carácter estrictamente informativo de solo consulta (Read-Only) de la grilla sin acciones operativas ni hipervínculos en Itemplan; eliminación explícita del filtro legacy redundante "TIPO PLANTA" en el To-Be; consolidación de los 3 filtros superiores (Proyecto, Subproyecto autocompletable, Itemplan); precisión semántica crítica de que `FEC. EJEC.` es exclusivamente la Fecha Prevista de Ejecución; especificación de la grilla de 11 columnas con paginación fija de 15 registros ("15 Registros"), controles utilitarios de cabecera y visualización de ID numérico en estado; y documentación de la matriz oficial de 5 perfiles autorizados con Permiso DB 65 (`Bandeja Pendiente PIN`). |
+| `2.2.0` | 2026-11-09 | Antigravity AI / Analista Funcional | Homologación con evidencia real de producción (`assets/consulta.png`): corrección formal de la cabecera de la columna 4 a `MDF/NODO` (en reemplazo de `NODO/NODO`) e incorporación de registros representativos de centrales técnicas y salas MDF. |

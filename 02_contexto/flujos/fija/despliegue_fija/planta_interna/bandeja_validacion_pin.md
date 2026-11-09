@@ -5,7 +5,7 @@ domain: "fija"
 subdomain: "despliegue_fija"
 bounded_context: "planta_interna"
 application: "HubLean / Plan Obra 2.0"
-version: "2.1.0"
+version: "2.2.0"
 status: "APROBADO"
 parent_flow: "planta_interna.md"
 jira_metadata:
@@ -189,7 +189,7 @@ La columna **ACCIÓN** provee los cuatro disparadores operativos para auditar y 
 flowchart TD
     start_col["📋 Columna ACCIÓN: 4 Botones Operativos"] --> opt_actions{"¿Qué botón acciona el Gestor TDP?"}
 
-    opt_actions -->|"1. Ícono Dólar '$'"| modal_ptr["💵 Modal 'EDITAR PTR':<br>Código PTR, Total Liquidado y Botón Rojo 'EDITAR'"]
+    opt_actions -->|"1. Ícono Dólar '$'"| modal_ptr["💵 Modal 'AUDITORÍA DE PARTIDAS PTR' (As-Is: 'EDITAR PTR'):<br>Código PTR, Total Liquidado y Botón 'Ver Partidas'"]
     modal_ptr --> modal_partidas["📊 Tabla 'PTRs Asociadas' (Solo Lectura):<br>Partidas, Baremos, Cantidad Inicial y Final (Amarillo), Costos"]
     modal_partidas --> close_partidas["Botón 'Aceptar' -> Retorno a Grilla"]
 
@@ -216,14 +216,14 @@ flowchart TD
 
 ### 4.1 Consulta de Partidas Liquidadas (Ícono de Dólar "$")
 * **Activación:** Clic sobre el ícono de dólar (**`$`**).
-* **Modal Inicial ("EDITAR PTR"):**
-  * Despliega la cabecera con el **Código de PTR/PO**, el **TOTAL** (monto acumulado liquidado de la orden) y el botón rojo **"EDITAR"**.
-* **Comportamiento del Botón "EDITAR":**
-  > [!NOTE] Comportamiento Estrictamente de Solo Lectura
-  > A pesar de denominarse textualmente *"Editar"*, este botón **NO habilita la edición ni modificación de datos**. Es una vista exclusiva de **auditoría visual y solo lectura**.
+* **Modal Inicial ("AUDITORÍA DE PARTIDAS PTR" / As-Is: "EDITAR PTR"):**
+  * Despliega la cabecera con el **Código de PTR/PO**, el **TOTAL** (monto acumulado liquidado de la orden) y el botón de acción **"Ver Partidas"** (en el As-Is rotulado de forma confusa como *"editar"*).
+* **Directiva Poka-Yoke To-Be (Erradicación del Término "EDITAR"):**
+  > [!IMPORTANT] Erradicación de la Palabra "EDITAR" en To-Be (Comportamiento Estrictamente de Solo Lectura)
+  > En la arquitectura To-Be **debe desaparecer por completo la palabra "EDITAR"** tanto del título de la cabecera (se renombra a **`AUDITORÍA DE PARTIDAS PTR`**) como de la etiqueta del botón de acción (se renombra a **`Ver Partidas`** o **`Consultar`**). La funcionalidad es **estrictamente de consulta y fiscalización técnica/económica pasiva**, sin mutaciones ni cambios en base de datos. Mantener el término "EDITAR" induce a grave confusión operativa al hacer creer erróneamente al gestor que puede modificar datos en una obra ya preliquidada.
 * **Despliegue de la Tabla "PTRs Asociadas":**
   Presenta el desglose analítico de las partidas y actividades preliquidadas por la contrata con las siguientes columnas:
-  * `ACCIÓN`, `ACTIVIDAD`, `PRECIO`, `BAREMO`, `CANTIDAD INICIAL`, `CANTIDAD FINAL` (estas últimas destacadas visualmente en color amarillo para identificar ajustes de metrado), `COSTO MO`, `PRECIO KIT`, `COSTO MAT` y `COSTO TOTAL`.
+  * `ACTIVIDAD`, `PRECIO`, `BAREMO`, `CANTIDAD INICIAL`, `CANTIDAD FINAL` (estas dos últimas destacadas visualmente en color amarillo sólido para cotejar variaciones de metrado respecto a la cotización inicial), `COSTO MO`, `PRECIO KIT`, `COSTO MAT` y `TOTAL`.
 * **Cierre:** Botón **"Aceptar"** que cierra la vista de partidas y regresa a la grilla principal.
 
 ---
@@ -291,9 +291,9 @@ sequenceDiagram
     UI-->>Gestor: Despliega grilla con los 4 botones de acción
 
     opt Auditoría de Partidas y Sustentos
-        Gestor->>UI: Clic en ícono "$" (Modal Editar PTR)
-        UI-->>Gestor: Abre modal "EDITAR PTR" y muestra botón rojo "EDITAR"
-        Gestor->>UI: Clic en botón rojo "EDITAR"
+        Gestor->>UI: Clic en ícono "$" (Auditoría de Partidas PTR)
+        UI-->>Gestor: Abre modal "AUDITORÍA DE PARTIDAS PTR" y muestra botón "Ver Partidas"
+        Gestor->>UI: Clic en botón "Ver Partidas"
         UI->>Core: GET /api/v1/fija/planta-interna/validaciones/{itemplan}/partidas
         Core->>DB: Consultar partidas, baremos y cantidades inicial/final
         DB-->>Core: Retorna partidas detalladas
@@ -406,11 +406,12 @@ Característica: Validación y Dictamen de Obras Pre-Liquidadas de Planta Intern
     Y oculta de forma automática cualquier obra que se encuentre en estado "Terminado"
     Y presenta la grilla de 13 columnas con los 4 botones de acción operativos.
 
-  Escenario: Auditoría visual de partidas en modal EDITAR PTR (Solo Lectura)
+  Escenario: Auditoría visual de partidas en modal sin término EDITAR (Solo Lectura)
     Dado que el Gestor visualiza una obra preliquidada en la grilla
-    Cuando hace clic en el ícono de dólar "$" y posteriormente pulsa el botón rojo "EDITAR"
-    Entonces el sistema abre la vista "PTRs Asociadas" en modo estrictamente de solo lectura
-    Y resalta visualmente en color amarillo las columnas de "CANTIDAD INICIAL" y "CANTIDAD FINAL"
+    Cuando hace clic en el ícono de dólar "$" y posteriormente pulsa el botón de acción "Ver Partidas"
+    Entonces el sistema abre el diálogo modal con el título "AUDITORÍA DE PARTIDAS PTR" sin renderizar la palabra "EDITAR"
+    Y despliega la vista "PTRs Asociadas" en modo estrictamente de solo lectura
+    Y resalta visualmente con fondo amarillo sólido las columnas de "CANTIDAD INICIAL" y "CANTIDAD FINAL"
     Y no permite modificar ningún valor numérico ni tarifario
     Y al presionar el botón "Aceptar" cierra la vista retornando a la grilla principal.
 
@@ -441,3 +442,4 @@ Característica: Validación y Dictamen de Obras Pre-Liquidadas de Planta Intern
 | `1.0.0` | 2026-09-25 | Equipo de Arquitectura CoE | Creación inicial de la especificación del flujo de Bandeja de Validación PIN. |
 | `2.0.0` | 2026-10-14 | Antigravity AI / Validador CoE | Reestructuración canónica completa a 8 secciones según SKILL.md. |
 | `2.1.0` | 2026-11-05 | Antigravity AI / Analista Funcional | Actualización y formalización integral con base en pruebas funcionales reales corregidas: formalización del rol exclusivo del Gestor TDP (EECC excluida bajo SoD); incorporación de la matriz oficial de 10 perfiles autorizados con Permiso DB ID 99 (`Bandeja Validación PIN`); formalización de la regla To-Be de filtrado exclusivo de obras en estado `Pre Liquidado` (ocultando obras en `Terminado`); definición de los filtros superiores y tabla de 13 columnas con paginación de 15 registros; especificación del modal "$" con comportamiento de solo lectura en el botón "EDITAR" (cantidades finales en amarillo); modal de evidencias con descarga de archivos; y modelado transicional exacto de Aprobación (pase a `Terminado` y generación automática de Edición OC + Certificación OC si hubo variación, o Certificación OC directa si no hubo variación) y Rechazo (reversión inmediata a `En Obra` para subsanación por la contrata). |
+| `2.2.0` | 2026-11-09 | Antigravity AI / Analista Funcional | Directiva Poka-Yoke To-Be: Erradicación total de la palabra "EDITAR" en el modal de partidas del botón "$" (renombrado a "AUDITORÍA DE PARTIDAS PTR" y botón "Ver Partidas"), reafirmando el carácter estrictamente de consulta y fiscalización pasiva sin mutación de BD para evitar confusiones operativas. Alineación con insumos reales de HU-FIJ-253. |
