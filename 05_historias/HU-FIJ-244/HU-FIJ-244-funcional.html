@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-244 (Funcional): Auditoría y Trazabilidad de Itemplan en Modal de 2 Pestañas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 520px; height: 680px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Funcional · Fija</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Planta Interna · Hito 9.2 Cotización de la Obra</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-244: Auditoría y Trazabilidad en Modal 2 Tabs</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-244-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-244</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200">Estado: Generado</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Reglas: RN-GLO-001 / RN-GLO-002 / RN-FIJ-001 / RN-FIJ-017</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Scope: fija:cotizacion_pin:read</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Permiso DB: 96</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Auditoría y Trazabilidad de Itemplan en Modal de 2 Pestañas DETALLE IP y PLAN DE OBRA</h1>
+      <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Módulo interactivo de consulta histórica y temporal para contratistas (EECC) y gestores de Integratel (TDP). Permite hacer clic en el botón con <strong>ícono de lupa</strong> ubicado en la columna <strong>VER LOG</strong> de la grilla principal, abrir una ventana modal interactiva con la cabecera <code>ITEMPLAN: [CÓDIGO_ITEMPLAN]</code> estructurada en <strong>dos pestañas temáticas ("DETALLE IP" y "PLAN DE OBRA")</strong>, e inspeccionar las fechas operativas del expediente y la bitácora histórica transaccional sin perder los filtros ni el contexto de navegación en la grilla principal.</p>
+    </div>
+
+    <!-- Declaración Como / Quiero / Para -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Como</span>
+        <p class="text-xs text-slate-600 leading-relaxed">Operador de Empresa Colaboradora (EECC) o Gestor de Integratel (TDP) autorizado con Permiso DB ID 96 (<code>Bandeja Cotización PIN</code>) y perfil asignado.</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-indigo-600 block uppercase text-xs mb-1">Quiero</span>
+        <p class="text-xs text-slate-600 leading-relaxed">Hacer clic en el botón con ícono de lupa en la columna "VER LOG" de la grilla principal, abrir la ventana modal "ITEMPLAN: [CÓDIGO]" con dos pestañas ("DETALLE IP" y "PLAN DE OBRA") e inspeccionar fechas clave e historial transaccional.</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-emerald-600 block uppercase text-xs mb-1">Para</span>
+        <p class="text-xs text-slate-600 leading-relaxed">Auditar integralmente los antecedentes operativos del expediente, verificar plazos contractuales y revisar observaciones técnicas emitidas previamente sin abandonar la grilla.</p>
+      </div>
+    </div>
+
+    <!-- Matriz de Componentes UI y Wireframe -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">1. Necesidad de Negocio y Matriz de Componentes UI</h2>
+          <p class="text-xs text-slate-500">Mapeo de controles del modal interactivo de auditoría según estándar Java/.NET y Angular 18+</p>
+        </div>
+        <span class="text-xs bg-indigo-50 text-indigo-700 font-semibold px-2.5 py-1 rounded-md">Hito 9.2 PIN</span>
+      </div>
+
+      <!-- Wireframe ASCII del Modal To-Be -->
+      <div class="space-y-4">
+        <div>
+          <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">A. Modal de Trazabilidad con 2 Pestañas (<code>mdlAuditoriaTrazabilidad</code> - Evidencias <code>Detalle IP.png</code> y <code>Plan de Obra.png</code>)</h3>
+          <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed border border-slate-800 font-mono">
++------------------------------------------------------------------------------------------------------------------------+
+| [VENTANA MODAL: ITEMPLAN: 26-9913427334] (#mdlAuditoriaTrazabilidad)                                               [X] |
++------------------------------------------------------------------------------------------------------------------------+
+| PESTAÑAS DE NAVEGACIÓN:                                                                                                |
+| [  DETALLE IP  ] (#tabDetalleIp)             [  PLAN DE OBRA  ] (#tabPlanObra)                                         |
++------------------------------------------------------------------------------------------------------------------------+
+| VISTA ACTIVA: PESTAÑA 1 - DETALLE IP                                                                                   |
+|                                                                                                                        |
+| TABLERO RESUMEN DE FECHAS CRÍTICAS OPERATIVAS (Detalle IP.png):                                                        |
+| • FECHA DE CREACION:         2024-04-25 (#lblFechaCreacion)                                                            |
+| • FECHA DE INICIO:           2024-04-26 (#lblFechaInicio)                                                              |
+| • FECHA PREV. EJEC.:         2024-05-26 (#lblFechaPrevEjec)                                                            |
+| • FECHA TERMINO:             - (#lblFechaTermino)                                                                      |
+| • FECHA PRE LIQUIDACION:     - (#lblFechaPreLiquidacion)                                                               |
++------------------------------------------------------------------------------------------------------------------------+
+| VISTA ACTIVA: PESTAÑA 2 - PLAN DE OBRA                                                                                 |
+|                                                                                                                        |
+| BITÁCORA TRANSACCIONAL DE MOVIMIENTOS (tblLogPlanObra):                                                                |
+| +---------------------+-----------------------+---------------------+------------------------------------------------+ |
+| | ACCIÓN              | USUARIO               | FECHA REGISTRO      | OBSERVACIONES                                  | |
+| +---------------------+-----------------------+---------------------+------------------------------------------------+ |
+| | CREACION            | TDP_GESTOR_01         | 2026-08-17 10:25:00 | Alta formal en Registro Obra PIN               | |
+| | RECHAZO_COTIZACION  | TDP_SUPERVISOR_02     | 2026-08-25 16:10:12 | Partidas de materiales exceden metrado de sala | |
+| +---------------------+-----------------------+---------------------+------------------------------------------------+ |
+|                                                                                                                        |
+| [Cerrar / x] (#btnCerrarModalAuditoria)                                                                                |
++------------------------------------------------------------------------------------------------------------------------+
+          </pre>
+        </div>
+      </div>
+
+      <!-- Tabla de Componentes Java/.NET -->
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-200 text-xs text-left">
+          <thead class="bg-slate-50 font-bold text-slate-700">
+            <tr>
+              <th class="px-3 py-2.5">Identificador Control</th>
+              <th class="px-3 py-2.5">Tipo de Elemento UI</th>
+              <th class="px-3 py-2.5 text-center">¿Obligatorio?</th>
+              <th class="px-3 py-2.5">Función Operativa y Evento Disparador</th>
+              <th class="px-3 py-2.5">Comportamiento y Validación Reactiva (Angular 18+)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            <tr class="hover:bg-slate-50">
+              <td class="px-3 py-2 font-mono text-indigo-600 font-semibold">btnVerLog</td>
+              <td class="px-3 py-2">Botón de Ícono</td>
+              <td class="px-3 py-2 text-center font-bold text-emerald-600">Sí</td>
+              <td class="px-3 py-2">Botón con <strong>ícono de lupa</strong> en columna "VER LOG" de la grilla. Dispara <code>onClick</code>.</td>
+              <td class="px-3 py-2">Abre el diálogo modal <code>mdlAuditoriaTrazabilidad</code> y solicita fechas y bitácora.</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="px-3 py-2 font-mono text-indigo-600 font-semibold">mdlAuditoriaTrazabilidad</td>
+              <td class="px-3 py-2">Modal Emergente</td>
+              <td class="px-3 py-2 text-center font-bold text-emerald-600">Sí</td>
+              <td class="px-3 py-2">Ventana modal contenedora de trazabilidad.</td>
+              <td class="px-3 py-2">Backdrop bloqueante. Cabecera dinámica: "ITEMPLAN: [CÓDIGO_ITEMPLAN]". Cierre con Escape o botón "x".</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="px-3 py-2 font-mono text-indigo-600 font-semibold">tabGroupTrazabilidad</td>
+              <td class="px-3 py-2">Contenedor de Pestañas</td>
+              <td class="px-3 py-2 text-center font-bold text-emerald-600">Sí</td>
+              <td class="px-3 py-2">Agrupador de pestañas de navegación interna. Dispara <code>onTabChange</code>.</td>
+              <td class="px-3 py-2">Contiene estrictamente 2 tabs: "DETALLE IP" y "PLAN DE OBRA". Conmutación fluida en cliente.</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="px-3 py-2 font-mono text-indigo-600 font-semibold">tabDetalleIp</td>
+              <td class="px-3 py-2">Pestaña de Navegación</td>
+              <td class="px-3 py-2 text-center font-bold text-emerald-600">Sí</td>
+              <td class="px-3 py-2">Tab 1: Tablero con fechas clave de Planta Interna.</td>
+              <td class="px-3 py-2">Presenta tarjetas resumen con las fechas del ciclo operativo del expediente.</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="px-3 py-2 font-mono text-indigo-600 font-semibold">lblFechaCreacion</td>
+              <td class="px-3 py-2">Etiqueta Informativa</td>
+              <td class="px-3 py-2 text-center font-bold text-emerald-600">Sí</td>
+              <td class="px-3 py-2">FECHA DE CREACION: Muestra la estampa temporal inicial del expediente.</td>
+              <td class="px-3 py-2">Solo lectura. Formato estándar <code>YYYY-MM-DD</code> (ej. <code>2024-04-25</code>).</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="px-3 py-2 font-mono text-indigo-600 font-semibold">lblFechaInicio</td>
+              <td class="px-3 py-2">Etiqueta Informativa</td>
+              <td class="px-3 py-2 text-center font-bold text-emerald-600">Sí</td>
+              <td class="px-3 py-2">FECHA DE INICIO: Muestra la fecha programada de arranque de la obra.</td>
+              <td class="px-3 py-2">Solo lectura. Formato estándar <code>YYYY-MM-DD</code> (ej. <code>2024-04-26</code>).</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="px-3 py-2 font-mono text-indigo-600 font-semibold">lblFechaPrevEjec</td>
+              <td class="px-3 py-2">Etiqueta Informativa</td>
+              <td class="px-3 py-2 text-center font-bold text-emerald-600">Sí</td>
+              <td class="px-3 py-2">FECHA PREV. EJEC.: Muestra la fecha comprometida para culminación.</td>
+              <td class="px-3 py-2">Solo lectura. Formato estándar <code>YYYY-MM-DD</code> (ej. <code>2024-05-26</code>).</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="px-3 py-2 font-mono text-indigo-600 font-semibold">lblFechaTermino</td>
+              <td class="px-3 py-2">Etiqueta Informativa</td>
+              <td class="px-3 py-2 text-center text-slate-400">No</td>
+              <td class="px-3 py-2">FECHA TERMINO: Fecha efectiva de término físico reportado.</td>
+              <td class="px-3 py-2">Solo lectura. Despliega <code>-</code> si el expediente sigue abierto en cotización o ejecución.</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="px-3 py-2 font-mono text-indigo-600 font-semibold">lblFechaPreLiquidacion</td>
+              <td class="px-3 py-2">Etiqueta Informativa</td>
+              <td class="px-3 py-2 text-center text-slate-400">No</td>
+              <td class="px-3 py-2">FECHA PRE LIQUIDACION: Fecha registrada al remitir la obra a preliquidación.</td>
+              <td class="px-3 py-2">Solo lectura. Despliega <code>-</code> si aún no se encuentra en preliquidación.</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="px-3 py-2 font-mono text-indigo-600 font-semibold">tabPlanObra</td>
+              <td class="px-3 py-2">Pestaña de Navegación</td>
+              <td class="px-3 py-2 text-center font-bold text-emerald-600">Sí</td>
+              <td class="px-3 py-2">Tab 2: Bitácora transaccional histórica.</td>
+              <td class="px-3 py-2">Despliega grilla cronológica de intervenciones históricas sobre la obra.</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="px-3 py-2 font-mono text-indigo-600 font-semibold">tblLogPlanObra</td>
+              <td class="px-3 py-2">Grilla DataTable</td>
+              <td class="px-3 py-2 text-center font-bold text-emerald-600">Sí</td>
+              <td class="px-3 py-2">Tabla de eventos dentro de <code>tabPlanObra</code>.</td>
+              <td class="px-3 py-2">Columnas: ACCIÓN, USUARIO, FECHA REGISTRO, OBSERVACIONES. Orden cronológico descendente.</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="px-3 py-2 font-mono text-indigo-600 font-semibold">btnCerrarModalAuditoria</td>
+              <td class="px-3 py-2">Botón de Ícono</td>
+              <td class="px-3 py-2 text-center font-bold text-emerald-600">Sí</td>
+              <td class="px-3 py-2">Botón "x" en esquina superior derecha del modal. Dispara <code>onClick</code>.</td>
+              <td class="px-3 py-2">Cierra <code>mdlAuditoriaTrazabilidad</code> retornando el foco a la celda de la grilla principal.</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="px-3 py-2 font-mono text-indigo-600 font-semibold">spnCargaTrazabilidad</td>
+              <td class="px-3 py-2">Spinner de Progreso</td>
+              <td class="px-3 py-2 text-center text-slate-400">No</td>
+              <td class="px-3 py-2">Indicador visual mientras se descargan las bitácoras.</td>
+              <td class="px-3 py-2">Visible al interior del modal durante la consulta asíncrona de datos.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Reglas de Negocio Oficiales y Mensajería -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <div class="border-b border-slate-100 pb-3">
+        <h2 class="text-lg font-bold text-slate-900">2. Reglas de Negocio Oficiales y Mensajería SSOT</h2>
+        <p class="text-xs text-slate-500">Condiciones de validación, seguridad por contrata y mensajes de sistema</p>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-200 text-xs text-left">
+          <thead class="bg-slate-50 font-bold text-slate-700">
+            <tr>
+              <th class="px-3 py-2.5">Código Regla</th>
+              <th class="px-3 py-2.5">Nombre de la Regla</th>
+              <th class="px-3 py-2.5">Condición Lógica / Validación Algorítmica</th>
+              <th class="px-3 py-2.5 text-center">Tipo de Control</th>
+              <th class="px-3 py-2.5">Mensaje Asociado</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            <tr class="hover:bg-slate-50">
+              <td class="px-3 py-2 font-mono font-bold text-indigo-600">RN-GLO-001</td>
+              <td class="px-3 py-2 font-semibold text-slate-800">Control de Acceso RBAC y SoD</td>
+              <td class="px-3 py-2 text-slate-600">Acceso condicionado al Permiso DB ID 96 para roles EECC y TDP autorizados. Rechaza peticiones no autorizadas con HTTP 403.</td>
+              <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-100 text-rose-800">Seguridad / Bloqueante</span></td>
+              <td class="px-3 py-2 font-mono text-slate-700">MSG-FIJ-722 / MSG-FIJ-691</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="px-3 py-2 font-mono font-bold text-indigo-600">RN-GLO-002</td>
+              <td class="px-3 py-2 font-semibold text-slate-800">Integridad y Trazabilidad Transaccional</td>
+              <td class="px-3 py-2 text-slate-600">La información de la pestaña "PLAN DE OBRA" es estrictamente inmutable y solo de lectura. Refleja fielmente la bitácora histórica.</td>
+              <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-100 text-blue-800">Auditoría / Inmutable</span></td>
+              <td class="px-3 py-2 font-mono text-slate-400">—</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="px-3 py-2 font-mono font-bold text-indigo-600">RN-FIJ-001</td>
+              <td class="px-3 py-2 font-semibold text-slate-800">Validación de Itemplan y Estado Operativo</td>
+              <td class="px-3 py-2 text-slate-600">El Itemplan solicitado debe existir como registro formalmente válido y activo en el sistema.</td>
+              <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-100 text-amber-800">Integridad de Datos</span></td>
+              <td class="px-3 py-2 font-mono text-slate-700">MSG-GLO-004</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="px-3 py-2 font-mono font-bold text-indigo-600">RN-FIJ-017</td>
+              <td class="px-3 py-2 font-semibold text-slate-800">Aislamiento Territorial y Seguridad por Contrata</td>
+              <td class="px-3 py-2 text-slate-600">Los usuarios de Empresa Colaboradora (EECC) solo pueden consultar trazabilidad de Itemplans asignados a su propia empresa (claim <code>custom:eecc_id</code>).</td>
+              <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-100 text-rose-800">Filtro de Seguridad</span></td>
+              <td class="px-3 py-2 font-mono text-slate-700">MSG-FIJ-721</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Flujo Operativo Funcional (Mermaid Interactivo) -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">3. Flujo Operativo Funcional</h2>
+          <p class="text-xs text-slate-500">Secuencia de apertura del modal, validaciones de seguridad, navegación de pestañas y retorno a grilla</p>
+        </div>
+        <span class="text-xs bg-brand-50 text-brand-700 border border-brand-200 font-semibold px-2.5 py-1 rounded-md no-print">💡 Usa la rueda del mouse para zoom y arrastra para pan</span>
+      </div>
+
+      <div class="dv" id="flow-viewport">
+        <div class="zt">
+          <button class="zb" onclick="zoomDiagram(1.2)" title="Acercar (Zoom In)">+</button>
+          <button class="zb" onclick="zoomDiagram(0.8)" title="Alejar (Zoom Out)">-</button>
+          <button class="zb" onclick="resetDiagram()" title="Restablecer Posición">⟲</button>
+        </div>
+        <div class="dc" id="flow-content">
+          <div class="mermaid" id="flow-mermaid">
+flowchart TD
+    start(["🟢 Inicio: Usuario en Grilla de Bandeja de Cotización"]) --> click_lupa["Usuario presiona botón con ícono de lupa en columna 'VER LOG' (btnVerLog)"]
+    
+    click_lupa --> show_spin["Sistema despliega modal con spinner de carga (spnCargaTrazabilidad)"]
+    show_spin --> val_permiso{"¿Usuario cuenta con Permiso DB ID 96?"}
+    
+    val_permiso -->|"No"| err_403["🔴 Error 403 Forbidden: MSG-FIJ-722"]
+    err_403 --> fin_error(["🔴 Fin: Modal no carga y alerta al usuario"])
+    
+    val_permiso -->|"Sí"| val_contrata{"¿Es usuario EECC y la obra le pertenece?"}
+    val_contrata -->|"No (Obra ajena)"| err_isol["🔴 Error 403 Forbidden: MSG-FIJ-721 (RN-FIJ-017)"]
+    err_isol --> fin_error
+    
+    val_contrata -->|"Sí (Autorizado)"| load_data["Sistema recupera fechas de Planta Interna y bitácora histórica"]
+    load_data --> render_modal["Renderizar modal 'ITEMPLAN: [CÓDIGO]' con 2 pestañas (#mdlAuditoriaTrazabilidad)"]
+    
+    render_modal --> user_tab{"¿Qué pestaña selecciona el usuario?"}
+    
+    user_tab -->|"Pestaña 'DETALLE IP'"| show_ip["Visualizar tablero de 5 fechas críticas: Creación, Inicio, Prev. Ejec., Término y Pre Liquidación (tabDetalleIp)"]
+    
+    user_tab -->|"Pestaña 'PLAN DE OBRA'"| show_log["Visualizar grilla cronológica de intervenciones: Acción, Usuario, Fecha y Observaciones (tblLogPlanObra)"]
+    
+    show_ip --> check_more{"¿Desea cambiar de pestaña o cerrar?"}
+    show_log --> check_more
+    
+    check_more -->|"Cambiar pestaña"| user_tab
+    check_more -->|"Pulsar botón 'x'"| click_close["Usuario pulsa botón 'x' (btnCerrarModalAuditoria)"]
+    
+    click_close --> close_modal["Cerrar modal y restituir foco a la grilla principal"]
+    close_modal --> keep_state["Preservar filtros de cabecera, página activa y buscador rápido"]
+    keep_state --> fin_ok(["🟢 Fin: Retorno transparente a la bandeja de cotización"])
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Criterios de Aceptación (Gherkin BDD) -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">4. Criterios de Aceptación (Gherkin BDD)</h2>
+          <p class="text-xs text-slate-500">Escenarios ejecutables automatizados para validación de QA y pruebas E2E</p>
+        </div>
+        <span class="text-xs bg-emerald-50 text-emerald-700 font-semibold px-2.5 py-1 rounded-md">Cucumber / BDD</span>
+      </div>
+
+      <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed border border-slate-800 font-mono">
+@HU-FIJ-244 @smoke @happy_path
+Escenario: Apertura exitosa del modal de auditoría desde el ícono de lupa en la columna "VER LOG"
+  Dado que el operador con Permiso DB ID 96 visualiza el Itemplan "26-9913427334" en la grilla principal
+  Cuando hace clic en el botón con ícono de lupa en la columna "VER LOG"
+  Entonces el sistema despliega el modal interactivo "mdlAuditoriaTrazabilidad" titulado "ITEMPLAN: 26-9913427334"
+  Y presenta exactamente dos pestañas de navegación: "DETALLE IP" y "PLAN DE OBRA"
+  Y no muestra ninguna pestaña de evidencias en el modal.
+
+@HU-FIJ-244 @happy_path @tabs
+Escenario: Navegación e inspección de fechas y bitácora entre pestañas
+  Dado que el modal de auditoría está abierto para el Itemplan "26-9913427334"
+  Cuando el usuario se ubica en la pestaña "DETALLE IP"
+  Entonces visualiza las fechas de Creación ("2024-04-25"), Inicio ("2024-04-26"), Prev. Ejecución ("2024-05-26"), Término ("-") y Pre Liquidación ("-")
+  Cuando hace clic en la pestaña "PLAN DE OBRA"
+  Entonces visualiza la tabla "tblLogPlanObra" ordenada cronológicamente de forma descendente
+  Y la tabla contiene las columnas Acción, Usuario, Fecha Registro y Observaciones.
+
+@HU-FIJ-244 @happy_path @close
+Escenario: Cierre del modal y preservación del estado de la grilla principal
+  Dado que el usuario auditó la trazabilidad del Itemplan en el modal
+  Cuando presiona el botón "x" de la esquina superior derecha
+  Entonces el modal se cierra inmediatamente
+  Y la pantalla retorna a la grilla principal conservando los filtros activos, la página actual y el término de búsqueda.
+
+@HU-FIJ-244 @negative @security
+Escenario: Bloqueo de consulta de trazabilidad por falta de permiso DB 96
+  Dado que un usuario sin el Permiso DB ID 96 intenta consultar la trazabilidad de un Itemplan
+  Cuando solicita la información al servicio de backend
+  Entonces el sistema deniega el acceso con código HTTP 403 Forbidden
+  Y emite el mensaje oficial "MSG-FIJ-722".
+
+@HU-FIJ-244 @negative @isolation
+Escenario: Bloqueo por intento de consulta de Itemplan de otra contrata colaboradora
+  Dado que un usuario de la EECC "COBRA" intenta abrir la trazabilidad de un Itemplan asignado a "DOMINION"
+  Cuando el backend evalúa los claims de seguridad frente al expediente (RN-FIJ-017)
+  Entonces el sistema rechaza la solicitud con código HTTP 403 Forbidden
+  Y emite el mensaje de bloqueo "MSG-FIJ-721".
+      </pre>
+    </div>
+
+    <!-- Evidencias Visuales y Referencias As-Is -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <div class="border-b border-slate-100 pb-3">
+        <h2 class="text-lg font-bold text-slate-900">5. Evidencias Visuales y Referencias As-Is</h2>
+        <p class="text-xs text-slate-500">Capturas del comportamiento real en producción que sustentan el diseño de la especificación</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="border border-slate-200 rounded-xl p-4 space-y-2">
+          <span class="text-xs font-bold text-indigo-700 uppercase tracking-wide">1. Columna VER LOG con ícono de lupa</span>
+          <p class="text-xs text-slate-500">Evidencia de la grilla principal con el botón interactivo de lupa que dispara el modal.</p>
+          <img src="assets/ver%20log%20(lupa).png" alt="Columna VER LOG con ícono de lupa" class="rounded-lg border border-slate-200 shadow-sm w-full object-cover">
+        </div>
+        <div class="border border-slate-200 rounded-xl p-4 space-y-2">
+          <span class="text-xs font-bold text-indigo-700 uppercase tracking-wide">2. Pestaña 1: DETALLE IP (Tablero de Fechas)</span>
+          <p class="text-xs text-slate-500">Evidencia del modal abierto en Tab 1 con las fechas críticas de Planta Interna.</p>
+          <img src="assets/Detalle%20IP.png" alt="Pestaña DETALLE IP" class="rounded-lg border border-slate-200 shadow-sm w-full object-cover">
+        </div>
+        <div class="border border-slate-200 rounded-xl p-4 space-y-2">
+          <span class="text-xs font-bold text-indigo-700 uppercase tracking-wide">3. Pestaña 2: PLAN DE OBRA (Bitácora Histórica)</span>
+          <p class="text-xs text-slate-500">Evidencia del modal en Tab 2 con la grilla de eventos transaccionales cronológicos.</p>
+          <img src="assets/Plan%20de%20Obra.png" alt="Pestaña PLAN DE OBRA" class="rounded-lg border border-slate-200 shadow-sm w-full object-cover">
+        </div>
+        <div class="border border-slate-200 rounded-xl p-4 space-y-2">
+          <span class="text-xs font-bold text-indigo-700 uppercase tracking-wide">4. Auditoría de Avance Operativo</span>
+          <p class="text-xs text-slate-500">Evidencia complementaria que valida la coherencia de estados temporales.</p>
+          <img src="assets/Avance.png" alt="Auditoría de Avance" class="rounded-lg border border-slate-200 shadow-sm w-full object-cover">
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">
+    HU-FIJ-244 · Docs-as-Code — Framework de Historias de Usuario Lean · Genesis Target Architecture
+  </footer>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'neutral',
+      flowchart: { curve: 'basis', htmlLabels: true }
+    });
+
+    let currentScale = 1;
+    let isPanning = false;
+    let startX = 0, startY = 0;
+    let translateX = 0, translateY = 0;
+
+    const viewport = document.getElementById('flow-viewport');
+    const content = document.getElementById('flow-content');
+
+    function updateTransform() {
+      content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${currentScale})`;
+    }
+
+    function zoomDiagram(factor) {
+      currentScale = Math.min(Math.max(currentScale * factor, 0.4), 3.0);
+      updateTransform();
+    }
+
+    function resetDiagram() {
+      currentScale = 1;
+      translateX = 0;
+      translateY = 0;
+      updateTransform();
+    }
+
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.1 : 0.9;
+      zoomDiagram(factor);
+    }, { passive: false });
+
+    viewport.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.zt')) return;
+      isPanning = true;
+      startX = e.clientX - translateX;
+      startY = e.clientY - translateY;
+      viewport.style.cursor = 'grabbing';
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isPanning) return;
+      translateX = e.clientX - startX;
+      translateY = e.clientY - startY;
+      updateTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isPanning = false;
+      viewport.style.cursor = 'grab';
+    });
+  </script>
+</body>
+</html>

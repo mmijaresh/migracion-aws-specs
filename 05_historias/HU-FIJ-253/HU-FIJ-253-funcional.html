@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-253 (Funcional): Auditoría Técnica de Partidas y Descarga de Evidencias en Validación PIN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 480px; height: 600px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #f1f5f9; }
+    .bg-yellow-highlight { background-color: #fef08a !important; color: #854d0e !important; font-weight: 700 !important; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-700">Funcional · Fija</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Planta Interna</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-253: Auditoría Técnica de Partidas y Descarga de Evidencias</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-253-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-253</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Permiso DB: 99</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Scope: fija:validacion_pin:read</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Modo: Solo Lectura (Sin mutación)</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Auditoría Técnica de Partidas y Descarga de Evidencias en Validación PIN</h1>
+      <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Inspección analítica pasiva de metrados cotizados vs liquidados (con cantidades inicial y final resaltadas en amarillo) en modal sin el término legacy "EDITAR", y descarga segura de expedientes técnicos de respaldo (OTDR y fotografías) previo al dictamen resolutivo de obra.</p>
+    </div>
+
+    <!-- Declaración Como / Quiero / Para -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Como</span>
+        <p class="font-semibold text-slate-800 text-sm">Gestor de Integratel (TDP)</p>
+        <span class="text-xs text-slate-500 mt-2 block">10 perfiles técnicos autorizados con Permiso DB ID 99 (EECC bloqueada bajo SoD)</span>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Quiero</span>
+        <p class="font-semibold text-slate-800 text-sm">Auditar en el modal "$" las 9 columnas de partidas (sin vocablo EDITAR) y descargar en el modal Carpeta los sustentos técnicos</p>
+        <span class="text-xs text-slate-500 mt-2 block">Cotejo visual de metrados resaltados en amarillo y verificación documental de pruebas OTDR</span>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Para</span>
+        <p class="font-semibold text-slate-800 text-sm">Constatar la conformidad física y económica antes de dictaminar la obra y comprometer órdenes de compra en SAP</p>
+        <span class="text-xs text-slate-500 mt-2 block">Erradicando confusiones de edición transaccional conforme a RN-FIJ-017 y RN-FIJ-019</span>
+      </div>
+    </div>
+
+    <!-- Matriz de Controles UI: Subsección A y Subsección B -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">1. Descripción del Requerimiento y Matriz de Controles UI</h2>
+          <p class="text-xs text-slate-500 mt-1">Estructura delimitada en dos componentes interactivos de inspección según estándar Java/.NET</p>
+        </div>
+        <span class="px-2.5 py-1 rounded bg-slate-100 text-slate-600 text-xs font-mono font-medium">Estándar UI CoE</span>
+      </div>
+
+      <!-- Subsección 1.1: Botón "$" -->
+      <div class="space-y-3 pt-2">
+        <div class="flex items-center space-x-2">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">$</span>
+          <h3 class="text-base font-bold text-slate-800">1.1 Botón de Ícono "$" — Modal "AUDITORÍA DE PARTIDAS PTR" (To-Be sin término "EDITAR")</h3>
+        </div>
+        <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 leading-relaxed">
+          <strong>Directiva Poka-Yoke To-Be:</strong> En la arquitectura To-Be se elimina totalmente la palabra "EDITAR" tanto del título del diálogo como del botón de acción. Se titula <code>AUDITORÍA DE PARTIDAS PTR</code> y el botón de acción se renombra a <code>Ver Partidas</code>. La funcionalidad es estrictamente de consulta pasiva sin mutación en base de datos.
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+                <th class="p-3 font-semibold">Identificador Control</th>
+                <th class="p-3 font-semibold">Elemento UI</th>
+                <th class="p-3 font-semibold">Tipo Control</th>
+                <th class="p-3 font-semibold">Función Operativa</th>
+                <th class="p-3 font-semibold">Comportamiento y Validación To-Be</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr>
+                <td class="p-3 font-mono font-semibold text-blue-600">btnAuditarPartidas</td>
+                <td class="p-3">Ícono "$"</td>
+                <td class="p-3">Botón en Grilla</td>
+                <td class="p-3">Apertura del visor de partidas</td>
+                <td class="p-3 text-slate-600">Dispara <code>onClick</code> en columna ACCIÓN. Abre diálogo modal <code>mdlConsultaPtr</code>.</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-mono font-semibold text-blue-600">mdlConsultaPtr</td>
+                <td class="p-3">AUDITORÍA DE PARTIDAS PTR</td>
+                <td class="p-3">Diálogo Modal</td>
+                <td class="p-3">Contenedor de auditoría</td>
+                <td class="p-3 text-slate-600">En As-Is figuraba como "EDITAR PTR". En To-Be elimina el vocablo "EDITAR" por transparencia operativa.</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-mono font-semibold text-blue-600">btnCerrarModalPartidas</td>
+                <td class="p-3">Ícono "x"</td>
+                <td class="p-3">Botón Cierre</td>
+                <td class="p-3">Cierra el modal de partidas</td>
+                <td class="p-3 text-slate-600">Cierra la ventana emergente y retorna el foco a la grilla sin mutaciones.</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-mono font-semibold text-blue-600">lblCodigoPtr</td>
+                <td class="p-3">PTR</td>
+                <td class="p-3">Texto Monospace</td>
+                <td class="p-3">Código de la orden evaluada</td>
+                <td class="p-3 text-slate-600">Columna 1 del modal resumen (ej. <code>2026-2131300004</code>). Solo lectura.</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-mono font-semibold text-blue-600">lblTotalLiquidado</td>
+                <td class="p-3">TOTAL</td>
+                <td class="p-3">Decimal Moneda</td>
+                <td class="p-3">Importe preliquidado</td>
+                <td class="p-3 text-slate-600">Columna 2 del modal resumen (ej. <code>2,112.30</code>). Formato moneda PEN con 2 decimales.</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-mono font-semibold text-blue-600">btnVerPartidas</td>
+                <td class="p-3">Ver Partidas</td>
+                <td class="p-3">Botón de Acción</td>
+                <td class="p-3">Despliega desglose analítico</td>
+                <td class="p-3 text-slate-600"><strong>To-Be:</strong> Reemplaza al botón rojo legacy "editar". Despliega tabla analítica <code>tblPartidasAsociadas</code>.</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-mono font-semibold text-blue-600">tblPartidasAsociadas</td>
+                <td class="p-3">PTRs Asociadas</td>
+                <td class="p-3">Grilla DataTable</td>
+                <td class="p-3">Tabla analítica de 9 columnas</td>
+                <td class="p-3 text-slate-600">Grilla con desplazamiento horizontal. Celdas de solo lectura con Pipes de formato numérico.</td>
+              </tr>
+              <tr class="bg-yellow-50/50">
+                <td class="p-3 font-mono font-semibold text-amber-700">bdgCantidadInicial</td>
+                <td class="p-3 font-semibold text-amber-800">CANTIDAD INICIAL</td>
+                <td class="p-3">Insignia Resaltada</td>
+                <td class="p-3 font-semibold">Metrado cotizado original</td>
+                <td class="p-3 text-slate-700 font-semibold"><strong>Resaltado Amarillo Obligatorio (#FFCC00):</strong> Permite cotejo visual inmediato del volumen de obra presupuestado.</td>
+              </tr>
+              <tr class="bg-yellow-50/50">
+                <td class="p-3 font-mono font-semibold text-amber-700">bdgCantidadFinal</td>
+                <td class="p-3 font-semibold text-amber-800">CANTIDAD FINAL</td>
+                <td class="p-3">Insignia Resaltada</td>
+                <td class="p-3 font-semibold">Metrado liquidado en campo</td>
+                <td class="p-3 text-slate-700 font-semibold"><strong>Resaltado Amarillo Obligatorio (#FFCC00):</strong> Permite detectar variaciones físicas ejecutadas por la contrata.</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-mono font-semibold text-blue-600">btnAceptarPartidas</td>
+                <td class="p-3">Aceptar</td>
+                <td class="p-3">Botón de Acción</td>
+                <td class="p-3">Cierre conforme de tabla</td>
+                <td class="p-3 text-slate-600">Cierra el visor analítico y retorna a la grilla sin mutar la base de datos.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Subsección 1.2: Botón Carpeta -->
+      <div class="space-y-3 pt-4 border-t border-slate-100">
+        <div class="flex items-center space-x-2">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 text-blue-800 text-xs font-bold">📁</span>
+          <h3 class="text-base font-bold text-slate-800">1.2 Botón de Ícono de Carpeta — Modal "Evidencias" (Descarga de Archivos Técnicos)</h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+                <th class="p-3 font-semibold">Identificador Control</th>
+                <th class="p-3 font-semibold">Elemento UI</th>
+                <th class="p-3 font-semibold">Tipo Control</th>
+                <th class="p-3 font-semibold">Función Operativa</th>
+                <th class="p-3 font-semibold">Comportamiento y Validación To-Be</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr>
+                <td class="p-3 font-mono font-semibold text-blue-600">btnVerEvidencias</td>
+                <td class="p-3">Ícono Carpeta</td>
+                <td class="p-3">Botón en Grilla</td>
+                <td class="p-3">Apertura del visor de evidencias</td>
+                <td class="p-3 text-slate-600">Dispara <code>onClick</code> en columna ACCIÓN. Abre diálogo modal <code>mdlEvidencias</code>.</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-mono font-semibold text-blue-600">mdlEvidencias</td>
+                <td class="p-3">Evidencias</td>
+                <td class="p-3">Diálogo Modal</td>
+                <td class="p-3">Contenedor de expedientes</td>
+                <td class="p-3 text-slate-600">Ventana emergente bloqueante que despliega tabla de 3 columnas de evidencias técnicas.</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-mono font-semibold text-blue-600">btnCerrarModalEvidencias</td>
+                <td class="p-3">Ícono "x"</td>
+                <td class="p-3">Botón Cierre</td>
+                <td class="p-3">Cierra el modal de evidencias</td>
+                <td class="p-3 text-slate-600">Cierra el diálogo y retorna a la grilla de validación.</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-mono font-semibold text-blue-600">tblEvidenciasEntregables</td>
+                <td class="p-3">Grilla de Evidencias</td>
+                <td class="p-3">Grilla DataTable</td>
+                <td class="p-3">Tabla de 3 columnas</td>
+                <td class="p-3 text-slate-600">Despliega columnas: <code>NRO</code> (correlativo), <code>ESTACION</code> (PIN) y <code>EVIDENCIA</code> (enlaces).</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-mono font-semibold text-blue-600">lnkDescargarEvidencia</td>
+                <td class="p-3">Descargar Evidencia N</td>
+                <td class="p-3">Enlace Interactivo</td>
+                <td class="p-3">Descarga local de archivos</td>
+                <td class="p-3 text-slate-600">Genera petición al backend para obtener URL prefirmada S3 y descarga el archivo en local.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Wireframes ASCII To-Be -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-900">2. Wireframes Conceptuales To-Be</h2>
+        <span class="text-xs text-slate-500 font-mono">Modales Reactivos</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <span class="text-xs font-bold text-slate-700 block mb-2">Paso 1: Modal Resumen de PTR (Botón "$")</span>
+          <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed"><code>+-------------------------------------------------------------+
+| AUDITORÍA DE PARTIDAS PTR                               [x] |
+| (To-Be: desaparece el título legacy "EDITAR PTR")           |
++-------------------------------------------------------------+
+| PTR               | TOTAL         | ACCIÓN                  |
+|-------------------+---------------+-------------------------|
+| 2026-2131300004   | 2,112.30      | [ Ver Partidas ]        |
+|                   |               | (To-Be: elimina "editar")
++-------------------------------------------------------------+</code></pre>
+        </div>
+        <div>
+          <span class="text-xs font-bold text-slate-700 block mb-2">Modal de Evidencias (Botón Carpeta)</span>
+          <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed"><code>+-------------------------------------------------------------+
+| Evidencias                                              [x] |
++-------------------------------------------------------------+
+| NRO | ESTACION | EVIDENCIA                                  |
+|-----+----------+--------------------------------------------|
+| 1   | PIN      | [Descargar Evidencia 1] (Informe OTDR)     |
+| 1   | PIN      | [Descargar Evidencia 1] (Panel Fotográfico)|
++-------------------------------------------------------------+</code></pre>
+        </div>
+      </div>
+      <div class="mt-4">
+        <span class="text-xs font-bold text-slate-700 block mb-2">Paso 2: Tabla Analítica "PTRs Asociadas" con Resaltado Amarillo (Botón "Ver Partidas")</span>
+        <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed"><code>+---------------------------------------------------------------------------------------------------------------------------------------+
+| AUDITORÍA DE PARTIDAS PTR                                                                                                         [x] |
+| PTRs Asociadas                                                                                                                        |
+| +--------------------------------------+--------+--------+-----------------+---------------+----------+----------+-----------+--------+ |
+| | ACTIVIDAD                            | PRECIO | BAREMO | CANTIDAD INICIAL| CANTIDAD FINAL| COSTO MO |PRECIO KIT| COSTO MAT | TOTAL  | |
+| |                                      |        |        | [FONDO AMARILLO]| [FONDO AMAR.] |          |          |           |        | |
+| +--------------------------------------+--------+--------+-----------------+---------------+----------+----------+-----------+--------+ |
+| | TECHNICAL SITE SURVEY (TSS) ACCESO...|  46.94 |      5 |        1        |       1       |   234.70 |        0 |      0.00 | 234.70 | |
+| | Migración de cableado coaxial x SITE |  46.94 |     10 |        4        |       4       | 1,877.60 |        0 |      0.00 |1,877.60| |
+| +--------------------------------------+--------+--------+-----------------+---------------+----------+----------+-----------+--------+ |
+| [ < ]  ======================== Scroll Horizontal ===================================================================== [ > ]          |
+|                                                                                                                   [ Aceptar / Volver ]|
++---------------------------------------------------------------------------------------------------------------------------------------+</code></pre>
+      </div>
+    </div>
+
+    <!-- Reglas de Negocio Oficiales -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-900">3. Reglas de Negocio Oficiales (SSOT)</h2>
+        <span class="text-xs text-slate-500 font-mono">Validaciones de Dominio</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+              <th class="p-3 font-semibold">Código</th>
+              <th class="p-3 font-semibold">Tipo</th>
+              <th class="p-3 font-semibold">Condición Lógica / Validación Algorítmica</th>
+              <th class="p-3 font-semibold">Mensaje Asociado</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="p-3 font-mono font-bold text-blue-600">RN-GLO-001</td>
+              <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-red-100 text-red-800">Bloqueante</span></td>
+              <td class="p-3 text-slate-700">Acceso reservado a los 10 perfiles autorizados con Permiso DB ID 99. Contratas EECC estrictamente bloqueadas (SoD).</td>
+              <td class="p-3 font-mono text-slate-500">MSG-FIJ-754</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-bold text-blue-600">RN-GLO-002</td>
+              <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-100 text-blue-800">Trazabilidad</span></td>
+              <td class="p-3 text-slate-700">Registro inmutable en logs de auditoría de cada consulta de partidas y descarga de evidencias técnicas.</td>
+              <td class="p-3 font-mono text-slate-500">N/A</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-bold text-blue-600">RN-FIJ-001</td>
+              <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-red-100 text-red-800">Bloqueante</span></td>
+              <td class="p-3 text-slate-700">El Itemplan auditado debe encontrarse en estado operativo <code>Pre Liquidado</code>.</td>
+              <td class="p-3 font-mono text-slate-500">MSG-FIJ-751</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-bold text-blue-600">RN-FIJ-011</td>
+              <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-purple-100 text-purple-800">Dominio</span></td>
+              <td class="p-3 text-slate-700">Flujo directo de Planta Interna PIN en salas técnicas y centrales de Red Fija (sin licencias municipales).</td>
+              <td class="p-3 font-mono text-slate-500">N/A</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-bold text-blue-600">RN-FIJ-015</td>
+              <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-purple-100 text-purple-800">Segmento</span></td>
+              <td class="p-3 text-slate-700">Segmentación unívoca al segmento de Planta Interna (<code>idTipoPlanta = 2</code>).</td>
+              <td class="p-3 font-mono text-slate-500">N/A</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-bold text-amber-600">RN-FIJ-017</td>
+              <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800">Poka-Yoke UI</span></td>
+              <td class="p-3 text-slate-700 font-semibold">Erradicación formal del término "EDITAR". Modal "AUDITORÍA DE PARTIDAS PTR", botón "Ver Partidas". Modo estricto de solo lectura pasiva. Cero mutaciones en BD.</td>
+              <td class="p-3 font-mono text-slate-500">N/A</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-bold text-blue-600">RN-FIJ-019</td>
+              <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-100 text-emerald-800">Calidad</span></td>
+              <td class="p-3 text-slate-700">Auditoría obligatoria de variaciones de metrado (inicial vs final) y verificación de sustentos previa a la emisión del dictamen resolutivo (HU-FIJ-254).</td>
+              <td class="p-3 font-mono text-slate-500">MSG-FIJ-755</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Flujo Operativo Funcional Interactivo Mermaid -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h2 class="text-lg font-bold text-slate-900">4. Flujo Operativo Funcional</h2>
+        <span class="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 no-print">💡 Arrastra para mover o usa zoom</span>
+      </div>
+
+      <div class="dv" id="viewport-func">
+        <div class="zt">
+          <button class="zb" onclick="zoomDiagram(1.2)" title="Acercar">+</button>
+          <button class="zb" onclick="zoomDiagram(0.8)" title="Alejar">-</button>
+          <button class="zb" onclick="resetDiagram()" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="content-func">
+          <div class="mermaid text-xs">
+flowchart TD
+    inicio(["🟢 Inicio: Gestor TDP en Bandeja de Validación"]) --> grilla["📋 Visualiza Obra Pre-Liquidada en Grilla"]
+    grilla --> seleccion{"¿Qué componente de inspección acciona el Gestor?"}
+
+    seleccion -->|"1. Botón de Ícono '$' (Auditoría de Partidas)"| clic_dolar["💵 Clic en botón '$' de la columna ACCIÓN"]
+    clic_dolar --> abrir_modal_ptr["🖥️ Despliega modal 'AUDITORÍA DE PARTIDAS PTR' (Sin palabra EDITAR)"]
+    abrir_modal_ptr --> muestra_resumen["📊 Muestra tabla resumen: PTR, TOTAL y botón 'Ver Partidas'"]
+    muestra_resumen --> clic_ver_partidas["🖱️ Gestor pulsa botón 'Ver Partidas'"]
+    clic_ver_partidas --> carga_tabla_partidas["📈 Despliega tabla analítica 'PTRs Asociadas' (9 columnas)"]
+    carga_tabla_partidas --> cotejo_metrados["🔍 Inspección visual: CANTIDAD INICIAL vs CANTIDAD FINAL (Amarillo)"]
+    cotejo_metrados --> verifica_costos["💰 Verificación de Costo MO, Precio Kit, Costo Mat y Total"]
+    verifica_costos --> clic_aceptar_ptr["🚪 Clic en botón 'Aceptar'"]
+    clic_aceptar_ptr --> fin_ptr["↩️ Retorno a la grilla principal de validación"]
+
+    seleccion -->|"2. Botón de Ícono Carpeta (Evidencias)"| clic_carpeta["📁 Clic en botón de Carpeta de la columna ACCIÓN"]
+    clic_carpeta --> abrir_modal_evid["🖥️ Despliega modal 'Evidencias'"]
+    abrir_modal_evid --> lista_archivos["📄 Muestra grilla de 3 columnas: NRO, ESTACION (PIN) y enlaces de descarga"]
+    lista_archivos --> clic_descarga["📥 Gestor pulsa enlace 'Descargar Evidencia N'"]
+    clic_descarga --> valida_archivo{"¿Archivo disponible en almacenamiento seguro?"}
+    valida_archivo -->|"SÍ"| descarga_exitosa["💾 Descarga automática de informe OTDR / panel fotográfico en local"]
+    valida_archivo -->|"NO"| alerta_error["⚠️ Despliega notificación toast: 'MSG-FIJ-725: Archivo no disponible'"]
+    descarga_exitosa --> cerrar_modal_evid["🚪 Clic en botón 'x' para cerrar modal"]
+    alerta_error --> cerrar_modal_evid
+    cerrar_modal_evid --> fin_evid["↩️ Retorno a la grilla principal de validación"]
+
+    fin_ptr --> habilitado_dictamen{"¿Auditoría técnica y documental completada conforme a RN-FIJ-019?"}
+    fin_evid --> habilitado_dictamen
+    habilitado_dictamen -->|"SÍ"| listo_dictamen["🏁 Gestor habilitado para dictaminar obra en HU-FIJ-254"]
+    habilitado_dictamen -->|"NO"| fin_proceso(["🔴 Fin de la sesión de inspección"])
+    listo_dictamen --> fin_proceso
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Criterios de Aceptación Gherkin BDD -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-900">5. Criterios de Aceptación (Gherkin BDD)</h2>
+        <span class="text-xs text-slate-500 font-mono">Cobertura E2E</span>
+      </div>
+      <pre class="p-4 bg-slate-950 rounded-xl border border-slate-800 font-mono text-xs text-slate-200 overflow-x-auto leading-relaxed"><code>@HU-FIJ-253 @smoke @partidas_audit
+Escenario: Auditoría visual de partidas en modal sin término EDITAR (Solo Lectura)
+  Dado que el gestor de Integratel con scope "fija:validacion_pin:read" visualiza una obra en estado "Pre Liquidado"
+  Cuando hace clic en el ícono de dólar "$" de la columna ACCIÓN
+  Entonces el sistema abre el diálogo modal "mdlConsultaPtr" con el título "AUDITORÍA DE PARTIDAS PTR"
+  Y la interfaz no renderiza la palabra "EDITAR" ni en el título ni en ningún botón de acción
+  Y visualiza el código de PTR "2026-2131300004" y el monto total liquidado "2,112.30"
+  Y al presionar el botón de acción "Ver Partidas" despliega la tabla "PTRs Asociadas"
+  Y las columnas "CANTIDAD INICIAL" y "CANTIDAD FINAL" se presentan destacadas con fondo amarillo sólido
+  Y todos los campos de precios, baremos y cantidades permanecen en modo estrictamente de solo lectura sin posibilidad de mutación
+  Y al hacer clic en "btnAceptarPartidas" el diálogo se cierra retornando a la grilla de validación.
+
+@HU-FIJ-253 @happy_path @evidencias_download
+Escenario: Consulta y descarga conforme de archivos de evidencia técnica
+  Dado que el gestor pulsa el ícono de carpeta en la columna ACCIÓN de la grilla
+  Cuando se despliega el diálogo modal "mdlEvidencias" con título "Evidencias"
+  Entonces visualiza la tabla estructurada en 3 columnas: "NRO", "ESTACION" y "EVIDENCIA"
+  Y la columna ESTACION muestra el identificador "PIN"
+  Y la columna EVIDENCIA expone enlaces interactivos "Descargar Evidencia 1"
+  Y al hacer clic en un enlace de descarga, el sistema genera la URL segura y descarga el archivo técnico al equipo local.
+
+@HU-FIJ-253 @negative @missing_evidence
+Escenario: Alerta visual ante archivo de evidencia técnica no disponible en repositorio
+  Dado que el gestor hace clic en un enlace de descarga de evidencia cuyo archivo físico no existe en el almacenamiento
+  Cuando el servidor responde HTTP 404 Not Found
+  Entonces el frontend captura el error y despliega la notificación toast "MSG-FIJ-725"
+  Y el diálogo modal "mdlEvidencias" permanece abierto permitiendo al usuario intentar la descarga de otros entregables.</code></pre>
+    </div>
+
+    <!-- Evidencias Visuales y Trazabilidad -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-900">6. Evidencias Visuales de Producción</h2>
+        <span class="text-xs text-slate-500 font-mono">Trazabilidad de Assets</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="space-y-2 border border-slate-200 rounded-xl p-3 bg-slate-50">
+          <span class="font-bold text-xs text-slate-700 block">Modal Cotización (1): Resumen PTR</span>
+          <img src="assets/Modal Cotización (1).png" alt="Modal Cotización 1" class="rounded-lg border border-slate-300 w-full object-contain max-h-48 shadow-sm">
+          <p class="text-[11px] text-slate-500 leading-tight">Valida cabecera legacy "EDITAR PTR" que se transforma a "AUDITORÍA DE PARTIDAS PTR" y botón "editar" que pasa a "Ver Partidas".</p>
+        </div>
+        <div class="space-y-2 border border-slate-200 rounded-xl p-3 bg-slate-50">
+          <span class="font-bold text-xs text-slate-700 block">Modal Cotización (2): PTRs Asociadas</span>
+          <img src="assets/Modal Cotización (2).png" alt="Modal Cotización 2" class="rounded-lg border border-slate-300 w-full object-contain max-h-48 shadow-sm">
+          <p class="text-[11px] text-slate-500 leading-tight">Valida las 9 columnas con fondo amarillo en CANTIDAD INICIAL y CANTIDAD FINAL, y ausencia de campos editables.</p>
+        </div>
+        <div class="space-y-2 border border-slate-200 rounded-xl p-3 bg-slate-50">
+          <span class="font-bold text-xs text-slate-700 block">Evidencia: Modal de Entregables</span>
+          <img src="assets/Evidencia.png" alt="Evidencia de Entregables" class="rounded-lg border border-slate-300 w-full object-contain max-h-48 shadow-sm">
+          <p class="text-[11px] text-slate-500 leading-tight">Valida modal "Evidencias", tabla de 3 columnas (NRO, ESTACION PIN, EVIDENCIA) y enlaces de descarga directa.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">
+    HU-Factory (Docs-as-Code) — Visor Funcional Oficial HU-FIJ-253
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+    let scale = 1, translateX = 0, translateY = 0, isDragging = false, startX = 0, startY = 0;
+    const viewport = document.getElementById('viewport-func');
+    const content = document.getElementById('content-func');
+    function updateTransform(){ content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
+    function zoomDiagram(factor){ scale = Math.min(Math.max(scale * factor, 0.3), 3.5); updateTransform(); }
+    function resetDiagram(){ scale = 1; translateX = 0; translateY = 0; updateTransform(); }
+    viewport.addEventListener('wheel', (e)=>{ e.preventDefault(); const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9; zoomDiagram(zoomFactor); }, { passive:false });
+    viewport.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zt')) return; isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDragging) return; translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform(); });
+    window.addEventListener('mouseup', ()=>{ isDragging = false; });
+  </script>
+</body>
+</html>

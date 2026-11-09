@@ -169,7 +169,7 @@ A continuación se detalla la matriz integral de controles clasificada por zonas
 
 | N° Col. | Cabecera Oficial | Identificador UI | Tipo de Dato / Control | Alineación | Regla y Comportamiento en Celda |
 |:---:|---|---|---|:---:|---|
-| **1** | `ACCIÓN` | `btnEvaluarDictamen` / `btnDetalleCotizacion` | Botones de Icono (`btn`) | Centro | Contiene dos botones: 1. `btnEvaluarDictamen`: Círculo negro con check blanco `[✔]` (dispara modal resolutivo de aprobación/rechazo en `HU-FIJ-241`/`HU-FIJ-242`). 2. `btnDetalleCotizacion`: Rectángulo verde con dólar blanco `[$]` (abre el modal `mdlDetalleCotizacion`). |
+| **1** | `ACCIÓN` | `btnValidacion` / `btnDetalleCotizacion` | Botones de Icono (`btn`) | Centro | Contiene dos botones: 1. `btnValidacion`: Botón con check `[✔]`, formalizado en el diseño To-Be con el nombre **"Validación"** (As-Is legado: 'Aprobación', dispara el modal `SELECCIONAR UNA OPCIÓN` en `HU-FIJ-241`/`HU-FIJ-242`). 2. `btnDetalleCotizacion`: Rectángulo verde con dólar blanco `[$]` (abre el modal `mdlDetalleCotizacion`). |
 | **2** | `PTR` | `lblColPtr` | Alfanumérico (ej. `2019-25060013`) | Centro | Código unívoco de la petición de trabajo (PTR) generada en cotización. |
 | **3** | `ITEM PLAN` | `lblColItemplan` | Alfanumérico (ej. `19-2520600013`) | Centro | Código identificador de 10 dígitos del Plan de Obra de Planta Interna. |
 | **4** | `PROYECTO` | `lblColProyecto` | Texto (ej. `PIN INDOOR/OUTDOOR`) | Izquierda | Denominación del proyecto maestro de red fija. |

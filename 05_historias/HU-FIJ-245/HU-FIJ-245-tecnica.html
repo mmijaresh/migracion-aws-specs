@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-245 (Técnica): Creación de PTR de Planta Interna y Cotización por Estación y Área</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 540px; height: 720px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(30,41,59,0.9); padding: 6px; border-radius: 10px; border: 1px solid #475569; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #1e293b; border: 1px solid #475569; border-radius: 8px; color: #e2e8f0; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #334155; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Técnica · Backend / Cloud</span>
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Spring Boot 3 · Java 21 LTS</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-FIJ-245: API Creación de PTR PIN</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-245-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-blue-500/50 text-xs font-medium rounded-lg text-blue-300 bg-blue-950/60 hover:bg-blue-900/60 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges Técnicos -->
+    <div class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-700 text-slate-200">Microservicio: fija-planta-interna-service</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">PostgreSQL Aurora</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-900/60 text-blue-300 border border-blue-700/50">Scope: fija:cotizacion_pin:write</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-900/60 text-amber-300 border border-amber-700/50">Transaccional ACID</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-900/60 text-indigo-300 border border-indigo-700/50">Estado: Generado</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Especificación Técnica: Creación de PTR de Planta Interna y Cotización por Estación y Área</h1>
+      <p class="mt-2 text-slate-400 text-sm sm:text-base leading-relaxed">Arquitectura backend Cloud-Native en Spring Boot 3 desacoplada del controlador legado (<code>C_detalle_planta_interna.php</code>). Expone contratos REST OpenAPI 3.0 para alta atómica de Petición de Trabajo (PTR), cálculo verificado de partidas de Mano de Obra y Materiales, validación de permisos de contratas titulares sobre Amazon Aurora Serverless v2 y publicación de eventos de dominio hacia Amazon MSK (Apache Kafka).</p>
+    </div>
+
+    <!-- Contratos REST OpenAPI 3.0 -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-6">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">1. Contratos REST OpenAPI 3.0</h2>
+          <p class="text-xs text-slate-400">Endpoints expuestos por fija-planta-interna-service protegidos por OAuth2 y ABAC</p>
+        </div>
+        <span class="text-xs bg-purple-900/50 text-purple-300 border border-purple-700/50 font-semibold px-2.5 py-1 rounded-md">OpenAPI 3.0</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-700 text-xs text-left">
+          <thead class="bg-slate-900/60 font-bold text-slate-300">
+            <tr>
+              <th class="px-3 py-2.5">Método</th>
+              <th class="px-3 py-2.5">Ruta del Endpoint</th>
+              <th class="px-3 py-2.5">Scope Requerido</th>
+              <th class="px-3 py-2.5">Propósito y Reglas de Negocio</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-700/60">
+            <tr>
+              <td class="px-3 py-2"><span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-900/80 text-emerald-200 border border-emerald-700">POST</span></td>
+              <td class="px-3 py-2 font-mono text-emerald-400">/api/v1/fija/planta-interna/obras/{itemplan}/estaciones/PIN/ptrs</td>
+              <td class="px-3 py-2 font-mono text-indigo-300">fija:cotizacion_pin:write</td>
+              <td class="px-3 py-2 text-slate-300">Alta atómica de la PTR, persistencia de partidas, cálculo algorítmico y emisión de evento Kafka.</td>
+            </tr>
+            <tr class="bg-slate-900/30">
+              <td class="px-3 py-2"><span class="px-2 py-0.5 rounded text-xs font-bold bg-blue-900/80 text-blue-200 border border-blue-700">GET</span></td>
+              <td class="px-3 py-2 font-mono text-emerald-400">/api/v1/fija/planta-interna/obras/{itemplan}/estaciones/PIN/catalogo-actividades</td>
+              <td class="px-3 py-2 font-mono text-indigo-300">fija:cotizacion_pin:write / read</td>
+              <td class="px-3 py-2 text-slate-300">Consulta paginada del catálogo de actividades técnicas PIN con baremos y costos de kit.</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2"><span class="px-2 py-0.5 rounded text-xs font-bold bg-blue-900/80 text-blue-200 border border-blue-700">GET</span></td>
+              <td class="px-3 py-2 font-mono text-emerald-400">/api/v1/fija/planta-interna/obras/{itemplan}/detalle</td>
+              <td class="px-3 py-2 font-mono text-indigo-300">fija:cotizacion_pin:write / read</td>
+              <td class="px-3 py-2 text-slate-300">Consulta consolidada de datos generales, estado del ciclo de vida y estaciones para <code>/detalleIP</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Esquemas de Payloads JSON -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-6">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">2. Esquema de Payloads JSON (Request / Response)</h2>
+          <p class="text-xs text-slate-400">Estructura canónica de mensajes JSON para alta y validaciones</p>
+        </div>
+        <span class="text-xs bg-emerald-900/50 text-emerald-300 border border-emerald-700/50 font-semibold px-2.5 py-1 rounded-md">JSON Schema</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="space-y-2">
+          <span class="text-xs font-bold text-slate-300 uppercase block">Request Body (POST .../PIN/ptrs)</span>
+          <pre class="bg-slate-950 text-emerald-400 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed border border-slate-800">{
+  "idArea": "MO_PIN",
+  "partidas": [
+    {
+      "idActividad": 105,
+      "descripcion": "ADECUACIONES FIBRA ÓPTICA EN CENTRAL HASTA 12M",
+      "precio": 43.19,
+      "baremo": 7.50,
+      "cantidad": 2,
+      "precioKit": 857.61
+    }
+  ]
+}</pre>
+        </div>
+
+        <div class="space-y-2">
+          <span class="text-xs font-bold text-slate-300 uppercase block">Response 201 Created (PTR Generada)</span>
+          <pre class="bg-slate-950 text-emerald-400 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed border border-slate-800">{
+  "codigoPtr": "2026-00192837",
+  "itemplan": "26-9913427334",
+  "idArea": "MO_PIN",
+  "estado": "NO APROBADO",
+  "idEstado": 1,
+  "costoMoTotal": 647.85,
+  "costoMatTotal": 1715.22,
+  "total": 2363.07,
+  "fechaRegistro": "2026-11-09T17:30:00Z",
+  "partidas": [
+    {
+      "idDetalle": 849201,
+      "idActividad": 105,
+      "partida": "ADECUACIONES FIBRA ÓPTICA EN CENTRAL HASTA 12M",
+      "precio": 43.19,
+      "baremo": 7.50,
+      "cantidad": 2,
+      "costoMo": 647.85,
+      "precioKit": 857.61,
+      "costoMat": 1715.22,
+      "total": 2363.07
+    }
+  ]
+}</pre>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+        <div class="space-y-2">
+          <span class="text-xs font-bold text-amber-400 uppercase block">Response 400 Bad Request (MSG-FIJ-727)</span>
+          <pre class="bg-slate-950 text-amber-300 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed border border-slate-800">{
+  "timestamp": "2026-11-09T17:31:00Z",
+  "status": 400,
+  "error": "Bad Request",
+  "code": "MSG-FIJ-727",
+  "message": "Debe ingresar una cantidad mayor a cero para las partidas seleccionadas.",
+  "path": "/api/v1/fija/planta-interna/obras/26-9913427334/estaciones/PIN/ptrs"
+}</pre>
+        </div>
+
+        <div class="space-y-2">
+          <span class="text-xs font-bold text-red-400 uppercase block">Response 403 Forbidden (MSG-FIJ-722)</span>
+          <pre class="bg-slate-950 text-red-300 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed border border-slate-800">{
+  "timestamp": "2026-11-09T17:32:00Z",
+  "status": 403,
+  "error": "Forbidden",
+  "code": "MSG-FIJ-722",
+  "message": "Acceso denegado: No cuenta con permisos para formular cotizaciones de PTR.",
+  "path": "/api/v1/fija/planta-interna/obras/26-9913427334/estaciones/PIN/ptrs"
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Matriz de Sincronización y Persistencia -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <h2 class="text-lg font-bold text-white">3. Matriz de Sincronización y Persistencia</h2>
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-700 text-xs text-left">
+          <thead class="bg-slate-900/60 font-bold text-slate-300">
+            <tr>
+              <th class="px-3 py-2.5">Entidad / Canal</th>
+              <th class="px-3 py-2.5">Destino</th>
+              <th class="px-3 py-2.5 text-center">Modo</th>
+              <th class="px-3 py-2.5">Tipo de Operación</th>
+              <th class="px-3 py-2.5">Criterio de Consistencia</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-700/60">
+            <tr>
+              <td class="px-3 py-2 font-mono text-indigo-300">Cabecera PTR</td>
+              <td class="px-3 py-2 text-slate-300">Aurora PostgreSQL Master</td>
+              <td class="px-3 py-2 text-center text-emerald-400 font-bold">Síncrono</td>
+              <td class="px-3 py-2 text-slate-300"><code>INSERT INTO ptr_planta_interna</code></td>
+              <td class="px-3 py-2 text-slate-400">Transaccional ACID (Isolation.READ_COMMITTED)</td>
+            </tr>
+            <tr class="bg-slate-900/30">
+              <td class="px-3 py-2 font-mono text-indigo-300">Desglose Partidas</td>
+              <td class="px-3 py-2 text-slate-300">Aurora PostgreSQL Master</td>
+              <td class="px-3 py-2 text-center text-emerald-400 font-bold">Síncrono</td>
+              <td class="px-3 py-2 text-slate-300"><code>INSERT INTO detalle_ptr_cotizacion</code> (Batch)</td>
+              <td class="px-3 py-2 text-slate-400">Mapeo 1:N vinculado por clave foránea <code>codigo_ptr</code></td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono text-indigo-300">Bitácora Plan Obra</td>
+              <td class="px-3 py-2 text-slate-300">Aurora PostgreSQL Master</td>
+              <td class="px-3 py-2 text-center text-emerald-400 font-bold">Síncrono</td>
+              <td class="px-3 py-2 text-slate-300"><code>INSERT INTO log_planobra</code></td>
+              <td class="px-3 py-2 text-slate-400">Acción <code>COTIZACION_PTR_REGISTRADA</code> con usuario y timestamp</td>
+            </tr>
+            <tr class="bg-slate-900/30">
+              <td class="px-3 py-2 font-mono text-indigo-300">Catálogo Actividades</td>
+              <td class="px-3 py-2 text-slate-300">Redis ElastiCache / Aurora</td>
+              <td class="px-3 py-2 text-center text-emerald-400 font-bold">Síncrono</td>
+              <td class="px-3 py-2 text-slate-300"><code>GET / HGETALL</code> (TTL 30 min)</td>
+              <td class="px-3 py-2 text-slate-400">Caché de tarifario homologado con fallback a base de datos</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono text-indigo-300">Evento de Dominio</td>
+              <td class="px-3 py-2 text-slate-300">Apache Kafka (Amazon MSK)</td>
+              <td class="px-3 py-2 text-center text-amber-400 font-bold">Asíncrono</td>
+              <td class="px-3 py-2 text-slate-300"><code>Producer.send()</code> con confirmación <code>acks=all</code></td>
+              <td class="px-3 py-2 text-slate-400">Tópico <code>telecom.fija.planta_interna.ptr.v1</code> (<code>PtrCreadaEvent</code>)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Modelo de Datos PostgreSQL DDL -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">4. Modelo de Datos Relacional PostgreSQL (DDL SQL Idempotente)</h2>
+          <p class="text-xs text-slate-400">Esquema <code>fija</code> para almacenamiento de planes de obra, PTRs y detalle de partidas</p>
+        </div>
+        <span class="text-xs bg-blue-900/50 text-blue-300 border border-blue-700/50 font-semibold px-2.5 py-1 rounded-md">PostgreSQL 15+</span>
+      </div>
+
+      <pre class="bg-slate-950 text-indigo-300 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed border border-slate-800">-- Esquema de Red Fija
+CREATE SCHEMA IF NOT EXISTS fija;
+
+-- Tabla general de Obras de Red Fija
+CREATE TABLE IF NOT EXISTS fija.planobra (
+    itemplan VARCHAR(10) PRIMARY KEY,
+    nombre_plan VARCHAR(255) NOT NULL,
+    id_subproyecto INT NOT NULL,
+    id_central INT NOT NULL,
+    id_zonal INT NOT NULL,
+    id_empresa_colab INT NOT NULL,
+    id_tipo_planta INT NOT NULL DEFAULT 2,
+    id_estado_plan INT NOT NULL DEFAULT 1,
+    fecha_inicio DATE,
+    fecha_prev_ejec DATE,
+    fecha_registro TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    usuario_registro VARCHAR(50) NOT NULL
+);
+
+-- Catálogo maestro de Actividades y Tarifas PIN
+CREATE TABLE IF NOT EXISTS fija.actividad_catalogo_pin (
+    id_actividad INT PRIMARY KEY,
+    descripcion_actividad VARCHAR(255) NOT NULL,
+    baremo NUMERIC(8,2) NOT NULL DEFAULT 1.00,
+    costo_kit NUMERIC(14,2) NOT NULL DEFAULT 0.00,
+    flg_activo BOOLEAN NOT NULL DEFAULT TRUE,
+    fecha_actualizacion TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Tabla de Peticiones de Trabajo (PTR) de Planta Interna
+CREATE TABLE IF NOT EXISTS fija.ptr_planta_interna (
+    codigo_ptr VARCHAR(20) PRIMARY KEY,
+    itemplan VARCHAR(10) NOT NULL REFERENCES fija.planobra(itemplan),
+    id_area VARCHAR(10) NOT NULL DEFAULT 'MO_PIN',
+    rango_ptr VARCHAR(20),
+    valor_material NUMERIC(14,2) NOT NULL DEFAULT 0.00,
+    valor_mo NUMERIC(14,2) NOT NULL DEFAULT 0.00,
+    total_ptr NUMERIC(14,2) NOT NULL DEFAULT 0.00,
+    estado_ptr INT NOT NULL DEFAULT 1, -- 1: No Aprobado / Cotizado
+    fecha_cotizacion TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    usuario_cotizacion VARCHAR(50) NOT NULL
+);
+
+-- Tabla de Detalle de Partidas Cotizadas
+CREATE TABLE IF NOT EXISTS fija.detalle_ptr_cotizacion (
+    id_detalle BIGSERIAL PRIMARY KEY,
+    codigo_ptr VARCHAR(20) NOT NULL REFERENCES fija.ptr_planta_interna(codigo_ptr) ON DELETE CASCADE,
+    id_actividad INT NOT NULL REFERENCES fija.actividad_catalogo_pin(id_actividad),
+    descripcion_actividad VARCHAR(255) NOT NULL,
+    precio_unitario NUMERIC(12,2) NOT NULL,
+    baremo NUMERIC(8,2) NOT NULL DEFAULT 1.00,
+    cantidad INT NOT NULL,
+    costo_mo NUMERIC(14,2) NOT NULL,
+    precio_kit NUMERIC(12,2) NOT NULL DEFAULT 0.00,
+    costo_mat NUMERIC(14,2) NOT NULL DEFAULT 0.00,
+    total_partida NUMERIC(14,2) NOT NULL,
+    CONSTRAINT chk_cantidad_positiva CHECK (cantidad > 0)
+);
+
+-- Bitácora de Auditoría del Plan de Obra
+CREATE TABLE IF NOT EXISTS fija.log_planobra (
+    id_log BIGSERIAL PRIMARY KEY,
+    itemplan VARCHAR(10) NOT NULL,
+    actividad VARCHAR(100) NOT NULL,
+    fecha_registro TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    id_usuario VARCHAR(50) NOT NULL,
+    observacion TEXT
+);
+
+-- Índices de alto rendimiento
+CREATE INDEX IF NOT EXISTS idx_planobra_tipo_estado ON fija.planobra (id_tipo_planta, id_estado_plan);
+CREATE INDEX IF NOT EXISTS idx_ptr_itemplan ON fija.ptr_planta_interna (itemplan, estado_ptr);
+CREATE INDEX IF NOT EXISTS idx_detalle_ptr_codigo ON fija.detalle_ptr_cotizacion (codigo_ptr);
+CREATE INDEX IF NOT EXISTS idx_actividad_catalogo_activo ON fija.actividad_catalogo_pin (flg_activo);
+CREATE INDEX IF NOT EXISTS idx_log_planobra_item ON fija.log_planobra (itemplan, fecha_registro DESC);</pre>
+    </div>
+
+    <!-- Diagrama de Secuencia E2E -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <div>
+          <h2 class="text-lg font-bold text-white">5. Diagrama de Secuencia E2E en Mermaid Nativo</h2>
+          <p class="text-xs text-slate-400">Flujo de integración distribuida entre Contratista EECC, Frontend, Microservicio, Aurora DB y Kafka</p>
+        </div>
+        <span class="text-xs text-purple-300 bg-purple-950/60 px-2 py-1 rounded border border-purple-800/50 no-print">💡 Arrastra para mover o usa la rueda para zoom</span>
+      </div>
+
+      <div class="dv" id="seq-viewport">
+        <div class="zt">
+          <button class="zb" onclick="zoomSeqDiagram(1.2)" title="Acercar">+</button>
+          <button class="zb" onclick="zoomSeqDiagram(0.8)" title="Alejar">-</button>
+          <button class="zb" onclick="resetSeqDiagram()" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="seq-content">
+          <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor EECC as Operador EECC (Browser)
+    participant UI as Angular 18 (Client)
+    participant GW as AWS API Gateway (Cognito)
+    participant Core as fija-planta-interna-service
+    participant DB as Amazon Aurora (PostgreSQL)
+    participant Kafka as Amazon MSK (Kafka)
+
+    Note over EECC,Kafka: 1. Navegación a Pantalla de Cotización y Carga de Catálogo
+    EECC->>UI: Clic en MO_PIN en /detalleIP?item=26-9913427334
+    UI->>GW: GET /api/v1/fija/planta-interna/obras/26-9913427334/estaciones/PIN/catalogo-actividades?page=0&size=5
+    GW->>GW: Validar JWT y Scope fija:cotizacion_pin:write
+    GW->>Core: Reenvía petición autenticada
+    Core->>DB: SELECT actividades WHERE flg_activo = TRUE LIMIT 5
+    DB-->>Core: Retorna lista de actividades con baremo y costo kit
+    Core-->>GW: HTTP 200 OK (Page de Actividades)
+    GW-->>UI: HTTP 200 OK
+    UI-->>EECC: Despliega catálogo superior y tabla inferior vacía
+
+    Note over EECC,Kafka: 2. Formulación Reactiva en Cliente Angular
+    EECC->>UI: Marca CHECK en actividad "ADECUACIONES FIBRA ÓPTICA..."
+    UI->>UI: Incorpora partida en FormArray de tabla inferior
+    EECC->>UI: Digita CANTIDAD = 2 en txtCantidadPartida
+    UI->>UI: Computa reactivamente: COSTO MO (647.85), COSTO MAT (1715.22), TOTAL (2363.07)
+    UI-->>EECC: Actualiza fila y totalizador "TOTAL: S/ 2,363.07"
+
+    Note over EECC,Kafka: 3. Guardado, Transacción ACID y Emisión de Evento
+    EECC->>UI: Clic en botón "Guardar" (btnGuardarPtr)
+    UI->>GW: POST /api/v1/fija/planta-interna/obras/26-9913427334/estaciones/PIN/ptrs (Payload JSON)
+    GW->>Core: Invoca endpoint de creación de PTR
+    Core->>Core: Validar claims EECC, estado Pre Diseño y partidas > 0
+    Core->>Core: Generar código correlativo unívoco "2026-00192837"
+    Core->>DB: BEGIN TRANSACTION
+    Core->>DB: INSERT INTO fija.ptr_planta_interna (2026-00192837, ...)
+    Core->>DB: BATCH INSERT INTO fija.detalle_ptr_cotizacion (...)
+    Core->>DB: INSERT INTO fija.log_planobra (COTIZACION_PTR_REGISTRADA)
+    Core->>DB: COMMIT TRANSACTION
+    Core->>Kafka: Emitir PtrCreadaEvent (itemplan, codigoPtr, total)
+    Core-->>GW: HTTP 201 Created (Detalle PTR Consolidada)
+    GW-->>UI: HTTP 201 Created
+    UI->>UI: Redirige navegación a /detalleIP?item=26-9913427334
+    UI-->>EECC: Muestra tarjeta PTR "2026-00192837" en estado "No Aprobado" en MO_PIN
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Monitoreo de Salud y Quality Gates -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-slate-800/80 p-6 rounded-2xl border border-slate-700 shadow-xl space-y-3">
+        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Monitoreo de Salud (/actuator/health)
+        </h3>
+        <ul class="text-xs text-slate-400 space-y-1.5 list-disc list-inside">
+          <li><code>db.aurora.write</code>: Check activo de escritura transaccional en master.</li>
+          <li><code>security.oauth2</code>: Verificación de sincronización JWKS con AWS Cognito.</li>
+          <li><code>kafka.producer</code>: Comprobación de disponibilidad de cluster Amazon MSK.</li>
+          <li><code>cache.redis</code>: Estado de conexión del cluster de tarifas ElastiCache.</li>
+        </ul>
+      </div>
+
+      <div class="bg-slate-800/80 p-6 rounded-2xl border border-slate-700 shadow-xl space-y-3">
+        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-indigo-400"></span> Lineamientos CoE y Arquitectura
+        </h3>
+        <ul class="text-xs text-slate-400 space-y-1.5 list-disc list-inside">
+          <li><strong>Gobierno API:</strong> Kebab-case, estándar OpenAPI 3.0, ProblemDetail RFC 7807.</li>
+          <li><strong>Seguridad:</strong> OAuth2 JWT RS256, segregación estricta de funciones (SoD).</li>
+          <li><strong>Observabilidad:</strong> Logs JSON estructurados, correlation ID y métricas Prometheus.</li>
+          <li><strong>DevSecOps:</strong> Despliegue inmutable en AWS ECS Fargate sin vulnerabilidades SonarQube.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="bg-slate-900 border-t border-slate-800 py-6 text-center text-xs text-slate-500 mt-12 no-print">
+    HU-Factory (Docs-as-Code) — Visor Técnico Oficial · Red Fija · Planta Interna
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark', sequence: { useMaxWidth: true, showSequenceNumbers: true } });
+    let scaleSeq = 1, translateXSeq = 0, translateYSeq = 0, isDraggingSeq = false, startXSeq = 0, startYSeq = 0;
+    const viewportSeq = document.getElementById('seq-viewport');
+    const contentSeq = document.getElementById('seq-content');
+    function updateTransformSeq(){ contentSeq.style.transform = `translate(${translateXSeq}px, ${translateYSeq}px) scale(${scaleSeq})`; }
+    function zoomSeqDiagram(factor){ scaleSeq = Math.min(Math.max(scaleSeq * factor, 0.3), 3.5); updateTransformSeq(); }
+    function resetSeqDiagram(){ scaleSeq = 1; translateXSeq = 0; translateYSeq = 0; updateTransformSeq(); }
+    viewportSeq.addEventListener('wheel', (e)=>{ e.preventDefault(); const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9; zoomSeqDiagram(zoomFactor); }, { passive:false });
+    viewportSeq.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zt')) return; isDraggingSeq = true; startXSeq = e.clientX - translateXSeq; startYSeq = e.clientY - translateYSeq; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDraggingSeq) return; translateXSeq = e.clientX - startXSeq; translateYSeq = e.clientY - startYSeq; updateTransformSeq(); });
+    window.addEventListener('mouseup', ()=>{ isDraggingSeq = false; });
+  </script>
+</body>
+</html>

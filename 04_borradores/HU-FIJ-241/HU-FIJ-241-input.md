@@ -42,7 +42,7 @@ priority: "High"
 * **Sistema Origen:** Plan Obra 2.0 / HubLean (✅ Entregado)
 * **Módulo Funcional:** Planta Interna / Bandeja de Aprobación PIN (`/aprobInterna`) (✅ Entregado)
 * **Rol de Usuario (Como):** Gestor de Integratel (TDP) (Perfiles técnicos oficiales autorizados con Permiso DB ID 59: `TERRITORIO_INGENIERIA_PIN_GESTOR` [144], `TERRITORIO_INGENIERIA_GESTOR` [145], `DESPLIEGUE_REDES_GESTOR` [110], `MAYORISTA_GESTOR` [113], `TERRITORIO_INGENIERIA_JEFE` [132], `DESPLIEGUE_REDES_JEFE` [119], `CALIDAD_JEFE` [158], `CALIDAD_BUCLE_GESTOR` [154], `CALIDAD_BUCLE_GESTOR_APROBADOR` [156], `CALIDAD_SBEFLM_GESTOR` [155], `CALIDAD_SBEFLM_GESTOR_APROBADOR` [157], `TERRITORIO_INGENIERIA_SOPORTE` [126], `DESPLIEGUE_SOPORTE` [106], `TI_SOPORTE` [149]) (✅ Entregado)
-* **Acción / Necesidad (Quiero):** Seleccionar una cotización auditada en la grilla principal, abrir el modal de dictamen resolutivo, seleccionar la opción "VALIDAR / APROBAR" y confirmar la transacción, (✅ Entregado)
+* **Acción / Necesidad (Quiero):** Seleccionar una cotización auditada en la grilla principal mediante el botón "Validación" (ícono check), abrir el diálogo modal "SELECCIONAR UNA OPCIÓN", seleccionar el botón "Aprobar" (denominado "validar" en el sistema As-Is legado), y confirmar la operación en el diálogo emergente ("¿Desea aprobar la cotizacion?") pulsando "SI", (✅ Entregado)
 * **Valor / Beneficio (Para):** Formalizar la aprobación técnica y económica de las partidas, congelar los montos de Mano de Obra y Materiales, generar automáticamente la Solicitud de Creación de Orden de Compra (OC) en estado `PENDIENTE` para su atención en SAP ERP por ROBOTOC/GETEC, y avanzar la obra hacia la fase de ejecución física. (✅ Entregado)
 
 ### 1.1 Perfilamiento, Seguridad y Permisos Requeridos (OAuth2 / ABAC)
@@ -57,7 +57,7 @@ priority: "High"
 * **Contrato de Seguridad OAuth2:**
   * **Scope Requerido:** `fija:aprobacion_pin:write` (homologado con Permiso DB ID `59`).
   * **Claims / Atributos Evaluados (ABAC):** `custom:segmento == "FIJA"`, `custom:modulo == "PLANTA_INTERNA"`, `custom:tipo_usuario == "INTERNO_TDP"`.
-* **Comportamiento en Frontend (Angular 18+):** El botón de aprobación de la grilla está condicionado por `*hasPermission="'fija:aprobacion_pin:write'"`. El modal bloquea la confirmación mientras procesa el dictamen.
+* **Comportamiento en Frontend (Angular 18+):** El botón de validación de la grilla (`btnValidacion`) está condicionado por `*hasPermission="'fija:aprobacion_pin:write'"`. Al pulsarlo abre el diálogo `mdlSeleccionarOpcion`. El botón interno "Aprobar" (`btnAprobar`) despliega el diálogo de confirmación `mdlConfirmacionAprobacion` con botones "SI" y "NO". El modal bloquea la confirmación con spinner reactivo mientras procesa el dictamen.
 * **Comportamiento en Backend (Spring Boot 3):** Endpoint `POST /api/v1/fija/planta-interna/cotizaciones/{itemplan}/dictamen` asegurado mediante `@PreAuthorize("hasAuthority('fija:aprobacion_pin:write')")`. Retorna `HTTP 403 Forbidden` si el usuario no cuenta con atribuciones de dictamen.
 
 ---
@@ -78,18 +78,14 @@ priority: "High"
 
 | Identificador Control (Estándar Java/.NET) | Tipo de Elemento UI | ¿Obligatorio? | Función Operativa y Evento Disparador | Comportamiento y Validación Reactiva (Angular 18+) | Estado Auditoría |
 |---|---|:---:|---|---|:---:|
-| `btnAprobacion` | Botón de Ícono | Sí | Botón de check/aprobación en columna Acción de `tblCotizacionesPin`. Dispara `onClick`. | Abre el diálogo modal `mdlDictamenAprobacion` con los datos de la cotización seleccionada. | ✅ Entregado |
-| `mdlDictamenAprobacion` | Modal Emergente | Sí | Ventana modal para emitir el dictamen resolutivo. | Backdrop bloqueante. Presenta opciones mutuamente excluyentes: "VALIDAR / APROBAR" y "RECHAZAR". | ✅ Entregado |
-| `lblItemplanAprobar` | Etiqueta Informativa | Sí | Muestra el código del Itemplan evaluado. | Solo lectura. Formato estándar `##-##########`. | ✅ Entregado |
-| `lblPtrAprobar` | Etiqueta Informativa | Sí | Muestra el código de la PTR asociada. | Solo lectura. Identificador técnico de la obra. | ✅ Entregado |
-| `lblEeccAprobar` | Etiqueta Informativa | Sí | Muestra la razón social de la EECC cotizante. | Solo lectura. Extraído de la fila seleccionada. | ✅ Entregado |
-| `lblValorMoAprobar` | Etiqueta Numérica | Sí | Muestra el monto total de Mano de Obra a aprobar. | Formato moneda nacional (`S/ #,##0.00`). | ✅ Entregado |
-| `lblValorMatAprobar` | Etiqueta Numérica | Sí | Muestra el monto total de Materiales a aprobar. | Formato moneda nacional (`S/ #,##0.00`). | ✅ Entregado |
-| `lblTotalCotizadoAprobar` | Etiqueta Numérica | Sí | Muestra el importe total consolidado a imputar en la OC. | Formato moneda nacional (`S/ #,##0.00`) resaltado en negrita y tipografía destacada. | ✅ Entregado |
-| `btnOpcionAprobar` | Botón / Selector | Sí | Selecciona la vía de acción "VALIDAR / APROBAR". Dispara `onClick`. | Activa la rama aprobatoria y habilita el botón de confirmación final. | ✅ Entregado |
-| `btnConfirmarAprobacion` | Botón de Acción | Sí | Dispara la transacción de aprobación y generación de OC. Dispara `onClick`. | Bloquea la interfaz, activa `spnProcesandoAprobacion` y envía el comando transaccional al backend. | ✅ Entregado |
-| `btnCancelarModalDictamen` | Botón de Acción | Sí | Cancela la operación y cierra el modal. Dispara `onClick`. | Cierra `mdlDictamenAprobacion` sin mutar el estado ni persistir datos. | ✅ Entregado |
-| `spnProcesandoAprobacion` | Spinner de Progreso | No | Indicador de espera durante la transacción backend. | Deshabilita los botones del modal para evitar envíos concurrentes o duplicados. | ✅ Entregado |
+| `btnValidacion` | Botón de Ícono | Sí | Botón de check en columna Acción de `tblCotizacionesPin`. En el To-Be se denomina **"Validación"** (As-Is legado: 'Aprobación'). Dispara `onClick`. | Abre el diálogo modal `mdlSeleccionarOpcion` para la cotización seleccionada. | ✅ Entregado |
+| `mdlSeleccionarOpcion` | Modal Emergente | Sí | Ventana modal de cabecera azul con título **"SELECCIONAR UNA OPCIÓN"**. | Presenta 3 botones de acción: `btnAprobar`, `btnRechazar` y `btnCancelarModal`. | ✅ Entregado |
+| `btnAprobar` | Botón de Acción | Sí | Botón principal de aprobación. En el diseño To-Be se formaliza como **"Aprobar"** (rotulado como *"validar"* en el As-Is legado). Dispara `onClick`. | Abre el diálogo de confirmación `mdlConfirmacionAprobacion`. | ✅ Entregado |
+| `mdlConfirmacionAprobacion` | Diálogo Modal de Confirmación | Sí | Ventana de confirmación con ícono `?`, título *"¿Desea aprobar la cotizacion?"* y advertencia *"Asegurese de validar la informacion!"*. | Bloquea la pantalla y despliega opciones binarias `[SI]` y `[NO]`. | ✅ Entregado |
+| `btnConfirmarAprobarSi` | Botón de Acción (Primario) | Sí | Confirma la aprobación ("SI"). Dispara `onClick`. | Activa `spnProcesandoAprobacion`, congela costos y genera la Solicitud de OC en backend. | ✅ Entregado |
+| `btnConfirmarAprobarNo` | Botón Secundario | Sí | Cancela la confirmación ("NO"). Dispara `onClick`. | Cierra `mdlConfirmacionAprobacion` y retorna a `mdlSeleccionarOpcion`. | ✅ Entregado |
+| `btnCancelarModal` | Botón Secundario | Sí | Cierra el modal de selección sin mutar datos. Dispara `onClick`. | Restituye el foco a la grilla principal. | ✅ Entregado |
+| `spnProcesandoAprobacion` | Spinner de Progreso | No | Indicador de espera durante la transacción backend. | Deshabilita los botones del modal para evitar envíos concurrentes o doble submit. | ✅ Entregado |
 | `tstNotificacionExito` | Notificación Toast | Sí | Alerta flotante de confirmación de aprobación. | Muestra mensaje `MSG-FIJ-716` con el código unívoco de la Solicitud de OC generada. | ✅ Entregado |
 
 ---
@@ -122,34 +118,41 @@ priority: "High"
 
 ### 6.1 Desglose Funcional de Controles y Acciones UI (Estándar Java/.NET)
 
-* **`btnAprobacion` (Botón de Aprobación en Grilla Principal):**
-  * *Función Operativa:* Iniciar el circuito de dictamen sobre una cotización específica de la grilla.
+* **`btnValidacion` (Botón "Validación" en Grilla Principal):**
+  * *Función Operativa:* Iniciar el circuito de dictamen sobre una cotización específica de la grilla. En el To-Be se formaliza como "Validación" con ícono check `[✔]`.
   * *Evento / Acción Disparadora:* Evento `onClick` en la fila seleccionada.
   * *Validación y Reglas Asociadas:* Solo habilitado para registros en estado pendiente de aprobación (ID 2).
-  * *Feedback Visual al Usuario:* Abre la ventana modal `mdlDictamenAprobacion` con foco en la opción de aprobación.
+  * *Feedback Visual al Usuario:* Abre la ventana modal `mdlSeleccionarOpcion` ("SELECCIONAR UNA OPCIÓN").
 
-* **`mdlDictamenAprobacion` (Diálogo Modal de Dictamen):**
-  * *Función Operativa:* Presentar el resumen financiero y recibir la instrucción resolutiva del gestor.
-  * *Evento / Acción Disparadora:* Apertura modal tras presionar `btnAprobacion`.
-  * *Validación y Reglas Asociadas:* Muestra en solo lectura `lblItemplanAprobar`, `lblPtrAprobar`, `lblEeccAprobar`, `lblValorMoAprobar`, `lblValorMatAprobar` y `lblTotalCotizadoAprobar`.
-  * *Feedback Visual al Usuario:* Modal centrado con sombreado y énfasis visual en el monto total a comprometer.
+* **`mdlSeleccionarOpcion` (Diálogo Modal de Selección):**
+  * *Función Operativa:* Presentar las opciones de resolución técnica ("Aprobar", "Rechazar", "Cancelar") según evidencia `assets/Validación.png`.
+  * *Evento / Acción Disparadora:* Apertura modal tras presionar `btnValidacion`.
+  * *Validación y Reglas Asociadas:* Despliega los botones `btnAprobar`, `btnRechazar` y `btnCancelarModal`.
+  * *Feedback Visual al Usuario:* Cabecera azul corporativa con tres botones de acción rápida.
 
-* **`btnConfirmarAprobacion` (Botón de Confirmación Transaccional):**
-  * *Función Operativa:* Ejecutar la persistencia atómica en backend, congelar costos y generar la Solicitud de OC.
-  * *Evento / Acción Disparadora:* Evento `onClick` tras seleccionar "VALIDAR / APROBAR".
-  * *Validación y Reglas Asociadas:* Verifica que no exista una solicitud previa (`MSG-FIJ-713`). Invoca el endpoint transaccional del backend.
-  * *Feedback Visual al Usuario:* Muestra spinner `spnProcesandoAprobacion` deshabilitando los botones de acción para evitar doble submit; tras el éxito, cierra el modal, muestra el toast `tstNotificacionExito` con `MSG-FIJ-716` y remueve el registro de la grilla de pendientes.
+* **`btnAprobar` (Botón "Aprobar" - As-Is Legado: "validar"):**
+  * *Función Operativa:* Abrir el diálogo de confirmación de aprobación. En el To-Be se renombra a "Aprobar" (en As-Is figuraba como "validar").
+  * *Evento / Acción Disparadora:* Evento `onClick` sobre el botón "Aprobar".
+  * *Validación y Reglas Asociadas:* Abre `mdlConfirmacionAprobacion`.
+
+* **`mdlConfirmacionAprobacion` y `btnConfirmarAprobarSi` (Diálogo de Confirmación Final):**
+  * *Función Operativa:* Confirmar la aprobación definitiva de la cotización según evidencia `assets/Aprobación.png`.
+  * *Evento / Acción Disparadora:* Clic en botón "SI" (`btnConfirmarAprobarSi`).
+  * *Validación y Reglas Asociadas:* Verifica no duplicidad de OC (`MSG-FIJ-713`). Invoca el endpoint transaccional del backend.
+  * *Feedback Visual al Usuario:* Muestra spinner `spnProcesandoAprobacion`, cierra los modales, muestra el toast `tstNotificacionExito` con `MSG-FIJ-716` y retira la fila de la grilla de pendientes.
 
 ### 6.2 Experiencia de Usuario y Navegación To-Be (Angular 18+)
 
-* **Estructura y Layout:** Diálogo modal reactivo `MatDialog` con encabezado institucional, cuerpo con tarjeta de resumen financiero y barra inferior de botones de decisión.
-* **Manejo de Estado Reactivo:** Control de estado de procesamiento mediante Angular Signal `isSubmittingSignal`. La respuesta exitosa emite un evento `dictamenCompletado` que actualiza la señal de cotizaciones de la grilla sin recargar la página.
+* **Estructura y Layout:** Diálogo modal reactivo `MatDialog` con selección inicial de opción (`SELECCIONAR UNA OPCIÓN`) y diálogo modal anidado de confirmación SweetAlert/MatDialog con ícono `?`, texto *"¿Desea aprobar la cotizacion?"*, advertencia *"Asegurese de validar la informacion!"* y botones `[SI]` y `[NO]`.
+* **Manejo de Estado Reactivo:** Control de estado mediante Angular Signal `isSubmittingSignal`. La respuesta exitosa emite un evento `dictamenCompletado` que actualiza la grilla reactivamente.
 * **Flujo de Interacción:**
-  1. El gestor selecciona una cotización en la grilla y pulsa `btnAprobacion`.
-  2. Se despliega el modal `mdlDictamenAprobacion` con el desglose del expediente.
-  3. El gestor hace clic en "VALIDAR / APROBAR" (`btnOpcionAprobar`) y luego en `btnConfirmarAprobacion`.
-  4. El sistema ejecuta la transacción: genera el correlativo de solicitud OC (ej. `2026-06-02159`), inserta la solicitud en estado `PENDIENTE`, actualiza la obra a `PENDIENTE OC` (ID 8) y registra el evento en `log_planobra`.
-  5. El sistema retorna HTTP 200; el modal se cierra automáticamente, se muestra el toast con `MSG-FIJ-716` y la obra desaparece de la grilla de cotizaciones pendientes.
+  1. El gestor selecciona una cotización en la grilla y pulsa el botón **"Validación"** (`btnValidacion`).
+  2. Se despliega el modal `mdlSeleccionarOpcion` con el título **"SELECCIONAR UNA OPCIÓN"**.
+  3. El gestor hace clic en el botón **"Aprobar"** (`btnAprobar`).
+  4. Se abre el diálogo de confirmación `mdlConfirmacionAprobacion` con la pregunta *"¿Desea aprobar la cotizacion?"*.
+  5. El gestor presiona **"SI"** (`btnConfirmarAprobarSi`).
+  6. El sistema ejecuta la transacción: genera el correlativo de solicitud OC (ej. `2026-06-02159`), inserta la solicitud en estado `PENDIENTE`, actualiza la obra a `PENDIENTE OC` (ID 8) y registra el evento en `log_planobra`.
+  7. El sistema retorna HTTP 200; los modales se cierran, se muestra el toast con `MSG-FIJ-716` y la obra desaparece de la grilla de pendientes.
 
 ---
 
@@ -160,8 +163,9 @@ priority: "High"
 Escenario: Aprobación exitosa de cotización y generación automática de Solicitud de OC
   Dado que el gestor TDP con scope "fija:aprobacion_pin:write" visualiza la cotización del Itemplan "26-6993469121" en la grilla
   Y la cotización tiene Valor MAT "S/ 1,450.00", Valor MO "S/ 2,830.00" y Total "S/ 4,280.00"
-  Cuando hace clic en el botón "btnAprobacion" y selecciona la opción "VALIDAR / APROBAR"
-  Y confirma la operación presionando "btnConfirmarAprobacion"
+  Cuando hace clic en el botón "Validación" en la columna Acción
+  Y en el modal "SELECCIONAR UNA OPCIÓN" pulsa el botón "Aprobar"
+  Y en el diálogo de confirmación presiona el botón "SI"
   Entonces el sistema ejecuta la transacción atómica congelando los montos económicos
   Y genera una Solicitud de Creación de OC en estado "PENDIENTE" con código correlativo anual por "S/ 4,280.00"
   Y actualiza el estado de la obra a "PENDIENTE OC"
@@ -172,7 +176,7 @@ Escenario: Aprobación exitosa de cotización y generación automática de Solic
 @HU-FIJ-241 @negative @business_rule
 Escenario: Bloqueo por existencia de solicitud de creación de OC previa en trámite
   Dado que el gestor intenta aprobar la cotización de un Itemplan que ya posee una solicitud de OC previa en estado PENDIENTE
-  Cuando presiona "btnConfirmarAprobacion"
+  Cuando presiona "SI" en el diálogo de confirmación de aprobación
   Entonces el backend intercepta la condición algorítmica de integridad (RN-FIJ-002)
   Y rechaza la transacción con código HTTP 409 Conflict
   Y muestra en pantalla la alerta de bloqueo "MSG-FIJ-713"
@@ -186,9 +190,9 @@ Escenario: Intento de dictamen sin permisos de escritura o rol de contrata (SoD)
   Y muestra el mensaje oficial "MSG-FIJ-711" impidiendo cualquier persistencia transaccional.
 
 @HU-FIJ-241 @alternative @cancel
-Escenario: Cancelación de la acción de dictamen en el modal
-  Dado que el gestor abrió el modal "mdlDictamenAprobacion" para evaluar una cotización
-  Cuando presiona el botón "btnCancelarModalDictamen"
-  Entonces el modal se cierra inmediatamente sin realizar llamadas al backend
+Escenario: Cancelación de la acción de aprobación en modal de opciones o confirmación
+  Dado que el gestor abrió el diálogo de confirmación de aprobación
+  Cuando presiona el botón "NO" o "Cancelar"
+  Entonces los diálogos se cierran sin realizar llamadas mutacionales al backend
   Y la cotización permanece inalterada en estado "DISEÑO / COTIZADO" en la grilla principal.
 ```\n

@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-251 (Técnica): Tablero Read-Only y Exportación de Auditoría Económica PIN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 540px; height: 720px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(30,41,59,0.9); padding: 6px; border-radius: 10px; border: 1px solid #475569; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #1e293b; border: 1px solid #475569; border-radius: 8px; color: #e2e8f0; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #334155; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Técnica · Backend / Cloud</span>
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Spring Boot 3 · Java 21 LTS</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-FIJ-251: API Exportación y Tablero Read-Only</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-251-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-blue-500/50 text-xs font-medium rounded-lg text-blue-300 bg-blue-950/60 hover:bg-blue-900/60 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges Técnicos -->
+    <div class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-700 text-slate-200">Microservicio: fija-planta-interna-service</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">PostgreSQL Aurora Read-Only</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-900/60 text-blue-300 border border-blue-700/50">Scope: fija:ptr_pendiente_pin:read</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-900/60 text-amber-300 border border-amber-700/50">Apache POI SXSSFWorkbook</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200">Generado</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Especificación Técnica: Tablero Read-Only y Exportación de Auditoría Económica PIN</h1>
+      <p class="mt-2 text-slate-400 text-sm sm:text-base leading-relaxed">Arquitectura backend Cloud-Native en Spring Boot 3 desacoplada del controlador legado (<code>C_bandeja_pendientes.php::exportar</code>). Expone contratos REST OpenAPI 3.0 para la generación por streaming HTTP de reportes consolidados en formato Microsoft Excel (<code>.xlsx</code>) y CSV con codificación UTF-8 con BOM sobre réplicas de lectura de Amazon Aurora Serverless v2, garantizando blindaje inmutable de solo lectura (<code>RN-FIJ-017</code>), aislamiento territorial por EECC y auditoría pasiva (<code>RN-GLO-002</code>).</p>
+    </div>
+
+    <!-- Contratos REST OpenAPI 3.0 -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-6">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">1. Contratos REST OpenAPI 3.0</h2>
+          <p class="text-xs text-slate-400">Endpoints expuestos por fija-planta-interna-service protegidos por OAuth2 y ABAC</p>
+        </div>
+        <span class="text-xs bg-purple-900/50 text-purple-300 border border-purple-700/50 font-semibold px-2.5 py-1 rounded-md">OpenAPI 3.0</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-700 text-xs text-left">
+          <thead class="bg-slate-900/60 font-bold text-slate-300">
+            <tr>
+              <th class="px-3 py-2.5">Método</th>
+              <th class="px-3 py-2.5">Ruta del Endpoint</th>
+              <th class="px-3 py-2.5">Scope Requerido</th>
+              <th class="px-3 py-2.5">Propósito y Reglas de Negocio</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-700/60">
+            <tr>
+              <td class="px-3 py-2"><span class="px-2 py-0.5 rounded text-xs font-bold bg-blue-900/80 text-blue-200 border border-blue-700">GET</span></td>
+              <td class="px-3 py-2 font-mono text-emerald-400">/api/v1/fija/planta-interna/pendientes/exportar</td>
+              <td class="px-3 py-2 font-mono text-indigo-300">fija:ptr_pendiente_pin:read</td>
+              <td class="px-3 py-2 text-slate-300">Exportación masiva asíncrona por streaming de órdenes en ejecución en formato Excel (<code>.xlsx</code>) o CSV. Inyecta aislamiento por contrata (<code>RN-FIJ-017</code>) y asienta log pasivo (<code>RN-GLO-002</code>).</td>
+            </tr>
+            <tr class="bg-slate-900/30">
+              <td class="px-3 py-2"><span class="px-2 py-0.5 rounded text-xs font-bold bg-blue-900/80 text-blue-200 border border-blue-700">GET</span></td>
+              <td class="px-3 py-2 font-mono text-blue-400">/api/v1/fija/planta-interna/pendientes</td>
+              <td class="px-3 py-2 font-mono text-indigo-300">fija:ptr_pendiente_pin:read</td>
+              <td class="px-3 py-2 text-slate-300">Consulta paginada de 15 registros para la grilla principal de solo lectura (<code>HU-FIJ-249</code> / <code>HU-FIJ-250</code>).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Datos de Infraestructura y Configuración Cloud -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">2. Variables de Configuración de Entorno (Spring Boot application.yml)</h2>
+          <p class="text-xs text-slate-400">Parámetros del motor de streaming Apache POI y réplicas de lectura de base de datos</p>
+        </div>
+        <span class="text-xs bg-slate-700 text-slate-300 font-semibold px-2.5 py-1 rounded-md">application.yml</span>
+      </div>
+
+      <pre class="bg-slate-950 text-slate-100 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">fija:
+  planta-interna:
+    pendientes:
+      id-tipo-planta: 2
+      exportacion:
+        max-records-limit: 25000
+        excel:
+          row-access-window-size: 100
+          temp-dir: "/tmp/poi-streaming"
+          compress-temp-files: true
+        csv:
+          encoding: "UTF-8"
+          write-bom: true
+          delimiter: ","
+    seguridad:
+      scope-requerido: "fija:ptr_pendiente_pin:read"
+      permiso-db-id: 65
+spring:
+  datasource:
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      idle-timeout: 300000
+      connection-timeout: 20000
+      read-only: true
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate.jdbc.batch_size: 50
+      hibernate.jdbc.fetch_size: 100</pre>
+    </div>
+
+    <!-- Tabla de Monitoreo de Salud -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">3. Monitoreo de Salud del Servicio (/actuator/health)</h2>
+          <p class="text-xs text-slate-400">Verificaciones de componentes críticos de exportación y resiliencia</p>
+        </div>
+        <span class="text-xs bg-emerald-900/50 text-emerald-300 border border-emerald-700/50 font-semibold px-2.5 py-1 rounded-md">Actuator Health</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-700 text-xs text-left">
+          <thead class="bg-slate-900/60 font-bold text-slate-300">
+            <tr>
+              <th class="px-3 py-2.5">Componente</th>
+              <th class="px-3 py-2.5">Indicador / Check</th>
+              <th class="px-3 py-2.5 text-center">Estado</th>
+              <th class="px-3 py-2.5">Criterio de Falla y Severidad</th>
+              <th class="px-3 py-2.5">Acción Mitigatoria Automática</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-700/60">
+            <tr>
+              <td class="px-3 py-2 font-mono text-purple-300">db.aurora.read</td>
+              <td class="px-3 py-2">DataSourceHealthIndicator</td>
+              <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-900/80 text-emerald-200 border border-emerald-700">UP</span></td>
+              <td class="px-3 py-2 text-slate-300">Réplica de lectura inaccesible o latencia &gt; 1000 ms. (Severidad: Alta).</td>
+              <td class="px-3 py-2 text-slate-400">Conmutar dinámicamente consultas al endpoint primario de Aurora.</td>
+            </tr>
+            <tr class="bg-slate-900/30">
+              <td class="px-3 py-2 font-mono text-purple-300">security.oauth2</td>
+              <td class="px-3 py-2">JwtDecoderHealthCheck</td>
+              <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-900/80 text-emerald-200 border border-emerald-700">UP</span></td>
+              <td class="px-3 py-2 text-slate-300">Falla en validación de claves JWKS de AWS Cognito. (Severidad: Crítica).</td>
+              <td class="px-3 py-2 text-slate-400">Reintentar sincronización con backoff exponencial.</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono text-purple-300">export.streaming.disk</td>
+              <td class="px-3 py-2">DiskSpaceHealthIndicator</td>
+              <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-900/80 text-emerald-200 border border-emerald-700">UP</span></td>
+              <td class="px-3 py-2 text-slate-300">Espacio libre en /tmp/poi-streaming &lt; 500 MB. (Severidad: Media).</td>
+              <td class="px-3 py-2 text-slate-400">Ejecutar rutina de purga de archivos temporales huérfanos.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Payloads JSON y DTOs -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">4. Payloads JSON y Contratos RFC 7807 ProblemDetail</h2>
+          <p class="text-xs text-slate-400">Estructura del DTO de mapeo interno y respuestas de error estandarizadas</p>
+        </div>
+        <span class="text-xs bg-slate-700 text-slate-300 font-semibold px-2.5 py-1 rounded-md">DTO & Errors</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <h3 class="text-xs font-bold text-slate-300 uppercase mb-2">DTO de Fila de Exportación (11 Columnas)</h3>
+          <pre class="bg-slate-950 text-slate-100 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">{
+  "itemplan": "26-6993469121",
+  "ptr": "2026-0610000001",
+  "subproyecto": "OBRAS 020 CAPEX C.T.",
+  "mdfNodo": "CUYA-YAURI",
+  "zonal": "CUZCO",
+  "eecc": "LARI",
+  "fechaPrevistaEjecucion": "2026-11-20",
+  "costoMaterial": 1250.00,
+  "costoManoObra": 2400.00,
+  "costoTotal": 3650.00,
+  "idEstadoPtr": 1
+}</pre>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-bold text-slate-300 uppercase mb-2">Error 403 Forbidden: Sin Permiso DB 65 (RFC 7807)</h3>
+          <pre class="bg-slate-950 text-slate-100 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">{
+  "timestamp": "2026-11-09T17:35:15Z",
+  "status": 403,
+  "error": "Forbidden",
+  "code": "MSG-FIJ-742",
+  "message": "Acceso denegado: Se requiere Permiso DB 65 para consultar la bandeja de pendientes PIN.",
+  "path": "/api/v1/fija/planta-interna/pendientes/exportar"
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modelo de Datos Relacional PostgreSQL DDL -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">5. Modelo de Datos Relacional PostgreSQL (DDL SQL Idempotente)</h2>
+          <p class="text-xs text-slate-400">Esquema de Red Fija, tablas de Plan de Obra, PTRs de Planta Interna y Bitácora de Auditoría</p>
+        </div>
+        <span class="text-xs bg-emerald-900/50 text-emerald-300 border border-emerald-700/50 font-semibold px-2.5 py-1 rounded-md">PostgreSQL DDL</span>
+      </div>
+
+      <pre class="bg-slate-950 text-slate-100 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">-- Esquema del dominio de Red Fija
+CREATE SCHEMA IF NOT EXISTS fija;
+
+-- Tabla maestra de proyectos de inversión
+CREATE TABLE IF NOT EXISTS fija.proyecto (
+    id_proyecto SERIAL PRIMARY KEY,
+    nombre_proyecto VARCHAR(100) NOT NULL,
+    descripcion VARCHAR(255),
+    activo BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+-- Tabla de subproyectos técnicos
+CREATE TABLE IF NOT EXISTS fija.subproyecto (
+    id_subproyecto SERIAL PRIMARY KEY,
+    id_proyecto INT NOT NULL REFERENCES fija.proyecto(id_proyecto),
+    nombre_subproyecto VARCHAR(150) NOT NULL,
+    id_tipo_planta INT NOT NULL DEFAULT 2, -- 2: Planta Interna
+    activo BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+-- Tabla maestra de centrales técnicas / MDF
+CREATE TABLE IF NOT EXISTS fija.central (
+    id_central SERIAL PRIMARY KEY,
+    codigo_central VARCHAR(10) NOT NULL UNIQUE,
+    nombre_central VARCHAR(100) NOT NULL,
+    id_zonal INT NOT NULL
+);
+
+-- Tabla de zonales geográficas
+CREATE TABLE IF NOT EXISTS fija.zonal (
+    id_zonal SERIAL PRIMARY KEY,
+    nombre_zonal VARCHAR(50) NOT NULL UNIQUE
+);
+
+-- Tabla de empresas colaboradoras (EECC)
+CREATE TABLE IF NOT EXISTS fija.empresa_colab (
+    id_empresa_colab SERIAL PRIMARY KEY,
+    razon_social VARCHAR(150) NOT NULL UNIQUE,
+    ruc VARCHAR(11) NOT NULL UNIQUE,
+    activo BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+-- Tabla de obras del Plan de Obras (PlanObra)
+CREATE TABLE IF NOT EXISTS fija.planobra (
+    itemplan VARCHAR(10) PRIMARY KEY,
+    nombre_plan VARCHAR(255) NOT NULL,
+    id_subproyecto INT NOT NULL REFERENCES fija.subproyecto(id_subproyecto),
+    id_central INT NOT NULL REFERENCES fija.central(id_central),
+    id_zonal INT NOT NULL REFERENCES fija.zonal(id_zonal),
+    id_empresa_colab INT NOT NULL REFERENCES fija.empresa_colab(id_empresa_colab),
+    id_tipo_planta INT NOT NULL DEFAULT 2, -- 2: Planta Interna
+    id_estado_plan INT NOT NULL DEFAULT 3, -- 3: En Obra
+    fecha_registro TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Tabla de Peticiones de Trabajo (PTR) de Planta Interna
+CREATE TABLE IF NOT EXISTS fija.ptr_planta_interna (
+    codigo_ptr VARCHAR(20) PRIMARY KEY,
+    itemplan VARCHAR(10) NOT NULL REFERENCES fija.planobra(itemplan),
+    valor_material NUMERIC(14,2) NOT NULL DEFAULT 0.00,
+    valor_mo NUMERIC(14,2) NOT NULL DEFAULT 0.00,
+    total_ptr NUMERIC(14,2) NOT NULL DEFAULT 0.00,
+    fecha_prevista_ejecucion DATE NOT NULL,
+    estado_ptr INT NOT NULL DEFAULT 1, -- 1: En Ejecución / Pendiente
+    fecha_modificacion TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Tabla de Bitácora y Auditoría Pasiva de Exportaciones
+CREATE TABLE IF NOT EXISTS fija.log_exportacion (
+    id_log BIGSERIAL PRIMARY KEY,
+    id_usuario VARCHAR(50) NOT NULL,
+    ip_origen VARCHAR(45) NOT NULL,
+    formato_exportacion VARCHAR(10) NOT NULL,
+    modulo VARCHAR(50) NOT NULL DEFAULT 'PLANTA_INTERNA_PENDIENTES',
+    criterios_filtro JSONB NOT NULL,
+    cantidad_registros INT NOT NULL,
+    fecha_registro TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Índices relacionales para optimización de consultas de exportación masiva
+CREATE INDEX IF NOT EXISTS idx_planobra_pin_consulta ON fija.planobra (id_tipo_planta, id_subproyecto, id_empresa_colab);
+CREATE INDEX IF NOT EXISTS idx_ptr_estado_fecha ON fija.ptr_planta_interna (estado_ptr, fecha_prevista_ejecucion);
+CREATE INDEX IF NOT EXISTS idx_ptr_itemplan ON fija.ptr_planta_interna (itemplan);
+CREATE INDEX IF NOT EXISTS idx_log_exportacion_usuario ON fija.log_exportacion (id_usuario, fecha_registro DESC);</pre>
+    </div>
+
+    <!-- Diagrama ERD Mermaid -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">6. Diagrama de Entidad-Relación (ERD Mermaid)</h2>
+          <p class="text-xs text-slate-400">Modelo relacional de entidades involucradas en la consulta y auditoría</p>
+        </div>
+        <span class="text-xs bg-indigo-900/50 text-indigo-300 border border-indigo-700/50 font-semibold px-2.5 py-1 rounded-md">ERD Nativo</span>
+      </div>
+
+      <div class="overflow-x-auto bg-slate-950 p-4 rounded-xl">
+        <pre class="mermaid text-xs">
+erDiagram
+    PROYECTO ||--o{ SUBPROYECTO : contiene
+    SUBPROYECTO ||--o{ PLANOBRA : clasifica
+    CENTRAL ||--o{ PLANOBRA : localiza
+    ZONAL ||--o{ CENTRAL : agrupa
+    EMPRESA_COLAB ||--o{ PLANOBRA : ejecuta
+    PLANOBRA ||--o{ PTR_PLANTA_INTERNA : genera
+    PTR_PLANTA_INTERNA ||--o{ LOG_EXPORTACION : audita
+
+    PROYECTO {
+        int id_proyecto PK
+        string nombre_proyecto
+        boolean activo
+    }
+
+    SUBPROYECTO {
+        int id_subproyecto PK
+        int id_proyecto FK
+        string nombre_subproyecto
+        int id_tipo_planta
+    }
+
+    CENTRAL {
+        int id_central PK
+        string codigo_central
+        string nombre_central
+        int id_zonal FK
+    }
+
+    ZONAL {
+        int id_zonal PK
+        string nombre_zonal
+    }
+
+    EMPRESA_COLAB {
+        int id_empresa_colab PK
+        string razon_social
+        string ruc
+    }
+
+    PLANOBRA {
+        string itemplan PK
+        int id_subproyecto FK
+        int id_central FK
+        int id_zonal FK
+        int id_empresa_colab FK
+        int id_tipo_planta
+        int id_estado_plan
+    }
+
+    PTR_PLANTA_INTERNA {
+        string codigo_ptr PK
+        string itemplan FK
+        numeric valor_material
+        numeric valor_mo
+        numeric total_ptr
+        date fecha_prevista_ejecucion
+        int estado_ptr
+    }
+
+    LOG_EXPORTACION {
+        bigint id_log PK
+        string id_usuario
+        string ip_origen
+        string formato_exportacion
+        jsonb criterios_filtro
+        int cantidad_registros
+        timestamp fecha_registro
+    }
+        </pre>
+      </div>
+    </div>
+
+    <!-- Diagrama de Secuencia E2E (Mermaid Nativo con Pan-Zoom) -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <div>
+          <h2 class="text-lg font-bold text-white">7. Diagrama de Secuencia E2E (Mermaid Nativo)</h2>
+          <p class="text-xs text-slate-400">Interacción entre Browser Angular 18, API Gateway, Spring Boot 3 y Aurora Replica</p>
+        </div>
+        <span class="text-xs bg-emerald-900/50 text-emerald-300 border border-emerald-700/50 font-semibold px-2.5 py-1 rounded-md">Interactivo · Pan & Zoom</span>
+      </div>
+
+      <div class="dv" id="flow-viewport">
+        <div class="zt">
+          <button class="zb" onclick="zoomDiagram(1.15)" title="Acercar">+</button>
+          <button class="zb" onclick="zoomDiagram(0.85)" title="Alejar">−</button>
+          <button class="zb" onclick="resetDiagram()" title="Restablecer">↺</button>
+        </div>
+        <div class="dc" id="flow-content">
+          <pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Usuario as Gestor TDP / Operador EECC (Browser)
+    participant UI as Angular 18 (Client)
+    participant GW as AWS API Gateway (Cognito)
+    participant Core as fija-planta-interna-service
+    participant DB as Amazon Aurora Replica (PostgreSQL)
+    participant Engine as Export Streaming Engine (POI/CSV)
+    participant Log as Logger Auditoría Pasiva
+
+    Note over Usuario,Log: 1. Solicitud de Exportación Masiva desde Consola
+    Usuario->>UI: Clic en "btnExportarExcel" o "btnExportarCsv"
+    UI->>UI: Activa spnExportacionReporte y deshabilita botones utilitarios
+    UI->>GW: GET /api/v1/fija/planta-interna/pendientes/exportar?formato=xlsx&subProy=...
+    GW->>GW: Validar Bearer JWT y Scope fija:ptr_pendiente_pin:read (Permiso DB 65)
+
+    alt Token ausente o caducado
+        GW-->>UI: HTTP 401 Unauthorized (MSG-FIJ-741)
+        UI-->>Usuario: Notificación de sesión expirada
+    else Permiso DB ID 65 ausente
+        GW-->>UI: HTTP 403 Forbidden (MSG-FIJ-742)
+        UI-->>Usuario: Alerta de acceso denegado
+    else Token y Scope Válidos
+        GW->>Core: Enruta petición autorizada con Claims
+
+        Note over Core,DB: 2. Aplicación de Aislamiento Territorial y Consulta
+        Core->>Core: Evaluar Claim custom:eecc_id
+        alt Usuario es Operador EECC (Perfil 127)
+            Core->>DB: Stream Query con id_tipo_planta = 2 AND id_empresa_colab = custom:eecc_id
+        else Usuario es Gestor TDP (Perfil 110/119/106/149)
+            Core->>DB: Stream Query con id_tipo_planta = 2 (Universo Completo Filtrado)
+        end
+        DB-->>Core: Retorna Cursor JDBC con registros coincidentes
+
+        alt Cero registros coincidentes
+            Core-->>GW: HTTP 404 Not Found (MSG-FIJ-743)
+            GW-->>UI: HTTP 404 Not Found
+            UI->>UI: Desactiva spinner y restaura botones
+            UI-->>Usuario: Alerta flotante informativa (MSG-FIJ-743)
+        else Registros Encontrados (45 registros)
+            Note over Core,Engine: 3. Compilación por Streaming (Transfer-Encoding: chunked)
+            alt Formato Excel (.xlsx)
+                Core->>Engine: Inicializar SXSSFWorkbook(windowSize=100)
+                Engine->>Engine: Escribir fila de cabecera (11 columnas)
+                loop Por cada fila del Cursor JDBC
+                    Engine->>Engine: Insertar fila formateando montos monetarios PEN
+                end
+            else Formato CSV (.csv)
+                Core->>Engine: Inicializar CSVWriter con BOM UTF-8 y delimitador comas
+                Engine->>Engine: Transmitir cabecera y filas sin truncamiento
+            end
+
+            Engine-->>Core: Flujo binario / texto estructurado
+            Core->>Log: Registrar estampa pasiva en fija.log_exportacion (RN-GLO-002)
+            Core-->>GW: HTTP 200 OK (Stream chunked con Content-Disposition: attachment)
+            GW-->>UI: Transmisión de archivo binario
+            UI->>UI: Desencadenar descarga automática en navegador
+            UI->>UI: Desactiva spinner y despliega tstNotificacionDescarga
+            UI-->>Usuario: Descarga finalizada conforme
+        end
+    end
+          </pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quality Gates y Lineamientos CoE -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-slate-800/80 p-6 rounded-2xl border border-slate-700 shadow-xl space-y-3">
+        <div class="flex items-center space-x-2 border-b border-slate-700 pb-2">
+          <span class="w-3 h-3 rounded-full bg-blue-500"></span>
+          <h3 class="font-bold text-white text-sm">Quality Gates Técnicos</h3>
+        </div>
+        <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
+          <li>Cobertura de pruebas unitarias e integración en backend $\ge 85\%$ en Spring Boot 3.</li>
+          <li>0 vulnerabilidades críticas o bloqueantes en SonarQube (Quality Gate A Passed).</li>
+          <li>Streaming binario con Apache POI <code>SXSSFWorkbook</code> acotando heap JVM &lt; 256 MB.</li>
+          <li>Aislamiento transaccional <code>READ_COMMITTED</code> sobre réplica de lectura Aurora.</li>
+        </ul>
+      </div>
+
+      <div class="bg-slate-800/80 p-6 rounded-2xl border border-slate-700 shadow-xl space-y-3">
+        <div class="flex items-center space-x-2 border-b border-slate-700 pb-2">
+          <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+          <h3 class="font-bold text-white text-sm">Lineamientos CoE Cumplidos</h3>
+        </div>
+        <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
+          <li><strong>Gobierno API:</strong> Respuestas estructuradas conforme a RFC 7807 (ProblemDetail).</li>
+          <li><strong>CoE Seguridad:</strong> Segregación de información inter-contrata mediante inyección ABAC.</li>
+          <li><strong>CoE Observabilidad:</strong> Métricas Prometheus en <code>/actuator/prometheus</code> y tracing X-Ray.</li>
+          <li><strong>DevSecOps:</strong> Despliegue inmutable sobre AWS ECS Fargate con Docker distroless.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="bg-slate-900 border-t border-slate-800 py-6 text-center text-xs text-slate-400 mt-12 no-print">
+    HU-Factory (Docs-as-Code) — Visor Técnico Oficial · Red Fija · Planta Interna
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+    let scale = 1, translateX = 0, translateY = 0, isDragging = false, startX = 0, startY = 0;
+    const viewport = document.getElementById('flow-viewport');
+    const content = document.getElementById('flow-content');
+    function updateTransform(){ content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
+    function zoomDiagram(factor){ scale = Math.min(Math.max(scale * factor, 0.3), 3.5); updateTransform(); }
+    function resetDiagram(){ scale = 1; translateX = 0; translateY = 0; updateTransform(); }
+    viewport.addEventListener('wheel', (e)=>{ e.preventDefault(); const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9; zoomDiagram(zoomFactor); }, { passive:false });
+    viewport.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zt')) return; isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDragging) return; translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform(); });
+    window.addEventListener('mouseup', ()=>{ isDragging = false; });
+  </script>
+</body>
+</html>

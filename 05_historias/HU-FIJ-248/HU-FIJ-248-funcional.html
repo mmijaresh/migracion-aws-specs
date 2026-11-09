@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-248 (Funcional): Disparo Automático de Solicitud de Exceso y Salvaguarda Anti-Orfandad</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 540px; height: 720px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Funcional · Fija</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Planta Interna · Mantenimiento Excepcional PIN</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-248: Disparo de Exceso y Salvaguarda Anti-Orfandad</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-248-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-248</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200">Generado</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Reglas: RN-GLO-001 / RN-GLO-002 / RN-FIJ-001 / RN-FIJ-015 / RN-FIJ-017 / RN-FIJ-019</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Permiso DB: 103</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Scope: fija:po_rechazadas:write</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Disparo Automático de Solicitud de Exceso y Salvaguarda Anti-Orfandad en Obras Cerradas</h1>
+      <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Procesa la confirmación de la orden reconfigurada desde el modal de edición de PTRs rechazadas, calculando el diferencial presupuestal e insertando la Solicitud de Exceso en estado PENDIENTE bajo la estación PIN. Incorpora la salvaguarda arquitectural que bloquea atómicamente la operación si la obra asociada se encuentra en fases finales cerradas (<code>Terminado</code>, <code>En Certificación</code>, <code>Certificado</code>), evitando la orfandad administrativa y protegiendo la coherencia contable con SAP ERP.</p>
+    </div>
+
+    <!-- Declaración Como / Quiero / Para -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Como</span>
+        <p class="text-xs text-slate-600 leading-relaxed">Gestor de Integratel (TDP) autorizado con perfil técnico oficial (<code>DESPLIEGUE_REDES_GESTOR</code> [110], <code>DESPLIEGUE_REDES_JEFE</code> [119], <code>DESPLIEGUE_SOPORTE</code> [106]) y scope <code>fija:po_rechazadas:write</code> (Permiso DB ID 103).</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-indigo-600 block uppercase text-xs mb-1">Quiero</span>
+        <p class="text-xs text-slate-600 leading-relaxed">Procesar a nivel de backend la confirmación de la orden reconfigurada, validando que el Itemplan no se encuentre en fases cerradas, computar el delta económico, actualizar partidas y persistir la Solicitud de Exceso con auditoría.</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-emerald-600 block uppercase text-xs mb-1">Para</span>
+        <p class="text-xs text-slate-600 leading-relaxed">Prevenir el vacío funcional crítico de orfandad administrativa que desincroniza la contabilidad financiera con SAP ERP al intentar tramitar excesos sobre obras cerradas, asegurando incrementos solo sobre fases operativas viables.</p>
+      </div>
+    </div>
+
+    <!-- Sección 2: Necesidad de Negocio y Matriz de Componentes UI -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">1. Necesidad de Negocio y Matriz de Componentes UI</h2>
+          <p class="text-xs text-slate-500">Mapeo de controles, retroalimentación reactiva y wireframes según estándares Java/.NET y Angular 18+</p>
+        </div>
+        <span class="text-xs bg-indigo-50 text-indigo-700 font-semibold px-2.5 py-1 rounded-md">Bandeja Rechazadas PIN</span>
+      </div>
+
+      <!-- Delimitación de Alcance -->
+      <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs space-y-2">
+        <h4 class="font-bold text-slate-700 uppercase tracking-wider">Delimitación de Alcance y Desacoplamiento (SSOT):</h4>
+        <ul class="list-disc list-inside space-y-1 text-slate-600">
+          <li><strong>Dentro del Alcance:</strong> Ejecución interna y validación backend del exceso: intercepción de estado del Itemplan, cálculo del delta presupuestal, actualización de partidas en la orden, inserción en la cola de excesos (Tipo: <code>EDIC. PIN</code>, Estación: <code>PIN</code>), custodia documental de sustento y registro inmutable en bitácora.</li>
+          <li><strong>Fuera del Alcance (Obras Nuevas):</strong> El presente requerimiento <strong>NO abarca el circuito de "Obras Nuevas"</strong>. Sus bandejas, filtros y tablas pertenecen a otro módulo funcional desacoplado.</li>
+          <li><strong>Fuera del Alcance (Visualización Externa):</strong> La consulta, evaluación y aprobación de la Solicitud de Exceso se realiza en la bandeja corporativa de gestión de excesos, por lo que cualquier pantalla de dicha bandeja externa es meramente referencial.</li>
+        </ul>
+      </div>
+
+      <!-- Wireframe Conceptual Markdown -->
+      <div class="space-y-2">
+        <h3 class="text-sm font-bold text-slate-800">Wireframe Conceptual: Diálogo de Bloqueo Anti-Orfandad y Toast de Confirmación</h3>
+        <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">+------------------------------------------------------------------------------+
+| DIÁLOGO MODAL: BLOQUEO ANTI-ORFANDAD (#mdlBloqueoAntiOrfandad)               |
+|                                                                              |
+|  [ ! ] OPERACIÓN BLOQUEADA POR SALVAGUARDA DE ARQUITECTURA                   |
+|                                                                              |
+|  No se permite modificar PTRs ni generar excesos sobre obras que han         |
+|  alcanzado estados finales cerrados (Terminado, En Certificación,            |
+|  Certificado), debido a que la Solicitud de Exceso quedaría en condición     |
+|  huérfana e inatendible, desincronizando la contabilidad con SAP ERP.        |
+|  (#lblMotivoBloqueoOrfandad - MSG-FIJ-737)                                   |
+|                                                                              |
+|                                  [ Aceptar ] (#btnAceptarBloqueo)            |
++------------------------------------------------------------------------------+
+
+NOTIFICACIÓN TOAST: CONFIRMACIÓN DE DISPARO EXITOSO (#tstConfirmacionExceso)
++------------------------------------------------------------------------------+
+| [✓] PTR modificada exitosamente.                                             |
+|     Se generó la Solicitud de Exceso: 2026-EXC-004812 (Tipo: EDIC. PIN)       |
+|     (MSG-FIJ-736)                                                            |
++------------------------------------------------------------------------------+</pre>
+      </div>
+
+      <!-- Matriz de Componentes UI -->
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-200 text-xs text-left">
+          <thead class="bg-slate-50 font-bold text-slate-700">
+            <tr>
+              <th class="px-3 py-2.5">Identificador Control</th>
+              <th class="px-3 py-2.5">Tipo Elemento UI</th>
+              <th class="px-3 py-2.5 text-center">¿Oblig.?</th>
+              <th class="px-3 py-2.5">Función Operativa y Evento Disparador</th>
+              <th class="px-3 py-2.5">Comportamiento y Validación Reactiva (Angular 18+)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="px-3 py-2 font-mono text-blue-600 font-semibold">btnGenerarSolicitudExceso</td>
+              <td class="px-3 py-2">Botón Primario Modal</td>
+              <td class="px-3 py-2 text-center font-bold text-emerald-600">Sí</td>
+              <td class="px-3 py-2">Disparador de la transacción de guardado con exceso (<code>onClick</code>).</td>
+              <td class="px-3 py-2">Transmite la trama multiparte (partidas, archivo y comentario) al servicio backend. Bloquea la interfaz con <code>spnProcesandoExceso</code>.</td>
+            </tr>
+            <tr class="bg-slate-50/50">
+              <td class="px-3 py-2 font-mono text-blue-600 font-semibold">mdlBloqueoAntiOrfandad</td>
+              <td class="px-3 py-2">Diálogo Modal Alerta</td>
+              <td class="px-3 py-2 text-center text-slate-400">No</td>
+              <td class="px-3 py-2">Alerta bloqueante ante respuesta <code>HTTP 409 Conflict</code>.</td>
+              <td class="px-3 py-2">Se despliega automáticamente si el backend detecta que la obra asociada se encuentra en estado final cerrado (<code>RN-FIJ-017</code>).</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono text-blue-600 font-semibold">lblMotivoBloqueoOrfandad</td>
+              <td class="px-3 py-2">Etiqueta de Alerta</td>
+              <td class="px-3 py-2 text-center text-slate-400">No</td>
+              <td class="px-3 py-2">Mensaje explicativo de la salvaguarda de arquitectura.</td>
+              <td class="px-3 py-2">Muestra el texto institucional de <code>MSG-FIJ-737</code>. Solo lectura.</td>
+            </tr>
+            <tr class="bg-slate-50/50">
+              <td class="px-3 py-2 font-mono text-blue-600 font-semibold">btnAceptarBloqueo</td>
+              <td class="px-3 py-2">Botón de Acción</td>
+              <td class="px-3 py-2 text-center text-slate-400">No</td>
+              <td class="px-3 py-2">Cierra la alerta de bloqueo (<code>onClick</code>).</td>
+              <td class="px-3 py-2">Cierra el diálogo <code>mdlBloqueoAntiOrfandad</code> y cancela la operación de edición sin alterar datos.</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono text-blue-600 font-semibold">spnProcesandoExceso</td>
+              <td class="px-3 py-2">Spinner de Progreso</td>
+              <td class="px-3 py-2 text-center text-slate-400">No</td>
+              <td class="px-3 py-2">Indicador visual de procesamiento asíncrono.</td>
+              <td class="px-3 py-2">Se activa mientras el backend valida el estado, computa el diferencial e inserta el exceso.</td>
+            </tr>
+            <tr class="bg-slate-50/50">
+              <td class="px-3 py-2 font-mono text-blue-600 font-semibold">tstConfirmacionExceso</td>
+              <td class="px-3 py-2">Notificación Toast</td>
+              <td class="px-3 py-2 text-center font-bold text-emerald-600">Sí</td>
+              <td class="px-3 py-2">Notificación flotante de confirmación exitosa.</td>
+              <td class="px-3 py-2">Despliega <code>MSG-FIJ-736</code> con el correlativo único de la Solicitud de Exceso generada (ej. <code>2026-EXC-004812</code>).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Sección 3: Reglas de Negocio Oficiales y Mensajería -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">2. Reglas de Negocio Oficiales y Mensajería del Sistema</h2>
+          <p class="text-xs text-slate-500">Catálogo oficial conciliado con el glosario maestro y delimitación Poka-Yoke</p>
+        </div>
+        <span class="text-xs bg-amber-50 text-amber-700 font-semibold px-2.5 py-1 rounded-md">SSOT Centralizado</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-200 text-xs text-left">
+          <thead class="bg-slate-50 font-bold text-slate-700">
+            <tr>
+              <th class="px-3 py-2.5">Código Regla</th>
+              <th class="px-3 py-2.5">Nombre de la Regla</th>
+              <th class="px-3 py-2.5">Condición Lógica / Validación Algorítmica</th>
+              <th class="px-3 py-2.5 text-center">Tipo de Control</th>
+              <th class="px-3 py-2.5">Mensaje Asociado</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="px-3 py-2 font-mono font-bold text-indigo-600">RN-GLO-001</td>
+              <td class="px-3 py-2 font-semibold text-slate-800">Control de Acceso RBAC y SoD</td>
+              <td class="px-3 py-2 text-slate-600">Ejecución reservada exclusivamente a personal de Redes TDP (Permiso DB ID 103). Prohibición absoluta a contratas EECC.</td>
+              <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded text-xs bg-red-100 text-red-800 font-semibold">Seguridad / Bloqueante</span></td>
+              <td class="px-3 py-2 font-mono text-slate-700">MSG-FIJ-731</td>
+            </tr>
+            <tr class="bg-slate-50/50">
+              <td class="px-3 py-2 font-mono font-bold text-indigo-600">RN-GLO-002</td>
+              <td class="px-3 py-2 font-semibold text-slate-800">Integridad y Trazabilidad Transaccional</td>
+              <td class="px-3 py-2 text-slate-600">El disparo de la Solicitud de Exceso debe registrar de forma inmutable en bitácora el usuario gestor, montos recalculados, código de exceso y sustento documental.</td>
+              <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded text-xs bg-blue-100 text-blue-800 font-semibold">Auditoría / Inmutable</span></td>
+              <td class="px-3 py-2 text-slate-400">—</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono font-bold text-indigo-600">RN-FIJ-001</td>
+              <td class="px-3 py-2 font-semibold text-slate-800">Validación de Itemplan y Estado Operativo</td>
+              <td class="px-3 py-2 text-slate-600">El Itemplan debe encontrarse activo en el maestro de obras de Red Fija.</td>
+              <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded text-xs bg-slate-100 text-slate-700 font-semibold">Integridad de Entidad</span></td>
+              <td class="px-3 py-2 text-slate-400">—</td>
+            </tr>
+            <tr class="bg-slate-50/50">
+              <td class="px-3 py-2 font-mono font-bold text-indigo-600">RN-FIJ-015</td>
+              <td class="px-3 py-2 font-semibold text-slate-800">Segmentación PIN</td>
+              <td class="px-3 py-2 text-slate-600">La orden intervenida pertenece a Planta Interna (<code>idTipoPlanta = 2</code>). En la cola de excesos se persiste con Estación <code>PIN</code> y Tipo Solicitud <code>EDIC. PIN</code>.</td>
+              <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded text-xs bg-purple-100 text-purple-800 font-semibold">Dominio Operativo</span></td>
+              <td class="px-3 py-2 text-slate-400">—</td>
+            </tr>
+            <tr class="bg-amber-50/50">
+              <td class="px-3 py-2 font-mono font-bold text-red-600">RN-FIJ-017</td>
+              <td class="px-3 py-2 font-semibold text-slate-800">Inmutabilidad de Obras Cerradas (Salvaguarda Anti-Orfandad)</td>
+              <td class="px-3 py-2 text-slate-600">Queda terminantemente prohibido generar solicitudes de exceso o editar PTRs en obras con estado <code>Terminado</code>, <code>En Certificación</code> o <code>Certificado</code>.</td>
+              <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded text-xs bg-red-200 text-red-900 font-bold border border-red-300">Poka-Yoke Crítica</span></td>
+              <td class="px-3 py-2 font-mono text-red-700 font-semibold">MSG-FIJ-737</td>
+            </tr>
+            <tr class="bg-slate-50/50">
+              <td class="px-3 py-2 font-mono font-bold text-indigo-600">RN-FIJ-019</td>
+              <td class="px-3 py-2 font-semibold text-slate-800">Formulación Matemática del Exceso</td>
+              <td class="px-3 py-2 text-slate-600">El importe del exceso se determina como el delta entre el nuevo costo total y el costo base previo: Delta = max(0, Costo Solicitado - Costo Actual).</td>
+              <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded text-xs bg-emerald-100 text-emerald-800 font-semibold">Consistencia Matemática</span></td>
+              <td class="px-3 py-2 text-slate-400">—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="space-y-2">
+        <h3 class="text-sm font-bold text-slate-800">Mensajería Oficial Desduplicada</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200">
+            <span class="font-bold text-emerald-800 font-mono">MSG-FIJ-736</span> (Éxito Transaccional):
+            <p class="text-slate-600 mt-1"><em>"PTR modificada exitosamente. Se generó la Solicitud de Exceso: {cod_exceso}."</em></p>
+          </div>
+          <div class="p-3 bg-red-50 rounded-xl border border-red-200">
+            <span class="font-bold text-red-800 font-mono">MSG-FIJ-737</span> (Salvaguarda Anti-Orfandad):
+            <p class="text-slate-600 mt-1"><em>"Operación bloqueada: No se permite modificar PTRs en obras con estado Terminado, En Certificación o Certificado."</em></p>
+          </div>
+          <div class="p-3 bg-amber-50 rounded-xl border border-amber-200">
+            <span class="font-bold text-amber-800 font-mono">MSG-FIJ-734</span> (Validación de Requisitos):
+            <p class="text-slate-600 mt-1"><em>"Debe adjuntar obligatoriamente el archivo de sustento técnico y redactar un comentario justificativo."</em></p>
+          </div>
+          <div class="p-3 bg-purple-50 rounded-xl border border-purple-200">
+            <span class="font-bold text-purple-800 font-mono">MSG-FIJ-731</span> (Seguridad RBAC):
+            <p class="text-slate-600 mt-1"><em>"Acceso denegado: este módulo está reservado exclusivamente a personal autorizado de Redes TDP."</em></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 4: Flujo Operativo en Diagramas Mermaid Nativo -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">3. Flujo Operativo y Salvaguarda Anti-Orfandad (Mermaid Nativo)</h2>
+          <p class="text-xs text-slate-500">Compuertas lógicas, validación de estado del Itemplan y caminos de ejecución</p>
+        </div>
+        <span class="text-xs bg-emerald-50 text-emerald-700 font-semibold px-2.5 py-1 rounded-md">Interactivo · Pan & Zoom</span>
+      </div>
+
+      <div class="dv" id="flow-viewport">
+        <div class="zt">
+          <button class="zb" onclick="zoomDiagram(1.15)" title="Acercar">+</button>
+          <button class="zb" onclick="zoomDiagram(0.85)" title="Alejar">−</button>
+          <button class="zb" onclick="resetDiagram()" title="Restablecer">↺</button>
+        </div>
+        <div class="dc" id="flow-content">
+          <pre class="mermaid">
+flowchart TD
+    Start(["🟢 Inicio: Gestor TDP confirma orden reconfigurada en modal"]) --> CheckSecurity{"¿Usuario posee rol TDP y scope fija:po_rechazadas:write?"}
+    
+    CheckSecurity -->|No| SecError["Denegar acceso con HTTP 403 y mostrar MSG-FIJ-731"]
+    SecError --> EndSec(["🔴 Fin: Petición Rechazada por Seguridad"])
+    
+    CheckSecurity -->|Sí| CheckRequisites{"¿Adjuntó archivo de sustento y comentario?"}
+    
+    CheckRequisites -->|No| ReqError["Bloquear guardado con HTTP 400 y mostrar MSG-FIJ-734"]
+    ReqError --> EndReq(["🔴 Fin: Petición Rechazada por Requisitos"])
+    
+    CheckRequisites -->|Sí| InspectState{"¿En qué fase operativa se encuentra el Itemplan?"}
+    
+    InspectState -->|"Fase Cerrada: Terminado / En Certificación / Certificado"| TriggerSafeguard["Activar Salvaguarda Anti-Orfandad (RN-FIJ-017)"]
+    TriggerSafeguard --> AbortTx["Abortar transacción atómicamente con HTTP 409 Conflict"]
+    AbortTx --> OpenModalBlock["Frontend despliega diálogo mdlBloqueoAntiOrfandad con MSG-FIJ-737"]
+    OpenModalBlock --> ClickAccept["Gestor pulsa btnAceptarBloqueo y se cancela la edición"]
+    ClickAccept --> EndOrphan(["⚠️ Fin: Consistencia Financiera Preservada sin Orfandad"])
+    
+    InspectState -->|"Fase Viable: Pre-Diseño / Diseño / En Obra / Pre Liquidado"| CalcDelta["Calcular monto excedente: Delta = Costo Solicitado - Costo Actual"]
+    
+    CalcDelta --> CheckDelta{"¿Monto excedente > 0?"}
+    
+    CheckDelta -->|No| UpdateDirect["Actualizar partidas y costos directamente sin generar exceso"]
+    UpdateDirect --> LogDirect["Asentar auditoría en bitácora"]
+    LogDirect --> ToastDirect["Frontend despliega toast de actualización conforme"]
+    ToastDirect --> EndDirect(["🟢 Fin: Orden Actualizada sin Exceso"])
+    
+    CheckDelta -->|Sí| GenerateExcessId["Generar código unívoco de exceso correlativo ej. 2026-EXC-004812"]
+    GenerateExcessId --> SaveExcess["Persistir Solicitud de Exceso: Tipo EDIC. PIN, Estación PIN, Estado PENDIENTE"]
+    SaveExcess --> UpdatePtr["Actualizar partidas, metrados y costos de la orden"]
+    UpdatePtr --> SaveAudit["Registrar auditoría inmutable con sustento técnico"]
+    SaveAudit --> EmitKafka["Emitir evento asíncrono hacia broker de mensajería"]
+    EmitKafka --> ToastExcess["Frontend despliega toast tstConfirmacionExceso con MSG-FIJ-736"]
+    ToastExcess --> RefreshGrid["Cerrar modal de edición y refrescar grilla de bandeja"]
+    RefreshGrid --> EndSuccess(["🟢 Fin: Exceso Generado y Encolado Exitosamente"])
+          </pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 5: Prototipos y Estados To-Be -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">4. Prototipos y Comportamiento Reactivo To-Be</h2>
+          <p class="text-xs text-slate-500">Manejo de estados, intercepción de errores HTTP y formulación algorítmica</p>
+        </div>
+        <span class="text-xs bg-blue-50 text-blue-700 font-semibold px-2.5 py-1 rounded-md">Angular 18+ (LTS)</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs text-slate-600">
+        <div class="space-y-2">
+          <h4 class="font-bold text-slate-800 uppercase">Manejo Reactivo en Frontend (Angular 18+)</h4>
+          <p>Al accionar el guardado con exceso, el botón se bloquea y se activa el spinner visual <code>spnProcesandoExceso</code> para prevenir doble submit. El interceptor HTTP captura las respuestas del microservicio:</p>
+          <ul class="list-disc list-inside space-y-1">
+            <li><strong>Respuesta 200 OK:</strong> Despliega <code>tstConfirmacionExceso</code> con el correlativo asignado (<code>MSG-FIJ-736</code>), cierra el modal de edición y refresca la grilla de la bandeja.</li>
+            <li><strong>Respuesta 409 Conflict:</strong> Despliega automáticamente el diálogo modal de bloqueo <code>mdlBloqueoAntiOrfandad</code> mostrando el motivo institucional <code>MSG-FIJ-737</code>.</li>
+            <li><strong>Respuesta 400 Bad Request:</strong> Resalta los campos obligatorios faltantes con advertencia <code>MSG-FIJ-734</code>.</li>
+          </ul>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="font-bold text-slate-800 uppercase">Modelo Matemático del Delta Presupuestal</h4>
+          <p>El cálculo algorítmico del exceso concilia de forma exacta el nuevo costo de la orden versus el importe previo:</p>
+          <div class="p-3 bg-slate-100 rounded-lg font-mono space-y-1 text-slate-800">
+            <div>Costo Actual = Valor MO Actual + Valor MAT Actual</div>
+            <div>Costo Solicitado = Sumatoria(Partidas MO) + Sumatoria(Partidas MAT)</div>
+            <div class="font-bold text-indigo-700">Monto Excedente = max(0, Costo Solicitado - Costo Actual)</div>
+          </div>
+          <p>En la cola corporativa de excesos, la solicitud se encola con <strong>Tipo: EDIC. PIN</strong>, <strong>Estación: PIN</strong> y <strong>Estado: PENDIENTE</strong>.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 6: Criterios de Aceptación BDD -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">5. Criterios de Aceptación BDD (Gherkin Exhaustivo)</h2>
+          <p class="text-xs text-slate-500">Escenarios formales de prueba funcional, salvaguarda Poka-Yoke y seguridad</p>
+        </div>
+        <span class="text-xs bg-purple-50 text-purple-700 font-semibold px-2.5 py-1 rounded-md">Cucumber / Gherkin</span>
+      </div>
+
+      <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">@HU-FIJ-248 @smoke @happy_path
+Escenario: Ejecución interna conforme de exceso en obra en fase operativa temprana
+  Dado que el gestor confirmó la edición de la PTR "2026-1681300147" vinculada al Itemplan "26-2124649727"
+  Y el Itemplan se encuentra en estado "Pre Liquidado" (fase temprana viable)
+  Cuando el backend procesa el guardado con exceso
+  Entonces valida que la fase operativa permite la tramitación presupuestal
+  Y actualiza atómicamente los costos de la PTR
+  Y persiste un registro en "solicitud_exceso" con tipo "EDIC. PIN", estación "PIN" y estado "PENDIENTE"
+  Y registra la auditoría inmutable en "log_planobra" con usuario, montos y sustento técnico
+  Y retorna el mensaje de éxito "MSG-FIJ-736" con el código unívoco de la solicitud
+  Y el frontend despliega la confirmación toast y cierra el modal de edición.
+
+@HU-FIJ-248 @negative @poka_yoke_orphan
+Escenario: Activación de salvaguarda arquitectural anti-orfandad en obra cerrada
+  Dado que una PTR pertenece a un Itemplan que alcanzó el estado "Terminado", "En Certificación" o "Certificado"
+  Cuando se envía la solicitud de guardado con exceso al microservicio
+  Entonces el interceptor backend activa la salvaguarda anti-orfandad bajo la regla RN-FIJ-017
+  Y cancela de forma inmediata la transacción emitiendo HTTP 409 Conflict
+  Y no genera ningún registro en "solicitud_exceso" ni modifica los importes en base de datos
+  Y el frontend despliega el diálogo "mdlBloqueoAntiOrfandad" con la alerta "MSG-FIJ-737"
+  Y previene la desincronización de saldos contables y contractuales con SAP ERP.
+
+@HU-FIJ-248 @negative @security
+Escenario: Bloqueo de invocación para perfiles no autorizados
+  Dado que un usuario sin el scope "fija:po_rechazadas:write" intenta ejecutar el comando de guardado con exceso
+  Cuando envía la petición al servicio REST
+  Entonces el sistema responde con error HTTP 403 Forbidden
+  Y emite la notificación de seguridad "MSG-FIJ-731".
+
+@HU-FIJ-248 @negative @validation
+Escenario: Bloqueo por omisión de archivo de sustento o comentario técnico
+  Dado que el gestor intenta enviar la solicitud omitiendo el archivo adjunto o con comentario vacío
+  Cuando la petición arriba al microservicio
+  Entonces el validador de payload rechaza la operación con HTTP 400 Bad Request
+  Y retorna el código de validación "MSG-FIJ-734" sin generar registros de exceso ni actualizar la orden.</pre>
+    </div>
+
+    <!-- Sección 7: Evidencias Visuales As-Is -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">6. Evidencias Visuales As-Is del Sistema en Producción</h2>
+          <p class="text-xs text-slate-500">Captura de la persistencia del exceso en la cola externa de producción</p>
+        </div>
+        <span class="text-xs bg-slate-100 text-slate-700 font-semibold px-2.5 py-1 rounded-md">Assets de Producción</span>
+      </div>
+
+      <div class="max-w-3xl space-y-2">
+        <h4 class="text-xs font-bold text-slate-700 uppercase">Solicitud de Exceso Generada en Producción (Bandeja Excesos - Referencial)</h4>
+        <a href="assets/Exceso%20generado.png" target="_blank" class="block border border-slate-200 rounded-xl overflow-hidden hover:shadow-md transition">
+          <img src="assets/Exceso%20generado.png" alt="Solicitud de Exceso Generada en Producción" class="w-full h-auto object-cover" />
+        </a>
+        <div class="p-3 bg-slate-50 rounded-lg text-xs text-slate-600 border border-slate-200">
+          <strong>Aclaración Estricta de Desacoplamiento de Alcance:</strong> Muestra la persistencia externa del registro resultante en la cola corporativa de excesos (<code>TIPO SOLICITUD: EDIC. PIN</code>, <code>ESTACION: PIN</code>, <code>TIPO AREA: MO</code>, <code>ESTADO: PENDIENTE</code>). El presente requerimiento NO abarca las pantallas, filtros ni operativas del módulo "Bandeja de Excesos Obras Nuevas"; se limita exclusivamente a la ejecución interna, validación anti-orfandad y persistencia del exceso en base de datos.
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 8: Dependencias y Quality Gates -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <div class="flex items-center space-x-2 border-b border-slate-100 pb-2">
+          <span class="w-3 h-3 rounded-full bg-blue-500"></span>
+          <h3 class="font-bold text-slate-900 text-sm">Definition of Ready (DoR) Funcional</h3>
+        </div>
+        <ul class="text-xs text-slate-600 space-y-1.5 list-disc list-inside">
+          <li>Requerimiento formalizado a partir del input homologado y flujo <code>FL-FIJ-RT-BANDEJARECHAZADOS</code>.</li>
+          <li>Matriz exhaustiva de componentes UI con nomenclatura oficial Java/.NET (<code>btn</code>, <code>mdl</code>, <code>lbl</code>, <code>spn</code>, <code>tst</code>).</li>
+          <li>Salvaguarda anti-orfandad (<code>RN-FIJ-017</code>) y formulación del delta (<code>RN-FIJ-019</code>) conciliadas.</li>
+          <li>Catálogo de 6 reglas de negocio y 5 mensajes de sistema desduplicados.</li>
+          <li>Desacoplamiento explícito frente al módulo de Obras Nuevas y visualización externa.</li>
+        </ul>
+      </div>
+
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <div class="flex items-center space-x-2 border-b border-slate-100 pb-2">
+          <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+          <h3 class="font-bold text-slate-900 text-sm">Definition of Done (DoD) Funcional</h3>
+        </div>
+        <ul class="text-xs text-slate-600 space-y-1.5 list-disc list-inside">
+          <li>4 escenarios BDD Gherkin especificados cubriendo happy path, salvaguarda Poka-Yoke y seguridad RBAC.</li>
+          <li>Diagrama Mermaid nativo con pan/zoom y compuerta lógica de fases del Itemplan.</li>
+          <li>Estado oficial establecido en <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Generado</span>.</li>
+          <li>Cero tags HTML, cero tabs y estricta frontera funcional sin entidades de base de datos SQL/JPA.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">
+    HU-Factory (Docs-as-Code) — Visor Funcional Oficial · Red Fija · Planta Interna
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+    let scale = 1, translateX = 0, translateY = 0, isDragging = false, startX = 0, startY = 0;
+    const viewport = document.getElementById('flow-viewport');
+    const content = document.getElementById('flow-content');
+    function updateTransform(){ content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
+    function zoomDiagram(factor){ scale = Math.min(Math.max(scale * factor, 0.3), 3.5); updateTransform(); }
+    function resetDiagram(){ scale = 1; translateX = 0; translateY = 0; updateTransform(); }
+    viewport.addEventListener('wheel', (e)=>{ e.preventDefault(); const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9; zoomDiagram(zoomFactor); }, { passive:false });
+    viewport.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zt')) return; isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDragging) return; translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform(); });
+    window.addEventListener('mouseup', ()=>{ isDragging = false; });
+  </script>
+</body>
+</html>

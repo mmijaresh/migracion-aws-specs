@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-241 (Funcional): Dictamen Aprobatorio de Cotización PIN y Disparo Automático de Solicitud de Creación OC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 540px; height: 720px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Funcional · Fija</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Planta Interna · Hito 9.3 Validación de Cotización & Hito 9.4 Solicitud OC</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-241: Dictamen Aprobatorio PIN</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-241-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-241</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200">Estado: Generado</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Reglas: RN-GLO-001 / RN-GLO-002 / RN-FIJ-001 / RN-FIJ-002 / RN-FIJ-011</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Scope: fija:aprobacion_pin:write</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Permiso DB: 59</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Dictamen Aprobatorio de Cotización PIN y Disparo Automático de Solicitud de Creación OC</h1>
+      <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Módulo resolutivo de fiscalización económica para gestores de Integratel (TDP). Permite seleccionar una cotización auditada en la bandeja <code>/aprobInterna</code> mediante el botón "Validación" (ícono check), desplegar el diálogo modal <code>mdlSeleccionarOpcion</code> ("SELECCIONAR UNA OPCIÓN"), presionar el botón "Aprobar" (denominado "validar" en el sistema As-Is legado), y confirmar en el diálogo emergente <code>mdlConfirmacionAprobacion</code> ("¿Desea aprobar la cotizacion?") pulsando "SI", congelando inmutablemente los montos evaluados de Mano de Obra y Materiales, generando automáticamente la Solicitud de Creación de Orden de Compra en estado <code>PENDIENTE</code> con correlativo anual único, y avanzando la obra al estado <code>PENDIENTE OC</code> para su atención en SAP ERP por ROBOTOC/GETEC.</p>
+    </div>
+
+    <!-- Declaración Como / Quiero / Para -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Como</span>
+        <p class="text-xs text-slate-600 leading-relaxed">Gestor de Integratel (TDP) autorizado con Permiso DB ID 59 (<code>Bandeja Aprobación - PIN</code>) y pertenencia a uno de los 14 perfiles técnicos homologados.</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-indigo-600 block uppercase text-xs mb-1">Quiero</span>
+        <p class="text-xs text-slate-600 leading-relaxed">Seleccionar una cotización auditada mediante el botón "Validación", desplegar el modal "SELECCIONAR UNA OPCIÓN", presionar "Aprobar" (As-Is: validar) y confirmar en el diálogo "¿Desea aprobar la cotizacion?" pulsando "SI".</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-emerald-600 block uppercase text-xs mb-1">Para</span>
+        <p class="text-xs text-slate-600 leading-relaxed">Formalizar la aprobación de partidas, congelar los montos de Mano de Obra y Materiales, generar la Solicitud de Creación de OC en estado <code>PENDIENTE</code> ante SAP ERP y transicionar la obra a <code>PENDIENTE OC</code>.</p>
+      </div>
+    </div>
+
+    <!-- Matriz de Componentes UI y Wireframe -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">1. Necesidad de Negocio y Matriz de Componentes UI</h2>
+          <p class="text-xs text-slate-500">Mapeo de controles del modal resolutivo de aprobación según estándar Java/.NET y Angular 18+</p>
+        </div>
+        <span class="text-xs bg-indigo-50 text-indigo-700 font-semibold px-2.5 py-1 rounded-md">Hito 9.3 PIN</span>
+      </div>
+
+      <!-- Wireframes ASCII de Modales To-Be -->
+      <div class="space-y-4">
+        <div>
+          <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">A. Modal de Selección de Opción (<code>mdlSeleccionarOpcion</code> - Evidencia <code>assets/Validación.png</code>)</h3>
+          <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed border border-slate-800 font-mono">
++------------------------------------------------------------------------------------------------------------------------------------------+
+| [VENTANA MODAL: SELECCIONAR UNA OPCIÓN] (mdlSeleccionarOpcion)                                                                           |
++------------------------------------------------------------------------------------------------------------------------------------------+
+| CABECERA DEL MODAL (Banner Azul Corporativo):                                                                                            |
+| SELECCIONAR UNA OPCIÓN                                                                                                                   |
++------------------------------------------------------------------------------------------------------------------------------------------+
+| CUERPO CON BOTONES RESOLUTIVOS:                                                                                                          |
+|                                                                                                                                          |
+|        [ Aprobar ]                        [ Rechazar ]                        [ Cancelar ]                                               |
+|        (#btnAprobar - As-Is: validar)     (#btnRechazar - Deriva a HU-242)    (#btnCancelarModal)                                        |
+|                                                                                                                                          |
++------------------------------------------------------------------------------------------------------------------------------------------+
+</pre>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">B. Modal de Confirmación de Aprobación (<code>mdlConfirmacionAprobacion</code> - Evidencia <code>assets/Aprobación.png</code>)</h3>
+          <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed border border-slate-800 font-mono">
++------------------------------------------------------------------------------------------------------------------------------------------+
+| [DIÁLOGO MODAL: CONFIRMACIÓN DE APROBACIÓN] (mdlConfirmacionAprobacion)                                                                  |
++------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                                                                                                          |
+|                                                  ( ? )  [Ícono Circular Azul de Pregunta]                                                |
+|                                                                                                                                          |
+|                                              Desea aprobar la cotizacion?                                                                |
+|                                         Asegurese de validar la informacion!                                                             |
+|                                                                                                                                          |
+|                                         [ SI ]                     [ NO ]                                                                |
+|                                (#btnConfirmarAprobarSi)     (#btnConfirmarAprobarNo)                                                     |
+|                                                                                                                                          |
++------------------------------------------------------------------------------------------------------------------------------------------+
+</pre>
+        </div>
+      </div>
+
+      <!-- Tabla de Controles UI -->
+      <div class="space-y-3 pt-2">
+        <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-600"></span> Catálogo de Controles de Interfaz (Estándar Java/.NET)
+        </h3>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-xs text-left">
+            <thead class="bg-slate-50 font-bold text-slate-600">
+              <tr>
+                <th class="px-3 py-2.5">Identificador Control</th>
+                <th class="px-3 py-2.5">Tipo de Elemento UI</th>
+                <th class="px-3 py-2.5 text-center">¿Obligatorio?</th>
+                <th class="px-3 py-2.5">Función Operativa y Evento Disparador</th>
+                <th class="px-3 py-2.5">Comportamiento y Validación Reactiva (Angular 18+)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr>
+                <td class="px-3 py-2 font-mono font-semibold text-indigo-600">btnValidacion</td>
+                <td class="px-3 py-2">Botón de Ícono</td>
+                <td class="px-3 py-2 text-center font-bold text-emerald-600">Sí</td>
+                <td class="px-3 py-2">Botón de check ubicado en la columna Acción de <code>tblCotizacionesPin</code>. Formalizado en el To-Be como <strong>"Validación"</strong> (As-Is: 'Aprobación'). Dispara <code>onClick</code>.</td>
+                <td class="px-3 py-2">Abre el diálogo modal <code>mdlSeleccionarOpcion</code> para la cotización seleccionada.</td>
+              </tr>
+              <tr class="bg-slate-50/50">
+                <td class="px-3 py-2 font-mono font-semibold text-indigo-600">mdlSeleccionarOpcion</td>
+                <td class="px-3 py-2">Diálogo Modal Emergente</td>
+                <td class="px-3 py-2 text-center font-bold text-emerald-600">Sí</td>
+                <td class="px-3 py-2">Modal de selección inicial con cabecera azul y título "SELECCIONAR UNA OPCIÓN" (<code>assets/Validación.png</code>).</td>
+                <td class="px-3 py-2">Presenta backdrop bloqueante y despliega los botones <code>btnAprobar</code>, <code>btnRechazar</code> y <code>btnCancelarModal</code>.</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 font-mono font-semibold text-indigo-600">btnAprobar</td>
+                <td class="px-3 py-2">Botón de Acción</td>
+                <td class="px-3 py-2 text-center font-bold text-emerald-600">Sí</td>
+                <td class="px-3 py-2">Botón de aprobación. Formalizado en el To-Be como <strong>"Aprobar"</strong> (en As-Is figuraba como <em>"validar"</em>). Dispara <code>onClick</code>.</td>
+                <td class="px-3 py-2">Abre el diálogo modal de confirmación <code>mdlConfirmacionAprobacion</code>.</td>
+              </tr>
+              <tr class="bg-slate-50/50">
+                <td class="px-3 py-2 font-mono font-semibold text-rose-600">btnRechazar</td>
+                <td class="px-3 py-2">Botón de Acción (Coral/Rojo)</td>
+                <td class="px-3 py-2 text-center font-bold text-emerald-600">Sí</td>
+                <td class="px-3 py-2">Botón de rechazo dentro del modal de opciones de validación. Dispara <code>onClick</code>.</td>
+                <td class="px-3 py-2">Abre directamente el diálogo de confirmación <code>mdlConfirmacionRechazo</code>, derivando la transacción a <a href="HU-FIJ-242-funcional.html" class="underline text-indigo-600 font-semibold">HU-FIJ-242</a>.</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 font-mono font-semibold text-indigo-600">mdlConfirmacionAprobacion</td>
+                <td class="px-3 py-2">Diálogo Modal de Confirmación</td>
+                <td class="px-3 py-2 text-center font-bold text-emerald-600">Sí</td>
+                <td class="px-3 py-2">Diálogo con ícono <code>?</code>, título <em>"¿Desea aprobar la cotizacion?"</em> y advertencia <em>"Asegurese de validar la informacion!"</em> (<code>assets/Aprobación.png</code>).</td>
+                <td class="px-3 py-2">Bloquea la pantalla y despliega las opciones binarias <code>[SI]</code> y <code>[NO]</code>.</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 font-mono font-semibold text-indigo-600">btnConfirmarAprobarSi</td>
+                <td class="px-3 py-2">Botón de Acción Principal</td>
+                <td class="px-3 py-2 text-center font-bold text-emerald-600">Sí</td>
+                <td class="px-3 py-2">Dispara la confirmación del dictamen aprobatorio ("SI"). Dispara <code>onClick</code>.</td>
+                <td class="px-3 py-2">Bloquea los controles, activa <code>spnProcesandoAprobacion</code>, congela costos y genera la Solicitud de OC en backend.</td>
+              </tr>
+              <tr class="bg-slate-50/50">
+                <td class="px-3 py-2 font-mono font-semibold text-indigo-600">btnConfirmarAprobarNo</td>
+                <td class="px-3 py-2">Botón Secundario</td>
+                <td class="px-3 py-2 text-center font-bold text-emerald-600">Sí</td>
+                <td class="px-3 py-2">Cancela la confirmación ("NO"). Dispara <code>onClick</code>.</td>
+                <td class="px-3 py-2">Cierra <code>mdlConfirmacionAprobacion</code> y retorna al modal de selección <code>mdlSeleccionarOpcion</code>.</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 font-mono font-semibold text-indigo-600">btnCancelarModal</td>
+                <td class="px-3 py-2">Botón Secundario</td>
+                <td class="px-3 py-2 text-center font-bold text-emerald-600">Sí</td>
+                <td class="px-3 py-2">Cancela la operación y cierra el modal de selección. Dispara <code>onClick</code>.</td>
+                <td class="px-3 py-2">Cierra <code>mdlSeleccionarOpcion</code> sin mutar el estado de la obra ni registrar información.</td>
+              </tr>
+              <tr class="bg-slate-50/50">
+                <td class="px-3 py-2 font-mono font-semibold text-indigo-600">spnProcesandoAprobacion</td>
+                <td class="px-3 py-2">Spinner de Progreso</td>
+                <td class="px-3 py-2 text-center text-slate-400">No</td>
+                <td class="px-3 py-2">Indicador visual animado de espera durante el procesamiento de la transacción.</td>
+                <td class="px-3 py-2">Deshabilita los botones del modal para evitar envíos concurrentes o doble submit.</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 font-mono font-semibold text-indigo-600">tstNotificacionExito</td>
+                <td class="px-3 py-2">Notificación Toast</td>
+                <td class="px-3 py-2 text-center font-bold text-emerald-600">Sí</td>
+                <td class="px-3 py-2">Alerta flotante de confirmación tras la aprobación exitosa.</td>
+                <td class="px-3 py-2">Despliega el mensaje <code>MSG-FIJ-716</code> con el código correlativo de la Solicitud de OC generada.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reglas de Negocio Oficiales y Mensajería -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-900">2. Reglas de Negocio Oficiales y Mensajería</h2>
+        <span class="text-xs text-slate-500 font-medium">SSOT Catálogo Oficial</span>
+      </div>
+
+      <!-- Reglas -->
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-200 text-xs text-left">
+          <thead class="bg-slate-50 font-bold text-slate-600">
+            <tr>
+              <th class="px-3 py-2.5">Código RN</th>
+              <th class="px-3 py-2.5">Denominación</th>
+              <th class="px-3 py-2.5">Descripción y Mandato Operativo</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="px-3 py-2 font-mono font-bold text-amber-700 bg-amber-50/50">RN-GLO-001</td>
+              <td class="px-3 py-2 font-semibold text-slate-800">Control de Acceso RBAC y SoD</td>
+              <td class="px-3 py-2 text-slate-600">Dictamen exclusivo para perfiles TDP autorizados con Permiso DB ID 59. Prohibición absoluta a perfiles de contratas colaboradoras EECC (127 y 107). Quien formula la propuesta económica no puede auto-aprobarse sus costos ni emitir solicitudes de compra.</td>
+            </tr>
+            <tr class="bg-slate-50/50">
+              <td class="px-3 py-2 font-mono font-bold text-amber-700 bg-amber-50/50">RN-GLO-002</td>
+              <td class="px-3 py-2 font-semibold text-slate-800">Integridad y Trazabilidad Transaccional</td>
+              <td class="px-3 py-2 text-slate-600">El dictamen debe registrar obligatoriamente la bitácora transaccional inmutable con timestamp, ID de usuario gestor, montos aprobados (MO, MAT, Total), estado previo, estado resultante y código correlativo de OC.</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono font-bold text-indigo-700 bg-indigo-50/50">RN-FIJ-001</td>
+              <td class="px-3 py-2 font-semibold text-slate-800">Validación de Itemplan y Estado Operativo</td>
+              <td class="px-3 py-2 text-slate-600">El Itemplan debe encontrarse activo y en estado de cotización pendiente de dictamen (DISEÑO / COTIZADO, ID 2).</td>
+            </tr>
+            <tr class="bg-slate-50/50">
+              <td class="px-3 py-2 font-mono font-bold text-indigo-700 bg-indigo-50/50">RN-FIJ-002</td>
+              <td class="px-3 py-2 font-semibold text-slate-800">Aprobación Obligatoria de Cotización por Integratel</td>
+              <td class="px-3 py-2 text-slate-600">Solo una cotización formalmente aprobada por el Gestor TDP puede disparar la creación de una Solicitud de OC en HubLean. Se valida algorítmicamente la inexistencia de solicitudes previas en estado PENDIENTE para el mismo Itemplan.</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono font-bold text-indigo-700 bg-indigo-50/50">RN-FIJ-011</td>
+              <td class="px-3 py-2 font-semibold text-slate-800">Flujo Directo de Planta Interna PIN</td>
+              <td class="px-3 py-2 text-slate-600">Al ser una obra en recinto técnico cerrado (centrales, salas de datos, MDFs), tras aprobarse la cotización y generarse la OC, el flujo no requiere licencias de vía pública y avanza directamente a PENDIENTE OC para atención en SAP ERP.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mensajería Oficial -->
+      <div class="overflow-x-auto pt-2">
+        <table class="min-w-full divide-y divide-slate-200 text-xs text-left">
+          <thead class="bg-slate-50 font-bold text-slate-600">
+            <tr>
+              <th class="px-3 py-2.5">Código MSG</th>
+              <th class="px-3 py-2.5">Tipo</th>
+              <th class="px-3 py-2.5">Texto Oficial Notificado</th>
+              <th class="px-3 py-2.5">Evento Disparador</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="px-3 py-2 font-mono font-bold text-emerald-700 bg-emerald-50/50">MSG-FIJ-716</td>
+              <td class="px-3 py-2"><span class="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 text-emerald-700">Éxito / Confirmación</span></td>
+              <td class="px-3 py-2 font-medium text-slate-700">"Cotización de Planta Interna aprobada con éxito. Solicitud de OC generada: {cod_solicitud}."</td>
+              <td class="px-3 py-2">Confirmación conforme de aprobación y generación de solicitud de compra.</td>
+            </tr>
+            <tr class="bg-slate-50/50">
+              <td class="px-3 py-2 font-mono font-bold text-rose-700 bg-rose-50/50">MSG-FIJ-713</td>
+              <td class="px-3 py-2"><span class="px-2 py-0.5 rounded text-xs font-semibold bg-rose-100 text-rose-700">Bloqueante / Duplicidad</span></td>
+              <td class="px-3 py-2 font-medium text-slate-700">"El Itemplan ya cuenta con una solicitud de creación de OC previa en trámite."</td>
+              <td class="px-3 py-2">Intento de aprobar un Itemplan con solicitud OC activa en estado PENDIENTE.</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono font-bold text-rose-700 bg-rose-50/50">MSG-FIJ-711</td>
+              <td class="px-3 py-2"><span class="px-2 py-0.5 rounded text-xs font-semibold bg-rose-100 text-rose-700">Seguridad / SoD</span></td>
+              <td class="px-3 py-2 font-medium text-slate-700">"Acceso denegado: este módulo está reservado exclusivamente al Gestor de Integratel."</td>
+              <td class="px-3 py-2">Intento de dictamen por perfiles no autorizados o contratas colaboradores EECC.</td>
+            </tr>
+            <tr class="bg-slate-50/50">
+              <td class="px-3 py-2 font-mono font-bold text-amber-700 bg-amber-50/50">MSG-FIJ-691</td>
+              <td class="px-3 py-2"><span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-700">Autenticación</span></td>
+              <td class="px-3 py-2 font-medium text-slate-700">"Su sesión ha expirado, ingrese nuevamente al sistema."</td>
+              <td class="px-3 py-2">Token JWT caducado durante la confirmación de la operación.</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono font-bold text-rose-700 bg-rose-50/50">MSG-FIJ-692</td>
+              <td class="px-3 py-2"><span class="px-2 py-0.5 rounded text-xs font-semibold bg-rose-100 text-rose-700">Autorización</span></td>
+              <td class="px-3 py-2 font-medium text-slate-700">"Acceso denegado: No cuenta con el permiso requerido para esta acción."</td>
+              <td class="px-3 py-2">Falta de scope OAuth2 fija:aprobacion_pin:write en la petición.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Diagrama Mermaid Nativo con Zoom / Pan -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">3. Flujo Operativo en Diagramas Mermaid Nativo</h2>
+          <p class="text-xs text-slate-500">Secuencia interactiva de validación, apertura de modal, dictamen aprobatorio y disparo de Solicitud de OC</p>
+        </div>
+        <span class="text-xs bg-slate-100 text-slate-600 font-semibold px-2.5 py-1 rounded-md">Mermaid Interactivo</span>
+      </div>
+
+      <!-- Viewport Interactivo con Zoom y Drag/Pan -->
+      <div class="dv" id="diagram-viewport">
+        <div class="zt">
+          <button class="zb" onclick="zoomIn()" title="Acercar">+</button>
+          <button class="zb" onclick="zoomOut()" title="Alejar">−</button>
+          <button class="zb" onclick="resetZoom()" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="diagram-content">
+          <div class="mermaid">
+flowchart TD
+    start(["🟢 Inicio: Auditoría Conforme en Grilla Principal"]) --> click_btn["Gestor TDP presiona botón 'Validación' [✔] en columna Acción (btnValidacion)"]
+    
+    click_btn --> open_modal["Sistema abre modal 'SELECCIONAR UNA OPCIÓN' (mdlSeleccionarOpcion)"]
+    
+    open_modal --> select_option{"¿Qué opción selecciona el Gestor?"}
+    
+    select_option -->|"Botón 'Aprobar'"| choose_approve["Gestor presiona botón 'Aprobar' (btnAprobar - As-Is: validar)"]
+    choose_approve --> open_confirm["Sistema despliega diálogo de confirmación (mdlConfirmacionAprobacion):<br>'¿Desea aprobar la cotizacion?'<br>'Asegurese de validar la informacion!' [SI] [NO]"]
+    
+    open_confirm --> click_confirm{"¿Confirma el Gestor?"}
+    click_confirm -->|"Clic en 'SI'"| show_spinner["Sistema activa spinner (spnProcesandoAprobacion) y bloquea botones"]
+    click_confirm -->|"Clic en 'NO'"| open_modal
+    
+    show_spinner --> validate_pre{"¿Existe solicitud OC previa en estado PENDIENTE?"}
+    
+    validate_pre -->|"Sí (Conflicto)"| show_err_dup["🔴 Error 409: Alerta MSG-FIJ-713 - Solicitud previa en trámite"]
+    show_err_dup --> end_dup(["🔴 Fin: Transacción abortada sin cambios"])
+    
+    validate_pre -->|"No (Conforme)"| execute_tx["Sistema ejecuta transacción atómica de aprobación"]
+    execute_tx --> freeze_costs["1. Congelar montos evaluados: Valor MO y Valor MAT"]
+    freeze_costs --> gen_correlativo["2. Generar código correlativo de Solicitud de OC (ej. 2026-06-02159)"]
+    gen_correlativo --> insert_sol["3. Registrar Solicitud de Creación OC en estado PENDIENTE"]
+    insert_sol --> update_state["4. Transicionar estado de obra a PENDIENTE OC"]
+    update_state --> log_audit["5. Registrar bitácora inmutable de auditoría"]
+    
+    log_audit --> close_modal["Cerrar diálogos modales automáticamente"]
+    close_modal --> toast_ok["Mostrar notificación Toast (tstNotificacionExito) con MSG-FIJ-716"]
+    toast_ok --> refresh_grid["Remover registro de la grilla de pendientes sin recargar página"]
+    refresh_grid --> end_ok(["🟢 Fin: Obra en cola para atención en SAP ERP por ROBOTOC / GETEC"])
+    
+    select_option -->|"Botón 'Rechazar'"| click_rechazar["Gestor presiona botón 'Rechazar' (btnRechazar)"]
+    click_rechazar --> open_confirm_rechazo["Sistema despliega directamente diálogo de confirmación (mdlConfirmacionRechazo):<br>'¿Desea rechazar la cotizacion?'<br>'Asegurese de validar la informacion!' [SI] [NO]"]
+    open_confirm_rechazo --> click_confirm_rechazo{"¿Confirma rechazo?"}
+    click_confirm_rechazo -->|"Clic en 'SI'"| deriv_rechazo["Deriva a flujo de Dictamen de Rechazo y Retorno a EECC (HU-FIJ-242)"]
+    click_confirm_rechazo -->|"Clic en 'NO'"| open_modal
+    deriv_rechazo --> end_rechazo(["🟠 Fin: Desestimación y devolución a EECC atendida en HU-FIJ-242"])
+    
+    select_option -->|"Botón 'Cancelar'"| click_cancel["Gestor presiona botón 'Cancelar' (btnCancelarModal)"]
+    click_cancel --> close_modal_cancel["Cerrar modal sin registrar cambios"]
+    close_modal_cancel --> end_cancel(["⚪ Fin: Cotización inalterada en la grilla"])
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prototipos y Estados To-Be -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Transición de Estados de Obra To-Be
+        </h3>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Al confirmarse la aprobación en el modal, la obra cambia automáticamente de estado operativo para avanzar hacia la atención en compras:
+        </p>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
+          <div class="text-xs">
+            <span class="text-slate-400 block font-mono">Estado Origen:</span>
+            <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-300">DISEÑO / COTIZADO</span>
+          </div>
+          <span class="text-slate-400 font-bold">➔</span>
+          <div class="text-xs">
+            <span class="text-slate-400 block font-mono">Estado Destino:</span>
+            <span class="px-2 py-0.5 rounded text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-300">PENDIENTE OC</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Solicitud de Creación de OC Generada
+        </h3>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          HubLean genera el registro correlativo anual consolidando los montos económicos auditados:
+        </p>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1 font-mono text-[11px] text-slate-700">
+          <div>• <strong>Código Correlativo:</strong> 2026-06-02159 (formato YYYY-MM-XXXXX)</div>
+          <div>• <strong>Monto Imputado OC:</strong> S/ 4,280.00 (Valor MO S/ 2,830 + MAT S/ 1,450)</div>
+          <div>• <strong>Estado Solicitud:</strong> <span class="text-amber-700 font-bold">PENDIENTE</span> (En cola ROBOTOC/GETEC)</div>
+          <div class="text-emerald-700 font-bold pt-1">✔ Costos congelados: Prohibida alteración por contrata.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Criterios de Aceptación BDD (Gherkin) -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">4. Criterios de Aceptación BDD (Gherkin Exhaustivos)</h2>
+          <p class="text-xs text-slate-500">4 escenarios de prueba formalizados para automatización QA / E2E</p>
+        </div>
+        <span class="text-xs bg-emerald-50 text-emerald-700 font-semibold px-2.5 py-1 rounded-md">Cucumber / Karate</span>
+      </div>
+
+      <div class="bg-slate-900 text-slate-100 p-5 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed border border-slate-800">
+        <span class="text-purple-400">@HU-FIJ-241 @smoke @happy_path</span><br>
+        <span class="text-amber-300">Escenario:</span> Aprobación exitosa de cotización y generación automática de Solicitud de OC<br>
+        &nbsp;&nbsp;<span class="text-blue-400">Dado</span> que el gestor TDP con scope "fija:aprobacion_pin:write" visualiza la cotización del Itemplan "26-6993469121" en la grilla<br>
+        &nbsp;&nbsp;<span class="text-blue-400">Y</span> la cotización tiene Valor MAT "S/ 1,450.00", Valor MO "S/ 2,830.00" y Total "S/ 4,280.00"<br>
+        &nbsp;&nbsp;<span class="text-emerald-400">Cuando</span> hace clic en el botón "Validación" en la columna Acción<br>
+        &nbsp;&nbsp;<span class="text-emerald-400">Y</span> en el modal "SELECCIONAR UNA OPCIÓN" presiona el botón "Aprobar"<br>
+        &nbsp;&nbsp;<span class="text-emerald-400">Y</span> en el diálogo emergente de confirmación presiona el botón "SI"<br>
+        &nbsp;&nbsp;<span class="text-indigo-400">Entonces</span> el sistema ejecuta la transacción atómica congelando los montos económicos<br>
+        &nbsp;&nbsp;<span class="text-indigo-400">Y</span> genera una Solicitud de Creación de OC en estado "PENDIENTE" con código correlativo anual por "S/ 4,280.00"<br>
+        &nbsp;&nbsp;<span class="text-indigo-400">Y</span> actualiza el estado de la obra a "PENDIENTE OC"<br>
+        &nbsp;&nbsp;<span class="text-indigo-400">Y</span> registra la bitácora transaccional con el ID del gestor y timestamp<br>
+        &nbsp;&nbsp;<span class="text-indigo-400">Y</span> cierra el modal y muestra la notificación "MSG-FIJ-716" conteniendo el código de la solicitud de OC<br>
+        &nbsp;&nbsp;<span class="text-indigo-400">Y</span> remueve el Itemplan de la lista de cotizaciones pendientes en la grilla.<br><br>
+
+        <span class="text-purple-400">@HU-FIJ-241 @negative @business_rule</span><br>
+        <span class="text-amber-300">Escenario:</span> Bloqueo por existencia de solicitud de creación de OC previa en trámite<br>
+        &nbsp;&nbsp;<span class="text-blue-400">Dado</span> que el gestor intenta aprobar la cotización de un Itemplan que ya posee una solicitud de OC previa en estado PENDIENTE<br>
+        &nbsp;&nbsp;<span class="text-emerald-400">Cuando</span> presiona "SI" en el diálogo de confirmación de aprobación<br>
+        &nbsp;&nbsp;<span class="text-indigo-400">Entonces</span> el sistema intercepta la condición algorítmica de integridad (RN-FIJ-002)<br>
+        &nbsp;&nbsp;<span class="text-indigo-400">Y</span> rechaza la transacción con código de conflicto de negocio<br>
+        &nbsp;&nbsp;<span class="text-indigo-400">Y</span> muestra en pantalla la alerta de bloqueo "MSG-FIJ-713"<br>
+        &nbsp;&nbsp;<span class="text-indigo-400">Y</span> no genera ninguna solicitud duplicada ni modifica el estado de la obra.<br><br>
+
+        <span class="text-purple-400">@HU-FIJ-241 @negative @security</span><br>
+        <span class="text-amber-300">Escenario:</span> Intento de dictamen sin permisos de escritura o rol de contrata (SoD)<br>
+        &nbsp;&nbsp;<span class="text-blue-400">Dado</span> que un usuario sin el scope "fija:aprobacion_pin:write" intenta invocar la acción de dictamen<br>
+        &nbsp;&nbsp;<span class="text-emerald-400">Cuando</span> envía la petición de aprobación<br>
+        &nbsp;&nbsp;<span class="text-indigo-400">Entonces</span> el sistema responde bloqueando la acción por segregación de funciones<br>
+        &nbsp;&nbsp;<span class="text-indigo-400">Y</span> muestra el mensaje oficial "MSG-FIJ-711" impidiendo cualquier persistencia transaccional.<br><br>
+
+        <span class="text-purple-400">@HU-FIJ-241 @alternative @cancel</span><br>
+        <span class="text-amber-300">Escenario:</span> Cancelación de la acción de dictamen en el modal<br>
+        &nbsp;&nbsp;<span class="text-blue-400">Dado</span> que el gestor abrió el modal de selección de opción o confirmación de aprobación<br>
+        &nbsp;&nbsp;<span class="text-emerald-400">Cuando</span> presiona el botón "NO" o "Cancelar"<br>
+        &nbsp;&nbsp;<span class="text-indigo-400">Entonces</span> los diálogos se cierran inmediatamente sin realizar modificaciones<br>
+        &nbsp;&nbsp;<span class="text-indigo-400">Y</span> la cotización permanece inalterada en estado "DISEÑO / COTIZADO" en la grilla principal.
+      </div>
+    </div>
+
+    <!-- Evidencias Visuales As-Is -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">5. Evidencias Visuales del Sistema en Producción</h2>
+          <p class="text-xs text-slate-500">Capturas reales As-Is que sustentan el comportamiento modelado</p>
+        </div>
+        <span class="text-xs bg-slate-100 text-slate-600 font-semibold px-2.5 py-1 rounded-md">Evidencias Reales</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+          <span class="text-xs font-bold text-slate-700 block">Modal SELECCIONAR UNA OPCIÓN (Botón Validación)</span>
+          <div class="rounded-lg overflow-hidden border border-slate-300 bg-white shadow-inner">
+            <img src="assets/Validaci%C3%B3n.png" alt="Modal Selección de Opción" class="w-full h-auto object-contain hover:scale-105 transition duration-300">
+          </div>
+          <p class="text-[11px] text-slate-500 leading-normal">
+            Modal <code>SELECCIONAR UNA OPCIÓN</code>: Desplegado al presionar el botón "Validación" en la grilla, con opciones [validar] (To-Be: Aprobar), [Rechazar] y [Cancelar].
+          </p>
+        </div>
+
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+          <span class="text-xs font-bold text-slate-700 block">Diálogo de Confirmación: ¿Desea aprobar la cotizacion?</span>
+          <div class="rounded-lg overflow-hidden border border-slate-300 bg-white shadow-inner">
+            <img src="assets/Aprobaci%C3%B3n.png" alt="Confirmación Aprobación" class="w-full h-auto object-contain hover:scale-105 transition duration-300">
+          </div>
+          <p class="text-[11px] text-slate-500 leading-normal">
+            Diálogo de confirmación con ícono <code>?</code>, advertencia "Asegurese de validar la informacion!" y opciones binarias [SI] y [NO].
+          </p>
+        </div>
+
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+          <span class="text-xs font-bold text-slate-700 block">Columna Acción en Grilla: Botones [✔] y [$]</span>
+          <div class="rounded-lg overflow-hidden border border-slate-300 bg-white shadow-inner">
+            <img src="assets/Filtros%20y%20tabla%20principal.png" alt="Filtros y tabla principal" class="w-full h-auto object-contain hover:scale-105 transition duration-300">
+          </div>
+          <p class="text-[11px] text-slate-500 leading-normal">
+            Bandeja <code>/aprobInterna</code>: La columna Acción presenta el botón de check <code>[✔]</code> ("Validación") junto al botón <code>[$]</code>.
+          </p>
+        </div>
+
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+          <span class="text-xs font-bold text-slate-700 block">Desglose Previo Auditado en Modal "$"</span>
+          <div class="rounded-lg overflow-hidden border border-slate-300 bg-white shadow-inner">
+            <img src="assets/Detalle%20Cotizaci%C3%B3n.png" alt="Detalle Cotización" class="w-full h-auto object-contain hover:scale-105 transition duration-300">
+          </div>
+          <p class="text-[11px] text-slate-500 leading-normal">
+            Modal <code>COTIZACIÓN</code>: Muestra los importes económicos de Mano de Obra y Materiales previamente fiscalizados por el gestor antes de emitir la aprobación formal.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dependencias y Quality Gates -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <h3 class="text-base font-bold text-slate-900">Trazabilidad y Flujos Relacionados</h3>
+        <ul class="text-xs text-slate-600 space-y-2">
+          <li class="flex items-start gap-2">
+            <span class="text-slate-400 font-bold">◄</span>
+            <div><strong>Antecesor:</strong> <code>HU-FIJ-240</code> (Consulta, Filtrado y Auditoría Financiera de Cotizaciones PIN).</div>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-emerald-500 font-bold">►</span>
+            <div><strong>Sucesores:</strong> <code>HU-FIJ-242</code> (Rechazo y Devolución a EECC) e Hito 9.4 (Atención en SAP ERP por ROBOTOC/GETEC).</div>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-indigo-500 font-bold">◆</span>
+            <div><strong>Cross-Domain:</strong> <code>usuarios</code> (Roles RBAC, Permiso DB ID 59 y Scopes OAuth2).</div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <h3 class="text-base font-bold text-slate-900">Quality Gates Funcionales</h3>
+        <ul class="text-xs text-slate-600 space-y-2">
+          <li class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span><strong>DoR Funcional:</strong> Insumo de levantamiento avanzado formalizado, roles RBAC y reglas consolidadas.</span>
+          </li>
+          <li class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span><strong>DoD Funcional:</strong> 4 criterios BDD Gherkin especificados, sin entidades SQL en spec funcional, estado <code>Generado</code>.</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="mt-12 py-6 border-t border-slate-200 text-center text-xs text-slate-400 no-print">
+    Framework Docs-as-Code · Bounded Context Planta Interna · Red Fija · HubLean / Plan Obra 2.0
+  </footer>
+
+  <!-- Script Mermaid y Controles de Zoom/Pan -->
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose',
+      flowchart: { useMaxWidth: false, htmlLabels: true, curve: 'basis' }
+    });
+
+    let scale = 1;
+    let panX = 0;
+    let panY = 0;
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+
+    const viewport = document.getElementById('diagram-viewport');
+    const content = document.getElementById('diagram-content');
+
+    function updateTransform() {
+      content.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+    }
+
+    function zoomIn() {
+      scale = Math.min(scale * 1.2, 3);
+      updateTransform();
+    }
+
+    function zoomOut() {
+      scale = Math.max(scale / 1.2, 0.4);
+      updateTransform();
+    }
+
+    function resetZoom() {
+      scale = 1;
+      panX = 0;
+      panY = 0;
+      updateTransform();
+    }
+
+    viewport.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.zt')) return;
+      isDragging = true;
+      startX = e.clientX - panX;
+      startY = e.clientY - panY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      panX = e.clientX - startX;
+      panY = e.clientY - startY;
+      updateTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+    });
+
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      if (e.deltaY < 0) zoomIn();
+      else zoomOut();
+    }, { passive: false });
+  </script>
+</body>
+</html>

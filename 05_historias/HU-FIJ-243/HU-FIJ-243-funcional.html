@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-243 (Funcional): Consulta, Filtrado Reactivo y Visualización de Evidencias en Bandeja de Cotización PIN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#eff6ff', 100: '#dbeafe', 600: '#2563eb', 700: '#1d4ed8', 900: '#1e3a8a' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .gherkin-kw { color: #2563eb; font-weight: 700; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      height: 600px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 no-print">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-blue-100 text-blue-800 border border-blue-300">HU-FIJ-243</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">Consulta, Filtrado Reactivo y Visualización de Evidencias en Bandeja de Cotización PIN</h1>
+      </div>
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+        <a href="HU-FIJ-243-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Layout -->
+  <div class="max-w-7xl mx-auto px-6 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+
+      <!-- Sidebar -->
+      <aside class="lg:col-span-1 no-print">
+        <nav class="sticky top-24 space-y-1 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm text-sm">
+          <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2 px-3">Secciones Funcionales</p>
+          <a href="#sec-1" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">1. Identificación y Control</a>
+          <a href="#sec-2" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">2. Declaración de la Historia</a>
+          <a href="#sec-3" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">3. Matriz UI y Wireframe</a>
+          <a href="#sec-4" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">4. Reglas de Negocio (RN)</a>
+          <a href="#sec-5" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">5. Flujo Operativo (Mermaid)</a>
+          <a href="#sec-6" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">6. Prototipos y To-Be</a>
+          <a href="#sec-7" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">7. Mensajería Oficial</a>
+          <a href="#sec-8" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">8. Criterios BDD (Gherkin)</a>
+          <a href="#sec-9" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">9. Evidencias Visuales</a>
+          <a href="#sec-10" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">10. Dependencias y Quality Gates</a>
+        </nav>
+      </aside>
+
+      <!-- Content -->
+      <main class="lg:col-span-3 space-y-10">
+
+        <!-- 1. Identificación y Control -->
+        <section id="sec-1" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">1. Identificación y Control del Entregable</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="p-4 bg-slate-50 rounded-xl space-y-2">
+              <p><strong class="text-slate-700">Código de Historia:</strong> <span class="font-mono text-blue-700 font-bold">HU-FIJ-243</span></p>
+              <p><strong class="text-slate-700">Épica Madre:</strong> HL-133 (Mantenimiento y Control de Proyectos Fija)</p>
+              <p><strong class="text-slate-700">Dominio / Bounded Context:</strong> fija / planta_interna</p>
+              <p><strong class="text-slate-700">Flujo de Proceso Origen:</strong> FL-FIJ-RT-BANDEJACOTIZACION (Hito 9.2)</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl space-y-2">
+              <p><strong class="text-slate-700">Permiso Oficial RBAC:</strong> Permiso DB ID 96 (Bandeja Cotización PIN)</p>
+              <p><strong class="text-slate-700">Scope OAuth2 Requerido:</strong> <span class="font-mono text-xs bg-slate-200 px-2 py-0.5 rounded">fija:cotizacion_pin:read</span></p>
+              <p><strong class="text-slate-700">Estado de Ciclo de Vida:</strong> <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-blue-100 text-blue-800">Generado</span></p>
+              <p><strong class="text-slate-700">Fecha de Generación:</strong> 2026-11-09</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Declaración de la Historia -->
+        <section id="sec-2" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">2. Declaración de la Historia de Usuario</h2>
+          <div class="space-y-3 text-slate-700 text-sm sm:text-base leading-relaxed bg-blue-50/50 p-6 rounded-xl border border-blue-100">
+            <p><strong>Como:</strong> Operador de Empresa Colaboradora (EECC) o Gestor de Integratel (TDP) autorizado con Permiso DB ID 96 (<code>TERRITORIO_INGENIERIA_CONTRATAS</code>, <code>TERRITORIO_INGENIERIA_PIN_GESTOR</code>, <code>TERRITORIO_INGENIERIA_GESTOR</code>, <code>DESPLIEGUE_REDES_GESTOR</code>, <code>DESPLIEGUE_REDES_JEFE</code>, <code>TERRITORIO_INGENIERIA_JEFE</code>, <code>TERRITORIO_INGENIERIA_SOPORTE</code>, <code>DESPLIEGUE_SOPORTE</code>, <code>TI_SOPORTE</code>).</p>
+            <p><strong>Quiero:</strong> Acceder a la bandeja de cotización de Planta Interna (<code>/bandejaCotizacion</code>), delimitar los planes de obra asignados mediante 4 filtros selectivos superiores (Subproyecto, Zonal, Mes Previsto de Ejecución, Usuario) y un buscador reactivo en tiempo real con debounce de 300 ms, y visualizar la grilla paginada a 15 registros por vista que presenta la columna inicial de Evidencia (archivo preliminar de alta), las 11 columnas con cabecera técnica y la columna final VER LOG con ícono de lupa, permitiendo la descarga directa de archivos adjuntos y el aislamiento mandatorio por contrata para usuarios de EECC.</p>
+            <p><strong>Para:</strong> Identificar rápidamente las obras de Planta Interna pendientes de formulación económica, descargar oportunamente los archivos de sustento técnico preliminar cargados en el alta y disponer de un punto de acceso directo para la auditoría de trazabilidad y la carga de cotizaciones en la estación técnica PIN.</p>
+          </div>
+
+          <div class="space-y-3">
+            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide">Gobernanza RBAC y Matriz de 9 Perfiles Autorizados</h3>
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-xs text-left border border-slate-200 rounded-lg">
+                <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+                  <tr>
+                    <th class="px-4 py-2 border-b">ID</th>
+                    <th class="px-4 py-2 border-b">Perfil Técnico Oficial</th>
+                    <th class="px-4 py-2 border-b">Actor / Área</th>
+                    <th class="px-4 py-2 border-b">Scope JWT</th>
+                    <th class="px-4 py-2 border-b">Atribución y Regla de Visibilidad</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-600">
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">127</td>
+                    <td class="px-4 py-2 font-semibold text-slate-900">TERRITORIO_INGENIERIA_CONTRATAS</td>
+                    <td class="px-4 py-2">Empresa Colaboradora (EECC)</td>
+                    <td class="px-4 py-2 font-mono">fija:eecc:operador</td>
+                    <td class="px-4 py-2"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-medium">Aislamiento EECC</span> Consulta únicamente obras asignadas a su empresa (RN-FIJ-017).</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">144</td>
+                    <td class="px-4 py-2 font-semibold text-slate-900">TERRITORIO_INGENIERIA_PIN_GESTOR</td>
+                    <td class="px-4 py-2">Gestor TDP (PIN)</td>
+                    <td class="px-4 py-2 font-mono">fija:pin:gestor</td>
+                    <td class="px-4 py-2"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-medium">Nacional TDP</span> Monitoreo transversal nacional de cartera PIN.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">145</td>
+                    <td class="px-4 py-2 font-semibold text-slate-900">TERRITORIO_INGENIERIA_GESTOR</td>
+                    <td class="px-4 py-2">Gestor TDP (Territorio)</td>
+                    <td class="px-4 py-2 font-mono">fija:pin:gestor</td>
+                    <td class="px-4 py-2">Supervisión zonal territorial de obras de planta interna.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">110</td>
+                    <td class="px-4 py-2 font-semibold text-slate-900">DESPLIEGUE_REDES_GESTOR</td>
+                    <td class="px-4 py-2">Gestor TDP (Redes)</td>
+                    <td class="px-4 py-2 font-mono">fija:redes:gestor</td>
+                    <td class="px-4 py-2">Seguimiento de adecuaciones en cabeceras ópticas y centrales.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">119</td>
+                    <td class="px-4 py-2 font-semibold text-slate-900">DESPLIEGUE_REDES_JEFE</td>
+                    <td class="px-4 py-2">Jefatura TDP</td>
+                    <td class="px-4 py-2 font-mono">fija:jefe:aprobador</td>
+                    <td class="px-4 py-2">Fiscalización ejecutiva de avance y plazos de formulación económica.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">132</td>
+                    <td class="px-4 py-2 font-semibold text-slate-900">TERRITORIO_INGENIERIA_JEFE</td>
+                    <td class="px-4 py-2">Jefatura TDP</td>
+                    <td class="px-4 py-2 font-mono">fija:jefe:aprobador</td>
+                    <td class="px-4 py-2">Fiscalización de compromisos contractuales de las contratas.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">126</td>
+                    <td class="px-4 py-2 font-semibold text-slate-900">TERRITORIO_INGENIERIA_SOPORTE</td>
+                    <td class="px-4 py-2">Soporte Técnico TDP</td>
+                    <td class="px-4 py-2 font-mono">fija:admin:soporte</td>
+                    <td class="px-4 py-2">Monitoreo operativo y asistencia técnica en incidencias de cotización.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">106</td>
+                    <td class="px-4 py-2 font-semibold text-slate-900">DESPLIEGUE_SOPORTE</td>
+                    <td class="px-4 py-2">Soporte Técnico TDP</td>
+                    <td class="px-4 py-2 font-mono">fija:admin:soporte</td>
+                    <td class="px-4 py-2">Soporte operativo de ciclo de vida de obras.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">149</td>
+                    <td class="px-4 py-2 font-semibold text-slate-900">TI_SOPORTE</td>
+                    <td class="px-4 py-2">Soporte TI / Super-Usuario</td>
+                    <td class="px-4 py-2 font-mono">fija:admin:soporte</td>
+                    <td class="px-4 py-2">Asistencia técnica transversal, auditoría y resolución de incidencias.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Matriz UI y Wireframe -->
+        <section id="sec-3" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">3. Matriz de Componentes UI y Wireframe</h2>
+          
+          <div class="space-y-2">
+            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide">Disposición Espacial de la Pantalla (Wireframe ASCII)</h3>
+            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs font-mono overflow-x-auto leading-relaxed">
++--------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| BANDEJA DE COTIZACIÓN PLANTA INTERNA (PIN)                                                                                                  [EECC / TDP] [X] |
++--------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| FILTROS SUPERIORES DE BÚSQUEDA:                                                                                                                              |
+| SUB PROYECTO:                       ZONAL:                             MES PREVISTO EJECUCIÓN:            USUARIO:                                           |
+| [ OBRAS CAPEX CT CERCADO REDES |v]  [ LIMA ESTE                    |v] [ NOVIEMBRE                     |v] [ Todos los Gestores               |v]            |
+| (#cboSubproyecto)                   (#cboZonal)                        (#cboMesPrevisto)                  (#cboUsuario)                                      |
++--------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| BARRA DE HERRAMIENTAS:                                                                                                                                       |
+| [Q Buscar registros...                      ]                         [= 15 Registros |v]   [Imprimir]  [Pantalla Completa]  [Descargar Excel/CSV]             |
+| (#txtBuscadorRapido)                                                  (#cboPaginacion)      (#btnImpr)  (#btnFullscreen)     (#btnExportar)                  |
++--------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| GRILLA PRINCIPAL DE OBRAS (tblBandejaCotizacionPin):                                                                                                         |
+| +----+--------------+---------------+--------------------+-------------------------+---------------+----------+----------+------------+------------+-------+--+---+ |
+| |    | ITEMPLAN     | PROYECTO      | SUBPROYECTO        | NOMBRE                  | MDF/NODO      | ZONAL    | EECC     | FEC.INICIO | FEC.PREV.  | ESTADO|AD|VER| |
+| +----+--------------+---------------+--------------------+-------------------------+---------------+----------+----------+------------+------------+-------+--+---+ |
+| |[v] |26-9913427334 | APAGADOS 2026 | OBRAS CAPEX CT C...| VILLA EL SALVADOR - M...| VSU0-VILLA ...| LIMA ESTE| DOMINION | 17/08/2026 | 15/11/2026 |Pre Dis|NO|[Q]| |
+| |    |26-9913427335 | APAGADOS 2026 | OBRAS CAPEX CT C...| SAN JUAN - SALA BANDA ..| SJU0-SAN JUAN | LIMA ESTE| DOMINION | 20/08/2026 | 30/11/2026 |Pre Dis|NO|[Q]| |
+| +----+--------------+---------------+--------------------+-------------------------+---------------+----------+----------+------------+------------+-------+--+---+ |
+| Leyenda de columnas:                                                                                                                                         |
+| [Col 0: Evidencia (En blanco As-Is / To-Be: Evidencia) - Enlace/ícono de archivo si se cargó en registro inicial]                                            |
+| [Col 1: ITEMPLAN (Enlace a /detalleIP)] | [Col 11: AD = ADELANTO FEC] | [Col 12: VER = VER LOG con ícono de lupa ([Q])]                                      |
++--------------------------------------------------------------------------------------------------------------------------------------------------------------+
+            </pre>
+          </div>
+
+          <div class="space-y-2">
+            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide">Catálogo de Componentes UI (Estándar Java/.NET)</h3>
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-xs text-left border border-slate-200 rounded-lg">
+                <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+                  <tr>
+                    <th class="px-4 py-2 border-b">Identificador Control</th>
+                    <th class="px-4 py-2 border-b">Elemento UI</th>
+                    <th class="px-4 py-2 border-b">Tipo Control</th>
+                    <th class="px-4 py-2 border-b text-center">Oblig.</th>
+                    <th class="px-4 py-2 border-b">Función Operativa y Evento Disparador</th>
+                    <th class="px-4 py-2 border-b">Comportamiento y Validación Reactiva</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-600">
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">cboSubproyecto</td>
+                    <td class="px-4 py-2 font-medium">SUB PROYECTO</td>
+                    <td class="px-4 py-2">Selector Desplegable</td>
+                    <td class="px-4 py-2 text-center text-slate-400">No</td>
+                    <td class="px-4 py-2">Filtra por subproyecto técnico PIN. Dispara <code>onChange</code>.</td>
+                    <td class="px-4 py-2">Catálogo de subproyectos. Aplica filtrado reactivo combinado.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">cboZonal</td>
+                    <td class="px-4 py-2 font-medium">ZONAL</td>
+                    <td class="px-4 py-2">Selector Desplegable</td>
+                    <td class="px-4 py-2 text-center text-slate-400">No</td>
+                    <td class="px-4 py-2">Filtra por demarcación territorial de central. Dispara <code>onChange</code>.</td>
+                    <td class="px-4 py-2">Zonales operativas activas (Lima Este, Lima Oeste, Arequipa, etc.).</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">cboMesPrevisto</td>
+                    <td class="px-4 py-2 font-medium">MES PREVISTO EJECUCIÓN</td>
+                    <td class="px-4 py-2">Selector Desplegable</td>
+                    <td class="px-4 py-2 text-center text-slate-400">No</td>
+                    <td class="px-4 py-2">Filtra por mes programado para inicio de obra. Dispara <code>onChange</code>.</td>
+                    <td class="px-4 py-2">12 meses cronológicos de Enero a Diciembre.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">cboUsuario</td>
+                    <td class="px-4 py-2 font-medium">USUARIO</td>
+                    <td class="px-4 py-2">Selector Desplegable</td>
+                    <td class="px-4 py-2 text-center text-slate-400">No</td>
+                    <td class="px-4 py-2">Filtra por gestor creador o asignado. Dispara <code>onChange</code>.</td>
+                    <td class="px-4 py-2">Visible en perfiles supervisores TDP para auditoría de cartera.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">txtBuscadorRapido</td>
+                    <td class="px-4 py-2 font-medium">Placeholder: "Buscar registros..."</td>
+                    <td class="px-4 py-2">Cuadro de Texto</td>
+                    <td class="px-4 py-2 text-center text-slate-400">No</td>
+                    <td class="px-4 py-2">Búsqueda rápida en memoria. Dispara <code>onInput</code> con debounce de 300 ms.</td>
+                    <td class="px-4 py-2">Coincidencia insensible a mayúsculas en todas las columnas de la tabla.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">cboPaginacion</td>
+                    <td class="px-4 py-2 font-medium">"15 Registros"</td>
+                    <td class="px-4 py-2">Selector Desplegable</td>
+                    <td class="px-4 py-2 text-center font-bold text-emerald-600">Sí</td>
+                    <td class="px-4 py-2">Configura número de filas por vista. Dispara <code>onChange</code>.</td>
+                    <td class="px-4 py-2">Por defecto 15 registros por página. Opciones: 15, 30, 50, 100.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">tblBandejaCotizacionPin</td>
+                    <td class="px-4 py-2 font-medium">Grilla de Obras PIN</td>
+                    <td class="px-4 py-2">Grilla Interactiva</td>
+                    <td class="px-4 py-2 text-center font-bold text-emerald-600">Sí</td>
+                    <td class="px-4 py-2">Tabla principal de obras de Planta Interna.</td>
+                    <td class="px-4 py-2">Despliega columna Evidencia inicial, 11 columnas técnicas y columna VER LOG.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">lnkDescargaEvidencia</td>
+                    <td class="px-4 py-2 font-medium">[Evidencia] (Col. 0)</td>
+                    <td class="px-4 py-2">Enlace / Ícono Documento</td>
+                    <td class="px-4 py-2 text-center text-slate-400">No</td>
+                    <td class="px-4 py-2">Descarga de sustento técnico preliminar de alta. Dispara <code>onClick</code>.</td>
+                    <td class="px-4 py-2">Si cuenta con archivo adjunto renderiza ícono de descarga; si no, queda en blanco.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">lnkItemplan</td>
+                    <td class="px-4 py-2 font-medium">ITEMPLAN (Col. 1)</td>
+                    <td class="px-4 py-2">Enlace de Texto</td>
+                    <td class="px-4 py-2 text-center font-bold text-emerald-600">Sí</td>
+                    <td class="px-4 py-2">Redirección a consola de obra. Dispara <code>onClick</code>.</td>
+                    <td class="px-4 py-2">Navega a <code>/detalleIP?item=[CÓDIGO]</code> para cotizar la estación PIN (HU-FIJ-245).</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">btnVerLog</td>
+                    <td class="px-4 py-2 font-medium">VER LOG (Col. 12)</td>
+                    <td class="px-4 py-2">Botón de Ícono</td>
+                    <td class="px-4 py-2 text-center font-bold text-emerald-600">Sí</td>
+                    <td class="px-4 py-2">Botón con <strong>ícono de lupa</strong>. Dispara <code>onClick</code>.</td>
+                    <td class="px-4 py-2">Abre modal de auditoría estructurado en 2 pestañas ("DETALLE IP" y "PLAN DE OBRA") (HU-FIJ-244).</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Reglas de Negocio -->
+        <section id="sec-4" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">4. Reglas de Negocio Oficiales (RN)</h2>
+          <div class="space-y-4">
+            <div class="p-4 rounded-xl border border-blue-200 bg-blue-50/50 space-y-1">
+              <span class="font-mono font-bold text-blue-800">RN-GLO-001</span>
+              <h4 class="font-bold text-slate-900 text-sm">Control de Acceso RBAC y Segregación de Roles</h4>
+              <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
+                El acceso a la Bandeja de Cotización exige contar con el <strong>Permiso DB ID 96</strong> y el scope OAuth2 <code>fija:cotizacion_pin:read</code>. El acceso está permitido para el perfil de contrata <code>TERRITORIO_INGENIERIA_CONTRATAS</code> (127) y perfiles autorizados de gestión/supervisión TDP (144, 145, 110, 119, 132, 126, 106, 149). Usuarios no autorizados son interceptados con <code>MSG-FIJ-722</code>.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+              <span class="font-mono font-bold text-blue-800">RN-GLO-002</span>
+              <h4 class="font-bold text-slate-900 text-sm">Integridad y Trazabilidad Transaccional</h4>
+              <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
+                Toda consulta de obras, aplicación de filtros y descarga de archivos de sustento técnico preliminar queda registrada en bitácoras de auditoría de seguridad sin alterar el estado operativo del Itemplan.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+              <span class="font-mono font-bold text-blue-800">RN-FIJ-001</span>
+              <h4 class="font-bold text-slate-900 text-sm">Validación de Itemplan y Estado Operativo</h4>
+              <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
+                La bandeja despliega exclusivamente expedientes de obra de Planta Interna que se encuentren en estado apto para formulación presupuestal: <code>PRE REGISTRO</code> o <code>Pre Diseño</code> (código de estado 1 en el sistema legado).
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+              <span class="font-mono font-bold text-blue-800">RN-FIJ-011</span>
+              <h4 class="font-bold text-slate-900 text-sm">Flujo Directo de Planta Interna PIN</h4>
+              <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
+                Las obras de Planta Interna no requieren permisos municipales de vía pública; una vez cotizadas y validadas por el Gestor TDP, avanzan directamente a la solicitud de pedido de Orden de Compra (OC).
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/50 space-y-1">
+              <span class="font-mono font-bold text-amber-800">RN-FIJ-017</span>
+              <h4 class="font-bold text-slate-900 text-sm">Aislamiento Territorial y Seguridad por Contrata (ABAC)</h4>
+              <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
+                Si el usuario autenticado pertenece a una Empresa Colaboradora (<code>TERRITORIO_INGENIERIA_CONTRATAS</code>), la consulta filtra mandatoriamente las obras asignadas a su propia empresa (<code>eeccSession</code>). Si el token no tiene asignada una EECC válida, se bloquea la carga con <code>MSG-FIJ-721</code>.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+              <span class="font-mono font-bold text-blue-800">RN-FIJ-020</span>
+              <h4 class="font-bold text-slate-900 text-sm">Enlace Bidireccional con Detalle de Obra</h4>
+              <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
+                El código del Itemplan en la grilla actúa como enlace directo hacia la consola unificada <code>/detalleIP?item=[CÓDIGO]</code>, preservando el contexto para la carga y desglose de cotizaciones en la estación técnica PIN (HU-FIJ-245).
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Flujo Operativo (Mermaid) -->
+        <section id="sec-5" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-xl font-bold text-slate-900">5. Flujo Operativo Funcional</h2>
+            <span class="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 no-print">💡 Arrastra para mover o usa la rueda del ratón para zoom</span>
+          </div>
+
+          <div class="diagram-viewport" id="flow-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram(1.2)" title="Acercar (Zoom In)">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram(0.8)" title="Alejar (Zoom Out)">-</button>
+              <button class="zoom-btn" onclick="resetDiagram()" title="Restablecer Posición">⟲</button>
+            </div>
+            <div class="diagram-content" id="flow-content">
+              <div class="mermaid" id="flow-mermaid">
+flowchart TD
+    subgraph Actores ["1. Actores: Empresa Colaboradora (EECC) y Gestor TDP"]
+        A(["🟢 Inicio: Acceso a /bandejaCotizacion"])
+        check_auth{"¿Cuenta con Permiso DB ID 96?"}
+        block_403["🔴 Bloquear acceso y mostrar MSG-FIJ-722"]
+        eval_profile{"¿Tipo de Usuario Autenticado?"}
+        apply_eecc_filter["🔒 Aplicar aislamiento mandatorio por EECC (RN-FIJ-017)"]
+        apply_tdp_filter["🌐 Habilitar consulta transversal multizonal"]
+    end
+
+    subgraph Vista_Bandeja ["2. Interfaz y Filtrado Reactivo"]
+        render_table["📋 Renderizar Grilla tblBandejaCotizacionPin (15 Reg./Página)"]
+        user_interaction{"¿Qué acción realiza el usuario?"}
+        filter_change["🎛️ Cambiar cboSubproyecto, cboZonal, cboMes o cboUsuario"]
+        quick_search["🔍 Digitar en txtBuscadorRapido (Debounce 300 ms)"]
+        change_page["📄 Cambiar página o selector cboPaginacion"]
+    end
+
+    subgraph Acciones_Grilla ["3. Acciones Específicas sobre la Grilla"]
+        click_evidencia["📎 Clic en ícono de archivo (Columna Evidencia)"]
+        download_doc["💾 Descarga directa de sustento técnico preliminar"]
+        click_lupa["🔍 Clic en ícono de lupa (Columna VER LOG)"]
+        open_modal["🪟 Abrir modal de auditoría en 2 pestañas (HU-FIJ-244)"]
+        click_itemplan["🔗 Clic en hipervínculo de código ITEMPLAN"]
+        nav_detalle["🚀 Redirección a Detalle de Obra /detalleIP (HU-FIJ-245)"]
+    end
+
+    A --> check_auth
+    check_auth -->|No| block_403
+    check_auth -->|Sí| eval_profile
+    eval_profile -->|EECC| apply_eecc_filter
+    eval_profile -->|Gestor TDP| apply_tdp_filter
+    apply_eecc_filter --> render_table
+    apply_tdp_filter --> render_table
+
+    render_table --> user_interaction
+    user_interaction -->|Filtros Superiores| filter_change
+    user_interaction -->|Búsqueda Rápida| quick_search
+    user_interaction -->|Paginación| change_page
+
+    filter_change --> render_table
+    quick_search --> render_table
+    change_page --> render_table
+
+    user_interaction -->|Descargar Sustento| click_evidencia
+    click_evidencia --> download_doc
+
+    user_interaction -->|Auditar Trazabilidad| click_lupa
+    click_lupa --> open_modal
+
+    user_interaction -->|Cotizar Partidas PIN| click_itemplan
+    click_itemplan --> nav_detalle
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Prototipos y To-Be -->
+        <section id="sec-6" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">6. Comportamiento Operativo To-Be</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+            <div class="p-4 bg-slate-50 rounded-xl space-y-2 border border-slate-200">
+              <h4 class="font-bold text-slate-900 text-sm">Filtros y Búsqueda Reactiva</h4>
+              <p class="text-slate-600">
+                Los 4 selectores superiores actúan en conjunto de manera aditiva. El buscador de cabecera implementa un retardo de 300 ms (debounce) evitando renderizados excesivos y permitiendo localizar cualquier expediente en tiempo real.
+              </p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl space-y-2 border border-slate-200">
+              <h4 class="font-bold text-slate-900 text-sm">Paginación Estandarizada</h4>
+              <p class="text-slate-600">
+                La tabla inicializa mostrando exactamente 15 registros por vista, con controles de avance y retroceso y selector para alternar a 30, 50 o 100 registros conforme a la preferencia del usuario.
+              </p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl space-y-2 border border-slate-200">
+              <h4 class="font-bold text-slate-900 text-sm">Columna Evidencia (Sustento Preliminar)</h4>
+              <p class="text-slate-600">
+                Primera columna de la grilla. Si el expediente cuenta con archivo cargado en el alta, expone el botón de descarga directa de Amazon S3; en expedientes sin sustento la celda permanece en blanco.
+              </p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl space-y-2 border border-slate-200">
+              <h4 class="font-bold text-slate-900 text-sm">Auditoría VER LOG (Ícono de Lupa)</h4>
+              <p class="text-slate-600">
+                Columna final con botón de ícono de lupa. Despliega el modal de trazabilidad histórica en 2 pestañas temáticas ("DETALLE IP" y "PLAN DE OBRA") sin perder el contexto de la bandeja (HU-FIJ-244).
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. Mensajería Oficial -->
+        <section id="sec-7" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">7. Catálogo de Mensajería Oficial (SSOT)</h2>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs text-left border border-slate-200 rounded-lg">
+              <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+                <tr>
+                  <th class="px-4 py-2 border-b">Código Oficial</th>
+                  <th class="px-4 py-2 border-b">Severidad</th>
+                  <th class="px-4 py-2 border-b">Visualización UI</th>
+                  <th class="px-4 py-2 border-b">Texto Literal del Mensaje</th>
+                  <th class="px-4 py-2 border-b">Causa Raíz Operativa</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr>
+                  <td class="px-4 py-2 font-mono font-bold text-rose-700">MSG-FIJ-721</td>
+                  <td class="px-4 py-2"><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-bold">Seguridad</span></td>
+                  <td class="px-4 py-2">Toast / Modal Bloqueante</td>
+                  <td class="px-4 py-2 italic font-medium text-slate-900">"Su sesión ha caducado o no cuenta con Empresa Colaboradora asignada."</td>
+                  <td class="px-4 py-2">Usuario de EECC sin atributo de contrata en sus claims de sesión JWT.</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-mono font-bold text-rose-700">MSG-FIJ-722</td>
+                  <td class="px-4 py-2"><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-bold">Seguridad</span></td>
+                  <td class="px-4 py-2">Alerta Modal Bloqueante</td>
+                  <td class="px-4 py-2 italic font-medium text-slate-900">"Acceso denegado: Se requiere Permiso DB 96 para consultar la bandeja de cotización PIN."</td>
+                  <td class="px-4 py-2">Perfil de usuario sin el Permiso DB ID 96 requerido en el módulo RBAC.</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-mono font-bold text-amber-700">MSG-FIJ-691</td>
+                  <td class="px-4 py-2"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">Sesión</span></td>
+                  <td class="px-4 py-2">Toast Superior</td>
+                  <td class="px-4 py-2 italic font-medium text-slate-900">"Su sesión ha expirado, ingrese nuevamente al sistema."</td>
+                  <td class="px-4 py-2">Expiración temporal del token OAuth2 / JWT.</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-mono font-bold text-rose-700">MSG-FIJ-692</td>
+                  <td class="px-4 py-2"><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-bold">Seguridad</span></td>
+                  <td class="px-4 py-2">Toast Superior</td>
+                  <td class="px-4 py-2 italic font-medium text-slate-900">"Acceso denegado: No cuenta con el permiso requerido para esta acción."</td>
+                  <td class="px-4 py-2">Token sin scope autorizatorio para la operación intentada.</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-mono font-bold text-blue-700">MSG-FIJ-723</td>
+                  <td class="px-4 py-2"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px] font-bold">Información</span></td>
+                  <td class="px-4 py-2">Cuerpo de la Grilla</td>
+                  <td class="px-4 py-2 italic font-medium text-slate-900">"No se encontraron obras de Planta Interna que coincidan con los filtros aplicados."</td>
+                  <td class="px-4 py-2">Criterios de filtrado o búsqueda sin registros coincidentes en cartera.</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-mono font-bold text-amber-700">MSG-FIJ-725</td>
+                  <td class="px-4 py-2"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">Advertencia</span></td>
+                  <td class="px-4 py-2">Toast Flotante</td>
+                  <td class="px-4 py-2 italic font-medium text-slate-900">"El archivo de evidencia técnica no se encuentra disponible para descarga."</td>
+                  <td class="px-4 py-2">Fallo en la resolución del archivo físico o URL prefirmada S3 expirada.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 8. Criterios BDD -->
+        <section id="sec-8" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">8. Criterios de Aceptación BDD (Gherkin)</h2>
+          <div class="bg-slate-900 text-slate-100 p-6 rounded-xl overflow-x-auto text-xs font-mono leading-relaxed space-y-4">
+            <div>
+              <p class="gherkin-kw">@HU-FIJ-243 @smoke @happy_path</p>
+              <p><span class="gherkin-kw">Escenario:</span> Carga inicial de la bandeja y despliegue de columnas con aislamiento de contrata</p>
+              <p class="ml-4"><span class="gherkin-kw">Dado</span> que el operador de la EECC "DOMINION" autenticado con Permiso DB ID 96 accede a "/bandejaCotizacion"</p>
+              <p class="ml-4"><span class="gherkin-kw">Cuando</span> el sistema resuelve la sesión del usuario autenticado</p>
+              <p class="ml-4"><span class="gherkin-kw">Entonces</span> consulta únicamente las obras de Planta Interna asignadas a la empresa "DOMINION"</p>
+              <p class="ml-4"><span class="gherkin-kw">Y</span> renderiza la grilla "tblBandejaCotizacionPin" mostrando la columna inicial "Evidencia" y las columnas técnicas:</p>
+              <p class="ml-8 text-slate-400">| ITEMPLAN | PROYECTO | SUBPROYECTO | NOMBRE | MDF/NODO | ZONAL | EECC | FEC. INICIO | FEC. PREV. EJECUCION | ESTADO | ADELANTO FEC |</p>
+              <p class="ml-4"><span class="gherkin-kw">Y</span> la columna "VER LOG" presenta un botón interactivo con ícono de lupa</p>
+              <p class="ml-4"><span class="gherkin-kw">Y</span> la paginación se establece por defecto en 15 registros por vista.</p>
+            </div>
+
+            <div class="pt-3 border-t border-slate-800">
+              <p class="gherkin-kw">@HU-FIJ-243 @happy_path @download</p>
+              <p><span class="gherkin-kw">Escenario:</span> Descarga conforme de archivo de evidencia técnica preliminar desde la primera columna</p>
+              <p class="ml-4"><span class="gherkin-kw">Dado</span> que el operador visualiza el Itemplan "26-9913427334" que cuenta con archivo de sustento técnico preliminar</p>
+              <p class="ml-4"><span class="gherkin-kw">Cuando</span> hace clic sobre el ícono de archivo en la columna "Evidencia"</p>
+              <p class="ml-4"><span class="gherkin-kw">Entonces</span> el sistema solicita la URL de descarga segura al servicio de almacenamiento</p>
+              <p class="ml-4"><span class="gherkin-kw">Y</span> dispara la descarga del documento en el navegador sin alterar la vista ni los filtros de la grilla.</p>
+            </div>
+
+            <div class="pt-3 border-t border-slate-800">
+              <p class="gherkin-kw">@HU-FIJ-243 @happy_path @navigation</p>
+              <p><span class="gherkin-kw">Escenario:</span> Transición desde la grilla hacia la consola de Detalle de Obra</p>
+              <p class="ml-4"><span class="gherkin-kw">Dado</span> que el usuario visualiza la obra "26-9913427334" en la tabla principal</p>
+              <p class="ml-4"><span class="gherkin-kw">Cuando</span> hace clic sobre el hipervínculo del código de Itemplan</p>
+              <p class="ml-4"><span class="gherkin-kw">Entonces</span> el sistema redirige al usuario hacia la ruta "/detalleIP?item=26-9913427334"</p>
+              <p class="ml-4"><span class="gherkin-kw">Y</span> preserva el contexto de la obra para permitir el registro de cotización en la estación PIN.</p>
+            </div>
+
+            <div class="pt-3 border-t border-slate-800">
+              <p class="gherkin-kw">@HU-FIJ-243 @negative @empty_state</p>
+              <p><span class="gherkin-kw">Escenario:</span> Despliegue de mensaje ante búsqueda reactiva sin coincidencias</p>
+              <p class="ml-4"><span class="gherkin-kw">Dado</span> que el usuario aplica un criterio de búsqueda en "txtBuscadorRapido" que no coincide con ningún expediente</p>
+              <p class="ml-4"><span class="gherkin-kw">Cuando</span> transcurre el tiempo de espera de 300 ms del debounce</p>
+              <p class="ml-4"><span class="gherkin-kw">Entonces</span> la tabla oculta las filas de datos</p>
+              <p class="ml-4"><span class="gherkin-kw">Y</span> presenta la notificación informativa "MSG-FIJ-723": "No se encontraron obras de Planta Interna que coincidan con los filtros aplicados."</p>
+            </div>
+
+            <div class="pt-3 border-t border-slate-800">
+              <p class="gherkin-kw">@HU-FIJ-243 @negative @security</p>
+              <p><span class="gherkin-kw">Escenario:</span> Bloqueo de acceso a usuario sin Permiso DB ID 96</p>
+              <p class="ml-4"><span class="gherkin-kw">Dado</span> que un usuario sin Permiso DB ID 96 intenta acceder a la ruta "/bandejaCotizacion"</p>
+              <p class="ml-4"><span class="gherkin-kw">Cuando</span> el sistema valida los privilegios del token de sesión</p>
+              <p class="ml-4"><span class="gherkin-kw">Entonces</span> bloquea el acceso a la vista</p>
+              <p class="ml-4"><span class="gherkin-kw">Y</span> despliega la notificación de seguridad "MSG-FIJ-722": "Acceso denegado: Se requiere Permiso DB 96 para consultar la bandeja de cotización PIN."</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. Evidencias Visuales -->
+        <section id="sec-9" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">9. Evidencias Visuales y Referencias As-Is</h2>
+          <p class="text-xs text-slate-500">Capturas oficiales de pruebas de producción en la Bandeja de Cotización PIN.</p>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+            <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm bg-slate-50 flex flex-col justify-between">
+              <div class="p-3 bg-white border-b border-slate-100">
+                <span class="text-xs font-bold text-slate-800">Filtros Superiores y Tabla Principal</span>
+                <p class="text-[11px] text-slate-500 mt-0.5">Cabecera de 4 filtros, buscador, paginador 15 reg. y grilla</p>
+              </div>
+              <div class="p-3 flex items-center justify-center cursor-pointer" onclick="openModal('assets/Filtros y tabla principal.png')">
+                <img src="assets/Filtros y tabla principal.png" alt="Filtros y tabla principal" class="max-h-52 rounded object-contain hover:scale-105 transition duration-200">
+              </div>
+              <div class="p-2 bg-slate-100 text-center text-[10px] text-slate-500 font-mono">Filtros y tabla principal.png</div>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm bg-slate-50 flex flex-col justify-between">
+              <div class="p-3 bg-white border-b border-slate-100">
+                <span class="text-xs font-bold text-slate-800">Detalle de Grilla y Columna VER LOG</span>
+                <p class="text-[11px] text-slate-500 mt-0.5">Columna inicial Evidencia, MDF/NODO, ADELANTO FEC y botón de lupa</p>
+              </div>
+              <div class="p-3 flex items-center justify-center cursor-pointer" onclick="openModal('assets/Tabla Bandeja Cotizacion PIN.png')">
+                <img src="assets/Tabla Bandeja Cotizacion PIN.png" alt="Tabla Bandeja Cotizacion PIN" class="max-h-52 rounded object-contain hover:scale-105 transition duration-200">
+              </div>
+              <div class="p-2 bg-slate-100 text-center text-[10px] text-slate-500 font-mono">Tabla Bandeja Cotizacion PIN.png</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10. Dependencias y Quality Gates -->
+        <section id="sec-10" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">10. Dependencias y Quality Gates Funcionales</h2>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+            <div class="p-4 bg-slate-50 rounded-xl space-y-2 border border-slate-200">
+              <h4 class="font-bold text-slate-900 text-sm">Definition of Ready (DoR)</h4>
+              <ul class="space-y-1 text-slate-600">
+                <li class="flex items-center space-x-2"><span class="text-emerald-600 font-bold">✓</span><span>Controles UI Java/.NET estandarizados (cbo, txt, tbl, lnk, btn)</span></li>
+                <li class="flex items-center space-x-2"><span class="text-emerald-600 font-bold">✓</span><span>Reglas RN-GLO-001/002 y RN-FIJ-001/011/017/020 homologadas</span></li>
+                <li class="flex items-center space-x-2"><span class="text-emerald-600 font-bold">✓</span><span>Diagrama de flujo Mermaid nativo validado sin errores de parseo</span></li>
+                <li class="flex items-center space-x-2"><span class="text-emerald-600 font-bold">✓</span><span>Criterios BDD Gherkin estructurados en escenarios exhaustivos</span></li>
+                <li class="flex items-center space-x-2"><span class="text-emerald-600 font-bold">✓</span><span>Evidencias visuales de producción referenciadas en assets/</span></li>
+              </ul>
+            </div>
+
+            <div class="p-4 bg-slate-50 rounded-xl space-y-2 border border-slate-200">
+              <h4 class="font-bold text-slate-900 text-sm">Definition of Done (DoD)</h4>
+              <ul class="space-y-1 text-slate-600">
+                <li class="flex items-center space-x-2"><span class="text-blue-500">○</span><span>Componentes Angular 18+ implementados con Reactive Forms</span></li>
+                <li class="flex items-center space-x-2"><span class="text-blue-500">○</span><span>Aislamiento ABAC por eecc_id probado unitariamente</span></li>
+                <li class="flex items-center space-x-2"><span class="text-blue-500">○</span><span>Descarga de sustentos técnicos preliminares probada vía S3</span></li>
+                <li class="flex items-center space-x-2"><span class="text-blue-500">○</span><span>Navegación hacia /detalleIP y apertura de modal VER LOG validadas</span></li>
+                <li class="flex items-center space-x-2"><span class="text-blue-500">○</span><span>Pruebas E2E y de integración desplegadas en ambiente Staging</span></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Image Modal -->
+  <div id="image-modal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm hidden flex items-center justify-center p-4 cursor-pointer" onclick="closeModal()">
+    <div class="relative max-w-5xl max-h-[90vh]">
+      <img id="modal-img" src="" alt="Ampliación de imagen" class="max-w-full max-h-[85vh] rounded-xl shadow-2xl object-contain">
+      <p class="text-center text-white text-xs mt-2">Haz clic en cualquier parte para cerrar</p>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">
+    HU-Factory (Docs-as-Code) — Visor Funcional | HU-FIJ-243 v1.0.0
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+    let scale = 1, translateX = 0, translateY = 0, isDragging = false, startX = 0, startY = 0;
+    const viewport = document.getElementById('flow-viewport');
+    const content = document.getElementById('flow-content');
+    function updateTransform(){ content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
+    function zoomDiagram(factor){ scale = Math.min(Math.max(scale * factor, 0.3), 3.5); updateTransform(); }
+    function resetDiagram(){ scale = 1; translateX = 0; translateY = 0; updateTransform(); }
+    viewport.addEventListener('wheel', (e)=>{ e.preventDefault(); const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9; zoomDiagram(zoomFactor); }, { passive:false });
+    viewport.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zoom-toolbar')) return; isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDragging) return; translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform(); });
+    window.addEventListener('mouseup', ()=>{ isDragging = false; });
+
+    function openModal(src) {
+      document.getElementById('modal-img').src = src;
+      document.getElementById('image-modal').classList.remove('hidden');
+    }
+    function closeModal() {
+      document.getElementById('image-modal').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>

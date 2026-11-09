@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-255 (Funcional): Despliegue de Modal y Resolución Territorial de Central y EECC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 480px; height: 560px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .diagram-content svg { max-width: 95%!important; max-height: 95%!important; }
+    .zoom-toolbar { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .zoom-btn { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; cursor: pointer; transition: background 0.15s ease; }
+    .zoom-btn:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .diagram-viewport { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Especificación Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-255: Despliegue de Modal y Resolución Territorial de Central y EECC</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-255-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Navegación Lateral (TOC) -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">1. Declaración de la Historia</a>
+            <a href="#sec-2" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">2. Matriz de Componentes UI</a>
+            <a href="#sec-3" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">3. Reglas de Negocio (RN)</a>
+            <a href="#sec-4" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">4. Flujo Operativo (Mermaid)</a>
+            <a href="#sec-5" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">5. Prototipos y Pantallas To-Be</a>
+            <a href="#sec-6" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">6. Escenarios Operativos</a>
+            <a href="#sec-7" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">7. Criterios BDD (Gherkin)</a>
+            <a href="#sec-8" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">8. Evidencias As-Is</a>
+            <a href="#sec-9" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">9. Matriz de Dependencias</a>
+            <a href="#sec-10" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">10. Quality Gates</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Contenido Principal -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Title Card -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap gap-2 mb-3">
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-255</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Dominio: Fija · Planta Interna</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Permisos: 92 (Std) / REF-604 (Sin Zona)</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Despliegue de Modal y Resolución Territorial de Central y EECC</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Apertura del modal interactivo bloqueante "AGREGAR PLAN OBRA", selectores en cascada reactiva de Proyecto y Subproyecto de Planta Interna, resolución determinística de Zonal a partir del catálogo maestro de 935 centrales técnicas y gobernanza territorial de Empresa Colaboradora (bloqueada en modo estándar vs editable libremente en modo sin restricción).</p>
+        </div>
+
+        <!-- Section 1: Declaración -->
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Declaración de la Historia de Usuario</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Como</span>
+              <p class="text-xs text-slate-700 leading-relaxed">Gestor de Integratel (TDP) autorizado con perfil técnico oficial (16 perfiles autorizados con Permiso DB ID 92 para modalidad estándar o 9 perfiles autorizados con Permiso Ref REF-604 para modalidad sin restricción de zona).</p>
+            </div>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <span class="font-bold text-indigo-600 block uppercase text-xs mb-1">Quiero</span>
+              <p class="text-xs text-slate-700 leading-relaxed">Acceder a la consola de Registro de Obra PIN, pulsar el botón "AGREGAR PLAN OBRA", desplegar el modal interactivo, seleccionar Proyecto PIN y Subproyecto dependiente, y elegir la Central técnica de 935 sitios, autocompletando la Zonal en modo solo lectura y gobernando la EECC (bloqueada en modo estándar o desbloqueada a nivel nacional en modo sin restricción).</p>
+            </div>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-600 block uppercase text-xs mb-1">Para</span>
+              <p class="text-xs text-slate-700 leading-relaxed">Asegurar la correcta asignación territorial y contractual de las obras de Planta Interna según las políticas de TDP, evitando asignaciones erróneas de contratas fuera de cobertura homologada y garantizando la trazabilidad de excepciones territoriales.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Matriz de Componentes UI -->
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Matriz de Componentes de Interfaz (Estándar Java/.NET)</h2>
+          </div>
+          
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-xs text-left">
+              <thead class="bg-slate-100 font-semibold text-slate-700">
+                <tr>
+                  <th class="px-3 py-2">ID Componente</th>
+                  <th class="px-3 py-2">Tipo Control</th>
+                  <th class="px-2 py-2 text-center">¿Req?</th>
+                  <th class="px-3 py-2">Función Operativa y Evento Disparador</th>
+                  <th class="px-3 py-2">Comportamiento y Validación Reactiva</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr class="hover:bg-slate-50">
+                  <td class="px-3 py-2 font-mono font-medium text-slate-900">btnOpenModalAdd</td>
+                  <td class="px-3 py-2">Botón Primario</td>
+                  <td class="px-2 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="px-3 py-2">Disparador de apertura. Evento onClick.</td>
+                  <td class="px-3 py-2">Ubicado en la consola base. Inicializa el formulario reactivo y abre #mdlRegistrarPlanobra.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="px-3 py-2 font-mono font-medium text-slate-900">mdlRegistrarPlanobra</td>
+                  <td class="px-3 py-2">Modal Bloqueante</td>
+                  <td class="px-2 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="px-3 py-2">Contenedor interactivo del formulario.</td>
+                  <td class="px-3 py-2">Modal con fondo atenuado estático que bloquea la interacción con la pantalla de fondo.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="px-3 py-2 font-mono font-medium text-slate-900">cboProyecto</td>
+                  <td class="px-3 py-2">Selector Desplegable</td>
+                  <td class="px-2 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="px-3 py-2">Selector Proyecto PIN. Evento onSelectionChange.</td>
+                  <td class="px-3 py-2">Carga proyectos activos de Planta Interna (idTipoPlanta = 2). Al cambiar, repuebla cboSubproyecto.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="px-3 py-2 font-mono font-medium text-slate-900">cboSubproyecto</td>
+                  <td class="px-3 py-2">Selector Desplegable</td>
+                  <td class="px-2 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="px-3 py-2">Selector Subproyecto dependiente.</td>
+                  <td class="px-3 py-2">Deshabilitado hasta seleccionar Proyecto. Filtra reactivamente subproyectos del proyecto elegido.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="px-3 py-2 font-mono font-medium text-slate-900">cboCentral</td>
+                  <td class="px-3 py-2">Selector con Búsqueda</td>
+                  <td class="px-2 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="px-3 py-2">Selector Central / MDF. Evento onSelectionChange.</td>
+                  <td class="px-3 py-2">Catálogo maestro de 935 sitios. Al seleccionar central, detona cascada determinística de Zonal y EECC.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="px-3 py-2 font-mono font-medium text-slate-900">txtZonal</td>
+                  <td class="px-3 py-2">Cuadro de Texto</td>
+                  <td class="px-2 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="px-3 py-2">Visualizador Zonal geográfica resuelta.</td>
+                  <td class="px-3 py-2 font-medium text-slate-800">Bloqueado (ReadOnly). Resuelto automáticamente según la central (ej: AREQUIPA, LIMA CENTRO).</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="px-3 py-2 font-mono font-medium text-slate-900">cboEmpresaColab</td>
+                  <td class="px-3 py-2">Selector Condicional</td>
+                  <td class="px-2 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="px-3 py-2">Gobernanza de Empresa Colaboradora.</td>
+                  <td class="px-3 py-2">En /regindPI (Permiso 92): Autocompletado y bloqueado inmutablemente. En /regindPI?zona=true (REF-604): Desbloqueado para libre selección nacional. Excluye EECC ID 11.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="px-3 py-2 font-mono font-medium text-slate-900">btnCloseModal</td>
+                  <td class="px-3 py-2">Botón Secundario</td>
+                  <td class="px-2 py-2 text-center text-slate-400">No</td>
+                  <td class="px-3 py-2">Cancelación. Evento onClick.</td>
+                  <td class="px-3 py-2">Cierra el modal interactivo, limpia el formulario reactivo y no persiste datos.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 3: Reglas de Negocio -->
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Reglas de Negocio Oficiales y Mensajería</h2>
+          </div>
+          
+          <div class="space-y-3">
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-800">RN-GLO-001: Control de Acceso Centralizado y Segregación SoD</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-red-100 text-red-700">Seguridad / Bloqueante</span>
+              </div>
+              <p class="text-slate-600">Requiere sesión activa con claims fija:pin:gestor (Permiso 92, 16 perfiles TDP) o fija:pin:nacional (Permiso REF-604, 9 perfiles TDP). Todo acceso de contratistas EECC (ID 123) es revocado inmediatamente con HTTP 403 Forbidden y mensaje MSG-SEC-001.</p>
+            </div>
+
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-800">RN-GLO-002: Auditoría y Trazabilidad Transaccional</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-100 text-blue-700">Auditoría</span>
+              </div>
+              <p class="text-slate-600">Toda apertura de modal, resolución de central y selección de contrata se registra en bitácora con usuario, rol, IP, timestamp y modalidad operativa.</p>
+            </div>
+
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-800">RN-FIJ-001: Tipología Exclusiva de Planta Interna</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-700">Validación de Catálogo</span>
+              </div>
+              <p class="text-slate-600">Proyectos y subproyectos cargados en el modal deben pertenecer estrictamente a Planta Interna (idTipoPlanta = 2).</p>
+            </div>
+
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-800">RN-FIJ-036: Cascada Reactiva Determinística Central -> Zonal y Jefatura</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-100 text-emerald-700">Integridad Territorial</span>
+              </div>
+              <p class="text-slate-600">La selección de la Central resuelve de forma automática y unívoca la Zonal técnica (txtZonal, solo lectura) y la Jefatura para costeo de mano de obra.</p>
+            </div>
+
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-800">RN-FIJ-037: Gobernanza Territorial de EECC y Flexibilidad por Zona</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-purple-100 text-purple-700">Gobernanza de Asignación</span>
+              </div>
+              <p class="text-slate-600">En ruta estándar (/regindPI), el selector de EECC se bloquea con la contrata natural de la central. En ruta sin restricción (/regindPI?zona=true), el selector se desbloquea para libre asignación nacional, excluyendo mandatoriamente la EECC ID 11 (NO ASIGNADA). Excepciones registran log específico.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4: Flujo Operativo (Mermaid) -->
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">4</span>
+              <h2 class="text-xl font-bold text-slate-900">4. Flujo Operativo Funcional</h2>
+            </div>
+            <span class="text-xs text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 no-print">💡 Arrastra para mover o usa la rueda del mouse para zoom</span>
+          </div>
+
+          <div class="diagram-viewport" id="flow-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram(1.2)" title="Acercar (Zoom In)">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram(0.8)" title="Alejar (Zoom Out)">-</button>
+              <button class="zoom-btn" onclick="resetDiagram()" title="Restablecer Posición">⟲</button>
+            </div>
+            <div class="diagram-content" id="flow-content">
+              <div class="mermaid" id="flow-mermaid">
+flowchart TD
+    Inicio(["🟢 Inicio: Gestor TDP accede a la consola de Planta Interna"]) --> EvaluarRuta{"¿Variante de Ruta y Permiso?"}
+    
+    EvaluarRuta -- "Ruta /regindPI (Permiso 92)" --> ModoEstandar["🔒 Modalidad Estándar: Gobernanza zonal con EECC bloqueada"]
+    EvaluarRuta -- "Ruta /regindPI?zona=true (REF-604)" --> ModoSinZona["🔓 Modalidad Sin Restricción: Bypass territorial con EECC editable"]
+    EvaluarRuta -- "Perfil Contratista EECC" --> BloqueoSoD["🔴 MSG-SEC-001: Acceso Denegado (HTTP 403)"]
+    BloqueoSoD --> FinDenegado(["🔴 Fin: Acceso Revocado"])
+    
+    ModoEstandar --> BtnModal["🖱️ Clic en 'AGREGAR PLAN OBRA' (#btnOpenModalAdd)"]
+    ModoSinZona --> BtnModal
+    
+    BtnModal --> OpenModal["📋 Desplegar Modal Interactivo 'AGREGAR PLAN OBRA' (#mdlRegistrarPlanobra)"]
+    OpenModal --> CargaProyectos["⚙️ Cargar asíncronamente proyectos activos PIN (idTipoPlanta = 2)"]
+    
+    CargaProyectos --> SelectProy["1. Gestor selecciona PROYECTO PIN (#cboProyecto)"]
+    SelectProy --> CargaSubproy["⚙️ Cargar reactivamente subproyectos dependientes"]
+    CargaSubproy --> SelectSubproy["2. Gestor selecciona SUBPROYECTO PIN (#cboSubproyecto)"]
+    
+    SelectSubproy --> SelectCentral["3. Gestor selecciona CENTRAL / MDF (Catálogo de 935 sitios) (#cboCentral)"]
+    SelectCentral --> CascadaTerritorial["⚙️ Cascada Determinística RN-FIJ-036: Autocompletar ZONAL en modo ReadOnly (#txtZonal)"]
+    
+    CascadaTerritorial --> VerificaModoEECC{"¿Modalidad Operativa Activa?"}
+    
+    VerificaModoEECC -- "Modalidad Estándar" --> AsignaEECCBloqueada["🔒 Asignar EECC titular de la central y bloquear selector (#cboEmpresaColab)"]
+    VerificaModoEECC -- "Modalidad Sin Restricción" --> HabilitaEECCLibre["🔓 Preseleccionar EECC natural sugerida, habilitar selector libre nacional (#cboEmpresaColab) y excluir EECC ID 11"]
+    
+    HabilitaEECCLibre --> GestorEligeEECC["Gestor selecciona libremente la EECC deseada"]
+    
+    AsignaEECCBloqueada --> ReadyPaso2["✅ Resolución Territorial Completada Conforme"]
+    GestorEligeEECC --> ReadyPaso2
+    
+    ReadyPaso2 --> FinPaso1(["🟢 Fin HU-FIJ-255: Continuar con Datos Operativos en HU-FIJ-256"])
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 5: Prototipos To-Be -->
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Prototipos de Pantalla y Comportamiento To-Be</h2>
+          </div>
+          <div class="space-y-4 text-xs text-slate-700">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <h3 class="font-bold text-slate-900 text-sm">Vista Base de la Consola (/regindPI)</h3>
+              <p>Presenta la barra superior con el botón destacado <strong>"AGREGAR PLAN OBRA"</strong> (<code class="bg-slate-200 px-1 py-0.5 rounded">#btnOpenModalAdd</code>) y la grilla con el histórico de obras de Planta Interna registradas previamente.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <h3 class="font-bold text-slate-900 text-sm">Ventana Modal Bloqueante (#mdlRegistrarPlanobra)</h3>
+              <p>Al hacer clic en el botón principal, se despliega el modal interactivo con fondo estático atenuado. El formulario presenta selectores en cascada reactiva: primero Proyecto PIN, habilitando Subproyecto, y luego el selector de Central con búsqueda rápida sobre los 935 sitios técnicos.</p>
+              <p>Al seleccionar la Central, el campo Zonal se completa de inmediato en modo ReadOnly, y el selector de Empresa Colaboradora se gobierna según el perfil del usuario (bloqueado con candado en modo estándar vs desplegable interactivo en modo sin restricción).</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 6: Escenarios Operativos -->
+        <section id="sec-6" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">6</span>
+            <h2 class="text-xl font-bold text-slate-900">6. Escenarios Operativos de Usuario</h2>
+          </div>
+          <div class="space-y-3 text-xs">
+            <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200">
+              <span class="font-bold text-emerald-800 block text-sm mb-1">Escenario 1: Apertura y Resolución Territorial en Modalidad Estándar (Permiso 92)</span>
+              <p class="text-slate-700">Gestor accede a /regindPI, presiona "AGREGAR PLAN OBRA", selecciona proyecto "CABECERAS BANDA ANCHA", subproyecto dependiente y Central "AR1E - 15 DE ENERO". El sistema autocompleta Zonal "AREQUIPA" (ReadOnly) y bloquea EECC "DOMINION". Gestor continúa a HU-FIJ-256.</p>
+            </div>
+            <div class="p-3 bg-purple-50 rounded-xl border border-purple-200">
+              <span class="font-bold text-purple-800 block text-sm mb-1">Escenario 2: Asignación Libre de Contrata en Modalidad Sin Restricción (REF-604)</span>
+              <p class="text-slate-700">Jefatura accede a /regindPI?zona=true con permiso REF-604, selecciona Proyecto, Subproyecto y Central "AR1E". El sistema autocompleta Zonal "AREQUIPA" pero deja EECC desbloqueada. La jefatura selecciona libremente "LARI". Se registra estampa de excepción zonal en auditoría.</p>
+            </div>
+            <div class="p-3 bg-red-50 rounded-xl border border-red-200">
+              <span class="font-bold text-red-800 block text-sm mb-1">Escenario 3: Bloqueo de Acceso para Contratista Externo (SoD)</span>
+              <p class="text-slate-700">Usuario con perfil CONTRATISTA_EECC intenta navegar hacia /regindPI. El Resource Server intercepta la petición y revoca con HTTP 403 Forbidden y alerta modal MSG-SEC-001 impidiendo el acceso al formulario.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 7: Gherkin -->
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">7</span>
+            <h2 class="text-xl font-bold text-slate-900">7. Criterios de Aceptación (Gherkin BDD)</h2>
+          </div>
+          <div id="gherkin">
+            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl overflow-x-auto text-xs leading-relaxed"><code>@HU-FIJ-255 @smoke @happy_path
+Escenario: Despliegue de modal y carga reactiva en cascada de Proyecto y Subproyecto PIN
+  Dado que el Gestor de Integratel con permiso "fija:pin:gestor" accede a "/regindPI"
+  Cuando presiona el botón "AGREGAR PLAN OBRA" (#btnOpenModalAdd)
+  Entonces el sistema despliega el modal interactivo "AGREGAR PLAN OBRA" (#mdlRegistrarPlanobra)
+  Y el selector de PROYECTO (#cboProyecto) lista exclusivamente proyectos activos de Planta Interna (idTipoPlanta = 2)
+  Y el selector de SUBPROYECTO (#cboSubproyecto) se inicializa deshabilitado con el texto "Seleccionar subproyecto"
+  Cuando el Gestor selecciona un Proyecto válido de la lista
+  Entonces el selector de SUBPROYECTO se habilita inmediatamente
+  Y muestra únicamente los subproyectos dependientes asociados a dicho proyecto.
+
+@HU-FIJ-255 @validation @deterministic_cascade
+Escenario: Cascada determinística de Central a Zonal y EECC bloqueada en Modalidad Estándar
+  Dado que el Gestor opera en la ruta estándar "/regindPI" con Permiso DB ID 92
+  Y tiene abierto el modal "AGREGAR PLAN OBRA" con Proyecto y Subproyecto seleccionados
+  Cuando selecciona la Central "AR1E - 15 DE ENERO" desde el catálogo maestro (#cboCentral)
+  Entonces el sistema autocompleta el campo ZONAL (#txtZonal) con el valor "AREQUIPA" en modo solo lectura
+  Y autocompleta el campo EMPRESA COLABORADORA (#cboEmpresaColab) con la contrata "DOMINION"
+  Y bloquea el selector de EMPRESA COLABORADORA con el atributo disabled
+  Y no permite al Gestor modificar manualmente la contratista.
+
+@HU-FIJ-255 @exception @unrestricted_zone
+Escenario: Asignación libre y desbloqueada de EECC en Modalidad Sin Restricción de Zona
+  Dado que un Gestor con Permiso REF-604 accede mediante la ruta "/regindPI?zona=true"
+  Y tiene desplegado el modal "AGREGAR PLAN OBRA"
+  Cuando selecciona la Central "AR1E - 15 DE ENERO"
+  Entonces el sistema autocompleta el campo ZONAL con "AREQUIPA" en modo solo lectura
+  Pero mantiene el selector de EMPRESA COLABORADORA desbloqueado, activo y editable
+  Y permite al Gestor desplegar la lista de contratas homologadas ("COMFICA", "DOMINION", "LARI", "TECHTRONIC")
+  Y seleccionar libremente una contrata distinta a la asignada territorialmente
+  Y mantiene deshabilitada de forma mandatoria la opción ID 11 "NO ASIGNADA".
+
+@HU-FIJ-255 @security @sod
+Escenario: Denegación de acceso para contratistas externos
+  Dado que un usuario autenticado posee el rol "CONTRATISTA_EECC" (ID 123)
+  Cuando intenta acceder a la ruta "/regindPI" o invocar el modal de alta
+  Entonces el sistema revoca la petición con código de respuesta HTTP 403 Forbidden
+  Y despliega la alerta de seguridad modal MSG-SEC-001: "Acceso denegado: Su perfil no cuenta con permisos para registrar obras de Planta Interna."
+  Y no muestra ningún control ni catálogo del formulario.</code></pre>
+          </div>
+        </section>
+
+        <!-- Section 8: Evidencias Visuales -->
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Evidencias Visuales y Referencias As-Is</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+              <span class="font-bold text-slate-800 text-xs block">Vista Inicial de la Consola</span>
+              <img src="assets/Registro Plan Obra - Planta Interna - Vista inicial.png" alt="Vista inicial consola" class="rounded-lg border border-slate-200 shadow-sm w-full">
+            </div>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+              <span class="font-bold text-slate-800 text-xs block">Modal Agregar Plan Obra</span>
+              <img src="assets/Modal - Registrar plan obra.png" alt="Modal Agregar Plan Obra" class="rounded-lg border border-slate-200 shadow-sm w-full">
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 9: Matriz de Dependencias -->
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">9</span>
+            <h2 class="text-xl font-bold text-slate-900">9. Matriz de Dependencias e Impacto</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1">
+              <span class="font-bold text-slate-800 block text-sm">Predecesores y Flujo</span>
+              <p class="text-slate-600">• Flujo Origen: FL-FIJ-RT-REGINDPI (registro_individual_planta_interna.md)</p>
+              <p class="text-slate-600">• Hito en Macro-Flujo: Hito 9.1 de Planta Interna</p>
+              <p class="text-slate-600">• Historias Precursoras: Ninguna (apertura del formulario)</p>
+            </div>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1">
+              <span class="font-bold text-slate-800 block text-sm">Sucesores y Catálogos</span>
+              <p class="text-slate-600">• HU-FIJ-256: Parámetros Técnicos y Concatenación de Lugar</p>
+              <p class="text-slate-600">• HU-FIJ-257: Validación de Cupos y Emisión de Itemplan PIN</p>
+              <p class="text-slate-600">• Catálogo Maestro: fija_catalogo_centrales.csv (935 sitios)</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 10: Quality Gates -->
+        <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">10</span>
+            <h2 class="text-xl font-bold text-slate-900">10. Quality Gates Funcionales</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-200 space-y-1.5">
+              <span class="font-bold text-emerald-900 block text-sm mb-1">DoR Funcional (Definition of Ready)</span>
+              <div class="flex items-center space-x-2 text-emerald-800"><span class="font-bold">☑</span><span>Controles de interfaz normalizados con nomenclatura estándar UI.</span></div>
+              <div class="flex items-center space-x-2 text-emerald-800"><span class="font-bold">☑</span><span>Reglas RN-GLO-001, RN-GLO-002, RN-FIJ-001, RN-FIJ-036, RN-FIJ-037 integradas.</span></div>
+              <div class="flex items-center space-x-2 text-emerald-800"><span class="font-bold">☑</span><span>Diagrama Mermaid validado con sintaxis nativa poka-yoke.</span></div>
+              <div class="flex items-center space-x-2 text-emerald-800"><span class="font-bold">☑</span><span>Escenarios Gherkin estructurados en smoke, happy path, validación y SoD.</span></div>
+            </div>
+            <div class="bg-blue-50 p-4 rounded-xl border border-blue-200 space-y-1.5">
+              <span class="font-bold text-blue-900 block text-sm mb-1">DoD Funcional (Definition of Done)</span>
+              <div class="flex items-center space-x-2 text-blue-800"><span class="font-bold">☐</span><span>Apertura de modal verificada en Angular 18+ sin retrasos visuales.</span></div>
+              <div class="flex items-center space-x-2 text-blue-800"><span class="font-bold">☐</span><span>Cascada Proyecto -> Subproyecto verificada con tipología idTipoPlanta = 2.</span></div>
+              <div class="flex items-center space-x-2 text-blue-800"><span class="font-bold">☐</span><span>Selector de Central verificado contra los 935 sitios técnicos.</span></div>
+              <div class="flex items-center space-x-2 text-blue-800"><span class="font-bold">☐</span><span>Doble comportamiento verificado: EECC bloqueada (Std) vs libre (Sin Zona).</span></div>
+              <div class="flex items-center space-x-2 text-blue-800"><span class="font-bold">☐</span><span>Bloqueo 403 y MSG-SEC-001 probado con perfiles contratistas.</span></div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">
+    HU-Factory (Docs-as-Code) — Visor Funcional Oficial · Telefónica del Perú / Integratel
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+    let scale = 1, translateX = 0, translateY = 0, isDragging = false, startX = 0, startY = 0;
+    const viewport = document.getElementById('flow-viewport');
+    const content = document.getElementById('flow-content');
+    function updateTransform(){ content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
+    function zoomDiagram(factor){ scale = Math.min(Math.max(scale * factor, 0.3), 3.5); updateTransform(); }
+    function resetDiagram(){ scale = 1; translateX = 0; translateY = 0; updateTransform(); }
+    viewport.addEventListener('wheel', (e)=>{ e.preventDefault(); const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9; zoomDiagram(zoomFactor); }, { passive:false });
+    viewport.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zoom-toolbar')) return; isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDragging) return; translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform(); });
+    window.addEventListener('mouseup', ()=>{ isDragging = false; });
+  </script>
+</body>
+</html>

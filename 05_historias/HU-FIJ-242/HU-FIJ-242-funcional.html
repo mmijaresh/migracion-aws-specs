@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-242 (Funcional): Dictamen de Rechazo de Cotización PIN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 520px; height: 680px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Funcional · Fija</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Planta Interna · Hito 9.3 Validación de Cotización PIN</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-242: Dictamen de Rechazo PIN</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-242-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-242</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200">Estado: Generado</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Reglas: RN-GLO-001 / RN-GLO-002 / RN-FIJ-001 / RN-FIJ-011</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Permiso DB: 59</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-teal-100 text-teal-800">Scope: fija:aprobacion_pin:write</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Dictamen de Rechazo de Cotización PIN y Retorno Automático a Bandeja de EECC</h1>
+      <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Módulo de dictamen resolutivo para gestores de Integratel (TDP). Permite desestimar propuestas económicas con inconsistencias técnicas o sobrecostos en el Hito 9.3 de Planta Interna mediante el botón "Validación", conmutar al botón "Rechazar", confirmar de forma directa en el diálogo de confirmación ("¿Desea rechazar la cotizacion?") sin requerir motivos ni comentarios, y devolver la obra de manera inmediata y automatizada a la Bandeja de Cotización de la empresa colaboradora (EECC) para su reformulación.</p>
+    </div>
+
+    <!-- Declaración Como / Quiero / Para -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Como</span>
+        <p class="text-xs text-slate-700 leading-relaxed font-medium">Gestor de Integratel (TDP) autorizado con Permiso DB ID 59 (<code>TERRITORIO_INGENIERIA_PIN_GESTOR</code> y perfiles afines) y scope <code>fija:aprobacion_pin:write</code>.</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-indigo-600 block uppercase text-xs mb-1">Quiero</span>
+        <p class="text-xs text-slate-700 leading-relaxed font-medium">Seleccionar una cotización mediante el botón "Validación", presionar el botón "Rechazar" en el modal "SELECCIONAR UNA OPCIÓN", abrir directamente el diálogo "¿Desea rechazar la cotizacion?" y confirmar pulsando "SI" sin ingresar motivos ni comentarios.</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-emerald-600 block uppercase text-xs mb-1">Para</span>
+        <p class="text-xs text-slate-700 leading-relaxed font-medium">Desestimar de forma ágil y oportuna propuestas económicas con observaciones técnicas o sobrecostos, devolviendo el expediente automáticamente a la Bandeja de Cotización de la EECC para su reajuste, garantizando la disciplina presupuestal.</p>
+      </div>
+    </div>
+
+    <!-- Sección 2: Necesidad de Negocio y Wireframes -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+      <div class="border-b border-slate-100 pb-3">
+        <h2 class="text-lg font-bold text-slate-900">2. Necesidad de Negocio y Wireframes de Pantalla</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Disposición conceptual del modal de selección y del diálogo de confirmación directa de rechazo.</p>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">A. Modal de Selección de Opción (<code>mdlSeleccionarOpcion</code> - Evidencia <code>assets/Validación.png</code>)</h3>
+          <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed border border-slate-800 font-mono">
++------------------------------------------------------------------------------------------------------------------------------------------+
+| [VENTANA MODAL: SELECCIONAR UNA OPCIÓN] (mdlSeleccionarOpcion)                                                                           |
++------------------------------------------------------------------------------------------------------------------------------------------+
+| CABECERA DEL MODAL (Banner Azul Corporativo):                                                                                            |
+| SELECCIONAR UNA OPCIÓN                                                                                                                   |
++------------------------------------------------------------------------------------------------------------------------------------------+
+| CUERPO CON BOTONES RESOLUTIVOS:                                                                                                          |
+|                                                                                                                                          |
+|        [ Aprobar ]                        [ Rechazar ]                        [ Cancelar ]                                               |
+|        (#btnAprobar - Deriva a HU-241)    (#btnRechazar - Abre confirmación)  (#btnCancelarModal)                                        |
+|                                                                                                                                          |
++------------------------------------------------------------------------------------------------------------------------------------------+
+</pre>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">B. Modal de Confirmación de Rechazo (<code>mdlConfirmacionRechazo</code> - Evidencia <code>assets/Rechazar.png</code>)</h3>
+          <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed border border-slate-800 font-mono">
++------------------------------------------------------------------------------------------------------------------------------------------+
+| [DIÁLOGO MODAL: CONFIRMACIÓN DE RECHAZO] (mdlConfirmacionRechazo)                                                                        |
++------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                                                                                                          |
+|                                                  ( ? )  [Ícono Circular Azul de Pregunta]                                                |
+|                                                                                                                                          |
+|                                              Desea rechazar la cotizacion?                                                               |
+|                                         Asegurese de validar la informacion!                                                             |
+|                                                                                                                                          |
+|                                         [ SI ]                     [ NO ]                                                                |
+|                                (#btnConfirmarRechazoSi)     (#btnConfirmarRechazoNo)                                                     |
+|                                                                                                                                          |
++------------------------------------------------------------------------------------------------------------------------------------------+
+</pre>
+        </div>
+      </div>
+
+      <!-- Matriz de Controles Java/.NET -->
+      <div class="pt-4">
+        <h3 class="text-sm font-bold text-slate-800 mb-3">2.2 Matriz de Componentes UI (Estándar Java/.NET)</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 font-semibold border-b border-slate-200">
+                <th class="p-2.5">Identificador Control</th>
+                <th class="p-2.5">Elemento UI</th>
+                <th class="p-2.5 text-center">¿Oblig.?</th>
+                <th class="p-2.5">Función Operativa y Evento Disparador</th>
+                <th class="p-2.5">Comportamiento y Validación Reactiva</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr class="hover:bg-slate-50">
+                <td class="p-2.5 font-mono text-purple-700 font-semibold">btnValidacion</td>
+                <td class="p-2.5">Botón de Ícono</td>
+                <td class="p-2.5 text-center font-bold text-emerald-600">Sí</td>
+                <td class="p-2.5">Botón de check en columna Acción de <code>tblCotizacionesPin</code>. Formalizado en To-Be como <strong>"Validación"</strong> (As-Is: 'Aprobación'). Dispara <code>onClick</code>.</td>
+                <td class="p-2.5">Abre el diálogo modal <code>mdlSeleccionarOpcion</code> para la cotización seleccionada.</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-2.5 font-mono text-purple-700 font-semibold">mdlSeleccionarOpcion</td>
+                <td class="p-2.5">Modal Emergente</td>
+                <td class="p-2.5 text-center font-bold text-emerald-600">Sí</td>
+                <td class="p-2.5">Ventana modal de cabecera azul con título <strong>"SELECCIONAR UNA OPCIÓN"</strong> (<code>assets/Validación.png</code>).</td>
+                <td class="p-2.5">Presenta backdrop bloqueante y despliega 3 botones: <code>btnAprobar</code>, <code>btnRechazar</code> y <code>btnCancelarModal</code>.</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-2.5 font-mono text-purple-700 font-semibold">btnRechazar</td>
+                <td class="p-2.5">Botón de Acción (Coral/Rojo)</td>
+                <td class="p-2.5 text-center font-bold text-emerald-600">Sí</td>
+                <td class="p-2.5">Activa la vía resolutiva "Rechazar". Dispara <code>onClick</code>.</td>
+                <td class="p-2.5">Abre directamente el diálogo de confirmación <code>mdlConfirmacionRechazo</code>.</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-2.5 font-mono text-purple-700 font-semibold">mdlConfirmacionRechazo</td>
+                <td class="p-2.5">Diálogo Modal de Confirmación</td>
+                <td class="p-2.5 text-center font-bold text-emerald-600">Sí</td>
+                <td class="p-2.5">Ventana de confirmación con ícono circular <code>?</code>, título <em>"¿Desea rechazar la cotizacion?"</em> y advertencia <em>"Asegurese de validar la informacion!"</em> (<code>assets/Rechazar.png</code>).</td>
+                <td class="p-2.5"><strong>No incluye campos de motivos ni comentarios/observaciones.</strong> Despliega exclusivamente los botones de decisión <code>[SI]</code> y <code>[NO]</code>.</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-2.5 font-mono text-purple-700 font-semibold">btnConfirmarRechazoSi</td>
+                <td class="p-2.5">Botón de Acción Principal (Azul)</td>
+                <td class="p-2.5 text-center font-bold text-emerald-600">Sí</td>
+                <td class="p-2.5">Confirma el rechazo inmediato ("SI"). Dispara <code>onClick</code>.</td>
+                <td class="p-2.5">Bloquea controles, activa <code>spnProcesandoRechazo</code>, desestima la cotización, devuelve la obra a la Bandeja de Cotización de la EECC y emite <code>MSG-FIJ-717</code>.</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-2.5 font-mono text-purple-700 font-semibold">btnConfirmarRechazoNo</td>
+                <td class="p-2.5">Botón Secundario (Gris)</td>
+                <td class="p-2.5 text-center font-bold text-emerald-600">Sí</td>
+                <td class="p-2.5">Cancela la confirmación de rechazo ("NO"). Dispara <code>onClick</code>.</td>
+                <td class="p-2.5">Cierra <code>mdlConfirmacionRechazo</code> y retorna al diálogo <code>mdlSeleccionarOpcion</code>.</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-2.5 font-mono text-purple-700 font-semibold">btnCancelarModal</td>
+                <td class="p-2.5">Botón Secundario</td>
+                <td class="p-2.5 text-center font-bold text-emerald-600">Sí</td>
+                <td class="p-2.5">Cancela la operación y cierra el modal de opciones. Dispara <code>onClick</code>.</td>
+                <td class="p-2.5">Cierra <code>mdlSeleccionarOpcion</code> y restituye el foco a la grilla principal sin modificar el expediente.</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-2.5 font-mono text-purple-700 font-semibold">spnProcesandoRechazo</td>
+                <td class="p-2.5">Indicador de Espera (Spinner)</td>
+                <td class="p-2.5 text-center text-slate-400">No</td>
+                <td class="p-2.5">Spinner de carga durante la transacción backend.</td>
+                <td class="p-2.5">Superpuesto sobre el botón de acción mientras la petición se encuentra en vuelo.</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-2.5 font-mono text-purple-700 font-semibold">tstNotificacionRechazo</td>
+                <td class="p-2.5">Notificación Toast</td>
+                <td class="p-2.5 text-center font-bold text-emerald-600">Sí</td>
+                <td class="p-2.5">Notificación flotante tras respuesta HTTP 200 OK.</td>
+                <td class="p-2.5">Despliega el mensaje oficial <code>MSG-FIJ-717</code> informando la devolución a la EECC.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 3: Reglas de Negocio Oficiales y Mensajería -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+      <div class="border-b border-slate-100 pb-3">
+        <h2 class="text-lg font-bold text-slate-900">3. Reglas de Negocio Oficiales y Mensajería (SSOT)</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Catálogo unificado de directivas de validación, seguridad y mensajes canónicos.</p>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 font-semibold border-b border-slate-200">
+              <th class="p-2.5">Código Regla</th>
+              <th class="p-2.5">Nombre de la Regla</th>
+              <th class="p-2.5">Condición Lógica / Validación Algorítmica</th>
+              <th class="p-2.5">Tipo</th>
+              <th class="p-2.5">Mensaje Asociado</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr class="hover:bg-slate-50">
+              <td class="p-2.5 font-mono font-bold text-indigo-700">RN-GLO-001</td>
+              <td class="p-2.5 font-semibold text-slate-900">Control de Acceso RBAC y SoD</td>
+              <td class="p-2.5">Dictamen reservado exclusivamente a los 14 perfiles técnicos TDP autorizados con Permiso DB ID 59. Prohibición estricta a perfiles de contratas colaboradoras EECC (IDs 127 y 107).</td>
+              <td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800">Seguridad / Bloqueante</span></td>
+              <td class="p-2.5 font-mono text-slate-600">MSG-FIJ-711 / MSG-FIJ-692</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="p-2.5 font-mono font-bold text-indigo-700">RN-GLO-002</td>
+              <td class="p-2.5 font-semibold text-slate-900">Integridad y Trazabilidad Transaccional</td>
+              <td class="p-2.5">Todo rechazo asienta de forma inmutable en la bitácora transaccional (<code>log_planobra</code>) el usuario gestor, timestamp UTC y la reversión operativa de estado.</td>
+              <td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800">Auditoría Inmutable</span></td>
+              <td class="p-2.5 text-slate-400">—</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="p-2.5 font-mono font-bold text-indigo-700">RN-FIJ-001</td>
+              <td class="p-2.5 font-semibold text-slate-900">Validación de Itemplan y Estado Operativo</td>
+              <td class="p-2.5">El Itemplan debe encontrarse en estado evaluable (<code>DISEÑO / COTIZADO</code>). Si la obra varió concurrentemente, el sistema bloquea la mutación.</td>
+              <td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">Validación de Entidad</span></td>
+              <td class="p-2.5 font-mono text-slate-600">MSG-GLO-004</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="p-2.5 font-mono font-bold text-indigo-700">RN-FIJ-011</td>
+              <td class="p-2.5 font-semibold text-slate-900">Flujo Directo de Planta Interna PIN</td>
+              <td class="p-2.5">El rechazo devuelve la obra directamente a la Bandeja de Cotización de la EECC sin requerir anulación ni reaprobación previa de diseño.</td>
+              <td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">Regla de Proceso</span></td>
+              <td class="p-2.5 font-mono text-slate-600">MSG-FIJ-717</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Bloques de Mensajería Oficial -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+        <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-200">
+          <span class="text-xs font-bold text-emerald-800 block mb-1">MSG-FIJ-717 — Confirmación de Rechazo</span>
+          <p class="text-xs text-emerald-900 font-mono">"La cotización ha sido rechazada y devuelta a la Bandeja de Cotización de la EECC."</p>
+        </div>
+        <div class="p-4 bg-rose-50 rounded-xl border border-rose-200">
+          <span class="text-xs font-bold text-rose-800 block mb-1">MSG-FIJ-711 — Bloqueo SoD / Acceso Denegado</span>
+          <p class="text-xs text-rose-900 font-mono">"Acceso denegado: este módulo está reservado exclusivamente al Gestor de Integratel."</p>
+        </div>
+        <div class="p-4 bg-slate-100 rounded-xl border border-slate-300">
+          <span class="text-xs font-bold text-slate-800 block mb-1">MSG-FIJ-691 — Sesión Caducada</span>
+          <p class="text-xs text-slate-700 font-mono">"Su sesión ha expirado, ingrese nuevamente al sistema."</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 4: Diagrama de Flujo Mermaid con Pan/Zoom -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">4. Flujo Operativo Funcional: Dictamen de Rechazo y Devolución</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Secuencia interactiva de confirmación directa, mutación atómica y retorno a la contrata colaboradora.</p>
+        </div>
+        <span class="text-xs font-medium text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md border border-blue-200 no-print">Arrastra para mover · Rueda para zoom</span>
+      </div>
+
+      <div class="dv" id="diagram-viewport">
+        <div class="zt">
+          <button class="zb" onclick="zoomIn()" title="Acercar">+</button>
+          <button class="zb" onclick="zoomOut()" title="Alejar">-</button>
+          <button class="zb" onclick="resetZoom()" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="diagram-content">
+          <div class="mermaid">
+flowchart TD
+    start(["🟢 Inicio: Gestor TDP audita cotización en /aprobInterna"]) --> click_btn["Clic en botón 'Validación' [✔] en columna Acción (btnValidacion)"]
+    
+    click_btn --> open_modal["Sistema despliega modal 'SELECCIONAR UNA OPCIÓN' (mdlSeleccionarOpcion)"]
+    open_modal --> select_option{"¿Qué opción selecciona el Gestor?"}
+    
+    select_option -->|"Botón 'Rechazar'"| click_rechazar["Gestor presiona botón 'Rechazar' (btnRechazar)"]
+    click_rechazar --> open_conf["Sistema despliega directamente diálogo de confirmación (mdlConfirmacionRechazo):<br>'¿Desea rechazar la cotizacion?'<br>'Asegurese de validar la informacion!' [SI] [NO]"]
+    
+    open_conf --> click_confirm{"¿Confirma el Gestor?"}
+    click_confirm -->|"Clic en 'SI'"| show_spinner["Sistema activa spinner (spnProcesandoRechazo) y bloquea botones"]
+    
+    show_spinner --> send_mutation["Invocar POST /api/v1/fija/planta-interna/cotizaciones/{itemplan}/dictamen con payload {'accion': 'RECHAZAR'}"]
+    
+    send_mutation --> check_security{"¿Token válido y scope fija:aprobacion_pin:write?"}
+    check_security -->|"No / Contrata SoD"| throw_403["🔴 Error 403: MSG-FIJ-711 - Bloqueo de seguridad"]
+    throw_403 --> end_err(["🔴 Fin: Intento rechazado por SoD"])
+    
+    check_security -->|"Sí"| process_backend["Microservicio procesa el rechazo atómico"]
+    process_backend --> write_audit["Asentar estampa de tiempo, usuario y reversión en log_planobra"]
+    write_audit --> emit_kafka["Emitir evento asíncrono CotizacionRechazadaEvent a Apache Kafka"]
+    emit_kafka --> return_200["Retornar HTTP 200 OK con mensaje MSG-FIJ-717"]
+    
+    return_200 --> close_modals["Cerrar modales mdlConfirmacionRechazo y mdlSeleccionarOpcion"]
+    close_modals --> show_toast["Presentar toast (tstNotificacionRechazo) con MSG-FIJ-717"]
+    show_toast --> remove_row["Remover reactivamente la cotización de tblCotizacionesPin"]
+    
+    remove_row --> eecc_bandeja["🔄 Retorno a Bandeja de Cotización PIN (bandeja_cotizacion_pin.md)"]
+    eecc_bandeja --> eecc_editable["Contrata colaboradora visualiza la obra con permisos de edición"]
+    eecc_editable --> end_ok(["🟠 Fin: Cotización lista para reajuste técnico por la EECC"])
+    
+    click_confirm -->|"Clic en 'NO'"| open_modal
+    
+    select_option -->|"Botón 'Aprobar'"| deriv_aprobar["Deriva a flujo de aprobación (HU-FIJ-241)"]
+    select_option -->|"Botón 'Cancelar'"| click_cancel["Gestor presiona 'Cancelar' (btnCancelarModal)"]
+    click_cancel --> close_no_change["Cerrar modal sin persistencia"]
+    close_no_change --> end_cancel(["⚪ Fin: Obra permanece sin modificaciones en grilla"])
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 5: Escenarios Operativos -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3">
+        <h2 class="text-lg font-bold text-slate-900">5. Escenarios Operativos y Casos de Uso</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Recorridos de usuario cubriendo el camino principal, alternativo y excepciones.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+          <span class="text-xs font-bold text-indigo-700 uppercase tracking-wider block">5.1 Caso Principal (Happy Path)</span>
+          <p class="text-xs text-slate-700 leading-relaxed">Gestor TDP audita cotización con sobrecostos, hace clic en "Validación", presiona "Rechazar" en el modal de opciones, confirma en el diálogo "¿Desea rechazar la cotizacion?" pulsando "SI" sin ingresar motivos ni comentarios. El sistema revierte la obra a la bandeja de cotización de la contrata y notifica con MSG-FIJ-717.</p>
+        </div>
+        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+          <span class="text-xs font-bold text-slate-700 uppercase tracking-wider block">5.2 Caso Alternativo (Descarte)</span>
+          <p class="text-xs text-slate-700 leading-relaxed">Gestor abre el diálogo de confirmación y decide no proseguir pulsando el botón "NO" o "Cancelar". Los modales se cierran inmediatamente y la cotización permanece inalterada en la grilla sin mutación backend.</p>
+        </div>
+        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+          <span class="text-xs font-bold text-rose-700 uppercase tracking-wider block">5.3 Excepción (Intento Contrata SoD)</span>
+          <p class="text-xs text-slate-700 leading-relaxed">Usuario de contrata colaboradora (roles 127/107) intenta invocar el endpoint de rechazo. El backend rechaza la petición con HTTP 403 Forbidden bajo <code>RN-GLO-001</code> y emite <code>MSG-FIJ-711</code>.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 6: Criterios de Aceptación Gherkin BDD -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3">
+        <h2 class="text-lg font-bold text-slate-900">6. Criterios de Aceptación BDD (Gherkin Exhaustivos)</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Especificación ejecutable para automatización de pruebas QA.</p>
+      </div>
+
+      <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed"><code>@HU-FIJ-242 @smoke @happy_path
+Escenario: Rechazo conforme de cotización mediante diálogo de confirmación y devolución a la EECC
+  Dado que el gestor TDP con scope "fija:aprobacion_pin:write" detecta sobrecostos en el Itemplan "26-6993469121"
+  Cuando hace clic en el botón "Validación" en la columna Acción
+  Y en el modal "SELECCIONAR UNA OPCIÓN" presiona el botón "Rechazar"
+  Y en el diálogo de confirmación presiona el botón "SI" sin ingresar motivos ni comentarios
+  Entonces el sistema procesa el rechazo atómico de la cotización
+  Y devuelve el Itemplan de forma inmediata a la "Bandeja de Cotización Planta Interna" de la contrata
+  Y habilita los permisos de edición a la EECC para su reajuste técnico
+  Y registra la estampa de tiempo, usuario y acción de rechazo en la bitácora "log_planobra"
+  Y cierra el diálogo modal mostrando la notificación informativa "MSG-FIJ-717"
+  Y retira la obra de la bandeja de pendientes del gestor.
+
+@HU-FIJ-242 @negative @security
+Escenario: Intento no autorizado de rechazo por usuario con perfil de contrata (SoD)
+  Dado que un usuario perteneciente a una empresa colaboradora intenta emitir una instrucción de rechazo en "/aprobInterna"
+  Cuando la solicitud arriba al microservicio de Planta Interna
+  Entonces el backend rechaza la petición retornando HTTP 403 Forbidden bajo la regla RN-GLO-001
+  Y muestra la alerta oficial de seguridad "MSG-FIJ-711".
+
+@HU-FIJ-242 @alternative @cancel
+Escenario: Descarte del rechazo mediante botón NO o Cancelar
+  Dado que el gestor abrió el diálogo de confirmación "¿Desea rechazar la cotizacion?"
+  Cuando decide no proseguir y pulsa el botón "NO" o "Cancelar"
+  Entonces los diálogos se cierran inmediatamente sin realizar llamadas mutacionales al backend
+  Y la cotización permanece en su estado original en la grilla sin registrar afectación en base de datos.</code></pre>
+    </div>
+
+    <!-- Sección 7: Evidencias Visuales -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3">
+        <h2 class="text-lg font-bold text-slate-900">7. Evidencias Visuales y Referencias As-Is</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Capturas reales de homologación de producción.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="border border-slate-200 rounded-xl p-3 bg-slate-50">
+          <p class="text-xs font-bold text-slate-800 mb-2">Modal SELECCIONAR UNA OPCIÓN (Botón Validación)</p>
+          <img src="assets/Validaci%C3%B3n.png" alt="Modal Selección de Opción" class="rounded-lg border border-slate-200 w-full shadow-sm hover:opacity-95 transition">
+          <p class="text-[11px] text-slate-500 mt-2">Desplegado al pulsar el botón "Validación" en la grilla, con opciones [validar] (To-Be: Aprobar), [Rechazar] y [Cancelar].</p>
+        </div>
+        <div class="border border-slate-200 rounded-xl p-3 bg-slate-50">
+          <p class="text-xs font-bold text-slate-800 mb-2">Diálogo de Confirmación: ¿Desea rechazar la cotizacion?</p>
+          <img src="assets/Rechazar.png" alt="Confirmación Rechazo" class="rounded-lg border border-slate-200 w-full shadow-sm hover:opacity-95 transition">
+          <p class="text-[11px] text-slate-500 mt-2">Valida el diálogo de confirmación directa con ícono <code>?</code>, advertencia "Asegurese de validar la informacion!" y botones binarios [SI] y [NO] sin campos de motivos ni comentarios.</p>
+        </div>
+        <div class="border border-slate-200 rounded-xl p-3 bg-slate-50">
+          <p class="text-xs font-bold text-slate-800 mb-2">Filtros y Tabla Principal (Bandeja Aprobación PIN)</p>
+          <img src="assets/Filtros%20y%20tabla%20principal.png" alt="Filtros y tabla principal" class="rounded-lg border border-slate-200 w-full shadow-sm hover:opacity-95 transition">
+          <p class="text-[11px] text-slate-500 mt-2">Valida la grilla y el botón de dictamen [✔] ("Validación") junto al botón [$] en la columna ACCIÓN.</p>
+        </div>
+        <div class="border border-slate-200 rounded-xl p-3 bg-slate-50">
+          <p class="text-xs font-bold text-slate-800 mb-2">Detalle de Cotización (Auditoría previa al Rechazo)</p>
+          <img src="assets/Detalle%20Cotizaci%C3%B3n.png" alt="Detalle Cotización" class="rounded-lg border border-slate-200 w-full shadow-sm hover:opacity-95 transition">
+          <p class="text-[11px] text-slate-500 mt-2">Inspección analítica de partidas donde el gestor identifica las desviaciones técnicas que fundamentan el rechazo.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 8 & 9: Trazabilidad y Quality Gates -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-3">
+        <h3 class="text-base font-bold text-slate-900">8. Trazabilidad y Dependencias Cross-Domain</h3>
+        <ul class="text-xs text-slate-600 space-y-2 list-disc list-inside">
+          <li><strong>Flujo Antecesor:</strong> FL-FIJ-RT-APROBINTERNA (Hito 9.3: Validación de Cotización).</li>
+          <li><strong>Historia Antecesora:</strong> HU-FIJ-240 (Consulta, Filtrado y Auditoría Financiera).</li>
+          <li><strong>Flujo Destino:</strong> FL-FIJ-RT-BANDEJACOTIZACION (Hito 9.2: Cotización de Obra por EECC).</li>
+          <li><strong>Historia Sucesora:</strong> HU-FIJ-245 (Formulación y Edición de Partidas por la EECC).</li>
+          <li><strong>Dependencia Transversal:</strong> Catálogo de usuarios, roles RBAC y scopes OAuth2 (<code>usuarios</code>).</li>
+        </ul>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-3">
+        <h3 class="text-base font-bold text-slate-900">9. Quality Gates Funcionales</h3>
+        <ul class="text-xs text-slate-600 space-y-2 list-disc list-inside">
+          <li><strong>DoR Funcional:</strong> Insumo técnico verificado en producción, directiva de confirmación directa validada sin captura de motivos ni comentarios.</li>
+          <li><strong>DoD Funcional:</strong> 3 escenarios BDD Gherkin especificados, diagrama de flujo Mermaid verificado, wireframes ASCII alineados al estándar Java/.NET, suite generada con estado <code>Generated</code>.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">
+    HU-FIJ-242 — Visor Interactivo Docs-as-Code | Red Fija · Planta Interna
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+
+    let scale = 1;
+    let panX = 0;
+    let panY = 0;
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+
+    const viewport = document.getElementById('diagram-viewport');
+    const content = document.getElementById('diagram-content');
+
+    function updateTransform() {
+      content.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+    }
+
+    function zoomIn() {
+      scale = Math.min(scale * 1.2, 3);
+      updateTransform();
+    }
+
+    function zoomOut() {
+      scale = Math.max(scale / 1.2, 0.4);
+      updateTransform();
+    }
+
+    function resetZoom() {
+      scale = 1;
+      panX = 0;
+      panY = 0;
+      updateTransform();
+    }
+
+    viewport.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.zt')) return;
+      isDragging = true;
+      startX = e.clientX - panX;
+      startY = e.clientY - panY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      panX = e.clientX - startX;
+      panY = e.clientY - startY;
+      updateTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+    });
+
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      if (e.deltaY < 0) zoomIn();
+      else zoomOut();
+    }, { passive: false });
+  </script>
+</body>
+</html>

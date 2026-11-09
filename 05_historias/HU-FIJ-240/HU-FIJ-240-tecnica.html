@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-240 (Técnica): Consulta, Filtrado y Auditoría Financiera de Cotizaciones PIN en Bandeja de Aprobación</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 540px; height: 720px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(30,41,59,0.9); padding: 6px; border-radius: 10px; border: 1px solid #475569; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #1e293b; border: 1px solid #475569; border-radius: 8px; color: #e2e8f0; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #334155; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Técnica · Backend / Cloud</span>
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Spring Boot 3 · Java 21 LTS</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-FIJ-240: API Consulta Cotizaciones PIN</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-240-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-blue-500/50 text-xs font-medium rounded-lg text-blue-300 bg-blue-950/60 hover:bg-blue-900/60 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges Técnicos -->
+    <div class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-700 text-slate-200">Microservicio: fija-planta-interna-service</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">PostgreSQL Aurora</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-900/60 text-blue-300 border border-blue-700/50">Scope: fija:aprobacion_pin:read</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-900/60 text-amber-300 border border-amber-700/50">SoD Enforcement</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-900/60 text-indigo-300 border border-indigo-700/50">Estado: Generado</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Especificación Técnica: Consulta, Filtrado y Auditoría Financiera de Cotizaciones PIN</h1>
+      <p class="mt-2 text-slate-400 text-sm sm:text-base leading-relaxed">Arquitectura backend Cloud-Native en Spring Boot 3 desacoplada del monolito legado (<code>C_aprobacion_interna.php</code>). Expone contratos REST OpenAPI 3.0 para consulta multicriterio con 6 filtros, paginación reactiva, normalización de estado To-Be (<code>DISEÑO / COTIZADO</code>) y auditoría algorítmica de partidas sobre Amazon Aurora Serverless v2.</p>
+    </div>
+
+    <!-- Contratos REST OpenAPI 3.0 -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-6">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">1. Contratos REST OpenAPI 3.0</h2>
+          <p class="text-xs text-slate-400">Endpoints expuestos por fija-planta-interna-service protegidos por OAuth2 y ABAC</p>
+        </div>
+        <span class="text-xs bg-purple-900/50 text-purple-300 border border-purple-700/50 font-semibold px-2.5 py-1 rounded-md">OpenAPI 3.0</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-700 text-xs text-left">
+          <thead class="bg-slate-900/60 font-bold text-slate-300">
+            <tr>
+              <th class="px-3 py-2.5">Método</th>
+              <th class="px-3 py-2.5">Ruta del Endpoint</th>
+              <th class="px-3 py-2.5">Scope Requerido</th>
+              <th class="px-3 py-2.5">Propósito y Reglas de Negocio</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-700/60">
+            <tr>
+              <td class="px-3 py-2"><span class="px-2 py-0.5 rounded text-xs font-bold bg-blue-900/80 text-blue-200 border border-blue-700">GET</span></td>
+              <td class="px-3 py-2 font-mono text-emerald-400">/api/v1/fija/planta-interna/cotizaciones-pendientes</td>
+              <td class="px-3 py-2 font-mono text-indigo-300">fija:aprobacion_pin:read</td>
+              <td class="px-3 py-2 text-slate-300">Consulta paginada y filtrada multicriterio de órdenes de cotización. Inyecta <code>idTipoPlanta = 2</code>.</td>
+            </tr>
+            <tr class="bg-slate-900/30">
+              <td class="px-3 py-2"><span class="px-2 py-0.5 rounded text-xs font-bold bg-blue-900/80 text-blue-200 border border-blue-700">GET</span></td>
+              <td class="px-3 py-2 font-mono text-emerald-400">/api/v1/fija/planta-interna/cotizaciones/{itemplan}/detalle</td>
+              <td class="px-3 py-2 font-mono text-indigo-300">fija:aprobacion_pin:read</td>
+              <td class="px-3 py-2 text-slate-300">Retorna el desglose analítico de partidas, baremos y fórmulas calculadas para el modal "$".</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2"><span class="px-2 py-0.5 rounded text-xs font-bold bg-blue-900/80 text-blue-200 border border-blue-700">GET</span></td>
+              <td class="px-3 py-2 font-mono text-emerald-400">/api/v1/fija/planta-interna/cotizaciones/exportar</td>
+              <td class="px-3 py-2 font-mono text-indigo-300">fija:aprobacion_pin:read</td>
+              <td class="px-3 py-2 text-slate-300">Exporta el set filtrado de cotizaciones a formatos <code>.xlsx</code> o <code>.csv</code> en streaming.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Parámetros Query -->
+      <div class="space-y-2 pt-2">
+        <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Parámetros Query para <code>GET /cotizaciones-pendientes</code></h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div class="p-3 bg-slate-900/80 rounded-xl border border-slate-700">
+            <span class="font-mono text-indigo-400 font-semibold">idSubproyecto, idEmpresaColab, idZonal</span>
+            <p class="text-slate-400 text-[11px] mt-1">Integer, Opcional. Delimita por catálogo técnico, contrata asignada y territorio.</p>
+          </div>
+          <div class="p-3 bg-slate-900/80 rounded-xl border border-slate-700">
+            <span class="font-mono text-indigo-400 font-semibold">mesPrevisto, area, idUsuario</span>
+            <p class="text-slate-400 text-[11px] mt-1">Filtros de mes de calendario (1-12), área presupuestal (<code>MO_PIN</code>) y gestor técnico.</p>
+          </div>
+          <div class="p-3 bg-slate-900/80 rounded-xl border border-slate-700">
+            <span class="font-mono text-indigo-400 font-semibold">search, page (def 0), size (def 15)</span>
+            <p class="text-slate-400 text-[11px] mt-1">Búsqueda rápida en tiempo real y paginación reactiva (15, 30, 50, 100).</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Esquemas de Payloads JSON -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-6">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">2. Esquemas de Payloads JSON</h2>
+          <p class="text-xs text-slate-400">Estructuras DTO camelCase estandarizadas para grilla y modal analítico</p>
+        </div>
+        <span class="text-xs bg-slate-700 text-slate-300 font-mono px-2 py-0.5 rounded">application/json</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Grilla Response -->
+        <div class="space-y-2">
+          <span class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span> 200 OK: GET /cotizaciones-pendientes
+          </span>
+          <pre class="bg-slate-950 p-4 rounded-xl border border-slate-800 font-mono text-[11px] text-slate-200 overflow-x-auto leading-relaxed"><code>{
+  "content": [
+    {
+      "ptr": "2019-25060013",
+      "itemplan": "19-2520600013",
+      "proyecto": "PIN INDOOR/OUTDOOR",
+      "subproyecto": "ADECUACIONES INDOOR/OUTDOOR",
+      "zonal": "ICA",
+      "eecc": "LARI",
+      "desArea": "MO_PIN",
+      "fecPrevista": "2020-01-01",
+      "valorMat": 0.00,
+      "valorMo": 129.57,
+      "total": 129.57,
+      "idEstado": 1,
+      "descripcionEstado": "DISEÑO / COTIZADO"
+    }
+  ],
+  "pageable": {
+    "pageNumber": 0,
+    "pageSize": 15,
+    "totalElements": 1,
+    "totalPages": 1
+  }
+}</code></pre>
+        </div>
+
+        <!-- Detalle Modal Response -->
+        <div class="space-y-2">
+          <span class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span> 200 OK: GET /cotizaciones/{itemplan}/detalle
+          </span>
+          <pre class="bg-slate-950 p-4 rounded-xl border border-slate-800 font-mono text-[11px] text-slate-200 overflow-x-auto leading-relaxed"><code>{
+  "itemplan": "19-2520600013",
+  "ptr": "2019-25060013",
+  "partidas": [
+    {
+      "idDetalle": 105021,
+      "actividad": "TECHNICAL SITE SURVEY RESIDENCIAL",
+      "precio": 43.19,
+      "baremo": 3,
+      "cantidad": 1,
+      "costoMo": 129.57,
+      "precioKit": 0.00,
+      "costoMat": 0.00,
+      "total": 129.57
+    }
+  ],
+  "resumen": {
+    "totalCostoMo": 129.57,
+    "totalCostoMat": 0.00,
+    "totalGeneral": 129.57
+  }
+}</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- DDL SQL Idempotente -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">3. Modelo de Datos Relacional PostgreSQL (DDL Idempotente)</h2>
+          <p class="text-xs text-slate-400">Tablas e índices optimizados para consulta y agregación en Amazon Aurora</p>
+        </div>
+        <span class="text-xs bg-emerald-900/50 text-emerald-300 border border-emerald-700/50 font-semibold px-2.5 py-1 rounded-md">PostgreSQL 15+</span>
+      </div>
+
+      <pre class="bg-slate-950 p-5 rounded-xl border border-slate-800 font-mono text-xs text-indigo-200 overflow-x-auto leading-relaxed"><code>-- Esquema relacional para Bandeja de Aprobación PIN
+CREATE SCHEMA IF NOT EXISTS fija;
+
+-- Tabla general de Obras (Lectura de Cotizaciones)
+CREATE TABLE IF NOT EXISTS fija.planobra (
+    itemplan VARCHAR(10) PRIMARY KEY,
+    nombre_plan VARCHAR(255) NOT NULL,
+    id_subproyecto INT NOT NULL,
+    id_central INT NOT NULL,
+    id_zonal INT NOT NULL,
+    id_empresa_colab INT NOT NULL,
+    id_tipo_planta INT NOT NULL DEFAULT 2,
+    id_estado_plan INT NOT NULL DEFAULT 1,
+    fecha_inicio DATE,
+    fecha_prev_ejec DATE,
+    fecha_registro TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    usuario_registro VARCHAR(50) NOT NULL
+);
+
+-- Tabla de Peticiones de Trabajo (PTR) de Planta Interna
+CREATE TABLE IF NOT EXISTS fija.ptr_planta_interna (
+    codigo_ptr VARCHAR(20) PRIMARY KEY,
+    itemplan VARCHAR(10) NOT NULL REFERENCES fija.planobra(itemplan),
+    id_area VARCHAR(10) NOT NULL,
+    rango_ptr VARCHAR(20),
+    valor_material NUMERIC(14,2) NOT NULL DEFAULT 0.00,
+    valor_mo NUMERIC(14,2) NOT NULL DEFAULT 0.00,
+    total_ptr NUMERIC(14,2) NOT NULL DEFAULT 0.00,
+    estado_ptr INT NOT NULL DEFAULT 1,
+    fecha_cotizacion TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Tabla de Detalle de Partidas Cotizadas
+CREATE TABLE IF NOT EXISTS fija.detalle_ptr_cotizacion (
+    id_detalle BIGSERIAL PRIMARY KEY,
+    codigo_ptr VARCHAR(20) NOT NULL REFERENCES fija.ptr_planta_interna(codigo_ptr),
+    id_partida INT NOT NULL,
+    descripcion_actividad VARCHAR(255) NOT NULL,
+    precio_unitario NUMERIC(12,2) NOT NULL,
+    baremo INT NOT NULL DEFAULT 1,
+    cantidad INT NOT NULL DEFAULT 1,
+    costo_mo NUMERIC(14,2) NOT NULL,
+    precio_kit NUMERIC(12,2) NOT NULL DEFAULT 0.00,
+    costo_mat NUMERIC(14,2) NOT NULL DEFAULT 0.00,
+    total_partida NUMERIC(14,2) NOT NULL
+);
+
+-- Índices de optimización para la bandeja
+CREATE INDEX IF NOT EXISTS idx_planobra_aprob_pin ON fija.planobra (id_tipo_planta, id_estado_plan, id_subproyecto, id_zonal);
+CREATE INDEX IF NOT EXISTS idx_ptr_itemplan ON fija.ptr_planta_interna (itemplan, estado_ptr);
+CREATE INDEX IF NOT EXISTS idx_detalle_ptr ON fija.detalle_ptr_cotizacion (codigo_ptr);</code></pre>
+    </div>
+
+    <!-- Diagrama de Secuencia E2E Mermaid con Zoom / Pan -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">4. Diagrama de Secuencia E2E en Mermaid Nativo</h2>
+          <p class="text-xs text-slate-400">Interacción completa entre Browser, API Gateway, Spring Boot, Aurora y MSK</p>
+        </div>
+        <span class="text-xs bg-purple-900/50 text-purple-300 border border-purple-700/50 font-semibold px-2.5 py-1 rounded-md">Secuencia E2E</span>
+      </div>
+
+      <div class="dv" id="diagram-viewport">
+        <div class="zt">
+          <button class="zb" onclick="zoomIn()" title="Acercar">+</button>
+          <button class="zb" onclick="zoomOut()" title="Alejar">−</button>
+          <button class="zb" onclick="resetZoom()" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="diagram-content">
+          <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Gestor as Gestor TDP (Browser)
+    participant UI as Angular 18 (Client)
+    participant GW as AWS API Gateway (Cognito)
+    participant Core as fija-planta-interna-service
+    participant DB as Amazon Aurora (PostgreSQL)
+    participant Kafka as Amazon MSK (Kafka)
+
+    Note over Gestor,Kafka: 1. Acceso a /aprobInterna y Carga de Cotizaciones
+    Gestor->>UI: Ingresa a Bandeja de Aprobación PIN
+    UI->>GW: GET /api/v1/fija/planta-interna/cotizaciones-pendientes
+    GW->>GW: Validar JWT y Scope fija:aprobacion_pin:read
+    GW->>Core: Reenvía petición autenticada con Claims TDP
+    Core->>Core: Validar políticas SoD (RN-GLO-001)
+    Core->>DB: SELECT cotizaciones WHERE id_tipo_planta=2 AND id_estado_plan=1
+    DB-->>Core: Retorna registros de cotizaciones y PTRs
+    Core->>Core: Mapear DTO con normalización de estado To-Be
+    Core-->>GW: HTTP 200 OK (Page Object)
+    GW-->>UI: HTTP 200 OK
+    UI-->>Gestor: Renderiza grilla de 13 columnas con badge DISEÑO / COTIZADO
+
+    Note over Gestor,Kafka: 2. Auditoría Financiera de Partidas (Acción "$")
+    Gestor->>UI: Clic en botón "$" de fila Itemplan 19-2520600013
+    UI->>GW: GET /api/v1/fija/planta-interna/cotizaciones/19-2520600013/detalle
+    GW->>Core: Petición de detalle de partidas
+    Core->>DB: SELECT detalle_ptr WHERE codigo_ptr = '2019-25060013'
+    DB-->>Core: Retorna partidas, baremos y precios
+    Core->>Core: Verificar fórmulas COSTO MO, COSTO MAT y TOTAL
+    Core->>Kafka: Emitir CotizacionAuditadaEvent (asíncrono)
+    Core-->>GW: HTTP 200 OK (Desglose de Partidas)
+    GW-->>UI: HTTP 200 OK
+    UI-->>Gestor: Despliega modal COTIZACIÓN con tabla de 8 columnas
+    Gestor->>UI: Clic en botón "Cerrar" del modal
+    UI-->>Gestor: Retorna a la grilla principal
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lineamientos CoE y Quality Gates -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-slate-800/80 p-6 rounded-2xl border border-slate-700 shadow-xl space-y-3">
+        <h3 class="text-base font-bold text-white">Lineamientos CoE y Arquitectura</h3>
+        <ul class="text-xs text-slate-300 space-y-2">
+          <li class="flex items-start gap-2">
+            <span class="text-indigo-400 font-bold">◆</span>
+            <div><strong>Gobierno API:</strong> Kebab-case en rutas, OpenAPI 3.0, ProblemDetail RFC 7807 para errores.</div>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-amber-400 font-bold">◆</span>
+            <div><strong>Seguridad:</strong> SoD estricto (bloqueo HTTP 403 a contratas), JWT asimétrico RS256, TTL 15 min.</div>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-emerald-400 font-bold">◆</span>
+            <div><strong>Observabilidad:</strong> Correlation ID en logs JSON estructurados, CloudWatch y Prometheus.</div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="bg-slate-800/80 p-6 rounded-2xl border border-slate-700 shadow-xl space-y-3">
+        <h3 class="text-base font-bold text-white">Quality Gates Técnicos</h3>
+        <ul class="text-xs text-slate-300 space-y-2">
+          <li class="flex items-center gap-2">
+            <span class="text-emerald-400 font-bold">✔</span>
+            <div><strong>Cobertura de Pruebas:</strong> ≥ 85% en Spring Boot y Angular.</div>
+          </li>
+          <li class="flex items-center gap-2">
+            <span class="text-emerald-400 font-bold">✔</span>
+            <div><strong>SonarQube:</strong> 0 vulnerabilidades críticas, Quality Gate A.</div>
+          </li>
+          <li class="flex items-center gap-2">
+            <span class="text-emerald-400 font-bold">✔</span>
+            <div><strong>SLA Latencia:</strong> p95 &lt; 300 ms en consulta paginada; &lt; 150 ms en modal.</div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });
+
+    let scale = 1;
+    let panX = 0;
+    let panY = 0;
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+
+    const viewport = document.getElementById('diagram-viewport');
+    const content = document.getElementById('diagram-content');
+
+    function updateTransform() {
+      content.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+    }
+
+    function zoomIn() {
+      scale = Math.min(scale * 1.2, 3);
+      updateTransform();
+    }
+
+    function zoomOut() {
+      scale = Math.max(scale / 1.2, 0.4);
+      updateTransform();
+    }
+
+    function resetZoom() {
+      scale = 1;
+      panX = 0;
+      panY = 0;
+      updateTransform();
+    }
+
+    viewport.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.zt')) return;
+      isDragging = true;
+      startX = e.clientX - panX;
+      startY = e.clientY - panY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      panX = e.clientX - startX;
+      panY = e.clientY - startY;
+      updateTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+    });
+
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      if (e.deltaY < 0) zoomIn();
+      else zoomOut();
+    }, { passive: false });
+  </script>
+</body>
+</html>

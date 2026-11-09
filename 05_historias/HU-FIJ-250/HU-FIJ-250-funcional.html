@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-250 (Funcional): Auditoría Económica y Control de Fechas Previstas en Planta Interna</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 520px; height: 680px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Funcional · Fija</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Planta Interna · Monitoreo PIN</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-250: Auditoría Económica y Control de Fechas Previstas</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-250-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-250</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200">Generado</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Reglas: RN-GLO-001 / RN-GLO-002 / RN-FIJ-001 / RN-FIJ-011 / RN-FIJ-015 / RN-FIJ-017 / RN-FIJ-018 / RN-FIJ-019</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Permiso DB: 65</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Scope: fija:ptr_pendiente_pin:read</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Auditoría Económica y Control de Fechas Previstas en PTRs de Planta Interna</h1>
+      <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Permite la fiscalización analítica de los importes acumulados de Costo Materiales (<code>COSTO MAT</code>), Costo Mano de Obra (<code>COSTO MO</code>) y Total consolidado bajo consistencia matemática estricta (<span class="font-mono font-bold text-slate-800">TOTAL = COSTO MAT + COSTO MO</span>). Garantiza la gobernanza semántica de la columna <code>FEC. EJEC.</code> como Fecha Prevista de Ejecución planificada en cronograma y contextualiza las órdenes en 11 columnas operativas de solo lectura sin hipervínculos.</p>
+    </div>
+
+    <!-- Declaración Como / Quiero / Para -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Como</span>
+        <p class="text-xs text-slate-600 leading-relaxed">Gestor de Integratel (TDP) y Operador de Empresa Colaboradora (EECC) con perfiles técnicos oficiales autorizados bajo el Permiso DB ID 65 (<code>DESPLIEGUE_REDES_GESTOR</code> [110], <code>DESPLIEGUE_REDES_JEFE`</code> [119], <code>TERRITORIO_INGENIERIA_CONTRATAS</code> [127], <code>DESPLIEGUE_SOPORTE</code> [106], <code>TI_SOPORTE</code> [149]).</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-indigo-600 block uppercase text-xs mb-1">Quiero</span>
+        <p class="text-xs text-slate-600 leading-relaxed">Auditar en la grilla los importes de Costo Materiales, Costo Mano de Obra y Total consolidado, verificar la fecha prevista de ejecución programada, asociar los campos de trazabilidad territorial/técnica y visualizar el código numérico de estado.</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-emerald-600 block uppercase text-xs mb-1">Para</span>
+        <p class="text-xs text-slate-600 leading-relaxed">Conciliar los importes valorizados de la obra con los compromisos contractuales de las contratas, supervisar los plazos límites de culminación sin distorsiones semánticas y verificar la integridad matemática previa a la preliquidación.</p>
+      </div>
+    </div>
+
+    <!-- Sección 1: Necesidad de Negocio y Matriz de Componentes UI -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">1. Necesidad de Negocio y Matriz de Componentes UI</h2>
+          <p class="text-xs text-slate-500">Mapeo de controles, retroalimentación reactiva y wireframes según estándares Java/.NET y Angular 18+</p>
+        </div>
+        <span class="text-xs bg-indigo-50 text-indigo-700 font-semibold px-2.5 py-1 rounded-md">Bandeja Pendiente PIN (/bandPendientes)</span>
+      </div>
+
+      <!-- Delimitación de Alcance -->
+      <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs space-y-2">
+        <h4 class="font-bold text-slate-700 uppercase tracking-wider">Delimitación de Alcance y Desacoplamiento (SSOT):</h4>
+        <ul class="list-disc list-inside space-y-1 text-slate-600">
+          <li><strong>Dentro del Alcance:</strong> Auditoría analítica de las 3 columnas de costos (<code>COSTO MAT</code>, <code>COSTO MO</code>, <code>TOTAL</code>), consistencia matemática estricta (<span class="font-mono">TOTAL = COSTO MAT + COSTO MO</span>), gobernanza semántica de <code>FEC. EJEC.</code> exclusivamente como Fecha Prevista de Ejecución planificada, exposición de 6 campos contextuales en texto plano sin enlaces clickeables, y visualización del ID numérico de estado (<code>ESTADO = 1</code>).</li>
+          <li><strong>Fuera del Alcance (Filtros de Búsqueda):</strong> Los filtros superiores de cabecera (Proyecto, Subproyecto autocompletable, Itemplan) y la eliminación del selector de Tipo Planta corresponden a <code>HU-FIJ-249</code>.</li>
+          <li><strong>Fuera del Alcance (Exportación e Impresión):</strong> Las herramientas utilitarias de exportación masiva a Excel/CSV e impresión física corresponden a <code>HU-FIJ-251</code>.</li>
+          <li><strong>Fuera del Alcance (Modificación de Órdenes):</strong> La bandeja es de <strong>solo lectura inmutable</strong>. No se permite mutación ni edición de montos en esta vista (<code>RN-FIJ-017</code>).</li>
+        </ul>
+      </div>
+
+      <!-- Wireframe Conceptual Markdown -->
+      <div class="space-y-2">
+        <h3 class="text-sm font-bold text-slate-800">Wireframe Conceptual: Grilla de Auditoría Económica (11 Columnas de Solo Lectura)</h3>
+        <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| BANDEJA PTR INTERNA PENDIENTE                                                                                                                           [EECC / TDP] [X]|
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| GRILLA DE AUDITORÍA ECONÓMICA Y CONTROL DE FECHAS (tblPtrsPendientesPin - 11 Columnas de Solo Lectura):                                                                 |
+| +---------------+----------------+----------------------------+---------------------+------------+----------+------------+-----------+-----------+-----------+--------+ |
+| | ITEMPLAN      | PTR            | SUBPROYECTO                | MDF/NODO            | ZONAL      | EECC     | FEC. EJEC. | COSTO MAT | COSTO MO  | TOTAL     | ESTADO | |
+| +---------------+----------------+----------------------------+---------------------+------------+----------+------------+-----------+-----------+-----------+--------+ |
+| | 25-5476731912 | 2025-960600001 | OBRAS B2B CAPEX C.T.       | CUYA-YAURI          | CUZCO      | LARI     | 2025-11-03 |  9,450.00 | 30,041.60 | 39,491.60 |      1 | |
+| | 25-5843130906 | 2025-951300205 | OBRAS B2B CAPEX C.RI.      | CA-CALLAO           | LIMA OESTE | DOMINION | 2026-02-24 |  1,470.00 |  2,347.00 |  3,817.00 |      1 | |
+| | 25-6493886972 | 2025-960600002 | OBRAS B2B CAPEX C.T.       | CUYA-YAURI          | CUZCO      | LARI     | 2025-11-14 |      0.00 | 20,090.32 | 20,090.32 |      1 | |
+| | 25-7733413445 | 2025-1580100002| MICROONDAS CAPEX 2026      | ICPI-PISCO          | ICA        | DOMINION | 2026-01-27 |  5,976.00 | 13,941.18 | 19,917.18 |      1 | |
+| | 25-9123310680 | 2025-961200004 | OBRAS MAYORISTA OPEX C.T.  | LOIQ-IQUITOS-IQUITOS| IQUITOS    | LARI     | 2025-12-28 |  1,061.32 | 15,705.85 | 16,767.17 |      1 | |
+| | 25-9770851729 | 2025-1581500002| MICROONDAS CAPEX 2026      | PICH-CHULUCANAS     | PIURA      | DOMINION | 2026-01-27 |  5,706.00 | 13,377.90 | 19,083.90 |      1 | |
+| | 26-1011215798 | 2026-1701300097| OBRAS SERVIDORES CACHE     | ARAR-AREQUIPA PRX   | AREQUIPA   | DOMINION | 2026-06-30 |  1,442.08 |  3,825.61 |  5,267.69 |      1 | |
+| | 26-1030621542 | 2026-1691300051| OBRAS OPEX CT MAGDALENA ...| MAU2-SAN MIGUEL LIM | LIMA OESTE | DOMINION | 2026-05-17 |      0.00 |  1,408.20 |  1,408.20 |      1 | |
+| +---------------+----------------+----------------------------+---------------------+------------+----------+------------+-----------+-----------+-----------+--------+ |
+| Paginación: [<<] [<] 1 [2] [3] [>] [>>]  | Mostrando registros del 1 al 8 de 142             | Paginación fija: 15 Registros por vista                          |
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------+</pre>
+      </div>
+
+      <!-- Matriz de Componentes UI -->
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-200 text-xs text-left">
+          <thead class="bg-slate-50 font-bold text-slate-700">
+            <tr>
+              <th class="px-3 py-2.5">Identificador Control</th>
+              <th class="px-3 py-2.5">Cabecera / Elemento UI</th>
+              <th class="px-3 py-2.5 text-center">¿Oblig.?</th>
+              <th class="px-3 py-2.5">Función Operativa y Evento Disparador</th>
+              <th class="px-3 py-2.5">Comportamiento y Validación Reactiva (Angular 18+)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="px-3 py-2 font-mono text-blue-600 font-semibold">tblPtrsPendientesPin</td>
+              <td class="px-3 py-2 font-bold">Grilla de Auditoría</td>
+              <td class="px-3 py-2 text-center font-bold text-emerald-600">Sí</td>
+              <td class="px-3 py-2">Contenedor tabular principal de 11 columnas operativas de solo lectura.</td>
+              <td class="px-3 py-2">Renderiza el listado paginado (15 reg/página) de órdenes activas de Planta Interna. Permite ordenamiento y verificación analítica.</td>
+            </tr>
+            <tr class="bg-slate-50/50">
+              <td class="px-3 py-2 font-mono text-blue-600 font-semibold">lblItemplanPlano</td>
+              <td class="px-3 py-2"><code>ITEMPLAN</code></td>
+              <td class="px-3 py-2 text-center font-bold text-emerald-600">Sí</td>
+              <td class="px-3 py-2">Columna 1: Código unívoco de obra en texto plano (10 caracteres).</td>
+              <td class="px-3 py-2"><strong>Sin hipervínculos.</strong> Formato inmutable para preservar la naturaleza de solo lectura (<code>RN-FIJ-017</code>).</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono text-blue-600 font-semibold">lblPtr</td>
+              <td class="px-3 py-2"><code>PTR</code></td>
+              <td class="px-3 py-2 text-center font-bold text-emerald-600">Sí</td>
+              <td class="px-3 py-2">Columna 2: Código unívoco de la Petición de Trabajo (ej. <code>2025-960600001</code>).</td>
+              <td class="px-3 py-2">Solo lectura en texto estándar. Identificador de la orden a auditar.</td>
+            </tr>
+            <tr class="bg-slate-50/50">
+              <td class="px-3 py-2 font-mono text-blue-600 font-semibold">lblSubproyecto</td>
+              <td class="px-3 py-2"><code>SUBPROYECTO</code></td>
+              <td class="px-3 py-2 text-center font-bold text-emerald-600">Sí</td>
+              <td class="px-3 py-2">Columna 3: Nombre descriptivo de la línea de inversión técnica.</td>
+              <td class="px-3 py-2">Solo lectura. Contextualiza el presupuesto financiero asignado.</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono text-blue-600 font-semibold">lblMdfNodo</td>
+              <td class="px-3 py-2"><code>MDF/NODO</code></td>
+              <td class="px-3 py-2 text-center font-bold text-emerald-600">Sí</td>
+              <td class="px-3 py-2">Columna 4: Central técnica o sala MDF (ej. <code>CUYA-YAURI</code>, <code>CA-CALLAO</code>).</td>
+              <td class="px-3 py-2">Solo lectura. Representa la ubicación física de la infraestructura.</td>
+            </tr>
+            <tr class="bg-slate-50/50">
+              <td class="px-3 py-2 font-mono text-blue-600 font-semibold">lblZonal</td>
+              <td class="px-3 py-2"><code>ZONAL</code></td>
+              <td class="px-3 py-2 text-center font-bold text-emerald-600">Sí</td>
+              <td class="px-3 py-2">Columna 5: Demarcación territorial operativa (ej. <code>CUZCO</code>, <code>LIMA OESTE</code>).</td>
+              <td class="px-3 py-2">Solo lectura. Ámbito geográfico de la supervisión.</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono text-blue-600 font-semibold">lblEecc</td>
+              <td class="px-3 py-2"><code>EECC</code></td>
+              <td class="px-3 py-2 text-center font-bold text-emerald-600">Sí</td>
+              <td class="px-3 py-2">Columna 6: Razón social de la Empresa Colaboradora asignada.</td>
+              <td class="px-3 py-2">Solo lectura. En usuarios EECC se circunscribe a su contrata (<code>RN-GLO-001</code>).</td>
+            </tr>
+            <tr class="bg-slate-50/50">
+              <td class="px-3 py-2 font-mono text-blue-600 font-semibold">lblFechaPrevistaEjecucion</td>
+              <td class="px-3 py-2 font-bold text-amber-700"><code>FEC. EJEC.</code></td>
+              <td class="px-3 py-2 text-center font-bold text-emerald-600">Sí</td>
+              <td class="px-3 py-2">Columna 7: <strong>Fecha Prevista de Ejecución</strong> planificada en cronograma.</td>
+              <td class="px-3 py-2">Solo lectura (<code>RN-FIJ-018</code>). <strong>No corresponde a la fecha de pase a obra.</strong> Formato ISO <code>YYYY-MM-DD</code>.</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono text-blue-600 font-semibold">lblCostoMateriales</td>
+              <td class="px-3 py-2"><code>COSTO MAT</code></td>
+              <td class="px-3 py-2 text-center font-bold text-emerald-600">Sí</td>
+              <td class="px-3 py-2">Columna 8: Costo valorizado acumulado de materiales asignados a la PTR.</td>
+              <td class="px-3 py-2">Solo lectura formateado bajo pipe monetario con separador de miles y 2 decimales. Alineado a la derecha.</td>
+            </tr>
+            <tr class="bg-slate-50/50">
+              <td class="px-3 py-2 font-mono text-blue-600 font-semibold">lblCostoManoObra</td>
+              <td class="px-3 py-2"><code>COSTO MO</code></td>
+              <td class="px-3 py-2 text-center font-bold text-emerald-600">Sí</td>
+              <td class="px-3 py-2">Columna 9: Costo valorizado de mano de obra según partidas y baremos.</td>
+              <td class="px-3 py-2">Solo lectura formateado bajo pipe monetario con separador de miles y 2 decimales. Alineado a la derecha.</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono text-blue-600 font-semibold">lblCostoTotalConsolidado</td>
+              <td class="px-3 py-2 font-bold text-indigo-700"><code>TOTAL</code></td>
+              <td class="px-3 py-2 text-center font-bold text-emerald-600">Sí</td>
+              <td class="px-3 py-2">Columna 10: Importe consolidado: <span class="font-mono">TOTAL = COSTO MAT + COSTO MO</span>.</td>
+              <td class="px-3 py-2">Solo lectura matemática (<code>RN-FIJ-019</code>). Resaltado visual en negrita para contraste analítico.</td>
+            </tr>
+            <tr class="bg-slate-50/50">
+              <td class="px-3 py-2 font-mono text-blue-600 font-semibold">lblEstadoPtrId</td>
+              <td class="px-3 py-2"><code>ESTADO</code></td>
+              <td class="px-3 py-2 text-center font-bold text-emerald-600">Sí</td>
+              <td class="px-3 py-2">Columna 11: Identificador numérico interno del estado operativo (ej. <code>1</code>).</td>
+              <td class="px-3 py-2">Solo lectura en texto plano. Representa la fase activa en el modelo de persistencia. Centrado.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Sección 2: Reglas de Negocio Oficiales y Mensajería -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">2. Reglas de Negocio Oficiales y Mensajería del Sistema</h2>
+          <p class="text-xs text-slate-500">Catálogo oficial conciliado con el glosario maestro y delimitación Poka-Yoke</p>
+        </div>
+        <span class="text-xs bg-amber-50 text-amber-700 font-semibold px-2.5 py-1 rounded-md">SSOT Centralizado</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-200 text-xs text-left">
+          <thead class="bg-slate-50 font-bold text-slate-700">
+            <tr>
+              <th class="px-3 py-2.5">Código Regla</th>
+              <th class="px-3 py-2.5">Nombre de la Regla</th>
+              <th class="px-3 py-2.5">Condición Lógica / Validación Algorítmica</th>
+              <th class="px-3 py-2.5 text-center">Tipo de Control</th>
+              <th class="px-3 py-2.5">Mensaje Asociado</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="px-3 py-2 font-mono font-bold text-indigo-600">RN-GLO-001</td>
+              <td class="px-3 py-2 font-semibold text-slate-800">Control de Acceso RBAC</td>
+              <td class="px-3 py-2 text-slate-600">Acceso reservado a los 5 perfiles con Permiso DB ID 65. Contratas filtran únicamente por su Razón Social.</td>
+              <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded text-xs bg-red-100 text-red-800 font-semibold">Seguridad</span></td>
+              <td class="px-3 py-2 font-mono text-slate-700">MSG-FIJ-742</td>
+            </tr>
+            <tr class="bg-slate-50/50">
+              <td class="px-3 py-2 font-mono font-bold text-indigo-600">RN-GLO-002</td>
+              <td class="px-3 py-2 font-semibold text-slate-800">Integridad y Trazabilidad Transaccional</td>
+              <td class="px-3 py-2 text-slate-600">Toda consulta a los datos financieros de las órdenes de Planta Interna genera traza de auditoría pasiva.</td>
+              <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded text-xs bg-blue-100 text-blue-800 font-semibold">Auditoría</span></td>
+              <td class="px-3 py-2 text-slate-400">—</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono font-bold text-indigo-600">RN-FIJ-001</td>
+              <td class="px-3 py-2 font-semibold text-slate-800">Validación de Itemplan y Existencia Operativa</td>
+              <td class="px-3 py-2 text-slate-600">Las órdenes auditadas pertenecen a Itemplans válidos en el maestro de obras.</td>
+              <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded text-xs bg-slate-100 text-slate-700 font-semibold">Integridad Entidad</span></td>
+              <td class="px-3 py-2 text-slate-400">—</td>
+            </tr>
+            <tr class="bg-slate-50/50">
+              <td class="px-3 py-2 font-mono font-bold text-indigo-600">RN-FIJ-011</td>
+              <td class="px-3 py-2 font-semibold text-slate-800">Flujo Directo de Planta Interna PIN</td>
+              <td class="px-3 py-2 text-slate-600">Órdenes ejecutadas en recintos cerrados, salas MDF y centrales técnicas sin interferencia en vía pública.</td>
+              <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded text-xs bg-emerald-100 text-emerald-800 font-semibold">Dominio Operativo</span></td>
+              <td class="px-3 py-2 text-slate-400">—</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono font-bold text-indigo-600">RN-FIJ-015</td>
+              <td class="px-3 py-2 font-semibold text-slate-800">Segmentación Estricta de Planta Interna</td>
+              <td class="px-3 py-2 text-slate-600">Todas las órdenes listadas pertenecen exclusivamente a Planta Interna (<code>idTipoPlanta = 2</code>).</td>
+              <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded text-xs bg-indigo-100 text-indigo-800 font-semibold">Segmentación</span></td>
+              <td class="px-3 py-2 text-slate-400">—</td>
+            </tr>
+            <tr class="bg-slate-50/50">
+              <td class="px-3 py-2 font-mono font-bold text-indigo-600">RN-FIJ-017</td>
+              <td class="px-3 py-2 font-semibold text-slate-800">Carácter Estrictamente Informativo</td>
+              <td class="px-3 py-2 text-slate-600">La bandeja opera como un tablero de solo lectura. Queda prohibida la inclusión de hipervínculos o botones de mutación.</td>
+              <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded text-xs bg-amber-100 text-amber-800 font-semibold">Poka-Yoke UI</span></td>
+              <td class="px-3 py-2 text-slate-400">—</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono font-bold text-amber-700">RN-FIJ-018</td>
+              <td class="px-3 py-2 font-semibold text-slate-800">Semántica de la Fecha Prevista de Ejecución</td>
+              <td class="px-3 py-2 text-slate-600">La columna <code>FEC. EJEC.</code> refleja <strong>únicamente la Fecha Prevista de Ejecución planificada</strong>. No representa fecha de pase a obra.</td>
+              <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded text-xs bg-purple-100 text-purple-800 font-semibold">Semántica Crítica</span></td>
+              <td class="px-3 py-2 text-slate-400">—</td>
+            </tr>
+            <tr class="bg-slate-50/50">
+              <td class="px-3 py-2 font-mono font-bold text-indigo-600">RN-FIJ-019</td>
+              <td class="px-3 py-2 font-semibold text-slate-800">Integridad y Formulación Matemática de Totales</td>
+              <td class="px-3 py-2 text-slate-600">El importe de la columna <code>TOTAL</code> debe ser exactamente igual a: <span class="font-mono">TOTAL = COSTO MAT + COSTO MO</span>.</td>
+              <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded text-xs bg-teal-100 text-teal-800 font-semibold">Consistencia Matemática</span></td>
+              <td class="px-3 py-2 text-slate-400">—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mensajería SSOT -->
+      <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs space-y-2">
+        <h4 class="font-bold text-slate-700 uppercase tracking-wider">Mensajería Oficial Desduplicada:</h4>
+        <ul class="list-disc list-inside space-y-1 text-slate-600 font-mono">
+          <li><strong>MSG-FIJ-746:</strong> "Consulta de órdenes de Planta Interna en ejecución completada con éxito."</li>
+          <li><strong>MSG-FIJ-744:</strong> "Ocurrió un error al compilar los registros de la bandeja de pendientes."</li>
+          <li><strong>MSG-FIJ-743:</strong> "No se encontraron órdenes de Planta Interna pendientes con los filtros aplicados."</li>
+          <li><strong>MSG-FIJ-742:</strong> "Acceso denegado: Se requiere Permiso DB 65 para consultar la bandeja de pendientes PIN."</li>
+          <li><strong>MSG-FIJ-741:</strong> "Su sesión ha caducado, recargue la página nuevamente."</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Sección 3: Flujo Operativo en Diagramas Mermaid Nativo -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">3. Flujo Operativo Funcional de Auditoría Económica</h2>
+          <p class="text-xs text-slate-500">Diagrama de flujo interactivo con compuertas de seguridad, verificación matemática y control temporal</p>
+        </div>
+        <span class="text-xs bg-emerald-50 text-emerald-700 font-semibold px-2.5 py-1 rounded-md">Mermaid Nativo</span>
+      </div>
+
+      <div class="dv" id="flow-viewport">
+        <div class="zt">
+          <button class="zb" onclick="zoomDiagram(1.2)" title="Acercar (Zoom In)">+</button>
+          <button class="zb" onclick="zoomDiagram(0.8)" title="Alejar (Zoom Out)">-</button>
+          <button class="zb" onclick="resetDiagram()" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="flow-content">
+          <pre class="mermaid">
+flowchart TD
+    Start(["🟢 Inicio: Auditoría de PTRs de Planta Interna"]) --> CheckAuth{"¿Usuario cuenta con Permiso DB 65 activo?"}
+
+    CheckAuth -->|No| AccessDenied["Bloquear visualización y emitir MSG-FIJ-742"]
+    AccessDenied --> EndAuthErr(["🔴 Fin: Acceso Denegado por Seguridad"])
+
+    CheckAuth -->|Sí| DetectProfile{"¿Tipo de Actor autenticado?"}
+
+    DetectProfile -->|"Gestor TDP (Redes / Jefe / Soporte)"| ScopeTdp["Cargar vista global de órdenes PIN en ejecución"]
+    DetectProfile -->|"Operador EECC (Contratista)"| ScopeEecc["Aplicar filtro mandatorio por EECC asignada"]
+
+    ScopeTdp --> LoadGrid["Consultar backend fijando idTipoPlanta = 2"]
+    ScopeEecc --> LoadGrid
+
+    LoadGrid --> CheckData{"¿Se recuperaron registros coincidentes?"}
+
+    CheckData -->|No| ShowEmpty["Desplegar aviso MSG-FIJ-743 en contenedor tabular"]
+    ShowEmpty --> EndEmpty(["⚠️ Fin: Sin Órdenes Pendientes"])
+
+    CheckData -->|Sí| FormatGrid["Renderizar Grilla de 11 Columnas de Solo Lectura"]
+
+    FormatGrid --> AuditCols["Inspección Analítica del Auditor:"]
+    AuditCols --> StepDate["1. Verificar FEC. EJEC. como Fecha Prevista de Ejecución (RN-FIJ-018)"]
+    StepDate --> StepCosts["2. Auditar COSTO MAT y COSTO MO"]
+    StepCosts --> VerifyMath{"¿TOTAL == COSTO MAT + COSTO MO? (RN-FIJ-019)"}
+
+    VerifyMath -->|Conforme| ShowMathOk["Confirmar consistencia matemática en columna TOTAL"]
+    VerifyMath -->|Discrepancia| FixMath["Backend normaliza cálculo y alerta consistencia"]
+    FixMath --> ShowMathOk
+
+    ShowMathOk --> StepContext["3. Validar Trazabilidad: ITEMPLAN plano, PTR, MDF/NODO, Zonal, EECC, Estado"]
+    StepContext --> EndSuccess(["🔴 Fin: Auditoría Económica Concluida con Éxito"])
+          </pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 4: Prototipos y Estados To-Be de la Interfaz -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">4. Prototipos y Estados To-Be de la Interfaz</h2>
+          <p class="text-xs text-slate-500">Arquitectura reactiva en Angular 18+, pipes monetarios y formulación algorítmica</p>
+        </div>
+        <span class="text-xs bg-blue-50 text-blue-700 font-semibold px-2.5 py-1 rounded-md">Angular 18+ (LTS)</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs text-slate-600">
+        <div class="space-y-2">
+          <h4 class="font-bold text-slate-800 uppercase">Gobernanza Semántica de Fecha (RN-FIJ-018)</h4>
+          <p>La columna <code>FEC. EJEC.</code> responde a la necesidad crítica de transparentar el plazo contractual:</p>
+          <ul class="list-disc list-inside space-y-1">
+            <li>Refleja estrictamente la <strong>Fecha Prevista de Ejecución</strong> programada para la obra.</li>
+            <li>Se suprime cualquier ambigüedad: <strong>no representa la fecha de pase a obra</strong> ni la fecha de liquidación.</li>
+            <li>Formateo uniforme en estándar ISO: <code>YYYY-MM-DD</code> (ej. <code>2025-11-03</code>).</li>
+          </ul>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="font-bold text-slate-800 uppercase">Modelo Matemático de Consistencia de Costos (RN-FIJ-019)</h4>
+          <p>El backend y frontend validan la concordancia exacta entre los componentes financieros:</p>
+          <div class="p-3 bg-slate-100 rounded-lg font-mono space-y-1 text-slate-800">
+            <div>TOTAL = COSTO MAT + COSTO MO</div>
+            <div class="text-slate-500">// Caso con materiales: 9,450.00 + 30,041.60 = 39,491.60</div>
+            <div class="text-slate-500">// Caso sin materiales: 0.00 + 20,090.32 = 20,090.32</div>
+          </div>
+          <p>Los valores numéricos se formatean con pipe monetario <code>PenCurrencyPipe</code> (separador de miles con coma y 2 decimales fijos).</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 5: Criterios de Aceptación BDD -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">5. Criterios de Aceptación BDD (Gherkin Exhaustivo)</h2>
+          <p class="text-xs text-slate-500">Escenarios formales de prueba funcional, consistencia matemática y seguridad</p>
+        </div>
+        <span class="text-xs bg-purple-50 text-purple-700 font-semibold px-2.5 py-1 rounded-md">Cucumber / Gherkin</span>
+      </div>
+
+      <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">@HU-FIJ-250 @smoke @happy_path
+Escenario: Verificación de la Fecha Prevista de Ejecución y Consolidación de Costos con datos reales
+  Dado que el gestor visualiza la PTR "2025-960600001" vinculada al Itemplan "25-5476731912" en la grilla principal
+  Cuando audita los valores de la fila
+  Entonces comprueba que la columna "FEC. EJEC." muestra la Fecha Prevista de Ejecución planificada "2025-11-03"
+  Y no muestra ninguna referencia a la fecha de pase o transición a obra
+  Y comprueba que "COSTO MAT" es "9,450.00" y "COSTO MO" es "30,041.60"
+  Y constata que la columna "TOTAL" es exactamente "39,491.60" cumpliendo la fórmula de RN-FIJ-019
+  Y verifica que la columna "MDF/NODO" indique "CUYA-YAURI" y la Zonal sea "CUZCO"
+  Y verifica que la Empresa Colaboradora indique "LARI"
+  Y verifica que la columna "ESTADO" presenta el ID numérico interno "1".
+
+@HU-FIJ-250 @negative @arithmetic_consistency
+Escenario: Normalización de consistencia matemática en consolidado de costos
+  Dado que el microservicio compila los registros de órdenes de Planta Interna desde base de datos
+  Cuando un registro presenta una discrepancia de centavos entre la sumatoria de materiales más mano de obra y el total registrado
+  Entonces el backend ejecuta la normalización aritmética conforme a RN-FIJ-019 fijando TOTAL = COSTO MAT + COSTO MO
+  Y expone en el DTO los importes garantizando que la columna TOTAL coincida con la suma exacta
+  Y el frontend despliega los montos alineados a la derecha con formato PEN "1.2-2".
+
+@HU-FIJ-250 @validation @read_only_itemplan
+Escenario: Formato de solo lectura inmutable en código de Itemplan
+  Dado que el usuario visualiza la grilla de pendientes
+  Cuando inspecciona la columna 1 correspondiente a "ITEMPLAN"
+  Entonces verifica que el valor se renderiza en texto plano sin enlace clickeable
+  Y constata que no existen botones de mutación ni acciones en la fila conforme a RN-FIJ-017.
+
+@HU-FIJ-250 @negative @security
+Escenario: Bloqueo de acceso por falta de Permiso DB 65
+  Dado que un usuario autenticado carece del rol o scope "fija:ptr_pendiente_pin:read"
+  Cuando intenta consultar el servicio de órdenes de Planta Interna
+  Entonces el sistema responde con HTTP 403 Forbidden
+  Y retorna el mensaje de seguridad "MSG-FIJ-742".</pre>
+    </div>
+
+    <!-- Sección 6: Evidencias Visuales As-Is -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">6. Evidencias Visuales As-Is del Sistema en Producción</h2>
+          <p class="text-xs text-slate-500">Captura de la Bandeja de PTR Interna Pendiente en entorno productivo real</p>
+        </div>
+        <span class="text-xs bg-slate-100 text-slate-700 font-semibold px-2.5 py-1 rounded-md">Assets de Producción</span>
+      </div>
+
+      <div class="max-w-4xl space-y-2">
+        <h4 class="text-xs font-bold text-slate-700 uppercase">Bandeja PTR Interna Pendiente (/bandPendientes) — Evidencia Real de Producción</h4>
+        <a href="assets/auditoria%20y%20control.png" target="_blank" class="block border border-slate-200 rounded-xl overflow-hidden hover:shadow-md transition">
+          <img src="assets/auditoria%20y%20control.png" alt="Auditoría y Control en Bandeja PTR Pendientes PIN" class="w-full h-auto object-cover" />
+        </a>
+        <div class="p-3 bg-slate-50 rounded-lg text-xs text-slate-600 border border-slate-200">
+          <strong>Validación de Evidencia Real:</strong> Valida directamente las 11 columnas operativas de la grilla: <code>ITEMPLAN</code> (texto plano), <code>PTR</code>, <code>SUBPROYECTO</code>, <code>MDF/NODO</code> (centrales técnicas y salas MDF), <code>ZONAL</code>, <code>EECC</code>, <code>FEC. EJEC.</code> (fechas previstas planificadas <code>YYYY-MM-DD</code>), <code>COSTO MAT</code>, <code>COSTO MO</code>, <code>TOTAL</code> y <code>ESTADO</code> (ID numérico interno <code>1</code>).
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 7: Dependencias y Quality Gates -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <div class="flex items-center space-x-2 border-b border-slate-100 pb-2">
+          <span class="w-3 h-3 rounded-full bg-blue-500"></span>
+          <h3 class="font-bold text-slate-900 text-sm">Definition of Ready (DoR) Funcional</h3>
+        </div>
+        <ul class="text-xs text-slate-600 space-y-1.5 list-disc list-inside">
+          <li>Requerimiento formalizado a partir del input homologado y flujo <code>FL-FIJ-RT-BANDPENDIENTES</code>.</li>
+          <li>Matriz exhaustiva de 11 columnas UI con nomenclatura Java/.NET (<code>tbl</code>, <code>lbl</code>).</li>
+          <li>Gobernanza de fecha prevista (<code>RN-FIJ-018</code>) y consistencia de costos (<code>RN-FIJ-019</code>) conciliadas.</li>
+          <li>Catálogo de 8 reglas de negocio y 5 mensajes de sistema desduplicados.</li>
+          <li>Desacoplamiento explícito frente a filtros (<code>HU-FIJ-249</code>) y exportación (<code>HU-FIJ-251</code>).</li>
+        </ul>
+      </div>
+
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <div class="flex items-center space-x-2 border-b border-slate-100 pb-2">
+          <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+          <h3 class="font-bold text-slate-900 text-sm">Definition of Done (DoD) Funcional</h3>
+        </div>
+        <ul class="text-xs text-slate-600 space-y-1.5 list-disc list-inside">
+          <li>4 escenarios BDD Gherkin especificados cubriendo happy path con datos reales, consistencia matemática, formato plano y seguridad.</li>
+          <li>Diagrama Mermaid nativo con pan/zoom interactivo.</li>
+          <li>Estado oficial establecido en <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Generado</span>.</li>
+          <li>Cero tags HTML, cero tabs y estricta frontera funcional sin entidades de base de datos SQL/JPA.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">
+    HU-Factory (Docs-as-Code) — Visor Funcional Oficial · Red Fija · Planta Interna
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+    let scale = 1, translateX = 0, translateY = 0, isDragging = false, startX = 0, startY = 0;
+    const viewport = document.getElementById('flow-viewport');
+    const content = document.getElementById('flow-content');
+    function updateTransform(){ content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
+    function zoomDiagram(factor){ scale = Math.min(Math.max(scale * factor, 0.3), 3.5); updateTransform(); }
+    function resetDiagram(){ scale = 1; translateX = 0; translateY = 0; updateTransform(); }
+    viewport.addEventListener('wheel', (e)=>{ e.preventDefault(); const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9; zoomDiagram(zoomFactor); }, { passive:false });
+    viewport.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zt')) return; isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDragging) return; translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform(); });
+    window.addEventListener('mouseup', ()=>{ isDragging = false; });
+  </script>
+</body>
+</html>

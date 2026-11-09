@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-252 (Técnica): Consulta y Filtrado Exclusivo de Obras Pre-Liquidadas en Planta Interna</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#faf5ff', 100: '#f3e8ff', 600: '#9333ea', 700: '#7e22ce', 900: '#581c87' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      height: 620px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 no-print">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-purple-100 text-purple-800 border border-purple-300">HU-FIJ-252 SDD</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">Especificación Técnica: Consulta y Filtrado Exclusivo de Obras Pre-Liquidadas en Planta Interna</h1>
+      </div>
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+        <a href="HU-FIJ-252-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-blue-300 text-xs font-medium rounded-lg text-blue-700 bg-blue-50 hover:bg-blue-100 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Layout -->
+  <div class="max-w-7xl mx-auto px-6 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+
+      <!-- Sidebar -->
+      <aside class="lg:col-span-1 no-print">
+        <nav class="sticky top-24 space-y-1 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm text-sm">
+          <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2 px-3">Secciones Técnicas</p>
+          <a href="#sec-1" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">1. Identificación y Stack</a>
+          <a href="#sec-2" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">2. Infraestructura y Cloud</a>
+          <a href="#sec-3" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">3. Salud (/actuator/health)</a>
+          <a href="#sec-4" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">4. Narrativa de Arquitectura</a>
+          <a href="#sec-5" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">5. Contratos OpenAPI 3.0</a>
+          <a href="#sec-6" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">6. Esquema de Payloads JSON</a>
+          <a href="#sec-7" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">7. Matriz de Persistencia</a>
+          <a href="#sec-8" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">8. Modelo DDL (PostgreSQL)</a>
+          <a href="#sec-9" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">9. Diagrama de Secuencia E2E</a>
+          <a href="#sec-10" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">10. Lineamientos CoE y Cloud</a>
+          <a href="#sec-11" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">11. Quality Gates Técnicos</a>
+        </nav>
+      </aside>
+
+      <!-- Content -->
+      <main class="lg:col-span-3 space-y-10">
+
+        <!-- 1. Identificación y Stack -->
+        <section id="sec-1" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">1. Identificación del Componente y Stack Tecnológico</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="p-4 bg-slate-50 rounded-xl space-y-2">
+              <p><strong class="text-slate-700">Microservicio:</strong> <span class="font-mono text-purple-700 font-bold">fija-planta-interna-service</span></p>
+              <p><strong class="text-slate-700">Framework Backend:</strong> Spring Boot 3.3+ (Java 21 LTS)</p>
+              <p><strong class="text-slate-700">Framework Frontend:</strong> Angular 18+ (Reactive Forms / Signals)</p>
+              <p><strong class="text-slate-700">Base de Datos:</strong> Amazon Aurora PostgreSQL 15+ Serverless v2</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl space-y-2">
+              <p><strong class="text-slate-700">Permiso DB Homologado:</strong> ID 99 (Bandeja Validación PIN)</p>
+              <p><strong class="text-slate-700">Scope OAuth2 Requerido:</strong> <span class="font-mono text-xs bg-slate-200 px-2 py-0.5 rounded">fija:validacion_pin:read</span></p>
+              <p><strong class="text-slate-700">Event Broker:</strong> Apache Kafka (Amazon MSK)</p>
+              <p><strong class="text-slate-700">Regla Crítica To-Be:</strong> Inyección forzada de <code class="text-emerald-700 font-bold">id_estado_plan = 5</code></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Infraestructura y Cloud -->
+        <section id="sec-2" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">2. Datos de Infraestructura y Configuración Cloud</h2>
+          <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs font-mono overflow-x-auto leading-relaxed">
+fija:
+  planta-interna:
+    bandeja-validacion:
+      estado-objetivo-id: 5 # Pre-Liquidado
+      estado-terminado-id: 6 # Terminado
+      paginacion:
+        default-page-size: 15
+        max-page-size: 100
+      exportacion:
+        max-records: 10000
+        timeout-seconds: 30
+      cache:
+        catalogos-ttl-minutes: 60
+          </pre>
+        </section>
+
+        <!-- 3. Monitoreo de Salud -->
+        <section id="sec-3" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">3. Monitoreo de Salud (/actuator/health)</h2>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs text-left border border-slate-200 rounded-lg">
+              <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+                <tr>
+                  <th class="px-4 py-2 border-b">Componente</th>
+                  <th class="px-4 py-2 border-b">Health Indicator</th>
+                  <th class="px-4 py-2 border-b text-center">Estado</th>
+                  <th class="px-4 py-2 border-b">Criterio de Falla y Severidad</th>
+                  <th class="px-4 py-2 border-b">Acción Mitigatoria</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr>
+                  <td class="px-4 py-2 font-mono font-bold text-purple-700">db.aurora.pin</td>
+                  <td class="px-4 py-2 font-mono">DataSourceHealthIndicator</td>
+                  <td class="px-4 py-2 text-center text-emerald-600 font-bold">UP</td>
+                  <td class="px-4 py-2">Pool saturado > 90% o latencia > 1500 ms (Crítica).</td>
+                  <td class="px-4 py-2">Escalar réplicas de lectura en Aurora Serverless v2.</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-mono font-bold text-purple-700">security.oauth2</td>
+                  <td class="px-4 py-2 font-mono">JwtDecoderHealthCheck</td>
+                  <td class="px-4 py-2 text-center text-emerald-600 font-bold">UP</td>
+                  <td class="px-4 py-2">Fallo al obtener JWKS de Cognito (Alta).</td>
+                  <td class="px-4 py-2">Reintentar con backoff exponencial y cache local.</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-mono font-bold text-purple-700">kafka.msk.validaciones</td>
+                  <td class="px-4 py-2 font-mono">KafkaHealthIndicator</td>
+                  <td class="px-4 py-2 text-center text-emerald-600 font-bold">UP</td>
+                  <td class="px-4 py-2">Broker inalcanzable o pérdida de sincronización (Media).</td>
+                  <td class="px-4 py-2">Buffer local no bloqueante para auditoría.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 4. Narrativa de Arquitectura -->
+        <section id="sec-4" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">4. Narrativa Técnica y Premisas de Arquitectura</h2>
+          <div class="space-y-2 text-xs font-mono text-slate-700 bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <p><span class="text-purple-700 font-bold">{Seguridad}</span>: code--> <span class="text-amber-600">401</span>:message->MSG-FIJ-691: Su sesión ha expirado, ingrese nuevamente al sistema.</p>
+            <p><span class="text-purple-700 font-bold">{Autorización SoD}</span>: code--> <span class="text-red-600 font-bold">403</span>:message->MSG-FIJ-754: Acceso denegado: este módulo está reservado exclusivamente al Gestor de Integratel.</p>
+            <p><span class="text-purple-700 font-bold">{Validación Parámetros}</span>: code--> <span class="text-amber-600">400</span>:message->Parámetros de consulta o paginación inválidos.</p>
+            <p><span class="text-purple-700 font-bold">{Consulta Sin Coincidencias}</span>: code--> <span class="text-emerald-600 font-bold">200</span>:message->MSG-FIJ-751: No se encontraron obras de Planta Interna en estado Pre-Liquidado con los filtros ingresados. (content=[])</p>
+            <p><span class="text-purple-700 font-bold">{Consulta Conforme}</span>: code--> <span class="text-emerald-600 font-bold">200</span>:message->Paginación conforme de obras en estado Pre Liquidado (idEstadoPlan = 5).</p>
+          </div>
+        </section>
+
+        <!-- 5. Contratos OpenAPI 3.0 -->
+        <section id="sec-5" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">5. Contratos de Interfaz REST OpenAPI 3.0</h2>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs text-left border border-slate-200 rounded-lg">
+              <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+                <tr>
+                  <th class="px-3 py-2 border-b">Método</th>
+                  <th class="px-3 py-2 border-b">Endpoint</th>
+                  <th class="px-3 py-2 border-b">Scope Requerido</th>
+                  <th class="px-3 py-2 border-b">Parámetros Query</th>
+                  <th class="px-3 py-2 border-b">Códigos Respuesta</th>
+                  <th class="px-3 py-2 border-b">Propósito</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr>
+                  <td class="px-3 py-2 font-mono font-bold text-blue-700">GET</td>
+                  <td class="px-3 py-2 font-mono text-purple-700 font-semibold">/api/v1/fija/planta-interna/validaciones/preliquidados</td>
+                  <td class="px-3 py-2 font-mono">fija:validacion_pin:read</td>
+                  <td class="px-3 py-2">itemplan, idProyecto, idSubproyecto, idZonal, mesPrevisto, page, size</td>
+                  <td class="px-3 py-2">200 OK, 400 Bad Request, 403 Forbidden</td>
+                  <td class="px-3 py-2">Consulta paginada con filtro forzado id_estado_plan = 5.</td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2 font-mono font-bold text-blue-700">GET</td>
+                  <td class="px-3 py-2 font-mono text-purple-700 font-semibold">/api/v1/fija/planta-interna/validaciones/catalogos-filtros</td>
+                  <td class="px-3 py-2 font-mono">fija:validacion_pin:read</td>
+                  <td class="px-3 py-2 font-italic text-slate-400">Ninguno</td>
+                  <td class="px-3 py-2">200 OK, 401 Unauthorized, 403 Forbidden</td>
+                  <td class="px-3 py-2">Catálogos maestros de proyectos, subproyectos, zonales y meses.</td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2 font-mono font-bold text-blue-700">GET</td>
+                  <td class="px-3 py-2 font-mono text-purple-700 font-semibold">/api/v1/fija/planta-interna/validaciones/preliquidados/exportar</td>
+                  <td class="px-3 py-2 font-mono">fija:validacion_pin:read</td>
+                  <td class="px-3 py-2">mismos filtros + formato (EXCEL/CSV)</td>
+                  <td class="px-3 py-2">200 OK (Stream octet-stream), 403 Forbidden</td>
+                  <td class="px-3 py-2">Descarga local del reporte en Excel o CSV delimitado por comas.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 6. Payloads JSON -->
+        <section id="sec-6" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">6. Esquema de Payloads JSON</h2>
+
+          <div class="space-y-4">
+            <div>
+              <h3 class="text-xs font-bold text-slate-700 uppercase mb-2">Response 200 OK: GET /preliquidados (Pageable)</h3>
+              <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs font-mono overflow-x-auto leading-relaxed">
+{
+  "content": [
+    {
+      "itemplan": "26-3797494852",
+      "subproyecto": "APAGADO CERCADO",
+      "idSubproyecto": 142,
+      "indicador": "LINCE",
+      "estado": "Pre Liquidado",
+      "idEstadoPlan": 5,
+      "central": "LINCE",
+      "idCentral": 18,
+      "fechaPreliquidacion": "2026-11-05",
+      "fechaValidacion": null,
+      "fechaFinPrev": "2026-11-23",
+      "compromiso": "1970-01-30",
+      "fechaInicioPrev": "2026-08-25",
+      "empresaColaboradora": "DOMINION PERU SOLUCIONES Y SERVICIOS S.A.C.",
+      "idEmpresaColab": 8,
+      "jefatura": "JEFATURA LIMA CENTRO",
+      "idJefatura": 3,
+      "accionesPermitidas": {
+        "auditarPartidas": true,
+        "consultarEvidencias": true,
+        "aprobar": true,
+        "rechazar": true
+      }
+    }
+  ],
+  "pageable": {
+    "pageNumber": 0,
+    "pageSize": 15,
+    "offset": 0,
+    "paged": true
+  },
+  "totalElements": 48,
+  "totalPages": 4,
+  "last": false,
+  "size": 15,
+  "number": 0,
+  "first": true,
+  "empty": false
+}
+              </pre>
+            </div>
+
+            <div>
+              <h3 class="text-xs font-bold text-slate-700 uppercase mb-2">Response 403 Forbidden: Bloqueo SoD (ProblemDetail RFC 7807)</h3>
+              <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs font-mono overflow-x-auto leading-relaxed">
+{
+  "timestamp": "2026-11-09T23:05:00Z",
+  "status": 403,
+  "error": "Forbidden",
+  "code": "MSG-FIJ-754",
+  "message": "Acceso denegado: este módulo está reservado exclusivamente al Gestor de Integratel.",
+  "details": {
+    "motivo": "Segregación de Funciones (SoD) - Perfil de contratista excluido de validación",
+    "regla": "RN-GLO-001",
+    "permisoRequerido": 99
+  },
+  "path": "/api/v1/fija/planta-interna/validaciones/preliquidados"
+}
+              </pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. Matriz de Persistencia -->
+        <section id="sec-7" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">7. Matriz de Persistencia y Sincronización</h2>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs text-left border border-slate-200 rounded-lg">
+              <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+                <tr>
+                  <th class="px-4 py-2 border-b">Entidad / Canal</th>
+                  <th class="px-4 py-2 border-b">Modo</th>
+                  <th class="px-4 py-2 border-b">Protocolo</th>
+                  <th class="px-4 py-2 border-b">Propósito Técnico</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr>
+                  <td class="px-4 py-2 font-mono font-bold text-purple-700">planobra</td>
+                  <td class="px-4 py-2">Síncrono</td>
+                  <td class="px-4 py-2 font-mono">JPA / JDBC</td>
+                  <td class="px-4 py-2">Consulta principal forzando obligatoriamente id_estado_plan = 5.</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-mono font-bold text-purple-700">catalogo.*</td>
+                  <td class="px-4 py-2">Síncrono</td>
+                  <td class="px-4 py-2 font-mono">Cache Redis / JDBC</td>
+                  <td class="px-4 py-2">Tablas maestras de subproyecto, central, jefatura y contrata.</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-mono font-bold text-purple-700">fija.planta_interna.validaciones.v1</td>
+                  <td class="px-4 py-2">Asíncrono</td>
+                  <td class="px-4 py-2 font-mono">Kafka Producer</td>
+                  <td class="px-4 py-2">Evento de auditoría pasiva de consulta y exportación (RN-GLO-002).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 8. Modelo DDL -->
+        <section id="sec-8" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">8. Modelo de Datos PostgreSQL DDL (Aurora Serverless v2)</h2>
+          <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs font-mono overflow-x-auto leading-relaxed">
+-- Índice Parcial Optimizador para Obras Pre-Liquidadas en Planta Interna
+CREATE INDEX IF NOT EXISTS idx_planobra_preliquidados_pin
+ON fija_planta_interna.planobra (id_subproyecto, id_zonal, fecha_preliquidacion DESC)
+WHERE id_estado_plan = 5 AND id_tipo_planta = 1;
+
+-- Índice para búsqueda rápida por Itemplan
+CREATE INDEX IF NOT EXISTS idx_planobra_itemplan_estado
+ON fija_planta_interna.planobra (itemplan, id_estado_plan);
+
+-- Consulta Optimizada de Bandeja con Paginación y Filtrado To-Be
+SELECT po.itemplan, sp.subproyecto_desc, po.indicador, ep.estado_plan_desc,
+       c.central_desc, po.fecha_preliquidacion, po.fecha_validacion,
+       po.fecha_prev_fin, po.fecha_compromiso, po.fecha_prev_inicio,
+       ec.empresa_colab_desc, j.jefatura_desc
+FROM fija_planta_interna.planobra po
+JOIN fija_catalogo.subproyecto sp ON po.id_subproyecto = sp.id_subproyecto
+JOIN fija_catalogo.central c ON po.id_central = c.id_central
+JOIN fija_catalogo.jefatura j ON po.id_jefatura = j.id_jefatura
+JOIN fija_catalogo.empresa_colaboradora ec ON po.id_empresa_colab = ec.id_empresa_colab
+JOIN fija_catalogo.estado_plan ep ON po.id_estado_plan = ep.id_estado_plan
+WHERE po.id_estado_plan = 5 -- Inyección obligatoria To-Be (Pre-Liquidado)
+  AND po.id_tipo_planta = 1 -- Planta Interna
+  AND (:itemplan IS NULL OR po.itemplan = :itemplan)
+  AND (:idSubproyecto IS NULL OR po.id_subproyecto = :idSubproyecto)
+  AND (:idZonal IS NULL OR po.id_zonal = :idZonal)
+ORDER BY po.fecha_preliquidacion DESC
+LIMIT :limit OFFSET :offset;
+          </pre>
+        </section>
+
+        <!-- 9. Diagrama de Secuencia E2E -->
+        <section id="sec-9" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-xl font-bold text-slate-900">9. Diagrama de Secuencia E2E (Mermaid Nativo)</h2>
+            <span class="text-xs text-purple-600 bg-purple-50 px-2 py-0.5 rounded border border-purple-200 no-print">💡 Arrastra para mover o usa la rueda para zoom</span>
+          </div>
+
+          <div class="diagram-viewport" id="seq-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomSeq(1.2)" title="Acercar (Zoom In)">+</button>
+              <button class="zoom-btn" onclick="zoomSeq(0.8)" title="Alejar (Zoom Out)">-</button>
+              <button class="zoom-btn" onclick="resetSeq()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="seq-content">
+              <div class="mermaid" id="seq-mermaid">
+sequenceDiagram
+    autonumber
+    actor Gestor as Gestor Integratel (TDP)
+    participant UI as Angular 18+ (/bandejaValidacion)
+    participant Gateway as API Gateway (Kong / AWS)
+    participant Auth as Spring Security OAuth2 (Cognito)
+    participant Service as ValidacionPinService (Spring Boot 3)
+    participant DB as Aurora PostgreSQL Serverless v2
+    participant MSK as Apache Kafka (Audit Log)
+
+    Note over Gestor,MSK: Fase 1: Autenticación y Verificación SoD
+    Gestor->>UI: Accede a la bandeja de validación PIN
+    UI->>Gateway: GET /api/v1/fija/planta-interna/validaciones/catalogos-filtros
+    Gateway->>Auth: Validar JWT Bearer Token
+    alt Usuario con perfil de contrata (IDs 127 o 107)
+        Auth-->>Gateway: 403 Forbidden (RN-GLO-001)
+        Gateway-->>UI: HTTP 403 Forbidden (MSG-FIJ-754)
+        UI-->>Gestor: Despliega bloqueo de acceso por falta de permisos SoD
+    else Usuario Gestor TDP autorizado con Permiso DB ID 99
+        Auth-->>Gateway: Token validado con scope fija:validacion_pin:read
+        Gateway->>Service: GET /catalogos-filtros
+        Service->>DB: Consultar proyectos, subproyectos, zonales y meses activos
+        DB-->>Service: Retorna listas maestras
+        Service-->>Gateway: HTTP 200 OK (Catalogos)
+        Gateway-->>UI: HTTP 200 OK
+        UI-->>Gestor: Renderiza filtros de cabecera y grilla vacía
+    end
+
+    Note over Gestor,MSK: Fase 2: Consulta y Filtrado Exclusivo de Pre-Liquidados
+    Gestor->>UI: Selecciona Subproyecto y pulsa "btnFiltrar"
+    UI->>Gateway: GET /api/v1/fija/planta-interna/validaciones/preliquidados?idSubproyecto=142&page=0&size=15
+    Gateway->>Service: Ejecutar consulta paginada
+    Note over Service,DB: El backend inyecta mandatoriamente id_estado_plan = 5 (RN-FIJ-001)
+    Service->>DB: SELECT ... WHERE id_estado_plan = 5 AND id_subproyecto = 142 ORDER BY fecha_preliquidacion DESC LIMIT 15 OFFSET 0
+    DB-->>Service: Retorna 15 registros en estado Pre-Liquidado
+    Service->>MSK: Publicar evento fija.pin.validacion.bandeja_consultada
+    Service-->>Gateway: HTTP 200 OK (Pageable Response)
+    Gateway-->>UI: HTTP 200 OK
+    UI-->>Gestor: Despliega tabla tblValidacionPin (13 columnas) con columna ACCIÓN en cuadrícula 2x2
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10. Lineamientos CoE y Cloud -->
+        <section id="sec-10" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">10. Lineamientos CoE y Arquitectura Cloud</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <h4 class="font-bold text-purple-700 uppercase">Gobierno API</h4>
+              <p class="text-slate-600">OpenAPI 3.0 estándar. Paginación en base cero. Errores normalizados bajo RFC 7807 ProblemDetail.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <h4 class="font-bold text-purple-700 uppercase">CoE Seguridad & SoD</h4>
+              <p class="text-slate-600">@PreAuthorize en controlador y filtro interceptor SoD rechazando perfiles de contrata externa.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <h4 class="font-bold text-purple-700 uppercase">CoE Observabilidad</h4>
+              <p class="text-slate-600">Métricas Micrometer de tiempo de respuesta, logs estructurados JSON y AWS X-Ray Trace IDs.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 11. Quality Gates Técnicos -->
+        <section id="sec-11" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">11. Quality Gates Técnicos</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-purple-50 rounded-xl border border-purple-200 space-y-2">
+              <h4 class="font-bold text-purple-900 text-sm">DoR Técnico (Definition of Ready)</h4>
+              <ul class="space-y-1 text-slate-700 list-disc list-inside">
+                <li>Contratos OpenAPI 3.0 documentados.</li>
+                <li>Modelo DDL PostgreSQL con índices parciales B-Tree definido.</li>
+                <li>Diagrama de secuencia E2E estructurado sin errores de sintaxis.</li>
+                <li>Criterios de error de salud /actuator/health formalizados.</li>
+              </ul>
+            </div>
+            <div class="p-4 bg-blue-50 rounded-xl border border-blue-200 space-y-2">
+              <h4 class="font-bold text-blue-900 text-sm">DoD Técnico (Definition of Done)</h4>
+              <ul class="space-y-1 text-slate-700 list-disc list-inside">
+                <li>Cobertura de pruebas unitarias e integración con Testcontainers >= 85%.</li>
+                <li>Tiempo de respuesta del endpoint preliquidados &lt; 300 ms en p95.</li>
+                <li>Análisis SonarQube con 0 vulnerabilidades de inyección SQL.</li>
+                <li>Pipeline CI/CD en verde y desplegado en cluster ECS Fargate.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">
+    HU-Factory (Docs-as-Code) — Visor Técnico Oficial · Telefónica / Integratel
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', sequence: { useMaxWidth: true } });
+    let scaleSeq = 1, translateXSeq = 0, translateYSeq = 0, isDraggingSeq = false, startXSeq = 0, startYSeq = 0;
+    const viewportSeq = document.getElementById('seq-viewport');
+    const contentSeq = document.getElementById('seq-content');
+    function updateTransformSeq(){ contentSeq.style.transform = `translate(${translateXSeq}px, ${translateYSeq}px) scale(${scaleSeq})`; }
+    function zoomSeq(factor){ scaleSeq = Math.min(Math.max(scaleSeq * factor, 0.3), 3.5); updateTransformSeq(); }
+    function resetSeq(){ scaleSeq = 1; translateXSeq = 0; translateYSeq = 0; updateTransformSeq(); }
+    viewportSeq.addEventListener('wheel', (e)=>{ e.preventDefault(); const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9; zoomSeq(zoomFactor); }, { passive:false });
+    viewportSeq.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zoom-toolbar')) return; isDraggingSeq = true; startXSeq = e.clientX - translateXSeq; startYSeq = e.clientY - translateYSeq; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDraggingSeq) return; translateXSeq = e.clientX - startXSeq; translateYSeq = e.clientY - startYSeq; updateTransformSeq(); });
+    window.addEventListener('mouseup', ()=>{ isDraggingSeq = false; });
+  </script>
+</body>
+</html>

@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-257 (Funcional): Validación Bloqueante de Cupo por Subproyecto, Emisión de Itemplan PIN y Confirmación Modal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 540px; height: 700px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Funcional · Fija</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Planta Interna · Registro Obra PIN</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-257: Validación Bloqueante de Cupo, Emisión Itemplan PIN y Modal OK</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-257-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-257</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200">Generado</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Reglas: RN-GLO-001 / RN-GLO-002 / RN-FIJ-001 / RN-FIJ-038 / RN-FIJ-039</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Permisos: DB 92 / REF-604</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Scopes: fija:pin:gestor / fija:pin:nacional</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Validación Bloqueante de Cupo por Subproyecto, Emisión de Itemplan PIN y Confirmación Modal</h1>
+      <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Permite al Gestor de Integratel (TDP) presionar el botón <strong>"Save Changes"</strong> (<code class="text-blue-600 font-mono">btnSavePlanobra</code>) para validar de forma bloqueante que el subproyecto disponga de saldo de cupos disponibles (<code class="font-semibold text-amber-700">RN-FIJ-038</code>), desplegando una alerta modal si el límite fue superado (<code class="text-blue-600 font-mono">modalAlertaCupo</code>); generar transaccionalmente el código unívoco de Itemplan PIN de 13 caracteres (<code class="font-semibold text-amber-700">YY-XXXXXXXXXX</code>) según <code class="font-semibold text-amber-700">RN-FIJ-039</code>, persistir la obra en estado inicial <strong>Pre-Diseño</strong> (ID 1) y desplegar el diálogo modal interactivo de confirmación con botón "OK" (<code class="text-blue-600 font-mono">mdlConfirmacionRegistro</code>) y la notificación superior, encolando automáticamente el expediente hacia la <strong>Bandeja de Cotización PIN</strong> (<code class="text-indigo-600 font-mono">HU-FIJ-243</code>).</p>
+    </div>
+
+    <!-- Declaración Como / Quiero / Para -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Como</span>
+        <p class="text-xs text-slate-600 leading-relaxed">Gestor de Integratel (TDP) autorizado bajo Permiso DB ID 92 (16 perfiles) o REF-604 (9 perfiles sin restricción zonal) con atribución de registro y formalización de obras de Planta Interna.</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-indigo-600 block uppercase text-xs mb-1">Quiero</span>
+        <p class="text-xs text-slate-600 leading-relaxed">Presionar "Save Changes" para evaluar el cupo del subproyecto, abortar con alerta modal si está agotado, generar el código de Itemplan PIN correlativo de 13 caracteres, persistir en estado Pre-Diseño y desplegar el modal interactivo de confirmación con botón "OK".</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-emerald-600 block uppercase text-xs mb-1">Para</span>
+        <p class="text-xs text-slate-600 leading-relaxed">Garantizar el cumplimiento presupuestal anual, evitar sobreasignaciones técnicas, asegurar la integridad referencial y encolar la obra automáticamente a la Bandeja de Cotización PIN para la contratista.</p>
+      </div>
+    </div>
+
+    <!-- Sección 1: Necesidad de Negocio y Matriz de Componentes UI -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">1. Necesidad de Negocio y Matriz de Componentes UI</h2>
+          <p class="text-xs text-slate-500">Mapeo de controles interactivos, retroalimentación reactiva, alertas modales y wireframes conceptuales</p>
+        </div>
+        <span class="text-xs bg-indigo-50 text-indigo-700 font-semibold px-2.5 py-1 rounded-md">Registro Obra PIN (/regindPI)</span>
+      </div>
+
+      <!-- Delimitación de Alcance -->
+      <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs space-y-2">
+        <h4 class="font-bold text-slate-700 uppercase tracking-wider">Delimitación de Alcance y Desacoplamiento (SSOT):</h4>
+        <ul class="list-disc list-inside space-y-1 text-slate-600">
+          <li><strong>Dentro del Alcance:</strong> Disparador de guardado <code>btnSavePlanobra</code>; validación de cupo preventivo por subproyecto (<code>RN-FIJ-038</code>); despliegue de alerta modal <code>modalAlertaCupo</code> (<code>MSG-FIJ-038A</code>); emisión transaccional de código unívoco de Itemplan PIN (<code>YY-XXXXXXXXXX</code>, 13 caracteres) según <code>RN-FIJ-039</code>; persistencia en estado <code>Pre-Diseño</code> [ID: 1] y tipo de planta <code>Planta Interna</code> [ID: 2]; diálogo modal interactivo con botón "OK" <code>modalExitoRegistro</code> (<code>MSG-FIJ-9200</code>); toast/banner de cabecera; y encolamiento a cotización.</li>
+          <li><strong>Fuera del Alcance (Modal Base y Selectores Geográficos):</strong> La grilla base de obras, apertura del modal y la cascada Proyecto &rarr; Subproyecto &rarr; Central &rarr; Zonal &rarr; EECC corresponden a <code>HU-FIJ-255</code>.</li>
+          <li><strong>Fuera del Alcance (Lugar, Fechas y Adjuntos):</strong> La captura de Lugar, concatenación automática a Nombre de Plan, datepickers de fechas y upload temporal corresponden a <code>HU-FIJ-256</code>.</li>
+          <li><strong>Fuera del Alcance (Downstream Cotización):</strong> La valorización de partidas y sustento técnico por la contratista en la Bandeja de Cotización PIN corresponden al Hito 9.2 (<code>HU-FIJ-243</code>).</li>
+        </ul>
+      </div>
+
+      <!-- SUBSECCIÓN 1: Wireframe Modal de Registro -->
+      <div class="space-y-4 pt-2">
+        <div class="bg-blue-50 p-3 rounded-lg border-l-4 border-blue-500">
+          <h3 class="text-sm font-bold text-blue-900">1.1 Formulario Modal de Registro y Disparador de Guardado (btnSavePlanobra)</h3>
+          <p class="text-xs text-blue-700 mt-0.5">Captura la confirmación del usuario para proceder a la persistencia atómica y emisión de la obra.</p>
+        </div>
+
+        <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">+----------------------------------------------------------------------------------------------------------+
+| [MODAL: AGREGAR PLAN OBRA] (#modalRegistrarPlanobra)                                                     |
+| +------------------------------------------------------------------------------------------------------+ |
+| | PROYECTO:       [ 52 - PLANTA INTERNA LIMA Y PROVINCIAS                                          v ] | |
+| | SUBPROYECTO:    [ 310 - MANTENIMIENTO SALAS TECNICAS Y NUTRITION PIN                             v ] | |
+| | CENTRAL:        [ AR1E - 15 DE ENERO                                                             v ] | |
+| | ZONAL:          [ AREQUIPA (Solo Lectura)                                                          ] | |
+| | EECC:           [ DOMINION PERU SOLUCIONES (Asignada)                                            v ] | |
+| | LUGAR:          [ SALA DE TRANSMISION PISO 1                                                       ] | |
+| | NOMBRE PLAN:    [ 15 DE ENERO - SALA DE TRANSMISION PISO 1 (Generado Automático)                   ] | |
+| | FECHA INICIO:   [ 10/11/2026                                                                    [#] ] | |
+| | FECHA PREVISTA: [ 15/12/2026                                                                    [#] ] | |
+| | ITEMPLAN PEX:   [ 26-0000000452                                                                    ] | |
+| | ARCHIVO ADJUNTO:[ memoria_descriptiva_p1.pdf (Cargado - 4.2 MB)                                    ] | |
+| |                                                                                                      | |
+| | [ Close ] (#btnCloseModal)                                       [ Save Changes ] (#btnSavePlanobra) | |
+| +------------------------------------------------------------------------------------------------------+ |
++----------------------------------------------------------------------------------------------------------+</pre>
+      </div>
+
+      <!-- SUBSECCIÓN 2: Escenario A - Cupo Excedido -->
+      <div class="space-y-4 pt-2">
+        <div class="bg-amber-50 p-3 rounded-lg border-l-4 border-amber-500">
+          <h3 class="text-sm font-bold text-amber-900">1.2 Escenario A: Alerta Modal Bloqueante por Cupo Excedido (RN-FIJ-038)</h3>
+          <p class="text-xs text-amber-700 mt-0.5">Se dispara de forma reactiva si el subproyecto alcanzó su cupo máximo configurado anual. Impide el guardado y mantiene los datos del formulario.</p>
+        </div>
+
+        <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">+----------------------------------------------------------------------------------------------------------+
+| ESCENARIO A: ALERTA BLOQUEANTE POR CUPO AGOTADO (RN-FIJ-038)                                             |
+| +------------------------------------------------------------------------------------------------------+ |
+| | [MODAL DE ALERTA: CUPO EXCEDIDO] (#modalAlertaCupo)                                                  | |
+| |                                                                                                      | |
+| |   [ ! ] ALERTA DE CAPACIDAD DE SUBPROYECTO:                                                          | |
+| |   El subproyecto superó el límite de creación de itemplan para el subproyecto.                       | |
+| |                                                                                                      | |
+| |                                                                                     [ Entendido ]    | |
+| +------------------------------------------------------------------------------------------------------+ |
++----------------------------------------------------------------------------------------------------------+</pre>
+      </div>
+
+      <!-- SUBSECCIÓN 3: Escenario B - Confirmación Exitosa -->
+      <div class="space-y-4 pt-2">
+        <div class="bg-emerald-50 p-3 rounded-lg border-l-4 border-emerald-500">
+          <h3 class="text-sm font-bold text-emerald-900">1.3 Escenario B: Confirmación Exitosa de Registro con Botón OK (RN-FIJ-039)</h3>
+          <p class="text-xs text-emerald-700 mt-0.5">Formaliza la obra, emite el código de 13 caracteres, despliega el modal interactivo con botón OK y proyecta la notificación superior.</p>
+        </div>
+
+        <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">+----------------------------------------------------------------------------------------------------------+
+| ESCENARIO B: CONFIRMACIÓN EXITOSA DE ALTA DE OBRA PIN (RN-FIJ-039)                                       |
+| +------------------------------------------------------------------------------------------------------+ |
+| | [MODAL DE ÉXITO: REGISTRO COMPLETADO] (#modalExitoRegistro / #mdlConfirmacionRegistro)               | |
+| |                                                                                                      | |
+| |   [ V ] OPERACIÓN EXITOSA:                                                                           | |
+| |   Se registró el nuevo plan de obra con el código 26-0000000189 correctamente.                       | |
+| |                                                                                                      | |
+| |                                                                                     [ OK / Aceptar ] | |
+| +------------------------------------------------------------------------------------------------------+ |
+|                                                                                                          |
+| NOTIFICACIÓN SUPERIOR DE PLATAFORMA (TOAST / BANNER HEADER):                                            |
+| [ * ] Plan de Obra PIN 26-0000000189 registrado exitosamente. Estado: Pre-Diseño. Habilitado Cotización. |
++----------------------------------------------------------------------------------------------------------+</pre>
+      </div>
+
+      <!-- Tabla de Componentes UI -->
+      <div class="overflow-x-auto pt-2">
+        <table class="min-w-full divide-y divide-slate-200 text-xs text-left">
+          <thead class="bg-slate-50 font-bold text-slate-700">
+            <tr>
+              <th class="px-3 py-2.5">Identificador Control</th>
+              <th class="px-3 py-2.5">Nombre Técnico / Elemento UI</th>
+              <th class="px-3 py-2.5">Tipo de Elemento</th>
+              <th class="px-3 py-2.5 text-center">Estado Inicial</th>
+              <th class="px-3 py-2.5">Regla de Interacción y Comportamiento (Angular 18+)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="px-3 py-2 font-mono text-blue-600 font-semibold">btnSavePlanobra</td>
+              <td class="px-3 py-2 font-bold">Botón "Save Changes"</td>
+              <td class="px-3 py-2">Botón Primario de Acción</td>
+              <td class="px-3 py-2 text-center text-emerald-600 font-bold">Habilitado</td>
+              <td class="px-3 py-2">Detona validación reactiva de campos obligatorios, evaluación bloqueante de cupo (<code>RN-FIJ-038</code>), generación atómica de código (<code>RN-FIJ-039</code>) y persistencia en estado Pre-Diseño.</td>
+            </tr>
+            <tr class="bg-slate-50/50">
+              <td class="px-3 py-2 font-mono text-blue-600 font-semibold">btnCloseModal</td>
+              <td class="px-3 py-2">Botón "Close"</td>
+              <td class="px-3 py-2">Botón Secundario</td>
+              <td class="px-3 py-2 text-center text-slate-600">Habilitado</td>
+              <td class="px-3 py-2">Cierra la ventana modal sin persistir datos en base de datos y retorna a la consola base.</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono text-blue-600 font-semibold">modalAlertaCupo</td>
+              <td class="px-3 py-2 font-bold text-amber-700">Diálogo Alerta Cupo Excedido</td>
+              <td class="px-3 py-2">Diálogo Modal Bloqueante</td>
+              <td class="px-3 py-2 text-center text-slate-400">Oculto</td>
+              <td class="px-3 py-2">Desplegado cuando el subproyecto superó su cupo máximo. Muestra mensaje <code>MSG-FIJ-038A</code> y bloquea el guardado, manteniendo los datos en el formulario base.</td>
+            </tr>
+            <tr class="bg-slate-50/50">
+              <td class="px-3 py-2 font-mono text-blue-600 font-semibold">btnCerrarAlertaCupo</td>
+              <td class="px-3 py-2">Botón "Entendido"</td>
+              <td class="px-3 py-2">Botón de Diálogo</td>
+              <td class="px-3 py-2 text-center text-emerald-600 font-bold">Habilitado</td>
+              <td class="px-3 py-2">Cierra el modal de alerta y devuelve el foco al selector de Subproyecto para rectificación.</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono text-blue-600 font-semibold">modalExitoRegistro</td>
+              <td class="px-3 py-2 font-bold text-emerald-700">Modal Confirmación Registro (mdlConfirmacionRegistro)</td>
+              <td class="px-3 py-2">Diálogo Modal de Éxito</td>
+              <td class="px-3 py-2 text-center text-slate-400">Oculto</td>
+              <td class="px-3 py-2">Desplegado tras la creación conforme. Muestra ícono verde de conformidad, el código generado de 13 caracteres, mensaje <code>MSG-FIJ-9200</code> y botón "OK".</td>
+            </tr>
+            <tr class="bg-slate-50/50">
+              <td class="px-3 py-2 font-mono text-blue-600 font-semibold">btnOkExito</td>
+              <td class="px-3 py-2 font-bold">Botón "OK" / "Aceptar"</td>
+              <td class="px-3 py-2">Botón Primario de Diálogo</td>
+              <td class="px-3 py-2 text-center text-emerald-600 font-bold">Habilitado</td>
+              <td class="px-3 py-2">Cierra el diálogo modal de confirmación, cierra el formulario base y refresca reactivamente la grilla principal de la consola de obras.</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono text-blue-600 font-semibold">toastHeaderNotif</td>
+              <td class="px-3 py-2">Toast Notificación Superior</td>
+              <td class="px-3 py-2">Banner Toast Global</td>
+              <td class="px-3 py-2 text-center text-slate-400">Oculto</td>
+              <td class="px-3 py-2">Muestra el código de Itemplan PIN autogenerado en la esquina superior derecha durante 8 segundos.</td>
+            </tr>
+            <tr class="bg-slate-50/50">
+              <td class="px-3 py-2 font-mono text-blue-600 font-semibold">spnGuardandoObra</td>
+              <td class="px-3 py-2">Spinner de Procesamiento</td>
+              <td class="px-3 py-2">Spinner UI</td>
+              <td class="px-3 py-2 text-center text-slate-400">Oculto</td>
+              <td class="px-3 py-2">Indicador de carga sobre <code>btnSavePlanobra</code> inhabilitando clics duplicados durante la transacción.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Sección 2: Reglas de Negocio Oficiales y Mensajería -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">2. Reglas de Negocio Oficiales y Mensajería (SSOT)</h2>
+          <p class="text-xs text-slate-500">Condiciones lógicas de validación, gobernanza presupuestal y catálogo oficial de mensajes</p>
+        </div>
+        <span class="text-xs bg-amber-50 text-amber-700 font-semibold px-2.5 py-1 rounded-md">Reglas Fija + Globales</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-200 text-xs text-left">
+          <thead class="bg-slate-50 font-bold text-slate-700">
+            <tr>
+              <th class="px-3 py-2.5">Código Regla</th>
+              <th class="px-3 py-2.5">Nombre Oficial</th>
+              <th class="px-3 py-2.5">Condición Lógica / Validación Algorítmica</th>
+              <th class="px-3 py-2.5 text-center">Tipo</th>
+              <th class="px-3 py-2.5">Mensaje Asociado</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="px-3 py-2 font-mono font-bold text-amber-600">RN-GLO-001</td>
+              <td class="px-3 py-2 font-bold">Control de Acceso RBAC y SoD</td>
+              <td class="px-3 py-2">Alta reservada estrictamente a personal interno de Integratel (TDP) con Permiso DB ID 92 o REF-604. Prohibición absoluta a perfiles de contratas colaboradoras EECC.</td>
+              <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-red-100 text-red-700 font-semibold">Seguridad / Bloqueante</span></td>
+              <td class="px-3 py-2 font-mono text-slate-600">MSG-GLO-001</td>
+            </tr>
+            <tr class="bg-slate-50/50">
+              <td class="px-3 py-2 font-mono font-bold text-amber-600">RN-GLO-002</td>
+              <td class="px-3 py-2 font-bold">Integridad y Auditoría Transaccional</td>
+              <td class="px-3 py-2">Toda creación de Itemplan debe registrar asiento inmutable en la bitácora transaccional con usuario, marca de tiempo ISO 8601, IP de origen y flag de excepción zonal.</td>
+              <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">Auditoría / Inmutable</span></td>
+              <td class="px-3 py-2 text-center text-slate-400">—</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono font-bold text-amber-600">RN-FIJ-001</td>
+              <td class="px-3 py-2 font-bold">Tipología Estricta Planta Interna</td>
+              <td class="px-3 py-2">Todo registro generado se clasifica obligatoriamente como Planta Interna (<code>idTipoPlanta = 2</code>).</td>
+              <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-700 font-semibold">Integridad de Dominio</span></td>
+              <td class="px-3 py-2 text-center text-slate-400">—</td>
+            </tr>
+            <tr class="bg-slate-50/50">
+              <td class="px-3 py-2 font-mono font-bold text-amber-600">RN-FIJ-038</td>
+              <td class="px-3 py-2 font-bold">Control Preventivo de Cupo por Subproyecto</td>
+              <td class="px-3 py-2"><strong>Control Bloqueante de Capacidad:</strong> Si <span class="font-mono">Itemplans Creados &ge; Cupo Máximo</span>, el sistema bloquea de inmediato la transacción, no genera código ni persiste en base de datos, y despliega la alerta modal <code>modalAlertaCupo</code>.</td>
+              <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-red-100 text-red-700 font-semibold">Presupuestal / Bloqueante</span></td>
+              <td class="px-3 py-2 font-mono text-slate-600">MSG-FIJ-038A</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono font-bold text-amber-600">RN-FIJ-039</td>
+              <td class="px-3 py-2 font-bold">Generación de Código Itemplan PIN y Confirmación</td>
+              <td class="px-3 py-2">Emisión atómica del código correlativo unívoco de 13 caracteres (formato <code>YY-XXXXXXXXXX</code>), asignación del estado inicial <strong>Pre-Diseño</strong> [ID: 1], despliegue del modal interactivo con botón "OK" y encolamiento a cotización.</td>
+              <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold">Transaccional / Estados</span></td>
+              <td class="px-3 py-2 font-mono text-slate-600">MSG-FIJ-9200</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Catálogo de Mensajes Oficiales -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs space-y-1.5">
+          <span class="font-mono font-bold text-emerald-600 block">MSG-FIJ-9200 (Éxito de Registro con Botón OK)</span>
+          <p class="text-slate-700 font-medium">"Operación exitosa: Se registró el nuevo plan de obra con el código [CÓDIGO_ITEMPLAN] correctamente."</p>
+          <span class="text-slate-500 block">Desplegado en el modal interactivo con botón OK y reflejado en el banner superior.</span>
+        </div>
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs space-y-1.5">
+          <span class="font-mono font-bold text-red-600 block">MSG-FIJ-038A (Alerta Cupo Superado)</span>
+          <p class="text-slate-700 font-medium">"El subproyecto superó el límite de creación de itemplan para el subproyecto."</p>
+          <span class="text-slate-500 block">Alerta modal bloqueante cuando la cuota de obras del subproyecto en el año fue colmada.</span>
+        </div>
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs space-y-1.5">
+          <span class="font-mono font-bold text-blue-600 block">MSG-FIJ-038B (Proyección Predictiva de SLA)</span>
+          <p class="text-slate-700 font-medium">"Fecha prevista de ejecución proyectada según SLA normativo del subproyecto."</p>
+          <span class="text-slate-500 block">Notificación informativa reactiva sobre el cálculo automático de plazos de ejecución.</span>
+        </div>
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs space-y-1.5">
+          <span class="font-mono font-bold text-amber-600 block">MSG-FIJ-9202 (Omisión de Fecha Prevista)</span>
+          <p class="text-slate-700 font-medium">"Debe ingresar la fecha prevista de ejecución."</p>
+          <span class="text-slate-500 block">Alerta reactiva en caso de enviar el formulario sin completar la fecha comprometida.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 3: Flujo Operativo Funcional (Mermaid Nativo) -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">3. Flujo Operativo Funcional</h2>
+          <p class="text-xs text-slate-500">Diagrama interactivo de validación de completitud, control de cupo preventivo, guardado atómico y encolamiento a cotización</p>
+        </div>
+        <span class="text-xs bg-emerald-50 text-emerald-700 font-semibold px-2.5 py-1 rounded-md">Mermaid Nativo Pan / Zoom</span>
+      </div>
+
+      <div class="dv" id="flow-viewport">
+        <div class="zt">
+          <button class="zb" onclick="zoomDiagram(1.2)" title="Acercar (Zoom In)">+</button>
+          <button class="zb" onclick="zoomDiagram(0.8)" title="Alejar (Zoom Out)">-</button>
+          <button class="zb" onclick="resetDiagram()" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="flow-content">
+          <div class="mermaid">
+flowchart TD
+    Inicio(["🟢 Inicio: Gestor presiona 'Save Changes' (#btnSavePlanobra)"]) --> CheckForm{"¿Están completos los campos mandatorios?"}
+    
+    CheckForm -- "No (Campos omitidos)" --> AlertIncompleto["⚠️ Notificar campos obligatorios incompletos (MSG-FIJ-9202 / MSG-FIJ-9203)"]
+    AlertIncompleto --> EnfoqueCampo["🔍 Enfocar cursor en primer campo omitido"]
+    EnfoqueCampo --> FinIncompleto(["🔴 Fin: Corrección en Formulario"])
+    
+    CheckForm -- "Sí (Campos válidos)" --> LockUI["🔒 Activar indicador de progreso (#spnGuardandoObra) e inhabilitar botón"]
+    LockUI --> CheckCupo{"RN-FIJ-038: ¿Subproyecto cuenta con cupo disponible?"}
+    
+    CheckCupo -- "No (Cupo Agotado)" --> ModalCupo["🔴 Alerta Modal Bloqueante (#modalAlertaCupo) - MSG-FIJ-038A: El subproyecto superó el límite de creación de itemplan"]
+    ModalCupo --> UnlockUI["🔓 Reactivar controles del formulario"]
+    UnlockUI --> MantenerForm["📋 Mantener modal abierto con datos intactos para rectificar subproyecto"]
+    MantenerForm --> FinBloqueado(["🔴 Fin: Registro Bloqueado por Cupo"])
+    
+    CheckCupo -- "Sí (Cupo Disponible)" --> TxCore["⚙️ Transacción Atómica de Guardado: Descontar cupo, Generar código 13 car, Insertar Pre-Diseño ID 1, Migrar adjuntos, Asentar bitácora"]
+    
+    TxCore --> ModalExito["✅ Modal Interactivo de Éxito (#modalExitoRegistro / #mdlConfirmacionRegistro) - MSG-FIJ-9200 con botón OK"]
+    ModalExito --> ToastNotif["📢 Desplegar código autogenerado en notificación superior (toast/banner)"]
+    
+    ToastNotif --> ClickOk{"Acción del Gestor en Modal de Éxito"}
+    ClickOk -- "Clic en Botón 'OK' (#btnOkExito)" --> CloseForms["🚪 Cerrar diálogo modal y formulario de registro"]
+    CloseForms --> RefreshGrid["🔄 Refrescar grilla principal de la consola de obras"]
+    RefreshGrid --> QueueBandeja["➡️ Encolar obra en estado 'Pre-Diseño' hacia Bandeja de Cotización PIN (HU-FIJ-243)"]
+    QueueBandeja --> FinExito(["🔴 Fin: Itemplan PIN Formalizado y Listo para Cotización"])
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 4: Criterios de Aceptación BDD (Gherkin Exhaustivo) -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">4. Criterios de Aceptación BDD (Gherkin Exhaustivo)</h2>
+          <p class="text-xs text-slate-500">Escenarios ejecutables para verificación funcional, pruebas de integración y automatización QA</p>
+        </div>
+        <span class="text-xs bg-purple-50 text-purple-700 font-semibold px-2.5 py-1 rounded-md">BDD Cucumber / Gherkin</span>
+      </div>
+
+      <div class="space-y-4">
+        <div class="bg-slate-900 text-slate-100 p-5 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">
+<span class="text-amber-400">@HU-FIJ-257</span> <span class="text-emerald-400">@smoke</span> <span class="text-emerald-400">@happy_path</span>
+<span class="text-purple-300 font-bold">Scenario:</span> Registro exitoso de Itemplan de Planta Interna con cupo disponible
+  <span class="text-blue-300 font-bold">Given</span> el Gestor de Integratel con rol autorizado ha completado todos los campos mandatorios en "AGREGAR PLAN OBRA"
+  <span class="text-blue-300 font-bold">And</span> seleccionó el Subproyecto "310 - MANTENIMIENTO SALAS TECNICAS Y NUTRITION PIN" que dispone de saldo de cupos en la fase 2026
+  <span class="text-amber-300 font-bold">When</span> pulsa el botón "Save Changes" (<span class="text-green-300">"#btnSavePlanobra"</span>)
+  <span class="text-emerald-300 font-bold">Then</span> el sistema reserva de inmediato una unidad del cupo disponible del subproyecto
+  <span class="text-emerald-300 font-bold">And</span> emite un código correlativo unívoco de Itemplan PIN con formato "26-0000000189" de exactamente 13 caracteres
+  <span class="text-emerald-300 font-bold">And</span> formaliza el expediente con estado inicial "Pre-Diseño" (ID 1) y tipología "Planta Interna" (ID 2)
+  <span class="text-emerald-300 font-bold">And</span> registra el Nombre del Plan derivado de la concatenación de la Central y el Lugar
+  <span class="text-emerald-300 font-bold">And</span> registra la traza de auditoría inmutable con la identidad del usuario y marca de tiempo
+  <span class="text-emerald-300 font-bold">And</span> despliega el diálogo modal interactivo de confirmación (<span class="text-green-300">"#modalExitoRegistro"</span>) con botón "OK" conteniendo:
+    <span class="text-yellow-300">"Operación exitosa: Se registró el nuevo plan de obra con el código 26-0000000189 correctamente."</span>
+  <span class="text-emerald-300 font-bold">And</span> proyecta el código generado en la notificación superior de la cabecera de la plataforma
+  <span class="text-emerald-300 font-bold">And</span> al presionar el botón "OK" la obra queda encolada y habilitada para la Bandeja de Cotización PIN (HU-FIJ-243).
+
+<span class="text-amber-400">@HU-FIJ-257</span> <span class="text-red-400">@negative</span> <span class="text-amber-400">@cupo_superado</span>
+<span class="text-purple-300 font-bold">Scenario:</span> Bloqueo transaccional preventivo por cupo de subproyecto agotado (RN-FIJ-038)
+  <span class="text-blue-300 font-bold">Given</span> el Gestor de Integratel ha seleccionado un Subproyecto que cuenta con 10 obras creadas de un límite máximo de 10
+  <span class="text-amber-300 font-bold">When</span> pulsa el botón "Save Changes" (<span class="text-green-300">"#btnSavePlanobra"</span>)
+  <span class="text-emerald-300 font-bold">Then</span> el sistema detecta que la cantidad de obras creadas iguala o supera el cupo máximo autorizado
+  <span class="text-emerald-300 font-bold">And</span> aborta de inmediato la transacción de guardado
+  <span class="text-emerald-300 font-bold">And</span> no genera ningún código de Itemplan ni realiza inserciones en los registros de obras
+  <span class="text-emerald-300 font-bold">And</span> despliega la alerta modal bloqueante (<span class="text-green-300">"#modalAlertaCupo"</span>) mostrando el mensaje literal:
+    <span class="text-yellow-300">"El subproyecto superó el límite de creación de itemplan para el subproyecto."</span>
+  <span class="text-emerald-300 font-bold">And</span> mantiene el formulario "AGREGAR PLAN OBRA" completamente visible con los datos intactos para permitir rectificar el subproyecto.
+
+<span class="text-amber-400">@HU-FIJ-257</span> <span class="text-slate-400">@validation</span> <span class="text-slate-400">@campos_incompletos</span>
+<span class="text-purple-300 font-bold">Scenario:</span> Detección y notificación de campos mandatorios no diligenciados
+  <span class="text-blue-300 font-bold">Given</span> el Gestor no ha seleccionado la Central técnica o la Fecha Prevista de Ejecución
+  <span class="text-amber-300 font-bold">When</span> pulsa el botón "Save Changes" (<span class="text-green-300">"#btnSavePlanobra"</span>)
+  <span class="text-emerald-300 font-bold">Then</span> el sistema no realiza ninguna consulta de cupos ni intento de persistencia
+  <span class="text-emerald-300 font-bold">And</span> resalta en color de alerta los controles no completados
+  <span class="text-emerald-300 font-bold">And</span> despliega la notificación reactiva oficial <span class="text-yellow-300">"Debe ingresar la fecha prevista de ejecución."</span> (MSG-FIJ-9202)
+  <span class="text-emerald-300 font-bold">And</span> posiciona el foco visual del usuario en el primer campo requerido omitido.
+
+<span class="text-amber-400">@HU-FIJ-257</span> <span class="text-rose-400">@alternative</span> <span class="text-rose-400">@sin_restriccion_zona</span>
+<span class="text-purple-300 font-bold">Scenario:</span> Creación de obra y auditoría de excepción territorial en modalidad sin restricción zonal
+  <span class="text-blue-300 font-bold">Given</span> un usuario con Permiso REF-604 opera en la ruta "/regindPI?zona=true"
+  <span class="text-blue-300 font-bold">And</span> seleccionó voluntariamente una Empresa Colaboradora no asignada a la central geográfica
+  <span class="text-amber-300 font-bold">When</span> confirma el guardado mediante el botón "Save Changes" (<span class="text-green-300">"#btnSavePlanobra"</span>)
+  <span class="text-emerald-300 font-bold">Then</span> el sistema emite el Itemplan PIN de 13 caracteres asignado a dicha contrata alternativa
+  <span class="text-emerald-300 font-bold">And</span> asienta en la bitácora transaccional la marca de excepción geográfica con el ID del usuario autorizador
+  <span class="text-emerald-300 font-bold">And</span> despliega el diálogo modal interactivo de confirmación exitosa con botón "OK".
+
+<span class="text-amber-400">@HU-FIJ-257</span> <span class="text-red-400">@security</span> <span class="text-red-400">@sod_contratistas</span>
+<span class="text-purple-300 font-bold">Scenario:</span> Denegación de acceso y bloqueo de creación a perfiles de empresas contratistas
+  <span class="text-blue-300 font-bold">Given</span> un usuario autenticado con perfil de Empresa Colaboradora (perfiles 127 o 107) intenta enviar la petición de guardado
+  <span class="text-amber-300 font-bold">When</span> el sistema evalúa la sesión del usuario
+  <span class="text-emerald-300 font-bold">Then</span> interrumpe la ejecución por segregación de funciones (SoD)
+  <span class="text-emerald-300 font-bold">And</span> deniega la operación impidiendo la alteración de cupos o emisión de obras.
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 5: Evidencias Visuales y Trazabilidad de Assets -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">5. Evidencias Visuales As-Is y Trazabilidad de Assets</h2>
+          <p class="text-xs text-slate-500">Inspección de capturas reales de producción que respaldan la especificación de componentes y alertas</p>
+        </div>
+        <span class="text-xs bg-slate-100 text-slate-700 font-semibold px-2.5 py-1 rounded-md">Evidencias Oficiales</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Asset 1: Limite de itemplan para el SUB.png -->
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-xs text-slate-700">Alerta Cupo Superado (Limite de itemplan para el SUB.png)</span>
+            <span class="text-[10px] bg-red-100 text-red-700 font-mono px-1.5 py-0.5 rounded">modalAlertaCupo / RN-FIJ-038</span>
+          </div>
+          <div class="bg-white p-3 rounded-lg border border-slate-200 flex items-center justify-center min-h-[160px]">
+            <img src="assets/Limite%20de%20itemplan%20para%20el%20SUB.png" alt="Alerta Modal de Cupo Excedido de Subproyecto" class="max-h-36 object-contain">
+          </div>
+          <p class="text-xs text-slate-600">Ventana modal emergente de alerta bloqueante desplegada cuando el subproyecto alcanzó su cupo máximo anual. Muestra el texto literal <em>"El subproyecto superó el límite de creación de itemplan para el subproyecto."</em> (<code>MSG-FIJ-038A</code>) y el botón "Entendido".</p>
+        </div>
+
+        <!-- Asset 2: Registro exitoso.png -->
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-xs text-slate-700">Confirmación Exitosa (Registro exitoso.png)</span>
+            <span class="text-[10px] bg-emerald-100 text-emerald-700 font-mono px-1.5 py-0.5 rounded">modalExitoRegistro / RN-FIJ-039</span>
+          </div>
+          <div class="bg-white p-3 rounded-lg border border-slate-200 flex items-center justify-center min-h-[160px]">
+            <img src="assets/Registro%20exitoso.png" alt="Modal Interactivo de Confirmación Exitosa de Registro" class="max-h-36 object-contain">
+          </div>
+          <p class="text-xs text-slate-600">Diálogo modal interactivo con ícono verde de conformidad, texto literal <em>"Operación exitosa: Se registró el nuevo plan de obra con el código [CÓDIGO_ITEMPLAN] correctamente."</em> (<code>MSG-FIJ-9200</code>), botón "OK" y proyección reactiva en la cabecera superior de la aplicación.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 6: Dependencias y Quality Gates -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <div class="flex items-center space-x-2 border-b border-slate-100 pb-2">
+          <span class="w-3 h-3 rounded-full bg-blue-500"></span>
+          <h3 class="font-bold text-slate-900 text-sm">Definition of Ready (DoR) Funcional</h3>
+        </div>
+        <ul class="text-xs text-slate-600 space-y-1.5 list-disc list-inside">
+          <li>Requerimiento formalizado a partir del input homologado y flujo oficial <code>FL-FIJ-RT-REGINDPI</code>.</li>
+          <li>Lógica de evaluación bloqueante de cupo por subproyecto normalizada según <code>RN-FIJ-038</code>.</li>
+          <li>Estructura unívoca de código de Itemplan PIN (<code>YY-XXXXXXXXXX</code>, 13 caracteres) y estado <code>Pre-Diseño</code> formalizados bajo <code>RN-FIJ-039</code>.</li>
+          <li>Segregación de funciones (SoD) validada bajo <code>RN-GLO-001</code> con denegación absoluta a contratistas EECC.</li>
+          <li>Desacoplamiento explícito frente a parámetros territoriales (<code>HU-FIJ-255</code>) y técnicos (<code>HU-FIJ-256</code>).</li>
+        </ul>
+      </div>
+
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <div class="flex items-center space-x-2 border-b border-slate-100 pb-2">
+          <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+          <h3 class="font-bold text-slate-900 text-sm">Definition of Done (DoD) Funcional</h3>
+        </div>
+        <ul class="text-xs text-slate-600 space-y-1.5 list-disc list-inside">
+          <li>5 escenarios BDD Gherkin automatizables cubriendo flujo feliz, bloqueo de cupo, validación de campos, excepción zonal y seguridad SoD.</li>
+          <li>Diagrama Mermaid nativo con pan/zoom interactivo y compuertas lógicas de completitud y cupo.</li>
+          <li>Estado oficial establecido en <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Generado</span>.</li>
+          <li>Frontera funcional estricta sin entidades de base de datos relacionales ni código DDL/JPA.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">
+    HU-Factory (Docs-as-Code) — Visor Funcional Oficial · Red Fija · Planta Interna
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+    let scale = 1, translateX = 0, translateY = 0, isDragging = false, startX = 0, startY = 0;
+    const viewport = document.getElementById('flow-viewport');
+    const content = document.getElementById('flow-content');
+    function updateTransform(){ content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
+    function zoomDiagram(factor){ scale = Math.min(Math.max(scale * factor, 0.3), 3.5); updateTransform(); }
+    function resetDiagram(){ scale = 1; translateX = 0; translateY = 0; updateTransform(); }
+    viewport.addEventListener('wheel', (e)=>{ e.preventDefault(); const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9; zoomDiagram(zoomFactor); }, { passive:false });
+    viewport.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zt')) return; isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDragging) return; translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform(); });
+    window.addEventListener('mouseup', ()=>{ isDragging = false; });
+  </script>
+</body>
+</html>

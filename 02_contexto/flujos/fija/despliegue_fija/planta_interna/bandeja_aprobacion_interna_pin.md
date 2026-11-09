@@ -188,7 +188,7 @@ La grilla presenta el inventario consolidado de cotizaciones remitidas por las c
 
 | N° | Columna | Tipo de Dato | Descripción y Función Operativa |
 | :---: | :--- | :--- | :--- |
-| **1** | **Acción** | Componente UI / Íconos | Contiene dos botones operativos de acción inmediata: (1) **Botón "$" (Cotización):** Abre modal con desglose financiero de partidas cotizadas. (2) **Botón de Aprobación (Check/Validación):** Abre modal de dictamen resolutivo (Aprobar / Rechazar). |
+| **1** | **Acción** | Componente UI / Íconos | Contiene dos botones operativos de acción inmediata: (1) **Botón "$" (Cotización):** Abre modal con desglose financiero de partidas cotizadas. (2) **Botón "Validación" (Ícono Check):** En la arquitectura To-Be se denomina formalmente **'Validación'** (As-Is legado: 'Aprobación'). Abre el modal de dictamen resolutivo (`SELECCIONAR UNA OPCIÓN`). |
 | **2** | **PTR** | Alfanumérico | Código identificador de la PTR (Petición de Trabajo / Registro Técnico asociado a la obra). |
 | **3** | **Itemplan** | Alfanumérico (10 car.) | Código unívoco identificador de la obra en el sistema (ej. `26-6993469121`). |
 | **4** | **Proyecto** | Texto | Nombre o código del proyecto macro de red fija asignado. |
@@ -246,45 +246,51 @@ Al pie de la tabla del modal se calcula y muestra el resumen financiero consolid
 
 ---
 
-## 5. Modal y Reglas de Negocio de Aprobación / Rechazo
+## 5. Modal y Reglas de Negocio de Validación (Aprobación / Rechazo)
 
-Al hacer clic en el botón de **Aprobación** de la columna **Acción**, se despliega una ventana modal interactiva que presenta al Gestor de Integratel dos caminos operativos mutuamente excluyentes para resolver el dictamen de la cotización:
+Al hacer clic en el botón de **Validación** (ícono check `[✔]`) de la columna **Acción**, se despliega la ventana modal interactiva **"SELECCIONAR UNA OPCIÓN"**, que presenta al Gestor de Integratel tres caminos operativos:
 
 ```mermaid
 flowchart TD
-    start_modal(["🟡 Apertura de Modal de Dictamen (Botón Aprobación)"]) --> sel_opt{"¿Selección del Gestor TDP?"}
+    start_modal(["🟡 Clic en Botón 'Validación' (Check en Columna Acción)"]) --> open_sel["Modal: SELECCIONAR UNA OPCIÓN"]
+    open_sel --> sel_opt{"¿Selección del Gestor TDP?"}
 
-    sel_opt -->|"Opción 1: VALIDAR / APROBAR"| act_aprobar["✅ Aprobar Cotización:<br>Mano de Obra y Materiales Conformes"]
+    sel_opt -->|"Opción 1: Botón 'Aprobar'"| confirm_aprob["Modal Confirmación: '¿Desea aprobar la cotizacion?'<br>Subtítulo: 'Asegurese de validar la informacion!'<br>Botones: [SI] [NO]"]
+    confirm_aprob -->|Clic en SI| act_aprobar["✅ Aprobar Cotización:<br>Mano de Obra y Materiales Conformes"]
+    confirm_aprob -->|Clic en NO| open_sel
     act_aprobar --> gen_oc["⚙️ Sistema Genera Solicitud de Creación OC<br>Estado: PENDIENTE (Monto Total)"]
     gen_oc --> fin_oc(["🟢 Fin: En cola para atención en SAP ERP (ROBOTOC/GETEC)"])
 
-    sel_opt -->|"Opción 2: RECHAZAR"| act_rechazar["❌ Rechazar Cotización:<br>Observaciones Técnicas o Sobrecostos"]
+    sel_opt -->|"Opción 2: Botón 'Rechazar'"| confirm_rech["Modal Confirmación: '¿Desea rechazar la cotizacion?'<br>Subtítulo: 'Asegurese de validar la informacion!'<br>Botones: [SI] [NO] (Sin motivos ni comentarios)"]
+    confirm_rech -->|Clic en SI| act_rechazar["❌ Rechazar Cotización:<br>Desestimación Directa de la Propuesta"]
+    confirm_rech -->|Clic en NO| open_sel
     act_rechazar --> ret_cot["🔄 Retorno Automático a Bandeja Cotización PIN<br>(bandeja_cotizacion_pin.md)"]
     ret_cot --> fin_eecc(["🟠 Fin: EECC notificada para reajuste y re-cotización"])
 
-    sel_opt -->|"Botón CANCELAR"| act_cancel["🚫 Cancelar Acción:<br>Cerrar modal sin persistencia"]
+    sel_opt -->|"Opción 3: Botón 'Cancelar'"| act_cancel["🚫 Cancelar Acción:<br>Cerrar modal sin persistencia"]
     act_cancel --> fin_idle(["⚪ Fin: Registro sin cambios en la grilla"])
 ```
 
-### 5.1 Opción 1: VALIDAR / APROBAR
-* **Acción Operativa:** El Gestor de Integratel selecciona la opción de aprobación tras verificar que las partidas, cantidades, precios unitarios y baremos son pertinentes y respetan las directivas técnicas de Planta Interna.
-* **Efectos de Negocio Inmediatos:**
+### 5.1 Opción 1: Botón "Aprobar" (As-Is Legado: "validar")
+* **Acción Operativa:** En el diseño To-Be, el botón interno del modal se denomina **"Aprobar"** (en el sistema legado se rotulaba como *"validar"*). Al pulsarlo, el sistema despliega el modal de confirmación con ícono `?`, título *"¿Desea aprobar la cotizacion?"*, advertencia *"Asegurese de validar la informacion!"* y botones `[SI]` y `[NO]`.
+* **Efectos de Negocio Inmediatos (al pulsar "SI"):**
   1. **Aprobación Formal Económica:** El sistema marca como validados y congelados los importes de Mano de Obra y Materiales cotizados.
   2. **Disparo Automático de Solicitud de Orden de Compra (OC):** HubLean genera de forma inmediata y automática el registro en la entidad de solicitudes de compra (`solicitud_orden_compra` e `itemplan_x_solicitud_oc`), asignando un código correlativo cronológico único bajo estándar (ej. `2026-06-02159`).
   3. **Monto Imputado:** La Solicitud de OC se crea por el **Monto Total** de la cotización validada ($\text{Valor MAT} + \text{Valor MO}$).
   4. **Estado de la Solicitud:** Queda en estado **`PENDIENTE`**, quedando lista para ser consumida y procesada por el equipo de Gestión Económica (**GETEC**) o el robot de automatización (**ROBOTOC**) ante SAP ERP (conforme a los hitos 9.4 y 9.5 de [planta_interna.md](planta_interna.md)).
   5. **Trazabilidad y Log:** Se genera la entrada de auditoría en la bitácora transaccional (`log_planobra`) con el ID del Gestor, fecha, hora y montos aprobados.
 
-### 5.2 Opción 2: RECHAZAR
-* **Acción Operativa:** El Gestor de Integratel desaprueba la propuesta económica ingresada por la contrata debido a partidas no aplicables, inconsistencias en baremos, metrados sobredimensionados o precios no concordantes con el tarifario.
-* **Efectos de Negocio Inmediatos:**
-  1. **Rechazo de la Cotización:** La propuesta actual queda marcada como desaprobada.
+### 5.2 Opción 2: Botón "Rechazar"
+* **Acción Operativa:** El Gestor de Integratel pulsa el botón **"Rechazar"**. El sistema despliega directamente un diálogo modal de confirmación con ícono `?`, título *"¿Desea rechazar la cotizacion?"*, advertencia *"Asegurese de validar la informacion!"* y botones `[SI]` y `[NO]`.
+* **Regla de Diseño Estricta:** **En este modal de confirmación NO se colocan motivos ni comentarios/observaciones.** Se trata de una confirmación directa e inmediata sin campos de texto adicionales.
+* **Efectos de Negocio Inmediatos (al pulsar "SI"):**
+  1. **Rechazo de la Cotización:** La propuesta actual queda desestimada de forma inmediata.
   2. **Retorno Automático a la EECC:** El sistema devuelve de forma automática el Itemplan y su cotización a la bandeja operativa de la contrata denominada **“Bandeja de Cotización Planta Interna”** ([bandeja_cotizacion_pin.md](bandeja_cotizacion_pin.md)).
   3. **Habilitación de Reajuste:** La EECC recupera el control de edición de la cotización en su bandeja para recalcular o ajustar las actividades, cantidades o kits de materiales y someter nuevamente el expediente a revisión.
   4. **Trazabilidad:** Se registra el rechazo en `log_planobra` preservando el historial para auditorías posteriores.
 
-### 5.3 Control Utilitario: Botón CANCELAR
-* Cierra la ventana emergente de dictamen de forma inmediata.
+### 5.3 Control Utilitario: Botón "Cancelar"
+* Cierra la ventana emergente de opciones de forma inmediata.
 * **Efecto:** No aplica ningún cambio de estado ni persiste transacciones en la base de datos, manteniendo el registro en su estado original en la grilla.
 
 ---
@@ -302,21 +308,23 @@ flowchart TD
         grid_view["📋 Visualizar Grilla Principal (13 Columnas)"]
         btn_modal_cot["💵 Clic en Botón '$' (Desglose de Cotización)"]
         modal_cot["📊 Auditar Desglose: Actividad, Precio, Baremo, Cantidad, MO, MAT y Total"]
-        btn_modal_dict["⚖️ Clic en Botón de Aprobación (Dictamen)"]
-        modal_dict{"¿Decisión del Gestor de Integratel?"}
+        btn_modal_dict["⚖️ Clic en Botón 'Validación' (Check en Columna Acción)"]
+        modal_dict{"Modal: SELECCIONAR UNA OPCIÓN"}
     end
 
     subgraph HubLean ["2. Sistema HubLean Core"]
-        act_val["✅ Opción VALIDAR / APROBAR"]
+        act_val["✅ Opción 'Aprobar' (As-Is: validar)"]
+        confirm_val["❓ Modal Confirmación: '¿Desea aprobar la cotizacion?'<br>[SI] / [NO]"]
         save_val["💾 Congelar Montos Validados (Valor MO + Valor MAT)"]
         gen_sol_oc["📄 Generar Automáticamente Solicitud de Creación OC<br>Estado: PENDIENTE | Correlativo: 2026-XX-XXXXX"]
         log_approve["📝 Registrar Bitácora de Aprobación en log_planobra"]
         
-        act_rej["❌ Opción RECHAZAR"]
+        act_rej["❌ Opción 'Rechazar'"]
+        confirm_rej["❓ Modal Confirmación: '¿Desea rechazar la cotizacion?'<br>[SI] / [NO] (Sin motivos ni comentarios)"]
         ret_bandeja["🔄 Devolver Cotización a Bandeja de Cotización PIN"]
         log_reject["📝 Registrar Bitácora de Rechazo en log_planobra"]
         
-        act_cancel["🚫 Clic en CANCELAR"]
+        act_cancel["🚫 Clic en 'Cancelar'"]
         close_modal["Cerrar Modal sin cambios"]
     end
 
@@ -335,16 +343,22 @@ flowchart TD
     grid_view --> btn_modal_dict
     
     btn_modal_dict --> modal_dict
-    modal_dict -->|Validar / Aprobar| act_val
+    modal_dict -->|Aprobar| act_val
+    act_val --> confirm_val
+    confirm_val -->|Clic en SI| save_val
+    confirm_val -->|Clic en NO| modal_dict
+
     modal_dict -->|Rechazar| act_rej
+    act_rej --> confirm_rej
+    confirm_rej -->|Clic en SI| ret_bandeja
+    confirm_rej -->|Clic en NO| modal_dict
+
     modal_dict -->|Cancelar| act_cancel
     
-    act_val --> save_val
     save_val --> gen_sol_oc
     gen_sol_oc --> log_approve
     log_approve --> end_aprob
     
-    act_rej --> ret_bandeja
     ret_bandeja --> log_reject
     log_reject --> end_rech
     
@@ -381,37 +395,41 @@ sequenceDiagram
         UI-->>Gestor: Despliega modal con desglose financiero y totales
     end
 
-    Note over Gestor,UI: 2. Dictamen Operativo (Aprobación / Rechazo)
-    Gestor->>UI: Clic en botón de Aprobación
-    UI-->>Gestor: Abre modal de dictamen (Aprobar / Rechazar / Cancelar)
+    Note over Gestor,UI: 2. Dictamen Operativo (Validación: Aprobar / Rechazar)
+    Gestor->>UI: Clic en botón "Validación" ([✔]) de la grilla
+    UI-->>Gestor: Abre modal "SELECCIONAR UNA OPCIÓN" (Aprobar / Rechazar / Cancelar)
 
-    alt Caso 1: VALIDAR / APROBAR (Happy Path)
-        Gestor->>UI: Selecciona "VALIDAR / APROBAR" y confirma
+    alt Caso 1: Botón "Aprobar" (To-Be)
+        Gestor->>UI: Clic en botón "Aprobar" (As-Is: validar)
+        UI-->>Gestor: Abre modal confirmación: "¿Desea aprobar la cotizacion?" [SI] [NO]
+        Gestor->>UI: Clic en botón "SI"
         UI->>Core: POST /api/v1/fija/planta-interna/cotizaciones/{itemplan}/dictamen (accion: "APROBAR")
         Core->>DB: Validar no existencia de solicitud OC pendiente previa
         Core->>DB: Obtener siguiente correlativo solicitud OC (ej. 2026-06-02159)
         Core->>DB: INSERT INTO solicitud_orden_compra (estado: 'PENDIENTE', monto_total)
         Core->>DB: INSERT INTO itemplan_x_solicitud_oc (itemplan, id_solicitud)
-        Core->>DB: Actualizar estado de cotización en planobra
+        Core->>DB: Actualizar estado de cotización en planobra a PENDIENTE OC (ID 8)
         Core->>DB: Registrar bitácora de aprobación en log_planobra
         DB-->>Core: Confirmación de persistencia transaccional
         Core-->>UI: Retorna confirmación HTTP 200 (MSG-FIJ-716)
         UI-->>Gestor: Muestra alerta de éxito y refresca grilla
         Note over Core,SAP: La Solicitud OC queda lista para descarga y atención por ROBOTOC/SAP
 
-    else Caso 2: RECHAZAR (Devolución a EECC)
-        Gestor->>UI: Selecciona "RECHAZAR" y confirma
+    else Caso 2: Botón "Rechazar" (Devolución Inmediata a EECC)
+        Gestor->>UI: Clic en botón "Rechazar"
+        UI-->>Gestor: Abre modal confirmación: "¿Desea rechazar la cotizacion?" [SI] [NO] (sin motivos ni comentarios)
+        Gestor->>UI: Clic en botón "SI"
         UI->>Core: POST /api/v1/fija/planta-interna/cotizaciones/{itemplan}/dictamen (accion: "RECHAZAR")
         Core->>DB: Marcar cotización como desaprobada
-        Core->>DB: Devolver estado a Bandeja Cotización PIN
-        Core->>DB: Registrar motivo y bitácora en log_planobra
+        Core->>DB: Devolver estado de obra en planobra para edición EECC
+        Core->>DB: Registrar bitácora de rechazo en log_planobra
         DB-->>Core: Transacción confirmada
         Core-->>UI: Retorna confirmación HTTP 200 (MSG-FIJ-717)
         UI-->>Gestor: Refresca grilla (registro sale de bandeja de aprobación)
         Core-->>EECC: Notificación reactiva en Bandeja de Cotización PIN para reajuste
 
-    else Caso 3: CANCELAR
-        Gestor->>UI: Clic en "Cancelar"
+    else Caso 3: Botón "Cancelar"
+        Gestor->>UI: Clic en "Cancelar" (o en "NO" dentro del diálogo de confirmación)
         UI-->>Gestor: Cierra modal sin enviar solicitud al servidor
     end
 ```
@@ -476,8 +494,9 @@ Característica: Dictamen y Gestión de Cotizaciones en Bandeja de Aprobación P
   Escenario: Aprobación conforme de cotización y generación de Solicitud de OC (Happy Path)
     Dado que el Gestor de Integratel ha iniciado sesión con perfil autorizado en la Bandeja de Aprobación PIN
     Y visualiza una cotización en la grilla para el Itemplan "26-6993469121" con Valor MAT S/ 1,450.00 y Valor MO S/ 2,830.00 (Total S/ 4,280.00)
-    Cuando pulsa el botón de Aprobación en la columna Acción
-    Y en el modal de dictamen selecciona la opción "VALIDAR / APROBAR" y confirma la operación
+    Cuando pulsa el botón "Validación" en la columna Acción
+    Y en el modal "SELECCIONAR UNA OPCIÓN" pulsa el botón "Aprobar"
+    Y confirma la operación pulsando "SI" en el diálogo "¿Desea aprobar la cotizacion?"
     Entonces el sistema registra la aprobación congelando los montos económicos
     Y genera automáticamente una Solicitud de Creación de OC en estado "PENDIENTE" por el importe de S/ 4,280.00
     Y registra la estampa de tiempo y usuario en la bitácora "log_planobra"
@@ -485,8 +504,9 @@ Característica: Dictamen y Gestión de Cotizaciones en Bandeja de Aprobación P
 
   Escenario: Rechazo de cotización y devolución automática a la EECC
     Dado que el Gestor de Integratel identifica sobrecostos o metrados no procedentes en el modal de detalle "$"
-    Cuando pulsa el botón de Aprobación en la columna Acción
-    Y en el modal de dictamen selecciona la opción "RECHAZAR" y confirma la operación
+    Cuando pulsa el botón "Validación" en la columna Acción
+    Y en el modal "SELECCIONAR UNA OPCIÓN" pulsa el botón "Rechazar"
+    Y confirma la operación pulsando "SI" en el diálogo "¿Desea rechazar la cotizacion?" (sin requerir motivos ni comentarios)
     Entonces el sistema marca la cotización como rechazada
     Y devuelve de forma inmediata el expediente a la "Bandeja de Cotización Planta Interna" de la EECC
     Y registra la bitácora transaccional del rechazo en "log_planobra"
@@ -509,3 +529,4 @@ Característica: Dictamen y Gestión de Cotizaciones en Bandeja de Aprobación P
 | `1.0.0` | 2026-09-25 | Equipo de Arquitectura CoE | Creación inicial de la especificación del flujo de Aprobación Interna PIN. |
 | `2.0.0` | 2026-10-14 | Antigravity AI / Validador CoE | Reestructuración canónica completa a 8 secciones según SKILL.md. |
 | `2.1.0` | 2026-11-05 | Antigravity AI / Analista Funcional | Actualización y formalización integral con base en pruebas funcionales reales: formalización del rol Gestor TDP exclusivo e incorporación de la matriz oficial de 14 perfiles técnicos con Permiso DB 59 ("BANDEJA APROBACIÓN - PIN") y política SoD contra contratas; parametrización de los 6 filtros superiores y controles utilitarios; definición exacta de las 13 columnas de la grilla con hallazgo As-Is de ID de estado; especificación del modal de detalle de cotización ("$") con cálculos matemáticos formulados de MO y MAT; y modelado detallado de las transiciones de Aprobación (disparo automático de Solicitud de OC) y Rechazo (retorno automático a Bandeja de Cotización PIN de la EECC). |
+| `2.2.0` | 2026-11-09 | Antigravity AI / Analista Funcional | Homologación UI To-Be de controles resolutivos: el botón de la grilla (check) se formaliza como 'Validación'; el botón interno del modal de selección se renombra de 'validar' a 'Aprobar'; y el botón 'Rechazar' abre directamente un diálogo de confirmación ('¿Desea rechazar la cotizacion?') con botones [SI] y [NO] sin campos de motivos ni comentarios. |

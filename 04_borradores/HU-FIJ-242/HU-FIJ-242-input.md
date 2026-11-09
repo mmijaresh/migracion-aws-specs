@@ -41,7 +41,7 @@ priority: "Medium"
 * **Sistema Origen:** Plan Obra 2.0 / HubLean (✅ Entregado)
 * **Módulo Funcional:** Planta Interna / Bandeja de Aprobación PIN (`/aprobInterna`) (✅ Entregado)
 * **Rol de Usuario (Como):** Gestor de Integratel (TDP) (Perfiles técnicos oficiales autorizados con Permiso DB ID 59: `TERRITORIO_INGENIERIA_PIN_GESTOR` [144], `TERRITORIO_INGENIERIA_GESTOR` [145], `DESPLIEGUE_REDES_GESTOR` [110], `MAYORISTA_GESTOR` [113], `TERRITORIO_INGENIERIA_JEFE` [132], `DESPLIEGUE_REDES_JEFE` [119], `CALIDAD_JEFE` [158], `CALIDAD_BUCLE_GESTOR` [154], `CALIDAD_BUCLE_GESTOR_APROBADOR` [156], `CALIDAD_SBEFLM_GESTOR` [155], `CALIDAD_SBEFLM_GESTOR_APROBADOR` [157], `TERRITORIO_INGENIERIA_SOPORTE` [126], `DESPLIEGUE_SOPORTE` [106], `TI_SOPORTE` [149]) (✅ Entregado)
-* **Acción / Necesidad (Quiero):** Seleccionar una cotización con inconsistencias en la grilla, abrir el modal de dictamen, seleccionar la opción "RECHAZAR", seleccionar un motivo tipificado e ingresar el sustento técnico de las observaciones para confirmar el dictamen de rechazo, (✅ Entregado)
+* **Acción / Necesidad (Quiero):** Seleccionar una cotización con inconsistencias en la grilla mediante el botón "Validación" (ícono check), pulsar el botón "Rechazar" en el modal "SELECCIONAR UNA OPCIÓN", el cual abre directamente un modal de confirmación emergente ("¿Desea rechazar la cotizacion?") con botones [SI] y [NO] sin requerir motivos ni comentarios, y confirmar el rechazo pulsando "SI", (✅ Entregado)
 * **Valor / Beneficio (Para):** Desestimar propuestas económicas sobredimensionadas o técnicamente inviables, devolviendo el expediente de forma automática e inmediata a la Bandeja de Cotización de la empresa colaboradora para su reformulación, evitando cobros indebidos y asegurando la disciplina presupuestal. (✅ Entregado)
 
 ### 1.1 Perfilamiento, Seguridad y Permisos Requeridos (OAuth2 / ABAC)
@@ -70,17 +70,17 @@ priority: "Medium"
 
 ## 3. Comportamiento de Pantalla y Matriz de Campos
 
-> **Estándar de Nomenclatura UI:** Todos los controles implementan obligatoriamente la convención de prefijos Java/.NET (`btn`, `mdl`, `lbl`, `cbo`, `txt`, `spn`, `tst`).
+> **Estándar de Nomenclatura UI:** Todos los controles implementan obligatoriamente la convención de prefijos Java/.NET (`btn`, `mdl`, `lbl`, `spn`, `tst`).
 
 | Identificador Control (Estándar Java/.NET) | Tipo de Elemento UI | ¿Obligatorio? | Función Operativa y Evento Disparador | Comportamiento y Validación Reactiva (Angular 18+) | Estado Auditoría |
 |---|---|:---:|---|---|:---:|
-| `btnAprobacion` | Botón de Ícono | Sí | Botón de dictamen en grilla `tblCotizacionesPin`. Dispara `onClick`. | Abre el diálogo modal `mdlDictamenAprobacion`. | ✅ Entregado |
-| `mdlDictamenAprobacion` | Modal Emergente | Sí | Ventana modal de resolución de cotización. | Contiene opciones resolutivas y panel condicional de rechazo. | ✅ Entregado |
-| `btnOpcionRechazar` | Botón / Selector | Sí | Activa la vía resolutiva "RECHAZAR". Dispara `onClick`. | Despliega interactivamente los campos de motivo y observaciones de rechazo. | ✅ Entregado |
-| `cboMotivoRechazo` | Selector Desplegable | Sí | Selector de causa tipificada de desaprobación. Dispara `onChange`. | Catálogo de motivos: Sobrecosto de MO, Partida no aplica a PIN, Metrado sobredimensionado, Kit de material incorrecto, Otros. | ✅ Entregado |
-| `txtObservacionesRechazo` | Área de Texto | Sí | Campo de texto multilínea para el sustento técnico del rechazo. Dispara `onInput`. | Validación reactiva: longitud mínima obligatoria de 10 caracteres y máxima de 500. Alerta si está vacío. | ✅ Entregado |
-| `btnConfirmarRechazo` | Botón de Acción | Sí | Ejecuta el rechazo de la cotización y su devolución a la EECC. Dispara `onClick`. | Habilitado únicamente cuando `cboMotivoRechazo` está seleccionado y `txtObservacionesRechazo` cumple la longitud mínima. | ✅ Entregado |
-| `btnCancelarModalDictamen` | Botón de Acción | Sí | Cancela la operación y cierra el modal sin persistir. Dispara `onClick`. | Cierra `mdlDictamenAprobacion` y restituye el foco a la fila en la grilla. | ✅ Entregado |
+| `btnValidacion` | Botón de Ícono | Sí | Botón de check en columna Acción de `tblCotizacionesPin`. En el To-Be se denomina **"Validación"** (As-Is legado: 'Aprobación'). Dispara `onClick`. | Abre el diálogo modal `mdlSeleccionarOpcion` para la cotización seleccionada. | ✅ Entregado |
+| `mdlSeleccionarOpcion` | Modal Emergente | Sí | Ventana modal de cabecera azul con título **"SELECCIONAR UNA OPCIÓN"** (evidencia `assets/Validación.png`). | Presenta 3 botones de acción: `btnAprobar`, `btnRechazar` y `btnCancelarModal`. | ✅ Entregado |
+| `btnRechazar` | Botón de Acción (Coral/Rojo) | Sí | Activa la vía resolutiva "Rechazar". Dispara `onClick`. | Abre directamente el diálogo de confirmación `mdlConfirmacionRechazo`. | ✅ Entregado |
+| `mdlConfirmacionRechazo` | Diálogo Modal de Confirmación | Sí | Ventana de confirmación con ícono `?`, título *"¿Desea rechazar la cotizacion?"* y advertencia *"Asegurese de validar la informacion!"* (evidencia `assets/Rechazar.png`). | **No incluye campos de motivos ni comentarios/observaciones.** Despliega exclusivamente los botones de decisión `[SI]` y `[NO]`. | ✅ Entregado |
+| `btnConfirmarRechazoSi` | Botón de Acción (Primario) | Sí | Confirma el rechazo inmediato ("SI"). Dispara `onClick`. | Desestima la cotización, devuelve la obra a la Bandeja de Cotización de la EECC y emite `MSG-FIJ-717`. | ✅ Entregado |
+| `btnConfirmarRechazoNo` | Botón Secundario | Sí | Cancela la confirmación de rechazo ("NO"). Dispara `onClick`. | Cierra `mdlConfirmacionRechazo` y retorna al diálogo `mdlSeleccionarOpcion`. | ✅ Entregado |
+| `btnCancelarModal` | Botón Secundario | Sí | Cancela la operación y cierra el modal de opciones. Dispara `onClick`. | Cierra `mdlSeleccionarOpcion` y restituye el foco a la grilla principal. | ✅ Entregado |
 | `spnProcesandoRechazo` | Spinner de Progreso | No | Indicador de espera durante la transacción backend. | Se muestra activo mientras el microservicio procesa el rechazo y revierte el estado. | ✅ Entregado |
 | `tstNotificacionRechazo` | Notificación Toast | Sí | Mensaje flotante confirmando el rechazo y devolución a la EECC. | Presenta el texto oficial `MSG-FIJ-717` informando la devolución a la bandeja de cotización de la contrata. | ✅ Entregado |
 
@@ -101,10 +101,9 @@ priority: "Medium"
 
 * **Mensaje Informativo de Rechazo:**
   * `MSG-FIJ-717`: `"La cotización ha sido rechazada y devuelta a la Bandeja de Cotización de la EECC."` (Confirmación formal de rechazo y devolución).
-* **Mensajes de Validación y Bloqueo:**
-  * `MSG-FIJ-704`: `"Debe completar todos los campos obligatorios del formulario"` (Disparado si el usuario intenta confirmar el rechazo sin seleccionar motivo o con sustento vacío).
-  * `MSG-FIJ-711`: `"Acceso denegado: este módulo está reservado exclusivamente al Gestor de Integratel."` (Acceso no autorizado por personal de contrata o sin permisos).
-  * `MSG-FIJ-691`: `"Su sesión ha expirado, ingrese nuevamente al sistema."` (Caducidad de token).
+* **Mensajes de Validación y Seguridad:**
+  * `MSG-FIJ-711`: `"Acceso denegado: este módulo está reservado exclusivamente al Gestor de Integratel."` (Acceso no autorizado por personal de contrata o sin permisos SoD).
+  * `MSG-FIJ-691`: `"Su sesión ha expirado, ingrese nuevamente al sistema."` (Caducidad de token JWT).
   * `MSG-FIJ-692`: `"Acceso denegado: No cuenta con el permiso requerido para esta acción."` (Falta de scope `fija:aprobacion_pin:write`).
 
 ---
@@ -113,36 +112,43 @@ priority: "Medium"
 
 ### 6.1 Desglose Funcional de Controles y Acciones UI (Estándar Java/.NET)
 
-* **`btnOpcionRechazar` (Activador de Opción de Rechazo):**
-  * *Función Operativa:* Conmutar la modalidad del modal hacia la ruta resolutiva de desaprobación.
-  * *Evento / Acción Disparadora:* Evento `onClick` sobre la opción "RECHAZAR".
-  * *Validación y Reglas Asociadas:* Despliega los campos `cboMotivoRechazo` y `txtObservacionesRechazo`, ocultando la sección de aprobación de OC.
-  * *Feedback Visual al Usuario:* Resalta visualmente el panel de rechazo en tonalidad ámbar/roja preventiva.
+* **`btnValidacion` (Botón "Validación" en Grilla Principal):**
+  * *Función Operativa:* Iniciar el circuito de dictamen sobre una cotización específica de la grilla. En el To-Be se formaliza como "Validación" con ícono check `[✔]`.
+  * *Evento / Acción Disparadora:* Evento `onClick` en la fila seleccionada.
+  * *Validación y Reglas Asociadas:* Solo habilitado para registros en estado pendiente de aprobación (ID 2).
+  * *Feedback Visual al Usuario:* Abre la ventana modal `mdlSeleccionarOpcion` ("SELECCIONAR UNA OPCIÓN").
 
-* **`cboMotivoRechazo` y `txtObservacionesRechazo` (Formulario de Sustento del Rechazo):**
-  * *Función Operativa:* Capturar la justificación técnica que la empresa colaboradora visualizará en su bandeja para subsanar la cotización.
-  * *Evento / Acción Disparadora:* Selección en combo (`onChange`) e ingreso de texto en textarea (`onInput`).
-  * *Validación y Reglas Asociadas:* Ambos campos son estrictamente obligatorios (`MSG-FIJ-704`). `txtObservacionesRechazo` exige mínimo 10 caracteres significativos para habilitar el botón de envío.
-  * *Feedback Visual al Usuario:* Contador de caracteres en tiempo real (ej. `15/500`) y borde rojo reactivo si se encuentra por debajo del umbral mínimo.
+* **`mdlSeleccionarOpcion` (Diálogo Modal de Selección):**
+  * *Función Operativa:* Presentar las opciones de resolución técnica ("Aprobar", "Rechazar", "Cancelar") según evidencia `assets/Validación.png`.
+  * *Evento / Acción Disparadora:* Apertura modal tras presionar `btnValidacion`.
+  * *Validación y Reglas Asociadas:* Despliega los botones `btnAprobar`, `btnRechazar` y `btnCancelarModal`.
+  * *Feedback Visual al Usuario:* Cabecera azul corporativa con tres botones de acción rápida.
 
-* **`btnConfirmarRechazo` (Botón Transaccional de Rechazo):**
-  * *Función Operativa:* Ejecutar la reversión del expediente y desestimación de la cotización en backend.
-  * *Evento / Acción Disparadora:* Evento `onClick` sobre el botón "Confirmar Rechazo".
-  * *Validación y Reglas Asociadas:* Verifica validez de controles del formulario reactivo; envía comando `accion: "RECHAZAR"` con motivo y observaciones.
-  * *Feedback Visual al Usuario:* Muestra spinner `spnProcesandoRechazo`, cierra el modal tras recibir confirmación HTTP 200, muestra toast `tstNotificacionRechazo` con `MSG-FIJ-717` y retira la fila de la grilla de pendientes.
+* **`btnRechazar` (Botón "Rechazar" en Modal de Selección):**
+  * *Función Operativa:* Abrir directamente el diálogo de confirmación de rechazo (evidencia `assets/Rechazar.png`).
+  * *Evento / Acción Disparadora:* Evento `onClick` sobre el botón coral/rojo "Rechazar".
+  * *Validación y Reglas Asociadas:* Abre `mdlConfirmacionRechazo`.
+  * *Feedback Visual al Usuario:* Despliega el diálogo modal centrado de confirmación.
+
+* **`mdlConfirmacionRechazo` y `btnConfirmarRechazoSi` (Diálogo de Confirmación Directa):**
+  * *Función Operativa:* Confirmar el rechazo de la cotización sin requerir motivos ni comentarios (evidencias `assets/Rechazar.png` y `assets/Modal Rechazo Cotizacion.png`).
+  * *Estructura Visual:* Ícono circular azul `?`, título *"¿Desea rechazar la cotizacion?"*, advertencia *"Asegurese de validar la informacion!"* y botones `[SI]` y `[NO]`.
+  * *Evento / Acción Disparadora:* Clic en botón "SI" (`btnConfirmarRechazoSi`).
+  * *Validación y Reglas Asociadas:* Ejecuta la mutación transaccional directa sin exigir formulario de texto.
+  * *Feedback Visual al Usuario:* Muestra spinner `spnProcesandoRechazo`, cierra los diálogos, muestra toast `tstNotificacionRechazo` con `MSG-FIJ-717` y retira la fila de la grilla de pendientes.
 
 ### 6.2 Experiencia de Usuario y Navegación To-Be (Angular 18+)
 
-* **Estructura y Layout:** Sección expandible reactiva dentro de `MatDialog` que se activa al conmutar a la opción de rechazo.
-* **Manejo de Estado Reactivo:** Subformulario `FormGroup` con validadores `Validators.required` y `Validators.minLength(10)`. Botón `btnConfirmarRechazo` enlazado a la validez reactiva del formulario (`[disabled]="formRechazo.invalid || isSubmittingSignal()"`).
+* **Estructura y Layout:** Diálogo modal reactivo `MatDialog` de opciones (`SELECCIONAR UNA OPCIÓN`) y diálogo modal anidado de confirmación SweetAlert/MatDialog con ícono `?`, texto *"¿Desea rechazar la cotizacion?"*, advertencia *"Asegurese de validar la informacion!"* y botones `[SI]` y `[NO]`.
+* **Manejo de Estado Reactivo:** Control de estado mediante Angular Signal `isSubmittingSignal`.
 * **Flujo de Interacción:**
-  1. El gestor identifica una observación técnica en la cotización y abre el modal mediante `btnAprobacion`.
-  2. Pulsa en la opción "RECHAZAR" (`btnOpcionRechazar`).
-  3. El panel de rechazo se expande fluidamente mostrando el selector de motivo y el cuadro de sustento.
-  4. El gestor selecciona la causa (ej. `Sobrecosto de MO`) e ingresa el sustento (ej. `Las partidas de tendido no corresponden a la distancia física de la sala técnica`).
-  5. Presiona `btnConfirmarRechazo`.
+  1. El gestor identifica una observación técnica en la cotización y presiona el botón **"Validación"** (`btnValidacion`) en la grilla.
+  2. Se despliega el modal `mdlSeleccionarOpcion` con el título **"SELECCIONAR UNA OPCIÓN"**.
+  3. Pulsa el botón **"Rechazar"** (`btnRechazar`).
+  4. Se abre directamente el diálogo de confirmación `mdlConfirmacionRechazo` preguntando *"¿Desea rechazar la cotizacion?"*.
+  5. El gestor presiona **"SI"** (`btnConfirmarRechazoSi`).
   6. El microservicio marca la cotización como desaprobada, revierte el estado del Itemplan para habilitar edición a la EECC en `bandeja_cotizacion_pin.md`, y asienta la auditoría en `log_planobra`.
-  7. El frontend cierra el modal, muestra el toast con `MSG-FIJ-717` y actualiza reactivamente la grilla.
+  7. El frontend cierra el diálogo, muestra el toast con `MSG-FIJ-717` y retira la cotización de la grilla de pendientes.
 
 ---
 
@@ -150,26 +156,17 @@ priority: "Medium"
 
 ```gherkin
 @HU-FIJ-242 @smoke @happy_path
-Escenario: Rechazo conforme de cotización y devolución automática a la EECC
+Escenario: Rechazo conforme de cotización mediante diálogo de confirmación y devolución a la EECC
   Dado que el gestor TDP con scope "fija:aprobacion_pin:write" detecta sobrecostos en el Itemplan "26-6993469121"
-  Cuando hace clic en "btnAprobacion" y selecciona la opción "RECHAZAR"
-  Y selecciona el motivo "Sobrecosto de MO" en "cboMotivoRechazo"
-  E ingresa en "txtObservacionesRechazo" el sustento "Partidas de tendido sobredimensionadas para sala MDF"
-  Y confirma la acción presionando "btnConfirmarRechazo"
+  Cuando hace clic en el botón "Validación" en la columna Acción
+  Y en el modal "SELECCIONAR UNA OPCIÓN" presiona el botón "Rechazar"
+  Y en el diálogo de confirmación presiona el botón "SI" sin ingresar motivos ni comentarios
   Entonces el sistema procesa el rechazo atómico de la cotización
   Y devuelve el Itemplan de forma inmediata a la "Bandeja de Cotización Planta Interna" de la contrata
   Y habilita los permisos de edición a la EECC para su reajuste técnico
-  Y registra la estampa de tiempo, usuario, motivo y sustento en la bitácora "log_planobra"
-  Y cierra el modal mostrando la notificación informativa "MSG-FIJ-717"
+  Y registra la estampa de tiempo, usuario y acción de rechazo en la bitácora "log_planobra"
+  Y cierra el diálogo modal mostrando la notificación informativa "MSG-FIJ-717"
   Y retira la obra de la bandeja de pendientes del gestor.
-
-@HU-FIJ-242 @negative @validation
-Escenario: Bloqueo de confirmación por omisión de motivo o sustento insuficiente
-  Dado que el gestor selecciona la opción "RECHAZAR" en el modal de dictamen
-  Cuando intenta presionar "btnConfirmarRechazo" dejando el motivo vacío o con sustento menor a 10 caracteres
-  Entonces el sistema mantiene deshabilitado el botón de confirmación
-  Y resalta visualmente en rojo los campos obligatorios pendientes
-  Y no realiza ninguna llamada de mutación hacia el backend.
 
 @HU-FIJ-242 @negative @security
 Escenario: Intento no autorizado de rechazo por usuario con perfil de contrata (SoD)
@@ -179,9 +176,9 @@ Escenario: Intento no autorizado de rechazo por usuario con perfil de contrata (
   Y muestra la alerta oficial de seguridad "MSG-FIJ-711".
 
 @HU-FIJ-242 @alternative @cancel
-Escenario: Descarte del rechazo mediante botón cancelar
-  Dado que el gestor ingresó un sustento en "txtObservacionesRechazo"
-  Cuando decide no proseguir y pulsa "btnCancelarModalDictamen"
-  Entonces el modal se cierra inmediatamente descartando el texto ingresado
+Escenario: Descarte del rechazo mediante botón NO o Cancelar
+  Dado que el gestor abrió el diálogo de confirmación "¿Desea rechazar la cotizacion?"
+  Cuando decide no proseguir y pulsa el botón "NO" o "Cancelar"
+  Entonces los diálogos se cierran inmediatamente sin realizar llamadas mutacionales al backend
   Y la cotización permanece en su estado original en la grilla sin registrar afectación en base de datos.
 ```\n

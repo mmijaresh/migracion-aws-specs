@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-256 (Funcional): Formulario de Parámetros Técnicos, Concatenación de Lugar y Gestión de Adjuntos en Obra PIN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 520px; height: 680px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Funcional · Fija</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Planta Interna · Registro PIN</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-256: Parámetros Técnicos, Concatenación y Adjuntos</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-256-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-256</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200">Generado</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Reglas: RN-GLO-001 / RN-GLO-002 / RN-FIJ-001 / RN-FIJ-036 / RN-FIJ-038 / RN-GLO-006</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Permiso DB: 92 / REF-604</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Scope: fija:pin:gestor</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Formulario de Parámetros Técnicos, Concatenación de Lugar y Gestión de Adjuntos en Obra PIN</h1>
+      <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Permite al Gestor de Integratel (TDP) completar los parámetros técnicos en el modal interactivo "AGREGAR PLAN OBRA" (<code class="text-blue-600 font-mono">#modalRegistrarPlanobra</code>), ingresando la fase presupuestal (<code class="text-blue-600 font-mono">cboFase</code>), el mes previsto (<code class="text-blue-600 font-mono">cboMes</code>), el campo obligatorio Lugar (<code class="text-blue-600 font-mono">txtLugar</code>) con concatenación reactiva automática en tiempo real al Nombre del Plan (<code class="font-semibold text-amber-700">RN-FIJ-036</code>: <code class="text-blue-600 font-mono">txtNombrePlan</code> = [Central] - [Lugar]), seleccionando las fechas operativas con proyección automática de la fecha prevista de ejecución basada en el SLA normativo del subproyecto (<code class="font-semibold text-amber-700">RN-FIJ-038</code>: SLA estándar de 30 días calendario), vinculando opcionalmente el Itemplan de Planta Externa (<code class="text-blue-600 font-mono">txtItemplanPe</code>), adjuntando el expediente técnico probatorio preliminar (<code class="text-blue-600 font-mono">uplArchivoEvidencia</code>, máx. 10 MB según <code class="font-semibold text-amber-700">RN-GLO-006</code>) y disponiendo del control de cierre (<code class="text-blue-600 font-mono">btnCloseModal</code>) para cancelar sin persistencia.</p>
+    </div>
+
+    <!-- Declaración Como / Quiero / Para -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Como</span>
+        <p class="text-xs text-slate-600 leading-relaxed">Gestor de Integratel (TDP) autorizado bajo Permiso DB ID 92 (16 perfiles técnicos TDP) o REF-604 (9 perfiles sin restricción de zona) para la formalización de obras en salas técnicas y centrales de Planta Interna.</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-indigo-600 block uppercase text-xs mb-1">Quiero</span>
+        <p class="text-xs text-slate-600 leading-relaxed">Completar la fase presupuestal, mes previsto, sala/ambiente en Lugar con concatenación reactiva al Nombre del Plan, programar fechas con cálculo automático de fecha prevista por SLA (30 días), vincular opcionalmente PEX y adjuntar sustentos probatorios.</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-emerald-600 block uppercase text-xs mb-1">Para</span>
+        <p class="text-xs text-slate-600 leading-relaxed">Estandarizar la identificación del plan de obra, asegurar el cumplimiento de los tiempos normativos de ejecución y conformar el expediente documental preliminar antes de la reserva de cupo y persistencia formal.</p>
+      </div>
+    </div>
+
+    <!-- Sección 1: Necesidad de Negocio y Matriz de Componentes UI -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">1. Necesidad de Negocio y Matriz de Componentes UI</h2>
+          <p class="text-xs text-slate-500">Mapeo de controles interactivos, retroalimentación reactiva y wireframe conceptual del formulario modal</p>
+        </div>
+        <span class="text-xs bg-indigo-50 text-indigo-700 font-semibold px-2.5 py-1 rounded-md">Modal Agregar Plan Obra (#modalRegistrarPlanobra)</span>
+      </div>
+
+      <!-- Delimitación de Alcance -->
+      <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs space-y-2">
+        <h4 class="font-bold text-slate-700 uppercase tracking-wider">Delimitación de Alcance y Desacoplamiento (SSOT):</h4>
+        <ul class="list-disc list-inside space-y-1 text-slate-600">
+          <li><strong>Dentro del Alcance:</strong> Componentes de captura técnica en el modal: selectores de fase (<code>cboFase</code>) y mes (<code>cboMes</code>), entrada de Lugar (<code>txtLugar</code>), salida reactiva de Nombre del Plan (<code>txtNombrePlan</code>), calendarios de fechas (<code>dtpFechaInicio</code> y <code>dtpFechaPrevistaFin</code>), enlace a PEX (<code>txtItemplanPe</code>), cargador de archivos probatorios (<code>uplArchivoEvidencia</code>) y botón cancelar (<code>btnCloseModal</code>).</li>
+          <li><strong>Fuera del Alcance (Territorial y Contratas):</strong> La selección de Proyecto, Subproyecto, Central y la cascada automática de Zonal y EECC corresponden a <code>HU-FIJ-255</code>.</li>
+          <li><strong>Fuera del Alcance (Persistencia y Cupo):</strong> La validación bloqueante de cupo anual por subproyecto y la generación del correlativo único de Itemplan PIN corresponden a <code>HU-FIJ-257</code>.</li>
+        </ul>
+      </div>
+
+      <!-- Wireframe ASCII -->
+      <div class="space-y-2">
+        <h4 class="text-xs font-bold text-slate-600 uppercase tracking-wider">Wireframe Conceptual del Formulario Modal:</h4>
+        <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed"><code>+----------------------------------------------------------------------------------------------------------+
+| [MODAL INTERACTIVO: REGISTRAR PLAN OBRA] (#modalRegistrarPlanobra)                                       |
++----------------------------------------------------------------------------------------------------------+
+| (Parámetros Territoriales resueltos en HU-FIJ-255: Proyecto, Subproyecto, Central, Zonal, EECC)          |
+|                                                                                                          |
+| DATOS TÉCNICOS Y PROGRAMACIÓN OPERATIVA:                                                                 |
+| FASE PRESUPUESTAL (*):     [ 2026             v ] (#cboFase)       MES PREVISTO (*): [ NOVIEMBRE   v ]   |
+|                                                                                                          |
+| LUGAR (*):                 [ SALA DE TRANSMISIÓN PISO 2                        ] (#txtLugar)             |
+| NOMBRE DEL PLAN:           [ 15 DE ENERO - SALA DE TRANSMISIÓN PISO 2 (Calc)   ] (#txtNombrePlan) (Bloq) |
+|                                                                                                          |
+| FECHA DE INICIO (*):       [ 2026-11-10       | Cal ] (#dtpFechaInicio)                                  |
+| FECHA PREV. EJECUCIÓN (*): [ 2026-12-10       | Cal ] (#dtpFechaPrevistaFin) (Proyectada SLA 30 días)    |
+|                            (i) MSG-FIJ-038B: Fecha prevista calculada según SLA normativo (30 días).     |
+|                                                                                                          |
+| VINCULACIÓN Y ARCHIVO SUSTENTO PROBATORIO (OPCIONAL):                                                    |
+| ITEMPLAN PLANTA EXTERNA:   [ 26-0000000452                     ] (Opcional, 10 caract.) (#txtItemplanPe) |
+| CARGAR ARCHIVO:            [ [ Elegir archivo ] Sustento_Sala.pdf              ] (#uplArchivoEvidencia)  |
+|                            (Formatos permitidos: PDF, ZIP, XLSX, DWG - Máx: 10 MB)                        |
+|                                                                                                          |
+| CONTROLES DEL FORMULARIO:                                                                                |
+| [ Close ] (#btnCloseModal)                                 [ Save changes ] (Acción en HU-FIJ-257)       |
++----------------------------------------------------------------------------------------------------------+</code></pre>
+      </div>
+
+      <!-- Tabla de Componentes -->
+      <div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <table class="w-full text-left text-xs text-slate-700 border-collapse">
+          <thead class="bg-slate-100 text-slate-800 font-semibold uppercase border-b border-slate-200">
+            <tr>
+              <th class="p-3">Control UI</th>
+              <th class="p-3">Etiqueta</th>
+              <th class="p-3">Tipo</th>
+              <th class="p-3 text-center">¿Obligatorio?</th>
+              <th class="p-3">Comportamiento y Reglas</th>
+              <th class="p-3">Validación y Mensaje</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 bg-white">
+            <tr class="hover:bg-slate-50">
+              <td class="p-3 font-mono text-blue-600">cboFase</td>
+              <td class="p-3 font-semibold">FASE PRESUPUESTAL</td>
+              <td class="p-3">Desplegable</td>
+              <td class="p-3 text-center font-bold text-red-600">Sí</td>
+              <td class="p-3">Lista años presupuestales (ej. 2026, 2025). Por defecto año actual.</td>
+              <td class="p-3 text-slate-500">Obligatorio</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="p-3 font-mono text-blue-600">cboMes</td>
+              <td class="p-3 font-semibold">MES PREVISTO</td>
+              <td class="p-3">Desplegable</td>
+              <td class="p-3 text-center font-bold text-red-600">Sí</td>
+              <td class="p-3">Lista los 12 meses calendario (Enero a Diciembre). Horizonte operativo.</td>
+              <td class="p-3 text-slate-500">Obligatorio</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="p-3 font-mono text-blue-600">txtLugar</td>
+              <td class="p-3 font-semibold">LUGAR</td>
+              <td class="p-3">Texto libre</td>
+              <td class="p-3 text-center font-bold text-red-600">Sí</td>
+              <td class="p-3">Ambiente físico en la central (máx. 100 caracteres). Al tipear actualiza <code>txtNombrePlan</code>.</td>
+              <td class="p-3 text-slate-500">Obligatorio (RN-FIJ-036)</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="p-3 font-mono text-blue-600">txtNombrePlan</td>
+              <td class="p-3 font-semibold">NOMBRE DEL PLAN</td>
+              <td class="p-3">Texto (ReadOnly)</td>
+              <td class="p-3 text-center font-bold text-slate-600">Auto</td>
+              <td class="p-3">Concatena en tiempo real: <code>[Central] + " - " + [Lugar]</code>. Bloqueado contra edición directa.</td>
+              <td class="p-3 text-amber-700 font-semibold">Inmutable (RN-FIJ-036)</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="p-3 font-mono text-blue-600">dtpFechaInicio</td>
+              <td class="p-3 font-semibold">FECHA DE INICIO</td>
+              <td class="p-3">Datepicker</td>
+              <td class="p-3 text-center font-bold text-red-600">Sí</td>
+              <td class="p-3">Fecha de inicio de obra. Dispara recálculo automático de <code>dtpFechaPrevistaFin</code>.</td>
+              <td class="p-3 text-slate-500">No pasado &gt; 30 días</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="p-3 font-mono text-blue-600">dtpFechaPrevistaFin</td>
+              <td class="p-3 font-semibold">FECHA PREV. EJECUCIÓN</td>
+              <td class="p-3">Datepicker</td>
+              <td class="p-3 text-center font-bold text-red-600">Sí</td>
+              <td class="p-3">Proyectada sumando SLA normativo (30 días estándar). Permite ajuste manual fundamentado.</td>
+              <td class="p-3 text-amber-700 font-semibold">MSG-FIJ-038B / MSG-FIJ-9202</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="p-3 font-mono text-blue-600">txtItemplanPe</td>
+              <td class="p-3 font-semibold">ITEMPLAN PLANTA EXT.</td>
+              <td class="p-3">Texto</td>
+              <td class="p-3 text-center text-slate-400">No</td>
+              <td class="p-3">Código referencial de 10 dígitos para enlace bidireccional con obra PEX.</td>
+              <td class="p-3 text-slate-500">Opcional</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="p-3 font-mono text-blue-600">uplArchivoEvidencia</td>
+              <td class="p-3 font-semibold">CARGAR ARCHIVO</td>
+              <td class="p-3">Input File</td>
+              <td class="p-3 text-center text-slate-400">No</td>
+              <td class="p-3">Permite adjuntar expedientes técnicos preliminares o planos (.pdf, .zip, .xlsx, .dwg).</td>
+              <td class="p-3 text-amber-700 font-semibold">Máx 10 MB (MSG-FIJ-9205)</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="p-3 font-mono text-blue-600">btnCloseModal</td>
+              <td class="p-3 font-semibold">Close</td>
+              <td class="p-3">Botón</td>
+              <td class="p-3 text-center font-bold text-slate-600">Sí</td>
+              <td class="p-3">Cierra el modal, descarta los datos y restablece el formulario sin persistencia.</td>
+              <td class="p-3 text-slate-500">Siempre habilitado</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="p-3 font-mono text-blue-600">btnSavePlanobra</td>
+              <td class="p-3 font-semibold">Save changes</td>
+              <td class="p-3">Botón</td>
+              <td class="p-3 text-center font-bold text-slate-600">Sí</td>
+              <td class="p-3">Valida completitud técnica y deriva la transacción hacia cupo y guardado en HU-FIJ-257.</td>
+              <td class="p-3 text-slate-500">Habilitado condicional</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Sección 2: Reglas de Negocio Oficiales y Mensajería (SSOT) -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">2. Reglas de Negocio Oficiales y Mensajería (SSOT)</h2>
+          <p class="text-xs text-slate-500">Gobernanza corporativa, reglas de reactividad, políticas de adjuntos y códigos de mensaje</p>
+        </div>
+        <span class="text-xs bg-amber-50 text-amber-800 font-semibold px-2.5 py-1 rounded-md">6 Reglas Vinculadas</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- RN-GLO-001 -->
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-xs font-mono text-indigo-700">RN-GLO-001</span>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-red-100 text-red-700">Seguridad / SoD</span>
+          </div>
+          <h4 class="text-xs font-bold text-slate-900">Control de Acceso RBAC y Segregación de Funciones</h4>
+          <p class="text-xs text-slate-600">Exige sesión activa con Permiso DB ID 92 (fija:pin:gestor) o REF-604 (fija:pin:nacional). Prohibido acceso a contratistas EECC.</p>
+        </div>
+
+        <!-- RN-GLO-002 -->
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-xs font-mono text-indigo-700">RN-GLO-002</span>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-blue-100 text-blue-700">Auditoría</span>
+          </div>
+          <h4 class="text-xs font-bold text-slate-900">Integridad y Auditoría de Adjuntos</h4>
+          <p class="text-xs text-slate-600">Todo archivo adjunto debe registrar hash criptográfico SHA-256, extensión real, tamaño en bytes, usuario y timestamp en metadata de auditoría.</p>
+        </div>
+
+        <!-- RN-FIJ-001 -->
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-xs font-mono text-indigo-700">RN-FIJ-001</span>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-700">Dominio</span>
+          </div>
+          <h4 class="text-xs font-bold text-slate-900">Tipología Estricta Planta Interna</h4>
+          <p class="text-xs text-slate-600">Los parámetros corresponden de forma exclusiva a intervenciones en salas técnicas y cabeceras de Planta Interna (PIN).</p>
+        </div>
+
+        <!-- RN-FIJ-036 -->
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-xs font-mono text-indigo-700">RN-FIJ-036</span>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-800">Reactividad</span>
+          </div>
+          <h4 class="text-xs font-bold text-slate-900">Concatenación Determinística de Nombre de Plan</h4>
+          <p class="text-xs text-slate-600">Nombre del Plan se genera automáticamente en tiempo real: <code>[Central] + " - " + [Lugar]</code>. Campo bloqueado en modo solo lectura.</p>
+        </div>
+
+        <!-- RN-FIJ-038 -->
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-xs font-mono text-indigo-700">RN-FIJ-038</span>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-purple-100 text-purple-700">Lógica Temporal</span>
+          </div>
+          <h4 class="text-xs font-bold text-slate-900">Proyección Automática de Fecha Prevista por SLA</h4>
+          <p class="text-xs text-slate-600">Calcula automáticamente: <code>Fecha Prevista = Fecha Inicio + SLA (30 días estándar)</code>. Despliega notificación reactiva MSG-FIJ-038B.</p>
+        </div>
+
+        <!-- RN-GLO-006 -->
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-xs font-mono text-indigo-700">RN-GLO-006</span>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-rose-100 text-rose-700">Infraestructura</span>
+          </div>
+          <h4 class="text-xs font-bold text-slate-900">Estándar de Archivos y Límite de Carga</h4>
+          <p class="text-xs text-slate-600">Admite exclusivamente formatos <code>.pdf, .zip, .xlsx, .dwg</code> con tamaño máximo individual de 10 MB (10,485,760 bytes).</p>
+        </div>
+      </div>
+
+      <!-- Mensajes Oficiales -->
+      <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs space-y-2">
+        <h4 class="font-bold text-slate-700 uppercase tracking-wider">Matriz de Mensajes Literales en Pantalla (SSOT):</h4>
+        <ul class="space-y-1 font-mono text-slate-700">
+          <li><span class="text-blue-600 font-bold">MSG-FIJ-038B:</span> "Fecha prevista de ejecución proyectada según SLA normativo del subproyecto."</li>
+          <li><span class="text-amber-600 font-bold">MSG-FIJ-9202:</span> "Debe ingresar la fecha prevista de ejecución."</li>
+          <li><span class="text-red-600 font-bold">MSG-FIJ-9204:</span> "Hubo un problema con la carga del archivo al servidor, comuníquese con el administrador."</li>
+          <li><span class="text-red-600 font-bold">MSG-FIJ-9205:</span> "El archivo supera el tamaño máximo permitido de 10 MB o el formato no es válido."</li>
+          <li><span class="text-red-600 font-bold">MSG-GLO-001:</span> "Acceso denegado: este módulo está reservado exclusivamente al Gestor de Integratel."</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Sección 3: Flujo Operativo Funcional (Mermaid) -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">3. Flujo Operativo Funcional</h2>
+          <p class="text-xs text-slate-500">Secuencia de captura técnica, concatenación reactiva, proyección de SLA y validaciones</p>
+        </div>
+        <span class="text-xs text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md font-semibold no-print">💡 Arrastra para mover o usa la rueda para zoom</span>
+      </div>
+
+      <div class="dv" id="flow-viewport">
+        <div class="zt">
+          <button class="zb" onclick="zoomDiagram(1.2)" title="Acercar">+</button>
+          <button class="zb" onclick="zoomDiagram(0.8)" title="Alejar">-</button>
+          <button class="zb" onclick="resetDiagram()" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="flow-content">
+          <div class="mermaid text-xs">
+flowchart TD
+    Inicio(["🟢 Inicio: Modal AGREGAR PLAN OBRA desplegado"]) --> ContextoTerritorial["Parámetros Territoriales resueltos en HU-FIJ-255: Proyecto, Subproyecto, Central, Zonal y EECC"]
+    
+    ContextoTerritorial --> SelectFaseMes["1. Seleccionar FASE PRESUPUESTAL (cboFase) y MES PREVISTO (cboMes)"]
+    SelectFaseMes --> InputLugar["2. Ingresar ambiente físico en LUGAR (txtLugar, máx. 100 caracteres)"]
+    
+    InputLugar --> ConcatReactiva["RN-FIJ-036: Concatenar en tiempo real: Nombre del Plan = [Central] - [Lugar]"]
+    ConcatReactiva --> ReadOnlyPlan["Mostrar NOMBRE DEL PLAN en modo Solo Lectura (txtNombrePlan)"]
+    
+    ReadOnlyPlan --> PickFechaInicio["3. Seleccionar FECHA DE INICIO en calendario (dtpFechaInicio)"]
+    PickFechaInicio --> CheckFechaInicio{"¿Fecha de Inicio válida? (No en pasado mayor a 30 días)"}
+    CheckFechaInicio -- "No" --> AlertFechaInicio["Alerta: Fecha de inicio no puede ser anterior a 30 días en el pasado"]
+    AlertFechaInicio --> PickFechaInicio
+    
+    CheckFechaInicio -- "Sí" --> CalcSLA["RN-FIJ-038: Proyectar Fecha Prevista Fin = Fecha Inicio + SLA (30 días)"]
+    CalcSLA --> AutoFechaPrev["Autocompletar FECHA PREV. EJECUCIÓN (dtpFechaPrevistaFin) y mostrar MSG-FIJ-038B"]
+    
+    AutoFechaPrev --> DecideAjusteFecha{"¿Gestor ajusta manualmente Fecha Prevista?"}
+    DecideAjusteFecha -- "Sí" --> EditFechaPrev["Modificar fecha prevista en calendario"]
+    EditFechaPrev --> ValidaFechas{"¿Fecha Prevista >= Fecha Inicio?"}
+    ValidaFechas -- "No" --> AlertFechasCoherencia["Alerta: Fecha prevista debe ser posterior o igual a Fecha Inicio"]
+    AlertFechasCoherencia --> EditFechaPrev
+    ValidaFechas -- "Sí" --> OptFields
+    
+    DecideAjusteFecha -- "No" --> OptFields["4. Completar campos opcionales: Itemplan PE y Archivo Probatorio"]
+    
+    OptFields --> FileSelected{"¿Se seleccionó archivo probatorio?"}
+    FileSelected -- "Sí" --> ValidaFile{"RN-GLO-006: ¿Extensión autorizada y peso menor o igual a 10 MB?"}
+    ValidaFile -- "No" --> AlertFile["Alerta MSG-FIJ-9205: Archivo supera 10 MB o extensión no permitida"]
+    AlertFile --> OptFields
+    ValidaFile -- "Sí" --> StagingFile["Cargar archivo a staging seguro y registrar metadata"]
+    StagingFile --> UserAction
+    
+    FileSelected -- "No" --> UserAction{"Acción del Usuario en Modal"}
+    
+    UserAction -- "Clic en 'Close' (#btnCloseModal)" --> ResetForm["Restablecer formulario reactivo y cerrar modal"]
+    ResetForm --> FinCancel(["🔴 Fin: Operación cancelada sin persistencia"])
+    
+    UserAction -- "Clic en 'Save changes' (#btnSavePlanobra)" --> ValidaOblig{"¿Campos técnicos obligatorios completos? (Fase, Mes, Lugar, Fechas)"}
+    ValidaOblig -- "No" --> AlertCampos["Notificar campos requeridos pendientes (MSG-FIJ-9202)"]
+    AlertCampos --> UserAction
+    
+    ValidaOblig -- "Sí" --> DerivaHU257["Derivar transacción a HU-FIJ-257: Validación bloqueante de cupo y persistencia"]
+    DerivaHU257 --> FinOk(["🟢 Fin: Parámetros técnicos validados con éxito"])
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 4: Criterios de Aceptación (Gherkin BDD) -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">4. Criterios de Aceptación BDD (Gherkin Exhaustivo)</h2>
+          <p class="text-xs text-slate-500">Escenarios de prueba automatizables en Cucumber / Cypress para validación de calidad</p>
+        </div>
+        <span class="text-xs bg-slate-100 text-slate-700 font-semibold px-2.5 py-1 rounded-md">5 Escenarios Canónicos</span>
+      </div>
+
+      <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed"><code>Característica: Formulario de Parámetros Técnicos, Concatenación de Lugar y Gestión de Adjuntos en Obra PIN
+
+  @smoke @happy_path
+  Escenario: Concatenación reactiva determinística del Nombre del Plan
+    Dado que el Gestor de Integratel tiene desplegado el modal "AGREGAR PLAN OBRA"
+    Y la Central seleccionada es "AR1E - 15 DE ENERO"
+    Cuando escribe en el campo LUGAR (#txtLugar) el texto "SALA DE TRANSMISIÓN PISO 2"
+    Entonces el campo NOMBRE DEL PLAN (#txtNombrePlan) se actualiza automáticamente con:
+      "15 DE ENERO - SALA DE TRANSMISIÓN PISO 2"
+    Y el campo NOMBRE DEL PLAN permanece inmutable y bloqueado en modo de solo lectura
+
+  @happy_path
+  Escenario: Proyección automática de Fecha Prevista de Ejecución según SLA estándar de 30 días
+    Dado que el Gestor ha seleccionado un Subproyecto de Planta Interna con SLA normativo de 30 días calendario
+    Cuando selecciona en el calendario de FECHA DE INICIO (#dtpFechaInicio) la fecha "2026-11-10"
+    Entonces el sistema autocompleta la FECHA PREV. EJECUCIÓN (#dtpFechaPrevistaFin) con la fecha "2026-12-10"
+    Y muestra la notificación informativa reactiva:
+      "MSG-FIJ-038B: Fecha prevista de ejecución proyectada según SLA normativo del subproyecto."
+    Y permite al Gestor editar manualmente la fecha calculada si se mantiene superior o igual a la fecha de inicio
+
+  @validation @negative
+  Escenario: Rechazo de carga de archivo técnico probatorio que supera el límite de 10 MB
+    Dado que el Gestor se encuentra en el control de CARGA DE ARCHIVO (#uplArchivoEvidencia)
+    Cuando intenta adjuntar el documento "Memoria_General.dwg" con un peso de 14.2 MB
+    Entonces el sistema bloquea inmediatamente la carga en el navegador
+    Y despliega la alerta visual en pantalla:
+      "MSG-FIJ-9205: El archivo supera el tamaño máximo permitido de 10 MB o el formato no es válido."
+    Y restablece el selector a su estado vacío
+
+  @validation @negative
+  Escenario: Validación bloqueante por omisión de Fecha Prevista de Ejecución
+    Dado que el Gestor completó la Fase, Mes, Lugar y Fecha de Inicio
+    Cuando borra el valor de FECHA PREV. EJECUCIÓN e intenta hacer clic en "Save changes"
+    Entonces el sistema interrumpe la acción de guardado
+    Y resalta el control de fecha prevista con borde de error
+    Y despliega el mensaje de validación:
+      "MSG-FIJ-9202: Debe ingresar la fecha prevista de ejecución."
+
+  @happy_path
+  Escenario: Cierre y cancelación del modal sin persistencia
+    Dado que el Gestor ha ingresado parámetros parciales en el formulario modal
+    Cuando hace clic en el botón "Close" (#btnCloseModal)
+    Entonces la ventana modal se cierra de inmediato
+    Y se descartan todos los datos ingresados en memoria
+    Y no se realiza ninguna operación en el backend ni se persisten registros</code></pre>
+    </div>
+
+    <!-- Sección 5: Evidencias Visuales y Referencia As-Is -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">5. Evidencias Visuales y Referencia As-Is</h2>
+          <p class="text-xs text-slate-500">Captura de producción del formulario modal "REGISTRAR PLAN OBRA" en HubLean</p>
+        </div>
+        <span class="text-xs bg-slate-100 text-slate-700 font-semibold px-2.5 py-1 rounded-md">assets/Modal - Registrar plan obra.png</span>
+      </div>
+
+      <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-center">
+        <img src="assets/Modal - Registrar plan obra.png" alt="Modal Registrar Plan Obra" class="max-w-full h-auto mx-auto rounded-lg shadow-sm border border-slate-300">
+        <p class="text-xs text-slate-500 mt-2">Evidencia visual extraída del sistema legacy: Modal "REGISTRAR PLAN OBRA" con los 11 campos interactivos y botones de acción.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">
+    HU-Factory (Docs-as-Code) — Visor Funcional Oficial HU-FIJ-256
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+    let scale = 1, translateX = 0, translateY = 0, isDragging = false, startX = 0, startY = 0;
+    const viewport = document.getElementById('flow-viewport');
+    const content = document.getElementById('flow-content');
+    function updateTransform(){ content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
+    function zoomDiagram(factor){ scale = Math.min(Math.max(scale * factor, 0.3), 3.5); updateTransform(); }
+    function resetDiagram(){ scale = 1; translateX = 0; translateY = 0; updateTransform(); }
+    viewport.addEventListener('wheel', (e)=>{ e.preventDefault(); const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9; zoomDiagram(zoomFactor); }, { passive:false });
+    viewport.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zt')) return; isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDragging) return; translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform(); });
+    window.addEventListener('mouseup', ()=>{ isDragging = false; });
+  </script>
+</body>
+</html>

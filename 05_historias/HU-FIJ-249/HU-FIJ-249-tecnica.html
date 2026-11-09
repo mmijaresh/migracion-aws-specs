@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-249 (Técnica): Consulta y Filtrado Multicriterio de PTRs en Ejecución de Planta Interna</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 540px; height: 720px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(30,41,59,0.9); padding: 6px; border-radius: 10px; border: 1px solid #475569; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #1e293b; border: 1px solid #475569; border-radius: 8px; color: #e2e8f0; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #334155; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Técnica · Backend / Cloud</span>
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Spring Boot 3 · Java 21 LTS</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-FIJ-249: API Consulta Multicriterio de Pendientes PIN</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-249-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-blue-500/50 text-xs font-medium rounded-lg text-blue-300 bg-blue-950/60 hover:bg-blue-900/60 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges Técnicos -->
+    <div class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-700 text-slate-200">Microservicio: fija-planta-interna-service</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">PostgreSQL Aurora Read Replica</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-900/60 text-blue-300 border border-blue-700/50">Scope: fija:ptr_pendiente_pin:read</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-900/60 text-amber-300 border border-amber-700/50">Consulta Read-Only (Pasiva)</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200">Generado</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Especificación Técnica: Consulta y Filtrado Multicriterio de PTRs en Ejecución</h1>
+      <p class="mt-2 text-slate-400 text-sm sm:text-base leading-relaxed">Arquitectura backend Cloud-Native en Spring Boot 3 desacoplada del controlador legado (<code>C_bandeja_pendientes.php</code>). Expone contratos REST OpenAPI 3.0 para consulta paginada e indexada sobre Amazon Aurora Serverless v2 Read Replicas, inyectando de forma transparente e inmutable el parámetro <code>idTipoPlanta = 2</code> (Planta Interna) y estado activo (<code>idEstado = 1</code>). Integra Amazon ElastiCache (Redis) para catálogos y auditoría pasiva de acceso.</p>
+    </div>
+
+    <!-- Contratos REST OpenAPI 3.0 -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-6">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">1. Contratos REST OpenAPI 3.0</h2>
+          <p class="text-xs text-slate-400">Endpoints expuestos por fija-planta-interna-service protegidos por OAuth2 y ABAC</p>
+        </div>
+        <span class="text-xs bg-purple-900/50 text-purple-300 border border-purple-700/50 font-semibold px-2.5 py-1 rounded-md">OpenAPI 3.0</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-700 text-xs text-left">
+          <thead class="bg-slate-900/60 font-bold text-slate-300">
+            <tr>
+              <th class="px-3 py-2.5">Endpoint</th>
+              <th class="px-3 py-2.5">Método</th>
+              <th class="px-3 py-2.5">Scopes Requeridos</th>
+              <th class="px-3 py-2.5">Propósito y Reglas Técnicas</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-700/60">
+            <tr>
+              <td class="px-3 py-2 font-mono text-indigo-300 font-semibold">/api/v1/fija/planta-interna/pendientes/filtros</td>
+              <td class="px-3 py-2"><span class="px-2 py-0.5 rounded text-xs bg-emerald-900/80 text-emerald-200 font-bold">GET</span></td>
+              <td class="px-3 py-2 font-mono text-slate-300">fija:ptr_pendiente_pin:read</td>
+              <td class="px-3 py-2 text-slate-300">Recupera proyectos y subproyectos activos PIN. Cacheado en Redis (TTL 24h).</td>
+            </tr>
+            <tr class="bg-slate-900/30">
+              <td class="px-3 py-2 font-mono text-indigo-300 font-semibold">/api/v1/fija/planta-interna/pendientes</td>
+              <td class="px-3 py-2"><span class="px-2 py-0.5 rounded text-xs bg-emerald-900/80 text-emerald-200 font-bold">GET</span></td>
+              <td class="px-3 py-2 font-mono text-slate-300">fija:ptr_pendiente_pin:read</td>
+              <td class="px-3 py-2 text-slate-300">Consulta paginada de 11 columnas con filtros multicriterio. Inyecta <code>idTipoPlanta = 2</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Parámetros de Consulta -->
+      <div class="space-y-2">
+        <h3 class="text-sm font-bold text-slate-200">Parámetros de Consulta (Query Parameters)</h3>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-700 text-xs text-left">
+            <thead class="bg-slate-900/60 font-bold text-slate-300">
+              <tr>
+                <th class="px-3 py-2">Parámetro</th>
+                <th class="px-3 py-2">Tipo</th>
+                <th class="px-3 py-2 text-center">Oblig.</th>
+                <th class="px-3 py-2">Default</th>
+                <th class="px-3 py-2">Descripción</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-700/60">
+              <tr>
+                <td class="px-3 py-1.5 font-mono text-indigo-300">idProyecto</td>
+                <td class="px-3 py-1.5">Integer</td>
+                <td class="px-3 py-1.5 text-center text-slate-500">No</td>
+                <td class="px-3 py-1.5 text-slate-400">null</td>
+                <td class="px-3 py-1.5 text-slate-300">Filtra por proyecto institucional marco.</td>
+              </tr>
+              <tr class="bg-slate-900/30">
+                <td class="px-3 py-1.5 font-mono text-indigo-300">idSubproyecto</td>
+                <td class="px-3 py-1.5">Integer</td>
+                <td class="px-3 py-1.5 text-center text-slate-500">No</td>
+                <td class="px-3 py-1.5 text-slate-400">null</td>
+                <td class="px-3 py-1.5 text-slate-300">Filtra por subproyecto técnico PIN.</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-1.5 font-mono text-indigo-300">itemplan</td>
+                <td class="px-3 py-1.5">String</td>
+                <td class="px-3 py-1.5 text-center text-slate-500">No</td>
+                <td class="px-3 py-1.5 text-slate-400">null</td>
+                <td class="px-3 py-1.5 text-slate-300">Búsqueda exacta por código de Itemplan (ej. <code>25-5476731912</code>).</td>
+              </tr>
+              <tr class="bg-slate-900/30">
+                <td class="px-3 py-1.5 font-mono text-indigo-300">filtroRapido</td>
+                <td class="px-3 py-1.5">String</td>
+                <td class="px-3 py-1.5 text-center text-slate-500">No</td>
+                <td class="px-3 py-1.5 text-slate-400">null</td>
+                <td class="px-3 py-1.5 text-slate-300">Filtro rápido sobre columnas visibles (debounce 300ms).</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-1.5 font-mono text-indigo-300">page</td>
+                <td class="px-3 py-1.5">Integer</td>
+                <td class="px-3 py-1.5 text-center text-slate-500">No</td>
+                <td class="px-3 py-1.5 text-slate-400">0</td>
+                <td class="px-3 py-1.5 text-slate-300">Índice de página base cero.</td>
+              </tr>
+              <tr class="bg-slate-900/30">
+                <td class="px-3 py-1.5 font-mono text-indigo-300">size</td>
+                <td class="px-3 py-1.5">Integer</td>
+                <td class="px-3 py-1.5 text-center text-slate-500">No</td>
+                <td class="px-3 py-1.5 text-slate-400">15</td>
+                <td class="px-3 py-1.5 text-slate-300">Tamaño de página configurable (15, 30, 50, 100).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Esquemas de Payloads JSON -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-6">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">2. Esquemas de Payloads JSON</h2>
+          <p class="text-xs text-slate-400">Estructura formal de respuestas Pageable Spring Boot y errores RFC 7807</p>
+        </div>
+        <span class="text-xs bg-amber-900/50 text-amber-300 border border-amber-700/50 font-semibold px-2.5 py-1 rounded-md">JSON Schema</span>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <h4 class="text-xs font-bold text-slate-300 uppercase mb-2">Response 200 OK: Grilla Paginada de 11 Columnas (/pendientes)</h4>
+          <pre class="bg-slate-950 text-slate-200 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">{
+  "timestamp": "2026-11-09T18:05:00Z",
+  "status": 200,
+  "code": "MSG-FIJ-746",
+  "message": "Consulta de órdenes de Planta Interna en ejecución completada con éxito.",
+  "data": {
+    "content": [
+      {
+        "itemplan": "25-5476731912",
+        "ptr": "2025-960600001",
+        "subproyecto": "OBRAS B2B CAPEX C.T.",
+        "mdfNodo": "CUYA-YAURI",
+        "zonal": "CUZCO",
+        "eecc": "LARI",
+        "fechaEjecucion": "2025-11-03",
+        "costoMaterial": 9450.00,
+        "costoManoObra": 30041.60,
+        "costoTotal": 39491.60,
+        "idEstado": 1
+      },
+      {
+        "itemplan": "25-5843130906",
+        "ptr": "2025-951300205",
+        "subproyecto": "OBRAS B2B CAPEX C.RI.",
+        "mdfNodo": "CA-CALLAO",
+        "zonal": "LIMA OESTE",
+        "eecc": "DOMINION",
+        "fechaEjecucion": "2026-02-24",
+        "costoMaterial": 1470.00,
+        "costoManoObra": 2347.00,
+        "costoTotal": 3817.00,
+        "idEstado": 1
+      }
+    ],
+    "pageable": {
+      "pageNumber": 0,
+      "pageSize": 15,
+      "sort": { "empty": false, "sorted": true, "unsorted": false },
+      "offset": 0,
+      "paged": true,
+      "unpaged": false
+    },
+    "totalElements": 8,
+    "totalPages": 1,
+    "last": true,
+    "size": 15,
+    "number": 0,
+    "numberOfElements": 8,
+    "first": true,
+    "empty": false
+  }
+}</pre>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <h4 class="text-xs font-bold text-red-400 uppercase mb-2">Response 403 Forbidden (MSG-FIJ-742)</h4>
+            <pre class="bg-slate-950 text-slate-200 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">{
+  "timestamp": "2026-11-09T18:10:00Z",
+  "status": 403,
+  "error": "Forbidden",
+  "code": "MSG-FIJ-742",
+  "message": "Acceso denegado: Se requiere Permiso DB 65 para consultar la bandeja de pendientes PIN.",
+  "path": "/api/v1/fija/planta-interna/pendientes"
+}</pre>
+          </div>
+          <div>
+            <h4 class="text-xs font-bold text-amber-400 uppercase mb-2">Response 401 Unauthorized (MSG-FIJ-741)</h4>
+            <pre class="bg-slate-950 text-slate-200 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">{
+  "timestamp": "2026-11-09T18:11:00Z",
+  "status": 401,
+  "error": "Unauthorized",
+  "code": "MSG-FIJ-741",
+  "message": "Su sesión ha caducado, recargue la página nuevamente.",
+  "path": "/api/v1/fija/planta-interna/pendientes"
+}</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Monitoreo de Salud /actuator/health -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-6">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">3. Monitoreo de Salud del Componente (/actuator/health)</h2>
+          <p class="text-xs text-slate-400">Verificaciones de conectividad con Aurora Read Replica, Redis y Cognito</p>
+        </div>
+        <span class="text-xs bg-emerald-900/50 text-emerald-300 border border-emerald-700/50 font-semibold px-2.5 py-1 rounded-md">Spring Actuator</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-700 text-xs text-left">
+          <thead class="bg-slate-900/60 font-bold text-slate-300">
+            <tr>
+              <th class="px-3 py-2.5">Componente</th>
+              <th class="px-3 py-2.5">Indicador / Check</th>
+              <th class="px-3 py-2.5 text-center">Estado</th>
+              <th class="px-3 py-2.5">Criterio de Falla y Severidad</th>
+              <th class="px-3 py-2.5">Acción Mitigatoria Automática</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-700/60">
+            <tr>
+              <td class="px-3 py-2 font-mono text-slate-300">db.aurora.read</td>
+              <td class="px-3 py-2 font-mono text-indigo-300">DataSourceHealthIndicator</td>
+              <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded text-xs bg-emerald-900/80 text-emerald-200 font-bold">UP</span></td>
+              <td class="px-3 py-2 text-slate-300">Conexión caída o latencia > 500 ms (Crítica).</td>
+              <td class="px-3 py-2 text-slate-400">Failover automático a réplica secundaria en Aurora.</td>
+            </tr>
+            <tr class="bg-slate-900/30">
+              <td class="px-3 py-2 font-mono text-slate-300">cache.redis</td>
+              <td class="px-3 py-2 font-mono text-indigo-300">RedisHealthIndicator</td>
+              <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded text-xs bg-emerald-900/80 text-emerald-200 font-bold">UP</span></td>
+              <td class="px-3 py-2 text-slate-300">Conexión a Redis inalcanzable (Media).</td>
+              <td class="px-3 py-2 text-slate-400">Fallback transparente a consulta directa en base de datos Aurora.</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono text-slate-300">security.oauth2</td>
+              <td class="px-3 py-2 font-mono text-indigo-300">JwtDecoderHealthCheck</td>
+              <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded text-xs bg-emerald-900/80 text-emerald-200 font-bold">UP</span></td>
+              <td class="px-3 py-2 text-slate-300">Falla en validación JWKS con Cognito (Alta).</td>
+              <td class="px-3 py-2 text-slate-400">Reintentar sincronización JWKS con backoff exponencial.</td>
+            </tr>
+            <tr class="bg-slate-900/30">
+              <td class="px-3 py-2 font-mono text-slate-300">diskSpace</td>
+              <td class="px-3 py-2 font-mono text-indigo-300">DiskSpaceHealthIndicator</td>
+              <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded text-xs bg-emerald-900/80 text-emerald-200 font-bold">UP</span></td>
+              <td class="px-3 py-2 text-slate-300">Espacio en disco del contenedor &lt; 10% (Alta).</td>
+              <td class="px-3 py-2 text-slate-400">Limpieza automática de logs y reciclado de tarea ECS.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Modelo Relacional PostgreSQL DDL -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-6">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">4. Modelo de Datos Relacional PostgreSQL (DDL Idempotente)</h2>
+          <p class="text-xs text-slate-400">Esquema fija con tablas normalizadas, constraints e índices optimizados</p>
+        </div>
+        <span class="text-xs bg-blue-900/50 text-blue-300 border border-blue-700/50 font-semibold px-2.5 py-1 rounded-md">Aurora Serverless v2</span>
+      </div>
+
+      <pre class="bg-slate-950 text-slate-200 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">-- Esquema oficial de Red Fija
+CREATE SCHEMA IF NOT EXISTS fija;
+
+-- Tabla de Proyectos Corporativos Macro
+CREATE TABLE IF NOT EXISTS fija.proyecto (
+    id_proyecto SERIAL PRIMARY KEY,
+    codigo_proyecto VARCHAR(20) NOT NULL UNIQUE,
+    nombre_proyecto VARCHAR(100) NOT NULL,
+    estado VARCHAR(20) NOT NULL DEFAULT 'ACTIVO'
+);
+
+-- Tabla de Subproyectos Técnicos PIN
+CREATE TABLE IF NOT EXISTS fija.subproyecto (
+    id_subproyecto SERIAL PRIMARY KEY,
+    id_proyecto INT NOT NULL REFERENCES fija.proyecto(id_proyecto),
+    codigo_subproyecto VARCHAR(50) NOT NULL UNIQUE,
+    nombre_subproyecto VARCHAR(150) NOT NULL,
+    id_tipo_planta INT NOT NULL DEFAULT 2, -- 2: Planta Interna
+    estado VARCHAR(20) NOT NULL DEFAULT 'ACTIVO'
+);
+
+-- Tabla de Centrales Técnicas y Salas MDF (Columna MDF/NODO)
+CREATE TABLE IF NOT EXISTS fija.central (
+    id_central SERIAL PRIMARY KEY,
+    codigo_central VARCHAR(20) NOT NULL UNIQUE,
+    nombre_central VARCHAR(150) NOT NULL,
+    denominacion_mdf_nodo VARCHAR(100) NOT NULL, -- Ej: CUYA-YAURI, CA-CALLAO
+    id_zonal INT NOT NULL,
+    estado VARCHAR(20) NOT NULL DEFAULT 'ACTIVO'
+);
+
+-- Tabla de Zonales Operativas
+CREATE TABLE IF NOT EXISTS fija.zonal (
+    id_zonal SERIAL PRIMARY KEY,
+    codigo_zonal VARCHAR(20) NOT NULL UNIQUE,
+    nombre_zonal VARCHAR(100) NOT NULL -- Ej: CUZCO, LIMA OESTE, ICA
+);
+
+-- Tabla de Empresas Colaboradoras (EECC)
+CREATE TABLE IF NOT EXISTS fija.empresa_colaboradora (
+    id_empresa_colab SERIAL PRIMARY KEY,
+    ruc VARCHAR(11) NOT NULL UNIQUE,
+    nombre_eecc VARCHAR(150) NOT NULL, -- Ej: LARI, DOMINION
+    estado VARCHAR(20) NOT NULL DEFAULT 'ACTIVO'
+);
+
+-- Tabla Maestro de Obras (Plan Obra de Red Fija)
+CREATE TABLE IF NOT EXISTS fija.planobra (
+    itemplan VARCHAR(10) PRIMARY KEY,
+    nombre_plan VARCHAR(255) NOT NULL,
+    id_subproyecto INT NOT NULL REFERENCES fija.subproyecto(id_subproyecto),
+    id_central INT NOT NULL REFERENCES fija.central(id_central),
+    id_zonal INT NOT NULL REFERENCES fija.zonal(id_zonal),
+    id_empresa_colab INT NOT NULL REFERENCES fija.empresa_colaboradora(id_empresa_colab),
+    id_tipo_planta INT NOT NULL DEFAULT 2, -- 2: Planta Interna
+    id_estado_plan INT NOT NULL DEFAULT 1,  -- 1: En Obra / Ejecución Activa
+    fecha_registro TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    fecha_prevista_ejecucion DATE NOT NULL,
+    usuario_registro VARCHAR(50) NOT NULL
+);
+
+-- Tabla de Peticiones de Trabajo (PTR) de Planta Interna
+CREATE TABLE IF NOT EXISTS fija.ptr_planta_interna (
+    codigo_ptr VARCHAR(20) PRIMARY KEY,
+    itemplan VARCHAR(10) NOT NULL REFERENCES fija.planobra(itemplan),
+    id_area VARCHAR(10) NOT NULL DEFAULT 'MO_PIN',
+    valor_material NUMERIC(14,2) NOT NULL DEFAULT 0.00,
+    valor_mo NUMERIC(14,2) NOT NULL DEFAULT 0.00,
+    total_ptr NUMERIC(14,2) NOT NULL DEFAULT 0.00,
+    estado_ptr INT NOT NULL DEFAULT 1, -- 1: En Ejecución / Pendiente
+    fecha_prevista_ejecucion DATE NOT NULL,
+    fecha_registro TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT chk_total_consistencia CHECK (total_ptr = valor_material + valor_mo)
+);
+
+-- Bitácora Inmutable de Auditoría Pasiva de Accesos
+CREATE TABLE IF NOT EXISTS fija.log_consulta_pendientes (
+    id_log BIGSERIAL PRIMARY KEY,
+    id_usuario VARCHAR(50) NOT NULL,
+    codigo_perfil VARCHAR(50) NOT NULL,
+    ip_origen VARCHAR(45) NOT NULL,
+    criterios_filtro JSONB,
+    total_registros_retornados INT NOT NULL,
+    fecha_consulta TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Índices de Alta Eficiencia para Grilla de 11 Columnas
+CREATE INDEX IF NOT EXISTS idx_planobra_tipo_estado ON fija.planobra (id_tipo_planta, id_estado_plan);
+CREATE INDEX IF NOT EXISTS idx_planobra_subproy ON fija.planobra (id_subproyecto, id_tipo_planta, id_estado_plan);
+CREATE INDEX IF NOT EXISTS idx_ptr_pin_itemplan ON fija.ptr_planta_interna (itemplan, estado_ptr);
+CREATE INDEX IF NOT EXISTS idx_ptr_pin_fecha_ejec ON fija.ptr_planta_interna (fecha_prevista_ejecucion DESC);
+CREATE INDEX IF NOT EXISTS idx_central_mdf_nodo ON fija.central (denominacion_mdf_nodo);
+CREATE INDEX IF NOT EXISTS idx_log_consulta_usuario ON fija.log_consulta_pendientes (id_usuario, fecha_consulta DESC);</pre>
+    </div>
+
+    <!-- Diagrama de Secuencia E2E -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">5. Diagrama de Secuencia E2E en Mermaid Nativo</h2>
+          <p class="text-xs text-slate-400">Interacción completa desde el navegador hasta la persistencia y caché</p>
+        </div>
+        <span class="text-xs bg-slate-700 text-slate-200 font-semibold px-2.5 py-1 rounded-md">Sequence Diagram</span>
+      </div>
+
+      <div class="dv" id="seq-viewport">
+        <div class="zt">
+          <button class="zb" onclick="zoomSeq(1.2)" title="Acercar (Zoom In)">+</button>
+          <button class="zb" onclick="zoomSeq(0.8)" title="Alejar (Zoom Out)">-</button>
+          <button class="zb" onclick="resetSeq()" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="seq-content">
+          <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Usuario as Gestor TDP / Operador EECC (Browser)
+    participant UI as Angular 18 (Client)
+    participant GW as AWS API Gateway (Cognito)
+    participant Core as fija-planta-interna-service
+    participant Redis as ElastiCache (Redis)
+    participant DB as Aurora PostgreSQL (Read Replica)
+    participant Audit as Aurora PostgreSQL (Master)
+
+    Note over Usuario,Audit: 1. Carga Inicial de la Consola de Pendientes PIN
+    Usuario->>UI: Navega a /bandPendientes
+    UI->>GW: GET /api/v1/fija/planta-interna/pendientes/filtros
+    GW->>GW: Validar token JWT y scope fija:ptr_pendiente_pin:read
+    GW->>Core: Enruta petición autorizada
+    Core->>Redis: Recuperar catálogo de proyectos y subproyectos PIN
+    alt Cache Hit
+        Redis-->>Core: Retorna listas desde memoria Redis
+    else Cache Miss
+        Core->>DB: Consultar fija.proyecto y fija.subproyecto WHERE id_tipo_planta = 2
+        DB-->>Core: Retorna proyectos y subproyectos
+        Core->>Redis: Almacenar en caché con TTL 24h
+    end
+    Core-->>GW: HTTP 200 OK (Catalogos JSON)
+    GW-->>UI: Colecciones de proyectos y subproyectos
+    UI-->>Usuario: Renderiza cabecera de filtros (sin selector Tipo Planta)
+
+    Note over Usuario,Audit: 2. Filtrado Multicriterio y Consulta Paginada
+    Usuario->>UI: Selecciona Subproyecto "OBRAS B2B CAPEX C.T."
+    UI->>UI: Activa spnCargaPendientes en la tabla
+    UI->>GW: GET /api/v1/fija/planta-interna/pendientes?idSubproyecto=101&page=0&size=15
+    GW->>Core: Enruta solicitud con parámetros
+    Note over Core: El backend fija inmutablemente idTipoPlanta = 2 AND idEstado = 1
+    Core->>DB: SELECT 11 columnas FROM fija.ptr_planta_interna JOIN fija.planobra ... LIMIT 15 OFFSET 0
+    DB-->>Core: Retorna 8 órdenes con fecha prevista y costos valorizados
+    Core->>Audit: Registrar estampa pasiva en fija.log_consulta_pendientes (asíncrono)
+    Core-->>GW: HTTP 200 OK (Pageable con 11 columnas, MSG-FIJ-746)
+    GW-->>UI: HTTP 200 OK
+    UI->>UI: Desactiva spinner y renderiza grilla tblPtrsPendientesPin
+    UI-->>Usuario: Muestra 8 filas (Itemplan en texto plano, cabecera MDF/NODO, paginador 15 reg.)
+
+    opt Búsqueda reactiva rápida en grilla
+        Usuario->>UI: Digita "CUYA-YAURI" en txtBuscadorRapido
+        UI->>UI: Aplica debounce(300ms) y filtra 2 registros coincidentes en memoria
+        UI-->>Usuario: Despliega órdenes de central CUYA-YAURI
+    end
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quality Gates y Lineamientos CoE -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-slate-800/80 p-6 rounded-2xl border border-slate-700 shadow-xl space-y-3">
+        <div class="flex items-center space-x-2 border-b border-slate-700 pb-2">
+          <span class="w-3 h-3 rounded-full bg-purple-500"></span>
+          <h3 class="font-bold text-white text-sm">Quality Gates Técnicos</h3>
+        </div>
+        <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
+          <li>Cobertura de pruebas unitarias e integración backend &ge; 85% (Spring Boot 3 / Mockito).</li>
+          <li>0 vulnerabilidades críticas o bloqueantes en análisis SonarQube (Quality Gate Passed).</li>
+          <li>SLA de rendimiento: latencia $p95 &lt; 300\text{ ms}$ en Aurora Read Replica.</li>
+          <li>Validación inmutable de regla <code>chk_total_consistencia</code> en base de datos.</li>
+        </ul>
+      </div>
+
+      <div class="bg-slate-800/80 p-6 rounded-2xl border border-slate-700 shadow-xl space-y-3">
+        <div class="flex items-center space-x-2 border-b border-slate-700 pb-2">
+          <span class="w-3 h-3 rounded-full bg-blue-500"></span>
+          <h3 class="font-bold text-white text-sm">Lineamientos de Arquitectura CoE</h3>
+        </div>
+        <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
+          <li><strong>Gobierno API:</strong> Estructura de errores conforme a RFC 7807 (<code>ProblemDetail</code>).</li>
+          <li><strong>CoE Seguridad:</strong> Segregación de perfiles RBAC y claim <code>custom:eecc_id</code> para contratas.</li>
+          <li><strong>CoE Observabilidad:</strong> Métricas Micrometer (<code>fija_pendientes_consultas_total</code>).</li>
+          <li><strong>DevSecOps:</strong> Despliegue inmutable sobre AWS ECS Fargate sin acceso público directo.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="bg-slate-900 border-t border-slate-800 py-6 text-center text-xs text-slate-500 mt-12 no-print">
+    HU-Factory (Docs-as-Code) — Visor Técnico Oficial · Red Fija · Planta Interna
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark', sequence: { actorMargin: 40, showSequenceNumbers: true, useMaxWidth: true } });
+    let scaleSeq = 1, translateXSeq = 0, translateYSeq = 0, isDraggingSeq = false, startXSeq = 0, startYSeq = 0;
+    const viewportSeq = document.getElementById('seq-viewport');
+    const contentSeq = document.getElementById('seq-content');
+    function updateTransformSeq(){ contentSeq.style.transform = `translate(${translateXSeq}px, ${translateYSeq}px) scale(${scaleSeq})`; }
+    function zoomSeq(factor){ scaleSeq = Math.min(Math.max(scaleSeq * factor, 0.3), 3.5); updateTransformSeq(); }
+    function resetSeq(){ scaleSeq = 1; translateXSeq = 0; translateYSeq = 0; updateTransformSeq(); }
+    viewportSeq.addEventListener('wheel', (e)=>{ e.preventDefault(); const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9; zoomSeq(zoomFactor); }, { passive:false });
+    viewportSeq.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zt')) return; isDraggingSeq = true; startXSeq = e.clientX - translateXSeq; startYSeq = e.clientY - translateYSeq; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDraggingSeq) return; translateXSeq = e.clientX - startXSeq; translateYSeq = e.clientY - startYSeq; updateTransformSeq(); });
+    window.addEventListener('mouseup', ()=>{ isDraggingSeq = false; });
+  </script>
+</body>
+</html>
