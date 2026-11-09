@@ -192,7 +192,7 @@ flowchart TD
 | Posición | Encabezado Oficial | Tipo de Dato | Formato / Longitud | Obligatoriedad | Regla de Negocio Vinculada |
 |:---:|---|---|---|:---:|---|
 | **Columna A** | `CODIGO SOLICITUD` | Alfanumérico | 15 caracteres (ej. `SOC-2026-000456`) | Obligatorio | Debe existir en `solicitud_orden_compra` en estado `PENDIENTE` (`1`) de tipo Edición (`tipo_solicitud = 2`) vinculada a un único Itemplan (`cant = 1`). |
-| **Columna B** | `ORDEN COMPRA` | Numérico / String | 10 a 12 dígitos | Obligatorio | Número de OC registrado previamente en la obra y emitido en la creación original. |
+| **Columna B** | `ORDEN COMPRA` | Numérico / String | 10 dígitos | Obligatorio | Número de OC registrado previamente en la obra y emitido en la creación original. |
 | **Columna C** | `COSTO SAP` | Decimal | `12,2` (ej. `18500.00`) | Obligatorio | Nuevo monto contractual de la orden de compra conciliado en SAP ERP tras liquidación (`RN-MAS-006`). |
 
 ---

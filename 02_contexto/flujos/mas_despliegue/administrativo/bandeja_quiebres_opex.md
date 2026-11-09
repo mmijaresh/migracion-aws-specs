@@ -39,7 +39,7 @@ applicable_business_rules:
 # Flujo Administrativo: Bandeja de Regularización Presupuestal y Quiebres OC OPEX (`/getBandejaQuiebreOpex`)
 
 > **Identificador:** `FLUJO-MAS-ADM-QUIEBRE-OPEX`  
-> **Propósito Operativo:** Consola central de control financiero y resolución de contingencias presupuestales para solicitudes de Orden de Compra (OC) y obras financiadas bajo la modalidad de gasto operativo (OPEX) detenidas por quiebre de fondos (insuficiencia en la Línea OPEX, inconsistencias en CECO, Cuenta Contable o Área Funcional). Permite a GETEC auditar saldos proyectados, reasignar combinatorias contables autorizadas, dictaminar la liberación de fondos para atención en SAP o ejecutar el rollback de la obra.  
+> **Propósito Operativo:** Consola central de control financiero y resolución de contingencias presupuestales para solicitudes de Orden de Compra (OC) y obras financiadas bajo la modalidad de gasto operativo (OPEX) detenidas por quiebre de fondos (insuficiencia en la Línea OPEX, inconsistencias en CECO, Cuenta Contable o Área Funcional). Permite a GETEC auditar saldos proyectados, reasignar combinatorias contables autorizadas o dictaminar la liberación de fondos para atención en SAP (contando además en la bandeja con la opción de rollback/devolución de obra, la cual está restringida en código a 2 usuarios específicos y no habilitada para GETEC).  
 > **Ruta Legacy de Acceso:** `/getBandejaQuiebreOpex` (Permiso DB: `337` - Bandeja de Quiebres Opex, Módulo Padre: `308` - Orden De Compra)  
 > **Dominio:** Más Despliegue (`mas_despliegue`) | **Subdominio:** Administrativo / Certificación  
 
@@ -57,13 +57,13 @@ El módulo provee al equipo de **GETEC (Gestión Económica / Finanzas)** las ca
 * **Consultar y Filtrar:** Listar las solicitudes en quiebre mediante filtros por Gerencia, Promotor (con segregación de clientes B2B) y Responsable.
 * **Liberación con Reasignación de Combinatoria Contable:** Reemplazar el CECO, Cuenta Contable, Área Funcional y Línea OPEX deficitarios por una combinatoria activa que cuente con saldo presupuestal proyectado suficiente.
 * **Liberación Estándar sin Cambio de Cuenta:** Habilitar la solicitud manteniendo su estructura contable original tras una ampliación de fondos registrada en el presupuesto OPEX.
-* **Rollback / Devolución de Obra:** Cancelar las solicitudes de certificación/edición en quiebre, registrar el motivo justificativo y devolver el Itemplan al estado operativo `PRE-LIQUIDADO` (`idEstadoPlan = 9`) para corrección de partidas por la contrata.
+* **Rollback / Devolución de Obra (Restricción Operativa en Legacy):** Si bien la opción se encuentra presente en la bandeja de quiebres, **el equipo de GETEC no puede hacer uso de esta funcionalidad**, ya que en el sistema legacy está habilitada exclusivamente para dos (2) usuarios específicos configurados directamente en el código fuente (`Cobra::usuariosPuedeHacerRollback`). Su función técnica en el sistema consiste en cancelar las solicitudes de certificación/edición en quiebre, registrar el motivo justificativo y devolver el Itemplan al estado operativo `PRE-LIQUIDADO` (`idEstadoPlan = 9`) para corrección de partidas por la contrata.
 * **Cancelación Unitaria de Solicitud:** Desestimar de forma atómica la solicitud en quiebre y limpiar la bandera presupuestal de la obra.
 * **Liberación Administrativa Directa:** Mecanismo acelerado de contingencia para supervisores financieros con permisos de alta atribución.
 
 #### Consideraciones de Modernización Arquitectónica y Seguridad:
 * **Desacoplamiento de Rutas RPA Legacy:** Las rutas históricas nombradas como bots (`/getBandejaSolOpexRobotDespliegue`, `/liberarSolicitudOpexRobotRPADespliegue`) se consolidan en la arquitectura Target (Genesis / Spring Boot 3) bajo servicios REST estándar (`/api/v1/mas-despliegue/opex/quiebres/...`).
-* **Sustitución de Listas Hardcoded por RBAC Dinámico:** Se erradican los arrays de IDs de usuario embebidos en código (`Cobra::usuariosLiberarQuiebreAdm`, `Cobra::usuariosPuedeHacerRollback`) reemplazándolos por scopes JWT granulares (`SCOPE_ADMIN_FINANCIERO_QUIEBRES`, `SCOPE_ROLLBACK_OBRA_QUIEBRES`).
+* **Sustitución de Listas Hardcoded por RBAC Dinámico:** Se erradican los arrays e identificadores de usuario embebidos en código (`Cobra::usuariosLiberarQuiebreAdm`, y los 2 usuarios configurados en `Cobra::usuariosPuedeHacerRollback`), reemplazándolos por scopes JWT granulares (`SCOPE_ADMIN_FINANCIERO_QUIEBRES`, `SCOPE_ROLLBACK_OBRA_QUIEBRES`).
 
 ### 1.2 Matriz RACI
 (**R** = Responsible/Ejecuta, **A** = Accountable/Aprueba, **C** = Consulted/Valida, **I** = Informed/Notificado):
@@ -73,7 +73,7 @@ El módulo provee al equipo de **GETEC (Gestión Económica / Finanzas)** las ca
 | **1. Monitoreo y Filtrado de Quiebres OPEX** | **A / R** | I | - | **S** (Valida Permiso DB 337) |
 | **2. Evaluación de Saldo Proyectado y Combinatoria** | **A / R** | C | - | **R** (Calcula Balance de Línea OPEX) |
 | **3. Dictamen de Liberación (con o sin cambio de cuenta)** | **A / R** | I | - | **R** (Actualiza CECO/Cuenta y Transita) |
-| **4. Devolución / Rollback de Obra a Pre-Liquidado** | **A / R** | C | I | **R** (Anula Solicitudes y Revierte Estado) |
+| **4. Devolución / Rollback de Obra a Pre-Liquidado** | **-** *(Opción visible en bandeja pero inhabilitada para GETEC)* | C | I | **R** *(Restringido en código legacy a 2 usuarios autorizados)* |
 | **5. Cancelación Formal de Solicitud en Quiebre** | **A / R** | I | - | **R** (Marca Cancelado y Limpia Bandera) |
 
 ---
@@ -192,9 +192,9 @@ sequenceDiagram
     Core-->>UI: 27. Retorna éxito y grilla actualizada
     UI-->>GETEC: 28. Muestra confirmación de liberación exitosa
 
-    Note over GETEC,UI: Fase 4: Devolución / Rollback de Obra OPEX (Alternativa)
-    opt Devolución de Obra a Pre-Liquidado
-        GETEC->>UI: 29. Clic en icono "Rollback de Obra" (devolverObra)
+    Note over GETEC,UI: Fase 4: Devolución / Rollback de Obra OPEX (Restricción: visible en grilla pero restringida a 2 usuarios en código - No GETEC)
+    opt Devolución de Obra a Pre-Liquidado (Solo usuarios autorizados en código legacy)
+        GETEC->>UI: 29. Clic en icono "Rollback de Obra" (devolverObra - ejecutado solo por usuario autorizado)
         UI-->>GETEC: 30. Despliega prompt exigiendo comentario justificativo
         GETEC->>UI: 31. Ingresa comentario y confirma
         UI->>Core: 32. Petición POST /devolverObraQuiebreOpex (codigoSolicitud, itemplan, comentario)
@@ -341,7 +341,8 @@ La grilla de resultados expone 26 columnas oficiales de análisis operativo y fi
 
 #### Capacidad 4: Devolución y Rollback de Obra OPEX a Estado Pre-Liquidado
 * **Propósito Operativo:** Retrotraer una obra en quiebre no subsanable hacia la bandeja de validación técnica de Integratel, cancelando las solicitudes pendientes para que la contrata ajuste partidas.
-* **Criterios de Entrada:** Código de solicitud, Itemplan y comentario obligatorio de rechazo (máximo 512 caracteres).
+* **Restricción Operativa Legacy:** Aunque la opción y el icono de devolución se muestran en la grilla de la Bandeja de Quiebres OPEX, **el equipo de GETEC no puede hacer uso de esta funcionalidad**. En el sistema legacy se encuentra habilitada de manera exclusiva para dos (2) usuarios configurados directamente en el código fuente (`Cobra::usuariosPuedeHacerRollback`). En la arquitectura Target, esta operación se gestionará mediante el scope de seguridad granular `SCOPE_ROLLBACK_OBRA_QUIEBRES`.
+* **Criterios de Entrada:** Código de solicitud, Itemplan y comentario obligatorio de rechazo (máximo 512 caracteres) ejecutado por un usuario con privilegio explícito.
 * **Lógica de Decisión y Reglas de Negocio:** Validar comentario no vacío (`MSG-MAS-QBO-008`). En una transacción atómica:
   * Cancelar la solicitud activa marcando estado `CANCELADO` (`estado = 3`), usuario responsable, timestamp de cancelación y motivo `"CANCELADO DESDE QUIEBRE"`.
   * Cancelar concurrentemente la solicitud hermana acoplada (si se devuelve una certificación tipo 3, cancela la edición tipo 2 vía `getInfoEdicion`; si se devuelve una edición tipo 2, cancela la certificación tipo 3 vía `getInfoCertificacion`).
@@ -388,12 +389,12 @@ Esta consola es la compuerta de desahogo y regularización previa para dos grand
   * **Entonces** el sistema detiene el avance y muestra la advertencia `"No hay cuenta nueva a asignar."` (`MSG-MAS-QBO-006`).
 
 * **Escenario 4: Rollback Exitoso de Obra OPEX hacia Estado Pre-Liquidado:**
-  * **Dado que** una solicitud de edición o certificación OPEX se encuentra en quiebre no subsanable en estado `EN CERTIFICACIÓN` (`idEstadoPlan = 22`),
-  * **Cuando** el analista hace clic en la acción "Rollback de Obra", ingresa la justificación en el prompt y confirma la operación,
+  * **Dado que** una solicitud de edición o certificación OPEX se encuentra en quiebre no subsanable en estado `EN CERTIFICACIÓN` (`idEstadoPlan = 22`), y es gestionada por un usuario con permiso explícito (restringido en legacy a 2 usuarios en código; en Target mediante `SCOPE_ROLLBACK_OBRA_QUIEBRES`),
+  * **Cuando** el usuario autorizado hace clic en la acción "Rollback de Obra", ingresa la justificación en el prompt y confirma la operación,
   * **Entonces** el sistema cancela la solicitud de compra (y su solicitud hermana acoplada si existiese), transiciona el Itemplan al estado **`PRE-LIQUIDADO`** (`idEstadoPlan = 9`), registra el log con origen `5` en `tb_log_devoluciones_obra` y recarga la bandeja.
 
 * **Escenario 5: Bloqueo de Rollback por Omisión de Comentario Justificativo:**
-  * **Dado que** el analista pulsa la acción de devolución de obra,
+  * **Dado que** el usuario autorizado pulsa la acción de devolución de obra,
   * **Cuando** confirma el diálogo sin ingresar ningún texto en el campo de comentario,
   * **Entonces** el sistema bloquea el envío y despliega la alerta `"Debe Ingresar un comentario!"` (`MSG-MAS-QBO-008`).
 
