@@ -1,227 +1,302 @@
 ---
 flow_id: "FL-FIJ-RT-REPORTECV"
 name: "Flujo Oficial de Cuadro Mando Despliegue CV"
-domain: fija
-application: Plan Obra 2.0 / HubLean
+domain: "fija"
+subdomain: "despliegue_fija"
+application: "Plan Obra 2.0 / HubLean"
 version: "1.0.0"
 status: "IN_REVIEW"
 permission_db_id: 173
+permission_parent_id: 233
+module_id: 2
 route: "/reporteCV"
-controller: "controllers/cf_reportes_v/C_reporte_crecimiento_vertical.php"
-view: "vf_reportes_v/v_reporte_crecimiento_vertical.php"
-model: "mf_extractor/m_extractor.php"
+legacy_controller: "cf_reportes_v/C_reporte_crecimiento_vertical"
+legacy_view: "vf_reportes_v/v_reporte_crecimiento_vertical"
+legacy_model: "mf_extractor/m_extractor"
 parent_epic: "HL-133"
 child_stories:
   - "HU-FIJ-056"
 participants:
-  - "GESTOR DE OBRA (ID: 92)"
+  - "GERENTE DE OPERACIONES / DESPLIEGUE (ID: 92)"
   - "JEFE DE OBRA EECC (ID: 91)"
   - "VALIDADOR PQT (ID: 51)"
-  - "GESTOR VR (ID: 78)"
   - "HUBLEAN CORE / ORQUESTADOR"
 applicable_business_rules:
   - "RN-GLO-001"
   - "RN-GLO-002"
   - "RN-FIJ-001"
+  - "RN-REP-001"
+target_architecture:
+  frontend: "Angular 18+ (LTS)"
+  backend: "Genesis / Spring Boot 3 (Java 21+)"
+jira_metadata:
+  parent_epic: "HL-133"
+  epic_key: "HL-133"
+  epic_name: "Despliegue Fija - Crecimiento Vertical"
+  priority: "Major"
+  labels: ["fija", "crecimiento_vertical", "backend", "frontend"]
+legacy_trace:
+  route: "/reporteCV"
+  controller: "C_reporte_crecimiento_vertical"
+  method: "reporteCV"
+  permission_db_id: 173
+  tables_read: ["planobra", "itemplan_cv"]
+  views: ["v_crecimiento_vertical"]
 ---
 
-# Flujo Oficial de Cuadro Mando Despliegue CV
+# Flujo Oficial de Cuadro Mando Despliegue CV (`/reporteCV`)
 
 > **Identificador del Flujo:** `FL-FIJ-RT-REPORTECV`  
-> **Dominio de Negocio:** `fija` (Red Fija)  
+> **Dominio de Negocio:** `fija` (Red Fija) | **Subdominio:** `despliegue_fija`  
 > **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
-> **Controlador Backend:** `cf_reportes_v/C_reporte_crecimiento_vertical.php`  
-> **Permiso ID:** `173` | **Ruta:** `/reporteCV`  
-> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-001`  
-> **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`
-> **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`
+> **Controlador Backend:** `controllers/cf_reportes_v/C_reporte_crecimiento_vertical.php`  
+> **Permiso ID:** `173` (`Reporte CV`, Padre: `233`, Módulo: `2`) | **Ruta:** `/reporteCV`  
+> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-056`  
+> **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`, `RN-REP-001`  
+> **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`  
 
+---
 
-## 1. Objetivo y Alcance
+## 1. Objetivo, Alcance y Gobernanza RACI
 
-### 1.1 Objetivo
-Establecer la especificación operativa y técnica oficial para la capacidad de negocio **Flujo Oficial de Cuadro Mando Despliegue CV** (`/reporteCV`), gobernando la interacción de la consola de usuario, la validación de perfiles, la ejecución transaccional backend en `cf_reportes_v/C_reporte_crecimiento_vertical.php` y el impacto en el ciclo de vida del Itemplan / Orden de Pedido.
+### 1.1 Propósito Operacional
+El presente proceso de negocio norma la consolidación analítica, monitoreo de indicadores clave de desempeño (KPIs) y trazabilidad multidimensional de obras del proyecto **Cableado de Edificios (Crecimiento Vertical - CV, Proyecto ID: 21)**. A través de la consola unificada `/reporteCV` (titulada en vista *REPORTE CRECIMIENTO VERTICAL*), la Gerencia de Operaciones, el Jefe de Despliegue y los Gestores de Red supervisan la distribución de proyectos por EECC y Jefatura Zonal a lo largo de las 5 macro-etapas del ciclo de vida constructivo: **Pdte. Acceso (Pre Registro), Diseno, En Obra, Ejecutado y Cancelado**.
 
-### 1.2 Alcance
-Aplica a todos los perfiles autorizados (**ID: 92 - GESTOR DE OBRA**, **ID: 91 - JEFE DE OBRA EECC**, **ID: 51 - VALIDADOR PQT** y **ID: 78 - GESTOR VR**) autorizados para interactuar con la ruta `/reporteCV` en el ecosistema PlanObra 2.0 / Red Fija.
+El cuadro de mando provee dos capacidades operacionales nativas:
+1. **Consolidación Matricial de Obras por Estado:** Agrupa en tiempo real la cantidad de Itemplans cruzando Contratista (`idEmpresaColab`), Jefatura (`jefatura`), Subproyecto (`idSubProyecto`) y Fase anual (`idFase`), calculando totales consolidados por columna y fila en la grilla `#data-table`.
+2. **Exploración Drill-Down Detallada de Itemplans (`#modal_detalle`):** Al accionar cualquier cifra hipervinculada, el sistema recupera la lista de códigos de obra asociados y despliega la grilla modal `#tabla_detalle` con el detalle unitario: Itemplan, Nombre del Proyecto, Subproyecto, Zonal, EECC, Jefatura y Estado de Plan exacto.
 
-### 1.3 Matriz de Gobernanza RACI y Mapeo RBAC por Swimlane
-*Consulta en Glosario SSOT: [`01_glosario/permisos/fija/perfiles_fija.md`](../../../01_glosario/permisos/fija/perfiles_fija.md).*
+### 1.2 Matriz RACI
+| Actividad Operativa / Fase | Gerente de Operaciones / Despliegue (ID: 92) | Jefe de Obra EECC (ID: 91) | Validador PQT (ID: 51) | HubLean Core (Sistema Orquestador) |
+|---|:---:|:---:|:---:|:---:|
+| **1. Acceso a Cuadro de Mando** | **A / R** | C | I | **S** (Valida Permiso DB 173 y renderiza grilla inicial) |
+| **2. Filtrado Multicriterio de Indicadores** | **A / R** | C | I | **S** (Ejecuta consulta matricial agrupada por etapas del plan de obra) |
+| **3. Consulta Drill-Down de Detalle** | **A / R** | **R** | I | **S** (Recupera obras unitarias y renderiza grilla modal pormenorizada) |
+| **4. Exportación y Auditoría Gerencial** | **A / R** | I | I | **S** (Genera reportes tabulares para toma de decisiones) |
 
-#### 1.3.1 Matriz RACI por Hito Operativo
-(**R** = Responsible/Ejecuta, **A** = Accountable/Aprueba, **C** = Consulted/Valida, **I** = Informed/Notificado):
+---
 
-| Hito Operativo / Acción | GESTOR DE OBRA (ID: 92) | JEFE DE OBRA EECC (ID: 91) | VALIDADOR PQT (ID: 51) | HubLean Core |
-| :--- | :---: | :---: | :---: | :---: |
-| **1. Acceso a la Ruta (/reporteCV)** | **A / R** | C | I | **C** (Valida Permiso 173) |
-| **2. Filtrado y Selección de Obra / Registro** | **A / R** | C | I | **A** (Ejecuta cf_reportes_v/C_reporte_crecimiento_vertical.php) |
-| **3. Procesamiento y Transacción BD** | I | C | **A** | **A / R** (Commit en DB) |
-| **4. Notificación y Despliegue Visual en UI** | I | I | I | **A / R** (Respuesta vf_reportes_v/v_reporte_crecimiento_vertical.php) |
+## 2. Precondiciones y Catálogos de Dominio
 
-#### 1.3.2 Mapeo RBAC y Scopes JWT por Swimlane
-| Swimlane Mermaid | Actor RACI | Perfil BD del Dominio | Rol en RACI | Scopes JWT Target |
-| :--- | :--- | :---: | :---: | :--- |
-| `sub_gestor` | Gestor de Obra | `ID: 92 - GESTOR DE OBRA` | **A / R** | `fija:itemplan:view` |
-| `sub_validador` | Validador PQT | `ID: 51 - VALIDADOR PQT` | **A** | `fija:itemplan:approve` |
-| `sub_orquestador` | HubLean Core | `SYSTEM_ORCHESTRATOR` | **A / R** | `fija:itemplan:execute` |
+### 2.1 Precondiciones Operativas
+1. El usuario debe poseer una sesión activa y contar con el **Permiso DB ID: 173** (`Reporte CV`), dependiente del menú `C. Vertical` (**Nodo Padre DB: 233**), dentro del Módulo Paquetizado.
+2. Para la ejecución de la consulta drill-down, el sistema configura preventivamente la capacidad de agregación de texto para evitar el truncamiento de listas masivas de códigos de obra.
+3. La consulta de cartera se restringe estrictamente a obras del proyecto Cableado de Edificios (`idProyecto: 21`).
 
+### 2.2 Catálogos de Negocio Involucrados (SSOT)
 
-## 2. Diagramas de Proceso e Interacción de Componentes (Mermaid Nativo)
+#### Catálogo de Proyectos Involucrados
+| ID Proyecto | Nombre Oficial del Proyecto | Rol en el Cuadro de Mando |
+|---|---|---|
+| **21** | **CABLEADO DE EDIFICIOS (CRECIMIENTO VERTICAL)** | Cartera de obras de verticalización en edificios multifamiliares y corporativos (MDU). |
 
-### 2.1 Diagrama de Flujo de Proceso de Negocio (Flowchart Nativo Mermaid)
+#### Mapeo de Macro-Columnas de Reporte vs. Estados de Plan (`idEstadoPlan`)
+El motor de reporte agrupa los estados de base de datos en 5 columnas gerenciales de control:
+| Macro-Columna de Gestión | Estados del Itemplan Agrupados (`idEstadoPlan`) | Interpretación Operativa de Negocio |
+|---|---|---|
+| **Pdte. Acceso** | **Pre Registro (`8`)** | Solicitudes y predios prospectados pendientes de validación técnica preliminar y acceso. |
+| **Diseno** | **Pre Diseño (`1`), Diseño (`2`), Diseño Ejecutado (`7`), Diseño Parcial (`11`)** | Obras en fase de elaboración, aprobación y revisión de ingeniería de detalle. |
+| **En Obra** | **En Obra (`3`)** | Obras civiles y tendido vertical de cableado en ejecución física por la contrata. |
+| **Ejecutado** | **Terminado (`4`), Pre Liquidado (`9`)** | Obras finalizadas físicamente y en proceso de cierre o liquidación de materiales/MO. |
+| **Cancelado** | **Cancelado (`6`), Trunco (`10`)** | Obras abortadas o inviables por controversias edilicias, comerciales o técnicas. |
+
+#### Catálogo de Filtros de Gestión
+* **Empresas Colaboradoras (`empresacolab`):** Contratistas activas homologadas (`idEmpresacolab NOT IN (5,6,9,12)`).
+* **Fases Operativas (`fase`):** Fases presupuestales anuales activas (`idFase != 1 AND estado = 1`).
+* **Jefaturas Zonales (`central.jefatura`):** Cuencas territoriales operativas (Lima, Norte, Sur, Centro, etc.).
+* **Subproyectos CV (`subproyecto`):** Subproyectos asociados a Crecimiento Vertical (`Parámetro de Catálogo`).
+
+---
+
+## 3. Operativa Secuencial por Pestañas / Modalidades
+
+### Modalidad 1: Consolidación y Filtrado Gerencial
+1. **Acceso Inicial a la Consola:** El usuario accede al cuadro de mando. El backend valida la sesión activa y el Permiso DB `173`.
+2. **Carga de Filtros Maestros:** Se inicializan los combos desplegables:
+   - `#selectEECC`: Empresas Colaboradoras contratistas.
+   - `#selectJefatura`: Jefaturas territoriales.
+   - `#selectFase`: Fases anuales presupuestales.
+   - `#selectSubProy`: Subproyectos de Crecimiento Vertical.
+3. **Generación de la Grilla Inicial:** El sistema prepara los parámetros de sesión, ejecuta la consulta agregada y construye dinámicamente la grilla `#data-table` mostrando las cantidades agrupadas por EECC y Jefatura.
+4. **Filtrado Dinámico:** El operador selecciona cualquier combinación de filtros y presiona *"Filtrar"*, ejecutando la consulta en el servidor para actualizar la matriz de indicadores consolidados en `#contTablaReporte`.
+
+### Modalidad 2: Exploración Drill-Down a Detalle de Itemplans (`#modal_detalle`)
+1. **Selección de Celda de Interés:** El usuario hace clic sobre cualquier cifra numérica hipervinculada en azul dentro de las columnas *Pdte. Acceso, Diseno, En Obra, Ejecutado o Cancelado*.
+2. **Captura de Códigos de Obra:** La interfaz captura el atributo conteniendo la lista de obras agrupadas asociadas a la celda seleccionada.
+3. **Petición de Desglose Drill-Down:** La plataforma transmite la lista de códigos de obra seleccionados al servidor.
+4. **Consulta Unitaria y Consolidación:**
+   - El servidor segmenta los códigos recibidos.
+   - Consulta el maestro de obras (`planobra`) cruzando con central, zonal, subproyecto y estado de plan.
+   - Construye la tabla `#tabla_detalle` con 7 columnas: `ITEMPLAN`, `PROYECTO`, `SUBPROY`, `ZONAL`, `EE.CC.`, `JEFATURA`, `ESTADO PLAN`.
+5. **Despliegue Modal:** Abre la ventana emergente `#modal_detalle` desplegando la lista pormenorizada de obras con sus datos zonales, contrata y estado de plan traducido.
+
+---
+
+## 4. Diagramas del Proceso (Mermaid Nativo)
+
+### 4.1 Diagrama de Navegación Operativa (Flowchart con Subgrafos)
 
 ```mermaid
 flowchart TD
-    start_node["🟢 Inicio: Acceso a Cuadro Mando CV (/reporteCV - Permiso 173)"] --> act_init["Cargar Filtros de Navegación y Cuadro Consolidado (makeHTLMTablaReporte)"]
-    
-    act_init --> act_sql["Consultar Datos e Historial de Negocio getReporteCV en Base de Datos Repositorio"]
-    act_sql --> act_aggr["Agrupar Itemplans por EECC, Jefatura y 5 Fases Operativas"]
-    act_aggr --> act_render["Desplegar Grilla #data-table con Fila de Totales"]
-    
-    act_render --> gw_click{"❓ ¿Usuario hace click en recuento de obras?"}
-    gw_click -- "click Conteo en Celda" --> act_modal["click Consultar Detalle de Itemplanes por Arreglo"]
-    act_modal --> end_modal["🔴 Modal de Lista de Itemplans Desplegado"]
-    gw_click -- "Visualización General" --> end_view["🔴 Cuadro de Mando Ejecutivo Presentado"]
+    subgraph SUB_ACCESO["Fase 1: Acceso y Carga del Tablero de Control"]
+        A["🟢 Inicio: Acceso a Cuadro de Mando CV"] --> B["Validar Sesión y Permiso RBAC de Crecimiento Vertical"]
+        B --> C["Cargar Filtros: EECC, Jefatura, Fase y Subproyecto (Proyecto 21)"]
+        C --> D["Ajustar Capacidad de Agregación Textual de Obras"]
+        D --> E["Consultar Cartera de Obras Agrupada por Etapas de Gestión"]
+        E --> F["Renderizar Grilla Matricial de Indicadores (#data-table)"]
+    end
 
+    subgraph SUB_FILTRADO["Fase 2: Filtrado Multicriterio de Indicadores"]
+        F --> G{"❓ ¿Operador aplica filtros de gestión?"}
+        G -- Sí --> H["Seleccionar EECC, Jefatura, Fase o Subproyecto"]
+        H --> I["Presionar Botón Filtrar para Actualizar Métricas"]
+        I --> J["Re-ejecutar Consulta Matricial con Criterios Seleccionados"]
+        J --> F
+    end
+
+    subgraph SUB_DRILLDOWN["Fase 3: Exploración Drill-Down a Obras Unitarias"]
+        G -- "Explorar Detalle" --> K["Clic en Cifra Numérica Hipervinculada"]
+        K --> L["Extraer Lista de Códigos de Obra Asociados"]
+        L --> M["Solicitar Detalle Unitario de Obras Seleccionadas"]
+        M --> N["Consultar Maestro de Obras con Datos Zonales y Contratistas"]
+        N --> O["Construir Tabla de Detalle con 7 Atributos de Control"]
+        O --> P["Desplegar Ventana Modal #modal_detalle con Grilla Drill-Down"]
+    end
+
+    F --> Q["🔴 Fin de Consulta de Indicadores"]
+    P --> R["🔴 Fin de Auditoría Drill-Down"]
 ```
 
-### 2.2 Diagrama de Secuencia de Interacción de Componentes (Sequence Diagram Nativo Mermaid)
+### 4.2 Diagrama de Secuencia E2E (Sequence Diagram)
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor U as GESTOR DE OBRA (ID: 92) / Usuario
-    participant FE as Frontend View (vf_reportes_v/Consola de Interfaz de Usuario)
-    participant BE as Backend Controller (cf_reportes_v/Servicio Orquestador Backend)
-    participant DB as Modelo SQL (mf_extractor/Base de Datos Repositorio)
-    participant EXT as Sistema Externo / SAP
+    actor Gestor as Gerente / Gestor Despliegue (ID: 92)
+    participant UI as Consola Web (/reporteCV)
+    participant Ctr as Controlador de Cuadro de Mando
+    participant Extractor as Gestor de Métricas y Extracción
+    participant DB as Base de Datos
 
-    U->>FE: 1. Navega a /reporteCV e interactúa con UI
-    FE->>BE: 2. Envía Petición HTTP POST / Servicio Backend
-    BE->>DB: 3. Ejecuta Consultas SQL / Stored Procedures
-    DB-->>BE: 4. Retorna Dataset / Estado de Transacción
-    BE-->>FE: 5. Retorna Respuesta Backend / HTML Despliegue Visual
-    FE-->>U: 6. Muestra Mensaje de Confirmación en Pantalla
+    Gestor->>UI: 1. Accede a la consola de cuadro de mando
+    UI->>Ctr: 2. Solicitar carga inicial del tablero
+    Ctr->>Extractor: 3. Habilitar capacidad para concatenación masiva
+    Extractor->>DB: 4. Configurar buffer de agregación en sesión
+    Ctr->>Extractor: 5. Consultar matriz consolidada de obras de CV
+    Extractor->>DB: 6. Recuperar obras de Proyecto 21 agrupadas por etapa y contratista
+    DB-->>Extractor: 7. Retorna dataset consolidado con cantidades y códigos
+    Extractor-->>Ctr: 8. Entrega matriz de obras agregadas
+    Ctr->>Ctr: 9. Calcular totales por columna y generar tabla HTML
+    Ctr-->>UI: 10. Renderiza cuadro de mando con grilla matricial
+
+    alt Opción A: Filtrado Multicriterio
+        Gestor->>UI: 11. Selecciona filtros y pulsa "Filtrar"
+        UI->>Ctr: 12. Solicitar actualización de matriz con filtros
+        Ctr->>Extractor: 13. Consultar matriz aplicando criterios de filtrado
+        Extractor->>DB: 14. Ejecutar consulta filtrada en base de datos
+        DB-->>Extractor: 15. Retorna dataset filtrado
+        Ctr-->>UI: 16. Retorna matriz de indicadores actualizada
+        UI-->>Gestor: 17. Refresca grilla con recálculo de métricas
+    else Opción B: Drill-Down a Detalle de Obras
+        Gestor->>UI: 18. Hace clic en cifra de obras (ej. "15 en En Obra")
+        UI->>Ctr: 19. Solicitar desglose unitario de códigos asociados
+        Ctr->>Extractor: 20. Extraer detalle de obras seleccionadas
+        Extractor->>DB: 21. Recuperar datos de obras, zonales, contratas y estados
+        DB-->>Extractor: 22. Retorna detalle de obras unitarias
+        Ctr->>Ctr: 23. Generar grilla de detalle de 7 columnas
+        Ctr-->>UI: 24. Retorna tabla detallada estructurada
+        UI-->>Gestor: 25. Despliega ventana modal con la lista de obras
+    end
 ```
 
+---
 
-## 3. Matriz de Transiciones de Estado
+## 5. Catálogo de Insumos y Componentes de Interfaz
 
-| Estado Origen | Acción / Evento Disparador | Estado Destino | Condición de Validación | Impacto en Sistema |
-| :--- | :--- | :--- | :--- | :--- |
-| `PENDIENTE` | Registro / Invocación de Operación | `EN_PROCESO` | Datos obligatorios completos | Registro en tabla de control |
-| `EN_PROCESO` | Aprobación / Validación Exitosa | `COMPLETADO` | Confirmación de transacción SQL | Actualización de bandera y fecha |
+| Componente UI | Selector Técnico | Tipo Funcional | Datos / Catálogo / Dependencia | Comportamiento y Validación |
+|---|---|---|---|---|
+| **Combo EECC** | `#selectEECC` | Dropdown Select2 | Catálogo `empresacolab` | Filtra por empresa colaboradora ejecutora. |
+| **Combo Jefatura** | `#selectJefatura` | Dropdown Select2 | Catálogo `central.jefatura` | Filtra por cuenca territorial / jefatura zonal. |
+| **Combo Fase** | `#selectFase` | Dropdown Select2 | Catálogo `fase` | Filtra por año o fase presupuestal del Itemplan. |
+| **Combo Subproyecto** | `#selectSubProy` | Dropdown Select2 | Subproyectos `Parámetro de Catálogo` | Filtra por tipología de proyecto de Crecimiento Vertical. |
+| **Botón Filtrar** | `button[onclick='filtrarTabla()']` | Botón Acción | `onclick="filtrarTabla()"` | Aplica los filtros de búsqueda seleccionados y actualiza la matriz de indicadores. |
+| **Grilla Consolidada** | `#data-table` | Tabla Dinámica | Dataset de reporte | Matriz de EECC vs Jefatura con totales y enlaces drill-down. |
+| **Enlaces Drill-Down** | `td a[data-arryip]` | Hipervínculo | `onclick="getDetalleItemPlans(this)"` | Contiene lista de Itemplans y dispara apertura de modal. |
+| **Modal Detalle** | `#modal_detalle` | Ventana Modal | Bootstrap Modal | Contenedor emergente para visualización pormenorizada. |
+| **Grilla de Detalle** | `#tabla_detalle` | Tabla Dinámica | Dataset de obras unitarias | Despliega 7 columnas con datos unitarios de cada obra. |
 
+---
 
-## 4. Integración Asíncrona y Sistemas Externos
+## 6. Matriz de Excepciones y Respuestas de Control
 
-- **Integración SAP / Sirope / SIOM:** Comunicación asíncrona mediante servicios REST / SOAP y colas de mensajes Kafka para la actualización de estados de obra y sincronización presupuestal.
+| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Excepción | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+|---|---|---|---|---|---|
+| **Sesión de usuario no detectada o expirada** | `MSG-GLO-002` | `Sesión no válida` | Seguridad / Core RBAC | Redirección obligatoria | Redirige automáticamente a pantalla de autenticación |
+| **Permiso RBAC insuficiente** | `MSG-GLO-001` | `Acceso restringido` | Seguridad / Autorización | Bloqueo de acceso | Redirige a inicio de sesión sin renderizar la consola |
+| **Error al traer detalle drill-down** | `MSG-FIJ-056A` | `Fallo en consulta unitaria` | Validaciones / UI | Notificación warning | `"Hubo un error al traer el detalle"` |
+| **Error en filtrado dinámico** | `MSG-FIJ-056B` | `Fallo en filtrado dinámico` | Backend / Base de Datos | Notificación error | `"Hubo problemas al filtrar los datos!!"` |
+| **Desborde en concatenación de Itemplans** | `MSG-FIJ-056C` | `Capacidad de agregación excedida` | Base de Datos / Sesión | Prevención técnica | Ampliación preventiva del buffer de agregación en la sesión |
 
+---
 
-## 5. Especificación de Procedimientos Almacenados y Consultas SQL
+## 7. Reglas de Negocio Vinculadas (SSOT)
 
-- **Lógica Transaccional Backend:** Inspección física del controlador `cf_reportes_v/C_reporte_crecimiento_vertical.php` y modelo `mf_extractor/m_extractor.php` en `obra2.0/application/`.
-- **Propuesta de Optimización Arquitectura TO-BE (Spring Boot 3 / FastData / Redis):**
-  - Refactorización de Stored Procedures legacy hacia microservicios asíncronos Spring Boot 3 con caché Redis y eventos Kafka.
+* **`RN-GLO-001` (Control de Acceso y Autorización por Perfil RBAC):** El acceso al dashboard y a las operaciones de filtrado matricial y exploración drill-down requiere contar con el Permiso DB `173` (`Reporte CV`), dependiente de Crecimiento Vertical (**Nodo Padre DB: 233**).
+* **`RN-GLO-002` (Prerrequisito de Autenticación y Rol Activo):** La consola valida en cada petición la identidad de sesión activa (`usernameSession`).
+* **`RN-FIJ-001` (Validación de Ítem Plan y Proyecto Operativo):** Toda la analítica de indicadores se restringe exclusivamente al proyecto **Cableado de Edificios / Crecimiento Vertical (Proyecto ID: 21)**.
+* **`RN-REP-001` (Estandarización de Dashboards y Cuadros de Mando Operativos):**
+  1. Los indicadores deben agruparse en las 5 etapas canónicas de ciclo de vida: *Pre Registro, Diseño, En Obra, Terminado/Liquidado y Cancelado*.
+  2. Todo valor agregado numérico mayor a cero debe permitir drill-down interactivo hacia el listado nominal de expedientes.
+  3. Las sumatorias de filas y columnas deben mantener paridad matemática total contra el universo de obras activas.
 
+---
 
-## 6. Entidades de Base de Datos Afectadas
+## 8. Desglose Operacional y Desacoplamiento (Base para Jira)
 
-| Tabla SQL | Operación (CRUD) | Columnas Clave Modificadas | Descripción del Cambio |
-| :--- | :---: | :--- | :--- |
-| `itemplan` | Actualizar Registros / Consultar Registros | `estado`, `fecha_registro` | Control de estado de avance |
+Para la implementación y desacoplamiento en microhistorias de usuario independientes y negociables según el estándar INVEST, el presente flujo se consolida en 1 historia atómica de alcance integral:
 
+### 8.1 Catálogo de Capacidades Operativas del Módulo
 
-## 7. Consultas SQL Clave y Control de Auditoría
+#### Capacidad 1: Tablero de Control y Monitoreo del Despliegue de Crecimiento Vertical [HU-FIJ-056]
+* **Propósito Operativo:** Proveer una plataforma gerencial unificada para la supervisión cuantitativa y auditoría nominal de la cartera de obras de Cableado de Edificios (Crecimiento Vertical - CV, Proyecto ID: 21), permitiendo la consolidación matricial en tiempo real cruzando Contratistas (EECC) y Jefaturas Zonales a lo largo de las 5 etapas del ciclo de vida constructivo (*Pdte. Acceso, Diseno, En Obra, Ejecutado y Cancelado*), con soporte para filtrado multicriterio dinámico y exploración drill-down interactiva hacia la grilla nominal de 7 atributos en ventana modal (`#modal_detalle`).
+* **Criterios de Entrada:** Usuario autenticado con rol de Gerente de Operaciones / Despliegue, Jefe de Obra o Validador PQT y Permiso DB `173` (Padre `233`, Módulo `2`). Parámetros opcionales de filtrado: `#selectSubProy`, `#selectJefatura`, `#selectEECC`, `#selectFase`, o identificador de grupo de obras.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - **Eje 1: Consolidación Matricial de Indicadores y Filtros Multicriterio:** Valida la sesión activa y el permiso RBAC `173`. Ajusta la capacidad de agregación de texto. Cruza relacionalmente las 5 etapas de gestión constructiva con los estados de plan de obra:
+    * `Pdte. Acceso`: `Parámetro de Catálogo` (Pre Registro).
+    * `Diseno`: estados operativos de obra: En Obra [3], Pre Liquidado [4], Terminado [9] o Aprobado [11] (Pre Diseño, Diseño, Diseño Ejecutado, Diseño Parcial).
+    * `En Obra`: `Parámetro de Catálogo (En Obra)` (En Obra).
+    * `Ejecutado`: estados operativos de obra: En Obra [3], Pre Liquidado [4], Terminado [9] o Aprobado [11] (Terminado, Pre Liquidado).
+    * `Cancelado`: estados operativos de obra: En Obra [3], Pre Liquidado [4], Terminado [9] o Aprobado [11] (Cancelado, Trunco).
+    Calcula totales acumulados por columna en el pie de tabla y genera los enlaces interactivos hacia el detalle.
+  - **Eje 2: Exploración Drill-Down Granular a Detalle Unitario de Itemplans:** Al accionar un enlace de celda, recupera el conjunto de códigos de obra seleccionados y consulta el detalle en el maestro de obras. Construye la tabla `#tabla_detalle` con 7 columnas: `ITEMPLAN`, `PROYECTO`, `SUBPROY`, `ZONAL`, `EE.CC.`, `JEFATURA`, `ESTADO PLAN` y la inyecta en el contenedor modal `#contTablaDetItemPlan`, inicializando la vista tabular y abriendo `#modal_detalle`.
+* **Resultado y Efecto de Negocio:** Visibilidad inmediata y fehaciente del avance del despliegue vertical a nivel nacional, facilitando la toma de decisiones presupuestales, la detección de cuellos de botella en diseño y la auditoría de cumplimiento contractual de las contratas.
+* 📌 **Traza Legacy de Verificación:** Endpoints `GET /reporteCV`, `POST /getReportCVByFiltros` y `POST /getDetIPCVxJefa` en `controllers/cf_reportes_v/C_reporte_crecimiento_vertical.php`, vista `views/vf_reportes_v/v_reporte_crecimiento_vertical.php` y modelo `models/mf_extractor/m_extractor.php`.
 
-```sql
--- Consulta de Verificación de Integridad de Flujo en obra2.0 (/reporteCV)
-Consultar Registros * FROM itemplan WHERE itemplan = 'IP_EJEMPLO';
-```
+### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
+1. **Comité Semanal de Despliegue de Red:** Provee los insumos cuantitativos oficiales para evaluar el cumplimiento de metas y penalizaciones por demoras a las contratas.
+2. **Bandeja de Aprobación CV (`/bandejaAprobCV`):** Identifica cuellos de botella en la fase de diseño para agilizar autorizaciones.
+3. **Gestión de Órdenes de Compra en SAP:** Permite priorizar la gestión presupuestal en las obras que se encuentran en fase de ejecución activa.
 
+### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
 
-## 8. Reglas de Negocio Vinculadas
+#### Escenario 1: Carga Inicial de la Consola de Cuadro de Mando (Happy Path)
+* **Dado que** un Gerente de Despliegue con Permiso DB `173` accede a la consola de cuadro de mando,
+* **Cuando** el sistema valida la sesión activa,
+* **Entonces** ajusta los parámetros de sesión, consulta la cartera de Crecimiento Vertical (Proyecto `21`) y despliega la grilla `#data-table` con las cantidades agrupadas por EECC y Jefatura junto a la fila de totales en el pie de tabla.
 
-- **[`RN-GLO-001`](../../../../../01_glosario/reglas_negocio/globales.md):** Secuencia Obligatoria de Estados del Itemplan.
-- **[`RN-GLO-002`](../../../../../01_glosario/reglas_negocio/globales.md):** Prerrequisito de Autenticación y Rol Activo (RBAC / JWT).
-- **[`RN-FIJ-001`](../../../../../01_glosario/reglas_negocio/fija.md):** Validación de Ítem Plan y Estado Operativo.
+#### Escenario 2: Filtrado por Empresa Colaboradora y Fase
+* **Dado que** el operador desea consultar únicamente las obras de la contrata `"COBRA"` para la fase `"2026"`,
+* **Cuando** selecciona dichos valores en `#selectEECC` y `#selectFase` y presiona *"Filtrar"*,
+* **Entonces** el sistema solicita la matriz filtrada, recupera el conjunto de datos y actualiza dinámicamente la grilla `#data-table` recalculando los totales.
 
+#### Escenario 3: Consulta Drill-Down de Obras en Fase de Obra
+* **Dado que** la celda correspondiente a la EECC `"LARI"` en Jefatura `"LIMA NORTE"` refleja `"8"` obras en la columna *En Obra*,
+* **Cuando** el usuario hace clic sobre el enlace numérico,
+* **Entonces** el sistema extrae los 8 códigos de obra, solicita el desglose unitario, construye la grilla `#tabla_detalle` y abre el modal `#modal_detalle` mostrando los 8 expedientes con su respectivo estado de plan `"EN OBRA"`.
 
-## 9. Detalle Empírico de Proceso y Componentes del Sistema Legacy (PlanObra 2.0 / CodeIgniter)
+#### Escenario 4: Control de Acceso por Sesión Expirada
+* **Dado que** la sesión del operador ha caducado por inactividad,
+* **Cuando** intenta acceder a la consola o solicitar una consulta de filtrado,
+* **Entonces** el sistema captura la ausencia de sesión y redirige inmediatamente al usuario a la pantalla de autenticación.
 
-> **Propósito de Conservación:** Preservar al 100% la lógica operacional y transaccional del sistema legacy PlanObra 2.0 (AS-IS), garantizando que el equipo de arquitectura target cuente con los elementos exactos del sistema original extraídos del respaldo oficial (BACKdespliegue_fija).
-
-> **Ruta Real HTTP:** `http://po.localhost/obra2.0/reporteCV`  
-> **ID Permiso DB:** `173` (`Cuadro Mando Despliegue CV`, Padre ID `233`, Módulo Paquetizado `2`)  
-> **Controlador Backend:** `C_reporte_crecimiento_vertical.php` (`application/controllers/cf_reportes_v/`)  
-> **Vista Física UI:** `v_reporte_crecimiento_vertical.php` (`application/views/vf_reportes_v/`)  
-> **Modelo SQL Backend:** `m_extractor.php` (`application/models/mf_extractor/`)  
-> **Tablas DB Involucradas:** `planobra`, `subproyecto`, `central`, `empresacolab`, `proyecto`  
-> **Fidelidad Físico-Lógica:** `100%` (Desensamblado empíricamente en 4 pasos: Controlador, Vista, Modelo SQL y Permisos DB)
-
-#### 9.9.1 Objetivo y Alcance
-
-### 9.1.1 Objetivo
-Dashboard ejecutivo y consola de control gerencial para el seguimiento consolidado de obras de Crecimiento Vertical (CV). Agrupa y contabiliza la cantidad de Itemplans activos por Empresa Colaboradora (EECC) y Jefatura a lo largo de las 5 fases del ciclo de vida del cableado MDU (`Pdte. Acceso`, `Diseño`, `En Obra`, `Ejecutado`, `Cancelado`).
-
-### 9.1.2 Alcance y Componentes de Interfaz UI
-Aplica a **Gerentes de Operaciones**, **Jefes de Despliegue Fija** y **Supervisores Integratel**. Cuenta con:
-- **Barra de Filtros:** Dropdowns de `Subproyecto`, `Jefatura`, `Empresa Colaboradora` y `Fase`.
-- **Grilla Consolidada DataTables (`#data-table`):** Muestra el resumen por EECC y Jefatura con totales acumulados y enlaces interactivos para obtener la lista de Itemplans de cada celda.
-
-#### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Cuadro Mando CV (/reporteCV - Permiso 173)"] --> act_init["Cargar Filtros de Navegación y Cuadro Consolidado (makeHTLMTablaReporte)"]
-    
-    act_init --> act_sql["Consultar Datos e Historial de Negocio getReporteCV en m_extractor.php"]
-    act_sql --> act_aggr["Agrupar Itemplans por EECC, Jefatura y 5 Fases Operativas"]
-    act_aggr --> act_render["Desplegar Grilla #data-table con Fila de Totales"]
-    
-    act_render --> gw_click{"❓ ¿Usuario hace click en recuento de obras?"}
-    gw_click -- "click Conteo en Celda" --> act_modal["click Consultar Detalle de Itemplanes por Arreglo"]
-    act_modal --> end_modal["🔴 Modal de Lista de Itemplans Desplegado"]
-    gw_click -- "Visualización General" --> end_view["🔴 Cuadro de Mando Ejecutivo Presentado"]
-```
-
-#### 9.9.3 Matriz Canónica de Componentes y Datos de Interfaz
-
-### 9.3.1 Grilla de Resultados (`#data-table` / `$tablaReporte`)
-
-| Columna | Encabezado en Pantalla | Campo BD / Array PHP | Lógica y Significado de Negocio |
-|:---:|---|---|---|
-| 1 | `EE. CC.` | `empresaColabDesc_pre_reg` | Empresa Colaboradora asignada al predio. |
-| 2 | `JEFATURA` | `jefatura_pre_reg` | Jefatura zonal de la obra. |
-| 3 | `Pdte. Acceso` | `cant_ip_pre_reg` | Conteo de Itemplans en estado Pre-Registro/Pdte Acceso (Estado 8). Enlace azul `getDetalleItemPlans(this)`. |
-| 4 | `Diseno` | `cant_ip_diseno` | Conteo de Itemplans en fase de Diseño (Estados 2 y 3). Enlace azul `getDetalleItemPlans(this)`. |
-| 5 | `En Obra` | `cant_ip_obra` | Conteo de Itemplans en fase de Construcción/Obra (Estados 9, 21, 22 y 23). Enlace azul. |
-| 6 | `Ejecutado` | `cant_ip_ter` | Conteo de Itemplans en estado Terminado/Ejecutado (Estado 4). Enlace azul. |
-| 7 | `Cancelado` | `cant_ip_cance` | Conteo de Itemplans Cancelados/Truncos (Estado 6). Enlace azul. |
-
-#### 9.9.4 Inspección de Modelos, Consultas SQL y Permisos DB
-
-### 9.4.1 Permisos DB
-- **ID Permiso Hijo:** `173` (`Cuadro Mando Despliegue CV`).
-- **ID Permiso Padre:** `233` (`ID_PERMISO_PADRE_NUEVO_MODELO_CRECIMIENTO_VERTICAL`).
-- **Módulo Paquetizado:** `ID_MODULO_PAQUETIZADO = 2`.
-- **Validación en Controlador:** `$result = $this->lib_utils->getHTMLPermisos($permisos, 233, 173, 2);`
-
-### 9.4.2 Consulta SQL (`m_extractor.php` -> `getReporteCV`)
-Agrupa Itemplans de `proyecto = 21` mediante subconsultas por estado utilizando `GROUP_CONCAT(po.itemplan)`:
-```sql
-Consultar Registros tb1.jefatura AS jefatura_pre_reg, tb1.empresaColabDesc AS empresaColabDesc_pre_reg,
-       tb1.cant_ip AS cant_ip_pre_reg, tb1.string_ip AS string_ip_pre_reg,
-       tb2.cant_ip AS cant_ip_diseno, tb2.string_ip AS string_ip_diseno,
-       tb3.cant_ip AS cant_ip_obra, tb3.string_ip AS string_ip_obra,
-       tb4.cant_ip AS cant_ip_ter, tb4.string_ip AS string_ip_ter,
-       tb5.cant_ip AS cant_ip_cance, tb5.string_ip AS string_ip_cance
-  FROM ( Consultar Registros c.jefatura, ec.idEmpresaColab, ec.empresaColabDesc, COUNT(po.itemplan) AS cant_ip, GROUP_CONCAT(po.itemplan) AS string_ip
-           FROM planobra po, subproyecto sp, central c, empresacolab ec, proyecto p
-          WHERE po.idSubProyecto = sp.idSubProyecto AND po.idCentral = c.idCentral AND idEstadoPlan = 8 AND p.idProyecto = 21 ... ) tb1 ...
-```
-
-#### 9.9.5 Reglas de Negocio Vinculadas (`01_glosario/reglas_negocio/`)
-
-- `RN-GLO-001`: Control de Acceso RBAC (Permiso DB `173`, Padre `233`).
-- `RN-REP-001`: Consolidación Multidireccional por Jefatura y Contrata.
+---

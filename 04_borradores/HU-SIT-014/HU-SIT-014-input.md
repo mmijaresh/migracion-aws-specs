@@ -1,4 +1,4 @@
----
+﻿---
 id: HU-SIT-014
 title: Motor Transaccional y Asistente Base de Importación Masiva
 epic: Operaciones Masivas y Actualización en Lote de Celdas
@@ -15,18 +15,19 @@ applicable_business_rules:
   - RN-SIT-096
   - RN-SIT-097
   - RN-SIT-098
-status: Draft
+status: Validado_Funcional
 priority: High
 ---
 
 # [INPUT BRIEF AVANZADO] Ficha de Levantamiento para Migración de Sistemas
 
-> **Estado del Documento:** Borrador Funcional Traspasado y Auditado  
+> **Estado del Documento:** Borrador Funcional Traspasado y Auditado (Definiciones Consolidadas)  
 > **Dominio Piloto:** `sites_inventory` (Sites Inventory / Plan de Obras)  
 > **Fecha de Traspaso:** 2026-10-09  
+> **Fecha de Actualización:** 2026-10-23  
 > **Leyenda de Auditoría:**  
 > - ✅ **[Dato Entregado]:** Información que el analista funcional especificó en su borrador.  
-> - ⚠️ **[FALTA AGREGAR / POR DEFINIR]:** Información omitida, dejada como ejemplo genérico `(Ej: ...)` o inconsistencias que el funcional debe precisar.
+> - ⚠️ **[FALTA AGREGAR / POR DEFINIR]:** Información omitida o pendiente (0 pendientes tras aclaración).
 
 ---
 
@@ -119,8 +120,13 @@ El framework se compone de un Wizard de 3 Pasos:
 
 ## 6. Evidencias Visuales (Capturas As-Is / Mockups)
 
-### Referencia Visual 01: Mockup / Flujo To-Be
-* ⚠️ **[FALTA AGREGAR POR EL FUNCIONAL]:** Adjuntar esquemas del Wizard en Figma u otra herramienta de prototipado.
+Se utilizará la infraestructura visual estándar del framework de carga masiva:
+
+- `carga_masiva_cell_inventory_1.png`: Paso 1 del asistente.
+- `carga_masiva_cell_inventory_2.png`: Dropdown mostrando la opción "Editar celdas: Estado Servicio y Fecha Creación".
+- `carga_masiva_cell_inventory_3.png`: Modal con acceso al catálogo descargable de Estado Servicio.
+- `carga_masiva_cell_inventory_4.png`: Pantalla de verificación y mapeo de las columnas del bloque.
+- `carga_masiva_cell_inventory_5.png`: Pantalla de persistencia final con resumen de ejecución.
 
 ---
 
@@ -128,4 +134,4 @@ El framework se compone de un Wizard de 3 Pasos:
 
 - **URL Sistema Actual:** `N/A` (Nueva funcionalidad / Framework Target)
 - **Jira / Ticket Origen:** `N/A`
-- **Figma / UX:** `Pendiente`
+- **Figma / UX:** Infraestructura visual estándar (Capturas de Asistente de Carga Masiva)

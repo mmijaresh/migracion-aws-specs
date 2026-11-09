@@ -27,7 +27,7 @@ child_stories:
   - "HU-FIJ-042-04"
   - "HU-FIJ-042-05"
 participants:
-  - "GESTOR DE OBRA / INTEGRATEL TDP (ID: 92)"
+  - "GESTOR DE OBRA / INTEGRATEL TDP Perfil Gestor de Cotizaciones / TDP [92]"
   - "EMPRESA COLABORADORA (EECC - INFORMADO)"
   - "HUBLEAN CORE / ORQUESTADOR"
 applicable_business_rules:
@@ -42,6 +42,25 @@ applicable_business_rules:
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
+jira_metadata:
+  parent_epic: "HL-133"
+  epic_key: "HL-133"
+  epic_name: "Despliegue Fija - Cotizacion"
+  priority: "Major"
+  labels: ["fija", "cotizacion"]
+  child_stories:
+    - "HU-FIJ-042-01"
+    - "HU-FIJ-042-02"
+    - "HU-FIJ-042-03"
+    - "HU-FIJ-042-04"
+    - "HU-FIJ-042-05"
+legacy_trace:
+  route: "/valCoti"
+  controller: "C_validar_cotizacion"
+  method: "index"
+  permission_db_id: 115
+  tables_read: ["planobra", "cotizacion_sisego"]
+  views: ["v_validar_cotizacion"]
 ---
 
 # Flujo Oficial de Validación de Cotización RED (`/valCoti`)
@@ -77,7 +96,7 @@ Conforme al estándar de desacoplamiento INVEST (`descomponer-flujo-subprocesos`
 - **Fin del Flujo:** Salida del expediente de la bandeja tras dictamen resolutivo (Devuelto a `/reCoti`, Aprobado y derivado a compras SAP, o Cancelado definitivamente) con asiento inmutable en `log_cotizacion` y `log_validacion_cotizacion`.
 
 ### 1.3 Gobernanza y Matriz RACI
-| Rol / Actor | Gestor Integratel TDP (ID: 92) | Empresa Colaboradora (EECC) | HubLean Core (Sistema Orquestador) | Módulo SAP ERP / Compras |
+| Rol / Actor | Gestor Integratel TDP Perfil Gestor de Cotizaciones / TDP [92] | Empresa Colaboradora (EECC) | HubLean Core (Sistema Orquestador) | Módulo SAP ERP / Compras |
 |---|:---:|:---:|:---:|:---:|
 | **1. Búsqueda y Grilla de Validación** | **A / R** | - | **S** (Aplica filtros y renderiza 14 columnas) | - |
 | **2. Auditoría Documental de Evidencias** | **A / R** | I (Sustentante) | **S** (Transmite archivo técnico seguro) | - |
@@ -91,7 +110,7 @@ Conforme al estándar de desacoplamiento INVEST (`descomponer-flujo-subprocesos`
 
 ### 2.1 Precondiciones Operativas
 1. Operador autenticado y con asignación obligatoria del Permiso DB 115: "Validar Cotizacion RED" (Módulo: 2 - Red Fija, Menú Padre: 230 - Cotización). Perfiles autorizados: Gestor de Obra (92).
-2. Itemplan en estado inicial `Pre Registro` (`idEstadoPlan = 8` según catálogo maestro oficial SSOT `catalogo_maestro_fija.json`) con cotización enviada por la contrata (`planobra_cotizacion.estado = '3'`: enviado para revisión).
+2. Itemplan en estado inicial `Pre Registro` (estado Pendiente de Validación [ID: 8] según catálogo maestro oficial SSOT `catalogo_maestro_fija.json`) con cotización enviada por la contrata (`planobra_cotizacion.estado = '3'`: enviado para revisión).
 3. Existencia de archivo técnico de evidencia en almacenamiento seguro (`RN-VAL-04`).
 4. Para aprobación: importe de Mano de Obra `monto_mo > 0` (`MSG-FIJ-843`), ausencia de solicitud de compra previa (`MSG-FIJ-844`) y disponibilidad presupuestal comprobada: saldo PEP suficiente o quiebre presupuestal (`flg_red_quiebre = 1`) para obras CAPEX (`flg_opex = 1`), o saldo en Cuenta OPEX asignada para obras OPEX (`flg_opex = 2`).
 
@@ -163,7 +182,7 @@ flowchart TD
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Gestor as Gestor Integratel TDP (ID: 92)
+    actor Gestor as Gestor Integratel TDP Perfil Gestor de Cotizaciones / TDP [92]
     participant UI as Consola Web (/valCoti)
     participant Core as HubLean Core Orquestador
     participant Subflows as Subflujos Especializados (01 al 05)
@@ -172,7 +191,7 @@ sequenceDiagram
 
     Gestor->>UI: Accede a /valCoti y aplica filtros
     UI->>Subflows: Inicia Subflujo 01 (/valCoti)
-    Subflows->>DB: Consulta cotizaciones en pre-registro (idEstadoPlan = 8)
+    Subflows->>DB: Consulta cotizaciones en pre-registro (estado Pendiente de Validación [ID: 8])
     DB-->>Subflows: Retorna expedientes pendientes
     Subflows-->>UI: Renderiza grilla de 14 columnas DataTables
     
@@ -196,7 +215,7 @@ sequenceDiagram
     else Dictamen Opción 3: Rechazo
         Gestor->>UI: Clic en equis e inserta justificación (máx. 500 car.)
         UI->>Subflows: Inicia Subflujo 05 (/validarCotizacion accion=2)
-        Subflows->>DB: Conmuta planobra a CANCELADO (idEstadoPlan = 6) y asienta log 6
+        Subflows->>DB: Conmuta planobra a CANCELADO (estado Rechazado/Cancelado [ID: 6]) y asienta log 6
         Subflows-->>UI: Retira obra de bandeja y culmina ciclo
     end
 ```
@@ -235,13 +254,13 @@ sequenceDiagram
 
 ## 7. Reglas de Negocio Vinculadas (SSOT)
 
-- **`RN-GLO-001` (Control de Acceso RBAC por Módulo):** Requiere sesión activa y asignación obligatoria del Permiso DB 115: "Validar Cotizacion RED" (Módulo: 2 - Red Fija, Menú Padre: 230 - Cotización). Perfiles autorizados: Gestor de Obra (ID: 92).
+- **`RN-GLO-001` (Control de Acceso RBAC por Módulo):** Requiere sesión activa y asignación obligatoria del Permiso DB 115: "Validar Cotizacion RED" (Módulo: 2 - Red Fija, Menú Padre: 230 - Cotización). Perfiles autorizados: Gestor de Obra Perfil Gestor de Cotizaciones / TDP [92].
 - **`RN-GLO-002` (Auditoría Integral de Operaciones):** Todo dictamen resolutivo (Devolver, Aprobar, Rechazar) queda registrado inmutablemente en `log_cotizacion` y `log_validacion_cotizacion`.
-- **`RN-FIJ-001` (Invariante de Estados de Itemplan):** El Itemplan debe encontrarse en estado inicial `Pre Registro` (`idEstadoPlan = 8` según `catalogo_maestro_fija.json`) para admitir validación.
+- **`RN-FIJ-001` (Invariante de Estados de Itemplan):** El Itemplan debe encontrarse en estado inicial `Pre Registro` (estado Pendiente de Validación [ID: 8] según `catalogo_maestro_fija.json`) para admitir validación.
 - **`RN-FIJ-002` (Aprobación Obligatoria de Cotización por Integratel):** Ningún Itemplan de Red Fija puede avanzar a la creación de Solicitud de OC en SAP sin la aprobación formal del Gestor TDP.
 - **`RN-VAL-01` (Protocolo de Devolución a la Contrata):** Exige motivo obligatorio de máximo 500 caracteres, conmuta `planobra_cotizacion` a estado devuelto (`estado = '5'`) y retorna la obra a `/reCoti`.
 - **`RN-VAL-02` (Aprobación Irreversible y Disparo de Solicitud de OC):** Actualiza `planobra_cotizacion` a aprobado (`estado = '4'`), consolida costos en `planobra`, genera automáticamente la Solicitud de Creación de OC en SAP y conmuta la obra a pendiente de compras.
-- **`RN-VAL-03` (Rechazo Definitivo y Cancelación de Obra):** Exige justificación técnica obligatoria (máx. 500 caracteres), transmuta el Itemplan a `Cancelado` (`idEstadoPlan = 6` según catálogo maestro) y actualiza `planobra_cotizacion` a estado rechazada (`estado = '6'`), cerrando de forma terminal el ciclo de vida del proyecto.
+- **`RN-VAL-03` (Rechazo Definitivo y Cancelación de Obra):** Exige justificación técnica obligatoria (máx. 500 caracteres), transmuta el Itemplan a `Cancelado` (estado Rechazado/Cancelado [ID: 6] según catálogo maestro) y actualiza `planobra_cotizacion` a estado rechazada (`estado = '6'`), cerrando de forma terminal el ciclo de vida del proyecto.
 - **`RN-VAL-04` (Auditoría Previa Mandatoria de Evidencias):** El sistema garantiza la descarga y fiscalización del archivo de sustento adjunto antes de emitir la decisión resolutiva.
 
 ---
@@ -255,7 +274,7 @@ Para la implementación y desacoplamiento en microhistorias de usuario independi
 #### Capacidad 1: Consulta y Filtrado Multicriterio de Cotizaciones por Validar [`HU-FIJ-042-01`]
 * **Propósito Operativo:** Proveer al Gestor de Telefónica una grilla consolidada de 14 columnas DataTables con filtros en cascada para auditar y priorizar expedientes pendientes de validación.
 * **Criterios de Entrada:** Usuario autenticado con Permiso DB 115: "Validar Cotizacion RED" (Módulo: 2 - Red Fija, Menú Padre: 230 - Cotización). Perfiles autorizados: Gestor de Obra (92). Criterios de filtrado opcionales.
-* **Lógica de Decisión y Reglas de Negocio:** Verifica privilegios RBAC, consulta obras en `Pre Registro` (`idEstadoPlan = 8`) con cotización enviada (`planobra_cotizacion.estado = '3'`) y calcula sumatoria total exacta (`MO + MAT`).
+* **Lógica de Decisión y Reglas de Negocio:** Verifica privilegios RBAC, consulta obras en `Pre Registro` (estado Pendiente de Validación [ID: 8]) con cotización enviada (`planobra_cotizacion.estado = '3'`) y calcula sumatoria total exacta (`MO + MAT`).
 * **Resultado y Efecto de Negocio:** Supervisión transparente de la cartera sujeta a dictamen resolutivo.
 * 📌 **Traza Legacy de Verificación:** [`subflujo_01_consulta_filtrado_bandeja_validacion.md`](validar_cotizacion_red/subflujo_01_consulta_filtrado_bandeja_validacion.md) (Ruta `/valCoti`).
 
@@ -307,4 +326,4 @@ Para la implementación y desacoplamiento en microhistorias de usuario independi
 #### Escenario 3: Cancelación Terminal de Obra Inviable
 * **Dado que** un requerimiento es dictaminado como inviable por Telefónica,
 * **Cuando** el Gestor TDP pulsa rechazar, inserta el motivo de rechazo de máximo 500 caracteres y pulsa `[ Si, rechazar! ]`,
-* **Entonces** el sistema conmuta el Itemplan a estado `Cancelado` (`planobra.idEstadoPlan = 6`), actualiza `planobra_cotizacion` a estado `6` (rechazada), asienta el log con acción 6 y cierra definitivamente el ciclo de vida de la obra.
+* **Entonces** el sistema conmuta el Itemplan a estado `Cancelado` (`planobra.estado Rechazado/Cancelado [ID: 6]`), actualiza `planobra_cotizacion` a estado `6` (rechazada), asienta el log con acción 6 y cierra definitivamente el ciclo de vida de la obra.

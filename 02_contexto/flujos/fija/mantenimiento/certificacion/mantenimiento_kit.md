@@ -1,29 +1,27 @@
 ---
 flow_id: "FL-FIJ-RT-GETKITPLANTAEXTERNA"
-name: "Flujo Oficial de Mantenimiento de Kit de Materiales para Planta Externa"
+name: "Consola de Mantenimiento de Kit de Materiales"
 domain: "fija"
 subdomain: "mantenimiento"
-route: "/getKitPlantaExterna"
-controller: "controllers/cf_plan_obra/C_kit_planta_externa.php"
-view: "views/vf_plan_obra/v_kit_planta_externa.php"
-model: "models/mf_plan_obra/m_kit_planta_externa.php"
-permission_db_id: 151
-fg_modulo: 4
-version: "2.0.0"
-status: "APROBADO"
-participants:
-  - Gestor Integratel (TDP)
-  - Empresa Colaboradora (EECC / Contrata)
-  - HubLean Core Service
+application: "Plan Obra 2.0 / HubLean"
+version: "1.0.0"
+status: "IN_REVIEW"
+jira_metadata:
+  parent_epic: "HL-133"
+  child_stories:
+    - "HU-FIJ-006"
+  antecessor_stories: []
+  successor_stories: []
+legacy_trace:
+  route: "getKitPlantaExterna"
+  permission_db_id: 285
+  controller: "controllers/cf_plan_obra/C_kit_planta_externa.php"
+target_architecture:
+  frontend: "Angular 18+ (LTS)"
+  backend: "Genesis / Spring Boot 3 (Java 21+)"
 applicable_business_rules:
-  - RN-GLO-001
-  - RN-GLO-002
-  - RN-KIT-001
-  - RN-KIT-002
-  - RN-KIT-003
-  - RN-KIT-004
-  - RN-KIT-005
-  - RN-KIT-006
+  - "RN-GLO-001"
+  - "RN-GLO-002"
 ---
 
 # Flujo Oficial de Mantenimiento de Kit de Materiales para Planta Externa (`/getKitPlantaExterna`)
@@ -40,7 +38,7 @@ applicable_business_rules:
 
 ---
 
-## 1. Objetivo y Alcance
+## 1. Objetivo, Alcance y Gobernanza RACI
 
 ### 1.1 Objetivo del Proceso
 Gobernar de manera estandarizada y auditada el proceso de **asociación y parametrización de materiales a nivel de Subproyecto y Estación Técnica** en el dominio de Red Fija (Planta Externa).
@@ -57,7 +55,7 @@ Aplica transversalmente a los equipos de **Gestión de Red e Infraestructura de 
 ### 1.3 Matriz de Gobernanza RACI
 (**R** = Responsible/Ejecuta, **A** = Accountable/Aprueba, **C** = Consulted/Valida, **I** = Informed/Notificado):
 
-| Actividad Operativa | Gestor Integratel (ID: 92/93) | Empresa Colaboradora (EECC) | HubLean Core / Backend |
+| Actividad Operativa | Gestor Integratel [Perfiles Administrador / Ingeniero] | Empresa Colaboradora (EECC) | HubLean Core / Backend |
 | :--- | :---: | :---: | :---: |
 | **1. Selección de Filtros Superiores (Subproyecto + Estación)** | **A / R** | I | **R** (Valida Catálogos) |
 | **2. Consulta de Materiales Disponibles y Asociados** | **A / R** | I | **R** (Renderiza Grillas) |
@@ -68,7 +66,9 @@ Aplica transversalmente a los equipos de **Gestión de Red e Infraestructura de 
 
 ---
 
-## 2. Precondiciones del Sistema
+---
+
+## 2. Precondiciones y Catálogos de Dominio
 
 Para operar satisfactoriamente en el módulo `/getKitPlantaExterna`, deben cumplirse obligatoriamente las siguientes condiciones previas:
 
@@ -92,8 +92,11 @@ Para operar satisfactoriamente en el módulo `/getKitPlantaExterna`, deben cumpl
 
 ---
 
-## 3. Filtros y Criterios de Selección Superiores
+---
 
+## 3. Operativa Secuencial por Pestañas / Modalidades
+
+### 3.1 Filtros y Criterios de Selección Superiores
 En la cabecera del módulo se ubican dos selectores desplegables que gobiernan la contextualización de las consultas y transacciones:
 
 | Filtro Superior | Tipo de Control UI | Comportamiento en Consulta | Comportamiento en Carga / Asociación |
@@ -107,8 +110,7 @@ En la cabecera del módulo se ubican dos selectores desplegables que gobiernan l
 
 ---
 
-## 4. Flujo Operativo Secuencial: Modalidad Individual (Pestaña INDIVIDUAL)
-
+### 3.2 Modalidad Individual (Pestaña INDIVIDUAL)
 Esta modalidad permite gestionar materiales uno a uno con control granular sobre las cantidades y factores multiplicadores.
 
 ```text
@@ -159,7 +161,7 @@ Muestra los materiales que ya han sido vinculados a la combinación seleccionada
    - **Factor Porcentual:** Ingrese el porcentaje multiplicador del material (ej. factor de consumo/merma).
 3. El modal ofrece dos controles:
    - **Botón `Cancelar`:** Cierra el formulario sin aplicar modificaciones.
-   - **Botón `Aceptar`:** Envía la petición transaccional al backend (`POST /insertMaterial`).
+   - **Botón `Aceptar`:** Envía la petición transaccional al backend (`Enviar Consulta al Sistema`).
 4. El backend valida que la cantidad sea mayor a cero, almacena la relación en la tabla `kit_material`, calcula en tiempo real el `Costo Kit` y refresca la vista.
 5. El material se incorpora de inmediato a la **Tabla Inferior (Materiales Asociados)** y se muestra una notificación de éxito.
 
@@ -167,13 +169,12 @@ Muestra los materiales que ya han sido vinculados a la combinación seleccionada
 1. Para remover un material previamente configurado, el gestor ubica la fila correspondiente en la Tabla Inferior.
 2. Hace clic sobre el icono de acción **Tacho de Basura** (`#btnEliminarMaterial`).
 3. El sistema muestra una ventana modal de advertencia y confirmación (`#modalAlertaEliminar`).
-4. Al hacer clic en **Aceptar Confirmación**, el backend ejecuta la desasociación (`POST /eliminarMaterial`), removiendo el material de la plantilla del subproyecto/estación.
+4. Al hacer clic en **Aceptar Confirmación**, el backend ejecuta la desasociación (`Enviar Consulta al Sistema`), removiendo el material de la plantilla del subproyecto/estación.
 5. La fila desaparece de la Tabla Inferior y la contrata ya no podrá seleccionarlo para futuras POs de materiales.
 
 ---
 
-## 5. Flujo Operativo Secuencial: Modalidad Masiva (Pestaña MASIVO)
-
+### 3.3 Modalidad Masiva (Pestaña MASIVO)
 Diseñada para la ingesta rápida de volúmenes altos de materiales a un subproyecto y estación técnica mediante hojas de cálculo estandarizadas.
 
 ```text
@@ -202,7 +203,7 @@ Diseñada para la ingesta rápida de volúmenes altos de materiales a un subproy
 ### Paso 3: Carga y Procesamiento del Archivo
 1. En el panel masivo, el usuario hace clic sobre el botón **“Elegir archivo”** y selecciona el documento Excel desde su explorador local.
 2. Una vez cargado el archivo en el control, presiona el botón **“Aceptar”**.
-3. El sistema transmite el archivo al servidor (`POST /insertTbkitMaterialMasivo`) iniciando la validación sintáctica y de integridad.
+3. El sistema transmite el archivo al servidor (`Enviar Consulta al Sistema`) iniciando la validación sintáctica y de integridad.
 
 ### Paso 4: Validación de Duplicidad y Regla Bloqueante (`RN-KIT-005`)
 Antes de persistir los registros, el motor de validaciones ejecuta una consulta cruzada contra la base de datos:
@@ -215,7 +216,9 @@ Antes de persistir los registros, el motor de validaciones ejecuta una consulta 
 
 ---
 
-## 6. Diagramas de Proceso (Mermaid Nativo)
+---
+
+## 4. Diagramas del Proceso (Mermaid Nativo)
 
 ### 6.1 Diagrama de Flujo de Negocio Completo (Flowchart TD)
 
@@ -240,7 +243,7 @@ flowchart TD
         act_cancel_add["❌ Clic en Cancelar (Aborta)"]
         act_save_add["💾 Clic en Aceptar"]
         calc_costo_kit["⚙️ Calcular Costo Kit:<br>Cantidad Kit * Costo Material"]
-        ins_db_ind["💾 Persistir en kit_material"]
+        act_reg_material_ind["💾 Registrar Material Individual"]
 
         %% Rama Eliminar
         act_click_del["🗑️ Clic en Tacho de Basura<br>(Tabla Inferior)"]
@@ -255,7 +258,7 @@ flowchart TD
         act_click_proc["📤 Clic en Botón 'Aceptar'"]
         gw_check_dupl{"❓ ¿Contiene Materiales<br>ya asociados al Subproyecto/Estación?"}
         act_block_dupl["🚫 Bloqueo Específico:<br>Rechazar inserción de materiales repetidos"]
-        act_ins_batch["💾 Persistir Materiales Nuevos en Lote"]
+        act_reg_material_lote["💾 Registrar Materiales en Lote"]
     end
 
     subgraph sub_fin ["4. Cierre y Actualización"]
@@ -283,8 +286,8 @@ flowchart TD
     gw_modal_btn -->|"Cancelar"| act_cancel_add
     gw_modal_btn -->|"Aceptar"| act_save_add
     act_save_add --> calc_costo_kit
-    calc_costo_kit --> ins_db_ind
-    ins_db_ind --> act_refresh_view
+    calc_costo_kit --> act_reg_material_ind
+    act_reg_material_ind --> act_refresh_view
 
     act_click_del --> modal_del_conf
     modal_del_conf --> act_conf_del
@@ -297,9 +300,9 @@ flowchart TD
     act_click_proc --> gw_check_dupl
 
     gw_check_dupl -->|"Sí (Repetidos)"| act_block_dupl
-    act_block_dupl --> act_ins_batch
-    gw_check_dupl -->|"No (Todos Nuevos)"| act_ins_batch
-    act_ins_batch --> act_refresh_view
+    act_block_dupl --> act_reg_material_lote
+    gw_check_dupl -->|"No (Todos Nuevos)"| act_reg_material_lote
+    act_reg_material_lote --> act_refresh_view
 
     act_refresh_view --> end_node
 ```
@@ -318,7 +321,7 @@ sequenceDiagram
 
     Note over Gestor,UI: 1. Configuración de Filtros Superiores
     Gestor->>UI: 1. Selecciona Subproyecto y Estación Técnica
-    UI->>Core: 2. POST /getKitMateriales (idSubProyecto, idEstacion)
+    UI->>Core: 2. Enviar Consulta al Sistema (idSubProyecto, idEstacion)
     Core->>DB: 3. Consulta catálogo disponible y partidas ya asociadas
     DB-->>Core: 4. Retorna dataset de materiales
     Core-->>UI: 5. Renderiza Tabla Superior (Catálogo) y Tabla Inferior (Asociados)
@@ -327,9 +330,9 @@ sequenceDiagram
         Gestor->>UI: 6a. Clic en icono (+) de la fila del material
         UI-->>Gestor: 7a. Despliega modal de parámetros (Cantidad Kit + Factor %)
         Gestor->>UI: 8a. Ingresa valores numéricos y presiona "Aceptar"
-        UI->>Core: 9a. POST /insertMaterial (idSubProyecto, idEstacion, idMaterial, cantidad, factorPorcentual)
+        UI->>Core: 9a. Enviar Consulta al Sistema (idSubProyecto, idEstacion, idMaterial, cantidad, factorPorcentual)
         Core->>Core: 10a. Calcula Costo Kit = Cantidad Kit * Costo Material
-        Core->>DB: 11a. INSERT INTO kit_material (asociación + factor + costo_kit)
+        Core->>DB: 11a. Registrar Nueva Asociación de Material en Base de Datos
         DB-->>Core: 12a. Confirmación de inserción exitosa
         Core-->>UI: 13a. Retorna estado OK y dataset actualizado
         UI-->>Gestor: 14a. Muestra material en Tabla Inferior con Costo Kit calculado
@@ -338,8 +341,8 @@ sequenceDiagram
         Gestor->>UI: 6b. Clic en icono "Tacho de Basura" en Tabla Inferior
         UI-->>Gestor: 7b. Despliega modal de confirmación
         Gestor->>UI: 8b. Presiona "Aceptar" confirmando eliminación
-        UI->>Core: 9b. POST /eliminarMaterial (idSubProyecto, idEstacion, idMaterial)
-        Core->>DB: 10b. DELETE FROM kit_material
+        UI->>Core: 9b. Enviar Consulta al Sistema (idSubProyecto, idEstacion, idMaterial)
+        Core->>DB: 10b. Eliminar Registro de Material de Kit
         DB-->>Core: 11b. Confirmación de registro eliminado
         Core-->>UI: 12b. Retorna estado OK
         UI-->>Gestor: 13b. Remueve la fila de la Tabla Inferior
@@ -348,7 +351,7 @@ sequenceDiagram
         Gestor->>UI: 6c. Navega a pestaña MASIVO y carga archivo Excel (.xls/.xlsx)
         Note over Gestor,UI: Archivo contiene 2 columnas: id_material y cantidad (Sin factor %)
         Gestor->>UI: 7c. Presiona botón "Aceptar"
-        UI->>Core: 8c. POST /insertTbkitMaterialMasivo (archivo, idSubProyecto, idEstacion)
+        UI->>Core: 8c. Enviar Consulta al Sistema (archivo, idSubProyecto, idEstacion)
         Core->>DB: 9c. Verifica si existen materiales del Excel ya asociados previamente
         alt Detección de Duplicados
             DB-->>Core: 10c. Retorna lista de materiales preexistentes
@@ -363,20 +366,9 @@ sequenceDiagram
 
 ---
 
-## 7. Catálogo Oficial de Reglas de Negocio Vinculadas
-
-| Código | Nombre de la Regla | Tipo | Descripción Operativa y Criterio de Aceptación |
-| :--- | :--- | :---: | :--- |
-| **`RN-KIT-001`** | **Tipología de Suministro de Material (Bucle vs. No Bucle)** | Clasificación / Gobernanza | Define la procedencia y responsabilidad de provisión del insumo:<br>• **No bucle:** Materiales adquiridos y provistos directamente por **Integratel (TDP)**.<br>• **Bucle:** Materiales que debe abastecer y colocar la propia **Empresa Colaboradora (contrata)**. Esta clasificación es de solo lectura y proviene del catálogo maestro. |
-| **`RN-KIT-002`** | **Obligatoriedad Condicional de Filtros Superiores** | Control de Interfaz / Validación | Para navegar y consultar de forma referencial, los filtros de `Subproyecto` y `Estación` son opcionales. Para ejecutar cualquier operación de escritura (adición individual, eliminación o carga masiva), ambos filtros son **estrictamente obligatorios y bloqueantes**. |
-| **`RN-KIT-003`** | **Cálculo Automático de Costo Kit** | Motor de Cálculo / Integridad | El sistema calcula de forma desatendida el costo total del kit en la grilla inferior:<br>$$\text{Costo Kit} = \text{Cantidad Kit} \times \text{Costo Material}$$<br>Este importe no es editable manualmente por el usuario. |
-| **`RN-KIT-004`** | **Estructura Estricta de Plantilla Masiva Excel** | Formato / Interoperabilidad | La plantilla Excel para carga batch exige exactamente dos columnas: `id_material` y `cantidad`. En esta modalidad **no se utiliza ni se procesa el factor porcentual**. Archivos con columnas faltantes o sobrantes son rechazados. |
-| **`RN-KIT-005`** | **Regla Bloqueante de Duplicidad en Carga Masiva** | Integridad Referencial / Bloqueante | Si el archivo Excel contiene códigos de materiales que ya fueron asociados previamente al `Subproyecto` y `Estación` seleccionados, el sistema **bloquea y rechaza la inserción de esos materiales específicos**, evitando la sobreescritura accidental y reportando la lista de items duplicados. |
-| **`RN-KIT-006`** | **Habilitación Mandatoria de PO de Materiales (`PO MAT`)** | Continuidad de Negocio / Enlace | Las empresas colaboradoras únicamente podrán cargar y cotizar en sus POs de materiales aquellos ítems que se encuentren activamente asociados en la matriz de kit del subproyecto y estación correspondiente. Si un material no figura en la Tabla Inferior, la contrata no podrá seleccionarlo. |
-
 ---
 
-## 8. Especificación Detallada de Campos y Componentes UI
+## 5. Catálogo de Insumos y Componentes de Interfaz
 
 ### 8.1 Tabla Superior: Catálogo de Materiales Disponibles (`#contTablaMaterial`)
 
@@ -413,11 +405,47 @@ sequenceDiagram
 
 ---
 
-## 9. Escenarios de Excepción y Notificaciones al Usuario
+## 6. Matriz de Excepciones y Respuestas de Control
 
-| Código | Condición de Disparo | Comportamiento del Sistema | Mensaje Desplegado en Pantalla |
-| :--- | :--- | :--- | :--- |
-| `EX-KIT-001` | Intento de agregar o procesar masivo sin seleccionar Subproyecto o Estación. | Bloquea la acción y enfoca los selectores superiores. | *"Debe seleccionar un SubProyecto y Estación para continuar con la operación."* |
-| `EX-KIT-002` | Ingreso de cantidad menor o igual a cero o factor porcentual inválido en modal individual. | Impide el guardado y resalta los campos numéricos en rojo. | *"La Cantidad Kit y el Factor Porcentual deben ser valores numéricos válidos mayores a cero."* |
-| `EX-KIT-003` | Carga masiva con archivo Excel que incluye materiales ya asociados a la combinación. | Bloquea la inserción de los materiales repetidos y procesa únicamente los nuevos. | *"Se omitieron los siguientes materiales por encontrarse previamente asociados al kit: [lista_codigos]. Los materiales nuevos se registraron exitosamente."* |
-| `EX-KIT-004` | Archivo Excel con formato corrupto, más o menos de 2 columnas, o códigos no existentes en maestro. | Rechaza el lote completo y no persiste modificaciones. | *"El archivo cargado no cumple con la estructura requerida (columnas id_material y cantidad) o contiene códigos inexistentes en catálogo."* |
+| Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+|:---|:---|:---|:---|:---|:---|
+| Formato de archivo Excel inválido en carga masiva | `MSG-FIJ-063` | `ERR_INVALID_FILE` | Operaciones | Rechazo de archivo y bloqueo | `"El archivo seleccionado no tiene el formato oficial requerido."` |
+| Registro duplicado de material en estación | `MSG-FIJ-064` | `ERR_DUPLICATE_MATERIAL` | Calidad y Datos | Notificación de alerta | `"El material ya se encuentra asociado a la estación y subproyecto."` |
+| Sesión inactiva durante la configuración | `MSG-FIJ-065` | `ERR_AUTH_TIMEOUT` | Seguridad RBAC | Redirección forzada | `"Su sesión ha expirado. Inicie sesión nuevamente."` |
+
+---
+
+## 7. Reglas de Negocio Vinculadas (SSOT)
+
+| Código | Nombre de la Regla | Tipo | Descripción Operativa y Criterio de Aceptación |
+| :--- | :--- | :---: | :--- |
+| **`RN-KIT-001`** | **Tipología de Suministro de Material (Bucle vs. No Bucle)** | Clasificación / Gobernanza | Define la procedencia y responsabilidad de provisión del insumo:<br>• **No bucle:** Materiales adquiridos y provistos directamente por **Integratel (TDP)**.<br>• **Bucle:** Materiales que debe abastecer y colocar la propia **Empresa Colaboradora (contrata)**. Esta clasificación es de solo lectura y proviene del catálogo maestro. |
+| **`RN-KIT-002`** | **Obligatoriedad Condicional de Filtros Superiores** | Control de Interfaz / Validación | Para navegar y consultar de forma referencial, los filtros de `Subproyecto` y `Estación` son opcionales. Para ejecutar cualquier operación de escritura (adición individual, eliminación o carga masiva), ambos filtros son **estrictamente obligatorios y bloqueantes**. |
+| **`RN-KIT-003`** | **Cálculo Automático de Costo Kit** | Motor de Cálculo / Integridad | El sistema calcula de forma desatendida el costo total del kit en la grilla inferior:<br>$$\text{Costo Kit} = \text{Cantidad Kit} \times \text{Costo Material}$$<br>Este importe no es editable manualmente por el usuario. |
+| **`RN-KIT-004`** | **Estructura Estricta de Plantilla Masiva Excel** | Formato / Interoperabilidad | La plantilla Excel para carga batch exige exactamente dos columnas: `id_material` y `cantidad`. En esta modalidad **no se utiliza ni se procesa el factor porcentual**. Archivos con columnas faltantes o sobrantes son rechazados. |
+| **`RN-KIT-005`** | **Regla Bloqueante de Duplicidad en Carga Masiva** | Integridad Referencial / Bloqueante | Si el archivo Excel contiene códigos de materiales que ya fueron asociados previamente al `Subproyecto` y `Estación` seleccionados, el sistema **bloquea y rechaza la inserción de esos materiales específicos**, evitando la sobreescritura accidental y reportando la lista de items duplicados. |
+| **`RN-KIT-006`** | **Habilitación Mandatoria de PO de Materiales (`PO MAT`)** | Continuidad de Negocio / Enlace | Las empresas colaboradoras únicamente podrán cargar y cotizar en sus POs de materiales aquellos ítems que se encuentren activamente asociados en la matriz de kit del subproyecto y estación correspondiente. Si un material no figura en la Tabla Inferior, la contrata no podrá seleccionarlo. |
+
+---
+
+---
+
+## 8. Desglose Operacional y Desacoplamiento (Base para Jira)
+
+### 8.1 Catálogo de Capacidades Operativas del Módulo
+
+#### Capacidad 1: Consola de Mantenimiento de Kit de Materiales [HU-FIJ-006]
+* **Propósito Operativo:** Administrar la parametrización, consulta, asignación individual y carga masiva de kits de materiales por subproyecto y estación técnica en Red Fija.
+* **Criterios de Entrada (Filtros / Datos):** Sesión válida con Permiso DB `285` (Kit Planta Externa).
+* **Lógica de Decisión y Reglas de Negocio:** Verificación de subproyecto y estación, validación de factores de porcentaje y costo, prevención de duplicidades y auditoría transaccional.
+* **Resultado y Efecto de Negocio:** Padrón normado de kits de materiales actualizado para cálculo automatizado de requerimientos y reservas.
+* 📌 *Traza Legacy de Verificación:* `controllers/cf_plan_obra/C_kit_planta_externa.php` (`getKitPlantaExterna`).
+
+### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
+* **Gestión de Materiales y VR:** Generación de reservas y órdenes de compra con cantidades estándar.
+
+### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+* **Escenario: Registro Exitoso de Material en Kit**
+  - *Dado* que el gestor selecciona subproyecto y estación técnica válidos.
+  - *Cuando* asigna un material del catálogo y define la cantidad y factor.
+  - *Entonces* el sistema valida la combinación y registra el material en el kit oficial.

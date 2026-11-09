@@ -18,7 +18,7 @@ parent_flow: "02_contexto/flujos/fija/despliegue_fija/cotizacion/cotizacion-vali
 child_stories:
   - "HU-FIJ-042-03"
 participants:
-  - "GESTOR DE OBRA / INTEGRATEL TDP (ID: 92)"
+  - "GESTOR DE OBRA / INTEGRATEL TDP Perfil Gestor de Cotizaciones / TDP [92]"
   - "MÓDULO DE SOLICITUDES OC / SAP ERP"
   - "HUBLEAN CORE / ORQUESTADOR"
 applicable_business_rules:
@@ -30,6 +30,19 @@ applicable_business_rules:
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
+jira_metadata:
+  parent_epic: "HL-133"
+  epic_key: "HL-133"
+  epic_name: "Despliegue Fija - Cotizacion"
+  priority: "Major"
+  labels: ["fija", "cotizacion", "carga_masiva", "robot"]
+legacy_trace:
+  route: "/validarCotizacion"
+  controller: "C_carga_archivo_robot"
+  method: "validarCotizacion"
+  permission_db_id: 230
+  tables_read: ['planobra', 'cotizacion_sisego']
+  views: ['v_carga_archivo_robot']
 ---
 
 # Sub-Flujo de Dictamen de Aprobación y Emisión de Solicitud OC SAP (`/validarCotizacion` - Acción 1)
@@ -66,7 +79,7 @@ Normar el circuito de aprobación formal de la propuesta económica de una obra 
 
 ### 2.1 Requisitos de Entrada
 1. **Autenticación Válida (`RN-GLO-002`):** Sesión activa y asignación obligatoria del Permiso DB 115: "Validar Cotizacion RED" (Módulo: 2 - Red Fija, Menú Padre: 230 - Cotización). Perfiles autorizados: Gestor de Obra (92).
-2. **Estado de Plan de Obra (`RN-FIJ-001`):** Itemplan en estado `Pre Registro` (`idEstadoPlan = 8` según catálogo maestro oficial SSOT) con cotización enviada (`planobra_cotizacion.estado = '3'`: enviado para revisión).
+2. **Estado de Plan de Obra (`RN-FIJ-001`):** Itemplan en estado `Pre Registro` (Estado: En Obra [3] según catálogo maestro oficial SSOT) con cotización enviada (`planobra_cotizacion.estado = '3'`: enviado para revisión).
 3. **Monto Positivo (`RN-VAL-02`):** El importe de Mano de Obra (`monto_mo`) debe ser estrictamente mayor a 0.00 (`MSG-FIJ-843`).
 4. **Unicidad de Solicitud:** La obra no debe contar con solicitud de creación de OC previa (`MSG-FIJ-844`).
 5. **Cobertura Presupuestal Diferenciada:**
@@ -160,7 +173,7 @@ flowchart TD
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Gestor as Gestor Integratel TDP (ID: 92)
+    actor Gestor as Gestor Integratel TDP Perfil Gestor de Cotizaciones / TDP [92]
     participant UI as Consola Web (/valCoti)
     participant Modal as Diálogo SweetAlert Irreversible
     participant Backend as Controlador C_validar_cotizacion
@@ -237,9 +250,9 @@ sequenceDiagram
 
 ## 7. Reglas de Negocio Vinculadas
 
-- **`RN-GLO-001` (Control de Acceso RBAC por Módulo):** Requiere sesión activa y asignación obligatoria del Permiso DB 115: "Validar Cotizacion RED" (Módulo: 2 - Red Fija, Menú Padre: 230 - Cotización). Perfiles autorizados: Gestor de Obra (ID: 92).
+- **`RN-GLO-001` (Control de Acceso RBAC por Módulo):** Requiere sesión activa y asignación obligatoria del Permiso DB 115: "Validar Cotizacion RED" (Módulo: 2 - Red Fija, Menú Padre: 230 - Cotización). Perfiles autorizados: Gestor de Obra Perfil Gestor de Cotizaciones / TDP [92].
 - **`RN-GLO-002` (Auditoría Integral de Operaciones):** Todo dictamen de aprobación asienta un registro inmutable en `log_cotizacion` (acción 8).
-- **`RN-FIJ-001` (Invariante de Estados de Itemplan):** Solo cotizaciones de obras en `Pre Registro` (`idEstadoPlan = 8` según `catalogo_maestro_fija.json`) admiten transición formal a compras.
+- **`RN-FIJ-001` (Invariante de Estados de Itemplan):** Solo cotizaciones de obras en `Pre Registro` (Estado: En Obra [3] según `catalogo_maestro_fija.json`) admiten transición formal a compras.
 - **`RN-VAL-02` (Aprobación Irreversible y Disparo de Solicitud de OC):** La aprobación consolida definitivamente los importes de Mano de Obra y Materiales en el expediente de obra, actualiza `planobra_cotizacion` a aprobado (`estado = '4'`), evalúa la cobertura presupuestal según la clasificación CAPEX (`flg_opex = 1`) u OPEX (`flg_opex = 2`), emite la Solicitud de Creación de OC en SAP ERP y conmuta el estado del Itemplan a pendiente de compra.
 
 ---

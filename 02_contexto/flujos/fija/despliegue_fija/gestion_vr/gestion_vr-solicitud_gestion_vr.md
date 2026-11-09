@@ -8,6 +8,18 @@ domain: fija
 application: Plan Obra 2.0 / HubLean
 version: 1.0.0
 status: IN_REVIEW
+jira_metadata:
+  epic_key: "HL-133"
+  epic_name: "Despliegue Fija - Gestion Vr"
+  priority: "Major"
+  labels: ["fija", "gestion_vr", "backend", "frontend"]
+legacy_trace:
+  route: "/getSolicitudVR"
+  controller: "C_solicitud_Vr"
+  method: "getSolicitudVR"
+  permission_db_id: 125
+  tables_read: ["planobra", "solicitud_vale_reserva"]
+  views: ["v_solicitud_Vr"]
 controller_target: cf_liquidacion/C_solicitud_Vr
 controller_file: C_solicitud_Vr.php
 primary_view: vf_liquidacion/v_solicitud_Vr
@@ -57,7 +69,7 @@ El módulo de **Solicitud de Gestión VR (Vales de Reserva)** establece la espec
 2. **Permiso de Seguridad RBAC:** Asignación obligatoria del Permiso DB `125` (`ID_PERMISO_HIJO_SOLICITUD_VR`). Usuarios sin permiso son redirigidos a la pantalla de login.
 3. **Inexistencia de Solicitudes Pendientes:** El Itemplan ingresado no debe registrar solicitudes de Vale de Reserva en estado pendiente de validación (`flg_estado IS NULL` en `solicitud_vale_reserva`).
 4. **Estado de Estación No Liquidada:** La estación técnica asociada a la PTR no debe encontrarse al 100% de liquidación en `itemplanestacionavance` para permitir nuevas solicitudes de materiales.
-5. **Estado de Obra Elegible:** La obra vinculada debe encontrarse en estado operativo permisivo (`idEstadoPlan IN (3: En Obra, 4: Pre Liquidado, 5: Trunco, 6: Cancelado, 9: Terminado, 10: Diseño Parcial, 11: Aprobado)`).
+5. **Estado de Obra Elegible:** La obra vinculada debe encontrarse en estado operativo permisivo (estados operativos: En Obra [3], Pre Liquidado [4], Trunco [5], Cancelado [6], Terminado [9], Diseño Parcial [10] o Aprobado [11]).
 
 ### 2.2 Catálogo Maestro de Estaciones Técnicas (SSOT Red Fija)
 La solicitud de materiales por Vale de Reserva impacta sobre el Catálogo Maestro de **28 Estaciones Técnicas** del dominio Fija:
@@ -345,9 +357,3 @@ La siguiente matriz documenta las validaciones, códigos de excepción y mensaje
   * **Entonces** el sistema genera un código transaccional unívoco, inserta las partidas en `solicitud_vale_reserva` y despliega la modal `#modalCodigoSolicitud` con el código para seguimiento.
 
 ---
-
-## 9. Control de Cambios y Versiones
-| Versión | Fecha | Autor / Rol | Descripción de Modificaciones |
-|---|---|---|---|
-| `1.0.0` | 2026-09-25 | Equipo de Arquitectura CoE | Creación inicial del borrador del flujo de solicitud de gestión VR. |
-| `2.0.0` | 2026-10-14 | Antigravity AI / Validador CoE | Reestructuración canónica completa a 8 secciones según SKILL.md: inclusión de las 28 Estaciones Técnicas, desglose de modalidades 3.1 y 3.2, estandarización de códigos de excepción SSOT (`MSG-FIJ-641` a `646`), reglas de negocio `RN-FIJ-032` a `035`, y desacoplamiento INVEST en microhistorias `HU-FIJ-219`, `HU-FIJ-220` y `HU-FIJ-221`. |

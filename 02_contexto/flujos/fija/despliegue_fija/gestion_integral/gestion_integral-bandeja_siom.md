@@ -1,261 +1,211 @@
 ---
 flow_id: "FL-FIJ-RT-GETBANDEJASIOM"
-name: ""
-domain: fija
-application: Plan Obra 2.0 / HubLean
+name: "Flujo Oficial de Bandeja SIOM"
+domain: "fija"
+subdomain: "despliegue_fija"
+application: "Plan Obra 2.0 / HubLean"
 version: "1.0.0"
 status: "IN_REVIEW"
-permission_db_id: 100
-route: "/gestionintegralbandejasiom"
-controller: "controllers/cf_pqt_gestion_obra_en_obra/C_bandeja_siom.php"
-view: "vf_pqt_gestion_obra_en_obra/v_bandeja_siom.php"
-model: "mf_liquidacion/M_bandeja_siom.php"
-parent_epic: "HL-133"
-child_stories:
-  - "HU-FIJ-001"
-participants:
-  - "GESTOR DE OBRA (ID: 92)"
-  - "JEFE DE OBRA EECC (ID: 91)"
-  - "VALIDADOR PQT (ID: 51)"
-  - "GESTOR VR (ID: 78)"
-  - "HUBLEAN CORE / ORQUESTADOR"
+parent_flow: "FL-FIJ-PADRE-237"
+jira_metadata:
+  parent_epic: "HL-133"
+  child_stories:
+    - "HU-FIJ-001"
+  antecessor_stories: []
+  successor_stories: []
+legacy_trace:
+  route: "/getBandejaSiom"
+  permission_db_id: 145
+  controller: "cf_liquidacion/C_bandeja_siom.php"
+  trace_file: "00_codigo_fuente/docs/code_docs/fija/traces/trace_getBandejaSiom.md"
+  rag_collection: "code_docs_fija"
+target_architecture:
+  frontend: "Angular 18+ (LTS)"
+  backend: "Genesis / Spring Boot 3 (Java 21+)"
 applicable_business_rules:
   - "RN-GLO-001"
   - "RN-GLO-002"
   - "RN-FIJ-001"
-# 
+---
 
-> **Identificador del Flujo:** `FL-FIJ-RT-GETBANDEJASIOM`  
-> **Dominio de Negocio:** `fija` (Red Fija)  
-> **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
-> **Controlador Backend:** `cf_pqt_gestion_obra_en_obra/C_bandeja_siom.php`  
-> **Permiso ID:** `100` | **Ruta:** `/gestionintegralbandejasiom`  
-> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-001`  
-> **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`
-> **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`
+# Flujo Oficial de Bandeja SIOM ()
+
+> **Identificador del Flujo:**   
+> **Flujo Orquestador Padre:**  (Gestión Integral / Integración SIOM)  
+> **Dominio de Negocio:**  (Red Fija) | **Subdominio:**   
+> **Sistema Orquestador:**  /   
+> **Controlador Backend Resuelto:**   
+> **Vista Frontend:**   
+> **Modelo SQL:**   
+> **Permiso DB:** Permiso DB 145:  (Módulo: , Menú Padre: ). Perfiles autorizados: , , , , , , , ,   
+> **Ruta Endpoint:**   
+> **Épica Madre:**  | **Historias Hijas:**   
+> **Reglas Asociadas:** [](../../../../01_glosario/reglas_negocio/globales.md), [](../../../../01_glosario/reglas_negocio/globales.md), [](../../../../01_glosario/reglas_negocio/fija.md)  
+> **Estado:**   
 
 ---
 
-## 1. Objetivo y Alcance
+## 1. Objetivo, Alcance y Gobernanza RACI
 
-### 1.1 Objetivo
-Establecer la especificación operativa y técnica oficial para la capacidad de negocio **** (`/gestionintegralbandejasiom`), gobernando la interacción de la consola de usuario, la validación de perfiles, la ejecución transaccional backend en `cf_pqt_gestion_obra_en_obra/C_bandeja_siom.php` y el impacto en el ciclo de vida del Itemplan / Orden de Pedido.
+### 1.1 Propósito Operacional
+El presente proceso de negocio norma y gobierna la auditoría, monitoreo del avance de estaciones técnicas y retransmisión de órdenes y tramas de integración con el sistema externo **SIOM** vinculadas a los proyectos de infraestructura de Red Fija. A través de la consola unificada , los gestores de operaciones e inspectores de integración consultan el estado consolidado de despliegue por Itemplan, auditan el avance porcentual físico de las 28 estaciones de obra, reenvían solicitudes técnicas ante desfases o caídas de comunicación con SIOM, gestionan la asignación manual de códigos SIOM en contingencia e inspeccionan la trazabilidad histórica de tramas en los registros de auditoría del sistema.
 
-### 1.2 Alcance
-Aplica a todos los perfiles autorizados (**ID: 92 - GESTOR DE OBRA**, **ID: 91 - JEFE DE OBRA EECC**, **ID: 51 - VALIDADOR PQT** y **ID: 78 - GESTOR VR**) autorizados para interactuar con la ruta `/gestionintegralbandejasiom` en el ecosistema PlanObra 2.0 / Red Fija.
+### 1.2 Matriz RACI
+| Actividad Operativa / Fase | Gestor de Operaciones SIOM (TELEFONICA / ADMINISTRADOR) | Supervisor de Obra EECC (EECC DUO) | Aprobador Técnico (APROBADORES / DISENO) | Soporte TI / Administrador (ROBOT SAP / CAP) | HubLean Core (Sistema Orquestador)## 6. Matriz de Excepciones y Respuestas de Control
 
-### 1.3 Matriz de Gobernanza RACI y Mapeo RBAC por Swimlane
-*Consulta en Glosario SSOT: [`01_glosario/permisos/fija/perfiles_fija.md`](../../../01_glosario/permisos/fija/perfiles_fija.md).*
-
-#### 1.3.1 Matriz RACI por Hito Operativo
-(**R** = Responsible/Ejecuta, **A** = Accountable/Aprueba, **C** = Consulted/Valida, **I** = Informed/Notificado):
-
-| Hito Operativo / Acción | GESTOR DE OBRA (ID: 92) | JEFE DE OBRA EECC (ID: 91) | VALIDADOR PQT (ID: 51) | HubLean Core |
-| :--- | :---: | :---: | :---: | :---: |
-| **1. Acceso a la Ruta (/gestionintegralbandejasiom)** | **A / R** | C | I | **C** (Valida Permiso 100) |
-| **2. Filtrado y Selección de Obra / Registro** | **A / R** | C | I | **A** (Ejecuta cf_pqt_gestion_obra_en_obra/C_bandeja_siom.php) |
-| **3. Procesamiento y Transacción BD** | I | C | **A** | **A / R** (Commit en DB) |
-| **4. Notificación y Despliegue Visual en UI** | I | I | I | **A / R** (Respuesta vf_pqt_gestion_obra_en_obra/v_bandeja_siom.php) |
-
-#### 1.3.2 Mapeo RBAC y Scopes JWT por Swimlane
-| Swimlane Mermaid | Actor RACI | Perfil BD del Dominio | Rol en RACI | Scopes JWT Target |
-| :--- | :--- | :---: | :---: | :--- |
-| `sub_gestor` | Gestor de Obra | `ID: 92 - GESTOR DE OBRA` | **A / R** | `fija:itemplan:view` |
-| `sub_validador` | Validador PQT | `ID: 51 - VALIDADOR PQT` | **A** | `fija:itemplan:approve` |
-| `sub_orquestador` | HubLean Core | `SYSTEM_ORCHESTRATOR` | **A / R** | `fija:itemplan:execute` |
+| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+|---|---|---|---|---|---|
+| **Sesión de usuario expirada** | `MSG-GLO-002` | `NO_ACTIVE_SESSION` | Seguridad / Core RBAC | Redirección obligatoria | La sesión ha expirado, debe autenticarse nuevamente |
+| **Permiso RBAC insuficiente** | `MSG-GLO-001` | `PERMISSION_DENIED` | Seguridad / Autorización | Bloqueo de acceso | Acceso denegado: no cuenta con el Permiso DB 145 para Bandeja SIOM |
+| **Código SIOM vacío en asignación** | `MSG-FIJ-601` | `MISSING_SIOM_CODE` | Validación de Formulario | Cancelación de guardado | Ingresar codigo siom |
+| **Identificadores nulos de obra o estación** | `MSG-FIJ-602` | `MISSING_ITEMPLAN_ESTACION` | Integridad Operativa | Rechazo de asignación | ND |
+| **Identificador de orden SIOM no válido** | `MSG-FIJ-603` | `INVALID_ID_SIOM` | Integridad de Parámetros | Bloqueo de consulta | ERROR idSiom No Valido |
+| **Orden no encontrada en sistema** | `MSG-FIJ-604` | `SIOM_RECORD_NOT_FOUND` | Base de Datos Operativa | Notificación en pantalla | ERROR No se encontra Informacion. |
+| **Nodo central no hallado en Itemplan** | `MSG-FIJ-605` | `NODE_NOT_FOUND` | Validación Territorial | Alerta en modal | Nodo No encontrado en el Itemplan. |
+| **Asignación exitosa de código SIOM** | `MSG-FIJ-INF-002` | `SUCCESS_ASSIGNMENT` | Operaciones Fija | Confirmación en modal | Código SIOM asignado correctamente |
 
 ---
 
-## 2. Diagramas de Proceso e Interacción de Componentes (Mermaid Nativo)
+## 2. Precondiciones y Catálogos de Dominio
 
-### 2.1 Diagrama de Flujo de Proceso de Negocio (Flowchart Nativo Mermaid)
+### 2.1 Requisitos de Entrada
+1. **Autenticación y Perfil Activo:** El usuario debe poseer una sesión válida y un perfil con **Permiso DB ID: 145** (), vinculado al menú padre  (), en el Módulo Paquetizado (). Perfiles SSOT autorizados: , , , , , , , , .
+2. **Existencia de Órdenes y Obras:** El Itemplan debe encontrarse formalmente registrado en  y contar con registros de orden de servicio u obra en la tabla .
+3. **Estado Operativo Válido:** La obra no debe encontrarse en estado Cancelado ().
+4. **Vinculación a Estaciones Técnicas:** La orden SIOM debe relacionarse con una estación técnica válida del catálogo de obra de Red Fija con porcentaje de avance menor al 100% para retransmisiones operativas.
 
-```mermaid
-flowchart TD
-    subgraph sub_gestor ["1. Gestor de Operaciones / Integración SIOM"]
-        node_start["🟢 Inicio: Acceso a Bandeja SIOM (/getBandejaSiom)"] --> node_auth{"¿Cuenta con Permiso Habilitado para Bandeja SIOM?"}
-        node_auth -- "No" --> node_login["Redireccionar a Consola de Autenticación"]
-        node_auth -- "Sí" --> node_form["Aplicar Filtros (Subproyecto, Jefatura, EECC, Estado Envío, Itemplan)"]
-    end
+### 2.2 Catálogo Maestro de Estaciones Técnicas (SSOT Red Fija)
+La auditoría de avance físico y monitoreo de órdenes SIOM opera sobre el Catálogo Maestro de **28 Estaciones Técnicas** del dominio Fija:
 
-    subgraph sub_busqueda ["2. Orquestador de Búsqueda SIOM"]
-        node_form --> node_exec["Ejecutar Consulta de Tramas u Órdenes SIOM en Base de Datos"]
-        node_exec --> node_table["Generar Grilla Consolidada de 10 Columnas de Órdenes SIOM"]
-        node_table --> node_view["Desplegar Tabla de Resultados con Porcentaje de Avance por Estación"]
-    end
+| ID Estación | Denominación Oficial | Ámbito Operativo / Tipo## 6. Matriz de Excepciones y Respuestas de Control
 
-    subgraph sub_siom ["3. Gestión Operativa de Órdenes SIOM"]
-        node_view --> node_action["Seleccionar Registro en Fila de Itemplan / PTR"]
-        node_action --> node_detail["Consultar Detalle de Trama SIOM y Re-transmitir Solicitud"]
-        node_detail --> node_end["🔴 Fin: Gestión SIOM Procesada Exitosamente"]
-        node_login --> node_end
-    end
-
-
-```
-
-### 2.2 Diagrama de Secuencia de Interacción de Componentes (Sequence Diagram Nativo Mermaid)
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor U as GESTOR DE OBRA (ID: 92) / Usuario
-    participant FE as Frontend View (vf_fija/Consola de Interfaz de Usuario)
-    participant BE as Backend Controller (cf_fija/Servicio Orquestador Backend)
-    participant DB as Modelo SQL (mf_fija/Base de Datos Repositorio)
-    participant EXT as Sistema Externo / SAP
-
-    U->>FE: 1. Navega a /gestionintegralbandejasiom e interactúa con UI
-    FE->>BE: 2. Envía Petición HTTP POST / Servicio Backend
-    BE->>DB: 3. Ejecuta Consultas SQL / Stored Procedures
-    DB-->>BE: 4. Retorna Dataset / Estado de Transacción
-    BE-->>FE: 5. Retorna Respuesta Backend / HTML Despliegue Visual
-    FE-->>U: 6. Muestra Mensaje de Confirmación en Pantalla
-```
+| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+|---|---|---|---|---|---|
+| **Sesión de usuario expirada** | `MSG-GLO-002` | `NO_ACTIVE_SESSION` | Seguridad / Core RBAC | Redirección obligatoria | La sesión ha expirado, debe autenticarse nuevamente |
+| **Permiso RBAC insuficiente** | `MSG-GLO-001` | `PERMISSION_DENIED` | Seguridad / Autorización | Bloqueo de acceso | Acceso denegado: no cuenta con el Permiso DB 145 para Bandeja SIOM |
+| **Código SIOM vacío en asignación** | `MSG-FIJ-601` | `MISSING_SIOM_CODE` | Validación de Formulario | Cancelación de guardado | Ingresar codigo siom |
+| **Identificadores nulos de obra o estación** | `MSG-FIJ-602` | `MISSING_ITEMPLAN_ESTACION` | Integridad Operativa | Rechazo de asignación | ND |
+| **Identificador de orden SIOM no válido** | `MSG-FIJ-603` | `INVALID_ID_SIOM` | Integridad de Parámetros | Bloqueo de consulta | ERROR idSiom No Valido |
+| **Orden no encontrada en sistema** | `MSG-FIJ-604` | `SIOM_RECORD_NOT_FOUND` | Base de Datos Operativa | Notificación en pantalla | ERROR No se encontra Informacion. |
+| **Nodo central no hallado en Itemplan** | `MSG-FIJ-605` | `NODE_NOT_FOUND` | Validación Territorial | Alerta en modal | Nodo No encontrado en el Itemplan. |
+| **Asignación exitosa de código SIOM** | `MSG-FIJ-INF-002` | `SUCCESS_ASSIGNMENT` | Operaciones Fija | Confirmación en modal | Código SIOM asignado correctamente |
 
 ---
 
-## 3. Matriz de Transiciones de Estado
+## 3. Operativa Secuencial por Pestañas / Modalidades
 
-| Estado Origen | Acción / Evento Disparador | Estado Destino | Condición de Validación | Impacto en Sistema |
-| :--- | :--- | :--- | :--- | :--- |
-| `PENDIENTE` | Registro / Invocación de Operación | `EN_PROCESO` | Datos obligatorios completos | Registro en tabla de control |
-| `EN_PROCESO` | Aprobación / Validación Exitosa | `COMPLETADO` | Confirmación de transacción SQL | Actualización de bandera y fecha |
-
----
-
-## 4. Integración Asíncrona y Sistemas Externos
-
-- **Integración SAP / Sirope / SIOM:** Comunicación asíncrona mediante servicios REST / SOAP y colas de mensajes Kafka para la actualización de estados de obra y sincronización presupuestal.
+### 3.1 Modalidad Única: Consola de Monitoreo y Gestión Integral de Bandeja SIOM
+1. **Paso 1 (Acceso y Carga de Consola):** El gestor accede a la ruta . El sistema valida la sesión y los permisos de acceso. Si el usuario cuenta con el Permiso DB 145, carga la consola web inicializando los catálogos de filtros: Empresas Colaboradoras (), Subproyectos (), Jefaturas operativas (), Estados de Envío () y Centrales MDF ().
+2. **Paso 2 (Aplicación de Filtros Multicriterio):** El operador parametriza los criterios de búsqueda (Subproyecto, Jefatura zonal, Contratista EECC, situación de envío a SIOM o código específico de Itemplan) y gatilla el filtrado.
+3. **Paso 3 (Renderizado de Grilla Dinámica):** El sistema consulta las órdenes de trabajo registradas y construye la grilla  con 14 columnas: Acciones operativas, Itemplan, Subproyecto, PTR, Fecha de Registro, Estación Técnica, Porcentaje de Avance, Estado del Plan, Jefatura, Código de Central MDF, Empresa Colaboradora, Código SIOM, Último Estado de Trama y Fecha del Último Estado.
+4. **Paso 4 (Inspección de Auditoría Histórica - Log de Tramas):** Al interactuar con el botón de consulta histórica (), se abre el diálogo modal  mostrando la cronología de eventos con Estado, Fecha de Registro y Usuario responsable recuperados desde .
+5. **Paso 5 (Re-envío de Trama SIOM):** Si una orden carece de código SIOM o requiere retransmisión operativa, el usuario activa . Se despliega el modal  con las estaciones candidatas () y nodos de emplazamiento (). Al confirmar en , se gatilla el reenvío asíncrono hacia SIOM.
+6. **Paso 6 (Asignación Manual de Código SIOM):** En situaciones de contingencia o desfase técnico, el operador accede al modal  mediante , ingresa el código numérico SIOM () y el ticket de incidencia Remedy (). El sistema valida la integridad de los datos, actualiza  y refresca la consola.
 
 ---
 
-## 5. Especificación de Procedimientos Almacenados y Consultas SQL
+## 4. Diagramas del Proceso (Mermaid Nativo)
 
-- **Lógica Transaccional Backend:** Inspección física del controlador `cf_pqt_gestion_obra_en_obra/C_bandeja_siom.php` y modelo `mf_liquidacion/M_bandeja_siom.php` en `obra2.0/application/`.
-- **Propuesta de Optimización Arquitectura TO-BE (Spring Boot 3 / FastData / Redis):**
-  - Refactorización de Stored Procedures legacy hacia microservicios asíncronos Spring Boot 3 con caché Redis y eventos Kafka.
+### 4.1 Diagrama de Navegación Operativa (Flowchart con Subgrafos)
 
----
 
-## 6. Entidades de Base de Datos Afectadas
 
-| Tabla SQL | Operación (CRUD) | Columnas Clave Modificadas | Descripción del Cambio |
-| :--- | :---: | :--- | :--- |
-| `itemplan` | Actualizar Registros / Consultar Registros | `estado`, `fecha_registro` | Control de estado de avance |
+### 4.2 Diagrama de Secuencia E2E (Sequence Diagram)
+
+
 
 ---
 
-## 7. Consultas SQL Clave y Control de Auditoría
+## 5. Catálogo de Insumos y Componentes de Interfaz
 
-```sql
--- Consulta de Verificación de Integridad de Flujo en obra2.0 (/gestionintegralbandejasiom)
-Consultar Registros * FROM itemplan WHERE itemplan = 'IP_EJEMPLO';
-```
+| Componente UI | Tipo Funcional | Datos / Catálogo / Dependencia | Comportamiento y Validación## 6. Matriz de Excepciones y Respuestas de Control
+
+| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+|---|---|---|---|---|---|
+| **Sesión de usuario expirada** | `MSG-GLO-002` | `NO_ACTIVE_SESSION` | Seguridad / Core RBAC | Redirección obligatoria | La sesión ha expirado, debe autenticarse nuevamente |
+| **Permiso RBAC insuficiente** | `MSG-GLO-001` | `PERMISSION_DENIED` | Seguridad / Autorización | Bloqueo de acceso | Acceso denegado: no cuenta con el Permiso DB 145 para Bandeja SIOM |
+| **Código SIOM vacío en asignación** | `MSG-FIJ-601` | `MISSING_SIOM_CODE` | Validación de Formulario | Cancelación de guardado | Ingresar codigo siom |
+| **Identificadores nulos de obra o estación** | `MSG-FIJ-602` | `MISSING_ITEMPLAN_ESTACION` | Integridad Operativa | Rechazo de asignación | ND |
+| **Identificador de orden SIOM no válido** | `MSG-FIJ-603` | `INVALID_ID_SIOM` | Integridad de Parámetros | Bloqueo de consulta | ERROR idSiom No Valido |
+| **Orden no encontrada en sistema** | `MSG-FIJ-604` | `SIOM_RECORD_NOT_FOUND` | Base de Datos Operativa | Notificación en pantalla | ERROR No se encontra Informacion. |
+| **Nodo central no hallado en Itemplan** | `MSG-FIJ-605` | `NODE_NOT_FOUND` | Validación Territorial | Alerta en modal | Nodo No encontrado en el Itemplan. |
+| **Asignación exitosa de código SIOM** | `MSG-FIJ-INF-002` | `SUCCESS_ASSIGNMENT` | Operaciones Fija | Confirmación en modal | Código SIOM asignado correctamente |
+
+---
+
+## 6. Matriz de Excepciones y Respuestas de Control
+
+| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+|---|---|---|---|---|---|
+| **Sesión de usuario expirada** | `MSG-GLO-002` | `NO_ACTIVE_SESSION` | Seguridad / Core RBAC | Redirección obligatoria | La sesión ha expirado, debe autenticarse nuevamente |
+| **Permiso RBAC insuficiente** | `MSG-GLO-001` | `PERMISSION_DENIED` | Seguridad / Autorización | Bloqueo de acceso | Acceso denegado: no cuenta con el Permiso DB 145 para Bandeja SIOM |
+| **Código SIOM vacío en asignación** | `MSG-FIJ-601` | `MISSING_SIOM_CODE` | Validación de Formulario | Cancelación de guardado | Ingresar codigo siom |
+| **Identificadores nulos de obra o estación** | `MSG-FIJ-602` | `MISSING_ITEMPLAN_ESTACION` | Integridad Operativa | Rechazo de asignación | ND |
+| **Identificador de orden SIOM no válido** | `MSG-FIJ-603` | `INVALID_ID_SIOM` | Integridad de Parámetros | Bloqueo de consulta | ERROR idSiom No Valido |
+| **Orden no encontrada en sistema** | `MSG-FIJ-604` | `SIOM_RECORD_NOT_FOUND` | Base de Datos Operativa | Notificación en pantalla | ERROR No se encontra Informacion. |
+| **Nodo central no hallado en Itemplan** | `MSG-FIJ-605` | `NODE_NOT_FOUND` | Validación Territorial | Alerta en modal | Nodo No encontrado en el Itemplan. |
+| **Asignación exitosa de código SIOM** | `MSG-FIJ-INF-002` | `SUCCESS_ASSIGNMENT` | Operaciones Fija | Confirmación en modal | Código SIOM asignado correctamente |
+## 6. Matriz de Excepciones y Respuestas de Control
+
+| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+|---|---|---|---|---|---|
+| **Sesión de usuario expirada** | `MSG-GLO-002` | `NO_ACTIVE_SESSION` | Seguridad / Core RBAC | Redirección obligatoria | La sesión ha expirado, debe autenticarse nuevamente |
+| **Permiso RBAC insuficiente** | `MSG-GLO-001` | `PERMISSION_DENIED` | Seguridad / Autorización | Bloqueo de acceso | Acceso denegado: no cuenta con el Permiso DB 145 para Bandeja SIOM |
+| **Código SIOM vacío en asignación** | `MSG-FIJ-601` | `MISSING_SIOM_CODE` | Validación de Formulario | Cancelación de guardado | Ingresar codigo siom |
+| **Identificadores nulos de obra o estación** | `MSG-FIJ-602` | `MISSING_ITEMPLAN_ESTACION` | Integridad Operativa | Rechazo de asignación | ND |
+| **Identificador de orden SIOM no válido** | `MSG-FIJ-603` | `INVALID_ID_SIOM` | Integridad de Parámetros | Bloqueo de consulta | ERROR idSiom No Valido |
+| **Orden no encontrada en sistema** | `MSG-FIJ-604` | `SIOM_RECORD_NOT_FOUND` | Base de Datos Operativa | Notificación en pantalla | ERROR No se encontra Informacion. |
+| **Nodo central no hallado en Itemplan** | `MSG-FIJ-605` | `NODE_NOT_FOUND` | Validación Territorial | Alerta en modal | Nodo No encontrado en el Itemplan. |
+| **Asignación exitosa de código SIOM** | `MSG-FIJ-INF-002` | `SUCCESS_ASSIGNMENT` | Operaciones Fija | Confirmación en modal | Código SIOM asignado correctamente |
 
 ---
 
-## 8. Reglas de Negocio Vinculadas
+## 7. Reglas de Negocio Vinculadas (SSOT)
 
-- **[`RN-GLO-001`](../../../../../01_glosario/reglas_negocio/globales.md):** Secuencia Obligatoria de Estados del Itemplan.
-- **[`RN-GLO-002`](../../../../../01_glosario/reglas_negocio/globales.md):** Prerrequisito de Autenticación y Rol Activo (RBAC / JWT).
-- **[`RN-FIJ-001`](../../../../../01_glosario/reglas_negocio/fija.md):** Validación de Ítem Plan y Estado Operativo.
-
----
-
-## 9. Detalle Empírico de Proceso y Componentes del Sistema Legacy (PlanObra 2.0 / CodeIgniter)
-
-> **Propósito de Conservación:** Preservar al 100% la lógica operacional y transaccional del sistema legacy PlanObra 2.0 (AS-IS), garantizando que el equipo de arquitectura target cuente con los elementos exactos del sistema original extraídos del respaldo oficial (BACKdespliegue_fija).
-
-> **Identificador del Flujo:** `FL-FIJ-RT-GETBANDEJASIOM` (Ruta: `getBandejaSiom`)  
-> **Flujo Padre:** `FL-FIJ-PADRE-237` (`Gestión Integral / Integración SIOM`)  
-> **Dominio:** Red Fija (`fija`)  
-> **Ubicación Código Físico:** `C:\Work\CobraGit\0004\PlanObra\obra2.0\`  
-> **Controlador Backend:** `application/controllers/cf_liquidacion/C_bandeja_siom.php`  
-> **Vista Frontend:** `application/views/vf_liquidacion/v_bandeja_siom.php`  
-> **Modelo SQL:** `application/models/mf_liquidacion/m_bandeja_siom.php`  
-> **Ruta URL:** `/getBandejaSiom`  
-> **Permisos DB (Tree ID):** Permiso Padre `237`, `ID_PERMISO_HIJO_BANDEJA_SIOM` (`ID_MODULO_PAQUETIZADO`)  
-> **Reglas Asociadas:** `RN-GLO-001, RN-GLO-002, RN-FIJ-001`  
----
-#### 9.9.1 Objetivo y Alcance
-
-### 9.1.1 Objetivo
-Especificar el flujo operacional de la **Bandeja SIOM** (`/getBandejaSiom`). Esta consola gobierna la consulta y auditoría de la integración de órdenes de trabajo SIOM vinculadas a los Itemplans de Red Fija. Permite filtrar las solicitudes por Subproyecto, Jefatura, Empresa Colaboradora (EECC), Estado de Envío e Itemplan, desplegando el avance de estación y el estado de sincronización con la plataforma SIOM.
-
-### 9.1.2 Alcance
-Comprende la filtración multicriterio, la carga de la grilla de consulta `#data-table` de 10 columnas, la verificación del porcentaje de avance por estación de trabajo y la re-transmisión de tramas SIOM.
+* **[](../../../../01_glosario/reglas_negocio/globales.md) (Auditoría Transaccional Obligatoria):** Todo evento de cambio de estado, retransmisión de trama o asignación de código SIOM debe registrar trazabilidad inmutable en las bitácoras del sistema.
+* **[](../../../../01_glosario/reglas_negocio/globales.md) (Control de Sesión y Autenticación Activa):** Requiere sesión activa y Permiso DB  () vinculado al menú padre  en Módulo .
+* **[](../../../../01_glosario/reglas_negocio/fija.md) (Validación de Ítem Plan y Estado Operativo):** Toda consulta y gestión sobre la orden de trabajo exige la existencia de una obra válida en  en estado no cancelado.
 
 ---
-#### 9.9.2 Diagramas de Proceso e Interacción de Negocio (Mermaid Nativo)
 
-### 9.2.1 Diagrama de Flujo de Proceso de Negocio (Flowchart TD Mermaid - Lenguaje 100% Gerencial)
+## 8. Desglose Operacional y Desacoplamiento (Base para Jira)
 
-```mermaid
-flowchart TD
-    subgraph sub_gestor ["1. Gestor de Operaciones / Integración SIOM"]
-        node_start["🟢 Inicio: Acceso a Bandeja SIOM (/getBandejaSiom)"] --> node_auth{"¿Cuenta con Permiso Habilitado para Bandeja SIOM?"}
-        node_auth -- "No" --> node_login["Redireccionar a Consola de Autenticación"]
-        node_auth -- "Sí" --> node_form["Aplicar Filtros (Subproyecto, Jefatura, EECC, Estado Envío, Itemplan)"]
-    end
+### 8.1 Catálogo de Capacidades Operativas del Módulo
 
-    subgraph sub_busqueda ["2. Orquestador de Búsqueda SIOM"]
-        node_form --> node_exec["Ejecutar Consulta de Tramas u Órdenes SIOM en Base de Datos"]
-        node_exec --> node_table["Generar Grilla Consolidada de 10 Columnas de Órdenes SIOM"]
-        node_table --> node_view["Desplegar Tabla de Resultados con Porcentaje de Avance por Estación"]
-    end
+#### Capacidad 1: Monitoreo, Auditoría y Gestión de Órdenes de Integración SIOM ()
+* **Propósito Operativo:** Proveer una consola centralizada de auditoría, seguimiento porcentual de avance físico de estaciones técnicas y gobierno de sincronización de órdenes de trabajo SIOM vinculadas a los Itemplans de Red Fija, facilitando la retransmisión de solicitudes técnicas, la asignación de códigos SIOM en contingencia y la consulta cronológica de bitácoras de tramas.
+* **Criterios de Entrada:** Usuario autenticado con Permiso DB  (, , , , , , , , ). Selección opcional de filtros por Empresa Colaboradora (), Subproyecto (), Jefatura (), situación de envío () o código de Itemplan ().
+* **Lógica de Decisión y Reglas de Negocio:**
+  - **Eje 1: Filtrado y Renderizado de Consola de Órdenes SIOM:** Evalúa los parámetros ingresados. Recupera las obras activas desde  cruzando con  y . Renderiza la grilla  con 14 columnas detallando los avances porcentuales por estación técnica y el estado de sincronización con SIOM.
+  - **Eje 2: Auditoría y Visualización de Trazabilidad Histórica:** Al solicitar el historial de un registro con código SIOM, recupera la cronología de eventos en  desplegando la secuencia de transiciones de estado, fecha exacta de recepción y usuario responsable en el diálogo emergente .
+  - **Eje 3: Re-envío Asíncrono de Órdenes Técnicas y Nodos de Central:** Identifica órdenes pendientes o desincronizadas. Determina las estaciones técnicas candidatas asociadas al Itemplan cuyo porcentaje de avance sea inferior al 100%, valida la existencia del nodo central nemónico en  y ejecuta el reenvío de la orden técnica hacia SIOM.
+  - **Eje 4: Regularización Manual de Código SIOM y Registro Remedy:** En escenarios de contingencia o falta de enlace automático, permite asociar manualmente el código SIOM y el ticket Remedy en , registrando el usuario del operador y la fecha de contingencia para auditoría posterior.
+* **Resultado y Efecto de Negocio:** Sincronización continua y sin fricciones entre la gestión de obra interna y la plataforma externa SIOM, garantizando visibilidad operativa en tiempo real del progreso físico de las obras.
+* 📌 *Traza Legacy de Verificación:* Métodos , , , , , ,  y  en , vista , script  y modelo .
 
-    subgraph sub_siom ["3. Gestión Operativa de Órdenes SIOM"]
-        node_view --> node_action["Seleccionar Registro en Fila de Itemplan / PTR"]
-        node_action --> node_detail["Consultar Detalle de Trama SIOM y Re-transmitir Solicitud"]
-        node_detail --> node_end["🔴 Fin: Gestión SIOM Procesada Exitosamente"]
-        node_login --> node_end
-    end
-```
+### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
+1. **Consola Detalle de Obra ():** Refleja los códigos SIOM asignados y los porcentajes de avance de cada estación de trabajo.
+2. **Bandeja de Validados SIOM ():** Las órdenes procesadas y sincronizadas avanzan a la fase de validación técnica y liquidación.
+3. **Mantenimiento y Certificación de Obras:** La trazabilidad de estados SIOM permite certificar hitos de planta externa para su facturación en SAP ERP.
 
-### 9.2.2 Diagrama de Secuencia Técnico End-to-End (SequenceDiagram Mermaid)
+### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor U as Gestor SIOM
-    participant C as C_bandeja_siom (Controlador PHP)
-    participant M as m_bandeja_siom (Modelo)
-    participant V as v_bandeja_siom (Vista HTML)
+#### Escenario 1: Consulta y Filtrado Exitoso de Órdenes SIOM (Happy Path)
+* **Dado que** un Gestor de Operaciones SIOM con Permiso DB  accede a la consola ,
+* **Cuando** selecciona un Subproyecto y una Jefatura específica y activa la opción de filtrado,
+* **Entonces** el sistema consulta los registros en , recupera los porcentajes de avance físico de las estaciones de trabajo desde  y despliega la grilla consolidada de 14 columnas con los estados de sincronización actualizados.
 
-    U->>C: GET /getBandejaSiom
-    C->>C: Verifica sesión y permisos (ID_PERMISO_HIJO_BANDEJA_SIOM)
-    C->>V: load->view('vf_liquidacion/v_bandeja_siom', $data)
-    V-->>U: Muestra consola con filtros de búsqueda SIOM
-    U->>C: POST /getTablaSiom (subproyecto, jefatura, eecc, noEnviado, itemplan)
-    C->>M: getBandejaSiom(...)
-    M-->>C: Devuelve dataset de tramas SIOM
-    C->>C: Genera HTML de tabla #data-table (10 columnas)
-    C-->>V: Retorna Respuesta Backend con la grilla renderizada
-```
+#### Escenario 2: Asignación Manual de Código SIOM en Contingencia
+* **Dado que** una orden de obra carece de código SIOM por falla de sincronización en plataforma externa,
+* **Cuando** el usuario abre el modal , digita el código numérico SIOM y el ticket Remedy de soporte y confirma la operación,
+* **Entonces** el sistema valida que los campos no estén vacíos (), actualiza la tabla  registrando el identificador del usuario y fecha actual, cierra el modal y refresca la grilla reflejando el código asignado ().
 
----
-#### 9.9.3 Componentes Físicos y Elementos de Pantalla
+#### Escenario 3: Bloqueo de Asignación por Código Inválido o Faltante
+* **Dado que** el operador intenta guardar una asignación manual dejando el campo  en blanco,
+* **Cuando** pulsa el botón de confirmación,
+* **Entonces** el sistema interrumpe el procesamiento transaccional, captura la excepción y notifica la advertencia de negocio literal  ().
 
-### 9.3.1 Campos de la Grilla `#data-table` (10 Columnas Reales)
-
-| Columna | Nombre de Campo en Pantalla | Tipo de Dato | Significado y Regla de Negocio |
-| :---: | :--- | :---: | :--- |
-| **1** | **ACCIÓN** | Botón / Icono HTML | Permite consultar la traza o re-enviar la solicitud SIOM. |
-| **2** | **ITEMPLAN** | Texto Cadena | Código único inmutable de la Obra en Red Fija (**Obra ≡ Itemplan**). |
-| **3** | **SUBPROYECTO** | Texto Cadena | Nombre del subproyecto técnico asignado. |
-| **4** | **PTR** | Texto Cadena | Código de la Planilla de Trabajo / Pedido de Trabajo. |
-| **5** | **FEC. REGISTRO** | Fecha / Hora | Fecha de registro de la orden SIOM. |
-| **6** | **ESTACIÓN** | Texto Cadena | Estación de trabajo técnica (FO, Coaxial, Empalme, etc.). |
-| **7** | **AVANCE** | Porcentaje | Porcentaje de avance físico reportado en la estación. |
-| **8** | **ESTADO PLAN** | Texto Cadena | Estado principal del plan de obra. |
-| **9** | **JEFATURA** | Texto Cadena | Jefatura operacional responsable de la zona. |
-| **10** | **MDF** | Texto Cadena | Código de central o nodo MDF. |
-
----
-#### 9.9.4 Auditoría de Código y Invariante de Verdad
-
-* **Ubicación Físico-Lógica Comprobada:** `C:\Work\CobraGit\0004\PlanObra\obra2.0\application\controllers\cf_liquidacion\C_bandeja_siom.php`
-* **Vista Asociada Físicamente:** `C:\Work\CobraGit\0004\PlanObra\obra2.0\application\views\vf_liquidacion\v_bandeja_siom.php`
-* **Modelo Asociado Físicamente:** `C:\Work\CobraGit\0004\PlanObra\obra2.0\application\models\mf_liquidacion\m_bandeja_siom.php`
-* **Confirmación de No-Alucinación:** Módulo verificado contra código PHP real en `obra2.0`.
+#### Escenario 4: Control de Acceso por Permiso RBAC
+* **Dado que** un usuario sin Permiso DB  intenta acceder a la ruta ,
+* **Cuando** la petición llega al orquestador backend,
+* **Entonces** el sistema deniega el acceso y redirige a la consola de autenticación conforme a la regla .

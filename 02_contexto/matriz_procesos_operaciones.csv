@@ -137,7 +137,7 @@
 136,HL-136,HubLean,Mantenimiento,Mantenimiento de maestros,Registro y gestión de MDF,Frontend / Operativo,,No,Gestor Integratel / EECC,Mencionado en mapa,Media,10.00,30.00,,,40,,,Creación o alta del Itemplan.,Ver origen
 137,HL-137,HubLean,Mantenimiento,Mantenimiento de maestros,Registro y gestión de almacenes,Frontend / Operativo,,No,Gestor Integratel / EECC,Mencionado en mapa,Media,9.00,18.00,,,27,,,Creación o alta del Itemplan.,Ver origen
 138,HL-138,HubLean,Site Inventory,Inventario de sitios móviles,Códigos únicos,Frontend / Operativo,,No,Gestor,Mencionado en mapa,Alta,90.00,70.00,,,160,Andrew Ipanaque,,,Ver origen
-139,HL-139,HubLean,Site Inventory,Inventario de sitios móviles,Cell Inventory,Frontend / Operativo,,No,Gestor,Mencionado en mapa,Alta,40.00,30.00,,,70,Andrew Ipanaque,,,Ver origen
+139,HL-139,HubLean,Site Inventory,Inventario de sitios móviles,Cell Inventory,Frontend / Operativo,,No,Gestor,Consolidado en matriz_sites_inventory.csv (HU-SIT-013),Alta,40.00,30.00,,,70,Andrew Ipanaque,Alta,Desglosado en historias hijas en 02_contexto/matrices/matriz_sites_inventory.csv,02_contexto/matrices/matriz_sites_inventory.csv
 140,HL-140,HubLean,Site Inventory,Inventario de sitios móviles,Búsqueda y saneamiento,Frontend / Operativo,,No,Gestor / EECC,Mencionado en mapa,Alta,100.00,80.00,,,180,Andrew Ipanaque,,,Ver origen
 141,HL-141,HubLean,Site Inventory,Inventario de sitios móviles,Baja de sitios,Frontend / Operativo,,No,Gestor / EECC,Mencionado en mapa,Media,24.00,16.00,,,40,Andrew Ipanaque,,,Ver origen
 142,HL-142,Plan de Obras,,Mantenimiento de maestros,"Gestion de Contrato Marco, Preciario y, Codigo Materiales y/o Producto",Frontend / Operativo,,,,,,25.00,45.00,,,70,,,,

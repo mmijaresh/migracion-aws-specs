@@ -1,4 +1,4 @@
----
+﻿---
 id: HU-SIT-018
 title: Carga Masiva: Edición Segmentada de Banda de Frecuencia y Número de Portadora
 epic: Operaciones Masivas y Actualización en Lote de Celdas
@@ -19,30 +19,46 @@ applicable_business_rules:
   - RN-SIT-112
   - RN-SIT-113
   - RN-SIT-114
-status: Draft
+  - RN-SIT-229
+  - RN-SIT-230
+status: Validado_Funcional
 priority: High
 ---
 
-# Levantamiento Funcional: Carga Masiva - Edición Segmentada de Banda de Frecuencia y Número de Portadora
+# [INPUT BRIEF AVANZADO] Ficha de Levantamiento para Migración de Sistemas
+
+> **Estado del Documento:** Borrador Funcional Traspasado y Auditado (Definiciones Consolidadas)  
+> **Dominio Piloto:** `sites_inventory` (Sites Inventory / Plan de Obras)  
+> **Fecha de Traspaso:** 2026-10-09  
+> **Fecha de Actualización:** 2026-10-22  
+> **Leyenda de Auditoría:**  
+> - ✅ **[Dato Entregado]:** Información que el analista funcional especificó en su borrador.  
+> - ⚠️ **[FALTA AGREGAR / POR DEFINIR]:** Información omitida o pendiente (0 pendientes tras aclaración).
+
+---
 
 ## 1. Identificación del Requerimiento
 
-- **Dominio / Bounded Context:** `sites_inventory`
-- **Epic:** Operaciones Masivas y Actualización en Lote de Celdas
-- **Código / ID de Historia:** `HU-SIT-INV-006`
-- **Título de la Historia:** Carga Masiva: Edición Segmentada de Banda de Frecuencia y Número de Portadora
-- **Prerrequisito Arquitectural:** Motor de Importación y Actualización Masiva (`HU-SIT-INV-002`)
-- **Sistema Origen:** Sites Inventory / Plan de Obras (Web Legacy)
-- **Módulo Funcional:** Cell Inventory > Importador Masivo (Opción: "Editar celdas: Banda Frecuencia y Número Portadora")
-- **Rol de Usuario (Como):** Usuario de Operaciones con permiso de "Edición de Celdas".
-- **Acción / Necesidad (Quiero):** Cargar un archivo CSV focalizado para actualizar masivamente la banda de frecuencia y/o la portadora de celdas existentes, validando su correspondencia con los catálogos oficiales y recalculando automáticamente los parámetros de radiofrecuencia derivados.
-- **Valor / Beneficio (Para):** Permitir refarming o reasignaciones de espectro y portadoras sin alterar los demás atributos de instalación física ni de configuración lógica de las celdas, garantizando la consistencia técnica de la red.
+- **Código / ID de Historia:** `HU-SIT-018`  
+  *(✅ Correlativo asignado para la edición segmentada de frecuencia y portadora).*
+- **Título de la Historia:** Carga Masiva: Edición Segmentada de Banda de Frecuencia y Número de Portadora  
+  *(✅ Dato entregado).*
+- **Sistema Origen (Legacy):** Sites Inventory / Plan de Obras (Web Legacy)  
+  *(✅ Dato entregado).*
+- **Módulo Funcional:** Cell Inventory > Importador Masivo (Opción: "Editar celdas: Banda Frecuencia y Número Portadora")  
+  *(✅ Dato entregado).*
+- **Rol de Usuario (Como):** Usuario de Operaciones con permiso de "Editar celdas".  
+  *(✅ Dato entregado).*
+- **Acción / Necesidad (Quiero):** Cargar un archivo CSV focalizado para actualizar masivamente la banda de frecuencia y/o la portadora de celdas existentes, validando su correspondencia con los catálogos oficiales y recalculando automáticamente los parámetros de radiofrecuencia derivados.  
+  *(✅ Dato entregado).*
+- **Valor / Beneficio (Para):** Permitir refarming o reasignaciones de espectro y portadoras sin alterar los demás atributos de instalación física ni de configuración lógica de las celdas, garantizando la consistencia técnica de la red.  
+  *(✅ Dato entregado).*
 
 ---
 
 ## 2. Contexto Operativo y Flujo del Proceso
 
-El flujo hereda el wizard de 3 pasos del framework base (`HU-SIT-INV-002`), adaptado a la actualización exclusiva de Banda y Portadora.
+El flujo hereda el wizard de 3 pasos del framework base (`HU-SIT-014`), adaptado a la actualización exclusiva de Banda y Portadora.
 
 ### Paso 1: Importar Archivo
 - El usuario adjunta el archivo CSV delimitado por comas.
@@ -69,9 +85,17 @@ El flujo hereda el wizard de 3 pasos del framework base (`HU-SIT-INV-002`), adap
 
 | Campo en Pantalla / Columna | Tipo de Dato / Control | Obligatoriedad | Comportamiento Funcional y Reglas | Estado / Detalle |
 | :--- | :--- | :---: | :--- | :--- |
-| **Celda / Código Celda** | Texto alfanumérico | **MANDATORIO (Sí)** | Identificador clave de la celda existente. Si viene vacío o no existe en inventario, la fila es rechazada (RN-SIT-107). | ✅ [Dato Entregado] |
-| **Banda Frecuencia** | Selector / Catálogo | Opcional (si se informa, se actualiza) | Debe existir estrictamente en el catálogo maestro de Bandas (RN-SIT-111). Su modificación dispara el recálculo de ingeniería de radiofrecuencia (RN-SIT-113). | ✅ [Dato Entregado] |
-| **Número Portadora** | Selector / Catálogo | Opcional (si se informa, se actualiza) | Debe existir en el catálogo maestro de Portadoras (RN-SIT-111). Si la celda es tecnología UMTS, la portadora es obligatoria (RN-SIT-112). | ✅ [Dato Entregado] |
+| **Celda / Código Celda** | Texto alfanumérico | **MANDATORIO (Sí)** | Identificador clave de la celda existente. Si viene vacío o no existe en inventario, la fila es rechazada de inmediato (`RN-SIT-107`). | ✅ [Dato Entregado] |
+| **Banda Frecuencia** | Selector / Catálogo | Opcional (si se informa, se actualiza) | Debe existir estrictamente en el catálogo maestro de Bandas (`RN-SIT-111`). No se valida compatibilidad con el modelo de antena preexistente (`RN-SIT-229`) ni exclusividad tecnológica (admite LTE, GSM, UMTS, CAMBIUM, NR) (`RN-SIT-230`). Su modificación dispara el recálculo síncrono de ingeniería de RF (`RN-SIT-113`). | ✅ [Dato Entregado] |
+| **Número Portadora** | Selector / Catálogo | Opcional (si se informa, se actualiza) | Debe existir en el catálogo maestro de Portadoras (`RN-SIT-111`). Si la celda es tecnología UMTS, la portadora es obligatoria (`RN-SIT-112`). Si viene en blanco o no informada, preserva el valor original en BD (`RN-SIT-103`). | ✅ [Dato Entregado] |
+
+> 📌 **Definiciones Críticas Consolidadas por el Analista Funcional:**
+> 1. **Independencia Operativa Banda vs. Modelo de Antena (As-Is):**  
+>    Actualmente no existe ninguna relación ni validación de compatibilidad entre la nueva banda asignada y el modelo de antena preexistente en la celda. El sistema no rechaza el cambio si la nueva banda cae fuera del rango operativo de la antena instalada (`RN-SIT-229`).
+> 2. **Universalidad de Bandas sin Exclusividad Tecnológica (As-Is):**  
+>    No existe banda exclusiva de tecnología en el sistema; mientras la banda exista en el catálogo maestro, se puede asociar válidamente a cualquier tecnología (`LTE`, `GSM`, `UMTS`, `CAMBIUM`, `NR`) (`RN-SIT-230`).
+> 3. **Aislamiento Funcional y Recálculos Derivados de RF:**  
+>    Esta operación actualiza exclusivamente Banda de Frecuencia y Número de Portadora (`RN-SIT-114`). La modificación de la banda detona el recálculo síncrono de los parámetros de ingeniería de RF: amplitud del haz horizontal/vertical, ganancia nominal y PIRE (`RN-SIT-113`).
 
 ---
 
@@ -79,13 +103,15 @@ El flujo hereda el wizard de 3 pasos del framework base (`HU-SIT-INV-002`), adap
 
 | Código | Nombre de la Regla | Condición Funcional | ⚠️ Qué falta precisar por el Funcional |
 | :--- | :--- | :--- | :--- |
-| **`RN-SIT-111`** | Validación Estricta de Catálogos (Banda y Portadora) | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-112`** | Dependencia Condicional con Tecnología (UMTS) | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-113`** | Recálculo Automático Derivado por Cambio de Banda | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-114`** | Aislamiento de Atributos en Edición de Frecuencia | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-107`** | Validación de Existencia de Celda | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-103`** | Regla de No Alteración por Campo Vacío | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-105`** | Omisión Segura de Filas Sin Cambios | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
+| **`RN-SIT-111`** | Validación Estricta de Catálogos (Banda y Portadora) | Los valores informados deben existir activamente en sus respectivos catálogos maestros. | ✅ [Dato Entregado] |
+| **`RN-SIT-112`** | Dependencia Condicional con Tecnología (UMTS) | Para celdas en tecnología UMTS, el campo Número Portadora es estructuralmente mandatorio. | ✅ [Dato Entregado] |
+| **`RN-SIT-113`** | Recálculo Automático Derivado por Cambio de Banda | La alteración de banda detona recálculo síncrono de haz, ganancia nominal y PIRE. | ✅ [Dato Entregado] |
+| **`RN-SIT-114`** | Aislamiento de Atributos en Edición de Frecuencia | Alcance de escritura exclusivo sobre banda y portadora; demás atributos permanecen intactos. | ✅ [Dato Entregado] |
+| **`RN-SIT-107`** | Validación de Existencia de Celda | La clave de celda debe existir activamente en la base de datos de inventario. | ✅ [Dato Entregado] |
+| **`RN-SIT-103`** | Regla de No Alteración por Campo Vacío | Campos en blanco en CSV no borran ni sobreescriben valores preexistentes en BD. | ✅ [Dato Entregado] |
+| **`RN-SIT-105`** | Omisión Segura de Filas Sin Cambios | Omite transacciones redundantes si ningún atributo difiere del estado actual en BD. | ✅ [Dato Entregado] |
+| **`RN-SIT-229`** | Independencia Operativa Banda vs. Modelo Antena | No restringe compatibilidad entre nueva banda y antena preexistente (sin bloqueos). | ✅ Validado por funcional. |
+| **`RN-SIT-230`** | Universalidad de Bandas sin Restricción Tecnológica | Toda banda del catálogo puede asociarse a cualquier tecnología (LTE, GSM, UMTS, CAMBIUM, NR). | ✅ Validado por funcional. |
 
 ---
 
@@ -118,8 +144,10 @@ Se utilizará la infraestructura visual estándar del framework de carga masiva:
 
 ## 7. Referencias Documentales y Trazabilidad
 
-- **URL Sistema Actual:** Sites Inventory (Módulo Cargas Masivas)
+- **URL Sistema Actual:** Sites Inventory (Módulo Cargas Masivas > "Editar celdas: Banda Frecuencia y Número Portadora")
 - **Jira / Ticket Origen:** N/A
-- **Puntos por Definir por el Analista Funcional:**
-  1. ⚠️ **[POR DEFINIR]:** Definir si el sistema debe validar compatibilidad entre la nueva banda asignada y el modelo de antena preexistente (ej. rechazar el cambio si la nueva banda cae totalmente fuera del rango operativo de la antena instalada).
-  2. ⚠️ **[POR DEFINIR]:** Precisar si debe validarse que la nueva banda corresponda a la tecnología registrada en la celda (ej. evitar asignar una banda exclusiva de LTE a una celda GSM).
+- **Puntos Definidos por el Analista Funcional (✅ Resueltos e Incorporados):**
+  1. ✅ **[Dato Entregado]: Compatibilidad entre nueva banda asignada y modelo de antena:**  
+     Actualmente no existe ninguna relación ni validación de compatibilidad entre estos dos valores. El sistema no bloquea ni rechaza la actualización si la nueva banda cae totalmente fuera del rango operativo de la antena instalada. *(Regla `RN-SIT-229`)*.
+  2. ✅ **[Dato Entregado]: Exclusividad tecnológica de banda de frecuencia:**  
+     No existe banda exclusiva de tecnología en el sistema; mientras la banda exista en el catálogo maestro, se puede asociar libremente a cualquier tecnología (`LTE`, `GSM`, `UMTS`, `CAMBIUM`, `NR`) sin restricciones por tecnología de celda. *(Regla `RN-SIT-230`)*.

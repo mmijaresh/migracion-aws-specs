@@ -18,7 +18,7 @@ parent_flow: "02_contexto/flujos/fija/despliegue_fija/cotizacion/cotizacion-regi
 child_stories:
   - "HU-FIJ-040-04"
 participants:
-  - "GESTOR DE OBRA / INTEGRATEL TDP (ID: 92)"
+  - "GESTOR DE OBRA / INTEGRATEL TDP Perfil Gestor de Cotizaciones / TDP [92]"
   - "EMPRESA COLABORADORA (EECC / CONTRATA)"
   - "SISTEMA ORQUESTADOR / HUBLEAN CORE"
 applicable_business_rules:
@@ -31,6 +31,21 @@ applicable_business_rules:
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
+jira_metadata:
+  parent_epic: "HL-133"
+  epic_key: "HL-133"
+  epic_name: "Despliegue Fija - Cotizacion"
+  priority: "Major"
+  labels: ["fija", "cotizacion"]
+  child_stories:
+    - "HU-FIJ-040-04"
+legacy_trace:
+  route: "/sendCoti"
+  controller: "C_registrar_cotizacion"
+  method: "index"
+  permission_db_id: 114
+  tables_read: ["planobra", "cotizacion_sisego"]
+  views: ["v_registrar_cotizacion"]
 ---
 
 # Sub-Flujo de Despacho Formal a la Bandeja de Validación (`/sendCoti`)
@@ -53,7 +68,7 @@ target_architecture:
 Normar el cierre formal de la etapa de captura y el despacho vinculante del expediente de cotización hacia la bandeja de validación gerencial de Telefónica (`/validaCoti`). Este subproceso evalúa el cumplimiento de las condiciones bloqueantes previas (situación operativa `CON EVIDENCIA` y total presupuestal mayor a cero), verifica la asignación territorial técnica (Central/Zonal/EECC), solicita confirmación Poka-Yoke al operador, transiciona el estado de la cotización en base de datos a `3` (`PDT DE APROBACION`), retira los controles de edición en la consola de registro (`/reCoti`) y asienta la bitácora inmutable de auditoría para su inmediata fiscalización en validación.
 
 ### 1.2 Matriz RACI
-| Actividad Operativa / Fase | Empresa Colaboradora (EECC) | Gestor de Obra TDP (ID: 92) | HubLean Core (Sistema Orquestador) |
+| Actividad Operativa / Fase | Empresa Colaboradora (EECC) | Gestor de Obra TDP Perfil Gestor de Cotizaciones / TDP [92] | HubLean Core (Sistema Orquestador) |
 |---|:---:|:---:|:---:|
 | **1. Disparo de Despacho Formal (`ENVIAR`)** | **A / R** (si tiene custodia) | **A / R** (si tiene custodia) | **C** (Evalúa estado `CON EVIDENCIA` y `responsable`) |
 | **2. Verificación y Asignación de Central** | **C** | **A / R** | **S** (Abre `#modalSelectEECC` si `idCentral` está vacío) |

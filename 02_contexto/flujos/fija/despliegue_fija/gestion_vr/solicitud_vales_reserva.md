@@ -22,6 +22,18 @@ participants:
   - Empresa Colaboradora (EECC)
   - HubLean Core Engine (Spring Boot 3 / API Gateway)
   - GETEC / SAP ERP
+jira_metadata:
+  epic_key: "HL-133"
+  epic_name: "Despliegue Fija - Gestion Vr"
+  priority: "Major"
+  labels: ["fija", "gestion_vr", "backend", "frontend"]
+legacy_trace:
+  route: "/getSolicitudVR"
+  controller: "C_gestion_vr"
+  method: "getSolicitudVR"
+  permission_db_id: 229
+  tables_read: ['planobra', 'solicitud_vr']
+  views: ['vf_liquidacion/v_solicitud_Vr']
 ---
 
 # Flujo Oficial de Proceso: Solicitud, Generación y Regularización de Vales de Reserva (VR) de Materiales
@@ -126,7 +138,7 @@ La solicitud y afectación de Vales de Reserva opera sobre el Catálogo Maestro 
 
 ### 3.1 Operativa en Modalidad Registro y Balanceo de Materiales VR
 1. **Paso 1 (Acceso a Consola o Pestaña de Modal):** El usuario ingresa a `/getSolicitudVR` o selecciona la Pestaña *VALE RESERVA* dentro del sub-modal de PO en la Consola de Detalle de Obra. El sistema valida la sesión activa y el Permiso DB `125`.
-2. **Paso 2 (Búsqueda y Carga de Órdenes):** El operador introduce el código de Itemplan en `#inputItemplan`. El evento `onkeyup` dispara la consulta `getComboPtr()`, verificando que no existan solicitudes previas pendientes de validación (`m_solicitud_Vr::getCountPendienteValidVr`).
+2. **Paso 2 (Búsqueda y Carga de Órdenes):** El operador introduce el código de Itemplan en `#inputItemplan`. El evento `onkeyup` dispara la consulta `getComboPtr()`, verificando que no existan solicitudes previas pendientes de validación (el servicio de gestión de solicitudes VR).
 3. **Paso 3 (Selección de PTR y Poblado de Datos SAP):** Al seleccionar la PTR en `#contCmbPtr`, la función `getVr()` extrae automáticamente la Jefatura, EECC, Centro y Almacén SAP de la obra, desplegando el código VR en `#contVr`.
 4. **Paso 4 (Ajuste de Metrados de Materiales):** Se renderiza la grilla `#data-table` en `#cardKit` mostrando las cantidades de obra vigentes y los campos para registrar cantidades solicitadas por material (`inputCantidad_X`), seleccionando el tipo de solicitud (1: Adicional, 2: Devolución, 4: Reasignación).
 5. **Paso 5 (Confirmación y Generación de Código):** El operador pulsa el botón Aceptar. Se despliega `#modalAlertaAceptacion`. Tras la confirmación, se envía el POST hacia `/insertSolicitudKit`, el backend genera un código correlativo unívoco (`getCodigoSolicitudVr()`), persiste los registros en lote en `solicitud_vale_reserva` y despliega la modal `#modalCodigoSolicitud` con el código generado.
@@ -149,7 +161,7 @@ flowchart TD
         A(["🟢 Inicio: Clic en Pestaña VALE RESERVA en Modal PO o /getSolicitudVR"]) --> val_rbac{"¿Cuenta con Permiso DB 125?"}
         val_rbac -- "No" --> blk_auth["🔴 Bloqueo: Redirección a Login"]
         val_rbac -- "Sí" --> input_item["🔢 Digitar Itemplan (#inputItemplan)"]
-        input_item --> call_combo["📡 Petición AJAX POST /getComboPtr"]
+        input_item --> call_combo["Consultar órdenes PO asociadas al Itemplan"]
         call_combo --> check_pend{"¿Registra Solicitudes Pendientes sin Validar?"}
         check_pend -- "Sí" --> err_pend["⚠️ Bloqueo: Solicitud Pendiente en Bandeja (MSG-FIJ-641)"]
         err_pend --> input_item
@@ -210,7 +222,7 @@ sequenceDiagram
     Ctrl-->>UI: 10. Desplegar opciones en selector #contCmbPtr
 
     Gestor->>UI: 11. Selecciona PTR de materiales
-    UI->>Ctrl: 12. POST /getVR (ptr, itemplan, idEstacion)
+    UI->>Ctrl: 12. Consultar partidas de Vale de Reserva
     Ctrl->>Utils: 13. getMaterialByPo(ptr, itemplan, idEstacion)
     Utils->>DB: 14. Consultar partidas de materiales y costos
     DB-->>Utils: 15. Retornar lista de materiales
@@ -220,7 +232,7 @@ sequenceDiagram
     Gestor->>UI: 18. Ingresa cantidades solicitadas y pulsa Aceptar
     UI->>UI: 19. Desplegar modal #modalAlertaAceptacion
     Gestor->>UI: 20. Confirma envío de solicitud
-    UI->>Ctrl: 21. POST /insertSolicitudKit (arrayDataKitInsert)
+    UI->>Ctrl: 21. Registrar solicitud de materiales adicionales
     Ctrl->>Model: 22. getCodigoSolicitudVr()
     Model->>DB: 23. SELECT MAX(codigo)+1
     DB-->>Model: 24. Retornar nuevo código correlativo
@@ -247,10 +259,10 @@ sequenceDiagram
 | `/insertSap` | `POST` | `insertSap()` | `itemplan`, `ptr`, `idJefaturaSap`, `idEmpresaColab`, `valeReserva`, `FILE:file` | `JSON` | Procesa la carga masiva tabulada de suministros y devoluciones. |
 
 ### 5.2 Modelos SQL Invocados y Análisis de Persistencia
-- **`m_solicitud_Vr::getCountPendienteValidVr`:** Consulta bloqueante para evitar solicitudes simultáneas sin validar sobre el mismo Itemplan.
-- **`m_solicitud_Vr::getCodigoSolicitudVr`:** Asigna un correlativo numérico unívoco para auditoría transversal.
-- **`m_solicitud_Vr::insertSolicitudKit`:** Inserción en batch sobre `solicitud_vale_reserva`.
-- **`m_utils::getMaterialByPo`:** Obtiene las partidas de materiales, cantidades de ingreso y costos asociados a la orden.
+- **el servicio de gestión de solicitudes VR:** Consulta bloqueante para evitar solicitudes simultáneas sin validar sobre el mismo Itemplan.
+- **el servicio de gestión de solicitudes VR:** Asigna un correlativo numérico unívoco para auditoría transversal.
+- **el servicio de gestión de solicitudes VR:** Inserción en batch sobre `solicitud_vale_reserva`.
+- **el catálogo oficial del sistema:** Obtiene las partidas de materiales, cantidades de ingreso y costos asociados a la orden.
 - **Tablas de Lectura:** `estacion`, `itemplan_expediente`, `itemplanestacionavance`, `jefatura_sap`, `jefatura_sap_x_empresacolab`, `kit_material`, `material`, `pan_planobra_hijo`, `planobra`, `planobra_po`, `planobra_po_detalle`, `solicitud_vale_reserva`, `subproyecto`, `web_unificada`, `web_unificada_det`.
 - **Tablas de Escritura:** `solicitud_vale_reserva` (INSERT batch), `kit_material` (UPDATE), `web_unificada_det` (UPDATE).
 
@@ -319,9 +331,3 @@ La siguiente matriz documenta las validaciones, códigos de excepción y mensaje
   * **Entonces** el sistema registra el reintegro de materiales, actualiza el estado de la reserva a `LIQUIDADO_CON_DEVOLUCION` y orquesta la reversión de la reserva en SAP ERP liberando el compromiso presupuestal.
 
 ---
-
-## 9. Control de Cambios y Versiones
-| Versión | Fecha | Autor / Rol | Descripción de Modificaciones |
-|---|---|---|---|
-| `1.0.0` | 2026-09-25 | Equipo de Arquitectura CoE | Creación inicial del flujo de solicitud de vales de reserva. |
-| `2.0.0` | 2026-10-14 | Antigravity AI / Validador CoE | Reestructuración canónica completa a 8 secciones según SKILL.md: eliminación de secciones de exportación falsas, inclusión del Catálogo Maestro de 28 Estaciones Técnicas, desglose de modalidades 3.1 y 3.2, matriz SSOT de excepciones (`MSG-FIJ-641` a `647`), reglas de negocio `RN-FIJ-005`, `013`, `056` y `057`, y alineación INVEST 1:1 de capacidad `HU-FIJ-029`. |

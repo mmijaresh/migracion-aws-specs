@@ -1,4 +1,4 @@
----
+﻿---
 id: HU-SIT-020
 title: Carga Masiva: Edición Segmentada de Modelo y Longitud de Jumpers de Celdas
 epic: Operaciones Masivas y Actualización en Lote de Celdas
@@ -9,6 +9,8 @@ shared_dependencies:
 prerequisites:
   - HU-SIT-014
 applicable_business_rules:
+  - RN-SIT-095
+  - RN-SIT-096
   - RN-SIT-103
   - RN-SIT-104
   - RN-SIT-105
@@ -16,30 +18,45 @@ applicable_business_rules:
   - RN-SIT-119
   - RN-SIT-120
   - RN-SIT-121
-status: Draft
+  - RN-SIT-232
+status: Validado_Funcional
 priority: High
 ---
 
-# Levantamiento Funcional: Carga Masiva - Edición Segmentada de Modelo y Longitud de Jumpers de Celdas
+# [INPUT BRIEF AVANZADO] Ficha de Levantamiento para Migración de Sistemas
+
+> **Estado del Documento:** Borrador Funcional Traspasado y Auditado (Definiciones Consolidadas)  
+> **Dominio Piloto:** `sites_inventory` (Sites Inventory / Plan de Obras)  
+> **Fecha de Traspaso:** 2026-10-09  
+> **Fecha de Actualización:** 2026-10-22  
+> **Leyenda de Auditoría:**  
+> - ✅ **[Dato Entregado]:** Información que el analista funcional especificó en su borrador.  
+> - ⚠️ **[FALTA AGREGAR / POR DEFINIR]:** Información omitida o pendiente (0 pendientes tras aclaración).
+
+---
 
 ## 1. Identificación del Requerimiento
 
-- **Dominio / Bounded Context:** `sites_inventory`
-- **Epic:** Operaciones Masivas y Actualización en Lote de Celdas
-- **Código / ID de Historia:** `HU-SIT-INV-008`
-- **Título de la Historia:** Carga Masiva: Edición Segmentada de Modelo y Longitud de Jumpers de Celdas
-- **Prerrequisito Arquitectural:** Motor de Importación y Actualización Masiva (`HU-SIT-INV-002`)
-- **Sistema Origen:** Sites Inventory / Plan de Obras (Web Legacy)
-- **Módulo Funcional:** Cell Inventory > Importador Masivo (Opción: "Editar celdas: Modelo Jumper y Longitud Jumper")
-- **Rol de Usuario (Como):** Usuario de Operaciones / Infraestructura Pasiva con permiso de "Edición de Celdas".
-- **Acción / Necesidad (Quiero):** Cargar un archivo CSV focalizado para actualizar masivamente las especificaciones del cableado jumper (modelo homologado y longitud en metros) asociado a las celdas existentes, validando la existencia en catálogo y límites técnicos.
-- **Valor / Beneficio (Para):** Garantizar la actualización precisa del inventario de cableado coaxial/RF tras sustituciones, adecuaciones de torre o mantenimiento preventivo, evitando la modificación inadvertida de otros atributos de celda.
+- **Código / ID de Historia:** `HU-SIT-020`  
+  *(✅ Correlativo asignado para la edición segmentada de modelo y longitud de jumper).*
+- **Título de la Historia:** Carga Masiva: Edición Segmentada de Modelo y Longitud de Jumpers de Celdas  
+  *(✅ Dato entregado).*
+- **Sistema Origen (Legacy):** Sites Inventory / Plan de Obras (Web Legacy)  
+  *(✅ Dato entregado).*
+- **Módulo Funcional:** Cell Inventory > Importador Masivo (Opción: "Editar celdas: Modelo Jumper y Longitud Jumper")  
+  *(✅ Dato entregado).*
+- **Rol de Usuario (Como):** Usuario de Operaciones / Infraestructura Pasiva con permiso de "Editar celdas".  
+  *(✅ Dato entregado).*
+- **Acción / Necesidad (Quiero):** Cargar un archivo CSV focalizado para actualizar masivamente las especificaciones del cableado jumper (modelo homologado y longitud en metros) asociado a las celdas existentes, validando la existencia en catálogo y tolerancias técnicas.  
+  *(✅ Dato entregado).*
+- **Valor / Beneficio (Para):** Garantizar la actualización precisa del inventario de cableado coaxial/RF tras sustituciones, adecuaciones de torre o mantenimiento preventivo, evitando la modificación inadvertida de otros atributos de celda.  
+  *(✅ Dato entregado).*
 
 ---
 
 ## 2. Contexto Operativo y Flujo del Proceso
 
-El flujo hereda el wizard de 3 pasos del framework base (`HU-SIT-INV-002`), enfocado en la actualización masiva de cableado físico.
+El flujo hereda el wizard de 3 pasos del framework base (`HU-SIT-014`), enfocado en la actualización masiva de cableado físico.
 
 ### Paso 1: Importar Archivo
 - El usuario adjunta el archivo CSV delimitado por comas.
@@ -68,9 +85,17 @@ El flujo hereda el wizard de 3 pasos del framework base (`HU-SIT-INV-002`), enfo
 
 | Campo en Pantalla / Columna | Tipo de Dato / Control | Obligatoriedad | Comportamiento Funcional y Rangos de Validación | Estado / Detalle |
 | :--- | :--- | :---: | :--- | :--- |
-| **Celda / Código Celda** | Texto alfanumérico | **MANDATORIO (Sí)** | Identificador clave de la celda existente. Si viene vacío o no existe en inventario, la fila es rechazada (RN-SIT-107). | ✅ [Dato Entregado] |
-| **Modelo Jumper** | Selector / Catálogo | Opcional (si se informa, se actualiza) | Debe coincidir exactamente con un modelo activo en el catálogo maestro (RN-SIT-119). | ✅ [Dato Entregado] |
-| **Longitud Jumper** | Entero numérico | Opcional (si se informa, se actualiza) | Longitud física del cableado. Rango permitido: `[0 a 65535]` (RN-SIT-120). | ✅ [Dato Entregado] |
+| **Celda / Código Celda** | Texto alfanumérico | **MANDATORIO (Sí)** | Identificador clave de la celda existente. Si viene vacío o no existe en inventario, la fila es rechazada de inmediato (`RN-SIT-107`). | ✅ [Dato Entregado] |
+| **Modelo Jumper** | Selector / Catálogo | Opcional (si se informa, se actualiza) | Debe coincidir exactamente con un modelo activo en el catálogo maestro (`RN-SIT-119`). Si viene en blanco o no informado, preserva el valor original en BD (`RN-SIT-103`). No se admite vaciado con `"null"` (`RN-SIT-104`). | ✅ [Dato Entregado] |
+| **Longitud Jumper** | Numérico decimal / entero | Opcional (si se informa, se actualiza) | Expresado en metros. Valida números positivos hasta un límite máximo de `9999.99` metros (`RN-SIT-120`, `RN-SIT-232`). Si se informan decimales, el sistema aplica redondeo estándar al entero más cercano ($\ge 0.5$ redondea arriba ej. 3.5 a 4; $< 0.5$ redondea abajo ej. 3.2 a 3). Si viene en blanco, preserva valor original (`RN-SIT-103`). | ✅ [Dato Entregado] |
+
+> 📌 **Definiciones Críticas Consolidadas por el Analista Funcional:**
+> 1. **Unidad Estándar en Metros y Política de Redondeo (As-Is):**  
+>    La longitud del jumper se gestiona en **metros**. El sistema admite valores decimales en el archivo de entrada y efectúa una conversión automática mediante redondeo numérico estándar hacia el entero más cercano: redondea hacia arriba si el decimal es mayor o igual a `0.5` (ejemplo: `3.5 m` $\rightarrow$ `4 m`) y redondea hacia abajo si es menor a `0.5` (ejemplo: `3.2 m` $\rightarrow$ `3 m`) (`RN-SIT-120`, `RN-SIT-232`).
+> 2. **Límite Técnico Máximo y Ausencia de Advertencias Operacionales (As-Is):**  
+>    El sistema valida que la longitud no supere el límite máximo de **`9999.99`** metros. No se emiten sugerencias, bloqueos ni advertencias operativas si supera 30 metros u otras distancias estándar de parcheo (`RN-SIT-120`, `RN-SIT-232`).
+> 3. **Aislamiento Técnico de Cableado Jumper:**  
+>    La actualización de modelo y longitud de jumper no altera la potencia, antenas, bandas, orientaciones ni cálculos derivados de ingeniería RF (PIRE, amplitud de haz, ganancia nominal) (`RN-SIT-121`).
 
 ---
 
@@ -78,13 +103,14 @@ El flujo hereda el wizard de 3 pasos del framework base (`HU-SIT-INV-002`), enfo
 
 | Código | Nombre de la Regla | Condición Funcional | ⚠️ Qué falta precisar por el Funcional |
 | :--- | :--- | :--- | :--- |
-| **`RN-SIT-119`** | Validación Estricta de Catálogo de Jumpers | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-120`** | Validación de Rango Numérico para Longitud | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-121`** | Independencia de Parámetros de Radiofrecuencia (Jumpers) | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-107`** | Validación de Existencia de Celda | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-103`** | Regla de No Alteración por Campo Vacío | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-104`** | Regla de Vaciado Explícito | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-105`** | Omisión Segura de Filas Sin Cambios | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
+| **`RN-SIT-119`** | Validación Estricta de Catálogo de Jumpers | El modelo ingresado debe existir de forma activa en el catálogo maestro. | ✅ [Dato Entregado] |
+| **`RN-SIT-120`** | Validación de Unidad, Rango Máximo y Redondeo | Unidad en metros, límite técnico 9999.99 m y redondeo al entero más cercano. | ✅ [Dato Entregado] |
+| **`RN-SIT-121`** | Independencia de Parámetros de Radiofrecuencia (Jumpers) | La actualización de jumpers no altera potencias ni dispara recálculos de PIRE. | ✅ [Dato Entregado] |
+| **`RN-SIT-107`** | Validación de Existencia de Celda | La clave de celda debe existir activamente en la base de datos de inventario. | ✅ [Dato Entregado] |
+| **`RN-SIT-103`** | Regla de No Alteración por Campo Vacío | Campos en blanco en CSV no borran ni sobreescriben valores preexistentes en BD. | ✅ [Dato Entregado] |
+| **`RN-SIT-104`** | Política de No Vaciado de Atributos por "null" | Valores en blanco o "null" omiten el campo y preservan el valor anterior. | ✅ [Dato Entregado] |
+| **`RN-SIT-105`** | Omisión Segura de Filas Sin Cambios | Omite transacciones redundantes si ningún atributo difiere del estado actual en BD. | ✅ [Dato Entregado] |
+| **`RN-SIT-232`** | Unidad en Metros, Límite Máximo y Política de Redondeo (As-Is) | Longitud en metros, máximo 9999.99 y redondeo ($\ge 0.5$ arriba, $< 0.5$ abajo). | ✅ Validado por funcional. |
 
 ---
 
@@ -117,8 +143,10 @@ Se utilizará la infraestructura visual estándar del framework de carga masiva:
 
 ## 7. Referencias Documentales y Trazabilidad
 
-- **URL Sistema Actual:** Sites Inventory (Módulo Cargas Masivas)
+- **URL Sistema Actual:** Sites Inventory (Módulo Cargas Masivas > "Editar celdas: Modelo Jumper y Longitud Jumper")
 - **Jira / Ticket Origen:** N/A
-- **Puntos por Definir por el Analista Funcional:**
-  1. ⚠️ **[POR DEFINIR]:** Precisar la unidad de medida estándar de la longitud del jumper (metros o milímetros) y si se debería admitir decimales en caso de longitudes cortas de parcheo (ej. 1.5 m).
-  2. ⚠️ **[POR DEFINIR]:** Definir si el sistema debe sugerir o advertir un límite operacional máximo más realista para la longitud de un jumper (ej. advertir si supera los 30 metros).
+- **Puntos Definidos por el Analista Funcional (✅ Resueltos e Incorporados):**
+  1. ✅ **[Dato Entregado]: Unidad de medida estándar y redondeo de longitud de jumper:**  
+     La unidad de medida es en **metros**. El sistema admite decimales en la plantilla y aplica un redondeo numérico estándar hacia el entero más cercano: redondea hacia arriba cuando la parte decimal es mayor o igual a `0.5` (ejemplo: si se registra `3.5 m` se redondea a `4 m`), y hacia abajo si es menor a `0.5` (ejemplo: si se registra `3.2 m` se redondea a `3 m`). *(Reglas `RN-SIT-120` y `RN-SIT-232`)*.
+  2. ✅ **[Dato Entregado]: Límite operacional máximo de longitud:**  
+     El sistema valida hasta un máximo técnico de **`9999.99`** metros. No existen advertencias ni sugerencias operacionales restrictivas si supera 30 metros, admitiéndose cualquier longitud hasta `9999.99`. *(Reglas `RN-SIT-120` y `RN-SIT-232`)*.

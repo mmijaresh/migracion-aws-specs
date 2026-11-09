@@ -18,7 +18,7 @@ parent_flow: "02_contexto/flujos/fija/despliegue_fija/cotizacion/cotizacion-vali
 child_stories:
   - "HU-FIJ-042-02"
 participants:
-  - "GESTOR DE OBRA / INTEGRATEL TDP (ID: 92)"
+  - "GESTOR DE OBRA / INTEGRATEL TDP Perfil Gestor de Cotizaciones / TDP [92]"
   - "EMPRESA COLABORADORA (EECC - PROVEEDOR)"
   - "HUBLEAN CORE / ORQUESTADOR"
 applicable_business_rules:
@@ -28,6 +28,19 @@ applicable_business_rules:
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
+jira_metadata:
+  parent_epic: "HL-133"
+  epic_key: "HL-133"
+  epic_name: "Despliegue Fija - Cotizacion"
+  priority: "Major"
+  labels: ["fija", "cotizacion", "carga_masiva", "robot"]
+legacy_trace:
+  route: "/valCoti/evidencias"
+  controller: "C_carga_archivo_robot"
+  method: "evidencias"
+  permission_db_id: 230
+  tables_read: ['planobra', 'cotizacion_sisego']
+  views: ['v_carga_archivo_robot']
 ---
 
 # Sub-Flujo de Auditoría Documental y Descarga de Expediente de Evidencias (`/valCoti/evidencias`)
@@ -50,7 +63,7 @@ target_architecture:
 Normar la inspección forense, auditoría técnica y descarga de los archivos de sustento, memorias de cálculo y evidencias documentales cargadas por la empresa colaboradora en el módulo de registro. Este subproceso asegura que el Gestor de Obra de Telefónica fiscalice la consistencia física entre los metrados cotizados y los documentos técnicos adjuntos (formatos PDF, ZIP o libros de cálculo) antes de emitir cualquier dictamen resolutivo en la plataforma.
 
 ### 1.2 Matriz RACI
-| Actividad Operativa / Fase | Gestor de Obra TDP (ID: 92) | Empresa Colaboradora (EECC) | HubLean Core / Backend |
+| Actividad Operativa / Fase | Gestor de Obra TDP Perfil Gestor de Cotizaciones / TDP [92] | Empresa Colaboradora (EECC) | HubLean Core / Backend |
 |---|:---:|:---:|:---:|
 | **1. Solicitud de Descarga de Archivo de Sustento** | **A / R** | - | **S** (Localiza archivo en repositorio seguro) |
 | **2. Auditoría Documental de Metrados y Partidas** | **A / R** | I (Sustentante) | - |
@@ -61,7 +74,7 @@ Normar la inspección forense, auditoría técnica y descarga de los archivos de
 ## 2. Precondiciones y Catálogos de Dominio
 
 ### 2.1 Requisitos de Entrada
-1. **Autenticación Válida (`RN-GLO-002`):** Sesión activa con rol de Gestor de Obra (ID: 92).
+1. **Autenticación Válida (`RN-GLO-002`):** Sesión activa con rol de Gestor de Obra Perfil Gestor de Cotizaciones / TDP [92].
 2. **Autorización RBAC (`RN-GLO-001`):** Asignación obligatoria del Permiso DB 115: "Validar Cotizacion RED" (Módulo: 2 - Red Fija, Menú Padre: 230 - Cotización). Perfiles autorizados: Gestor de Obra (92).
 3. **Disponibilidad Documental (`RN-VAL-04`):** El expediente debe contar con archivo de sustento cargado en el repositorio de evidencias bajo ruta formal de almacenamiento (`/uploads/evidencias/<itemplan>/`).
 
@@ -129,7 +142,7 @@ flowchart TD
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Gestor as Gestor de Obra TDP (ID: 92)
+    actor Gestor as Gestor de Obra TDP Perfil Gestor de Cotizaciones / TDP [92]
     participant UI as Consola Web (/valCoti)
     participant Backend as Controlador C_validar_cotizacion
     participant Storage as Repositorio de Archivos / Evidencias
@@ -170,7 +183,7 @@ sequenceDiagram
 
 ## 7. Reglas de Negocio Vinculadas
 
-- **`RN-GLO-001` (Control de Acceso RBAC por Módulo):** Requiere sesión activa y asignación obligatoria del Permiso DB 115: "Validar Cotizacion RED" (Módulo: 2 - Red Fija, Menú Padre: 230 - Cotización). Perfiles autorizados: Gestor de Obra (ID: 92).
+- **`RN-GLO-001` (Control de Acceso RBAC por Módulo):** Requiere sesión activa y asignación obligatoria del Permiso DB 115: "Validar Cotizacion RED" (Módulo: 2 - Red Fija, Menú Padre: 230 - Cotización). Perfiles autorizados: Gestor de Obra Perfil Gestor de Cotizaciones / TDP [92].
 - **`RN-GLO-002` (Auditoría Integral de Operaciones):** La descarga de sustentos técnicos queda registrada en la bitácora pasiva del sistema.
 - **`RN-VAL-04` (Auditoría Previa Mandatoria de Evidencias):** Ninguna cotización debe ser dictaminada sin la revisión previa del sustento documental adjunto por la contrata.
 

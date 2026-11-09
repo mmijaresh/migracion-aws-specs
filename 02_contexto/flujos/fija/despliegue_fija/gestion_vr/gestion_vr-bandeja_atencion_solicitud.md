@@ -11,14 +11,26 @@ status: OFICIAL_REMEDIADO
 controller_target: cf_liquidacion/C_bandeja_atencion_solicitud_vr
 controller_file: C_bandeja_atencion_solicitud_vr.php
 primary_view: vf_liquidacion/v_bandeja_atencion_solicitud_vr
-  child_stories:
-    - "HU-FIJ-215"
-    - "HU-FIJ-216"
+child_stories:
+  - "HU-FIJ-215"
+  - "HU-FIJ-216"
 participants:
   - Analista Logística VR
   - Inspector de Campo / Coordinador EECC
   - HubLean Core Engine (Spring Boot 3 / API Gateway)
   - Repositorio Aurora PostgreSQL / MySQL PlanObra
+jira_metadata:
+  epic_key: "HL-133"
+  epic_name: "Despliegue Fija - Gestion Vr"
+  priority: "Major"
+  labels: ["fija", "gestion_vr", "backend", "frontend"]
+legacy_trace:
+  route: "/getBandejaAtencionSolicitud"
+  controller: "C_gestion_vr"
+  method: "getBandejaAtencionSolicitud"
+  permission_db_id: 229
+  tables_read: ['planobra', 'solicitud_vr']
+  views: ['vf_liquidacion/v_bandeja_atencion_solicitud_vr']
 ---
 
 # Flujo Oficial de Proceso: Bandeja de Atención de Solicitudes VR
@@ -93,10 +105,10 @@ El seguimiento de Vales de Reserva y materiales impacta sobre el Catálogo Maest
 ### 2.3 Catálogo de Componentes UI y Estados de Atención VR
 | Selector / Componente UI | Tipo de Control | Comportamiento y Origen de Datos |
 |---|---|---|
-| `#cmbJefatura` | Dropdown Select2 | Jefaturas SAP obtenidas desde `m_utils::getJefaturaSapCmb`. |
-| `#cmbEcc` | Dropdown Select2 | Contratistas EECC activas desde `m_utils::getAllEECC` (excluyendo IDs 5, 6, 9, 12). |
-| `#selectFase` | Dropdown Select2 | Fases anuales activas desde `m_utils::getAllFase` (`estado = 1`, `idFase != 1`). |
-| `#cmbTipoSolicitud` | Dropdown Select2 | Tipos de solicitud de Vale de Reserva desde `m_utils::getTipoSolicitud`. |
+| `#cmbJefatura` | Dropdown Select2 | Jefaturas SAP obtenidas desde el catálogo oficial del sistema. |
+| `#cmbEcc` | Dropdown Select2 | Contratistas EECC activas desde el catálogo oficial del sistema (excluyendo IDs 5, 6, 9, 12). |
+| `#selectFase` | Dropdown Select2 | Fases anuales activas desde el catálogo oficial del sistema (`estado = 1`, `idFase != 1`). |
+| `#cmbTipoSolicitud` | Dropdown Select2 | Tipos de solicitud de Vale de Reserva desde el catálogo oficial del sistema. |
 | `#cmbTipoAtencion` | Dropdown Select2 | Estado de atención de la solicitud (1: Parcial, 2: Pendiente, 3: Rechazada, 4: Total). |
 | `#txtItemPlan` | Input Text (maxlength 13) | Búsqueda puntual por código único de Itemplan. |
 | `#btnConsultar` | Botón Primario (`onclick`) | Ejecuta la función JavaScript `filtrarBandejaSolicitudVr()`. |
@@ -120,13 +132,13 @@ El seguimiento de Vales de Reserva y materiales impacta sobre el Catálogo Maest
 1. **Paso 1 (Acceso e Inicialización de la Consola):** El usuario navega hacia `/getBandejaAtencionSolicitud`. El controlador backend `C_bandeja_atencion_solicitud_vr::index()` valida la existencia de sesión activa (`usernameSession`); si es nula, redirige inmediatamente a `/login`.
 2. **Paso 2 (Poblado de Selectores Maestros):** Se evalúan los permisos RBAC (`ID_PERMISO_HIJO_BANDEJA_ATENCION_SOLICITUD_VR = 129`) y se consultan los catálogos en base de datos para poblar los filtros `#cmbJefatura`, `#cmbEcc`, `#selectFase` y `#cmbTipoSolicitud`.
 3. **Paso 3 (Ejecución de Filtro Asíncrono):** El usuario define criterios (o deja en blanco para listado general) y presiona el botón CONSULTAR. La función `filtrarBandejaSolicitudVr()` captura los valores seleccionados y despacha una petición AJAX POST hacia `/filtrarBandejaConsultaSolicitudVr`.
-4. **Paso 4 (Cálculo Agregado y Renderizado):** El backend ejecuta `m_solicitud_Vr::getBandejaSolicitudVr(...)`, calculando mediante subconsultas SQL los conteos de materiales (`countPendientes`, `countRechazados`, `countValidados`), el tiempo de atención transcurrido (`TIMEDIFF`), la sincronización con robots RPA (`RPA 100%` vs `CHECK RPA PENDIENTE`) y actualiza el contenedor `#contTabla` reinicializando `#data-table`.
+4. **Paso 4 (Cálculo Agregado y Renderizado):** El backend ejecuta `el módulo de persistencia(...)`, calculando mediante subconsultas SQL los conteos de materiales (`countPendientes`, `countRechazados`, `countValidados`), el tiempo de atención transcurrido (`TIMEDIFF`), la sincronización con robots RPA (`RPA 100%` vs `CHECK RPA PENDIENTE`) y actualiza el contenedor `#contTabla` reinicializando `#data-table`.
 
 ### 3.2 Operativa en Modalidad Auditoría de Detalle de Materiales (Modal `#modalCheck`)
 1. **Paso 1 (Selección de Fila y Disparo de Modal):** En la grilla principal, el operador identifica la orden y hace clic sobre el enlace con ícono de llave (`zmdi-wrench`).
 2. **Paso 2 (Captura de Atributos HTML):** La función JS `getMaterialModal(btn)` extrae los atributos `data-itemplan`, `data-ptr`, `data-codigo` y `data-vr` del elemento presionado.
 3. **Paso 3 (Petición Asíncrona de Detalle):** Se transmite una solicitud AJAX POST hacia `/getMaterialModal` enviando los 4 parámetros clave.
-4. **Paso 4 (Construcción Dinámica de Partidas):** El método `getTablaMaterial()` invoca a `m_solicitud_Vr::getDetalleMaterialesVR(...)`, obteniendo el listado de materiales, cantidades (`cantidadInicio`, `cantidadFin`), descripciones técnicas, estado de validación individual (`VALIDADO` o `RECHAZADO`) y comentarios de auditoría registrados en `log_solicitud_vr`.
+4. **Paso 4 (Construcción Dinámica de Partidas):** El método `getTablaMaterial()` invoca a `el módulo de persistencia(...)`, obteniendo el listado de materiales, cantidades (`cantidadInicio`, `cantidadFin`), descripciones técnicas, estado de validación individual (`VALIDADO` o `RECHAZADO`) y comentarios de auditoría registrados en `log_solicitud_vr`.
 5. **Paso 5 (Despliegue y Consulta en Modal):** La respuesta JSON inyecta el HTML en `#contCheck`, actualiza el encabezado `#titulo` con el Itemplan en color rojo, abre la ventana `#modalCheck` e inicializa la tabla interna `#consultaModal`. El usuario inspecciona la justificación y cierra el modal mediante el botón Cerrar (`data-dismiss="modal"`).
 
 ---
@@ -143,7 +155,7 @@ flowchart TD
         val_rbac -- "Sí" --> load_console["📋 Cargar Consola y Listas Maestras (Jefatura, EECC, Fase, Tipo)"]
         load_console --> set_filters["🔍 Ajustar Criterios de Filtro (#cmbJefatura, #cmbEcc, #selectFase, #cmbTipoAtencion, #txtItemPlan)"]
         set_filters --> click_consult["⚡ Clic en Botón CONSULTAR"]
-        click_consult --> exec_ajax_filter["📡 Petición AJAX POST /filtrarBandejaConsultaSolicitudVr"]
+        click_consult --> exec_ajax_filter["📡 Solicitud asíncrona de datos"]
         exec_ajax_filter --> calc_aggregations["⚙️ Ejecutar Consulta Agregada en solicitud_vale_reserva"]
         calc_aggregations --> render_grid["📊 Renderizar Grilla Principal de Solicitudes VR (#data-table)"]
     end
@@ -151,8 +163,8 @@ flowchart TD
     subgraph sub_detalle ["2. Auditoría de Detalle de Materiales"]
         render_grid --> click_inspect["🔧 Clic en Ícono de Llave (zmdi-wrench en fila)"]
         click_inspect --> extract_data["📦 Extraer data-itemplan, data-ptr, data-codigo y data-vr"]
-        extract_data --> exec_ajax_modal["📡 Petición AJAX POST /getMaterialModal"]
-        exec_ajax_modal --> query_materials["⚙️ Consultar Detalle de Materiales en m_solicitud_Vr::getDetalleMaterialesVR"]
+        extract_data --> exec_ajax_modal["📡 Solicitud asíncrona de datos"]
+        exec_ajax_modal --> query_materials["⚙️ Consultar Detalle de Materiales en el módulo de persistencia"]
         query_materials --> render_modal_table["📋 Generar Grilla de Materiales (#consultaModal)"]
         render_modal_table --> open_modal["🪟 Desplegar Ventana Modal de Consulta (#modalCheck)"]
         open_modal --> review_audit["👀 Revisión de Cantidades, Comentarios y Estados por Partida"]
@@ -216,8 +228,8 @@ sequenceDiagram
 | `/getMaterialModal` | `POST` | `getMaterialModal()` | `itemplan`, `ptr`, `codigo`, `vr` | `JSON` | Obtiene la tabla HTML formateada de materiales y comentarios para el modal. |
 
 ### 5.2 Modelos SQL Invocados y Análisis de Persistencia
-- **`m_solicitud_Vr::getBandejaSolicitudVr`:** Realiza un agrupamiento por `svr.codigo` y `svr.ptr` con múltiples `SUM(CASE ...)` para computar `countPendientes`, `countRechazados` y `countValidados`. Aplica cláusula `HAVING flgEstadoItemplan = COALESCE(?, flgEstadoItemplan)` para filtrar por el estado global de la solicitud.
-- **`m_solicitud_Vr::getDetalleMaterialesVR`:** Obtiene el detalle granular por material (`material.id_material`), seleccionando la descripción breve (`textoBreveDesc`), cantidades y clasificando el estado individual (`VALIDADO`, `RECHAZADO` o `PENDIENTE`).
+- **el servicio de gestión de solicitudes VR:** Realiza un agrupamiento por `svr.codigo` y `svr.ptr` con múltiples `SUM(CASE ...)` para computar `countPendientes`, `countRechazados` y `countValidados`. Aplica cláusula `HAVING flgEstadoItemplan = COALESCE(?, flgEstadoItemplan)` para filtrar por el estado global de la solicitud.
+- **el servicio de gestión de solicitudes VR:** Obtiene el detalle granular por material (`material.id_material`), seleccionando la descripción breve (`textoBreveDesc`), cantidades y clasificando el estado individual (`VALIDADO`, `RECHAZADO` o `PENDIENTE`).
 - **Tablas de Solo Lectura:** `empresacolab`, `fase`, `jefatura_sap`, `log_solicitud_vr`, `material`, `planobra`, `proyecto`, `solicitud_vale_reserva`, `subproyecto`, `tipo_solicitud`, `usuario`.
 - **Tablas de Escritura:** Ninguna (módulo 100% de consulta y auditoría de gestión).
 
@@ -264,7 +276,7 @@ La siguiente matriz documenta las validaciones, códigos de excepción y mensaje
 #### Capacidad 2: Auditoría y Desglose de Detalle de Materiales por Solicitud VR [HU-FIJ-216]
 * **Propósito Operativo:** Permitir la inspección granular de los materiales, cantidades solicitadas versus aprobadas, estados individuales de aprobación y comentarios de auditoría registrados para una solicitud de Vale de Reserva.
 * **Criterios de Entrada:** Parámetros obligatorios `itemplan`, `ptr`, `codigo` y `vr` extraídos de los atributos `data-*` de la fila seleccionada.
-* **Lógica de Decisión:** Invocar `m_solicitud_Vr::getDetalleMaterialesVR` para extraer las partidas de `solicitud_vale_reserva` asociadas al material, evaluando descripciones en catálogo y recuperando justificaciones desde `log_solicitud_vr` (`RN-FIJ-027`).
+* **Lógica de Decisión:** Invocar el servicio de gestión de solicitudes VR para extraer las partidas de `solicitud_vale_reserva` asociadas al material, evaluando descripciones en catálogo y recuperando justificaciones desde `log_solicitud_vr` (`RN-FIJ-027`).
 * **Resultado y Efecto:** Despliegue interactivo de la ventana modal emergente `#modalCheck` con la tabla `#consultaModal` inicializada para revisión del operador.
 * 📌 *Traza Legacy:* Endpoint POST `/getMaterialModal` (`getMaterialModal()`) y método auxiliar `getTablaMaterial()` en `C_bandeja_atencion_solicitud_vr.php`.
 
@@ -286,9 +298,3 @@ La siguiente matriz documenta las validaciones, códigos de excepción y mensaje
   * **Entonces** el sistema captura los atributos `data-itemplan`, `data-ptr`, `data-codigo` y `data-vr`, consulta el detalle en backend y despliega la modal `#modalCheck` mostrando la tabla `#consultaModal` con el detalle de materiales, cantidades y comentarios de auditoría.
 
 ---
-
-## 9. Control de Cambios y Versiones
-| Versión | Fecha | Autor / Rol | Descripción de Modificaciones |
-|---|---|---|---|
-| `1.0.0` | 2026-09-25 | Equipo de Arquitectura CoE | Creación inicial de borrador del flujo de atención de solicitudes VR. |
-| `2.0.0` | 2026-10-14 | Antigravity AI / Validador CoE | Reestructuración canónica completa a 8 secciones según SKILL.md: inclusión de las 28 Estaciones Técnicas, desglose de modalidades 3.1 y 3.2, estandarización de códigos de excepción SSOT (`MSG-FIJ-621` a `626`), reglas de negocio `RN-FIJ-026` a `028`, y desacoplamiento INVEST en microhistorias `HU-FIJ-215` y `HU-FIJ-216`. |

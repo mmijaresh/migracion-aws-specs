@@ -63,7 +63,7 @@ Aplica a los **Validadores OPEX**, **Analistas de Control Presupuestal GETEC**, 
 | **Fase 1: Acceso y Validación de Permisos** | **A / R** | I | - | C | **S** (Control de Acceso) |
 | **Fase 2: Filtrado Multidimensional de POs** | **R** | I | - | - | **A** (Consulta BD) |
 | **Fase 3: Asignación de Vale de Reserva (VR)** | **A / R** | C | I | - | **S** (Validación Máscara 7d) |
-| **Fase 4: Transacción y Débito Presupuestal** | I | **A** | - | - | **R** (Transacción Atómica) |
+| **Fase 4: Transacción y Débito Presupuestal** | I | **A** | - | - | **R** (Operación Transaccional Segura) |
 | **Fase 5: Despacho e Integración con SIOM** | I | I | **R** | - | **A** (Orquestación HTTP PUT) |
 | **Fase 6: Exportación de Vale de Materiales** | **R** | I | I | - | **S** (Generación Excel) |
 
@@ -134,13 +134,13 @@ La aprobación de POs OPEX impacta sobre el Catálogo Maestro de **28 Estaciones
 ### 3.1 Operativa en Modalidad Consulta y Filtrado Multidimensional
 1. **Paso 1 (Carga Inicial de Bandeja):** El Validador OPEX accede a la ruta `/liquiOpex`. El sistema verifica el Permiso DB `296` y carga los catálogos en los selectores `#selectSubProy`, `#selectEECC`, `#selectZonal`, `#selectFase`, `#selectEstado`, `#selectMesEjec`, `#selectAno` y `#selectArea`.
 2. **Paso 2 (Aplicación de Criterios de Filtro):** El operador selecciona los parámetros deseados. El evento `onchange` de cada selector dispara asíncronamente la función `filtrarTabla()`, transmitiendo la petición AJAX POST a `/getDataTable`.
-3. **Paso 3 (Renderizado Dinámico de Grilla):** El servidor ejecuta `m_liquidacion_opex::getPtrToLiquidacion` y actualiza el contenedor `#contTabla` renderizando la tabla `#data-table` con las columnas informativas (Proyecto, Subproyecto, Itemplan, PTR, Costo Total, Estado PO, Estación, EECC, Fase, Situación de Presupuesto, CECO, Cuenta y Área Funcional).
+3. **Paso 3 (Renderizado Dinámico de Grilla):** El servidor ejecuta el servicio de liquidación OPEX y actualiza el contenedor `#contTabla` renderizando la tabla `#data-table` con las columnas informativas (Proyecto, Subproyecto, Itemplan, PTR, Costo Total, Estado PO, Estación, EECC, Fase, Situación de Presupuesto, CECO, Cuenta y Área Funcional).
 
 ### 3.2 Operativa en Modalidad Transaccional de Asignación de Vale de Reserva (Modal `#modalVR`)
 1. **Paso 1 (Selección de PO):** Sobre la fila de la PO a aprobar, el usuario hace clic en el ícono de verificación `btnCheck` (`circle-check`), disparando la función `addValeReserva(component)`.
 2. **Paso 2 (Apertura de Modal y Captura de VR):** El sistema limpia el campo `#inputVR`, asocia el atributo `data-ptr` al botón `#botonContinuar` y despliega la ventana modal flotante `#modalVR`.
 3. **Paso 3 (Validación de Formato):** El usuario digita el código de Vale de Reserva. El control implementa máscara numérica obligatoria (`data-mask="0000000"`, `maxlength="7"`). Al pulsar `#botonContinuar`, la función `asignarGrafo()` valida que la longitud sea estrictamente igual a 7 dígitos (`RN-FIJ-023`). Si no cumple, detiene el envío y notifica error.
-4. **Paso 4 (Confirmación y Transacción Atómica):** El validador confirma el diálogo de seguridad SweetAlert. El cliente envía la petición POST a `/asigGrafoOpex`. El backend inicia una transacción atómica (`trans_begin`):
+4. **Paso 4 (Confirmación y Operación Transaccional Segura):** El validador confirma el diálogo de seguridad SweetAlert. El cliente envía la petición POST a `/asigGrafoOpex`. El backend inicia una operación transaccional segura (`trans_begin`):
    - Actualiza `planobra_po` estableciendo `estado_po = 3` y `vale_reserva = $vale_re`.
    - Inserta la bitácora en `log_planobra_po` con controlador `'BANDEJA APROB OPEX'` y usuario de sesión.
    - Actualiza el Itemplan en `planobra` a estado `EN OBRA (4)` con descripción `'VR OPEX'`.
@@ -150,7 +150,7 @@ La aprobación de POs OPEX impacta sobre el Catálogo Maestro de **28 Estaciones
 ### 3.3 Operativa en Modalidad Exportación de Vale de Materiales (Excel)
 1. **Paso 1 (Solicitud de Exportación):** El operador hace clic en el ícono de descarga `btnDownload` (`zmdi-case-download`) de una PO aprobada.
 2. **Paso 2 (Disparo de Generación):** La función `generarExcelMat()` puebla los campos ocultos `#itemplan`, `#codigopo` e `#idEECC` en el formulario `#formGenerarExcelMat` y ejecuta el submit asíncrono hacia `/getExcelPOMatAprobOpex`.
-3. **Paso 3 (Descarga de Archivo):** El controlador consulta `m_liquidacion_opex::getMatSapByPO_IP_EECC`, construye el libro de trabajo con la librería `excel` y devuelve la URL del archivo generado para descarga automática en el navegador.
+3. **Paso 3 (Descarga de Archivo):** El controlador consulta el servicio de liquidación OPEX, construye el libro de trabajo con la librería `excel` y devuelve la URL del archivo generado para descarga automática en el navegador.
 
 ---
 
@@ -165,7 +165,7 @@ flowchart TD
         val_rbac -- "No" --> blk_auth["🔴 Bloqueo: Redirección a Login"]
         val_rbac -- "Sí" --> load_grid["📋 Cargar Consola y Grilla de POs Pendientes (#data-table)"]
         load_grid --> act_filter["🔍 Modificar Filtros (Subproyecto, EECC, Zonal, Fase, Estado)"]
-        act_filter --> exec_ajax_filter["⚡ Petición AJAX POST /getDataTable"]
+        act_filter --> exec_ajax_filter["Consultar y renderizar grilla operativa"]
         exec_ajax_filter --> load_grid
     end
 
@@ -179,10 +179,10 @@ flowchart TD
         err_vr --> open_modal
         val_len -- "Sí" --> confirm_swal["❓ Diálogo SweetAlert: ¿Confirmar Asignación?"]
         confirm_swal -- "Cancelar" --> open_modal
-        confirm_swal -- "Confirmar" --> start_tx["💾 Iniciar Transacción Atómica en Base de Datos"]
+        confirm_swal -- "Confirmar" --> start_tx["💾 Iniciar Operación Transaccional Segura en Base de Datos"]
         start_tx --> upd_po["⚙️ Actualizar planobra_po: estado_po = 3 y vale_reserva"]
         upd_po --> log_po["📝 Registrar Auditoría en log_planobra_po"]
-        upd_po --> upd_plan["⚙️ Actualizar planobra: idEstadoPlan = 4 (EN OBRA)"]
+        upd_po --> upd_plan["⚙️ Actualizar planobra: Estado del Plan: En Obra [ID: 3]"]
         upd_po --> debit_opex["💰 Debitar Monto en cuenta_opex_pex"]
     end
 
@@ -243,7 +243,7 @@ sequenceDiagram
     Ctrl->>Model: 16. Ejecutar asignarVrOpex(dataPo, dataLog, dataItemplan)
     Model->>DB: 17. UPDATE planobra_po (estado_po=3, vale_reserva)
     Model->>DB: 18. INSERT log_planobra_po (controlador: 'BANDEJA APROB OPEX')
-    Model->>DB: 19. UPDATE planobra (idEstadoPlan=4 EN OBRA)
+    Model->>DB: 19. UPDATE planobra (Estado del Plan: En Obra [ID: 3])
     Model->>DB: 20. UPDATE cuenta_opex_pex (monto_real = monto_real - costo)
 
     Ctrl->>Utils: 21. Verificar si existe registro previo (getCountSiom)
@@ -271,10 +271,10 @@ sequenceDiagram
 | Componente UI | Tipo Funcional | Datos / Catálogo / Dependencia | Comportamiento y Validación |
 |---|---|---|---|
 | `#contTabla` | Contenedor HTML | Renderizado AJAX de grilla | Aloja la tabla dinámica `#data-table` refrescada asíncronamente. |
-| `#data-table` | Grilla DataTable | `m_liquidacion_opex::getPoOpexToAprobacion` | Despliega POs con columnas de Proyecto, Subproyecto, Itemplan, PTR, Costo, Estado, Estación, EECC, Fase, CECO, Cuenta y Área Funcional. |
-| `#selectSubProy` | Dropdown Select2 | Catálogo Subproyectos (`m_utils::getAllSubProyecto`) | Filtro multidimensional. Dispara `filtrarTabla()` en evento `onchange`. |
-| `#selectEECC` | Dropdown Select2 | Catálogo Contratas (`m_utils::getAllEECC`) | Filtro multidimensional de empresas colaboradoras habilitadas. |
-| `#selectZonal` | Dropdown Select2 Múltiple | Catálogo Zonales (`m_utils::getAllZonalGroup`) | Permite selección múltiple de zonales territoriales. |
+| `#data-table` | Grilla DataTable | el servicio de liquidación OPEX | Despliega POs con columnas de Proyecto, Subproyecto, Itemplan, PTR, Costo, Estado, Estación, EECC, Fase, CECO, Cuenta y Área Funcional. |
+| `#selectSubProy` | Dropdown Select2 | Catálogo Subproyectos (el catálogo oficial del sistema) | Filtro multidimensional. Dispara `filtrarTabla()` en evento `onchange`. |
+| `#selectEECC` | Dropdown Select2 | Catálogo Contratas (el catálogo oficial del sistema) | Filtro multidimensional de empresas colaboradoras habilitadas. |
+| `#selectZonal` | Dropdown Select2 Múltiple | Catálogo Zonales (el catálogo oficial del sistema) | Permite selección múltiple de zonales territoriales. |
 | `#selectHasItemPlan` | Dropdown Select2 | Opciones binarias (`SI` / `NO`) | Filtra registros que cuenten o no con código de Itemplan asociado. |
 | `#selectEstado` | Dropdown Select2 Múltiple | Catálogo Estados de PO (`01`, `003`) | Filtra por estados específicos de la orden de pedido. |
 | `#selectMesEjec` | Dropdown Select2 | Catálogo Meses (01 a 12) | Filtro por mes proyectado de ejecución de la obra. |
@@ -327,7 +327,7 @@ sequenceDiagram
 #### Capacidad 2: Asignación de Vale de Reserva y Aprobación Transaccional de PO OPEX [HU-FIJ-208]
 * **Propósito Operativo:** Asignar el código de Vale de Reserva de 7 dígitos a una PO seleccionada, aprobando la orden y habilitando la ejecución de la obra.
 * **Criterios de Entrada:** `id_ptr` (código PO) y `vale_reserva` (7 dígitos numéricos).
-* **Lógica de Decisión y Reglas de Negocio:** Validar longitud exacta de 7 dígitos (`RN-FIJ-023`). Ejecutar transacción atómica en base de datos: actualizar `estado_po = 3`, insertar auditoría en `log_planobra_po`, actualizar obra a `EN OBRA (4)` y debitar el monto en `cuenta_opex_pex` (`RN-FIJ-025`).
+* **Lógica de Decisión y Reglas de Negocio:** Validar longitud exacta de 7 dígitos (`RN-FIJ-023`). Ejecutar operación transaccional segura en base de datos: actualizar `estado_po = 3`, insertar auditoría en `log_planobra_po`, actualizar obra a `EN OBRA (4)` y debitar el monto en `cuenta_opex_pex` (`RN-FIJ-025`).
 * **Resultado y Efecto de Negocio:** PO aprobada formalmente, expediente en estado de ejecución y saldo presupuestal OPEX debitado.
 * 📌 *Traza Legacy de Verificación:* Endpoint POST `/asigGrafoOpex` (`asignarGrafo`) en `C_liquidacion_opex.php`.
 
@@ -336,12 +336,12 @@ sequenceDiagram
 * **Criterios de Entrada:** `itemplan`, `idEstacion`, `estacionDesc`, `idCentralPqt`, `id_eecc_reg` y `codigo_po`.
 * **Lógica de Decisión y Reglas de Negocio:** Validar si ya existe registro en `siom_obra`. De ser nuevo, consultar emplazamiento de nodo central. Si existe nodo, invocar API PUT SIOM; si no existe, registrar error en `log_tramas_siom` con estado `4` (`RN-FIJ-024`).
 * **Resultado y Efecto de Negocio:** Orden de Servicio generada y trazabilidad completa en `siom_obra` y `log_tramas_estados_siom`.
-* 📌 *Traza Legacy de Verificación:* Método interno `sendDataToSiom()` y llamadas a `m_liquidacion_opex::insertSiom` en `C_liquidacion_opex.php`.
+* 📌 *Traza Legacy de Verificación:* Método interno `sendDataToSiom()` y llamadas a el servicio de liquidación OPEX en `C_liquidacion_opex.php`.
 
 #### Capacidad 4: Generación y Exportación de Vale de Datos de Materiales en Formato Excel [HU-FIJ-210]
 * **Propósito Operativo:** Permitir la descarga del reporte formal de materiales SAP asociados a la PO aprobada para conciliación con la contrata y auditoría de compras.
 * **Criterios de Entrada:** `itemplan`, `codigoPO` e `idEmpresaColab`.
-* **Lógica de Decisión y Reglas de Negocio:** Consultar el catálogo de materiales en `m_liquidacion_opex::getMatSapByPO_IP_EECC`, estructurar libro de cálculo con cabeceras oficiales y generar archivo descargable.
+* **Lógica de Decisión y Reglas de Negocio:** Consultar el catálogo de materiales en el servicio de liquidación OPEX, estructurar libro de cálculo con cabeceras oficiales y generar archivo descargable.
 * **Resultado y Efecto de Negocio:** Archivo `.xls` generado y puesto a disposición del operador en navegador web.
 * 📌 *Traza Legacy de Verificación:* Endpoint POST `/getExcelPOMatAprobOpex` (`getExcelPOMatAprob`) en `C_liquidacion_opex.php`.
 

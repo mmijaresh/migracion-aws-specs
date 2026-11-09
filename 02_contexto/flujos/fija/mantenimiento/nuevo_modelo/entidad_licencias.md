@@ -1,208 +1,279 @@
 ---
-title: "Flujo Operativo de Mantenimiento de Entidad Licencias"
+flow_id: "FL-FIJ-RT-MANTENTIDAD"
+name: "Flujo Oficial de Mantenimiento de Entidad de Licencias"
 domain: "fija"
 subdomain: "mantenimiento/nuevo_modelo"
-route: "mantEntidad"
-controller: "controllers/cf_mantenimiento/C_bandeja_entidad.php"
-view: "views/vf_mantenimiento/v_bandeja_entidad.php"
-model: "models/mf_utils/m_utils.php"
-rbac_permission: "ID_PERMISO_HIJO_ENTIDAD_LICENCIAS"
-parent_flow: "02_contexto/flujos/fija/mantenimiento/nuevo_modelo.md"
-child_flows: []
-child_stories: []
-updated_at: "2026-10-07"
-
-permission_db_id: 157
-fg_modulo: 4
-flow_id: "FL-FIJ-MANT-ENTIDAD_LICENCIAS"
+application: "Plan Obra 2.0 / HubLean"
 version: "1.0.0"
 status: "IN_REVIEW"
+jira_metadata:
+  parent_epic: "HL-133"
+  child_stories:
+    - "HU-FIJ-080"
+  antecessor_stories: []
+  successor_stories: []
+legacy_trace:
+  route: "mantEntidad"
+  permission_db_id: 157
+  controller: "controllers/cf_mantenimiento/C_bandeja_entidad.php"
+  view: "views/vf_mantenimiento/v_bandeja_entidad.php"
+target_architecture:
+  frontend: "Angular 18+ (LTS)"
+  backend: "Genesis / Spring Boot 3 (Java 21+)"
 applicable_business_rules:
-  - RN-GLO-001
-  - RN-GLO-002
-  - RN-FIJ-001
-participants:
-  - sub_gestor
-  - sub_eecc
-  - sub_quiebres
-  - sub_orquestador
+  - "RN-GLO-001"
+  - "RN-GLO-002"
+  - "RN-FIJ-001"
 ---
-
 
 # Flujo Oficial de Mantenimiento de Entidad de Licencias (`mantEntidad`)
 
 > **Identificador del Flujo:** `FL-FIJ-RT-MANTENTIDAD`  
 > **Flujo Padre:** `FL-FIJ-PADRE-241` (`Nuevo Modelo`)  
-> **Dominio:** Red Fija (`fija`)  
-> **Sistema Orquestador:** HubLean (Módulo Red Fija)  
-> **Cobertura de Rutas:** `mantEntidad` (`cf_fija/C_mantEntidad.php`)  
-> **Reglas Asociadas:** `RN-GLO-001, RN-GLO-002, RN-FIJ-001`
+> **Dominio de Negocio:** Red Fija (`fija`)  
+> **Sistema Orquestador:** Plan Obra 2.0 / HubLean (Módulo Red Fija)  
+> **Controlador Backend:** `controllers/cf_mantenimiento/C_bandeja_entidad.php`  
+> **Permiso ID:** `157` | **Ruta:** `mantEntidad`  
+> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-080`  
+> **Reglas Asociadas:** `RN-GLO-001, RN-GLO-002, RN-FIJ-001`  
+> **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`  
 
 ---
 
-## 1. Objetivo y Alcance
+## 1. Objetivo, Alcance y Gobernanza RACI
 
-### 1.1 Objetivo
-Proporcionar la consola de administración y mantenimiento de datos maestros para las **Entidades de Licencias Municipales y Estatales (`mantEntidad`)** en Red Fija. Esta capacidad gestiona el catálogo oficial de municipalidades distritales/provinciales, ministerios (MTC), entidades reguladoras (ANA, PROVIAS) y empresas de servicios públicos que emiten licencias de construcción, permisos de interferencia de vías y autorizaciones de uso de suelo para el despliegue de infraestructura de telecomunicaciones.
+### 1.1 Propósito Operacional
+Proporcionar a los analistas de **Gestión de Obras y Administración de Licencias** una consola centralizada de administración y mantenimiento de datos maestros para las **Entidades de Licencias Municipales y Gubernamentales (`mantEntidad`)** en Red Fija. Esta consola permite gestionar el catálogo oficial de municipalidades distritales, provinciales y organismos reguladores que emiten autorizaciones de uso de suelo, permisos de interferencia de vías y licencias de construcción para el despliegue de infraestructura de telecomunicaciones, garantizando la integridad referencial frente a las estaciones de licencia de obra.
 
-### 1.2 Alcance
-Configuración, actualización de plazos SLA de tramitación municipal, habilitación geográfica por departamento/provincia/distrito y bajas lógicas de Entidades de Licencias. Garantiza la integridad referencial para los módulos de gestión de licencias de obra de Red Fija y la valorización de aranceles municipales.
+### 1.2 Matriz RACI
 
-### 1.3 Perfiles y Permisos (RBAC SSOT)
-
-#### 1.3.1 Matriz RACI
-
-| Actividad | EECC (ID 91) | Gestor Obra (ID 92) | Gestor Licencias / Admin | Orquestador Target |
-| :--- | :---: | :---: | :---: | :---: |
-| Mantenimiento Entidad de Licencias (`mantEntidad`) | **I** (Informed) | **C** (Consulted) | **A / R** (Accountable & Responsible) | **C** (Consulted) |
-| Actualización de Tiempos SLA y Aranceles | **I** (Informed) | **C** (Consulted) | **A / R** (Accountable & Responsible) | **C** (Consulted) |
-
-#### 1.3.2 Mapeo RBAC y Scopes JWT Target
-
-| Rol / Actor | Perfil BD (`perfiles_fija.md`) | Scope JWT Target | Acciones Permitidas |
-| :--- | :---: | :--- | :--- |
-| **Gestor Licencias / Administrador** | `ID: 92 - GESTOR DE OBRA` / `ADMINISTRADOR` (Permiso `157`) | `fija:maintenance:manage` | Administrar catálogo maestro de entidades, crear municipios y configurar SLA |
-| **Jefe de Obra EECC** | `ID: 91 - JEFE DE OBRA EECC` | `fija:core:view` | Consultar entidades vigentes y plazos de emisión de licencias |
-| **Gestor Quiebres / Auditor** | `ID: 102 - GESTOR DE QUIEBRES` | `fija:core:audit` | Auditar traza de cambios y variaciones en tiempos SLA municipales |
-| **Orquestador HubLean** | `SYSTEM_ORCHESTRATOR` | `fija:core:orchestrate` | Sincronización asíncrona de licencias con el módulo transaccional |
+| Actividad Operativa / Fase | Gestor Licencias / Administrador | Jefe de Obra EECC | HubLean (Sistema Orquestador) |
+|---|:---:|:---:|:---:|
+| **1. Consulta y Exploración de Entidades de Licencias** | **A / R** | I | **S** |
+| **2. Registro y Alta de Nueva Entidad de Licencias** | **A / R** | I | **R** |
+| **3. Actualización de Denominación de Entidad** | **A / R** | I | **R** |
+| **4. Baja o Eliminación Controlada de Entidad sin Obras** | **A / R** | I | **R** |
 
 ---
 
-## 2. Diagramas de Proceso e Interacción de Negocio (Mermaid Nativo)
+## 2. Precondiciones y Catálogos de Dominio
 
-### 2.1 Diagrama de Flujo Operativo y de Negocio (Flowchart TD Mermaid)
+### 2.1 Precondiciones Operativas y Técnicas
+* **Autenticación Obligatoria:** El usuario debe poseer una sesión válida y el Permiso DB `157` (`Entidad de Licencias`, con módulo padre `241` - Nuevo Modelo) habilitado en su perfil de acceso.
+* **Integridad Referencial de Dominio:** Toda entidad licenciadora creada en este catálogo maestro queda disponible como insumo obligatorio para la gestión de licencias en la estación técnica de Licencias de los proyectos de Planta Externa.
+
+### 2.2 Catálogos de Dominio
+* **Catálogo de Estados Operativos:** `ACTIVO [1]`, `INACTIVO [0]`.
+* **Ámbitos Jurisdiccionales de Licencias:**
+  - Municipalidades Provinciales y Distritales.
+  - Ministerios y Organismos Estatales Reguladores de Vías e Infraestructura.
+
+---
+
+## 3. Operativa Secuencial por Pestañas / Modalidades
+
+### 3.1 Consulta y Visualización del Maestro de Entidades
+1. **Acceso a la Consola:** El usuario accede mediante la ruta `mantEntidad`. El sistema valida la sesión y el Permiso DB `157`.
+2. **Carga y Despliegue de Grilla:** El sistema recupera el listado completo de entidades registradas en el catálogo maestro y renderiza la tabla interactiva `#data-table` con el correlativo, denominación de la entidad, fecha de registro y botones de acción.
+
+### 3.2 Modalidad de Alta de Nueva Entidad Licenciadora
+1. **Apertura de Formulario de Registro:** El operador pulsa el botón de registro de entidad, abriendo la ventana modal `#modalRegEntidad`.
+2. **Ingreso y Validación de Datos:** El usuario ingresa la descripción de la nueva entidad en el campo `#descripEnt` dentro del formulario `#formRegEnt`.
+3. **Persistencia y Registro de Auditoría:** Al pulsar el botón `#btnSaveEnt`, el sistema valida la no duplicidad de la denominación, realiza la inserción en el catálogo y genera la traza correspondiente en la bitácora de auditoría.
+
+### 3.3 Modalidad de Edición y Actualización de Entidad
+1. **Apertura de Formulario de Edición:** El usuario selecciona la acción de edición sobre una fila de la grilla, desplegando el modal `#modalEditEntidad`.
+2. **Carga y Modificación de Parámetros:** El sistema precarga los datos actuales en el control `#descripEntEdit` dentro del formulario `#formEditEnt`.
+3. **Confirmación de Cambios:** Al accionar `#btnSaveEdit`, el sistema actualiza la descripción y genera la entrada histórica de modificación con fecha y usuario en la bitácora.
+
+### 3.4 Modalidad de Baja o Eliminación Controlada
+1. **Solicitud de Eliminación:** El operador pulsa la acción de eliminación en la fila deseada.
+2. **Validación de Integridad Referencial:** El sistema valida que la entidad no se encuentre asociada a ningún detalle de estación de licencia en obras existentes.
+3. **Eliminación y Refresco:** Si no existen vínculos con obras, se ejecuta la eliminación física del registro y se refresca automáticamente la grilla. Si existen obras asociadas, se bloquea la operación y se notifica al usuario.
+
+---
+
+## 4. Diagramas del Proceso (Mermaid Nativo)
+
+### 4.1 Diagrama de Navegación Operativa (Flowchart)
 
 ```mermaid
 flowchart TD
-    subgraph sub_console ["1. Consola Mantenimiento Entidad de Licencias"]
-        st_start(["🟢 Inicio: Acceso a Consola Entidad de Licencias"]) --> act_filters["📋 Definir Filtros por Departamento, Provincia y Nombre Entidad"]
-        act_filters --> act_action["🖱️ Ejecutar Búsqueda de Entidades Municipales (#btnBuscarEntidad)"]
+    subgraph sub_usuario ["Actor: Gestor de Licencias / Administrador"]
+        A(["🟢 Inicio: Consola Entidades de Licencias"]) --> act_cargar["📋 Acceder a Consola Mantenimiento de Entidad"]
+        act_cargar --> act_decision{"❓ Seleccionar Operación"}
+        
+        act_decision -- "Consultar Catálogo" --> act_grid["📊 Explorar Registros en Grilla Principal (#data-table)"]
+        act_decision -- "Registrar Nueva Entidad" --> act_open_reg["📝 Desplegar Formulario de Alta (#modalRegEntidad)"]
+        act_decision -- "Modificar Entidad" --> act_open_edit["✏️ Desplegar Formulario de Edición (#modalEditEntidad)"]
+        act_decision -- "Eliminar Entidad" --> act_confirm_del["🗑️ Confirmar Solicitud de Eliminación"]
+
+        act_open_reg --> act_input_reg["✍️ Ingresar Nombre de Entidad (#descripEnt)"]
+        act_input_reg --> act_save_reg["💾 Pulsar Guardar Entidad (#btnSaveEnt)"]
+
+        act_open_edit --> act_input_edit["✍️ Actualizar Descripción (#descripEntEdit)"]
+        act_input_edit --> act_save_edit["💾 Pulsar Actualizar (#btnSaveEdit)"]
     end
 
-    subgraph sub_engine ["2. Procesamiento de Negocio y Permiso RBAC 157"]
-        act_action --> gw_rbac{"❓ ¿Usuario posee Permiso RBAC 157?"}
-        gw_rbac -->|Sí| act_eval["⚡ Recuperar Entidades desde Tabla entidad JOIN departamento<br>Obtener Nombre Municipalidad, Ubicación Geográfica, SLA y Estado"]
-        gw_rbac -->|No| st_denied["🔴 Bloqueo: Notificar Acceso Restringido por Perfil (MSG-GLO-003)"]
-        
-        act_eval --> gw_result{"❓ ¿Existen Entidades Municipales Registradas?"}
-        gw_result -->|Sí| act_render["📊 Desplegar Grilla de Entidades de Licencias (#contTablaEntidad)"]
-        gw_result -->|No| act_empty["🔔 Notificar Sin Entidades Encontradas para la Ubicación"]
-        
-        act_render --> act_manage["⚙️ Seleccionar Acción: Registrar Entidad o Editar SLA Municipal"]
-        act_manage --> act_modal["📝 Formular Alta o Edición de Entidad Licenciadora (#modalRegEntidad)"]
+    subgraph sub_sistema ["Actor: HubLean (Backend & Servicios de Mantenimiento)"]
+        act_cargar --> val_rbac{"🔐 Validación de Permiso RBAC 157"}
+        val_rbac -- "Sin Permiso" --> err_auth["🚫 Redirección Inmediata a Pantalla de Login"]
+        val_rbac -- "Autorizado" --> proc_load["📊 Recuperar Entidades Registradas y Renderizar Grilla"]
+        proc_load --> act_grid
+
+        act_save_reg --> val_dup{"❓ ¿Existe Entidad con Misma Denominación?"}
+        val_dup -- "Duplicada" --> err_dup["⚠️ Notificar Duplicidad de Entidad"]
+        val_dup -- "Única" --> proc_ins["💾 Insertar Registro y Generar Log de Auditoría"]
+        proc_ins --> ok_reg["✅ Confirmar Alta y Recargar Grilla"]
+
+        act_save_edit --> proc_upd["💾 Actualizar Denominación y Generar Log de Modificación"]
+        proc_upd --> ok_edit["✅ Confirmar Modificación y Recargar Grilla"]
+
+        act_confirm_del --> val_rel{"❓ ¿Entidad Vinculada a Estación de Licencia?"}
+        val_rel -- "Asociada a Obra" --> err_rel["⚠️ Bloquear Eliminación: Entidad Asociada a Obra"]
+        val_rel -- "Sin Vinculación" --> proc_del["🗑️ Eliminar Registro de Entidad"]
+        proc_del --> ok_del["✅ Confirmar Eliminación y Recargar Grilla"]
     end
 
-    subgraph sub_output ["3. Persistencia y Cierre Operativo"]
-        act_modal --> act_save["💾 Guardar Registro de Entidad en Almacenamiento"]
-        act_save --> act_refresh["🔄 Actualizar Grilla y Confirmar Operación Exitosa"]
-        act_refresh --> st_end(["🔴 Fin: Mantenimiento de Entidad Finalizado"])
-        act_empty --> st_end
+    subgraph sub_cierre ["Cierre Operativo"]
+        ok_reg & ok_edit & ok_del & err_auth & err_dup & err_rel --> F(["🔴 Fin de la Operación"])
     end
 ```
 
-### 2.2 Diagrama de Secuencia de Interacción End-to-End (SequenceDiagram Mermaid)
+### 4.2 Diagrama de Secuencia E2E (Sequence Diagram)
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Gestor as Gestor de Licencias / Administrador
-    participant UI as Consola Web Entidad de Licencias
-    participant Backend as Controlador Backend de Entidades
-    participant Modelo as Modelo de Entidades de Licencia
-    participant DB as Base de Datos (entidad JOIN departamento)
+    actor Gestor as Gestor de Licencias
+    participant UI as Consola Web (v_bandeja_entidad)
+    participant Ctrl as Controlador Backend de Entidades
+    participant Modelo as Servicio de Datos (m_utils)
+    participant DB as Repositorio Base de Datos
 
-    Gestor->>UI: 1. Accede a Consola Entidad de Licencias (mantEntidad)
-    UI->>Backend: 2. Petición GET para cargar interfaz y combos de ubicación
-    Backend->>Backend: 3. Evalúa Permiso RBAC 157 y token de sesión
-    
-    Backend-->>UI: 4. Retorna consola cargada con filtros geográficos
-    Gestor->>UI: 5. Selecciona Departamento/Provincia y presiona Buscar
-    UI->>Backend: 6. Consulta entidades de la jurisdicción seleccionada
-    Backend->>Modelo: 7. Ejecutar consulta de entidades municipales
-    Modelo->>DB: 8. Consultar entidades, ubicación geográfica y plazos SLA
-    DB-->>Modelo: 9. Retorna registros con descripción y estado activo
-    Modelo-->>Backend: 10. Retorna lista de entidades de licencias
-    Backend-->>UI: 11. Renderiza grilla HTML en tabla (#tblEntidad)
-    
-    Gestor->>UI: 12. Modifica plazo SLA o crea nueva entidad municipal (#modalRegEntidad)
-    UI->>Backend: 13. Guarda cambios de entidad municipal
-    Backend->>Modelo: 14. Registrar o actualizar parámetros en catálogo
-    Modelo->>DB: 15. Persistir transacción en tabla entidad
-    DB-->>Modelo: 16. Confirmación de almacenamiento exitosa
-    Modelo-->>Backend: 17. Retorna estado actualizado de la entidad
-    Backend-->>UI: 18. Actualiza grilla y despliega notificación de éxito
+    Gestor->>UI: 1. Accede a consola de entidades de licencias
+    UI->>Ctrl: 2. Solicitar carga de vista inicial de mantenimiento
+    Ctrl->>Ctrl: 3. Verificar sesión y Permiso DB 157
+    alt Sin Permiso RBAC 157
+        Ctrl-->>UI: Redirección forzada a inicio de sesión
+    else Con Permiso RBAC 157
+        Ctrl->>Modelo: 4. Consultar listado completo de entidades
+        Modelo->>DB: 5. Recuperar registros de entidades de licencias
+        DB-->>Modelo: 6. Listado de entidades registradas
+        Modelo-->>Ctrl: 7. Datos de entidades
+        Ctrl-->>UI: 8. Renderizar tabla de entidades (#data-table)
+    end
+
+    alt Registro de Nueva Entidad
+        Gestor->>UI: 9. Abre formulario de alta e ingresa descripción
+        UI->>Ctrl: 10. Enviar solicitud de registro de entidad
+        Ctrl->>Modelo: 11. Validar existencia previa de denominación
+        Modelo->>DB: 12. Consultar conteo de entidades por nombre
+        DB-->>Modelo: 13. Retornar cantidad existente
+        alt Denominación ya existe
+            Modelo-->>Ctrl: Coincidencia detectada
+            Ctrl-->>UI: Notificar error: ya existe esta entidad
+        else Denominación no existe
+            Ctrl->>Modelo: 14. Registrar entidad en catálogo maestro
+            Modelo->>DB: 15. Guardar nuevo registro y bitácora de auditoría
+            DB-->>Modelo: 16. Confirmación de inserción
+            Modelo-->>Ctrl: Registro exitoso
+            Ctrl-->>UI: Confirmar alta exitosa y actualizar tabla
+        end
+    else Eliminación Controlada de Entidad
+        Gestor->>UI: 17. Solicita eliminar entidad seleccionada
+        UI->>Ctrl: 18. Enviar solicitud de eliminación de entidad
+        Ctrl->>Modelo: 19. Verificar asociaciones activas en licencias de obra
+        Modelo->>DB: 20. Consultar presencia en detalle de estación de licencia
+        DB-->>Modelo: 21. Retornar cantidad de obras asociadas
+        alt Entidad asociada a obras
+            Modelo-->>Ctrl: Existen vínculos con obras
+            Ctrl-->>UI: Bloquear acción: entidad asociada a itemplan-estacion
+        else Entidad sin vínculos
+            Ctrl->>Modelo: 22. Ejecutar eliminación del registro
+            Modelo->>DB: 23. Eliminar registro de entidad
+            DB-->>Modelo: 24. Confirmación de eliminación
+            Modelo-->>Ctrl: Eliminación completada
+            Ctrl-->>UI: Confirmar eliminación y refrescar tabla
+        end
+    end
 ```
 
 ---
 
-## 3. Desglose de Procesos por Módulo Funcional, Selectores UI y Componentes
+## 5. Catálogo de Insumos y Componentes de Interfaz
 
-### 3.3 Contenedores y Ventanas Modales Operativas
-
-| Elemento / Alerta | Tipo de Componente | Mensaje / Notificación | Uso y Función de Negocio |
-| :--- | :--- | :--- | :--- |
-| Ventana Modal `#contGuardar` | Componente Modal | `VENTANA CONTGUARDAR` | Permite gestionar la operación y captura de datos de CONTGUARDAR. |
-| Ventana Modal `#content` | Componente Modal | `VENTANA CONTENT` | Permite gestionar la operación y captura de datos de CONTENT. |
-| Ventana Modal `#abrirModalAlertValida` | Componente Modal | `VENTANA ABRIRMODALALERTVALIDA` | Permite gestionar la operación y captura de datos de ABRIRMODALALERTVALIDA. |
-| Ventana Modal `#contEdit` | Componente Modal | `VENTANA CONTEDIT` | Permite gestionar la operación y captura de datos de CONTEDIT. |
-| Ventana Modal `#modalEditEntidad` | Componente Modal | `VENTANA EDITENTIDAD` | Permite gestionar la operación y captura de datos de EDITENTIDAD. |
-
-### 3.1 Componentes de Interfaz y Selectores HTML/JS
-
-| Componente UI | Selector HTML / Evento JS | Tipo de Control | Función de Negocio |
-| :--- | :--- | :--- | :--- |
-| **Input Nombre Entidad** | `#inputNombreEntidad` | Campo Texto | Filtrar entidades por nombre o municipalidad distrital/provincial |
-| **Select Departamento** | `#selectDepartamentoEntidad` | Dropdown Select2 | Filtrar el catálogo por Departamento geográfico |
-| **Boton Buscar Entidad** | `#btnBuscarEntidad` / `onClick` | Botón Primario | Disparar la consulta de entidades según los filtros aplicados |
-| **Contenedor Tabla Grilla** | `#contTablaEntidad` / `#tblEntidad` | DataTable Dinámico | Desplegar la grilla principal con las 9 columnas de entidades de licencias |
-| **Boton Registrar Entidad** | `.openModalEntidad` / `onClick` | Botón Acción Header | Abrir el modal de alta o edición de entidad licenciadora y tiempos SLA |
-
-### 3.2 Campos y Columnas de la Grilla de Entidades (`#tblEntidad`)
-
-| Nº | Columna en Vista HTML | Campo DB Orig. (`entidad e`) | Tipo de Dato | Ejemplo de Valor de Negocio |
-| :---: | :--- | :--- | :--- | :--- |
-| 1 | **ID ENTIDAD** | `e.idEntidad` | Int (PK) | `104` |
-| 2 | **ENTIDAD / MUNICIPALIDAD** | `e.entidadDesc` | Varchar(100) | `MUNICIPALIDAD DISTRITAL DE MIRAFLORES` |
-| 3 | **DEPARTAMENTO** | `dep.departamentoDesc` | Varchar(50) | `LIMA` |
-| 4 | **PROVINCIA** | `prov.provinciaDesc` | Varchar(50) | `LIMA` |
-| 5 | **DISTRITO** | `dist.distritoDesc` | Varchar(50) | `MIRAFLORES` |
-| 6 | **DÍAS SLA TRÁMITE** | `e.dias_sla` | Int | `30 Días Útiles` |
-| 7 | **ESTADO** | `desc_estado` | Varchar(20) | `ACTIVO` (estado = 1) / `INACTIVO` (estado = 0) |
-| 8 | **FECHA REGISTRO** | `e.fecha_registro` | Datetime | `2024-03-15 10:30:00` |
-| 9 | **ACCIONES** | `btnAcciones` | HTML Buttons | Botones para editar entidad, actualizar SLA o cambiar estado |
-
-### 3.3 Modales y Alertas Operativas
-
-| Identificador Modal / Alerta | Componente UI | Acción Operativa | Contenido Desplegado |
-| :--- | :--- | :--- | :--- |
-| **Modal Alta/Edición Entidad** | `#modalRegEntidad` | Registro / Edición | Formulario para ingresar Nombre, Ubicación Geográfica y Días SLA |
-| **Alerta Sin Entidades** | `#alertSinEntidades` | Notificación | Informa que no existen entidades registradas para la ubicación seleccionada |
-| **Alerta Permiso Insuficiente** | `#alertPermisoDenegado` | Restricción RBAC | Bloquea el acceso a usuarios sin Permiso DB `157` (`Entidad de Licencias`) |
-
-### 3.4 Matriz de Excepciones
-
-| Código Mensaje | Condición de Excepción | Causa de Negocio | Acción de Remedición |
-| :--- | :--- | :--- | :--- |
-| **`MSG-001`** | Token JWT Expirado | Sesión de usuario caducada durante la consulta | Redirigir al inicio de sesión seguro |
-| **`MSG-002`** | Entidad Duplicada | La municipalidad o entidad ya se encuentra registrada | Modificar el registro existente |
-| **`MSG-003`** | Sin Permiso DB 157 | Intento de acceso sin Permiso `157` de Entidad de Licencias | Solicitar habilitación de permiso al administrador del sistema |
+| Componente UI | Tipo Funcional | Datos / Catálogo / Dependencia | Comportamiento y Validación |
+|---|---|---|---|
+| `#data-table` | Grilla DataTable | Tabla de Entidades de Licencias | Muestra el catálogo con correlativo, denominación, fecha de registro y acciones de fila. |
+| `#formRegEnt` | Formulario Modal | Formulario de Alta de Entidad | Contenedor de captura para el registro de una nueva entidad licenciadora. |
+| `#descripEnt` | Campo Texto Input | Denominación de Nueva Entidad | Campo obligatorio en alta. Se almacena en mayúsculas y valida duplicidad. |
+| `#btnSaveEnt` | Botón Acción | Invocación de Guardado de Entidad | Dispara la validación de campos y el registro de la nueva entidad. |
+| `#formEditEnt` | Formulario Modal | Formulario de Edición de Entidad | Contenedor de captura para la modificación de la entidad seleccionada. |
+| `#descripEntEdit` | Campo Texto Input | Denominación a Modificar | Campo obligatorio en edición. Carga la descripción actual para su ajuste. |
+| `#btnSaveEdit` | Botón Acción | Invocación de Actualización | Dispara la persistencia de cambios de la entidad seleccionada. |
+| `#modalRegEntidad` | Ventana Modal | Contenedor Modal de Alta | Diálogo modal que aloja el formulario de creación de entidad. |
+| `#modalEditEntidad` | Ventana Modal | Contenedor Modal de Edición | Diálogo modal que aloja el formulario de modificación de entidad. |
 
 ---
 
-## 4. Puntos de Integración Asíncrona y Sistemas Externos
+## 6. Matriz de Excepciones y Respuestas de Control
 
-| Sistema / Componente | Mecanismo de Integración | Evento / Protocolo | Propósito Operativo |
-| :--- | :--- | :--- | :--- |
-| **Bus de Eventos (Kafka MSK)** | Publicación de Evento | `fija.entidadLicencia.updated.v1` | Notificar a módulos de gestión de licencias la actualización de SLA municipal |
-| **Base de Datos Aurora PostgreSQL** | Consulta SQL con JOIN | `SELECT entidad JOIN departamento` | Carga del catálogo maestro de entidades y municipios licenciadores |
+| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+|---|---|---|---|---|---|
+| Acceso sin Permiso DB 157 o sesión vencida | `MSG-FIJ-001` | `hasPermiso == false` | Control de Accesos / Seguridad | Redirección forzada al login | "Su sesion ha experiado, ingrese nuevamente!!" |
+| Intento de registro sin ingresar descripción | `MSG-FIJ-002` | `descEntidad == null` | Gestión de Licencias | Bloqueo en validación y notificación Toast | "Debe ingresar una descripcion para registrar la entidad!!" |
+| Intento de registro con denominación existente | `MSG-FIJ-003` | `flgExistEnt > 0` | Gestión de Licencias | Bloqueo transaccional y alerta Toast | "Ya existe esta entidad, ingrese otra por favor!!" |
+| Error al recuperar datos de entidad para modificar | `MSG-FIJ-004` | `idEntidad == null` | Soporte Funcional | Alerta de notificación al usuario | "Hubo un error al traer los datos a actualizar, intentelo de nuevo!!" |
+| Error al recibir identificador para consulta o eliminación | `MSG-FIJ-005` | Identificador no recibido | Soporte Funcional | Alerta de notificación al usuario | "Hubo un error en recibir los datos!!" |
+| Intento de eliminar entidad vinculada a obras | `MSG-FIJ-006` | `flgExisteEntidad > 0` | Gestión de Licencias | Bloqueo transaccional de eliminación | "No puede eliminar una entidad que ha sido acosiada a itemplan-estacion" |
 
 ---
 
-## 5. Reglas de Negocio Vinculadas
+## 7. Reglas de Negocio Vinculadas (SSOT)
 
-| Código RN | Nombre de la Regla | Descripción |
-| :--- | :--- | :--- |
-| **`RN-GLO-001`** | Control RBAC y Scopes JWT | Verificación mandatoria de Permiso DB `157` y scopes JWT (`fija:maintenance:manage`) en `mantEntidad`. |
-| **`RN-GLO-002`** | Auditoría e Inmutabilidad de Trazabilidad | Todo cambio en los plazos SLA o altas de entidades genera un registro inmutable de auditoría. |
-| **`RN-FIJ-001`** | Integridad Referencial de Licencias de Obra | Una licencia de obra no puede registrarse sin vincular una Entidad de Licencias válida en estado `ACTIVO`. |
+* **RN-GLO-001 - Autorización y Control de Acceso RBAC:** El mantenimiento y configuración del catálogo de entidades de licencias está restringido a usuarios con el Permiso DB `157` (`Entidad de Licencias`).
+* **RN-GLO-002 - Auditoría e Inmutabilidad de Trazabilidad:** Todo registro de alta o modificación de una entidad genera un registro inmutable en la bitácora de auditoría con la estampa de tiempo y el usuario que ejecutó la acción.
+* **RN-FIJ-001 - Integridad Referencial de Licencias de Obra:** Queda estrictamente prohibida la eliminación física o desvinculación de una entidad de licencias que se encuentre asociada a una obra en ejecución o liquidada en el detalle de la estación de licencias.
 
+---
+
+## 8. Desglose Operacional y Desacoplamiento (Base para Jira)
+
+### 8.1 Catálogo de Capacidades Operativas del Módulo
+
+#### Capacidad 1: Consola de Administración y Mantenimiento del Catálogo de Entidades de Licencias [HU-FIJ-080]
+* **Propósito Operativo:** Administrar el ciclo de vida completo de las entidades de licencias municipales y gubernamentales para Red Fija, incluyendo la consulta en grilla, registro de nuevas entidades con control de no duplicidad, edición de denominaciones con auditoría histórica y eliminación condicionada a la ausencia de obras asociadas.
+* **Criterios de Entrada:** Sesión activa con Permiso DB `157`. Parámetros de formulario `#descripEnt`, `#descripEntEdit` e identificador de entidad seleccionado.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - Verificación estricta de autorización RBAC sobre el Permiso DB `157` (`RN-GLO-001`).
+  - Validación de unicidad de denominación de entidad previo a la persistencia del alta.
+  - Registro de auditoría delta en bitácora para eventos de inserción y modificación (`RN-GLO-002`).
+  - Validación de integridad referencial: bloqueo absoluto de eliminación si el conteo de obras asociadas en la estación de licencias es mayor a cero (`RN-FIJ-001`).
+* **Resultado y Efecto de Negocio:** Catálogo maestro de entidades de licencias homologado, consistente y auditable para el aprovisionamiento de licencias de obra en Red Fija.
+* 📌 *Traza Legacy de Verificación:* Controlador `controllers/cf_mantenimiento/C_bandeja_entidad.php` (`index`, `registrarEntidad`, `updateEntidad`, `getDetalleEntidad`, `deleteEntidad`).
+
+### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
+Las entidades de licencias administradas en este módulo alimentan directamente la estación técnica de Licencias en los proyectos de Planta Externa, donde se gestionan los expedientes de permisos municipales, tiempos de tramitación y resoluciones administrativas.
+
+### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+
+* **Escenario Exitoso 1 (Happy Path - Alta de Entidad):**
+  * **Dado que** el gestor de licencias cuenta con una sesión válida y Permiso DB `157`,
+  * **Cuando** ingresa una descripción única en `#descripEnt` y pulsa `#btnSaveEnt`,
+  * **Entonces** el sistema registra la entidad en el catálogo maestro, inserta la traza de auditoría y actualiza la grilla `#data-table` mostrando el nuevo registro.
+
+* **Escenario Exitoso 2 (Happy Path - Modificación de Entidad):**
+  * **Dado que** el usuario selecciona una entidad existente y abre `#modalEditEntidad`,
+  * **Cuando** actualiza la denominación en `#descripEntEdit` y confirma con `#btnSaveEdit`,
+  * **Entonces** el sistema actualiza el registro, persiste la bitácora de modificación y refresca la tabla.
+
+* **Escenario de Bloqueo 1 (Duplicidad en Registro):**
+  * **Dado que** se ingresa una denominación que ya se encuentra registrada en el sistema,
+  * **Cuando** el usuario intenta guardar el formulario de registro,
+  * **Entonces** el sistema bloquea la transacción y notifica el mensaje catalogado `MSG-FIJ-003`: `"Ya existe esta entidad, ingrese otra por favor!!"`.
+
+* **Escenario de Bloqueo 2 (Eliminación Denegada por Vínculo con Obras):**
+  * **Dado que** se solicita la eliminación de una entidad que cuenta con expedientes de obra vinculados en la estación de licencias,
+  * **Cuando** el sistema evalúa la condición de integridad referencial,
+  * **Entonces** interrumpe la eliminación y despliega el mensaje catalogado `MSG-FIJ-006`: `"No puede eliminar una entidad que ha sido acosiada a itemplan-estacion"`.

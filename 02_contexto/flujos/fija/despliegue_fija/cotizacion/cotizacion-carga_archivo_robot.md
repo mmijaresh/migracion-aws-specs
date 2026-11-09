@@ -29,10 +29,10 @@ child_stories:
   - "HU-FIJ-038-05"
   - "HU-FIJ-038-06"
 participants:
-  - "OPERADOR ROBOT RPA (ID: 105)"
-  - "ADMINISTRADOR (ID: 4)"
-  - "GESTOR DE OBRA (ID: 92)"
-  - "VALIDADOR PQT (ID: 51)"
+  - "OPERADOR ROBOT RPA Perfil Operador Robot Ingesta [105]"
+  - "ADMINISTRADOR [Perfil Administrador]"
+  - "GESTOR DE OBRA Perfil Gestor de Cotizaciones / TDP [92]"
+  - "VALIDADOR PQT Perfil Jefatura Regional [51]"
   - "HUBLEAN CORE / ORQUESTADOR"
   - "ROBOT AUTOMATIZADO RPA"
 applicable_business_rules:
@@ -49,6 +49,19 @@ applicable_business_rules:
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
+jira_metadata:
+  parent_epic: "HL-133"
+  epic_key: "HL-133"
+  epic_name: "Despliegue Fija - Cotizacion"
+  priority: "Major"
+  labels: ["fija", "cotizacion", "carga_masiva", "robot"]
+legacy_trace:
+  route: "/getCargaArchivoRobot"
+  controller: "C_carga_archivo_robot"
+  method: "getCargaArchivoRobot"
+  permission_db_id: 230
+  tables_read: ['planobra', 'cotizacion_sisego']
+  views: ['v_carga_archivo_robot']
 ---
 
 # Carga Archivo Robot RPA V2 (`/getCargaArchivoRobot`)
@@ -136,7 +149,7 @@ Permite a los operadores de automatización RPA, administradores y gestores de o
 #### 2.2.4 Modalidad CTO Edificaciones (`import_form_cto_edif` -> `insertCtoEdifMasivo`)
 | Columna Excel | Campo BD Destino | Tipo de Dato | Lógica y Restricción Funcional |
 | :---: | :--- | :--- | :--- |
-| A-D (Cols 0-3) | `id_terminal`, `ubicacion_cto`, `tipo_t`, `codigo` | VARCHAR | Datos identificadores y tipo de terminal interior. |
+| A-D (Columnas A a D) | `id_terminal`, `ubicacion_cto`, `tipo_t`, `codigo` | VARCHAR | Datos identificadores y tipo de terminal interior. |
 | E-F (Cols 4-5) | `pa_id`, `tipo_pa` | VARCHAR | Punto de acceso y tipología asociada. |
 | G-H (Cols 6-7) | `longitud`, `latitud` | VARCHAR | Coordenadas geográficas obligatorias. |
 | I-L (Cols 8-11) | `tecnologia`, `tipo`, `ocupacion_hilos`, `total_hilos` | MIXTO | Capacidad y ocupación del terminal interno. |
@@ -379,3 +392,15 @@ Para la implementación y desacoplamiento en microhistorias de usuario independi
 1. **Motor de Cotización Robot Sisego (`C_integracion_sisego_web` / `C_prueba_google_maps`):** Consume los terminales y reservas cargados para calcular alcances, costos y viabilidad comercial.
 2. **Bandeja de Validación de Cotizaciones Sisegos (`/getBandejaValidCotizacion`):** Valida las cotizaciones generadas con los elementos de red provistos por este módulo.
 3. **Módulo de Mantenimiento de Facilidades de Red:** Refleja en el inventario operativo las nuevas CTOs y postes ingresados.
+
+### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+
+#### Escenario 1: Ingesta Masiva y Consolidación Exitosa de Inventario de Red
+* **Dado que** el Operador RPA accede a cualquiera de las pestañas de carga masiva (`#masivo_cto`, `#masivo_reserva`, `#masivo_ebc`, `#masivo_cto_edif`, `#fusion_cto`, `#masivo_cto_edif_cms`) con un archivo debidamente estructurado en formato tabular o de texto plano,
+* **Cuando** confirma la ejecución del procesamiento masivo en el sistema,
+* **Entonces** el sistema valida la estructura del archivo, persiste los registros en las tablas temporales y consolidadas de inventario de red (`cto_ubicacion`, `reservas_ubicacion`, `ebc_ubicacion`, `cto_ubicacion_edificio`, `a_carga_ftp_fusion`), registra la trazabilidad en la bitácora de auditoría y notifica la finalización exitosa del lote.
+
+#### Escenario 2: Bloqueo y Control Preventivo ante Ausencia de Archivo o Estructura Inválida
+* **Dado que** el operador acciona el botón de procesamiento sin haber seleccionado un archivo o adjunta un archivo con nomenclatura o delimitadores no conformes,
+* **Cuando** el sistema evalúa la solicitud de carga,
+* **Entonces** interrumpe inmediatamente el procesamiento sin alterar las tablas de producción, preserva la integridad transaccional y emite una alerta operativa notificando el requisito de adjuntar un archivo válido para procesar.

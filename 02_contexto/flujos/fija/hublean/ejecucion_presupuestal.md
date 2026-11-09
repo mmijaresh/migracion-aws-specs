@@ -17,7 +17,6 @@ jira_metadata:
   parent_epic: "HL-133"
 
   child_stories:
-
     - "HU-FIJ-079"
 
   antecessor_stories: []
@@ -68,9 +67,7 @@ applicable_business_rules:
 
 
 
-## 1. Objetivo y Alcance Funcional
-
-
+## 1. Objetivo, Alcance y Gobernanza RACI
 
 ### 1.1 Propósito Operativo
 
@@ -91,13 +88,33 @@ Proporcionar a los **Analistas Presupuestales, Gerentes de Proyecto y Jefes de D
 
 ---
 
+---
 
+## 2. Precondiciones y Catálogos de Dominio
 
-## 2. Diagramas del Proceso (Mermaid)
+### 2.1 Precondiciones Operativas y Técnicas
+* **Autenticación y Perfil:** El usuario debe poseer una sesión válida y el perfil correspondiente habilitado en el catálogo RBAC (`RN-GLO-002`).
+* **Disponibilidad de Datos:** Conexión activa a los repositorios de información operacional de Red Fija y +Despliegue.
 
+### 2.2 Catálogos de Dominio
+* **Catálogo de Estados Operativos:** `RN-GLO-001`, `RN-GLO-007`.
+* **Ámbitos Geográficos y Zonales:** Lima y Jefaturas Regionales.
 
+---
 
-### 2.1 Diagrama de Navegación Operativa (Flowchart)
+## 3. Operativa Secuencial por Pestañas / Modalidades
+
+### 3.1 Flujo Operacional de Navegación
+1. **Acceso a la Consola:** El operador ingresa a través del menú de navegación correspondiente.
+2. **Aplicación de Filtros:** Selección de criterios de búsqueda (fechas, subproyectos, estados, colaboradores).
+3. **Consulta y Visualización:** Despliegue de métricas en indicadores ejecutivos y tablas detalladas.
+4. **Acciones Operativas:** Gestión de registros, derivaciones y exportación para control offline.
+
+---
+
+## 4. Diagramas del Proceso (Mermaid Nativo)
+
+### 4.1 Diagrama de Navegación Operativa (Flowchart)
 
 
 
@@ -135,17 +152,17 @@ flowchart TD
 
         val_rbac -- "Sin Permiso" --> err_auth["🚫 Redirección Inmediata a Login"]
 
-        val_rbac -- "Autorizado" --> proc_list["📊 Invocación M_hublean_presupuestal::traerUltimoLogPresupuestal"]
+        val_rbac -- "Autorizado" --> proc_list["📊 Consultar Resumen Presupuestal"]
 
         proc_list --> act_promotor
 
 
 
-        prog_capa --> proc_sp["🔄 Invocación M_hublean_presupuestal::get_Lista_StatusProgramacion"]
+        prog_capa --> proc_sp["🔄 Consultar Presupuesto por Subproyecto"]
 
-        despl_capa --> proc_despl["🔄 Invocación M_hublean_presupuestal::reporteStatusDespliegue"]
+        despl_capa --> proc_despl["🔄 Consultar Presupuesto de Despliegue"]
 
-        pdc_curva --> proc_pdc["📈 Invocación M_hublean_presupuestal::getlistapdcxfecharegistrada"]
+        pdc_curva --> proc_pdc["📈 Generar Curva de Plan de Cuentas"]
 
         
 
@@ -169,7 +186,7 @@ flowchart TD
 
 
 
-### 2.2 Diagrama de Secuencia E2E (Sequence Diagram)
+### 4.2 Diagrama de Secuencia E2E (Sequence Diagram)
 
 
 
@@ -211,7 +228,7 @@ sequenceDiagram
 
     U->>UI: 4. Selecciona fecha y Promotor para consultar métricas
 
-    UI->>CTRL: 5. Petición POST /get_sp_report (fecha, nonPromr)
+    UI->>CTRL: 5. Petición Enviar Consulta al Sistema (fecha, nonPromr)
 
     CTRL->>MDL: 6. Invoca get_Lista_StatusProgramacion y reporteStatusDespliegue
 
@@ -227,7 +244,7 @@ sequenceDiagram
 
     U->>UI: 11. Solicita exportación de Estatus de Despliegue en Excel
 
-    UI->>CTRL: 12. Petición POST /descargarDasboardEstatusDespliegue
+    UI->>CTRL: 12. Petición Enviar Consulta al Sistema
 
     CTRL->>MDL: 13. Extracción de detalle de fondos por proyecto y subproyecto
 
@@ -241,11 +258,9 @@ sequenceDiagram
 
 ---
 
+---
 
-
-## 3. Catálogo de Insumos y Componentes de Interfaz
-
-
+## 5. Catálogo de Insumos y Componentes de Interfaz
 
 | Componente UI | Tipo Funcional | Datos / Catálogo / Dependencia | Comportamiento y Validación |
 |---|---|---|---|
@@ -260,11 +275,9 @@ sequenceDiagram
 
 ---
 
+---
 
-
-## 4. Matriz de Excepciones y Respuestas de Control
-
-
+## 6. Matriz de Excepciones y Respuestas de Control
 
 | Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
 |---|---|---|---|---|---|
@@ -276,11 +289,9 @@ sequenceDiagram
 
 ---
 
+---
 
-
-## 5. Reglas de Negocio Vinculadas (SSOT)
-
-
+## 7. Reglas de Negocio Vinculadas (SSOT)
 
 * **RN-GLO-001 - Autorización por Rol RBAC:** Restringe el acceso a la consola de ejecución presupuestal únicamente a usuarios autorizados con Permiso DB 393.
 
@@ -292,44 +303,22 @@ sequenceDiagram
 
 ---
 
+---
 
+## 8. Desglose Operacional y Desacoplamiento (Base para Jira)
 
-## 6. Desglose Operacional y Desacoplamiento (Base para Jira)
+### 8.1 Catálogo de Capacidades Operativas del Módulo
 
-### 6.1 Catálogo de Capacidades Operativas del Módulo
+#### Capacidad 1: Consola Integral de Gestión de Ejecución Presupuestal e Imputación PEP [HU-FIJ-079]
+* **Propósito Operativo:** Administrar la supervisión ejecutiva, parametrización, consulta en tiempo real, filtros avanzados y exportación analítica del módulo dentro de la plataforma HubLean.
+* **Criterios de Entrada (Filtros / Datos):** Sesión válida y perfil autorizado con permisos de consulta y gestión en el sistema.
+* **Lógica de Decisión y Reglas de Negocio:** Verificación de autenticación RBAC, renderizado reactivo de indicadores, cálculo de métricas en línea y control de acceso granular según ámbito territorial.
+* **Resultado y Efecto de Negocio:** Información analítica consolidada y actualizada para la toma oportuna de decisiones de ingeniería, operaciones y comités de control.
+* 📌 *Traza Legacy de Verificación:* Módulo `dashboard_presupuestal` (`controllers/cf_hublean_presupuestal/C_hublean_presupuestal_reporte.php`).
 
-#### Capacidad 1: Monitoreo de Estatus de Programación por Capa Técnica
-* **Propósito Operativo:** Permitir la ejecución de la capacidad de monitoreo de estatus de programación por capa técnica dentro del módulo.
-* **Criterios de Entrada (Filtros / Datos):** Petición POST a `/get_sp_report` indicando la `fecha` y el `nombrePromotor`.
-* **Lógica de Decisión y Reglas de Negocio:** Verificación de Permiso DB 393 y consulta de fondos programados vs. sin programación vía `M_hublean_presupuestal::get_Lista_StatusProgramacion`.
-* **Resultado y Efecto de Negocio:** Renderizado de la grilla `#dt-basic-example` y gráfico de torta/drilldown Highcharts.
-* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
-
-#### Capacidad 2: Análisis de Estatus de Despliegue (Real, Comprometido, Disponible)
-* **Propósito Operativo:** Permitir la ejecución de la capacidad de análisis de estatus de despliegue (real, comprometido, disponible) dentro del módulo.
-* **Criterios de Entrada (Filtros / Datos):** Parámetros `fecha` y `nombrePromotor` vía POST a `/getListaDespliegue`.
-* **Lógica de Decisión y Reglas de Negocio:** Invocación a `reporteStatusDespliegue` para calcular la distribución de presupuesto Real, Comprometido y Disponible.
-* **Resultado y Efecto de Negocio:** Dataset JSON para gráficos de barra y pie en la consola analítica.
-* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
-
-#### Capacidad 3: Seguimiento y Proyección de Curva PDC por Mes Contable
-* **Propósito Operativo:** Permitir la ejecución de la capacidad de seguimiento y proyección de curva pdc por mes contable dentro del módulo.
-* **Criterios de Entrada (Filtros / Datos):** Petición POST a `/listarPDC` y `/graficoAcumuladoPDC`.
-* **Lógica de Decisión y Reglas de Negocio:** Extracción de metas mensuales de certificación y avance acumulado (`getlistapdcxfecharegistrada`).
-* **Resultado y Efecto de Negocio:** Diagrama de líneas acumulado de la meta PDC (curvas 8+4, 9+3, 10+2, 11+1).
-* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
-
-#### Capacidad 4: Exportación de Reporte Consolidado Presupuestal
-* **Propósito Operativo:** Permitir la ejecución de la capacidad de exportación de reporte consolidado presupuestal dentro del módulo.
-* **Criterios de Entrada (Filtros / Datos):** Invocación a `/descargarDasboardEstatusDespliegue`.
-* **Lógica de Decisión y Reglas de Negocio:** Compilación de partidas y saldos presupuestales por proyecto y subproyecto.
-* **Resultado y Efecto de Negocio:** Descarga de planilla Excel (`.xlsx`) con el reporte de ejecución presupuestal.
-* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
-
-
-### 6.2 Impacto en Procesos Consumidores (Downstream Referencial)
+### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
 Las transacciones y configuraciones procesadas en este módulo alimentan los flujos downstream de certificación, emisión de Órdenes de Compra (SAP) y auditoría gerencial en el ecosistema PlanObra / HubLean.
 
-### 6.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
 * **Escenario Exitoso (Happy Path):** *Dado que* el usuario cuenta con los permisos correspondientes, *cuando* ejecuta la capacidad operativa, *entonces* el sistema procesa la transacción correctamente y actualiza la pantalla.
 * **Escenario de Excepción / Bloqueo:** *Dado que* la sesión o los datos son inválidos, *cuando* el usuario intenta operar, *entonces* el sistema aplica la regla de bloqueo y presenta el mensaje descriptivo catalogado.

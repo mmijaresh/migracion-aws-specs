@@ -1,311 +1,221 @@
 ---
-flow_id: "FL-FIJ-RT-REPORTE_ESTATUS_OBRAS_PUBLICAS"
-name: "Reporte Estatus Obras Publicas"
-domain: fija
-application: Plan Obra 2.0 / HubLean
+flow_id: "FL-FIJ-RT-REPESTATUSOBRASPUB"
+name: "Reporte de Estatus de Obras Públicas"
+domain: "fija"
+subdomain: "despliegue_fija"
+application: "Plan Obra 2.0 / HubLean"
 version: "1.0.0"
 status: "IN_REVIEW"
-permission_db_id: 100
-route: "/reporteestatusobraspublicas"
-controller: "controllers/cf_reportes_v/C_reporte_obras_publicas.php"
-view: "vf_reportes_v/v_reporte_obras_publicas.php"
-model: "mf_plan_obra/m_consulta.php"
-parent_epic: "HL-133"
-child_stories:
-  - "HU-FIJ-001"
-participants:
-  - "GESTOR DE OBRA (ID: 92)"
-  - "JEFE DE OBRA EECC (ID: 91)"
-  - "VALIDADOR PQT (ID: 51)"
-  - "GESTOR VR (ID: 78)"
-  - "HUBLEAN CORE / ORQUESTADOR"
+jira_metadata:
+  parent_epic: "HL-133"
+  epic_key: "HL-133"
+  epic_name: "Despliegue Fija - Reportes de Obras Públicas"
+  priority: "Major"
+  labels: ["fija", "reportes", "obras_publicas", "convenios"]
+  child_stories:
+    - "HU-FIJ-REP-OPUB-01"
+    - "HU-FIJ-REP-OPUB-02"
+legacy_trace:
+  route: "/reporteestatusobraspublicas"
+  permission_db_id: 100
+  controller: "cf_reportes_v/C_reporte_obras_publicas.php"
+  trace_file: "00_codigo_fuente/docs/code_docs/fija/traces/trace_reporteestatusobraspublicas.md"
+  rag_collection: "code_docs_fija"
+target_architecture:
+  frontend: "Angular 18+ (LTS)"
+  backend: "Genesis / Spring Boot 3 (Java 21+)"
 applicable_business_rules:
   - "RN-GLO-001"
   - "RN-GLO-002"
-  - "RN-FIJ-001"
-# Reporte Estatus Obras Publicas
+  - "RN-FIJ-REP-001"
+  - "RN-FIJ-REP-002"
+---
 
-> **Identificador del Flujo:** `FL-FIJ-RT-REPORTE_ESTATUS_OBRAS_PUBLICAS`  
-> **Dominio de Negocio:** `fija` (Red Fija)  
+# Reporte de Estatus de Obras Públicas (`/reporteestatusobraspublicas`)
+
+> **Identificador del Flujo:** `FL-FIJ-RT-REPESTATUSOBRASPUB`  
+> **Dominio de Negocio:** `fija` (Red Fija) | **Subdominio:** `despliegue_fija`  
 > **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
-> **Controlador Backend:** `cf_reportes_v/C_reporte_obras_publicas.php`  
-> **Permiso ID:** `100` | **Ruta:** `/reporteestatusobraspublicas`  
-> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-001`  
-> **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`
-> **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`
+> **Controlador Backend:** `controllers/cf_reportes_v/C_reporte_obras_publicas.php`  
+> **Permiso ID:** `100` (`Reporte Obras Publicas`, Menú Principal: Reportes) | **Ruta:** `/reporteestatusobraspublicas`  
+> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-REP-OPUB-01`, `HU-FIJ-REP-OPUB-02`  
+> **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-REP-001`, `RN-FIJ-REP-002`  
+> **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`  
 
 ---
 
-## 1. Objetivo y Alcance
+## 1. Objetivo, Alcance y Gobernanza RACI
 
-### 1.1 Objetivo
-Establecer la especificación operativa y técnica oficial para la capacidad de negocio **Reporte Estatus Obras Publicas** (`/reporteestatusobraspublicas`), gobernando la interacción de la consola de usuario, la validación de perfiles, la ejecución transaccional backend en `cf_reportes_v/C_reporte_obras_publicas.php` y el impacto en el ciclo de vida del Itemplan / Orden de Pedido.
+### 1.1 Propósito Operacional
+Proveer a la Gerencia de Despliegue de Red Fija, Gestores de Convenios Públicos y Auditores Financieros una consola analítica para el control presupuestal y liquidación económica de convenios de infraestructura celebrados con entidades del sector público (ministerios, municipalidades, gobiernos regionales). El módulo consolida costos acumulados de materiales y mano de obra (MO), órdenes de pago (OP) gravadas sin IGV, montos adjudicados por convenio y saldos pendientes por liquidar, permitiendo la descarga estructurada en hoja de cálculo.
 
-### 1.2 Alcance
-Aplica a todos los perfiles autorizados (**ID: 92 - GESTOR DE OBRA**, **ID: 91 - JEFE DE OBRA EECC**, **ID: 51 - VALIDADOR PQT** y **ID: 78 - GESTOR VR**) autorizados para interactuar con la ruta `/reporteestatusobraspublicas` en el ecosistema PlanObra 2.0 / Red Fija.
-
-### 1.3 Matriz de Gobernanza RACI y Mapeo RBAC por Swimlane
-*Consulta en Glosario SSOT: [`01_glosario/permisos/fija/perfiles_fija.md`](../../../01_glosario/permisos/fija/perfiles_fija.md).*
-
-#### 1.3.1 Matriz RACI por Hito Operativo
-(**R** = Responsible/Ejecuta, **A** = Accountable/Aprueba, **C** = Consulted/Valida, **I** = Informed/Notificado):
-
-| Hito Operativo / Acción | GESTOR DE OBRA (ID: 92) | JEFE DE OBRA EECC (ID: 91) | VALIDADOR PQT (ID: 51) | HubLean Core |
-| :--- | :---: | :---: | :---: | :---: |
-| **1. Acceso a la Ruta (/reporteestatusobraspublicas)** | **A / R** | C | I | **C** (Valida Permiso 100) |
-| **2. Filtrado y Selección de Obra / Registro** | **A / R** | C | I | **A** (Ejecuta cf_reportes_v/C_reporte_obras_publicas.php) |
-| **3. Procesamiento y Transacción BD** | I | C | **A** | **A / R** (Commit en DB) |
-| **4. Notificación y Despliegue Visual en UI** | I | I | I | **A / R** (Respuesta vf_reportes_v/v_reporte_obras_publicas.php) |
-
-#### 1.3.2 Mapeo RBAC y Scopes JWT por Swimlane
-| Swimlane Mermaid | Actor RACI | Perfil BD del Dominio | Rol en RACI | Scopes JWT Target |
-| :--- | :--- | :---: | :---: | :--- |
-| `sub_gestor` | Gestor de Obra | `ID: 92 - GESTOR DE OBRA` | **A / R** | `fija:itemplan:view` |
-| `sub_validador` | Validador PQT | `ID: 51 - VALIDADOR PQT` | **A** | `fija:itemplan:approve` |
-| `sub_orquestador` | HubLean Core | `SYSTEM_ORCHESTRATOR` | **A / R** | `fija:itemplan:execute` |
+### 1.2 Matriz RACI
+| Actividad Operativa / Fase | Gestor de Obra (TDP) | Jefe de Obra EECC | Validador PQT | HubLean Core (Sistema Orquestador) |
+|---|---|---|---|---|
+| Consulta y filtrado de convenios públicos | **R** (Responsable) | **C** (Consultado) | **I** (Informado) | **A** (Ejecutor) |
+| Verificación de costos y órdenes de pago | **R** (Responsable) | **C** (Consultado) | **A** (Validador) | **I** (Informado) |
+| Liquidación financiera y conciliación de saldos | **A** (Auditor) | **I** (Informado) | **C** (Consultado) | **R** (Generador) |
+| Exportación de indicadores a hoja de cálculo | **R** (Ejecutor) | **I** (Destinatario) | **I** (Informado) | **A** (Servidor de Archivos) |
 
 ---
 
-## 2. Diagramas de Proceso e Interacción de Componentes (Mermaid Nativo)
+## 2. Precondiciones y Catálogos de Dominio
 
-### 2.1 Diagrama de Flujo de Proceso de Negocio (Flowchart Nativo Mermaid)
+### 2.1 Requisitos Previos y Sesión Activa
+1. **Autenticación en la Plataforma:** Disponer de una sesión válida en el sistema corporativo.
+2. **Asignación de Permiso:** Contar con el Permiso ID `100` habilitado en el árbol de seguridad del perfil activo.
+3. **Existencia de Convenios Públicos:** Obras registradas bajo subproyectos de la línea de Obras Públicas.
 
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Reporte Estatus Obras Publicas (/reporteestatusobraspublicas)"] --> act_init["Configurar Parámetros de Selección (Rango de Fechas, EECC, Zonal)"]
-    
-    act_init --> act_query["Ejecutar Consulta de Extracción de Datos en Repositorio"]
-    act_query --> act_render["Desplegar Vista Previa Tabulada de Resultados"]
-    
-    act_render --> gw_eval{"❓ ¿Acción Operativa sobre Reporte?"}
-    
-    gw_eval -- "Exportar Archivo Estructurado" --> act_export["Generar Volcado Consolidado (CSV / Excel)"]
-    act_export --> end_export["🔴 Archivo de Reporte Generado y Descargado"]
-    
-    gw_eval -- "Consultar Detalle en Pantalla" --> act_det["Visualizar Resumen Estadístico y Filas de Detalle"]
-    act_det --> end_det["🔴 Consulta de Reporte Finalizada"]
-```
+### 2.2 Catálogos de Dominio Utilizados
+- **Catálogo de Subproyectos:** Líneas técnicas de Obras Públicas en Red Fija.
+- **Catálogo de Jefaturas Zonales:** Jurisdicciones territoriales supervisoras.
+- **Fases Presupuestales:** Años fiscales y períodos de planificación de infraestructura.
 
-### 2.2 Diagrama de Secuencia de Interacción de Componentes (Sequence Diagram Nativo Mermaid)
+---
+
+## 3. Operativa Secuencial por Pestañas / Modalidades
+
+### 3.1 Consulta Analítica y Filtrado de Convenios
+1. **Acceso al Tablero:** El operador ingresa a la consola desde el menú de reportes de Obras Públicas.
+2. **Selección de Parámetros:** Define subproyecto, jefatura zonal y fase presupuestal.
+3. **Consolidación de Métricas:** El sistema compila costos de materiales, mano de obra y órdenes de pago emitidas.
+4. **Despliegue de Resultados:** Se renderiza la grilla analítica con las 13 columnas contables oficiales.
+
+### 3.2 Exportación a Hoja de Cálculo
+1. **Solicitud de Descarga:** El usuario acciona el botón de exportación.
+2. **Generación del Dataset:** El motor estructura la relación completa de convenios con sus importes brutos y saldos.
+3. **Entrega de Archivo:** El navegador recibe el archivo binario para control y auditoría.
+
+---
+
+## 4. Diagramas del Proceso (Mermaid Nativo)
+
+### 4.1 Diagrama de Navegación y Secuencia Operativa
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor U as GESTOR DE OBRA (ID: 92) / Usuario
-    participant FE as Frontend View (vf_fija/Consola de Interfaz de Usuario)
-    participant BE as Backend Controller (cf_fija/Servicio Orquestador Backend)
-    participant DB as Modelo SQL (mf_fija/Base de Datos Repositorio)
-    participant EXT as Sistema Externo / SAP
+    actor Operador as Gestor de Obra TDP
+    participant UI as Consola Web (v_reporte_obras_publicas)
+    participant Ctrl as Controlador (C_reporte_obras_publicas)
+    participant Model as Modelo de Consulta (m_consulta)
+    participant Repositorio as Almacen de Datos Transaccional
 
-    U->>FE: 1. Navega a /reporteestatusobraspublicas e interactúa con UI
-    FE->>BE: 2. Envía Petición HTTP POST / Servicio Backend
-    BE->>DB: 3. Ejecuta Consultas SQL / Stored Procedures
-    DB-->>BE: 4. Retorna Dataset / Estado de Transacción
-    BE-->>FE: 5. Retorna Respuesta Backend / HTML Despliegue Visual
-    FE-->>U: 6. Muestra Mensaje de Confirmación en Pantalla
+    Operador->>UI: Accede a ruta /reporteestatusobraspublicas
+    UI->>Ctrl: Iniciar vista y verificar credenciales RBAC
+    Ctrl->>Model: Consultar catalogos de subproyecto, jefatura y fase
+    Model->>Repositorio: Extraer listas de referencia activas
+    Repositorio-->>Model: Retorna listas de convenios y zonas
+    Model-->>Ctrl: Informacion de inicializacion
+    Ctrl-->>UI: Renderizar filtros y grilla base
+    
+    Operador->>UI: Aplicar criterios de busqueda y filtrar
+    UI->>Ctrl: Remitir filtros de consulta
+    Ctrl->>Model: Ejecutar agregacion de costos y saldos de obras publicas
+    Model->>Repositorio: Consultar valorizaciones y ordenes de pago
+    Repositorio-->>Model: Matriz contable liquidada
+    Model-->>Ctrl: Registros consolidados
+    Ctrl-->>UI: Renderizar grilla de 13 columnas contables
+    
+    opt Exportacion a Hoja de Calculo
+        Operador->>UI: Presionar boton de exportacion
+        UI->>Ctrl: Solicitar generacion de archivo estructurado
+        Ctrl->>Model: Extraer universo detallado de convenios
+        Model-->>Ctrl: Dataset completo
+        Ctrl-->>UI: Entregar enlace de descarga directa
+    end
 ```
 
 ---
 
-## 3. Matriz
+## 5. Catálogo de Insumos y Componentes de Interfaz
 
-### 3.3 Estructura de Campos Exportados (Matriz Consolidada Excel / CSV)
+### 5.1 Controles de Formulario y Acciones
+| Componente UI | Identificador DOM | Tipo de Control | Catálogo / Datos | Comportamiento y Validación |
+|---|---|---|---|---|
+| **Selector de Subproyecto** | `#selectSubproyecto` | Dropdown Select | Subproyectos Obras Públicas | Permite acotar la consulta a un subproyecto específico. |
+| **Selector de Jefatura** | `#selectJefatura` | Dropdown Select | Jefaturas Zonales | Filtra por circunscripción territorial supervisora. |
+| **Selector de Fase** | `#selectFase` | Dropdown Select | Fases Presupuestales | Selecciona el año presupuestal de la obra. |
+| **Botón Filtrar** | `#btnFiltrar` | Botón Primario | Disparador de Búsqueda | Ejecuta la consolidación contable de los convenios públicos. |
+| **Botón Exportar** | `#btnExportar` | Botón Secundario | Disparador de Exportación | Genera y descarga el archivo consolidado en hoja de cálculo. |
+| **Grilla de Convenios** | `#tablaObrasPublicas` | Grilla Dinámica | Renderizado Dinámico | Visualiza la matriz contable de 13 columnas con subtotales y saldos. |
 
-| Columna | Campo BD / Origen | Descripción del Campo | Valor de Negocio y Trazabilidad |
-|:---:|---|---|---|
-| 1 | `itemplan` | Código único de la obra en Red Fija | Identificador unívoco del proyecto. |
-| 2 | `subproyecto` | Subproyecto asignado | Clasificación comercial y operacional. |
-| 3 | `eecc` | Empresa Colaboradora | Contratista a cargo de la ejecución. |
-| 4 | `jefatura` | Jefatura Zonal | Ubicación territorial de la obra. |
-| 5 | `estado` | Estado actual de avance | Avance en la máquina de estados. |
-| 6 | `fecha_registro` | Fecha de creación del expediente | Control de tiempos de atención (SLA). |
- de Transiciones de Estado
-
-| Estado Origen | Acción / Evento Disparador | Estado Destino | Condición de Validación | Impacto en Sistema |
-| :--- | :--- | :--- | :--- | :--- |
-| `PENDIENTE` | Registro / Invocación de Operación | `EN_PROCESO` | Datos obligatorios completos | Registro en tabla de control |
-| `EN_PROCESO` | Aprobación / Validación Exitosa | `COMPLETADO` | Confirmación de transacción SQL | Actualización de bandera y fecha |
-
----
-
-
----
-
-## 3.3 Estructura de Campos y Columnas de Exportación (CSV / Excel)
-
-| N° | Encabezado Reporte | Campo Backend / Clave SQL | Tipo de Dato | Significado y Regla de Negocio |
-| :---: | :--- | :--- | :---: | :--- |
-| 1 | ITEMPLAN | `itemplan` | Texto (13 car.) | Código único identificador de la obra. |
-| 2 | PROYECTO | `proyectoDesc` | Texto | Nombre del macro-proyecto asociado. |
-| 3 | SUBPROYECTO | `subProyectoDesc` | Texto | Subproyecto específico de despliegue. |
-| 4 | EECC | `empresaColabDesc` | Texto | Empresa colaboradora contratista. |
-| 5 | ESTADO | `estadoPlanDesc` | Texto | Estado operativo o administrativo actual. |
-| 6 | IMPORTE | `costo_total` | Decimal | Valorización total o importe de partida. |
-| 7 | FECHA | `fecha_registro` | Fecha | Fecha oficial de registro del movimiento. |
-
-
-## 4. Integración Asíncrona y Sistemas Externos
-
-- **Integración SAP / Sirope / SIOM:** Comunicación asíncrona mediante servicios REST / SOAP y colas de mensajes Kafka para la actualización de estados de obra y sincronización presupuestal.
+### 5.2 Estructura de la Grilla Contable (13 Columnas Oficiales)
+| Nº | Columna de la Grilla | Tipo de Dato | Descripción Operativa de Negocio |
+|:---:|:---|:---:|:---|
+| 1 | `Subproyecto` | Texto | Descripción del subproyecto de Obras Públicas. |
+| 2 | `Itemplan` | Alfanumérico (13) | Código identificador unívoco de la obra. |
+| 3 | `Fase` | Texto / Año | Año presupuestal asignado a la obra. |
+| 4 | `Jefatura` | Texto | Jefatura zonal responsable de la supervisión. |
+| 5 | `Costo Total MAT` | Numérico / Moneda | Monto acumulado de órdenes de compra de materiales. |
+| 6 | `Costo Total MO` | Numérico / Moneda | Monto acumulado de órdenes de compra de mano de obra. |
+| 7 | `Costo de Obra` | Numérico / Moneda | Suma consolidada del costo operativo de la obra. |
+| 8 | `OP Gravada Sin IGV` | Numérico / Moneda | Orden de Pago gravada exenta de IGV. |
+| 9 | `OP Gravada Red Sin IGV` | Numérico / Moneda | Orden de Pago gravada de red sin IGV. |
+| 10 | `Costo Adjudicado Obra` | Numérico / Moneda | Monto total adjudicado por convenio público. |
+| 11 | `IGV` | Numérico / Moneda | Impuesto General a las Ventas correspondiente. |
+| 12 | `Importe Total` | Numérico / Moneda | Importe bruto total del convenio público. |
+| 13 | `Saldo` | Numérico / Moneda | Saldo financiero pendiente por liquidar en el convenio. |
 
 ---
 
-## 5. Especificación de Procedimientos Almacenados y Consultas SQL
+## 6. Matriz de Excepciones y Respuestas de Control
 
-- **Lógica Transaccional Backend:** Inspección física del controlador `cf_reportes_v/C_reporte_obras_publicas.php` y modelo `M_reporte_solicitud.php` en `obra2.0/application/`.
-- **Propuesta de Optimización Arquitectura TO-BE (Spring Boot 3 / FastData / Redis):**
-  - Refactorización de Stored Procedures legacy hacia microservicios asíncronos Spring Boot 3 con caché Redis y eventos Kafka.
-
----
-
-## 6. Entidades de Base de Datos Afectadas
-
-| Tabla SQL | Operación (CRUD) | Columnas Clave Modificadas | Descripción del Cambio |
-| :--- | :---: | :--- | :--- |
-| `itemplan` | Actualizar Registros / Consultar Registros | `estado`, `fecha_registro` | Control de estado de avance |
+| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+|---|---|---|---|---|---|
+| Sesión inactiva o credenciales expiradas | `MSG-FIJ-001` | `REDIRECT_LOGIN` | Seguridad / Control de Acceso | Redirección forzosa al formulario de autenticación | "Sesión caducada. Por favor inicie sesión nuevamente." |
+| Usuario sin Permiso DB 100 asignado | `MSG-FIJ-002` | `UNAUTHORIZED_ACCESS` | Seguridad / Gobernanza RBAC | Denegación de acceso y redirección a login | "Acceso denegado: No cuenta con permisos para acceder a esta opción." |
+| Consulta sin registros coincidentes | `MSG-FIJ-003` | `NO_DATA_FOUND` | Gestión de Convenios | Muestra notificación informativa en la cabecera | "No se encontraron obras públicas para los filtros seleccionados." |
+| Fallo al generar archivo de exportación | `MSG-FIJ-004` | `EXPORT_ERROR` | Soporte Técnico / TI | Interrumpe la descarga y emite alerta visual | "Error al generar archivo de reporte de obras públicas." |
 
 ---
 
-## 7. Consultas SQL Clave y Control de Auditoría
+## 7. Reglas de Negocio Vinculadas (SSOT)
 
-```sql
--- Consulta de Verificación de Integridad de Flujo en obra2.0 (/reporteestatusobraspublicas)
-Consultar Registros * FROM itemplan WHERE itemplan = 'IP_EJEMPLO';
-```
-
----
-
-## 8. Reglas de Negocio Vinculadas
-
-- **[`RN-GLO-001`](../../../../../01_glosario/reglas_negocio/globales.md):** Secuencia Obligatoria de Estados del Itemplan.
-- **[`RN-GLO-002`](../../../../../01_glosario/reglas_negocio/globales.md):** Prerrequisito de Autenticación y Rol Activo (RBAC / JWT).
-- **[`RN-FIJ-001`](../../../../../01_glosario/reglas_negocio/fija.md):** Validación de Ítem Plan y Estado Operativo.
+* **RN-GLO-001 (Auditoría Integral de Operaciones):** Todo acceso a la consola y consumo de sus servicios analíticos debe registrar marca temporal y usuario en la bitácora del sistema.
+* **RN-GLO-002 (Prerrequisito de Autenticación y Rol Activo):** El acceso al módulo exige validación activa de sesión y posesión del Permiso DB `100` en el árbol de seguridad.
+* **RN-FIJ-REP-001 (Consolidación Contable de Convenios Públicos):** El saldo financiero de cada convenio se determina deduciendo del importe adjudicado total los costos acumulados de materiales, mano de obra y órdenes de pago gravadas.
+* **RN-FIJ-REP-002 (Integridad Temporal de Reportes Contables):** Las consultas analíticas de Obras Públicas deben reflejar los importes actualizados a la fecha de corte para garantizar la conciliación fiscal con los organismos del Estado.
 
 ---
 
-#### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
+## 8. Desglose Operacional y Desacoplamiento (Base para Jira)
 
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Reporte Estatus Obras Publicas (/reporteestatusobraspublicas)"] --> act_init["Invocación C_reporte_obras_publicas.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_reporte_obras_publicas.php"]
-    
-    act_render --> gw_eval{"❓ ¿Acción de Usuario?"}
-    
-    gw_eval -- "Exportar a CSV / Excel" --> act_export["Invocación de Método de Descarga de Archivo"]
-    act_export --> end_export["🔴 Exportación Finalizada Exitosamente"]
-    
-    gw_eval -- "Consultar en Pantalla" --> act_det["Desplegar Datos en Grilla"]
-    act_det --> end_det["🔴 Visualización Completada"]
-```
+### 8.1 Catálogo de Capacidades Operativas del Módulo
 
-## 9. Detalle Empírico de Proceso y Componentes del Sistema Legacy (PlanObra 2.0 / CodeIgniter)
+#### Capacidad 1: Consulta Analítica de Convenios de Obras Públicas [HU-FIJ-REP-OPUB-01]
+* **Propósito Operativo:** Proveer una matriz de seguimiento contable y liquidación de convenios públicos por subproyecto, jefatura y fase presupuestal.
+* **Criterios de Entrada:** Selección voluntaria de parámetros de búsqueda en la cabecera de la consola.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - Validar credenciales de usuario y permisos en el árbol de seguridad.
+  - Consolidar costos de materiales, mano de obra y órdenes de pago emitidas.
+  - Computar el saldo financiero pendiente de liquidación.
+  - Renderizar la grilla `#tablaObrasPublicas` con 13 columnas contables oficiales y fila de totales generales.
+* **Resultado y Efecto de Negocio:** Visibilidad integral de los compromisos y saldos en convenios de infraestructura con el sector público.
+* 📌 *Traza Legacy de Verificación:* Endpoint `/reporteestatusobraspublicas` (método `index()`) en `controllers/cf_reportes_v/C_reporte_obras_publicas.php`.
 
-> **Propósito de Conservación:** Preservar al 100% la lógica operacional y transaccional del sistema legacy PlanObra 2.0 (AS-IS), garantizando que el equipo de arquitectura target cuente con los elementos exactos del sistema original extraídos del respaldo oficial (BACKdespliegue_fija).
+#### Capacidad 2: Extracción y Descarga de Detalle Contable en Hoja de Cálculo [HU-FIJ-REP-OPUB-02]
+* **Propósito Operativo:** Generar reportes estructurados en hoja de cálculo para auditoría y rendición de cuentas ante organismos públicos.
+* **Criterios de Entrada:** Clic sobre el disparador de exportación tras aplicar los filtros de consulta.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - Compilar el universo de convenios públicos coincidentes con los criterios activos.
+  - Mapear las 13 columnas contables oficiales con formatos numéricos estandarizados.
+  - Servir el archivo binario para guardado directo en el navegador del operador.
+* **Resultado y Efecto de Negocio:** Disponibilidad de expedientes estructurados de auditoría para comités de fiscalización financiera.
+* 📌 *Traza Legacy de Verificación:* Métodos de exportación en `controllers/cf_reportes_v/C_reporte_obras_publicas.php`.
 
-> **Dominio:** Fija  
-> **Módulo:** Reportes  
-> **Ruta URL:** `http://po.localhost/obra2.0/repOPxSubproy`  
-> **Componentes Físicos Audita 1:1:**  
-> - Controlador: `obra2.0/application/controllers/cf_reportes_v/C_reporte_obras_publicas.php`  
-> - Vista: `obra2.0/application/views/vf_reportes_v/v_reporte_obras_publicas.php`  
-> - Modelo: `obra2.0/application/models/mf_extractor/m_extractor.php`  
-> **Permisos DB:** Permiso Padre `239` / Permiso Hijo `ID_PERMISO_HIJO_REPORTE_OP_SUBPROY` / Módulo Paquetizado
+### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
+1. **Comités de Rendición de Cuentas:** Conciliación de saldos y presentación de informes ante municipalidades y entidades públicas.
+2. **Liquidación Financiera y Cierre Contable:** Regularización de órdenes de pago pendientes y balance final de convenios de infraestructura.
 
----
-###### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
+### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
 
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Reporte Estatus Obras Publicas (/reporteestatusobraspublicas)"] --> act_init["Invocación C_reporte_obras_publicas.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_reporte_obras_publicas.php"]
-    
-    act_render --> gw_eval{"❓ ¿Acción de Usuario?"}
-    
-    gw_eval -- "Exportar a CSV / Excel" --> act_export["Invocación de Método de Descarga de Archivo"]
-    act_export --> end_export["🔴 Exportación Finalizada Exitosamente"]
-    
-    gw_eval -- "Consultar en Pantalla" --> act_det["Desplegar Datos en Grilla"]
-    act_det --> end_det["🔴 Visualización Completada"]
-```
+#### Escenario 1: Consulta Exitosa de Convenios de Obras Públicas (Happy Path)
+* **Dado que** un Gestor de Obra con Permiso DB `100` accede a la ruta `/reporteestatusobraspublicas`,
+* **Cuando** selecciona parámetros de subproyecto y pulsa *"Filtrar"*,
+* **Entonces** el sistema compila los costos de obra, órdenes de pago y saldos, desplegando la grilla contable con las 13 columnas oficiales.
 
-## 9.9.1 Descripcion General del Proceso
-
-El **Reporte de Estatus de Obras Públicas por Subproyecto** es la consola de seguimiento financiero y liquidación contable de convenios de infraestructura con entidades del sector público. Permite a los gestores de proyectos, auditores y especialistas financieros consultar los costos acumulados de materiales y mano de obra (MO), las Órdenes de Pago (OP) gravadas sin IGV, los compromisos de convenios y los saldos pendientes por liquidación en proyectos de Obras Públicas.
-
----
-###### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Reporte Estatus Obras Publicas (/reporteestatusobraspublicas)"] --> act_init["Invocación C_reporte_obras_publicas.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_reporte_obras_publicas.php"]
-    
-    act_render --> gw_eval{"❓ ¿Acción de Usuario?"}
-    
-    gw_eval -- "Exportar a CSV / Excel" --> act_export["Invocación de Método de Descarga de Archivo"]
-    act_export --> end_export["🔴 Exportación Finalizada Exitosamente"]
-    
-    gw_eval -- "Consultar en Pantalla" --> act_det["Desplegar Datos en Grilla"]
-    act_det --> end_det["🔴 Visualización Completada"]
-```
-
-## 9.9.2 Diagrama de Flujo del Proceso
-
-```mermaid
-flowchart TD
-    A["🟢 Inicio: Acceso a Reporte Obras Publicas"] --> B["Cargar Filtros: Subproyecto, Jefatura y Fase"]
-    B --> C["Ejecutar Búsqueda y Extracción en Base de Datos"]
-    C --> D["Desplegar Grilla Principal de Estatus Obras Públicas"]
-
-    D --> E["Visualizar Matriz Financiera de 13 Columnas"]
-    E --> F["Auditar Costos MAT, MO, OP Gravada, IGV y Saldo Total"]
-    F --> Z["🔴 Fin del Proceso: Consulta Completada"]
-```
-
----
-###### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Reporte Estatus Obras Publicas (/reporteestatusobraspublicas)"] --> act_init["Invocación C_reporte_obras_publicas.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_reporte_obras_publicas.php"]
-    
-    act_render --> gw_eval{"❓ ¿Acción de Usuario?"}
-    
-    gw_eval -- "Exportar a CSV / Excel" --> act_export["Invocación de Método de Descarga de Archivo"]
-    act_export --> end_export["🔴 Exportación Finalizada Exitosamente"]
-    
-    gw_eval -- "Consultar en Pantalla" --> act_det["Desplegar Datos en Grilla"]
-    act_det --> end_det["🔴 Visualización Completada"]
-```
-
-## 9.9.3 Subprocesos y Acciones de Interfaz
-
-### 3.1. Filtros de Búsqueda
-- **Subproyecto:** Selección de subproyectos pertenecientes a Obras Públicas.
-- **Jefatura:** Selector por región u oficina zonal.
-- **Fase:** Selector por año o fase de ejecución presupuestal.
-
-### 3.2. Estructura de la Grilla (13 Columnas)
-1. **Subproyecto:** Descripción del subproyecto.
-2. **Itemplan:** Código único identificador de la obra.
-3. **Fase:** Año / Fase de la obra.
-4. **Jefatura:** Jefatura zonal responsable.
-5. **Costo Total MAT:** Monto acumulado de POs de material.
-6. **Costo Total MO:** Monto acumulado de POs de mano de obra.
-7. **Costo de Obra:** Suma consolidada del costo de la obra.
-8. **OP Gravada Sin IGV:** Orden de Pago gravada exenta de IGV.
-9. **OP Gravada Red Sin IGV:** Orden de Pago gravada de red sin IGV.
-10. **Costo Adjudicado Obra:** Monto total adjudicado por convenio público.
-11. **IGV:** Impuesto General a las Ventas correspondiente.
-12. **Importe Total:** Importe bruto total del convenio.
-13. **Saldo:** Saldo financiero pendiente por liquidar.
+#### Escenario 2: Exportación de Indicadores Contables a Hoja de Cálculo
+* **Dado que** la consulta despliega convenios públicos activos,
+* **Cuando** el usuario acciona el botón de exportación,
+* **Entonces** el sistema genera y descarga un archivo estructurado con las 13 columnas oficiales de trazabilidad financiera.

@@ -1,4 +1,22 @@
 ﻿---
+title: "Flujo Operativo de Mantenimiento de Mantenimiento Maestro"
+domain: "fija"
+subdomain: "mantenimiento"
+route: "N/A"
+controller: "controllers/cf_mantenimiento/C_mantenimiento_maestro.php"
+view: "views/vf_mantenimiento/v_mantenimiento_maestro.php"
+model: "models/mf_utils/m_utils.php"
+rbac_permission: "ID_PERMISO_HIJO_MANTENIMIENTO_MAESTRO"
+parent_flow: "02_contexto/flujos/fija/mantenimiento.md"
+child_flows: []
+child_stories: []
+updated_at: "2026-10-07"
+
+permission_db_id: N/A
+fg_modulo: 4
+flow_id: "FL-FIJ-MANT-MANTENIMIENTO_MAESTRO"
+version: "1.0.0"
+status: "IN_REVIEW" 
 module_id: MOD-FIJ-MANTENIMIENTO-MAESTROS
 domains:
   - fija
@@ -171,20 +189,6 @@ flowchart LR
 
 
 
-### 8.1 Estructura de Campos Exportados (CSV / Excel)
-
-| Nº | Columna | Descripción de Negocio | Tipo de Dato | Ejemplo |
-|:---:|:---|:---|:---:|:---|
-| 1 | `itemplan` | Código identificador único del Itemplan u obra | Alfanumérico (13) | `FI-10-1234567` |
-| 2 | `nombre_plan` | Nombre descriptivo del proyecto u obra | Texto | `AMPLIACION FO ZONAL LIMA` |
-| 3 | `zonal` | Zonal geográfica asociada a la obra | Texto | `LIMA` |
-| 4 | `empresa_colab` | Nombre de la Empresa Colaboradora (EECC) | Texto | `CAM PERU S.A.` |
-| 5 | `estado_plan` | Estado operativo actual en el ciclo de vida | Texto | `EN OBRA` |
-| 6 | `monto_mo` | Valorización acumulada de Mano de Obra (S/) | Decimal | `15420.50` |
-| 7 | `monto_mat` | Costo contabilizado de Materiales (S/) | Decimal | `8350.00` |
-| 8 | `fecha_registro` | Fecha y hora del registro transaccional | Timestamp | `2026-09-30 18:00:00` |
-
-
 ## 4. Auditoría y Trazabilidad Transaccional (`RN-FIJ-025`)
 
 Toda modificación a los parámetros de proyectos o subproyectos persiste una estructura diferencial inmutable (delta):
@@ -192,3 +196,16 @@ Toda modificación a los parámetros de proyectos o subproyectos persiste una es
 - **Autor:** Identificador del usuario autenticado (RBAC).
 - **Acción:** Creación, Actualización, Inactivación o Reactivación.
 - **Delta de Cambios:** Registro campo por campo del valor previo y el nuevo valor aplicado.
+
+---
+
+## 5. Glosario y Matriz de Reglas Aplicadas
+
+| Código Regla | Nombre de Regla de Negocio | Descripción resumida |
+| :--- | :--- | :--- |
+| **`RN-GLO-001`** | Principio de Integridad Transaccional | Valida que toda transacción modifique la base de datos de manera atómica. |
+| **`RN-GLO-002`** | Autenticación y Control RBAC | Exige rol activo y token JWT válido para la consola de mantenimiento. |
+| **`RN-FIJ-001`** | Restricción de Insumos e Itemplan | Regla de validación de catálogos y partidas asociadas a Red Fija. |
+| **`RN-FIJ-021`** | Sanitización y Formatos | Estándar de formateo alfanumérico sin caracteres especiales. |
+| **`RN-FIJ-022`** | Ciclo de Vida del Subproyecto | Transiciones de estado `ACTIVO` / `INACTIVO` y validaciones. |
+

@@ -36,6 +36,7 @@
   1. **Segregación Territorial y por Empresa:** El usuario debe contar con un rol activo con permisos sobre el inventario de sitios. Los gestores de Integratel/Telefónica con atribuciones globales pueden consultar y operar la totalidad del inventario, mientras que las empresas colaboradoras (EECC), contratistas y proveedores externos únicamente pueden visualizar u operar aquellos sitios cuya empresa figure en la titularidad de infraestructura.
   2. **Combinación Múltiple de Roles (Multi-Role Support):** Se permite la asignación combinada de múltiples roles para un mismo usuario (mediante componentes multi-select de etiquetas/chips en seguridad). Los privilegios y capacidades funcionales son estrictamente acumulativos a través de la agregación de roles y scopes en el token JWT/claims de sesión.
   3. **Denegación Silenciosa por Filtrado Reactivo en Interfaz:** En componentes de selección de operaciones o módulos masivos (ej: selector desplegable "¿Qué vas a actualizar?" del Importador Masivo), si el usuario no cuenta con el rol o permiso habilitante para una casuística específica, dicha opción **no se renderiza en la lista desplegable** (ocultamiento dinámico sin mensajes de error disruptivos). A nivel de API REST/Backend, toda petición no autorizada se bloquea formalmente con estado `HTTP 403 Forbidden`.
+  4. **Restricción Estricta de Edición para Empresas Colaboradoras (Contratistas y Torreras):** Las empresas colaboradoras (contratistas, proveedores y torreras externas) no tienen permisos o accesos para editar información en el sistema a menos que haya sido información original que ellos mismos hayan cargado (como en el flujo de Búsqueda & Saneamiento). Específicamente, tienen prohibida de forma absoluta la edición de Códigos Únicos, celdas (tanto en edición individual como masiva), usuarios, roles y accesos, así como la ejecución de actualizaciones masivas, independientemente de la titularidad del sitio.
 * **Tipo:** Seguridad y Autorización RBAC / Bloqueante y Filtrado Reactivo.
 
 ### `RN-SIT-006`: Identificación Unívoca de Nombre de Estación
@@ -648,7 +649,7 @@
 ### `RN-SIT-089`: Navegación Contextual hacia Formulario de Edición de Celda
 * **Descripción:** Cada fila de la grilla dispone de una columna `Acción` con menú desplegable (`⋮`):
   1. Al seleccionar la opción **"Editar celda"** (ícono de lápiz), el sistema debe capturar de forma unívoca el identificador `Cód. Celda` del registro seleccionado y abrir la ventana modal o formulario de edición técnica de parámetros de la celda.
-  2. Esta acción requiere que el usuario cuente con el permiso de edición respectivo (`Editar Celda`). Si no posee dicho permiso, la opción no se muestra en el menú contextual o se visualiza deshabilitada.
+  2. Esta acción requiere que el usuario cuente con el permiso explícito `"Editar celdas"` (o rol `"Editor Celdas"`). **Control Poka-Yoke de UI:** Si no posee dicho permiso, la opción **no se renderiza en el menú contextual de la grilla**, evitando aperturas innecesarias y eliminando el mensaje de error genérico del sistema legacy (*"Algo salió mal, por favor intente nuevamente."*). A nivel de backend, todo intento de mutación no autorizada se deniega formalmente con `HTTP 403 Forbidden`.
 * **Tipo:** Navegación Contextual y Trazabilidad Operativa / Frontend.
 
 ### `RN-SIT-090`: Trazabilidad y Consulta de Historial de Auditoría (Ver Log) de Celda
@@ -748,9 +749,9 @@
 * **Descripción:** En el proceso de edición masiva, cualquier campo editable que se reciba en blanco o vacío dentro del archivo CSV **NO borra ni sobreescribe** el dato preexistente en la base de datos para la celda indicada. El sistema conservará el valor original.
 * **Tipo:** Regla de Persistencia / Integridad de Datos.
 
-### `RN-SIT-104`: Regla de Vaciado Explícito en Edición Masiva
-* **Descripción:** Si el usuario envía explícitamente la palabra literal `"null"` o `"NULL"` en un campo que admita valores nulos, el motor transaccional interpretará la instrucción para vaciar, limpiar o setear en nulo dicho atributo en la base de datos.
-* **Tipo:** Comportamiento Funcional / Tratamiento de Datos.
+### `RN-SIT-104`: Política de No Vaciado de Atributos por Valor Vacío o "null"
+* **Descripción:** En la edición masiva de celdas no existe el vaciado o limpieza de atributos preexistentes. Si en el archivo CSV un campo editable se envía en blanco, vacío o con el valor literal `"null"` / `"NULL"`, el sistema no altera el dato registrado previamente en base de datos para dicha celda, limitándose a omitir la actualización de ese atributo y preservando íntegro su valor anterior.
+* **Tipo:** Comportamiento Funcional / Tratamiento de Datos y Preservación.
 
 ### `RN-SIT-105`: Omisión Segura de Filas Sin Cambios Detectados
 * **Descripción:** Durante el Paso 2 (Validación), si una fila contiene un código de celda válido pero el backend determina que ninguno de sus valores informados difiere del estado actual en base de datos, el sistema la marca como procesada sin cambios relevantes, evitando transacciones redundantes.
@@ -796,8 +797,8 @@
 * **Descripción:** La operación masiva "Editar celdas: Banda Frecuencia y Número Portadora" tiene alcance de escritura exclusivo sobre los campos indicados y los campos derivados calculados. Los demás parámetros configurados (potencia, azimut, tilt, equipo, jumper, sectores) permanecen estrictamente intactos.
 * **Tipo:** Regla de Persistencia de Datos / Backend.
 
-### `RN-SIT-115`: Reglas de Rango Estricto para Parámetros Físicos
-* **Descripción:** En la edición masiva, los campos `Tilt Mecánico`, `Tilt Eléctrico` y `Altura Antena` deben encontrarse estrictamente dentro del rango de validación `[-999.99 a 999.99]`. Para el campo `Azimuth`, el rango permitido es de `[0 a 4294967295]`. Cualquier valor fuera de estos límites conlleva al rechazo de la fila.
+### `RN-SIT-115`: Reglas de Rango Estricto para Parámetros Físicos y Lógicos
+* **Descripción:** En la edición masiva, los campos `Tilt Mecánico`, `Tilt Eléctrico` y `Altura Antena` deben ser números que no superen el límite técnico de `999.99` (admitiendo decimales). Para los campos `EUTRAN`, `Cell ID` y `Azimuth`, el sistema valida números enteros hasta un valor máximo de `999999999` (para el Azimuth no se aplica restricción de ángulo geográfico de 0° a 360°). Cualquier valor que supere estos límites máximos o presente formatos incompatibles conlleva al rechazo de la fila (`MSG-SIT-ERR-075`).
 * **Tipo:** Validación de Rango / Backend.
 
 ### `RN-SIT-116`: Validación de Tipos Numéricos en Parámetros Físicos
@@ -816,17 +817,23 @@
 * **Descripción:** En operaciones masivas, el valor informado para `Modelo Jumper` debe existir de forma exacta y activa en el catálogo maestro de Modelos de Jumper. En caso contrario, se rechaza la fila.
 * **Tipo:** Validación de Catálogo / Backend.
 
-### `RN-SIT-120`: Validación de Rango Numérico para Longitud de Jumper
-* **Descripción:** El campo `Longitud Jumper` exige un valor numérico entero comprendido dentro del rango técnico `[0 a 65535]`. No se admiten números negativos, valores decimales, ni magnitudes que excedan el límite técnico de base de datos.
-* **Tipo:** Validación de Rango y Tipo / Backend.
+### `RN-SIT-120`: Validación de Unidad, Rango Máximo y Redondeo para Longitud de Jumper (As-Is)
+* **Descripción:** En la edición masiva de cableado jumper, la `Longitud Jumper` se gestiona bajo los siguientes criterios operativos:
+  1. **Unidad de Medida:** La magnitud está expresada en metros.
+  2. **Límite Máximo Permitido:** El sistema valida números positivos hasta un límite máximo técnico de `9999.99` metros. No existen advertencias ni restricciones operativas por longitudes superiores a 30 metros. Valores mayores a 9999.99 conllevan al rechazo de la fila (`MSG-SIT-ERR-075`).
+  3. **Admisión de Decimales y Política de Redondeo:** Si en el archivo se ingresan valores con decimales, el sistema aplica redondeo numérico estándar hacia el entero más cercano: redondea hacia arriba si la parte decimal es mayor o igual a `0.5` (ej: `3.5 m` $\rightarrow$ `4 m`) y redondea hacia abajo si es menor a `0.5` (ej: `3.2 m` $\rightarrow$ `3 m`).
+* **Tipo:** Validación de Rango Numérico y Transformación / Backend.
 
 ### `RN-SIT-121`: Independencia de Parámetros de Radiofrecuencia (Jumpers)
 * **Descripción:** La modificación o actualización de las especificaciones del cableado jumper (modelo homologado y longitud física) no afecta los valores de potencia ni modelo de antena, por consiguiente, el sistema **no dispara recálculos automáticos** de PIRE, haz, ni ganancia.
 * **Tipo:** Regla de Arquitectura y Cálculos / Backend.
 
-### `RN-SIT-122`: Validación de Rango Numérico Estricto (Pérdida Conector)
-* **Descripción:** El valor de pérdida de conector debe ser estrictamente numérico (admitiendo decimales mediante punto) y encontrarse dentro del rango técnico `[-999.99 a 999.99]`. Si se excede este rango, la fila es rechazada.
-* **Tipo:** Validación Numérica / Backend.
+### `RN-SIT-122`: Validación de Rango y Preservación por Cero o "null" en Pérdida de Conector (As-Is)
+* **Descripción:** En la edición masiva de pérdida de conector:
+  1. **Rango de Actualización (> 0):** Para actualizar el valor, el número ingresado debe ser estrictamente mayor a `0` y menor o igual al límite máximo técnico de `999.99` dB (admitiendo decimales mediante punto).
+  2. **Tratamiento de Cero, Vacío o "null":** Si en el archivo se ingresa `0`, se envía en blanco o se especifica `"null"`, el sistema asume que no se realiza ninguna modificación sobre la celda y preserva el valor preexistente en base de datos.
+  3. **Error por Exceso de Rango:** Si el valor ingresado supera el límite de `999.99`, la fila es rechazada en la grilla de verificación con el mensaje: *"Valor fuera de rango permitido: 999.99"* (`MSG-SIT-ERR-075`).
+* **Tipo:** Validación de Rango Numérico y Preservación / Backend.
 
 ### `RN-SIT-123`: Impacto Obligatorio en Cálculos de Radiofrecuencia (Backend)
 * **Descripción:** La modificación del campo `Pérdida Conector` altera directamente la ecuación de balance de enlace (`PIRE = Potencia + Ganancia de Antena - Pérdida de Conector`). El sistema debe recalcular el valor de PIRE, así como revalidar los parámetros derivados de amplitud de haz y ganancia de antena asociados a la celda.
@@ -836,13 +843,16 @@
 * **Descripción:** La actualización masiva de la pérdida de conector está aislada operativamente. Ningún otro parámetro de la celda (potencia, azimut, tilts, modelo de antena, equipo, sectores) debe sufrir modificaciones por esta transacción, más allá de los recálculos derivados definidos en la `RN-SIT-123`.
 * **Tipo:** Regla de Aislamiento / Backend.
 
-### `RN-SIT-125`: Validación Estricta de Catálogo de Estados (Estado Servicio)
-* **Descripción:** En actualizaciones masivas, el valor de `Estado Servicio` proporcionado debe coincidir estrictamente con un registro activo dentro del catálogo maestro de Estados de Servicio (ej. Activo, Desmontado, En Proyecto). Si no se halla coincidencia, se rechaza la fila.
-* **Tipo:** Validación de Catálogo / Backend.
+### `RN-SIT-125`: Catálogo Bivalente y Efecto de Baja por Estado "Fuera de Servicio" (As-Is)
+* **Descripción:** En la gestión y edición masiva del ciclo de vida de celdas, el catálogo de `Estado Servicio` es bivalente y consta exclusivamente de dos estados oficiales: `"En servicio"` y `"Fuera de servicio"`.
+  1. **Estado Inicial:** Toda celda registrada nace en estado `"En servicio"`.
+  2. **Efecto de Transición a "Fuera de servicio":** Cuando una celda se actualiza al estado `"Fuera de servicio"` (ya sea a través del Importador Masivo o desde el modal "Editar celda"), el sistema ejecuta la baja del registro, haciendo que desaparezca de la grilla principal de `Cell Inventory`. No existen estados intermedios ni servicios adicionales dependientes que requieran alertas.
+  3. **Validación de Catálogo:** Si se informa un valor que no corresponda a uno de estos dos estados, la fila es rechazada (`MSG-SIT-ERR-090`).
+* **Tipo:** Validación de Catálogo, Ciclo de Vida y Transición de Baja / Backend.
 
-### `RN-SIT-126`: Validación de Integridad de Fecha (Fecha de Creación)
-* **Descripción:** La fecha provista en `Fecha Creación / Puesta Serv.` debe cumplir con el formato estructurado `DD/MM/AAAA` y ser una fecha cronológicamente válida en el calendario. Valores con formato incorrecto o fechas inexistentes generan error.
-* **Tipo:** Validación de Formato y Fecha / Backend.
+### `RN-SIT-126`: Validación Estructural y Permisividad de Fechas Pasadas y Futuras (As-Is)
+* **Descripción:** El campo `Fecha Creación / Puesta Serv.` debe cumplir con el formato estructurado `DD/MM/AAAA` y ser una fecha cronológicamente válida en el calendario. El sistema opera bajo una política temporal permisiva: no bloquea ni restringe fechas de puesta en servicio futuras ni pasadas, admitiendo cualquier fecha anterior, igual o posterior a la fecha actual sin emitir advertencias de activación programada.
+* **Tipo:** Validación de Formato y Política Temporal Permisiva / Backend.
 
 ### `RN-SIT-127`: Prohibición de vaciado en Estado de Servicio
 * **Descripción:** A diferencia de otros campos donde el token `"null"` limpia el valor, una celda no puede existir sin un `Estado de Servicio`. Por ende, el envío explícito de `"null"` o su equivalente en este campo está terminantemente prohibido y ocasiona rechazo en la validación.
@@ -853,7 +863,7 @@
 * **Tipo:** Regla de Aislamiento y Arquitectura / Backend.
 
 ### `RN-SIT-129`: Control Estricto de Longitud de Cadena (Código Cruce)
-* **Descripción:** El campo `Código Cruce` tiene una limitante técnica de tamaño. La cadena alfanumérica informada no puede superar la longitud máxima de 31 caracteres. Si el valor tiene 32 o más caracteres, la fila se rechaza con error de longitud excedida.
+* **Descripción:** El campo `Código Cruce` tiene una limitante funcional y técnica de tamaño. Admite cualquier valor numérico, alfabético, alfanumérico, caracteres especiales y espacios sin restricción de formato estandarizado ni exigencia de unicidad entre celdas (múltiples celdas pueden compartir el mismo código de cruce). La cadena informada no puede superar la longitud máxima de 31 caracteres. Si el valor tiene 32 o más caracteres, la fila se rechaza con error de longitud excedida.
 * **Tipo:** Validación de Longitud y Formato / Backend.
 
 ### `RN-SIT-130`: Independencia Funcional de Código de Cruce
@@ -869,12 +879,12 @@
 * **Tipo:** Regla de Integridad de Datos / Backend.
 
 ### `RN-SIT-133`: Recálculos Automáticos Derivados en Backend (Modelo Antena)
-* **Descripción:** El cambio del modelo de antena detona obligatoriamente el recálculo y actualización de tres parámetros técnicos derivados para la celda afectada: amplitud del haz (cruce de banda operativa contra datasheet de antena), ganancia máxima/nominal de la antena en esa banda, y recálculo total del PIRE (`Potencia + Ganancia Antena - Pérdida Conector`). En caso de discrepancia frecuencial, se utiliza el algoritmo de aproximación al valor del datasheet más cercano.
+* **Descripción:** El cambio del modelo de antena detona obligatoriamente el recálculo y actualización de los parámetros técnicos derivados para la celda afectada (amplitud del haz, ganancia de antena y recálculo total del PIRE: `Potencia + G. Ant. - P. Con`). El sistema no emite alertas si el rango de frecuencias del nuevo modelo no cubre la banda actual de la celda (aplica el cambio directamente) ni requiere identificadores de puerto/sub-antena para antenas multibanda.
 * **Tipo:** Regla de Arquitectura y Cálculos Complejos / Backend.
 
-### `RN-SIT-134`: Control Estricto de Longitud (Nombre Nodo)
-* **Descripción:** El campo `Nombre Nodo` tiene una limitante técnica de tamaño. La cadena no puede superar la longitud máxima de 127 caracteres. Si el valor tiene 128 o más caracteres, la fila se rechaza con error de longitud excedida.
-* **Tipo:** Validación de Longitud / Backend.
+### `RN-SIT-134`: Control Estricto de Longitud y Formato Permisivo (Nombre Nodo)
+* **Descripción:** El campo `Nombre Nodo` admite texto libre (valores numéricos, alfabéticos, alfanuméricos, caracteres especiales y espacios) sin forzar mayúsculas ni restringir caracteres especiales, y sin exigir coincidencia contra el nombre del sitio en Códigos Únicos. Tiene una limitante técnica de tamaño: la cadena no puede superar la longitud máxima de 127 caracteres. Si el valor tiene 128 o más caracteres, la fila se rechaza con error de longitud excedida.
+* **Tipo:** Validación de Longitud y Formato / Backend.
 
 ### `RN-SIT-135`: Prohibición de Vaciado en Nombre Nodo
 * **Descripción:** Toda celda debe pertenecer o referenciar a un nombre de nodo. No se permite enviar de manera explícita el valor `"null"` para vaciar el campo.
@@ -885,7 +895,7 @@
 * **Tipo:** Regla de Aislamiento / Backend.
 
 ### `RN-SIT-137`: Validación Estricta de Catálogos (Tecnología y Controlador)
-* **Descripción:** Si la `Tecnología` informada no existe en el catálogo maestro (ej. GSM, UMTS, LTE), se rechaza la fila. Asimismo, si el `Controlador` informado no existe en el catálogo maestro (ej. BSC, RNC), se rechaza la fila.
+* **Descripción:** Si la `Tecnología` informada no existe en el catálogo maestro (ej. GSM, UMTS, LTE), se rechaza la fila. Asimismo, si el `Controlador` informado no existe en el catálogo maestro (ej. BSC, RNC), se rechaza la fila. El sistema no valida que la celda cuente previamente con los atributos mandatorios de la nueva tecnología (ej. Sector Lógico o EUTRAN) ni valida coherencia entre la tecnología y el tipo de controlador (no existe restricción relacional entre ambos atributos en el sistema actual).
 * **Tipo:** Validación de Catálogo / Backend.
 
 ### `RN-SIT-138`: Prohibición de Vaciado en Tecnología
@@ -897,16 +907,16 @@
 * **Tipo:** Regla de Negocio / Backend.
 
 ### `RN-SIT-140`: Validación de Rango (LAC/TAC)
-* **Descripción:** El campo `LAC/TAC` debe ser un valor numérico entero que se encuentre dentro del rango `[-32768 a 32767]`. Valores fuera de este rango son rechazados.
+* **Descripción:** El campo `LAC/TAC` admite valores numéricos tanto positivos como negativos. Su rango permitido es estrictamente `[-9999.99 a 9999.99]`. Valores que excedan este límite o fuera de rango son rechazados con error de validación.
 * **Tipo:** Validación de Rango / Backend.
 
-### `RN-SIT-141`: Validación de Rango (Potencia)
-* **Descripción:** El campo `Potencia` debe ser un número decimal (o entero) que se encuentre estrictamente dentro del rango `[-999.99 a 999.99]`.
-* **Tipo:** Validación de Rango / Backend.
+### `RN-SIT-141`: Validación de Rango y Unidad de Medida (Potencia)
+* **Descripción:** El campo `Potencia` representa la potencia de transmisión expresada directamente en **dBm** (sin conversión automática de unidades). Admite valores decimales o enteros tanto positivos como negativos dentro del rango `[-999.99 a 999.99] dBm`. Valores fuera de este rango son rechazados.
+* **Tipo:** Validación de Rango y Formato / Backend.
 
-### `RN-SIT-142`: Validación de Tipo de Dato (eNodeB)
-* **Descripción:** El campo `eNodeB` (`Enode B`) debe ser un valor numérico entero válido.
-* **Tipo:** Validación de Tipo / Backend.
+### `RN-SIT-142`: Formato Libre de Identificador (eNodeB)
+* **Descripción:** El campo `eNodeB` (`Enode B`) admite formato libre (alfanumérico o numérico) sin restricción rígida de tipo entero. Si se informa, se actualiza en la celda correspondiente.
+* **Tipo:** Validación de Formato / Backend.
 
 ### `RN-SIT-143`: Recálculo de PIRE por Actualización de Potencia
 * **Descripción:** Al actualizarse el campo `Potencia`, el backend reevalúa automáticamente la ecuación de balance (`PIRE = Nueva Potencia + Ganancia de Antena - Pérdida de Conector`). Se actualiza el valor de PIRE registrado en la celda y se confirma la consistencia de los parámetros de radiación derivados.
@@ -917,7 +927,7 @@
 * **Tipo:** Regla de Integridad de Datos / Backend.
 
 ### `RN-SIT-145`: Validación Estricta de Catálogo de Equipos (Modelo Equipo)
-* **Descripción:** Todo `Modelo Equipo` informado debe encontrarse activo en el catálogo maestro del sistema. Si el valor enviado no coincide, la fila es rechazada.
+* **Descripción:** Todo `Modelo Equipo` informado debe encontrarse activo en el catálogo maestro del sistema. Si el valor enviado no coincide, la fila es rechazada. El sistema no valida coherencia entre el fabricante o modelo de equipo y la tecnología móvil de la celda, y la actualización opera de manera puntual e independiente por código de celda (sin sincronizar forzosamente a las demás celdas del mismo nodo físico).
 * **Tipo:** Validación de Catálogo / Backend.
 
 ### `RN-SIT-146`: Prohibición de Vaciado en Modelo Equipo
@@ -928,9 +938,9 @@
 * **Descripción:** La modificación del modelo de equipo no altera antenas, potencias, tilt, azimut, banda, sectores ni cálculos de radiofrecuencia (PIRE).
 * **Tipo:** Regla de Aislamiento / Backend.
 
-### `RN-SIT-148`: Control de Longitud Máxima (ARFCN)
-* **Descripción:** La cadena enviada en el campo `ARFCN` no puede superar los 200 caracteres de longitud. Si excede este límite, la fila se rechaza.
-* **Tipo:** Validación de Longitud / Backend.
+### `RN-SIT-148`: Control de Longitud Máxima y Permisividad de Formato (ARFCN)
+* **Descripción:** El campo `ARFCN` admite texto libre (valores numéricos enteros, decimales, negativos, alfabéticos, alfanuméricos y espacios) con una extensión máxima de hasta 200 caracteres. El sistema no valida concordancia matemática ni relación alguna entre el valor informado de ARFCN y la banda de frecuencia activa de la celda. Si el valor supera los 200 caracteres, la fila se rechaza con error de longitud excedida.
+* **Tipo:** Validación de Longitud y Formato / Backend.
 
 ### `RN-SIT-149`: Preservación y Vaciado Condicional (ARFCN)
 * **Descripción:** El envío de un campo vacío en el archivo CSV preserva el ARFCN original registrado en base de datos. El envío explícito del valor `"null"` limpia el canal asignado a la celda en base de datos.
@@ -941,7 +951,7 @@
 * **Tipo:** Regla de Aislamiento / Backend.
 
 ### `RN-SIT-151`: Validación Estricta de Catálogo de Subtipos EBC
-* **Descripción:** El valor enviado para el campo `Subtipo (EBC)` debe coincidir exactamente con una entrada activa en el catálogo maestro de Subtipos (ej. Macro, Micro, Pico, DAS). Si no coincide, la fila es rechazada.
+* **Descripción:** El valor enviado para el campo `Subtipo (EBC)` debe coincidir exactamente con una entrada activa en el catálogo maestro de Subtipos (ej. Macro, Micro, Pico, DAS). Si no coincide, la fila es rechazada. El sistema no valida coherencia entre el subtipo EBC y la tipología de estructura física del sitio, y la actualización opera estrictamente por código de celda (no de nodo), permitiendo subtipos heterogéneos entre celdas que conviven en el mismo nodo físico o Código Único.
 * **Tipo:** Validación de Catálogo / Backend.
 
 ### `RN-SIT-152`: Prohibición de Vaciado en Subtipo EBC
@@ -960,24 +970,24 @@
 * **Descripción:** La eliminación opera por fila. Si un archivo contiene celdas existentes y celdas inexistentes, se procede con la eliminación de las válidas y se reporta el rechazo de las inválidas.
 * **Tipo:** Regla de Ejecución Parcial / Backend.
 
-### `RN-SIT-156`: Política de Eliminación (Lógica vs. Física)
-* **Descripción:** El sistema debe aplicar la política corporativa de baja. Esto implica, por defecto, un borrado lógico (soft delete) cambiando el estado de la celda a "Eliminado" para preservar el historial, salvo que la definición funcional exija borrado físico.
-* **Tipo:** Regla de Integridad de Datos / Backend.
+### `RN-SIT-156`: Política de Baja Lógica (Soft Delete) e Independencia de Tráfico
+* **Descripción:** La eliminación de celdas se ejecuta estrictamente mediante baja lógica (*soft delete*), preservando la integridad referencial, el histórico de configuraciones y la auditoría en base de datos. En el flujo masivo (Paso 3) no se requiere ventana modal de confirmación crítica adicional, dado que el acceso a la opción está gobernado por el permiso RBAC restrictivo del perfil del usuario (`RN-SIT-154`). Asimismo, el sistema no bloquea la eliminación por tráfico activo ni tickets de avería abiertos en sistemas integrados, ya que los parámetros de tráfico, operatividad y estado de implementación residen y se gestionan a nivel del Código Único (sitio), para el cual las celdas actúan como insumos de alimentación independientes.
+* **Tipo:** Regla de Integridad de Datos y Operaciones / Backend.
 
 ### `RN-SIT-157`: Control de Permisos (Creación de Frecuencias)
 * **Descripción:** La operación de alta masiva de frecuencias exige que el usuario posea el permiso de backend "Creación de Frecuencias". De no contar con él, la petición es rechazada sin procesamiento.
 * **Tipo:** Regla de Seguridad / Backend.
 
-### `RN-SIT-158`: Consistencia Lógica de Frecuencias (Inf < Sup)
-* **Descripción:** Se valida que la magnitud ingresada para `Frecuencia Inferior` sea estrictamente menor a la magnitud de `Frecuencia Superior`.
+### `RN-SIT-158`: Consistencia Lógica de Frecuencias (Inf < Sup) y Rango Numérico
+* **Descripción:** Se valida que la magnitud ingresada para `Frecuencia Inferior` sea estrictamente menor a la magnitud de `Frecuencia Superior`. El sistema admite valores numéricos negativos y decimales en el rango `[-9999.99 a 9999.99]` en todos los campos de frecuencias, anchos de haz y ganancias. Asimismo, el sistema tolera el solapamiento (*overlapping*) y el registro de datos idénticos de frecuencia para un mismo modelo de antena sin emitir alertas ni bloqueos.
 * **Tipo:** Validación Lógica / Backend.
 
 ### `RN-SIT-159`: Consistencia Lógica de Ganancias (Min <= Max)
-* **Descripción:** Si se informa el valor opcional de `Ganancia Mínima`, el sistema valida que este sea menor o igual al valor de `Ganancia Máxima`.
+* **Descripción:** Si se informa el valor opcional de `Ganancia Mínima`, el sistema valida que este sea menor o igual al valor de `Ganancia Máxima`. Admite valores numéricos negativos y decimales dentro del rango `[-9999.99 a 9999.99]`.
 * **Tipo:** Validación Lógica / Backend.
 
-### `RN-SIT-160`: Impacto en Motor de Cálculos (Maestro Técnico)
-* **Descripción:** Los rangos registrados alimentan el maestro técnico de radiofrecuencia, permitiendo al sistema derivar automáticamente el ancho de haz, ganancia nominal y calcular la PIRE durante el alta y edición de celdas según su modelo de antena y banda operativa.
+### `RN-SIT-160`: Impacto en Motor de Cálculos y Tolerancia de Overlapping
+* **Descripción:** Los rangos registrados alimentan el maestro técnico de radiofrecuencia, permitiendo al sistema derivar automáticamente el ancho de haz, ganancia nominal y calcular la PIRE durante el alta y edición de celdas según su modelo de antena y banda operativa. El sistema tolera el registro de solapamientos o datos idénticos de frecuencia, ancho de haz y ganancia para un mismo modelo de antena sin restricciones de unicidad ni bloqueos de concurrencia.
 * **Tipo:** Regla de Arquitectura de Datos / Transversal.
 
 ---
@@ -985,7 +995,7 @@
 ## Reglas de Edición Individual de Celdas (Cell Inventory)
 
 ### `RN-SIT-161`: Control de Acceso y Autorización para Edición de Celda Individual
-* **Descripción:** La modificación de parámetros de una celda individual en el inventario requiere obligatoriamente que el usuario posea un rol activo con el permiso específico `Editar celdas` (o scope equivalente en seguridad). Si el usuario carece de dicho permiso, el sistema bloquea preventivamente la acción en el frontend (no apertura del formulario modal o controles deshabilitados) y el backend deniega cualquier solicitud con estado `HTTP 403 Forbidden` y el mensaje de error `MSG-SIT-ERR-114`. *(Homologa RN-CEL-001).*
+* **Descripción:** La modificación de parámetros de una celda individual en el inventario requiere obligatoriamente que el usuario posea un rol activo con el permiso específico `Editar celdas` (o scope equivalente en seguridad). Este permiso está reservado de manera estricta a perfiles internos de Integratel / Telefónica / TDP. Conforme a `RN-SIT-005`, las empresas colaboradoras (contratistas y torreras externas) tienen prohibida la edición de celdas de forma absoluta, incluso en sitios portantes bajo su titularidad de infraestructura. Si el usuario carece de dicho permiso, el sistema bloquea preventivamente la acción en el frontend (no apertura del formulario modal o controles deshabilitados) y el backend deniega cualquier solicitud con estado `HTTP 403 Forbidden` y el mensaje de error `MSG-SIT-ERR-114`. *(Homologa RN-CEL-001).*
 * **Tipo:** Seguridad y Control de Acceso RBAC / Bloqueante.
 
 ### `RN-SIT-162`: Integridad Referencial con Código Único en Edición de Celda
@@ -1011,10 +1021,11 @@
 
 ### `RN-SIT-165`: Obligatoriedad de Identificadores y Parámetros Condicionada por Tecnología
 * **Descripción:** La obligatoriedad de los identificadores de red y sectores se encuentra condicionada por la `Tecnología` y `Banda Frecuencia` seleccionadas:
-  1. **Tecnología LTE:** Es estrictamente mandatorio el ingreso de `eNodeB`, `Eutran`, `Cell ID`, `Lac Tac`, `Sector Físico` y `Sector Lógico`.
+  1. **Tecnología LTE:** Es estrictamente mandatorio el ingreso de `eNodeB`, `Eutran`, `Cell ID`, `Lac Tac` y `Sector Físico`.
   2. **Tecnología UMTS:** Es mandatorio el ingreso de `Número Portadora`, `Cell ID`, `Lac Tac` y `Sector Físico`.
   3. **Tecnología GSM:** Es mandatorio el ingreso de `Cell ID`, `Lac Tac`, `Sector Físico` y `ARFCN`.
-  Asimismo, los campos rotulados con asterisco (`*`) en la interfaz (`Código Cruce`, `Fecha Creación`, etc.) son de diligenciamiento obligatorio. De presentarse omisiones, se detiene el guardado con `MSG-SIT-ERR-115`. *(Homologa RN-CEL-005).*
+  4. **Carácter Opcional de Controlador y Sector Lógico:** Para todas las tecnologías (`GSM`, `UMTS`, `LTE`, `NR/5G`, `1X`, `CAMBIUM`), los campos `Controlador` y `Sector Lógico` son de carácter opcional y admiten valor nulo o vacío tanto en la creación y edición individual como en la importación masiva.
+  Asimismo, los campos rotulados con asterisco (`*`) en la interfaz (`Código Cruce`, `Fecha Creación`, etc.) son de diligenciamiento obligatorio. De presentarse omisiones en campos obligatorios, se detiene el guardado con `MSG-SIT-ERR-115`. *(Homologa RN-CEL-005).*
 * **Tipo:** Validación Condicional de Arquitectura de Red / Formulario y Backend.
 
 ### `RN-SIT-166`: Formato Temporal y Consistencia de Fecha de Creación
@@ -1030,7 +1041,7 @@
 ## Reglas de Auditoría y Trazabilidad de Celdas (Cell Inventory - Log de Cambios)
 
 ### `RN-SIT-168`: Control de Acceso y Autorización para Visualización del Log de Celdas
-* **Descripción:** Solo los usuarios autenticados que cuenten con el permiso específico asignado de "Visualizar log auditoría de celdas" (asociado a perfiles operativos como `DESPLIEGUE_MOVIL_GESTOR`, `PLANESTRATEGICA_CONTROLADOR` o auditor de infraestructura móvil) podrán visualizar y accionar la opción "Ver Log" en el menú contextual de la grilla de celdas y acceder directamente a la ruta `/cell-inventory/logdetails/:codigoCelda`. Si el usuario no cuenta con el permiso correspondiente, la opción de menú debe ocultarse preventivamente en frontend y cualquier intento de acceso directo por URL o petición al backend debe ser denegado con código de estado `HTTP 403 Forbidden` y el mensaje de error `MSG-SIT-ERR-121`. *(Homologa RN-SIT-LOG-001).*
+* **Descripción:** Solo los usuarios autenticados que cuenten con un rol o perfil con el permiso o acceso explícito asignado `Visualizar Log Auditoria Cell` (como `Administrador` o perfiles de auditoría autorizados en `permisos_perfiles.md`) podrán visualizar y accionar la opción "Ver Log" en el menú contextual de la grilla de celdas y acceder directamente a la ruta `/cell-inventory/logdetails/:codigoCelda`. Los roles de contratistas externos (`TORRERO`, `CONTRATISTA`) carecen de este permiso en la matriz oficial de seguridad y tienen denegado el acceso de forma absoluta. Si el usuario no cuenta con el permiso correspondiente, la opción de menú debe ocultarse preventivamente en frontend y cualquier intento de acceso directo por URL o petición al backend debe ser denegado con código de estado `HTTP 403 Forbidden` y el mensaje de error `MSG-SIT-ERR-121`. *(Homologa RN-SIT-LOG-001).*
 * **Tipo:** Seguridad y Control de Acceso RBAC / Bloqueante.
 
 ### `RN-SIT-169`: Inmutabilidad del Registro de Auditoría de Celdas
@@ -1050,7 +1061,10 @@
 * **Tipo:** Rendimiento y Optimización / Paginación Backend.
 
 ### `RN-SIT-173`: Filtrado Multicriterio Combinado y Acumulativo de Eventos de Log
-* **Descripción:** La pantalla de auditoría permite acotar la consulta mediante dos criterios de filtro independientes y acumulativos: `Usuario` (búsqueda por coincidencia en identificador o nombre de usuario) y `Fecha` (selector de fecha calendario en formato `DD/MM/YYYY`). Ambos filtros son opcionales. Al pulsar el botón "FILTRAR" sin parámetros ingresados, el sistema reinicia la consulta y presenta el historial completo paginado. Si la fecha ingresada no cumple el formato válido, se notifica con `MSG-SIT-ERR-120`. Si la búsqueda no arroja registros coincidentes, se presenta el mensaje informativo `MSG-SIT-INF-013`. *(Homologa RN-SIT-LOG-006).*
+* **Descripción:** La pantalla de auditoría permite acotar la consulta mediante dos criterios de filtro independientes y acumulativos:
+  1. `Usuario`: Requiere ingresar el nombre exacto del usuario a consultar (no soporta autocompletado reactivo). Cuenta con botón individual `(X)` para limpiar el valor.
+  2. `Fecha`: Selector de fecha calendario en formato `DD/MM/YYYY`. La validación se restringe únicamente al formato sintáctico de calendario sin bloquear fechas futuras. Cuenta con botón individual `(X)` para limpiar el valor.
+  Ambos filtros son opcionales. Al pulsar el botón "FILTRAR" sin parámetros ingresados, el sistema reinicia la consulta y presenta el historial completo paginado. Si la fecha ingresada no cumple la sintaxis válida, se notifica con `MSG-SIT-ERR-120`. Si la búsqueda no arroja registros coincidentes, se presenta el mensaje informativo `MSG-SIT-INF-013`. Asimismo, en la arquitectura To-Be se habilita la exportación a formatos CSV/Excel del historial de eventos consultado. *(Homologa RN-SIT-LOG-006).*
 * **Tipo:** Comportamiento Funcional / Filtros y Consulta.
 
 ---
@@ -1063,6 +1077,8 @@
   2. **Delimitador de Campos:** Separador obligatorio mediante pleca vertical (`|`). Queda terminantemente prohibido el uso de comas (`,`), puntos y comas (`;`) o tabuladores (`\t`).
   3. **Delimitador de Texto (Quoting):** Las cadenas de texto que contengan espacios, comillas o caracteres especiales deben encapsularse entre comillas dobles (`"..."`). Si una cadena contiene comillas dobles internas, deben escaparse duplicándolas (`""`).
   4. **Fila de Encabezados:** La primera fila del archivo debe contener exactamente la lista de nombres de columnas homologadas en el orden posicional establecido (41 columnas para Celdas, 58 columnas para Geo).
+  5. **Formato de Campos Tipo Fecha:** Los campos de fecha contenidos en el interior de los reportes (ej. `Fecha Crea.`) deben formatearse obligatoriamente bajo el estándar peruano `DD/MM/YYYY` (ej: `08/10/2026`) para garantizar compatibilidad y consumo directo por parte de los usuarios.
+  6. **Compresión:** La entrega por streaming se realiza en archivo plano `.csv` directo sin compresión gzip adicional (conforme al comportamiento del sistema actual As-Is).
   *(Homologa RN-CELL-001).*
 * **Tipo:** Estándar Técnico de Exportación y Formato de Salida / Backend.
 
@@ -1128,7 +1144,7 @@
 
 ### `RN-SIT-181`: Descarga Desacoplada y Segura mediante URLs Prefirmadas (Presigned URLs)
 * **Descripción:** La descarga de los reportes históricos desde la vista "Repositorio Reportes" opera bajo un modelo de arquitectura desacoplada y de cero sobrecarga transaccional:
-  1. **Generación de Enlaces Temporales:** Al hacer clic en el botón "DESCARGAR" de una fila en la grilla, el backend valida los permisos del usuario y emite una URL prefirmada segura de corta duración (vigencia configurable de 15 minutos / 900 segundos).
+  1. **Generación de Enlaces Temporales:** Al hacer clic en el botón "DESCARGAR" de una fila en la grilla, el backend valida los permisos del usuario y emite una URL prefirmada segura de corta duración (vigencia de 15 minutos / 900 segundos, confirmada por el funcional como suficiente para conexiones con ancho de banda limitado).
   2. **Descarga Directa desde Almacenamiento Cloud:** El navegador del usuario descarga el archivo CSV directamente desde el Object Storage (Amazon S3 / Cloud Storage) a través de la URL prefirmada, sin consumir memoria RAM (`heap`) ni ancho de banda del servidor de aplicaciones backend.
   3. **Expiración y Enlace Vencido:** Si la URL expira antes de completarse o iniciarse la descarga, el sistema bloquea el acceso directo y notifica al usuario con el mensaje `MSG-SIT-ERR-124` (*"El enlace de descarga ha expirado. Por favor, recargue la página e intente nuevamente."*).
   4. **Feedback de Descarga:** Al iniciar la descarga, el sistema despliega una notificación flotante (Toast) con el mensaje oficial `MSG-SIT-SUC-013` (*"Iniciando descarga del respaldo correspondiente al periodo {periodo}..."*).
@@ -1153,9 +1169,9 @@
 
 ### `RN-SIT-184`: Control de Acceso y Autorización RBAC a la Bandeja de Repositorio de Reportes
 * **Descripción:** La consulta y descarga de respaldos históricos en la pantalla "Repositorio Reportes" está sujeta al control de acceso granular de Sites Inventory:
-  1. **Roles Autorizados:** `DESPLIEGUE_MOVIL_GESTOR`, `PLANESTRATEGICA_CONTROLADOR`, Administrador del Sistema, Auditores de TI y Personal de Soporte Técnico Especializado.
-  2. **Permiso Requerido:** Requiere el claim o permiso `Descargar Respaldo Celdas` o `Consultar Repositorio Reportes` en el token JWT.
-  3. **Segregación por Empresa:** De acuerdo con `RN-SIT-005`, los usuarios de Integratel y Telefónica acceden al historial nacional completo. Usuarios no autorizados que intenten invocar la URL o endpoints del repositorio son rechazados con estado `HTTP 403 Forbidden` y el mensaje de error `MSG-SIT-ERR-126`.
+  1. **Roles y Perfiles Autorizados:** Todo rol o perfil que tenga asignado el permiso oficial `Visualizar Repositorio Reportes` (por ejemplo: `Administrador`, `Visualizador Repositorio Reportes CU` o roles homologados en IAM corporativo).
+  2. **Permiso/Acceso Requerido:** Requiere el permiso oficial **`Visualizar Repositorio Reportes`** (código 101 en catálogo oficial de permisos) presente en los scopes del token JWT.
+  3. **Alcance y Segregación:** Rige para todo usuario que cuente con dicho permiso, ya sea personal interno corporativo o colaboradores externos (contratistas/torreras) a quienes se les haya asignado dicho rol. Usuarios que intenten invocar la vista o endpoints del repositorio sin este permiso son rechazados con estado `HTTP 403 Forbidden` y el mensaje de error `MSG-SIT-ERR-126`.
 * **Tipo:** Seguridad y Autorización RBAC / Bloqueante.
 
 ---
@@ -1164,9 +1180,9 @@
 
 ### `RN-SIT-185`: Control de Acceso y Autorización RBAC al Catálogo de Modelos de Antenas
 * **Descripción:** El acceso a la vista "MODELO ANTENAS" en el submódulo Cell Inventory está restringido a usuarios autenticados con permisos específicos de consulta sobre el catálogo técnico de antenas:
-  1. **Roles Autorizados:** `DESPLIEGUE_MOVIL_GESTOR`, `PLANESTRATEGICA_CONTROLADOR` o perfil `SOPORTE | Administrador`.
-  2. **Permiso Requerido:** Requiere el claim o permiso explícito `Visualizar modelos de antenas` en el token JWT / sesión.
-  3. **Denegación de Acceso:** Si un usuario no cuenta con el permiso correspondiente, la opción de menú "MODELO ANTENAS" se oculta o no se renderiza en la navegación. Si el usuario intenta forzar la navegación directa a la URL `/cell-inventory/antenna-models` o invocar el endpoint REST de consulta, el backend responde con `HTTP 403 Forbidden` y el mensaje oficial `MSG-SIT-ERR-128`.
+  1. **Roles y Perfiles Autorizados:** Todo rol o perfil que tenga asignado el permiso oficial `Visualizar Modelo Antenas` (código 100 en la matriz oficial de perfiles y permisos RBAC, por defecto en perfil `Administrador` o roles homologados en IAM corporativo).
+  2. **Permiso/Acceso Requerido:** Requiere el permiso oficial **`Visualizar Modelo Antenas`** presente en los claims del token JWT. Aplica a cualquier usuario (personal interno, colaboradores externos [EECC] o contratistas) cuyo perfil cuente con este privilegio.
+  3. **Denegación de Acceso:** Si un usuario no cuenta con el permiso correspondiente, la opción de menú "MODELO ANTENAS" se oculta en la navegación. Si el usuario intenta forzar la navegación directa a la URL `/cell-inventory/antenna-models` o invocar el endpoint REST de consulta, el backend responde con `HTTP 403 Forbidden` y el mensaje oficial `MSG-SIT-ERR-128`.
   *(Homologa RN-ANT-001).*
 * **Tipo:** Seguridad y Control de Acceso RBAC / Bloqueante.
 
@@ -1179,6 +1195,7 @@
   2. **Carácter Opcional y Consulta General:** Los filtros no son obligatorios. Si los tres campos se encuentran vacíos y se carga la vista o se pulsa "FILTRAR", el sistema retorna el listado completo de modelos de antenas registrados en la base de datos (ej: 133 registros distribuidos en 14 páginas de 10 registros).
   3. **Ordenamiento Inicial por Defecto:** Los resultados de la consulta se presentan ordenados cronológicamente por fecha de creación descendente (`created_at DESC`), ubicando en primer lugar los modelos más recientemente incorporados.
   4. **Actualización de Grilla y Totalizador:** Al pulsar el botón "FILTRAR", el sistema evalúa la combinación de criterios mediante operadores lógicos `AND`, actualizando el contenido de la grilla de datos y recalculando reactivamente el contador de páginas y el totalizador general (ej: `de un total de 18`). Si la consulta no retorna coincidencias, se despliega el mensaje informativo `MSG-SIT-INF-017`.
+  5. **Disparo Exclusivo por Botón y Encabezados Estáticos:** La acción de filtrado requiere pulsar obligatoriamente el botón "FILTRAR" (la tecla `Enter` en el input de texto no acciona el filtrado automáticamente). Asimismo, ninguna columna de la grilla principal (`Nombre`, `Proveedor`, `Tipo`, `Fecha Creación`) implementa ordenamiento dinámico (sort) al hacer clic en el encabezado; los encabezados son estáticos y la tabla conserva el orden cronológico descendente por fecha de creación.
   *(Homologa RN-ANT-002).*
 * **Tipo:** Comportamiento Funcional y Filtrado de Datos / Frontend y Backend.
 
@@ -1209,8 +1226,8 @@
 
 ### `RN-SIT-190`: Control de Acceso y Autorización RBAC para Creación de Modelos de Antenas
 * **Descripción:** La habilitación del botón de acción y el procesamiento de solicitudes para crear nuevos modelos de antenas en el catálogo de Cell Inventory están sujetos a permisos explícitos de seguridad:
-  1. **Roles Autorizados:** `DESPLIEGUE_MOVIL_GESTOR`, `SOPORTE | Administrador` y administradores de ingeniería de red.
-  2. **Permisos Requeridos:** Requiere el claim o permiso granular `Crear Modelo Antenas` (ID: `109`) y `Visualizar Modelo Antenas` (ID: `108`) en el token de autenticación JWT.
+  1. **Roles y Perfiles Autorizados:** Todo rol o perfil que tenga asignado el permiso oficial `Crear Modelo Antenas` (código 44 en la matriz oficial de perfiles y permisos RBAC, por defecto en perfil `Administrador` o roles homologados en IAM corporativo). Aplica a cualquier usuario (personal interno o colaboradores externos [EECC] / contratistas) que cuente con dicho permiso en sus credenciales.
+  2. **Permisos Requeridos:** Requiere el permiso oficial **`Crear Modelo Antenas`** presente en los claims del token de autenticación JWT.
   3. **Comportamiento en UI y Backend:** Si el usuario no cuenta con el permiso `Crear Modelo Antenas`, el botón "CREAR MODELO ANTENA" no se renderiza en la vista principal `/cell-inventory/antenna-models`. Si se intenta forzar la invocación mediante llamada API directa al endpoint `POST /api/v1/antenna-models`, el microservicio `ms-cell-inventory` rechaza la petición respondiendo con estado `HTTP 403 Forbidden` y el mensaje oficial `MSG-SIT-ERR-139`.
   *(Homologa RN-ANT-000 / RBAC).*
 * **Tipo:** Seguridad y Control de Acceso RBAC / Bloqueante.
@@ -1243,8 +1260,8 @@
 ### `RN-SIT-194`: Consistencia Lógica y Validación de Límites en Rangos de Radiofrecuencia
 * **Descripción:** Asegura la coherencia técnica de los rangos de operación de radiofrecuencia antes de autorizar la persistencia:
   1. **Consistencia de Rango de Frecuencia:** En cada fila, el valor de `Frecuencia Superior` debe ser estrictamente mayor que la `Frecuencia Inferior` (`frecuencia_superior > frecuencia_inferior`). Si se ingresa un valor igual o menor, el sistema detiene el proceso de guardado y emite `MSG-SIT-ERR-135`.
-  2. **Consistencia de Cotas de Ganancia:** El valor de `Ganancia Máxima dBi` debe ser mayor o igual a la `Ganancia Mínima dBi` (`ganancia_maxima_dbi >= ganancia_minima_dbi`). En caso de discrepancia lógica, se notifica el error `MSG-SIT-ERR-136`.
-  3. **Alcance de Validación:** Estas reglas se evalúan de forma reactiva en el frontend antes de disparar el submit y son refrendadas obligatoriamente por el backend en la capa de servicios del microservicio.
+  2. **Consistencia de Cotas de Ganancia:** El valor de `Ganancia Máxima dBi` debe ser mayor o igual a la `Ganancia Mínima dBi` (`ganancia_maxima_dbi >= ganancia_minima_dbi`). Se permite ingresar `0` para representar ganancia no especificada o nula sin bloqueos restrictivos entre valores. En caso de discrepancia lógica estricta, se notifica el error `MSG-SIT-ERR-136`.
+  3. **Bloqueo Preventivo en Frontend:** Estas reglas se evalúan mediante bloqueo preventivo en el frontend antes de disparar el submit (impidiendo enviar el formulario si hay errores) y son refrendadas obligatoriamente por el backend en la capa de servicios del microservicio.
   *(Homologa RN-ANT-004).*
 * **Tipo:** Coherencia Lógica de Parámetros y Validación de Negocio / Frontend y Backend.
 
@@ -1252,7 +1269,7 @@
 * **Descripción:** Garantiza que no existan modelos duplicados que generen ambigüedad operativa en la asignación de antenas a celdas o en los cálculos automatizados de ingeniería de radio:
   1. **Restricción de Unicidad:** El campo `Nombre` del modelo de antena debe ser estrictamente único en la tabla `cell_inventory_db_dev.modelo_antenas`.
   2. **Normalización Previa:** La validación se evalúa aplicando eliminación de espacios periféricos (`trim()`) y comparación insensible a mayúsculas y minúsculas (`UPPER(TRIM(nombre))`).
-  3. **Tratamiento de Conflicto:** Si el nombre ingresado ya se encuentra registrado en el catálogo, el backend aborta la operación respondiendo con código de error `HTTP 409 Conflict` y despliega la notificación `MSG-SIT-ERR-137`.
+  3. **Momento de Evaluación de Unicidad:** La validación de unicidad de nombre se evalúa exclusivamente al dar clic en el botón "GUARDAR" (evento on-submit), no de forma asíncrona en onBlur. Si el nombre ingresado ya se encuentra registrado en el catálogo, el backend aborta la operación respondiendo con código de error `HTTP 409 Conflict` y despliega la notificación `MSG-SIT-ERR-137`.
   *(Homologa RN-ANT-005).*
 * **Tipo:** Integridad de Catálogo y Restricción de Unicidad / Backend Bloqueante.
 
@@ -1313,8 +1330,8 @@
 ### `RN-SIT-202`: Consistencia Lógica y Validación de Límites en Rangos de Radiofrecuencia
 * **Descripción:** Garantiza la viabilidad técnica y física de las modificaciones en los rangos de radiofrecuencia:
   1. **Consistencia de Banda de Frecuencia:** En cada fila de frecuencia (tanto existente como agregada), el valor de `Frecuencia Superior` debe ser estrictamente mayor que el de `Frecuencia Inferior` (`frecuencia_superior > frecuencia_inferior`). Ante incumplimiento, se detiene la persistencia y se emite `MSG-SIT-ERR-135`.
-  2. **Consistencia de Cotas de Ganancia:** El valor de `Ganancia Máxima dBi` debe ser mayor o igual a la `Ganancia Mínima dBi` (`ganancia_maxima_dbi >= ganancia_minima_dbi`). Ante discrepancia, se emite `MSG-SIT-ERR-136`.
-  3. **Validación Preventiva y Refrendo:** Se evalúa de manera reactiva en el cliente previo al guardado y se valida de forma estricta en la capa de servicios backend.
+  2. **Consistencia de Cotas de Ganancia:** El valor de `Ganancia Máxima dBi` debe ser mayor o igual a la `Ganancia Mínima dBi` (`ganancia_maxima_dbi >= ganancia_minima_dbi`). Se permite ingresar valor `0` para indicar ganancia no especificada o nula. Ante discrepancia lógica, se emite `MSG-SIT-ERR-136`.
+  3. **Momento de Validación On-Submit:** Las validaciones de consistencia de rangos y obligatoriedad se evalúan en el cliente al presionar el botón "GUARDAR" (on-submit, no en onBlur) y se refrendan obligatoriamente en la capa de servicios backend.
   *(Homologa RN-ANT-004).*
 * **Tipo:** Coherencia Lógica de Parámetros y Validación de Negocio / Frontend y Backend.
 
@@ -1322,7 +1339,7 @@
 * **Descripción:** Asegura que la edición del nombre del modelo no genere colisiones en el catálogo maestro:
   1. **Evaluación de Unicidad con Exclusión:** El `Nombre` modificado debe ser único en la tabla `cell_inventory_db_dev.modelo_antenas`, excluyendo expresamente de la validación el identificador propio del registro en edición (`WHERE UPPER(TRIM(nombre)) = UPPER(TRIM(:nombre)) AND id != :idActual`).
   2. **Conservación de Denominación:** Si el usuario no altera el nombre original del modelo, la operación no dispara conflicto de duplicidad y continúa normalmente.
-  3. **Tratamiento de Conflicto:** Si el nombre ingresado coincide con otro modelo preexistente en la base de datos, el backend responde `HTTP 409 Conflict` y despliega la notificación `MSG-SIT-ERR-137` (*"Ya existe un modelo de antena registrado con el nombre especificado: {nombre_modelo}."*).
+  3. **Momento de Evaluación de Unicidad:** La validación de unicidad de nombre se evalúa exclusivamente al dar clic en el botón "GUARDAR" (evento on-submit), no en onBlur. Si el nombre ingresado coincide con otro modelo preexistente en la base de datos, el backend responde `HTTP 409 Conflict` y despliega la notificación `MSG-SIT-ERR-137`.
   *(Homologa RN-ANT-005).*
 * **Tipo:** Integridad de Catálogo y Restricción de Unicidad / Backend Bloqueante.
 
@@ -1330,7 +1347,7 @@
 * **Descripción:** Gobierna las restricciones de actualización cuando el modelo de antena modificado se encuentra vinculado a celdas operativas activas en el inventario celular:
   1. **Actualización de Información General:** La modificación de `Nombre`, `Proveedor` o `Tipo` de antena es permitida y se propaga en cascada informativa a las referencias de celdas sin alterar sus enlaces de radiofrecuencia.
   2. **Impacto de Modificación de Frecuencias:** Cualquier reajuste en los valores de haz vertical/horizontal o ganancias de una frecuencia vinculada impacta en los cálculos teóricos de cobertura y PIRE (`CalcularGananciaAntena` y `CalcularAmplitudBeam`) en las celdas asignadas.
-  3. **Restricción de Eliminación de Frecuencia en Uso:** Si el usuario elimina una fila de frecuencia que se encuentra actualmente asignada a celdas activas en la red, el sistema bloquea la operación y responde con estado `HTTP 409 Conflict` o `HTTP 422 Unprocessable Entity` emitiendo el mensaje oficial `MSG-SIT-ERR-142` (*"No es posible eliminar la frecuencia porque se encuentra asignada a celdas operativas activas en el inventario."*).
+  3. **Verificación de Uso en Botón Papelera y Desbloqueo por Reasignación:** La verificación de uso de la frecuencia se ejecuta en caliente al presionar el ícono de papelera (eliminar frecuencia). Si la frecuencia está asignada a celdas operativas activas, el sistema bloquea su eliminación emitiendo `MSG-SIT-ERR-142`. No obstante, la eliminación queda habilitada previa reasignación de dichas celdas a otra banda o modelo en el inventario celular; una vez desvinculadas las celdas, se permite la supresión de la frecuencia.
   *(Homologa RN-ANT-006).*
 * **Tipo:** Integridad Referencial y Consistencia Operativa / Backend Bloqueante.
 
@@ -1360,6 +1377,7 @@
   3. **Consulta Sin Filtros (Reset Implícito):** Si el campo `Nombre` se encuentra vacío o solo contiene espacios al pulsar el botón `FILTRAR`, el backend ejecuta la consulta global del catálogo sin cláusulas restrictivas de nombre, retornando el inventario completo consolidado.
   4. **Reinicio de Paginación:** Cada ejecución exitosa del filtrado restablece de forma obligatoria el puntero de navegación a la página 1 (`currentPage = 1`).
   5. **Comportamiento ante Búsqueda Vacía:** Si la consulta con filtro aplicado no arroja ninguna coincidencia, el cuerpo de la grilla reemplaza las filas por el mensaje informativo central `MSG-SIT-INF-021` (*"No se encontraron controladores registrados que coincidan con el criterio de búsqueda especificado."*), deshabilitando la navegación de páginas y mostrando `Total 0`.
+  6. **Disparo Exclusivo por Botón:** La acción de búsqueda requiere presionar obligatoriamente el botón "FILTRAR". La pulsación de la tecla `Enter` en el input de texto no dispara el filtrado de forma automática.
   *(Homologa RN-CTRL-002).*
 * **Tipo:** Lógica de Consulta, Filtrado y Feedback UX / Frontend y Backend.
 
@@ -1380,6 +1398,7 @@
 * **Descripción:** Asegura la predictibilidad y estabilidad del listado durante la navegación entre páginas:
   1. **Criterio de Ordenamiento Base:** La consulta del catálogo de controladores se ejecuta por defecto con ordenamiento alfabético ascendente sobre la denominación técnica del equipo (`ORDER BY c.nombre ASC`).
   2. **Estabilidad Paginada:** El ordenamiento lexicográfico ascendente garantiza que el particionamiento de datos entre páginas sea determinista, evitando que un mismo controlador se repita o se omita al transicionar entre páginas.
+  3. **Encabezados Estáticos:** La columna "Nombre" presenta encabezado estático sin ordenamiento dinámico (sort) al hacer clic.
   *(Homologa RN-CTRL-004).*
 * **Tipo:** Ordenamiento e Integridad de Consulta / Backend.
 
@@ -1406,13 +1425,14 @@
   *(Homologa RN-CTRL-001).*
 * **Tipo:** Validación de Formulario y Backend Bloqueante / Frontend y Backend.
 
-### `RN-SIT-213`: Cardinalidad Mínima y Gestión Dinámica de Filas en Modal
+### `RN-SIT-213`: Cardinalidad Mínima, Límite de Lote y Gestión Dinámica de Filas en Modal
 * **Descripción:** Regula el comportamiento del listado dinámico de controladores dentro de la ventana modal:
   1. **Estado Inicial:** Al abrir el modal `CREAR CONTROLADOR(ES)`, se inicializa con una única fila editable vacía (`controladores.length = 1`).
-  2. **Adición Dinámica de Filas:** Al presionar el botón secundario `AGREGAR`, el sistema inserta una nueva fila editable con su respectivo campo de texto y botón de eliminación, posicionándola al final de la lista.
-  3. **Eliminación / Descarte de Filas:** Al hacer clic en el botón con ícono de papelera de una fila específica, dicha fila se remueve inmediatamente del listado en memoria del formulario sin alterar los valores ingresados en las demás filas.
-  4. **Condición de Fila Única (Auditoría):** Si solo queda una fila en pantalla, el botón de papelera puede permanecer habilitado limpiando el texto del input o deshabilitarse para asegurar la presencia de al menos un campo editable.
-  5. **Cardinalidad Mínima:** Para procesar la persistencia atómica, debe existir al menos un controlador válido (`controladores.length >= 1`).
+  2. **Adición Dinámica de Filas y Tope Máximo (Bulk Limit):** Al presionar el botón secundario `AGREGAR`, el sistema inserta una nueva fila editable con su respectivo campo de texto y botón de eliminación, posicionándola al final de la lista. Se establece un límite máximo de **50 filas por lote / transacción** (`controladores.length <= 50`); al alcanzar las 50 filas, el botón `AGREGAR` se deshabilita preventivamente en frontend.
+  3. **Eliminación / Descarte de Filas:** Al hacer clic en el botón con ícono de papelera de una fila específica existiendo 2 o más filas en pantalla, dicha fila se remueve inmediatamente del listado en memoria del formulario sin alterar los valores ingresados en las demás filas.
+  4. **Comportamiento de Papelera en Fila Única:** Si solo existe una fila en pantalla (`controladores.length == 1`), el botón con ícono de papelera permanece habilitado y al presionarlo **limpia el texto del input** dejándolo en blanco (en lugar de eliminar la fila o no realizar acción).
+  5. **Cierre Directo y Descarte:** Si el usuario pulsa el botón de cierre en cruz (`✕`) o hace clic fuera del modal (backdrop) existiendo texto digitado en los campos, la ventana modal se cierra de forma directa descartando los cambios sin requerir diálogo interactivo de confirmación (`MSG-SIT-CNF-008` queda descartado por definición funcional).
+  6. **Cardinalidad Mínima:** Para procesar la persistencia atómica, debe existir al menos un controlador válido diligenciado (`controladores.length >= 1`).
   *(Homologa RN-CTRL-002).*
 * **Tipo:** Comportamiento de Interfaz (UX) y Validación Funcional / Frontend.
 
@@ -1432,19 +1452,20 @@
 
 ### `RN-SIT-216`: Restricciones de Formato, Longitud y Sanitización de Nombres de Controladores
 * **Descripción:** Define las restricciones técnicas y sintácticas para la nomenclatura de controladores:
-  1. **Longitud Máxima:** La denominación del controlador admite un máximo de 50 caracteres alfanuméricos (`VARCHAR(50)`).
+  1. **Longitud Máxima:** La denominación del controlador admite un máximo de 50 caracteres (`VARCHAR(50)`).
   2. **Estructura Estándar de Nomenclatura:** Los controladores responden convencionalmente a códigos de equipamiento móvil y nodo (ej: prefijos `BSC` para GSM/2G, `RNC` para UMTS/3G, `BE` o nomenclaturas zonales como `BSC05HLV`, `RNC21HTR`, `RNCAQP01`).
-  3. **Juego de Caracteres Permitidos:** Se restringe a caracteres alfanuméricos sin caracteres especiales vulnerables (evitando comillas, tags HTML o secuencias de inyección SQL). Si no cumple el formato, se emite el mensaje `MSG-SIT-ERR-153` (*"El nombre del controlador no cumple con el formato o longitud permitida (máx. 50 caracteres alfanuméricos)."*).
-  *(Homologa RN-CTRL-005).*
+  3. **Juego de Caracteres Permitidos:** Se admiten caracteres alfanuméricos, espacios, guiones medios (`-`), guiones bajos (`_`) y barras (`/`) (ej: `BSC_01-HLV`, `RNC-01_HTR`, `BSC/01`, `Controlador prueba 1`). Se sanitiza obligatoriamente contra secuencias de inyección SQL, etiquetas HTML o comillas no autorizadas. Si el valor ingresado excede los 50 caracteres o contiene caracteres inválidos, se emite `MSG-SIT-ERR-153` (*"El nombre del controlador no cumple con el formato o longitud permitida (máx. 50 caracteres alfanuméricos)."*).
+  *(Homologa RN-CTRL-005 y RN-CTRL-012).*
 * **Tipo:** Regla Técnica de Formato y Seguridad / Frontend y Backend.
 
-### `RN-SIT-217`: Atomicidad Transaccional, Notificación y Refresco Reactivo en Creación
+### `RN-SIT-217`: Atomicidad Transaccional, Auditoría de Usuario, Notificación y Refresco Reactivo
 * **Descripción:** Gobierna la transacción de inserción en base de datos y la reactividad de la interfaz tras el guardado:
   1. **Persistencia Atómica (All-or-Nothing):** La creación de múltiples controladores ingresados en el modal se procesa bajo una única transacción de base de datos relacional `@Transactional(rollbackFor = Exception.class)`. Si cualquiera de los controladores falla en validación de integridad o base de datos, se aborta la transacción completa y no se persiste ningún registro.
-  2. **Notificación Flotante de Éxito:** Ante respuesta satisfactoria del backend (`HTTP 201 Created` o `HTTP 200 OK`), se despliega en la parte superior central una notificación toast con fondo blanco, bordes verdes y check circular verde con el mensaje oficial `MSG-SIT-SUC-016` (*"Controlador(es) guardado exitosamente"*).
-  3. **Cierre Automático y Limpieza de Estado:** El modal de creación se cierra automáticamente y reinicia su estado a una única fila en blanco.
-  4. **Refresco Reactivo de Grilla:** La tabla principal de controladores se actualiza inmediatamente en segundo plano, incorporando los nuevos controladores creados en la parte superior de la lista y recalculando el total general de registros (ej: incrementando de 181 a 183 registros).
-  5. **Manejo de Errores Inesperados:** Si ocurre una excepción interna de base de datos o fallo de red, el modal permanece abierto preservando los datos digitados para evitar pérdida de trabajo y se despliega `MSG-SIT-ERR-152` (*"Ocurrió un error inesperado al intentar guardar los controladores. Por favor, intente nuevamente."*).
+  2. **Auditoría de Creación y Trazabilidad de Usuario:** Durante la persistencia en la base de datos relacional (`cat_controladores`), el backend extrae el identificador o username del usuario autenticado a partir del token JWT de sesión y lo persiste en el campo de auditoría `created_by`, junto con la marca de tiempo `created_at` (`CURRENT_TIMESTAMP`).
+  3. **Notificación Flotante de Éxito:** Ante respuesta satisfactoria del backend (`HTTP 201 Created` o `HTTP 200 OK`), se despliega en la parte superior central una notificación toast con fondo blanco, bordes verdes y check circular verde con el mensaje oficial `MSG-SIT-SUC-016` (*"Controlador(es) guardado exitosamente"*).
+  4. **Cierre Automático y Limpieza de Estado:** El modal de creación se cierra automáticamente y reinicia su estado a una única fila en blanco.
+  5. **Refresco Reactivo de Grilla:** La tabla principal de controladores se actualiza inmediatamente en segundo plano, incorporando los nuevos controladores creados en la parte superior de la lista y recalculando el total general de registros (ej: incrementando de 181 a 183 registros).
+  6. **Manejo de Errores Inesperados:** Si ocurre una excepción interna de base de datos o fallo de red, el modal permanece abierto preservando los datos digitados para evitar pérdida de trabajo y se despliega `MSG-SIT-ERR-152` (*"Ocurrió un error inesperado al intentar guardar los controladores. Por favor, intente nuevamente."*).
   *(Homologa RN-CTRL-006 y RN-CTRL-007).*
 * **Tipo:** Transaccionalidad Backend y Reactividad UX / Frontend y Backend.
 
@@ -1453,6 +1474,7 @@
   1. **Obligatoriedad Mandatoria:** El campo no puede ser nulo, quedar vacío ni componerse exclusivamente por espacios en blanco.
   2. **Saneamiento Automático (Trim):** El sistema aplica automáticamente la eliminación de espacios en blanco al inicio y al final de la cadena de texto (`trim`).
   3. **Bloqueo Preventivo y Validación Visual:** Si el usuario borra el contenido e intenta hacer clic en `Guardar` con el campo vacío o con solo espacios, se bloquea la solicitud antes de disparar la petición a la API, el input se resalta en estado de error visual y se despliega el mensaje de validación en línea `MSG-SIT-ERR-149` (*"El nombre del controlador es obligatorio."*).
+  4. **Cierre Directo y Descarte sin Confirmación:** Si el usuario pulsa el botón de cierre en cruz (`✕`), la tecla `Escape` o hace clic fuera del modal (*click-outside*), la ventana modal se cierra de forma directa descartando cualquier modificación no guardada sin solicitar diálogo interactivo de confirmación (`MSG-SIT-CNF-009` queda formalmente descartado por definición funcional).
   *(Homologa RN-CTRL-010).*
 * **Tipo:** Validación de Formulario y Backend Bloqueante / Frontend y Backend.
 
@@ -1461,7 +1483,8 @@
   1. **Exclusión del Identificador Propio:** La validación de unicidad en base de datos comprueba que no exista otro registro en el catálogo con el mismo nombre, excluyendo expresamente el identificador propio del controlador en edición (`WHERE LOWER(TRIM(nombre)) = LOWER(TRIM(:nuevoNombre)) AND id_controlador <> :idControlador`).
   2. **Insensibilidad a Mayúsculas/Minúsculas (Case-Insensitive):** La evaluación es insensible a mayúsculas y minúsculas y normaliza espacios en blanco externos.
   3. **Tolerancia a Sin Cambios (No-Op de Unicidad):** Si el usuario abre el modal de edición y presiona `Guardar` manteniendo el mismo nombre original (o modificando únicamente espacios externos que son saneados con trim), la validación no genera falso positivo por duplicidad y permite la operación de guardado.
-  4. **Rechazo por Colisión con Tercero:** Si el nuevo nombre coincide con el de otro controlador existente en el catálogo, la operación se bloquea en backend con código `HTTP 409 Conflict` (o `HTTP 422 Unprocessable Entity`) y se emite el mensaje de error oficial `MSG-SIT-ERR-151` (*"Ya existe un controlador registrado con el nombre '{nombre_controlador}'."*).
+  4. **Momento de Evaluación On-Submit:** La validación de duplicidad contra la base de datos se evalúa exclusivamente al hacer clic en el botón `Guardar` (evento on-submit), no requiriéndose validación asíncrona preventiva en tiempo real ni debounce al desenfocar (*onBlur*) el input.
+  5. **Rechazo por Colisión con Tercero:** Si el nuevo nombre coincide con el de otro controlador existente en el catálogo, la operación se bloquea en backend con código `HTTP 409 Conflict` (o `HTTP 422 Unprocessable Entity`) y se emite el mensaje de error oficial `MSG-SIT-ERR-151` (*"Ya existe un controlador registrado con el nombre '{nombre_controlador}'."*).
   *(Homologa RN-CTRL-011).*
 * **Tipo:** Integridad de Datos y Validación Backend Bloqueante / Backend.
 
@@ -1476,10 +1499,84 @@
 ### `RN-SIT-221`: Persistencia, Cierre Automático y Refresco Reactivo de Fila en Edición
 * **Descripción:** Define el ciclo de vida del modal de edición, feedback visual y la sincronización reactiva de la grilla principal:
   1. **Feedback Visual de Procesamiento:** Al presionar el botón `Guardar`, el botón entra en estado deshabilitado mostrando un indicador de procesamiento (spinner) o etiqueta transitoria `MSG-SIT-INF-023` (*"Cargando..."*), previniendo envíos duplicados por doble clic.
-  2. **Notificación Flotante de Éxito:** Al recibir confirmación satisfactoria del backend (`HTTP 200 OK`), se despliega una notificación flotante tipo toast en la cabecera superior central con el mensaje oficial `MSG-SIT-SUC-017` (*"Controlador guardado exitosamente"*).
-  3. **Cierre Automático del Modal:** La ventana modal `Editar controlador` se cierra inmediatamente de forma automática sin requerir intervención adicional del usuario.
-  4. **Refresco Reactivo de Fila (Sin Recarga Total):** El estado local de la grilla en el frontend actualiza puntualmente el registro intervenido en memoria, reflejando el nuevo nombre en la columna `Nombre` de la fila correspondiente sin recargar la página completa (`window.location.reload()` prohibido) y manteniendo la posición de paginación actual intacta.
-  5. **Manejo de Errores y Preservación de Datos:** Si la persistencia falla por error de red o backend (`HTTP 500`), el modal permanece abierto preservando el texto modificado por el usuario, el botón se rehabilita y se despliega la notificación de error `MSG-SIT-ERR-154` (*"Ocurrió un error al intentar actualizar el controlador. Por favor, intente nuevamente."*).
+  2. **Auditoría de Modificación:** Durante la persistencia en `cat_controladores`, el backend registra la marca temporal `updated_at` (`CURRENT_TIMESTAMP`) y extrae el identificador o username del usuario autenticado desde el token JWT para persistirlo en el atributo `updated_by`.
+  3. **Notificación Flotante de Éxito:** Al recibir confirmación satisfactoria del backend (`HTTP 200 OK`), se despliega una notificación flotante tipo toast en la cabecera superior central con el mensaje oficial `MSG-SIT-SUC-017` (*"Controlador guardado exitosamente"*).
+  4. **Cierre Automático del Modal:** La ventana modal `Editar controlador` se cierra inmediatamente de forma automática sin requerir intervención adicional del usuario.
+  5. **Refresco Reactivo de Fila (Sin Recarga Total):** El estado local de la grilla en el frontend actualiza puntualmente el registro intervenido en memoria, reflejando el nuevo nombre en la columna `Nombre` de la fila correspondiente sin recargar la página completa (`window.location.reload()` prohibido) y manteniendo la posición de paginación actual intacta.
+  6. **Manejo de Errores y Preservación de Datos:** Si la persistencia falla por error de red o backend (`HTTP 500`), el modal permanece abierto preservando el texto modificado por el usuario, el botón se rehabilita y se despliega la notificación de error `MSG-SIT-ERR-154` (*"Ocurrió un error al intentar actualizar el controlador. Por favor, intente nuevamente."*).
   *(Homologa RN-CTRL-015).*
 * **Tipo:** Comportamiento Funcional (UX), Reactividad y Manejo de Errores / Frontend y Backend.
+
+### `RN-SIT-222`: Nomenclatura y Correlativo Secuencial de Código de Celda
+* **Descripción:** Al crearse una celda en el sistema (tanto por alta masiva como por registro individual), el backend genera automáticamente un identificador único denominado código de celda. La nomenclatura responde a un correlativo global estricto bajo el formato `C00000000X`, compuesto por el prefijo literal `C` en mayúscula seguido de un número correlativo secuencial de 9 dígitos con relleno de ceros a la izquierda. Este correlativo es de ámbito global e independiente del Código Único de sitio asociado o configurado, habiendo iniciado históricamente desde `C000000001` hasta `C000193381`; la próxima celda que se registre en el sistema será unívocamente `C000193382`.
+* **Tipo:** Generación de Identificador Único / Autonumérico Backend.
+
+### `RN-SIT-223`: Asignación Automática por Defecto de Estado de Servicio en Alta Masiva
+* **Descripción:** En la creación y alta masiva de celdas de telefonía móvil, el campo Estado de Servicio no forma parte de las columnas de la plantilla de importación. El motor transaccional asigna automáticamente a toda nueva celda persistida el estado operativo `"En servicio"`. Si se requiere modificar el estado de servicio a otro valor del catálogo maestro (ej: `"Desmontado"`, `"En Proyecto"`), dicha actualización debe gestionarse con posterioridad a través del botón de acción `"Editar celda"` en el inventario individual o mediante el proceso masivo en la opción `"Editar celdas: Estado Servicio y Fecha Creación"`.
+* **Tipo:** Inicialización de Atributo de Ciclo de Vida / Backend.
+
+### `RN-SIT-224`: Política Permisiva de Duplicidad de Configuración de Celda (As-Is)
+* **Descripción:** En el proceso de validación y persistencia de celdas en el sistema As-Is, se permite registrar celdas que compartan la misma combinación técnica de atributos (`Sector Físico`, `Banda Frecuencia`, `Tecnología` y `Código Único`). El motor de validación no emite advertencias, errores ni alertas de duplicidad para esta casuística, procediendo con la creación y asignación de un nuevo código de celda correlativo independiente para cada registro válido.
+* **Tipo:** Regla de Negocio y Validación Permisiva / Backend.
+
+### `RN-SIT-225`: Reasignación de Sitio / Código Único en Edición de Celda
+* **Descripción:** En la edición masiva de celdas (y en la edición individual), el sistema permite modificar el `Código Único` asociado a una celda existente. El usuario puede informar un `Código Único` distinto al actual, ante lo cual el backend valida que el nuevo identificador exista activamente en el catálogo de sitios y reasigna formalmente la celda al nuevo sitio de infraestructura física.
+* **Tipo:** Regla de Negocio / Integridad Referencial y Reasignación.
+
+### `RN-SIT-226`: Alcance de Reporte de Exportación y Auditoría en Mantenimiento
+* **Descripción:** La exportación generada desde la previsualización del Importador Masivo (Paso 2 / Paso 3) tiene un alcance netamente transaccional sobre el lote en proceso, incluyendo el identificador de celda, su estado de procesamiento (`OK`, `ERROR`, `ACTUALIZADO`) y la descripción de errores observados; no incluye columnas comparativas históricas de auditoría (*"Valor Anterior"* vs *"Valor Nuevo"*). La trazabilidad histórica completa de cambios comparativos por celda se encuentra desacoplada y se visualiza a través del módulo especializado `MANTENIMIENTO > Seguimiento / Auditoría` mediante los perfiles de soporte y auditoría del sistema.
+* **Tipo:** Comportamiento de Reporte y Segregación de Módulos / Frontend y Backend.
+
+### `RN-SIT-227`: Rango Operativo, Tratamiento de Cero y Ajuste Automático (Clamping) en Sectores Físico y Lógico
+* **Descripción:** En la actualización masiva de sectores (`Sector Físico` y `Sector Lógico`), los valores válidos corresponden a números enteros dentro del rango operativo `[1 a 255]`:
+  1. **Rango Estándar [1 a 255]:** Se persiste el número entero ingresado si se ubica entre 1 y 255.
+  2. **Ingreso de Cero (`0`):** Si en el archivo se envía el valor `0`, el sistema **no modifica el valor previo** de la celda en base de datos; actúa de manera equivalente a un campo vacío o nulo, omitiendo el campo y preservando íntegro el dato original preexistente (`RN-SIT-103`).
+  3. **Valores Mayores a 255:** Si el valor numérico ingresado supera el límite de 255 (ej: `2133`), el sistema no rechaza la fila, sino que aplica un ajuste automático (*clamping*), registrando de forma automática el valor máximo permitido de `255`.
+* **Tipo:** Validación y Transformación de Rango Numérico / Backend.
+
+### `RN-SIT-228`: Política Permisiva de Asignación Homóloga de Sectores por Sitio (As-Is)
+* **Descripción:** En el proceso de edición masiva de sectores, el motor no realiza validaciones restrictivas de exclusividad o colisión intra-sitio. El sistema permite asignar a una celda del mismo sitio/nodo un sector físico o lógico idéntico al de otra celda preexistente en dicho sitio (incluso bajo la misma banda de frecuencia), operando bajo el comportamiento permisivo As-Is sin generar alertas ni bloqueos transaccionales.
+* **Tipo:** Regla de Negocio y Validación Permisiva / Backend.
+
+### `RN-SIT-229`: Independencia Operativa entre Banda de Frecuencia y Modelo de Antena (As-Is)
+* **Descripción:** En la edición masiva (y registro de celdas), el sistema no valida la compatibilidad física ni el rango operativo entre la nueva `Banda Frecuencia` asignada y el `Modelo Antena` preexistente en la celda. El motor no bloquea ni rechaza la actualización si la banda seleccionada cae fuera del espectro o límites operativos de la antena instalada; en caso de no existir correspondencia en el datasheet de la antena, el backend aplica el algoritmo heurístico de aproximación al límite más cercano o asigna nulo a los parámetros derivados sin interrumpir la persistencia de la banda (`RN-SIT-101`).
+* **Tipo:** Regla de Negocio y Validación Permisiva / Backend.
+
+### `RN-SIT-230`: Universalidad de Bandas de Frecuencia sin Restricción Tecnológica (As-Is)
+* **Descripción:** En el sistema no existen bandas de frecuencia exclusivas o restringidas por tecnología móvil. Toda `Banda Frecuencia` activa y vigente en el catálogo maestro puede ser asociada válidamente a cualquier tecnología registrada en la celda (`LTE`, `GSM`, `UMTS`, `CAMBIUM`, `NR`), sin que el motor de validación restrinja, condicione o rechace la combinación banda-tecnología.
+* **Tipo:** Regla de Negocio y Compatibilidad de Catálogo / Backend.
+
+### `RN-SIT-231`: Tolerancias Técnicas y Límites Máximos en Parámetros Físicos y de Identificación Lógica (As-Is)
+* **Descripción:** En la edición masiva de parámetros de radio e instalación física de celdas:
+  1. **Parámetros Físicos de Antena (`Tilt Mecánico`, `Tilt Eléctrico` y `Altura Antena`):** El sistema valida exclusivamente que sean valores numéricos y que no superen el límite técnico de `999.99` (admitiendo decimales mediante punto). No se aplican validaciones restrictivas de ingeniería de radiofrecuencia (ej: no se limita el rango operativo de tilts a [-15°, +15°] ni se restringe la altura de antena).
+  2. **Identificadores Lógicos y Orientación (`EUTRAN`, `Cell ID` y `Azimuth`):** El sistema valida que sean números enteros positivos hasta un valor máximo de `999999999`. En particular, para el campo `Azimuth` no se restringe el valor al ángulo geográfico convencional de `[0° a 360°]`, permitiéndose cualquier valor entero hasta `999999999`.
+* **Tipo:** Validación de Rango Numérico y Comportamiento Permisivo / Backend.
+
+### `RN-SIT-232`: Unidad en Metros, Límite Máximo y Política de Redondeo de Jumper (As-Is)
+* **Descripción:** En la actualización masiva de celdas respecto a cables jumper:
+  1. **Unidad Estándar:** La longitud se especifica en metros.
+  2. **Tolerancia Máxima:** El motor valida que el valor numérico no supere el límite máximo de `9999.99` metros (sin emitir advertencias de longitud operacional o parcheo por superar 30 metros).
+  3. **Regla de Redondeo:** El sistema admite el ingreso de valores decimales en la plantilla, aplicando una conversión de redondeo estándar al entero más cercano: si la fracción decimal es mayor o igual a `0.5` redondea hacia arriba (ej: `3.5 m` $\rightarrow$ `4 m`), y si es menor a `0.5` redondea hacia abajo (ej: `3.2 m` $\rightarrow$ `3 m`).
+* **Tipo:** Comportamiento Funcional, Validación y Redondeo / Backend.
+
+### `RN-SIT-233`: Criterios de Actualización, Límite Máximo y Preservación por Cero o "null" en Pérdida de Conector (As-Is)
+* **Descripción:** En la actualización masiva de la pérdida de conector de celdas:
+  1. **Condición de Actualización (> 0):** Para actualizar el valor de atenuación, el dato ingresado en el archivo debe ser estrictamente mayor a `0` (`> 0`) y encontrarse dentro del límite técnico máximo de `999.99` dB (admitiendo decimales mediante punto).
+  2. **Tratamiento de Valor Cero, Vacío o "null":** Si en el archivo se ingresa `0`, un campo vacío (en blanco) o el literal `"null"`, el sistema asume que no se debe realizar ninguna modificación sobre la celda, omitiendo la actualización y preservando intacto el valor original preexistente en base de datos (`RN-SIT-103`, `RN-SIT-104`).
+  3. **Rechazo por Exceso de Límite Máximo:** Si el valor ingresado supera el límite de `999.99` dB, el sistema rechaza la fila en la grilla de verificación emitiendo el mensaje de error: *"Valor fuera de rango permitido: 999.99"* (`MSG-SIT-ERR-075`).
+* **Tipo:** Validación de Rango Numérico, Tratamiento de Datos y Preservación / Backend.
+
+### `RN-SIT-234`: Ciclo de Vida Bivalente de Celdas y Flexibilidad de Fechas Operacionales (As-Is)
+* **Descripción:** En la gestión y actualización del ciclo de vida operativo de celdas:
+  1. **Catálogo Bivalente y Efecto de Baja:** Los únicos dos estados oficiales admitidos son `"En servicio"` y `"Fuera de servicio"`. Toda celda nace como `"En servicio"`; al modificarse su estado a `"Fuera de servicio"` (desde la carga masiva o desde el botón de acción "Editar celda"), el registro se elimina lógicamente y desaparece de la vista principal de inventario de celdas.
+  2. **Permisividad de Fechas de Puesta en Servicio:** El sistema admite cualquier fecha estructurada `DD/MM/AAAA` cronológicamente válida, ya sea pasada, presente o futura (admitiendo fechas posteriores a la actual sin bloqueos ni requerir workflows de activación programada).
+* **Tipo:** Regla de Negocio Core / Ciclo de Vida, Eliminación y Regla Temporal.
+
+
+
+
+
+
+
+
 

@@ -27,7 +27,7 @@ child_stories:
   - "HU-FIJ-040-04"
   - "HU-FIJ-040-05"
 participants:
-  - "GESTOR DE OBRA / INTEGRATEL TDP (ID: 92)"
+  - "GESTOR DE OBRA / INTEGRATEL TDP Perfil Gestor de Cotizaciones / TDP [92]"
   - "EMPRESA COLABORADORA (EECC / CONTRATA)"
   - "HUBLEAN CORE / ORQUESTADOR"
 applicable_business_rules:
@@ -43,6 +43,25 @@ applicable_business_rules:
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
+jira_metadata:
+  parent_epic: "HL-133"
+  epic_key: "HL-133"
+  epic_name: "Despliegue Fija - Cotizacion"
+  priority: "Major"
+  labels: ["fija", "cotizacion"]
+  child_stories:
+    - "HU-FIJ-040-01"
+    - "HU-FIJ-040-02"
+    - "HU-FIJ-040-03"
+    - "HU-FIJ-040-04"
+    - "HU-FIJ-040-05"
+legacy_trace:
+  route: "/reCoti"
+  controller: "C_registrar_cotizacion"
+  method: "index"
+  permission_db_id: 114
+  tables_read: ["planobra", "cotizacion_sisego"]
+  views: ["v_registrar_cotizacion"]
 ---
 
 # Registro de Cotización de Red Fija (`/reCoti`)
@@ -61,7 +80,7 @@ target_architecture:
 ## 1. Objetivo, Alcance y Gobernanza RACI
 
 ### 1.1 Objetivo del Proceso y Bounded Context
-El macro-módulo **Registro de Cotización RED** (`/reCoti`) norma la consola colaborativa entre Telefónica (Integratel TDP) y las Empresas Colaboradoras (EECC) para la formulación presupuestal, carga de sustentos técnicos y despacho formal de cotizaciones de obras de Red Fija en estado de pre-registro (`idEstadoPlan = 1`).
+El macro-módulo **Registro de Cotización RED** (`/reCoti`) norma la consola colaborativa entre Telefónica (Integratel TDP) y las Empresas Colaboradoras (EECC) para la formulación presupuestal, carga de sustentos técnicos y despacho formal de cotizaciones de obras de Red Fija en estado de pre-registro (estado Pre-Registro [ID: 1]).
 
 Con el propósito de cumplir rigurosamente el estándar INVEST y desacoplar este proceso complejo en capacidades atómicas y negociables, el flujo orquestador se descompone en cinco (5) subprocesos especializados, alojados en el directorio [`registro_cotizacion_red/`](registro_cotizacion_red/):
 
@@ -78,7 +97,7 @@ Con el propósito de cumplir rigurosamente el estándar INVEST y desacoplar este
 - **Fin del Flujo:** Transición del expediente a situación `CON EVIDENCIA`, confirmación del envío formal hacia la bandeja de validación (`/validaCoti`), salida de la bandeja de registro y asiento inmutable en `log_cotizacion`.
 
 ### 1.3 Gobernanza y Matriz RACI
-| Rol / Actor | Gestor Integratel TDP (ID: 92) | Empresa Colaboradora (EECC) | HubLean Core (Sistema Orquestador) |
+| Rol / Actor | Gestor Integratel TDP Perfil Gestor de Cotizaciones / TDP [92] | Empresa Colaboradora (EECC) | HubLean Core (Sistema Orquestador) |
 |---|:---:|:---:|:---:|
 | **1. Búsqueda y Gestión de Cartera en Grilla** | **A / R** | **A / R** | **S** (Aplica filtros RBAC y renderiza grilla) |
 | **2. Imputación de Costos y Evidencia Sanitizada** | **A / R** | **A / R** | **S** (Valida regex de nombre y persiste importes) |
@@ -92,7 +111,7 @@ Con el propósito de cumplir rigurosamente el estándar INVEST y desacoplar este
 
 ### 2.1 Precondiciones Operativas
 1. Operador autenticado con Permiso DB `114` activo.
-2. Itemplan en estado inicial `idEstadoPlan = 1` (`Pre Registro`).
+2. Itemplan en estado inicial estado Pre-Registro [ID: 1] (`Pre Registro`).
 3. Valores iniciales por defecto: `MONTO MO = 0.00`, `MONTO MAT = 0.00`, `TOTAL = 0.00`, `SITUACIÓN = SIN EVIDENCIA` (`RN-COT-01`).
 
 ### 2.2 Ciclo de Vida y Transiciones de la Columna SITUACIÓN
@@ -236,7 +255,7 @@ sequenceDiagram
 
 - **`RN-GLO-001` (Control de Acceso RBAC por Módulo):** El acceso a la consola exige autenticación activa y asignación del Permiso DB 114 bajo el agrupador 230.
 - **`RN-GLO-002` (Auditoría Integral de Operaciones):** Toda modificación de montos, subida de evidencias o despacho queda registrada inmutablemente en `log_cotizacion`.
-- **`RN-FIJ-001` (Invariante de Estados de Itemplan):** El Itemplan debe encontrarse en estado inicial `idEstadoPlan = 1` (`Pre Registro`) para admitir cotización.
+- **`RN-FIJ-001` (Invariante de Estados de Itemplan):** El Itemplan debe encontrarse en estado inicial estado Pre-Registro [ID: 1] (`Pre Registro`) para admitir cotización.
 - **`RN-FIJ-002` (Control de Presupuesto y Validación TDP):** Ninguna obra puede avanzar a la creación de Orden de Compra en SAP sin validación previa por Integratel TDP.
 - **`RN-COT-01` (Inicialización y Valores por Defecto):** Toda obra nace con `MONTO MO = 0.00`, `MONTO MAT = 0.00`, `TOTAL = 0.00` y situación `SIN EVIDENCIA`.
 - **`RN-COT-02` (Casuísticas de Derivación por Subproyecto):** Subproyectos con auto-derivación se asignan automáticamente a EECC (TDP ve `EECC`); otros admiten cotización directa o envío manual con confirmación modal.

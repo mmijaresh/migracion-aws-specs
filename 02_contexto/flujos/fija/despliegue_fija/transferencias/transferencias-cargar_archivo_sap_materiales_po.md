@@ -1,293 +1,289 @@
 ---
-flow_id: "FL-FIJ-RT-TRANSFERENCIAS_CARGAR_ARCHIVO_SAP_MATERIALES_PO"
-name: "Flujo Oficial de Cargar Archivo SAP Materiales PO"
-domain: fija
-application: Plan Obra 2.0 / HubLean
+flow_id: "FL-FIJ-RT-CARGARSAPMATPO"
+name: "Carga de Archivo SAP Materiales PO"
+domain: "fija"
+subdomain: "despliegue_fija"
+application: "Plan Obra 2.0 / HubLean"
 version: "1.0.0"
 status: "IN_REVIEW"
-permission_db_id: 100
-route: "/transferenciascargararchivosapmaterialespo"
-controller: "controllers/cf_tranferencias/C_cargar_archivo_sap_materiales_po.php"
-view: "vf_tranferencias/v_cargar_archivo_sap_materiales_po.php"
-model: "mf_plan_obra/m_consulta.php"
-parent_epic: "HL-133"
-child_stories:
-  - "HU-FIJ-001"
-participants:
-  - "GESTOR DE OBRA (ID: 92)"
-  - "JEFE DE OBRA EECC (ID: 91)"
-  - "VALIDADOR PQT (ID: 51)"
-  - "GESTOR VR (ID: 78)"
-  - "HUBLEAN CORE / ORQUESTADOR"
+parent_flow: "FL-FIJ-PADRE-231"
+jira_metadata:
+  parent_epic: "HL-133"
+  child_stories:
+    - "HU-FIJ-255"
+  antecessor_stories:
+    - "HU-FIJ-254"
+  successor_stories:
+    - "HU-FIJ-256"
+legacy_trace:
+  route: "/cargarSapMatPO"
+  permission_db_id: 338
+  controller: "cf_tranferencias/C_cargar_archivo_sap_materiales_po/index"
+  trace_file: "00_codigo_fuente/docs/code_docs/fija/traces/trace_cargarSapMatPO.md"
+  rag_collection: "code_docs_fija"
+target_architecture:
+  frontend: "Angular 18+ (LTS)"
+  backend: "Genesis / Spring Boot 3 (Java 21+)"
 applicable_business_rules:
   - "RN-GLO-001"
   - "RN-GLO-002"
   - "RN-FIJ-001"
-# Flujo Oficial de Cargar Archivo SAP Materiales PO
+---
 
-> **Identificador del Flujo:** `FL-FIJ-RT-TRANSFERENCIAS_CARGAR_ARCHIVO_SAP_MATERIALES_PO`  
-> **Dominio de Negocio:** `fija` (Red Fija)  
+# Carga de Archivo SAP Materiales PO (`/cargarSapMatPO`)
+
+> **Identificador del Flujo:** `FL-FIJ-RT-CARGARSAPMATPO`  
+> **Flujo Orquestador Padre:** `FL-FIJ-PADRE-231` (Transferencias y Cargas Masivas de Red Fija)  
+> **Dominio de Negocio:** `fija` (Red Fija - Logística de Materiales y Órdenes de Pedido PO)  
 > **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
-> **Controlador Backend:** `cf_tranferencias/C_cargar_archivo_sap_materiales_po.php`  
-> **Permiso ID:** `100` | **Ruta:** `/transferenciascargararchivosapmaterialespo`  
-> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-001`  
-> **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`
-> **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`
+> **Controlador Backend Resuelto:** `cf_tranferencias/C_cargar_archivo_sap_materiales_po.php` -> `index()`, `procesarDataSAP()`  
+> **Ruta Endpoint AJAX:** `/cargarSapMatPO` | **Permiso DB:** `338` (`Cargar Archivo SAP Materiales PO`)  
+> **Módulo:** `2` (Módulo Paquetizado) | **Visibilidad Menú:** `1`  
+> **Tablas Destino Core:** `materiales_fija_sap`  
+> **Estado:** `VALIDATED (Flujo Maestro Oficial Atomizado)`  
 
 ---
 
-## 1. Objetivo y Alcance
+## 1. Objetivo, Alcance y Gobernanza RACI
 
-### 1.1 Objetivo
-Establecer la especificación operativa y técnica oficial para la capacidad de negocio **Flujo Oficial de Cargar Archivo SAP Materiales PO** (`/transferenciascargararchivosapmaterialespo`), gobernando la interacción de la consola de usuario, la validación de perfiles, la ejecución transaccional backend en `cf_tranferencias/C_cargar_archivo_sap_materiales_po.php` y el impacto en el ciclo de vida del Itemplan / Orden de Pedido.
+### 1.1 Propósito Operacional
+El módulo `/cargarSapMatPO` gestiona la ingesta masiva y sincronización transaccional de los despachos, reservas y asignaciones de materiales emitidos desde SAP ERP para las Órdenes de Pedido (PO) del dominio de Planta Externa / Paquetizado de Red Fija.  
+Su objetivo operacional y de negocio consiste en permitir a los operadores autorizados cargar un archivo de texto plano (`.txt` o `application/octet-stream`), almacenar una copia en el directorio local del servidor (`./uploads/archivo_sap_po/<nombreArchivo>`), garantizar la codificación de caracteres mediante `Cobra::ensureUtf8()` y desencadenar en base de datos la rutina `uploadDataSAPMatPO()`. Esta rutina purga mediante `TRUNCATE` la tabla transaccional `materiales_fija_sap` y ejecuta `LOAD DATA LOCAL INFILE` omitiendo las primeras 5 líneas de cabecera/resumen de SAP (`IGNORE 5 LINES`) para persistir las posiciones de reservas, centros, almacenes, materiales, cantidades necesarias/recibidas y datos de imputación en una transacción protegida.
 
-### 1.2 Alcance
-Aplica a todos los perfiles autorizados (**ID: 92 - GESTOR DE OBRA**, **ID: 91 - JEFE DE OBRA EECC**, **ID: 51 - VALIDADOR PQT** y **ID: 78 - GESTOR VR**) autorizados para interactuar con la ruta `/transferenciascargararchivosapmaterialespo` en el ecosistema PlanObra 2.0 / Red Fija.
+### 1.2 Matriz RACI
+De acuerdo con la matriz oficial de perfiles de Red Fija para el Permiso ID `338`:
 
-### 1.3 Matriz de Gobernanza RACI y Mapeo RBAC por Swimlane
-*Consulta en Glosario SSOT: [`01_glosario/permisos/fija/perfiles_fija.md`](../../../01_glosario/permisos/fija/perfiles_fija.md).*
-
-#### 1.3.1 Matriz RACI por Hito Operativo
-(**R** = Responsible/Ejecuta, **A** = Accountable/Aprueba, **C** = Consulted/Valida, **I** = Informed/Notificado):
-
-| Hito Operativo / Acción | GESTOR DE OBRA (ID: 92) | JEFE DE OBRA EECC (ID: 91) | VALIDADOR PQT (ID: 51) | HubLean Core |
-| :--- | :---: | :---: | :---: | :---: |
-| **1. Acceso a la Ruta (/transferenciascargararchivosapmaterialespo)** | **A / R** | C | I | **C** (Valida Permiso 100) |
-| **2. Filtrado y Selección de Obra / Registro** | **A / R** | C | I | **A** (Ejecuta cf_tranferencias/C_cargar_archivo_sap_materiales_po.php) |
-| **3. Procesamiento y Transacción BD** | I | C | **A** | **A / R** (Commit en DB) |
-| **4. Notificación y Despliegue Visual en UI** | I | I | I | **A / R** (Respuesta vf_tranferencias/v_cargar_archivo_sap_materiales_po.php) |
-
-#### 1.3.2 Mapeo RBAC y Scopes JWT por Swimlane
-| Swimlane Mermaid | Actor RACI | Perfil BD del Dominio | Rol en RACI | Scopes JWT Target |
-| :--- | :--- | :---: | :---: | :--- |
-| `sub_gestor` | Gestor de Obra | `ID: 92 - GESTOR DE OBRA` | **A / R** | `fija:itemplan:view` |
-| `sub_validador` | Validador PQT | `ID: 51 - VALIDADOR PQT` | **A** | `fija:itemplan:approve` |
-| `sub_orquestador` | HubLean Core | `SYSTEM_ORCHESTRATOR` | **A / R** | `fija:itemplan:execute` |
+| Actividad Operativa / Fase | Operador Soporte (ID: 101 SOPORTE) | Administrador Sistema (ID: 4 ADMINISTRADOR) | Control Gestión / CAP (ID: 45 CAP) | TI Soporte (ID: 149 TI_SOPORTE) | HubLean Core (Spring Boot / CodeIgniter) |
+|---|:---:|:---:|:---:|:---:|:---:|
+| **1. Acceso a la Consola y Selección de Archivo (.txt)** | **A / R** | C | C | C | **S** |
+| **2. Transmisión Multipart y Creación de Carpeta** | **R** | I | I | I | **A / S** |
+| **3. Conversión de Caracteres a UTF-8 (Cobra::ensureUtf8)** | I | I | I | I | **A / R** |
+| **4. Truncate y LOAD DATA LOCAL INFILE en materiales_fija_sap** | I | I | I | I | **A / R** |
+| **5. Confirmación Transaccional y Notificación en UI** | I | I | I | I | **A / R** |
 
 ---
 
-## 2. Diagramas de Proceso e Interacción de Componentes (Mermaid Nativo)
+## 2. Precondiciones y Catálogos de Dominio
 
-### 2.1 Diagrama de Flujo de Proceso de Negocio (Flowchart Nativo Mermaid)
+### 2.1 Precondiciones de Entorno y Sesión
+1. **Sesión Activa:** El usuario debe contar con autenticación activa en el sistema (`usernameSession`, `idPersonaSession`).
+2. **Autorización RBAC:** El perfil del usuario debe poseer asignado el Permiso DB `338` (autorizado para `ADMINISTRADOR` [ID: 4], `CAP` [ID: 45], `SOPORTE` [ID: 101] y `TI_SOPORTE` [ID: 149]).
+3. **Estructura del Archivo SAP:** Archivo de texto plano delimitado por tabulaciones (`\t`) exportado de SAP conteniendo 5 líneas iniciales de metadatos/cabecera y columnas formateadas.
+4. **Permisos en Filesystem y Base de Datos:** Permisos de lectura/escritura en `./uploads/archivo_sap_po/` y privilegios transaccionales (`TRUNCATE`, `LOAD DATA`, `INSERT`) sobre la tabla `materiales_fija_sap`.
 
+### 2.2 Estructura y Mapeo del Archivo SAP Materiales PO (`.txt` delimitado por `\t`)
+La rutina `uploadDataSAPMatPO()` descarta las primeras 5 líneas (`IGNORE 5 LINES`) y mapea secuencialmente 16 columnas:
+
+| Posición | Columna en Archivo SAP | Campo en materiales_fija_sap | Tipo de Dato | Definición y Regla de Negocio Aplicada |
+|:---:|---|---|---|---|
+| 01 | Indicador Auxiliar | `@dummy` | VARCHAR(10) | Columna descartada de alineación en SAP. |
+| 02 | Centro de Costo / Logístico | `ce` | VARCHAR(10) | Centro logístico emisor de los insumos. |
+| 03 | Almacén | `alm` | VARCHAR(10) | Código de almacén de despacho de materiales. |
+| 04 | Reserva SAP | `reserva` | VARCHAR(30) | Número de reserva de materiales en SAP. |
+| 05 | Posición Reserva | `pos` | VARCHAR(10) | Posición o ítem dentro de la reserva. |
+| 06 | Clase de Movimiento | `cmv` | VARCHAR(10) | Código de movimiento de almacén (ej. 261, 221). |
+| 07 | Código de Material | `material` | VARCHAR(30) | Código unívoco del insumo/material en SAP. |
+| 08 | Texto Breve Material | `texto_breve_de_material` | VARCHAR(255) | Glosa y descripción técnica del material. |
+| 09 | Cantidad Necesaria | `ctd_nec` | DECIMAL(12,2) | Cantidad de material presupuestada/solicitada. |
+| 10 | Cantidad Recibida | `ctd_red` | DECIMAL(12,2) | Cantidad efectivamente entregada o despachada. |
+| 11 | Cantidad Diferencia | `ctd_dif` | DECIMAL(12,2) | Saldo pendiente (`ctd_nec - ctd_red`). |
+| 12 | Sub-final / Estado | `sfin` | VARCHAR(10) | Indicador de entrega final o liquidación de reserva. |
+| 13 | Borrado | `bor` | VARCHAR(5) | Bandera de posición anulada o borrada en SAP. |
+| 14 | Tipo Movimiento | `mov` | VARCHAR(10) | Indicador técnico de movimiento contable. |
+| 15 | Usuario SAP | `usuario` | VARCHAR(50) | Identificador del usuario que registró la reserva. |
+| 16 | Imputación Presupuestal | `imputacion` | VARCHAR(50) | Elemento PEP o cuenta de imputación asociada. |
+
+---
+
+## 3. Operativa Secuencial por Pestañas / Modalidades
+
+### 3.1 Operativa de Ingesta Masiva de Materiales SAP PO
+1. **Paso 1 (Acceso a la Consola):** El usuario ingresa a `/cargarSapMatPO`. El método `index()` verifica la sesión y el Permiso DB `338`. Renderiza la consola `v_cargar_archivo_sap_materiales_po.php` o `v2`.
+2. **Paso 2 (Selección del Archivo):** En el panel `#divContOpe`, el operador selecciona el archivo plano exportado de SAP a través del control `#archivo`.
+3. **Paso 3 (Confirmación y Disparo):** Al pulsar `#btnProcesar`, se desencadena la función JavaScript `procesarData()`, solicitando confirmación interactiva al usuario.
+4. **Paso 4 (Validación de Tipo MIME y Directorio en Servidor):**
+   - El archivo se recibe vía multipart (`$_FILES['file']`) en `/procesarDataSAP`.
+   - Se comprueba que el tipo MIME sea `text/plain` o `application/octet-stream`.
+   - Se valida y crea el directorio `./uploads/archivo_sap_po` si no existe.
+   - Se comprueba que no exista un archivo con el mismo nombre en el destino.
+5. **Paso 5 (Almacenamiento y Conversión UTF-8):**
+   - Se mueve el archivo con `move_uploaded_file()`.
+   - Se ejecuta `Cobra::ensureUtf8($rutaDestinoArchivo)` para convertir y normalizar la codificación a UTF-8 puro sin caracteres truncados.
+6. **Paso 6 (Transacción en Base de Datos):**
+   - Se invoca `m_tranferencia_sap_fija->uploadDataSAPMatPO($rutaDestinoArchivo)`.
+   - Se inicia `$this->db->trans_begin()`.
+   - Se purga la tabla temporal `$this->db->from('materiales_fija_sap')->truncate()`.
+   - Se ejecuta `LOAD DATA LOCAL INFILE` ignorando 5 líneas y poblando las 16 columnas tabuladas.
+   - Si no se insertaron filas (`affected_rows <= 0`) o la base de datos reporta error (`code != 0`), se ejecuta `$this->db->trans_rollback()` y se lanza excepción.
+   - Si la carga es conforme, se ejecuta `$this->db->trans_commit()` y se retorna `{error: 0, msj: 'Se cargo correctamente la tabla materiales_fija_sap!!'}`.
+7. **Paso 7 (Respuesta en Pantalla):** El frontend oculta el spinner de procesamiento, reactiva el botón y muestra la notificación SweetAlert de éxito.
+
+---
+
+## 4. Diagramas del Proceso (Mermaid Nativo)
+
+### 4.1 Diagrama de Flujo del Proceso con Subgrafos
 ```mermaid
 flowchart TD
-    start_node["🟢 Inicio: Acceso a Flujo Oficial de Cargar Archivo SAP Materiales PO (/transferenciascargararchivosapmaterialespo)"] --> act_init["Acceder a la Consola Principal del Módulo"]
-    
-    act_init --> act_filter["Ingresar Criterios de Selección y Filtros de Búsqueda"]
-    act_filter --> act_query["Consultar Registros en Repositorio de Datos"]
-    act_query --> act_render["Desplegar Grilla Tabulada de Expedientes"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Selecciona Acción Operativa en Consola?"}
-    
-    gw_eval -- "Procesar / Confirmar Solicitud" --> act_proc["Ejecutar procesarDataSAP en Pantalla"]
-    act_proc --> act_ok["Actualizar Estado de Tramitación y Confirmar Transacción BD"]
-    act_ok --> end_ok["🔴 Transacción Completada y Registrada"]
-    
-    gw_eval -- "Rechazar / Observar Expediente" --> act_rej["Ingresar Motivo de Rechazo en Modal"]
-    act_rej --> act_err["Registrar Notificación de Observación"]
-    act_err --> end_rej["🔴 Expediente Rechazado o Devuelto"]
+    subgraph UI_CARGA["Interacción del Operador y Consola"]
+        A["Acceder a /cargarSapMatPO"] --> B{"¿Sesión activa y Permiso DB 338?"}
+        B -- "No" --> C["Redireccionar a Login"]
+        B -- "Sí" --> D["Cargar Consola v_cargar_archivo_sap_materiales_po"]
+        D --> E["Seleccionar Archivo SAP .txt (#archivo)"]
+        E --> F["Hacer Clic en Procesar Data (#btnProcesar)"]
+        F --> G{"¿Confirmación en SweetAlert?"}
+        G -- "No" --> H["Cancelar Operación"]
+    end
+
+    subgraph BACKEND_VALID["Validación y Filesystem en Servidor"]
+        G -- "Sí" --> I["Transmitir Multipart a /procesarDataSAP"]
+        I --> J{"¿Tipo MIME text/plain o octet-stream?"}
+        J -- "No" --> K["Retornar Excepción: Sólo archivos .txt"]
+        J -- "Sí" --> L["Verificar Directorio ./uploads/archivo_sap_po"]
+        L --> M{"¿Archivo Duplicado en Destino?"}
+        M -- "Sí" --> N["Retornar Excepción: Ya existe el archivo"]
+        M -- "No" --> O["move_uploaded_file() al Servidor"]
+        O --> P["Normalizar Codificación via Cobra::ensureUtf8()"]
+    end
+
+    subgraph DB_INGESTA["Procesamiento Batch ACID en Base de Datos"]
+        P --> Q["Iniciar Transacción trans_begin()"]
+        Q --> R["TRUNCATE TABLE materiales_fija_sap"]
+        R --> S["LOAD DATA LOCAL INFILE (IGNORE 5 LINES, DELIMITER '\\t')"]
+        S --> T{"¿Filas Afectadas > 0 y DB Error = 0?"}
+        T -- "No" --> U["trans_rollback() y Captura de Excepción"]
+        T -- "Sí" --> V["trans_commit() y Preparar Respuesta de Éxito"]
+    end
+
+    subgraph CIERRE["Cierre y Notificación"]
+        V --> W["Retornar JSON error = 0, msj = Éxito"]
+        U --> X["Retornar JSON error = 1, msj = Detalle de Error"]
+        K --> X
+        N --> X
+        W --> Y["Mostrar SweetAlert Éxito en Pantalla"]
+        X --> Z["Mostrar Alerta de Falla en Pantalla"]
+    end
 ```
 
-### 2.2 Diagrama de Secuencia de Interacción de Componentes (Sequence Diagram Nativo Mermaid)
-
+### 4.2 Diagrama de Secuencia E2E
 ```mermaid
 sequenceDiagram
     autonumber
-    actor U as GESTOR DE OBRA (ID: 92) / Usuario
-    participant FE as Frontend View (vf_fija/Consola de Interfaz de Usuario)
-    participant BE as Backend Controller (cf_fija/Servicio Orquestador Backend)
-    participant DB as Modelo SQL (mf_fija/Base de Datos Repositorio)
-    participant EXT as Sistema Externo / SAP
+    actor Operador as Operador / Soporte (ID: 101)
+    participant UI as Consola Web (#btnProcesar)
+    participant Ctrl as C_cargar_archivo_sap_materiales_po
+    participant FS as Servidor Filesystem (uploads/)
+    participant Model as M_tranferencia_sap_fija
+    participant BD as Base de Datos MySQL (PlanObra)
 
-    U->>FE: 1. Navega a /transferenciascargararchivosapmaterialespo e interactúa con UI
-    FE->>BE: 2. Envía Petición HTTP POST / Servicio Backend
-    BE->>DB: 3. Ejecuta Consultas SQL / Stored Procedures
-    DB-->>BE: 4. Retorna Dataset / Estado de Transacción
-    BE-->>FE: 5. Retorna Respuesta Backend / HTML Despliegue Visual
-    FE-->>U: 6. Muestra Mensaje de Confirmación en Pantalla
+    Operador->>UI: Accede a /cargarSapMatPO
+    UI->>Ctrl: GET /cargarSapMatPO (index)
+    Ctrl->>Ctrl: Validar sesión y Permiso DB 338
+    Ctrl-->>UI: Renderiza vista vf_tranferencias/v_cargar_archivo_sap_materiales_po
+
+    Operador->>UI: Selecciona archivo .txt y pulsa #btnProcesar
+    UI->>UI: Muestra confirmación SweetAlert y activa indicador de carga
+    Operador->>UI: Confirma envío
+    UI->>Ctrl: POST /procesarDataSAP (Multipart File)
+    activate Ctrl
+
+    Ctrl->>Ctrl: Validar MIME (text/plain, octet-stream)
+    alt MIME Inválido o Archivo Duplicado
+        Ctrl-->>UI: Retorna JSON {error: 1, msj: 'Error de validación...'}
+        UI-->>Operador: Alerta de formato o duplicidad
+    else Archivo Válido
+        Ctrl->>FS: move_uploaded_file(uploads/archivo_sap_po/archivo.txt)
+        Ctrl->>FS: Cobra::ensureUtf8(rutaDestinoArchivo)
+        Ctrl->>Model: uploadDataSAPMatPO(rutaDestinoArchivo)
+        activate Model
+        Model->>BD: trans_begin()
+        Model->>BD: TRUNCATE TABLE materiales_fija_sap
+        Model->>BD: LOAD DATA LOCAL INFILE (IGNORE 5 LINES, '\t')
+        
+        alt Inserción Exitosa (affected_rows > 0)
+            Model->>BD: trans_commit()
+            Model-->>Ctrl: Retorna {error: 0, msj: 'Se cargo correctamente la tabla...'}
+            Ctrl-->>UI: Retorna JSON Éxito
+            UI-->>Operador: SweetAlert de carga de materiales completada
+        else Inserción Fallida o Sin Datos
+            Model->>BD: trans_rollback()
+            Model-->>Ctrl: Retorna {error: 1, msj: 'No se insertaron datos...'}
+            Ctrl-->>UI: Retorna JSON Error
+            UI-->>Operador: Notificación de error en base de datos
+        end
+        deactivate Model
+    end
+    deactivate Ctrl
 ```
 
 ---
 
-## 3. Matriz de Transiciones de Estado
+## 5. Catálogo de Insumos y Componentes de Interfaz
 
-| Estado Origen | Acción / Evento Disparador | Estado Destino | Condición de Validación | Impacto en Sistema |
-| :--- | :--- | :--- | :--- | :--- |
-| `PENDIENTE` | Registro / Invocación de Operación | `EN_PROCESO` | Datos obligatorios completos | Registro en tabla de control |
-| `EN_PROCESO` | Aprobación / Validación Exitosa | `COMPLETADO` | Confirmación de transacción SQL | Actualización de bandera y fecha |
-
----
-
-## 4. Integración Asíncrona y Sistemas Externos
-
-- **Integración SAP / Sirope / SIOM:** Comunicación asíncrona mediante servicios REST / SOAP y colas de mensajes Kafka para la actualización de estados de obra y sincronización presupuestal.
-
----
-
-## 5. Especificación de Procedimientos Almacenados y Consultas SQL
-
-- **Lógica Transaccional Backend:** Inspección física del controlador `cf_tranferencias/C_cargar_archivo_sap_materiales_po.php` y modelo `mf_plan_obra/m_consulta.php` en `obra2.0/application/`.
-- **Propuesta de Optimización Arquitectura TO-BE (Spring Boot 3 / FastData / Redis):**
-  - Refactorización de Stored Procedures legacy hacia microservicios asíncronos Spring Boot 3 con caché Redis y eventos Kafka.
-
----
-
-## 6. Entidades de Base de Datos Afectadas
-
-| Tabla SQL | Operación (CRUD) | Columnas Clave Modificadas | Descripción del Cambio |
-| :--- | :---: | :--- | :--- |
-| `itemplan` | Actualizar Registros / Consultar Registros | `estado`, `fecha_registro` | Control de estado de avance |
-
----
-
-## 7. Consultas SQL Clave y Control de Auditoría
-
-```sql
--- Consulta de Verificación de Integridad de Flujo en obra2.0 (/transferenciascargararchivosapmaterialespo)
-Consultar Registros * FROM itemplan WHERE itemplan = 'IP_EJEMPLO';
-```
-
----
-
-## 8. Reglas de Negocio Vinculadas
-
-- **[`RN-GLO-001`](../../../../../01_glosario/reglas_negocio/globales.md):** Secuencia Obligatoria de Estados del Itemplan.
-- **[`RN-GLO-002`](../../../../../01_glosario/reglas_negocio/globales.md):** Prerrequisito de Autenticación y Rol Activo (RBAC / JWT).
-- **[`RN-FIJ-001`](../../../../../01_glosario/reglas_negocio/fija.md):** Validación de Ítem Plan y Estado Operativo.
-
----
-
-#### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Flujo Oficial de Cargar Archivo SAP Materiales PO (/transferenciascargararchivosapmaterialespo)"] --> act_init["Invocación C_cargar_archivo_sap_materiales_po.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_cargar_archivo_sap_materiales_po.php"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Aprueba o Solicita Recotización?"}
-    
-    gw_eval -- "Confirmar / Procesar" --> act_proc["Registrar Transacción de Negocio procesarDataSAP()"]
-    act_proc --> act_ok["Ejecutar trans_commit() en BD"]
-    act_ok --> end_ok["🔴 Operación Exitosa"]
-    
-    gw_eval -- "Rechazar / Cancelar" --> act_rej["Registrar Transacción de Negocio Motivo de Rechazo"]
-    act_rej --> act_err["Registrar Log de Observación"]
-    act_err --> end_rej["🔴 Registro Cancelado"]
-```
-
-## 9. Detalle Empírico de Proceso y Componentes del Sistema Legacy (PlanObra 2.0 / CodeIgniter)
-
-> **Propósito de Conservación:** Preservar al 100% la lógica operacional y transaccional del sistema legacy PlanObra 2.0 (AS-IS), garantizando que el equipo de arquitectura target cuente con los elementos exactos del sistema original extraídos del respaldo oficial (BACKdespliegue_fija).
-
-> **Identificador del Flujo:** `FLUJO-TRA-SAP-MAT`  
-> **Dominio de Negocio:** `fija`  
-> **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
-> **Ruta de Acceso Web Principal:** `/cargarSapMatPO`  
-> **Controlador de Negocio:** `c_cargar_sap_mat_po.php`  
-> **Nivel de Certeza Empírica Físico-Lógica:** `100%` ✅ *(Verificado contra controlador c_cargar_sap_mat_po.php)*
-
----
-###### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Flujo Oficial de Cargar Archivo SAP Materiales PO (/transferenciascargararchivosapmaterialespo)"] --> act_init["Invocación C_cargar_archivo_sap_materiales_po.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_cargar_archivo_sap_materiales_po.php"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Aprueba o Solicita Recotización?"}
-    
-    gw_eval -- "Confirmar / Procesar" --> act_proc["Registrar Transacción de Negocio procesarDataSAP()"]
-    act_proc --> act_ok["Ejecutar trans_commit() en BD"]
-    act_ok --> end_ok["🔴 Operación Exitosa"]
-    
-    gw_eval -- "Rechazar / Cancelar" --> act_rej["Registrar Transacción de Negocio Motivo de Rechazo"]
-    act_rej --> act_err["Registrar Log de Observación"]
-    act_err --> end_rej["🔴 Registro Cancelado"]
-```
-
-## 9.9.1 Objetivo y Alcance
-
-##### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Flujo Oficial de Cargar Archivo SAP Materiales PO (/transferenciascargararchivosapmaterialespo)"] --> act_init["Invocación C_cargar_archivo_sap_materiales_po.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_cargar_archivo_sap_materiales_po.php"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Aprueba o Solicita Recotización?"}
-    
-    gw_eval -- "Confirmar / Procesar" --> act_proc["Registrar Transacción de Negocio procesarDataSAP()"]
-    act_proc --> act_ok["Ejecutar trans_commit() en BD"]
-    act_ok --> end_ok["🔴 Operación Exitosa"]
-    
-    gw_eval -- "Rechazar / Cancelar" --> act_rej["Registrar Transacción de Negocio Motivo de Rechazo"]
-    act_rej --> act_err["Registrar Log de Observación"]
-    act_err --> end_rej["🔴 Registro Cancelado"]
-```
-
-## 9.1.1 Objetivo
-Ingesta masiva de archivos de reservas y despachos de materiales expedidos desde SAP ERP.
-
----
-###### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Flujo Oficial de Cargar Archivo SAP Materiales PO (/transferenciascargararchivosapmaterialespo)"] --> act_init["Invocación C_cargar_archivo_sap_materiales_po.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_cargar_archivo_sap_materiales_po.php"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Aprueba o Solicita Recotización?"}
-    
-    gw_eval -- "Confirmar / Procesar" --> act_proc["Registrar Transacción de Negocio procesarDataSAP()"]
-    act_proc --> act_ok["Ejecutar trans_commit() en BD"]
-    act_ok --> end_ok["🔴 Operación Exitosa"]
-    
-    gw_eval -- "Rechazar / Cancelar" --> act_rej["Registrar Transacción de Negocio Motivo de Rechazo"]
-    act_rej --> act_err["Registrar Log de Observación"]
-    act_err --> end_rej["🔴 Registro Cancelado"]
-```
-
-## 9.9.2 Diagrama de Flujo (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Carga Materiales SAP"] --> nav_reg["🖥️ Acceso a /cargarSapMatPO"]
-    nav_reg --> upload["📂 Cargar Archivo plano SAP de Materiales"]
-    upload --> end_ok["🔴 Fin: Materiales Ingestados en PO"]
-```
-
----
-###### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Flujo Oficial de Cargar Archivo SAP Materiales PO (/transferenciascargararchivosapmaterialespo)"] --> act_init["Invocación C_cargar_archivo_sap_materiales_po.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_cargar_archivo_sap_materiales_po.php"]
-    
-    act_render --> gw_eval{"❓ ¿Usuario Aprueba o Solicita Recotización?"}
-    
-    gw_eval -- "Confirmar / Procesar" --> act_proc["Registrar Transacción de Negocio procesarDataSAP()"]
-    act_proc --> act_ok["Ejecutar trans_commit() en BD"]
-    act_ok --> end_ok["🔴 Operación Exitosa"]
-    
-    gw_eval -- "Rechazar / Cancelar" --> act_rej["Registrar Transacción de Negocio Motivo de Rechazo"]
-    act_rej --> act_err["Registrar Log de Observación"]
-    act_err --> end_rej["🔴 Registro Cancelado"]
-```
-
-## 9.9.3 Control de Cambios
-
-| Versión | Fecha | Autor / Rol | Descripción de Modificaciones |
+| ID / Selector HTML | Nombre / Etiqueta Funcional | Tipo de Control | Rol Operativo y Regla de Validación |
 |---|---|---|---|
-| `1.0.0` | 2026-09-25 | Equipo de Arquitectura CoE | Creación e integración del flujo oficial de Carga Materiales SAP. |
+| `#divContOpe` | Panel de Carga de Materiales | Contenedor Div | Contenedor que agrupa los controles del formulario de carga. |
+| `#archivo` | Selector de Archivo SAP | Input File (`type="file"`) | Permite seleccionar el archivo de texto plano emitido por SAP ERP (.txt). |
+| `#btnProcesar` | Botón Procesar Data | Botón de Acción (`onclick="procesarData()"`) | Solicita confirmación SweetAlert e inicia la transmisión asíncrona hacia `/procesarDataSAP`. |
+| `#loadGif1` | Spinner de Procesamiento | Imagen GIF Dinámica | Indicador visual activo durante la ingesta batch en servidor. |
+
+---
+
+## 6. Matriz de Excepciones y Respuestas de Control
+
+| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Excepción | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+|---|---|---|---|---|---|
+| **Sesión Expirada** | `MSG-GLO-002` | `usernameSession == null` | Seguridad / TI | Bloqueo transaccional y redirección | "La sesión ha expirado, recargue la página." |
+| **Acceso No Autorizado** | `MSG-GLO-003` | `hasPermiso == false` (Permiso 338) | Seguridad / RBAC | Redirección inmediata a login | "No cuenta con privilegios para acceder a este módulo." |
+| **Extensión de Archivo No Permitida** | `MSG-FIJ-SAPMAT-001` | `!in_array($tipoArchivo, $arrayTipos)` | Logística / Materiales | Cancelación inmediata de carga | "Sólo puede subir archivos de tipo texto (.txt)!!" |
+| **Error al Crear Carpeta** | `MSG-FIJ-SAPMAT-002` | `!mkdir('./uploads/archivo_sap_po')` | Infraestructura / Servidor | Aborto y captura de excepción | "Hubo un error al crear la carpeta archivo_sap_po!!" |
+| **Archivo Duplicado** | `MSG-FIJ-SAPMAT-003` | `file_exists($rutaDestinoArchivo)` | Operaciones / Archivo | Cancelación por colisión | "Ya existe el archivo: [nombreArchivo]!!" |
+| **Fallo al Mover Archivo** | `MSG-FIJ-SAPMAT-004` | `!move_uploaded_file(...)` | Infraestructura / Servidor | Detención y reporte | "No se pudo subir el archivo: [nombreArchivo]!!" |
+| **Fallo en Conversión UTF-8** | `MSG-FIJ-SAPMAT-005` | `!$converFile['success']` | Servidor / Encodings | Aborto por codificación corrupta | "No se pudo convertir el archivo: [mensaje]!!" |
+| **Sin Filas Insertadas en BD** | `MSG-FIJ-SAPMAT-006` | `$this->db->affected_rows() <= 0` | Base de Datos / TI | Ejecución de trans_rollback() | "No se insertaron datos en la tabla materiales_fija_sap" |
+| **Error en Consulta SQL** | `MSG-FIJ-SAPMAT-007` | `$ero['code'] != 0` | Base de Datos / TI | Ejecución de trans_rollback() | "Problemas de inserción en materiales_fija_sap : [mensaje]" |
+
+---
+
+## 7. Reglas de Negocio Vinculadas (SSOT)
+
+* **RN-GLO-001 (Auditoría Transaccional Obligatoria):** Todo proceso de ingesta de materiales SAP debe registrar el nombre del archivo cargado y el resultado transaccional en el log del servidor.
+* **RN-GLO-002 (Control de Sesión y Autenticación Activa):** Ningún usuario puede ejecutar la ingesta de materiales sin contar con sesión válida y perfil autorizado bajo el Permiso DB `338`.
+* **RN-FIJ-001 (Consistencia de Reservas de Materiales y Disponibilidad PO):** La carga de materiales SAP debe truncar y actualizar de forma atómica la tabla `materiales_fija_sap`, ignorando las primeras 5 líneas de cabecera y normalizando las cantidades necesarias (`ctd_nec`), cantidades recibidas (`ctd_red`) y números de reserva para habilitar la valorización y liquidación de órdenes de materiales en Planta Externa.
+
+---
+
+## 8. Desglose Operacional y Desacoplamiento (Base para Jira)
+
+### 8.1 Catálogo de Capacidades Operativas del Módulo
+
+#### Capacidad 1: Carga, Validación e Ingesta Atómica de Materiales SAP PO (`HU-FIJ-255`)
+* **Propósito Operativo:** Proporcionar al gestor de logística y operador de soporte una interfaz para importar archivos planos de reservas de materiales SAP, garantizando su codificación en UTF-8 y poblando la tabla `materiales_fija_sap` en una transacción controlada.
+* **Criterios de Entrada:**
+  - Operador autenticado con Permiso DB `338`.
+  - Archivo de texto plano delimitado por tabulaciones (`.txt`) exportado desde SAP.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - Validar tipo MIME (`text/plain`, `application/octet-stream`).
+  - Validar que no exista un archivo con el mismo nombre en `./uploads/archivo_sap_po/`.
+  - Mover y convertir codificación a UTF-8 mediante `Cobra::ensureUtf8()`.
+  - Iniciar transacción en base de datos.
+  - Ejecutar `TRUNCATE TABLE materiales_fija_sap`.
+  - Ejecutar `LOAD DATA LOCAL INFILE` ignorando las primeras 5 líneas.
+  - Verificar que `affected_rows > 0` y que no existan errores SQL; si es conforme, ejecutar `trans_commit()`, caso contrario `trans_rollback()`.
+* **Resultado y Efecto de Negocio:**
+  - Tabla `materiales_fija_sap` actualizada con las reservas y despachos de materiales disponibles para las POs de obra.
+* 📌 *Traza Legacy de Verificación:* Métodos `index()` y `procesarDataSAP()` en `C_cargar_archivo_sap_materiales_po.php`, y método `uploadDataSAPMatPO()` en `m_tranferencia_sap_fija.php`.
+
+### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
+Los datos de `materiales_fija_sap` son consumidos por el módulo de Creación y Valorización de POs de Materiales, Liquidación de Obra y Control de Inventarios de Planta Externa.
+
+### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+* **Escenario Exitoso (Happy Path):**  
+  *Dado que* el operador cuenta con sesión activa y un archivo plano de materiales SAP válido y no duplicado,  
+  *cuando* selecciona el archivo en `#archivo`, presiona `#btnProcesar` y confirma la acción en SweetAlert,  
+  *entonces* el sistema sube el archivo, convierte su codificación a UTF-8, purga y carga `materiales_fija_sap`, realiza el `trans_commit()` y despliega la confirmación de éxito en pantalla.
+
+* **Escenario de Excepción (Archivo Duplicado en Servidor):**  
+  *Dado que* ya existe un archivo con el mismo nombre en `./uploads/archivo_sap_po/`,  
+  *cuando* el usuario intenta procesarlo,  
+  *entonces* el backend captura la colisión, aborta el proceso sin alterar la base de datos y retorna el mensaje `"Ya existe el archivo: [nombreArchivo]!!"`.

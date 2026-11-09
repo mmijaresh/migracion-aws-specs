@@ -1,236 +1,299 @@
 ---
-flow_id: "FL-FIJ-RT-CRECIMIENTO_VERTICAL_ACTUALIZACION_MASIVA_XY"
-name: "Flujo Oficial de Actualización Masiva de Coordenadas XY - Crecimiento Vertical"
-domain: fija
-application: Plan Obra 2.0 / HubLean
+flow_id: "FL-FIJ-RT-CARGARCOORDXY"
+name: "Carga y Actualización Masiva de Coordenadas XY"
+domain: "fija"
+subdomain: "despliegue_fija"
+application: "Plan Obra 2.0 / HubLean"
 version: "1.0.0"
 status: "IN_REVIEW"
 permission_db_id: 349
+permission_parent_id: 233
+module_id: 2
 route: "/cargarCoordXY"
-controller: "controllers/cf_tranferencias/C_cargar_archivo_coordenada.php"
-view: "vf_tranferencias/v_cargar_archivo_coordenada.php"
-model: "mf_crecimiento_vertical/M_crecimiento_vertical.php"
+legacy_controller: "cf_tranferencias/C_cargar_archivo_coordenada"
+legacy_view: "vf_tranferencias/v_cargar_archivo_coordenada"
+legacy_model: "mf_tranferencias/M_tranferencia_coordenada"
 parent_epic: "HL-133"
 child_stories:
   - "HU-FIJ-047"
 participants:
   - "GESTOR DE OBRA (ID: 92)"
-  - "JEFE DE OBRA EECC (ID: 91)"
-  - "VALIDADOR PQT (ID: 51)"
-  - "GESTOR VR (ID: 78)"
+  - "ADMINISTRADOR [Perfil Administrador]"
   - "HUBLEAN CORE / ORQUESTADOR"
 applicable_business_rules:
   - "RN-GLO-001"
   - "RN-GLO-002"
   - "RN-FIJ-001"
+  - "RN-FIJ-035"
+target_architecture:
+  frontend: "Angular 18+ (LTS)"
+  backend: "Genesis / Spring Boot 3 (Java 21+)"
+jira_metadata:
+  parent_epic: "HL-133"
+  epic_key: "HL-133"
+  epic_name: "Despliegue Fija - Crecimiento Vertical"
+  priority: "Major"
+  labels: ["fija", "crecimiento_vertical", "carga_masiva"]
+legacy_trace:
+  route: "/cargarCoordXY"
+  controller: "{'name': 'C_cargar_archivo_coordenada.php', 'controller_path': None, 'doc_md_path': 'controllers/controller_cf_tranferencias_C_cargar_archivo_coordenada_php.md', 'source_path': '/home/carlo/Work/gestion_ia_globalr-main/00_codigo_fuente/obra2.0/application/controllers/cf_tranferencias/C_cargar_archivo_coordenada.php', 'encoding': 'UTF-8', 'has_bom': False, 'uses_ci_singleton': False, 'methods': ['index', 'makeHTMLBodyTable', 'procesarCoordenada', 'updateCoordenada'], 'post_inputs': ['object'], 'get_inputs': [], 'session_vars': ['descPerfilSession', 'idPersonaSession', 'permisosArbol', 'usernameSession'], 'libraries_loaded': ['excel', 'lib_utils'], 'helpers_loaded': ['url'], 'dynamic_html': {'dynamic_tables': ['data-table'], 'dynamic_table_columns': [], 'dynamic_onclick_events': [], 'dynamic_data_attributes': []}, 'in_controller_sql_count': 0, 'updated_at': '2026-10-19 22:23:36'}"
+  method: "cargarCoordXY"
+  permission_db_id: 233
+  tables_read: ['planobra', 'itemplan_cv']
+  views: [{'view_name': 'vf_tranferencias/v_cargar_archivo_coordenada', 'view_path': None, 'source_path': '/home/carlo/Work/gestion_ia_globalr-main/00_codigo_fuente/obra2.0/application/views/vf_tranferencias/v_cargar_archivo_coordenada.php', 'encoding': 'UTF-8', 'modals': [], 'forms': ['formSubirArchivo'], 'tables': ['data-table'], 'inputs': ['archivo', 'btnProcesar', 'btnUpdate'], 'ajax_endpoints': ['actualizarCoordenada', 'procesarCoodenada'], 'doc_md_path': 'views/view_vf_tranferencias_v_cargar_archivo_coordenada.md', 'updated_at': '2026-10-19 22:23:38'}]
 ---
 
-# Flujo Oficial de Actualización Masiva de Coordenadas XY - Crecimiento Vertical
+# Carga y Actualización Masiva de Coordenadas XY (`/cargarCoordXY`)
 
-> **Identificador del Flujo:** `FL-FIJ-RT-CRECIMIENTO_VERTICAL_ACTUALIZACION_MASIVA_XY`  
-> **Dominio de Negocio:** `fija` (Red Fija)  
+> **Identificador del Flujo:** `FL-FIJ-RT-CARGARCOORDXY`  
+> **Dominio de Negocio:** `fija` (Red Fija) | **Subdominio:** `despliegue_fija`  
 > **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
-> **Controlador Backend:** `cf_tranferencias/C_cargar_archivo_coordenada.php`  
-> **Permiso ID:** `349` | **Ruta:** `/cargarCoordXY`  
-> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-001`  
-> **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`
-> **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`
+> **Controlador Backend:** `controllers/cf_tranferencias/C_cargar_archivo_coordenada.php`  
+> **Permiso ID:** `349` (Padre: `233`, Módulo: `2`) | **Ruta:** `/cargarCoordXY`  
+> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-047`  
+> **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`, `RN-FIJ-035`  
+> **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`  
 
+---
 
-## 1. Objetivo y Alcance
+## 1. Objetivo, Alcance y Gobernanza RACI
 
-### 1.1 Objetivo
-Establecer la especificación operativa y técnica oficial para la capacidad de negocio **Flujo Oficial de Actualización Masiva de Coordenadas XY - Crecimiento Vertical** (`/cargarCoordXY`), gobernando la interacción de la consola de usuario, la validación de perfiles, la ejecución transaccional backend en `cf_tranferencias/C_cargar_archivo_coordenada.php` y el impacto en el ciclo de vida del Itemplan / Orden de Pedido.
+### 1.1 Objetivo del Proceso y Bounded Context
+El módulo **Carga y Actualización Masiva de Coordenadas XY** (`/cargarCoordXY`) norma la ingesta, validación geoespacial y persistencia transaccional por lotes de las coordenadas geográficas de precisión (Longitud X y Latitud Y bajo estándar WGS84) para las obras de infraestructura de **Crecimiento Vertical (Cableado de Edificios - Proyecto 21)** y **Obra Pública (Proyecto 4)**.
 
-### 1.2 Alcance
-Aplica a todos los perfiles autorizados (**ID: 92 - GESTOR DE OBRA**, **ID: 91 - JEFE DE OBRA EECC**, **ID: 51 - VALIDADOR PQT** y **ID: 78 - GESTOR VR**) autorizados para interactuar con la ruta `/cargarCoordXY` en el ecosistema PlanObra 2.0 / Red Fija.
+Permite a los gestores de obra y administradores cartográficos cargar planillas Excel estructuradas, someter los registros a prevalidaciones automáticas de pertenencia de proyecto y geocercado (*Bounding Box* de la República del Perú), previsualizar el dictamen en una grilla interactiva con semáforos de calidad y, tras confirmación formal, ejecutar la actualización masiva en el repositorio maestro `planobra` resolviendo simultáneamente la central telefónica técnica más cercana mediante el algoritmo de cálculo de proximidad cartográfica.
 
-### 1.3 Matriz de Gobernanza RACI y Mapeo RBAC por Swimlane
-*Consulta en Glosario SSOT: [`01_glosario/permisos/fija/perfiles_fija.md`](../../../01_glosario/permisos/fija/perfiles_fija.md).*
+### 1.2 Límites y Fronteras Operativas
+- **Inicio del Flujo:** Autenticación en plataforma con Permiso DB 349 y selección del archivo Excel oficial conteniendo los códigos Itemplan y sus coordenadas cartográficas.
+- **Fin del Flujo:** Actualización atómica en base de datos (`planobra`) con las coordenadas validadas, central técnica asociada (`idCentral` / `idCentralPqt`), registro del usuario auditor (`usu_upd`) y emisión de notificación de éxito operacional.
 
-#### 1.3.1 Matriz RACI por Hito Operativo
+### 1.3 Gobernanza y Matriz RACI
+| Rol / Actor | R (Responsible) | A (Accountable) | C (Consulted) | I (Informed) | Responsabilidad en el Proceso |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **Gestor de Obra / Administrador [Perfil Administrador] [ID: 92]** | **X** | **X** | | | Prepara la planilla Excel, audita las inconsistencias en la grilla previa y confirma la actualización. |
+| **HubLean Core / Orquestador** | | | | **X** | Valida perfiles RBAC, ejecuta el motor de parseo, comprueba geocercado y aplica la mutación por lotes. |
+| **Motor de Georreferenciación** | | | **X** | | Calcula la distancia mínima para asignar la central telefónica o nodo paquetizado más próximo. |
+
+### 1.4 Matriz RACI por Hito Operativo
 (**R** = Responsible/Ejecuta, **A** = Accountable/Aprueba, **C** = Consulted/Valida, **I** = Informed/Notificado):
 
-| Hito Operativo / Acción | GESTOR DE OBRA (ID: 92) | JEFE DE OBRA EECC (ID: 91) | VALIDADOR PQT (ID: 51) | HubLean Core |
+| Hito Operativo / Acción | GESTOR DE OBRA | ADMINISTRADOR [Perfil Administrador] | HubLean Core | Motor Geográfico |
 | :--- | :---: | :---: | :---: | :---: |
-| **1. Acceso a la Ruta (/cargarCoordXY)** | **A / R** | C | I | **C** (Valida Permiso 349) |
-| **2. Filtrado y Selección de Obra / Registro** | **A / R** | C | I | **A** (Ejecuta cf_tranferencias/C_cargar_archivo_coordenada.php) |
-| **3. Procesamiento y Transacción BD** | I | C | **A** | **A / R** (Commit en DB) |
-| **4. Notificación y Despliegue Visual en UI** | I | I | I | **A / R** (Respuesta vf_tranferencias/v_cargar_archivo_coordenada.php) |
+| **1. Acceso y Descarga de Plantilla (/cargarCoordXY)** | **A / R** | - | **C** (Valida Permiso DB 349) | - |
+| **2. Carga y Subida de Archivo Excel** | **A / R** | - | **A** (Valida extensión .xls/.xlsx) | - |
+| **3. Procesamiento y Prevalidación en Memoria** | - | **C** | **A / R** (Valida Bounding Box y Proyecto) | - |
+| **4. Confirmación y Persistencia Masiva** | **R** | I | **A** | **R** (Calcula central cercana y persiste en planobra) |
 
-#### 1.3.2 Mapeo RBAC y Scopes JWT por Swimlane
-| Swimlane Mermaid | Actor RACI | Perfil BD del Dominio | Rol en RACI | Scopes JWT Target |
-| :--- | :--- | :---: | :---: | :--- |
-| `sub_gestor` | Gestor de Obra | `ID: 92 - GESTOR DE OBRA` | **A / R** | `fija:itemplan:view` |
-| `sub_validador` | Validador PQT | `ID: 51 - VALIDADOR PQT` | **A** | `fija:itemplan:approve` |
-| `sub_orquestador` | HubLean Core | `SYSTEM_ORCHESTRATOR` | **A / R** | `fija:itemplan:execute` |
+---
 
+## 2. Precondiciones y Catálogos de Dominio
 
-## 2. Diagramas de Proceso e Interacción de Componentes (Mermaid Nativo)
+### 2.1 Precondiciones de Sesión y Negocio
+1. **Autenticación y Permiso RBAC (`RN-GLO-001`, `RN-GLO-002`):** El usuario debe contar con sesión activa y tener concedido el `ID_PERMISO_HIJO = 349` (`Actualizacion Masiva XY`, dependiente del módulo padre `233 - C. Vertical / Módulo Paquetizado`).
+2. **Formato Estructural de Archivo:** El insumo debe suministrarse exclusivamente en formato Microsoft Excel (`.xls` o `.xlsx`) con cabecera en fila 1 y tres columnas requeridas: `ITEMPLAN`, `LONGITUD`, `LATITUD`.
+3. **Elegibilidad de Tipología de Proyecto (`RN-FIJ-001`):** Los Itemplans contenidos en la planilla deben pertenecer estrictamente a las tipologías autorizadas en el catálogo oficial de proyectos del sistema:
+   - `Parámetro de Catálogo`: **Cableado de Edificios (Crecimiento Vertical - CV)**.
+   - `Parámetro de Catálogo`: **Obra Pública (OP)**.
 
-### 2.1 Diagrama de Flujo de Proceso de Negocio (Flowchart Nativo Mermaid)
+### 2.2 Catálogo de Proyectos Elegibles
+| ID Proyecto | Código / Nombre del Proyecto | Alcance Operativo en Carga Masiva |
+|:---:|:---|:---|
+| **21** | `CABLEADO DE EDIFICIOS (CV)` | Obras de verticalización y acometida en edificios multifamiliares y condominios comerciales. |
+| **4** | `OBRA PUBLICA` | Obras de infraestructura y desvío por interferencias viales promovidas por entidades estatales. |
+
+### 2.3 Restricción de Bounding Box Geoespacial (Perú WGS84)
+De acuerdo a la regla `RN-FIJ-035`, las coordenadas geográficas deben ubicarse dentro de los límites cartográficos de la República del Perú:
+- **Longitud (Coordenada X):** Comprendida estrictamente en el intervalo `[-81.000000, -68.000000]`.
+- **Latitud (Coordenada Y):** Valor numérico decimal correspondiente a latitud sur (`[-18.350000, -0.038000]`).
+
+---
+
+## 3. Operativa Secuencial por Pestañas / Modalidades
+
+El módulo opera como una consola monomodal de procesamiento por lotes con dos fases secuenciales dependientes:
+
+### 3.1 Fase 1: Ingesta, Inspección y Prevalidación del Archivo Excel
+1. **Paso 1 (Descarga de Plantilla Oficial):** El operador puede hacer clic en el hipervínculo *"Aquí"* para descargar el archivo base `download/modelos/ejemplo_coord_x_y.xlsx`, asegurando que las columnas respeten el orden: Columna A (`ITEMPLAN`), Columna B (`LONGITUD`), Columna C (`LATITUD`).
+2. **Paso 2 (Selección del Archivo Local):** Mediante el control `#archivo` (`input[type="file"]`), el gestor selecciona el archivo Excel desde su estación de trabajo.
+3. **Paso 3 (Procesamiento y Validación):** Al accionar el botón `#btnProcesar` (*"Procesar Data"*), se despliega una alerta modal de confirmación (*SweetAlert2*). Tras aceptar, se envía el archivo para el procesamiento y prevalidación estructural del lote.
+4. **Paso 4 (Resultado de Evaluación en Grilla):** El servidor almacena temporalmente el archivo, analiza fila por fila e inyecta la grilla interactiva `#data-table` en `#contTabla`:
+   - **Filas Válidas (`ok`):** Fondo blanco, estado `ok`, comentario `CABLEADO EDIFICIOS (CV)`.
+   - **Filas Rechazadas (`error`):** Fondo resaltado en tono cálido (`antiquewhite`), estado `error`, especificando la causa exacta de inconsistencia (`NO ES CABLEADO EDIFICIO(CV) O OBRA PUBLICA`, `COORDENADA INVALIDA`, `COORDENADA FUERA DE RANGO` o `ITERMPLAN INVALIDO`).
+
+### 3.2 Fase 2: Confirmación y Transacción Masiva en Base de Datos
+1. **Paso 1 (Activación del Comando de Actualización):** Si se detecta al menos un registro conforme (`count > 0`), el botón `#btnProcesar` se oculta y se habilita el botón `#btnUpdate` (*"Actualizar"*), mostrando el indicador de registros aptos en `#tituReporte`.
+2. **Paso 2 (Ejecución Transaccional):** Al presionar `#btnUpdate`, el operador valida la confirmación. El frontend transmite el lote de registros válidos para la confirmación de actualización masiva.
+3. **Paso 3 (Resolución de Central y Mutación de Base de Datos):** Por cada registro válido:
+   - El sistema invoca el motor de trigonometría esférica `_getCentralCercana(coordX, coordY)` para identificar la central más próxima.
+   - Consulta la información técnica de la obra para determinar si es paquetizada (`paquetizado_fg == 1 o 2` $\rightarrow$ actualiza `idCentralPqt`; `null` $\rightarrow$ actualiza `idCentral`).
+   - Ejecuta la actualización atómica en bloque sobre `planobra`, actualizando `coordX`, `coordY`, central asignada y el identificador de usuario auditor (`usu_upd`).
+4. **Paso 4 (Limpieza y Restablecimiento):** Tras recibir confirmación de éxito, el sistema notifica el resultado mediante alerta flotante (*PNotify*), vacía el arreglo en memoria, resetea el formulario y oculta la grilla de resultados.
+
+---
+
+## 4. Diagramas del Proceso (Mermaid Nativo)
+
+### 4.1 Diagrama de Navegación Operativa (Flowchart con Subgrafos)
 
 ```mermaid
 flowchart TD
-    A["🟢 Inicio: Acceso a Carga Masiva de Coordenadas (Permiso DB 349)"] --> B["Descargar Plantilla de Ejemplo de Coordenadas (.xlsx)"]
-    B --> C["Seleccionar y Cargar Archivo de Coordenadas"]
-    C --> D["Acción: Procesar Data de Coordenadas"]
-    
-    D --> E{"¿Pasa Validaciones de Formato y Dominio?"}
-    E -- No --> F["⚠️ Presentar Registros con Error (Coordenada Fuera de Rango / No es CV o OP)"]
-    E -- Sí --> G["✅ Presentar Vista Previa de Registros Válidos a Actualizar"]
-    
-    G --> H["Acción: Confirmar y Actualizar Coordenadas"]
-    H --> I["Asignación Automática de Central Cercana e Inyección de Coordenadas XY"]
-    I --> J["🔴 Fin de Actualización Masiva"]
+    subgraph SUB_INICIO["Fase 1: Preparación y Carga de Archivo"]
+        A["🟢 Inicio: Acceso a Consola (/cargarCoordXY)"] --> B["Validar Sesión y Permiso RBAC (DB 349)"]
+        B --> C["Descargar Plantilla Base (ejemplo_coord_x_y.xlsx)"]
+        C --> D["Adjuntar Archivo Local (.xls / .xlsx) en #archivo"]
+        D --> E["Accionar Botón #btnProcesar ('Procesar Data')"]
+    end
 
+    subgraph SUB_VALIDACION["Fase 2: Motor de Validación de Formato y Dominio"]
+        E --> F{"❓ ¿Archivo adjunto válido?"}
+        F -- No --> G["⚠️ Notificar: Seleccione Archivo"]
+        F -- Sí --> H["Subir temporalmente y parsear filas"]
+        H --> I{"❓ ¿Pasa Bounding Box Perú (-81 a -68) y Proyecto CV (21) / OP (4)?"}
+        I -- No --> J["Marcar Fila como 'error' con causal específica en #data-table"]
+        I -- Sí --> K["Marcar Fila como 'ok' y acumular en lote de actualización"]
+    end
 
+    subgraph SUB_TRANSACCION["Fase 3: Confirmación y Mutación en Base de Datos"]
+        K --> L["Desplegar Grilla Previa y Habilitar Botón #btnUpdate"]
+        L --> M["Accionar Botón #btnUpdate ('Actualizar')"]
+        M --> N{"❓ ¿Existen registros válidos en memoria?"}
+        N -- No --> O["⚠️ Notificar: No hay registros para actualizar"]
+        N -- Sí --> P["Calcular Central Cercana por Coordenadas"]
+        P --> Q["Determinar Central Común vs Central Paquetizada"]
+        Q --> R["Ejecutar actualización masiva en planobra"]
+        R --> S["Limpiar Buffer, Resetear Formulario y Notificar Éxito"]
+    end
+
+    S --> T["🔴 Fin de Actualización Masiva"]
 ```
 
-### 2.2 Diagrama de Secuencia de Interacción de Componentes (Sequence Diagram Nativo Mermaid)
+### 4.2 Diagrama de Secuencia E2E (Sequence Diagram)
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor U as GESTOR DE OBRA (ID: 92) / Usuario
-    participant FE as Frontend View (vf_tranferencias/Consola de Interfaz de Usuario)
-    participant BE as Backend Controller (cf_tranferencias/Servicio Orquestador Backend)
-    participant DB as Modelo SQL (mf_fija/Base de Datos Repositorio)
-    participant EXT as Sistema Externo / SAP
+    actor Gestor as Gestor de Obra / Administrador [Perfil Administrador]
+    participant UI as Consola Web (/cargarCoordXY)
+    participant Ctr as Servidor de Aplicaciones HubLean
+    participant Geo as Motor Geográfico Cartográfico
+    participant DB as Repositorio Base de Datos (planobra)
 
-    U->>FE: 1. Navega a /cargarCoordXY e interactúa con UI
-    FE->>BE: 2. Envía Petición HTTP POST / Servicio Backend
-    BE->>DB: 3. Ejecuta Consultas SQL / Stored Procedures
-    DB-->>BE: 4. Retorna Dataset / Estado de Transacción
-    BE-->>FE: 5. Retorna Respuesta Backend / HTML Despliegue Visual
-    FE-->>U: 6. Muestra Mensaje de Confirmación en Pantalla
-```
-
-
-## 3. Matriz de Transiciones de Estado
-
-| Estado Origen | Acción / Evento Disparador | Estado Destino | Condición de Validación | Impacto en Sistema |
-| :--- | :--- | :--- | :--- | :--- |
-| `PENDIENTE` | Registro / Invocación de Operación | `EN_PROCESO` | Datos obligatorios completos | Registro en tabla de control |
-| `EN_PROCESO` | Aprobación / Validación Exitosa | `COMPLETADO` | Confirmación de transacción SQL | Actualización de bandera y fecha |
-
-
-## 4. Integración Asíncrona y Sistemas Externos
-
-- **Integración SAP / Sirope / SIOM:** Comunicación asíncrona mediante servicios REST / SOAP y colas de mensajes Kafka para la actualización de estados de obra y sincronización presupuestal.
-
-
-## 5. Especificación de Procedimientos Almacenados y Consultas SQL
-
-- **Lógica Transaccional Backend:** Inspección física del controlador `cf_tranferencias/C_cargar_archivo_coordenada.php` y modelo `mf_crecimiento_vertical/M_crecimiento_vertical.php` en `obra2.0/application/`.
-- **Propuesta de Optimización Arquitectura TO-BE (Spring Boot 3 / FastData / Redis):**
-  - Refactorización de Stored Procedures legacy hacia microservicios asíncronos Spring Boot 3 con caché Redis y eventos Kafka.
-
-
-## 6. Entidades de Base de Datos Afectadas
-
-| Tabla SQL | Operación (CRUD) | Columnas Clave Modificadas | Descripción del Cambio |
-| :--- | :---: | :--- | :--- |
-| `itemplan` | Actualizar Registros / Consultar Registros | `estado`, `fecha_registro` | Control de estado de avance |
-
-
-## 7. Consultas SQL Clave y Control de Auditoría
-
-```sql
--- Consulta de Verificación de Integridad de Flujo en obra2.0 (/cargarCoordXY)
-Consultar Registros * FROM itemplan WHERE itemplan = 'IP_EJEMPLO';
-```
-
-
-## 8. Reglas de Negocio Vinculadas
-
-- **[`RN-GLO-001`](../../../../../01_glosario/reglas_negocio/globales.md):** Secuencia Obligatoria de Estados del Itemplan.
-- **[`RN-GLO-002`](../../../../../01_glosario/reglas_negocio/globales.md):** Prerrequisito de Autenticación y Rol Activo (RBAC / JWT).
-- **[`RN-FIJ-001`](../../../../../01_glosario/reglas_negocio/fija.md):** Validación de Ítem Plan y Estado Operativo.
-
-
-## 9. Detalle Empírico de Proceso y Componentes del Sistema Legacy (PlanObra 2.0 / CodeIgniter)
-
-> **Propósito de Conservación:** Preservar al 100% la lógica operacional y transaccional del sistema legacy PlanObra 2.0 (AS-IS), garantizando que el equipo de arquitectura target cuente con los elementos exactos del sistema original extraídos del respaldo oficial (BACKdespliegue_fija).
-
-> **Ruta Real HTTP:** `http://po.localhost/obra2.0/cargarCoordXY`  
-> **ID Permiso DB:** `349` (`Actualizacion Masiva XY`, Padre ID `233`, Módulo Paquetizado)  
-> **Controlador Backend:** `C_cargar_archivo_coordenada.php` (`application/controllers/cf_tranferencias/`)  
-> **Vista Física UI:** `v_cargar_archivo_coordenada.php` (`application/views/vf_tranferencias/`)  
-> **Estado Operativo:** `DISPONIBLE EN MENÚ / CLASIFICADO LEGACY`  
-> **Fidelidad Físico-Lógica:** `100%` (Desensamblado empíricamente línea a línea en controlador y vista physical)
-
-#### 9.9.1 Objetivo y Alcance
-
-Permitir la actualización masiva de coordenadas geográficas de precisión (Longitud X, Latitud Y WGS84) para Obras de **Cableado de Edificios (Crecimiento Vertical - Proyecto 4)** y **Obras Públicas (Proyecto 21)** mediante la carga de un archivo en formato hoja de cálculo (.xls / .xlsx).
-
-Aunque la georreferenciación también puede realizarse interactivamente predio por predio en la Consola de Gestión (`/banEditCV`), esta opción se mantiene accesible en el menú de navegación para el procesamiento de lotes masivos de obras.
-
-#### 9.9.2 Diagrama de Flujo de Negocio (Mermaid Nativo)
-
-```mermaid
-flowchart TD
-    A["🟢 Inicio: Acceso a Carga Masiva de Coordenadas (Permiso DB 349)"] --> B["Descargar Plantilla de Ejemplo de Coordenadas (.xlsx)"]
-    B --> C["Seleccionar y Cargar Archivo de Coordenadas"]
-    C --> D["Acción: Procesar Data de Coordenadas"]
+    Gestor->>UI: 1. Accede a /cargarCoordXY con Permiso DB 349
+    UI->>Ctr: 2. Solicitar carga de interfaz y controles
+    Ctr-->>UI: 3. Renderizar formulario y plantilla de ejemplo
     
-    D --> E{"¿Pasa Validaciones de Formato y Dominio?"}
-    E -- No --> F["⚠️ Presentar Registros con Error (Coordenada Fuera de Rango / No es CV o OP)"]
-    E -- Sí --> G["✅ Presentar Vista Previa de Registros Válidos a Actualizar"]
+    Gestor->>UI: 4. Selecciona archivo Excel y presiona #btnProcesar
+    UI->>Ctr: 5. Enviar archivo Excel para análisis estructural
+    Ctr->>Ctr: 6. Parsea celdas y valida tipología de proyecto por Itemplan
+    Ctr->>Ctr: 7. Valida Bounding Box Perú (-81 a -68 longitud)
+    Ctr-->>UI: 8. Retornar grilla de validación con registros aptos y observados
+    UI-->>Gestor: 9. Muestra grilla #data-table y botón #btnUpdate ("Actualizar")
+
+    Gestor->>UI: 10. Revisa registros válidos y presiona #btnUpdate
+    UI->>Ctr: 11. Enviar lote de obras para persistencia masiva
     
-    G --> H["Acción: Confirmar y Actualizar Coordenadas"]
-    H --> I["Asignación Automática de Central Cercana e Inyección de Coordenadas XY"]
-    I --> J["🔴 Fin de Actualización Masiva"]
+    loop Por cada Itemplan válido
+        Ctr->>Geo: 12. Calcular central más cercana por coordenadas XY
+        Geo-->>Ctr: 13. Retornar identificador de central y tipo de red
+        Ctr->>DB: 14. Actualizar coordenadas y central asignada en planobra
+        DB-->>Ctr: 15. Confirmar persistencia masiva conforme
+    end
+    
+    Ctr-->>UI: 16. Retornar confirmación de actualización exitosa
+    UI-->>Gestor: 17. Notificación de éxito (PNotify), limpia grilla y resetea formulario
 ```
 
-#### 9.9.3 Matriz Canónica de Componentes y Datos de Interfaz
+---
 
-### 9.3.1 Componentes de Interfaz y Selectores de Pantalla
+## 5. Catálogo de Insumos y Componentes de Interfaz
 
-| Selector / Elemento UI | Tipo de Componente | Etiqueta / Nombre en Pantalla | Uso y Función de Negocio |
-|---|---|---|---|
-| `download/modelos/ejemplo_coord_x_y.xlsx` | Enlace / Descarga | `Aquí (Ejemplo de Estructura)` | Permite descargar la plantilla oficial con la plantilla de columnas (`ITEMPLAN`, `LONGITUD`, `LATITUD`). |
-| `#archivo` | Selector de Archivo | `Seleccione el archivo de excel a cargar` | Permite adjuntar el archivo local en formato `.xls` o `.xlsx`. |
-| `#btnProcesar` | Botón de Acción | `Procesar Data` | Inicia la validación del contenido del archivo y genera la tabla de vista previa. |
-| `#btnUpdate` | Botón de Acción | `Actualizar` | Confirma y aplica la inyección masiva de coordenadas en las obras válidas. |
-| `#loadGif1` | Indicador Visual | `Indicador de Carga` | Muestra la animación de procesamiento durante la validación o actualización. |
+| Componente UI | Selector Técnico | Tipo Funcional | Datos / Catálogo / Dependencia | Comportamiento y Validación |
+|---|---|---|---|---|
+| **Enlace Plantilla Excel** | `a[href*="ejemplo_coord_x_y.xlsx"]` | Hipervínculo Descarga | Archivo estático `download/modelos/ejemplo_coord_x_y.xlsx` | Descarga directa de la plantilla con columnas: `ITEMPLAN`, `LONGITUD`, `LATITUD`. |
+| **Selector de Archivo** | `#archivo` | Input File | Sistema de archivos local | Admite extensiones `.xls` y `.xlsx`. Bloqueado durante el procesamiento. |
+| **Botón Procesar** | `#btnProcesar` | Botón de Acción (`btn-success`) | Evento de procesamiento | Valida archivo adjunto, lanza modal SweetAlert2 y ejecuta validación en backend. |
+| **Botón Actualizar** | `#btnUpdate` | Botón de Acción (`btn-success`) | Evento de actualización | Inicialmente oculto (`display: none`). Se activa al existir registros válidos para aplicar cambios en BD. |
+| **Indicador de Carga** | `#loadGif1` / `body.loading` | Loader Visual | Componente visual | Despliega overlay modal de bloqueo de pantalla durante el análisis o transacción masiva. |
+| **Título de Resumen** | `#tituReporte` | Encabezado H5 | Etiqueta informativa | Indica dinámicamente la cantidad de obras aptas para actualización (`Se muestran la cantidad registros a actualizar(N):`). |
+| **Contenedor de Grilla** | `#contTabla` | Panel Responsivo | Tabla dinámica `#data-table` | Muestra la sábana de validación renderizada con paginación y búsqueda DataTables. |
+| **Columna Itemplan** | `#data-table td:nth-child(2)` | Celda de Texto | Columna A de la hoja de cálculo | Código único de obra; valida que no sea nulo ni vacío en el maestro `planobra`. |
+| **Columna Longitud (X)** | `#data-table td:nth-child(3)` | Celda Decimal | Columna B de la hoja de cálculo | Coordenada X WGS84; valida que sea numérica y esté en el rango `[-81.0, -68.0]`. |
+| **Columna Latitud (Y)** | `#data-table td:nth-child(4)` | Celda Decimal | Columna C de la hoja de cálculo | Coordenada Y WGS84; valida que no sea nula y corresponda a latitud territorial peruana. |
+| **Columna Estado** | `#data-table td:nth-child(5)` | Indicador de Estado | Atributo `ok` / `error` | Refleja si la fila califica para persistencia transaccional inmediata. |
+| **Columna Comentario** | `#data-table td:nth-child(6)` | Celda Descriptiva | Causa funcional de aceptación o rechazo | Detalla si es aceptado como CV/OP o desglosa los motivos de inconsistencia encontrados. |
 
-### 9.3.2 Campos y Datos de Negocio (Grilla de Previsualización `#data-table`)
+---
 
-| Columna | Nombre de Campo en Pantalla | Tipo de Dato | Significado y Regla de Negocio |
-|---|---|---|---|
-| Columna 1 | `#` | Numérico | Correlativo consecutivo del registro analizado en la hoja de cálculo. |
-| Columna 2 | `ITEMPLAN` | Texto (Código) | Código único identificador del Itemplan de la obra. |
-| Columna 3 | `LONGITUD (x)` | Numérico Decimal | Coordenada X WGS84. Debe estar comprendida en el rango de cobertura peruana (`-68` a `-81`). |
-| Columna 4 | `LATITUD (y)` | Numérico Decimal | Coordenada Y WGS84 del predio o punto de acceso. |
-| Columna 5 | `ESTADO` | Texto (Estado) | Resultado de la validación: `ok` (Válido) o `error` (Rechazado). |
-| Columna 6 | `COMENTARIO` | Texto (Detalle) | Motivo de aprobación (`CABLEADO EDIFICIOS (CV)`) o causa de rechazo de la fila. |
+## 6. Matriz de Excepciones y Respuestas de Control
 
-### 9.3.3 Contenedores y Alertas Operativas
+| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Excepción | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+|---|---|---|---|---|---|
+| **Intento de procesar sin seleccionar archivo** | `MSG-FIJ-046A` | `FILE_UNDEFINED` | Operaciones / Gestor de Obra | Alerta JavaScript inmediata en cliente | `"Selecciones Archivo..!"` |
+| **Sesión de usuario caducada en servidor** | `MSG-GLO-002` | `AUTH_SESSION_EXPIRED` | Seguridad / Core RBAC | Excepción controlada con redirección a login | `"Su sesión ha expirado, ingrese nuevamente!!"` |
+| **Falla en transferencia de archivo al storage temporal** | `MSG-FIJ-046B` | `ERR_STORAGE_UPLOAD` | Infraestructura / Soporte TI | Retorno de error controlado | `"Hubo un problema con la carga del archivo al servidor, comuniquese con el administrador."` |
+| **El Itemplan no pertenece a Crecimiento Vertical ni Obra Pública** | `MSG-FIJ-046C` | `VAL_INVALID_PROJECT` | Validación Funcional / GIS | Fila marcada en estado `error` con fondo coloreado | `"NO ES CABLEADO EDIFICIO(CV) O OBRA PUBLICA"` |
+| **Coordenada X (Longitud) fuera del rango territorial** | `MSG-FIJ-035` | `VAL_OUT_OF_BOUNDS` | Calidad de Datos / Geoespacial | Fila marcada en estado `error` | `"COORDENADA FUERA DE RANGO"` |
+| **Coordenadas vacías o nulas en fila analizada** | `MSG-FIJ-046D` | `VAL_EMPTY_COORDS` | Calidad de Datos / Operaciones | Fila marcada en estado `error` | `"COORDENADA INVALIDA"` |
+| **Celda de Itemplan vacía o código inexistente** | `MSG-FIJ-001` | `VAL_ITEMPLAN_NOT_FOUND` | Calidad de Datos / Maestro Obra | Fila marcada en estado `error` | `"ITERMPLAN INVALIDO"` |
+| **Intento de actualizar con lote de registros vacío** | `MSG-FIJ-046E` | `VAL_BATCH_EMPTY` | Operaciones / Gestor de Obra | Bloqueo preventivo en frontend y backend | `"No hay registros para actualizar!!"` |
+| **Estructura corrupta en parámetro de actualización** | `MSG-FIJ-046F` | `VAL_PAYLOAD_CORRUPT` | Integración / API REST | Rechazo transaccional | `"Hubo un error al recibir los registros a actualizar!!"` |
+| **Fallo en persistencia por lotes en base de datos** | `MSG-FIJ-046G` | `ERR_DB_BATCH_FAIL` | Base de Datos / DBA | Reversión atómica de lote | `"Hubo un error al actualizar la tabla planobra"` |
 
-| Elemento / Alerta | Tipo de Componente | Mensaje / Notificación | Uso y Función de Negocio |
-|---|---|---|---|
-| `#divTablaResult` | Panel / Contenedor | `Se muestran la cantidad de registros a actualizar (N)` | Muestra el resumen cuantitativo de registros aptos para actualización. |
-| Alert Excepción | Alerta de Sistema | `Se actualizó correctamente Coordenadas !!` | Confirmación exitosa de la inyección de coordenadas en la base de datos. |
+---
 
-### 9.3.4 Escenarios de Excepción y Flujos Alternativos
+## 7. Reglas de Negocio Vinculadas (SSOT)
 
-| ID Escenario | Condición de Desencadenamiento | Resultado Esperado de Negocio | Código Mensaje Usuario |
-|---|---|---|---|
-| `EXC-XY-001` | El Itemplan no corresponde a Cableado Edificios (Proyecto 4) ni Obras Públicas (Proyecto 21). | Fila marcada en estado `error`. | `NO ES CABLEADO EDIFICIO(CV) O OBRA PUBLICA` |
-| `EXC-XY-002` | La coordenada X (Longitud) se encuentra fuera del rango geográfico `-68` a `-81`. | Fila marcada en estado `error`. | `COORDENADA FUERA DE RANGO` |
-| `EXC-XY-003` | Campos de Longitud (X) o Latitud (Y) vacíos o nulos. | Fila marcada en estado `error`. | `COORDENADA INVALIDA` |
-| `EXC-XY-004` | Código de Itemplan inexistente o no proporcionado en la fila. | Fila marcada en estado `error`. | `ITERMPLAN INVALIDO` |
+* **`RN-GLO-001` (Control de Acceso y Autorización por Perfil RBAC):** El acceso al formulario y a las acciones de actualización exige sesión activa y posesión del Permiso DB `349` (`Actualizacion Masiva XY`).
+* **`RN-GLO-002` (Prerrequisito de Autenticación y Rol Activo):** Toda transacción asocia de forma inmutable el identificador de usuario (`usu_upd`) que ejecutó la carga para garantizar la auditoría de cambios.
+* **`RN-FIJ-001` (Validación de Ítem Plan y Estado Operativo):** Las obras a actualizar deben existir en la tabla `planobra` y estar registradas en proyectos administrados por la unidad de despliegue fija.
+* **`RN-FIJ-035` (Geocercado Bounding Box Perú e Inyección de Central):** Las coordenadas geográficas deben ubicarse dentro de los límites territoriales peruanos. La actualización exitosa calcula y enlaza determinísticamente la central telefónica o nodo paquetizado (`idCentral` / `idCentralPqt`) de acuerdo a la proximidad cartográfica calculada.
 
-#### 9.9.4 Puntos de Integración y Reglas de Negocio Vinculadas
+---
 
-1. **Restricción de Dominio de Proyecto:**  
-   La actualización masiva de coordenadas XY aplica exclusivamente a obras asociadas a los proyectos de **Cableado Edificios (CV - ID 4)** y **Obras Públicas (OP - ID 21)**.
+## 8. Desglose Operacional y Desacoplamiento (Base para Jira)
 
-2. **Cálculo de Central Cercana Geográfica:**  
-   Al confirmar la actualización de coordenadas (`/updateCoordenada`), el sistema calcula automáticamente la nodo/central más cercana al punto $(X, Y)$ para asociar la infraestructura de red adecuada a la obra.
+Para la implementación y desacoplamiento en microhistorias de usuario independientes y negociables según el estándar INVEST, el presente flujo se descompone en 1 historia atómica:
 
-#### 9.9.5 Reglas de Negocio Catalogadas (`01_glosario/reglas_negocio/`)
+### 8.1 Catálogo de Capacidades Operativas del Módulo
 
-- `RN-GLO-001`: Control de Acceso y Autorización por Perfil RBAC (Permiso DB `349`).
-- `RN-FIJ-035`: Validación Geográfica de Coordenadas WGS84 e Inyección de Nodo Central Cercano.
+#### Capacidad 1: Ingesta Masiva, Validación Geoespacial y Actualización de Coordenadas XY [HU-FIJ-047]
+* **Propósito Operativo:** Proveer un módulo integral de carga masiva por planilla Excel para validar coordenadas geográficas de precisión (Longitud X y Latitud Y bajo estándar WGS84) contra reglas de Bounding Box de Perú y tipologías de proyecto autorizadas (Cableado de Edificios CV y Obras Públicas), previsualizar el dictamen tabular con semáforos de calidad y ejecutar la persistencia transaccional en lote (`update_batch` en `planobra`) con resolución automática de la central técnica más cercana (`_getCentralCercana`).
+* **Criterios de Entrada:** Archivo multipart (`.xls` / `.xlsx`) con columnas requeridas `ITEMPLAN`, `LONGITUD`, `LATITUD`. Usuario autenticado con Permiso DB 349.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - Inspecciona el archivo fila por fila, resolviendo el proyecto asociado en el catálogo oficial de proyectos. Valida que `Parámetro de Catálogo, 21)`.
+  - Comprueba que la Longitud se ubique en `[-81.000000, -68.000000]` y que la Latitud no sea vacía.
+  - Renderiza grilla previa clasificando filas en `ok` (buffer de actualización) y `error` (con motivo literal).
+  - Al accionar actualizar con lote no vacío, ejecuta el algoritmo de distancia mínima `_getCentralCercana(coordX, coordY)` para identificar la central más próxima.
+  - Evalúa la bandera `paquetizado_fg`: si es `1` o `2`, asigna `idCentralPqt`; si es nulo, asigna `idCentral`.
+  - Ejecuta la actualización atómica en bloque sobre `planobra`, actualizando coordenadas, central asignada y usuario auditor (`usu_upd`).
+* **Resultado y Efecto de Negocio:** Coordenadas cartográficas y central técnica asociadas en el repositorio maestro de obras `planobra`, notificación de éxito y restablecimiento de buffers y formularios.
+* 📌 *Traza Legacy de Verificación:* Endpoints de procesamiento y actualización en `controllers/cf_tranferencias/C_cargar_archivo_coordenada.php` y modelo `mf_tranferencias/M_tranferencia_coordenada.php`.
+
+### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
+1. **Consola de Gestión y Agendamiento de Crecimiento Vertical (`/banEditCV`, `/agendaEdi`):** La asignación de coordenadas $XY$ habilita la visualización cartográfica del predio en el visor de Google Maps y permite asociar las cajas terminales ópticas (CTO) y acometidas de edificio.
+2. **Asignación Automática de Contratista (EECC):** La resolución de la central técnica derivada de las coordenadas define la zonal y jefatura de la obra, gobernando la contrata homologada responsable de la ejecución física de acuerdo a la matriz territorial.
+3. **Sincronización con SIROPE y Sistemas Externos:** La presencia de coordenadas geográficas válidas es prerrequisito obligatorio para que las interfaces WebService puedan georreferenciar el nodo de acceso y validar los Estados 3 y 4 de planta externa.
+
+### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+
+* **Escenario 1: Carga y Procesamiento Exitoso de Lote Válido de Crecimiento Vertical (Happy Path)**
+  * **Dado que** un Gestor de Obra autenticado con Permiso DB `349` accede a `/cargarCoordXY`,
+  * **Cuando** selecciona un archivo Excel conteniendo Itemplans de Crecimiento Vertical (`Parámetro de Catálogo`) con coordenadas Longitud `-77.036525` y Latitud `-12.046374` y presiona *"Procesar Data"*,
+  * **Entonces** el sistema valida que las coordenadas se encuentran dentro del Bounding Box Perú, marca los registros con estado `ok` y comentario `CABLEADO EDIFICIOS (CV)`, muestra la cantidad total en `#tituReporte` y habilita el botón *"Actualizar"*.
+
+* **Escenario 2: Confirmación y Enlace de Central Cercana en Base de Datos**
+  * **Dado que** la grilla muestra registros válidos en estado `ok` acumulados en memoria,
+  * **Cuando** el usuario hace clic en el botón *"Actualizar"* y confirma la acción en el diálogo SweetAlert2,
+  * **Entonces** el sistema calcula la central más cercana para cada obra, actualiza en bloque las columnas `coordX`, `coordY`, `idCentral` / `idCentralPqt` y `usu_upd` en `planobra`, muestra la notificación *"Se actualizó correctamente Coordenadas !!"*, resetea el formulario y oculta la tabla.
+
+* **Escenario 3: Rechazo Preventivo de Fila por Proyecto No Elegible (Flujo de Excepción)**
+  * **Dado que** el archivo cargado incluye un Itemplan perteneciente a un proyecto de red móvil o no elegible (`idProyecto NOT IN (4, 21)`),
+  * **Cuando** el backend procesa el archivo Excel,
+  * **Entonces** el sistema rechaza la fila para actualización, la despliega en la grilla con fondo coloreado de advertencia y especifica en la columna comentario `NO ES CABLEADO EDIFICIO(CV) O OBRA PUBLICA`, excluyéndola del arreglo final de actualización.
+
+* **Escenario 4: Rechazo Preventivo por Coordenadas Fuera de Rango Geográfico (Flujo de Excepción)**
+  * **Dado que** una fila contiene un valor de Longitud fuera del rango peruano (por ejemplo `-55.123456`),
+  * **Cuando** se ejecuta la validación del contenido,
+  * **Entonces** el sistema marca la fila con estado `error` y comentario `COORDENADA FUERA DE RANGO`, evitando cualquier inyección de datos geográficos inconsistentes en la base de datos.
+
+---

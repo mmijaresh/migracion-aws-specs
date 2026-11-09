@@ -17,7 +17,6 @@ jira_metadata:
   parent_epic: "HL-133"
 
   child_stories:
-
     - "HU-FIJ-074"
 
   antecessor_stories: []
@@ -70,9 +69,7 @@ applicable_business_rules:
 
 
 
-## 1. Objetivo y Alcance Funcional
-
-
+## 1. Objetivo, Alcance y Gobernanza RACI
 
 ### 1.1 Propósito Operativo
 
@@ -112,11 +109,43 @@ Aplica a la auditoría y remediación de excepciones en la consola `getControlTr
 
 ---
 
+---
 
+## 2. Precondiciones y Catálogos de Dominio
 
-## 2. Diagramas del Proceso (Mermaid)
+### 2.1 Precondiciones Operativas y Técnicas
+* **Autenticación y Perfil:** El usuario debe poseer una sesión válida y el perfil correspondiente habilitado en el catálogo RBAC (`RN-GLO-002`).
+* **Disponibilidad de Datos:** Conexión activa a los repositorios de información operacional de Red Fija y +Despliegue.
 
+### 2.2 Catálogos de Dominio
+* **Catálogo de Estados Operativos:** `RN-GLO-001`, `RN-GLO-007`.
+* **Ámbitos Geográficos y Zonales:** Lima y Jefaturas Regionales.
 
+---
+
+## 3. Operativa Secuencial por Pestañas / Modalidades
+
+### 3.1 Pestaña 1: Tramas SIROPE (OTs de Planta Externa)
+1. **Consulta de Envíos:** Despliegue de la grilla  con el estado de sincronización hacia el sistema de planta externa SIROPE.
+2. **Reenvío Manual:** Botón  para reintentar la transmisión transaccional de órdenes rechazadas o en cola.
+3. **Reenvío con Fecha Prevista:** Acción  para reprogramar la fecha de atención de fibra óptica.
+
+### 3.2 Pestaña 2: Tramas SIOM (Órdenes de Servicio)
+1. **Auditoría de Envíos:** Visualización en  del ciclo de vida y eventos de sincronización hacia SIOM Móvil/Fija.
+2. **Monitoreo de Respuestas:** Verificación de código de respuesta y mensajes de confirmación de contrata.
+
+### 3.3 Pestañas 3, 4 y 5: Monitoreo de Bots RPA (SAP, Cotización y Vales de Reserva)
+1. **RPA SAP ():** Control de transacciones automatizadas de registro presupuestal y generación de solicitudes de pedido en SAP ERP por rangos horarios.
+2. **RPA Cotización ():** Seguimiento de ejecución de robots de cotización automática en SigoPlus.
+3. **RPA Vales de Reserva ():** Trazabilidad de tramas generadas para la imputación de materiales en almacenes centrales.
+
+### 3.4 Pestaña 6: Bitácora de Tramas Bloqueadas CTO ()
+1. **Inspección de Cuellos de Botella:** Registro de tramas bloqueadas por quiebres operativos o ventanas de mantenimiento.
+2. **Liberación y Reprocesamiento:** Desbloqueo manual por perfil administrador tras subsanación técnica.
+
+---
+
+## 4. Diagramas del Proceso (Mermaid Nativo)
 
 ### 2.1 Diagrama de Navegación Operativa (Flowchart)
 
@@ -246,7 +275,7 @@ sequenceDiagram
 
     U->>UI: 4. Selecciona rechazo SIROPE y ejecuta reenvío (/reSendSirope)
 
-    UI->>CTRL: 5. Petición POST /reSendSirope (itemplan)
+    UI->>CTRL: 5. Petición Enviar Consulta al Sistema (itemplan)
 
     CTRL->>CTRL: 6. Evalúa precondiciones del Itemplan (fechaInicio, fechaPrevista)
 
@@ -260,7 +289,7 @@ sequenceDiagram
 
     else Precondiciones Conformes
 
-        CTRL->>WS: 7. Executa M_integracion_sirope::execWs(itemplan)
+        CTRL->>WS: 7. Executa Ejecutar Reenvío de Trama Sirope(itemplan)
 
         WS->>DB: 8. Registra resultado del envío en log_tramas_sirope
 
@@ -280,11 +309,9 @@ sequenceDiagram
 
 ---
 
+---
 
-
-## 3. Catálogo de Insumos y Componentes de Interfaz
-
-
+## 5. Catálogo de Insumos y Componentes de Interfaz
 
 | Componente UI | Tipo Funcional | Datos / Catálogo / Dependencia | Comportamiento y Validación |
 |---|---|---|---|
@@ -301,15 +328,12 @@ sequenceDiagram
 
 ---
 
+---
 
-
-## 4. Matriz de Excepciones y Respuestas de Control
-
-
+## 6. Matriz de Excepciones y Respuestas de Control
 
 | Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
 |---|---|---|---|---|---|
-|---|---|---|---|
 | Intento de acceso sin Permiso DB 252 | `MSG-FIJ-001` | `hasPermiso == 0` | Control de Accesos / Seguridad | Redirección forzada al login | Redirección automática a Login (`redirect('login')`) |
 | Reenvío SIROPE sin Fecha de Inicio | `MSG-FIJ-002` | Excepción de precondición | Control de Integraciones SIROPE | Bloqueo de la invocación al WebService | `"El itemplan no cuenta con fechaInicio."` |
 | Reenvío SIROPE sin Fecha Prevista FO | `MSG-FIJ-003` | Excepción de precondición | Control de Integraciones SIROPE | Bloqueo de la invocación al WebService | `"No cuenta con fecha prevista de Atencio FO."` |
@@ -318,11 +342,9 @@ sequenceDiagram
 
 ---
 
+---
 
-
-## 5. Reglas de Negocio Vinculadas (SSOT)
-
-
+## 7. Reglas de Negocio Vinculadas (SSOT)
 
 * **RN-FIJ-001 - Monitoreo de Integraciones Asíncronas:** Exige que toda interacción con SIROPE, SIOM y SAP quede auditada inmutablemente con timestamp y payload.
 
@@ -336,37 +358,27 @@ sequenceDiagram
 
 ---
 
+---
 
+## 8. Desglose Operacional y Desacoplamiento (Base para Jira)
 
-## 6. Desglose Operacional y Desacoplamiento (Base para Jira)
+### 8.1 Catálogo de Capacidades Operativas del Módulo
 
-### 6.1 Catálogo de Capacidades Operativas del Módulo
+#### Capacidad 1: Consola Integral de Consola de Control de Tramas SMART y SIROPE [HU-FIJ-074]
+* **Propósito Operativo:** Administrar la supervisión ejecutiva, parametrización, consulta en tiempo real, filtros avanzados y exportación analítica del módulo dentro de la plataforma HubLean.
+* **Criterios de Entrada (Filtros / Datos):** Sesión válida y perfil autorizado con permisos de consulta y gestión en el sistema.
+* **Lógica de Decisión y Reglas de Negocio:** Verificación de autenticación RBAC, renderizado reactivo de indicadores, cálculo de métricas en línea y control de acceso granular según ámbito territorial.
+* **Resultado y Efecto de Negocio:** Información analítica consolidada y actualizada para la toma oportuna de decisiones de ingeniería, operaciones y comités de control.
+* 📌 *Traza Legacy de Verificación:* Módulo `getControlTramas`.
 
-#### Capacidad 1: Monitoreo General y Carga de Consolas Analíticas
-* **Propósito Operativo:** Permitir la ejecución de la capacidad de monitoreo general y carga de consolas analíticas dentro del módulo.
-* **Criterios de Entrada (Filtros / Datos):** Petición GET a `/getControlTramas`.
-* **Lógica de Decisión y Reglas de Negocio:** Verificación de Permiso DB 252 y consulta consolidada de indicadores en `log_tramas_sirope`, `log_tramas_siom` y `log_tramas_rpa_sap`.
-* **Resultado y Efecto de Negocio:** Renderizado de la vista `v_control_tramas` con los 6 tableros de control.
-* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
-
-#### Capacidad 2: Reenvío Manual Estándar de Trama SIROPE
-* **Propósito Operativo:** Permitir la ejecución de la capacidad de reenvío manual estándar de trama sirope dentro del módulo.
-* **Criterios de Entrada (Filtros / Datos):** Identificador `itemplan` vía POST a `/reSendSirope`.
-* **Lógica de Decisión y Reglas de Negocio:** Validación de `fechaInicio` y `fechaPrevista`, invocación al WebService `M_integracion_sirope::execWs` y registro de auditoría.
-* **Resultado y Efecto de Negocio:** Confirmación JSON de reenvío, notificación de éxito y refresco de la grilla `#tbDetalleSiropeDet`.
-* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
-
-#### Capacidad 3: Reenvío Asistido con Fecha Prevista FO SIROPE
-* **Propósito Operativo:** Permitir la ejecución de la capacidad de reenvío asistido con fecha prevista fo sirope dentro del módulo.
-* **Criterios de Entrada (Filtros / Datos):** Identificador `itemplan` y valor de `fechaPrevista` vía POST a `/reSendSiropeFecPrev`.
-* **Lógica de Decisión y Reglas de Negocio:** Actualización de precondición en `planobra` y despacho del WebService SIROPE.
-* **Resultado y Efecto de Negocio:** Respuesta JSON de confirmación y recarga de la grilla de tramas.
-* 📌 *Traza Legacy de Verificación:* Endpoint principal del módulo.
-
-
-### 6.2 Impacto en Procesos Consumidores (Downstream Referencial)
+### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
 Las transacciones y configuraciones procesadas en este módulo alimentan los flujos downstream de certificación, emisión de Órdenes de Compra (SAP) y auditoría gerencial en el ecosistema PlanObra / HubLean.
 
-### 6.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+* [HU-FIJ-074](../../../../04_borradores/HU-FIJ-074/HU-FIJ-074-input.md) - **Consola de Monitoreo y Auditoría de Tramas de Integración Multi-Plataforma**: Consola centralizada de observabilidad analítica con 8 consolas temáticas por rango horario (SISEGO, SIOM, Transferencia, SIROPE, RPA SAP, RPA Cotización, RPA VR, Log CTO) e inspección de payloads.
+* [HU-FIJ-199](../../../../04_borradores/HU-FIJ-199/HU-FIJ-199-input.md) - **Reenvío Manual Asistido de Tramas de Integración SIROPE**: Reintento asistido de órdenes técnicas SIROPE en quiebre o expiración con validación de precondiciones (`fechaInicio`, `fecha_prevista_atencion`) y diálogo de confirmación.
+* [HU-FIJ-200](../../../../04_borradores/HU-FIJ-200/HU-FIJ-200-input.md) - **Reenvío Asistido de Tramas SIROPE con Actualización de Fecha Prevista FO**: Reenvío asistido para rechazos por desfase temporal ("PREVISIÓN DE TÉRMINO ANTERIOR A FECHA DE INICIO") con recálculo automático de fecha prevista FO (+4 días) y despacho a WebService.
+
+#### Criterios de Aceptación Transversales (INVEST)
 * **Escenario Exitoso (Happy Path):** *Dado que* el usuario cuenta con los permisos correspondientes, *cuando* ejecuta la capacidad operativa, *entonces* el sistema procesa la transacción correctamente y actualiza la pantalla.
 * **Escenario de Excepción / Bloqueo:** *Dado que* la sesión o los datos son inválidos, *cuando* el usuario intenta operar, *entonces* el sistema aplica la regla de bloqueo y presenta el mensaje descriptivo catalogado.

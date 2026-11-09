@@ -18,10 +18,10 @@ parent_flow: "02_contexto/flujos/fija/despliegue_fija/cotizacion/cotizacion-carg
 child_stories:
   - "HU-FIJ-038-05"
 participants:
-  - "OPERADOR ROBOT RPA (ID: 105)"
-  - "ADMINISTRADOR (ID: 4)"
-  - "GESTOR DE OBRA (ID: 92)"
-  - "VALIDADOR PQT (ID: 51)"
+  - "OPERADOR ROBOT RPA Perfil Operador Robot Ingesta [105]"
+  - "ADMINISTRADOR [Perfil Administrador]"
+  - "GESTOR DE OBRA Perfil Gestor de Cotizaciones / TDP [92]"
+  - "VALIDADOR PQT Perfil Jefatura Regional [51]"
   - "HUBLEAN CORE / ORQUESTADOR"
 applicable_business_rules:
   - "RN-GLO-001"
@@ -32,6 +32,19 @@ applicable_business_rules:
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
+jira_metadata:
+  parent_epic: "HL-133"
+  epic_key: "HL-133"
+  epic_name: "Despliegue Fija - Cotizacion"
+  priority: "Major"
+  labels: ["fija", "cotizacion", "carga_masiva", "robot"]
+legacy_trace:
+  route: "/insert_smart_cto"
+  controller: "C_carga_archivo_robot"
+  method: "insert_smart_cto"
+  permission_db_id: 230
+  tables_read: ['planobra', 'cotizacion_sisego']
+  views: ['v_carga_archivo_robot']
 ---
 
 # Sub-Flujo de Cruce Inteligente y Fusión Smart Robot CTO (`/insert_smart_cto`)
@@ -54,7 +67,7 @@ target_architecture:
 Normar, auditar y gobernar el procesamiento algorítmico y fusión de datos de terminales ópticos inteligentes (**Smart Robot CTO**) desde la pestaña `#masivo_cto_edif_prueba` de la consola de Carga Archivo Robot. Este subproceso permite a los operadores de RPA ejecutar simulaciones avanzadas de factibilidad técnica, limpiando la mesa de trabajo temporal (`/MesaTrabajo/LimpiarSmart`), cargando planillas de detalle de hilos, cables y estados de ocupación en `a_carga_ftp_smart`, y fusionando los resultados hacia `a_carga_ftp_fusion` para alimentar el motor de auto-cotización de enlaces y acometidas de alta complejidad.
 
 ### 1.2 Matriz RACI
-| Actividad Operativa / Fase | Operador Robot RPA (ID: 105) | Administrador (ID: 4) | Gestor de Obra (ID: 92) | HubLean Core (Sistema Orquestador) |
+| Actividad Operativa / Fase | Operador Robot RPA Perfil Operador Robot Ingesta [105] | Administrador [Perfil Administrador] | Gestor de Obra Perfil Gestor de Cotizaciones / TDP [92] | HubLean Core (Sistema Orquestador) |
 |---|:---:|:---:|:---:|:---:|
 | **1. Acceso a Consola Smart Robot (`#masivo_cto_edif_prueba`)** | **A / R** | C | I | **S** (Verifica perfil y renderiza mesa de trabajo) |
 | **2. Limpieza de Mesa de Trabajo (`/MesaTrabajo/LimpiarSmart`)** | **A / R** | I | I | **S** (Depura datasets temporales en base de datos) |
@@ -124,7 +137,7 @@ flowchart TD
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Operador as Operador RPA / Administrador (ID: 105 / 4)
+    actor Operador as Operador RPA / Administrador Perfil Operador Robot Ingesta [105] / Perfil Administrador TDP [4]
     participant UI as Consola Web (#masivo_cto_edif_prueba)
     participant BE as Orquestador Backend HubLean
     participant DB as Repositorio Base de Datos
@@ -220,9 +233,3 @@ sequenceDiagram
 * **Entonces** interrumpe el flujo y muestra: `"Seleccione un archivo válido para procesar."`.
 
 ---
-
-## 9. Control de Cambios y Versiones
-
-| Versión | Fecha | Autor / Rol | Descripción de Modificaciones |
-| :--- | :--- | :--- | :--- |
-| `1.0.0` | 2026-10-20 | Antigravity AI / Validador CoE | Creación y desacoplamiento atómico del subflujo de Fusión Smart Robot CTO a partir de la pestaña #masivo_cto_edif_prueba de cotizacion-carga_archivo_robot.md bajo estándar canónico de 8 secciones, matriz RACI, diagramas Mermaid nativos y capacidad INVEST propia asociada a HU-FIJ-038. |
