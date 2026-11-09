@@ -134,6 +134,10 @@ flowchart TD
 - **`RN-SIT-240`:** Composición documental obligatoria del Anteproyecto (Planos de arquitectura y Checklist AP) y especificaciones técnicas (máx. 10 MB, formatos `.pdf, .doc, .docx, .xls, .xlsx`).
 - **`RN-SIT-241`:** Transición inmediata a estado `Pendiente Validación` y bloqueo de botón de envío para evitar concurrencia.
 - **`RN-SIT-242`:** Reactivación controlada y visualización del contenedor histórico de `OBSERVACIONES` ante devoluciones técnicas.
-- **`RN-GLO-002`:** Control de acceso y autorización RBAC bajo roles con permisos `Registrar Anteproyecto` y `Editar Anteproyecto`.
+- **`RN-SIT-243`:** Evaluación Técnica de Anteproyecto y Dictámenes Operativos (Aprobar, Observar, Truncar).
+- **`RN-SIT-244`:** Matriz de Disponibilidad de Acciones según Estado de Validación de Anteproyecto.
+- **`RN-SIT-245`:** Promoción Automática hacia Etapa 5 (Gestión Administrativa) tras aprobación técnica.
+- **`RN-GLO-002`:** Control de acceso y autorización RBAC bajo roles con permisos `Registrar Anteproyecto`, `Editar Anteproyecto` y `Validar Anteproyecto`.
+- **`RN-GLO-003`:** Trazabilidad y Bitácora de Auditoría de Dictámenes Técnicos.
 - **`RN-GLO-004`:** Estándar corporativo de almacenamiento seguro y límites de archivos adjuntos.
 

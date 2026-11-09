@@ -1637,6 +1637,494 @@
   4. **Retorno a Evaluación:** Al pulsar "FINALIZAR", el estado de validación retorna a `Pendiente Validación`, reiniciando el ciclo de revisión por Integratel.
 * **Tipo:** Regla de Negocio / Workflow de Subsanación y Ciclo de Vida de Revisión.
 
+### `RN-SIT-243`: Evaluación Técnica de Anteproyecto y Dictámenes Operativos
+* **Descripción:** En la sub-pestaña `VALIDACIÓN` de Gestión de Proyecto (`HU-SIT-050`), el Gestor de Proyecto / Ingeniero de Planta Externa de Integratel (o roles con permiso `Validar Anteproyecto`, Designador o Administrador) evalúa el expediente documental técnico registrado por la Empresa Colaboradora Torrera, disponiendo de tres compuertas de decisión:
+  1. **Aprobar (`Validado` / id 2, badge teal):** Requiere confirmación en modal. Actualiza el estado de validación a `Validado`, registra la aprobación técnica y ejecuta la promoción automática hacia la Etapa 5 (`Gestión Administrativa` en `HU-SIT-051`), emitiendo notificación Toast verde: *"Se Aprobo el anteproyecto con codigo: {seguimiento_codigo}"*.
+  2. **Observar (`Devuelto` / id 3, badge índigo):** Requiere el ingreso obligatorio del texto explicativo de observación técnica (`txtobservacion`). Actualiza el estado de validación a `Devuelto`, persiste la observación en la bitácora histórica y reactiva el formulario de atención en la sub-pestaña `REGISTRO` para subsanación por la contrata (`HU-SIT-049`), emitiendo notificación Toast verde: *"Se devolvio el Anteproyecto con codigo: {seguimiento_codigo}"*. El evaluador de Integratel puede registrar observaciones adicionales o consecutivas sobre la misma versión del anteproyecto sin que la contrata haya remitido una nueva versión. La notificación opera de forma puramente reactiva en la bandeja (tal cual el legacy As-Is), sin despacho de correos salientes.
+  3. **Truncar (`Rechazado` / id 4, badge rojo):** Requiere el ingreso obligatorio de la fecha de trunco (`fecha_trunco`, con selección de fecha libre sin restricción temporal tal cual el legacy As-Is) y el motivo de trunco (`txtmotivotrunco`). Actualiza el estado de validación a `Rechazado`, conmuta el estado macro del requerimiento a `Trunco en B&S` (id 7), desactiva el candidato en el flujo operativo y registra el evento en la bitácora de truncos, emitiendo notificación Toast verde: *"Se rechazo el anteproyecto con codigo: {seguimiento_codigo}"*.
+* **Tipo:** Regla de Negocio / Máquina de Estados y Validación Técnica.
+
+### `RN-SIT-244`: Matriz de Disponibilidad de Acciones según Estado de Validación
+* **Descripción:** En la grilla de la sub-pestaña `VALIDACIÓN` de Gestión de Proyecto, las opciones del menú contextual de tres puntos (`⋮`) por cada candidato se habilitan de acuerdo con su estado de validación actual:
+  1. **Ver detalle (`ACTION_VISUALIZAR`):** Habilitado en todos los estados. Abre el Drawer/Modal de consulta para inspeccionar los metadatos y descargar los archivos cargados (`plano_arquitectura`, `checklist_ap`, `fotomontaje`, `poliza_seguro`).
+  2. **Aprobar (`ACTION_APROBAR`):** Habilitado **únicamente** cuando el estado de validación es `Pendiente Validación` (`id_estado_validacion == 1`). Deshabilitado si ya fue aprobado, devuelto o rechazado.
+  3. **Observar (`ACTION_OBSERVAR`):** Habilitado siempre que el estado de validación sea diferente de `Validado` (`id_estado_validacion != 2`), permitiendo formular observaciones sucesivas sobre la misma versión documental sin exigir reenvío previo de la contrata torrera.
+  4. **Truncar (`ACTION_TRUNCAR`):** Habilitado cuando el estado de validación no es `Validado` (`id_estado_validacion != 2`) o no cuenta con validación posterior. Si el candidato ya está `Rechazado` (`id == 4`), el menú de opciones se oculta por completo impidiendo acciones adicionales.
+* **Tipo:** Control de Interfaz de Usuario y Regla Operativa / Frontend.
+
+### `RN-SIT-245`: Promoción Automática hacia Etapa 5 (Gestión Administrativa)
+* **Descripción:** Al completarse la aprobación técnica del anteproyecto (`id_estado_validacion = 2`):
+  1. **Inicialización de Etapa Siguiente:** El sistema registra automáticamente en la tabla de movimientos del seguimiento la apertura de la Etapa 4 de seguimiento (`Gestión Administrativa`, que unifica Licencias y Saneamiento/Contratos).
+  2. **Habilitación de Licencias:** Desbloquea de forma inmediata el acceso a la sub-pestaña de Licencias en Gestión Administrativa (`HU-SIT-051`), permitiendo a la empresa colaboradora cargar los documentos municipales (FUIT, Licencia) y la Declaración Jurada (D.J.).
+  3. **Continuidad del Macro-Estado:** El requerimiento se mantiene en macro-estado `En Proceso B&S` (id 3) y el Código Único continúa en estado `Inactivo` e `Inoperativo` hasta las fases posteriores de certificación y energización.
+* **Tipo:** Regla de Transición de Etapa e Integración Transaccional / Backend.
+
+### `RN-SIT-246`: Carga Mandatoria de FUIT y Declaración Jurada en Gestión de Licencias
+* **Descripción:** En la bandeja de `Gestión Administrativa` $\rightarrow$ sub-pestaña `REGISTRO` (`HU-SIT-051`), para formalizar el registro inicial del expediente de licencias (`CRUD_REGISTRAR`):
+  1. **Documentos Estrictamente Obligatorios:** Es mandatorio adjuntar los archivos correspondientes a:
+     - `FUIT *` (Formulario Único de Trámite)
+     - `Declaración Jurada *` (D.J. Municipal)
+  2. **Documentos Opcionales / Condicionales:** Los 14 archivos restantes agrupados en `ARQUEOLÓGICOS` (PMA, CIRA, PEA), `AERONÁUTICO` (DGAC), `INSTRUMENTO AMBIENTAL` (Ficha EIA, IGA Complementaria, EVAP, SEIA semi desarrollado, SEIA desarrollado, DIA, ITS, PAMA) y `OTROS` (Licencia Municipal, Uso de Derecho de Vías MTC) son de carga facultativa según la tipología y exigencia municipal de la estación.
+  3. **Control Bloqueante:** Si el usuario presiona el botón `GUARDAR` omitiendo el FUIT o la Declaración Jurada, el sistema bloquea el envío y resalta el mensaje de validación: *"Porfavor cargue/suba su archivo"*.
+* **Tipo:** Regla de Negocio / Calidad Documental y Validación de Formulario (Frontend y Backend).
+
+### `RN-SIT-247`: Generación y Aseguramiento del Código Único Definitivo ante Carga de Declaración Jurada
+* **Descripción:** Al registrarse satisfactoriamente el archivo de `Declaración Jurada` (`isuploadfile_declaracion_jurada == true`) en el expediente de Licencias (`HU-SIT-051`), para requerimientos con origen `Plan de Obras` o `Plan Regulatorio`:
+  1. **Verificación de Existencia:** El sistema consulta si el candidato ya cuenta con un Código Único formalmente instanciado en el inventario general.
+  2. **Generación Transaccional:** Si aún no existe, el servicio central de numeración genera el Código Único definitivo oficial asignando la nomenclatura departamental (`LI...`, `SM...`, etc.), incrementa la secuencia en el catálogo de numeraciones y vincula la tipología de estación (`EBC` / `HBTS`).
+  3. **Traslado de Atributos:** Hereda las coordenadas geográficas (latitud, longitud), dirección, ubigeo y parámetros estructurales registrados en la etapa de Búsqueda, registrando el origen de alta como `busqueda-saneamiento`.
+  4. **Notificación en Pantalla:** Al retornar el guardado exitoso, la interfaz emite una notificación destacada Toast informando el nuevo código generado: Header: *"Codigo Unico"*, Body: *"{codigo_unico_generado}"*.
+* **Tipo:** Regla de Negocio / Integración Transaccional de Dominio y Generación de Código Único.
+
+### `RN-SIT-248`: Validación Inmediata y Habilitación de Saneamiento y Contratos en Gestión Administrativa
+* **Descripción:** En la arquitectura funcional de Búsqueda y Saneamiento, a diferencia de las etapas previas (Búsqueda y Anteproyecto) que exigen un flujo asíncrono con aprobación colegiada por un evaluador:
+  1. **Aprobación Inmediata de Licencias:** El registro del formulario de Licencias (`HU-SIT-051`) conmuta de forma directa y transaccional el estado de validación del componente a **`Validado`** (`id_estado_validacion = 2`, badge verde), actualizando el movimiento correspondiente en la Etapa 3/5 del workflow.
+  2. **Habilitación de Renta y Contratos:** Al quedar la Licencia en estado `Validado`, la bandeja de Gestión Administrativa desbloquea de inmediato el acceso al sub-módulo de Saneamiento Legal, Renta y Contratos (`HU-SIT-052`).
+  3. **Edición Posterior Permitida:** Si el candidato se encuentra en estado `Validado`, el usuario de la Empresa Colaboradora mantiene habilitado el botón de edición (`Editar`, icono de lápiz) para actualizar o incorporar cualquiera de los documentos adicionales sin reiniciar el estado a pendiente.
+* **Tipo:** Regla de Negocio / Máquina de Estados y Orquestación del Workflow.
+
+### `RN-SIT-249`: Estándar de Formatos y Restricciones Documentales en Licencias y Trámites Municipales
+* **Descripción:** Todos los componentes uploader de carga de archivos en el formulario de Licencias de Gestión Administrativa deben acatar estrictamente:
+  1. **Extensiones Admitidas:** Únicamente archivos con extensiones `.pdf`, `.doc`, `.docx`, `.xls`, `.xlsx`.
+  2. **Límite de Tamaño:** Máximo **10 MB** (10,485,760 bytes) por archivo individual.
+  3. **Validación en Cliente y Servidor:** Si el usuario selecciona un archivo con extensión no autorizada o que supere los 10 MB, el uploader rechaza el archivo mostrando: *"Formato no soportado"* o *"El archivo es muy grande"*.
+  4. **Almacenamiento y Nomenclatura:** Los archivos aprobados se renombran unívocamente concatenando el prefijo del documento, el identificador de seguimiento, el código del candidato y un hash aleatorio, almacenándose en el repositorio documental seguro de la nube.
+* **Tipo:** Regla de Validación Técnica y Seguridad Documental.
+
+### `RN-SIT-250`: Habilitación Condicionada del Registro de Renta y Contratos en Gestión Administrativa
+* **Descripción:** El acceso y despliegue del drawer de atención en la columna `Contratos` de la bandeja de Gestión Administrativa (`HU-SIT-052`) se rige por las siguientes premisas operativas:
+  1. **Naturaleza del Componente de Licencias:** El sub-módulo de Licencias (`HU-SIT-051`) opera exclusivamente como un **registro documental** de FUIT y Declaración Jurada. No existe un flujo de validación, observación ni aprobación manual separada para licencias.
+  2. **Validación Automática e Inmediata:** En cuanto el usuario de la Empresa Colaboradora registra y guarda los documentos obligatorios en `HU-SIT-051`, el sistema conmuta de forma automática e inmediata la Licencia a estado **`Validado`** (`id_estado_validacion = 2`, badge verde) conforme a `RN-SIT-248`.
+  3. **Habilitación Instantánea de Contratos:** La conmutación automática de la Licencia a `Validado` desbloquea de inmediato la opción de registrar Contratos (`HU-SIT-052`), cambiando el icono inactivo por el botón activo de registro (`CRUD_REGISTRAR`).
+  4. **Bloqueo Preventivo:** Si la Licencia aún no cuenta con registro previo, la columna `Contratos` permanece inactiva para prevenir la estructuración de acuerdos de renta sin expediente municipal base.
+* **Tipo:** Regla de Control de Workflow y Compuerta Lógica Previa.
+
+### `RN-SIT-251`: Parametrización de Términos Contractuales, Plazos por Modalidad y Vía Pública
+* **Descripción:** Los términos contractuales del candidato en Gestión Administrativa se gobiernan por las siguientes directivas:
+  1. **Tipo de Plazo:** Se establece por defecto en `Plazo forzoso` (bloqueado para edición arbitraria), garantizando la estabilidad operativa del arrendamiento.
+  2. **Plazo Automático por Modalidad de Construcción:**
+     - Si la modalidad asignada es **Coubicación (`TOR-COLO` / Construcción 2)**: El plazo de vigencia del contrato se autocompleta de forma fija en **5 años**.
+     - Si la modalidad asignada es **Sitio Nuevo (`TOR-NUEVO` / Construcción 1)**: El plazo de vigencia del contrato se autocompleta de forma fija en **10 años**.
+     - Si la empresa cuenta con un Contrato Marco registrado con plazo parametrizado, se hereda prioritariamente dicho plazo contractual.
+     - Para la casuística de **Reubicación (`HU-SIT-044`)**, el plazo contractual forzoso se mantiene tal cual opera en el sistema legacy As-Is.
+  3. **Límite de Días (Aviso de Desalojo):** Permite ingresar de forma complementaria el número de días de anticipación con que cualquiera de las partes debe comunicar formalmente la intención de desocupación o resolución del emplazamiento.
+  4. **Tipos de Instalación:**
+     - `Instalación en Vía Pública`: Indicador que define si el emplazamiento ocupa dominio público, obligando a que la adquisición de piso sea `Tercero` con titular institucional o persona jurídica (prohibiendo persona natural).
+     - `Instalación Equipos por Torrero`: Disponible exclusivamente para el Flujo Torrero (`workflow == 1`), definiendo la responsabilidad de montaje e impactando en la liquidación de hitos de implementación posterior (`HU-SIT-058`).
+* **Tipo:** Regla de Negocio / Parametrización Contractual y Clasificación Operativa.
+
+### `RN-SIT-252`: Autocompletado y Gobernanza de Tarifa de Infraestructura desde Preciario de Contrato Marco
+* **Descripción:** La fijación del valor de renta de la Infraestructura para empresas torreras se rige por la matriz tarifaria oficial del Contrato Marco:
+  1. **Consulta Automática al Preciario:** Cuando el indicativo de renta de Infraestructura es `Con renta` y el tipo de adquisición es `Torrero`, el sistema consulta la matriz de `ValoresRenta` cruzando:
+     - Empresa Torrera asignada.
+     - Documento de Contrato Marco vigente (`ValoresRentaDocumento`).
+     - Modalidad de Construcción (`Nuevo` / `Coubicación`).
+     - Clasificación de Torre (`Greenfield` / `Rooftop`).
+     - Tipo de Torre y Altura de Torre (o Altura de Edificio para Azoteas).
+  2. **Bloqueo de Modificación Arbitraria:** Al hallar coincidencia exacta en el preciario, el campo `Monto` de Infraestructura se autocompleta con el valor contractual pactado (`oferta_final_prov`) y se bloquea contra alteraciones manuales discrecionales.
+  3. **Excepciones Contractuales Específicas:** Sitios singulares definidos por la gerencia (ej. estaciones que incluyan `AEROPUERTOJC` o `MEGACENTRO_LAMBAYEQUE`) admiten tarifas excepcionales previamente acordadas.
+  4. **Control de Inexistencia:** Si la empresa asignada no cuenta con contrato marco vigente o no existe tarifa definida para las dimensiones estructurales del candidato, el sistema alerta al usuario y restringe la finalización hasta la subsanación del catálogo maestro (`HU-SIT-063`).
+* **Tipo:** Regla de Negocio Financiera / Validación de Catálogo y Anti-Discrecionalidad.
+
+### `RN-SIT-253`: Estructuración Económica de Piso, N Coubicados, Monto Neto TDP y Subarrendamiento
+* **Descripción:** Las condiciones de arrendamiento predial (Piso) deben cumplir con las siguientes reglas aritméticas y de titularidad:
+  1. **Componentes Económicos de Piso:** Si el indicativo es `Con renta`, se exige registrar Tipo de Moneda (`PEN` / `USD`), Monto Bruto de Renta, Periodicidad de Pago (Mensual, Bimestral, Trimestral, Semestral, Anual o Bianual) y la cantidad de `N Coubicados` (entero entre 0 y 3).
+  2. **Cálculo y Validación de Monto Neto TDP:** El sistema valida que el Monto Neto atribuible a Telefónica/Integratel guarde estricta relación proporcional con los co-localizados:
+     $$\text{Monto Neto TDP} = \frac{\text{Monto Bruto Piso}}{\text{N Coubicados} + 1} \pm 0.05\%$$
+     Si el valor ingresado discrepa de la fórmula con una tolerancia mayor al $\pm 0.05\%$, el sistema rechaza el guardado informando la inconsistencia aritmética.
+  3. **Reglas de Titularidad y Propietarios:**
+     - Selección obligatoria de `Propietario sitio: Torrero` o `Propietario sitio: Tercero`.
+     - Si la adquisición es `Tercero`, es mandatorio clasificar el tipo de propietario (`Persona Natural`, `Persona Jurídica`, `Organismo Gubernamental`, `Sector Defensa` o `Comunidad`) y registrar al menos una persona o entidad con Nombre, Apellido y Teléfono.
+     - Si `Instalación en Vía Pública` está activa: La adquisición en Piso DEBE ser obligatoriamente `Tercero`, la clasificación NO puede ser `Persona Natural` y se debe registrar al menos un representante o entidad pública.
+  4. **Subarrendamiento de Piso (`piso_subarrendamiento`):**
+     - Si se activa la opción de subarrendamiento, el sistema prohíbe que Piso y Subarrendamiento sean ambos `Con renta` o ambos `Sin renta` (debe existir complementariedad de cesión).
+     - Al existir subarrendamiento de piso, la carga del archivo `Contrato Tercero **` adquiere carácter estrictamente obligatorio.
+* **Tipo:** Regla de Negocio / Validación Aritmética y Consistencia de Dominio.
+
+### `RN-SIT-254`: Carga Documental Mandatoria, Checklist Torrero y Conmutación a 'Pendiente Validación'
+* **Descripción:** La finalización del expediente de Renta y Contratos en Gestión Administrativa está sujeta a la acreditación documental en formato `.pdf` con peso máximo de 10 MB:
+  1. **Contrato Individual (\*):** Documento obligatorio de suscripción individual del sitio entre el arrendador y el titular del emplazamiento.
+  2. **Contrato Tercero (\*\*):** Documento contractual obligatorio cuando la adquisición proviene de terceros o cuando opera subarrendamiento predial. Si la instalación es en Vía Pública, el uploader se desactiva.
+  3. **Checklist Torrero (\*):** Documento técnico-legal de lista de verificación mandatorio con carácter exclusivo para el **Flujo Torrero** (`workflow == 1`).
+  4. **Conmutación a 'Pendiente Validación':** Al pulsar el botón **`FINALIZAR`** con todos los requisitos conformes:
+     - El componente de Renta y Contratos adquiere el estado **`Pendiente Validación`** (`id_estado_validacion = 1`, badge ámbar).
+     - El movimiento de Etapa 4/5 en `detalle_movimientos_bs` se actualiza a `Pendiente Validación`.
+     - Se emiten las alertas Toast de confirmación y el candidato queda formalmente encolado para la revisión y dictamen del Gestor Legal de Integratel en la sub-pestaña `VALIDACIÓN` (`HU-SIT-053`).
+### `RN-SIT-255`: Dictamen Legal Tripartito en Validación de Saneamiento y Contratos
+* **Descripción:** En la consola de `Gestión Administrativa` $\rightarrow$ sub-pestaña `VALIDACIÓN` (`HU-SIT-053`), el especialista de Asesoría Legal o Saneamiento de Integratel (rol `Legal` o `Administrador` con permiso `Validar Contratos`) evalúa integralmente el expediente municipal y contractual. La columna de acción `Estado Contratos` provee tres decisiones operativas:
+  1. **Si el estado actual es `Pendiente Validación` (`id_estado_validacion = 1`, badge ámbar):**
+     - **`Aprobar` (`ACTION_APROBAR`):** Despliega modal de confirmación (*"¿Esta seguro que desea aprobar?"*). Al confirmar, conmuta el estado de validación a **`Validado`** (`id_estado_validacion = 2`, badge verde), actualiza el macro-estado del requerimiento a **`Finalizado B&S`** y dispara la bifurcación paralela (`RN-SIT-256`).
+     - **`Observar` (`ACTION_OBSERVAR`):** Despliega el drawer lateral con el campo `Observación` (`txtobservacion`) de carácter obligatorio. Conmuta el estado de validación a **`Devuelto`** (`id_estado_validacion = 3`, badge morado/índigo) y registra la observación en la bitácora (`RN-SIT-257`).
+     - **`Rechazar` (`ACTION_TRUNCAR`):** Despliega el drawer lateral con los campos `Fecha Trunco` y `Motivo de trunco` de carácter obligatorio. Conmuta el estado de validación a **`Rechazado`** (`id_estado_validacion = 4`, badge rojo) y el macro-estado a **`Trunco en B&S`** (`RN-SIT-258`).
+  2. **Si el estado actual es `Validado` (`id_estado_validacion = 2`, badge verde):**
+     - El menú de opciones de la fila presenta la acción **`Truncar` (`ACTION_TRUNCAR`)** para casuísticas excepcionales de desestimación sobrevenida del sitio. Exige registrar `Fecha Trunco` y `Motivo de trunco`, conmutando el estado a `Rechazado` / `Trunco en B&S`.
+  3. **Si el estado actual es `Rechazado` (`id_estado_validacion = 4`, badge rojo):**
+     - No se permiten transiciones adicionales de aprobación ni devolución. La fila queda bloqueada permitiendo exclusivamente la opción `Ver detalle` en modo solo lectura (`CRUD_VISUALIZAR`).
+* **Tipo:** Regla de Negocio / Máquina de Estados, Gobernanza Legal y Evaluación Tripartita.
+
+### `RN-SIT-256`: Conmutación a 'Finalizado B&S' y Bifurcación Concurrente Paralela hacia Entrega de Obra y Energía
+* **Descripción:** Al dictaminar la aprobación (`Aprobar` $\rightarrow$ `Validado`, `id_estado_validacion = 2`) en la evaluación de Gestión Administrativa:
+  1. **Transición del Requerimiento:** El registro del candidato (`DetalleSeguimientoBS`) transiciona su macro-estado de requerimiento de alta a **`Finalizado B&S`** (`id_estado_reqalta = 4`).
+  2. **Actualización en Inventario de Códigos Únicos:** En el inventario maestro de sitios (`codigos_unicos_inventarios`), el registro asociado al candidato actualiza su atributo `estado_requerimiento_alta = 'finalizado-bs'`, manteniendo invariables sus condiciones operativas en `estado_sitio = 0` (Inactivo) y `operatividad_sitio = 0` (Inoperativo) conforme a `RN-SIT-020`.
+  3. **Bifurcación Concurrente (Fork Paralelo):** El sistema inicializa de forma transaccional y en paralelo dos movimientos independientes en el seguimiento:
+     - **Gestión de Entrega de Obra (`id_etapa_alta = 9` / Etapa 6):** Habilita la bandeja para que la EECC cargue el expediente y acta LPE (`HU-SIT-054`).
+     - **Gestión de Energía (`id_etapa_alta = 10` / Etapa 7):** Habilita la bandeja para la gestión independiente de energía AC (suministro) y energía DC (rectificadores/baterías) (`HU-SIT-055`).
+  4. **Compuerta Lógica AND de Sincronización:** Ambas etapas operan de manera desacoplada y simultánea, requiriéndose que tanto Entrega de Obra como Energía (AC y DC) alcancen el estado `Validado` para permitir la promoción final del sitio a `Gestión de Implementación` (`RN-SIT-022`).
+* **Tipo:** Regla de Transición de Workflow / Bifurcación Paralela y Sincronización Transaccional.
+
+### `RN-SIT-257`: Registro Mandatorio de Observaciones y Reactivación en Bandeja de Registro
+* **Descripción:** Cuando el Gestor Legal dictamina la devolución (`Observar` $\rightarrow$ `Devuelto`, `id_estado_validacion = 3`):
+  1. **Captura Obligatoria:** Es mandatorio ingresar el texto descriptivo de la observación legal en el campo `Observación` (`txtobservacion`). El sistema bloquea el envío si el campo se encuentra vacío o con solo espacios en blanco.
+  2. **Persistencia en Bitácora:** Se inserta un nuevo registro en la tabla de bitácora de observaciones (`observaciones_bs`) vinculada al identificador del movimiento administrativo, registrando el usuario evaluador, fecha/hora exacta, tipo de validación (`ValidaSaneamiento`) y el estado `Devuelto`.
+  3. **Reactivación Operativa de la EECC:**
+     - En la sub-pestaña `REGISTRO` de Gestión Administrativa, la fila del candidato actualiza el badge de la columna `Contratos` a **`Devuelto`** (color índigo/morado).
+     - Se reactiva el botón de edición (`Editar`, icono de lápiz), permitiendo a la Empresa Colaboradora abrir el drawer de atención, visualizar el panel informativo con borde fucsia (`OBSERVACIONES`) con las instrucciones del Área Legal, modificar las condiciones económicas observadas o reemplazar los archivos contractuales y volver a enviar a `Pendiente Validación`.
+* **Tipo:** Regla de Control de Calidad / Auditoría, Trazabilidad y Subsanación Operativa.
+
+### `RN-SIT-258`: Registro Mandatorio de Fecha y Motivo de Trunco para Desistimiento en Saneamiento
+* **Descripción:** Al ejecutar la acción `Rechazar` o `Truncar` (`id_estado_validacion = 4`):
+  1. **Comportamiento As-Is vs. Requerimiento To-Be:**
+     - **Sistema Legacy As-Is:** Al hacer clic en `Truncar` en la fila validada, el sistema despliega directamente el formulario lateral drawer sin advertencia previa.
+     - **Sistema To-Be (Requerimiento Nuevo):** Para salvaguardar la continuidad de despliegues y evitar la cancelación accidental de etapas de obra civil y energía en ejecución, se incorpora un diálogo modal de confirmación reforzado previo (`MSG-SIT-WRN-053`) que advierte el impacto colateral antes de abrir o procesar el formulario de trunco.
+  2. **Campos Mandatorios en Formulario:** El drawer de atención exige de forma concurrente y obligatoria:
+     - `Fecha Trunco` (`fecha_trunco`): Fecha calendario válida que no puede ser posterior a la fecha actual del sistema.
+     - `Motivo de trunco` (`txtmotivotrunco`): Detalle circunstanciado que justifica la imposibilidad legal o técnica de proseguir con el sitio (ej. inviabilidad municipal, conflicto de linderos, pretensiones económicas desproporcionadas del propietario).
+  3. **Persistencia en Auditoría de Trunco:** Se crea o actualiza el registro en la tabla de candidatos truncos (`trunco_bs`) con `tipo_validacion = 'ValidaSaneamiento'`, vinculándolo al movimiento del candidato.
+  4. **Impacto en Macro-Estado y Maestro de Inventario:**
+     - El requerimiento de alta conmuta a **`Trunco en B&S`** (`id_estado_reqalta = 7`).
+     - En el inventario de Códigos Únicos, se actualiza `fecha_trunco`, el atributo `estado_requerimiento_alta = 'trunco-bs'`, y se preserva `estado_sitio = 0` (Inactivo) y `operatividad_sitio = 0` (Inoperativo) según `RN-SIT-020`.
+     - La fila en la bandeja de validación se actualiza con badge rojo **`Rechazado`**, inhabilitando cualquier intento posterior de aprobación o edición.
+* **Tipo:** Regla de Negocio / Hito Terminal de Desistimiento e Integridad del Inventario.
+
+### `RN-SIT-259`: Rollback Administrativo de Contingencia para Reversión Controlada de Saneamiento
+* **Descripción:** Para situaciones excepcionales de corrección de error material donde un candidato fue validado indebidamente o requiere rehacer la etapa administrativa:
+  1. **Naturaleza Operativa y Alcance:** Mecanismo técnico de contingencia y uso interno exclusivo para Administradores o desarrolladores mediante invocación directa al endpoint `/bs/rollback-administrative` (ej. vía Postman o cURL). Sirve únicamente para regularizaciones puntuales en base de datos; **no** envía notificaciones ni correos electrónicos a las Empresas Colaboradoras.
+  2. **Parámetro Obligatorio:** Requiere como insumo el `Código de Seguimiento` unívoco del candidato (`seguimiento_codigo`).
+  3. **Efectos de Reversión Transaccional:**
+     - Reestablece el macro-estado del requerimiento a **`En Proceso B&S`** (`id_estado_reqalta = 3`).
+     - Reubica la etapa activa del candidato en **`Gestión Administrativa`** (`id_etapa_alta = 4`).
+     - Elimina los movimientos subsiguientes abiertos indebidamente (tales como Etapa 5 de implementación o movimientos de obra/energía).
+     - Resetea el estado de validación del movimiento de Gestión Administrativa a `id_estado_validacion = null`.
+     - Purga los registros de validación previa en `valida_renta` y `valida_saneamiento`, devolviendo el candidato a su estado previo al registro contractual para permitir una recarga limpia y controlada por la EECC.
+* **Tipo:** Regla de Contingencia Operativa / Reversión Transaccional y Auditoría Administrativa.
+
+### `RN-SIT-260`: Carga Obligatoria y Formatos Permitidos del Expediente de Entrega de Obra (LPE)
+* **Descripción:** Para la formalización de la culminación física de obras civiles y montaje estructural de la estación:
+  1. **Obligatoriedad del Archivo LPE:** Es mandatorio que la Empresa Colaboradora (Torrero o Contratista) adjunte el archivo sustentatorio de la Licencia/Acta de Entrega de Obra (`LPE *`).
+  2. **Formatos y Peso Máximo Admitidos:** Los formatos permitidos son estrictamente `.pdf, .doc, .docx, .xls, .xlsx`, con un límite máximo de tamaño de archivo de **10 MB (10,240 KB)**. El sistema rechaza cualquier archivo que sobrepase dicho peso o posea extensiones no contempladas.
+  3. **Roles y Permisos Autorizados:** Acción habilitada exclusivamente a usuarios de la Empresa Colaboradora con permisos `Registrar LPE` (cuando el expediente aún no ha sido cargado) o `Editar LPE` (para rectificación o subsanación documental).
+  4. **Transición Transaccional de Estado:** Al pulsar `Guardar`:
+     - El componente documental de LPE (`valida_lpe`) y el movimiento de `Gestión de Entrega de Obra` (`id_etapa_alta = 9`) conmutan formalmente a estado **`Pendiente Validación`** (`id_estado_validacion = 1`).
+     - Si la etapa activa del candidato aún no ha sido promovida a `Gestión Energía`, el sistema reasigna la etapa principal a **`Gestión Entrega de Obra`** (`id_etapa_alta = 9`).
+     - El expediente queda automáticamente encolado en la sub-pestaña `VALIDACIÓN` para la inspección y certificación por parte del Gestor de Obra de Integratel.
+* **Tipo:** Regla de Integridad Documental / Validación de Carga y Transición de Workflow.
+
+### `RN-SIT-261`: Dictamen Resolutivo Tripartito en Validación de Entrega de Obra (LPE)
+* **Descripción:** En la consola de evaluación de la sub-pestaña `VALIDACIÓN`, el Gestor de Obra de Integratel (con permiso `Validar LPE`) dispone de tres acciones resolutivas sobre el expediente LPE en estado `Pendiente Validación`:
+  1. **Aprobar (`Validado` / `id_estado_validacion = 2`):**
+     - Despliega el diálogo modal de confirmación (*"¿Esta seguro que desea aprobar?"*).
+     - Conmuta a **`Validado`** el componente `valida_lpe` y el movimiento de `Gestión de Entrega de Obra`.
+     - Dispara la evaluación reactiva de la compuerta lógica concurrente con Gestión de Energía conforme a `RN-SIT-262`.
+     - Emite la notificación de éxito: *"Se Aprobo el LPE con código: {seguimiento_codigo}"*.
+  2. **Observar (`Devuelto` / `id_estado_validacion = 3`):**
+     - Despliega el Drawer lateral `SearchSanitationDeliveryWorkFormObserve`.
+     - Exige mandatoriamente el ingreso de observaciones técnicas en el campo `Observación` (`txtobservacion`), bloqueando el envío si está vacío.
+     - Conmuta a **`Devuelto`** el componente LPE y el movimiento de entrega de obra.
+     - Registra la observación con fecha, usuario y motivo circunstanciado en la bitácora histórica (`observaciones_bs` con `tipo_validacion = 'ValidaLpe'`).
+     - Reactiva inmediatamente el botón de edición (`Editar`, icono de lápiz) en la sub-pestaña `REGISTRO` de la EECC, desplegando el panel con borde fucsia (`OBSERVACIONES`) para subsanación.
+     - Emite la notificación de éxito: *"Se devolvió el LPE con código: {seguimiento_codigo}"*.
+  3. **Truncar (`Rechazado` / `id_estado_validacion = 4`):**
+     - Despliega directamente el Drawer lateral `SearchSanitationDeliveryWorkFormTruncate` (manteniendo la interacción directa del sistema legacy As-Is sin diálogo modal de advertencia previa).
+     - Exige obligatoriamente la selección de `Fecha Trunco` (`fecha_trunco`, no futura) y la justificación en `Motivo de trunco` (`txtmotivotrunco`).
+     - Conmuta a **`Rechazado`** el componente LPE y el movimiento de obra.
+     - Transiciona el macro-estado del requerimiento a **`Trunco en B&S`** (`id_estado_reqalta = 7`).
+     - Propaga el truncamiento en cascada hacia el frente concurrente de Energía y el inventario maestro según `RN-SIT-263`.
+     - Emite la notificación: *"Se trunco con código: {seguimiento_codigo}"*.
+* **Tipo:** Regla de Negocio / Calificación y Dictamen Operativo de Aceptación de Obra.
+
+### `RN-SIT-262`: Compuerta Concurrente AND hacia Implementación (Sincronización Obra y Energía)
+* **Descripción:** Al dictaminar la aprobación (`Aprobar` $\rightarrow$ `Validado`) del expediente LPE:
+  1. **Verificación de la Compuerta Concurrente (Regla To-Be):** Para habilitar la promoción a la etapa siguiente, el sistema exige mandatoriamente que **ambos** frentes de energía (**Energía AC** y **Energía DC**) se encuentren certificados en estado `Validado`.
+  2. **Premisa y Salvedad As-Is:** En el sistema legacy As-Is existe una salvedad temporal en código fuente (`UniqueCodeBsController.php#L4671-4680`) que no exigía el formulario DC hasta diciembre de 2026 (bastando AC validado). Para la arquitectura To-Be en AWS se estandariza el requerimiento de ambos frentes (AC y DC en `Validado`); si el negocio requiriese extender o mantener vigente dicha salvedad, deberá confirmarse formalmente en el refinamiento técnico.
+  3. **Comportamiento si Energía ya está Validada (Compuerta Satisfecha):**
+     - El candidato es promovido automáticamente a la Etapa 8: **`Gestión de Implementación`** (`id_etapa_alta = 5`).
+     - El macro-estado del requerimiento conmuta a **`En Proceso de Implementación`** (`id_estado_reqalta = 5`).
+     - Se inicializa transaccionalmente el movimiento de `Gestión de Implementación` en `detalle_movimientos_bs`.
+     - En el inventario maestro de Códigos Únicos (`codigos_unicos_inventarios`), se actualiza el estado del requerimiento a `'en-proceso-implementacion'`.
+  4. **Comportamiento si Energía aún NO está Validada (Espera Asíncrona):**
+     - Entrega de Obra consolida su estado en **`Validado`** (`id_estado_validacion = 2`), pero el candidato permanece en macro-estado `Finalizado B&S` hasta que el Gestor de Energía apruebe los expedientes correspondientes en `HU-SIT-056`.
+* **Tipo:** Regla de Transición de Workflow / Compuerta Lógica AND de Sincronización Concurrente.
+
+### `RN-SIT-263`: Truncamiento con Propagación en Cascada hacia Energía e Inventario
+* **Descripción:** Al dictaminar el truncamiento en la etapa de Entrega de Obra:
+  1. **Apertura Directa As-Is:** La acción `Truncar` abre directamente el formulario drawer lateral sin mediar ventanas emergentes de advertencia previa, preservando la experiencia de usuario del sistema legacy As-Is.
+  2. **Interrupción Definitiva de B&S:** La inviabilidad constructiva sobrevenida invalida la totalidad del candidato de sitio, no permitiendo continuar con el despliegue.
+  3. **Cancelación en Cascada de Energía:** El sistema conmuta automáticamente a estado **`Rechazado`** (`id_estado_validacion = 4`) los componentes de suministro `ValidaAc` y `ValidaDc`, así como el movimiento de `Gestión de Energía` (`id_etapa_alta = 10`), impidiendo gestiones adicionales en dicho frente.
+  4. **Persistencia en Auditoría:** Se genera el registro en la bitácora de truncos (`trunco_bs`) con `tipo_validacion = 'ValidaLpe'`, fecha de trunco y motivo detallado.
+  5. **Impacto en Inventario Maestro:** En `codigos_unicos_inventarios`, se actualiza la `fecha_trunco` y se preserva el sitio como `Inactivo` e `Inoperativo` (`estado_sitio = 0`, `operatividad_sitio = 0`), quedando el requerimiento formalmente cerrado como `Trunco en B&S`.
+* **Tipo:** Regla de Control de Excepción / Propagación Transaccional en Cascada e Integridad de Inventario.
+
+---
+
+## Reglas de Gestión de Energía (B&S Fase 7 - AC y DC)
+
+### `RN-SIT-265`: Registro Independiente y Desacoplado de Suministro AC y Respaldo DC
+* **Descripción:** En la etapa 7 de Gestión de Energía:
+  1. **Desacoplamiento Operativo:** La Empresa Colaboradora (`Torrero` o `Contratista`) puede registrar de forma asíncrona e independiente la información de **Energía AC** (`SearchSanitationEnergyACForm`) y **Energía DC** (`SearchSanitationEnergyDCForm`). No existe restricción de precedencia entre ambos formularios para su captura inicial.
+  2. **Estados de Validación Independientes:** Cada componente mantiene su propio ciclo de vida y estado de validación (`Por atender EECC`, `Pendiente Validación`, `Validado`, `Devuelto`, `Rechazado`).
+  3. **Visualización en Grilla:** La bandeja en la sub-pestaña `REGISTRO` presenta dos columnas de acción independientes (`AC` y `DC`), con indicadores semánticos de estado (chip redondo de color según estado) y botones de acción contextuales (`Atender`, `Editar`, `Visualizar detalle`).
+* **Tipo:** Regla de Interfaz de Usuario / Arquitectura de Flujo Operativo Desacoplado.
+
+### `RN-SIT-266`: Parámetros de Suministro Eléctrico AC según Propiedad y Tipo de Energía
+* **Descripción:** En el formulario de registro de Energía AC:
+  1. **Propiedad de Suministro:** Se selecciona el tipo de propiedad (`Propio`, `Tercero`, etc.).
+     - Si es `Tercero`: Se habilita el selector de `Clasificación Tercero` (`Persona Natural`, `Persona Jurídica`). Para persona natural, permite la adición dinámica de múltiples propietarios con `Nombre`, `Apellido` y `Teléfono`.
+     - Si es distinto de `Tercero`: Se habilita el selector de `Titularidad` con opciones dependientes.
+  2. **Datos Concesionarios y Técnicos:** Se capturan la `Empresa Suministro Eléctrico` (concesionaria distribuidora), `N° de Suministro`, `Tarifa` (ej. BT5B), `Local` y `Potencia Contratada`.
+  3. **Tipo de Energía AC (Condicionalidad Dinámica):**
+     - Si se selecciona **`Provisional` (1):** Es mandatorio ingresar la `Potencia Entregada AC *` y la `Fecha tentativa de cierre AC *`.
+     - Si se selecciona **`Definitiva` (2):** Los campos de potencia entregada y fecha tentativa de cierre quedan ocultos y se persisten automáticamente como `null`.
+  4. **Archivo Sustentatorio de Reporte AC:** En el modo de creación (`CRUD_REGISTRAR`), es estrictamente obligatoria la carga del archivo `Reporte AC * (zip)` en formatos `.zip` o `.rar`, con un límite máximo de **20 MB** (20,971,520 bytes). Contiene el Reporte AC, Contrato de Suministro y/o Acta de Instalación de la Concesionaria. En modo edición, el archivo existente puede preservarse o ser reemplazado.
+* **Tipo:** Validación Funcional de Formulario y Regla de Negocio Dinámica.
+
+### `RN-SIT-267`: Parámetros Técnicos de Energía DC, Rectificadores y Bancos de Baterías
+* **Descripción:** En el formulario de registro de Energía DC:
+  1. **Equipamiento de Fuerza:** Se capturan los datos técnicos del sistema rectificador: `Marca`, `Modelo`, `Rectificadores Instalados` (cantidad), `Capacidad instalada (kW)` y `Capacidad máxima (kW)`.
+  2. **Bancos de Baterías:** Se selecciona el `Tipo Banco de Baterías` (`Ninguno`, `Litio`, `Plomo Ácido`), la cantidad de `Bancos instalados` y la `Capacidad total banco de baterías (Ah)`.
+  3. **Archivo Sustentatorio de Reporte DC:** En el modo de creación (`CRUD_REGISTRAR`), es estrictamente obligatoria la carga del archivo `Reporte DC * (zip)` en formatos `.zip` o `.rar`, con un límite máximo de **20 MB** (20,971,520 bytes). Contiene el Reporte DC, memoria técnica y/o protocolo de pruebas de fuerza y baterías. En modo edición, el archivo existente puede preservarse o ser reemplazado.
+* **Tipo:** Validación Funcional de Formulario e Inventario Técnico de Equipamiento.
+
+### `RN-SIT-268`: Transición Reactiva del Macro-Estado a "En inicio de implementación" al Registrar Energía
+* **Descripción:** Al completarse y guardarse exitosamente cualquiera de los dos formularios de energía (Energía AC o Energía DC):
+  1. **Conmutación del Componente:** El componente registrado transiciona a estado **`Pendiente Validación`** (`id_estado_validacion = 1`, chip ámbar), encolándose para la evaluación del Gestor de Energía de Integratel.
+  2. **Transición del Requerimiento:** Si el candidato se encuentra en etapa `Gestión Administrativa` o `Gestión de Entrega de Obra`, su macro-estado conmuta automáticamente a **`En inicio de implementación`** (`id_estado_reqalta = 8`) y la etapa activa pasa a ser `Gestión de Energía` (`id_etapa_alta = 10`), reflejando que el sitio ha entrado efectivamente en fase de energización.
+  3. **Preservación en Inventario Maestro:** El Código Único en `codigos_unicos_inventarios` permanece en estado `Inactivo` (0) e `Inoperativo` (0) hasta la validación de implementación (`RN-SIT-020`).
+* **Tipo:** Regla de Transición Automática de Estados y Ciclo de Vida del Requerimiento.
+
+### `RN-SIT-269`: Dictamen Resolutivo Tripartito en Validación Dual Independiente de Energía AC y DC
+* **Descripción:** En la consola de evaluación de la sub-pestaña `VALIDACIÓN`, el Especialista de Energía de Integratel (con permiso `Validar AC` o `Validar DC`) dispone de tres acciones resolutivas independientes sobre cada componente en estado `Pendiente Validación`:
+  1. **Aprobar (`Validado`):**
+     - Despliega un diálogo de confirmación: *"¿Esta seguro que desea aprobar?"* con botón *"Aceptar"*.
+     - Conmuta a **`Validado`** (`id_estado_validacion = 2`, chip teal) el componente evaluado (`ValidaAc` o `ValidaDc`).
+     - Dispara la verificación de compuerta concurrente de energía y sincronización con obra conforme a `RN-SIT-270`.
+     - Emite la notificación de éxito: *"Se aprobó el AC con código: {seguimiento_codigo}"* o *"Se aprobó el DC con código: {seguimiento_codigo}"*.
+  2. **Observar (`Devuelto`):**
+     - Despliega el formulario lateral con el campo mandatorio `Observación *` (`txtobservacion`).
+     - Conmuta a **`Devuelto`** (`id_estado_validacion = 3`, chip índigo) el componente observado y el movimiento de `Gestión de Energía` (`detalleMovimientoBs`).
+     - Registra la observación en la bitácora de observaciones (`observaciones_bs`) con `tipo_validacion = 'ValidaAc'` o `'ValidaDc'`.
+     - Reactiva inmediatamente la edición en la sub-pestaña `REGISTRO` para la Empresa Colaboradora (EECC), desplegando en su formulario el panel `OBSERVACIONES` con los motivos formulados para su subsanación.
+     - Emite la notificación de éxito: *"Se devolvió el AC con código: {seguimiento_codigo}"* o *"Se devolvió el DC con código: {seguimiento_codigo}"*.
+  3. **Truncar (`Rechazado` / `Trunco en B&S`):**
+     - Despliega directamente el formulario lateral drawer (preservando el comportamiento As-Is legacy sin diálogo de advertencia previa) con los campos mandatorios `Fecha Trunco *` (`fecha_trunco`) y `Motivo de trunco *` (`txtmotivotrunco`).
+     - Conmuta a **`Rechazado`** (`id_estado_validacion = 4`, chip rojo) ambos componentes de energía (`ValidaAc` y `ValidaDc`) y el movimiento de `Gestión de Energía`.
+     - Propagación en cascada: Conmuta el macro-estado del requerimiento a **`Trunco en B&S`** (`id_estado_reqalta = 7`), actualiza la `fecha_trunco` en el inventario maestro de Códigos Únicos (`codigos_unicos_inventarios`), y si existe Entrega de Obra (LPE), también rechaza `valida_lpe` y su movimiento en cascada tal cual opera hoy en día en el sistema legacy.
+     - Registra el evento en la bitácora de truncos (`trunco_bs`) con `tipo_validacion = 'ValidaAc'` o `'ValidaDc'`.
+     - Emite la notificación de éxito: *"Se trunco con código: {seguimiento_codigo}"*.
+* **Tipo:** Regla de Negocio / Workflow Resolutivo y Transición de Estados.
+
+### `RN-SIT-270`: Compuerta Concurrente Dual de Energía y Habilitación hacia Implementación
+* **Descripción:** Al dictaminar la aprobación (`Aprobar` $\rightarrow$ `Validado`) de cualquiera de los frentes de energía (AC o DC):
+  1. **Verificación Dual de Energía:** Para que la etapa de `Gestión de Energía` (`id_etapa_alta = 10`) alcance el estado `Validado`, se requiere que **ambos** componentes técnicos (**Energía AC** y **Energía DC**) se encuentren certificados en estado `Validado` (`id_estado_validacion = 2`).
+  2. **Premisa As-Is y Evolución To-Be (Confirmada por Negocio):** Se confirma la regla estricta de concurrencia dual para la arquitectura To-Be en AWS (ambos frentes AC y DC obligatorios en `Validado`), pero manteniendo la capacidad de habilitar excepciones administrativas mediante parámetro de configuración o lista autorizada para casos especiales que Integratel solicite formalmente.
+  3. **Sincronización AND con Entrega de Obra (LPE):**
+     - Si al aprobarse el segundo componente de energía, la Etapa 6 `Gestión de Entrega de Obra` (LPE) ya se encuentra en estado `Validado`:
+       * El requerimiento es promovido automáticamente a la Etapa 8: **`Gestión de Implementación`** (`id_etapa_alta = 5`).
+       * El macro-estado del requerimiento transiciona automáticamente a **`En Proceso de Implementación`** (`id_estado_reqalta = 5`).
+       * En el inventario maestro de Códigos Únicos (`codigos_unicos_inventarios`), el estado del requerimiento se actualiza a `'en-proceso-implementacion'`.
+       * Se apertura el movimiento para `Gestión de Implementación`, habilitando la carga y validación de Acta de Aceptación (`HU-SIT-057`).
+     - Si Entrega de Obra (LPE) aún NO está validada (en curso o con observaciones):
+       * Gestión de Energía consolida su estado en `Validado`, pero el candidato permanece en macro-estado `Finalizado B&S` (o `En inicio de implementación`) a la espera de que el Gestor de Obra apruebe el archivo LPE en `HU-SIT-054` (manteniendo la experiencia As-Is sin banners o notificaciones adicionales de espera).
+* **Tipo:** Regla de Transición de Workflow / Compuerta Lógica AND de Sincronización Concurrente.
+
+### `RN-SIT-271`: Consulta de Detalle Técnico en Modo Solo Lectura para Validación de Energía
+* **Descripción:** En la consola de evaluación de la sub-pestaña `VALIDACIÓN`, la opción `Ver detalle` en las columnas `Estado AC` y `Estado DC`:
+  1. **Despliegue de Drawer Lateral de Detalle:** Despliega el panel lateral correspondiente (`SearchSanitationEnergyACDetail` o `SearchSanitationEnergyDCDetail`) en modo estrictamente solo lectura.
+  2. **Cabecera Contextual:** Presenta los datos clave del candidato (`SearchSanitationDetailsHeader2`): Código de Seguimiento, Nombre de Estación, Estado de Req. Alta y Etapa Alta Actual.
+  3. **Historial de Observaciones:** Si el componente se encuentra en estado `Devuelto` (3), muestra el panel informativo `Observaciones` con la lista cronológica de no conformidades formuladas previamente por Integratel (`observacionb_b_s`).
+  4. **Ficha Técnica Completa:** Muestra todos los campos declarados por la EECC (para AC: propiedad, concesionaria, suministro, tarifa, local, potencia, tipo de energía; para DC: marca, modelo, rectificadores, capacidad instalada/máxima, tipo y cantidad de bancos de baterías, capacidad total).
+  5. **Descarga de Expediente Sustentatorio:** Proporciona el botón de descarga del archivo adjunto `Reporte de Energía` (.zip/.rar) para su inspección técnica antes de emitir dictamen de aprobación, observación o trunco.
+* **Tipo:** Regla de Interfaz de Usuario / Inspección y Auditoría Documental Pre-Aprobación.
+
+---
+
+## Reglas de Gestión de Implementación - Acta de Aceptación (B&S Fase 8.1)
+
+### `RN-SIT-272`: Registro Mandatorio de Acta de Aceptación y Expediente Sustentatorio
+* **Descripción:** En la Fase 8.1 de Gestión de Implementación (sub-pestaña `REGISTRO DE ACTA DE ACEPTACIÓN`):
+  1. **Precondición de Entrada:** El candidato debe haber alcanzado el macro-estado **`En Proceso de Implementación`** (`id_estado_reqalta = 5`) y registrarse activo en la Etapa 8: **`Gestión de Implementación`** (`id_etapa_alta = 5`), habiendo superado concurrentemente la Entrega de Obra (`HU-SIT-054`) y la Validación Dual de Energía AC y DC (`HU-SIT-056`).
+  2. **Captura de Fecha sin Restricción Temporal:** Es mandatorio ingresar la `Fecha Acta de Aceptación` (`fecha_acta_aceptacion`) mediante el componente selector de fechas. No se imponen restricciones de rango temporal sobre fechas pasadas o futuras, preservando el comportamiento del sistema legacy. El sistema bloquea el guardado si el control se encuentra sin fecha seleccionada.
+  3. **Carga Obligatoria de Archivo Sustentatorio:** En modo registro inicial (`CRUD_REGISTRAR`), es obligatoria la carga del archivo `Acta de Aceptación *` (`formFile_acta_aceptacion`) en formatos permitidos: `.pdf`, `.doc`, `.docx`, `.xls`, `.xlsx`, `.zip`, `.rar`, con un tamaño máximo permitido de **10 MB** (10,240 KB).
+  4. **Modo Edición y Descarga Previa:** Si el expediente fue devuelto con observaciones, se habilita la edición (`CRUD_EDITAR`), permitiendo descargar el archivo previamente subido mediante el botón de descarga (`ButtonDownload`) o reemplazarlo por un nuevo documento subsanado.
+  5. **Conmutación Automática a Pendiente Validación:** Al pulsar `GUARDAR` y superarse las validaciones de formulario, el expediente del Acta de Aceptación y el movimiento de Gestión de Implementación transicionan automáticamente a estado **`Pendiente Validación`** (`id_estado_validacion = 1`, semáforo ámbar), inhabilitando la edición a la EECC y encolándose en la bandeja de validación para evaluación de Integratel.
+  6. **Notificación de Confirmación:** Se emite el toast de confirmación: *"Los datos se han guardado correctamente."*.
+* **Tipo:** Regla de Captura Funcional / Validación de Formulario y Transición de Estados.
+
+### `RN-SIT-273`: Dictamen Resolutivo Tripartito en Validación de Acta de Aceptación
+* **Descripción:** En la sub-pestaña `VALIDACIÓN DE ACTA DE ACEPTACIÓN`, el Gestor de Implementación de Integratel (con permiso `Validar Acta Aceptacion`) dispone de tres acciones resolutivas independientes sobre cada expediente en estado `Pendiente Validación`:
+  1. **Aprobar (`Validado`):**
+     - Despliega un diálogo de confirmación: *"¿Esta seguro que desea aprobar?"* con botón *"Aceptar"*.
+     - Conmuta a **`Validado`** (`id_estado_validacion = 2`, semáforo teal/verde azulado) el expediente de Acta de Aceptación y el movimiento de Gestión de Implementación.
+     - Aplica de forma inmediata la regla `RN-SIT-274`, liberando el candado bloqueante y habilitando para la Empresa Colaboradora el registro de la Carta de Inicio (`HU-SIT-058`).
+     - Emite la notificación de éxito: *"Se aprobó el Acta de Aceptación con código: {seguimiento_codigo}"*.
+  2. **Observar (`Devuelto`):**
+     - Despliega el panel lateral drawer con el campo mandatorio `Observación *` (`txtobservacion`), con una capacidad máxima estandarizada de **hasta 1000 caracteres**. El sistema bloquea el registro si la observación está vacía.
+     - Conmuta a **`Devuelto`** (`id_estado_validacion = 3`, semáforo índigo/morado) el expediente y el movimiento de Gestión de Implementación.
+     - Registra la observación en la bitácora de observaciones (`observaciones_bs`) con `tipo_validacion = 'ValidaActaAceptacion'`.
+     - Reactiva inmediatamente el botón de edición (`Editar`, icono de lápiz) en la bandeja de `REGISTRO` para la Empresa Colaboradora, desplegando en su formulario el panel informativo con borde fucsia `OBSERVACIONES` con los motivos de devolución formulados para su subsanación.
+     - Emite la notificación de éxito: *"Se devolvió el Acta de Aceptación con código: {seguimiento_codigo}"*.
+  3. **Truncar (`Rechazado` / `Trunco en Implementación`):**
+     - Despliega directamente el drawer lateral de truncamiento (preservando el comportamiento As-Is legacy sin diálogo de advertencia previa) con los campos mandatorios `Fecha Trunco *` (`fecha_trunco`) y `Motivo de trunco *` (`txtmotivotrunco`).
+     - Conmuta a **`Rechazado`** (`id_estado_validacion = 4`, semáforo rojo) el expediente de Acta de Aceptación y el movimiento de Gestión de Implementación.
+     - Aplica el procedimiento de truncamiento en implementación conforme a `RN-SIT-275`.
+* **Tipo:** Regla de Negocio Resolutiva / Control de Calidad y Transición de Estados.
+
+### `RN-SIT-274`: Candado Bloqueante Obligatorio de Acta de Aceptación sobre Carta de Inicio
+* **Descripción:** La aprobación formal (`Validado`, `id_estado_validacion = 2`) del Acta de Aceptación constituye un **candado operativo mandatorio y bloqueante** para habilitar la segunda sub-etapa de Gestión de Implementación:
+  1. Mientras el Acta de Aceptación se encuentre en estados `Por atender EECC`, `Pendiente Validación` o `Devuelto`, la sub-etapa de **Carta de Inicio** (`HU-SIT-058`) permanece bloqueada para la Empresa Colaboradora, no permitiendo el registro de la fecha de carta de inicio ni la carga de su documento sustentatorio, preservando la experiencia de usuario del sistema legacy sin alertas emergentes previas.
+  2. Únicamente cuando el Gestor de Implementación dictamina la aprobación formal (`Validado`) del Acta de Aceptación, el sistema desbloquea operativamente la bandeja y drawer de atención de Carta de Inicio.
+* **Tipo:** Regla de Precedencia Operativa / Candado Bloqueante de Workflow B&S.
+
+### `RN-SIT-275`: Truncamiento en Gestión de Implementación y Conmutación a "Trunco en Implementación"
+* **Descripción:** Al dictaminarse el truncamiento durante la etapa de Gestión de Implementación (sea en Acta de Aceptación o en Carta de Inicio):
+  1. **Captura Mandatoria:** Es obligatorio ingresar la `Fecha Trunco *` y el `Motivo de trunco *`.
+  2. **Transición del Macro-Estado:** El requerimiento de alta conmuta a **`Trunco en Implementación`** (`id_estado_reqalta = 8`), diferenciándose formalmente del estado `Trunco en B&S` (que aplica a las Fases 1 a 6).
+  3. **Impacto en Inventario Maestro de Códigos Únicos:** En `codigos_unicos_inventarios`, se actualiza la `fecha_trunco`, el atributo `estado_requerimiento_alta` conmuta a `'trunco-implementacion'`, y se fuerza el sitio a `estado_sitio = 1` (`Activo`) y `operatividad_sitio = 0` (`Inoperativo`), preservando la existencia del Código Único creado en Fase 3 pero imposibilitando su puesta en servicio.
+  4. **Persistencia en Auditoría:** Se genera el registro en la bitácora de truncos (`trunco_bs`) con `tipo_validacion = 'ValidaActaAceptacion'`, registrando fecha, motivo y usuario autor.
+  5. **Notificación de Confirmación:** Se emite el toast de confirmación: *"Se trunco con código: {seguimiento_codigo}"*.
+* **Tipo:** Regla de Control de Excepción / Transición Transaccional a Estado Terminal e Integridad de Inventario.
+
+### `RN-SIT-276`: Consulta de Detalle y Descarga de Expediente de Acta de Aceptación en Modo Solo Lectura
+* **Descripción:** En la consola de evaluación de la sub-pestaña `VALIDACIÓN DE ACTA DE ACEPTACIÓN`, la opción `Ver detalle` (icono de ojo en menú contextual o acciones de fila):
+  1. **Despliegue de Drawer Lateral de Detalle:** Abre el panel lateral `SearchSanitationImplementationAcceptationActDetail` en modo estrictamente informativo (solo lectura).
+  2. **Cabecera Contextual del Sitio:** Muestra los datos de identificación del candidato (`SearchSanitationDetailsHeader2`): Código de Seguimiento, Nombre de Estación, Estado de Req. Alta y Etapa Alta Actual.
+  3. **Visualización de Atributos:** Despliega el campo `Fecha Acta de Aceptación` formateado en estándar local (`dd/MM/yyyy`).
+  4. **Descarga de Expediente Sustentatorio:** Incorpora el botón de descarga (`ButtonDownload`) que permite al evaluador descargar y auditar el archivo original del Acta de Aceptación (`.pdf, .doc, .docx, .xls, .xlsx`) antes de adoptar una decisión de aprobación, observación o trunco.
+* **Tipo:** Regla de Interfaz de Usuario / Consulta y Auditoría Documental en Solo Lectura.
+
+### `RN-SIT-277`: Registro de Carta de Inicio, Asignación de Gestor y Carga Documentaria Sustentatoria
+* **Descripción:** En la sub-pestaña `REGISTRO DE CARTA DE INICIO` de Gestión de Implementación, la Empresa Colaboradora (`Torrero` o `Contratista`) registra la información mandatoria para la emisión de la Carta de Inicio:
+  1. **Fecha Carta de Inicio:** Captura obligatoria de la fecha formal de emisión de la Carta de Inicio a través del componente selector interactivo (`DatePickerCustom`), sin restricciones de fechas pasadas o futuras conforme a la regla del sistema legacy.
+  2. **Gestor de Implementación:** Selección obligatoria del usuario responsable desde el catálogo parametrizado de gestores de implementación (`SelectCustom`, endpoint `/bs/implementation-management/start-letter/managers`).
+  3. **Carga de Archivo Sustentatorio:** Carga obligatoria del documento de Carta de Inicio (`formFile_acta_inicio`) admitiendo extensiones `.pdf, .doc, .docx, .xls, .xlsx` con un límite máximo estricto de **10 MB** (`RN-GLO-004`). En modo edición, el sistema habilita el botón de descarga del archivo previamente cargado (`ButtonDownload`) y permite su reemplazo.
+  4. **Transición de Estado:** Al pulsar el botón `GUARDAR`, se persisten los datos, el estado de validación de la Carta de Inicio (`valida_carta_inicio`) conmuta a **`Pendiente Validación`** (`id_estado_validacion = 1`, semáforo/chip ámbar) y se emite la notificación toast `MSG-SIT-SUC-010`.
+* **Tipo:** Regla de Negocio Transaccional / Captura y Validación de Formulario.
+
+### `RN-SIT-278`: Condicionalidad Excluyente entre Fecha de Instalación (Torrero) y Código de Item Plan (+Despliegue)
+* **Descripción:** El formulario de Carta de Inicio adapta reactivamente sus controles de captura según el parámetro contractual de responsabilidad de instalación de equipamiento activo pactado en la etapa de Saneamiento (`valida_renta.tipo_instalacion` - flag `instalacion_equipostorrero`):
+  1. **Casuística Torrero instala equipos (`instalacion_equipostorrero = true`):**
+     - El campo `Item Plan` se oculta completamente de la interfaz.
+     - Se visualiza como mandatorio el campo **`Fecha inicio de instalación`** (`DatePickerCustom`), requiriendo que la Empresa Colaboradora defina la fecha prevista de inicio de labores de montaje. Si se intenta guardar sin este valor, se bloquea el envío con `MSG-SIT-ERR-027`.
+  2. **Casuística TDP / +Despliegue instala equipos (`instalacion_equipostorrero = false`):**
+     - El campo `Fecha inicio de instalación` se oculta completamente de la interfaz.
+     - Se visualiza como mandatorio el campo **`Item Plan`** (`TextField`), el cual exige una máscara y validación de formato numérico de obra: `99-9999999999` (dos dígitos de año, guion y diez dígitos correlativos de obra en `+Despliegue`, ej: `26-1231102026`). Si el formato es erróneo o se encuentra vacío, se bloquea con `MSG-SIT-ERR-028` o `MSG-SIT-ERR-029`.
+  3. **Integración con +Despliegue para Vía Pública (Comportamiento As-Is Confirmado):** Si la estación corresponde a instalación en Vía Pública (`tipo_instalacion[0] = true`), el sistema consulta el servicio de obras de `+Despliegue` (`Obra21GetItemPlan`) utilizando el Código Único y el Código de Seguimiento, pudiendo autocompletar automáticamente el código de `Item Plan` y el gestor asociado si ya fueron creados previamente en dicho dominio. Dado que la integración con `+Despliegue` no se encuentra concluida al 100%, se preserva la regla no bloqueante del legacy: si la consulta no retorna datos o presenta errores, se permite el ingreso manual del `Item Plan` validando exclusivamente el formato `99-9999999999` sin bloquear el guardado de la Carta de Inicio.
+* **Tipo:** Regla de Formulario Reactivo / Condicionalidad Excluyente e Integración Cross-Domain.
+
+### `RN-SIT-279`: Cálculo Automático de Fechas de Inicio de Pago de Renta por Periodo de Gracia (Infraestructura y Piso)
+* **Descripción:** El formulario de Carta de Inicio permite capturar los días de gracia pactados contractualmente en los campos numéricos `Periodo de gracia (Infraestructura)` y `Periodo de gracia (Piso)` (admitiendo cantidad en días enteros; si no aplica gracia, se registra valor `0`):
+  1. **Cálculo Derivado de Fechas:** Al registrar o actualizar la `Fecha Carta de Inicio`, el sistema computa y persiste automáticamente las fechas efectivas de inicio de devengo de la renta predial para cada componente contractual (`valida_renta`):
+     $$\text{Fecha Inicio Pago Infraestructura} = \text{Fecha Carta de Inicio} + \text{Días Gracia Infraestructura}$$
+     $$\text{Fecha Inicio Pago Piso} = \text{Fecha Carta de Inicio} + \text{Días Gracia Piso}$$
+  2. **Persistencia y Modificación en Edición (Modo Devuelto):** Conforme al comportamiento confirmado del sistema legacy, si el expediente es observado y devuelto por Integratel (`Devuelto`), los campos de periodos de gracia permanecen habilitados para su edición o ajuste por parte de la Empresa Colaboradora, recalculando automáticamente las fechas de inicio de pago al momento de volver a presionar `GUARDAR`. Si el periodo de gracia es `0` o nulo, la fecha de inicio de pago coincide exactamente con la `Fecha Carta de Inicio`. Estas fechas quedan consolidadas como línea base contractual para la posterior liquidación predial que se habilitará tras la puesta en servicio (`RN-SIT-022`).
+* **Tipo:** Regla de Cálculo Dinámico / Persistencia Financiera de Contratos.
+
+### `RN-SIT-280`: Transición de Estado de Sitio en Inventario a "Activo" e "Inoperativo" durante Implementación
+* **Descripción:** Al completarse el guardado satisfactorio de la Carta de Inicio en `HU-SIT-058`:
+  1. **Impacto en Inventario Maestro de Códigos Únicos:** En `codigos_unicos_inventarios`, el registro de la estación celular se actualiza a:
+     - `Estado Global (estado_sitio)`: Conmuta o se ratifica en **`Activo`** (`1`), certificando que el sitio cuenta con infraestructura física construida y carta de inicio emitida.
+     - `Operatividad Global (operatividad_sitio)`: Permanece o se fuerza en **`Inoperativo`** (`0`), dado que la estación no se encuentra autorizada para irradiar potencia ni cursar tráfico de telecomunicaciones hasta la certificación final con Fecha P.E.S. en `HU-SIT-059`.
+  2. **Macro-Estado del Requerimiento de Alta:** Permanece en **`En Proceso de Implementación`** (`id_estado_reqalta = 5`), manteniendo habilitada la sub-etapa de Validación de Carta de Inicio para el Gestor de Integratel.
+* **Tipo:** Regla de Transición de Estado Automática / Integridad de Inventario.
+
+### `RN-SIT-281`: Consulta de Detalle de Carta de Inicio en Modo Solo Lectura y Descarga Documental
+* **Descripción:** En la consola de la sub-pestaña `REGISTRO DE CARTA DE INICIO` o desde los paneles de consulta histórica, la acción `Visualizar Detalle` (icono de ojo `EyeIcon` en la columna `Carta de inicio`):
+  1. **Despliegue de Panel Drawer:** Abre el panel lateral `SearchSanitationImplementationStartLetterDetail` en modo estrictamente informativo (solo lectura).
+  2. **Cabecera Contextual del Candidato:** Presenta el bloque superior (`SearchSanitationDetailsHeader2`) con `Código Seguimiento`, `Código Req. Alta`, `Nombre de Estación`, `Estado Req. Alta` y `Etapa Alta Actual`.
+  3. **Visualización de Atributos Registrados:** Despliega los valores en solo lectura:
+     - `Item Plan` (si aplicó instalación por TDP) o `Fecha inicio de instalación` en formato `dd/MM/yyyy` (si aplicó instalación por Torrero).
+     - Nombre completo del `Gestor de implementación`.
+     - `Fecha Carta de Inicio` en formato `dd/MM/yyyy`.
+     - `Periodo de gracia (Infraestructura)` y `Periodo de gracia (Piso)` en cantidad de días.
+     - `Fecha Puesta en Servicio` en formato `dd/MM/yyyy` (si el expediente ya fue previamente validado en la siguiente etapa).
+  4. **Descarga de Expediente Sustentatorio:** Incluye el botón de descarga directa (`ButtonDownload`) que permite obtener el archivo original adjunto de la Carta de Inicio (.pdf, .doc, .docx, .xls, .xlsx).
+* **Tipo:** Regla de Interfaz de Usuario / Consulta y Auditoría Documental en Solo Lectura.
+
+### `RN-SIT-282`: Precondición de Evaluación y Filtro de Candidatos en Validación de Carta de Inicio
+* **Descripción:** En la consola de la sub-pestaña `VALIDACIÓN CARTA INICIO` de Gestión de Implementación (`SearchSanitationImplementationStartLetterTableValidation`):
+  1. **Filtro Estricto de Ingreso:** Solo se listan y admiten evaluación aquellos expedientes de candidato que cumplan concurrentemente:
+     - Encontrarse en macro-estado `En Proceso de Implementación` (`id_estado_reqalta = 5`) o posterior.
+     - Contar con la etapa previa de Acta de Aceptación debidamente certificada (`valida_acta_aceptacion.id_estado_validacion = 2` — `Validado`, conforme a `RN-SIT-274`).
+     - Contar con el registro de Carta de Inicio formalizado por la Empresa Colaboradora (`valida_carta_inicio` existente).
+  2. **Bandeja de Trabajo y Filtros:** Permite la búsqueda y filtrado por `Código Seguimiento`, `Nombre Estación`, `Etapa Alta`, `Estado Carta Inicio` (selector con estados: `Pendiente Validación`, `Validado`, `Devuelto`, `Rechazado`, `Por atender EECC`) y `Fecha Puesta Servicio`.
+  3. **Visualización de Estados Semánticos:** La grilla presenta el indicador mediante chip de color (`Chip`):
+     - `Pendiente Validación` (ámbar): Expediente enviado por la EECC, pendiente del dictamen del Gestor de Integratel.
+     - `Devuelto` (índigo / morado): Expediente observado devuelto a la EECC para subsanación.
+     - `Validado` (teal / verde): Expediente aprobado formalmente con P.E.S. registrada.
+     - `Rechazado` (rojo): Expediente truncado en implementación.
+* **Tipo:** Regla de Precondición Operativa / Consola de Validación.
+
+### `RN-SIT-283`: Decisiones Resolutivas del Gestor de Implementación sobre la Carta de Inicio
+* **Descripción:** En la consola de `VALIDACIÓN CARTA INICIO`, el Gestor de Implementación de Integratel (con permiso `Validar Carta Inicio`) dispone de un menú contextual de fila (`⋮`) que habilita hasta cuatro acciones según el estado de validación del expediente:
+  1. **Ver Detalle (`ACTION_VISUALIZAR`):** Habilitado en todos los estados. Abre el panel lateral drawer `SearchSanitationImplementationStartLetterDetail` en modo solo lectura (`RN-SIT-281`), mostrando todos los datos contractuales, fechas y descarga de la Carta de Inicio.
+  2. **Aprobar (`ACTION_APROBAR`):** Habilitado exclusivamente cuando el estado de validación es `Pendiente Validación` (`id_estado_validacion = 1`). Despliega el diálogo modal de confirmación `SearchSanitationImplementationStartLetterFormApprove` (*"¿Esta seguro que desea aprobar?"*) exigiendo obligatoriamente el ingreso de la `Fecha Puesta en Servicio` (`RN-SIT-284`).
+  3. **Observar (`ACTION_OBSERVAR`):** Habilitado siempre que el estado no sea `Validado` (`id_estado_validacion != 2`). Abre el panel lateral drawer `SearchSanitationImplementationStartLetterFormObserve` exigiendo el ingreso obligatorio del motivo en `Observación *` (`txtobservacion`). Al confirmar:
+     - Conmuta `valida_carta_inicio` y el movimiento de etapa a `Devuelto` (`id_estado_validacion = 3`).
+     - Registra una nueva entrada en `observaciones_bs` con tipo `ValidaCartaInicio`.
+     - Reactiva la edición para la Empresa Colaboradora en la sub-pestaña `REGISTRO DE CARTA DE INICIO`, desplegando el panel superior de observaciones con los motivos de devolución.
+     - Emite la notificación toast `MSG-SIT-SUC-021` (*"Se devolvió la Carta de Inicio con código: {seguimiento_codigo}"*).
+  4. **Truncar (`ACTION_TRUNCAR`):** Habilitado si el requerimiento se encuentra en Etapa 5 (`id_etapa_alta = 5`) y el estado no es `Validado`. Exige el permiso de seguridad `Validar Contratos`. Abre el panel lateral drawer `SearchSanitationImplementationFormTruncate` exigiendo `Fecha de trunco *` y `Motivo de trunco *` (`RN-SIT-285`).
+* **Tipo:** Regla de Negocio Resolutiva / Control de Flujo de Aprobación.
+
+### `RN-SIT-284`: Obligatoriedad de Fecha de Puesta en Servicio (P.E.S.) y Activación Operativa en Inventario
+* **Descripción:** La aprobación de la Carta de Inicio por el Gestor de Implementación representa el hito final de culminación de obra y entrega de servicio:
+  1. **Obligatoriedad de Fecha P.E.S.:** En el modal de aprobación `SearchSanitationImplementationStartLetterFormApprove`, el campo `Fecha Puesta en Servicio` (`fecha_puesta_servicio`) es **estrictamente obligatorio**. Si el usuario intenta presionar `Aceptar` sin seleccionar una fecha válida, el sistema bloquea el envío con el mensaje de validación: *"La fecha de puesta en servicio es obligatoria"* (`MSG-SIT-ERR-030`).
+  2. **Transición a Finalizado Implementación:** Al persistirse la aprobación exitosa (`HTTP 200`):
+     - `valida_carta_inicio.id_estado_validacion` conmuta a **`Validado`** (`2`, chip teal).
+     - El macro-estado del requerimiento en `detalle_seguimiento_bs` transiciona a **`Finalizado Implementación`** (`id_estado_reqalta = 6 / 7`).
+     - Se registra el movimiento histórico de culminación de etapa en `detalle_movimientos_bs`.
+  3. **Activación Operativa en el Maestro de Inventario (`codigos_unicos_inventarios` y `codigos_unicos`):**
+     - `fecha_inicial_puesta_servicio` se actualiza con la fecha P.E.S. capturada.
+     - `Estado Global (estado_sitio)`: Se ratifica o conmuta a **`1` (`Activo`)**.
+     - `Operatividad Global (operatividad_sitio)`: Conmuta de forma automática y definitiva a **`1` (`Operativo`)**.
+     - En `codigos_unicos`: `estado_requerimiento_alta` conmuta a **`finalizado-implementacion`**.
+  4. **Emisión de Notificación Toast:** Se despliega el mensaje de éxito `MSG-SIT-SUC-020` (*"Se aprobó la Carta de inicio con código: {seguimiento_codigo}"*).
+  5. **Habilitación de Liquidación Predial:** A partir de la fecha P.E.S. registrada, se habilita la liquidación y pago efectivo del arrendamiento predial pactado conforme a las fechas calculadas en `RN-SIT-279`.
+  6. **Flexibilidad Operativa de Fecha (Comportamiento Legacy Confirmado):** Se mantiene el estándar del sistema legacy, permitiendo capturar cualquier fecha válida seleccionada por el usuario sin bloquear fechas futuras ni exigir validación cruzada cronológica contra la Fecha de Carta de Inicio.
+* **Tipo:** Regla Transaccional Crítica / Puesta en Operación e Integridad de Inventario.
+
+### `RN-SIT-285`: Truncamiento en Validación de Carta de Inicio y Preservación de Inventario
+* **Descripción:** Si durante la validación de la Carta de Inicio se determina la inviabilidad técnica o abandono de la instalación de la estación celular:
+  1. **Permiso Requerido:** Exclusivo para usuarios con perfil autorizado que posean el permiso `Validar Contratos`.
+  2. **Campos Mandatorios en Formulario de Trunco (`SearchSanitationImplementationFormTruncate`):**
+     - `Fecha de trunco *` (`fecha_trunco`): Obligatoria. Si falta, emite *"La fecha trunco es obligatoria. Agregue una fecha, por favor."* (`MSG-SIT-ERR-031`).
+     - `Motivo de trunco *` (`txtmotivotrunco`): Obligatorio. Si falta, emite *"Porfavor ingrese el motivo de trunco"* (`MSG-SIT-ERR-032`).
+  3. **Transición y Persistencia:**
+     - `id_estado_validacion` en `valida_carta_inicio` y en `detalle_movimientos_bs` conmuta a **`4` (`Rechazado`)**.
+     - `id_estado_reqalta` en `detalle_seguimiento_bs` conmuta a **`8` (`Trunco en Implementación`)**.
+     - `fecha_trunco` y `motivo_trunco` se persisten en `implementation_managements` y se auditan en `trunco_bs`.
+  4. **Preservación de Inventario:** A diferencia del truncado en fases preliminares de B&S, el Código Único de la estación celular en `codigos_unicos_inventarios` permanece como **`Activo`** (`estado_sitio = 1`) pero **`Inoperativo`** (`operatividad_sitio = 0`), guardando su `fecha_trunco` para salvaguardar la existencia física de la infraestructura construida.
+  5. **Notificación Toast:** Se emite `MSG-SIT-SUC-022` (*"Se trunco con código: {seguimiento_codigo}"*).
+* **Tipo:** Regla de Excepción / Truncado Definitivo y Salvaguarda de Inventario.
+
+### `RN-SIT-286`: Registro y Gestión del Código Real State SAP (IFRS16) — Inactivo As-Is
+* **Descripción:** En la etapa final de Gestión de Implementación, el analista financiero o gestor autorizado registraba el identificador corporativo de contrato inmobiliario:
+  1. **Consola y Filtro Real State (`indexImplementationManagementRealStateCode`):** Permite filtrar los expedientes en implementación por `Código Seguimiento`, `Nombre Estación`, `Etapa Alta` y `Estado Carga IFRS16` (`Por atender EECC` si no tiene código SAP, o `Cargado` si ya cuenta con valor registrado).
+  2. **Captura del Código IFRS16 (`SearchSanitationImplementationRealStateCodeForm`):**
+     - Permisos requeridos: `Registrar Codigo Real State` o `Editar Codigo Real State`.
+     - Campo obligatorio: `txtcodigo_ifr16` (*"Porfavor ingrese un codigo"* — `MSG-SIT-ERR-033`).
+     - Al guardar, persiste en `implementation_managements.codigo_real_state_sap`.
+     - Emite notificación toast de éxito `MSG-SIT-SUC-023` (*"Se registro el codigo: {codigo_ifr16}"*).
+  3. **Consulta y Exportación:** Permite la consulta de detalle (`showImplementationManagementRealStateCode`) en modo solo lectura (`CRUD_VISUALIZAR`) y la exportación de la matriz consolidada de activos inmobiliarios para conciliación con SAP FI/CO bajo norma internacional IFRS16.
+  4. **Formato de Código (Comportamiento Legacy Confirmado):** El campo se mantiene como texto alfanumérico libre obligatorio sin restricciones de formato, longitud fija ni prefijos de máscara, garantizando la compatibilidad directa con los identificadores emitidos por SAP Real State.
+  5. **Condición de Estado As-Is (Inactivo / Comentado):** En la interfaz frontend vigente (`SearchSanitationImplementationContainer.tsx#L29`), la sub-pestaña de Real State se encuentra comentada y deshabilitada. Permanece como regla latente/inactiva hasta que el analista funcional valide con las áreas usuarias si se reactiva formalmente para el sistema To-Be o se retira del alcance.
+* **Tipo:** Regla de Integración Financiera / Cumplimiento Normativo IFRS16 (Latente / Inactiva As-Is).
+
+
+
+
+
+
+
 
 
 

@@ -231,7 +231,7 @@ priority: High
 
 ## 7. Referencias Documentales y Trazabilidad
 
-- **URL Sistema Actual (si aplica):** `https://hub-lean.telefonica.com.pe/sites-inventory/searchsanitation/project-management`  
+- **PATH Sistema Actual (si aplica):** `/searchsanitation/project-management`  
 - **Jira / Ticket Origen:** `REQ-BYS-049 / JIRA-SIT-049`  
 - **Figma / UX:** `⚠️ [FALTA AGREGAR / POR DEFINIR]`  
 - **Flujo Oficial de Proceso Asociado:** [`02_contexto/flujos/sites_inventory/gestion_proyecto.md`](../../02_contexto/flujos/sites_inventory/gestion_proyecto.md) (`FLUJO-SIT-GES-PROY`) y flujo macro [`02_contexto/flujos/sites_inventory/busqueda_y_saneamiento.md`](../../02_contexto/flujos/sites_inventory/busqueda_y_saneamiento.md) (`FLUJO-SIT-BYS`).  
