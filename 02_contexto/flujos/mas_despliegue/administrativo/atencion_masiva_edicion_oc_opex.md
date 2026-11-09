@@ -193,7 +193,7 @@ sequenceDiagram
 | Posición de Columna | Encabezado Oficial | Tipo de Dato | Longitud / Formato | Regla de Validación de Negocio |
 |:---:|---|---|---|---|
 | **A (Columna 0)** | `CODIGO SOLICITUD` | Alfanumérico | 15 caracteres (ej. `SOC-2026-000444`) | Debe existir en `itemplan_solicitud_orden_compra` en estado `PENDIENTE` (`1`) de tipo Edición (`tipo_solicitud = 2`). |
-| **B (Columna 1)** | `ORDEN COMPRA` | Numérico / String | 10 a 12 dígitos | Número de OC registrado previamente en la obra. |
+| **B (Columna 1)** | `ORDEN COMPRA` | Numérico / String | 10 dígitos | Número de OC registrado previamente en la obra. |
 | **C (Columna 2)** | `COSTO SAP` | Decimal | `12,2` (ej. `14250.00`) | Nuevo monto contractual de la OC conciliado con SAP ERP en el CECO operativo. |
 
 ---
