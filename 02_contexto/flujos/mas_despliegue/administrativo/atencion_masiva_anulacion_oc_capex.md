@@ -170,7 +170,7 @@ sequenceDiagram
 | Posición de Columna | Encabezado Oficial | Tipo de Dato | Longitud / Formato | Regla de Validación de Negocio |
 |:---:|---|---|---|---|
 | **A (Columna 0)** | `CODIGO SOLICITUD` | Alfanumérico | 15 caracteres (ej. `SOC-2026-000789`) | Debe existir en `solicitud_orden_compra` en estado `PENDIENTE` (`1`) de tipo Anulación (`tipo_solicitud = 4`). |
-| **B (Columna 1)** | `ORDEN COMPRA` | Numérico / String | 10 a 12 dígitos | Número de OC que registra la posición a anular. |
+| **B (Columna 1)** | `ORDEN COMPRA` | Numérico / String | 10 dígitos | Número de OC que registra la posición a anular. |
 
 ---
 

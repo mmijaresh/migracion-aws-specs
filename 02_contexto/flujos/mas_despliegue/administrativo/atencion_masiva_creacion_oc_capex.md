@@ -194,7 +194,7 @@ sequenceDiagram
 |:---:|---|---|---|---|
 | **A (Columna 0)** | `CODIGO SOLICITUD` | Alfanumérico | 15 caracteres (ej. `SOC-2026-000123`) | Debe existir en `solicitud_orden_compra` en estado `PENDIENTE` (`1`). |
 | **B (Columna 1)** | `CESTA` | Alfanumérico | Hasta 20 caracteres | Código de Cesta presupuestal asignado en SAP ERP. |
-| **C (Columna 2)** | `ORDEN COMPRA` | Numérico / String | 10 a 12 dígitos | Número de OC emitido en SAP. No debe existir en ningún otro Itemplan (`RN-MAS-024`). |
+| **C (Columna 2)** | `ORDEN COMPRA` | Numérico / String | 10 dígitos | Número de OC emitido en SAP. No debe existir en ningún otro Itemplan (`RN-MAS-024`). |
 | **D (Columna 3)** | `COSTO SAP` | Decimal | `12,2` (ej. `12500.50`) | Monto total de la OC. Se valida tolerancia $\le 1.00$ PEN respecto al costo de la web (`RN-MAS-023`). |
 
 ---
