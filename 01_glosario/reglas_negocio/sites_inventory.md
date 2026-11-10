@@ -2119,6 +2119,59 @@
   5. **Condición de Estado As-Is (Inactivo / Comentado):** En la interfaz frontend vigente (`SearchSanitationImplementationContainer.tsx#L29`), la sub-pestaña de Real State se encuentra comentada y deshabilitada. Permanece como regla latente/inactiva hasta que el analista funcional valide con las áreas usuarias si se reactiva formalmente para el sistema To-Be o se retira del alcance.
 * **Tipo:** Regla de Integración Financiera / Cumplimiento Normativo IFRS16 (Latente / Inactiva As-Is).
 
+### `RN-SIT-287`: Rectificación Documentaria Controlada de Expedientes Validados y Preservación de Estados
+* **Descripción:** Regula el reemplazo excepcional y controlado de archivos sustentatorios aprobados a través del módulo de Rectificación Documentaria:
+  1. **Condición Ineludible de Validación Previa:** La rectificación o sustitución de documentos está habilitada de manera estricta y exclusiva para aquellos expedientes cuyo estado de evaluación formal figure como `Validado`. Documentos en estado `Pendiente Validación`, `Devuelto`, `Rechazado` o etapas no iniciadas se encuentran excluidos y deben gestionarse a través de sus formularios regulares de etapa.
+  2. **Preservación Inmutable del Estado Operativo:** La sustitución de uno o múltiples archivos no modifica el estado del requerimiento de alta, no altera la etapa operativa alcanzada, no invalida la Fecha de Puesta en Servicio registrada ni reinicia el circuito de aprobaciones.
+  3. **Exclusiones por Etapa y Estado:**
+     - Requerimientos en estado `Trunco en B&S` o `Trunco en Implementación` no admiten rectificación, mostrando el mensaje de restricción: *"No hay acciones disponibles para la Etapa Alta actual."*.
+     - Candidatos que se encuentren aún en la etapa preliminar `Gestión Búsqueda` no habilitan acciones de rectificación documental.
+  4. **Condicionalidad de Contrato Tercero:** El campo `Contrato Tercero` en Gestión Administrativa solo se despliega y habilita para rectificación cuando el candidato corresponda a predio privado (no vía pública).
+  5. **Sustitución en Repositorio Documental:** Al confirmarse el reemplazo de un archivo, el sistema actualiza el nuevo documento en el repositorio institucional, retira la versión previa obsoleta y mantiene la fecha de aprobación original del expediente.
+  6. **Perfiles y Permisos Autorizados (RBAC):** Acción restringida exclusivamente a usuarios autorizados con el permiso de regularización documental (*Regularizar documentos BYS*).
+* **Tipo:** Regla de Negocio / Integridad Documental y Preservación de Estados.
+
+### `RN-SIT-288`: Gobernanza y Administración del Catálogo de Proyectos B&S
+* **Descripción:** Gobierna la creación, edición, unicidad y ciclo de vida de los proyectos parametrizados en el subdominio de Búsqueda y Saneamiento:
+  1. **Unicidad y Longitud Mínima del Nombre:** El nombre del proyecto es estrictamente obligatorio, debe contener un mínimo de 3 caracteres alfanuméricos y debe ser unívoco a nivel global en el sistema. No se permite el registro ni actualización con nombres duplicados (independientemente del uso de mayúsculas/minúsculas).
+  2. **Inactivación Lógica y Preservación de Trazabilidad (Soft-Delete):** La inactivación de un proyecto no elimina físicamente el registro ni afecta las solicitudes de requerimiento de alta históricas o en curso (`HU-SIT-043`, `HU-SIT-044`, `HU-SIT-045`) asociadas al mismo. Un proyecto en estado `Inactivo` queda inmediatamente excluido de las listas desplegables para nuevas solicitudes de alta, pero permanece visible en la reportería histórica y auditoría E2E (`HU-SIT-060`).
+  3. **Inactivación Directa As-Is:** La acción de inactivar un proyecto no evalúa ni restringe la existencia de requerimientos de alta previos o en curso (incluso en estado preliminar `Por asignar`), actuando exclusivamente como filtro restrictivo para nuevos registros futuros, tal como opera en el sistema legacy As-Is.
+  4. **Reactivación Controlada:** Un proyecto en estado `Inactivo` puede ser conmutado nuevamente a estado `Activo` en cualquier momento por el usuario autorizado, restituyendo su disponibilidad operativa inmediata en los formularios de registro de requerimientos de alta.
+  5. **Segregación y Permisos RBAC:** Operación restringida exclusivamente a usuarios con los permisos correspondientes: `Listar proyectos bs`, `Crear proyectos bs`, `Editar proyectos bs` e `Inactivar proyectos bs`.
+* **Tipo:** Regla de Negocio Paramétrica / Integridad Referencial y Ciclo de Vida de Catálogo.
+
+### `RN-SIT-289`: Gobernanza de Contratos Marco por Empresa Torrera y Exclusividad de Vigencia
+* **Descripción:** Regula la administración de los instrumentos contractuales marco suscritos entre Integratel y las diferentes empresas colaboradoras torreras:
+  1. **Atributos Mandatorios de Configuración Contractual:** El registro o actualización de un Contrato Marco exige de forma estricta:
+     - `Empresa Torrera`: Selección obligatoria del catálogo oficial de razones sociales proveedoras.
+     - `Fechas de Inicio y Fin Contractual`: Fechas válidas en estándar calendario, donde la `Fecha Fin` debe ser cronológicamente mayor o igual a la `Fecha Inicio`.
+     - `Tipo de Construcción`: Selección obligatoria entre `Nuevo` (código 1) o `Existente` (código 2).
+     - `Construcción`: Sub-modalidad dependiente del tipo (`BTS` para nuevo; `Coubicación Torrero` para existente).
+     - `Plazo Contractual`: Duración pactada en años (numérico entero positivo, máximo 50 años).
+     - `Número de Contrato`: Campo alfanumérico administrativo opcional (permite registrar contratos en trámite o suscripción preliminar, tal como opera en el sistema legacy As-Is).
+  2. **Evaluación Dinámica de Vigencia Contractual:** El estado de vigencia del contrato se autocalcula de forma reactiva comparando la fecha de fin pactada contra la fecha actual del sistema:
+     - Si la fecha actual supera a la `Fecha Fin`, el contrato conmuta a **`No vigente`** (`vigencia_contrato = 0`, badge rojo).
+     - Si la fecha actual es menor o igual a la `Fecha Fin`, el contrato se mantiene como **`Vigente`** (`vigencia_contrato = 1`, badge verde).
+  3. **Regla de Exclusividad e Inactivación Automática de Similares:** Al guardar o actualizar un Contrato Marco que resulte con condición de vigencia activa (`Vigente`), el sistema ejecuta la inactivación lógica automática (`deleted_at = now()`) de cualquier otro contrato marco registrado previamente para la **misma Empresa Torrera, mismo Tipo de Construcción y misma Construcción**. Se ejecuta de forma transparente en servidor sin interrumpir la operación con avisos modales adicionales, garantizando que no coexistan múltiples contratos marco activos que generen ambigüedad tarifaria para una misma torrera y tipología de despliegue.
+  4. **Sincronización en Cascada hacia Valores de Renta:** Al modificarse la sub-modalidad de construcción en el contrato marco, el sistema actualiza de manera automática la asociación de construcción en todas las tarifas del preciario vinculadas a dicho contrato.
+  5. **Segregación y Permisos RBAC:** Requiere los permisos específicos `Listar contrato marco`, `Crear contrato marco`, `Editar contrato marco` e `Inactivar contrato marco`.
+* **Tipo:** Regla Contractual / Exclusividad de Vigencia y Consistencia Paramétrica.
+
+### `RN-SIT-290`: Administración y Gobernanza del Preciario de Valores de Renta de Contratos Marco
+* **Descripción:** Gobierna la estructuración y mantenimiento de las matrices de precios de renta predial y arrendamiento de infraestructura que regulan las liquidaciones económicas de sitios celulares:
+  1. **Dependencia Jerárquica Contractual:** Ninguna tarifa o valor de renta puede crearse o persistirse de forma aislada; todo registro debe estar inexorablemente asociado al identificador de un Contrato Marco preexistente y vigente.
+  2. **Matriz Multidimensional de Tarificación:** La tarifa se discrimina a partir de la combinación única de:
+     - Contrato Marco y Empresa Torrera titular.
+     - Modalidad de Construcción (`Nuevo` / `Existente`).
+     - Tipo de Torre (catálogo maestro de tipologías estructurales: Autosoportada, Monopolo, Mástil, Ventada, etc.).
+     - Clasificación de Torre (catálogo maestro de ubicación: `Greenfield`, `Rooftop`, etc.).
+     - Rango de Altura: `Altura Mínima` y `Altura Máxima` en metros, expresadas con precisión de hasta dos decimales no negativos (min 0.00 m), donde la altura máxima debe ser mayor o igual a la altura mínima.
+  3. **Condiciones del Monto Ofertado:** El importe de la tarifa (`Monto Oferta Prov`) se expresa de forma estricta y exclusiva en moneda nacional (Soles - PEN), debe ser un número decimal con hasta dos cifras decimales y un valor mínimo de S/. 1.00 (sin soporte para monedas extranjeras).
+  4. **Vínculo Vinculante con Etapa de Saneamiento y Renta (`RN-SIT-252`):** Las tarifas registradas y actualizadas en este preciario alimentan directamente el cálculo automático de renta en la etapa de Gestión Administrativa (`HU-SIT-052`), bloqueando cualquier fijación discrecional de montos y garantizando el cumplimiento de los acuerdos marco corporativos.
+  5. **Permisos y Perfiles Autorizados:** Exclusivo para usuarios con permisos `Listar valores renta`, `Crear valor renta` o `Editar valor renta` (roles: `Administrador Sites Inventory`, `Gestor Contratos B&S`).
+* **Tipo:** Regla de Negocio Financiera / Matriz Tarifaria e Integridad de Precios.
+
+
 
 
 
