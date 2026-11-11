@@ -106,6 +106,8 @@
   planta-interna:
     pendientes:
       id-tipo-planta: 2
+      id-estado-plan-en-obra: 3
+      estado-ptr-activa: 1
       exportacion:
         max-records-limit: 25000
         excel:
@@ -285,7 +287,7 @@ CREATE TABLE IF NOT EXISTS fija.planobra (
     id_zonal INT NOT NULL REFERENCES fija.zonal(id_zonal),
     id_empresa_colab INT NOT NULL REFERENCES fija.empresa_colab(id_empresa_colab),
     id_tipo_planta INT NOT NULL DEFAULT 2, -- 2: Planta Interna
-    id_estado_plan INT NOT NULL DEFAULT 3, -- 3: En Obra
+    id_estado_plan INT NOT NULL DEFAULT 3, -- 3: EN OBRA (Estado canónico Itemplan)
     fecha_registro TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -297,7 +299,7 @@ CREATE TABLE IF NOT EXISTS fija.ptr_planta_interna (
     valor_mo NUMERIC(14,2) NOT NULL DEFAULT 0.00,
     total_ptr NUMERIC(14,2) NOT NULL DEFAULT 0.00,
     fecha_prevista_ejecucion DATE NOT NULL,
-    estado_ptr INT NOT NULL DEFAULT 1, -- 1: En Ejecución / Pendiente
+    estado_ptr INT NOT NULL DEFAULT 1, -- 1: PTR Activa (sobre Itemplan 3: EN OBRA)
     fecha_modificacion TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -451,9 +453,9 @@ sequenceDiagram
         Note over Core,DB: 2. Aplicación de Aislamiento Territorial y Consulta
         Core->>Core: Evaluar Claim custom:eecc_id
         alt Usuario es Operador EECC (Perfil 127)
-            Core->>DB: Stream Query con id_tipo_planta = 2 AND id_empresa_colab = custom:eecc_id
+            Core->>DB: Stream Query con id_tipo_planta = 2 AND id_estado_plan = 3 AND estado_ptr = 1 AND id_empresa_colab = custom:eecc_id
         else Usuario es Gestor TDP (Perfil 110/119/106/149)
-            Core->>DB: Stream Query con id_tipo_planta = 2 (Universo Completo Filtrado)
+            Core->>DB: Stream Query con id_tipo_planta = 2 AND id_estado_plan = 3 AND estado_ptr = 1 (Universo Completo Filtrado)
         end
         DB-->>Core: Retorna Cursor JDBC con registros coincidentes
 

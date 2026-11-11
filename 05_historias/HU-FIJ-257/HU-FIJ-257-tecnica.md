@@ -602,7 +602,7 @@ sequenceDiagram
 * Sanitización de cadenas libres en el campo `lugar` para mitigar vectores de Cross-Site Scripting (XSS) e inyección SQL.
 
 ### 10.3 FastData y Arquitectura Dirigida por Eventos (Kafka)
-* La publicación en el tópico `fija.obra.creada.v1` garantiza el desacoplamiento total entre el registro inicial y los servicios consumidores posteriores (Bandeja de Cotización, Gestor de Notificaciones y Módulo de Analítica).
+* La publicación en el tópico `fija.obra.creada.v1` garantiza el desacoplamiento total entre el registro inicial y los servicios consumidores posteriores (Bandeja de Cotización y Módulo de Analítica; no se emiten notificaciones automáticas a usuarios finales, quienes consultan sus bandejas en la plataforma).
 * Uso de partición basada en clave `itemplan` para preservar el orden estricto de eventos por obra.
 
 ### 10.4 CoE de Observabilidad

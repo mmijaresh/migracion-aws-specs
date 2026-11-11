@@ -67,7 +67,7 @@ priority: "High"
 * **Contexto de Negocio:** Dentro del ciclo de vida de Planta Interna (`planta_interna.md`), una vez registrada el alta de la obra en el Hito 9.1 (`registro_individual_planta_interna.md`), el Itemplan ingresa al Hito 9.2 (Cotización de la Obra). Esta historia provee la bandeja centralizada donde la EECC monitorea sus obras asignadas y los gestores fiscalizan el avance de la cartera.
 * **Paso previo en la operación:** El Gestor TDP da de alta el Itemplan en el formulario modal "AGREGAR PLAN OBRA" (`registro_individual_planta_interna.md`) o la cotización es devuelta por rechazo desde la Bandeja de Aprobación PIN (`HU-FIJ-242`).
 * **Paso posterior en la operación:** El operador pulsa el ícono de lupa en la columna **VER LOG** para auditar la trazabilidad (`HU-FIJ-244`) o hace clic en el código del Itemplan para ingresar a `/detalleIP` y registrar partidas de cotización en la estación PIN (`HU-FIJ-245`).
-* **Premisas de Estado:** La bandeja lista expedientes en estados operativos de formulación: `PRE REGISTRO` o `Pre Diseño` (As-Is ID `1`).
+* **Premisas de Estado:** La bandeja lista expedientes en estado `PRE-DISEÑO` (`ID 1`) pendientes de cotización inicial, o en `DISEÑO` (`ID 2`) cuya cotización/PTR fue rechazada desde la Bandeja de Aprobación PIN y requiere re-cotización.
 * 🚫 **Fuera de Alcance:** La apertura y consumo de las pestañas del modal de trazabilidad (cubierto en `HU-FIJ-244`), y la formulación técnica, cálculo de baremos y envío de cotizaciones de la estación PIN (cubierto en `HU-FIJ-245`).
 
 ---
@@ -130,7 +130,7 @@ priority: "High"
 | `lblEecc` | `EECC` | Etiqueta de Texto | Sí | Empresa colaboradora asignada (ej. `DOMINION`). | Solo lectura. En usuario EECC coincide con su razón social. |
 | `lblFecInicio` | `FEC. INICIO` | Fecha (`DD/MM/YYYY`) | Sí | Fecha programada de arranque (ej. `17/08/2026`). | Solo lectura. |
 | `lblFecPrevEjecucion` | `FEC. PREV. EJECUCION` | Fecha (`DD/MM/YYYY`) | Sí | Fecha comprometida de fin de obra (ej. `15/11/2026`). | Solo lectura. |
-| `bdgEstadoObra` | `ESTADO` | Insignia / Badge | Sí | Visualización del estado operativo (ej. `Pre Diseño`). | Solo lectura con estilo visual distintivo. |
+| `bdgEstadoObra` | `ESTADO` | Insignia / Badge | Sí | Visualización del estado del Itemplan (ej. `Pre Diseño`, o `Diseño` con cotización rechazada). | Solo lectura con estilo visual distintivo. |
 | `lblAdelantoFec` | `ADELANTO FEC` | Etiqueta de Texto | Sí | Indicador de solicitud de adelanto de fecha (`NO` / `SI`). | Solo lectura. |
 | `btnVerLog` | `VER LOG` | Botón de Ícono | Sí | Botón con **ícono de lupa**. Dispara `onClick`. | Abre el modal interactivo de auditoría y trazabilidad histórica estructurado en 2 pestañas: "DETALLE IP" y "PLAN DE OBRA" (`HU-FIJ-244`). |
 | `spnCargaBandeja` | Spinner de Progreso | Spinner UI | No | Indicador de carga asíncrona de la grilla. | Se muestra activo mientras se descargan las obras desde el microservicio. |
@@ -143,7 +143,7 @@ priority: "High"
 |---|---|---|:---:|
 | `RN-GLO-001` | Control de Acceso RBAC y Segregación de Funciones | Acceso restringido a los 9 perfiles técnicos autorizados con Permiso DB ID 96. | Seguridad / Bloqueante |
 | `RN-GLO-002` | Integridad y Trazabilidad Transaccional | Toda consulta preserva la estampa de auditoría y no altera el estado de la obra. | Auditoría |
-| `RN-FIJ-001` | Validación de Itemplan y Estado Operativo | La grilla lista expedientes en estado apto para cotización (`PRE REGISTRO` / `Pre Diseño`). | Integridad de Datos |
+| `RN-FIJ-001` | Validación de Itemplan y Estado Operativo | La grilla lista expedientes en estado `PRE-DISEÑO` (`ID 1`), o en `DISEÑO` (`ID 2`) con cotización/PTR rechazada. | Integridad de Datos |
 | `RN-FIJ-011` | Flujo Directo de Planta Interna PIN | Obras de infraestructura interna sin requerimiento de licencias municipales. | Regla de Dominio |
 | `RN-FIJ-017` | Aislamiento Territorial y Seguridad por Contrata | Los operadores de EECC solo pueden consultar obras asignadas a su propia empresa (`eeccSession`). | Seguridad / Filtro Mandatorio |
 | `RN-FIJ-020` | Enlace Bidireccional con Detalle de Obra | El código de Itemplan en la grilla actúa como enlace directo hacia `/detalleIP?item=...`. | Navegabilidad / UX |

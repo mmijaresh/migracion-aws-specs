@@ -71,7 +71,7 @@ priority: "High"
      1. Descuenta / reserva el cupo en el subproyecto.
      2. Invoca el generador de secuencia unívoco para emitir el código oficial de Itemplan PIN (ej. `26-0000000189`).
      3. Inserta el registro en `planobra`:
-        - `idEstadoPlan = 1` (Estado inicial: **`Pre-Diseño` / `Generado`**).
+        - `idEstadoPlan = 1` (Estado inicial canónico: **`PRE-DISEÑO`** / `Pre-Diseño`).
         - `idTipoPlanta = 2` (Identificador estricto de **Planta Interna**).
         - `nombrePlan`: Cadena concatenada $	ext{[Central]} + 	ext{" - "} + 	ext{[Lugar]}$.
         - `idCentral`, `idZonal`, `idEmpresaColab`, `fechaInicio`, `fechaPrevEjec`, `itemplan_pe`.

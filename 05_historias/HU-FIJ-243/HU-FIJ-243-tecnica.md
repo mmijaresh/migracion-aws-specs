@@ -106,7 +106,7 @@ El componente implementa una arquitectura desacoplada y orientada al dominio con
 
 | Endpoint | Método | Scopes Permitidos | Parámetros de Entrada | Código Respuesta | Propósito Técnico |
 |---|:---:|---|---|:---:|---|
-| `/api/v1/fija/planta-interna/cotizaciones` | `GET` | `fija:cotizacion_pin:read` | `subproyectoId` (int, opcional), `zonalId` (int, opcional), `mesPrevisto` (int, opcional), `usuarioId` (int, opcional), `q` (string, opcional), `page` (int, def: 0), `size` (int, def: 15), `sort` (string, def: fechaInicio,asc) | 200 OK, 400 Bad Request, 401 Unauthorized, 403 Forbidden, 422 Unprocessable | Retorna la colección paginada de obras PIN en estado de cotización aplicando filtros aditivos y aislamiento ABAC. |
+| `/api/v1/fija/planta-interna/cotizaciones` | `GET` | `fija:cotizacion_pin:read` | `subproyectoId` (int, opcional), `zonalId` (int, opcional), `mesPrevisto` (int, opcional), `usuarioId` (int, opcional), `q` (string, opcional), `page` (int, def: 0), `size` (int, def: 15), `sort` (string, def: fechaInicio,asc) | 200 OK, 400 Bad Request, 401 Unauthorized, 403 Forbidden, 422 Unprocessable | Retorna la colección paginada de obras PIN en estado `PRE-DISEÑO` (1) o `DISEÑO` (2) con cotización/PTR rechazada, aplicando filtros aditivos y aislamiento ABAC. |
 | `/api/v1/fija/planta-interna/cotizaciones/catalogos-filtros` | `GET` | `fija:cotizacion_pin:read` | Ninguno | 200 OK, 401 Unauthorized, 403 Forbidden | Retorna los catálogos maestros para poblar los selectores superiores (`cboSubproyecto`, `cboZonal`, `cboMesPrevisto`, `cboUsuario`). |
 | `/api/v1/fija/planta-interna/cotizaciones/{itemplan}/evidencia-url` | `GET` | `fija:cotizacion_pin:read` | `itemplan` (path, string, obligatorio) | 200 OK, 404 Not Found, 403 Forbidden | Genera una URL prefirmada temporal de Amazon S3 (TTL 15 min) para la descarga del archivo de sustento técnico preliminar. |
 
@@ -130,7 +130,7 @@ El componente implementa una arquitectura desacoplada y orientada al dominio con
       "idEmpresaColab": 8,
       "fechaInicio": "2026-08-17",
       "fechaPrevistaEjecucion": "2026-11-15",
-      "estado": "Pre Diseño",
+      "estado": "PRE-DISEÑO",
       "idEstadoPlan": 1,
       "adelantoFecha": "NO",
       "tieneEvidenciaPreliminar": true,
@@ -147,7 +147,7 @@ El componente implementa una arquitectura desacoplada y orientada al dominio con
       "idEmpresaColab": 8,
       "fechaInicio": "2026-08-20",
       "fechaPrevistaEjecucion": "2026-11-30",
-      "estado": "Pre Diseño",
+      "estado": "PRE-DISEÑO",
       "idEstadoPlan": 1,
       "adelantoFecha": "NO",
       "tieneEvidenciaPreliminar": false,
@@ -289,7 +289,7 @@ CREATE TABLE IF NOT EXISTS fija_planta_interna.planobra (
     nombre_plan VARCHAR(255) NOT NULL,
     fecha_inicio DATE NOT NULL,
     fecha_prevista_ejecucion DATE NOT NULL,
-    id_estado_plan INT NOT NULL DEFAULT 1, -- 1: Pre Diseño / Cotización
+    id_estado_plan INT NOT NULL DEFAULT 1, -- 1: PRE-DISEÑO, 2: DISEÑO (re-cotización tras rechazo de cotización/PTR)
     adelanto_fecha VARCHAR(2) DEFAULT 'NO',
     usuario_creacion VARCHAR(50) NOT NULL,
     fecha_creacion TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
@@ -342,9 +342,9 @@ sequenceDiagram
 
     alt Usuario es Empresa Colaboradora (EECC ID 127)
         Backend->>Backend: Extraer claim custom:eecc_id (RN-FIJ-017)
-        Backend->>DB: SELECT * FROM planobra po LEFT JOIN evidencia_alta_pin ev WHERE po.id_empresa_colab = :eeccId AND po.id_estado_plan = 1 LIMIT 15 OFFSET 0
+        Backend->>DB: SELECT * FROM planobra po LEFT JOIN evidencia_alta_pin ev WHERE po.id_empresa_colab = :eeccId AND po.id_estado_plan IN (1, 2) LIMIT 15 OFFSET 0
     else Usuario es Gestor TDP (Supervisión Nacional)
-        Backend->>DB: SELECT * FROM planobra po LEFT JOIN evidencia_alta_pin ev WHERE po.id_estado_plan = 1 AND (filtros opcionales) LIMIT 15 OFFSET 0
+        Backend->>DB: SELECT * FROM planobra po LEFT JOIN evidencia_alta_pin ev WHERE po.id_estado_plan IN (1, 2) AND (filtros opcionales) LIMIT 15 OFFSET 0
     end
 
     DB-->>Backend: Retorna 15 registros y totalElements = N

@@ -92,7 +92,7 @@
           <span class="text-xs font-bold text-emerald-400 block mb-2">HTTP 200 OK — Dictamen de Rechazo Conforme</span>
           <pre class="bg-slate-950 text-emerald-300 p-4 rounded-xl text-xs overflow-x-auto border border-emerald-900/40 leading-relaxed"><code>{
   "itemplan": "26-6993469121",
-  "estadoPlan": "DISEÑO / COTIZADO",
+  "estadoPlan": "DISEÑO",
   "mensaje": "MSG-FIJ-717: La cotización ha sido rechazada y devuelta a la Bandeja de Cotización de la EECC.",
   "fechaDictamen": "2026-11-09T14:30:00Z"
 }</code></pre>
@@ -177,7 +177,7 @@ sequenceDiagram
     Core->>Core: Validar segregación de funciones SoD (bloqueo contratas)
     Core->>DB: Iniciar Transacción (@Transactional)
     Core->>DB: SELECT * FROM fija.planobra WHERE itemplan = '26-6993469121' FOR UPDATE
-    DB-->>Core: Registro de obra en estado 2 (DISEÑO / COTIZADO)
+    DB-->>Core: Registro de obra en estado 2 (DISEÑO)
     Core->>DB: INSERT INTO fija.log_planobra (itemplan, actividad, id_estado_origen, id_estado_destino, observaciones, usuario) VALUES ('26-6993469121', 'RECHAZO COTIZACION PIN', 2, 2, 'Cotización rechazada por Gestor TDP', 't_gestor')
     Core->>DB: UPDATE fija.ptr_planta_interna SET estado_ptr = 1 WHERE itemplan = '26-6993469121'
     Core->>DB: Commit Transacción
@@ -233,7 +233,7 @@ CREATE INDEX IF NOT EXISTS idx_log_planobra_itemplan ON fija.log_planobra (itemp
           <p><strong>Evento:</strong> <code class="text-purple-300">CotizacionRechazadaEvent</code></p>
           <p><strong>Clave Partición:</strong> <code class="text-purple-300">itemplan</code></p>
           <p><strong>Garantía:</strong> <code class="text-emerald-400">acks=all</code> (Idempotencia y entrega asegurada).</p>
-          <p class="text-slate-400">Notifica a los consumidores de la Bandeja de Cotización de la EECC la disponibilidad inmediata de la obra para su reajuste técnico.</p>
+          <p class="text-slate-400">Evento interno consumido por los servicios de read-model de bandejas y auditoría; no emite notificaciones ni alertas a usuarios de la EECC (la contrata consulta la disponibilidad ingresando a su Bandeja de Cotización en la plataforma).</p>
         </div>
       </div>
 

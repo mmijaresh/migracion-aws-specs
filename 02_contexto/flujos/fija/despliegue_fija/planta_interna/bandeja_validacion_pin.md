@@ -5,7 +5,7 @@ domain: "fija"
 subdomain: "despliegue_fija"
 bounded_context: "planta_interna"
 application: "HubLean / Plan Obra 2.0"
-version: "2.2.0"
+version: "2.3.0"
 status: "APROBADO"
 parent_flow: "planta_interna.md"
 jira_metadata:
@@ -98,7 +98,7 @@ applicable_business_rules:
 ### 1.1 Actor y Responsable Exclusivo del Módulo
 * **Rol Responsable:** **Gestor de Integratel (TDP)**.
 * **Atribución Exclusiva:** Es el **único actor facultado** para auditar el cumplimiento técnico, evaluar evidencias documentales y fotográficas, inspeccionar metrados liquidados, y resolver el dictamen de validación: **Aprobar y Terminar la obra**, o en su defecto **Rechazarla**.
-* **Aislamiento Operativo (SoD):** La Empresa Colaboradora (**EECC**) **NO opera ni tiene acceso a esta bandeja de validación**. Su participación concluye con la preliquidación en campo; ante un eventual rechazo, la EECC es notificada para subsanar los trabajos en sala técnica.
+* **Aislamiento Operativo (SoD):** La Empresa Colaboradora (**EECC**) **NO opera ni tiene acceso a esta bandeja de validación**. Su participación concluye con la preliquidación en campo; ante un eventual rechazo, el Itemplan retorna al estado `En Obra` y la EECC consulta la devolución en su respectiva bandeja para subsanar los trabajos en sala técnica (sin emisión de notificaciones automáticas).
 
 ### 1.2 Objetivo del Módulo
 Realizar la validación técnica, documental y económica exhaustiva de las obras de **Planta Interna (PIN)** que han sido ejecutadas y preliquidadas por las empresas colaboradoras, verificando la conformidad física de las partidas y garantizando que los metrados y evidencias cumplan los estándares de calidad antes de dar por terminada la obra e iniciar el circuito financiero de órdenes de compra (OC).
@@ -285,7 +285,7 @@ sequenceDiagram
     Note over Gestor,UI: 1. Consulta y Selección de Expedientes Pre-Liquidados
     Gestor->>UI: Ingresa a bandeja y pulsa "Filtrar"
     UI->>Core: GET /api/v1/fija/planta-interna/validaciones?estado=PreLiquidado
-    Core->>DB: Consultar obras en estado Pre-Liquidado (idEstado = 5)
+    Core->>DB: Consultar obras en estado Pre-Liquidado (idEstadoPlan = 9)
     DB-->>Core: Retorna registros Pre-Liquidados (13 columnas)
     Core-->>UI: Devuelve set de datos
     UI-->>Gestor: Despliega grilla con los 4 botones de acción
@@ -335,7 +335,7 @@ sequenceDiagram
         DB-->>Core: Transacción confirmada
         Core-->>UI: Confirmación de rechazo (MSG-FIJ-753)
         UI-->>Gestor: Registro devuelto y removido de la bandeja
-        Core-->>EECC: Notificación de devolución para subsanación en campo
+        Note over Core,EECC: Sin notificaciones automáticas: la EECC consulta el retorno a EN OBRA en su bandeja de consulta
     end
 ```
 
@@ -358,8 +358,8 @@ sequenceDiagram
 
 | Estado Origen | Acción / Evento | Estado Destino | Entidad Afectada | Efecto en Procesos Downstream |
 | :--- | :--- | :--- | :--- | :--- |
-| **PRE-LIQUIDADO (5)** | Gestor TDP pulsa "Aceptar" en modal de Aprobación (Check) | **TERMINADO (6)** | `planobra` / `po` | La obra finaliza formalmente. Se disparan automáticamente las Solicitudes de Edición y/o Certificación OC ([Hitos 9.8 / 9.9](planta_interna.md#98-solicitud-edicion-orden-de-compra)). |
-| **PRE-LIQUIDADO (5)** | Gestor TDP pulsa "SÍ" en pop-up de Rechazo (Tacho) | **EN OBRA (3)** | `planobra` / `po` | La obra revierte a ejecución. La EECC debe subsanar trabajos y rehacer la liquidación en sala técnica. |
+| **`PRE-LIQUIDADO` (`9`)** | Gestor TDP pulsa "Aceptar" en modal de Aprobación (Check) | **`TERMINADO` (`4`)** | `planobra` / `po` | La obra finaliza formalmente. Se disparan automáticamente las Solicitudes de Edición y/o Certificación OC ([Hitos 9.8 / 9.9](planta_interna.md#98-solicitud-edicion-orden-de-compra)). |
+| **`PRE-LIQUIDADO` (`9`)** | Gestor TDP pulsa "SÍ" en pop-up de Rechazo (Tacho) | **`EN OBRA` (`3`)** | `planobra` / `po` | La obra revierte a ejecución. La EECC debe subsanar trabajos y rehacer la liquidación en sala técnica. |
 | **Cualquiera** | Clic en "Cerrar" / "NO" en modales | Sin cambio | Ninguna | Cierra la ventana emergente sin aplicar modificaciones. |
 
 ### 6.3 Matriz SSOT de Excepciones y Mensajes Operativos
@@ -429,7 +429,7 @@ Característica: Validación y Dictamen de Obras Pre-Liquidadas de Planta Intern
     Cuando pulsa el ícono de Tacho de Basura y confirma la operación presionando el botón "SÍ"
     Entonces el sistema revierte inmediatamente el estado de la obra a "En Obra"
     Y registra el rechazo en la bitácora "log_planobra"
-    Y notifica a la Empresa Colaboradora para que subsane los trabajos en campo y vuelva a liquidar
+    Y deja el expediente disponible para que la Empresa Colaboradora consulte la devolución en su respectiva bandeja, subsane los trabajos en campo y vuelva a liquidar (sin notificaciones automáticas)
     Y retira el expediente de la bandeja emitiendo el mensaje de advertencia "MSG-FIJ-753".
 ```
 
@@ -443,3 +443,4 @@ Característica: Validación y Dictamen de Obras Pre-Liquidadas de Planta Intern
 | `2.0.0` | 2026-10-14 | Antigravity AI / Validador CoE | Reestructuración canónica completa a 8 secciones según SKILL.md. |
 | `2.1.0` | 2026-11-05 | Antigravity AI / Analista Funcional | Actualización y formalización integral con base en pruebas funcionales reales corregidas: formalización del rol exclusivo del Gestor TDP (EECC excluida bajo SoD); incorporación de la matriz oficial de 10 perfiles autorizados con Permiso DB ID 99 (`Bandeja Validación PIN`); formalización de la regla To-Be de filtrado exclusivo de obras en estado `Pre Liquidado` (ocultando obras en `Terminado`); definición de los filtros superiores y tabla de 13 columnas con paginación de 15 registros; especificación del modal "$" con comportamiento de solo lectura en el botón "EDITAR" (cantidades finales en amarillo); modal de evidencias con descarga de archivos; y modelado transicional exacto de Aprobación (pase a `Terminado` y generación automática de Edición OC + Certificación OC si hubo variación, o Certificación OC directa si no hubo variación) y Rechazo (reversión inmediata a `En Obra` para subsanación por la contrata). |
 | `2.2.0` | 2026-11-09 | Antigravity AI / Analista Funcional | Directiva Poka-Yoke To-Be: Erradicación total de la palabra "EDITAR" en el modal de partidas del botón "$" (renombrado a "AUDITORÍA DE PARTIDAS PTR" y botón "Ver Partidas"), reafirmando el carácter estrictamente de consulta y fiscalización pasiva sin mutación de BD para evitar confusiones operativas. Alineación con insumos reales de HU-FIJ-253. |
+| `2.3.0` | 2026-11-11 | Antigravity AI / Analista Funcional | Corrección de IDs canónicos de `estadoplan` conforme a `planta_interna.md` y catálogo SSOT: `PRE-LIQUIDADO` (`ID 9` en lugar de `5`), `TERMINADO` (`ID 4` en lugar de `6`) y `EN OBRA` (`ID 3`). |

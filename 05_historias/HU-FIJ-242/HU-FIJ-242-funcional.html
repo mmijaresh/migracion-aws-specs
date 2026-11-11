@@ -165,7 +165,7 @@
                 <td class="p-2.5">Botón de Acción Principal (Azul)</td>
                 <td class="p-2.5 text-center font-bold text-emerald-600">Sí</td>
                 <td class="p-2.5">Confirma el rechazo inmediato ("SI"). Dispara <code>onClick</code>.</td>
-                <td class="p-2.5">Bloquea controles, activa <code>spnProcesandoRechazo</code>, desestima la cotización, devuelve la obra a la Bandeja de Cotización de la EECC y emite <code>MSG-FIJ-717</code>.</td>
+                <td class="p-2.5">Bloquea controles, activa <code>spnProcesandoRechazo</code>, desestima la cotización, devuelve la obra a la Bandeja de Cotización de la EECC (sin notificar a la contrata) y muestra en sesión <code>MSG-FIJ-717</code>.</td>
               </tr>
               <tr class="hover:bg-slate-50">
                 <td class="p-2.5 font-mono text-purple-700 font-semibold">btnConfirmarRechazoNo</td>
@@ -192,8 +192,8 @@
                 <td class="p-2.5 font-mono text-purple-700 font-semibold">tstNotificacionRechazo</td>
                 <td class="p-2.5">Notificación Toast</td>
                 <td class="p-2.5 text-center font-bold text-emerald-600">Sí</td>
-                <td class="p-2.5">Notificación flotante tras respuesta HTTP 200 OK.</td>
-                <td class="p-2.5">Despliega el mensaje oficial <code>MSG-FIJ-717</code> informando la devolución a la EECC.</td>
+                <td class="p-2.5">Confirmación flotante en pantalla para el gestor en sesión tras respuesta HTTP 200 OK.</td>
+                <td class="p-2.5">Despliega únicamente al operador el mensaje oficial <code>MSG-FIJ-717</code> (sin emitir notificaciones a la EECC; consulta directa en bandeja).</td>
               </tr>
             </tbody>
           </table>
@@ -230,14 +230,14 @@
             <tr class="hover:bg-slate-50">
               <td class="p-2.5 font-mono font-bold text-indigo-700">RN-GLO-002</td>
               <td class="p-2.5 font-semibold text-slate-900">Integridad y Trazabilidad Transaccional</td>
-              <td class="p-2.5">Todo rechazo asienta de forma inmutable en la bitácora transaccional (<code>log_planobra</code>) el usuario gestor, timestamp UTC y la reversión operativa de estado.</td>
+              <td class="p-2.5">Todo rechazo asienta de forma inmutable en la bitácora transaccional (<code>log_planobra</code>) el usuario gestor, timestamp UTC y la devolución de la cotización conservando el Itemplan en estado <code>DISEÑO</code>.</td>
               <td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800">Auditoría Inmutable</span></td>
               <td class="p-2.5 text-slate-400">—</td>
             </tr>
             <tr class="hover:bg-slate-50">
               <td class="p-2.5 font-mono font-bold text-indigo-700">RN-FIJ-001</td>
               <td class="p-2.5 font-semibold text-slate-900">Validación de Itemplan y Estado Operativo</td>
-              <td class="p-2.5">El Itemplan debe encontrarse en estado evaluable (<code>DISEÑO / COTIZADO</code>). Si la obra varió concurrentemente, el sistema bloquea la mutación.</td>
+              <td class="p-2.5">El Itemplan debe encontrarse en estado canónico <code>DISEÑO</code> (ID 2) con cotización/PTR pendiente de dictamen. Si la cotización ya fue dictaminada o su estado varió concurrentemente, el sistema bloquea la mutación.</td>
               <td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">Validación de Entidad</span></td>
               <td class="p-2.5 font-mono text-slate-600">MSG-GLO-004</td>
             </tr>
@@ -314,8 +314,8 @@ flowchart TD
     close_modals --> show_toast["Presentar toast (tstNotificacionRechazo) con MSG-FIJ-717"]
     show_toast --> remove_row["Remover reactivamente la cotización de tblCotizacionesPin"]
     
-    remove_row --> eecc_bandeja["🔄 Retorno a Bandeja de Cotización PIN (bandeja_cotizacion_pin.md)"]
-    eecc_bandeja --> eecc_editable["Contrata colaboradora visualiza la obra con permisos de edición"]
+    remove_row --> eecc_bandeja["🔄 Retorno a Bandeja de Cotización PIN (sin notificación automática a EECC)"]
+    eecc_bandeja --> eecc_editable["Contrata colaboradora consulta su bandeja en plataforma y visualiza la obra editable"]
     eecc_editable --> end_ok(["🟠 Fin: Cotización lista para reajuste técnico por la EECC"])
     
     click_confirm -->|"Clic en 'NO'"| open_modal
@@ -339,7 +339,7 @@ flowchart TD
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
           <span class="text-xs font-bold text-indigo-700 uppercase tracking-wider block">5.1 Caso Principal (Happy Path)</span>
-          <p class="text-xs text-slate-700 leading-relaxed">Gestor TDP audita cotización con sobrecostos, hace clic en "Validación", presiona "Rechazar" en el modal de opciones, confirma en el diálogo "¿Desea rechazar la cotizacion?" pulsando "SI" sin ingresar motivos ni comentarios. El sistema revierte la obra a la bandeja de cotización de la contrata y notifica con MSG-FIJ-717.</p>
+          <p class="text-xs text-slate-700 leading-relaxed">Gestor TDP audita cotización con sobrecostos, hace clic en "Validación", presiona "Rechazar" en el modal de opciones, confirma en el diálogo "¿Desea rechazar la cotizacion?" pulsando "SI" sin ingresar motivos ni comentarios. El sistema revierte la obra a la bandeja de cotización de la contrata (sin emitir notificaciones a la EECC; la contrata consulta en su bandeja) y muestra en sesión al gestor MSG-FIJ-717.</p>
         </div>
         <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
           <span class="text-xs font-bold text-slate-700 uppercase tracking-wider block">5.2 Caso Alternativo (Descarte)</span>
@@ -367,9 +367,10 @@ Escenario: Rechazo conforme de cotización mediante diálogo de confirmación y 
   Y en el diálogo de confirmación presiona el botón "SI" sin ingresar motivos ni comentarios
   Entonces el sistema procesa el rechazo atómico de la cotización
   Y devuelve el Itemplan de forma inmediata a la "Bandeja de Cotización Planta Interna" de la contrata
+  Y no emite notificaciones automáticas a la EECC (la contrata consulta la obra devuelta ingresando a su bandeja en la plataforma)
   Y habilita los permisos de edición a la EECC para su reajuste técnico
   Y registra la estampa de tiempo, usuario y acción de rechazo en la bitácora "log_planobra"
-  Y cierra el diálogo modal mostrando la notificación informativa "MSG-FIJ-717"
+  Y cierra el diálogo modal mostrando al gestor en sesión la confirmación "MSG-FIJ-717"
   Y retira la obra de la bandeja de pendientes del gestor.
 
 @HU-FIJ-242 @negative @security

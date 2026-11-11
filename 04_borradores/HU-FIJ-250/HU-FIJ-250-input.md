@@ -68,7 +68,7 @@ priority: "High"
 * **Contexto de Negocio:** La fiscalización de montos y fechas en la bandeja pendiente es un control esencial para evitar desviaciones antes de que la contrata emita su preliquidación manual en el Hito 9.6. Conforme a `RN-FIJ-018`, es crítico aclarar que la columna `FEC. EJEC.` representa la fecha prevista y no la fecha de pase a obra.
 * **Paso previo en la operación:** El usuario accede a la grilla y delimita los registros mediante los filtros de cabecera (`HU-FIJ-249`).
 * **Paso posterior en la operación:** Con los montos y plazos auditados, el operador exporta los reportes para su comité de seguimiento (`HU-FIJ-251`).
-* **Premisas de Estado:** Las órdenes consultadas se encuentran en fase de ejecución activa (ID `1`).
+* **Premisas de Estado:** Las órdenes consultadas pertenecen a **Itemplans en estado `EN OBRA` (`ID 3`)** y muestran las **PTRs activas (`estado_ptr = 1`, valor numérico `1` en la columna `ESTADO`)**.
 * 🚫 **Fuera de Alcance:** La modificación de partidas o importes (no se permite edición en esta bandeja) y la tramitación de pagos o liquidaciones.
 
 ---
@@ -124,7 +124,7 @@ priority: "High"
 | `lblCostoMateriales` | `COSTO MAT` | Decimal Moneda (PEN) | Sí | Columna 8: Costo valorizado acumulado de materiales asignados a la PTR (ej. `9,450.00`). | Solo lectura formateado bajo pipe monetario con separador de miles y 2 decimales. Alineado a la derecha. |
 | `lblCostoManoObra` | `COSTO MO` | Decimal Moneda (PEN) | Sí | Columna 9: Costo valorizado de mano de obra según partidas y baremos (ej. `30,041.60`). | Solo lectura formateado bajo pipe monetario con separador de miles y 2 decimales. Alineado a la derecha. |
 | `lblCostoTotalConsolidado` | `TOTAL` | Decimal Moneda (PEN) | Sí | Columna 10: Importe consolidado: $\text{TOTAL} = \text{COSTO MAT} + \text{COSTO MO}$ (ej. `39,491.60`). | Solo lectura matemática (`RN-FIJ-019`). Resaltado visual para contraste de cierre financiero. |
-| `lblEstadoPtrId` | `ESTADO` | Numérico Entero | Sí | Columna 11: Identificador numérico interno del estado operativo en base de datos (ej. `1`). | Solo lectura en texto plano. Representa la fase activa en el modelo de persistencia. |
+| `lblEstadoPtrId` | `ESTADO` | Numérico Entero | Sí | Columna 11: Identificador numérico interno del estado de la PTR en base de datos (`estado_ptr = 1`, Itemplan en `EN OBRA` [`ID 3`]). | Solo lectura en texto plano. Representa el estado activo de la PTR en el modelo de persistencia. |
 
 ---
 
@@ -170,7 +170,7 @@ priority: "High"
 * **`lblEstadoPtrId` (Columna ESTADO):**
   * *Función Operativa:* Mostrar el estado relacional de la orden.
   * *Evento / Acción Disparadora:* Carga de fila.
-  * *Validación y Reglas Asociadas:* Renderiza el valor numérico entero correspondiente al estado operativo en base de datos (ej. `1`).
+  * *Validación y Reglas Asociadas:* Renderiza el valor numérico entero correspondiente al estado de la PTR en base de datos (`estado_ptr = 1`, sobre Itemplan en `EN OBRA` [`ID 3`]).
   * *Feedback Visual al Usuario:* Número centrado en la celda.
 
 ### 6.2 Experiencia de Usuario y Navegación To-Be (Angular 18+)

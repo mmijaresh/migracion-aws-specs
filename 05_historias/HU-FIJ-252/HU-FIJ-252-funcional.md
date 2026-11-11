@@ -19,7 +19,7 @@ last_updated: "2026-11-09"
 ## 1. Declaración de la Historia de Usuario
 
 * **Como:** Gestor de Integratel (TDP) debidamente acreditado con Permiso DB ID 99 (`DESPLIEGUE_REDES_GESTOR`, `DESPLIEGUE_REDES_JEFE`, `TERRITORIO_INGENIERIA_GESTOR`, `CALIDAD_BUCLE_GESTOR`, `CALIDAD_BUCLE_GESTOR_APROBADOR`, `CALIDAD_SBEFLM_GESTOR`, `CALIDAD_SBEFLM_GESTOR_APROBADOR`, `CALIDAD_JEFE`, `DESPLIEGUE_SOPORTE` o `TI_SOPORTE`).
-* **Quiero:** Acceder a la bandeja de validación de Planta Interna (`/bandejaValidacion`), acotar la cartera de proyectos mediante los filtros superiores de Itemplan y selectores de cabecera (`cboProyecto`, `cboSubproyecto`, `cboZonal`, `cboMesPrevisto`), y visualizar una grilla paginada de 13 columnas operativas con paginación configurable de 15 registros por vista y columna ACCIÓN en cuadrícula 2x2, aplicando de forma estricta y excluyente el filtrado de obras en estado "Pre Liquidado" (ocultando automáticamente cualquier obra terminada).
+* **Quiero:** Acceder a la bandeja de validación de Planta Interna (`/bandejaValidacion`), acotar la cartera de proyectos mediante los 2 filtros superiores (`txtItemplan` y `cboSubproyecto`) y el botón de acción primaria (`btnFiltrar` para consultar), y visualizar una grilla paginada de 13 columnas operativas con paginación configurable de 15 registros por vista y columna ACCIÓN en cuadrícula 2x2, aplicando de forma estricta y excluyente el filtrado de obras en estado "Pre Liquidado" (ocultando automáticamente cualquier obra terminada).
 * **Para:** Disponer de una cola de trabajo ágil, libre de ruidos visuales y enfocada en expedientes pendientes de auditoría técnica y económica, evitando dobles validaciones de obras concluidas y acelerando la resolución de dictámenes conforme al Hito 9.7 del ciclo de vida de Planta Interna.
 
 ---
@@ -30,18 +30,15 @@ En el macro-proceso de despliegue y mantenimiento de Planta Interna (PIN), cuand
 
 En la arquitectura legacy de Plan Obra, la bandeja de validación presentaba una deficiencia crítica de calidad de datos: listaba conjuntamente las obras pendientes de validar (`Pre Liquidado`) con obras que ya habían sido aprobadas (`Terminado`). Esta mezcla saturaba la vista del gestor, generaba riesgos de doble validación y ralentizaba el seguimiento de expedientes prioritarios.
 
-La presente especificación establece la solución To-Be, donde la bandeja opera como una cola de fiscalización limpia y exclusiva para expedientes `Pre Liquidado`, complementada con selectores de cabecera relacionales, herramientas utilitarias de exportación y una grilla interactiva de 13 columnas operativas.
+La presente especificación establece la solución To-Be, donde la bandeja opera como una cola de fiscalización limpia y exclusiva para expedientes `Pre Liquidado`, complementada con 2 filtros superiores de búsqueda (Itemplan y Subproyecto) más su botón de consulta, herramientas utilitarias de exportación y una grilla interactiva de 13 columnas operativas.
 
 ### 2.1 Matriz de Componentes de Interfaz (Estándar Java/.NET)
 
 | Identificador Control | Tipo de Elemento UI | ¿Obligatorio? | Función Operativa y Evento Disparador | Comportamiento y Validación Reactiva |
 |---|---|:---:|---|---|
-| `txtItemplan` | Cuadro de Texto | No | Filtrado directo por código unívoco de Itemplan. Dispara `onInput` / `onBlur`. | Permite búsqueda exacta de 10 caracteres alfanuméricos. Limpia espacios en blanco. |
-| `cboProyecto` | Selector Desplegable | No | Filtra por macro-proyecto de inversión. Dispara `onChange`. | Carga catálogo de proyectos activos de Planta Interna. Habilita filtrado en cascada. |
-| `cboSubproyecto` | Selector Desplegable | No | Filtra por subproyecto técnico de PIN. Dispara `onChange`. | Carga subproyectos asociados al proyecto seleccionado o catálogo general. |
-| `cboZonal` | Selector Desplegable | No | Filtra por demarcación zonal operativa. Dispara `onChange`. | Carga zonales activas (ej: LIMA, NORTE, SUR). Permite seleccionar zonal o "Todos". |
-| `cboMesPrevisto` | Selector Desplegable | No | Filtra por mes calendario programado para la ejecución. Dispara `onChange`. | Despliega los 12 meses cronológicos (Enero a Diciembre) o la opción "Todos". |
-| `btnFiltrar` | Botón de Acción Primaria | Sí | Ejecuta la consulta de búsqueda en la grilla. Dispara `onClick`. | Activa spinner `spnCargaValidacion` y consulta expedientes Pre-Liquidados coincidentes. |
+| `txtItemplan` | Cuadro de Texto | No | Filtrado directo por código unívoco de Itemplan (`ITEMPLAN`). Dispara `onInput` / `onBlur`. | Permite búsqueda por código de Itemplan (ej. `26-3797494852`). Limpia espacios en blanco. |
+| `cboSubproyecto` | Selector Desplegable | No | Filtra por subproyecto técnico de PIN (`SUB PROYECTO`). Dispara `onChange`. | Carga catálogo maestro de subproyectos activos de Planta Interna con placeholder `"Seleccionar"`. |
+| `btnFiltrar` | Botón de Acción Primaria | Sí | Ejecuta la consulta de búsqueda en la grilla (etiqueta `"Filtrar"`). Dispara `onClick`. | Activa spinner `spnCargaValidacion` y consulta expedientes Pre-Liquidados coincidentes con `txtItemplan` y/o `cboSubproyecto`. |
 | `txtBuscadorRapido` | Cuadro de Texto | No | Filtrado reactivo en tiempo real sobre la grilla. Dispara `onInput` con debounce de 300 ms. | Placeholder "Buscar registros...". Búsqueda rápida en memoria sobre las 13 columnas. |
 | `cboPaginacion` | Selector Desplegable | Sí | Selector de registros por vista. Dispara `onChange`. | Por defecto en "15 Registros". Opciones configurables: 15, 30, 45, Todo. |
 | `btnPantallaCompleta` | Botón de Acción | No | Maximiza el área de la grilla a pantalla completa. Dispara `onClick`. | Alterna la visualización maximizada para auditorías extensas de expedientes. |
@@ -100,10 +97,10 @@ flowchart TD
     EvalAuth -->|"No / Perfil EECC (SoD)"| DenyAccess["🚫 Bloquear acceso bajo RN-GLO-001: Emitir alerta MSG-FIJ-754 y registrar evento de seguridad"]
     DenyAccess --> EndDenied(["🔴 Fin: Acceso denegado"])
 
-    EvalAuth -->|"Sí / Perfil TDP Autorizado"| LoadView["Inicializar Bandeja de Validación PIN: Cargar catálogos de filtros y poblar selectores cboProyecto, cboSubproyecto, cboZonal, cboMesPrevisto"]
-    LoadView --> UserFilters["Gestor ingresa filtros opcionales (Itemplan, Proyecto, Subproyecto, Zonal, Mes) y pulsa btnFiltrar"]
+    EvalAuth -->|"Sí / Perfil TDP Autorizado"| LoadView["Inicializar Bandeja de Validación PIN: Cargar catálogo maestro de subproyectos activos PIN en cboSubproyecto"]
+    LoadView --> UserFilters["Gestor ingresa filtros opcionales (txtItemplan y/o cboSubproyecto) y pulsa btnFiltrar (consultar)"]
 
-    UserFilters --> ExecQuery["Ejecutar consulta backend aplicando estrictamente idEstadoPlan = 5 (Pre-Liquidado)"]
+    UserFilters --> ExecQuery["Ejecutar consulta backend aplicando estrictamente idEstadoPlan = 9 (Pre-Liquidado)"]
     ExecQuery --> EvalResults{"¿Se obtuvieron registros coincidentes?"}
 
     EvalResults -->|"No"| ShowEmpty["Ocultar filas de grilla y desplegar mensaje informativo MSG-FIJ-751"]
@@ -140,10 +137,9 @@ El diseño de la pantalla se organiza en tres bloques principales que garantizan
    - Logotipo institucional de Movistar / Telefónica en la barra superior.
    - Título central del módulo: **BANDEJA DE VALIDACIÓN** en tipografía destacada y estilo institucional.
 
-2. **Panel Superior de Filtros Relacionales:**
-   - Fila 1: Campo de texto `txtItemplan` ("ITEMPLAN") y selector desplegable `cboProyecto` ("PROYECTO").
-   - Fila 2: Selector desplegable `cboSubproyecto` ("SUB PROYECTO"), selector `cboZonal` ("ZONAL") y selector `cboMesPrevisto` ("MES PREVISTO EJECUCION").
-   - Fila 3: Botón de acción primaria `btnFiltrar` ("Filtrar") con fondo azul institucional.
+2. **Panel Superior de Filtros (2 Filtros + Botón de Consulta):**
+   - Fila 1: Cuadro de texto `txtItemplan` (`ITEMPLAN`) y selector desplegable `cboSubproyecto` (`SUB PROYECTO`, placeholder `"Seleccionar"`).
+   - Fila 2: Botón de acción primaria `btnFiltrar` (`Filtrar`) para consultar la grilla.
 
 3. **Barra Utilitaria de Grilla:**
    - Extremo izquierdo: Barra interactiva `txtBuscadorRapido` con ícono de lupa y placeholder *"Buscar registros..."*.
@@ -164,10 +160,10 @@ El diseño de la pantalla se organiza en tres bloques principales que garantizan
 
 ## 6. Escenarios Operativos de Usuario
 
-### Escenario 1: Consulta y Filtrado Relacional por Subproyecto y Zonal
+### Escenario 1: Consulta y Filtrado por Subproyecto e Itemplan
 1. El Gestor de Redes de Integratel accede a la ruta `/bandejaValidacion`.
-2. El sistema valida las credenciales y renderiza el formulario de filtros y la grilla.
-3. El usuario despliega `cboSubproyecto` y selecciona el subproyecto `APAGADO CERCADO`, y en `cboZonal` selecciona `LIMA`.
+2. El sistema valida las credenciales y renderiza los 2 filtros superiores (`txtItemplan`, `cboSubproyecto`), el botón de consulta (`btnFiltrar`) y la grilla.
+3. El usuario despliega `cboSubproyecto` y selecciona el subproyecto `APAGADO CERCADO` (o ingresa el código específico en `txtItemplan`).
 4. Hace clic en el botón `btnFiltrar`.
 5. El sistema activa el spinner `spnCargaValidacion`, consulta al backend y despliega los expedientes en estado `Pre Liquidado` que coinciden con los criterios.
 6. La grilla muestra los registros paginados a 15 elementos, con la columna ACCIÓN habilitada para cada fila.
@@ -175,7 +171,7 @@ El diseño de la pantalla se organiza en tres bloques principales que garantizan
 ### Escenario 2: Filtrado Exclusivo de Obras Pre-Liquidadas (Regla To-Be)
 1. El Gestor realiza una consulta general sin filtros o por un subproyecto de alta demanda.
 2. En el sistema As-Is legacy, la grilla presentaba obras en estado `Terminado` junto con obras `Pre Liquidado`.
-3. En la solución To-Be, el microservicio filtra internamente por `idEstadoPlan = 5`, retornando únicamente obras preliquidadas pendientes de revisión.
+3. En la solución To-Be, el microservicio filtra internamente por `idEstadoPlan = 9`, retornando únicamente obras preliquidadas pendientes de revisión.
 4. El gestor verifica que todas las filas de la columna ESTADO exponen la etiqueta `Pre Liquidado`, certificando una cola de trabajo limpia y sin expedientes concluidos.
 
 ### Escenario 3: Bloqueo de Acceso para Personal de Contrata (Segregación SoD)
@@ -254,7 +250,7 @@ La siguiente captura de producción documenta la interfaz de la Bandeja de Valid
 * **Controlador Backend Legacy:** `controllers/cf_plantaInterna/C_bandeja_validacion.php::index`, `getBandejaValidacion` y vista `V_bandeja_validacion.php`.
 * **Problema As-Is Detectado:** Tal como se aprecia en la evidencia visual (`assets/Bandeja de Validación.png`), la tabla de la bandeja mostraba múltiples filas con estado `Terminado` (fechas de validación concluidas en noviembre 2026), coexistiendo con obras pendientes de validación. Esto demostraba que la consulta legacy no filtraba adecuadamente por estado operativo pendiente.
 * **Mejora To-Be Implementada:**
-  * En la solución To-Be, el microservicio Spring Boot 3 inyecta obligatoriamente la cláusula de filtrado por estado `Pre Liquidado` (`idEstadoPlan = 5`).
+  * En la solución To-Be, el microservicio Spring Boot 3 inyecta obligatoriamente la cláusula de filtrado por estado `Pre Liquidado` (`idEstadoPlan = 9`).
   * Las obras que ya fueron validadas y transicionaron a `Terminado` son automáticamente excluidas de la vista, convirtiendo la bandeja en una cola limpia de trabajo pendiente.
   * Se normaliza la cuadrícula 2x2 de la columna ACCIÓN garantizando accesibilidad y respuesta táctil homogénea.
 
@@ -285,7 +281,7 @@ La siguiente captura de producción documenta la interfaz de la Bandeja de Valid
   - [x] Cero mención a entidades SQL, tablas o esquemas de base de datos en la especificación funcional.
 
 * **DoD Funcional (Definition of Done):**
-  - [ ] Bandeja de Validación desplegada en Angular 18+ con selectores superiores reactivos y paginación fija de 15 registros.
+  - [ ] Bandeja de Validación desplegada en Angular 18+ con los 2 filtros superiores reactivos (`txtItemplan`, `cboSubproyecto`), botón de consulta y paginación fija de 15 registros.
   - [ ] Grilla renderizada con 13 columnas operativas y columna ACCIÓN en cuadrícula 2x2.
   - [ ] Comprobación fehaciente de que la grilla muestra exclusivamente obras en estado `Pre Liquidado`.
   - [ ] Restricción SoD validada con perfiles de contrata recibiendo bloqueo 403 Forbidden.

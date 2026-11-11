@@ -57,7 +57,7 @@ priority: "High"
   * **Scope Requerido:** `fija:validacion_pin:read` (homologado con Permiso DB ID `99`).
   * **Claims / Atributos Evaluados (ABAC):** `custom:segmento == "FIJA"`, `custom:modulo == "PLANTA_INTERNA"`, `custom:tipo_usuario == "INTERNO_TDP"`.
 * **Comportamiento en Frontend (Angular 18+):** Acceso condicionado mediante `*hasPermission="'fija:validacion_pin:read'"`. Si el usuario no cuenta con el scope, el sistema bloquea la vista con toast `MSG-FIJ-754`.
-* **Comportamiento en Backend (Spring Boot 3):** Endpoint `GET /api/v1/fija/planta-interna/validaciones` protegido con `@PreAuthorize("hasAuthority('fija:validacion_pin:read')")`. El servicio inyecta mandatoriamente en la consulta SQL/JPA la condición `idEstado = 5` (Pre-Liquidado).
+* **Comportamiento en Backend (Spring Boot 3):** Endpoint `GET /api/v1/fija/planta-interna/validaciones` protegido con `@PreAuthorize("hasAuthority('fija:validacion_pin:read')")`. El servicio inyecta mandatoriamente en la consulta SQL/JPA la condición `idEstadoPlan = 9` (Pre-Liquidado).
 
 ---
 
@@ -66,7 +66,7 @@ priority: "High"
 * **Contexto de Negocio:** En el macro-flujo de Planta Interna (`planta_interna.md`), tras la preliquidación manual y de gestión registrada por la contrata en el Hito 9.6, el expediente ingresa al Hito 9.7 (Validación de la Obra). La regla To-Be corrige la inconsistencia legacy que mezclaba registros terminados con pendientes.
 * **Paso previo en la operación:** La EECC culmina la instalación física y preliquida la obra adjuntando protocolos de prueba e informes técnicos.
 * **Paso posterior en la operación:** El gestor inspecciona las partidas preliquidadas y evidencias documentales (`HU-FIJ-253`) para resolver el dictamen de aprobación o rechazo (`HU-FIJ-254`).
-* **Premisas de Estado:** La grilla lista **únicamente expedientes en estado `Pre Liquidado`** (As-Is ID `5`).
+* **Premisas de Estado:** La grilla lista **únicamente expedientes en estado `Pre Liquidado`** (`ID 9`).
 * 🚫 **Fuera de Alcance:** La apertura de modales de detalle de partidas y descarga de evidencias (cubierto en `HU-FIJ-253`), y la persistencia transaccional del dictamen aprobatorio o de rechazo (cubierto en `HU-FIJ-254`).
 
 ---
@@ -99,7 +99,7 @@ priority: "High"
 |---|---|---|:---:|
 | `RN-GLO-001` | Control de Acceso RBAC y Segregación de Roles | Acceso exclusivo a perfiles técnicos TDP con Permiso DB ID 99. Prohibición tajante a contratas EECC. | Seguridad / Bloqueante |
 | `RN-GLO-002` | Integridad y Trazabilidad Transaccional | Las consultas de auditoría preservan estampa de acceso sin alterar estados operativos. | Trazabilidad Pasiva |
-| `RN-FIJ-001` | Validación de Itemplan y Filtrado Exclusivo To-Be | La bandeja en arquitectura To-Be procesa y lista **exclusivamente obras en estado `Pre Liquidado` (ID 5)**, excluyendo obras ya validadas (`Terminado`). | **Regla Calidad de Datos** |
+| `RN-FIJ-001` | Validación de Itemplan y Filtrado Exclusivo To-Be | La bandeja en arquitectura To-Be procesa y lista **exclusivamente obras en estado `Pre Liquidado` (ID 9)**, excluyendo obras ya validadas (`Terminado`, ID 4). | **Regla Calidad de Datos** |
 | `RN-FIJ-011` | Flujo Directo de Planta Interna PIN | Obras de infraestructura interna sin afectación de vía pública ni licencias municipales. | Dominio Operativo |
 
 ---

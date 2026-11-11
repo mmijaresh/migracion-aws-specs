@@ -67,8 +67,8 @@ priority: "High"
 
 * **Contexto de Negocio:** En el flujo macro de Planta Interna (`planta_interna.md`), tras el registro de la obra y la formulación técnica de la cotización por parte de la contratista en `bandeja_cotizacion_pin.md`, el expediente ingresa al Hito 9.3 (Validación de Cotización). Esta historia proporciona la consola de consulta, filtrado y auditoría analítica de partidas para los gestores técnicos de TDP.
 * **Paso previo en la operación:** La EECC culmina el registro de partidas y envía la cotización desde la Bandeja de Cotización Planta Interna (`bandeja_cotizacion_pin.md`).
-* **Paso posterior en la operación:** Con la información auditada, el Gestor de Integratel resuelve el dictamen mediante la aprobación (`HU-FIJ-241`) o el rechazo motivado (`HU-FIJ-242`).
-* **Premisas de Estado:** La grilla lista expedientes en estado de cotización pendiente de dictamen (As-Is ID `01` / `02`, normalizado To-Be como `DISEÑO / COTIZADO` o `PENDIENTE EVALUACIÓN`).
+* **Paso posterior en la operación:** Con la información auditada, el Gestor de Integratel resuelve el dictamen mediante la aprobación (`HU-FIJ-241`) o el rechazo (`HU-FIJ-242`).
+* **Premisas de Estado:** La grilla lista expedientes cuyo Itemplan se encuentra en estado canónico `DISEÑO` (`ID 2`) con cotización/PTR pendiente de dictamen (código numérico legacy de cotización/PTR `01`, normalizado To-Be como insignia de etapa `Pendiente de Validación` o `Cotización Pendiente`).
 * 🚫 **Fuera de Alcance:** La persistencia de dictámenes de aprobación o rechazo (atendidos en `HU-FIJ-241` y `HU-FIJ-242`), la edición o adición de partidas por la contrata, y la gestión de compras ante SAP ERP / ROBOTOC.
 
 ---
@@ -110,7 +110,7 @@ priority: "High"
 | | [V][$] | 2019-26110106 | 19-2611100114 | PIN CREC.Y DESARR. | VIDEO DIGITAL | LIMA OEST| COBRA | MO_PIN  | 2019-12-28 | 4,764.00 | |
 | | [V][$] | 2019-26110107 | 19-2611100115 | PIN CREC.Y DESARR. | VIDEO DIGITAL | LIMA OEST| COBRA | MO_PIN  | 2019-12-28 |   794.00 | |
 | +--------+---------------+---------------+--------------------+---------------+----------+-------+---------+------------+----------+ |
-| (Columnas de Cierre Financiero por Fila: VALOR MO: S/ 129.57 | TOTAL: S/ 129.57 | ESTADO: [ 01 / DISEÑO COTIZADO ])                      |
+| (Columnas de Cierre Financiero por Fila: VALOR MO: S/ 129.57 | TOTAL: S/ 129.57 | ESTADO: [ 01 / PENDIENTE DE VALIDACIÓN ])               |
 +------------------------------------------------------------------------------------------------------------------------------------------+
 ```
 
@@ -181,7 +181,7 @@ A continuación se detalla la matriz integral de controles clasificada por zonas
 | **10** | `VALOR MAT` | `lblColValorMat` | Moneda decimal (ej. `0.00`, `4,168.50`) | Derecha | Costo acumulado de materiales solicitados en la cotización. Formato `S/ #,##0.00`. |
 | **11** | `VALOR MO` | `lblColValorMo` | Moneda decimal (ej. `129.57`, `453.50`) | Derecha | Costo acumulado de Mano de Obra derivado de baremos. Formato `S/ #,##0.00`. |
 | **12** | `TOTAL` | `lblColTotal` | Moneda decimal (ej. `129.57`, `4,622.00`) | Derecha | Importe consolidado: $\text{VALOR MAT} + \text{VALOR MO}$. Formato `S/ #,##0.00`. |
-| **13** | `ESTADO` | `bdgEstadoCotizacion` | Insignia / Badge (`bdg`) | Centro | Código legacy `01` normalizado a badge descriptivo To-Be: `DISEÑO / COTIZADO` o `PENDIENTE EVALUACIÓN`. |
+| **13** | `ESTADO` | `bdgEstadoCotizacion` | Insignia / Badge (`bdg`) | Centro | Código legacy `01` de la cotización/PTR (sobre Itemplan en estado canónico `DISEÑO` [`ID 2`]) normalizado a badge descriptivo To-Be: `Pendiente de Validación` (o `Cotización Pendiente`). |
 
 #### Zona D: Modal Emergente de Auditoría "COTIZACIÓN" (`mdlDetalleCotizacion`)
 
@@ -263,7 +263,7 @@ La auditoría analítica del modal `COTIZACIÓN` comprueba y garantiza la consis
 * **`tblCotizacionesPin` y `bdgEstadoCotizacion` (Grilla de 13 Columnas con Normalización To-Be):**
   * *Función Operativa:* Presentar el inventario ordenado de cotizaciones con montos financieros de MO y Materiales.
   * *Evento / Acción Disparadora:* Carga inicial de vista o eventos de paginación / ordenamiento.
-  * *Validación y Reglas Asociadas:* Normalización del estado numérico legacy: ID 01 se visualiza como badge descriptivo To-Be `DISEÑO / COTIZADO` o `PENDIENTE EVALUACIÓN`.
+  * *Validación y Reglas Asociadas:* Normalización del estado numérico legacy: el código de cotización/PTR `01` (Itemplan en estado canónico `DISEÑO` [`ID 2`]) se visualiza como badge descriptivo To-Be `Pendiente de Validación` (o `Cotización Pendiente`).
   * *Feedback Visual al Usuario:* Filas alternadas con efecto hover; montos monetarios alineados a la derecha y formateados en moneda nacional (`S/ #,##0.00`).
 
 * **`btnDetalleCotizacion` y `mdlDetalleCotizacion` (Modal de Desglose Financiero "$"):**
@@ -295,11 +295,11 @@ La auditoría analítica del modal `COTIZACIÓN` comprueba y garantiza la consis
 @HU-FIJ-240 @smoke @happy_path
 Escenario: Carga exitosa, aplicación de filtros combinados y visualización de cotizaciones
   Dado que el usuario con rol "TERRITORIO_INGENIERIA_PIN_GESTOR" y scope "fija:aprobacion_pin:read" está autenticado
-  Y existen cotizaciones de Planta Interna registradas en estado "DISEÑO / COTIZADO"
+  Y existen cotizaciones de Planta Interna registradas para Itemplans en estado "DISEÑO" pendientes de evaluación
   Cuando accede a la ruta "/aprobInterna" y selecciona el Subproyecto "ADECUACIONES INDOOR/OUTDOOR" y Zonal "ICA"
   Entonces el sistema consulta las cotizaciones que cumplen ambos criterios
   Y renderiza la grilla "tblCotizacionesPin" mostrando las 13 columnas operativas
-  Y la columna Estado muestra la insignia visual "DISEÑO / COTIZADO" en lugar del ID numérico "01"
+  Y la columna Estado muestra la insignia visual "Pendiente de Validación" en lugar del ID numérico "01"
   Y los montos de "VALOR MAT", "VALOR MO" y "TOTAL" se presentan formateados en moneda nacional.
 
 @HU-FIJ-240 @happy_path @modal

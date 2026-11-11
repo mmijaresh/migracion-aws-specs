@@ -52,7 +52,7 @@
         <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Scope: fija:cotizacion_pin:write</span>
       </div>
       <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Creación de PTR de Planta Interna y Cotización de Partidas por Estación y Área</h1>
-      <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Permite al operador de la Empresa Colaboradora (EECC) navegar desde la Bandeja de Cotización al Detalle del Itemplan, seleccionar el área técnica de Mano de Obra (<code>MO_PIN</code>) en la estación <code>PIN</code>, interactuar con la pantalla de doble grilla "CREACION PTR DEL ITEMPLAN", seleccionar actividades mediante <code>CHECK</code>, capturar metrados con cómputo reactivo de Mano de Obra y Kits de Materiales, y persistir la Petición de Trabajo reflejándola bajo el estado inicial "No Aprobado" para su fiscalización en la Bandeja de Aprobación PIN.</p>
+      <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Permite al operador de la Empresa Colaboradora (EECC) navegar desde la Bandeja de Cotización al Detalle del Itemplan, seleccionar el área técnica de Mano de Obra (<code>MO_PIN</code>) en la estación <code>PIN</code>, interactuar con la pantalla de doble grilla "CREACION PTR DEL ITEMPLAN", seleccionar actividades mediante <code>CHECK</code>, capturar metrados con cómputo reactivo de Mano de Obra y Kits de Materiales, y persistir la Petición de Trabajo reflejándola bajo la etapa operativa inicial "No Aprobado" para su fiscalización en la Bandeja de Aprobación PIN.</p>
     </div>
 
     <!-- Declaración Como / Quiero / Para -->
@@ -67,7 +67,7 @@
       </div>
       <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
         <span class="font-bold text-emerald-600 block uppercase text-xs mb-1">Para</span>
-        <p class="text-xs text-slate-600 leading-relaxed">Formular con exactitud técnica y tarifaria la cotización de la PTR de Planta Interna, reflejándola en estado "No Aprobado" en el detalle de obra y encolándola en la Bandeja de Aprobación PIN para el dictamen del Gestor TDP.</p>
+        <p class="text-xs text-slate-600 leading-relaxed">Formular con exactitud técnica y tarifaria la cotización de la PTR de Planta Interna, reflejándola en la etapa inicial de PTR "No Aprobado" en el detalle de obra (transicionando el Itemplan de <code>PRE-DISEÑO</code> a <code>DISEÑO</code>) y encolándola en la Bandeja de Aprobación PIN para el dictamen del Gestor TDP.</p>
       </div>
     </div>
 
@@ -87,9 +87,9 @@
         <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">+----------------------------------------------------------------------------------------------------------------------------------+
 | DETALLE ITEMPLAN: 26-9913427334                                                                                 [EECC / TDP] [X] |
 +----------------------------------------------------------------------------------------------------------------------------------+
-| BARRA HORIZONTAL DE PROGRESIÓN DE ESTADOS DEL CICLO DE VIDA (stpProgresionEstados):                                              |
+| BARRA HORIZONTAL DE PROGRESIÓN DE ETAPAS DE LA PTR / ESTACIÓN (stpProgresionEstados):                                        |
 | [ No Aprobado ]---[ Aprobado ]---[ Pendiente de validacion ]---[ Liquidado ]---[ Certificado ]---[ Cancelado ]---[ No tiene det ] |
-| (Estado activo resaltado en barra superior con color distintivo)                                                                 |
+| (Etapa operativa activa de PTR resaltada; distinta a los 7 estados macro del Itemplan en planobra)                               |
 +----------------------------------------------------------------------------------------------------------------------------------+
 | ESTACIONES TÉCNICAS DE LA OBRA:                                                                                                  |
 | +------------------------------------------------------------------------------------------------------------------------------+ |
@@ -100,7 +100,7 @@
 | |                                                                                                                              | |
 | | [ MO_PIN  ] (#btnAreaMoPin - Clic navega a pantalla 'CREACION PTR DEL ITEMPLAN')                                             | |
 | |                                                                                                                              | |
-| | (Tras guardar la cotización, aquí se renderiza la tarjeta de la PTR generada: ej. '2026-001928' en estado 'No Aprobado')     | |
+| | (Tras guardar la cotización, aquí se renderiza la tarjeta de la PTR generada: ej. '2026-001928' en etapa 'No Aprobado')      | |
 | +------------------------------------------------------------------------------------------------------------------------------+ |
 +----------------------------------------------------------------------------------------------------------------------------------+</pre>
       </div>
@@ -168,8 +168,8 @@
                 <td class="px-3 py-2 font-medium">Barra de Progresión</td>
                 <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono">Stepper</span></td>
                 <td class="px-3 py-2 text-center text-emerald-600 font-bold">Sí</td>
-                <td class="px-3 py-2 text-slate-600">Visualiza la evolución del ciclo de vida en 7 estados normativos.</td>
-                <td class="px-3 py-2 text-slate-600">Muestra: No Aprobado, Aprobado, Pendiente de validacion, Liquidado, Certificado, Cancelado, No tiene det.</td>
+                <td class="px-3 py-2 text-slate-600">Visualiza las 7 etapas operativas de la PTR/Estación (distintas a los 7 estados macro del Itemplan en <code>planobra</code>).</td>
+                <td class="px-3 py-2 text-slate-600">Etapas PTR: No Aprobado, Aprobado, Pendiente de validacion, Liquidado, Certificado, Cancelado, No tiene det.</td>
               </tr>
               <tr>
                 <td class="px-3 py-2 font-mono font-semibold text-indigo-700">crdEstacionPin</td>
@@ -200,7 +200,7 @@
                 <td class="px-3 py-2 font-medium">Tarjeta PTR Creada</td>
                 <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono">Card de Estado</span></td>
                 <td class="px-3 py-2 text-center text-slate-400">No</td>
-                <td class="px-3 py-2 text-slate-600">Renderizado dinámico post-guardado en la columna No Aprobado.</td>
+                <td class="px-3 py-2 text-slate-600">Renderizado dinámico post-guardado en la columna/etapa de PTR No Aprobado.</td>
                 <td class="px-3 py-2 text-slate-600">Muestra el código correlativo oficial generado para la PTR (ej. 2026-00192837).</td>
               </tr>
             </tbody>
@@ -397,7 +397,7 @@
                 <td class="px-3 py-2 font-mono font-semibold text-indigo-700">btnGuardarPtr</td>
                 <td class="px-3 py-2 font-medium">Guardar</td>
                 <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-blue-600 text-white font-mono font-semibold">Botón Primario</span></td>
-                <td class="px-3 py-2 text-slate-600">Valida partidas > 0, autogenera el código correlativo de PTR, retorna a /detalleIP e inserta tarjeta bajo "No Aprobado".</td>
+                <td class="px-3 py-2 text-slate-600">Valida partidas > 0, autogenera el código correlativo de PTR, transiciona el Itemplan de PRE-DISEÑO a DISEÑO (ID 2), retorna a /detalleIP e inserta tarjeta de PTR en etapa "No Aprobado".</td>
               </tr>
               <tr>
                 <td class="px-3 py-2 font-mono font-semibold text-indigo-700">spnGuardandoPtr</td>
@@ -457,7 +457,7 @@
               <td class="px-3 py-2 font-mono font-bold text-blue-700">RN-FIJ-001</td>
               <td class="px-3 py-2 font-medium">Validación de Itemplan y Estado Operativo</td>
               <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">Integridad de Datos</span></td>
-              <td class="px-3 py-2 text-slate-600">El Itemplan debe encontrarse en estado Pre Diseño (ID 1) o en retorno por rechazo para permitir cotizar la estación PIN.</td>
+              <td class="px-3 py-2 text-slate-600">El Itemplan debe encontrarse en estado PRE-DISEÑO (ID 1), o en DISEÑO (ID 2) con cotización/PTR rechazada desde la Bandeja de Aprobación PIN, para permitir cotizar o recotizar la estación PIN.</td>
               <td class="px-3 py-2 font-mono text-slate-700">MSG-FIJ-728</td>
             </tr>
             <tr class="bg-slate-50/50">
@@ -478,7 +478,7 @@
               <td class="px-3 py-2 font-mono font-bold text-blue-700">RN-FIJ-020</td>
               <td class="px-3 py-2 font-medium">Enlace Bidireccional con Detalle de Obra</td>
               <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-semibold">Navegabilidad / UX</span></td>
-              <td class="px-3 py-2 text-slate-600">Retorno fluido entre la consola de Detalle de Itemplan y la pantalla de cotización, renderizando la tarjeta en estado inicial No Aprobado.</td>
+              <td class="px-3 py-2 text-slate-600">Retorno fluido entre la consola de Detalle de Itemplan y la pantalla de cotización, transicionando el Itemplan de PRE-DISEÑO a DISEÑO (ID 2) al guardar y renderizando la tarjeta de PTR en la etapa operativa inicial No Aprobado.</td>
               <td class="px-3 py-2 font-mono text-slate-700">MSG-FIJ-726</td>
             </tr>
           </tbody>
@@ -526,7 +526,7 @@ flowchart TD
     Start(["🟢 Inicio: Operador EECC en Bandeja de Cotización"]) --> ClickItemplan["Hacer clic en código de Itemplan ej. 26-9913427334"]
     ClickItemplan --> OpenDetalle["Abrir consola DETALLE ITEMPLAN /detalleIP"]
     
-    OpenDetalle --> ValidateState{"¿Itemplan en estado Pre Diseño o Rechazado?"}
+    OpenDetalle --> ValidateState{"¿Itemplan en PRE-DISEÑO o con cotización rechazada en Aprobación PIN?"}
     ValidateState -->|No| BlockEdit["Visualización en solo lectura sin opción de cotizar"]
     BlockEdit --> EndRead(["🔴 Fin: Modo Consulta"])
     
@@ -567,7 +567,7 @@ flowchart TD
     PersistPtr --> SaveDetail["Persistir partidas, importes y registrar bitácora de auditoría"]
     SaveDetail --> EmitEvent["Emitir evento asíncrono PtrCreadaEvent hacia Kafka"]
     EmitEvent --> RedirectDetalle["Redirigir automáticamente a consola /detalleIP"]
-    RedirectDetalle --> RenderCard["Renderizar tarjeta de PTR en área MO_PIN bajo estado No Aprobado"]
+    RedirectDetalle --> RenderCard["Renderizar tarjeta de PTR en área MO_PIN bajo etapa operativa No Aprobado"]
     RenderCard --> EnqueueApproval["Expediente disponible en Bandeja de Aprobación PIN para Gestor TDP"]
     EnqueueApproval --> EndSuccess(["🟢 Fin: PTR Generada Exitosamente"])
           </div>
@@ -615,7 +615,7 @@ flowchart TD
             </div>
             <div>
               <span class="font-semibold text-slate-800 block">Tarjeta en Detalle de Obra:</span>
-              <p class="text-slate-600">Al retornar a <code>/detalleIP</code>, el área <code>MO_PIN</code> renderiza la tarjeta de la PTR bajo la columna de estado <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">No Aprobado</span>.</p>
+              <p class="text-slate-600">Al retornar a <code>/detalleIP</code>, el área <code>MO_PIN</code> renderiza la tarjeta de la PTR bajo la columna de etapa operativa <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">No Aprobado</span> (transicionando el Itemplan de <code>PRE-DISEÑO</code> a <code>DISEÑO</code>).</p>
             </div>
             <div>
               <span class="font-semibold text-slate-800 block">Encolado Downstream:</span>
@@ -639,10 +639,10 @@ flowchart TD
       <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">@HU-FIJ-245 @smoke @happy_path
 Escenario: Acceso a la consola de Detalle de Itemplan y apertura de creación de PTR
   Dado que el operador de la EECC con rol "TERRITORIO_INGENIERIA_CONTRATAS" está autenticado
-  Y el Itemplan "26-9913427334" se encuentra en estado "Pre Diseño"
+  Y el Itemplan "26-9913427334" se encuentra en estado "PRE-DISEÑO"
   Cuando pulsa sobre el enlace del Itemplan en la Bandeja de Cotización
   Entonces el sistema navega a la vista "/detalleIP?item=26-9913427334"
-  Y muestra la barra horizontal de 7 estados y la tarjeta técnica "PIN"
+  Y muestra la barra horizontal de 7 etapas de PTR y la tarjeta técnica "PIN"
   Cuando el operador hace clic sobre el área "MO_PIN"
   Entonces el sistema abre la pantalla "CREACION PTR DEL ITEMPLAN: 26-9913427334"
   Y presenta la tabla superior "tblCatalogoActividades" con paginador de 5 filas
@@ -670,13 +670,13 @@ Escenario: Eliminación de partida desde la grilla inferior y desmarcado en cat�
   Y el consolidado al pie de la tabla se actualiza a "TOTAL: S/ 0.00".
 
 @HU-FIJ-245 @happy_path @save
-Escenario: Guardado exitoso de cotización, persistencia de PTR y visualización en estado No Aprobado
+Escenario: Guardado exitoso de cotización, persistencia de PTR y visualización en etapa No Aprobado
   Dado que la tabla inferior registra partidas con cantidades válidas mayores a cero
   Cuando el operador pulsa el botón azul "Guardar"
   Entonces el backend genera el código correlativo de PTR unívoco "2026-00192837"
   Y persiste el desglose de partidas y la bitácora transaccional
   Y redirige al operador a la consola "/detalleIP"
-  Y en el área "MO_PIN" de la estación "PIN" renderiza una tarjeta con la PTR "2026-00192837" bajo el estado "No Aprobado"
+  Y en el área "MO_PIN" de la estación "PIN" renderiza una tarjeta con la PTR "2026-00192837" bajo la etapa operativa "No Aprobado"
   Y la orden queda disponible en la Bandeja de Aprobación PIN para el Gestor TDP.
 
 @HU-FIJ-245 @negative @validation
@@ -711,7 +711,7 @@ Escenario: Bloqueo de formulación a perfiles no autorizados
           <a href="assets/DetallePI.png" target="_blank" class="block border border-slate-200 rounded-xl overflow-hidden hover:shadow-md transition">
             <img src="assets/DetallePI.png" alt="Detalle de Itemplan y Áreas Técnicas PIN" class="w-full h-auto object-cover" />
           </a>
-          <p class="text-xs text-slate-500">Muestra la barra de 7 estados y los accesos a las áreas <code>MAT_PIN</code> y <code>MO_PIN</code>.</p>
+          <p class="text-xs text-slate-500">Muestra la barra de 7 etapas de PTR y los accesos a las áreas <code>MAT_PIN</code> y <code>MO_PIN</code>.</p>
         </div>
         <div class="space-y-2">
           <h4 class="text-xs font-bold text-slate-700 uppercase">Pantalla "CREACION PTR DEL ITEMPLAN"</h4>

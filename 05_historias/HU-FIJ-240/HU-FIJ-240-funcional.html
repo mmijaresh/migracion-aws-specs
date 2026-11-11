@@ -51,7 +51,7 @@
         <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Permiso DB: 59</span>
       </div>
       <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Consulta, Filtrado y Auditoría Financiera de Cotizaciones PIN en Bandeja de Aprobación</h1>
-      <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Consola centralizada de fiscalización pasiva para gestores de Integratel (TDP). Permite delimitar expedientes cotizados mediante 6 filtros relacionales y búsqueda en tiempo real, visualizar la grilla de 13 columnas operativas con normalización visual del estado To-Be (<code>DISEÑO / COTIZADO</code>) y auditar en modal interactivo el desglose financiero de partidas con verificación de fórmulas algorítmicas de Mano de Obra y Materiales.</p>
+      <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Consola centralizada de fiscalización pasiva para gestores de Integratel (TDP). Permite delimitar expedientes cotizados mediante 6 filtros relacionales y búsqueda en tiempo real, visualizar la grilla de 13 columnas operativas con normalización visual del subestado To-Be (<code>Pendiente de Validación</code> sobre Itemplans en estado canónico <code>DISEÑO</code>) y auditar en modal interactivo el desglose financiero de partidas con verificación de fórmulas algorítmicas de Mano de Obra y Materiales.</p>
     </div>
 
     <!-- Declaración Como / Quiero / Para -->
@@ -320,7 +320,7 @@
                 <td class="px-3 py-2 font-semibold text-slate-800">ESTADO</td>
                 <td class="px-3 py-2 font-mono text-indigo-600">bdgEstadoCotizacion</td>
                 <td class="px-3 py-2">Insignia / Badge</td>
-                <td class="px-3 py-2"><span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-300">DISEÑO / COTIZADO</span> (Normalización To-Be del ID numérico <code>01</code>).</td>
+                <td class="px-3 py-2"><span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-300">Pendiente de Validación</span> (Normalización To-Be del código legacy <code>01</code> de cotización/PTR; Itemplan en <code>DISEÑO</code>).</td>
               </tr>
             </tbody>
           </table>
@@ -532,7 +532,7 @@ flowchart TD
     DenyAccess --> EndErr(["🔴 Fin: Bloqueo de Seguridad"])
     
     CheckAuth -->|Sí| LoadFilters["Cargar catálogos de filtros: Subproyecto, EECC, Zonal, Mes, Área, Usuario"]
-    LoadFilters --> FetchGrid["Consultar cotizaciones de Planta Interna en estado DISEÑO / COTIZADO"]
+    LoadFilters --> FetchGrid["Consultar cotizaciones de Planta Interna (Itemplan en DISEÑO - subestado Pendiente de Validación)"]
     
     FetchGrid --> RenderGrid["Renderizar grilla tblCotizacionesPin con 13 columnas operativas y paginador de 15 reg"]
     
@@ -575,7 +575,7 @@ flowchart TD
           <span class="text-slate-400 font-bold">➔</span>
           <div class="text-xs">
             <span class="text-slate-400 block">To-Be Homologado:</span>
-            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-300">DISEÑO / COTIZADO</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-300">Pendiente de Validación</span>
           </div>
         </div>
       </div>
@@ -610,11 +610,11 @@ flowchart TD
         <span class="text-purple-400">@HU-FIJ-240 @smoke @happy_path</span><br>
         <span class="text-amber-300">Escenario:</span> Carga exitosa, aplicación de filtros combinados y visualización de cotizaciones<br>
         &nbsp;&nbsp;<span class="text-blue-400">Dado</span> que el usuario con rol "TERRITORIO_INGENIERIA_PIN_GESTOR" y scope "fija:aprobacion_pin:read" está autenticado<br>
-        &nbsp;&nbsp;<span class="text-blue-400">Y</span> existen cotizaciones de Planta Interna registradas en estado "DISEÑO / COTIZADO"<br>
+        &nbsp;&nbsp;<span class="text-blue-400">Y</span> existen cotizaciones de Planta Interna pendientes de evaluación para Itemplans en estado "DISEÑO"<br>
         &nbsp;&nbsp;<span class="text-emerald-400">Cuando</span> accede a la ruta "/aprobInterna" y selecciona el Subproyecto "ADECUACIONES INDOOR/OUTDOOR" y Zonal "ICA"<br>
         &nbsp;&nbsp;<span class="text-indigo-400">Entonces</span> el sistema consulta las cotizaciones que cumplen ambos criterios<br>
         &nbsp;&nbsp;<span class="text-indigo-400">Y</span> renderiza la grilla "tblCotizacionesPin" mostrando las 13 columnas operativas<br>
-        &nbsp;&nbsp;<span class="text-indigo-400">Y</span> la columna Estado muestra la insignia visual "DISEÑO / COTIZADO" en lugar del ID numérico "01"<br>
+        &nbsp;&nbsp;<span class="text-indigo-400">Y</span> la columna Estado muestra la insignia visual "Pendiente de Validación" en lugar del ID numérico "01"<br>
         &nbsp;&nbsp;<span class="text-indigo-400">Y</span> los montos de "VALOR MAT", "VALOR MO" y "TOTAL" se presentan formateados en moneda nacional.<br><br>
 
         <span class="text-purple-400">@HU-FIJ-240 @happy_path @modal_cotizacion</span><br>

@@ -31,7 +31,7 @@ last_updated: 2026-11-09
 ### 1.1 Declaración Canónica
 * **Como:** Gestor de Integratel (TDP) autorizado (`TERRITORIO_INGENIERIA_PIN_GESTOR`, `TERRITORIO_INGENIERIA_GESTOR`, `DESPLIEGUE_REDES_GESTOR`, `MAYORISTA_GESTOR`, `TERRITORIO_INGENIERIA_JEFE`, `DESPLIEGUE_REDES_JEFE`, `CALIDAD_JEFE`, `CALIDAD_BUCLE_GESTOR`, `CALIDAD_BUCLE_GESTOR_APROBADOR`, `CALIDAD_SBEFLM_GESTOR`, `CALIDAD_SBEFLM_GESTOR_APROBADOR`, `TERRITORIO_INGENIERIA_SOPORTE`, `DESPLIEGUE_SOPORTE` o `TI_SOPORTE`).
 * **Quiero:** Seleccionar una cotización auditada en la bandeja de aprobación de Planta Interna (`/aprobInterna`) mediante el botón "Validación" (ícono check), desplegar el diálogo modal "SELECCIONAR UNA OPCIÓN", pulsar el botón "Aprobar" (denominado "validar" en el As-Is legado), y confirmar en el diálogo emergente ("¿Desea aprobar la cotizacion?") pulsando "SI",
-* **Para:** Formalizar la aprobación técnica y económica de las partidas evaluadas, congelar los montos de Mano de Obra y Materiales, generar automáticamente la Solicitud de Creación de Orden de Compra (OC) en estado `PENDIENTE` para su atención en SAP ERP por ROBOTOC/GETEC, y transicionar la obra a `PENDIENTE OC` avanzando hacia su ejecución física.
+* **Para:** Formalizar la aprobación técnica y económica de las partidas evaluadas, congelar los montos de Mano de Obra y Materiales, y generar automáticamente la Solicitud de Creación de Orden de Compra (OC) en estado `PENDIENTE` para su atención en SAP ERP por ROBOTOC/GETEC, manteniendo el Itemplan en estado canónico `DISEÑO` (`ID 2`) hasta la atención de la OC en el Hito 9.5 (`EN OBRA`).
 
 ### 1.2 Alcance y Desacoplamiento (Modelo Jerárquico HL-133)
 * **Macro-Proceso / Flujo Origen:** `FL-FIJ-RT-APROBINTERNA` ([bandeja_aprobacion_interna_pin.md](file:///c:/GESOSIS/migracion-aws-specs/02_contexto/flujos/fija/despliegue_fija/planta_interna/bandeja_aprobacion_interna_pin.md)), Hito 9.3: Validación de Cotización.
@@ -42,7 +42,7 @@ last_updated: 2026-11-09
   * Confirmación mediante botón "SI" (`btnConfirmarAprobarSi`), ejecutando la transacción backend atómica y consistente (ACID) que congela los importes económicos aprobados.
   * Generación automática del código correlativo anual de la Solicitud de Creación de OC (ej. `2026-06-02159`).
   * Inserción persistente de la Solicitud de OC en estado `PENDIENTE` asociada al Itemplan evaluado.
-  * Actualización del estado operativo de la obra a `PENDIENTE OC` (ID `8`).
+  * Conservación del estado canónico del Itemplan en `DISEÑO` (`ID 2`), marcando la cotización/PTR como aprobada y dejando la transición a `EN OBRA` (`ID 3`) supeditada a la atención de la OC en SAP ERP (Hito 9.5).
   * Registro inmutable de la bitácora de auditoría en la tabla `fija.log_planobra`.
   * Feedback visual reactivo: bloqueo contra doble submit con spinner `spnProcesandoAprobacion`, cierre automático de modal, notificación toast `tstNotificacionExito` con mensaje `MSG-FIJ-716` y refresco de grilla sin recarga completa.
 * **Fuera del Alcance:**
@@ -59,9 +59,9 @@ last_updated: 2026-11-09
 |---|---|---|:---:|:---:|
 | `RN-GLO-001` | Control de Acceso RBAC y SoD | Dictamen exclusivo para perfiles TDP autorizados con Permiso DB ID 59. Prohibición absoluta a perfiles de contratas colaboradoras EECC (`127` y `107`). Quien cotiza no puede auto-aprobarse ni emitir órdenes de compra. | Seguridad / Bloqueante | `MSG-FIJ-711` / `MSG-FIJ-692` |
 | `RN-GLO-002` | Integridad y Trazabilidad Transaccional | El dictamen debe registrar obligatoriamente la bitácora transaccional en `log_planobra` con timestamp, ID de usuario gestor, montos aprobados (MO, MAT, Total), estado resultante y código correlativo de OC. | Auditoría Inmutable | — |
-| `RN-FIJ-001` | Validación de Itemplan y Estado Operativo | El Itemplan debe encontrarse activo y en estado de cotización pendiente de dictamen (`DISEÑO / COTIZADO`, ID `2`). | Integridad de Entidad | `MSG-GLO-004` |
+| `RN-FIJ-001` | Validación de Itemplan y Estado Operativo | El Itemplan debe encontrarse activo en estado canónico `DISEÑO` (ID `2`) con su cotización/PTR pendiente de dictamen. | Integridad de Entidad | `MSG-GLO-004` |
 | `RN-FIJ-002` | Aprobación Obligatoria de Cotización por Integratel | Solo una cotización formalmente aprobada por el Gestor TDP puede generar una Solicitud de OC en HubLean. Se valida algorítmicamente la inexistencia de solicitudes previas en estado `PENDIENTE` para el mismo Itemplan. | Integridad Financiera | `MSG-FIJ-713` / `MSG-FIJ-716` |
-| `RN-FIJ-011` | Flujo Directo de Planta Interna PIN | Al corresponder a recintos técnicos cerrados (centrales, salas técnicas, MDFs), la obra no requiere licencias de vía pública y pasa directamente a `PENDIENTE OC` para ser atendida por SAP ERP. | Dominio Operativo | — |
+| `RN-FIJ-011` | Flujo Directo de Planta Interna PIN | Al corresponder a recintos técnicos cerrados (centrales, salas técnicas, MDFs), la obra no requiere licencias de vía pública y, tras la atención de la OC en SAP ERP (Hito 9.5), pasa directamente a `EN OBRA` (ID `3`). | Dominio Operativo | — |
 
 ---
 
@@ -88,7 +88,7 @@ last_updated: 2026-11-09
 * **Modelo Relacional (Tablas SQL PostgreSQL):**
   * `fija.solicitud_orden_compra`: Cabecera de la solicitud de compra (`id_solicitud`, `codigo_solicitud`, `itemplan`, `monto_mo`, `monto_mat`, `monto_total`, `estado_solicitud`, `tipo_solicitud`, `origen_modulo`, `id_usuario_creacion`, `fecha_registro`).
   * `fija.itemplan_x_solicitud_oc`: Relación vinculante obra-solicitud (`id_correlativo`, `itemplan`, `id_solicitud`, `estado`, `fecha_registro`).
-  * `fija.planobra`: Actualización de estado del Itemplan a `id_estado_plan = 8` (`PENDIENTE OC`).
+  * `fija.planobra` / `fija.ptr_planta_interna`: El Itemplan conserva `id_estado_plan = 2` (`DISEÑO`) y la cotización/PTR queda marcada como aprobada con montos congelados.
   * `fija.log_planobra`: Bitácora inmutable de eventos de auditoría (`id_log`, `itemplan`, `id_estado_origen`, `id_estado_destino`, `accion`, `monto_total`, `codigo_solicitud_oc`, `usuario_accion`, `fecha_registro`).
 * **Eventos Asíncronos (Apache Kafka):**
   * Tópico: `telecom.fija.planta_interna.cotizacion_dictaminada.v1`
@@ -109,7 +109,7 @@ Escenario: Aprobación exitosa de cotización y generación automática de Solic
   Y en el diálogo emergente de confirmación presiona el botón "SI"
   Entonces el sistema ejecuta la transacción atómica congelando los montos económicos
   Y genera una Solicitud de Creación de OC en estado "PENDIENTE" con código correlativo anual por "S/ 4,280.00"
-  Y actualiza el estado de la obra a "PENDIENTE OC"
+  Y mantiene el estado del Itemplan en "DISEÑO" marcando la cotización/PTR como aprobada
   Y registra la bitácora transaccional en "log_planobra" con el ID del gestor y timestamp
   Y cierra el modal y muestra la notificación "MSG-FIJ-716" conteniendo el código de la solicitud de OC
   Y remueve el Itemplan de la lista de cotizaciones pendientes en la grilla.
@@ -135,7 +135,7 @@ Escenario: Cancelación de la acción de aprobación en modal de opciones o conf
   Dado que el gestor abrió el diálogo de confirmación de aprobación
   Cuando presiona el botón "NO" o "Cancelar"
   Entonces los diálogos se cierran inmediatamente sin realizar llamadas al backend
-  Y la cotización permanece inalterada en estado "DISEÑO / COTIZADO" en la grilla principal.
+  Y el Itemplan permanece en estado "DISEÑO" con su cotización pendiente de dictamen en la grilla principal.
 ```
 
 ---

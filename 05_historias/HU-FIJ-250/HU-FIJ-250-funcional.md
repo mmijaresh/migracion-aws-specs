@@ -45,7 +45,7 @@ La presente historia modela la visualización analítica, las reglas de consiste
   * Aplicación estricta de la regla de consistencia matemática `RN-FIJ-019`: $\text{TOTAL} = \text{COSTO MAT} + \text{COSTO MO}$.
   * Gobernanza semántica de la columna `FEC. EJEC.` conforme a `RN-FIJ-018`: despliegue en formato `YYYY-MM-DD` representando exclusivamente la Fecha Prevista de Ejecución programada.
   * Exposición de los 6 campos de trazabilidad contextual (`ITEMPLAN` en texto plano inmutable, `PTR`, `SUBPROYECTO`, `MDF/NODO`, `ZONAL`, `EECC`).
-  * Exposición de la columna `ESTADO` con el identificador numérico interno de la orden (valor `1` para órdenes activas en ejecución).
+  * Exposición de la columna `ESTADO` con el identificador numérico interno de la PTR (valor `1` para PTRs activas sobre obras en estado `EN OBRA`).
   * Formateo visual numérico en Soles (`PEN`) con separadores de miles, dos posiciones decimales y alineación a la derecha.
 * **Fuera del Alcance:**
   * Filtros de cabecera de búsqueda (Proyecto, Subproyecto autocompletable, Itemplan) y eliminación del selector legacy de Tipo Planta (gestionados en `HU-FIJ-249`).
@@ -96,7 +96,7 @@ La presente historia modela la visualización analítica, las reglas de consiste
 | `lblCostoMateriales` | `COSTO MAT` | Decimal Moneda (PEN) | Sí | Columna 8: Importe acumulado valorizado de materiales asignados a la orden (ej. `9,450.00`). | Solo lectura. Formateado con pipe monetario (`PenCurrencyPipe`), separador de miles y 2 decimales. Alineado a la derecha. |
 | `lblCostoManoObra` | `COSTO MO` | Decimal Moneda (PEN) | Sí | Columna 9: Importe acumulado de mano de obra según baremos y partidas (ej. `30,041.60`). | Solo lectura. Formateado con separador de miles y 2 decimales. Alineado a la derecha. |
 | `lblCostoTotalConsolidado` | `TOTAL` | Decimal Moneda (PEN) | Sí | Columna 10: Importe consolidado: $\text{TOTAL} = \text{COSTO MAT} + \text{COSTO MO}$ (ej. `39,491.60`). | Solo lectura bajo `RN-FIJ-019`. Resaltado visual en negrita para contraste analítico. Alineado a la derecha. |
-| `lblEstadoPtrId` | `ESTADO` | Numérico Entero | Sí | Columna 11: Identificador numérico interno del estado operativo en base de datos (ej. `1`). | Solo lectura en texto plano. Representa la fase activa en el modelo de persistencia. Texto centrado. |
+| `lblEstadoPtrId` | `ESTADO` | Numérico Entero | Sí | Columna 11: Identificador numérico interno del subestado de la PTR (ej. `1`) en obras `EN OBRA`. | Solo lectura en texto plano. Representa una PTR activa en ejecución física. Texto centrado. |
 
 ---
 

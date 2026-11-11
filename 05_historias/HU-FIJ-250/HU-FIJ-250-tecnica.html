@@ -80,7 +80,7 @@
               <td class="px-3 py-2 font-mono font-bold text-blue-400">GET</td>
               <td class="px-3 py-2 font-mono text-emerald-400">/api/v1/fija/planta-interna/pendientes</td>
               <td class="px-3 py-2 font-mono text-indigo-300">fija:ptr_pendiente_pin:read</td>
-              <td class="px-3 py-2 text-slate-300">Consulta paginada reactiva fijando <code>idTipoPlanta = 2</code> (<code>RN-FIJ-015</code>), segregación por contrata en EECC (<code>RN-GLO-001</code>), consistencia de costos (<code>RN-FIJ-019</code>) y fecha prevista (<code>RN-FIJ-018</code>).</td>
+              <td class="px-3 py-2 text-slate-300">Consulta paginada reactiva fijando <code>idTipoPlanta = 2</code> (<code>RN-FIJ-015</code>), <code>idEstadoPlan = 3</code> (<code>EN OBRA</code>) y <code>estadoPtrId = 1</code>, segregación por contrata en EECC (<code>RN-GLO-001</code>), consistencia de costos (<code>RN-FIJ-019</code>) y fecha prevista (<code>RN-FIJ-018</code>).</td>
             </tr>
           </tbody>
         </table>
@@ -156,6 +156,7 @@
   planta-interna:
     pendientes:
       id-tipo-planta-default: 2
+      id-estado-plan-en-obra: 3
       estado-ptr-activo-default: 1
       page-size-default: 15
       max-page-size: 100
@@ -423,7 +424,7 @@ CREATE TABLE IF NOT EXISTS fija.ptr_planta_interna (
     costo_mano_obra         NUMERIC(14,2) NOT NULL DEFAULT 0.00,
     costo_total             NUMERIC(14,2) NOT NULL DEFAULT 0.00,
     fecha_prevista_ejecucion DATE NOT NULL,
-    estado_ptr_id           INTEGER NOT NULL DEFAULT 1,
+    estado_ptr_id           INTEGER NOT NULL DEFAULT 1, -- 1: PTR Activa (sobre Itemplan 3: EN OBRA)
     usuario_registro        VARCHAR(50) NOT NULL,
     fecha_registro          TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT pk_ptr_planta_interna PRIMARY KEY (ptr),
@@ -470,7 +471,8 @@ INNER JOIN fija.central c ON po.id_central = c.id_central
 INNER JOIN fija.zonal z ON po.id_zonal = z.id_zonal
 INNER JOIN fija.empresa_colaboradora ec ON po.id_empresa_colab = ec.id_empresa_colab
 WHERE po.id_tipo_planta = 2 -- Planta Interna (RN-FIJ-015)
-  AND p.estado_ptr_id = 1;  -- En Ejecución Activa</pre>
+  AND po.id_estado_plan = 3 -- EN OBRA (Estado canónico Itemplan)
+  AND p.estado_ptr_id = 1;  -- PTR Activa en ejecución</pre>
     </div>
 
     <!-- Diagrama ERD -->
@@ -499,7 +501,7 @@ erDiagram
         integer id_zonal FK "Zonal geográfica"
         integer id_empresa_colab FK "Contrata EECC"
         integer id_tipo_planta "2 = Planta Interna"
-        integer id_estado_plan "Estado del Itemplan"
+        integer id_estado_plan "Estado Itemplan (3 = EN OBRA)"
     }
 
     PTR_PLANTA_INTERNA {
@@ -509,7 +511,7 @@ erDiagram
         numeric costo_mano_obra "COSTO MO valorizado"
         numeric costo_total "TOTAL consolidado"
         date fecha_prevista_ejecucion "FEC. EJEC. planificada"
-        integer estado_ptr_id "ID interno (1=Activa)"
+        integer estado_ptr_id "Subestado PTR (1=Activa)"
     }
 
     SUBPROYECTO {
@@ -577,7 +579,7 @@ sequenceDiagram
         UI-->>Usuario: Mostrar alerta de seguridad
     else Autorizado Conforme
         Gateway->>Core: Delegar petición con Headers y Claims
-        Note over Core: Fija inmutablemente idTipoPlanta = 2 (RN-FIJ-015)<br/>Si es EECC inyecta filtro id_empresa_colab (RN-GLO-001)
+        Note over Core: Fija id_tipo_planta = 2, id_estado_plan = 3 (EN OBRA) y estado_ptr_id = 1 (RN-FIJ-015)<br/>Si es EECC inyecta filtro id_empresa_colab (RN-GLO-001)
         
         Core->>Redis: Consultar metadatos de catálogos en caché
         Redis-->>Core: Retorna catálogos

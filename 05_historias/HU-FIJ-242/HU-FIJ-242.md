@@ -38,9 +38,9 @@ last_updated: 2026-11-09
   * Despliegue del diálogo modal `mdlSeleccionarOpcion` al pulsar el botón "Validación" (`btnValidacion`) en la columna Acción de la grilla.
   * Activación de la opción resolutiva mediante el botón `btnRechazar`, abriendo directamente el diálogo de confirmación `mdlConfirmacionRechazo`.
   * Diálogo de confirmación `mdlConfirmacionRechazo` centrado con ícono circular `?`, título *"¿Desea rechazar la cotizacion?"*, advertencia *"Asegurese de validar la informacion!"* y botones de decisión `[SI]` (`btnConfirmarRechazoSi`) y `[NO]` (`btnConfirmarRechazoNo`). Sin campos de selección de motivos ni áreas de texto de observaciones.
-  * Ejecución transaccional atómica del rechazo en backend al pulsar "SI": actualización del estado del Itemplan, reversión operativa y registro inmutable de auditoría.
+  * Ejecución transaccional atómica del rechazo en backend al pulsar "SI": conservación del Itemplan en estado canónico `DISEÑO` (`ID 2`), habilitación de la cotización/PTR como rechazada editable y registro inmutable de auditoría.
   * Retorno automático e inmediato de la obra a la Bandeja de Cotización Planta Interna de la contrata colaboradora asignada, habilitando permisos de edición para su reajuste.
-  * Presentación de notificación flotante Toast `tstNotificacionRechazo` con mensaje canónico de confirmación `MSG-FIJ-717` y remoción reactiva de la fila en la grilla del gestor.
+  * Presentación en pantalla al gestor en sesión del toast `tstNotificacionRechazo` con el mensaje canónico `MSG-FIJ-717` y remoción reactiva de la fila en la grilla del gestor (sin emitir notificaciones automáticas a la EECC; la contrata consulta el estado en su bandeja).
   * Descarte de la acción mediante botón `btnConfirmarRechazoNo` o `btnCancelarModal` cerrando los diálogos sin alterar el expediente.
 * **Fuera del Alcance:**
   * Dictamen aprobatorio de cotización y despacho de Solicitud de Creación OC (atendido en `HU-FIJ-241`).
@@ -56,7 +56,7 @@ last_updated: 2026-11-09
 |---|---|---|:---:|:---:|
 | `RN-GLO-001` | Control de Acceso RBAC y SoD | Dictamen de rechazo reservado a los 14 perfiles técnicos TDP con Permiso DB ID 59 y scope `fija:aprobacion_pin:write`. Prohibición absoluta a perfiles de contratas colaboradoras EECC (`127` y `107`). | Seguridad / Bloqueante | `MSG-FIJ-711` / `MSG-FIJ-692` |
 | `RN-GLO-002` | Integridad y Trazabilidad Transaccional | Todo rechazo asienta de forma inmutable en la bitácora transaccional el usuario gestor, timestamp UTC y la reversión de estado. | Auditoría Inmutable | — |
-| `RN-FIJ-001` | Validación de Itemplan y Estado Operativo | El Itemplan debe existir en el sistema y encontrarse estrictamente en estado evaluable (`DISEÑO / COTIZADO`). | Validación de Entidad | `MSG-GLO-004` |
+| `RN-FIJ-001` | Validación de Itemplan y Estado Operativo | El Itemplan debe existir en el sistema y encontrarse estrictamente en estado canónico `DISEÑO` (`ID 2`) con cotización/PTR pendiente de dictamen. | Validación de Entidad | `MSG-GLO-004` |
 | `RN-FIJ-011` | Flujo Directo de Planta Interna PIN | El rechazo devuelve el expediente directamente al hito de formulación técnica de la EECC sin requerir reaprobación de diseño previo. | Regla de Proceso | `MSG-FIJ-717` |
 
 ---
@@ -74,18 +74,18 @@ last_updated: 2026-11-09
       }
       ```
     * *Respuestas:*
-      * `200 OK`: Dictamen de rechazo procesado exitosamente. Retorna `{ "itemplan": "26-6993469121", "estadoPlan": "DISEÑO / COTIZADO", "mensaje": "MSG-FIJ-717: La cotización ha sido rechazada y devuelta a la Bandeja de Cotización de la EECC.", "fechaDictamen": "2026-11-09T14:30:00Z" }`.
+      * `200 OK`: Dictamen de rechazo procesado exitosamente. Retorna `{ "itemplan": "26-6993469121", "estadoPlan": "DISEÑO", "mensaje": "MSG-FIJ-717: La cotización ha sido rechazada y devuelta a la Bandeja de Cotización de la EECC.", "fechaDictamen": "2026-11-09T14:30:00Z" }`.
       * `400 Bad Request`: Formato de Itemplan inválido o acción no reconocida.
       * `401 Unauthorized`: Token JWT expirado o inválido (`MSG-FIJ-691`).
       * `403 Forbidden`: Acceso no autorizado o usuario de contrata SoD (`MSG-FIJ-711` o `MSG-FIJ-692`).
       * `404 Not Found`: Itemplan no encontrado.
-      * `409 Conflict`: El Itemplan no se encuentra en estado `DISEÑO / COTIZADO` o fue dictaminado previamente.
+      * `409 Conflict`: El Itemplan no se encuentra en estado `DISEÑO` (`ID 2`) o su cotización ya fue dictaminada previamente.
 * **Modelo Relacional (Tablas SQL PostgreSQL):**
   * `fija.log_planobra`: Bitácora inmutable de eventos de obra (`id_log`, `itemplan`, `actividad = 'RECHAZAR_COTIZACION'`, `id_estado_origen = 2`, `id_estado_destino = 2`, `observaciones = 'Cotización rechazada por Gestor TDP'`, `usuario`, `fecha_registro`).
   * `fija.ptr_planta_interna`: Actualización del estado operativo de la PTR (`estado_ptr = 1` - editable por EECC).
 * **Eventos Asíncronos (Apache Kafka):**
   * Tópico: `telecom.fija.planta_interna.dictamen.v1`
-  * Evento: `com.telecom.fija.planta_interna.CotizacionRechazadaEvent` (notifica a la bandeja de cotización de la EECC la disponibilidad de la obra para reajuste).
+  * Evento: `com.telecom.fija.planta_interna.CotizacionRechazadaEvent` (evento interno para sincronización de read-models de bandejas y auditoría; no emite notificaciones ni alertas a usuarios de la EECC, quienes consultan el retorno directamente en su Bandeja de Cotización PIN).
 
 ---
 
@@ -100,9 +100,10 @@ Escenario: Rechazo conforme de cotización mediante diálogo de confirmación y 
   Y en el diálogo de confirmación presiona el botón "SI" sin ingresar motivos ni comentarios
   Entonces el sistema procesa el rechazo atómico de la cotización
   Y devuelve el Itemplan de forma inmediata a la "Bandeja de Cotización Planta Interna" de la contrata
+  Y no emite notificaciones automáticas a la EECC (la contrata consulta la obra devuelta ingresando a su bandeja en la plataforma)
   Y habilita los permisos de edición a la EECC para su reajuste técnico
   Y registra la estampa de tiempo, usuario y acción de rechazo en la bitácora "log_planobra"
-  Y cierra el diálogo modal mostrando la notificación informativa "MSG-FIJ-717"
+  Y cierra el diálogo modal mostrando al gestor en sesión el toast "MSG-FIJ-717"
   Y retira la obra de la bandeja de pendientes del gestor.
 
 @HU-FIJ-242 @negative @security

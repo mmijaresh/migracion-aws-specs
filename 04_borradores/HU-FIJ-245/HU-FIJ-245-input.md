@@ -65,7 +65,7 @@ priority: "High"
 * **Contexto de Negocio:** Dentro del ciclo de vida de Planta Interna (`planta_interna.md`), en el Hito 9.2 (Cotización de la Obra), la contratista debe convertir el requerimiento técnico en una Petición de Trabajo (PTR) económica formalizada con precios y baremos homologados.
 * **Paso previo en la operación:** El operador EECC localiza su Itemplan en la Bandeja de Cotización (`HU-FIJ-243`) y pulsa sobre el código en enlace de texto para abrir la vista `/detalleIP`.
 * **Paso posterior en la operación:** Tras presionar "Guardar", se genera la PTR en estado inicial "No Aprobado" dentro del Detalle de Itemplan y el expediente transiciona al Hito 9.3 ingresando a la Bandeja de Aprobación PIN (`bandeja_aprobacion_interna_pin.md` / `HU-FIJ-240`).
-* **Premisas de Estado:** El Itemplan debe encontrarse en estado `Pre Diseño` (ID `1`) o devuelto por rechazo para re-cotización.
+* **Premisas de Estado:** El Itemplan debe encontrarse en estado `PRE-DISEÑO` (`ID 1`) o en `DISEÑO` (`ID 2`) con rechazo de cotización desde la Bandeja de Aprobación PIN para re-cotización.
 * 🚫 **Fuera de Alcance:**  
   * La cotización separada en el área `MAT_PIN`: Los materiales ya se encuentran homologados e incluidos dentro de las actividades/partidas técnicas de `PIN` mediante el concepto de Kit de Materiales (`COSTO KIT` / `PRECIO KIT`).  
   * La aprobación o rechazo de la PTR generada (atendida en `HU-FIJ-241` y `HU-FIJ-242`).
@@ -83,7 +83,7 @@ priority: "High"
 +----------------------------------------------------------------------------------------------------------------------------------+
 | DETALLE ITEMPLAN: 26-9913427334                                                                                 [EECC / TDP] [X] |
 +----------------------------------------------------------------------------------------------------------------------------------+
-| BARRA HORIZONTAL DE PROGRESIÓN DE ESTADOS DEL CICLO DE VIDA (stpProgresionEstados):                                              |
+| BARRA HORIZONTAL DE PROGRESIÓN DE ESTADOS DE LA PTR / ESTACIÓN (stpProgresionEstados):                                                |
 | [ No Aprobado ]---[ Aprobado ]---[ Pendiente de validacion ]---[ Liquidado ]---[ Certificado ]---[ Cancelado ]---[ No tiene det ] |
 | (Estado activo resaltado en barra superior con color distintivo)                                                                 |
 +----------------------------------------------------------------------------------------------------------------------------------+
@@ -140,7 +140,7 @@ priority: "High"
 | Identificador UI | Elemento / Control | Tipo de Control | Función Operativa y Comportamiento |
 |---|---|---|---|
 | `pnlDetalleItemplan` | Vista Detalle de Obra | Panel Contenedor | Despliega el resumen maestro del Itemplan, código superior y zonas técnicas. |
-| `stpProgresionEstados` | Barra de Estados | Stepper Horizontal | Visualiza las 7 etapas normativas: `No Aprobado`, `Aprobado`, `Pendiente de validacion`, `Liquidado`, `Certificado`, `Cancelado`, `No tiene detalle`. |
+| `stpProgresionEstados` | Barra de Estados | Stepper Horizontal | Visualiza las 7 etapas operativas de la PTR/estación en `/detalleIP` (distinto de los 7 estados macro del Itemplan): `No Aprobado`, `Aprobado`, `Pendiente de validacion`, `Liquidado`, `Certificado`, `Cancelado`, `No tiene detalle`. |
 | `crdEstacionPin` | Tarjeta Estación "PIN" | Tarjeta Técnica UI | Contenedor de la estación de Planta Interna que aloja los accesos a `MAT_PIN` y `MO_PIN`. |
 | `btnAreaMatPin` | Acceso `MAT_PIN` | Enlace / Botón | Área de Materiales. Solo informativo; los materiales se cotizan integrados en las partidas de Mano de Obra. |
 | `btnAreaMoPin` | Acceso `MO_PIN` | Botón Primario de Área | Al pulsar, navega inmediatamente a la pantalla de cotización "CREACION PTR DEL ITEMPLAN". |
@@ -233,7 +233,7 @@ Al hacer clic en el botón azul **"Guardar"** (`btnGuardarPtr`):
 |---|---|---|:---:|
 | `RN-GLO-001` | Control de Acceso RBAC y Segregación de Roles | Creación y guardado de PTR reservado a la contrata asignada (`TERRITORIO_INGENIERIA_CONTRATAS` [127]). | Seguridad / Bloqueante |
 | `RN-GLO-002` | Integridad y Trazabilidad Transaccional | El alta de la PTR y su desglose económico se registra con estampa de tiempo y usuario en `log_planobra`. | Auditoría |
-| `RN-FIJ-001` | Validación de Itemplan y Estado Operativo | El Itemplan debe encontrarse en estado `Pre Diseño` o en retorno por rechazo para permitir cotizar. | Integridad de Datos |
+| `RN-FIJ-001` | Validación de Itemplan y Estado Operativo | El Itemplan debe encontrarse en estado `PRE-DISEÑO` (`ID 1`) o en `DISEÑO` (`ID 2`) con rechazo de cotización desde Bandeja de Aprobación PIN para permitir re-cotizar. | Integridad de Datos |
 | `RN-FIJ-002` | Integración Automática de Materiales en PIN | Las partidas de Planta Interna incorporan su kit de materiales estándar dentro del catálogo técnico. | Modelo de Costos |
 | `RN-FIJ-011` | Flujo Directo de Planta Interna PIN | La PTR avanza en el circuito de aprobación interna sin requerir licencias de interferencia de vías. | Regla de Dominio |
 | `RN-FIJ-020` | Enlace Bidireccional con Detalle de Obra | Retorno fluido y persistente entre la consola de Detalle de Itemplan y la pantalla de cotización. | Navegabilidad / UX |
@@ -304,7 +304,7 @@ A continuación se registran formalmente las capturas de pantalla del sistema en
 * **Tipo de Evidencia:** `[Sistema Actual - As-Is]`
 * **Descripción Funcional:** Muestra la vista intermedia `/detalleIP?item=26-9913427334`:
   1. Título superior central: `DETALLE ITEMPLAN: 26-9913427334`.
-  2. Barra horizontal de 7 estados: `No Aprobado`, `Aprobado`, `Pendiente de validacion`, `Liquidado`, `Certificado`, `Cancelado`, `No tiene detalle`.
+  2. Barra horizontal de 7 etapas de la PTR/estación: `No Aprobado`, `Aprobado`, `Pendiente de validacion`, `Liquidado`, `Certificado`, `Cancelado`, `No tiene detalle`.
   3. Tarjeta de la estación `PIN` con los accesos directos por área técnica: `MAT_PIN` y `MO_PIN`.
 
 ### Referencia Visual 02: Pantalla Creación de PTR y Cotización de Partidas

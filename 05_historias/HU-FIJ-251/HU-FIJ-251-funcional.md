@@ -88,7 +88,7 @@ La presente historia de usuario dota a la consola de herramientas utilitarias de
 | `lblCostoMateriales` | `COSTO MAT` | Etiqueta Numérica | Sí | Despliegue del acumulado valorizado de materiales de la PTR. | Formateado en moneda nacional con dos decimales (`PEN #,##0.00`). |
 | `lblCostoManoObra` | `COSTO MO` | Etiqueta Numérica | Sí | Despliegue del acumulado valorizado de mano de obra de la PTR. | Formateado en moneda nacional con dos decimales (`PEN #,##0.00`). |
 | `lblCostoTotal` | `TOTAL` | Etiqueta Numérica | Sí | Despliegue del costo total consolidado de la orden. | Formateado en moneda nacional (`PEN #,##0.00`). Cumple matemáticamente: $\text{TOTAL} = \text{COSTO MAT} + \text{COSTO MO}$. |
-| `lblEstadoId` | `ESTADO` | Etiqueta Numérica | Sí | Despliegue del identificador numérico interno de estado. | Muestra el valor numérico (ej. `1`) correspondiente al estado operativo de la PTR. |
+| `lblEstadoId` | `ESTADO` | Etiqueta Numérica | Sí | Despliegue del identificador numérico interno del subestado de la PTR. | Muestra el valor numérico (ej. `1`) correspondiente a una PTR activa en obras con estado `EN OBRA`. |
 
 ---
 

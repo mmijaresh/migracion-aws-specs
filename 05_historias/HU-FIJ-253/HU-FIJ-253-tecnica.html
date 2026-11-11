@@ -172,7 +172,7 @@ CREATE TABLE IF NOT EXISTS planobra (
     itemplan VARCHAR(10) PRIMARY KEY,
     nombre_plan VARCHAR(255) NOT NULL,
     id_subproyecto BIGINT NOT NULL,
-    id_estado_plan INTEGER NOT NULL, -- 5 = Pre Liquidado, 6 = Terminado
+    id_estado_plan INTEGER NOT NULL, -- 9 = PRE-LIQUIDADO, 4 = TERMINADO
     id_tipo_planta INTEGER NOT NULL DEFAULT 2, -- 2 = PIN
     fecha_pre_liquidacion TIMESTAMP WITH TIME ZONE
 );

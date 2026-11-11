@@ -5,7 +5,7 @@ domain: "fija"
 subdomain: "despliegue_fija"
 bounded_context: "planta_interna"
 application: "HubLean / Plan Obra 2.0"
-version: "2.1.0"
+version: "2.3.0"
 status: "APROBADO"
 parent_flow: "planta_interna.md"
 jira_metadata:
@@ -205,15 +205,13 @@ La grilla presenta el inventario consolidado de cotizaciones remitidas por las c
 ### 3.2 Hallazgo Técnico y Directiva de Normalización de Estado (As-Is vs To-Be)
 
 > [!WARNING] Hallazgo Técnico de Auditoría Funcional (Comportamiento As-Is)
-> En el sistema legacy actual, la columna **Estado** renderiza directamente el **identificador numérico interno (ID de base de datos)** de la cotización/obra (por ejemplo: `1`, `2`, `8`) en lugar de mostrar la denominación textual legible del estado.
+> En el sistema legacy actual, la columna **Estado** de la grilla renderiza directamente el **código numérico interno de la cotización / PTR** (ej. `01` en pruebas reales de producción, correspondiente al subestado de cotización *Pendiente de evaluación*), mientras el **Itemplan** asociado se encuentra en estado canónico **`DISEÑO` (`ID 2`)**.
 
-* **Comportamiento As-Is (Legacy):** Visualización del valor numérico crudo (ejemplo: ID `1`, `2`, `8`).
-* **Directiva de Normalización To-Be (Arquitectura Target):** Para la versión en Angular 18+ y microservicios, el frontend debe normalizar la visualización mediante un componente de insignia (*badge*) descriptivo que traduzca el ID a su texto canónico homologado con el flujo macro:
-  * ID `1` $\longrightarrow$ Badge: `PRE-DISEÑO`
-  * ID `2` $\longrightarrow$ Badge: `DISEÑO / COTIZADO`
-  * ID `8` $\longrightarrow$ Badge: `PENDIENTE OC`
-  * ID `3` $\longrightarrow$ Badge: `EN OBRA`
-  * *(El DTO backend mantiene el campo `idEstado` numérico para interoperabilidad y agrega `descripcionEstado` para presentación reactiva).*
+* **Comportamiento As-Is (Legacy):** Visualización del código numérico crudo (`01`) correspondiente a la etapa/subestado de cotización dentro de `ptr_planta_interna`.
+* **Directiva de Normalización To-Be (Arquitectura Target):** Para la versión en Angular 18+ y microservicios, los 7 únicos estados válidos del **Itemplan** de Planta Interna (`PRE-DISEÑO` [1], `DISEÑO` [2], `EN OBRA` [3], `PRE-LIQUIDADO` [9], `TERMINADO` [4], `EN CERTIFICACIÓN` [22], `CERTIFICADO` [23]) permanecen estrictamente gobernados por [planta_interna.md](planta_interna.md). En esta bandeja el **Itemplan está en `DISEÑO` (`ID 2`)**, y el frontend traduce el código crudo `01` mediante un componente de insignia (*badge*) que identifica el **subestado del proceso de cotización**:
+  * Código cotización/PTR `01` (Itemplan en **`DISEÑO` [`ID 2`]**) $\longrightarrow$ Badge: **`Pendiente de Validación`** *(o `Cotización Pendiente`)*
+  * **Nota de Dominio:** No existen estados de Itemplan denominados `"COTIZADO"`, `"PENDIENTE OC"` ni `"RECHAZADO"`; al aprobar la cotización el Itemplan **permanece en `DISEÑO` (`ID 2`)** mientras la *Solicitud Creación OC* nace en estado `PENDIENTE`, transicionando el Itemplan a **`EN OBRA` (`ID 3`)** recién cuando ROBOTOC/GETEC atiende la OC en SAP (Hito 9.5).
+  * *(El DTO backend expone `idEstadoPlan = 2`, `estadoItemplan = "DISEÑO"`, el identificador numérico crudo de cotización/PTR `01` y `descripcionEstado` para presentación reactiva).*
 
 ---
 
@@ -265,7 +263,7 @@ flowchart TD
     confirm_rech -->|Clic en SI| act_rechazar["❌ Rechazar Cotización:<br>Desestimación Directa de la Propuesta"]
     confirm_rech -->|Clic en NO| open_sel
     act_rechazar --> ret_cot["🔄 Retorno Automático a Bandeja Cotización PIN<br>(bandeja_cotizacion_pin.md)"]
-    ret_cot --> fin_eecc(["🟠 Fin: EECC notificada para reajuste y re-cotización"])
+    ret_cot --> fin_eecc(["🟠 Fin: Disponible en bandeja para consulta y reajuste de EECC"])
 
     sel_opt -->|"Opción 3: Botón 'Cancelar'"| act_cancel["🚫 Cancelar Acción:<br>Cerrar modal sin persistencia"]
     act_cancel --> fin_idle(["⚪ Fin: Registro sin cambios en la grilla"])
@@ -408,7 +406,7 @@ sequenceDiagram
         Core->>DB: Obtener siguiente correlativo solicitud OC (ej. 2026-06-02159)
         Core->>DB: INSERT INTO solicitud_orden_compra (estado: 'PENDIENTE', monto_total)
         Core->>DB: INSERT INTO itemplan_x_solicitud_oc (itemplan, id_solicitud)
-        Core->>DB: Actualizar estado de cotización en planobra a PENDIENTE OC (ID 8)
+        Core->>DB: Mantener Itemplan en DISEÑO (ID 2) y marcar cotización/PTR como Aprobada
         Core->>DB: Registrar bitácora de aprobación en log_planobra
         DB-->>Core: Confirmación de persistencia transaccional
         Core-->>UI: Retorna confirmación HTTP 200 (MSG-FIJ-716)
@@ -420,13 +418,13 @@ sequenceDiagram
         UI-->>Gestor: Abre modal confirmación: "¿Desea rechazar la cotizacion?" [SI] [NO] (sin motivos ni comentarios)
         Gestor->>UI: Clic en botón "SI"
         UI->>Core: POST /api/v1/fija/planta-interna/cotizaciones/{itemplan}/dictamen (accion: "RECHAZAR")
-        Core->>DB: Marcar cotización como desaprobada
-        Core->>DB: Devolver estado de obra en planobra para edición EECC
+        Core->>DB: Marcar cotización/PTR como rechazada y editable para la EECC
+        Core->>DB: Conservar Itemplan en estado DISEÑO (ID 2) habilitado en Bandeja Cotización PIN
         Core->>DB: Registrar bitácora de rechazo en log_planobra
         DB-->>Core: Transacción confirmada
         Core-->>UI: Retorna confirmación HTTP 200 (MSG-FIJ-717)
         UI-->>Gestor: Refresca grilla (registro sale de bandeja de aprobación)
-        Core-->>EECC: Notificación reactiva en Bandeja de Cotización PIN para reajuste
+        Note over Core,EECC: Sin notificaciones automáticas: la EECC consulta la devolución en Bandeja de Cotización PIN para reajuste
 
     else Caso 3: Botón "Cancelar"
         Gestor->>UI: Clic en "Cancelar" (o en "NO" dentro del diálogo de confirmación)
@@ -442,16 +440,16 @@ sequenceDiagram
 
 * **[RN-GLO-001](../../../../../01_glosario/reglas_negocio/globales.md) (Control de Acceso RBAC y Segregación de Funciones):** El acceso a la Bandeja de Aprobación PIN (`/aprobInterna`) exige contar con el **Permiso DB ID `59` (`Bandeja Aprobación - PIN`)**. Este permiso se encuentra formalmente restringido al universo cerrado de **14 perfiles técnicos autorizados de Telefónica / Integratel** (titular principal: `TERRITORIO_INGENIERIA_PIN_GESTOR` [144], gestores territoriales [145], redes [110], mayorista [113], jefaturas TDP [132, 119, 158], analistas de calidad [154, 156, 155, 157] y soporte [126, 106, 149]). Las empresas colaboradoras (EECC: perfiles `127` y `107`) tienen el acceso denegado por diseño bajo la política de Segregación de Funciones (SoD).
 * **[RN-GLO-002](../../../../../01_glosario/reglas_negocio/globales.md) (Trazabilidad y Auditoría Transaccional):** Toda resolución de cotización (sea validada o rechazada) debe registrar de forma obligatoria e inmutable la estampa de tiempo, usuario gestor, montos evaluados y estado resultante en `log_planobra`.
-* **[RN-FIJ-001](../../../../../01_glosario/reglas_negocio/fija.md) (Validación de Itemplan y Estado Operativo):** El Itemplan debe encontrarse activo y en estado de cotización pendiente de dictamen para poder ser evaluado.
+* **[RN-FIJ-001](../../../../../01_glosario/reglas_negocio/fija.md) (Validación de Itemplan y Estado Operativo):** El Itemplan debe encontrarse activo en estado canónico `DISEÑO` (`ID 2`) con su cotización/PTR en etapa de evaluación pendiente (`01`) para poder ser auditado.
 * **[RN-FIJ-002](../../../../../01_glosario/reglas_negocio/fija.md) (Aprobación Obligatoria de Cotización por Integratel):** Queda estrictamente prohibido generar una Solicitud de Creación de OC en HubLean si la cotización de la contrata no cuenta con la aprobación expresa del Gestor TDP en esta bandeja.
 * **[RN-FIJ-011](../../../../../01_glosario/reglas_negocio/fija.md) (Flujo Directo de Planta Interna PIN):** Al ser una obra en central o recinto cerrado (sin vía pública), una vez aprobada la cotización y atendida la OC en SAP, el flujo no requiere licencias municipales y transiciona directamente a la fase `EN OBRA`.
 
 ### 7.2 Matriz de Transiciones de Estado
 
-| Estado Origen | Evento / Acción | Estado Destino | Entidad Afectada | Efecto en Flujos Downstream |
+| Estado Origen (Itemplan / Subestado) | Evento / Acción | Estado Destino (Itemplan / Subestado) | Entidad Afectada | Efecto en Flujos Downstream |
 | :--- | :--- | :--- | :--- | :--- |
-| **COTIZADO / EN EVALUACIÓN** (As-Is: ID `2`) | Gestor TDP pulsa **VALIDAR / APROBAR** en modal | **PENDIENTE OC** (As-Is: ID `8`) | `planobra` / `po` | Dispara creación de Solicitud de OC en estado `PENDIENTE`. La obra avanza hacia atención en SAP por ROBOTOC/GETEC ([Hito 9.4](planta_interna.md#94-generacion-de-solicitud-creacion-orden-de-compra)). |
-| **COTIZADO / EN EVALUACIÓN** (As-Is: ID `2`) | Gestor TDP pulsa **RECHAZAR** en modal | **PRE-DISEÑO / RE-COTIZAR** (As-Is: ID `1`) | `planobra` / `po` | La cotización retorna de inmediato a la [Bandeja de Cotización Planta Interna](bandeja_cotizacion_pin.md) para ajuste por la EECC. |
+| **`DISEÑO` (`ID 2`)** *(cotización/PTR `01` Pendiente de evaluación)* | Gestor TDP pulsa **Validación → Aprobar** en modal | **`DISEÑO` (`ID 2`)** *(cotización Aprobada \| Solicitud Creación OC: `PENDIENTE`)* | `planobra` / `ptr_planta_interna` / `solicitud_orden_compra` | Dispara creación de Solicitud de OC en estado `PENDIENTE`. El Itemplan conserva `DISEÑO` (`ID 2`) hasta que ROBOTOC/GETEC atienda la OC en SAP, momento en que pasa a **`EN OBRA` (`ID 3`)** ([Hito 9.4](planta_interna.md#94-generacion-de-solicitud-creacion-orden-de-compra)). |
+| **`DISEÑO` (`ID 2`)** *(cotización/PTR `01` Pendiente de evaluación)* | Gestor TDP pulsa **Validación → Rechazar** en modal | **`DISEÑO` (`ID 2`)** *(cotización/PTR Rechazada \| Editable en Cotización PIN)* | `ptr_planta_interna` / `planobra` | El Itemplan conserva el estado `DISEÑO` (`ID 2`) y la cotización/PTR retorna habilitada a la [Bandeja de Cotización Planta Interna](bandeja_cotizacion_pin.md) para ajuste por la EECC. |
 | **Cualquiera** | Clic en **Cancelar** | Sin cambio | Ninguna | Cierra la interfaz modal sin persistir transacciones. |
 
 ### 7.3 Matriz SSOT de Excepciones y Mensajes Operativos
@@ -478,12 +476,12 @@ Para la implementación desacoplada en el frontend moderno (Angular 18+) y servi
 
 #### Capacidad 2: Dictamen Aprobatorio de Cotización PIN y Disparo de Solicitud de Creación OC [`HU-FIJ-241`]
 * **Propósito:** Permitir al Gestor TDP formalizar la aprobación de los montos evaluados en el modal de dictamen, generando de forma automática la Solicitud de Creación de Orden de Compra por el valor consolidado de la obra en estado `PENDIENTE`.
-* **Alcance Backend:** Transacción atómica que valida no duplicidad, congela montos cotizados, genera el correlativo de solicitud OC, inserta registros de cabecera y detalle de solicitud, actualiza el estado de la obra y registra auditoría en `log_planobra`.
+* **Alcance Backend:** Transacción atómica que valida no duplicidad, congela montos cotizados, genera el correlativo de solicitud OC, inserta registros de cabecera y detalle de solicitud, mantiene el Itemplan en `DISEÑO` (`ID 2`) con la cotización/PTR aprobada y registra auditoría en `log_planobra`.
 * 📌 *Traza Legacy:* Reemplaza `C_aprobacion_interna::asignarGrafoInterna` (rama `estado = 1`).
 
 #### Capacidad 3: Dictamen de Rechazo de Cotización PIN y Retorno Automático a la EECC [`HU-FIJ-242`]
-* **Propósito:** Facilitar la desaprobación justificada de cotizaciones con sobrecostos o partidas discordantes, revirtiendo el expediente de forma automática hacia la Bandeja de Cotización de la contrata.
-* **Alcance Backend:** Transacción que marca la cotización como rechazada, restablece el estado de obra en `planobra` para habilitar edición a la EECC y registra la bitácora correspondiente en `log_planobra`.
+* **Propósito:** Facilitar la desestimación directa (mediante diálogo de confirmación sin campos de motivos ni comentarios) de cotizaciones con sobrecostos o partidas discordantes, devolviendo automáticamente la cotización/PTR a la Bandeja de Cotización de la contrata.
+* **Alcance Backend:** Transacción que marca la cotización/PTR como rechazada habilitando su edición para la EECC (conservando el Itemplan en `DISEÑO` [`ID 2`]) y registra la bitácora correspondiente en `log_planobra`.
 * 📌 *Traza Legacy:* Reemplaza `C_aprobacion_interna::asignarGrafoInterna` (rama `estado = 2`).
 
 ### 8.2 Criterios de Aceptación (Formato Gherkin BDD)
@@ -530,3 +528,4 @@ Característica: Dictamen y Gestión de Cotizaciones en Bandeja de Aprobación P
 | `2.0.0` | 2026-10-14 | Antigravity AI / Validador CoE | Reestructuración canónica completa a 8 secciones según SKILL.md. |
 | `2.1.0` | 2026-11-05 | Antigravity AI / Analista Funcional | Actualización y formalización integral con base en pruebas funcionales reales: formalización del rol Gestor TDP exclusivo e incorporación de la matriz oficial de 14 perfiles técnicos con Permiso DB 59 ("BANDEJA APROBACIÓN - PIN") y política SoD contra contratas; parametrización de los 6 filtros superiores y controles utilitarios; definición exacta de las 13 columnas de la grilla con hallazgo As-Is de ID de estado; especificación del modal de detalle de cotización ("$") con cálculos matemáticos formulados de MO y MAT; y modelado detallado de las transiciones de Aprobación (disparo automático de Solicitud de OC) y Rechazo (retorno automático a Bandeja de Cotización PIN de la EECC). |
 | `2.2.0` | 2026-11-09 | Antigravity AI / Analista Funcional | Homologación UI To-Be de controles resolutivos: el botón de la grilla (check) se formaliza como 'Validación'; el botón interno del modal de selección se renombra de 'validar' a 'Aprobar'; y el botón 'Rechazar' abre directamente un diálogo de confirmación ('¿Desea rechazar la cotizacion?') con botones [SI] y [NO] sin campos de motivos ni comentarios. |
+| `2.3.0` | 2026-11-11 | Antigravity AI / Analista Funcional | Alineación estricta de estados con `planta_interna.md`: el Itemplan permanece en `DISEÑO` (`ID 2`) tanto tras aprobar cotización (crea Solicitud Creación OC `PENDIENTE`) como tras rechazarla (cotización/PTR editable para la EECC); eliminación de estados inexistentes (`PENDIENTE OC` ID `8`, `DISEÑO / COTIZADO`, `PRE-DISEÑO / RE-COTIZAR`) y corrección del código `01` como subestado de cotización/PTR. |

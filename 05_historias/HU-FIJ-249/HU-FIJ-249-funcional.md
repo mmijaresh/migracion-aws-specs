@@ -44,7 +44,7 @@ La presente historia resuelve estas deficiencias funcionales implementando una c
   * Control de acceso por perfil y directiva de seguridad sobre la ruta `/bandPendientes` con validación del Permiso DB ID 65 y scope `fija:ptr_pendiente_pin:read`.
   * Filtros superiores de búsqueda: Proyecto macro (`cboProyecto`), Subproyecto con autocompletado reactivo en caliente (`cboSubproyecto`) y campo de texto libre para Itemplan unívoco (`txtItemplan`).
   * Barra de herramientas utilitarias: cuadro de búsqueda reactiva sobre registros en memoria (`txtBuscadorRapido`), selector de paginación configurable fijado por defecto en 15 registros (`cboPaginacion`), botones utilitarios de impresión, pantalla completa y descarga de reportes.
-  * Grilla principal de 11 columnas de solo lectura (`tblPtrsPendientesPin`) con desglose explícito de campos: `ITEMPLAN` en texto plano, `PTR`, `SUBPROYECTO`, `MDF/NODO`, `ZONAL`, `EECC`, `FEC. EJEC.` (Fecha Prevista de Ejecución), `COSTO MAT`, `COSTO MO`, `TOTAL` y `ESTADO` (identificador numérico `1`).
+  * Grilla principal de 11 columnas de solo lectura (`tblPtrsPendientesPin`) con desglose explícito de campos: `ITEMPLAN` en texto plano, `PTR`, `SUBPROYECTO`, `MDF/NODO`, `ZONAL`, `EECC`, `FEC. EJEC.` (Fecha Prevista de Ejecución), `COSTO MAT`, `COSTO MO`, `TOTAL` y `ESTADO` (subestado numérico interno `1` de la PTR activa en obras `EN OBRA`).
 * **Fuera del Alcance:**
   * La auditoría económica profunda de la composición de partidas, baremos y análisis de variaciones de cronograma (atendida en `HU-FIJ-250`).
   * El motor de exportación masiva asíncrona a Excel (.xlsx), CSV estructurado e impresión formateada (atendida en `HU-FIJ-251`).
@@ -80,7 +80,7 @@ La presente historia resuelve estas deficiencias funcionales implementando una c
 | +---------------+----------------+----------------------------+---------------------+------------+----------+------------+-----------+-----------+-----------+--------+ |
 | Leyenda de diseño Poka-Yoke:                                                                                                                                            |
 | [Columna 1: ITEMPLAN en texto plano sin enlace clickeable] | [Columna 4: Cabecera oficial MDF/NODO (central o nodo técnico)]                                            |
-| [Columna 7: FEC. EJEC. = Fecha Prevista de Ejecución]      | [Columna 11: ESTADO = Identificador numérico interno (As-Is: '1')]                                         |
+| [Columna 7: FEC. EJEC. = Fecha Prevista de Ejecución]      | [Columna 11: ESTADO = Subestado numérico PTR ('1', Itemplan EN OBRA)]                                      |
 +-------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 ```
 
@@ -108,7 +108,7 @@ La presente historia resuelve estas deficiencias funcionales implementando una c
 | `lblCostoMat` | `COSTO MAT` | Decimal Moneda (PEN) | Sí | Importe valorizado acumulado de materiales asignados a la PTR (ej. `9,450.00`). | Solo lectura con separador de miles y dos decimales. |
 | `lblCostoMo` | `COSTO MO` | Decimal Moneda (PEN) | Sí | Importe valorizado de mano de obra según partidas y baremos (ej. `30,041.60`). | Solo lectura con separador de miles y dos decimales. |
 | `lblTotal` | `TOTAL` | Decimal Moneda (PEN) | Sí | Importe consolidado de la orden: TOTAL = COSTO MAT + COSTO MO (ej. `39,491.60`). | Solo lectura matemática (`RN-FIJ-019`). |
-| `lblEstado` | `ESTADO` | Numérico Entero | Sí | Identificador numérico interno del estado operativo en base de datos (ej. `1`). | Solo lectura en texto plano. |
+| `lblEstado` | `ESTADO` | Numérico Entero | Sí | Identificador numérico interno del subestado de la PTR activa (ej. `1`) sobre obras en estado `EN OBRA`. | Solo lectura en texto plano. |
 | `spnCargaPendientes` | Spinner de Progreso | Spinner UI | No | Indicador visual de espera durante la descarga de órdenes desde el microservicio. | Se activa mientras el backend resuelve la consulta de base de datos. |
 
 ---

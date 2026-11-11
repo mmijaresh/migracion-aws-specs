@@ -35,6 +35,7 @@ fija:
   planta-interna:
     pendientes:
       id-tipo-planta-default: 2
+      id-estado-plan-en-obra: 3
       estado-ptr-activo-default: 1
       page-size-default: 15
       max-page-size: 100
@@ -84,7 +85,7 @@ El endpoint opera como una consulta de solo lectura (`@Transactional(readOnly = 
 
 $$\text{Cliente Angular 18} \xrightarrow{\text{GET /api/v1/fija/planta-interna/pendientes}} \text{Spring Security (Valida Permiso DB 65 / fija:ptr\_pendiente\_pin:read)}$$
 $$\implies \text{ABAC Filter: SI Rol EECC} \xrightarrow{\text{Inyectar custom:eecc\_id == id\_empresa\_colab}} \text{QueryBuilder}$$
-$$\implies \text{QueryBuilder: Forzar id\_tipo\_planta = 2 + estado\_ptr\_id = 1} \xrightarrow{\text{Paginación SQL LIMIT 15 OFFSET } n} \text{Aurora Read Replica}$$
+$$\implies \text{QueryBuilder: Forzar id\_tipo\_planta = 2 + id\_estado\_plan = 3 (EN OBRA) + estado\_ptr\_id = 1} \xrightarrow{\text{Paginación SQL LIMIT 15 OFFSET } n} \text{Aurora Read Replica}$$
 $$\implies \text{Projection Mapper: BigDecimal Math: } \text{TOTAL} = \text{COSTO MAT} + \text{COSTO MO} \xrightarrow{\text{Serializar ISO YYYY-MM-DD}} \text{PagedModel DTO}$$
 $$\implies \text{HTTP 200 OK} \longrightarrow \text{Angular mat-table (Renderiza 11 columnas con pipes PEN y fechas)}$$
 
@@ -277,7 +278,7 @@ $$\implies \text{HTTP 200 OK} \longrightarrow \text{Angular mat-table (Renderiza
 
 | Canal / Recurso | Tipo de Integración | Mecanismo y Tópico / Clave | Propósito Operativo | SLA y Resiliencia |
 |---|:---:|---|---|---|
-| **PostgreSQL Aurora** | Síncrono (JDBC / Read Replica) | Query SQL paginada con cláusula `WHERE id_tipo_planta = 2 AND estado_ptr_id = 1` | Recuperación de los 11 campos de la grilla con cálculo matemático consolidado. | Latencia $< 200\text{ ms}$ en $p95$. Timeout: 5 segundos. |
+| **PostgreSQL Aurora** | Síncrono (JDBC / Read Replica) | Query SQL paginada con cláusula `WHERE id_tipo_planta = 2 AND id_estado_plan = 3 AND estado_ptr_id = 1` | Recuperación de los 11 campos de la grilla con cálculo matemático consolidado. | Latencia $< 200\text{ ms}$ en $p95$. Timeout: 5 segundos. |
 | **Amazon MSK (Kafka)** | Asíncrono (Event-Driven) | Tópico: `telecom.fija.planta_interna.auditoria.v1` | Publicación de eventos de auditoría pasiva por acceso a información económica (`RN-GLO-002`). | `acks=1`, retries=3, buffer no bloqueante. |
 | **ElastiCache Redis** | Síncrono (In-Memory) | Clave: `fija:catalogos:centrales:pin` y `fija:catalogos:subproyectos:pin` | Caché de nombres de centrales y subproyectos para evitar JOINS redundantes. | Latencia $< 5\text{ ms}$. TTL: 12 horas. |
 
@@ -300,7 +301,7 @@ CREATE TABLE IF NOT EXISTS fija.ptr_planta_interna (
     costo_mano_obra         NUMERIC(14,2) NOT NULL DEFAULT 0.00,
     costo_total             NUMERIC(14,2) NOT NULL DEFAULT 0.00,
     fecha_prevista_ejecucion DATE NOT NULL,
-    estado_ptr_id           INTEGER NOT NULL DEFAULT 1,
+    estado_ptr_id           INTEGER NOT NULL DEFAULT 1, -- 1: PTR Activa (sobre Itemplan 3: EN OBRA)
     usuario_registro        VARCHAR(50) NOT NULL,
     fecha_registro          TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT pk_ptr_planta_interna PRIMARY KEY (ptr),
@@ -347,7 +348,8 @@ INNER JOIN fija.central c ON po.id_central = c.id_central
 INNER JOIN fija.zonal z ON po.id_zonal = z.id_zonal
 INNER JOIN fija.empresa_colaboradora ec ON po.id_empresa_colab = ec.id_empresa_colab
 WHERE po.id_tipo_planta = 2 -- Planta Interna
-  AND p.estado_ptr_id = 1;  -- En Ejecución Activa
+  AND po.id_estado_plan = 3 -- EN OBRA (Estado canónico Itemplan)
+  AND p.estado_ptr_id = 1;  -- PTR Activa en ejecución
 ```
 
 ---
@@ -369,7 +371,7 @@ erDiagram
         integer id_zonal FK "Zonal geográfica"
         integer id_empresa_colab FK "Contrata EECC"
         integer id_tipo_planta "2 = Planta Interna"
-        integer id_estado_plan "Estado del Itemplan"
+        integer id_estado_plan "Estado Itemplan (3 = EN OBRA)"
     }
 
     PTR_PLANTA_INTERNA {
@@ -379,7 +381,7 @@ erDiagram
         numeric costo_mano_obra "COSTO MO valorizado"
         numeric costo_total "TOTAL consolidado"
         date fecha_prevista_ejecucion "FEC. EJEC. planificada"
-        integer estado_ptr_id "ID interno (1=Activa)"
+        integer estado_ptr_id "Subestado PTR (1=Activa)"
     }
 
     SUBPROYECTO {
@@ -432,7 +434,7 @@ sequenceDiagram
         UI-->>Usuario: Mostrar alerta de seguridad
     else Autorizado Conforme
         Gateway->>Core: Delegar petición con Headers y Claims
-        Note over Core: Fija inmutablemente idTipoPlanta = 2 (RN-FIJ-015)
+        Note over Core: Fija id_tipo_planta = 2, id_estado_plan = 3 (EN OBRA) y estado_ptr_id = 1 (RN-FIJ-015)
         Note over Core: Si es EECC inyecta filtro id_empresa_colab (RN-GLO-001)
         
         Core->>Redis: Consultar metadatos de catálogos en caché

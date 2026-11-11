@@ -137,7 +137,7 @@
               <p><strong class="text-slate-700">Permiso DB Homologado:</strong> ID 99 (Bandeja Validación PIN)</p>
               <p><strong class="text-slate-700">Scope OAuth2 Requerido:</strong> <span class="font-mono text-xs bg-slate-200 px-2 py-0.5 rounded">fija:validacion_pin:read</span></p>
               <p><strong class="text-slate-700">Event Broker:</strong> Apache Kafka (Amazon MSK)</p>
-              <p><strong class="text-slate-700">Regla Crítica To-Be:</strong> Inyección forzada de <code class="text-emerald-700 font-bold">id_estado_plan = 5</code></p>
+              <p><strong class="text-slate-700">Regla Crítica To-Be:</strong> Inyección forzada de <code class="text-emerald-700 font-bold">id_estado_plan = 9</code></p>
             </div>
           </div>
         </section>
@@ -149,8 +149,8 @@
 fija:
   planta-interna:
     bandeja-validacion:
-      estado-objetivo-id: 5 # Pre-Liquidado
-      estado-terminado-id: 6 # Terminado
+      estado-objetivo-id: 9 # PRE-LIQUIDADO
+      estado-terminado-id: 4 # TERMINADO
       paginacion:
         default-page-size: 15
         max-page-size: 100
@@ -211,7 +211,7 @@ fija:
             <p><span class="text-purple-700 font-bold">{Autorización SoD}</span>: code--> <span class="text-red-600 font-bold">403</span>:message->MSG-FIJ-754: Acceso denegado: este módulo está reservado exclusivamente al Gestor de Integratel.</p>
             <p><span class="text-purple-700 font-bold">{Validación Parámetros}</span>: code--> <span class="text-amber-600">400</span>:message->Parámetros de consulta o paginación inválidos.</p>
             <p><span class="text-purple-700 font-bold">{Consulta Sin Coincidencias}</span>: code--> <span class="text-emerald-600 font-bold">200</span>:message->MSG-FIJ-751: No se encontraron obras de Planta Interna en estado Pre-Liquidado con los filtros ingresados. (content=[])</p>
-            <p><span class="text-purple-700 font-bold">{Consulta Conforme}</span>: code--> <span class="text-emerald-600 font-bold">200</span>:message->Paginación conforme de obras en estado Pre Liquidado (idEstadoPlan = 5).</p>
+            <p><span class="text-purple-700 font-bold">{Consulta Conforme}</span>: code--> <span class="text-emerald-600 font-bold">200</span>:message->Paginación conforme de obras en estado Pre Liquidado (idEstadoPlan = 9).</p>
           </div>
         </section>
 
@@ -235,9 +235,9 @@ fija:
                   <td class="px-3 py-2 font-mono font-bold text-blue-700">GET</td>
                   <td class="px-3 py-2 font-mono text-purple-700 font-semibold">/api/v1/fija/planta-interna/validaciones/preliquidados</td>
                   <td class="px-3 py-2 font-mono">fija:validacion_pin:read</td>
-                  <td class="px-3 py-2">itemplan, idProyecto, idSubproyecto, idZonal, mesPrevisto, page, size</td>
+                  <td class="px-3 py-2">itemplan, idSubproyecto, busquedaRapida, page, size, sort</td>
                   <td class="px-3 py-2">200 OK, 400 Bad Request, 403 Forbidden</td>
-                  <td class="px-3 py-2">Consulta paginada con filtro forzado id_estado_plan = 5.</td>
+                  <td class="px-3 py-2">Consulta paginada con filtro forzado id_estado_plan = 9.</td>
                 </tr>
                 <tr>
                   <td class="px-3 py-2 font-mono font-bold text-blue-700">GET</td>
@@ -245,7 +245,7 @@ fija:
                   <td class="px-3 py-2 font-mono">fija:validacion_pin:read</td>
                   <td class="px-3 py-2 font-italic text-slate-400">Ninguno</td>
                   <td class="px-3 py-2">200 OK, 401 Unauthorized, 403 Forbidden</td>
-                  <td class="px-3 py-2">Catálogos maestros de proyectos, subproyectos, zonales y meses.</td>
+                  <td class="px-3 py-2">Catálogo maestro de subproyectos activos de Planta Interna (idTipoPlanta = 2).</td>
                 </tr>
                 <tr>
                   <td class="px-3 py-2 font-mono font-bold text-blue-700">GET</td>
@@ -276,7 +276,7 @@ fija:
       "idSubproyecto": 142,
       "indicador": "LINCE",
       "estado": "Pre Liquidado",
-      "idEstadoPlan": 5,
+      "idEstadoPlan": 9,
       "central": "LINCE",
       "idCentral": 18,
       "fechaPreliquidacion": "2026-11-05",
@@ -352,7 +352,7 @@ fija:
                   <td class="px-4 py-2 font-mono font-bold text-purple-700">planobra</td>
                   <td class="px-4 py-2">Síncrono</td>
                   <td class="px-4 py-2 font-mono">JPA / JDBC</td>
-                  <td class="px-4 py-2">Consulta principal forzando obligatoriamente id_estado_plan = 5.</td>
+                  <td class="px-4 py-2">Consulta principal forzando obligatoriamente id_estado_plan = 9.</td>
                 </tr>
                 <tr>
                   <td class="px-4 py-2 font-mono font-bold text-purple-700">catalogo.*</td>
@@ -377,8 +377,8 @@ fija:
           <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs font-mono overflow-x-auto leading-relaxed">
 -- Índice Parcial Optimizador para Obras Pre-Liquidadas en Planta Interna
 CREATE INDEX IF NOT EXISTS idx_planobra_preliquidados_pin
-ON fija_planta_interna.planobra (id_subproyecto, id_zonal, fecha_preliquidacion DESC)
-WHERE id_estado_plan = 5 AND id_tipo_planta = 1;
+ON fija_planta_interna.planobra (id_subproyecto, fecha_preliquidacion DESC)
+WHERE id_estado_plan = 9 AND id_tipo_planta = 2;
 
 -- Índice para búsqueda rápida por Itemplan
 CREATE INDEX IF NOT EXISTS idx_planobra_itemplan_estado
@@ -395,11 +395,10 @@ JOIN fija_catalogo.central c ON po.id_central = c.id_central
 JOIN fija_catalogo.jefatura j ON po.id_jefatura = j.id_jefatura
 JOIN fija_catalogo.empresa_colaboradora ec ON po.id_empresa_colab = ec.id_empresa_colab
 JOIN fija_catalogo.estado_plan ep ON po.id_estado_plan = ep.id_estado_plan
-WHERE po.id_estado_plan = 5 -- Inyección obligatoria To-Be (Pre-Liquidado)
-  AND po.id_tipo_planta = 1 -- Planta Interna
+WHERE po.id_estado_plan = 9 -- Inyección obligatoria To-Be (PRE-LIQUIDADO)
+  AND po.id_tipo_planta = 2 -- Planta Interna
   AND (:itemplan IS NULL OR po.itemplan = :itemplan)
   AND (:idSubproyecto IS NULL OR po.id_subproyecto = :idSubproyecto)
-  AND (:idZonal IS NULL OR po.id_zonal = :idZonal)
 ORDER BY po.fecha_preliquidacion DESC
 LIMIT :limit OFFSET :offset;
           </pre>
@@ -441,19 +440,19 @@ sequenceDiagram
     else Usuario Gestor TDP autorizado con Permiso DB ID 99
         Auth-->>Gateway: Token validado con scope fija:validacion_pin:read
         Gateway->>Service: GET /catalogos-filtros
-        Service->>DB: Consultar proyectos, subproyectos, zonales y meses activos
-        DB-->>Service: Retorna listas maestras
-        Service-->>Gateway: HTTP 200 OK (Catalogos)
+        Service->>DB: Consultar catálogo de subproyectos activos PIN (id_tipo_planta = 2)
+        DB-->>Service: Retorna lista maestra de subproyectos PIN
+        Service-->>Gateway: HTTP 200 OK (Catálogo)
         Gateway-->>UI: HTTP 200 OK
-        UI-->>Gestor: Renderiza filtros de cabecera y grilla vacía
+        UI-->>Gestor: Renderiza los 2 filtros superiores (txtItemplan, cboSubproyecto), botón consultar y grilla vacía
     end
 
     Note over Gestor,MSK: Fase 2: Consulta y Filtrado Exclusivo de Pre-Liquidados
     Gestor->>UI: Selecciona Subproyecto y pulsa "btnFiltrar"
     UI->>Gateway: GET /api/v1/fija/planta-interna/validaciones/preliquidados?idSubproyecto=142&page=0&size=15
     Gateway->>Service: Ejecutar consulta paginada
-    Note over Service,DB: El backend inyecta mandatoriamente id_estado_plan = 5 (RN-FIJ-001)
-    Service->>DB: SELECT ... WHERE id_estado_plan = 5 AND id_subproyecto = 142 ORDER BY fecha_preliquidacion DESC LIMIT 15 OFFSET 0
+    Note over Service,DB: El backend inyecta mandatoriamente id_estado_plan = 9 (RN-FIJ-001)
+    Service->>DB: SELECT ... WHERE id_estado_plan = 9 AND id_subproyecto = 142 ORDER BY fecha_preliquidacion DESC LIMIT 15 OFFSET 0
     DB-->>Service: Retorna 15 registros en estado Pre-Liquidado
     Service->>MSK: Publicar evento fija.pin.validacion.bandeja_consultada
     Service-->>Gateway: HTTP 200 OK (Pageable Response)

@@ -43,7 +43,7 @@ last_updated: 2026-11-09
   * Desglose financiero estructurado en 3 columnas monetarias: Costo Materiales (`COSTO MAT`), Costo Mano de Obra (`COSTO MO`) y Costo Total Consolidado (`TOTAL`).
   * Validación y aseguramiento algorítmico de la formulación matemática estricta ($\text{TOTAL} = \text{COSTO MAT} + \text{COSTO MO}$) bajo `RN-FIJ-019`.
   * Visualización y gobernanza semántica de la columna `FEC. EJEC.` normada bajo `RN-FIJ-018`: refleja estrictamente la Fecha Prevista de Ejecución planificada en cronograma y nunca la fecha de pase o transición al estado "EN OBRA".
-  * Exposición del identificador numérico interno del estado operativo (`ESTADO` = 1 para órdenes activas).
+  * Exposición del identificador numérico interno del subestado de la PTR (`ESTADO` = 1 para PTRs activas en obras en estado `EN OBRA`).
   * Exposición de las 11 columnas operativas con cabecera oficial homologada (`ITEMPLAN`, `PTR`, `SUBPROYECTO`, `MDF/NODO`, `ZONAL`, `EECC`, `FEC. EJEC.`, `COSTO MAT`, `COSTO MO`, `TOTAL`, `ESTADO`).
   * Formato monetario en Soles peruanos (`PEN`) con dos decimales y alineación a la derecha para inspección visual comparativa.
 * **Fuera del Alcance:**
@@ -82,7 +82,7 @@ last_updated: 2026-11-09
 * **Endpoints API (OpenAPI 3.0 Contract):**
   * `GET /api/v1/fija/planta-interna/pendientes`: Endpoint paginado para consulta de grilla con los 11 campos proyectados.
     * *Query Params:* `page` (default: 0), `size` (default: 15), `sort` (default: `fechaPrevistaEjecucion,desc`), `proyectoId`, `subProyectoId`, `itemplan`.
-    * *Filtro Inmutable Backend:* `idTipoPlanta = 2` fijado por el servicio de negocio (`RN-FIJ-015`).
+    * *Filtro Inmutable Backend:* `idTipoPlanta = 2` (`RN-FIJ-015`), `po.id_estado_plan = 3` (`EN OBRA`) y `p.estado_ptr_id = 1` (PTR activa) fijados por el servicio de negocio.
     * *Respuestas:* `200 OK` (PagedModel con lista de `PtrPendientePinDto`), `400 Bad Request` (Parámetros inválidos), `401 Unauthorized` (`MSG-FIJ-741`), `403 Forbidden` (`MSG-FIJ-742`), `500 Internal Server Error` (`MSG-FIJ-744`).
 * **Modelo Relacional (Tablas SQL PostgreSQL Aurora Serverless v2):**
   * `fija.ptr_planta_interna`: Cabecera de la PTR (`ptr`, `itemplan`, `rango_ptr`, `costo_materiales`, `costo_mano_obra`, `costo_total`, `fecha_prevista_ejecucion`, `estado_ptr_id`).

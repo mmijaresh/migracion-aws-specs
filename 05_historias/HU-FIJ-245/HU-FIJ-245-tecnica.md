@@ -85,7 +85,7 @@ $$\implies \text{Commit Transaccional} \xrightarrow{\text{Kafka Producer}} \text
 * `Validación Partidas`: code--> `400`:message->`MSG-FIJ-728: Debe seleccionar al menos una actividad del catálogo para generar la cotización de la PTR.`
 * `Creación Conforme`: code--> `201`:message->`MSG-FIJ-726: Operación exitosa: Se generó la PTR [CÓDIGO_PTR] para el Itemplan [CÓDIGO_ITEMPLAN] correctamente.`
 * `Obra No Encontrada`: code--> `404`:message->`El Itemplan especificado no existe en el maestro general de obras.`
-* `Conflicto de Estado`: code--> `409`:message->`El Itemplan no se encuentra en estado Pre Diseño o ya registra una PTR concurrente activa.`
+* `Conflicto de Estado`: code--> `409`:message->`El Itemplan no se encuentra en estado PRE-DISEÑO (ID 1) ni en DISEÑO (ID 2) con cotización rechazada desde Bandeja de Aprobación PIN, o ya registra una PTR concurrente activa.`
 
 ---
 
@@ -93,9 +93,9 @@ $$\implies \text{Commit Transaccional} \xrightarrow{\text{Kafka Producer}} \text
 
 | Endpoint | Método | Scopes Requeridos | Propósito y Reglas |
 |---|:---:|---|---|
-| `/api/v1/fija/planta-interna/obras/{itemplan}/estaciones/PIN/ptrs` | `POST` | `fija:cotizacion_pin:write` | Persistencia atómica de la cabecera de PTR, desglose de partidas, recálculo algorítmico y emisión de evento Kafka. |
+| `/api/v1/fija/planta-interna/obras/{itemplan}/estaciones/PIN/ptrs` | `POST` | `fija:cotizacion_pin:write` | Persistencia atómica de la cabecera de PTR, transición de Itemplan a `DISEÑO` (`ID 2`), desglose de partidas, recálculo algorítmico y emisión de evento Kafka. |
 | `/api/v1/fija/planta-interna/obras/{itemplan}/estaciones/PIN/catalogo-actividades` | `GET` | `fija:cotizacion_pin:write` o `read` | Consulta paginada y filtrada del catálogo de actividades técnicas de Planta Interna con baremos y costos de kit. |
-| `/api/v1/fija/planta-interna/obras/{itemplan}/detalle` | `GET` | `fija:cotizacion_pin:write` o `read` | Proporciona el resumen maestro de la obra, stepper de 7 estados y tarjetas técnicas para `/detalleIP`. |
+| `/api/v1/fija/planta-interna/obras/{itemplan}/detalle` | `GET` | `fija:cotizacion_pin:write` o `read` | Proporciona el resumen maestro de la obra, stepper de 7 etapas de PTR/Estación y tarjetas técnicas para `/detalleIP`. |
 
 ### Parámetros de Ruta y Consulta para `POST .../PIN/ptrs`
 * `itemplan` (Path, String, Obligatorio): Identificador de 10 caracteres numéricos con guion (regex: `^[0-9]{2}-[0-9]{10}$`).
@@ -226,7 +226,7 @@ CREATE TABLE IF NOT EXISTS fija.planobra (
     id_zonal INT NOT NULL,
     id_empresa_colab INT NOT NULL,
     id_tipo_planta INT NOT NULL DEFAULT 2,
-    id_estado_plan INT NOT NULL DEFAULT 1,
+    id_estado_plan INT NOT NULL DEFAULT 1, -- 1: PRE-DISEÑO (transiciona a 2: DISEÑO al cotizar PTR)
     fecha_inicio DATE,
     fecha_prev_ejec DATE,
     fecha_registro TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
@@ -252,7 +252,7 @@ CREATE TABLE IF NOT EXISTS fija.ptr_planta_interna (
     valor_material NUMERIC(14,2) NOT NULL DEFAULT 0.00,
     valor_mo NUMERIC(14,2) NOT NULL DEFAULT 0.00,
     total_ptr NUMERIC(14,2) NOT NULL DEFAULT 0.00,
-    estado_ptr INT NOT NULL DEFAULT 1, -- 1: No Aprobado / Cotizado
+    estado_ptr INT NOT NULL DEFAULT 1, -- 1: No Aprobado (etapa inicial de PTR pendiente en Aprobación PIN)
     fecha_cotizacion TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     usuario_cotizacion VARCHAR(50) NOT NULL
 );
@@ -327,18 +327,19 @@ sequenceDiagram
     EECC->>UI: Clic en botón "Guardar" (btnGuardarPtr)
     UI->>GW: POST /api/v1/fija/planta-interna/obras/26-9913427334/estaciones/PIN/ptrs (Payload JSON)
     GW->>Core: Invoca endpoint de creación de PTR
-    Core->>Core: Validar claims EECC, estado Pre Diseño y partidas > 0
+    Core->>Core: Validar claims EECC, estado PRE-DISEÑO (1) o DISEÑO (2) con cotización rechazada y partidas > 0
     Core->>Core: Generar código correlativo unívoco "2026-00192837"
     Core->>DB: BEGIN TRANSACTION
     Core->>DB: INSERT INTO fija.ptr_planta_interna (2026-00192837, ...)
     Core->>DB: BATCH INSERT INTO fija.detalle_ptr_cotizacion (...)
+    Core->>DB: UPDATE fija.planobra SET id_estado_plan = 2 WHERE itemplan = '26-9913427334' AND id_estado_plan = 1
     Core->>DB: INSERT INTO fija.log_planobra (COTIZACION_PTR_REGISTRADA)
     Core->>DB: COMMIT TRANSACTION
     Core->>Kafka: Emitir PtrCreadaEvent (itemplan, codigoPtr, total)
     Core-->>GW: HTTP 201 Created (Detalle PTR Consolidada)
     GW-->>UI: HTTP 201 Created
     UI->>UI: Redirige navegación a /detalleIP?item=26-9913427334
-    UI-->>EECC: Muestra tarjeta PTR "2026-00192837" en estado "No Aprobado" en MO_PIN
+    UI-->>EECC: Muestra tarjeta PTR "2026-00192837" en etapa "No Aprobado" en MO_PIN
 ```
 
 ---

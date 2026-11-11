@@ -147,7 +147,7 @@
           <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">2. Declaración de la Historia de Usuario</h2>
           <div class="space-y-3 text-slate-700 text-sm sm:text-base leading-relaxed bg-blue-50/50 p-6 rounded-xl border border-blue-100">
             <p><strong>Como:</strong> Gestor de Integratel (TDP) autorizado con Permiso DB ID 99 (<code>DESPLIEGUE_REDES_GESTOR</code>, <code>DESPLIEGUE_REDES_JEFE</code>, <code>TERRITORIO_INGENIERIA_GESTOR</code>, <code>CALIDAD_BUCLE_GESTOR</code>, <code>CALIDAD_BUCLE_GESTOR_APROBADOR</code>, <code>CALIDAD_SBEFLM_GESTOR</code>, <code>CALIDAD_SBEFLM_GESTOR_APROBADOR</code>, <code>CALIDAD_JEFE</code>, <code>DESPLIEGUE_SOPORTE</code>, <code>TI_SOPORTE</code>).</p>
-            <p><strong>Quiero:</strong> Acceder a la bandeja de validación de Planta Interna (<code>/bandejaValidacion</code>), acotar la cartera de proyectos mediante los filtros superiores de Itemplan y selectores de cabecera (<code>cboProyecto</code>, <code>cboSubproyecto</code>, <code>cboZonal</code>, <code>cboMesPrevisto</code>), y visualizar una grilla paginada de 13 columnas operativas con paginación configurable de 15 registros por vista y columna ACCIÓN en cuadrícula 2x2, aplicando de forma estricta y excluyente el filtrado de obras en estado "Pre Liquidado" (ocultando automáticamente cualquier obra terminada).</p>
+            <p><strong>Quiero:</strong> Acceder a la bandeja de validación de Planta Interna (<code>/bandejaValidacion</code>), acotar la cartera de proyectos mediante los 2 filtros superiores (<code>txtItemplan</code> y <code>cboSubproyecto</code>) y el botón de acción primaria (<code>btnFiltrar</code> para consultar), y visualizar una grilla paginada de 13 columnas operativas con paginación configurable de 15 registros por vista y columna ACCIÓN en cuadrícula 2x2, aplicando de forma estricta y excluyente el filtrado de obras en estado "Pre Liquidado" (ocultando automáticamente cualquier obra terminada).</p>
             <p><strong>Para:</strong> Disponer de una cola de trabajo ágil, libre de ruidos visuales y enfocada en expedientes pendientes de auditoría técnica y económica, evitando dobles validaciones de obras concluidas y acelerando la resolución de dictámenes conforme al Hito 9.7 del ciclo de vida de Planta Interna.</p>
           </div>
 
@@ -267,43 +267,22 @@
                     <td class="px-4 py-2 font-mono font-bold text-blue-700">txtItemplan</td>
                     <td class="px-4 py-2">Cuadro de Texto</td>
                     <td class="px-4 py-2 text-center text-slate-400">No</td>
-                    <td class="px-4 py-2">Filtrado directo por código de Itemplan (onInput / onBlur).</td>
-                    <td class="px-4 py-2">Búsqueda exacta de 10 caracteres alfanuméricos.</td>
-                  </tr>
-                  <tr>
-                    <td class="px-4 py-2 font-mono font-bold text-blue-700">cboProyecto</td>
-                    <td class="px-4 py-2">Selector Desplegable</td>
-                    <td class="px-4 py-2 text-center text-slate-400">No</td>
-                    <td class="px-4 py-2">Filtra por macro-proyecto de inversión (onChange).</td>
-                    <td class="px-4 py-2">Pobla subproyectos en cascada al cambiar.</td>
+                    <td class="px-4 py-2">Filtrado directo por código unívoco de Itemplan (<code>ITEMPLAN</code>) (onInput / onBlur).</td>
+                    <td class="px-4 py-2">Búsqueda por código de Itemplan (ej. 26-3797494852). Limpia espacios en blanco.</td>
                   </tr>
                   <tr>
                     <td class="px-4 py-2 font-mono font-bold text-blue-700">cboSubproyecto</td>
                     <td class="px-4 py-2">Selector Desplegable</td>
                     <td class="px-4 py-2 text-center text-slate-400">No</td>
-                    <td class="px-4 py-2">Filtra por subproyecto técnico PIN (onChange).</td>
-                    <td class="px-4 py-2">Carga catálogo de subproyectos activos de Planta Interna.</td>
-                  </tr>
-                  <tr>
-                    <td class="px-4 py-2 font-mono font-bold text-blue-700">cboZonal</td>
-                    <td class="px-4 py-2">Selector Desplegable</td>
-                    <td class="px-4 py-2 text-center text-slate-400">No</td>
-                    <td class="px-4 py-2">Filtra por demarcación zonal operativa (onChange).</td>
-                    <td class="px-4 py-2">Lista zonales nacionales o la opción "Todos".</td>
-                  </tr>
-                  <tr>
-                    <td class="px-4 py-2 font-mono font-bold text-blue-700">cboMesPrevisto</td>
-                    <td class="px-4 py-2">Selector Desplegable</td>
-                    <td class="px-4 py-2 text-center text-slate-400">No</td>
-                    <td class="px-4 py-2">Filtra por mes previsto de ejecución (onChange).</td>
-                    <td class="px-4 py-2">12 meses calendario (Enero a Diciembre) o "Todos".</td>
+                    <td class="px-4 py-2">Filtra por subproyecto técnico PIN (<code>SUB PROYECTO</code>) (onChange).</td>
+                    <td class="px-4 py-2">Carga catálogo maestro de subproyectos activos de Planta Interna con placeholder "Seleccionar".</td>
                   </tr>
                   <tr>
                     <td class="px-4 py-2 font-mono font-bold text-blue-700">btnFiltrar</td>
-                    <td class="px-4 py-2">Botón Primario</td>
+                    <td class="px-4 py-2">Botón de Acción Primaria</td>
                     <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
-                    <td class="px-4 py-2">Ejecuta la búsqueda en grilla (onClick).</td>
-                    <td class="px-4 py-2">Activa spinner y consulta expedientes Pre-Liquidados.</td>
+                    <td class="px-4 py-2">Ejecuta la consulta de búsqueda en grilla (etiqueta "Filtrar") (onClick).</td>
+                    <td class="px-4 py-2">Activa spinner <code>spnCargaValidacion</code> y consulta expedientes Pre-Liquidados según <code>txtItemplan</code> y/o <code>cboSubproyecto</code>.</td>
                   </tr>
                   <tr>
                     <td class="px-4 py-2 font-mono font-bold text-blue-700">txtBuscadorRapido</td>
@@ -320,7 +299,21 @@
                     <td class="px-4 py-2">Por defecto en "15 Registros" [15, 30, 45, Todo].</td>
                   </tr>
                   <tr>
-                    <td class="px-4 py-2 font-mono font-bold text-blue-700">btnExportarExcel / Csv</td>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">btnPantallaCompleta</td>
+                    <td class="px-4 py-2">Botón de Acción</td>
+                    <td class="px-4 py-2 text-center text-slate-400">No</td>
+                    <td class="px-4 py-2">Maximiza el área de la grilla a pantalla completa (onClick).</td>
+                    <td class="px-4 py-2">Alterna la visualización maximizada para auditorías extensas de expedientes.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">btnImprimir</td>
+                    <td class="px-4 py-2">Botón de Acción</td>
+                    <td class="px-4 py-2 text-center text-slate-400">No</td>
+                    <td class="px-4 py-2">Genera vista de impresión de la grilla filtrada (onClick).</td>
+                    <td class="px-4 py-2">Lanza diálogo de impresión del navegador optimizado para reporte tabular.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">btnExportarExcel / btnExportarCsv</td>
                     <td class="px-4 py-2">Botones de Acción</td>
                     <td class="px-4 py-2 text-center text-slate-400">No</td>
                     <td class="px-4 py-2">Exporta la grilla a .xlsx o .csv en UTF-8 (onClick).</td>
@@ -459,7 +452,7 @@
             <div class="p-4 bg-emerald-50 border border-emerald-200 rounded-xl space-y-2">
               <span class="px-2 py-0.5 rounded font-mono font-bold bg-emerald-200 text-emerald-900">RN-FIJ-001</span>
               <h4 class="font-bold text-slate-900 text-sm">Filtrado Exclusivo Pre-Liquidado (To-Be)</h4>
-              <p class="text-slate-600 leading-relaxed">La bandeja lista estrictamente obras en estado Pre Liquidado (ID 5). Oculta de forma automática registros en estado Terminado (ID 6). Si no hay resultados emite MSG-FIJ-751.</p>
+              <p class="text-slate-600 leading-relaxed">La bandeja lista estrictamente obras en estado Pre Liquidado (ID 9). Oculta de forma automática registros en estado Terminado (ID 4). Si no hay resultados emite MSG-FIJ-751.</p>
             </div>
             <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
               <span class="px-2 py-0.5 rounded font-mono font-bold bg-slate-200 text-slate-900">RN-FIJ-011</span>
@@ -490,10 +483,10 @@ flowchart TD
     EvalAuth -->|"No / Perfil EECC (SoD)"| DenyAccess["🚫 Bloquear acceso bajo RN-GLO-001: Emitir alerta MSG-FIJ-754 y registrar evento de seguridad"]
     DenyAccess --> EndDenied(["🔴 Fin: Acceso denegado"])
 
-    EvalAuth -->|"Sí / Perfil TDP Autorizado"| LoadView["Inicializar Bandeja de Validación PIN: Cargar catálogos de filtros y poblar selectores cboProyecto, cboSubproyecto, cboZonal, cboMesPrevisto"]
-    LoadView --> UserFilters["Gestor ingresa filtros opcionales (Itemplan, Proyecto, Subproyecto, Zonal, Mes) y pulsa btnFiltrar"]
+    EvalAuth -->|"Sí / Perfil TDP Autorizado"| LoadView["Inicializar Bandeja de Validación PIN: Cargar catálogo maestro de subproyectos activos PIN en cboSubproyecto"]
+    LoadView --> UserFilters["Gestor ingresa filtros opcionales (txtItemplan y/o cboSubproyecto) y pulsa btnFiltrar (consultar)"]
 
-    UserFilters --> ExecQuery["Ejecutar consulta backend aplicando estrictamente idEstadoPlan = 5 (Pre-Liquidado)"]
+    UserFilters --> ExecQuery["Ejecutar consulta backend aplicando estrictamente idEstadoPlan = 9 (Pre-Liquidado)"]
     ExecQuery --> EvalResults{"¿Se obtuvieron registros coincidentes?"}
 
     EvalResults -->|"No"| ShowEmpty["Ocultar filas de grilla y desplegar mensaje informativo MSG-FIJ-751"]
@@ -532,26 +525,22 @@ flowchart TD
             </div>
 
             <!-- Filtros Mockup -->
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
-              <div>
-                <label class="block text-slate-600 font-semibold mb-1">ITEMPLAN</label>
-                <input type="text" placeholder="26-XXXXXXXXXX" class="w-full px-2 py-1.5 border border-slate-300 rounded bg-white font-mono" readonly>
+            <div class="space-y-3 text-xs">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-slate-600 font-semibold mb-1">ITEMPLAN</label>
+                  <input type="text" placeholder="26-XXXXXXXXXX" class="w-full px-2 py-1.5 border border-slate-300 rounded bg-white font-mono" readonly>
+                </div>
+                <div>
+                  <label class="block text-slate-600 font-semibold mb-1">SUB PROYECTO</label>
+                  <select class="w-full px-2 py-1.5 border border-slate-300 rounded bg-white">
+                    <option>Seleccionar</option>
+                    <option selected>APAGADO CERCADO</option>
+                  </select>
+                </div>
               </div>
               <div>
-                <label class="block text-slate-600 font-semibold mb-1">SUB PROYECTO</label>
-                <select class="w-full px-2 py-1.5 border border-slate-300 rounded bg-white">
-                  <option>Seleccionar...</option>
-                  <option selected>APAGADO CERCADO</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-slate-600 font-semibold mb-1">ZONAL</label>
-                <select class="w-full px-2 py-1.5 border border-slate-300 rounded bg-white">
-                  <option selected>LIMA</option>
-                </select>
-              </div>
-              <div class="flex items-end">
-                <button class="w-full px-4 py-1.5 bg-blue-700 hover:bg-blue-800 text-white font-bold rounded shadow-sm">Filtrar</button>
+                <button class="px-6 py-1.5 bg-blue-700 hover:bg-blue-800 text-white font-bold rounded shadow-sm">Filtrar</button>
               </div>
             </div>
 
@@ -648,7 +637,7 @@ flowchart TD
             <div class="overflow-hidden rounded-lg border border-slate-300 shadow-inner">
               <img src="assets/Bandeja%20de%20Validaci%C3%B3n.png" alt="Bandeja de Validación PIN Legacy" class="w-full h-auto">
             </div>
-            <p class="text-xs text-slate-500 italic">Evidencia As-Is documentando la mezcla de registros en estado "Terminado" junto con preliquidados, corregida en la solución To-Be mediante filtrado forzado de idEstadoPlan = 5.</p>
+            <p class="text-xs text-slate-500 italic">Evidencia As-Is documentando la mezcla de registros en estado "Terminado" junto con preliquidados, corregida en la solución To-Be mediante filtrado forzado de idEstadoPlan = 9.</p>
           </div>
         </section>
 
@@ -670,7 +659,7 @@ flowchart TD
               <ul class="space-y-1 text-slate-700 list-disc list-inside">
                 <li>Bandeja desplegada en Angular 18+ con 13 columnas operativas.</li>
                 <li>Columna ACCIÓN renderizada en cuadrícula 2x2.</li>
-                <li>Filtrado exclusivo idEstadoPlan = 5 verificado en pruebas QA.</li>
+                <li>Filtrado exclusivo idEstadoPlan = 9 verificado en pruebas QA.</li>
                 <li>Restricción SoD para contratas probada con código 403.</li>
               </ul>
             </div>

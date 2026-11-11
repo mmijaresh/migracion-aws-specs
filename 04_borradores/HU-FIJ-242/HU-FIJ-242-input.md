@@ -49,7 +49,7 @@ priority: "Medium"
 * **Roles RBAC Autorizados (SSOT):**
   * Perfiles gestores y aprobadores TDP: `TERRITORIO_INGENIERIA_PIN_GESTOR` (ID `144`), `TERRITORIO_INGENIERIA_GESTOR` (ID `145`), `DESPLIEGUE_REDES_GESTOR` (ID `110`), `MAYORISTA_GESTOR` (ID `113`), `TERRITORIO_INGENIERIA_JEFE` (ID `132`), `DESPLIEGUE_REDES_JEFE` (ID `119`), `CALIDAD_JEFE` (ID `158`), `CALIDAD_BUCLE_GESTOR_APROBADOR` (ID `156`), `CALIDAD_SBEFLM_GESTOR_APROBADOR` (ID `157`), `CALIDAD_BUCLE_GESTOR` (ID `154`), `CALIDAD_SBEFLM_GESTOR` (ID `155`), `TERRITORIO_INGENIERIA_SOPORTE` (ID `126`), `DESPLIEGUE_SOPORTE` (ID `106`), `TI_SOPORTE` (ID `149`).
 * **Perfiles Excluidos por Política SoD:**
-  * `TERRITORIO_INGENIERIA_CONTRATAS` (ID `127`) y `DESPLIEGUE_REDES_CONTRATAS` (ID `107`): Denegado por diseño. La EECC recibe el rechazo en su bandeja pero no puede dictaminarlo.
+  * `TERRITORIO_INGENIERIA_CONTRATAS` (ID `127`) y `DESPLIEGUE_REDES_CONTRATAS` (ID `107`): Denegado por diseño. La EECC consulta el rechazo en su bandeja de la plataforma (sin recibir notificaciones automáticas) pero no puede dictaminarlo.
 * **Contrato de Seguridad OAuth2:**
   * **Scope Requerido:** `fija:aprobacion_pin:write` (homologado con Permiso DB ID `59`).
   * **Claims / Atributos Evaluados (ABAC):** `custom:segmento == "FIJA"`, `custom:modulo == "PLANTA_INTERNA"`, `custom:tipo_usuario == "INTERNO_TDP"`.
@@ -60,10 +60,10 @@ priority: "Medium"
 
 ## 2. Contexto Operativo y Alcance
 
-* **Contexto de Negocio:** En el flujo de Planta Interna (`planta_interna.md`), cuando el Gestor TDP identifica desviaciones en baremos, partidas inaplicables o metrados excesivos durante la auditoría del Hito 9.3, procede al rechazo motivado. El sistema debe desestimar la cotización actual y devolver la obra al Hito 9.2 (`bandeja_cotizacion_pin.md`).
+* **Contexto de Negocio:** En el flujo de Planta Interna (`planta_interna.md`), cuando el Gestor TDP identifica desviaciones en baremos, partidas inaplicables o metrados excesivos durante la auditoría del Hito 9.3, procede al rechazo directo. El sistema debe desestimar la cotización actual y devolver la cotización/PTR al Hito 9.2 (`bandeja_cotizacion_pin.md`) manteniendo el Itemplan en estado `DISEÑO` (`ID 2`).
 * **Paso previo en la operación:** El gestor inspecciona el detalle analítico en el modal "$" y detecta sobrecostos o partidas discordantes (`HU-FIJ-240`).
-* **Paso posterior en la operación:** La obra retorna a la Bandeja de Cotización Planta Interna de la EECC (`bandeja_cotizacion_pin.md`) en estado editable para su reajuste.
-* **Premisas de Estado:** El Itemplan debe encontrarse en estado `DISEÑO / COTIZADO` (As-Is ID `2`).
+* **Paso posterior en la operación:** La cotización/PTR retorna habilitada para edición a la Bandeja de Cotización Planta Interna de la EECC (`bandeja_cotizacion_pin.md`), conservando el Itemplan el estado canónico `DISEÑO` (`ID 2`).
+* **Premisas de Estado:** El Itemplan debe encontrarse en estado canónico `DISEÑO` (`ID 2`) con cotización/PTR pendiente de dictamen.
 * 🚫 **Fuera de Alcance:** La re-cotización y adición de nuevas partidas por parte de la contrata (gestionada en `bandeja_cotizacion_pin.md`), la aprobación económica (atendida en `HU-FIJ-241`) y la tramitación de compras en SAP ERP.
 
 ---
@@ -78,11 +78,11 @@ priority: "Medium"
 | `mdlSeleccionarOpcion` | Modal Emergente | Sí | Ventana modal de cabecera azul con título **"SELECCIONAR UNA OPCIÓN"** (evidencia `assets/Validación.png`). | Presenta 3 botones de acción: `btnAprobar`, `btnRechazar` y `btnCancelarModal`. | ✅ Entregado |
 | `btnRechazar` | Botón de Acción (Coral/Rojo) | Sí | Activa la vía resolutiva "Rechazar". Dispara `onClick`. | Abre directamente el diálogo de confirmación `mdlConfirmacionRechazo`. | ✅ Entregado |
 | `mdlConfirmacionRechazo` | Diálogo Modal de Confirmación | Sí | Ventana de confirmación con ícono `?`, título *"¿Desea rechazar la cotizacion?"* y advertencia *"Asegurese de validar la informacion!"* (evidencia `assets/Rechazar.png`). | **No incluye campos de motivos ni comentarios/observaciones.** Despliega exclusivamente los botones de decisión `[SI]` y `[NO]`. | ✅ Entregado |
-| `btnConfirmarRechazoSi` | Botón de Acción (Primario) | Sí | Confirma el rechazo inmediato ("SI"). Dispara `onClick`. | Desestima la cotización, devuelve la obra a la Bandeja de Cotización de la EECC y emite `MSG-FIJ-717`. | ✅ Entregado |
+| `btnConfirmarRechazoSi` | Botón de Acción (Primario) | Sí | Confirma el rechazo inmediato ("SI"). Dispara `onClick`. | Desestima la cotización, devuelve la obra a la Bandeja de Cotización de la EECC sin emitir notificación automática a la contrata y muestra al gestor en sesión `MSG-FIJ-717`. | ✅ Entregado |
 | `btnConfirmarRechazoNo` | Botón Secundario | Sí | Cancela la confirmación de rechazo ("NO"). Dispara `onClick`. | Cierra `mdlConfirmacionRechazo` y retorna al diálogo `mdlSeleccionarOpcion`. | ✅ Entregado |
 | `btnCancelarModal` | Botón Secundario | Sí | Cancela la operación y cierra el modal de opciones. Dispara `onClick`. | Cierra `mdlSeleccionarOpcion` y restituye el foco a la grilla principal. | ✅ Entregado |
 | `spnProcesandoRechazo` | Spinner de Progreso | No | Indicador de espera durante la transacción backend. | Se muestra activo mientras el microservicio procesa el rechazo y revierte el estado. | ✅ Entregado |
-| `tstNotificacionRechazo` | Notificación Toast | Sí | Mensaje flotante confirmando el rechazo y devolución a la EECC. | Presenta el texto oficial `MSG-FIJ-717` informando la devolución a la bandeja de cotización de la contrata. | ✅ Entregado |
+| `tstNotificacionRechazo` | Notificación Toast | Sí | Mensaje flotante en pantalla para el gestor en sesión confirmando el rechazo y devolución a la bandeja EECC. | Presenta únicamente al operador el texto oficial `MSG-FIJ-717` (sin enviar notificaciones a la EECC; la contrata consulta el estado en su bandeja). | ✅ Entregado |
 
 ---
 
@@ -91,8 +91,8 @@ priority: "Medium"
 | Código Regla | Nombre de la Regla | Condición Lógica / Validación Algorítmica | Tipo de Control |
 |---|---|---|:---:|
 | `RN-GLO-001` | Control de Acceso RBAC y Segregación de Funciones | Dictamen de rechazo reservado exclusivamente a personal técnico TDP (Permiso DB ID 59). Prohibición a perfiles de contratas. | Seguridad / Bloqueante |
-| `RN-GLO-002` | Integridad y Trazabilidad Transaccional | Todo rechazo debe asentar de forma inmutable en `log_planobra` el usuario gestor, timestamp, motivo tipificado y sustento técnico ingresado. | Auditoría / Inmutable |
-| `RN-FIJ-001` | Validación de Itemplan y Estado Operativo | El Itemplan debe encontrarse en estado evaluable (`DISEÑO / COTIZADO`). | Validación de Entidad |
+| `RN-GLO-002` | Integridad y Trazabilidad Transaccional | Todo rechazo debe asentar de forma inmutable en `log_planobra` el usuario gestor, timestamp y acción de rechazo. | Auditoría / Inmutable |
+| `RN-FIJ-001` | Validación de Itemplan y Estado Operativo | El Itemplan debe encontrarse en estado canónico `DISEÑO` (`ID 2`) con cotización/PTR pendiente de dictamen. | Validación de Entidad |
 | `RN-FIJ-011` | Flujo Directo de Planta Interna PIN | El rechazo devuelve el flujo directamente al hito de formulación técnica de la EECC sin requerir reaprobación de diseño previo. | Regla de Proceso |
 
 ---
@@ -115,7 +115,7 @@ priority: "Medium"
 * **`btnValidacion` (Botón "Validación" en Grilla Principal):**
   * *Función Operativa:* Iniciar el circuito de dictamen sobre una cotización específica de la grilla. En el To-Be se formaliza como "Validación" con ícono check `[✔]`.
   * *Evento / Acción Disparadora:* Evento `onClick` en la fila seleccionada.
-  * *Validación y Reglas Asociadas:* Solo habilitado para registros en estado pendiente de aprobación (ID 2).
+  * *Validación y Reglas Asociadas:* Solo habilitado para registros con Itemplan en estado `DISEÑO` (ID 2) y cotización pendiente de aprobación.
   * *Feedback Visual al Usuario:* Abre la ventana modal `mdlSeleccionarOpcion` ("SELECCIONAR UNA OPCIÓN").
 
 * **`mdlSeleccionarOpcion` (Diálogo Modal de Selección):**
@@ -135,7 +135,7 @@ priority: "Medium"
   * *Estructura Visual:* Ícono circular azul `?`, título *"¿Desea rechazar la cotizacion?"*, advertencia *"Asegurese de validar la informacion!"* y botones `[SI]` y `[NO]`.
   * *Evento / Acción Disparadora:* Clic en botón "SI" (`btnConfirmarRechazoSi`).
   * *Validación y Reglas Asociadas:* Ejecuta la mutación transaccional directa sin exigir formulario de texto.
-  * *Feedback Visual al Usuario:* Muestra spinner `spnProcesandoRechazo`, cierra los diálogos, muestra toast `tstNotificacionRechazo` con `MSG-FIJ-717` y retira la fila de la grilla de pendientes.
+  * *Feedback Visual al Usuario:* Muestra spinner `spnProcesandoRechazo`, cierra los diálogos, muestra únicamente en sesión al gestor el toast `tstNotificacionRechazo` con `MSG-FIJ-717` y retira la fila de la grilla de pendientes (sin emitir notificación a la EECC).
 
 ### 6.2 Experiencia de Usuario y Navegación To-Be (Angular 18+)
 
@@ -147,8 +147,8 @@ priority: "Medium"
   3. Pulsa el botón **"Rechazar"** (`btnRechazar`).
   4. Se abre directamente el diálogo de confirmación `mdlConfirmacionRechazo` preguntando *"¿Desea rechazar la cotizacion?"*.
   5. El gestor presiona **"SI"** (`btnConfirmarRechazoSi`).
-  6. El microservicio marca la cotización como desaprobada, revierte el estado del Itemplan para habilitar edición a la EECC en `bandeja_cotizacion_pin.md`, y asienta la auditoría en `log_planobra`.
-  7. El frontend cierra el diálogo, muestra el toast con `MSG-FIJ-717` y retira la cotización de la grilla de pendientes.
+  6. El microservicio marca la cotización como desaprobada, conserva el Itemplan en `DISEÑO` (`ID 2`) habilitando la edición de la cotización/PTR para la EECC al consultar `bandeja_cotizacion_pin.md` (sin envío de notificaciones automáticas), y asienta la auditoría en `log_planobra`.
+  7. El frontend cierra el diálogo, muestra al gestor en sesión el toast con `MSG-FIJ-717` y retira la cotización de la grilla de pendientes.
 
 ---
 
@@ -163,9 +163,10 @@ Escenario: Rechazo conforme de cotización mediante diálogo de confirmación y 
   Y en el diálogo de confirmación presiona el botón "SI" sin ingresar motivos ni comentarios
   Entonces el sistema procesa el rechazo atómico de la cotización
   Y devuelve el Itemplan de forma inmediata a la "Bandeja de Cotización Planta Interna" de la contrata
+  Y no emite notificaciones automáticas a la EECC (la contrata verifica el retorno consultando directamente su bandeja en la plataforma)
   Y habilita los permisos de edición a la EECC para su reajuste técnico
   Y registra la estampa de tiempo, usuario y acción de rechazo en la bitácora "log_planobra"
-  Y cierra el diálogo modal mostrando la notificación informativa "MSG-FIJ-717"
+  Y cierra el diálogo modal mostrando al gestor en sesión la confirmación "MSG-FIJ-717"
   Y retira la obra de la bandeja de pendientes del gestor.
 
 @HU-FIJ-242 @negative @security

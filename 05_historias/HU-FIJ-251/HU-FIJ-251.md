@@ -84,7 +84,7 @@ last_updated: 2026-11-09
       * `500 Internal Server Error`: Falla interna durante la generación del stream (`MSG-FIJ-744`).
 * **Modelo Relacional (Tablas SQL PostgreSQL Aurora Serverless v2 - Solo Lectura):**
   * `fija.planobra`: Fuente del código de Itemplan, zonal, central MDF y empresa colaboradora.
-  * `fija.ptr_planta_interna`: Fuente de la PTR, valores `valor_material`, `valor_mo`, `total_ptr`, estado operativo y fecha prevista de ejecución.
+  * `fija.ptr_planta_interna`: Fuente de la PTR, valores `valor_material`, `valor_mo`, `total_ptr`, subestado de PTR activa (`estado_ptr = 1` sobre Itemplan en `EN OBRA` [`id_estado_plan = 3`]) y fecha prevista de ejecución.
   * `fija.subproyecto`: Denominación del subproyecto técnico PIN.
   * `fija.central`: Nombre y código de la central técnica / MDF.
   * `fija.empresa_colab`: Razón social de la contratista asignada.

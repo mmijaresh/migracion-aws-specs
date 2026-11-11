@@ -32,18 +32,18 @@ last_updated: 2026-11-09
 ### 1.1 Declaración Canónica
 * **Como:** Operador de Empresa Colaboradora (EECC) autorizado (`TERRITORIO_INGENIERIA_CONTRATAS` [ID 127], scope `fija:cotizacion_pin:write`).
 * **Quiero:** Acceder desde la Bandeja de Cotización al Detalle del Itemplan, seleccionar el área técnica de Mano de Obra (`MO_PIN`) bajo la estación "PIN", ingresar a la pantalla "CREACION PTR DEL ITEMPLAN", seleccionar actividades desde el catálogo superior mediante casillas de verificación (CHECK), registrar las cantidades requeridas calculando en tiempo real los costos de Mano de Obra, Materiales y Total consolidado, y guardar la propuesta para generar la Petición de Trabajo (PTR).
-* **Para:** Formular con exactitud técnica y tarifaria la cotización económica de la PTR de Planta Interna, garantizando la correcta integración de baremos y kits de materiales homologados, reflejando la PTR generada en estado inicial "No Aprobado" dentro del detalle de obra y encolándola automáticamente en la Bandeja de Aprobación PIN para el dictamen del Gestor TDP.
+* **Para:** Formular con exactitud técnica y tarifaria la cotización económica de la PTR de Planta Interna, garantizando la correcta integración de baremos y kits de materiales homologados, reflejando la PTR generada en su etapa inicial "No Aprobado" dentro del detalle de obra (transicionando el Itemplan a estado `DISEÑO`) y encolándola automáticamente en la Bandeja de Aprobación PIN para el dictamen del Gestor TDP.
 
 ### 1.2 Alcance y Desacoplamiento (Modelo Jerárquico HL-133)
 * **Macro-Proceso / Flujo Origen:** `FL-FIJ-RT-BANDEJACOTIZACION` ([bandeja_cotizacion_pin.md](file:///c:/GESOSIS/migracion-aws-specs/02_contexto/flujos/fija/despliegue_fija/planta_interna/bandeja_cotizacion_pin.md)), Hito 9.2: Cotización de la Obra.
 * **Dentro del Alcance:**
   * Transición de navegación desde la grilla de la Bandeja de Cotización (`HU-FIJ-243`) hacia la vista de Detalle de Itemplan (`/detalleIP?item=...`).
-  * Despliegue de la barra de progresión de estados (*stepper* de 7 etapas) y tarjeta técnica de la estación `PIN` con sus subdivisiones `MAT_PIN` y `MO_PIN`.
+  * Despliegue de la barra de progresión de etapas de la PTR/Estación (*stepper* de 7 etapas) y tarjeta técnica de la estación `PIN` con sus subdivisiones `MAT_PIN` y `MO_PIN`.
   * Apertura de la consola "CREACION PTR DEL ITEMPLAN" al accionar el acceso `MO_PIN`.
   * Grilla superior `tblCatalogoActividades`: Catálogo de tareas técnicas con buscador en tiempo real, paginación configurable (por defecto 5 filas), columnas de actividad, baremo, costo de kit de materiales y casilla interactiva `CHECK`.
   * Grilla inferior `tblCotizacionPtr`: Desglose dinámico de partidas seleccionadas con edición reactiva de la columna `CANTIDAD`, recálculo algorítmico inmediato de `COSTO MO`, `COSTO MAT` y `TOTAL`, y eliminación individual mediante botón con ícono de tacho rojo (`ACCIÓN`).
   * Consolidación económica automática al pie de la tabla con la sumatoria global en `TOTAL: S/`.
-  * Transacción de guardado (`btnGuardarPtr`), autogeneración del código unívoco correlativo de la PTR (formato `[AÑO]-[CORRELATIVO]`), retorno a `/detalleIP` con renderizado de la tarjeta en estado inicial `No Aprobado`, e inserción del evento en la bitácora transaccional.
+  * Transacción de guardado (`btnGuardarPtr`), autogeneración del código unívoco correlativo de la PTR (formato `[AÑO]-[CORRELATIVO]`), transición del Itemplan a `DISEÑO` (`ID 2`), retorno a `/detalleIP` con renderizado de la tarjeta de PTR en etapa inicial `No Aprobado`, e inserción del evento en la bitácora transaccional.
   * Encolado downstream en la Bandeja de Aprobación PIN para fiscalización del Gestor TDP.
 * **Fuera del Alcance:**
   * Cotización independiente en el área `MAT_PIN`: Los materiales se integran como kit estandarizado dentro de cada partida técnica de Planta Interna.
@@ -58,10 +58,10 @@ last_updated: 2026-11-09
 |---|---|---|:---:|:---:|
 | `RN-GLO-001` | Control de Acceso RBAC y SoD | Formulación, ingreso de partidas y guardado de PTR restringido a la contrata titular asignada a la obra (`TERRITORIO_INGENIERIA_CONTRATAS` [ID 127], scope `fija:cotizacion_pin:write`). Perfiles TDP operan en modo solo lectura. | Seguridad / Bloqueante | `MSG-FIJ-722` |
 | `RN-GLO-002` | Integridad y Trazabilidad Transaccional | El guardado de la cotización persiste la estampa de tiempo, usuario de contrata y desglose económico en la bitácora transaccional de auditoría. | Auditoría | — |
-| `RN-FIJ-001` | Validación de Itemplan y Estado Operativo | El Itemplan debe encontrarse en estado `Pre Diseño` (ID 1) o en devolución por rechazo técnico para permitir la apertura y registro de partidas de cotización. | Integridad de Datos | `MSG-FIJ-728` |
+| `RN-FIJ-001` | Validación de Itemplan y Estado Operativo | El Itemplan debe encontrarse en estado `PRE-DISEÑO` (`ID 1`), o en estado `DISEÑO` (`ID 2`) con cotización/PTR rechazada desde la Bandeja de Aprobación PIN, para permitir la apertura y registro de partidas de cotización. | Integridad de Datos | `MSG-FIJ-728` |
 | `RN-FIJ-002` | Integración Automática de Materiales en PIN | Toda partida técnica de Planta Interna integra su kit de materiales homologado en tarifario (`PRECIO KIT`). El costo de materiales se computa automáticamente como `PRECIO KIT * CANTIDAD`. | Modelo de Costos | — |
 | `RN-FIJ-011` | Flujo Directo de Planta Interna PIN | La PTR generada avanza en circuito cerrado hacia la Bandeja de Aprobación PIN sin requerir permisos o licencias municipales. | Dominio Operativo | — |
-| `RN-FIJ-020` | Enlace Bidireccional con Detalle de Obra | Al confirmar la cotización, el sistema retorna automáticamente a la consola `/detalleIP`, insertando la tarjeta de la PTR bajo el estado `No Aprobado`. | Navegabilidad / UX | `MSG-FIJ-726` |
+| `RN-FIJ-020` | Enlace Bidireccional con Detalle de Obra | Al confirmar la cotización, el Itemplan transiciona a `DISEÑO` (`ID 2`) y el sistema retorna automáticamente a la consola `/detalleIP`, insertando la tarjeta de la PTR bajo la etapa `No Aprobado`. | Navegabilidad / UX | `MSG-FIJ-726` |
 
 ### Mensajería Oficial del Sistema
 * `MSG-FIJ-722`: *"Acceso denegado: No cuenta con permisos para formular cotizaciones de PTR."* (Intento de acceso o guardado por perfil no autorizado).
@@ -134,7 +134,7 @@ Escenario: Guardado exitoso de cotización, persistencia y renderizado en Detall
   Entonces el backend persiste la PTR con código correlativo único "2026-00192837"
   Y emite el evento asíncrono "PtrCreadaEvent" hacia Kafka
   Y redirige la navegación a la pantalla "DETALLE ITEMPLAN"
-  Y en el área "MO_PIN" de la estación "PIN" renderiza la tarjeta de la PTR "2026-00192837" bajo el estado "No Aprobado"
+  Y en el área "MO_PIN" de la estación "PIN" renderiza la tarjeta de la PTR "2026-00192837" bajo la etapa de PTR "No Aprobado"
   Y la orden queda encolada en la Bandeja de Aprobación PIN para dictamen del Gestor TDP.
 
 @HU-FIJ-245 @negative @validation

@@ -29,7 +29,7 @@ last_updated: 2026-11-09
 
 ### 1.1 Declaración Canónica
 * **Como:** Gestor de Integratel (TDP) autorizado (`TERRITORIO_INGENIERIA_PIN_GESTOR`, `TERRITORIO_INGENIERIA_GESTOR`, `DESPLIEGUE_REDES_GESTOR`, `MAYORISTA_GESTOR`, `TERRITORIO_INGENIERIA_JEFE`, `DESPLIEGUE_REDES_JEFE`, `CALIDAD_JEFE`, `CALIDAD_BUCLE_GESTOR`, `CALIDAD_BUCLE_GESTOR_APROBADOR`, `CALIDAD_SBEFLM_GESTOR`, `CALIDAD_SBEFLM_GESTOR_APROBADOR`, `TERRITORIO_INGENIERIA_SOPORTE`, `DESPLIEGUE_SOPORTE` o `TI_SOPORTE`).
-* **Quiero:** Acceder a la bandeja de aprobación de Planta Interna (`/aprobInterna`), delimitar los expedientes de cotización pendientes mediante 6 selectores relacionales (`SUB PROYECTO`, `EECC`, `ZONAL`, `MES PREVISTO EJECUCION`, `AREA`, `USUARIO`) y un buscador rápido en tiempo real, visualizar una grilla paginada de 13 columnas operativas con normalización del estado a insignias descriptivas To-Be (`DISEÑO / COTIZADO`), e inspeccionar el desglose analítico de partidas en el modal interactivo "COTIZACIÓN" con cálculo verificado de Mano de Obra y Materiales.
+* **Quiero:** Acceder a la bandeja de aprobación de Planta Interna (`/aprobInterna`), delimitar los expedientes de cotización pendientes mediante 6 selectores relacionales (`SUB PROYECTO`, `EECC`, `ZONAL`, `MES PREVISTO EJECUCION`, `AREA`, `USUARIO`) y un buscador rápido en tiempo real, visualizar una grilla paginada de 13 columnas operativas con normalización del código de etapa de cotización/PTR a insignia descriptiva To-Be (`Pendiente de Validación` sobre Itemplans en estado canónico `DISEÑO`), e inspeccionar el desglose analítico de partidas en el modal interactivo "COTIZACIÓN" con cálculo verificado de Mano de Obra y Materiales.
 * **Para:** Fiscalizar exhaustivamente los costos, baremos y metrados formulados por las contratas antes de emitir cualquier dictamen resolutivo, asegurando la consistencia tarifaria y previniendo desviaciones presupuestales en el Hito 9.3 de Planta Interna.
 
 ### 1.2 Alcance y Desacoplamiento (Modelo Jerárquico HL-133)
@@ -38,7 +38,7 @@ last_updated: 2026-11-09
   * Panel superior de 6 filtros multicriterio en disposición 2x3 con carga asíncrona reactiva.
   * Buscador interactivo en tiempo real (`txtBuscadorRapido`) con debounce de 300 ms y paginación fija configurable (`15 Registros`).
   * Grilla principal `tblCotizacionesPin` de 13 columnas operativas de solo lectura.
-  * Normalización del código numérico de estado (`01`) a insignia descriptiva To-Be (`DISEÑO / COTIZADO`).
+  * Normalización del código numérico de cotización/PTR (`01`, sobre Itemplan en estado canónico `DISEÑO` [`ID 2`]) a insignia descriptiva To-Be (`Pendiente de Validación`).
   * Modal emergente `mdlDetalleCotizacion` (acción botón "$") con 8 columnas analíticas y validación matemática de fórmulas:
     * $\text{COSTO MO} = \text{PRECIO} \times \text{BAREMO} \times \text{CANTIDAD}$
     * $\text{COSTO MAT} = \text{PRECIO KIT} \times \text{CANTIDAD}$
@@ -47,7 +47,7 @@ last_updated: 2026-11-09
   * Herramientas utilitarias: impresión tabular y exportación de datos a `.xlsx` y `.csv`.
 * **Fuera del Alcance:**
   * Dictamen resolutivo de aprobación de cotización y disparo de Solicitud de Creación OC (atendido en `HU-FIJ-241`).
-  * Dictamen resolutivo de rechazo motivado y reversión a bandeja de EECC (atendido en `HU-FIJ-242`).
+  * Dictamen resolutivo de rechazo directo (sin motivos ni comentarios) y devolución editable a bandeja de EECC (atendido en `HU-FIJ-242`).
   * Formulación o edición de partidas por la contratista (atendida en `HU-FIJ-245`).
 
 ---
@@ -97,7 +97,7 @@ Escenario: Consulta y filtrado de cotizaciones con visualización de 13 columnas
   Cuando selecciona el Subproyecto "ADECUACIONES INDOOR/OUTDOOR" y la Zonal "ICA"
   Entonces el microservicio backend retorna las cotizaciones que cumplen ambos criterios
   Y renderiza la tabla "tblCotizacionesPin" estructurada en 13 columnas operativas con paginación de 15 registros
-  Y la columna Estado muestra la insignia visual descriptiva "DISEÑO / COTIZADO" en reemplazo del ID numérico "01"
+  Y la columna Estado muestra la insignia visual descriptiva "Pendiente de Validación" en reemplazo del ID numérico "01"
   Y los montos de "VALOR MAT", "VALOR MO" y "TOTAL" se presentan formateados en moneda nacional (PEN).
 
 @HU-FIJ-240 @happy_path @modal_cotizacion

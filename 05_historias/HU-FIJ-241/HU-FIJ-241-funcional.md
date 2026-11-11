@@ -21,7 +21,7 @@ last_updated: 2026-11-09
 
 * **Como:** Gestor de Integratel (TDP) autorizado (`TERRITORIO_INGENIERIA_PIN_GESTOR`, `TERRITORIO_INGENIERIA_GESTOR`, `DESPLIEGUE_REDES_GESTOR`, `MAYORISTA_GESTOR`, `TERRITORIO_INGENIERIA_JEFE`, `DESPLIEGUE_REDES_JEFE`, `CALIDAD_JEFE`, `CALIDAD_BUCLE_GESTOR`, `CALIDAD_BUCLE_GESTOR_APROBADOR`, `CALIDAD_SBEFLM_GESTOR`, `CALIDAD_SBEFLM_GESTOR_APROBADOR`, `TERRITORIO_INGENIERIA_SOPORTE`, `DESPLIEGUE_SOPORTE` o `TI_SOPORTE`).
 * **Quiero:** Seleccionar una cotización auditada en la bandeja de aprobación de Planta Interna (`/aprobInterna`) mediante el botón "Validación" (ícono check), desplegar el diálogo modal "SELECCIONAR UNA OPCIÓN", presionar el botón "Aprobar" (denominado "validar" en el sistema As-Is legado), y confirmar en el diálogo emergente ("¿Desea aprobar la cotizacion?") pulsando "SI",
-* **Para:** Formalizar la aprobación técnica y económica de las partidas evaluadas, congelar los montos de Mano de Obra y Materiales, generar automáticamente la Solicitud de Creación de Orden de Compra (OC) en estado `PENDIENTE` para su posterior atención en SAP ERP por ROBOTOC/GETEC, y transicionar la obra al estado `PENDIENTE OC` permitiendo su avance hacia la ejecución física.
+* **Para:** Formalizar la aprobación técnica y económica de las partidas evaluadas, congelar los montos de Mano de Obra y Materiales, y generar automáticamente la Solicitud de Creación de Orden de Compra (OC) en estado `PENDIENTE` para su posterior atención en SAP ERP por ROBOTOC/GETEC, manteniendo el Itemplan en estado `DISEÑO` hasta la atención de la OC (Hito 9.5) para su transición a `EN OBRA`.
 
 ---
 
@@ -91,9 +91,9 @@ La aprobación formal económica produce dos efectos indispensables:
 
 * **`RN-GLO-001` (Control de Acceso RBAC y Segregación de Funciones):** El dictamen resolutivo de cotizaciones está reservado estrictamente al universo cerrado de 14 perfiles técnicos autorizados de Telefónica / Integratel que cuenten con el Permiso DB ID 59 (`Bandeja Aprobación - PIN`). Prohibición expresa y absoluta a perfiles de contratas colaboradoras EECC (`TERRITORIO_INGENIERIA_CONTRATAS` [127] y `DESPLIEGUE_REDES_CONTRATAS` [107]). La empresa que formula la propuesta económica tiene prohibido auto-aprobarse costos o emitir solicitudes de compra.
 * **`RN-GLO-002` (Integridad y Trazabilidad Transaccional):** Todo dictamen aprobatorio debe registrar de forma obligatoria e inmutable la bitácora transaccional con la estampa de tiempo, identificador del usuario gestor, montos aprobados (MO, MAT, Total), estado previo, estado resultante y código correlativo de la Solicitud de OC emitida.
-* **`RN-FIJ-001` (Validación de Itemplan y Estado Operativo):** El Itemplan debe encontrarse activo y en estado de cotización pendiente de dictamen (`DISEÑO / COTIZADO`, ID `2`) para poder ser procesado.
+* **`RN-FIJ-001` (Validación de Itemplan y Estado Operativo):** El Itemplan debe encontrarse activo en estado canónico `DISEÑO` (`ID 2`) con su cotización/PTR pendiente de dictamen para poder ser procesado.
 * **`RN-FIJ-002` (Aprobación Obligatoria de Cotización por Integratel):** Queda estrictamente prohibido generar una Solicitud de Creación de OC si la cotización no cuenta con la aprobación expresa del Gestor TDP. Asimismo, se valida algorítmicamente que el Itemplan no cuente con una solicitud previa activa en estado `PENDIENTE`.
-* **`RN-FIJ-011` (Flujo Directo de Planta Interna PIN):** Al ser una obra ejecutada en recintos cerrados (centrales telefónicas, salas técnicas y MDFs), una vez aprobada la cotización y generada la solicitud de OC, el flujo operativo no requiere licencias de vía pública y avanza directamente al estado `PENDIENTE OC` para su procesamiento en SAP ERP.
+* **`RN-FIJ-011` (Flujo Directo de Planta Interna PIN):** Al ser una obra ejecutada en recintos cerrados (centrales telefónicas, salas técnicas y MDFs), una vez aprobada la cotización, generada la solicitud de OC en `PENDIENTE` y atendida esta en SAP ERP (Hito 9.5), el flujo operativo no requiere licencias de vía pública y transiciona directamente al estado `EN OBRA`.
 
 ### 3.2 Mensajería Oficial del Sistema (SSOT)
 
@@ -133,7 +133,7 @@ flowchart TD
     execute_tx --> freeze_costs["1. Congelar montos evaluados: Valor MO y Valor MAT"]
     freeze_costs --> gen_correlativo["2. Generar código correlativo de Solicitud de OC (ej. 2026-06-02159)"]
     gen_correlativo --> insert_sol["3. Registrar Solicitud de Creación OC en estado PENDIENTE"]
-    insert_sol --> update_state["4. Transicionar estado de obra a PENDIENTE OC"]
+    insert_sol --> update_state["4. Mantener Itemplan en DISEÑO y marcar cotización/PTR como aprobada"]
     update_state --> log_audit["5. Registrar bitácora inmutable de auditoría"]
     
     log_audit --> close_modal["Cerrar diálogos modales automáticamente"]
@@ -159,9 +159,9 @@ flowchart TD
 
 ### 5.1 Ciclo de Vida y Transición de Estados de la Obra
 
-* **Estado Origen:** `DISEÑO / COTIZADO` (Insignia visual ámbar, obra con cotización registrada por la contrata y pendiente de evaluación técnica).
-* **Evento Disparador:** Selección de "VALIDAR / APROBAR" y confirmación en el modal `mdlDictamenAprobacion`.
-* **Estado Destino:** `PENDIENTE OC` (Insignia visual azul, obra con solicitud de compra creada a la espera de emisión formal de OC en SAP ERP).
+* **Estado Origen:** Itemplan en `DISEÑO` (`ID 2`) con cotización/PTR pendiente de validación (badge visual ámbar `Pendiente de Validación`, correspondiente al código `01`).
+* **Evento Disparador:** Selección de `"Aprobar"` y confirmación `"SI"` en el modal `mdlConfirmacionAprobacion`.
+* **Estado Resultante:** El Itemplan **conserva el estado `DISEÑO` (`ID 2`)**, la cotización/PTR queda marcada como aprobada con montos congelados y la Solicitud de Creación OC nace en estado **`PENDIENTE`** (transicionará a `EN OBRA` [`ID 3`] cuando ROBOTOC/GETEC atienda la OC en SAP ERP en el Hito 9.5).
 * **Impacto en Grilla:** La fila procesada es retirada de forma reactiva de la bandeja `/aprobInterna`, reduciendo el contador de expedientes pendientes.
 
 ### 5.2 Estructura y Generación de la Solicitud de Creación de OC
@@ -185,7 +185,7 @@ Al aprobarse la cotización, el sistema genera una Solicitud de Creación de Ord
 5. El sistema despliega el diálogo modal de confirmación `mdlConfirmacionAprobacion` con la pregunta *"¿Desea aprobar la cotizacion?"* y advertencia *"Asegurese de validar la informacion!"* (evidencia `assets/Aprobación.png`).
 6. El gestor presiona el botón **"SI"** (`btnConfirmarAprobarSi`).
 7. El sistema activa el spinner `spnProcesandoAprobacion` deshabilitando los controles para prevenir doble submit.
-8. El sistema verifica que no existan solicitudes previas activas (`RN-FIJ-002`), congela los montos evaluados, genera el código correlativo anual `2026-06-02159`, registra la Solicitud de OC por `S/ 4,280.00` en estado `PENDIENTE`, actualiza la obra a `PENDIENTE OC` y registra la auditoría en la bitácora.
+8. El sistema verifica que no existan solicitudes previas activas (`RN-FIJ-002`), congela los montos evaluados, genera el código correlativo anual `2026-06-02159`, registra la Solicitud de OC por `S/ 4,280.00` en estado `PENDIENTE`, marca la cotización/PTR como aprobada manteniendo el Itemplan en `DISEÑO` y registra la auditoría en la bitácora.
 9. El sistema cierra los modales, muestra la notificación toast con `MSG-FIJ-716` indicando el código `2026-06-02159` y retira el Itemplan de la grilla de pendientes.
 
 ### 6.2 Caso de Uso de Excepción (Conflicto por Solicitud de OC Previa en Trámite)
@@ -203,7 +203,7 @@ Al aprobarse la cotización, el sistema genera una Solicitud de Creación de Ord
 1. El gestor abre el modal de opciones `mdlSeleccionarOpcion` o el diálogo de confirmación `mdlConfirmacionAprobacion`.
 2. Tras revisar la información, decide no proseguir y presiona el botón `btnConfirmarAprobarNo` ("NO") o `btnCancelarModal` ("Cancelar").
 3. El sistema cierra las ventanas emergentes de forma inmediata.
-4. No se envían instrucciones de persistencia y el expediente permanece inalterado en estado `DISEÑO / COTIZADO` en la grilla principal.
+4. No se envían instrucciones de persistencia y el Itemplan permanece inalterado en estado `DISEÑO` con su cotización pendiente en la grilla principal.
 
 ---
 
@@ -219,7 +219,7 @@ Escenario: Aprobación exitosa de cotización y generación automática de Solic
   Y en el diálogo emergente de confirmación presiona el botón "SI"
   Entonces el sistema ejecuta la transacción atómica congelando los montos económicos
   Y genera una Solicitud de Creación de OC en estado "PENDIENTE" con código correlativo anual por "S/ 4,280.00"
-  Y actualiza el estado de la obra a "PENDIENTE OC"
+  Y mantiene el estado del Itemplan en "DISEÑO" marcando la cotización/PTR como aprobada
   Y registra la bitácora transaccional con el ID del gestor y timestamp
   Y cierra el modal y muestra la notificación "MSG-FIJ-716" conteniendo el código de la solicitud de OC
   Y remueve el Itemplan de la lista de cotizaciones pendientes en la grilla.
@@ -245,7 +245,7 @@ Escenario: Cancelación de la acción de dictamen en el modal
   Dado que el gestor abrió el modal de selección de opción o confirmación de aprobación
   Cuando presiona el botón "NO" o "Cancelar"
   Entonces los diálogos se cierran inmediatamente sin realizar modificaciones
-  Y la cotización permanece inalterada en estado "DISEÑO / COTIZADO" en la grilla principal.
+  Y el Itemplan permanece en estado "DISEÑO" con su cotización pendiente de dictamen en la grilla principal.
 ```
 
 ---

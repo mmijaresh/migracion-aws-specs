@@ -17,7 +17,7 @@ La presente especificación técnica define la arquitectura Cloud-Native, contra
 
 Este microservicio desacopla y moderniza la lógica monolítica legacy contenida en el controlador PHP `controllers/cf_plantaInterna/C_aprobacion_interna.php` (método `asignarGrafoInterna`), reemplazándola por una arquitectura orientada a servicios basada en **Spring Boot 3 (Java 21 LTS)**, persistencia transaccional sobre **Amazon Aurora Serverless v2 (PostgreSQL 15+)**, comunicación asíncrona mediante **Amazon MSK (Apache Kafka)** y un cliente web reactivo desarrollado en **Angular 18+ (LTS)** con soporte de Signals y Angular Material / SweetAlert para confirmaciones directas.
 
-El componente garantiza la atomicidad en la reversión operativa de la cotización, la confirmación modal directa sin captura obligatoria de motivos ni comentarios, el retorno automático a la bandeja de la empresa colaboradora (EECC) y la inmutabilidad de la bitácora de auditoría.
+El componente garantiza la atomicidad en la reversión operativa de la cotización, la confirmación modal directa sin campos de motivos ni comentarios, el retorno automático a la bandeja de la empresa colaboradora (EECC) y la inmutabilidad de la bitácora de auditoría.
 
 ---
 
@@ -36,7 +36,7 @@ fija:
   planta-interna:
     aprobacion:
       id-tipo-planta: 2
-      estado-cotizado-id: 2
+      estado-diseno-id: 2
     kafka:
       topic-dictamen: telecom.fija.planta_interna.dictamen.v1
 spring:
@@ -78,7 +78,7 @@ $$\implies \text{Aurora Primary (Atomic Transaction: Log + PTR Status)} \xrighta
 * `Autorización`: code--> `403`:message->`MSG-FIJ-711: Acceso denegado: este módulo está reservado exclusivamente al Gestor de Integratel.` (o `MSG-FIJ-692` si falta scope).
 * `Validación de Entrada`: code--> `400`:message->`Petición inválida: el formato del Itemplan o la acción indicada es incorrecta.`
 * `Recurso No Encontrado`: code--> `404`:message->`El Itemplan especificado no existe en el sistema.`
-* `Conflicto Operativo`: code--> `409`:message->`El expediente ya fue procesado o no se encuentra en estado DISEÑO / COTIZADO.`
+* `Conflicto Operativo`: code--> `409`:message->`El expediente ya fue procesado o el Itemplan no se encuentra en estado DISEÑO (ID 2).`
 * `Transacción Exitosa`: code--> `200`:message->`MSG-FIJ-717: La cotización ha sido rechazada y devuelta a la Bandeja de Cotización de la EECC.`
 * `Error Interno`: code--> `500`:message->`Ocurrió un error interno al registrar el dictamen de rechazo.`
 
@@ -115,7 +115,7 @@ $$\implies \text{Aurora Primary (Atomic Transaction: Log + PTR Status)} \xrighta
 ```json
 {
   "itemplan": "26-6993469121",
-  "estadoPlan": "DISEÑO / COTIZADO",
+  "estadoPlan": "DISEÑO",
   "mensaje": "MSG-FIJ-717: La cotización ha sido rechazada y devuelta a la Bandeja de Cotización de la EECC.",
   "fechaDictamen": "2026-11-09T14:30:00Z"
 }
@@ -167,7 +167,7 @@ $$\implies \text{Aurora Primary (Atomic Transaction: Log + PTR Status)} \xrighta
 |---|---|:---:|---|---|
 | Bitácora de Obra | PostgreSQL Aurora | Síncrono | `INSERT INTO fija.log_planobra` | Registro inmutable de auditoría forense con usuario, timestamp y reversión. |
 | Estado PTR | PostgreSQL Aurora | Síncrono | `UPDATE fija.ptr_planta_interna SET estado_ptr = 1` | Habilitación de edición para la contrata colaboradora. |
-| Notificación a EECC | Apache Kafka (MSK) | Asíncrono | `Producer.send()` con acknowledgment `acks=all` | Tópico `telecom.fija.planta_interna.dictamen.v1` con clave de partición `itemplan`. |
+| Evento Interno de Dictamen | Apache Kafka (MSK) | Asíncrono | `Producer.send()` con acknowledgment `acks=all` | Tópico `telecom.fija.planta_interna.dictamen.v1` con clave de partición `itemplan` para auditoría interna y read-models de bandejas (sin emitir notificaciones a la EECC; consulta directa en plataforma). |
 
 ---
 
@@ -222,7 +222,7 @@ sequenceDiagram
     Core->>Core: Validar segregación de funciones SoD (bloqueo contratas)
     Core->>DB: Iniciar Transacción (@Transactional)
     Core->>DB: SELECT * FROM fija.planobra WHERE itemplan = '26-6993469121' FOR UPDATE
-    DB-->>Core: Registro de obra en estado 2 (DISEÑO / COTIZADO)
+    DB-->>Core: Registro de obra en estado 2 (DISEÑO)
     Core->>DB: INSERT INTO fija.log_planobra (itemplan, actividad, id_estado_origen, id_estado_destino, observaciones, usuario) VALUES ('26-6993469121', 'RECHAZO COTIZACION PIN', 2, 2, 'Cotización rechazada por Gestor TDP', 't_gestor')
     Core->>DB: UPDATE fija.ptr_planta_interna SET estado_ptr = 1 WHERE itemplan = '26-6993469121'
     Core->>DB: Commit Transacción

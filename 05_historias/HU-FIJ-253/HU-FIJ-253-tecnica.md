@@ -386,11 +386,11 @@ CREATE TABLE IF NOT EXISTS planobra (
     itemplan VARCHAR(10) PRIMARY KEY,
     nombre_plan VARCHAR(255) NOT NULL,
     id_subproyecto BIGINT NOT NULL,
-    id_estado_plan INTEGER NOT NULL, -- 5 = Pre Liquidado, 6 = Terminado
+    id_estado_plan INTEGER NOT NULL, -- 9 = PRE-LIQUIDADO, 4 = TERMINADO
     id_tipo_planta INTEGER NOT NULL DEFAULT 2, -- 2 = Planta Interna (PIN)
     fecha_pre_liquidacion TIMESTAMP WITH TIME ZONE,
     fecha_registro TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT chk_estado_plan CHECK (id_estado_plan IN (1, 2, 3, 4, 5, 6, 7, 8))
+    CONSTRAINT chk_estado_plan CHECK (id_estado_plan IN (1, 2, 3, 4, 9, 22, 23))
 );
 
 -- 2. Tabla de Órdenes de Trabajo / Peticiones de Trabajo (PTR / PO)

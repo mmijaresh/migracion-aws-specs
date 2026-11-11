@@ -276,7 +276,7 @@ fija:
               El componente opera bajo un patrón de seguridad basada en atributos (ABAC). Cuando un usuario autenticado con el perfil <code>TERRITORIO_INGENIERIA_CONTRATAS</code> (ID 127) invoca el endpoint de consulta de cotizaciones, el interceptor de seguridad extrae automáticamente el claim <code>custom:eecc_id</code> del token JWT y lo inyecta como parámetro mandatorio en la cláusula SQL:
             </p>
             <div class="p-3 bg-purple-50 rounded-xl border border-purple-200 font-mono text-xs text-purple-900">
-              WHERE po.id_empresa_colab = :eeccId AND po.id_estado_plan = 1
+              WHERE po.id_empresa_colab = :eeccId AND (po.id_estado_plan = 1 OR (po.id_estado_plan = 2 /* con cotización/PTR rechazada */))
             </div>
             <p>
               Cualquier valor de contrata enviado manualmente en la URL es sobrescrito por el atributo verificado del token, impidiendo de forma categórica la fuga de datos inter-contrata (<code>RN-FIJ-017</code>).
@@ -355,7 +355,7 @@ fija:
       "idEmpresaColab": 8,
       "fechaInicio": "2026-08-17",
       "fechaPrevistaEjecucion": "2026-11-15",
-      "estado": "Pre Diseño",
+      "estado": "PRE-DISEÑO",
       "idEstadoPlan": 1,
       "adelantoFecha": "NO",
       "tieneEvidenciaPreliminar": true,
@@ -447,7 +447,7 @@ CREATE TABLE IF NOT EXISTS fija_planta_interna.planobra (
     nombre_plan VARCHAR(255) NOT NULL,
     fecha_inicio DATE NOT NULL,
     fecha_prevista_ejecucion DATE NOT NULL,
-    id_estado_plan INT NOT NULL DEFAULT 1,
+    id_estado_plan INT NOT NULL DEFAULT 1, -- 1: PRE-DISEÑO, 2: DISEÑO (re-cotización tras rechazo)
     adelanto_fecha VARCHAR(2) DEFAULT 'NO',
     usuario_creacion VARCHAR(50) NOT NULL,
     fecha_creacion TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
@@ -510,9 +510,9 @@ sequenceDiagram
 
     alt Usuario es Empresa Colaboradora (EECC ID 127)
         Backend->>Backend: Extraer claim custom:eecc_id (RN-FIJ-017)
-        Backend->>DB: SELECT * FROM planobra po LEFT JOIN evidencia_alta_pin ev WHERE po.id_empresa_colab = :eeccId AND po.id_estado_plan = 1 LIMIT 15 OFFSET 0
+        Backend->>DB: SELECT * FROM planobra po LEFT JOIN evidencia_alta_pin ev WHERE po.id_empresa_colab = :eeccId AND po.id_estado_plan IN (1, 2) LIMIT 15 OFFSET 0
     else Usuario es Gestor TDP (Supervisión Nacional)
-        Backend->>DB: SELECT * FROM planobra po LEFT JOIN evidencia_alta_pin ev WHERE po.id_estado_plan = 1 AND (filtros opcionales) LIMIT 15 OFFSET 0
+        Backend->>DB: SELECT * FROM planobra po LEFT JOIN evidencia_alta_pin ev WHERE po.id_estado_plan IN (1, 2) AND (filtros opcionales) LIMIT 15 OFFSET 0
     end
 
     DB-->>Backend: Retorna 15 registros y totalElements = N

@@ -80,7 +80,7 @@
               <td class="px-3 py-2 font-mono font-bold text-emerald-400">POST</td>
               <td class="px-3 py-2 font-mono text-slate-200">/api/v1/fija/planta-interna/validaciones/{itemplan}/aprobar</td>
               <td class="px-3 py-2 font-mono text-purple-300">fija:validacion_pin:write</td>
-              <td class="px-3 py-2">Procesa el dictamen de aprobación: transiciona la obra a <code>Terminado</code> (6), genera solicitudes de OC bajo <code>RN-FIJ-003</code> y asienta auditoría.</td>
+              <td class="px-3 py-2">Procesa el dictamen de aprobación: transiciona la obra a <code>Terminado</code> (4), genera solicitudes de OC bajo <code>RN-FIJ-003</code> y asienta auditoría.</td>
             </tr>
             <tr class="bg-slate-900/30">
               <td class="px-3 py-2 font-mono font-bold text-rose-400">POST</td>
@@ -120,7 +120,7 @@
   "itemplan": "25-5476731912",
   "estadoAnterior": "Pre Liquidado",
   "estadoNuevo": "Terminado",
-  "idEstadoPlan": 6,
+  "idEstadoPlan": 4,
   "huboVariacion": true,
   "montoCotizado": 35000.00,
   "montoLiquidado": 39491.60,
@@ -197,7 +197,6 @@ sequenceDiagram
     participant DB as Amazon Aurora PostgreSQL
     participant MSK as Amazon MSK (Apache Kafka)
     participant SAP as ROBOTOC / SAP ERP
-    actor EECC as Empresa Colaboradora (EECC)
 
     Note over Gestor,UI: 1. Dictamen Resolutivo de Validación
     alt Caso A: Dictamen APROBAR (Ícono Check)
@@ -209,9 +208,9 @@ sequenceDiagram
         Ctrl->>Svc: aprobarValidacion(itemplan, requestDto, authUser)
         
         Svc->>DB: SELECT * FROM planobra WHERE itemplan = ? FOR UPDATE
-        DB-->>Svc: Retorna registro (Valida id_estado_plan == 5)
+        DB-->>Svc: Retorna registro (Valida id_estado_plan == 9)
         
-        Svc->>DB: UPDATE planobra SET id_estado_plan = 6 (Terminado), fecha_termino = NOW()
+        Svc->>DB: UPDATE planobra SET id_estado_plan = 4 (TERMINADO), fecha_termino = NOW()
         
         alt Si Monto Liquidado != Monto Cotizado (Con Variación)
             Svc->>DB: INSERT INTO solicitud_orden_compra (tipo=2 EDICION, estado='PENDIENTE')
@@ -222,7 +221,7 @@ sequenceDiagram
             Svc->>DB: INSERT INTO itemplan_solicitud_orden_compra (asocia solicitud)
         end
         
-        Svc->>DB: INSERT INTO log_planobra (itemplan, origen=5, destino=6, usuario, NOW())
+        Svc->>DB: INSERT INTO log_planobra (itemplan, origen=9, destino=4, usuario, NOW())
         DB-->>Svc: Commit de Transacción ACID Exitosa
         
         Svc->>MSK: Publish Event com.telecom.fija.obra_aprobada
@@ -243,14 +242,14 @@ sequenceDiagram
         Ctrl->>Svc: rechazarValidacion(itemplan, requestDto, authUser)
         
         Svc->>DB: SELECT * FROM planobra WHERE itemplan = ? FOR UPDATE
-        DB-->>Svc: Retorna registro (Valida id_estado_plan == 5)
+        DB-->>Svc: Retorna registro (Valida id_estado_plan == 9)
         
         Svc->>DB: UPDATE planobra SET id_estado_plan = 3 (En Obra), updated_at = NOW()
-        Svc->>DB: INSERT INTO log_planobra (itemplan, origen=5, destino=3, motivo, usuario, NOW())
+        Svc->>DB: INSERT INTO log_planobra (itemplan, origen=9, destino=3, motivo, usuario, NOW())
         DB-->>Svc: Commit de Transacción ACID Exitosa
         
         Svc->>MSK: Publish Event com.telecom.fija.obra_rechazada
-        MSK-->>EECC: Notificación de retorno a campo para subsanación
+        Note over DB,MSK: Evento interno de auditoría y read-model; sin notificación automática a EECC (la contrata consulta en su bandeja)
         
         Svc-->>Ctrl: RechazarValidacionResponseDto (200 OK)
         Ctrl-->>GW: HTTP 200 OK (MSG-FIJ-753)
@@ -280,7 +279,7 @@ CREATE TABLE IF NOT EXISTS fija.planobra (
     id_zonal INTEGER NOT NULL,
     id_empresa_colab INTEGER NOT NULL,
     id_tipo_planta INTEGER NOT NULL DEFAULT 2, -- 2: Planta Interna (PIN)
-    id_estado_plan INTEGER NOT NULL DEFAULT 1,  -- 5: Pre-Liquidado, 6: Terminado, 3: En Obra
+    id_estado_plan INTEGER NOT NULL DEFAULT 1,  -- 1: PRE-DISEÑO, 9: PRE-LIQUIDADO, 4: TERMINADO, 3: EN OBRA
     monto_cotizado_total NUMERIC(14,2) NOT NULL DEFAULT 0.00,
     monto_liquidado_total NUMERIC(14,2) NOT NULL DEFAULT 0.00,
     fecha_termino TIMESTAMP WITH TIME ZONE,

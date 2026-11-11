@@ -15,7 +15,7 @@ last_updated: "2026-11-09"
 
 La presente especificación técnica define la arquitectura Cloud-Native, contratos OpenAPI 3.0, modelo de persistencia relacional en Amazon Aurora Serverless v2 (PostgreSQL 15+), y diseño de microservicios en Spring Boot 3 (Java 21 LTS) y Angular 18+ para la consulta, filtrado reactivo y visualización de obras de Planta Interna (PIN) en estado exclusivo `Pre Liquidado` (`/bandejaValidacion`).
 
-Este componente moderniza y reemplaza la implementación monolítica en PHP CodeIgniter 3 (`controllers/cf_plantaInterna/C_bandeja_validacion.php`, funciones `index` y `getBandejaValidacion`), corrigiendo la anomalía estructural que mezclaba obras concluidas (`Terminado`) con obras en revisión. En la solución To-Be, la capa de persistencia y servicios inyecta obligatoriamente la condición de negocio `id_estado_plan = 5`, garantizando una cola de fiscalización limpia y segregada exclusivamente para personal interno de Telefónica / Integratel (TDP).
+Este componente moderniza y reemplaza la implementación monolítica en PHP CodeIgniter 3 (`controllers/cf_plantaInterna/C_bandeja_validacion.php`, funciones `index` y `getBandejaValidacion`), corrigiendo la anomalía estructural que mezclaba obras concluidas (`Terminado`) con obras en revisión. En la solución To-Be, la capa de persistencia y servicios inyecta obligatoriamente la condición de negocio `id_estado_plan = 9`, garantizando una cola de fiscalización limpia y segregada exclusivamente para personal interno de Telefónica / Integratel (TDP).
 
 ---
 
@@ -34,8 +34,8 @@ Este componente moderniza y reemplaza la implementación monolítica en PHP Code
 fija:
   planta-interna:
     bandeja-validacion:
-      estado-objetivo-id: 5 # Pre-Liquidado
-      estado-terminado-id: 6 # Terminado
+      estado-objetivo-id: 9 # PRE-LIQUIDADO
+      estado-terminado-id: 4 # TERMINADO
       paginacion:
         default-page-size: 15
         max-page-size: 100
@@ -62,14 +62,14 @@ fija:
 
 El flujo técnico opera bajo un patrón desacoplado entre el cliente web Angular 18+ y el microservicio backend a través de un API Gateway:
 
-$$\text{Angular 18+ (Filtros / Paginador)} \xrightarrow{\text{GET /preliquidados}} \text{Spring Boot 3 API} \xrightarrow{\text{JPA / SQL con id\_estado\_plan = 5}} \text{Aurora PostgreSQL}$$
+$$\text{Angular 18+ (Filtros / Paginador)} \xrightarrow{\text{GET /preliquidados}} \text{Spring Boot 3 API} \xrightarrow{\text{JPA / SQL con id\_estado\_plan = 9}} \text{Aurora PostgreSQL}$$
 
 ### Premisas Técnicas y Códigos de Respuesta
 * `Seguridad`: code--> `401`:message->`MSG-FIJ-691: Su sesión ha expirado, ingrese nuevamente al sistema.`
 * `Autorización SoD`: code--> `403`:message->`MSG-FIJ-754: Acceso denegado: este módulo está reservado exclusivamente al Gestor de Integratel.`
 * `Validación Parámetros`: code--> `400`:message->`Parámetros de consulta o paginación inválidos.`
 * `Consulta Sin Coincidencias`: code--> `200`:message->`MSG-FIJ-751: No se encontraron obras de Planta Interna en estado Pre-Liquidado con los filtros ingresados.` (Content array vacío).
-* `Consulta Conforme`: code--> `200`:message->`Paginación conforme de obras en estado Pre Liquidado (idEstadoPlan = 5).`
+* `Consulta Conforme`: code--> `200`:message->`Paginación conforme de obras en estado Pre Liquidado (idEstadoPlan = 9).`
 
 ---
 
@@ -77,8 +77,8 @@ $$\text{Angular 18+ (Filtros / Paginador)} \xrightarrow{\text{GET /preliquidados
 
 | Endpoint | Método | Scopes Permitidos | Parámetros de Entrada | Respuestas HTTP | Propósito Técnico |
 |---|:---:|---|---|---|---|
-| `/api/v1/fija/planta-interna/validaciones/preliquidados` | `GET` | `fija:validacion_pin:read` | Query: `itemplan`, `idProyecto`, `idSubproyecto`, `idZonal`, `mesPrevisto`, `busquedaRapida`, `page`, `size`, `sort` | 200 OK, 400 Bad Request, 401 Unauthorized, 403 Forbidden, 500 Internal Error | Consulta paginada con filtrado forzado de obras en estado Pre Liquidado (`idEstadoPlan = 5`). |
-| `/api/v1/fija/planta-interna/validaciones/catalogos-filtros` | `GET` | `fija:validacion_pin:read` | Ninguno | 200 OK, 401 Unauthorized, 403 Forbidden | Retorna catálogos activos de Proyectos, Subproyectos, Zonales y Meses para selectores de cabecera. |
+| `/api/v1/fija/planta-interna/validaciones/preliquidados` | `GET` | `fija:validacion_pin:read` | Query: `itemplan`, `idSubproyecto`, `busquedaRapida`, `page`, `size`, `sort` | 200 OK, 400 Bad Request, 401 Unauthorized, 403 Forbidden, 500 Internal Error | Consulta paginada con filtrado forzado de obras en estado Pre Liquidado (`idEstadoPlan = 9`). |
+| `/api/v1/fija/planta-interna/validaciones/catalogos-filtros` | `GET` | `fija:validacion_pin:read` | Ninguno | 200 OK, 401 Unauthorized, 403 Forbidden | Retorna catálogo activo de Subproyectos de Planta Interna (`idTipoPlanta = 2`) para `cboSubproyecto`. |
 | `/api/v1/fija/planta-interna/validaciones/preliquidados/exportar` | `GET` | `fija:validacion_pin:read` | Query: mismos filtros de búsqueda + `formato` (`EXCEL` o `CSV`) | 200 OK (Stream octet-stream), 400 Bad Request, 403 Forbidden | Generación y streaming del reporte de obras preliquidadas para descarga local en cliente. |
 
 ---
@@ -96,7 +96,7 @@ $$\text{Angular 18+ (Filtros / Paginador)} \xrightarrow{\text{GET /preliquidados
       "idSubproyecto": 142,
       "indicador": "LINCE",
       "estado": "Pre Liquidado",
-      "idEstadoPlan": 5,
+      "idEstadoPlan": 9,
       "central": "LINCE",
       "idCentral": 18,
       "fechaPreliquidacion": "2026-11-05",
@@ -143,23 +143,9 @@ $$\text{Angular 18+ (Filtros / Paginador)} \xrightarrow{\text{GET /preliquidados
 
 ```json
 {
-  "proyectos": [
-    { "idProyecto": 12, "codigo": "PIN_DESPLIEGUE", "descripcion": "PLANTA INTERNA DESPLIEGUE" }
-  ],
   "subproyectos": [
-    { "idSubproyecto": 142, "idProyecto": 12, "codigo": "APAGADO_CERCADO", "descripcion": "APAGADO CERCADO" },
-    { "idSubproyecto": 148, "idProyecto": 12, "codigo": "CAPACIDAD_OLT", "descripcion": "CAPACIDAD OLT 6111826" }
-  ],
-  "zonales": [
-    { "idZonal": 1, "nombre": "LIMA" },
-    { "idZonal": 2, "nombre": "AREQUIPA" },
-    { "idZonal": 3, "nombre": "TRUJILLO" }
-  ],
-  "meses": [
-    { "numero": 1, "nombre": "ENERO" },
-    { "numero": 2, "nombre": "FEBRERO" },
-    { "numero": 11, "nombre": "NOVIEMBRE" },
-    { "numero": 12, "nombre": "DICIEMBRE" }
+    { "idSubproyecto": 142, "codigo": "APAGADO_CERCADO", "descripcion": "APAGADO CERCADO" },
+    { "idSubproyecto": 148, "codigo": "CAPACIDAD_OLT", "descripcion": "CAPACIDAD OLT 6111826" }
   ]
 }
 ```
@@ -188,8 +174,8 @@ $$\text{Angular 18+ (Filtros / Paginador)} \xrightarrow{\text{GET /preliquidados
 
 | Entidad / Canal | Modo | Protocolo | Propósito Técnico |
 |---|:---:|:---:|---|
-| `planobra` | Síncrono | JPA / JDBC (PostgreSQL) | Consulta principal de expedientes forzando `id_estado_plan = 5`. |
-| `catalogo.*` | Síncrono | Cache Redis / JDBC | Tablas maestras de subproyecto, zonal, central, jefatura y contrata. |
+| `planobra` | Síncrono | JPA / JDBC (PostgreSQL) | Consulta principal de expedientes forzando `id_estado_plan = 9`. |
+| `catalogo.*` | Síncrono | Cache Redis / JDBC | Tablas maestras de subproyecto, central, jefatura y contrata. |
 | `fija.planta_interna.validaciones.v1` | Asíncrono | Apache Kafka MSK | Evento de auditoría pasiva de consultas y exportaciones (`RN-GLO-002`). |
 
 ---
@@ -216,16 +202,16 @@ CREATE TABLE IF NOT EXISTS fija_planta_interna.planobra (
     fecha_prev_inicio DATE,
     fecha_prev_fin DATE,
     fecha_compromiso DATE,
-    id_tipo_planta INT DEFAULT 1, -- 1 = Planta Interna (PIN)
+    id_tipo_planta INT DEFAULT 2, -- 2 = Planta Interna (PIN)
     fecha_registro TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     usuario_registro VARCHAR(50)
 );
 
 -- Índices B-Tree Optimizados para la Bandeja de Validación PIN
--- Índice Parcial para acelerar la consulta forzada por id_estado_plan = 5 (Pre-Liquidado)
+-- Índice Parcial para acelerar la consulta forzada por id_estado_plan = 9 (PRE-LIQUIDADO)
 CREATE INDEX IF NOT EXISTS idx_planobra_preliquidados_pin
-ON fija_planta_interna.planobra (id_subproyecto, id_zonal, fecha_preliquidacion DESC)
-WHERE id_estado_plan = 5 AND id_tipo_planta = 1;
+ON fija_planta_interna.planobra (id_subproyecto, fecha_preliquidacion DESC)
+WHERE id_estado_plan = 9 AND id_tipo_planta = 2;
 
 -- Índice para búsqueda unívoca por Itemplan
 CREATE INDEX IF NOT EXISTS idx_planobra_itemplan_estado
@@ -242,11 +228,10 @@ ON fija_planta_interna.planobra (itemplan, id_estado_plan);
 -- JOIN fija_catalogo.jefatura j ON po.id_jefatura = j.id_jefatura
 -- JOIN fija_catalogo.empresa_colaboradora ec ON po.id_empresa_colab = ec.id_empresa_colab
 -- JOIN fija_catalogo.estado_plan ep ON po.id_estado_plan = ep.id_estado_plan
--- WHERE po.id_estado_plan = 5
---   AND po.id_tipo_planta = 1
+-- WHERE po.id_estado_plan = 9
+--   AND po.id_tipo_planta = 2
 --   AND (:itemplan IS NULL OR po.itemplan = :itemplan)
 --   AND (:idSubproyecto IS NULL OR po.id_subproyecto = :idSubproyecto)
---   AND (:idZonal IS NULL OR po.id_zonal = :idZonal)
 -- ORDER BY po.fecha_preliquidacion DESC
 -- LIMIT :limit OFFSET :offset;
 ```
@@ -277,19 +262,19 @@ sequenceDiagram
     else Usuario Gestor TDP autorizado con Permiso DB ID 99
         Auth-->>Gateway: Token validado con scope fija:validacion_pin:read
         Gateway->>Service: GET /catalogos-filtros
-        Service->>DB: Consultar proyectos, subproyectos, zonales y meses activos
-        DB-->>Service: Retorna listas maestras
-        Service-->>Gateway: HTTP 200 OK (Catalogos)
+        Service->>DB: Consultar catálogo de subproyectos activos PIN (id_tipo_planta = 2)
+        DB-->>Service: Retorna lista maestra de subproyectos PIN
+        Service-->>Gateway: HTTP 200 OK (Catálogo)
         Gateway-->>UI: HTTP 200 OK
-        UI-->>Gestor: Renderiza filtros de cabecera y grilla vacía
+        UI-->>Gestor: Renderiza los 2 filtros superiores (txtItemplan, cboSubproyecto), botón consultar y grilla vacía
     end
 
     Note over Gestor,MSK: Fase 2: Consulta y Filtrado Exclusivo de Pre-Liquidados
     Gestor->>UI: Selecciona Subproyecto y pulsa "btnFiltrar"
     UI->>Gateway: GET /api/v1/fija/planta-interna/validaciones/preliquidados?idSubproyecto=142&page=0&size=15
     Gateway->>Service: Ejecutar consulta paginada
-    Note over Service,DB: El backend inyecta mandatoriamente id_estado_plan = 5 (RN-FIJ-001)
-    Service->>DB: SELECT ... WHERE id_estado_plan = 5 AND id_subproyecto = 142 ORDER BY fecha_preliquidacion DESC LIMIT 15 OFFSET 0
+    Note over Service,DB: El backend inyecta mandatoriamente id_estado_plan = 9 (RN-FIJ-001)
+    Service->>DB: SELECT ... WHERE id_estado_plan = 9 AND id_subproyecto = 142 ORDER BY fecha_preliquidacion DESC LIMIT 15 OFFSET 0
     DB-->>Service: Retorna 15 registros en estado Pre-Liquidado
     Service->>MSK: Publicar evento fija.pin.validacion.bandeja_consultada
     Service-->>Gateway: HTTP 200 OK (Pageable Response)
@@ -320,7 +305,7 @@ sequenceDiagram
 
 * **DoR Técnico (Definition of Ready):**
   - [x] Contratos OpenAPI 3.0 documentados para `/preliquidados`, `/catalogos-filtros` y `/exportar`.
-  - [x] Modelo relacional PostgreSQL DDL definido con índices parciales B-Tree para `id_estado_plan = 5`.
+  - [x] Modelo relacional PostgreSQL DDL definido con índices parciales B-Tree para `id_estado_plan = 9`.
   - [x] Diagrama de secuencia E2E estructurado en sintaxis Mermaid nativa con numeración de pasos.
   - [x] Criterios de error y mitigación `/actuator/health` formalizados.
 

@@ -38,7 +38,7 @@ En esta instancia, el Gestor de Integratel (TDP) actúa como el único actor con
 1. **Dictamen de Aprobación Conforme (Ícono Check):** Si los trabajos físicos, metrados y protocolos cumplen los estándares técnicos, el gestor confirma la aprobación. Esta acción produce dos efectos trascendentales:
    - Finaliza el ciclo operativo de la obra, promoviendo el Itemplan al estado formal e irreversible `Terminado`.
    - Activa el circuito financiero y de contratación gobernado por la regla `RN-FIJ-003`: evalúa de forma algorítmica si existió variación entre el monto cotizado original y el monto liquidado final. Ante variaciones económicas, emite simultáneamente la Solicitud de Edición de OC y la Solicitud de Certificación de OC; de no existir variaciones, emite de forma directa la Solicitud de Certificación de OC.
-2. **Dictamen de Rechazo Técnico (Ícono Tacho de Basura):** Si el gestor detecta metrados discordantes, partidas no ejecutadas, ausencia de protocolos reflectométricos o fallas en el panel fotográfico, rechaza la preliquidación. La obra es devuelta de forma inmediata al estado `En Obra`, notificando a la contratista para que efectúe la rectificación física en campo y vuelva a preliquidar.
+2. **Dictamen de Rechazo Técnico (Ícono Tacho de Basura):** Si el gestor detecta metrados discordantes, partidas no ejecutadas, ausencia de protocolos reflectométricos o fallas en el panel fotográfico, rechaza la preliquidación. La obra es devuelta de forma inmediata al estado `En Obra`, sin emitir notificaciones automáticas a la contratista (la EECC debe ingresar a la plataforma y consultar sus Itemplans en su respectiva bandeja de consulta para visualizar el retorno y efectuar la rectificación física en campo).
 
 ### 2.1 Delimitación de Alcance y Desacoplamiento (SSOT)
 * **Dentro del Alcance:**
@@ -50,7 +50,7 @@ En esta instancia, el Gestor de Integratel (TDP) actúa como el único actor con
     * Con Variación de Costos: Generación simultánea de Solicitud de Edición OC (estado `PENDIENTE`) y Solicitud de Certificación OC (estado `EN ESPERA ACTA`).
     * Sin Variación de Costos: Generación directa de Solicitud de Certificación OC (estado `EN ESPERA ACTA`).
   * Asentamiento inmutable en la bitácora transaccional histórica con fecha, usuario y motivo.
-  * Notificaciones visuales al usuario mediante toasts oficiales (`MSG-FIJ-752`, `MSG-FIJ-753`) y retiro reactivo de la fila de la grilla de trabajo pendiente.
+  * Confirmación visual en pantalla para el gestor operador en sesión mediante toasts oficiales (`MSG-FIJ-752`, `MSG-FIJ-753`) y retiro reactivo de la fila de la grilla de trabajo pendiente (sin emitir notificaciones hacia la EECC ni hacia otros usuarios).
 * **Fuera del Alcance:**
   * Consulta y filtros superiores de la bandeja de validación (cubiertos en `HU-FIJ-252`).
   * Modal de auditoría visual de partidas y visor de descarga de evidencias (cubiertos en `HU-FIJ-253`).
@@ -124,7 +124,7 @@ En esta instancia, el Gestor de Integratel (TDP) actúa como el único actor con
 | `lblTituloModalRechazo` | `Esta seguro de realizar esta operacion??` | Etiqueta de Título | Sí | Texto de interrogación principal en color oscuro y tipografía destacada. | Pregunta de confirmación explícita previa a la ejecución del rechazo. |
 | `lblSubtituloModalRechazo` | `Asegurese de validar la informacion` | Etiqueta de Subtítulo | Sí | Texto descriptivo secundario en tono gris medio ubicado debajo del título. | Recomienda al gestor constatar previamente que las partidas observadas y los sustentos fueron debidamente analizados. |
 | `btnCancelarRechazo` | Botón `NO` (Rojo / Coral) | Botón de Cancelación | Sí | Botón de descarte ubicado en la posición derecha inferior. Dispara `onClick`. | Cancela la acción de rechazo, cierra el diálogo y preserva el expediente en estado `Pre Liquidado`. |
-| `btnConfirmarRechazo` | Botón `SI` (Azul Marino) | Botón de Confirmación | Sí | Botón afirmativo de rechazo ubicado en la posición izquierda inferior. Dispara `onClick`. | Activa el spinner `spnProcesandoRechazo`, invoca el servicio de reversión, actualiza el estado a `En Obra` y notifica a la contrata. |
+| `btnConfirmarRechazo` | Botón `SI` (Azul Marino) | Botón de Confirmación | Sí | Botón afirmativo de rechazo ubicado en la posición izquierda inferior. Dispara `onClick`. | Activa el spinner `spnProcesandoRechazo`, invoca el servicio de reversión y actualiza el estado a `En Obra` sin emitir notificación a la contrata (la EECC consulta el estado actualizado directamente en su bandeja de la plataforma). |
 | `spnProcesandoRechazo` | Spinner de Progreso | Spinner UI | No | Indicador visual de reversión transaccional. | Deshabilita los botones `btnConfirmarRechazo` y `btnCancelarRechazo` durante la confirmación en el servidor. |
 | `tstNotificacionRechazado` | Notificación Flotante | Notificación Toast | Sí | Notificación de advertencia tras completarse la reversión. | Emite el mensaje oficial `MSG-FIJ-753` y retira de inmediato el registro de la bandeja de validación. |
 
@@ -136,7 +136,7 @@ En esta instancia, el Gestor de Integratel (TDP) actúa como el único actor con
 
 * **`RN-GLO-001` (Control de Acceso RBAC y Segregación de Roles SoD):** El dictamen resolutivo de validación está reservado exclusivamente a personal técnico de Integratel y Telefónica del Perú (TDP) con Permiso DB ID `99` (`Bandeja Validación PIN`). Los perfiles de empresas colaboradoras y contratistas (`TERRITORIO_INGENIERIA_CONTRATAS` [ID 127] y `DESPLIEGUE_REDES_CONTRATAS` [ID 107]) tienen denegado de forma absoluta el acceso a los botones y endpoints de dictamen. Quien preliquida en campo jamás puede validar ni darse por terminada su propia obra.
 * **`RN-GLO-002` (Integridad y Trazabilidad Transaccional):** Todo dictamen de aprobación o rechazo debe registrar de forma inmutable la traza de auditoría en la bitácora del sistema, consignando la estampa de tiempo oficial, el identificador del gestor autenticado, el estado previo, el estado resultante, los montos económicos auditados y el motivo del dictamen.
-* **`RN-FIJ-001` (Validación de Itemplan y Estado Operativo):** La obra objeto de dictamen debe encontrarse estrictamente en estado `Pre Liquidado` (ID numérico interno 5). Si la obra se encuentra en cualquier otro estado, la operación es rechazada de inmediato.
+* **`RN-FIJ-001` (Validación de Itemplan y Estado Operativo):** La obra objeto de dictamen debe encontrarse estrictamente en estado `Pre Liquidado` (ID numérico interno 9). Si la obra se encuentra en cualquier otro estado, la operación es rechazada de inmediato.
 * **`RN-FIJ-002` (Aprobación Obligatoria de Validación por Integratel):** La transición canónica al estado `Terminado` exige la confirmación expresa del Gestor TDP a través de la acción afirmativa en el modal `btnConfirmarAprobacion`. Ningún proceso automático puede finalizar la obra sin este visto bueno.
 * **`RN-FIJ-003` (Disparo Inteligente de Solicitudes de Orden de Compra):** Al confirmarse la aprobación de la obra, el sistema compara de forma algorítmica el Monto Liquidado Final contra el Monto Cotizado Original:
   * **Caso Con Variación de Costos ($\text{Monto Liquidado} \neq \text{Monto Cotizado}$):** El sistema genera automáticamente dos solicitudes:
@@ -187,8 +187,8 @@ flowchart TD
 
     conf_rech -->|"SI (btnConfirmarRechazo)"| act_rech["Revierte obra al estado EN OBRA"]
     act_rech --> reg_audit_rech["Asienta rechazo y motivo en bitácora histórica"]
-    reg_audit_rech --> notif_eecc["Notifica a Empresa Colaboradora para subsanación física"]
-    notif_eecc --> toast_rech["Muestra notificación de advertencia MSG-FIJ-753"]
+    reg_audit_rech --> sin_notif_eecc["Sin notificación automática a EECC (la contrata consulta en su bandeja)"]
+    sin_notif_eecc --> toast_rech["Muestra confirmación visual en sesión al Gestor MSG-FIJ-753"]
     toast_rech --> remover_rech["Remueve registro de la bandeja de validación"]
     remover_rech --> fin_rech(["↩️ Fin: Obra en Campo para Subsanación"])
 ```
@@ -250,7 +250,7 @@ flowchart TD
   3. Se despliega el diálogo emergente con ícono de exclamación `mdlConfirmacionRechazo`.
   4. Presiona el botón `"SI"` (`btnConfirmarRechazo`).
   5. El sistema invalida la preliquidación, revierte la obra a `En Obra` y asienta el evento en la bitácora.
-  6. Se emite la notificación `MSG-FIJ-753` y la empresa contratista es notificada para subsanar los trabajos.
+  6. Se muestra en pantalla al gestor en sesión el toast `MSG-FIJ-753`; no se emite notificación automática a la contratista (la EECC debe ingresar a la plataforma y consultar sus Itemplans en su bandeja de consulta para detectar el retorno y subsanar los trabajos).
 
 ### 6.4 Caso de Uso 4: Cancelación en Modal
 * **Contexto:** El gestor decide revisar una evidencia adicional antes de confirmar.
@@ -292,10 +292,10 @@ Scenario: Rechazo de preliquidación técnica y reversión automática a estado 
   Given el Gestor TDP detecta discrepancias de metrado o falta de evidencias en una obra preliquidada
   When pulsa el icono de Tacho de Basura ("btnRechazarObra") en la fila del Itemplan
   And confirma la operacion presionando el boton "SI" ("btnConfirmarRechazo") en el modal de advertencia "mdlConfirmacionRechazo"
-  Then el sistema revierte de inmediato el estado del Itemplan a "En Obra"
+  Entonces el sistema revierte de inmediato el estado del Itemplan a "En Obra"
   And registra el motivo y la reversion en la bitacora de auditoria
-  And notifica a la Empresa Colaboradora para su subsanacion en campo
-  And retira la obra de la bandeja de validacion mostrando la alerta "MSG-FIJ-753".
+  And no emite notificaciones automaticas a la Empresa Colaboradora (la EECC verifica el retorno a "En Obra" ingresando a su bandeja en la plataforma para subsanar en campo)
+  And retira la obra de la bandeja de validacion mostrando al gestor en sesion la alerta "MSG-FIJ-753".
 
 @HU-FIJ-254 @negative @seguridad_sod
 Scenario: Bloqueo de acceso y denegación de dictamen a operadores de contratistas EECC
@@ -332,7 +332,7 @@ Scenario: Cancelación de operación en modales de dictamen
 * **Integraciones Downstream:**
   * **Hito 9.8 / 9.9:** Integración con ROBOTOC y SAP ERP para el procesamiento y atención de las Solicitudes de Edición de OC y Certificación de OC generadas.
   * **Hito 9.10:** Integración con la Bandeja de Firmas Digitales para el circuito cuatripartito de aprobación de actas (`RN-FIJ-020`).
-  * **Gestión de Cuadrillas EECC:** Notificación de retorno a `En Obra` ante rechazo para reprogramación de tareas en campo.
+  * **Seguimiento de Contrata EECC (Consulta en Bandejas):** Tras el rechazo, el Itemplan queda disponible en estado `En Obra` dentro de la bandeja de consulta de la EECC en la plataforma (no se emiten notificaciones automáticas; la contratista consulta su bandeja periódicamente para tomar conocimiento y reprogramar la subsanación en campo).
 
 ---
 

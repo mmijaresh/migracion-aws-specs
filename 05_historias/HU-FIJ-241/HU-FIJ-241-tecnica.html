@@ -51,7 +51,7 @@
         <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-900/60 text-indigo-300 border border-indigo-700/50">Estado: Generado</span>
       </div>
       <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Especificación Técnica: Dictamen Aprobatorio de Cotización PIN y Disparo de Solicitud OC</h1>
-      <p class="mt-2 text-slate-400 text-sm sm:text-base leading-relaxed">Arquitectura transaccional Cloud-Native en Spring Boot 3 desacoplada de la rama aprobatoria del monolito legado (<code>C_aprobacion_interna.php::asignarGrafoInterna</code>). Implementa el endpoint REST <code>POST /cotizaciones/{itemplan}/dictamen</code> para ejecutar de forma atómica: la validación de no duplicidad de solicitudes en trámite (<code>MSG-FIJ-713</code>), el congelamiento de costos de Mano de Obra y Materiales, la generación del correlativo anual y persistencia de la Solicitud de Creación de OC en estado <code>PENDIENTE</code>, la transición de la obra a <code>PENDIENTE OC</code> y la auditoría inmutable en PostgreSQL y Kafka.</p>
+      <p class="mt-2 text-slate-400 text-sm sm:text-base leading-relaxed">Arquitectura transaccional Cloud-Native en Spring Boot 3 desacoplada de la rama aprobatoria del monolito legado (<code>C_aprobacion_interna.php::asignarGrafoInterna</code>). Implementa el endpoint REST <code>POST /cotizaciones/{itemplan}/dictamen</code> para ejecutar de forma atómica: la validación de no duplicidad de solicitudes en trámite (<code>MSG-FIJ-713</code>), el congelamiento de costos de Mano de Obra y Materiales, la generación del correlativo anual y persistencia de la Solicitud de Creación de OC en estado <code>PENDIENTE</code>, la marcación de la cotización/PTR como aprobada manteniendo el Itemplan en <code>DISEÑO</code> (ID 2) y la auditoría inmutable en PostgreSQL y Kafka.</p>
     </div>
 
     <!-- Contratos REST OpenAPI 3.0 -->
@@ -79,7 +79,7 @@
               <td class="px-3 py-2"><span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-900/80 text-emerald-200 border border-emerald-700">POST</span></td>
               <td class="px-3 py-2 font-mono text-emerald-400">/api/v1/fija/planta-interna/cotizaciones/{itemplan}/dictamen</td>
               <td class="px-3 py-2 font-mono text-indigo-300">fija:aprobacion_pin:write</td>
-              <td class="px-3 py-2 text-slate-300">Valida no existencia de solicitud OC previa, congela montos, inserta solicitud en estado PENDIENTE, transiciona obra a PENDIENTE OC y registra auditoría.</td>
+              <td class="px-3 py-2 text-slate-300">Valida no existencia de solicitud OC previa, congela montos, inserta solicitud en estado PENDIENTE, mantiene el Itemplan en DISEÑO (ID 2) con cotización aprobada y registra auditoría.</td>
             </tr>
           </tbody>
         </table>
@@ -139,8 +139,8 @@
   "montoMat": 1450.00,
   "montoTotal": 4280.00,
   "estado": "PENDIENTE",
-  "idEstadoPlan": 8,
-  "descripcionEstadoPlan": "PENDIENTE OC",
+  "idEstadoPlan": 2,
+  "descripcionEstadoPlan": "DISEÑO",
   "fechaRegistro": "2026-11-09T14:40:00Z",
   "mensaje": "MSG-FIJ-716: Cotización de Planta Interna aprobada con éxito. Solicitud de OC generada: 2026-06-02159."
 }</code></pre>
@@ -313,8 +313,8 @@ sequenceDiagram
         Core->>DB: Obtener siguiente valor de correlativo (seq_solicitud_oc_anual)
         Core->>DB: INSERT INTO fija.solicitud_orden_compra (codigo, itemplan, monto_total, estado='PENDIENTE')
         Core->>DB: INSERT INTO fija.itemplan_x_solicitud_oc (itemplan, id_solicitud)
-        Core->>DB: UPDATE fija.planobra SET id_estado_plan=8 WHERE itemplan='26-6993469121'
-        Core->>DB: INSERT INTO fija.log_planobra (itemplan, estado_origen=2, estado_destino=8, accion='APROBAR_COTIZACION')
+        Core->>DB: UPDATE fija.ptr_planta_interna (cotización aprobada; planobra se mantiene en id_estado_plan=2 DISEÑO)
+        Core->>DB: INSERT INTO fija.log_planobra (itemplan, estado_origen=2, estado_destino=2, accion='APROBAR_COTIZACION')
         Core->>DB: Commit de transacción
         DB-->>Core: Transacción exitosa persistida
 

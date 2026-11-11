@@ -85,7 +85,7 @@
       <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs space-y-2">
         <h4 class="font-bold text-slate-700 uppercase tracking-wider">Delimitación de Alcance y Desacoplamiento (SSOT):</h4>
         <ul class="list-disc list-inside space-y-1 text-slate-600">
-          <li><strong>Dentro del Alcance:</strong> Auditoría analítica de las 3 columnas de costos (<code>COSTO MAT</code>, <code>COSTO MO</code>, <code>TOTAL</code>), consistencia matemática estricta (<span class="font-mono">TOTAL = COSTO MAT + COSTO MO</span>), gobernanza semántica de <code>FEC. EJEC.</code> exclusivamente como Fecha Prevista de Ejecución planificada, exposición de 6 campos contextuales en texto plano sin enlaces clickeables, y visualización del ID numérico de estado (<code>ESTADO = 1</code>).</li>
+          <li><strong>Dentro del Alcance:</strong> Auditoría analítica de las 3 columnas de costos (<code>COSTO MAT</code>, <code>COSTO MO</code>, <code>TOTAL</code>), consistencia matemática estricta (<span class="font-mono">TOTAL = COSTO MAT + COSTO MO</span>), gobernanza semántica de <code>FEC. EJEC.</code> exclusivamente como Fecha Prevista de Ejecución planificada, exposición de 6 campos contextuales en texto plano sin enlaces clickeables, y visualización del ID numérico interno de la PTR activa sobre obras en estado <code>EN OBRA</code> (<code>ESTADO = 1</code>).</li>
           <li><strong>Fuera del Alcance (Filtros de Búsqueda):</strong> Los filtros superiores de cabecera (Proyecto, Subproyecto autocompletable, Itemplan) y la eliminación del selector de Tipo Planta corresponden a <code>HU-FIJ-249</code>.</li>
           <li><strong>Fuera del Alcance (Exportación e Impresión):</strong> Las herramientas utilitarias de exportación masiva a Excel/CSV e impresión física corresponden a <code>HU-FIJ-251</code>.</li>
           <li><strong>Fuera del Alcance (Modificación de Órdenes):</strong> La bandeja es de <strong>solo lectura inmutable</strong>. No se permite mutación ni edición de montos en esta vista (<code>RN-FIJ-017</code>).</li>
@@ -209,8 +209,8 @@
               <td class="px-3 py-2 font-mono text-blue-600 font-semibold">lblEstadoPtrId</td>
               <td class="px-3 py-2"><code>ESTADO</code></td>
               <td class="px-3 py-2 text-center font-bold text-emerald-600">Sí</td>
-              <td class="px-3 py-2">Columna 11: Identificador numérico interno del estado operativo (ej. <code>1</code>).</td>
-              <td class="px-3 py-2">Solo lectura en texto plano. Representa la fase activa en el modelo de persistencia. Centrado.</td>
+              <td class="px-3 py-2">Columna 11: Identificador numérico interno del subestado de la PTR (ej. <code>1</code>) en obras <code>EN OBRA</code>.</td>
+              <td class="px-3 py-2">Solo lectura en texto plano. Representa una PTR activa en ejecución física. Centrado.</td>
             </tr>
           </tbody>
         </table>

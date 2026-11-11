@@ -20,7 +20,7 @@ Este microservicio desacopla y moderniza la rama transaccional aprobatoria legac
 2. Congelamiento inmutable de los montos evaluados de Mano de Obra y Materiales.
 3. Generación automática y cronológica del código correlativo anual de la Solicitud de Creación de OC (ej. `2026-06-02159`).
 4. Inserción de la Solicitud de OC en estado `PENDIENTE` en `fija.solicitud_orden_compra` e `fija.itemplan_x_solicitud_oc`.
-5. Transición operativa del estado de la obra a `PENDIENTE OC` (ID `8`).
+5. Conservación del estado canónico del Itemplan en `DISEÑO` (ID `2`), marcando la cotización/PTR como aprobada con montos congelados.
 6. Registro inmutable de auditoría transaccional en `fija.log_planobra` y publicación asíncrona de evento de negocio en Amazon MSK.
 
 ---
@@ -40,8 +40,8 @@ fija:
   planta-interna:
     aprobacion:
       id-tipo-planta: 2
-      id-estado-cotizado: 2
-      id-estado-pendiente-oc: 8
+      id-estado-diseno: 2
+      estado-solicitud-creada: "PENDIENTE"
       formato-solicitud-oc: "yyyy-MM-#####"
       modulo-origen: "PLANTA_INTERNA"
       timeout-transaccion-ms: 5000
@@ -83,7 +83,7 @@ spring:
 El endpoint de dictamen implementa una arquitectura transaccional atómica bajo el patrón Command (CQS):
 
 $$\text{Angular 18} \xrightarrow{\text{POST /dictamen (APROBAR)}} \text{API Gateway} \xrightarrow{\text{Validar JWT + Scope fija:aprobacion_pin:write}} \text{DictamenService}$$
-$$\implies \text{Aurora Master (SELECT FOR UPDATE)} \xrightarrow{\text{Validar RN-FIJ-002}} \text{INSERT Solicitud OC + UPDATE planobra + INSERT log_planobra}$$
+$$\implies \text{Aurora Master (SELECT FOR UPDATE)} \xrightarrow{\text{Validar RN-FIJ-002}} \text{INSERT Solicitud OC + UPDATE ptr_planta_interna + INSERT log_planobra}$$
 $$\implies \text{Commit ACID} \xrightarrow{\text{Kafka Producer (Event)}} \text{HTTP 200 OK (Solicitud Generada)}$$
 
 ### Premisas Técnicas y Respuestas HTTP Normalizadas
@@ -100,7 +100,7 @@ $$\implies \text{Commit ACID} \xrightarrow{\text{Kafka Producer (Event)}} \text{
 
 | Endpoint | Método | Scopes Requeridos | Propósito y Reglas |
 |---|:---:|---|---|
-| `/api/v1/fija/planta-interna/cotizaciones/{itemplan}/dictamen` | `POST` | `fija:aprobacion_pin:write` | Procesa el dictamen de la cotización. Para la rama aprobatoria, valida no existencia de solicitud previa, congela costos, genera solicitud de OC en estado PENDIENTE, transiciona obra a PENDIENTE OC y registra auditoría. |
+| `/api/v1/fija/planta-interna/cotizaciones/{itemplan}/dictamen` | `POST` | `fija:aprobacion_pin:write` | Procesa el dictamen de la cotización. Para la rama aprobatoria, valida no existencia de solicitud previa, congela costos, genera solicitud de OC en estado PENDIENTE, mantiene el Itemplan en DISEÑO (ID 2) con cotización aprobada y registra auditoría. |
 
 ### Parámetros del Endpoint
 * **Path Parameter:**
@@ -133,8 +133,8 @@ $$\implies \text{Commit ACID} \xrightarrow{\text{Kafka Producer (Event)}} \text{
   "montoMat": 1450.00,
   "montoTotal": 4280.00,
   "estado": "PENDIENTE",
-  "idEstadoPlan": 8,
-  "descripcionEstadoPlan": "PENDIENTE OC",
+  "idEstadoPlan": 2,
+  "descripcionEstadoPlan": "DISEÑO",
   "fechaRegistro": "2026-11-09T14:40:00Z",
   "mensaje": "MSG-FIJ-716: Cotización de Planta Interna aprobada con éxito. Solicitud de OC generada: 2026-06-02159."
 }
@@ -189,7 +189,7 @@ $$\implies \text{Commit ACID} \xrightarrow{\text{Kafka Producer (Event)}} \text{
 | Bloqueo Fila Itemplan | Aurora PostgreSQL | Síncrono | `SELECT * FROM fija.planobra WHERE itemplan = ? FOR UPDATE` | Bloqueo pesimista para evitar carreras concurrentes |
 | Creación Solicitud OC | Aurora PostgreSQL | Síncrono | `INSERT INTO fija.solicitud_orden_compra ...` | Atómica / ACID en transacción única |
 | Vinculación Obra-Solicitud | Aurora PostgreSQL | Síncrono | `INSERT INTO fija.itemplan_x_solicitud_oc ...` | Consistencia referencial de clave foránea |
-| Transición Estado Obra | Aurora PostgreSQL | Síncrono | `UPDATE fija.planobra SET id_estado_plan = 8 WHERE itemplan = ?` | Transición atómica a `PENDIENTE OC` |
+| Actualización Cotización / PTR | Aurora PostgreSQL | Síncrono | `UPDATE fija.ptr_planta_interna SET estado_aprobacion = 'APROBADA' WHERE itemplan = ?` | Cotización aprobada conservando Itemplan en `DISEÑO` (`id_estado_plan = 2`) |
 | Bitácora Transaccional | Aurora PostgreSQL | Síncrono | `INSERT INTO fija.log_planobra ...` | Trazabilidad obligatoria inmutable (`RN-GLO-002`) |
 | Publicación de Evento | Amazon MSK (Kafka) | Asíncrono | `kafkaTemplate.send("telecom.fija.planta_interna.cotizacion_dictaminada.v1", event)` | `acks=all` para tolerancia a fallos |
 
@@ -296,8 +296,8 @@ sequenceDiagram
         Core->>DB: Obtener siguiente valor de correlativo (seq_solicitud_oc_anual)
         Core->>DB: INSERT INTO fija.solicitud_orden_compra (codigo, itemplan, monto_total, estado='PENDIENTE')
         Core->>DB: INSERT INTO fija.itemplan_x_solicitud_oc (itemplan, id_solicitud)
-        Core->>DB: UPDATE fija.planobra SET id_estado_plan=8 WHERE itemplan='26-6993469121'
-        Core->>DB: INSERT INTO fija.log_planobra (itemplan, estado_origen=2, estado_destino=8, accion='APROBAR_COTIZACION')
+        Core->>DB: UPDATE fija.ptr_planta_interna (cotización aprobada; planobra se mantiene en id_estado_plan=2 DISEÑO)
+        Core->>DB: INSERT INTO fija.log_planobra (itemplan, estado_origen=2, estado_destino=2, accion='APROBAR_COTIZACION')
         Core->>DB: Commit de transacción
         DB-->>Core: Transacción exitosa persistida
 
@@ -305,7 +305,7 @@ sequenceDiagram
         Core->>Kafka: Emitir CotizacionAprobadaEvent (itemplan, codigoSolicitud, montoTotal)
         Core-->>GW: HTTP 200 OK con código solicitud 2026-06-02159 (MSG-FIJ-716)
         GW-->>UI: HTTP 200 OK
-        UI->>UI: Cerrar modal mdlDictamenAprobacion
+        UI->>UI: Cerrar modales mdlConfirmacionAprobacion y mdlSeleccionarOpcion
         UI-->>Gestor: Desplegar Toast de éxito MSG-FIJ-716 y remover fila de grilla
 
         Note over Kafka,SAP: 4. Downstream: Atención en SAP ERP por ROBOTOC

@@ -98,7 +98,7 @@ La Bandeja de Cotización PIN centraliza esta interacción operativa, ofreciendo
 | `lblEecc` | `EECC` | Etiqueta de Texto | Sí | Empresa colaboradora asignada (ej. `DOMINION`). | Solo lectura. Para usuarios de EECC coincide obligatoriamente con su propia razón social. |
 | `lblFecInicio` | `FEC. INICIO` | Fecha (`DD/MM/YYYY`) | Sí | Fecha formal programada para el inicio de trabajos. | Solo lectura. |
 | `lblFecPrevEjecucion` | `FEC. PREV. EJECUCION` | Fecha (`DD/MM/YYYY`) | Sí | Fecha comprometida para culminación física y liquidación. | Solo lectura. |
-| `bdgEstadoObra` | `ESTADO` | Insignia / Badge UI | Sí | Estado operativo del expediente (ej. `Pre Diseño`). | Solo lectura. Presenta estilos visuales diferenciados por estado. |
+| `bdgEstadoObra` | `ESTADO` | Insignia / Badge UI | Sí | Estado operativo del expediente (ej. `PRE-DISEÑO` [Pre Diseño], o `DISEÑO` cuando retorna con cotización rechazada). | Solo lectura. Presenta estilos visuales diferenciados por estado. |
 | `lblAdelantoFec` | `ADELANTO FEC` | Etiqueta de Texto | Sí | Señalización de solicitud registrada de adelanto de fecha (`NO` / `SI`). | Solo lectura. |
 | `btnVerLog` | `VER LOG` | Botón de Ícono | Sí | Botón interactivo con **ícono de lupa**. Dispara evento `onClick`. | Abre el diálogo modal de auditoría y trazabilidad histórica estructurado en 2 pestañas ("DETALLE IP" y "PLAN DE OBRA") (`HU-FIJ-244`). |
 | `spnCargaBandeja` | Indicador de Carga | Spinner UI | No | Notifica la ejecución de consultas asíncronas hacia el backend. | Activo durante la carga inicial y aplicación de filtros selectivos. |
@@ -111,7 +111,7 @@ La Bandeja de Cotización PIN centraliza esta interacción operativa, ofreciendo
 
 * **`RN-GLO-001` (Control de Acceso RBAC y Segregación de Roles):** El acceso a la Bandeja de Cotización PIN exige contar con el Permiso DB ID 96 (`Bandeja Cotización PIN`) y el scope OAuth2 `fija:cotizacion_pin:read`. La interacción está autorizada para la empresa colaboradora asignada (`TERRITORIO_INGENIERIA_CONTRATAS` [127]) y para perfiles de ingeniería y supervisión de Telefónica / Integratel TDP ([144, 145, 110, 119, 132, 126, 106, 149]). Los usuarios sin este permiso son interceptados emitiendo `MSG-FIJ-722`.
 * **`RN-GLO-002` (Integridad y Trazabilidad Transaccional):** Toda consulta de obras, aplicación de filtros y descarga de archivos de sustento técnico preliminar queda registrada en bitácoras de auditoría de seguridad sin alterar el estado operativo del Itemplan.
-* **`RN-FIJ-001` (Validación de Itemplan y Estado Operativo):** La bandeja despliega exclusivamente aquellos expedientes de obra que se encuentren formalmente en estado operativo de formulación de presupuesto: `PRE REGISTRO` o `Pre Diseño` (código de estado 1 en el sistema legado).
+* **`RN-FIJ-001` (Validación de Itemplan y Estado Operativo):** La bandeja despliega exclusivamente aquellos expedientes de obra de Planta Interna aptos para formulación o re-cotización de presupuesto: estado `PRE-DISEÑO` (`ID 1`), o estado `DISEÑO` (`ID 2`) con cotización/PTR rechazada desde la Bandeja de Aprobación PIN.
 * **`RN-FIJ-011` (Flujo Directo de Planta Interna PIN):** Las obras de infraestructura de Planta Interna no requieren permisos municipales de interferencia de vía pública; una vez cotizadas por la contrata y validadas por el Gestor TDP, avanzan directamente a la solicitud de pedido de Orden de Compra (OC).
 * **`RN-FIJ-017` (Aislamiento Territorial y Seguridad por Contrata):** Si el usuario autenticado pertenece a una Empresa Colaboradora (`TERRITORIO_INGENIERIA_CONTRATAS`), la vista y los servicios backend aplican un aislamiento estricto, presentando únicamente las obras asignadas a la contrata vinculada en su sesión. Si el token no cuenta con contrata asociada, se deniega la consulta emitiendo `MSG-FIJ-721`.
 * **`RN-FIJ-020` (Enlace Bidireccional con Detalle de Obra):** El código alfanumérico del Itemplan en la grilla funciona como hipervínculo clickeable que redirige hacia `/detalleIP?item=[CÓDIGO_ITEMPLAN]`, preservando el identificador para la carga de partidas en la estación técnica PIN (`HU-FIJ-245`).
@@ -218,7 +218,7 @@ La interfaz de usuario implementa un diseño modular y responsivo desarrollado s
 ### Escenario 1: Consulta Ordinaria de Cartera por Operador de EECC (Aislamiento y Paginación)
 1. El operador de la empresa colaboradora `DOMINION` accede a la ruta `/bandejaCotizacion`.
 2. El sistema valida el Permiso DB ID 96 y el atributo de contrata en la sesión del usuario.
-3. El frontend inicializa la grilla mostrando las obras en estado `Pre Diseño` asignadas exclusivamente a `DOMINION`.
+3. El frontend inicializa la grilla mostrando las obras en estado `PRE-DISEÑO` (`ID 1`) —o en `DISEÑO` (`ID 2`) con cotización rechazada— asignadas exclusivamente a `DOMINION`.
 4. La tabla presenta exactamente 15 registros en la primera página, con la leyenda "Mostrando 1 a 15 de N registros".
 5. En la columna inicial "Evidencia", las obras con archivo adjunto presentan el ícono de descarga, y la columna final "VER LOG" exhibe el botón con ícono de lupa.
 
@@ -343,8 +343,8 @@ Escenario: Bloqueo de consulta para usuario con rol de contrata sin empresa asig
 * **Macro-Proceso:** `FL-FIJ-RT-BANDEJACOTIZACION` (Bandeja de Cotización de Planta Interna).
 * **Flujo Macro Maestro:** [planta_interna.md](../../02_contexto/flujos/fija/despliegue_fija/planta_interna/planta_interna.md) (Hito 9.2: Cotización de la Obra).
 * **Historias Antecesoras / Requisitos Previos:**
-  * Hito 9.1 (`registro_individual_planta_interna.md`): Alta individual del Itemplan en Planta Interna que posiciona la obra en estado `Pre Diseño` y permite la carga del archivo de sustento técnico preliminar.
-  * `HU-FIJ-242`: Bandeja de Aprobación PIN (en caso de rechazo de cotización por el Gestor TDP, la obra retorna a esta bandeja para re-cotización).
+  * Hito 9.1 (`registro_individual_planta_interna.md`): Alta individual del Itemplan en Planta Interna que posiciona la obra en estado `PRE-DISEÑO` (`ID 1`) y permite la carga del archivo de sustento técnico preliminar.
+  * `HU-FIJ-242`: Bandeja de Aprobación PIN (en caso de rechazo de cotización por el Gestor TDP, el Itemplan conserva el estado `DISEÑO` [`ID 2`] y su cotización/PTR retorna habilitada a esta bandeja para re-cotización).
 * **Historias Sucesoras Directas:**
   * `HU-FIJ-244` (Capacidad 2): Auditoría y Trazabilidad de Itemplan en Modal de 2 Pestañas ("DETALLE IP" y "PLAN DE OBRA"), disparado desde el botón con ícono de lupa en la columna VER LOG.
   * `HU-FIJ-245` (Capacidad 3): Creación de PTR de Planta Interna y Cotización por Estación y Área, accesible mediante el enlace del código de Itemplan hacia `/detalleIP`.

@@ -66,8 +66,8 @@ priority: "High"
 
 * **Contexto de Negocio:** Dentro del ciclo de vida de Planta Interna (`planta_interna.md`), el Hito 9.3 constituye el punto de control financiero obligatorio previo a la imputación contable. La aprobación de la cotización es el requisito `sine qua non` para solicitar la OC en SAP (`RN-FIJ-002`).
 * **Paso previo en la operación:** El gestor consulta la cotización en la grilla y audita las partidas en el modal "$" (`HU-FIJ-240`).
-* **Paso posterior en la operación:** La Solicitud de Creación de OC queda en estado `PENDIENTE` para ser consumida por GETEC o ROBOTOC ante SAP ERP (Hito 9.4), transitionando la obra al estado `PENDIENTE OC`.
-* **Premisas de Estado:** El Itemplan debe encontrarse en estado `DISEÑO / COTIZADO` (As-Is ID `2`) y no debe poseer ninguna otra Solicitud de OC activa en trámite (`MSG-FIJ-713`).
+* **Paso posterior en la operación:** La Solicitud de Creación de OC queda en estado `PENDIENTE` para ser consumida por GETEC o ROBOTOC ante SAP ERP (Hito 9.4); el Itemplan conserva el estado canónico `DISEÑO` (`ID 2`) hasta que la OC sea atendida en SAP en el Hito 9.5, momento en que transiciona a `EN OBRA` (`ID 3`).
+* **Premisas de Estado:** El Itemplan debe encontrarse en estado canónico `DISEÑO` (`ID 2`) con cotización/PTR pendiente de dictamen y no debe poseer ninguna otra Solicitud de OC activa en trámite (`MSG-FIJ-713`).
 * 🚫 **Fuera de Alcance:** La tramitación de la OC en SAP ERP (ROBOTOC / BSS), el rechazo de cotizaciones (atendido en `HU-FIJ-242`) y la posterior asignación de grafos/PEP1 en módulos contables.
 
 ---
@@ -121,7 +121,7 @@ priority: "High"
 * **`btnValidacion` (Botón "Validación" en Grilla Principal):**
   * *Función Operativa:* Iniciar el circuito de dictamen sobre una cotización específica de la grilla. En el To-Be se formaliza como "Validación" con ícono check `[✔]`.
   * *Evento / Acción Disparadora:* Evento `onClick` en la fila seleccionada.
-  * *Validación y Reglas Asociadas:* Solo habilitado para registros en estado pendiente de aprobación (ID 2).
+  * *Validación y Reglas Asociadas:* Solo habilitado para registros con Itemplan en estado `DISEÑO` (ID 2) y cotización/PTR pendiente de aprobación.
   * *Feedback Visual al Usuario:* Abre la ventana modal `mdlSeleccionarOpcion` ("SELECCIONAR UNA OPCIÓN").
 
 * **`mdlSeleccionarOpcion` (Diálogo Modal de Selección):**
@@ -151,7 +151,7 @@ priority: "High"
   3. El gestor hace clic en el botón **"Aprobar"** (`btnAprobar`).
   4. Se abre el diálogo de confirmación `mdlConfirmacionAprobacion` con la pregunta *"¿Desea aprobar la cotizacion?"*.
   5. El gestor presiona **"SI"** (`btnConfirmarAprobarSi`).
-  6. El sistema ejecuta la transacción: genera el correlativo de solicitud OC (ej. `2026-06-02159`), inserta la solicitud en estado `PENDIENTE`, actualiza la obra a `PENDIENTE OC` (ID 8) y registra el evento en `log_planobra`.
+  6. El sistema ejecuta la transacción: genera el correlativo de solicitud OC (ej. `2026-06-02159`), inserta la solicitud en estado `PENDIENTE`, marca la cotización/PTR como aprobada conservando el Itemplan en `DISEÑO` (`ID 2`) y registra el evento en `log_planobra`.
   7. El sistema retorna HTTP 200; los modales se cierran, se muestra el toast con `MSG-FIJ-716` y la obra desaparece de la grilla de pendientes.
 
 ---
@@ -168,7 +168,7 @@ Escenario: Aprobación exitosa de cotización y generación automática de Solic
   Y en el diálogo de confirmación presiona el botón "SI"
   Entonces el sistema ejecuta la transacción atómica congelando los montos económicos
   Y genera una Solicitud de Creación de OC en estado "PENDIENTE" con código correlativo anual por "S/ 4,280.00"
-  Y actualiza el estado de la obra a "PENDIENTE OC"
+  Y mantiene el estado del Itemplan en "DISEÑO" marcando la cotización/PTR como aprobada
   Y registra la bitácora transaccional en "log_planobra" con el ID del gestor y timestamp
   Y cierra el modal y muestra la notificación "MSG-FIJ-716" conteniendo el código de la solicitud de OC
   Y remueve el Itemplan de la lista de cotizaciones pendientes en la grilla.
@@ -194,5 +194,5 @@ Escenario: Cancelación de la acción de aprobación en modal de opciones o conf
   Dado que el gestor abrió el diálogo de confirmación de aprobación
   Cuando presiona el botón "NO" o "Cancelar"
   Entonces los diálogos se cierran sin realizar llamadas mutacionales al backend
-  Y la cotización permanece inalterada en estado "DISEÑO / COTIZADO" en la grilla principal.
+  Y el Itemplan permanece en estado "DISEÑO" con su cotización pendiente en la grilla principal.
 ```\n

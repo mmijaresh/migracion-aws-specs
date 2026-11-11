@@ -70,8 +70,8 @@ priority: "High"
 * **Paso previo en la operación:** El gestor audita partidas, compara cantidades iniciales y finales, y verifica los sustentos fotográficos y reflectométricos (`HU-FIJ-253`).
 * **Paso posterior en la operación:**
   * **Si se aprueba:** La obra pasa a `Terminado` y sus Solicitudes de Edición y/o Certificación quedan en estado `PENDIENTE` / `EN ESPERA ACTA` para atención en SAP ERP por ROBOTOC/GETEC (Hitos 9.8 y 9.9) y circuito de firmas digitales.
-  * **Si se rechaza:** La obra revierte a `En Obra` para subsanación física y reliquidación en campo por la empresa colaboradora.
-* **Premisas de Estado:** El Itemplan debe encontrarse en estado `Pre Liquidado` (ID numérico interno `5`).
+  * **Si se rechaza:** La obra revierte a `En Obra` para subsanación física y reliquidación en campo por la empresa colaboradora (sin emisión de notificaciones automáticas; la EECC consulta el estado actualizado ingresando a su respectiva bandeja en la plataforma).
+* **Premisas de Estado:** El Itemplan debe encontrarse en estado `Pre Liquidado` (ID numérico interno `9`).
 * 🚫 **Fuera de Alcance:** La atención, despacho o tramitación de las órdenes de compra en SAP ERP y la suscripción de actas de certificación electrónica.
 
 ---
@@ -151,7 +151,7 @@ priority: "High"
 | `lblTituloModalRechazo` | `Esta seguro de realizar esta operacion??` | Etiqueta de Título | Sí | Texto principal central en color oscuro. | Interrogante de confirmación explícita de rechazo. |
 | `lblSubtituloModalRechazo` | `Asegurese de validar la informacion` | Etiqueta de Subtítulo | Sí | Texto secundario descriptivo en color gris. | Recomienda al gestor constatar previamente el análisis de partidas y evidencias. |
 | `btnCancelarRechazo` | Botón `NO` (Rojo / Coral) | Botón de Cancelación | Sí | Botón de descarte ubicado a la derecha. Dispara `onClick`. | Cancela la acción de rechazo y conserva la obra en estado `Pre Liquidado`. |
-| `btnConfirmarRechazo` | Botón `SI` (Azul Marino) | Botón de Confirmación | Sí | Botón afirmativo ubicado a la izquierda. Dispara `onClick`. | Activa el spinner `spnProcesandoRechazo`, invoca el endpoint HTTP `POST` de rechazo, revierte la obra a `En Obra` y notifica a la EECC. |
+| `btnConfirmarRechazo` | Botón `SI` (Azul Marino) | Botón de Confirmación | Sí | Botón afirmativo ubicado a la izquierda. Dispara `onClick`. | Activa el spinner `spnProcesandoRechazo`, invoca el endpoint HTTP `POST` de rechazo y revierte la obra a `En Obra`, sin emitir notificaciones a la EECC (la contrata consulta el estado directamente en su bandeja de la plataforma). |
 | `spnProcesandoRechazo` | Spinner de Progreso | Spinner UI | No | Indicador visual de reversión transaccional. | Inhabilita los botones durante la actualización atómica del estado en base de datos. |
 | `tstNotificacionRechazado` | Notificación Flotante | Toast UI | Sí | Notificación de alerta tras la respuesta HTTP 200 conforme. | Emite el mensaje oficial `MSG-FIJ-753` y retira el expediente de la bandeja de validación. |
 
@@ -163,7 +163,7 @@ priority: "High"
 |---|---|---|:---:|
 | `RN-GLO-001` | Control de Acceso RBAC y SoD | Dictamen resolutivo reservado exclusivamente a personal TDP autorizado con Permiso DB ID 99. Prohibición absoluta a perfiles de contratas EECC. | Seguridad / Bloqueante |
 | `RN-GLO-002` | Integridad y Trazabilidad Transaccional | Todo dictamen de aprobación o rechazo debe registrar obligatoriamente la bitácora transaccional inmutable en `log_planobra` con timestamp, usuario y motivo. | Auditoría / Inmutable |
-| `RN-FIJ-001` | Validación de Itemplan y Estado Operativo | El Itemplan objeto de dictamen debe encontrarse estrictamente en estado `Pre Liquidado` (ID 5). | Validación de Entidad |
+| `RN-FIJ-001` | Validación de Itemplan y Estado Operativo | El Itemplan objeto de dictamen debe encontrarse estrictamente en estado `Pre Liquidado` (ID 9). | Validación de Entidad |
 | `RN-FIJ-002` | Aprobación Obligatoria de Validación | La transición canónica al estado `Terminado` exige la confirmación expresa del Gestor TDP a través de `btnConfirmarAprobacion`. | Transición de Estado |
 | `RN-FIJ-003` | Disparo Inteligente de Solicitudes OC | • Caso con Variación ($\text{Monto Liquidado Final} \neq \text{Monto Cotizado Inicial}$): Genera simultáneamente la **Solicitud de EDICIÓN OC** (estado `PENDIENTE`) y la **Solicitud de CERTIFICACIÓN OC** (estado `EN ESPERA ACTA`). • Caso sin Variación ($\text{Monto Liquidado Final} = \text{Monto Cotizado Inicial}$): Genera directamente la **Solicitud de CERTIFICACIÓN OC**. | **Lógica Financiera Crítica** |
 | `RN-FIJ-011` | Flujo Directo de Planta Interna PIN | Obra ejecutada en salas técnicas cerradas; al terminarse avanza de inmediato al circuito de compras y actas sin requerir licencias municipales. | Regla de Dominio |
@@ -196,8 +196,8 @@ priority: "High"
 * **Botón de Ícono Tacho de Basura y Diálogo `mdlConfirmacionRechazo` (Circuito de Rechazo):**
   * *Función Operativa:* Desestimar la preliquidación ante discrepancias de metrado, fallas en pruebas o falta de evidencias fotográficas.
   * *Evento / Acción Disparadora:* Evento `onClick` sobre el ícono de Tacho de Basura en la grilla principal.
-  * *Validación y Reglas Asociadas:* Despliega la ventana de advertencia con ícono de exclamación. Al presionar `btnConfirmarRechazo` ("SI"), revierte el estado a `En Obra`, registra el evento en `log_planobra` y notifica a la EECC para su subsanación en campo.
-  * *Feedback Visual al Usuario:* Cierra el diálogo, emite el toast de advertencia `tstNotificacionRechazado` (`MSG-FIJ-753`) y retira el expediente de la bandeja de validación.
+  * *Validación y Reglas Asociadas:* Despliega la ventana de advertencia con ícono de exclamación. Al presionar `btnConfirmarRechazo` ("SI"), revierte el estado a `En Obra` y registra el evento en `log_planobra`, sin emitir notificaciones a la EECC (la contrata consulta el cambio en su bandeja de la plataforma para subsanar en campo).
+  * *Feedback Visual al Usuario:* Cierra el diálogo, muestra al gestor en sesión el toast de advertencia `tstNotificacionRechazado` (`MSG-FIJ-753`) y retira el expediente de la bandeja de validación.
 
 ### 6.2 Experiencia de Usuario y Navegación To-Be (Angular 18+)
 
@@ -210,13 +210,13 @@ priority: "High"
      * Se despliega `mdlConfirmacionAprobacion`.
      * Pulsa `btnConfirmarAprobacion` ("Aceptar").
      * El backend actualiza la obra a `Terminado`, evalúa la variación económica y genera las solicitudes de OC (`RN-FIJ-003`).
-     * El frontend notifica el éxito con `MSG-FIJ-752` y limpia la fila.
+     * El frontend muestra en pantalla al gestor el éxito con `MSG-FIJ-752` y limpia la fila (sin enviar notificaciones a otros actores).
   3. **Caso Rechazo:**
      * Pulsa el ícono de Tacho (`btnRechazarObra`).
      * Se despliega `mdlConfirmacionRechazo`.
      * Pulsa `btnConfirmarRechazo` ("SI").
-     * El backend revierte la obra a `En Obra`, asienta la auditoría y notifica a la contrata.
-     * El frontend notifica la reversión con `MSG-FIJ-753` y retira la fila.
+     * El backend revierte la obra a `En Obra` y asienta la auditoría, sin emitir notificaciones a la contrata (la EECC consulta el estado en su bandeja de la plataforma).
+     * El frontend muestra en pantalla al gestor la confirmación visual `MSG-FIJ-753` y retira la fila.
 
 ---
 
@@ -250,8 +250,8 @@ Escenario: Rechazo de preliquidación y reversión automática a estado En Obra
   Cuando hace clic en el ícono de Tacho ("btnRechazarObra") y confirma en la advertencia presionando "btnConfirmarRechazo" ("SI")
   Entonces el sistema revierte inmediatamente el estado del Itemplan a "En Obra"
   Y registra el motivo de rechazo en la bitácora "log_planobra"
-  Y notifica a la Empresa Colaboradora para que subsane los trabajos en campo y vuelva a preliquidar
-  Y retira la obra de la bandeja de validación mostrando la alerta "MSG-FIJ-753".
+  Y no emite notificaciones automáticas a la Empresa Colaboradora (la contrata verifica el retorno a "En Obra" ingresando a su bandeja de consulta en la plataforma para subsanar y volver a preliquidar)
+  Y retira la obra de la bandeja de validación mostrando al gestor en sesión la alerta "MSG-FIJ-753".
 
 @HU-FIJ-254 @alternative @cancel
 Escenario: Cancelación de operación en diálogos de dictamen

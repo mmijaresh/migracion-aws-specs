@@ -122,7 +122,7 @@
 | +---------------+----------------+----------------------------+---------------------+------------+----------+------------+-----------+-----------+-----------+--------+ |
 | Leyenda de diseño Poka-Yoke:                                                                                                                                            |
 | [Columna 1: ITEMPLAN en texto plano sin enlace clickeable] | [Columna 4: Cabecera oficial MDF/NODO (central o nodo técnico)]                                            |
-| [Columna 7: FEC. EJEC. = Fecha Prevista de Ejecución]      | [Columna 11: ESTADO = Identificador numérico interno (As-Is: '1')]                                         |
+| [Columna 7: FEC. EJEC. = Fecha Prevista de Ejecución]      | [Columna 11: ESTADO = Subestado numérico PTR ('1', Itemplan EN OBRA)]                                      |
 +-------------------------------------------------------------------------------------------------------------------------------------------------------------------------+</pre>
       </div>
 
@@ -305,7 +305,7 @@
               <td class="px-3 py-2 font-semibold">ESTADO (Col 11)</td>
               <td class="px-3 py-2">Numérico Entero</td>
               <td class="px-3 py-2 text-center font-bold text-emerald-600">Sí</td>
-              <td class="px-3 py-2">Identificador numérico interno del estado operativo.</td>
+              <td class="px-3 py-2">Identificador numérico interno del subestado de la PTR activa en obras <code>EN OBRA</code>.</td>
               <td class="px-3 py-2">Solo lectura en texto plano (ej. <code>1</code>).</td>
             </tr>
             <tr class="bg-slate-50/50">

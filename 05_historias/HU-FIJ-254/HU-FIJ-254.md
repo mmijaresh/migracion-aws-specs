@@ -49,7 +49,7 @@ last_updated: 2026-11-09
     * Con Variación ($\text{Monto Liquidado Final} \neq \text{Monto Cotizado Inicial}$): Genera simultáneamente la Solicitud de EDICIÓN OC (estado `PENDIENTE`) y la Solicitud de CERTIFICACIÓN OC (estado `EN ESPERA ACTA`).
     * Sin Variación ($\text{Monto Liquidado Final} = \text{Monto Cotizado Inicial}$): Genera directamente la Solicitud de CERTIFICACIÓN OC (estado `EN ESPERA ACTA`).
   * Asentamiento inmutable en la bitácora transaccional `log_planobra` con timestamp, usuario y motivo.
-  * Notificaciones de interfaz mediante toasts y remoción del registro procesado de la grilla de trabajo pendiente.
+  * Confirmación visual en sesión para el gestor mediante toasts de interfaz y remoción del registro procesado de la grilla de trabajo pendiente (sin emitir notificaciones externas ni alertas a la EECC ni a otros usuarios).
 * **Fuera del Alcance:**
   * Consulta, filtrado superior y grilla de 13 columnas (abarcados en `HU-FIJ-252`).
   * Modales de auditoría visual de partidas y descarga de evidencias (abarcados en `HU-FIJ-253`).
@@ -64,7 +64,7 @@ last_updated: 2026-11-09
 |---|---|---|:---:|:---:|
 | `RN-GLO-001` | Control de Acceso RBAC y SoD | Dictamen reservado exclusivamente a personal TDP autorizado con Permiso DB ID 99. Bloqueo total a contratistas EECC (perfiles 127 y 107) por Segregación de Funciones. | Seguridad / Bloqueante | `MSG-FIJ-754` |
 | `RN-GLO-002` | Integridad y Trazabilidad Transaccional | Todo dictamen de aprobación o rechazo debe registrar obligatoriamente la bitácora inmutable en `log_planobra` con timestamp, usuario, estado previo, estado nuevo e importes. | Auditoría / Inmutable | — |
-| `RN-FIJ-001` | Validación de Itemplan y Estado Operativo | El Itemplan objeto de dictamen debe encontrarse estrictamente en estado `Pre Liquidado` (ID numérico interno 5). | Validación de Entidad | — |
+| `RN-FIJ-001` | Validación de Itemplan y Estado Operativo | El Itemplan objeto de dictamen debe encontrarse estrictamente en estado `Pre Liquidado` (ID numérico interno 9). | Validación de Entidad | — |
 | `RN-FIJ-002` | Aprobación Obligatoria de Validación | La transición canónica al estado `Terminado` exige la confirmación expresa del Gestor TDP a través de `btnConfirmarAprobacion`. | Transición de Estado | — |
 | `RN-FIJ-003` | Disparo Inteligente de Solicitudes OC | Caso Con Variación ($\text{Monto Liquidado} \neq \text{Monto Cotizado}$): genera simultáneamente Solicitud de EDICIÓN OC (`PENDIENTE`) y Solicitud de CERTIFICACIÓN OC (`EN ESPERA ACTA`). Caso Sin Variación ($\text{Monto Liquidado} = \text{Monto Cotizado}$): genera directamente Solicitud de CERTIFICACIÓN OC (`EN ESPERA ACTA`). | Control Financiero / Asíncrono | `MSG-FIJ-752` |
 | `RN-FIJ-011` | Flujo Directo de Planta Interna PIN | Obra ejecutada en salas técnicas cerradas; al terminarse avanza de inmediato al circuito de compras y actas sin requerir licencias municipales ni trámites en vía pública. | Dominio Operativo | — |
@@ -85,7 +85,7 @@ last_updated: 2026-11-09
   * `POST /api/v1/fija/planta-interna/validaciones/{itemplan}/aprobar` (Respuestas: 200 OK / 400 Bad Request / 401 Unauthorized / 403 Forbidden / 404 Not Found / 409 Conflict / 500 Internal Server Error).
   * `POST /api/v1/fija/planta-interna/validaciones/{itemplan}/rechazar` (Respuestas: 200 OK / 400 Bad Request / 401 Unauthorized / 403 Forbidden / 404 Not Found / 409 Conflict / 500 Internal Server Error).
 * **Modelo Relacional (DDL SQL):** Tablas impactadas:
-  * `fija.planobra`: Actualización de columna `idEstadoPlan` (6 para `Terminado`, 3 para `En Obra`).
+  * `fija.planobra`: Actualización de columna `idEstadoPlan` (4 para `Terminado`, 3 para `En Obra`).
   * `fija.solicitud_orden_compra`: Inserción de solicitudes de tipo `EDICIÓN OC` (tipo 2) y/o `CERTIFICACIÓN OC` (tipo 3).
   * `fija.itemplan_solicitud_orden_compra`: Asociación relacional entre Itemplan y solicitudes generadas.
   * `fija.log_planobra`: Inserción inmutable de registro de auditoría con fecha, usuario, acción y estado.
@@ -94,7 +94,7 @@ last_updated: 2026-11-09
   * Eventos publicados:
     * `com.telecom.fija.obra_aprobada`: Disparado tras la confirmación de aprobación.
     * `com.telecom.fija.solicitud_oc_generada`: Disparado para notificar a ROBOTOC/GETEC de las nuevas solicitudes de OC.
-    * `com.telecom.fija.obra_rechazada`: Disparado tras el rechazo para notificar a los sistemas de cuadrillas EECC.
+    * `com.telecom.fija.obra_rechazada`: Disparado tras el rechazo únicamente para auditoría interna y actualización de read-models de bandejas (sin emitir notificaciones a la EECC; la contrata consulta el estado en su respectiva bandeja de la plataforma).
 
 ---
 
@@ -132,9 +132,9 @@ Scenario: Rechazo de preliquidación técnica y reversión automática a estado 
   And confirma la operacion presionando el boton "SI" ("btnConfirmarRechazo") en el modal de advertencia "mdlConfirmacionRechazo"
   Then el sistema revierte de inmediato el estado del Itemplan a "En Obra"
   And registra el motivo y la reversion en "log_planobra"
-  And notifica a la Empresa Colaboradora para su subsanacion en campo
+  And no emite notificaciones automaticas a la Empresa Colaboradora (la EECC consulta el estado "En Obra" ingresando a su bandeja en la plataforma para subsanar en campo)
   And retorna el codigo de respuesta HTTP 200 OK
-  And retira la obra de la bandeja de validacion mostrando la alerta "MSG-FIJ-753".
+  And retira la obra de la bandeja de validacion mostrando al gestor en sesion la alerta "MSG-FIJ-753".
 
 @HU-FIJ-254 @negative @seguridad_sod
 Scenario: Bloqueo de acceso y denegación de dictamen a operadores de contratistas EECC

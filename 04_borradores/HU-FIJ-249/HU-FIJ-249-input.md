@@ -67,7 +67,7 @@ priority: "High"
 * **Contexto de Negocio:** Dentro del ciclo de vida de Planta Interna (`planta_interna.md`), una vez aprobada la cotización (Hito 9.3) y asignada la Orden de Compra (Hito 9.5), las obras pasan al estado `EN OBRA`. Esta historia implementa el tablero de consulta pasiva donde se monitorean las órdenes en ejecución física antes de su preliquidación (Hito 9.6).
 * **Paso previo en la operación:** La cotización de la obra fue aprobada en la Bandeja de Aprobación PIN (`bandeja_aprobacion_interna_pin.md`), se generó la Solicitud de OC ante SAP/ROBOTOC y la orden adquirió estatus de ejecución activa.
 * **Paso posterior en la operación:** Los auditores verifican los importes y fechas previstas en la grilla (`HU-FIJ-250`) o exportan el reporte a formatos analíticos (`HU-FIJ-251`).
-* **Premisas de Estado:** Las órdenes listadas pertenecen a Planta Interna y se encuentran en ejecución activa (ID numérico interno `1`).
+* **Premisas de Estado:** Las órdenes listadas pertenecen a Planta Interna, con el **Itemplan en estado `EN OBRA` (`ID 3`)** y la **PTR en estado activo (`estado_ptr = 1`, código numérico `1` mostrado en la columna `ESTADO`)**.
 * 🚫 **Fuera de Alcance:**  
   * La auditoría financiera profunda de fórmulas de costos y control de fechas previstas (atendida en `HU-FIJ-250`).  
   * Las herramientas utilitarias de exportación a Excel (.xlsx), CSV e impresión formateada (atendida en `HU-FIJ-251`).  
@@ -110,7 +110,7 @@ priority: "High"
 | +---------------+----------------+----------------------------+---------------------+------------+----------+------------+-----------+-----------+-----------+--------+ |
 | Leyenda de diseño Poka-Yoke:                                                                                                                                            |
 | [Columna 1: ITEMPLAN en texto plano sin enlace clickeable] | [Columna 4: Cabecera oficial MDF/NODO (central o nodo técnico)]                                            |
-| [Columna 7: FEC. EJEC. = Fecha Prevista de Ejecución]      | [Columna 11: ESTADO = Identificador numérico interno (As-Is: '1')]                                         |
+| [Columna 7: FEC. EJEC. = Fecha Prevista de Ejecución]      | [Columna 11: ESTADO = Código numérico PTR (estado_ptr='1'; Itemplan EN OBRA [3])] |
 +-------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 ```
 
@@ -144,7 +144,7 @@ priority: "High"
 | `lblCostoMat` | `COSTO MAT` | Decimal Moneda (PEN) | Sí | Importe valorizado acumulado de materiales asignados a la PTR (ej. `9,450.00`). | Solo lectura con separador de miles y dos decimales. |
 | `lblCostoMo` | `COSTO MO` | Decimal Moneda (PEN) | Sí | Importe valorizado de mano de obra según partidas y baremos (ej. `30,041.60`). | Solo lectura con separador de miles y dos decimales. |
 | `lblTotal` | `TOTAL` | Decimal Moneda (PEN) | Sí | Importe consolidado de la orden: $\text{TOTAL} = \text{COSTO MAT} + \text{COSTO MO}$ (ej. `39,491.60`). | Solo lectura matemática (`RN-FIJ-019`). |
-| `lblEstado` | `ESTADO` | Numérico Entero | Sí | Identificador numérico interno del estado operativo en base de datos (ej. `1`). | Solo lectura en texto plano. |
+| `lblEstado` | `ESTADO` | Numérico Entero | Sí | Identificador numérico interno del estado de la PTR en base de datos (`estado_ptr = 1`, con Itemplan en `EN OBRA` [`ID 3`]). | Solo lectura en texto plano. |
 | `spnCargaPendientes` | Spinner de Progreso | Spinner UI | No | Indicador visual de espera durante la descarga de órdenes desde el microservicio. | Se activa mientras el backend resuelve la consulta de base de datos. |
 
 ---

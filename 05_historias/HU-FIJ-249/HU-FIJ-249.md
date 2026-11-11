@@ -43,7 +43,7 @@ last_updated: 2026-11-09
   * Inyección inmutable y transparente en el backend de `idTipoPlanta = 2` (Planta Interna), erradicando el control legacy redundante "TIPO PLANTA" de la interfaz To-Be (`RN-FIJ-015`).
   * Cabecera de filtros superiores acotada a 3 controles funcionales: Proyecto (`cboProyecto`), Subproyecto con autocompletado en caliente (`cboSubproyecto`) y búsqueda unívoca por código de obra (`txtItemplan`).
   * Barra de herramientas utilitarias: buscador reactivo en grilla con debounce de 300ms (`txtBuscadorRapido`), selector de paginación configurable fijado por defecto en 15 registros (`cboPaginacion`), botones de pantalla completa, impresión y descarga.
-  * Grilla principal de solo lectura (`tblPtrsPendientesPin`) estructurada estrictamente en 11 columnas operativas: `ITEMPLAN` (en texto plano inmutable sin enlaces clickeables según `RN-FIJ-017`), `PTR`, `SUBPROYECTO`, `MDF/NODO` (central o nodo técnico de infraestructura), `ZONAL`, `EECC`, `FEC. EJEC.` (Fecha Prevista de Ejecución según `RN-FIJ-018`), `COSTO MAT`, `COSTO MO`, `TOTAL` (consistencia matemática según `RN-FIJ-019`) y `ESTADO` (código numérico interno `1`).
+  * Grilla principal de solo lectura (`tblPtrsPendientesPin`) estructurada estrictamente en 11 columnas operativas: `ITEMPLAN` (en texto plano inmutable sin enlaces clickeables según `RN-FIJ-017`), `PTR`, `SUBPROYECTO`, `MDF/NODO` (central o nodo técnico de infraestructura), `ZONAL`, `EECC`, `FEC. EJEC.` (Fecha Prevista de Ejecución según `RN-FIJ-018`), `COSTO MAT`, `COSTO MO`, `TOTAL` (consistencia matemática según `RN-FIJ-019`) y `ESTADO` (subestado numérico interno `1` de la PTR activa en obras con estado `EN OBRA`).
 * **Fuera del Alcance:**
   * La auditoría económica profunda de formulación de costos de partidas y control de desviaciones temporales (atendida en `HU-FIJ-250`).
   * Las capacidades avanzadas de exportación masiva asíncrona a Excel (.xlsx), CSV e impresión formateada (atendida en `HU-FIJ-251`).
@@ -82,11 +82,11 @@ last_updated: 2026-11-09
     * *Respuestas:* `200 OK` (Colecciones JSON `proyectos` y `subproyectos`), `401 Unauthorized` (`MSG-FIJ-741`), `403 Forbidden` (`MSG-FIJ-742`).
   * `GET /api/v1/fija/planta-interna/pendientes`: Consulta reactiva paginada de la grilla de órdenes de Planta Interna en ejecución.
     * *Query Params:* `idProyecto` (Integer, Opcional), `idSubproyecto` (Integer, Opcional), `itemplan` (String, Opcional, regex `^[0-9]{2}-[0-9]{10}$`), `filtroRapido` (String, Opcional), `page` (Integer, Default 0), `size` (Integer, Default 15), `sort` (String, Default `fechaEjecucion,desc`).
-    * *Nota Arquitectural:* El microservicio inyecta obligatoriamente `idTipoPlanta = 2` y `idEstado = 1` en la cláusula WHERE.
+    * *Nota Arquitectural:* El microservicio inyecta obligatoriamente `idTipoPlanta = 2`, `idEstadoPlan = 3` (`EN OBRA` en `fija.planobra`) y `estadoPtr = 1` (PTR activa en `fija.ptr_planta_interna`) en la cláusula WHERE.
     * *Respuestas:* `200 OK` (Pageable JSON con 11 campos tipificados), `401 Unauthorized` (`MSG-FIJ-741`), `403 Forbidden` (`MSG-FIJ-742`), `500 Internal Server Error` (`MSG-FIJ-744`).
 * **Modelo Relacional (Tablas SQL PostgreSQL Aurora Serverless v2):**
-  * `fija.planobra`: Maestro general de obras de Red Fija (`itemplan`, `id_subproyecto`, `id_central`, `id_zonal`, `id_empresa_colab`, `id_tipo_planta = 2`, `id_estado_plan = 1`).
-  * `fija.ptr_planta_interna`: Cabecera de órdenes de Planta Interna (`codigo_ptr`, `itemplan`, `valor_material`, `valor_mo`, `total_ptr`, `fecha_prevista_ejecucion`, `estado_ptr = 1`).
+  * `fija.planobra`: Maestro general de obras de Red Fija (`itemplan`, `id_subproyecto`, `id_central`, `id_zonal`, `id_empresa_colab`, `id_tipo_planta = 2`, `id_estado_plan = 3` [`EN OBRA`]).
+  * `fija.ptr_planta_interna`: Cabecera de órdenes de Planta Interna (`codigo_ptr`, `itemplan`, `valor_material`, `valor_mo`, `total_ptr`, `fecha_prevista_ejecucion`, `estado_ptr = 1` [PTR activa]).
   * `fija.subproyecto`: Catálogo maestro de subproyectos técnicos PIN (`id_subproyecto`, `nombre_subproyecto`, `id_proyecto`).
   * `fija.proyecto`: Proyectos corporativos macro (`id_proyecto`, `nombre_proyecto`).
   * `fija.central`: Centrales y salas técnicas MDF (`id_central`, `codigo_central`, `nombre_central`, `denominacion_mdf_nodo`).

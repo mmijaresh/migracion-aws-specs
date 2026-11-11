@@ -5,7 +5,7 @@ domain: "fija"
 subdomain: "despliegue_fija"
 bounded_context: "planta_interna"
 application: "HubLean / Plan Obra 2.0"
-version: "2.2.0"
+version: "2.3.0"
 status: "OBSERVADO_CRITICO"
 parent_flow: "planta_interna.md"
 jira_metadata:
@@ -151,7 +151,7 @@ La grilla consolida la relación de PTRs rechazadas para su auditoría y manteni
 > * **Comportamiento As-Is en Producción:**  
 >   Tal como se evidencia en la captura real (`assets/Bandeja PTR Rechazadas.png`), la columna 12 (**ESTADO**) muestra en todas las filas el valor alfanumérico crudo **`01`**. En el modelo relacional legacy (`ptr_planta_interna`), el valor `01` representa el código de estado interno para las órdenes que han sido rechazadas o devueltas por el gestor técnico.
 > * **Dictamen de Modernización To-Be (Angular 18+):**  
->   Mostrar un código numérico crudo (`01`) viola las directivas de experiencia de usuario. En el sistema To-Be, el frontend sustituye el valor `01` por un componente visual de insignia (`bdgEstadoPtr` / `mat-chip`) con estilo de rechazo (fondo rojo/ámbar) y texto legible **`RECHAZADA`**, preservando en el DTO de backend el código `01` para interoperabilidad con los servicios de base de datos.
+>   Mostrar un código numérico crudo (`01`) viola las directivas de experiencia de usuario. En el sistema To-Be, el frontend sustituye el valor `01` por un componente visual de insignia (`bdgEstadoPtr` / `mat-chip`) con estilo de rechazo (fondo rojo/ámbar) y texto legible **`RECHAZADA`** *(subestado exclusivo de la entidad **PTR / PO** en `ptr_planta_interna`, distinto del estado del Itemplan en `planobra`)*, preservando en el DTO de backend el código `01` para interoperabilidad con los servicios de base de datos.
 >
 > **Ejemplos de Registros Reales de Producción (`assets/Bandeja PTR Rechazadas.png`):**
 > * `2019-25060013 | 19-2520600013 | ADECUACIONES INDOOR/OUTDOOR | ICA | LARI | MO_PIN | 2020-01-01 | 0.00 | 129.57 | 129.57 | 01`
@@ -319,7 +319,7 @@ sequenceDiagram
 
     Gestor->>UI: Ingresa a Bandeja y aplica filtros
     UI->>Core: GET /api/v1/fija/planta-interna/rechazadas (filtros)
-    Core->>DB: Consultar PTRs en estado rechazado (estado = '02')
+    Core->>DB: Consultar PTRs en estado rechazado (estado = '01' en ptr_planta_interna)
     DB-->>Core: Retorna registros (12 columnas)
     Core-->>UI: Devuelve set de datos
     UI-->>Gestor: Despliega grilla con botón "Editar PTR"
@@ -415,3 +415,4 @@ Característica: Mantenimiento y Edición Excepcional de PTRs Rechazadas
 | `2.0.0` | 2026-10-14 | Antigravity AI / Validador CoE | Reestructuración canónica completa a 8 secciones según SKILL.md. |
 | `2.1.0` | 2026-11-05 | Antigravity AI / Analista Funcional | Actualización y formalización integral con base en pruebas funcionales reales y análisis arquitectural crítico: formalización del rol Gestor TDP exclusivo (mantenimiento técnico excepcional fuera de flujo); especificación de los 6 filtros superiores, buscador rápido y grilla de 12 columnas con paginación de 15 registros; dictamen To-Be de eliminación del input disfuncional en blanco de la columna Acción; detalle de la operativa de edición de partidas y guardado con carga obligatoria de archivo y comentario; formalización del disparo automático de Solicitud de Exceso; documentación del **vacío funcional crítico de orfandad administrativa en estados avanzados (`Terminado`, `En Certificación`, `Certificado`)**; y formulación del Dictamen Arquitectural To-Be (Recomendación Primaria de no migración vs Recomendación Alternativa con salvaguarda severa anti-orfandad). |
 | `2.2.0` | 2026-11-06 | Antigravity AI / Analista Funcional | Homologación detallada con evidencias reales de producción (`assets/Bandeja PTR Rechazadas.png`): reorganización de los 6 filtros superiores en matriz 2x3 (`SUB PROYECTO`, `EECC`, `ZONAL` / `MES PREVISTO EJECUCION`, `AREA`, `USUARIO`); alineación exacta de cabeceras de tabla (`ITEM PLAN`, `SUB PROY`, `DES. AREA`, `FEC. PREVISTA`, `VALOR MAT`, `VALOR MO`, `TOTAL`, `ESTADO`); formalización de la directiva de normalización del campo ESTADO (código crudo `01` en As-Is vs insignia reactiva `RECHAZADA` / `bdgEstadoPtr` en To-Be); e incorporación de registros representativos de producción. |
+| `2.3.0` | 2026-11-11 | Antigravity AI / Analista Funcional | Alineación con `planta_interna.md`: corrección del código SQL de filtro de PTR rechazada en diagrama de secuencia (`estado = '01'`) y precisión explícita de que `RECHAZADA` aplica exclusivamente a la entidad PTR/PO (`ptr_planta_interna`), no al Itemplan. |

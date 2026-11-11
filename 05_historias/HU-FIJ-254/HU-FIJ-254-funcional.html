@@ -282,7 +282,7 @@
                 <td class="px-3 py-2 font-bold text-blue-700">Botón "SI"</td>
                 <td class="px-3 py-2 text-center font-bold text-emerald-600">Sí</td>
                 <td class="px-3 py-2">Botón afirmativo de rechazo ubicado en la posición izquierda inferior. Dispara <code>onClick</code>.</td>
-                <td class="px-3 py-2">Activa <code>spnProcesandoRechazo</code>, invoca el POST de rechazo, revierte la obra a <code>En Obra</code> y notifica a la EECC.</td>
+                <td class="px-3 py-2">Activa <code>spnProcesandoRechazo</code>, invoca el POST de rechazo y revierte la obra a <code>En Obra</code> sin emitir notificación a la EECC (consulta directa en bandeja).</td>
               </tr>
               <tr class="bg-slate-50/50">
                 <td class="px-3 py-2 font-mono text-blue-600 font-semibold">spnProcesandoRechazo</td>
@@ -343,7 +343,7 @@
             <tr>
               <td class="px-3 py-2 font-mono font-bold text-amber-600">RN-FIJ-001</td>
               <td class="px-3 py-2 font-bold">Validación de Itemplan y Estado Operativo</td>
-              <td class="px-3 py-2">El Itemplan objeto de dictamen debe encontrarse estrictamente en estado <code>Pre Liquidado</code> (ID numérico interno 5).</td>
+              <td class="px-3 py-2">El Itemplan objeto de dictamen debe encontrarse estrictamente en estado <code>Pre Liquidado</code> (ID numérico interno 9).</td>
               <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-700 font-semibold">Validación de Entidad</span></td>
               <td class="px-3 py-2 text-center text-slate-400">—</td>
             </tr>
@@ -449,8 +449,8 @@ flowchart TD
 
     conf_rech -->|"SI (btnConfirmarRechazo)"| act_rech["Revierte obra al estado EN OBRA"]
     act_rech --> reg_audit_rech["Asienta rechazo y motivo en bitácora histórica"]
-    reg_audit_rech --> notif_eecc["Notifica a Empresa Colaboradora para subsanación física"]
-    notif_eecc --> toast_rech["Muestra notificación de advertencia MSG-FIJ-753"]
+    reg_audit_rech --> sin_notif_eecc["Sin notificación automática a EECC (la contrata consulta en su bandeja)"]
+    sin_notif_eecc --> toast_rech["Muestra confirmación visual en sesión al Gestor MSG-FIJ-753"]
     toast_rech --> remover_rech["Remueve registro de la bandeja de validación"]
     remover_rech --> fin_rech(["↩️ Fin: Obra en Campo para Subsanación"])
           </div>
@@ -500,8 +500,8 @@ flowchart TD
   <span class="text-amber-300 font-bold">And</span> confirma la operacion presionando el boton <span class="text-green-300">"SI"</span> (<span class="text-green-300">"btnConfirmarRechazo"</span>) en el modal de advertencia <span class="text-green-300">"mdlConfirmacionRechazo"</span>
   <span class="text-emerald-300 font-bold">Then</span> el sistema revierte de inmediato el estado del Itemplan a <span class="text-green-300">"En Obra"</span>
   <span class="text-emerald-300 font-bold">And</span> registra el motivo y la reversion en la bitacora de auditoria
-  <span class="text-emerald-300 font-bold">And</span> notifica a la Empresa Colaboradora para su subsanacion en campo
-  <span class="text-emerald-300 font-bold">And</span> retira la obra de la bandeja de validacion mostrando la alerta <span class="text-green-300">"MSG-FIJ-753"</span>.
+  <span class="text-emerald-300 font-bold">And</span> no emite notificaciones automaticas a la Empresa Colaboradora (la EECC verifica el retorno a "En Obra" ingresando a su bandeja en la plataforma para subsanar en campo)
+  <span class="text-emerald-300 font-bold">And</span> retira la obra de la bandeja de validacion mostrando al gestor en sesion la alerta <span class="text-green-300">"MSG-FIJ-753"</span>.
 
 <span class="text-amber-400">@HU-FIJ-254</span> <span class="text-red-400">@negative</span> <span class="text-rose-400">@seguridad_sod</span>
 <span class="text-purple-300 font-bold">Scenario:</span> Bloqueo de acceso y denegación de dictamen a operadores de contratistas EECC

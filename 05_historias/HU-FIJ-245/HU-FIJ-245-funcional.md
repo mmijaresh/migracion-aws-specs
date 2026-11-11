@@ -22,7 +22,7 @@ last_updated: 2026-11-09
 
 * **Como:** Operador de Empresa Colaboradora (EECC) titular asignada a la obra (perfil autorizado `TERRITORIO_INGENIERIA_CONTRATAS` [ID 127], scope `fija:cotizacion_pin:write`).
 * **Quiero:** Acceder desde la Bandeja de Cotización a la consola de Detalle de Itemplan, seleccionar el área técnica de Mano de Obra (`MO_PIN`) dentro de la estación técnica "PIN", ingresar a la pantalla "CREACION PTR DEL ITEMPLAN", seleccionar actividades desde el catálogo superior mediante casillas de verificación (CHECK), ingresar las cantidades requeridas en la tabla inferior calculando en tiempo real los costos de Mano de Obra, Materiales y Total consolidado, y confirmar el guardado para generar la Petición de Trabajo (PTR).
-* **Para:** Formular con exactitud técnica y tarifaria la cotización económica de la PTR de Planta Interna, garantizando la correcta integración de baremos y kits de materiales homologados, reflejando la PTR generada en estado inicial "No Aprobado" dentro del detalle de obra y encolándola automáticamente en la Bandeja de Aprobación PIN para el dictamen del Gestor TDP.
+* **Para:** Formular con exactitud técnica y tarifaria la cotización económica de la PTR de Planta Interna, garantizando la correcta integración de baremos y kits de materiales homologados, reflejando la PTR generada en su etapa inicial "No Aprobado" dentro del detalle de obra y encolándola automáticamente en la Bandeja de Aprobación PIN para el dictamen del Gestor TDP.
 
 ---
 
@@ -38,9 +38,9 @@ El módulo conecta operativamente la Bandeja de Cotización con la consola de De
 +----------------------------------------------------------------------------------------------------------------------------------+
 | DETALLE ITEMPLAN: 26-9913427334                                                                                 [EECC / TDP] [X] |
 +----------------------------------------------------------------------------------------------------------------------------------+
-| BARRA HORIZONTAL DE PROGRESIÓN DE ESTADOS DEL CICLO DE VIDA (stpProgresionEstados):                                              |
+| BARRA HORIZONTAL DE PROGRESIÓN DE ETAPAS DE LA PTR / ESTACIÓN (stpProgresionEstados):                                              |
 | [ No Aprobado ]---[ Aprobado ]---[ Pendiente de validacion ]---[ Liquidado ]---[ Certificado ]---[ Cancelado ]---[ No tiene det ] |
-| (Estado activo resaltado en barra superior con color distintivo)                                                                 |
+| (Etapa activa de la PTR resaltada en barra superior con color distintivo)                                                          |
 +----------------------------------------------------------------------------------------------------------------------------------+
 | ESTACIONES TÉCNICAS DE LA OBRA:                                                                                                  |
 | +------------------------------------------------------------------------------------------------------------------------------+ |
@@ -51,7 +51,7 @@ El módulo conecta operativamente la Bandeja de Cotización con la consola de De
 | |                                                                                                                              | |
 | | [ MO_PIN  ] (#btnAreaMoPin - Clic navega a pantalla 'CREACION PTR DEL ITEMPLAN')                                             | |
 | |                                                                                                                              | |
-| | (Tras guardar la cotización, aquí se renderiza la tarjeta de la PTR generada: ej. '2026-001928' en estado 'No Aprobado')     | |
+| | (Tras guardar la cotización, aquí se renderiza la tarjeta de la PTR generada: ej. '2026-001928' en etapa 'No Aprobado')      | |
 | +------------------------------------------------------------------------------------------------------------------------------+ |
 +----------------------------------------------------------------------------------------------------------------------------------+
 ```
@@ -95,11 +95,11 @@ El módulo conecta operativamente la Bandeja de Cotización con la consola de De
 | Identificador UI | Cabecera / Elemento | Tipo de Control | ¿Oblig.? | Función Operativa y Evento Disparador | Comportamiento y Validación |
 |---|---|---|:---:|---|---|
 | `pnlDetalleItemplan` | `DETALLE ITEMPLAN` | Panel Contenedor | Sí | Aloja la cabecera del Itemplan, barra de progreso y tarjetas técnicas. | Despliega el identificador de obra de 10 dígitos y datos generales. |
-| `stpProgresionEstados` | Barra de Progresión | Stepper Horizontal | Sí | Visualiza la evolución del ciclo de vida en 7 estados normativos. | Muestra: `No Aprobado`, `Aprobado`, `Pendiente de validacion`, `Liquidado`, `Certificado`, `Cancelado`, `No tiene det`. |
+| `stpProgresionEstados` | Barra de Progresión | Stepper Horizontal | Sí | Visualiza la evolución de la PTR/Estación en 7 etapas operativas (distintas de los 7 estados macro del Itemplan). | Muestra: `No Aprobado`, `Aprobado`, `Pendiente de validacion`, `Liquidado`, `Certificado`, `Cancelado`, `No tiene det`. |
 | `crdEstacionPin` | Estación `PIN` | Tarjeta Técnica UI | Sí | Contenedor de la estación de Planta Interna que organiza sus áreas técnicas. | Agrupa los accesos a `MAT_PIN` y `MO_PIN`. |
 | `btnAreaMatPin` | `MAT_PIN` | Enlace / Botón | No | Área técnica de Materiales. Solo informativo. | En Planta Interna, los materiales se cotizan integrados dentro de las actividades de Mano de Obra. |
 | `btnAreaMoPin` | `MO_PIN` | Botón Primario de Área | Sí | Disparador de acceso a cotización (`onClick`). | Redirige inmediatamente a la consola "CREACION PTR DEL ITEMPLAN". |
-| `crdPtrGenerada` | Tarjeta PTR Creada | Card de Estado | No | Renderizado dinámico post-guardado en la columna `No Aprobado`. | Muestra el código correlativo oficial generado para la PTR (ej. `2026-00192837`). |
+| `crdPtrGenerada` | Tarjeta PTR Creada | Card de Etapa PTR | No | Renderizado dinámico post-guardado en la columna de etapa `No Aprobado`. | Muestra el código correlativo oficial generado para la PTR (ej. `2026-00192837`). |
 
 #### Zona B: Tabla Superior - Catálogo de Actividades Disponibles
 
@@ -136,7 +136,7 @@ El módulo conecta operativamente la Bandeja de Cotización con la consola de De
 | Identificador UI | Control / Etiqueta | Tipo de Control | Función Operativa y Comportamiento |
 |---|---|---|---|
 | `lblTotalConsolidado` | `TOTAL: S/ [Importe]` | Etiqueta Numérica | Sumatoria automática de la columna TOTAL de todas las partidas cotizadas. |
-| `btnGuardarPtr` | Botón `Guardar` | Botón Primario Azul | Valida que existan partidas con cantidad > 0, genera la PTR, retorna a `/detalleIP` e inserta la tarjeta en estado `No Aprobado`. |
+| `btnGuardarPtr` | Botón `Guardar` | Botón Primario Azul | Valida que existan partidas con cantidad > 0, genera la PTR, retorna a `/detalleIP` e inserta tarjeta en etapa de PTR `No Aprobado`. |
 | `spnGuardandoPtr` | Spinner de Progreso | Indicador UI | Bloquea la interacción durante el procesamiento transaccional del backend. |
 | `tstPtrGenerada` | Toast de Notificación | Notificación Flotante | Mensaje emergente de confirmación con el código de PTR asignado (`MSG-FIJ-726`). |
 
@@ -148,10 +148,10 @@ El módulo conecta operativamente la Bandeja de Cotización con la consola de De
 
 * **`RN-GLO-001` (Control de Acceso RBAC y SoD):** La formulación, selección de partidas y guardado de cotizaciones de PTR está reservado estrictamente al operador de la Empresa Colaboradora (EECC) titular asignada a la obra (`TERRITORIO_INGENIERIA_CONTRATAS` [ID 127], scope `fija:cotizacion_pin:write`). Los perfiles de supervisión y gestión TDP solo disponen de permisos de consulta y auditoría en modo de solo lectura.
 * **`RN-GLO-002` (Integridad y Trazabilidad Transaccional):** Toda creación y guardado de cotización genera un registro de auditoría con estampa de tiempo UTC, usuario de contrata autenticado, Itemplan y detalle analítico de partidas, garantizando la inmutabilidad de la bitácora del plan de obra.
-* **`RN-FIJ-001` (Validación de Itemplan y Estado Operativo):** Para habilitar la pantalla de creación de PTR y permitir la formulación económica, el Itemplan debe encontrarse en estado inicial `Pre Diseño` (ID 1) o en condición de devolución por rechazo técnico de cotización previa. En cualquier otro estado del ciclo de vida, la opción de cotización permanece inhabilitada.
+* **`RN-FIJ-001` (Validación de Itemplan y Estado Operativo):** Para habilitar la pantalla de creación de PTR y permitir la formulación económica, el Itemplan debe encontrarse en estado canónico `PRE-DISEÑO` (`ID 1`), o en estado `DISEÑO` (`ID 2`) con cotización/PTR rechazada desde la Bandeja de Aprobación PIN. En cualquier otro estado operativo del Itemplan, la opción de cotización permanece inhabilitada.
 * **`RN-FIJ-002` (Integración Automática de Materiales en PIN):** En el dominio de Planta Interna, las actividades técnicas contemplan su kit de materiales estandarizado dentro del tarifario oficial (`PRECIO KIT`). El costo de materiales se computa automáticamente en función de la cantidad ingresada, sin requerir una cotización aislada en el área de materiales.
 * **`RN-FIJ-011` (Flujo Directo de Planta Interna PIN):** Las obras de Planta Interna se ejecutan en centrales y salas técnicas cerradas sin afectación de vía pública, por lo cual la PTR generada avanza en circuito cerrado directamente hacia la Bandeja de Aprobación PIN sin requerir licencias municipales.
-* **`RN-FIJ-020` (Enlace Bidireccional con Detalle de Obra):** Existe una navegación fluida y consistente entre la consola de Detalle de Itemplan (`/detalleIP`) y la pantalla de cotización. Al pulsar "Guardar", el sistema retorna a `/detalleIP` y actualiza inmediatamente la vista del área técnica mostrando la nueva tarjeta de PTR bajo la columna de estado `No Aprobado`.
+* **`RN-FIJ-020` (Enlace Bidireccional con Detalle de Obra):** Existe una navegación fluida y consistente entre la consola de Detalle de Itemplan (`/detalleIP`) y la pantalla de cotización. Al pulsar "Guardar", el Itemplan transiciona a estado `DISEÑO` (`ID 2`), el sistema retorna a `/detalleIP` y actualiza inmediatamente la vista del área técnica mostrando la nueva tarjeta de PTR bajo la columna de etapa `No Aprobado`.
 
 ### 3.2 Mensajería Oficial del Sistema (SSOT Desduplicada)
 
@@ -169,7 +169,7 @@ flowchart TD
     Start(["🟢 Inicio: Operador EECC en Bandeja de Cotización"]) --> ClickItemplan["Hacer clic en código de Itemplan ej. 26-9913427334"]
     ClickItemplan --> OpenDetalle["Abrir consola DETALLE ITEMPLAN /detalleIP"]
     
-    OpenDetalle --> ValidateState{"¿Itemplan en estado Pre Diseño o Rechazado?"}
+    OpenDetalle --> ValidateState{"¿Itemplan en PRE-DISEÑO o con cotización rechazada en Aprobación PIN?"}
     ValidateState -->|No| BlockEdit["Visualización en solo lectura sin opción de cotizar"]
     BlockEdit --> EndRead(["🔴 Fin: Modo Consulta"])
     
@@ -210,7 +210,7 @@ flowchart TD
     PersistPtr --> SaveDetail["Persistir partidas, importes y registrar bitácora de auditoría"]
     SaveDetail --> EmitEvent["Emitir evento asíncrono PtrCreadaEvent hacia Kafka"]
     EmitEvent --> RedirectDetalle["Redirigir automáticamente a consola /detalleIP"]
-    RedirectDetalle --> RenderCard["Renderizar tarjeta de PTR en área MO_PIN bajo estado No Aprobado"]
+    RedirectDetalle --> RenderCard["Renderizar tarjeta de PTR en área MO_PIN bajo etapa No Aprobado"]
     RenderCard --> EnqueueApproval["Expediente disponible en Bandeja de Aprobación PIN para Gestor TDP"]
     EnqueueApproval --> EndSuccess(["🟢 Fin: PTR Generada Exitosamente"])
 ```
@@ -254,7 +254,7 @@ El motor de cálculo opera de manera síncrona en cliente ejecutando los siguien
 Tras confirmarse el guardado, la interfaz redirige a la consola `/detalleIP`. En la sección de la estación `PIN`, bajo la subdivisión técnica `MO_PIN`, se genera dinámicamente una tarjeta que exhibe:
 * Código oficial de la PTR (formato `YYYY-XXXXXXXX`, ej. `2026-00192837`).
 * Importe económico total cotizado (ej. `S/ 2,363.07`).
-* Ubicación de la tarjeta en la columna de estado `No Aprobado`, reflejando que la propuesta se encuentra a la espera del dictamen del Gestor TDP.
+* Ubicación de la tarjeta en la columna de etapa de PTR `No Aprobado`, reflejando que la propuesta se encuentra a la espera del dictamen del Gestor TDP.
 
 ---
 
@@ -270,7 +270,7 @@ Tras confirmarse el guardado, la interfaz redirige a la consola `/detalleIP`. En
 7. El sistema calcula inmediatamente `COSTO MO = 647.85`, `COSTO MAT = 1715.22`, `TOTAL = 2363.07` y actualiza la sumatoria global a `TOTAL: S/ 2,363.07`.
 8. El operador pulsa el botón "Guardar".
 9. El backend persiste la cotización, asigna el código correlativo `2026-00192837` y redirige a `/detalleIP`.
-10. La pantalla `/detalleIP` presenta la tarjeta de la PTR `2026-00192837` en el área `MO_PIN` bajo el estado `No Aprobado`.
+10. La pantalla `/detalleIP` presenta la tarjeta de la PTR `2026-00192837` en el área `MO_PIN` bajo la etapa `No Aprobado`.
 
 ### 6.2 Caso de Uso Alternativo (Búsqueda Rápida y Paginación en Catálogo)
 1. El operador necesita cotizar una partida de tendido de fibra óptica entre más de 250 actividades disponibles.
@@ -304,10 +304,10 @@ Tras confirmarse el guardado, la interfaz redirige a la consola `/detalleIP`. En
 @HU-FIJ-245 @smoke @happy_path
 Escenario: Acceso a la consola de Detalle de Itemplan y apertura de creación de PTR
   Dado que el operador de la EECC con rol "TERRITORIO_INGENIERIA_CONTRATAS" está autenticado
-  Y el Itemplan "26-9913427334" se encuentra en estado "Pre Diseño"
+  Y el Itemplan "26-9913427334" se encuentra en estado "PRE-DISEÑO"
   Cuando pulsa sobre el enlace del Itemplan en la Bandeja de Cotización
   Entonces el sistema navega a la vista "/detalleIP?item=26-9913427334"
-  Y muestra la barra horizontal de 7 estados y la tarjeta técnica "PIN"
+  Y muestra la barra horizontal de 7 etapas de PTR/Estación y la tarjeta técnica "PIN"
   Cuando el operador hace clic sobre el área "MO_PIN"
   Entonces el sistema abre la pantalla "CREACION PTR DEL ITEMPLAN: 26-9913427334"
   Y presenta la tabla superior "tblCatalogoActividades" con paginador de 5 filas
@@ -335,13 +335,13 @@ Escenario: Eliminación de partida desde la grilla inferior y desmarcado en cat�
   Y el consolidado al pie de la tabla se actualiza a "TOTAL: S/ 0.00".
 
 @HU-FIJ-245 @happy_path @save
-Escenario: Guardado exitoso de cotización, persistencia de PTR y visualización en estado No Aprobado
+Escenario: Guardado exitoso de cotización, persistencia de PTR y visualización en etapa No Aprobado
   Dado que la tabla inferior registra partidas con cantidades válidas mayores a cero
   Cuando el operador pulsa el botón azul "Guardar"
   Entonces el backend genera el código correlativo de PTR unívoco "2026-00192837"
   Y persiste el desglose de partidas y la bitácora transaccional
   Y redirige al operador a la consola "/detalleIP"
-  Y en el área "MO_PIN" de la estación "PIN" renderiza una tarjeta con la PTR "2026-00192837" bajo el estado "No Aprobado"
+  Y en el área "MO_PIN" de la estación "PIN" renderiza una tarjeta con la PTR "2026-00192837" bajo la etapa de PTR "No Aprobado"
   Y la orden queda disponible en la Bandeja de Aprobación PIN para el Gestor TDP.
 
 @HU-FIJ-245 @negative @validation
@@ -366,7 +366,7 @@ Escenario: Bloqueo de formulación a perfiles no autorizados
 
 | Archivo de Evidencia | Descripción del Contenido | Componentes Validados |
 | :--- | :--- | :--- |
-| [`assets/DetallePI.png`](assets/DetallePI.png) | Captura de pantalla del sistema en producción correspondiente a la vista intermedia `/detalleIP?item=26-9913427334`. | Valida el título superior `DETALLE ITEMPLAN: 26-9913427334`, la barra horizontal de 7 estados del ciclo de vida (`No Aprobado`, `Aprobado`, `Pendiente de validacion`, `Liquidado`, `Certificado`, `Cancelado`, `No tiene detalle`) y la tarjeta técnica de la estación `PIN` con los accesos por área técnica `MAT_PIN` y `MO_PIN`. |
+| [`assets/DetallePI.png`](assets/DetallePI.png) | Captura de pantalla del sistema en producción correspondiente a la vista intermedia `/detalleIP?item=26-9913427334`. | Valida el título superior `DETALLE ITEMPLAN: 26-9913427334`, la barra horizontal de 7 etapas de progresión PTR/Estación (`No Aprobado`, `Aprobado`, `Pendiente de validacion`, `Liquidado`, `Certificado`, `Cancelado`, `No tiene detalle`) y la tarjeta técnica de la estación `PIN` con los accesos por área técnica `MAT_PIN` y `MO_PIN`. |
 | [`assets/Creacion PTR.png`](assets/Creacion%20PTR.png) | Captura de pantalla de la pantalla operativa de cotización desplegada al accionar `MO_PIN`. | Valida el título `CREACION PTR DEL ITEMPLAN: 26-9913427334`, la tabla superior de catálogo con buscador rápido, selector de `5 Filas` y columnas `ACTIVIDAD`, `BAREMO`, `COSTO KIT`, `CHECK`, la tabla inferior con desglose de partidas (`PARTIDA`, `PRECIO`, `BAREMO`, `CANTIDAD`, `COSTO MO`, `PRECIO KIT`, `COSTO MAT`, `TOTAL`, botón tacho rojo en `ACCIÓN`), el totalizador al pie `TOTAL:S/. 0.00` y el botón azul `Guardar`. |
 
 ---

@@ -5,7 +5,7 @@ domain: "fija"
 subdomain: "despliegue_fija"
 bounded_context: "planta_interna"
 application: "HubLean / Plan Obra 2.0"
-version: "2.2.0"
+version: "2.3.0"
 status: "APROBADO"
 parent_flow: "planta_interna.md"
 jira_metadata:
@@ -150,7 +150,7 @@ La tabla presenta la relación detallada de órdenes pendientes. Cuenta estricta
 | **8** | **COSTO MAT** | Decimal Moneda (PEN) | Numérico con decimales | Importe acumulado de materiales asignados y valorizados en la PTR. |
 | **9** | **COSTO MO** | Decimal Moneda (PEN) | Numérico con decimales | Importe acumulado de mano de obra según baremos y partidas cotizadas de la PTR. |
 | **10** | **TOTAL** | Decimal Moneda (PEN) | Numérico con decimales | Importe total consolidado: $\text{TOTAL} = \text{COSTO MAT} + \text{COSTO MO}$. |
-| **11** | **ESTADO** | Numérico Entero | Identificador numérico (ej. `1`) | Estado operativo de la PTR representado mediante su **ID numérico interno** de base de datos conforme al modelo relacional. |
+| **11** | **ESTADO** | Numérico Entero | Identificador numérico de PTR (ej. `1`) | Subestado operativo de la PTR (`estado_ptr = 1`, orden activa/pendiente en `ptr_planta_interna`), mientras el **Itemplan** se encuentra en **`EN OBRA` (`ID 3`)**. |
 
 ---
 
@@ -248,9 +248,9 @@ sequenceDiagram
 ### 5.2 Carácter No Mutacional y Matriz de Transiciones de Estado
 Dado que la bandeja opera bajo una gobernanza de **solo lectura e inspección pasiva**, no genera transiciones directas sobre el ciclo de vida del Itemplan ni de la PTR:
 
-| Estado Actual | Evento en `/bandPendientes` | Estado Resultante | Impacto en Base de Datos |
+| Estado Actual (Itemplan / PTR) | Evento en `/bandPendientes` | Estado Resultante | Impacto en Base de Datos |
 | :--- | :--- | :--- | :--- |
-| **EN EJECUCIÓN (ID 1)** | Consulta, filtrado o exportación en la grilla | **EN EJECUCIÓN (ID 1)** | Inmutable. No se alteran registros ni se persisten cambios de estado. |
+| **Itemplan: `EN OBRA` (`ID 3`) \| PTR Activa (`estado_ptr = 1`)** | Consulta, filtrado o exportación en la grilla | **Itemplan: `EN OBRA` (`ID 3`) \| PTR Activa (`estado_ptr = 1`)** | Inmutable. No se alteran registros ni se persisten cambios de estado. |
 
 ### 5.3 Matriz SSOT de Excepciones y Mensajes Operativos
 
@@ -337,3 +337,4 @@ Característica: Consulta y Auditoría de PTRs Pendientes de Planta Interna
 | `2.0.0` | 2026-10-14 | Antigravity AI / Validador CoE | Reestructuración canónica completa a 8 secciones según SKILL.md. |
 | `2.1.0` | 2026-11-05 | Antigravity AI / Analista Funcional | Actualización y formalización integral con base en pruebas funcionales reales corregidas: formalización del carácter estrictamente informativo de solo consulta (Read-Only) de la grilla sin acciones operativas ni hipervínculos en Itemplan; eliminación explícita del filtro legacy redundante "TIPO PLANTA" en el To-Be; consolidación de los 3 filtros superiores (Proyecto, Subproyecto autocompletable, Itemplan); precisión semántica crítica de que `FEC. EJEC.` es exclusivamente la Fecha Prevista de Ejecución; especificación de la grilla de 11 columnas con paginación fija de 15 registros ("15 Registros"), controles utilitarios de cabecera y visualización de ID numérico en estado; y documentación de la matriz oficial de 5 perfiles autorizados con Permiso DB 65 (`Bandeja Pendiente PIN`). |
 | `2.2.0` | 2026-11-09 | Antigravity AI / Analista Funcional | Homologación con evidencia real de producción (`assets/consulta.png`): corrección formal de la cabecera de la columna 4 a `MDF/NODO` (en reemplazo de `NODO/NODO`) e incorporación de registros representativos de centrales técnicas y salas MDF. |
+| `2.3.0` | 2026-11-11 | Antigravity AI / Analista Funcional | Alineación con `planta_interna.md`: diferenciación explícita entre el estado canónico del Itemplan (`EN OBRA`, `ID 3`) y el código numérico de PTR activa mostrado en grilla (`estado_ptr = 1`), eliminando la referencia errónea `EN EJECUCIÓN (ID 1)`. |

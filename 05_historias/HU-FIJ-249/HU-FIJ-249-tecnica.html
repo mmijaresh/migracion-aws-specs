@@ -51,7 +51,7 @@
         <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200">Generado</span>
       </div>
       <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Especificación Técnica: Consulta y Filtrado Multicriterio de PTRs en Ejecución</h1>
-      <p class="mt-2 text-slate-400 text-sm sm:text-base leading-relaxed">Arquitectura backend Cloud-Native en Spring Boot 3 desacoplada del controlador legado (<code>C_bandeja_pendientes.php</code>). Expone contratos REST OpenAPI 3.0 para consulta paginada e indexada sobre Amazon Aurora Serverless v2 Read Replicas, inyectando de forma transparente e inmutable el parámetro <code>idTipoPlanta = 2</code> (Planta Interna) y estado activo (<code>idEstado = 1</code>). Integra Amazon ElastiCache (Redis) para catálogos y auditoría pasiva de acceso.</p>
+      <p class="mt-2 text-slate-400 text-sm sm:text-base leading-relaxed">Arquitectura backend Cloud-Native en Spring Boot 3 desacoplada del controlador legado (<code>C_bandeja_pendientes.php</code>). Expone contratos REST OpenAPI 3.0 para consulta paginada e indexada sobre Amazon Aurora Serverless v2 Read Replicas, inyectando de forma transparente e inmutable el parámetro <code>idTipoPlanta = 2</code> (Planta Interna), estado de obra <code>idEstadoPlan = 3</code> (<code>EN OBRA</code>) y subestado de PTR activa (<code>estadoPtr = 1</code>). Integra Amazon ElastiCache (Redis) para catálogos y auditoría pasiva de acceso.</p>
     </div>
 
     <!-- Contratos REST OpenAPI 3.0 -->
@@ -85,7 +85,7 @@
               <td class="px-3 py-2 font-mono text-indigo-300 font-semibold">/api/v1/fija/planta-interna/pendientes</td>
               <td class="px-3 py-2"><span class="px-2 py-0.5 rounded text-xs bg-emerald-900/80 text-emerald-200 font-bold">GET</span></td>
               <td class="px-3 py-2 font-mono text-slate-300">fija:ptr_pendiente_pin:read</td>
-              <td class="px-3 py-2 text-slate-300">Consulta paginada de 11 columnas con filtros multicriterio. Inyecta <code>idTipoPlanta = 2</code>.</td>
+              <td class="px-3 py-2 text-slate-300">Consulta paginada de 11 columnas con filtros multicriterio. Inyecta <code>idTipoPlanta = 2</code>, <code>idEstadoPlan = 3</code> (<code>EN OBRA</code>) y <code>estadoPtr = 1</code>.</td>
             </tr>
           </tbody>
         </table>
@@ -185,7 +185,7 @@
         "costoMaterial": 9450.00,
         "costoManoObra": 30041.60,
         "costoTotal": 39491.60,
-        "idEstado": 1
+        "estadoPtr": 1
       },
       {
         "itemplan": "25-5843130906",
@@ -198,7 +198,7 @@
         "costoMaterial": 1470.00,
         "costoManoObra": 2347.00,
         "costoTotal": 3817.00,
-        "idEstado": 1
+        "estadoPtr": 1
       }
     ],
     "pageable": {
@@ -368,7 +368,7 @@ CREATE TABLE IF NOT EXISTS fija.planobra (
     id_zonal INT NOT NULL REFERENCES fija.zonal(id_zonal),
     id_empresa_colab INT NOT NULL REFERENCES fija.empresa_colaboradora(id_empresa_colab),
     id_tipo_planta INT NOT NULL DEFAULT 2, -- 2: Planta Interna
-    id_estado_plan INT NOT NULL DEFAULT 1,  -- 1: En Obra / Ejecución Activa
+    id_estado_plan INT NOT NULL DEFAULT 3,  -- 3: EN OBRA (Estado canónico Itemplan)
     fecha_registro TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     fecha_prevista_ejecucion DATE NOT NULL,
     usuario_registro VARCHAR(50) NOT NULL
@@ -382,7 +382,7 @@ CREATE TABLE IF NOT EXISTS fija.ptr_planta_interna (
     valor_material NUMERIC(14,2) NOT NULL DEFAULT 0.00,
     valor_mo NUMERIC(14,2) NOT NULL DEFAULT 0.00,
     total_ptr NUMERIC(14,2) NOT NULL DEFAULT 0.00,
-    estado_ptr INT NOT NULL DEFAULT 1, -- 1: En Ejecución / Pendiente
+    estado_ptr INT NOT NULL DEFAULT 1, -- 1: PTR Activa (sobre Itemplan 3: EN OBRA)
     fecha_prevista_ejecucion DATE NOT NULL,
     fecha_registro TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT chk_total_consistencia CHECK (total_ptr = valor_material + valor_mo)
@@ -458,7 +458,7 @@ sequenceDiagram
     UI->>UI: Activa spnCargaPendientes en la tabla
     UI->>GW: GET /api/v1/fija/planta-interna/pendientes?idSubproyecto=101&page=0&size=15
     GW->>Core: Enruta solicitud con parámetros
-    Note over Core: El backend fija inmutablemente idTipoPlanta = 2 AND idEstado = 1
+    Note over Core: El backend fija id_tipo_planta = 2, id_estado_plan = 3 (EN OBRA) y estado_ptr = 1
     Core->>DB: SELECT 11 columnas FROM fija.ptr_planta_interna JOIN fija.planobra ... LIMIT 15 OFFSET 0
     DB-->>Core: Retorna 8 órdenes con fecha prevista y costos valorizados
     Core->>Audit: Registrar estampa pasiva en fija.log_consulta_pendientes (asíncrono)

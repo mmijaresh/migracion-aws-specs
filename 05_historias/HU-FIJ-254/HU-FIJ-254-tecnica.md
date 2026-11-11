@@ -17,8 +17,8 @@ La presente especificación técnica formaliza la arquitectura backend, los cont
 
 Este microservicio desacopla y moderniza la lógica procedimental legacy alojada en `controllers/cf_plantaInterna/C_bandeja_validacion.php` (específicamente los métodos `aprobarValidacionPIN` y `rechazarValidacionPIN`). Implementa una transacción atómica ACID (`@Transactional`) con control de concurrencia optimista (`@Version`) que:
 1. Valida de forma estricta los privilegios RBAC (Permiso DB ID `99` y scope `fija:validacion_pin:write`), aplicando la política de Segregación de Funciones (SoD) que bloquea el acceso a cualquier perfil de empresa colaboradora o contratista EECC (`RN-GLO-001`).
-2. Verifica que la obra se encuentre en estado `Pre Liquidado` (ID numérico interno `5`) bajo `RN-FIJ-001` y pertenezca a Planta Interna (`idTipoPlanta = 2`, `RN-FIJ-015`).
-3. En el circuito de **Aprobación**: transiciona el Itemplan al estado irreversible `Terminado` (ID numérico interno `6`, `RN-FIJ-002`) y ejecuta la evaluación financiera de `RN-FIJ-003`:
+2. Verifica que la obra se encuentre en estado `Pre Liquidado` (ID numérico interno `9`) bajo `RN-FIJ-001` y pertenezca a Planta Interna (`idTipoPlanta = 2`, `RN-FIJ-015`).
+3. En el circuito de **Aprobación**: transiciona el Itemplan al estado irreversible `Terminado` (ID numérico interno `4`, `RN-FIJ-002`) y ejecuta la evaluación financiera de `RN-FIJ-003`:
    - Si $\text{Monto Liquidado Final} \neq \text{Monto Cotizado Inicial}$ (Caso con Variación): inserta simultáneamente la **Solicitud de EDICIÓN OC** (tipo 2, estado `PENDIENTE`) y la **Solicitud de CERTIFICACIÓN OC** (tipo 3, estado `EN ESPERA ACTA`).
    - Si $\text{Monto Liquidado Final} = \text{Monto Cotizado Inicial}$ (Caso sin Variación): inserta directamente la **Solicitud de CERTIFICACIÓN OC** (tipo 3, estado `EN ESPERA ACTA`).
 4. En el circuito de **Rechazo**: desestima la preliquidación técnica e invalida el expediente, revirtiendo el Itemplan al estado operativo `En Obra` (ID numérico interno `3`) para que la contrata subsane metrados o evidencias en campo.
@@ -41,8 +41,8 @@ fija:
   planta-interna:
     validacion:
       id-tipo-planta-default: 2
-      estado-preliquidado-id: 5
-      estado-terminado-id: 6
+      estado-preliquidado-id: 9
+      estado-terminado-id: 4
       estado-en-obra-id: 3
       tipo-solicitud-edicion-oc: 2
       tipo-solicitud-certificacion-oc: 3
@@ -99,8 +99,8 @@ El microservicio procesa dos operaciones transaccionales atómicas aseguradas po
 $$\text{Angular 18 HTTP POST} \xrightarrow{\text{Bearer JWT}} \text{Spring Security Filter (Valida Scope fija:validacion\_pin:write + Permiso DB 99)}$$
 $$\implies \text{ABAC SoD Check: SI Perfil } \in \{127, 107\} \xrightarrow{\text{HTTP 403 Forbidden: MSG-FIJ-754}} \text{Abort}$$
 $$\implies \text{Validación Transaccional: Buscar Itemplan con PESSIMISTIC\_WRITE Lock en Aurora}$$
-$$\implies \text{Validar id\_estado\_plan == 5 (Pre Liquidado) + id\_tipo\_planta == 2 (PIN)}$$
-$$\begin{cases} \mathbf{POST\ aprobrar:} & \text{Update id\_estado\_plan = 6 (Terminado)} \longrightarrow \text{Evaluar: Monto Liq } \neq \text{ Monto Cotizado} \\ & \begin{cases} \text{Con Variación:} & \text{Insert Solicitud EDICION (2, PENDIENTE) + Insert Solicitud CERT (3, EN ESPERA ACTA)} \\ \text{Sin Variación:} & \text{Insert Solicitud CERTIFICACION (3, EN ESPERA ACTA)} \end{cases} \\ \mathbf{POST\ rechazar:} & \text{Update id\_estado\_plan = 3 (En Obra)} \longrightarrow \text{Invalidar preliquidación} \end{cases}$$
+$$\implies \text{Validar id\_estado\_plan == 9 (PRE-LIQUIDADO) + id\_tipo\_planta == 2 (PIN)}$$
+$$\begin{cases} \mathbf{POST\ aprobrar:} & \text{Update id\_estado\_plan = 4 (TERMINADO)} \longrightarrow \text{Evaluar: Monto Liq } \neq \text{ Monto Cotizado} \\ & \begin{cases} \text{Con Variación:} & \text{Insert Solicitud EDICION (2, PENDIENTE) + Insert Solicitud CERT (3, EN ESPERA ACTA)} \\ \text{Sin Variación:} & \text{Insert Solicitud CERTIFICACION (3, EN ESPERA ACTA)} \end{cases} \\ \mathbf{POST\ rechazar:} & \text{Update id\_estado\_plan = 3 (En Obra)} \longrightarrow \text{Invalidar preliquidación} \end{cases}$$
 $$\implies \text{Insert Audit Log en log\_planobra (RN-GLO-002)} \xrightarrow{\text{Commit Transacción Aurora}} \text{Publish Kafka Domain Event}$$
 $$\implies \text{HTTP 200 OK Response DTO} \longrightarrow \text{Angular MatDialog Dismiss + Toast Notification + Grid Row Remove}$$
 
@@ -109,7 +109,7 @@ $$\implies \text{HTTP 200 OK Response DTO} \longrightarrow \text{Angular MatDial
 * `Autorización`: code--> `403`:message->`MSG-FIJ-754: Acceso denegado: este módulo está reservado exclusivamente al Gestor de Integratel.`
 * `Parámetros Inválidos`: code--> `400`:message->`Formato de Itemplan inválido o payload malformado.`
 * `Recurso No Encontrado`: code--> `404`:message->`El Itemplan especificado no existe en el sistema.`
-* `Conflicto de Estado`: code--> `409`:message->`El Itemplan no se encuentra en estado Pre Liquidado (ID 5). Estado actual incompatible.`
+* `Conflicto de Estado`: code--> `409`:message->`El Itemplan no se encuentra en estado Pre Liquidado (ID 9). Estado actual incompatible.`
 * `Aprobación Conforme`: code--> `200`:message->`MSG-FIJ-752: La obra ha sido validada y dada por terminada con éxito. Solicitudes de OC generadas.`
 * `Rechazo Conforme`: code--> `200`:message->`MSG-FIJ-753: La preliquidación ha sido rechazada y la obra ha retornado al estado En Obra.`
 * `Falla Interna`: code--> `500`:message->`Error interno al procesar la validación en base de datos.`
@@ -120,7 +120,7 @@ $$\implies \text{HTTP 200 OK Response DTO} \longrightarrow \text{Angular MatDial
 
 | Endpoint | Método | Scopes Requeridos | Propósito y Reglas |
 |---|:---:|---|---|
-| `/api/v1/fija/planta-interna/validaciones/{itemplan}/aprobar` | `POST` | `fija:validacion_pin:write` | Procesa el dictamen de aprobación: transiciona el Itemplan a `Terminado` (6), inserta solicitudes de OC bajo `RN-FIJ-003` y asienta auditoría. |
+| `/api/v1/fija/planta-interna/validaciones/{itemplan}/aprobar` | `POST` | `fija:validacion_pin:write` | Procesa el dictamen de aprobación: transiciona el Itemplan a `Terminado` (4), inserta solicitudes de OC bajo `RN-FIJ-003` y asienta auditoría. |
 | `/api/v1/fija/planta-interna/validaciones/{itemplan}/rechazar` | `POST` | `fija:validacion_pin:write` | Procesa el dictamen de rechazo: desestima la preliquidación, revierte el Itemplan a `En Obra` (3) y registra auditoría. |
 
 ### Parámetros de Ruta (Path Parameters)
@@ -146,7 +146,7 @@ $$\implies \text{HTTP 200 OK Response DTO} \longrightarrow \text{Angular MatDial
   "itemplan": "25-5476731912",
   "estadoAnterior": "Pre Liquidado",
   "estadoNuevo": "Terminado",
-  "idEstadoPlan": 6,
+  "idEstadoPlan": 4,
   "huboVariacion": true,
   "montoCotizado": 35000.00,
   "montoLiquidado": 39491.60,
@@ -177,7 +177,7 @@ $$\implies \text{HTTP 200 OK Response DTO} \longrightarrow \text{Angular MatDial
   "itemplan": "25-5843130906",
   "estadoAnterior": "Pre Liquidado",
   "estadoNuevo": "Terminado",
-  "idEstadoPlan": 6,
+  "idEstadoPlan": 4,
   "huboVariacion": false,
   "montoCotizado": 3817.00,
   "montoLiquidado": 3817.00,
@@ -229,7 +229,7 @@ $$\implies \text{HTTP 200 OK Response DTO} \longrightarrow \text{Angular MatDial
   "type": "https://api.telecom.pe/errors/estado-incompatible",
   "title": "Conflicto en Estado de Obra",
   "status": 409,
-  "detail": "El Itemplan 25-5476731912 se encuentra en estado 'Terminado' (ID 6). Solo es posible validar obras en estado 'Pre Liquidado' (ID 5).",
+  "detail": "El Itemplan 25-5476731912 se encuentra en estado 'Terminado' (ID 4). Solo es posible validar obras en estado 'Pre Liquidado' (ID 9).",
   "instance": "/api/v1/fija/planta-interna/validaciones/25-5476731912/aprobar",
   "errorCode": "RN-FIJ-001",
   "timestamp": "2026-11-09T18:15:30Z"
@@ -258,7 +258,7 @@ $$\implies \text{HTTP 200 OK Response DTO} \longrightarrow \text{Angular MatDial
 | **Aurora PostgreSQL** | `UPDATE` / `INSERT` | Tablas `planobra`, `solicitud_orden_compra`, `log_planobra` | Transacción ACID con lock pesimista en base de datos. | Consistencia fuerte inmediata (Write-Committed). |
 | **Amazon MSK (Kafka)** | `PUBLISH` | Evento `com.telecom.fija.obra_aprobada` | Kafka Producer con `acks=all` y serialización JSON. | At-least-once con idempotencia habilitada (`enable.idempotence=true`). |
 | **Amazon MSK (Kafka)** | `PUBLISH` | Evento `com.telecom.fija.solicitud_oc_generada` | Notifica a ROBOTOC / GETEC para sincronización de compras ante SAP. | At-least-once con deduplicación por `codigo_solicitud`. |
-| **Amazon MSK (Kafka)** | `PUBLISH` | Evento `com.telecom.fija.obra_rechazada` | Notifica a los sistemas satélites de gestión de contratas EECC. | At-least-once. |
+| **Amazon MSK (Kafka)** | `PUBLISH` | Evento `com.telecom.fija.obra_rechazada` | Sincroniza auditoría interna y modelos de lectura (read-models) de bandejas; sin emisión de notificaciones a usuarios EECC (consulta directa en plataforma). | At-least-once. |
 
 ---
 
@@ -280,7 +280,7 @@ CREATE TABLE IF NOT EXISTS fija.planobra (
     id_zonal INTEGER NOT NULL,
     id_empresa_colab INTEGER NOT NULL,
     id_tipo_planta INTEGER NOT NULL DEFAULT 2, -- 2: Planta Interna (PIN)
-    id_estado_plan INTEGER NOT NULL DEFAULT 1,  -- 5: Pre-Liquidado, 6: Terminado, 3: En Obra
+    id_estado_plan INTEGER NOT NULL DEFAULT 1,  -- 1: PRE-DISEÑO, 9: PRE-LIQUIDADO, 4: TERMINADO, 3: EN OBRA
     monto_cotizado_mo NUMERIC(14,2) NOT NULL DEFAULT 0.00,
     monto_cotizado_mat NUMERIC(14,2) NOT NULL DEFAULT 0.00,
     monto_cotizado_total NUMERIC(14,2) NOT NULL DEFAULT 0.00,
@@ -354,7 +354,6 @@ sequenceDiagram
     participant DB as Amazon Aurora PostgreSQL
     participant MSK as Amazon MSK (Apache Kafka)
     participant SAP as ROBOTOC / SAP ERP
-    actor EECC as Empresa Colaboradora (EECC)
 
     Note over Gestor,UI: 1. Dictamen Resolutivo de Validación
     alt Caso A: Dictamen APROBAR (Ícono Check)
@@ -366,9 +365,9 @@ sequenceDiagram
         Ctrl->>Svc: aprobarValidacion(itemplan, requestDto, authUser)
         
         Svc->>DB: SELECT * FROM planobra WHERE itemplan = ? FOR UPDATE
-        DB-->>Svc: Retorna registro (Valida id_estado_plan == 5)
+        DB-->>Svc: Retorna registro (Valida id_estado_plan == 9)
         
-        Svc->>DB: UPDATE planobra SET id_estado_plan = 6 (Terminado), fecha_termino = NOW()
+        Svc->>DB: UPDATE planobra SET id_estado_plan = 4 (TERMINADO), fecha_termino = NOW()
         
         alt Si Monto Liquidado != Monto Cotizado (Con Variación)
             Svc->>DB: INSERT INTO solicitud_orden_compra (tipo=2 EDICION, estado='PENDIENTE')
@@ -379,7 +378,7 @@ sequenceDiagram
             Svc->>DB: INSERT INTO itemplan_solicitud_orden_compra (asocia solicitud)
         end
         
-        Svc->>DB: INSERT INTO log_planobra (itemplan, origen=5, destino=6, usuario, NOW())
+        Svc->>DB: INSERT INTO log_planobra (itemplan, origen=9, destino=4, usuario, NOW())
         DB-->>Svc: Commit de Transacción ACID Exitosa
         
         Svc->>MSK: Publish Event com.telecom.fija.obra_aprobada
@@ -400,14 +399,14 @@ sequenceDiagram
         Ctrl->>Svc: rechazarValidacion(itemplan, requestDto, authUser)
         
         Svc->>DB: SELECT * FROM planobra WHERE itemplan = ? FOR UPDATE
-        DB-->>Svc: Retorna registro (Valida id_estado_plan == 5)
+        DB-->>Svc: Retorna registro (Valida id_estado_plan == 9)
         
         Svc->>DB: UPDATE planobra SET id_estado_plan = 3 (En Obra), updated_at = NOW()
-        Svc->>DB: INSERT INTO log_planobra (itemplan, origen=5, destino=3, motivo, usuario, NOW())
+        Svc->>DB: INSERT INTO log_planobra (itemplan, origen=9, destino=3, motivo, usuario, NOW())
         DB-->>Svc: Commit de Transacción ACID Exitosa
         
         Svc->>MSK: Publish Event com.telecom.fija.obra_rechazada
-        MSK-->>EECC: Notificación de retorno a campo para subsanación
+        Note over DB,MSK: Evento interno de auditoría y read-model; sin notificación automática a EECC (la contrata consulta en su bandeja)
         
         Svc-->>Ctrl: RechazarValidacionResponseDto (200 OK)
         Ctrl-->>GW: HTTP 200 OK (MSG-FIJ-753)

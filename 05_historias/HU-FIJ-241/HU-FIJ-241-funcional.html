@@ -52,7 +52,7 @@
         <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Permiso DB: 59</span>
       </div>
       <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Dictamen Aprobatorio de Cotización PIN y Disparo Automático de Solicitud de Creación OC</h1>
-      <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Módulo resolutivo de fiscalización económica para gestores de Integratel (TDP). Permite seleccionar una cotización auditada en la bandeja <code>/aprobInterna</code> mediante el botón "Validación" (ícono check), desplegar el diálogo modal <code>mdlSeleccionarOpcion</code> ("SELECCIONAR UNA OPCIÓN"), presionar el botón "Aprobar" (denominado "validar" en el sistema As-Is legado), y confirmar en el diálogo emergente <code>mdlConfirmacionAprobacion</code> ("¿Desea aprobar la cotizacion?") pulsando "SI", congelando inmutablemente los montos evaluados de Mano de Obra y Materiales, generando automáticamente la Solicitud de Creación de Orden de Compra en estado <code>PENDIENTE</code> con correlativo anual único, y avanzando la obra al estado <code>PENDIENTE OC</code> para su atención en SAP ERP por ROBOTOC/GETEC.</p>
+      <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Módulo resolutivo de fiscalización económica para gestores de Integratel (TDP). Permite seleccionar una cotización auditada en la bandeja <code>/aprobInterna</code> mediante el botón "Validación" (ícono check), desplegar el diálogo modal <code>mdlSeleccionarOpcion</code> ("SELECCIONAR UNA OPCIÓN"), presionar el botón "Aprobar" (denominado "validar" en el sistema As-Is legado), y confirmar en el diálogo emergente <code>mdlConfirmacionAprobacion</code> ("¿Desea aprobar la cotizacion?") pulsando "SI", congelando inmutablemente los montos evaluados de Mano de Obra y Materiales, generando automáticamente la Solicitud de Creación de Orden de Compra en estado <code>PENDIENTE</code> con correlativo anual único, y manteniendo el Itemplan en estado <code>DISEÑO</code> hasta su atención en SAP ERP por ROBOTOC/GETEC (Hito 9.5, paso a <code>EN OBRA</code>).</p>
     </div>
 
     <!-- Declaración Como / Quiero / Para -->
@@ -67,7 +67,7 @@
       </div>
       <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
         <span class="font-bold text-emerald-600 block uppercase text-xs mb-1">Para</span>
-        <p class="text-xs text-slate-600 leading-relaxed">Formalizar la aprobación de partidas, congelar los montos de Mano de Obra y Materiales, generar la Solicitud de Creación de OC en estado <code>PENDIENTE</code> ante SAP ERP y transicionar la obra a <code>PENDIENTE OC</code>.</p>
+        <p class="text-xs text-slate-600 leading-relaxed">Formalizar la aprobación de partidas, congelar los montos de Mano de Obra y Materiales y generar la Solicitud de Creación de OC en estado <code>PENDIENTE</code> ante SAP ERP, conservando el Itemplan en <code>DISEÑO</code> hasta su pase a <code>EN OBRA</code> (Hito 9.5).</p>
       </div>
     </div>
 
@@ -245,7 +245,7 @@
             <tr>
               <td class="px-3 py-2 font-mono font-bold text-indigo-700 bg-indigo-50/50">RN-FIJ-001</td>
               <td class="px-3 py-2 font-semibold text-slate-800">Validación de Itemplan y Estado Operativo</td>
-              <td class="px-3 py-2 text-slate-600">El Itemplan debe encontrarse activo y en estado de cotización pendiente de dictamen (DISEÑO / COTIZADO, ID 2).</td>
+              <td class="px-3 py-2 text-slate-600">El Itemplan debe encontrarse activo en estado canónico <code>DISEÑO</code> (ID 2) con su cotización/PTR pendiente de dictamen.</td>
             </tr>
             <tr class="bg-slate-50/50">
               <td class="px-3 py-2 font-mono font-bold text-indigo-700 bg-indigo-50/50">RN-FIJ-002</td>
@@ -255,7 +255,7 @@
             <tr>
               <td class="px-3 py-2 font-mono font-bold text-indigo-700 bg-indigo-50/50">RN-FIJ-011</td>
               <td class="px-3 py-2 font-semibold text-slate-800">Flujo Directo de Planta Interna PIN</td>
-              <td class="px-3 py-2 text-slate-600">Al ser una obra en recinto técnico cerrado (centrales, salas de datos, MDFs), tras aprobarse la cotización y generarse la OC, el flujo no requiere licencias de vía pública y avanza directamente a PENDIENTE OC para atención en SAP ERP.</td>
+              <td class="px-3 py-2 text-slate-600">Al ser una obra en recinto técnico cerrado (centrales, salas de datos, MDFs), tras aprobarse la cotización y atenderse la Solicitud de OC en SAP ERP (Hito 9.5), el flujo no requiere licencias de vía pública y transiciona directamente a <code>EN OBRA</code>.</td>
             </tr>
           </tbody>
         </table>
@@ -350,7 +350,7 @@ flowchart TD
     execute_tx --> freeze_costs["1. Congelar montos evaluados: Valor MO y Valor MAT"]
     freeze_costs --> gen_correlativo["2. Generar código correlativo de Solicitud de OC (ej. 2026-06-02159)"]
     gen_correlativo --> insert_sol["3. Registrar Solicitud de Creación OC en estado PENDIENTE"]
-    insert_sol --> update_state["4. Transicionar estado de obra a PENDIENTE OC"]
+    insert_sol --> update_state["4. Mantener Itemplan en DISEÑO y marcar cotización/PTR como aprobada"]
     update_state --> log_audit["5. Registrar bitácora inmutable de auditoría"]
     
     log_audit --> close_modal["Cerrar diálogos modales automáticamente"]
@@ -380,17 +380,17 @@ flowchart TD
           <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Transición de Estados de Obra To-Be
         </h3>
         <p class="text-xs text-slate-600 leading-relaxed">
-          Al confirmarse la aprobación en el modal, la obra cambia automáticamente de estado operativo para avanzar hacia la atención en compras:
+          Al confirmarse la aprobación en el modal, el Itemplan conserva su estado canónico <code>DISEÑO</code> mientras la cotización/PTR queda aprobada y se emite la Solicitud de Creación OC en <code>PENDIENTE</code>:
         </p>
         <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
           <div class="text-xs">
             <span class="text-slate-400 block font-mono">Estado Origen:</span>
-            <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-300">DISEÑO / COTIZADO</span>
+            <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-300">DISEÑO (Pendiente Validación)</span>
           </div>
           <span class="text-slate-400 font-bold">➔</span>
           <div class="text-xs">
-            <span class="text-slate-400 block font-mono">Estado Destino:</span>
-            <span class="px-2 py-0.5 rounded text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-300">PENDIENTE OC</span>
+            <span class="text-slate-400 block font-mono">Estado Resultante:</span>
+            <span class="px-2 py-0.5 rounded text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-300">DISEÑO (Cotiz. Aprobada · OC PENDIENTE)</span>
           </div>
         </div>
       </div>
@@ -431,7 +431,7 @@ flowchart TD
         &nbsp;&nbsp;<span class="text-emerald-400">Y</span> en el diálogo emergente de confirmación presiona el botón "SI"<br>
         &nbsp;&nbsp;<span class="text-indigo-400">Entonces</span> el sistema ejecuta la transacción atómica congelando los montos económicos<br>
         &nbsp;&nbsp;<span class="text-indigo-400">Y</span> genera una Solicitud de Creación de OC en estado "PENDIENTE" con código correlativo anual por "S/ 4,280.00"<br>
-        &nbsp;&nbsp;<span class="text-indigo-400">Y</span> actualiza el estado de la obra a "PENDIENTE OC"<br>
+        &nbsp;&nbsp;<span class="text-indigo-400">Y</span> mantiene el estado del Itemplan en "DISEÑO" marcando la cotización/PTR como aprobada<br>
         &nbsp;&nbsp;<span class="text-indigo-400">Y</span> registra la bitácora transaccional con el ID del gestor y timestamp<br>
         &nbsp;&nbsp;<span class="text-indigo-400">Y</span> cierra el modal y muestra la notificación "MSG-FIJ-716" conteniendo el código de la solicitud de OC<br>
         &nbsp;&nbsp;<span class="text-indigo-400">Y</span> remueve el Itemplan de la lista de cotizaciones pendientes en la grilla.<br><br>
@@ -457,7 +457,7 @@ flowchart TD
         &nbsp;&nbsp;<span class="text-blue-400">Dado</span> que el gestor abrió el modal de selección de opción o confirmación de aprobación<br>
         &nbsp;&nbsp;<span class="text-emerald-400">Cuando</span> presiona el botón "NO" o "Cancelar"<br>
         &nbsp;&nbsp;<span class="text-indigo-400">Entonces</span> los diálogos se cierran inmediatamente sin realizar modificaciones<br>
-        &nbsp;&nbsp;<span class="text-indigo-400">Y</span> la cotización permanece inalterada en estado "DISEÑO / COTIZADO" en la grilla principal.
+        &nbsp;&nbsp;<span class="text-indigo-400">Y</span> el Itemplan permanece en estado "DISEÑO" con su cotización pendiente de dictamen en la grilla principal.
       </div>
     </div>
 

@@ -17,7 +17,7 @@ La presente especificación técnica define la arquitectura Cloud-Native, contra
 
 Este microservicio desacopla y moderniza la lógica transaccional legacy alojada en `controllers/cf_plantaInterna/C_bandeja_pendientes.php` (`index`, `getDataTableItem`, `makeHTLMTablaPrincipal`) y su correspondiente vista PHP `V_bandeja_pendientes.php`. La solución To-Be se implementa sobre **Spring Boot 3 (Java 21 LTS)**, con frontend reactivo en **Angular 18+ (LTS)** y persistencia distribuida en **Amazon Aurora Serverless v2 (PostgreSQL 15+)**.
 
-Como directiva arquitectural clave de optimización, el microservicio implementa la regla `RN-FIJ-015`: elimina el parámetro de entrada `idTipoPlanta` del contrato público e inyecta de manera fija, inmutable y transparente el valor `idTipoPlanta = 2` (Planta Interna) e `idEstado = 1` (`EN OBRA`), erradicando el control legacy redundante de la interfaz de usuario y optimizando las consultas SQL mediante planes de ejecución indexados.
+Como directiva arquitectural clave de optimización, el microservicio implementa la regla `RN-FIJ-015`: elimina el parámetro de entrada `idTipoPlanta` del contrato público e inyecta de manera fija, inmutable y transparente los valores `idTipoPlanta = 2` (Planta Interna), `idEstadoPlan = 3` (`EN OBRA` en `fija.planobra`) y `estadoPtr = 1` (PTR activa en `fija.ptr_planta_interna`), erradicando el control legacy redundante de la interfaz de usuario y optimizando las consultas SQL mediante planes de ejecución indexados.
 
 ---
 
@@ -37,7 +37,8 @@ fija:
   planta-interna:
     pendientes:
       id-tipo-planta-fijo: 2
-      id-estado-en-obra: 1
+      id-estado-plan-en-obra: 3
+      estado-ptr-activa: 1
       paginacion:
         default-page-size: 15
         max-page-size: 100
@@ -90,7 +91,7 @@ spring:
 El endpoint de consulta de órdenes de Planta Interna opera bajo aislamiento de solo lectura optimizado para alta concurrencia:
 
 $$\text{Cliente Angular 18} \xrightarrow{\text{GET /api/v1/fija/planta-interna/pendientes?params}} \text{Spring Security (fija:ptr\_pendiente\_pin:read)}$$
-$$\implies \text{QueryController} \xrightarrow{\text{Inyectar idTipoPlanta = 2 AND idEstado = 1}} \text{ConsultaService}$$
+$$\implies \text{QueryController} \xrightarrow{\text{Inyectar idTipoPlanta = 2, idEstadoPlan = 3 (EN OBRA), estadoPtr = 1}} \text{ConsultaService}$$
 $$\implies \text{Verificar si hay filtro de texto o código unívoco} \xrightarrow{\text{Búsqueda Exacta o ILIKE}} \text{Aurora Read Replica}$$
 $$\implies \text{Paginación con PageRequest(page, size, Sort)} \xrightarrow{\text{Total + Data Record}} \text{Response DTO}$$
 $$\implies \text{Asentar estampa de acceso pasiva en fija.log\_consulta\_pendientes} \longrightarrow \text{HTTP 200 OK}$$
@@ -110,7 +111,7 @@ $$\implies \text{Asentar estampa de acceso pasiva en fija.log\_consulta\_pendien
 | Endpoint | Método | Scopes Requeridos | Propósito y Reglas |
 |---|:---:|---|---|
 | `/api/v1/fija/planta-interna/pendientes/filtros` | `GET` | `fija:ptr_pendiente_pin:read` | Recupera catálogos maestros de proyectos y subproyectos activos de Planta Interna para selectores de cabecera. Cacheado en Redis (TTL 24h). |
-| `/api/v1/fija/planta-interna/pendientes` | `GET` | `fija:ptr_pendiente_pin:read` | Consulta paginada y filtrada de las 11 columnas de órdenes de Planta Interna en ejecución. Inyecta obligatoriamente `idTipoPlanta = 2` e `idEstado = 1`. |
+| `/api/v1/fija/planta-interna/pendientes` | `GET` | `fija:ptr_pendiente_pin:read` | Consulta paginada y filtrada de las 11 columnas de órdenes de Planta Interna en ejecución. Inyecta obligatoriamente `idTipoPlanta = 2`, `idEstadoPlan = 3` (`EN OBRA`) y `estadoPtr = 1` (PTR activa). |
 
 ### Parámetros de Consulta para `GET /api/v1/fija/planta-interna/pendientes`
 * `idProyecto` (Query, Integer, Opcional): Identificador unívoco del proyecto marco institucional.
@@ -201,7 +202,7 @@ $$\implies \text{Asentar estampa de acceso pasiva en fija.log\_consulta\_pendien
         "costoMaterial": 9450.00,
         "costoManoObra": 30041.60,
         "costoTotal": 39491.60,
-        "idEstado": 1
+        "estadoPtr": 1
       },
       {
         "itemplan": "25-5843130906",
@@ -214,7 +215,7 @@ $$\implies \text{Asentar estampa de acceso pasiva en fija.log\_consulta\_pendien
         "costoMaterial": 1470.00,
         "costoManoObra": 2347.00,
         "costoTotal": 3817.00,
-        "idEstado": 1
+        "estadoPtr": 1
       },
       {
         "itemplan": "25-6493886972",
@@ -227,7 +228,7 @@ $$\implies \text{Asentar estampa de acceso pasiva en fija.log\_consulta\_pendien
         "costoMaterial": 0.00,
         "costoManoObra": 20090.32,
         "costoTotal": 20090.32,
-        "idEstado": 1
+        "estadoPtr": 1
       },
       {
         "itemplan": "25-7733413445",
@@ -240,7 +241,7 @@ $$\implies \text{Asentar estampa de acceso pasiva en fija.log\_consulta\_pendien
         "costoMaterial": 5976.00,
         "costoManoObra": 13941.18,
         "costoTotal": 19917.18,
-        "idEstado": 1
+        "estadoPtr": 1
       },
       {
         "itemplan": "25-9123310680",
@@ -253,7 +254,7 @@ $$\implies \text{Asentar estampa de acceso pasiva en fija.log\_consulta\_pendien
         "costoMaterial": 1061.32,
         "costoManoObra": 15705.85,
         "costoTotal": 16767.17,
-        "idEstado": 1
+        "estadoPtr": 1
       },
       {
         "itemplan": "25-9770851729",
@@ -266,7 +267,7 @@ $$\implies \text{Asentar estampa de acceso pasiva en fija.log\_consulta\_pendien
         "costoMaterial": 5706.00,
         "costoManoObra": 13377.90,
         "costoTotal": 19083.90,
-        "idEstado": 1
+        "estadoPtr": 1
       },
       {
         "itemplan": "26-1011215798",
@@ -279,7 +280,7 @@ $$\implies \text{Asentar estampa de acceso pasiva en fija.log\_consulta\_pendien
         "costoMaterial": 1442.08,
         "costoManoObra": 3825.61,
         "costoTotal": 5267.69,
-        "idEstado": 1
+        "estadoPtr": 1
       },
       {
         "itemplan": "26-1030621542",
@@ -292,7 +293,7 @@ $$\implies \text{Asentar estampa de acceso pasiva en fija.log\_consulta\_pendien
         "costoMaterial": 0.00,
         "costoManoObra": 1408.20,
         "costoTotal": 1408.20,
-        "idEstado": 1
+        "estadoPtr": 1
       }
     ],
     "pageable": {
@@ -416,7 +417,7 @@ CREATE TABLE IF NOT EXISTS fija.planobra (
     id_zonal INT NOT NULL REFERENCES fija.zonal(id_zonal),
     id_empresa_colab INT NOT NULL REFERENCES fija.empresa_colaboradora(id_empresa_colab),
     id_tipo_planta INT NOT NULL DEFAULT 2, -- 2: Planta Interna
-    id_estado_plan INT NOT NULL DEFAULT 1,  -- 1: En Obra / Ejecución Activa
+    id_estado_plan INT NOT NULL DEFAULT 3,  -- 3: EN OBRA (Estado canónico Itemplan)
     fecha_registro TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     fecha_prevista_ejecucion DATE NOT NULL,
     usuario_registro VARCHAR(50) NOT NULL
@@ -430,7 +431,7 @@ CREATE TABLE IF NOT EXISTS fija.ptr_planta_interna (
     valor_material NUMERIC(14,2) NOT NULL DEFAULT 0.00,
     valor_mo NUMERIC(14,2) NOT NULL DEFAULT 0.00,
     total_ptr NUMERIC(14,2) NOT NULL DEFAULT 0.00,
-    estado_ptr INT NOT NULL DEFAULT 1, -- 1: En Ejecución / Pendiente
+    estado_ptr INT NOT NULL DEFAULT 1, -- 1: PTR Activa (sobre Itemplan 3: EN OBRA)
     fecha_prevista_ejecucion DATE NOT NULL,
     fecha_registro TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT chk_total_consistencia CHECK (total_ptr = valor_material + valor_mo)
@@ -493,7 +494,7 @@ sequenceDiagram
     UI->>UI: Activa spnCargaPendientes en la tabla
     UI->>GW: GET /api/v1/fija/planta-interna/pendientes?idSubproyecto=101&page=0&size=15
     GW->>Core: Enruta solicitud con parámetros
-    Note over Core: El backend fija inmutablemente idTipoPlanta = 2 AND idEstado = 1
+    Note over Core: El backend fija id_tipo_planta = 2, id_estado_plan = 3 (EN OBRA) y estado_ptr = 1
     Core->>DB: SELECT 11 columnas FROM fija.ptr_planta_interna JOIN fija.planobra ... LIMIT 15 OFFSET 0
     DB-->>Core: Retorna 8 órdenes con fecha prevista y costos valorizados
     Core->>Audit: Registrar estampa pasiva en fija.log_consulta_pendientes (asíncrono)
@@ -514,7 +515,7 @@ sequenceDiagram
 ## 10. Quality Gates y Criterios de Aceptación Técnicos
 
 * **Cobertura de Pruebas Unitarias e Integración:** $\ge 85\%$ en Spring Boot 3 (`@WebMvcTest`, `@DataJpaTest`, `@SpringBootTest`) validando:
-  - Inyección obligatoria de `idTipoPlanta = 2` e `idEstado = 1`.
+  - Inyección obligatoria de `idTipoPlanta = 2`, `idEstadoPlan = 3` (`EN OBRA`) y `estadoPtr = 1` (PTR activa).
   - Paginación estricta por defecto de 15 registros.
   - Bloqueo de seguridad HTTP 403 Forbidden para usuarios sin Permiso DB ID 65.
   - Filtro automático por razón social para perfiles EECC (`custom:eecc_id`).

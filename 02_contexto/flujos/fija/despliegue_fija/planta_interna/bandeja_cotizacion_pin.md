@@ -5,7 +5,7 @@ domain: "fija"
 subdomain: "despliegue_fija"
 bounded_context: "planta_interna"
 application: "HubLean / Plan Obra 2.0"
-version: "2.2.0"
+version: "2.3.0"
 status: "APROBADO"
 parent_flow: "planta_interna.md"
 downstream_flow: "bandeja_aprobacion_interna_pin.md"
@@ -127,7 +127,7 @@ En el marco del ciclo de vida integral normado en [planta_interna.md](planta_int
 
 $$\text{9.1 Registro de Obra PIN} \longrightarrow \mathbf{9.2\text{ Cotización de Obra (bandeja\_cotizacion\_pin.md)}} \longrightarrow \text{9.3 Validación Gestor TDP (bandeja\_aprobacion\_interna\_pin.md)}$$
 
-Si una cotización es rechazada en el Hito 9.3 por el Gestor TDP, el Itemplan es devuelto automáticamente a esta bandeja de cotización para que la EECC ajuste las partidas observadas y vuelva a someter la cotización a revisión.
+Si una cotización es rechazada en el Hito 9.3 por el Gestor TDP, el **Itemplan conserva el estado `DISEÑO` (`ID 2`)** y su cotización/PTR rechazada retorna automáticamente habilitada para edición en esta bandeja de cotización para que la EECC ajuste las partidas observadas y vuelva a someter la cotización a revisión.
 
 ---
 
@@ -174,7 +174,7 @@ La grilla despliega el universo de obras en estado de cotización asignadas a la
 | **7** | **EECC** | Texto | Razón social de la contrata (ej. `DOMINION`). | Empresa colaboradora asignada para la formulación económica y ejecución física. |
 | **8** | **FEC. INICIO** | Fecha (`DD/MM/YYYY`) | Fecha formal de arranque (ej. `17/08/2026`). | Fecha programada para el inicio de trabajos registrada en el alta de obra. |
 | **9** | **FEC. PREV. EJECUCION** | Fecha (`DD/MM/YYYY`) | Fecha límite programada (ej. `15/11/2026`). | Compromiso temporal para la culminación de actividades y liquidación de obra. |
-| **10** | **ESTADO** | Texto / Badge | Denominación operativa (ej. `Pre Diseño`). | Estado operativo del Itemplan en la máquina de estados de Planta Interna. |
+| **10** | **ESTADO** | Texto / Badge | Denominación operativa (ej. `Pre Diseño`, o `Diseño` con cotización rechazada). | Estado operativo del Itemplan en la máquina de estados canónica de Planta Interna (`PRE-DISEÑO` [ID `1`] o `DISEÑO` [ID `2`]). |
 | **11** | **ADELANTO FEC** | Texto | Indicador afirmativo/negativo (`NO` / `SI`). | Señaliza si la obra cuenta con una solicitud registrada de adelanto de fecha de ejecución. |
 | **12** | **VER LOG** | Componente UI / Ícono | Botón con **ícono de lupa**. | Abre la ventana modal interactiva de auditoría y trazabilidad histórica estructurada en 2 pestañas ("DETALLE IP" y "PLAN DE OBRA"). |
 
@@ -223,8 +223,8 @@ $$\mathbf{\text{DETALLE ITEMPLAN: [CÓDIGO\_ITEMPLAN]}} \quad \text{(Ruta: } \te
 
 Esta pantalla comprende dos secciones centrales para la contratista:
 
-#### A. Barra Visual de Progresión de Estados del Itemplan
-Muestra una línea de tiempo o *stepper* reactivo que refleja el estado de avance del Itemplan a lo largo de su ciclo de vida:
+#### A. Barra Visual de Progresión de la PTR / Estación PIN (Detalle Itemplan)
+Muestra una línea de tiempo o *stepper* operativo propio de la **PTR / estación técnica** dentro de `/detalleIP` (distinto de los 7 estados macro del Itemplan):
 
 $$\text{No Aprobado} \longrightarrow \text{Aprobado} \longrightarrow \text{Pendiente de Validación} \longrightarrow \text{Liquidado} \longrightarrow \text{Certificado}$$
 
@@ -234,7 +234,7 @@ $$\text{No Aprobado} \longrightarrow \text{Aprobado} \longrightarrow \text{Pendi
 3. **Flujo de Ingreso y Formulación de Partidas:**
    * Al accionar el botón `act_PIN`, la contrata accede al formulario de cotización técnica.
    * La EECC registra el desglose de partidas de **Mano de Obra (MO)** (actividad, precio unitario, baremo, cantidad) y **Materiales (MAT)** (kit de materiales y metrado).
-   * Al confirmar la cotización, los montos totales se consolidan y el expediente transiciona al estado `DISEÑO / COTIZADO`, pasando automáticamente a la cola de la **Bandeja de Aprobación PIN** ([`bandeja_aprobacion_interna_pin.md`](bandeja_aprobacion_interna_pin.md)) para la evaluación resolutiva del Gestor TDP.
+   * Al confirmar la cotización, los montos totales se consolidan, el **Itemplan transiciona al estado canónico `DISEÑO` (`ID 2`)** (con cotización/PTR en subestado interno *Pendiente de evaluación*) y pasa automáticamente a la cola de la **Bandeja de Aprobación PIN** ([`bandeja_aprobacion_interna_pin.md`](bandeja_aprobacion_interna_pin.md)) para la evaluación resolutiva del Gestor TDP.
 
 ---
 
@@ -269,7 +269,7 @@ flowchart TD
     subgraph Detalle_PIN ["4. Detalle de Obra y Cotización de Estación PIN"]
         btn_itemplan["🔗 Clic en Código ITEMPLAN (Enlace Texto)"]
         nav_detalle["🚀 Redirección a Detalle Itemplan (/detalleIP?item=...)"]
-        bar_states["📊 Barra de Estados: No Aprobado → Aprobado → Pendiente Val. → Liquidado → Certificado"]
+        bar_states["📊 Stepper PTR/Estación: No Aprobado → Aprobado → Pendiente Val. → Liquidado → Certificado"]
         card_pin["🏢 Tarjeta de Estación Técnica 'PIN'"]
         btn_act_pin["⚙️ Clic en Botón Interactivo 'act_PIN'"]
         form_cot["📝 Registrar Partidas de Mano de Obra (MO) y Materiales (MAT)"]
@@ -357,7 +357,7 @@ sequenceDiagram
     DetUI-->>EECC: Abre formulario de ingreso de partidas MO y MAT
     EECC->>DetUI: Completa metrados, baremos y kits, pulsa "Enviar Cotización"
     DetUI->>Core: POST /api/v1/fija/planta-interna/obras/{itemplan}/estaciones/PIN/cotizar
-    Core->>DB: Persistir partidas cotizadas y actualizar estado a DISEÑO / COTIZADO
+    Core->>DB: Persistir partidas cotizadas y actualizar Itemplan a estado DISEÑO (ID 2)
     Core->>DB: Registrar bitácora en log_planobra
     DB-->>Core: Confirmación transaccional
     Core-->>DetUI: Confirmación de envío exitoso (MSG-FIJ-726)
@@ -376,7 +376,7 @@ sequenceDiagram
 
 * **[RN-GLO-001](../../../../../01_glosario/reglas_negocio/globales.md) (Control de Acceso RBAC y Segregación de Roles):** El acceso a la Bandeja de Cotización exige contar con el **Permiso DB ID `96` (`Bandeja Cotización PIN`)**. Permite interacción de la contrata (`TERRITORIO_INGENIERIA_CONTRATAS` [127]) y de los perfiles de supervisión y gestión de Integratel TDP ([144, 145, 110, 119, 132, 126, 106, 149]).
 * **[RN-GLO-002](../../../../../01_glosario/reglas_negocio/globales.md) (Trazabilidad y Auditoría Transaccional):** Toda consulta de historial en el modal refleja estrictamente los eventos históricos persistidos en `log_planobra`.
-* **[RN-FIJ-001](../../../../../01_glosario/reglas_negocio/fija.md) (Validación de Itemplan y Estado Operativo):** La bandeja lista exclusivamente expedientes en estado apto para cotización (`PRE REGISTRO` / `PRE-DISEÑO`).
+* **[RN-FIJ-001](../../../../../01_glosario/reglas_negocio/fija.md) (Validación de Itemplan y Estado Operativo):** La bandeja lista exclusivamente expedientes de Planta Interna en estado `PRE-DISEÑO` (`ID 1`) pendientes de cotización inicial, o en estado `DISEÑO` (`ID 2`) cuya cotización/PTR fue rechazada en la Bandeja de Aprobación PIN y requiere re-cotización.
 * **[RN-FIJ-011](../../../../../01_glosario/reglas_negocio/fija.md) (Flujo Directo de Planta Interna PIN):** Las obras de Planta Interna no requieren permisos municipales de vía pública; una vez cotizadas y validadas, avanzan directamente a la solicitud de creación de OC.
 * **[RN-FIJ-017](../../../../../01_glosario/reglas_negocio/fija.md) (Aislamiento Territorial y Seguridad por Contrata):** Si el usuario autenticado pertenece a una EECC, la consulta filtra mandatoriamente las obras asignadas a su empresa (`eeccSession`).
 * **[RN-FIJ-020](../../../../../01_glosario/reglas_negocio/fija.md) (Enlace Bidireccional con Detalle de Obra):** El código del Itemplan en la grilla actúa como enlace directo hacia la consola unificada `/detalleIP?item=...`, garantizando la continuidad operativa sin pérdida de contexto.
@@ -385,9 +385,9 @@ sequenceDiagram
 
 | Estado Origen | Acción / Evento | Estado Destino | Entidad Afectada | Efecto Operativo |
 | :--- | :--- | :--- | :--- | :--- |
-| **ALTA DE OBRA** | Gestor TDP registra Itemplan en `regindPI` | **PRE REGISTRO / PRE-DISEÑO (1)** | `planobra` | Ingresa a la cola visible de la Bandeja de Cotización PIN para la EECC asignada. |
-| **PRE-DISEÑO (1)** | EECC ingresa a `/detalleIP` y envía partidas vía `act_PIN` | **DISEÑO / COTIZADO (2)** | `planobra` / `po` | La cotización queda cerrada para la EECC y pasa a la cola de la [Bandeja de Aprobación PIN](bandeja_aprobacion_interna_pin.md). |
-| **RECHAZADO EN APROBACIÓN** | Gestor TDP rechaza cotización en `/aprobInterna` | **PRE-DISEÑO / RE-COTIZAR (1)** | `planobra` / `po` | Retorna a la Bandeja de Cotización PIN para que la EECC reajuste partidas y cantidades. |
+| **ALTA DE OBRA** | Gestor TDP registra Itemplan en `regindPI` | **`PRE-DISEÑO` (`ID 1`)** | `planobra` | Ingresa a la cola visible de la Bandeja de Cotización PIN para la EECC asignada. |
+| **`PRE-DISEÑO` (`ID 1`)** *(o `DISEÑO` con cotización rechazada)* | EECC ingresa a `/detalleIP` y envía partidas vía `act_PIN` | **`DISEÑO` (`ID 2`)** *(cotización/PTR: Pendiente de evaluación)* | `planobra` / `ptr_planta_interna` | La cotización queda registrada para evaluación del Gestor TDP y pasa a la cola de la [Bandeja de Aprobación PIN](bandeja_aprobacion_interna_pin.md). |
+| **`DISEÑO` (`ID 2`)** *(cotización/PTR en evaluación)* | Gestor TDP rechaza cotización en `/aprobInterna` | **`DISEÑO` (`ID 2`)** *(subestado: Cotización/PTR rechazada editable)* | `ptr_planta_interna` / `planobra` | El Itemplan conserva el estado `DISEÑO` (`ID 2`) y su cotización/PTR retorna habilitada a la Bandeja de Cotización PIN para que la EECC reajuste partidas y cantidades. |
 
 ### 6.3 Matriz SSOT de Excepciones y Mensajes Operativos
 
@@ -468,3 +468,4 @@ Característica: Gestión y Cotización de Obras en Bandeja de Cotización PIN
 | `2.0.0` | 2026-10-14 | Antigravity AI / Validador CoE | Reestructuración canónica completa a 8 secciones según SKILL.md. |
 | `2.1.0` | 2026-11-05 | Antigravity AI / Analista Funcional | Actualización y formalización integral con base en pruebas funcionales reales: formalización de roles (EECC cotizador vs Gestor TDP auditor); matriz oficial de 9 perfiles técnicos autorizados con Permiso DB 96 (`Bandeja Cotización PIN`). |
 | `2.2.0` | 2026-11-06 | Antigravity AI / Analista Funcional | Corrección estructural conforme a pruebas de producción y assets reales: reemplazo de columna ACCIÓN por VER LOG con ícono de lupa; corrección de Tab 1 a "DETALLE IP" y eliminación definitiva de Tab 3 "EVIDENCIA"; reestructuración completa de las columnas de la tabla principal incorporando la columna inicial "Evidencia" (archivo opcional de registro inicial), columnas MDF/NODO y ADELANTO FEC, y sincronización de historias hijas. |
+| `2.3.0` | 2026-11-11 | Antigravity AI / Analista Funcional | Alineación canónica de estados con `planta_interna.md`: uso exclusivo de los estados de Itemplan `PRE-DISEÑO` (`1`) y `DISEÑO` (`2`) en cotización y rechazo (reemplazando denominaciones inexistentes `PRE REGISTRO`, `DISEÑO / COTIZADO`, `RECHAZADO EN APROBACIÓN` y `RE-COTIZAR`) y aclaración del stepper operativo de la PTR/Estación en `/detalleIP`. |

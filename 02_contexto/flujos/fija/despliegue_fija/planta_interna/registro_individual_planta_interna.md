@@ -5,7 +5,7 @@ domain: "fija"
 subdomain: "despliegue_fija"
 bounded_context: "planta_interna"
 application: "HubLean / Plan Obra 2.0 / Genesis"
-version: "2.1.0"
+version: "2.2.0"
 status: "Oficial"
 parent_flow: "planta_interna.md"
 jira_metadata:
@@ -190,7 +190,7 @@ Al hacer clic en el botón **"Save Changes"**, el sistema evalúa estrictamente 
 * **Mecanismo de Creación:** Una vez superadas las validaciones de campos obligatorios y disponibilidad de cupo:
   1. El sistema invoca el correlativo unívoco y genera el código alfanumérico oficial del Itemplan de Planta Interna (código de 10 caracteres con prefijo de año, ej. `26-XXXXXXXXXX`).
   2. Inscribe el nuevo registro en la tabla `planobra` estableciendo:
-     * `idEstadoPlan = 1` (Estado inicial: **`Pre-Diseño` / `Generado`**).
+     * `idEstadoPlan = 1` (Estado inicial canónico: **`PRE-DISEÑO`** / `Pre-Diseño`).
      * `idTipoPlanta = 2` (Identificador estricto de **Planta Interna**).
      * `nombrePlan`: Cadena resultante de la concatenación $\text{[Central]} + \text{" - "} + \text{[Lugar]}$.
      * `idCentral`, `idZonal`, `idEmpresaColab`, `fechaInicio`, `fechaPrevEjec`.
@@ -245,7 +245,7 @@ flowchart TD
     ValidaOblig -- "No" --> AlertCampos["⚠️ Notificar campos requeridos incompletos"]
     AlertCampos --> ActionsModal
     
-    ValidaOblig -- "Sí" --> SaveCore["⚙️ Backend Genesis / Core:<br>1. Reservar cupo de subproyecto<br>2. Generar clave unívoca de Itemplan PIN<br>3. Insertar en planobra (Estado: Pre-Diseño / Generado)<br>4. Registrar estampa en log_planobra"]
+    ValidaOblig -- "Sí" --> SaveCore["⚙️ Backend Genesis / Core:<br>1. Reservar cupo de subproyecto<br>2. Generar clave unívoca de Itemplan PIN<br>3. Insertar en planobra (Estado: PRE-DISEÑO [ID: 1])<br>4. Registrar estampa en log_planobra"]
     
     SaveCore --> ModalExito["✅ Desplegar Modal de Éxito:<br>'Operación exitosa: Se registró el nuevo plan de obra con el código [CÓDIGO_ITEMPLAN] correctamente.'"]
     ModalExito --> ToastHeader["📢 Mostrar código en notificación superior de la plataforma"]
@@ -340,7 +340,7 @@ A continuación se detalla la matriz canónica de eventos de control, códigos t
 * **[RN-FIJ-036](../../../../../01_glosario/reglas_negocio/fija.md#rn-fij-036-cascada-reactiva-determinística-central--zonal-jefatura-y-nombre-de-plan-y-factor-de-medición-dinámico-por-subproyecto) (Cascada Reactiva Determinística):** La selección de la Central resuelve automáticamente Zonal, Jefatura (costeo MO), EECC y conforma el Nombre del Plan concatenando el campo Lugar.
 * **[RN-FIJ-037](../../../../../01_glosario/reglas_negocio/fija.md#rn-fij-037-asignación-restricción-y-flexibilidad-de-empresa-colaboradora-eecc-por-zona-y-trazabilidad-geográfica) (Gobernanza Territorial de EECC):** En modo estándar fija la contrata natural de la central; en modo sin restricción de zona (`?zona=true`), libera el selector para libre asignación nacional.
 * **[RN-FIJ-038](../../../../../01_glosario/reglas_negocio/fija.md#rn-fij-038-control-preventivo-de-cupo-por-fase-proyección-de-fecha-por-sla-y-estado-inicial-variable-según-tipología) (Control Preventivo de Cupo y Proyección de Fecha):** Control presupuestal bloqueante que impide crear Itemplans en subproyectos que hayan alcanzado su cupo límite anual (`MSG-FIJ-038A`), y calcula la fecha meta de ejecución según SLA normativo (`MSG-FIJ-038B`).
-* **[RN-FIJ-039](../../../../../01_glosario/reglas_negocio/fija.md) (Generación de Código Itemplan PIN):** Emisión transaccional del identificador unívoco de 10 dígitos y asignación del estado inicial `Pre-Diseño` / `Generado` [ID: 1] con despliegue de confirmación modal (`MSG-FIJ-9200`).
+* **[RN-FIJ-039](../../../../../01_glosario/reglas_negocio/fija.md) (Generación de Código Itemplan PIN):** Emisión transaccional del identificador unívoco de 10 dígitos y asignación del estado inicial `PRE-DISEÑO` (`Pre-Diseño` [ID: `1`]) con despliegue de confirmación modal (`MSG-FIJ-9200`).
 
 ---
 
@@ -412,3 +412,4 @@ Característica: Registro y Alta Individual de Obra de Planta Interna (Registro 
 | `1.0.0` | 2026-09-25 | Equipo de Arquitectura CoE | Creación inicial de la especificación técnica de Registro Individual PI (`regindPI`). |
 | `2.0.0` | 2026-10-14 | Antigravity AI / Validador CoE | Reestructuración canónica bajo estándar de 8 secciones Docs-as-Code. |
 | `2.1.0` | 2026-11-05 | Antigravity AI / Analista Funcional | Actualización y formalización exhaustiva con base en pruebas funcionales reales y catálogo de centrales: formalización del rol Gestor TDP exclusivo; incorporación de la Matriz de Gobernanza RBAC completa (16 perfiles Permiso 92 y 9 perfiles REF-604); alineación formal con las reglas oficiales RN-FIJ-038 y RN-FIJ-039; corrección estructural integral del Diagrama de Secuencia E2E (autonumber limpio sin duplicidad de numeración y delimitación E2E completa); reconstrucción de la Matriz de Excepciones y Mensajes Oficiales (SSOT) con 7 códigos y mensajes literales completos; especificación del botón "AGREGAR PLAN OBRA" y modal interactivo; detalle de los 11 campos y concatenación de Lugar al Nombre del Plan; vinculación con Hito 9.1 de [planta_interna.md](planta_interna.md) e insumo [fija_catalogo_centrales.csv](../../../../../01_glosario/insumos/fija/fija_catalogo_centrales.csv). |
+| `2.2.0` | 2026-11-11 | Antigravity AI / Analista Funcional | Alineación con `planta_interna.md`: formalización exclusiva de `PRE-DISEÑO` (`Pre-Diseño` [ID: `1`]) como estado inicial del Itemplan PIN, eliminando el término inexistente `Generado` asociado al estado de obra. |

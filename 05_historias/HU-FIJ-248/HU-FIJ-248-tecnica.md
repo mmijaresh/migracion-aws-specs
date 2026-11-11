@@ -263,7 +263,7 @@ CREATE TABLE IF NOT EXISTS fija.ptr_planta_interna (
     valor_material NUMERIC(14,2) NOT NULL DEFAULT 0.00,
     valor_mo NUMERIC(14,2) NOT NULL DEFAULT 0.00,
     total_ptr NUMERIC(14,2) NOT NULL DEFAULT 0.00,
-    estado_ptr INT NOT NULL DEFAULT 2, -- 2: Rechazada
+    estado_ptr VARCHAR(5) NOT NULL DEFAULT '01', -- '01': Rechazada (estado de PTR, no de Itemplan)
     fecha_modificacion TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     usuario_modificacion VARCHAR(50)
 );

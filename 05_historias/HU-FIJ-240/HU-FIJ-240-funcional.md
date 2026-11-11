@@ -21,7 +21,7 @@ last_updated: 2026-11-09
 ## 1. Declaración de la Historia de Usuario
 
 * **Como:** Gestor de Integratel (TDP) autorizado (`TERRITORIO_INGENIERIA_PIN_GESTOR`, `TERRITORIO_INGENIERIA_GESTOR`, `DESPLIEGUE_REDES_GESTOR`, `MAYORISTA_GESTOR`, `TERRITORIO_INGENIERIA_JEFE`, `DESPLIEGUE_REDES_JEFE`, `CALIDAD_JEFE`, `CALIDAD_BUCLE_GESTOR`, `CALIDAD_BUCLE_GESTOR_APROBADOR`, `CALIDAD_SBEFLM_GESTOR`, `CALIDAD_SBEFLM_GESTOR_APROBADOR`, `TERRITORIO_INGENIERIA_SOPORTE`, `DESPLIEGUE_SOPORTE` o `TI_SOPORTE`).
-* **Quiero:** Acceder a la bandeja de aprobación de Planta Interna (`/aprobInterna`), delimitar las obras pendientes mediante 6 filtros relacionales y un buscador dinámico en tiempo real, visualizar una grilla paginada de 13 columnas operativas con normalización del estado a insignias descriptivas To-Be (`DISEÑO / COTIZADO`), e inspeccionar el desglose financiero de partidas en el modal interactivo "COTIZACIÓN" con cálculo algorítmico verificado de Mano de Obra y Materiales.
+* **Quiero:** Acceder a la bandeja de aprobación de Planta Interna (`/aprobInterna`), delimitar las obras pendientes mediante 6 filtros relacionales y un buscador dinámico en tiempo real, visualizar una grilla paginada de 13 columnas operativas con normalización del subestado de cotización/PTR a insignia descriptiva To-Be (`Pendiente de Validación` sobre Itemplans en `DISEÑO`), e inspeccionar el desglose financiero de partidas en el modal interactivo "COTIZACIÓN" con cálculo algorítmico verificado de Mano de Obra y Materiales.
 * **Para:** Fiscalizar exhaustivamente los costos, baremos y metrados de las propuestas económicas formuladas por las empresas colaboradoras antes de emitir cualquier dictamen resolutivo, asegurando la consistencia tarifaria y previniendo sobrecostos presupuestales.
 
 ---
@@ -64,7 +64,7 @@ El módulo de Bandeja de Aprobación PIN (`/aprobInterna`) proporciona a los ges
 | | [V][$] | 2019-26110106 | 19-2611100114 | PIN CREC.Y DESARR. | VIDEO DIGITAL | LIMA OEST| COBRA | MO_PIN  | 2019-12-28 | 4,764.00 | |
 | | [V][$] | 2019-26110107 | 19-2611100115 | PIN CREC.Y DESARR. | VIDEO DIGITAL | LIMA OEST| COBRA | MO_PIN  | 2019-12-28 |   794.00 | |
 | +--------+---------------+---------------+--------------------+---------------+----------+-------+---------+------------+----------+ |
-| (Columnas de Cierre Financiero por Fila: VALOR MO: S/ 129.57 | TOTAL: S/ 129.57 | ESTADO: [ DISEÑO / COTIZADO ])                          |
+| (Columnas de Cierre Financiero por Fila: VALOR MO: S/ 129.57 | TOTAL: S/ 129.57 | ESTADO: [ Pendiente de Validación ])                  |
 +------------------------------------------------------------------------------------------------------------------------------------------+
 ```
 
@@ -133,7 +133,7 @@ El módulo de Bandeja de Aprobación PIN (`/aprobInterna`) proporciona a los ges
 | **10** | `VALOR MAT` | `lblColValorMat` | Decimal Moneda (PEN) | Costo acumulado de materiales cotizados (ej. `0.00`). Formato `S/ #,##0.00`. |
 | **11** | `VALOR MO` | `lblColValorMo` | Decimal Moneda (PEN) | Costo acumulado de mano de obra según baremos (ej. `129.57`). Formato `S/ #,##0.00`. |
 | **12** | `TOTAL` | `lblColTotal` | Decimal Moneda (PEN) | Costo consolidado de la orden: $\text{TOTAL} = \text{VALOR MAT} + \text{VALOR MO}$ (ej. `129.57`). |
-| **13** | `ESTADO` | `bdgEstadoCotizacion` | Insignia / Badge | Normalización visual To-Be: Traduce el código numérico `01` a insignia `DISEÑO / COTIZADO`. |
+| **13** | `ESTADO` | `bdgEstadoCotizacion` | Insignia / Badge | Normalización visual To-Be: Traduce el código numérico legacy `01` de la cotización/PTR (Itemplan en estado canónico `DISEÑO` [`ID 2`]) a insignia `Pendiente de Validación`. |
 
 #### Zona D: Modal Emergente de Auditoría "COTIZACIÓN" (`mdlDetalleCotizacion`)
 
@@ -181,7 +181,7 @@ flowchart TD
     DenyAccess --> EndErr(["🔴 Fin: Bloqueo de Seguridad"])
     
     CheckAuth -->|Sí| LoadFilters["Cargar catálogos de filtros: Subproyecto, EECC, Zonal, Mes, Área, Usuario"]
-    LoadFilters --> FetchGrid["Consultar cotizaciones de Planta Interna en estado DISEÑO / COTIZADO"]
+    LoadFilters --> FetchGrid["Consultar cotizaciones de Planta Interna (Itemplan en DISEÑO - subestado Pendiente de Validación)"]
     
     FetchGrid --> RenderGrid["Renderizar grilla tblCotizacionesPin con 13 columnas operativas y paginador de 15 reg"]
     
@@ -212,8 +212,8 @@ flowchart TD
 
 * **Comportamiento As-Is Legado:** En el sistema actual, la columna `ESTADO` despliega el identificador numérico interno crudo de la base de datos (por ejemplo, valor numérico `01`).
 * **Directiva To-Be Homologada:** En la interfaz Angular 18+, el valor `01` se traduce a una insignia visual (*badge*) descriptiva con bordes redondeados y tipografía legible:
-  * ID `01` $\longrightarrow$ Badge: `DISEÑO / COTIZADO` (fondo ámbar claro, texto ámbar oscuro).
-  * La presentación en pantalla preserva la integridad semántica para el gestor, mientras el DTO backend envía tanto `idEstado: 1` como `descripcionEstado: "DISEÑO / COTIZADO"`.
+  * ID `01` (cotización/PTR sobre Itemplan en `DISEÑO` [`ID 2`]) $\longrightarrow$ Badge: `Pendiente de Validación` (fondo ámbar claro, texto ámbar oscuro).
+  * La presentación en pantalla preserva los 7 estados oficiales de Itemplan en [planta_interna.md](file:///c:/GESOSIS/migracion-aws-specs/02_contexto/flujos/fija/despliegue_fija/planta_interna/planta_interna.md) (evitando crear estados ficticios como `"COTIZADO"`), mientras el payload de servicio envía `idEstadoPlan: 2` (`"DISEÑO"`), el código crudo `01` de la cotización/PTR y `descripcionEstado: "Pendiente de Validación"`.
 
 ### 5.2 Comportamiento de Fórmulas y Conciliación Financiera en Modal
 
@@ -231,7 +231,7 @@ El modal `COTIZACIÓN` comprueba y garantiza la coherencia financiera entre el d
 1. El gestor TDP accede a la Bandeja de Aprobación PIN (`/aprobInterna`).
 2. El sistema valida el scope `fija:aprobacion_pin:read` y carga las cotizaciones pendientes.
 3. El usuario aplica filtros combinados (ej. Subproyecto: `ADECUACIONES INDOOR/OUTDOOR`, Zonal: `ICA`).
-4. La grilla actualiza las 13 columnas operativas mostrando la insignia `DISEÑO / COTIZADO`.
+4. La grilla actualiza las 13 columnas operativas mostrando la insignia `Pendiente de Validación`.
 5. El gestor localiza el Itemplan `19-2520600013` (PTR `2019-25060013`) y pulsa el botón "$".
 6. El sistema abre el modal `mdlDetalleCotizacion` y despliega la partida `TECHNICAL SITE SURVEY RESIDENCIAL` con tarifa `43.19`, baremo `3`, cantidad `1` y total `129.57`.
 7. El gestor audita la consistencia financiera y pulsa "Cerrar" para retornar a la grilla.
@@ -257,11 +257,11 @@ El modal `COTIZACIÓN` comprueba y garantiza la coherencia financiera entre el d
 @HU-FIJ-240 @smoke @happy_path
 Escenario: Carga exitosa, aplicación de filtros combinados y visualización de cotizaciones
   Dado que el usuario con rol "TERRITORIO_INGENIERIA_PIN_GESTOR" y scope "fija:aprobacion_pin:read" está autenticado
-  Y existen cotizaciones de Planta Interna registradas en estado "DISEÑO / COTIZADO"
+  Y existen cotizaciones de Planta Interna pendientes de evaluación registradas para Itemplans en estado "DISEÑO"
   Cuando accede a la ruta "/aprobInterna" y selecciona el Subproyecto "ADECUACIONES INDOOR/OUTDOOR" y Zonal "ICA"
   Entonces el sistema consulta las cotizaciones que cumplen ambos criterios
   Y renderiza la grilla "tblCotizacionesPin" mostrando las 13 columnas operativas
-  Y la columna Estado muestra la insignia visual "DISEÑO / COTIZADO" en lugar del ID numérico "01"
+  Y la columna Estado muestra la insignia visual "Pendiente de Validación" en lugar del ID numérico "01"
   Y los montos de "VALOR MAT", "VALOR MO" y "TOTAL" se presentan formateados en moneda nacional.
 
 @HU-FIJ-240 @happy_path @modal_cotizacion

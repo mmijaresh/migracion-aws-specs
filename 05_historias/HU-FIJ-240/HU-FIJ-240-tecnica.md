@@ -15,7 +15,7 @@ last_updated: 2026-11-09
 
 La presente especificación técnica establece la arquitectura Cloud-Native, contratos OpenAPI 3.0, modelo relacional PostgreSQL y diagramas de secuencia para el componente de consulta y fiscalización de cotizaciones de Planta Interna (`/aprobInterna`), correspondiente al Hito 9.3 de Planta Interna bajo la Épica Madre **HL-133** y Bounded Context **Planta Interna** de Red Fija.
 
-Este microservicio desacopla y moderniza la lógica monolítica legacy contenida en `controllers/cf_plantaInterna/C_aprobacion_interna.php`, migrándola hacia **Spring Boot 3 (Java 21 LTS)** sobre **Amazon Aurora Serverless v2 (PostgreSQL 15+)** y frontend reactivo en **Angular 18+ (LTS)**. Implementa la consulta multicriterio con 6 selectores combinables, la paginación reactiva, la normalización del estado a badge To-Be (`DISEÑO / COTIZADO`) y la auditoría analítica de fórmulas matemáticas de Mano de Obra y Materiales en el modal "COTIZACIÓN".
+Este microservicio desacopla y moderniza la lógica monolítica legacy contenida en `controllers/cf_plantaInterna/C_aprobacion_interna.php`, migrándola hacia **Spring Boot 3 (Java 21 LTS)** sobre **Amazon Aurora Serverless v2 (PostgreSQL 15+)** y frontend reactivo en **Angular 18+ (LTS)**. Implementa la consulta multicriterio con 6 selectores combinables, la paginación reactiva, la normalización del código de etapa de cotización/PTR (`01`, sobre Itemplan en `DISEÑO` [`ID 2`]) a badge To-Be (`Pendiente de Validación`) y la auditoría analítica de fórmulas matemáticas de Mano de Obra y Materiales en el modal "COTIZACIÓN".
 
 ---
 
@@ -116,8 +116,10 @@ $$\implies \text{Aurora Replica (Index Scan)} \xrightarrow{\text{Proyección DTO
       "valorMat": 0.00,
       "valorMo": 129.57,
       "total": 129.57,
-      "idEstado": 1,
-      "descripcionEstado": "DISEÑO / COTIZADO"
+      "idEstadoPlan": 2,
+      "estadoItemplan": "DISEÑO",
+      "codigoEstadoCotizacion": "01",
+      "descripcionEstado": "Pendiente de Validación"
     },
     {
       "ptr": "2019-26110103",
@@ -131,8 +133,10 @@ $$\implies \text{Aurora Replica (Index Scan)} \xrightarrow{\text{Proyección DTO
       "valorMat": 4168.50,
       "valorMo": 453.50,
       "total": 4622.00,
-      "idEstado": 1,
-      "descripcionEstado": "DISEÑO / COTIZADO"
+      "idEstadoPlan": 2,
+      "estadoItemplan": "DISEÑO",
+      "codigoEstadoCotizacion": "01",
+      "descripcionEstado": "Pendiente de Validación"
     }
   ],
   "pageable": {
@@ -212,7 +216,7 @@ CREATE TABLE IF NOT EXISTS fija.planobra (
     id_zonal INT NOT NULL,
     id_empresa_colab INT NOT NULL,
     id_tipo_planta INT NOT NULL DEFAULT 2,
-    id_estado_plan INT NOT NULL DEFAULT 1,
+    id_estado_plan INT NOT NULL DEFAULT 1, -- 1: PRE-DISEÑO, 2: DISEÑO, 3: EN OBRA, 4: TERMINADO, 9: PRE-LIQUIDADO, 22: EN CERTIFICACIÓN, 23: CERTIFICADO
     fecha_inicio DATE,
     fecha_prev_ejec DATE,
     fecha_registro TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
@@ -273,12 +277,12 @@ sequenceDiagram
     GW->>GW: Validar JWT y Scope fija:aprobacion_pin:read
     GW->>Core: Reenvía petición autenticada con Claims TDP
     Core->>Core: Validar políticas SoD (RN-GLO-001)
-    Core->>DB: SELECT cotizaciones WHERE id_tipo_planta=2 AND id_estado_plan=1
+    Core->>DB: SELECT cotizaciones WHERE id_tipo_planta=2 AND id_estado_plan=2 AND estado_ptr=1
     DB-->>Core: Retorna registros de cotizaciones y PTRs
-    Core->>Core: Mapear DTO con normalización de estado To-Be
+    Core->>Core: Mapear DTO con normalización de subestado To-Be
     Core-->>GW: HTTP 200 OK (Page Object)
     GW-->>UI: HTTP 200 OK
-    UI-->>Gestor: Renderiza grilla de 13 columnas con badge DISEÑO / COTIZADO
+    UI-->>Gestor: Renderiza grilla de 13 columnas con badge Pendiente de Validación
 
     Note over Gestor,Kafka: 2. Auditoría Financiera de Partidas (Acción "$")
     Gestor->>UI: Clic en botón "$" de fila Itemplan 19-2520600013
