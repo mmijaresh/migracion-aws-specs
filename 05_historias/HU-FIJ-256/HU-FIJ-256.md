@@ -15,7 +15,7 @@ applicable_business_rules:
   - RN-FIJ-036
   - RN-FIJ-038
   - RN-GLO-006
-status: Generated
+status: Validado_Funcional
 priority: High
 technical_stack:
   frontend: "Angular 18+ (Reactive Forms)"
@@ -23,7 +23,7 @@ technical_stack:
   database: "PostgreSQL 15+ (Amazon Aurora Serverless v2)"
   event_broker: "Amazon MSK (Apache Kafka)"
   object_storage: "Amazon S3 (Presigned URLs)"
-last_updated: 2026-11-09
+last_updated: 2026-11-11
 ---
 
 # HU-FIJ-256 — Formulario de Parámetros Técnicos, Concatenación de Lugar y Gestión de Adjuntos en Obra PIN

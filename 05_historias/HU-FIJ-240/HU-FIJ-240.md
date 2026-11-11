@@ -14,13 +14,13 @@ applicable_business_rules:
   - RN-FIJ-011
   - RN-FIJ-015
   - RN-FIJ-017
-status: Generated
+status: Validado_Funcional
 priority: High
 technical_stack:
   frontend: "Angular 18+ (Reactive Forms / Signals / MatDialog)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
   database: "PostgreSQL 15+ (Amazon Aurora Serverless v2)"
-last_updated: 2026-11-09
+last_updated: 2026-11-11
 ---
 
 # HU-FIJ-240 — Consulta, Filtrado y Auditoría Financiera de Cotizaciones PIN en Bandeja de Aprobación

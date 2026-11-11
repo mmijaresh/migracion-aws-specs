@@ -11,9 +11,9 @@ applicable_business_rules:
   - RN-FIJ-015
   - RN-FIJ-016
   - RN-FIJ-019
-status: Generated
+status: Validado_Funcional
 priority: High
-last_updated: 2026-11-09
+last_updated: 2026-11-11
 ---
 
 # Especificación Funcional: HU-FIJ-247 — Edición de Partidas de PTR Rechazada con Sustento Técnico y Comentario Obligatorio

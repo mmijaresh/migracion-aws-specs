@@ -20,14 +20,14 @@ legacy_reference:
   permission_db_id: 99
   permission_name: "Bandeja Validación PIN"
   controller: "controllers/cf_plantaInterna/C_bandeja_validacion.php"
-status: Generated
+status: Validado_Funcional
 priority: High
 technical_stack:
   frontend: "Angular 18+ (Reactive Forms / Angular Material)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
   database: "Amazon Aurora PostgreSQL Serverless v2"
   event_broker: "Apache Kafka (AWS MSK)"
-last_updated: "2026-11-09"
+last_updated: "2026-11-11"
 ---
 
 # HU-FIJ-252 — Consulta y Filtrado Exclusivo de Obras Pre-Liquidadas en Planta Interna

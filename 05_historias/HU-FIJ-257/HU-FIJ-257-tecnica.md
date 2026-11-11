@@ -10,7 +10,7 @@ applicable_business_rules:
   - RN-FIJ-001
   - RN-FIJ-038
   - RN-FIJ-039
-status: Generated
+status: Validado_Funcional
 priority: High
 technical_stack:
   microservice: "fija-planta-interna-service"
@@ -19,7 +19,7 @@ technical_stack:
   event_broker: "Amazon MSK (Apache Kafka 3.7+)"
   object_storage: "Amazon S3"
   container: "AWS ECS Fargate"
-last_updated: 2026-11-09
+last_updated: 2026-11-11
 ---
 
 # Especificación Técnica: HU-FIJ-257 — Validación Bloqueante de Cupo por Subproyecto, Emisión de Itemplan PIN y Confirmación Modal

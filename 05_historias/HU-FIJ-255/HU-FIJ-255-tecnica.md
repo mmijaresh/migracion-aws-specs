@@ -4,7 +4,7 @@ title: "Especificación Técnica: Despliegue de Modal y Resolución Territorial 
 epic: "HL-133"
 domain: "fija"
 bounded_context: "planta_interna"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
 technical_stack:
   frontend: "Angular 18+ (Reactive Forms / Signals / Tailwind CSS)"
@@ -12,7 +12,7 @@ technical_stack:
   database: "PostgreSQL 15+ (Amazon Aurora Serverless v2)"
   cache: "Amazon ElastiCache Redis 7.x"
   event_broker: "Apache Kafka (AWS MSK)"
-last_updated: "2026-11-09"
+last_updated: "2026-11-11"
 ---
 
 # Especificación Técnica: HU-FIJ-255 — Despliegue de Modal y Resolución Territorial de Central y EECC

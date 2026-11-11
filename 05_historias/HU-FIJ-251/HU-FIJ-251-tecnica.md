@@ -4,9 +4,9 @@ title: "Especificación Técnica: Tablero Read-Only y Exportación de Auditoría
 epic: "HL-133"
 domain: fija
 bounded_context: planta_interna
-status: Generated
+status: Validado_Funcional
 priority: Medium
-last_updated: 2026-11-09
+last_updated: 2026-11-11
 ---
 
 # Especificación Técnica: HU-FIJ-251 — Tablero Read-Only y Exportación de Auditoría Económica PIN

@@ -19,7 +19,7 @@ applicable_business_rules:
   - "RN-FIJ-015"
   - "RN-FIJ-017"
   - "RN-FIJ-019"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
 technical_stack:
   frontend: "Angular 18+ (Reactive Forms / Signals / Material)"
@@ -27,7 +27,7 @@ technical_stack:
   database: "PostgreSQL 15+ (Amazon Aurora Serverless v2)"
   event_broker: "Apache Kafka (AWS MSK)"
   object_storage: "AWS S3"
-last_updated: "2026-11-09"
+last_updated: "2026-11-11"
 ---
 
 # HU-FIJ-253 -- Auditoría Técnica de Partidas y Descarga de Evidencias en Validación PIN

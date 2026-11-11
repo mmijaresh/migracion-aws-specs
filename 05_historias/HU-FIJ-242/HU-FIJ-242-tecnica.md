@@ -4,9 +4,9 @@ title: "Especificación Técnica: Dictamen de Rechazo de Cotización PIN y Retor
 epic: "HL-133"
 domain: fija
 bounded_context: planta_interna
-status: Generated
+status: Validado_Funcional
 priority: Medium
-last_updated: 2026-11-09
+last_updated: 2026-11-11
 ---
 
 # Especificación Técnica: HU-FIJ-242 — Dictamen de Rechazo de Cotización PIN y Retorno Automático a Bandeja de EECC

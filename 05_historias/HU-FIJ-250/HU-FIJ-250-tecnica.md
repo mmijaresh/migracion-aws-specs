@@ -4,9 +4,9 @@ title: "Especificación Técnica: Auditoría Económica y Control de Fechas Prev
 epic: "HL-133"
 domain: fija
 bounded_context: planta_interna
-status: Generated
+status: Validado_Funcional
 priority: High
-last_updated: 2026-11-09
+last_updated: 2026-11-11
 ---
 
 # Especificación Técnica: HU-FIJ-250 — Auditoría Económica y Control de Fechas Previstas en PTRs de Planta Interna

@@ -13,13 +13,13 @@ applicable_business_rules:
   - RN-GLO-002
   - RN-FIJ-001
   - RN-FIJ-011
-status: Generated
+status: Validado_Funcional
 priority: Medium
 technical_stack:
   frontend: "Angular 18+ (Reactive Forms / Signals / MatDialog)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
   database: "PostgreSQL 15+ (Amazon Aurora Serverless v2)"
-last_updated: 2026-11-09
+last_updated: 2026-11-11
 ---
 
 # HU-FIJ-242 — Dictamen de Rechazo de Cotización PIN y Retorno Automático a Bandeja de EECC

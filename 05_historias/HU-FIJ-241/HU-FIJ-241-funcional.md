@@ -10,9 +10,9 @@ applicable_business_rules:
   - RN-FIJ-001
   - RN-FIJ-002
   - RN-FIJ-011
-status: Generated
+status: Validado_Funcional
 priority: High
-last_updated: 2026-11-09
+last_updated: 2026-11-11
 ---
 
 # Especificación Funcional: HU-FIJ-241 — Dictamen Aprobatorio de Cotización PIN y Disparo Automático de Solicitud de Creación OC

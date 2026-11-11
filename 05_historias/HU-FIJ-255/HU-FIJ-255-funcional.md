@@ -12,9 +12,9 @@ applicable_business_rules:
   - "RN-FIJ-001"
   - "RN-FIJ-036"
   - "RN-FIJ-037"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
-last_updated: "2026-11-09"
+last_updated: "2026-11-11"
 ---
 
 # Especificación Funcional: HU-FIJ-255 — Despliegue de Modal y Resolución Territorial de Central y EECC

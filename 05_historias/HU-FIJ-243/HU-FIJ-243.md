@@ -17,7 +17,7 @@ applicable_business_rules:
   - RN-FIJ-011
   - RN-FIJ-017
   - RN-FIJ-020
-status: Generated
+status: Validado_Funcional
 priority: High
 technical_stack:
   frontend: "Angular 18+ (Reactive Forms)"

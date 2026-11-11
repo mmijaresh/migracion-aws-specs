@@ -4,9 +4,9 @@ title: "Especificación Técnica: Creación de PTR de Planta Interna y Cotizaci�
 epic: "HL-133"
 domain: fija
 bounded_context: planta_interna
-status: Generated
+status: Validado_Funcional
 priority: High
-last_updated: 2026-11-09
+last_updated: 2026-11-11
 ---
 
 # Especificación Técnica: HU-FIJ-245 — Creación de PTR de Planta Interna y Cotización de Partidas por Estación y Área

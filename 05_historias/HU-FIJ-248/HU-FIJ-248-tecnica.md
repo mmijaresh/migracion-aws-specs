@@ -4,9 +4,9 @@ title: "Especificación Técnica: Disparo Automático de Solicitud de Exceso y S
 epic: "HL-133"
 domain: fija
 bounded_context: planta_interna
-status: Generated
+status: Validado_Funcional
 priority: High
-last_updated: 2026-11-09
+last_updated: 2026-11-11
 ---
 
 # Especificación Técnica: HU-FIJ-248 — Disparo Automático de Solicitud de Exceso y Salvaguarda Anti-Orfandad en Obras Cerradas

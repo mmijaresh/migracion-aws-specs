@@ -4,9 +4,9 @@ title: "Especificación Técnica: Consulta y Filtrado Exclusivo de Obras Pre-Liq
 epic: "HL-133"
 domain: fija
 bounded_context: planta_interna
-status: Generated
+status: Validado_Funcional
 priority: High
-last_updated: "2026-11-09"
+last_updated: "2026-11-11"
 ---
 
 # Especificación Técnica: HU-FIJ-252 — Consulta y Filtrado Exclusivo de Obras Pre-Liquidadas en Planta Interna

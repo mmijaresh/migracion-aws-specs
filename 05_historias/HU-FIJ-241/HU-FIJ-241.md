@@ -14,14 +14,14 @@ applicable_business_rules:
   - RN-FIJ-001
   - RN-FIJ-002
   - RN-FIJ-011
-status: Generated
+status: Validado_Funcional
 priority: High
 technical_stack:
   frontend: "Angular 18+ (Reactive Forms / Signals / MatDialog)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
   database: "PostgreSQL 15+ (Amazon Aurora Serverless v2)"
   event_broker: "Amazon MSK (Apache Kafka)"
-last_updated: 2026-11-09
+last_updated: 2026-11-11
 ---
 
 # HU-FIJ-241 — Dictamen Aprobatorio de Cotización PIN y Disparo Automático de Solicitud de Creación OC

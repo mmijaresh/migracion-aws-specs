@@ -11,9 +11,9 @@ applicable_business_rules:
   - RN-FIJ-011
   - RN-FIJ-017
   - RN-FIJ-020
-status: Generated
+status: Validado_Funcional
 priority: High
-last_updated: 2026-11-09
+last_updated: 2026-11-11
 ---
 
 # Especificación Funcional: HU-FIJ-243 — Consulta, Filtrado Reactivo y Visualización de Evidencias en Bandeja de Cotización PIN

@@ -13,7 +13,7 @@ applicable_business_rules:
   - RN-GLO-002
   - RN-FIJ-001
   - RN-FIJ-017
-status: Generated
+status: Validado_Funcional
 priority: Medium
 technical_stack:
   frontend: "Angular 18+ (Reactive Forms / MatDialog / MatTabs)"
@@ -21,7 +21,7 @@ technical_stack:
   database: "PostgreSQL 15+ (Amazon Aurora Serverless v2)"
   event_broker: "Amazon MSK (Apache Kafka)"
   object_storage: "AWS S3"
-last_updated: 2026-11-09
+last_updated: 2026-11-11
 ---
 
 # HU-FIJ-244 — Auditoría y Trazabilidad de Itemplan en Modal de 2 Pestañas DETALLE IP y PLAN DE OBRA

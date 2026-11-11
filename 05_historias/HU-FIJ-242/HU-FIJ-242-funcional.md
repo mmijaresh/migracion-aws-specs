@@ -9,9 +9,9 @@ applicable_business_rules:
   - RN-GLO-002
   - RN-FIJ-001
   - RN-FIJ-011
-status: Generated
+status: Validado_Funcional
 priority: Medium
-last_updated: 2026-11-09
+last_updated: 2026-11-11
 ---
 
 # Especificación Funcional: HU-FIJ-242 — Dictamen de Rechazo de Cotización PIN y Retorno Automático a Bandeja de EECC

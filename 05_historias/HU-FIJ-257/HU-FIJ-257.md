@@ -15,7 +15,7 @@ applicable_business_rules:
   - RN-FIJ-001
   - RN-FIJ-038
   - RN-FIJ-039
-status: Generated
+status: Validado_Funcional
 priority: High
 technical_stack:
   frontend: "Angular 18+ (Reactive Forms)"
@@ -23,7 +23,7 @@ technical_stack:
   database: "PostgreSQL 15+ (Amazon Aurora Serverless v2)"
   event_broker: "Amazon MSK (Apache Kafka)"
   object_storage: "Amazon S3"
-last_updated: 2026-11-09
+last_updated: 2026-11-11
 ---
 
 # HU-FIJ-257 — Validación Bloqueante de Cupo por Subproyecto, Emisión de Itemplan PIN y Confirmación Modal
