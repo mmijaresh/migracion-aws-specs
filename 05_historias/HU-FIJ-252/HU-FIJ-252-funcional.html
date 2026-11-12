@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-252 (Funcional): Consulta y Filtrado Exclusivo de Obras Pre-Liquidadas en Planta Interna</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#eff6ff', 100: '#dbeafe', 600: '#2563eb', 700: '#1d4ed8', 900: '#1e3a8a' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .gherkin-kw { color: #2563eb; font-weight: 700; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      height: 600px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 no-print">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-blue-100 text-blue-800 border border-blue-300">HU-FIJ-252</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">Consulta y Filtrado Exclusivo de Obras Pre-Liquidadas en Planta Interna</h1>
+      </div>
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+        <a href="HU-FIJ-252-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Layout -->
+  <div class="max-w-7xl mx-auto px-6 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+
+      <!-- Sidebar -->
+      <aside class="lg:col-span-1 no-print">
+        <nav class="sticky top-24 space-y-1 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm text-sm">
+          <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2 px-3">Secciones Funcionales</p>
+          <a href="#sec-1" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">1. Identificación y Control</a>
+          <a href="#sec-2" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">2. Declaración de la Historia</a>
+          <a href="#sec-3" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">3. Matriz UI y Controles</a>
+          <a href="#sec-4" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">4. Reglas de Negocio (RN)</a>
+          <a href="#sec-5" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">5. Flujo Operativo (Mermaid)</a>
+          <a href="#sec-6" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">6. Prototipos y To-Be</a>
+          <a href="#sec-7" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">7. Mensajería Oficial</a>
+          <a href="#sec-8" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">8. Criterios BDD (Gherkin)</a>
+          <a href="#sec-9" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">9. Evidencias Visuales As-Is</a>
+          <a href="#sec-10" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">10. Dependencias y Quality Gates</a>
+        </nav>
+      </aside>
+
+      <!-- Content -->
+      <main class="lg:col-span-3 space-y-10">
+
+        <!-- 1. Identificación y Control -->
+        <section id="sec-1" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">1. Identificación y Control del Entregable</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="p-4 bg-slate-50 rounded-xl space-y-2">
+              <p><strong class="text-slate-700">Código de Historia:</strong> <span class="font-mono text-blue-700 font-bold">HU-FIJ-252</span></p>
+              <p><strong class="text-slate-700">Épica Madre:</strong> HL-133 (Mantenimiento y Control de Proyectos Fija)</p>
+              <p><strong class="text-slate-700">Dominio / Bounded Context:</strong> fija / planta_interna</p>
+              <p><strong class="text-slate-700">Flujo de Proceso Origen:</strong> FL-FIJ-RT-BANDEJAVALIDACION (Hito 9.7)</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl space-y-2">
+              <p><strong class="text-slate-700">Permiso Oficial RBAC:</strong> Permiso DB ID 99 (Bandeja Validación PIN)</p>
+              <p><strong class="text-slate-700">Scope OAuth2 Requerido:</strong> <span class="font-mono text-xs bg-slate-200 px-2 py-0.5 rounded">fija:validacion_pin:read</span></p>
+              <p><strong class="text-slate-700">Estado de Ciclo de Vida:</strong> <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-blue-100 text-blue-800">Generado</span></p>
+              <p><strong class="text-slate-700">Fecha de Generación:</strong> 2026-11-09</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Declaración de la Historia -->
+        <section id="sec-2" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">2. Declaración de la Historia de Usuario</h2>
+          <div class="space-y-3 text-slate-700 text-sm sm:text-base leading-relaxed bg-blue-50/50 p-6 rounded-xl border border-blue-100">
+            <p><strong>Como:</strong> Gestor de Integratel (TDP) autorizado con Permiso DB ID 99 (<code>DESPLIEGUE_REDES_GESTOR</code>, <code>DESPLIEGUE_REDES_JEFE</code>, <code>TERRITORIO_INGENIERIA_GESTOR</code>, <code>CALIDAD_BUCLE_GESTOR</code>, <code>CALIDAD_BUCLE_GESTOR_APROBADOR</code>, <code>CALIDAD_SBEFLM_GESTOR</code>, <code>CALIDAD_SBEFLM_GESTOR_APROBADOR</code>, <code>CALIDAD_JEFE</code>, <code>DESPLIEGUE_SOPORTE</code>, <code>TI_SOPORTE</code>).</p>
+            <p><strong>Quiero:</strong> Acceder a la bandeja de validación de Planta Interna (<code>/bandejaValidacion</code>), acotar la cartera de proyectos mediante los 2 filtros superiores (<code>txtItemplan</code> y <code>cboSubproyecto</code>) y el botón de acción primaria (<code>btnFiltrar</code> para consultar), y visualizar una grilla paginada de 13 columnas operativas con paginación configurable de 15 registros por vista y columna ACCIÓN en cuadrícula 2x2, aplicando de forma estricta y excluyente el filtrado de obras en estado "Pre Liquidado" (ocultando automáticamente cualquier obra terminada).</p>
+            <p><strong>Para:</strong> Disponer de una cola de trabajo ágil, libre de ruidos visuales y enfocada en expedientes pendientes de auditoría técnica y económica, evitando dobles validaciones de obras concluidas y acelerando la resolución de dictámenes conforme al Hito 9.7 del ciclo de vida de Planta Interna.</p>
+          </div>
+
+          <div class="space-y-3">
+            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide">Gobernanza RBAC y Matriz de 10 Perfiles Autorizados</h3>
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-xs text-left border border-slate-200 rounded-lg">
+                <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+                  <tr>
+                    <th class="px-4 py-2 border-b">ID</th>
+                    <th class="px-4 py-2 border-b">Perfil Técnico Oficial</th>
+                    <th class="px-4 py-2 border-b">Área Funcional</th>
+                    <th class="px-4 py-2 border-b">Scope JWT</th>
+                    <th class="px-4 py-2 border-b">Rol Operativo en la Validación</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-600">
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">110</td>
+                    <td class="px-4 py-2 font-semibold text-slate-900">DESPLIEGUE_REDES_GESTOR</td>
+                    <td class="px-4 py-2">Despliegue Red Fija</td>
+                    <td class="px-4 py-2 font-mono">fija:redes:gestor</td>
+                    <td class="px-4 py-2">Auditoría técnica de liquidaciones en nodos y salas de transmisión.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">119</td>
+                    <td class="px-4 py-2 font-semibold text-slate-900">DESPLIEGUE_REDES_JEFE</td>
+                    <td class="px-4 py-2">Despliegue Red Fija</td>
+                    <td class="px-4 py-2 font-mono">fija:jefe:aprobador</td>
+                    <td class="px-4 py-2">Validación ejecutiva y control de calidad en proyectos de red.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">145</td>
+                    <td class="px-4 py-2 font-semibold text-slate-900">TERRITORIO_INGENIERIA_GESTOR</td>
+                    <td class="px-4 py-2">Territorio e Ingeniería</td>
+                    <td class="px-4 py-2 font-mono">fija:pin:gestor</td>
+                    <td class="px-4 py-2">Auditoría integral de obras PIN a nivel de demarcación zonal.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">154</td>
+                    <td class="px-4 py-2 font-semibold text-slate-900">CALIDAD_BUCLE_GESTOR</td>
+                    <td class="px-4 py-2">Aseguramiento de Calidad</td>
+                    <td class="px-4 py-2 font-mono">fija:calidad:gestor</td>
+                    <td class="px-4 py-2">Inspección técnica de partidas y metrados de planta interna.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">156</td>
+                    <td class="px-4 py-2 font-semibold text-slate-900">CALIDAD_BUCLE_GESTOR_APROBADOR</td>
+                    <td class="px-4 py-2">Aseguramiento de Calidad</td>
+                    <td class="px-4 py-2 font-mono">fija:calidad:aprobador</td>
+                    <td class="px-4 py-2">Visto bueno normativo y validación de costos liquidados.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">155</td>
+                    <td class="px-4 py-2 font-semibold text-slate-900">CALIDAD_SBEFLM_GESTOR</td>
+                    <td class="px-4 py-2">Aseguramiento de Calidad</td>
+                    <td class="px-4 py-2 font-mono">fija:calidad:gestor</td>
+                    <td class="px-4 py-2">Auditoría técnica en adecuaciones y salas de transmisión.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">157</td>
+                    <td class="px-4 py-2 font-semibold text-slate-900">CALIDAD_SBEFLM_GESTOR_APROBADOR</td>
+                    <td class="px-4 py-2">Aseguramiento de Calidad</td>
+                    <td class="px-4 py-2 font-mono">fija:calidad:aprobador</td>
+                    <td class="px-4 py-2">Conformidad económica final y aprobación de metrados.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">158</td>
+                    <td class="px-4 py-2 font-semibold text-slate-900">CALIDAD_JEFE</td>
+                    <td class="px-4 py-2">Aseguramiento de Calidad</td>
+                    <td class="px-4 py-2 font-mono">fija:jefe:aprobador</td>
+                    <td class="px-4 py-2">Supervisión integral de auditorías y fiscalización de baremos.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">106</td>
+                    <td class="px-4 py-2 font-semibold text-slate-900">DESPLIEGUE_SOPORTE</td>
+                    <td class="px-4 py-2">Despliegue Red Fija</td>
+                    <td class="px-4 py-2 font-mono">fija:admin:soporte</td>
+                    <td class="px-4 py-2">Seguimiento operativo de la cola de liquidaciones.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">149</td>
+                    <td class="px-4 py-2 font-semibold text-slate-900">TI_SOPORTE</td>
+                    <td class="px-4 py-2">Soporte TI / Super-Usuario</td>
+                    <td class="px-4 py-2 font-mono">fija:admin:soporte</td>
+                    <td class="px-4 py-2">Asistencia técnica, monitoreo de transacciones y auditoría SoD.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-800">
+              <strong>Segregación de Funciones (SoD) Estricta:</strong> Los perfiles de contrata externa (<code>TERRITORIO_INGENIERIA_CONTRATAS</code> [127] y <code>DESPLIEGUE_REDES_CONTRATAS</code> [107]) tienen el acceso estrictamente denegado a esta bandeja bajo <code>RN-GLO-001</code>.
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Matriz UI y Controles -->
+        <section id="sec-3" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">3. Matriz de Componentes de Interfaz y Grilla (13 Columnas)</h2>
+
+          <div class="space-y-4">
+            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide">Controles de Cabecera y Barra Utilitaria (Estándar Java/.NET)</h3>
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-xs text-left border border-slate-200 rounded-lg">
+                <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+                  <tr>
+                    <th class="px-4 py-2 border-b">Identificador UI</th>
+                    <th class="px-4 py-2 border-b">Tipo Elemento</th>
+                    <th class="px-4 py-2 border-b text-center">¿Obligatorio?</th>
+                    <th class="px-4 py-2 border-b">Función Operativa y Evento Disparador</th>
+                    <th class="px-4 py-2 border-b">Comportamiento y Validación Reactiva</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-600">
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">txtItemplan</td>
+                    <td class="px-4 py-2">Cuadro de Texto</td>
+                    <td class="px-4 py-2 text-center text-slate-400">No</td>
+                    <td class="px-4 py-2">Filtrado directo por código unívoco de Itemplan (<code>ITEMPLAN</code>) (onInput / onBlur).</td>
+                    <td class="px-4 py-2">Búsqueda por código de Itemplan (ej. 26-3797494852). Limpia espacios en blanco.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">cboSubproyecto</td>
+                    <td class="px-4 py-2">Selector Desplegable</td>
+                    <td class="px-4 py-2 text-center text-slate-400">No</td>
+                    <td class="px-4 py-2">Filtra por subproyecto técnico PIN (<code>SUB PROYECTO</code>) (onChange).</td>
+                    <td class="px-4 py-2">Carga catálogo maestro de subproyectos activos de Planta Interna con placeholder "Seleccionar".</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">btnFiltrar</td>
+                    <td class="px-4 py-2">Botón de Acción Primaria</td>
+                    <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                    <td class="px-4 py-2">Ejecuta la consulta de búsqueda en grilla (etiqueta "Filtrar") (onClick).</td>
+                    <td class="px-4 py-2">Activa spinner <code>spnCargaValidacion</code> y consulta expedientes Pre-Liquidados según <code>txtItemplan</code> y/o <code>cboSubproyecto</code>.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">txtBuscadorRapido</td>
+                    <td class="px-4 py-2">Cuadro de Texto</td>
+                    <td class="px-4 py-2 text-center text-slate-400">No</td>
+                    <td class="px-4 py-2">Búsqueda rápida en grilla (onInput con debounce 300ms).</td>
+                    <td class="px-4 py-2">Filtra en memoria por cualquier columna.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">cboPaginacion</td>
+                    <td class="px-4 py-2">Selector Desplegable</td>
+                    <td class="px-4 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                    <td class="px-4 py-2">Selector de tamaño de página (onChange).</td>
+                    <td class="px-4 py-2">Por defecto en "15 Registros" [15, 30, 45, Todo].</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">btnPantallaCompleta</td>
+                    <td class="px-4 py-2">Botón de Acción</td>
+                    <td class="px-4 py-2 text-center text-slate-400">No</td>
+                    <td class="px-4 py-2">Maximiza el área de la grilla a pantalla completa (onClick).</td>
+                    <td class="px-4 py-2">Alterna la visualización maximizada para auditorías extensas de expedientes.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">btnImprimir</td>
+                    <td class="px-4 py-2">Botón de Acción</td>
+                    <td class="px-4 py-2 text-center text-slate-400">No</td>
+                    <td class="px-4 py-2">Genera vista de impresión de la grilla filtrada (onClick).</td>
+                    <td class="px-4 py-2">Lanza diálogo de impresión del navegador optimizado para reporte tabular.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-bold text-blue-700">btnExportarExcel / btnExportarCsv</td>
+                    <td class="px-4 py-2">Botones de Acción</td>
+                    <td class="px-4 py-2 text-center text-slate-400">No</td>
+                    <td class="px-4 py-2">Exporta la grilla a .xlsx o .csv en UTF-8 (onClick).</td>
+                    <td class="px-4 py-2">Descarga directa en cliente de las 13 columnas completas.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide">Estructura de la Grilla (13 Columnas Operativas)</h3>
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-xs text-left border border-slate-200 rounded-lg">
+                <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+                  <tr>
+                    <th class="px-3 py-2 border-b">N°</th>
+                    <th class="px-3 py-2 border-b">Columna</th>
+                    <th class="px-3 py-2 border-b">Tipo</th>
+                    <th class="px-3 py-2 border-b">Formato / Comportamiento</th>
+                    <th class="px-3 py-2 border-b">Semántica y Regla de Negocio</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-600">
+                  <tr class="bg-blue-50/40">
+                    <td class="px-3 py-2 font-bold text-blue-700">1</td>
+                    <td class="px-3 py-2 font-bold text-slate-900">ACCIÓN</td>
+                    <td class="px-3 py-2">Componente UI</td>
+                    <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-medium">Cuadrícula 2x2</span></td>
+                    <td class="px-3 py-2">4 botones interactivos: Fila 1 (Partidas $ / Evidencias Carpeta), Fila 2 (Aprobar Check / Rechazar Tacho).</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3 py-2 font-bold text-blue-700">2</td>
+                    <td class="px-3 py-2 font-semibold text-slate-900">ITEMPLAN</td>
+                    <td class="px-3 py-2">Alfanumérico (10)</td>
+                    <td class="px-3 py-2"><span class="text-red-600 font-bold hover:underline cursor-pointer">Enlace Rojo</span></td>
+                    <td class="px-3 py-2">Navega a la consola integral /detalleIP conservando contexto de obra.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3 py-2 font-bold text-blue-700">3</td>
+                    <td class="px-3 py-2 font-semibold text-slate-900">SUBPROYECTO</td>
+                    <td class="px-3 py-2">Texto</td>
+                    <td class="px-3 py-2">Texto descriptivo</td>
+                    <td class="px-3 py-2">Línea técnica de inversión de Planta Interna.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3 py-2 font-bold text-blue-700">4</td>
+                    <td class="px-3 py-2 font-semibold text-slate-900">INDICADOR</td>
+                    <td class="px-3 py-2">Texto</td>
+                    <td class="px-3 py-2">Identificador de nodo</td>
+                    <td class="px-3 py-2">Local o central técnica donde se ejecutaron los trabajos.</td>
+                  </tr>
+                  <tr class="bg-emerald-50/40">
+                    <td class="px-3 py-2 font-bold text-blue-700">5</td>
+                    <td class="px-3 py-2 font-bold text-slate-900">ESTADO</td>
+                    <td class="px-3 py-2">Badge</td>
+                    <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">Pre Liquidado</span></td>
+                    <td class="px-3 py-2 font-semibold text-emerald-800">En To-Be lista exclusivamente Pre Liquidado (RN-FIJ-001). Oculta obras en Terminado.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3 py-2 font-bold text-blue-700">6</td>
+                    <td class="px-3 py-2 font-semibold text-slate-900">CENTRAL</td>
+                    <td class="px-3 py-2">Texto</td>
+                    <td class="px-3 py-2">Nombre de Central</td>
+                    <td class="px-3 py-2">Central telefónica donde se realizó la intervención física.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3 py-2 font-bold text-blue-700">7</td>
+                    <td class="px-3 py-2 font-semibold text-slate-900">F. PRELIQUIDACIÓN</td>
+                    <td class="px-3 py-2">Fecha ISO</td>
+                    <td class="px-3 py-2 font-mono">YYYY-MM-DD</td>
+                    <td class="px-3 py-2">Fecha formal de envío de liquidación por la contrata.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3 py-2 font-bold text-blue-700">8</td>
+                    <td class="px-3 py-2 font-semibold text-slate-900">F. VALIDACIÓN</td>
+                    <td class="px-3 py-2">Fecha ISO</td>
+                    <td class="px-3 py-2 font-mono">YYYY-MM-DD</td>
+                    <td class="px-3 py-2">Fecha en que el Gestor TDP dictamina el expediente.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3 py-2 font-bold text-blue-700">9</td>
+                    <td class="px-3 py-2 font-semibold text-slate-900">F. FIN PREV</td>
+                    <td class="px-3 py-2">Fecha ISO</td>
+                    <td class="px-3 py-2 font-mono">YYYY-MM-DD</td>
+                    <td class="px-3 py-2">Fecha programada límite para culminación de obra.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3 py-2 font-bold text-blue-700">10</td>
+                    <td class="px-3 py-2 font-semibold text-slate-900">COMPROMISO</td>
+                    <td class="px-3 py-2">Fecha ISO</td>
+                    <td class="px-3 py-2 font-mono">YYYY-MM-DD</td>
+                    <td class="px-3 py-2">Hito acordado contractualmente para entrega técnica.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3 py-2 font-bold text-blue-700">11</td>
+                    <td class="px-3 py-2 font-semibold text-slate-900">F. INICIO PREV</td>
+                    <td class="px-3 py-2">Fecha ISO</td>
+                    <td class="px-3 py-2 font-mono">YYYY-MM-DD</td>
+                    <td class="px-3 py-2">Fecha programada de inicio de actividades.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3 py-2 font-bold text-blue-700">12</td>
+                    <td class="px-3 py-2 font-semibold text-slate-900">EMPRESA COLABORADORA</td>
+                    <td class="px-3 py-2">Texto</td>
+                    <td class="px-3 py-2">Razón Social</td>
+                    <td class="px-3 py-2">Contratista (EECC) responsable de los trabajos de campo.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3 py-2 font-bold text-blue-700">13</td>
+                    <td class="px-3 py-2 font-semibold text-slate-900">JEFATURA</td>
+                    <td class="px-3 py-2">Texto</td>
+                    <td class="px-3 py-2">Denominación</td>
+                    <td class="px-3 py-2">Jefatura técnica responsable de la demarcación territorial.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Reglas de Negocio -->
+        <section id="sec-4" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">4. Reglas de Negocio Oficiales (SSOT)</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-red-50 border border-red-200 rounded-xl space-y-2">
+              <span class="px-2 py-0.5 rounded font-mono font-bold bg-red-200 text-red-900">RN-GLO-001</span>
+              <h4 class="font-bold text-slate-900 text-sm">Control RBAC y Segregación SoD</h4>
+              <p class="text-slate-600 leading-relaxed">Acceso exclusivo para gestores TDP con Permiso DB ID 99. Prohibición total a contratas EECC (IDs 127 y 107) de auditar o dictaminar sus propias liquidaciones. Emite MSG-FIJ-754.</p>
+            </div>
+            <div class="p-4 bg-blue-50 border border-blue-200 rounded-xl space-y-2">
+              <span class="px-2 py-0.5 rounded font-mono font-bold bg-blue-200 text-blue-900">RN-GLO-002</span>
+              <h4 class="font-bold text-slate-900 text-sm">Integridad y Trazabilidad Transaccional</h4>
+              <p class="text-slate-600 leading-relaxed">Las consultas a la bandeja y descargas preservan estampa de auditoría (usuario, rol, IP, fecha/hora) sin mutar estados de obras.</p>
+            </div>
+            <div class="p-4 bg-emerald-50 border border-emerald-200 rounded-xl space-y-2">
+              <span class="px-2 py-0.5 rounded font-mono font-bold bg-emerald-200 text-emerald-900">RN-FIJ-001</span>
+              <h4 class="font-bold text-slate-900 text-sm">Filtrado Exclusivo Pre-Liquidado (To-Be)</h4>
+              <p class="text-slate-600 leading-relaxed">La bandeja lista estrictamente obras en estado Pre Liquidado (ID 9). Oculta de forma automática registros en estado Terminado (ID 4). Si no hay resultados emite MSG-FIJ-751.</p>
+            </div>
+            <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+              <span class="px-2 py-0.5 rounded font-mono font-bold bg-slate-200 text-slate-900">RN-FIJ-011</span>
+              <h4 class="font-bold text-slate-900 text-sm">Flujo Directo Planta Interna PIN</h4>
+              <p class="text-slate-600 leading-relaxed">Obras en salas de transmisión sin permisos municipales. Al validarse transicionan directamente a Terminado activando el circuito de OC.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Flujo Operativo (Mermaid) -->
+        <section id="sec-5" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-xl font-bold text-slate-900">5. Flujo Operativo Funcional (Mermaid Nativo)</h2>
+            <span class="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 no-print">💡 Arrastra para mover o usa la rueda del mouse para zoom</span>
+          </div>
+
+          <div class="diagram-viewport" id="flow-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram(1.2)" title="Acercar (Zoom In)">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram(0.8)" title="Alejar (Zoom Out)">-</button>
+              <button class="zoom-btn" onclick="resetDiagram()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="flow-content">
+              <div class="mermaid" id="flow-mermaid">
+flowchart TD
+    Start(["🟢 Inicio: Gestor TDP accede a /bandejaValidacion"]) --> EvalAuth{"¿Usuario cuenta con Permiso DB ID 99 y scope fija:validacion_pin:read?"}
+
+    EvalAuth -->|"No / Perfil EECC (SoD)"| DenyAccess["🚫 Bloquear acceso bajo RN-GLO-001: Emitir alerta MSG-FIJ-754 y registrar evento de seguridad"]
+    DenyAccess --> EndDenied(["🔴 Fin: Acceso denegado"])
+
+    EvalAuth -->|"Sí / Perfil TDP Autorizado"| LoadView["Inicializar Bandeja de Validación PIN: Cargar catálogo maestro de subproyectos activos PIN en cboSubproyecto"]
+    LoadView --> UserFilters["Gestor ingresa filtros opcionales (txtItemplan y/o cboSubproyecto) y pulsa btnFiltrar (consultar)"]
+
+    UserFilters --> ExecQuery["Ejecutar consulta backend aplicando estrictamente idEstadoPlan = 9 (Pre-Liquidado)"]
+    ExecQuery --> EvalResults{"¿Se obtuvieron registros coincidentes?"}
+
+    EvalResults -->|"No"| ShowEmpty["Ocultar filas de grilla y desplegar mensaje informativo MSG-FIJ-751"]
+    ShowEmpty --> StandbyFilters["Gestor modifica filtros y vuelve a consultar"]
+    StandbyFilters --> UserFilters
+
+    EvalResults -->|"Sí"| RenderGrid["Renderizar tabla tblValidacionPin de 13 columnas: Paginación por defecto de 15 registros por vista y estado exclusivamente Pre Liquidado"]
+    RenderGrid --> RenderActions["Desplegar columna ACCIÓN en cuadrícula 2x2 de íconos: Fila 1 (Ver Partidas '$' y Evidencias 'Carpeta') y Fila 2 (Aprobar 'Check' y Rechazar 'Tacho')"]
+
+    RenderActions --> UserAction{"¿Qué acción realiza el Gestor?"}
+
+    UserAction -->|"Búsqueda Rápida en Grilla"| LiveFilter["Filtrar reactivamente en memoria sobre txtBuscadorRapido con debounce 300 ms"]
+    LiveFilter --> RenderGrid
+
+    UserAction -->|"Exportación de Datos"| DownloadReport["Generar descarga de archivo Excel (.xlsx) o CSV en codificación UTF-8"]
+    DownloadReport --> RenderGrid
+
+    UserAction -->|"Clic en Itemplan (Texto Rojo)"| NavigateDetail["Navegar a /detalleIP conservando contexto de obra"]
+    NavigateDetail --> EndNav(["🟢 Fin: Transición a Detalle de Obra"])
+
+    UserAction -->|"Accionar Auditoría o Dictamen"| HandOffAudit["Derivar a modales de auditoría (HU-FIJ-253) o dictamen resolutivo (HU-FIJ-254)"]
+    HandOffAudit --> EndFlow(["🟢 Fin: Expediente en proceso de validación"])
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Prototipos y To-Be -->
+        <section id="sec-6" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">6. Comportamiento y Wireframe To-Be</h2>
+
+          <div class="border border-slate-300 rounded-xl p-4 bg-slate-50 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+              <span class="text-xs font-bold text-slate-700 uppercase">Simulación de la Interfaz To-Be (Bandeja de Validación)</span>
+              <span class="text-xs text-blue-700 bg-blue-100 px-2 py-0.5 rounded font-mono font-bold">15 Registros</span>
+            </div>
+
+            <!-- Filtros Mockup -->
+            <div class="space-y-3 text-xs">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-slate-600 font-semibold mb-1">ITEMPLAN</label>
+                  <input type="text" placeholder="26-XXXXXXXXXX" class="w-full px-2 py-1.5 border border-slate-300 rounded bg-white font-mono" readonly>
+                </div>
+                <div>
+                  <label class="block text-slate-600 font-semibold mb-1">SUB PROYECTO</label>
+                  <select class="w-full px-2 py-1.5 border border-slate-300 rounded bg-white">
+                    <option>Seleccionar</option>
+                    <option selected>APAGADO CERCADO</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <button class="px-6 py-1.5 bg-blue-700 hover:bg-blue-800 text-white font-bold rounded shadow-sm">Filtrar</button>
+              </div>
+            </div>
+
+            <!-- Table Mockup -->
+            <div class="overflow-x-auto border border-slate-200 rounded-lg bg-white">
+              <table class="min-w-full text-[11px] text-left">
+                <thead class="bg-slate-800 text-white uppercase font-bold">
+                  <tr>
+                    <th class="px-2 py-2">ACCIÓN</th>
+                    <th class="px-2 py-2">ITEMPLAN</th>
+                    <th class="px-2 py-2">SUBPROYECTO</th>
+                    <th class="px-2 py-2">INDICADOR</th>
+                    <th class="px-2 py-2">ESTADO</th>
+                    <th class="px-2 py-2">CENTRAL</th>
+                    <th class="px-2 py-2">F. PRELIQ.</th>
+                    <th class="px-2 py-2">EECC</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr>
+                    <td class="px-2 py-2">
+                      <div class="grid grid-cols-2 gap-1 w-10">
+                        <span class="inline-flex items-center justify-center w-4 h-4 bg-red-100 text-red-700 font-bold rounded cursor-pointer" title="Auditoría de Partidas PTR">$</span>
+                        <span class="inline-flex items-center justify-center w-4 h-4 bg-slate-200 text-slate-700 rounded cursor-pointer" title="Evidencias">📁</span>
+                        <span class="inline-flex items-center justify-center w-4 h-4 bg-emerald-100 text-emerald-700 font-bold rounded cursor-pointer" title="Aprobar">✓</span>
+                        <span class="inline-flex items-center justify-center w-4 h-4 bg-slate-100 text-red-600 rounded cursor-pointer" title="Rechazar">🗑️</span>
+                      </div>
+                    </td>
+                    <td class="px-2 py-2 font-mono font-bold text-red-600 hover:underline cursor-pointer">26-3797494852</td>
+                    <td class="px-2 py-2">APAGADO CERCADO</td>
+                    <td class="px-2 py-2">LINCE</td>
+                    <td class="px-2 py-2"><span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10px]">Pre Liquidado</span></td>
+                    <td class="px-2 py-2">LINCE</td>
+                    <td class="px-2 py-2 font-mono">2026-11-05</td>
+                    <td class="px-2 py-2">DOMINION PERU</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. Mensajería Oficial -->
+        <section id="sec-7" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">7. Catálogo Oficial de Mensajes del Sistema</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+              <span class="font-mono font-bold text-blue-700">MSG-FIJ-751 (Informativo)</span>
+              <p class="mt-1 text-slate-700">"No se encontraron obras de Planta Interna en estado Pre-Liquidado con los filtros ingresados."</p>
+            </div>
+            <div class="p-3 bg-red-50 border border-red-200 rounded-lg">
+              <span class="font-mono font-bold text-red-700">MSG-FIJ-754 (Seguridad SoD)</span>
+              <p class="mt-1 text-red-900">"Acceso denegado: este módulo está reservado exclusivamente al Gestor de Integratel."</p>
+            </div>
+            <div class="p-3 bg-amber-50 border border-amber-200 rounded-lg">
+              <span class="font-mono font-bold text-amber-800">MSG-FIJ-691 (Sesión Caducada)</span>
+              <p class="mt-1 text-slate-700">"Su sesión ha expirado, ingrese nuevamente al sistema."</p>
+            </div>
+            <div class="p-3 bg-purple-50 border border-purple-200 rounded-lg">
+              <span class="font-mono font-bold text-purple-800">MSG-FIJ-692 (Permiso Insuficiente)</span>
+              <p class="mt-1 text-slate-700">"Acceso denegado: No cuenta con el permiso requerido para esta acción."</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. Criterios BDD -->
+        <section id="sec-8" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">8. Criterios de Aceptación (Gherkin BDD)</h2>
+          <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs font-mono overflow-x-auto leading-relaxed">
+<span class="gherkin-kw">@HU-FIJ-252 @smoke @happy_path</span>
+<span class="gherkin-kw">Escenario:</span> Filtrado exclusivo de obras en estado Pre-Liquidado (Regla To-Be)
+  <span class="gherkin-kw">Dado</span> que el Gestor de Integratel con scope "fija:validacion_pin:read" y Permiso DB ID 99 accede a "/bandejaValidacion"
+  <span class="gherkin-kw">Cuando</span> selecciona un Subproyecto en "cboSubproyecto" y presiona el botón "btnFiltrar"
+  <span class="gherkin-kw">Entonces</span> el microservicio backend consulta y devuelve únicamente expedientes en estado "Pre Liquidado"
+  <span class="gherkin-kw">Y</span> la grilla oculta de forma automática cualquier obra que se encuentre en estado "Terminado"
+  <span class="gherkin-kw">Y</span> renderiza la tabla "tblValidacionPin" estructurada en 13 columnas con paginación de 15 registros por vista
+  <span class="gherkin-kw">Y</span> la columna ACCIÓN despliega la cuadrícula 2x2 de íconos operativos (Partidas, Evidencias, Aprobar, Rechazar)
+  <span class="gherkin-kw">Y</span> muestra el código de Itemplan en enlace de texto rojo hacia "/detalleIP".
+
+<span class="gherkin-kw">@HU-FIJ-252 @negative @security</span>
+<span class="gherkin-kw">Escenario:</span> Bloqueo de acceso para personal de contratas (SoD)
+  <span class="gherkin-kw">Dado</span> que un usuario con perfil de contrata "TERRITORIO_INGENIERIA_CONTRATAS" intenta ingresar a "/bandejaValidacion"
+  <span class="gherkin-kw">Cuando</span> el sistema evalúa sus credenciales y scopes
+  <span class="gherkin-kw">Entonces</span> deniega el acceso respondiendo HTTP 403 Forbidden bajo la regla RN-GLO-001
+  <span class="gherkin-kw">Y</span> muestra la alerta oficial de seguridad "MSG-FIJ-754".
+          </pre>
+        </section>
+
+        <!-- 9. Evidencias Visuales -->
+        <section id="sec-9" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">9. Evidencias Visuales y Referencia As-Is</h2>
+          <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+            <h4 class="text-xs font-bold text-slate-700 uppercase">Captura de Producción Legacy (Plan Obra 2.0 / HubLean)</h4>
+            <div class="overflow-hidden rounded-lg border border-slate-300 shadow-inner">
+              <img src="assets/Bandeja%20de%20Validaci%C3%B3n.png" alt="Bandeja de Validación PIN Legacy" class="w-full h-auto">
+            </div>
+            <p class="text-xs text-slate-500 italic">Evidencia As-Is documentando la mezcla de registros en estado "Terminado" junto con preliquidados, corregida en la solución To-Be mediante filtrado forzado de idEstadoPlan = 9.</p>
+          </div>
+        </section>
+
+        <!-- 10. Dependencias y Quality Gates -->
+        <section id="sec-10" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3">10. Dependencias y Quality Gates</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-200 space-y-2">
+              <h4 class="font-bold text-emerald-900 text-sm">DoR Funcional (Definition of Ready)</h4>
+              <ul class="space-y-1 text-slate-700 list-disc list-inside">
+                <li>Controles normalizados bajo prefijos Java/.NET.</li>
+                <li>Reglas RN-GLO-001, RN-GLO-002, RN-FIJ-001, RN-FIJ-011 formalizadas.</li>
+                <li>Diagrama Mermaid validado sin errores de parseo léxico.</li>
+                <li>Criterios BDD Gherkin estructurados en smoke y seguridad.</li>
+              </ul>
+            </div>
+            <div class="p-4 bg-blue-50 rounded-xl border border-blue-200 space-y-2">
+              <h4 class="font-bold text-blue-900 text-sm">DoD Funcional (Definition of Done)</h4>
+              <ul class="space-y-1 text-slate-700 list-disc list-inside">
+                <li>Bandeja desplegada en Angular 18+ con 13 columnas operativas.</li>
+                <li>Columna ACCIÓN renderizada en cuadrícula 2x2.</li>
+                <li>Filtrado exclusivo idEstadoPlan = 9 verificado en pruebas QA.</li>
+                <li>Restricción SoD para contratas probada con código 403.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">
+    HU-Factory (Docs-as-Code) — Visor Funcional Oficial · Telefónica / Integratel
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+    let scale = 1, translateX = 0, translateY = 0, isDragging = false, startX = 0, startY = 0;
+    const viewport = document.getElementById('flow-viewport');
+    const content = document.getElementById('flow-content');
+    function updateTransform(){ content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
+    function zoomDiagram(factor){ scale = Math.min(Math.max(scale * factor, 0.3), 3.5); updateTransform(); }
+    function resetDiagram(){ scale = 1; translateX = 0; translateY = 0; updateTransform(); }
+    viewport.addEventListener('wheel', (e)=>{ e.preventDefault(); const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9; zoomDiagram(zoomFactor); }, { passive:false });
+    viewport.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zoom-toolbar')) return; isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDragging) return; translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform(); });
+    window.addEventListener('mouseup', ()=>{ isDragging = false; });
+  </script>
+</body>
+</html>
