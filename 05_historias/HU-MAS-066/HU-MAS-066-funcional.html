@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HU-MAS-066: Asignación y Ajuste de Techo Presupuestal OPEX - Visor Funcional</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Mermaid.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                            800: '#0c4a6e',
+                            900: '#082f49'
+                        }
+                    }
+                }
+            }
+        };
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'neutral',
+            securityLevel: 'loose',
+            flowchart: { useMaxWidth: true, htmlLabels: true, curve: 'basis' }
+        });
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .mermaid svg { max-width: 100% !important; height: auto !important; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+    <!-- Navbar Superior -->
+    <header class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <span class="bg-brand-600 text-white font-bold px-3 py-1 rounded text-sm tracking-wide">HU-MAS-066</span>
+                <span class="text-slate-400">|</span>
+                <h1 class="text-lg font-semibold text-slate-900 truncate">Asignación Unitaria y Ajuste de Techo Presupuestal OPEX</h1>
+            </div>
+            <div class="flex items-center space-x-3">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 border border-emerald-300">
+                    <i class="fa-solid fa-circle-check mr-1.5 text-xs text-emerald-600"></i> Generado
+                </span>
+                <span class="text-xs text-slate-500 bg-slate-100 px-2 py-1 rounded border border-slate-200">8.00 SP (Media)</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+        <!-- Card de Resumen Ejecutivo y Metadatos -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div>
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">Dominio / Bounded Context</span>
+                    <p class="text-sm font-medium text-slate-900 flex items-center">
+                        <i class="fa-solid fa-layer-group text-brand-500 mr-2"></i> +Despliegue / Presupuesto OPEX
+                    </p>
+                </div>
+                <div>
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">Épica Padre</span>
+                    <p class="text-sm font-medium text-slate-900 flex items-center">
+                        <i class="fa-solid fa-diagram-project text-indigo-500 mr-2"></i> HL-134 - Enlaces Operativos OPEX
+                    </p>
+                </div>
+                <div>
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">Actores de Negocio</span>
+                    <p class="text-sm font-medium text-slate-900 flex items-center">
+                        <i class="fa-solid fa-users text-amber-500 mr-2"></i> Analista GETEC / Sup. Finanzas
+                    </p>
+                </div>
+                <div>
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">Flujo Vinculado</span>
+                    <p class="text-sm font-medium text-slate-900 flex items-center">
+                        <i class="fa-solid fa-code-merge text-emerald-500 mr-2"></i> FLUJO-MAS-ADM-PRE-LINEA-FASE
+                    </p>
+                </div>
+            </div>
+            <div class="mt-4 pt-4 border-t border-slate-100 text-sm text-slate-600 leading-relaxed">
+                <strong class="text-slate-800">Objetivo de Negocio:</strong> Proveer un formulario modal asistido (<code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs font-mono text-slate-700">mdlGestionPresupuestoLinea</code>) para registrar o ajustar techos presupuestales por Línea OPEX y Fase Anual, validando obligatoriamente que el nuevo monto no sea inferior a la suma del monto real y proyectado ya comprometido (<code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs font-mono text-slate-700">RN-MAS-022</code>).
+            </div>
+        </section>
+
+        <!-- Diagrama de Flujo Funcional con Controles de Zoom/Pan -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-diagram-precedence text-brand-600"></i>
+                    <h2 class="text-base font-semibold text-slate-900">Flujo Funcional de Asignación y Ajuste de Techo</h2>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button id="btnZoomIn" class="px-2.5 py-1 text-xs bg-white border border-slate-300 rounded shadow-sm text-slate-600 hover:bg-slate-50 transition" title="Acercar">
+                        <i class="fa-solid fa-magnifying-glass-plus"></i>
+                    </button>
+                    <button id="btnZoomOut" class="px-2.5 py-1 text-xs bg-white border border-slate-300 rounded shadow-sm text-slate-600 hover:bg-slate-50 transition" title="Alejar">
+                        <i class="fa-solid fa-magnifying-glass-minus"></i>
+                    </button>
+                    <button id="btnResetZoom" class="px-2.5 py-1 text-xs bg-white border border-slate-300 rounded shadow-sm text-slate-600 hover:bg-slate-50 transition" title="Restablecer">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="mermaidContainer" class="p-6 overflow-auto custom-scrollbar flex justify-center bg-white" style="min-height: 400px;">
+                <div id="mermaidChart" class="mermaid w-full">
+flowchart TD
+    subgraph Actores ["Actores de Negocio"]
+        A(["👤 Analista GETEC / Supervisor Finanzas"])
+    end
+
+    subgraph UI ["Interfaz de Usuario (Modal mdlGestionPresupuestoLinea)"]
+        UI_OPEN["1. Clic en 'Asignar Techo' o icono de edición en HU-MAS-065"]
+        UI_FORM["2. Formulario: Selección de Línea, Fase y Captura de Monto"]
+        UI_VERIF["3. Validación reactiva de monto en cliente"]
+        UI_SAVE["4. Clic en 'Guardar Presupuesto'"]
+        UI_ERR["5a. Alerta de error: Monto inferior a comprometido"]
+        UI_OK["5b. Notificación de éxito MSG-MAS-SUC-066 y recarga de grilla"]
+    end
+
+    subgraph Core ["Motor de Negocio (+Despliegue)"]
+        VAL_AUTH{"¿Usuario cuenta con scope write? (RN-GLO-002)"}
+        VAL_OPEX{"¿Línea es de naturaleza OPEX? (RN-MAS-010)"}
+        VAL_MINIMO{"¿Monto >= Real + Proyectado? (RN-MAS-022)"}
+        PERSIST_DB["Insertar o Actualizar lineaopex_fase con auditoría (RN-GLO-001)"]
+    end
+
+    A --> UI_OPEN
+    UI_OPEN --> UI_FORM
+    UI_FORM --> UI_VERIF
+    UI_VERIF --> UI_SAVE
+    UI_SAVE --> VAL_AUTH
+
+    VAL_AUTH -- "No autorizado" --> UI_ERR
+    VAL_AUTH -- "Autorizado" --> VAL_OPEX
+
+    VAL_OPEX -- "Válido" --> VAL_MINIMO
+    VAL_MINIMO -- "Monto inferior (Inválido)" --> UI_ERR
+    VAL_MINIMO -- "Monto suficiente (Válido)" --> PERSIST_DB
+
+    PERSIST_DB --> UI_OK
+    UI_OK --> A
+                </div>
+            </div>
+        </section>
+
+        <!-- Simulación Interactiva de UI/UX: Modal de Gestión de Presupuesto -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-pen-ruler text-brand-600"></i>
+                    <h2 class="text-base font-semibold text-slate-900">Simulador de UI: Modal de Asignación / Ajuste Presupuestal</h2>
+                </div>
+                <div class="flex items-center space-x-2 text-xs">
+                    <button onclick="cambiarModo('creacion')" id="btnModoCreacion" class="px-3 py-1 rounded border border-slate-300 text-slate-600 hover:bg-slate-100 transition">Modo Creación</button>
+                    <button onclick="cambiarModo('edicion')" id="btnModoEdicion" class="px-3 py-1 rounded bg-brand-600 text-white font-medium shadow-sm transition">Modo Edición</button>
+                </div>
+            </div>
+
+            <div class="p-6 bg-slate-100 flex justify-center items-center">
+                <div class="w-full max-w-xl bg-white rounded-xl shadow-xl border border-slate-300 overflow-hidden">
+                    <!-- Cabecera del Modal -->
+                    <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                        <div class="flex items-center space-x-2">
+                            <i class="fa-solid fa-coins text-brand-400"></i>
+                            <h3 id="modalTitle" class="text-sm font-semibold">Ajustar Techo Presupuestal de Línea OPEX</h3>
+                        </div>
+                        <button class="text-slate-400 hover:text-white transition"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+
+                    <!-- Formulario -->
+                    <form id="simPresupuestoForm" class="p-6 space-y-4 text-xs" onsubmit="event.preventDefault(); simularGuardadoPresupuesto();">
+                        <div>
+                            <label class="block font-semibold text-slate-700 mb-1">Línea OPEX <span class="text-rose-500">*</span></label>
+                            <select id="simLineaSelect" class="w-full border border-slate-300 rounded px-3 py-2 bg-slate-100 text-slate-700 cursor-not-allowed" disabled>
+                                <option value="10">Mantenimiento Preventivo Red Fibra</option>
+                                <option value="12">Soporte Técnico Operativo Sitios</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block font-semibold text-slate-700 mb-1">Fase Anual <span class="text-rose-500">*</span></label>
+                            <select id="simFaseSelect" class="w-full border border-slate-300 rounded px-3 py-2 bg-slate-100 text-slate-700 cursor-not-allowed" disabled>
+                                <option value="2026">2026</option>
+                                <option value="2025">2025</option>
+                            </select>
+                        </div>
+
+                        <!-- Panel Informativo de Compromisos (Solo Edición) -->
+                        <div id="pnlCompromisos" class="p-3 bg-amber-50 rounded-lg border border-amber-200 space-y-1.5 font-sans">
+                            <div class="flex justify-between text-slate-700">
+                                <span>Monto Real Liquidado (SAP):</span>
+                                <span class="font-mono font-semibold">S/ 450,000.00</span>
+                            </div>
+                            <div class="flex justify-between text-slate-700">
+                                <span>Monto Proyectado (OC Pendientes):</span>
+                                <span class="font-mono font-semibold">S/ 200,000.00</span>
+                            </div>
+                            <div class="pt-1.5 border-t border-amber-200 flex justify-between text-amber-900 font-bold">
+                                <span>Total Mínimo Requerido (RN-MAS-022):</span>
+                                <span class="font-mono">S/ 650,000.00</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block font-semibold text-slate-700 mb-1">Monto Presupuesto Base (S/) <span class="text-rose-500">*</span></label>
+                            <input type="number" id="simMontoPresupuesto" value="1200000" class="w-full border border-slate-300 rounded px-3 py-2 bg-white text-slate-800 font-mono focus:ring-2 focus:ring-brand-500 focus:outline-none" placeholder="0.00" step="1000">
+                            <p class="text-[10px] text-slate-500 mt-1 font-sans"><i class="fa-solid fa-info-circle mr-1"></i> El monto debe ser mayor a cero y no inferior al total comprometido.</p>
+                        </div>
+
+                        <!-- Alertas Dinámicas -->
+                        <div id="simAlertPresupuesto" class="hidden p-3 rounded-lg border text-xs"></div>
+
+                        <div class="pt-4 border-t border-slate-200 flex items-center justify-end space-x-3">
+                            <button type="button" onclick="reiniciarFormulario()" class="px-4 py-2 border border-slate-300 rounded-lg text-slate-600 hover:bg-slate-50 transition">
+                                Cancelar
+                            </button>
+                            <button type="submit" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white font-medium rounded-lg shadow-sm transition flex items-center">
+                                <i class="fa-solid fa-floppy-disk mr-1.5"></i> Guardar Presupuesto
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Matriz de Reglas de Negocio -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <h2 class="text-base font-semibold text-slate-900 mb-4 flex items-center">
+                <i class="fa-solid fa-scale-balanced text-brand-600 mr-2"></i> Reglas de Negocio Vinculadas
+            </h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs text-slate-600 border-collapse">
+                    <thead class="bg-slate-50 text-slate-800 uppercase font-semibold border-b border-slate-200">
+                        <tr>
+                            <th class="py-3 px-4">Código Regla</th>
+                            <th class="py-3 px-4">Nombre / Título</th>
+                            <th class="py-3 px-4">Descripción y Comportamiento</th>
+                            <th class="py-3 px-4">Tipo</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-3 px-4 font-mono font-bold text-brand-700">RN-MAS-022</td>
+                            <td class="py-3 px-4 font-medium text-slate-900">Techo Mínimo Comprometido</td>
+                            <td class="py-3 px-4">El nuevo presupuesto no puede ser inferior a la suma del monto real y proyectado ya comprometido (<code class="bg-slate-100 px-1 py-0.5 rounded">Presupuesto &ge; Real + Proyectado</code>). No se permiten saldos negativos.</td>
+                            <td class="py-3 px-4"><span class="bg-rose-50 text-rose-700 px-2 py-0.5 rounded border border-rose-200 font-medium">Bloqueante</span></td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-3 px-4 font-mono font-bold text-brand-700">RN-MAS-010</td>
+                            <td class="py-3 px-4 font-medium text-slate-900">Exclusividad Gasto OPEX</td>
+                            <td class="py-3 px-4">Los techos se aplican únicamente sobre partidas de gasto corriente anualizado sin admitir fondos de capitalización CAPEX.</td>
+                            <td class="py-3 px-4"><span class="bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded border border-indigo-200 font-medium">Clasificación</span></td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-3 px-4 font-mono font-bold text-brand-700">RN-GLO-001</td>
+                            <td class="py-3 px-4 font-medium text-slate-900">Auditoría Transaccional Obligatoria</td>
+                            <td class="py-3 px-4">Persistencia inmutable del usuario autenticado, timestamp del servidor y estado activo (1) en <code class="bg-slate-100 px-1 py-0.5 rounded">lineaopex_fase</code>.</td>
+                            <td class="py-3 px-4"><span class="bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded border border-emerald-200 font-medium">Auditoría</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Escenarios BDD Gherkin -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <h2 class="text-base font-semibold text-slate-900 mb-4 flex items-center">
+                <i class="fa-solid fa-list-check text-brand-600 mr-2"></i> Escenarios de Aceptación Funcional (BDD)
+            </h2>
+            <div class="space-y-4">
+                <div class="border border-slate-200 rounded-lg p-4 bg-slate-50">
+                    <h3 class="text-sm font-bold text-slate-800 flex items-center mb-2">
+                        <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mr-2 text-xs font-bold">1</span>
+                        Escenario 1: Asignación unitaria exitosa de nuevo presupuesto (Camino Feliz)
+                    </h3>
+                    <p class="text-xs text-slate-600 font-mono leading-relaxed pl-8">
+                        <strong>DADO</strong> que el Analista GETEC completa el formulario modal con Línea, Fase y monto válido de S/ 1,500,000.00,<br>
+                        <strong>CUANDO</strong> presiona "Guardar Presupuesto",<br>
+                        <strong>ENTONCES</strong> el sistema valida la no colisión previa, persiste el techo en base de datos (RN-GLO-001), muestra el mensaje de éxito <span class="text-emerald-700 font-bold">MSG-MAS-SUC-066</span> y refresca la grilla principal.
+                    </p>
+                </div>
+
+                <div class="border border-slate-200 rounded-lg p-4 bg-slate-50">
+                    <h3 class="text-sm font-bold text-slate-800 flex items-center mb-2">
+                        <span class="w-6 h-6 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center mr-2 text-xs font-bold">2</span>
+                        Escenario 2: Bloqueo de ajuste por monto inferior a lo ya comprometido (RN-MAS-022)
+                    </h3>
+                    <p class="text-xs text-slate-600 font-mono leading-relaxed pl-8">
+                        <strong>DADO</strong> que una línea registra una suma comprometida (Real + Proyectado) de S/ 650,000.00,<br>
+                        <strong>CUANDO</strong> el usuario intenta reducir el presupuesto ingresando un valor de S/ 500,000.00,<br>
+                        <strong>ENTONCES</strong> el sistema rechaza la operación, despliega la alerta de bloqueo <span class="text-rose-700 font-bold">MSG-MAS-ERR-066</span> y mantiene el modal abierto sin alterar los valores.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500">
+        <p>GESOSIS / HubLean Docs-as-Code Framework &copy; 2026. Dominio Más Despliegue.</p>
+    </footer>
+
+    <!-- Script de Interactividad y Simulador -->
+    <script>
+        // Zoom y Pan del Diagrama Mermaid
+        let currentZoom = 1;
+        const mermaidChart = document.getElementById('mermaidChart');
+        document.getElementById('btnZoomIn').addEventListener('click', () => {
+            currentZoom = Math.min(currentZoom + 0.15, 2.0);
+            mermaidChart.style.transform = `scale(${currentZoom})`;
+            mermaidChart.style.transformOrigin = 'top center';
+        });
+        document.getElementById('btnZoomOut').addEventListener('click', () => {
+            currentZoom = Math.max(currentZoom - 0.15, 0.6);
+            mermaidChart.style.transform = `scale(${currentZoom})`;
+            mermaidChart.style.transformOrigin = 'top center';
+        });
+        document.getElementById('btnResetZoom').addEventListener('click', () => {
+            currentZoom = 1;
+            mermaidChart.style.transform = 'scale(1)';
+        });
+
+        // Simulador de Modos
+        let modoActual = 'edicion';
+
+        function cambiarModo(modo) {
+            modoActual = modo;
+            const btnCreacion = document.getElementById('btnModoCreacion');
+            const btnEdicion = document.getElementById('btnModoEdicion');
+            const selectLinea = document.getElementById('simLineaSelect');
+            const selectFase = document.getElementById('simFaseSelect');
+            const pnlCompromisos = document.getElementById('pnlCompromisos');
+            const modalTitle = document.getElementById('modalTitle');
+            const alertBox = document.getElementById('simAlertPresupuesto');
+
+            alertBox.classList.add('hidden');
+
+            if (modo === 'creacion') {
+                btnCreacion.className = 'px-3 py-1 rounded bg-brand-600 text-white font-medium shadow-sm transition';
+                btnEdicion.className = 'px-3 py-1 rounded border border-slate-300 text-slate-600 hover:bg-slate-100 transition';
+                selectLinea.disabled = false;
+                selectLinea.className = 'w-full border border-slate-300 rounded px-3 py-2 bg-white text-slate-800';
+                selectFase.disabled = false;
+                selectFase.className = 'w-full border border-slate-300 rounded px-3 py-2 bg-white text-slate-800';
+                pnlCompromisos.classList.add('hidden');
+                modalTitle.innerText = 'Asignar Nuevo Presupuesto de Línea OPEX';
+                document.getElementById('simMontoPresupuesto').value = '500000';
+            } else {
+                btnEdicion.className = 'px-3 py-1 rounded bg-brand-600 text-white font-medium shadow-sm transition';
+                btnCreacion.className = 'px-3 py-1 rounded border border-slate-300 text-slate-600 hover:bg-slate-100 transition';
+                selectLinea.disabled = true;
+                selectLinea.className = 'w-full border border-slate-300 rounded px-3 py-2 bg-slate-100 text-slate-700 cursor-not-allowed';
+                selectFase.disabled = true;
+                selectFase.className = 'w-full border border-slate-300 rounded px-3 py-2 bg-slate-100 text-slate-700 cursor-not-allowed';
+                pnlCompromisos.classList.remove('hidden');
+                modalTitle.innerText = 'Ajustar Techo Presupuestal de Línea OPEX';
+                document.getElementById('simMontoPresupuesto').value = '1200000';
+            }
+        }
+
+        function simularGuardadoPresupuesto() {
+            const monto = parseFloat(document.getElementById('simMontoPresupuesto').value) || 0;
+            const alertBox = document.getElementById('simAlertPresupuesto');
+            alertBox.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-300', 'bg-rose-50', 'text-rose-800', 'border-rose-300');
+
+            if (monto <= 0) {
+                alertBox.className = 'p-3 rounded-lg border text-xs bg-rose-50 text-rose-800 border-rose-300';
+                alertBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-1.5"></i> El monto de presupuesto debe ser un valor numérico mayor a cero.';
+                return;
+            }
+
+            // Validación de umbral en modo edición (Mínimo: 650,000)
+            if (modoActual === 'edicion' && monto < 650000) {
+                alertBox.className = 'p-3 rounded-lg border text-xs bg-rose-50 text-rose-800 border-rose-300';
+                alertBox.innerHTML = '<i class="fa-solid fa-ban mr-1.5"></i> <strong>MSG-MAS-ERR-066:</strong> El monto ingresado (S/ ' + monto.toLocaleString() + ') no puede ser inferior a la suma del monto real y proyectado ya comprometido (S/ 650,000.00) según RN-MAS-022.';
+                return;
+            }
+
+            // Éxito
+            alertBox.className = 'p-3 rounded-lg border text-xs bg-emerald-50 text-emerald-800 border-emerald-300';
+            alertBox.innerHTML = '<i class="fa-solid fa-circle-check mr-1.5"></i> <strong>MSG-MAS-SUC-066:</strong> Presupuesto de Línea OPEX registrado/actualizado exitosamente.';
+        }
+
+        function reiniciarFormulario() {
+            cambiarModo(modoActual);
+        }
+    </script>
+</body>
+</html>
+

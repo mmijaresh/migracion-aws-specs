@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-071 - Especificación Funcional (Visor Interactivo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 400px; height: 500px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .diagram-content { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1rem }
+    .zoom-toolbar { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); }
+    .zoom-btn { width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer; transition: all 0.2s; }
+    .zoom-btn:hover { background: #f1f5f9; color: #2563eb; }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Especificación Funcional</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-MAS-071: Gestión de IDs de Producto CAPEX</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-MAS-071-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Side Index Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">1. Declaración y Propósito</a>
+            <a href="#sec-2" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">2. Alcance Operativo</a>
+            <a href="#sec-3" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">3. Componentes de UI</a>
+            <a href="#sec-4" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">4. Reglas y Mensajes</a>
+            <a href="#sec-5" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">5. Flujo y Navegación</a>
+            <a href="#sec-6" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">6. Simulador Interactivo</a>
+            <a href="#sec-7" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">7. Casos de Uso</a>
+            <a href="#sec-8" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">8. Criterios BDD</a>
+            <a href="#sec-9" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">9. Dependencias</a>
+            <a href="#sec-10" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">10. Quality Gates</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Header Overview Card -->
+        <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Módulo Administrativo / Inversión CAPEX</span>
+              <h2 class="text-2xl font-extrabold text-slate-900 mt-1">HU-MAS-071: Consola y Gestión Integral de Identificadores de Producto CAPEX (Inversión)</h2>
+            </div>
+            <div class="text-right">
+              <span class="text-xs font-semibold text-slate-500">Estimación: 8.00 SP (24h Totales)</span>
+              <p class="text-xs text-slate-400">Épica: HL-134 | Microservicio: ms-obras-mas-despliegue</p>
+            </div>
+          </div>
+          
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+              <span class="text-xs font-semibold text-slate-400 uppercase">Actores de Negocio</span>
+              <p class="text-sm font-bold text-slate-800 mt-1">Analista GETEC / Supervisor Finanzas CAPEX</p>
+            </div>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+              <span class="text-xs font-semibold text-slate-400 uppercase">Flujo Origen SSOT</span>
+              <p class="text-sm font-bold text-slate-800 mt-1">FLUJO-MAS-ADM-PRE-ID-PRODUCTO</p>
+            </div>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+              <span class="text-xs font-semibold text-slate-400 uppercase">Tecnología de Frontend</span>
+              <p class="text-sm font-bold text-slate-800 mt-1">Angular 18+ (MatTable / MatDialog)</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 1 -->
+        <section id="sec-1" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 text-blue-600 text-xs font-bold">1</span>
+            Declaración de la Historia y Propósito de Negocio
+          </h3>
+          <div class="bg-blue-50/50 p-5 rounded-xl border border-blue-100 text-slate-700 space-y-2 text-sm leading-relaxed">
+            <p><strong>Como</strong> Analista GETEC o Supervisor Financiero de Más Despliegue,</p>
+            <p><strong>Quiero</strong> consultar en una grilla interactiva el catálogo de IDs de Producto de inversión, registrar nuevos identificadores numéricos mediante un diálogo modal y editar la descripción o conmutar el estado operativo (Activo/Inactivo) de productos existentes,</p>
+            <p><strong>Para</strong> mantener homologado y controlado el catálogo corporativo de productos de capitalización en Más Despliegue, garantizando que solo los códigos vigentes y autorizados sean utilizados para la tipificación y cotización de órdenes de compra CAPEX ante SAP ERP (<code class="text-blue-700 bg-blue-100/50 px-1.5 py-0.5 rounded font-mono">RN-MAS-022</code>).</p>
+          </div>
+        </section>
+
+        <!-- Section 2 -->
+        <section id="sec-2" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 text-blue-600 text-xs font-bold">2</span>
+            Alcance Operativo y Delimitación
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="p-4 rounded-xl bg-emerald-50/50 border border-emerald-100">
+              <h4 class="font-bold text-emerald-800 mb-2 flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                Dentro del Alcance (In Scope)
+              </h4>
+              <ul class="space-y-1.5 text-slate-600 text-xs list-disc list-inside">
+                <li>Consulta paginada y filtrado por código y estado en la pestaña CAPEX.</li>
+                <li>Alta interactiva mediante modal con validación estricta de números y no duplicidad.</li>
+                <li>Edición de descripción funcional y actualización de estado (Activo/Inactivo).</li>
+                <li>Bloqueo en modo solo lectura del código numérico en edición para preservar integridad.</li>
+                <li>Conmutación de estado operativa con feedback visual inmediato.</li>
+              </ul>
+            </div>
+            <div class="p-4 rounded-xl bg-rose-50/50 border border-rose-100">
+              <h4 class="font-bold text-rose-800 mb-2 flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-rose-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path></svg>
+                Fuera del Alcance (Out of Scope)
+              </h4>
+              <ul class="space-y-1.5 text-slate-600 text-xs list-disc list-inside">
+                <li>Cuentas contables operativas OPEX (gobernadas en HU-MAS-072).</li>
+                <li>Asignación de bolsas o elementos PEP de SAP (HU-MAS-049 a 052).</li>
+                <li>Modificación del código físico primario de un producto una vez creado.</li>
+                <li>Liquidación contable o transacciones bancarias directas.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3 -->
+        <section id="sec-3" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 text-blue-600 text-xs font-bold">3</span>
+            Matriz de Componentes de Interfaz y Controles UI
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-600">
+              <thead class="bg-slate-100 text-slate-800 font-semibold uppercase tracking-wider">
+                <tr>
+                  <th class="py-2.5 px-3">Control UI</th>
+                  <th class="py-2.5 px-3">Tipo Elemento</th>
+                  <th class="py-2.5 px-3 text-center">Mandatorio</th>
+                  <th class="py-2.5 px-3">Función Operativa</th>
+                  <th class="py-2.5 px-3">Comportamiento y Validación</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr class="hover:bg-slate-50">
+                  <td class="py-2.5 px-3 font-mono font-medium text-slate-900">tabProductosCapex</td>
+                  <td class="py-2.5 px-3">Tab Navegación</td>
+                  <td class="py-2.5 px-3 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="py-2.5 px-3">Conmuta a la vista de productos de inversión</td>
+                  <td class="py-2.5 px-3">Subrayado activo y carga asíncrona de datos CAPEX.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="py-2.5 px-3 font-mono font-medium text-slate-900">txtFiltroIdProductoCapex</td>
+                  <td class="py-2.5 px-3">MatInput Numérico</td>
+                  <td class="py-2.5 px-3 text-center text-slate-400">No</td>
+                  <td class="py-2.5 px-3">Búsqueda por código numérico</td>
+                  <td class="py-2.5 px-3">Máscara estricta; admite solo dígitos.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="py-2.5 px-3 font-mono font-medium text-slate-900">btnAbrirModalRegCapex</td>
+                  <td class="py-2.5 px-3">Botón Acción Modal</td>
+                  <td class="py-2.5 px-3 text-center text-slate-400">No</td>
+                  <td class="py-2.5 px-3">Abre modal en modo creación</td>
+                  <td class="py-2.5 px-3">Visible para roles con scope de escritura. Foco en código.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="py-2.5 px-3 font-mono font-medium text-slate-900">tblProductosCapex</td>
+                  <td class="py-2.5 px-3">MatTable</td>
+                  <td class="py-2.5 px-3 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="py-2.5 px-3">Grilla de productos CAPEX</td>
+                  <td class="py-2.5 px-3">5 columnas: NRO, ID PRODUCTO, DESCRIPCIÓN, ESTADO, ACCIÓN.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="py-2.5 px-3 font-mono font-medium text-slate-900">mdlProductoCapex</td>
+                  <td class="py-2.5 px-3">Modal Dialog</td>
+                  <td class="py-2.5 px-3 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="py-2.5 px-3">Ventana modal de registro/edición</td>
+                  <td class="py-2.5 px-3">En edición bloquea campo de código en solo lectura.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="py-2.5 px-3 font-mono font-medium text-slate-900">txtModalIdProductoCapex</td>
+                  <td class="py-2.5 px-3">MatInput Numérico</td>
+                  <td class="py-2.5 px-3 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="py-2.5 px-3">Captura el código de ID Producto</td>
+                  <td class="py-2.5 px-3">Solo números positivos. Bloqueado en edición.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="py-2.5 px-3 font-mono font-medium text-slate-900">txtModalDescProductoCapex</td>
+                  <td class="py-2.5 px-3">MatInput Texto</td>
+                  <td class="py-2.5 px-3 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="py-2.5 px-3">Captura descripción funcional</td>
+                  <td class="py-2.5 px-3">Longitud 3 a 150 caracteres. Obligatorio.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="py-2.5 px-3 font-mono font-medium text-slate-900">btnGuardarProductoCapex</td>
+                  <td class="py-2.5 px-3">Botón Primario</td>
+                  <td class="py-2.5 px-3 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="py-2.5 px-3">Guarda alta o edición</td>
+                  <td class="py-2.5 px-3">Deshabilitado si formulario es inválido.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 4 -->
+        <section id="sec-4" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 text-blue-600 text-xs font-bold">4</span>
+            Reglas de Negocio Oficiales y Mensajería de Error
+          </h3>
+          <div class="space-y-3">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="font-bold text-xs text-blue-700 bg-blue-100 px-2 py-0.5 rounded font-mono">RN-MAS-010</span>
+              <h4 class="font-bold text-slate-800 text-sm mt-1">Imputación Presupuestaria Condicional y Excluyente OPEX vs CAPEX</h4>
+              <p class="text-xs text-slate-600 mt-1">Los códigos de ID Producto administrados aplican con exclusividad a proyectos de inversión de capital (CAPEX), quedando inhibidos de cuentas de gasto operativo corriente.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="font-bold text-xs text-rose-700 bg-rose-100 px-2 py-0.5 rounded font-mono">RN-MAS-022</span>
+              <h4 class="font-bold text-slate-800 text-sm mt-1">Validación de Unicidad y Existencia de ID Producto CAPEX</h4>
+              <p class="text-xs text-slate-600 mt-1">No se permite registrar dos productos con el mismo código numérico id_producto. Si ya existe, se rechaza la transacción con HTTP 409 y mensaje <code class="font-mono text-rose-700">MSG-MAS-PRD-004</code>. En modo edición, el código numérico permanece bloqueado en modo solo lectura.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="font-bold text-xs text-amber-700 bg-amber-100 px-2 py-0.5 rounded font-mono">RN-GLO-001 &amp; RN-GLO-002</span>
+              <h4 class="font-bold text-slate-800 text-sm mt-1">Auditoría Inmutable y Control de Acceso RBAC</h4>
+              <p class="text-xs text-slate-600 mt-1">Todo registro o modificación persiste usuario y timestamp UTC. Exige sesión vigente y scope <code class="text-xs font-mono">mas_despliegue:presupuesto:id_producto_capex:read</code> o <code class="text-xs font-mono">:write</code>.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 5 -->
+        <section id="sec-5" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 text-blue-600 text-xs font-bold">5</span>
+            Flujo Operativo y Diagrama de Navegación de Usuario
+          </h3>
+          <p class="text-xs text-slate-500">Diagrama interactivo en sintaxis nativa Mermaid con controles Zoom/Pan integrados:</p>
+          
+          <div class="diagram-viewport" id="viewport-flujo">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn()" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut()" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoom()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="content-flujo">
+              <div class="mermaid">
+flowchart TD
+    subgraph S1 ["1. Acceso a Consola y Pestaña"]
+        start_node(["🟢 Inicio: Acceso a Mantenimiento de Productos"]) --> check_auth{"❓ ¿Sesión Activa y Scope?"}
+        check_auth -- "No" --> show_err["🔴 Error MSG-MAS-PRD-001 / PRD-002"]
+        show_err --> redirect_login["🚪 Redirigir a Login"]
+        check_auth -- "Sí" --> click_tab["📋 Seleccionar Pestaña Productos CAPEX"]
+        click_tab --> load_grid["📊 Cargar tblProductosCapex"]
+    end
+
+    subgraph S2 ["2. Operaciones CAPEX"]
+        load_grid --> user_action{"❓ ¿Acción a Ejecutar?"}
+        
+        user_action -- "Filtrar por código/estado" --> apply_filter["📝 Ingresar código o estado y filtrar"]
+        apply_filter --> load_grid
+
+        user_action -- "Registrar Nuevo" --> open_create["📋 Abrir mdlProductoCapex (Código editable)"]
+        open_create --> input_create["📝 Ingresar código numérico, descripción y estado"]
+        input_create --> submit_create["👆 Clic en Guardar"]
+        submit_create --> check_dup{"❓ ¿Código ya existe?"}
+        check_dup -- "Sí (Colisión 409)" --> alert_dup["🔴 Alerta MSG-MAS-PRD-004"]
+        alert_dup --> open_create
+        check_dup -- "No (Único)" --> persist_create["⚙️ Insertar en config_id_producto_capex"]
+
+        user_action -- "Editar Existente" --> open_edit["📋 Abrir mdlProductoCapex (Código readonly)"]
+        open_edit --> input_edit["📝 Modificar descripción o conmutar estado"]
+        input_edit --> submit_edit["👆 Clic en Guardar"]
+        submit_edit --> persist_edit["⚙️ Actualizar en config_id_producto_capex"]
+    end
+
+    subgraph S3 ["3. Notificación y Cierre"]
+        persist_create --> close_modal["🚪 Cerrar modal"]
+        persist_edit --> close_modal
+        close_modal --> show_toast["🎉 Desplegar Toast MSG-MAS-SUC-071"]
+        show_toast --> reload_grid["🔄 Actualizar Grilla CAPEX"]
+        reload_grid --> end_node(["🔴 Fin: Operación Concluida"])
+    end
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 6: Interactive Simulator -->
+        <section id="sec-6" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span class="flex items-center justify-center w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 text-xs font-bold">6</span>
+              Simulador Interactivo de Productos CAPEX (To-Be)
+            </h3>
+            <span class="text-xs bg-emerald-50 text-emerald-700 px-2 py-1 rounded font-semibold border border-emerald-200">Prototipo Funcional</span>
+          </div>
+          
+          <p class="text-xs text-slate-500">Pruebe en vivo la gestión de IDs de Producto: filtre, cree un producto nuevo o edite uno existente con control de duplicidad:</p>
+
+          <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 space-y-6">
+            
+            <!-- Tab Switcher Simulation -->
+            <div class="flex items-center gap-2 border-b border-slate-200 pb-2">
+              <button class="px-4 py-2 bg-blue-600 text-white text-xs font-bold rounded-lg shadow-sm">Productos CAPEX (Inversión)</button>
+              <button class="px-4 py-2 bg-white text-slate-500 text-xs font-medium rounded-lg hover:bg-slate-100 transition border border-slate-200" title="Ver HU-MAS-072">Cuentas OPEX (Gasto Corriente)</button>
+            </div>
+
+            <!-- Filter Panel -->
+            <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">Filtros de Catálogo CAPEX</span>
+                <button onclick="abrirModalSimulado(null)" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg shadow-sm transition flex items-center gap-1.5">
+                  <span class="text-base leading-none">+</span> Registrar Id Producto
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-1">
+                <div class="sm:col-span-6">
+                  <input type="text" id="sim-filter-id" placeholder="Buscar por código de ID Producto (ej. 5000045046)..." oninput="filtrarProductosSimulados()" class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono">
+                </div>
+                <div class="sm:col-span-3">
+                  <select id="sim-filter-estado" onchange="filtrarProductosSimulados()" class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="">Todos los Estados</option>
+                    <option value="1">Activo</option>
+                    <option value="0">Inactivo</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-3 flex items-center gap-2">
+                  <button onclick="filtrarProductosSimulados()" class="w-full px-3 py-2 bg-blue-600 text-white text-xs font-bold rounded-lg hover:bg-blue-700 transition">Filtrar</button>
+                  <button onclick="limpiarFiltrosSimulados()" class="w-full px-3 py-2 border border-slate-300 text-slate-600 text-xs font-semibold rounded-lg hover:bg-slate-50 transition">Limpiar</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Grid -->
+            <div class="overflow-x-auto bg-white rounded-xl border border-slate-200">
+              <table class="w-full text-left text-xs" id="sim-table">
+                <thead class="bg-slate-100 font-semibold text-slate-700 uppercase">
+                  <tr>
+                    <th class="py-2.5 px-3 w-16">NRO</th>
+                    <th class="py-2.5 px-3 w-36">ID PRODUCTO</th>
+                    <th class="py-2.5 px-3">DESCRIPCIÓN</th>
+                    <th class="py-2.5 px-3 w-28 text-center">ESTADO</th>
+                    <th class="py-2.5 px-3 w-28 text-center">ACCIÓN</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-600" id="sim-tbody">
+                  <!-- Rendered dynamically -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- In-place Modal Form Simulation -->
+            <div id="sim-modal" class="hidden bg-white p-6 rounded-2xl border-2 border-blue-500 shadow-xl space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h4 id="sim-modal-title" class="text-sm font-bold text-slate-900">Registrar Nuevo ID Producto CAPEX</h4>
+                <button onclick="cerrarModalSimulado()" class="text-slate-400 hover:text-slate-600">✕</button>
+              </div>
+
+              <!-- Duplicate Error Banner -->
+              <div id="sim-modal-dup-err" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center gap-2">
+                <svg class="w-4 h-4 text-rose-600 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path></svg>
+                <span><strong>MSG-MAS-PRD-004:</strong> El Id Producto ingresado ya se encuentra registrado.</span>
+              </div>
+
+              <div class="space-y-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700">Código ID Producto <span class="text-rose-500">*</span></label>
+                  <input type="text" id="sim-modal-id" placeholder="Ej. 5000045099 (solo números)" oninput="validarFormularioModal()" class="mt-1 w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono">
+                  <p id="sim-modal-err-id" class="hidden text-[11px] text-rose-600 mt-1">MSG-MAS-ERR-071: El ID de Producto debe ser un número entero positivo.</p>
+                </div>
+                <div>
+                  <div class="flex items-center justify-between">
+                    <label class="block text-xs font-semibold text-slate-700">Descripción Funcional <span class="text-rose-500">*</span></label>
+                    <span id="sim-modal-counter" class="text-[10px] text-slate-400 font-mono">0 / 150</span>
+                  </div>
+                  <input type="text" id="sim-modal-desc" placeholder="Ej. EQUIPAMIENTO ACCESO BANDA ANCHA" oninput="validarFormularioModal()" class="mt-1 w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <p id="sim-modal-err-desc" class="hidden text-[11px] text-rose-600 mt-1">La descripción debe tener entre 3 y 150 caracteres.</p>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700">Estado Operativo <span class="text-rose-500">*</span></label>
+                  <select id="sim-modal-estado" class="mt-1 w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="1">1: ACTIVO</option>
+                    <option value="0">0: INACTIVO</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+                <button onclick="cerrarModalSimulado()" class="px-4 py-2 border border-slate-300 text-xs font-semibold rounded-xl text-slate-600 bg-white hover:bg-slate-50 transition">Cancelar</button>
+                <button id="sim-modal-btn-save" onclick="guardarProductoSimulado()" disabled class="px-5 py-2 text-xs font-bold rounded-xl text-white bg-slate-300 cursor-not-allowed shadow-sm transition">Guardar Producto</button>
+              </div>
+            </div>
+
+            <!-- Feedback Toast -->
+            <div id="sim-toast" class="hidden p-4 rounded-xl bg-emerald-600 text-white text-xs font-semibold flex items-center justify-between shadow-lg">
+              <span class="flex items-center gap-2">
+                <svg class="w-5 h-5 text-emerald-200" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                MSG-MAS-SUC-071: Identificador de Producto CAPEX registrado/actualizado exitosamente.
+              </span>
+              <button onclick="document.getElementById('sim-toast').classList.add('hidden')" class="text-emerald-200 hover:text-white">✕</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 7 -->
+        <section id="sec-7" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 text-blue-600 text-xs font-bold">7</span>
+            Casos de Uso y Escenarios Operativos Detallados
+          </h3>
+          <div class="space-y-4 text-xs text-slate-600 leading-relaxed">
+            <div class="border-l-4 border-blue-500 pl-4 py-1">
+              <h4 class="font-bold text-slate-800 text-sm">CU-01: Alta de Nuevo ID de Producto de Inversión</h4>
+              <p class="mt-1">El analista ingresa el código numérico asignado por finanzas corporativas, describe el rubro de infraestructura y confirma la transacción. La validación en base de datos asegura la ausencia de colisiones y habilita el código de inmediato.</p>
+            </div>
+            <div class="border-l-4 border-purple-500 pl-4 py-1">
+              <h4 class="font-bold text-slate-800 text-sm">CU-02: Edición de Descripción con Preservación de Clave</h4>
+              <p class="mt-1">Al editar un producto, el código se bloquea para evitar roturas en la trazabilidad de órdenes de compra previas, permitiendo actualizar únicamente la descripción o desactivar el producto.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 8 -->
+        <section id="sec-8" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 text-blue-600 text-xs font-bold">8</span>
+            Criterios de Aceptación BDD (Gherkin)
+          </h3>
+          <div class="space-y-3 font-mono text-xs">
+            <div class="p-4 rounded-xl bg-slate-900 text-slate-200 overflow-x-auto">
+              <p class="text-purple-400">@HU-MAS-071 @smoke @happy_path</p>
+              <p class="font-bold text-white mt-1">Escenario: Consulta general exitosa del catálogo de IDs de Producto CAPEX</p>
+              <p class="text-slate-400 pl-4 mt-1">Dado que el analista con rol "ROLE_ANALISTA_GETEC" y scope "mas_despliegue:presupuesto:id_producto_capex:read" está autenticado</p>
+              <p class="text-cyan-300 pl-4">Cuando accede a la pestaña CAPEX en la consola de mantenimiento de productos</p>
+              <p class="text-emerald-300 pl-4">Entonces el sistema despliega la grilla "tblProductosCapex" con los productos de inversión</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-900 text-slate-200 overflow-x-auto">
+              <p class="text-purple-400">@HU-MAS-071 @happy_path @create</p>
+              <p class="font-bold text-white mt-1">Escenario: Alta interactiva exitosa de nuevo ID de Producto CAPEX</p>
+              <p class="text-slate-400 pl-4 mt-1">Dado que el analista abrió el modal "mdlProductoCapex" en modo creación</p>
+              <p class="text-cyan-300 pl-4">Cuando ingresa el código "5000045099" y descripción "EQUIPAMIENTO ACCESO BANDA ANCHA"</p>
+              <p class="text-emerald-300 pl-4">Entonces el sistema valida la no duplicidad y persiste en "config_id_producto_capex" con estado ACTIVO</p>
+              <p class="text-emerald-300 pl-4">Y cierra el modal y despliega "MSG-MAS-SUC-071"</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 9 & 10 -->
+        <section id="sec-9" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 text-blue-600 text-xs font-bold">9</span>
+            Dependencias y Quality Gates Funcionales
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-slate-600">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+              <h4 class="font-bold text-slate-800 mb-1.5">Dependencias Operativas</h4>
+              <p>Habilita la asignación de IDs de Producto durante la creación de obras en <code class="text-blue-600 font-mono">HU-MAS-001</code> y complementa a <code class="text-blue-600 font-mono">HU-MAS-072</code>.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+              <h4 class="font-bold text-slate-800 mb-1.5">Quality Gates Funcionales</h4>
+              <p>Tiempo de inserción y validación &lt; 150 ms en p95. Cumplimiento de integridad de clave única en el 100% de los casos.</p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+
+    // Zoom and Pan Logic
+    let currentZoom = 1;
+    function zoomIn() {
+      currentZoom += 0.15;
+      document.getElementById('content-flujo').style.transform = `scale(${currentZoom})`;
+    }
+    function zoomOut() {
+      if (currentZoom > 0.4) {
+        currentZoom -= 0.15;
+        document.getElementById('content-flujo').style.transform = `scale(${currentZoom})`;
+      }
+    }
+    function resetZoom() {
+      currentZoom = 1;
+      document.getElementById('content-flujo').style.transform = 'scale(1)';
+    }
+
+    // Mock Database
+    let productosCapex = [
+      { idProducto: 5000045046, desc: "ADECUACION PLANTA EXTERNA SBE", estado: 1 },
+      { idProducto: 5000045047, desc: "INSTALACION Y EQUIPAMIENTO 5G METRO", estado: 1 },
+      { idProducto: 5000045050, desc: "MODERNIZACION ENERGIA Y RECTIFICADORES", estado: 1 },
+      { idProducto: 5000045088, desc: "SISTEMAS RADIANTES LEGACY 3G", estado: 0 }
+    ];
+
+    let editMode = false;
+    let editingId = null;
+
+    function renderTabla(datos) {
+      const tbody = document.getElementById('sim-tbody');
+      tbody.innerHTML = '';
+      datos.forEach((item, index) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50 transition';
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 font-mono font-bold text-slate-700">${index + 1}</td>
+          <td class="py-2.5 px-3 font-mono font-bold text-blue-700">${item.idProducto}</td>
+          <td class="py-2.5 px-3 font-medium text-slate-800">${item.desc}</td>
+          <td class="py-2.5 px-3 text-center">
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${item.estado === 1 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}">
+              ${item.estado === 1 ? 'ACTIVO' : 'INACTIVO'}
+            </span>
+          </td>
+          <td class="py-2.5 px-3 text-center">
+            <div class="flex items-center justify-center gap-2">
+              <button onclick="abrirModalSimulado(${item.idProducto})" title="Editar Producto" class="p-1 text-blue-600 hover:text-blue-800 transition">
+                <svg class="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+              </button>
+              <button onclick="toggleEstadoSimulado(${item.idProducto})" title="Conmutar Estado" class="p-1 ${item.estado === 1 ? 'text-emerald-600 hover:text-emerald-800' : 'text-slate-400 hover:text-slate-600'} transition">
+                <svg class="w-4 h-4 inline" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+              </button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function filtrarProductosSimulados() {
+      const idVal = document.getElementById('sim-filter-id').value.trim();
+      const estadoVal = document.getElementById('sim-filter-estado').value;
+
+      const filtrados = productosCapex.filter(item => {
+        const matchId = !idVal || item.idProducto.toString().includes(idVal);
+        const matchEstado = !estadoVal || item.estado.toString() === estadoVal;
+        return matchId && matchEstado;
+      });
+
+      renderTabla(filtrados);
+    }
+
+    function limpiarFiltrosSimulados() {
+      document.getElementById('sim-filter-id').value = '';
+      document.getElementById('sim-filter-estado').value = '';
+      renderTabla(productosCapex);
+    }
+
+    function abrirModalSimulado(id) {
+      const modal = document.getElementById('sim-modal');
+      const title = document.getElementById('sim-modal-title');
+      const inputId = document.getElementById('sim-modal-id');
+      const inputDesc = document.getElementById('sim-modal-desc');
+      const selectEstado = document.getElementById('sim-modal-estado');
+
+      document.getElementById('sim-modal-dup-err').classList.add('hidden');
+      modal.classList.remove('hidden');
+
+      if (id) {
+        editMode = true;
+        editingId = id;
+        const item = productosCapex.find(p => p.idProducto === id);
+        title.innerText = `Editar ID Producto CAPEX #${id}`;
+        inputId.value = item.idProducto;
+        inputId.disabled = true;
+        inputId.classList.add('bg-slate-100', 'text-slate-500');
+        inputDesc.value = item.desc;
+        selectEstado.value = item.estado.toString();
+      } else {
+        editMode = false;
+        editingId = null;
+        title.innerText = 'Registrar Nuevo ID Producto CAPEX';
+        inputId.value = '';
+        inputId.disabled = false;
+        inputId.classList.remove('bg-slate-100', 'text-slate-500');
+        inputDesc.value = '';
+        selectEstado.value = '1';
+        inputId.focus();
+      }
+      validarFormularioModal();
+    }
+
+    function cerrarModalSimulado() {
+      document.getElementById('sim-modal').classList.add('hidden');
+    }
+
+    function validarFormularioModal() {
+      const inputId = document.getElementById('sim-modal-id').value.trim();
+      const inputDesc = document.getElementById('sim-modal-desc').value.trim();
+      const btnSave = document.getElementById('sim-modal-btn-save');
+      const errId = document.getElementById('sim-modal-err-id');
+      const errDesc = document.getElementById('sim-modal-err-desc');
+      const counter = document.getElementById('sim-modal-counter');
+
+      counter.innerText = `${inputDesc.length} / 150`;
+
+      let idValid = editMode || (/^\d+$/.test(inputId) && parseInt(inputId) > 0);
+      let descValid = inputDesc.length >= 3 && inputDesc.length <= 150;
+
+      if (!idValid && inputId.length > 0) errId.classList.remove('hidden');
+      else errId.classList.add('hidden');
+
+      if (!descValid && inputDesc.length > 0) errDesc.classList.remove('hidden');
+      else errDesc.classList.add('hidden');
+
+      if (idValid && descValid) {
+        btnSave.disabled = false;
+        btnSave.classList.remove('bg-slate-300', 'cursor-not-allowed');
+        btnSave.classList.add('bg-blue-600', 'hover:bg-blue-700');
+      } else {
+        btnSave.disabled = true;
+        btnSave.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+        btnSave.classList.add('bg-slate-300', 'cursor-not-allowed');
+      }
+    }
+
+    function guardarProductoSimulado() {
+      const inputId = parseInt(document.getElementById('sim-modal-id').value.trim());
+      const inputDesc = document.getElementById('sim-modal-desc').value.trim().toUpperCase();
+      const inputEstado = parseInt(document.getElementById('sim-modal-estado').value);
+
+      if (!editMode) {
+        // Validar duplicidad
+        const existe = productosCapex.some(p => p.idProducto === inputId);
+        if (existe) {
+          document.getElementById('sim-modal-dup-err').classList.remove('hidden');
+          return;
+        }
+        productosCapex.unshift({ idProducto: inputId, desc: inputDesc, estado: inputEstado });
+      } else {
+        const item = productosCapex.find(p => p.idProducto === editingId);
+        item.desc = inputDesc;
+        item.estado = inputEstado;
+      }
+
+      cerrarModalSimulado();
+      filtrarProductosSimulados();
+
+      const toast = document.getElementById('sim-toast');
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 4000);
+    }
+
+    function toggleEstadoSimulado(id) {
+      const item = productosCapex.find(p => p.idProducto === id);
+      item.estado = item.estado === 1 ? 0 : 1;
+      filtrarProductosSimulados();
+      const toast = document.getElementById('sim-toast');
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 4000);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderTabla(productosCapex);
+    });
+  </script>
+</body>
+</html>
+

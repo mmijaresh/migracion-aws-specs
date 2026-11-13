@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HU-MAS-067: Transferencia Presupuestal entre Líneas OPEX - Visor Funcional</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Mermaid.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                            800: '#0c4a6e',
+                            900: '#082f49'
+                        }
+                    }
+                }
+            }
+        };
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'neutral',
+            securityLevel: 'loose',
+            flowchart: { useMaxWidth: true, htmlLabels: true, curve: 'basis' }
+        });
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .mermaid svg { max-width: 100% !important; height: auto !important; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+    <!-- Navbar Superior -->
+    <header class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <span class="bg-brand-600 text-white font-bold px-3 py-1 rounded text-sm tracking-wide">HU-MAS-067</span>
+                <span class="text-slate-400">|</span>
+                <h1 class="text-lg font-semibold text-slate-900 truncate">Transferencia y Rebalanceo Presupuestal entre Líneas OPEX</h1>
+            </div>
+            <div class="flex items-center space-x-3">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 border border-emerald-300">
+                    <i class="fa-solid fa-circle-check mr-1.5 text-xs text-emerald-600"></i> Generado
+                </span>
+                <span class="text-xs text-slate-500 bg-slate-100 px-2 py-1 rounded border border-slate-200">8.00 SP (Media / Alta)</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+        <!-- Card de Resumen Ejecutivo y Metadatos -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div>
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">Dominio / Bounded Context</span>
+                    <p class="text-sm font-medium text-slate-900 flex items-center">
+                        <i class="fa-solid fa-layer-group text-brand-500 mr-2"></i> +Despliegue / Presupuesto OPEX
+                    </p>
+                </div>
+                <div>
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">Épica Padre</span>
+                    <p class="text-sm font-medium text-slate-900 flex items-center">
+                        <i class="fa-solid fa-diagram-project text-indigo-500 mr-2"></i> HL-134 - Enlaces Operativos OPEX
+                    </p>
+                </div>
+                <div>
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">Actores de Negocio</span>
+                    <p class="text-sm font-medium text-slate-900 flex items-center">
+                        <i class="fa-solid fa-users text-amber-500 mr-2"></i> Analista GETEC / Sup. Finanzas
+                    </p>
+                </div>
+                <div>
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">Flujo Vinculado</span>
+                    <p class="text-sm font-medium text-slate-900 flex items-center">
+                        <i class="fa-solid fa-code-merge text-emerald-500 mr-2"></i> FLUJO-MAS-ADM-PRE-LINEA-FASE
+                    </p>
+                </div>
+            </div>
+            <div class="mt-4 pt-4 border-t border-slate-100 text-sm text-slate-600 leading-relaxed">
+                <strong class="text-slate-800">Objetivo de Negocio:</strong> Proveer un diálogo modal (<code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs font-mono text-slate-700">mdlTransferenciaPresupuestal</code>) para transferir fondos desde una Línea OPEX emisora hacia una Línea OPEX receptora, validando en tiempo real la suficiencia de saldo para prevenir sobregiros (<code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs font-mono text-slate-700">RN-MAS-022</code>) y auditando de forma atómica el débito y crédito financiero (<code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs font-mono text-slate-700">RN-GLO-001</code>).
+            </div>
+        </section>
+
+        <!-- Diagrama de Flujo Funcional con Controles de Zoom/Pan -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-diagram-precedence text-brand-600"></i>
+                    <h2 class="text-base font-semibold text-slate-900">Flujo Funcional de Transferencia y Rebalanceo de Fondos</h2>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button id="btnZoomIn" class="px-2.5 py-1 text-xs bg-white border border-slate-300 rounded shadow-sm text-slate-600 hover:bg-slate-50 transition" title="Acercar">
+                        <i class="fa-solid fa-magnifying-glass-plus"></i>
+                    </button>
+                    <button id="btnZoomOut" class="px-2.5 py-1 text-xs bg-white border border-slate-300 rounded shadow-sm text-slate-600 hover:bg-slate-50 transition" title="Alejar">
+                        <i class="fa-solid fa-magnifying-glass-minus"></i>
+                    </button>
+                    <button id="btnResetZoom" class="px-2.5 py-1 text-xs bg-white border border-slate-300 rounded shadow-sm text-slate-600 hover:bg-slate-50 transition" title="Restablecer">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="mermaidContainer" class="p-6 overflow-auto custom-scrollbar flex justify-center bg-white" style="min-height: 400px;">
+                <div id="mermaidChart" class="mermaid w-full">
+flowchart TD
+    subgraph Actores ["Actores de Negocio"]
+        A(["👤 Analista GETEC / Supervisor Finanzas"])
+    end
+
+    subgraph UI ["Interfaz de Usuario (Modal mdlTransferenciaPresupuestal)"]
+        UI_OPEN["1. Clic en 'Transferir' en HU-MAS-065"]
+        UI_SELECT["2. Selección de Línea Emisora y Receptora"]
+        UI_MONTO["3. Ingreso de Monto y Cálculo de Saldos Proyectados"]
+        UI_CONFIRM["4. Clic en 'Confirmar Transferencia'"]
+        UI_ERR["5a. Despliegue de Alerta de Bloqueo / Sobregiro"]
+        UI_OK["5b. Notificación Toast MSG-MAS-SUC-067 y recarga de grilla"]
+    end
+
+    subgraph Core ["Motor de Negocio (+Despliegue)"]
+        VAL_SCOPE{"¿Usuario cuenta con scope transfer? (RN-GLO-002)"}
+        VAL_MISMA{"¿Línea Emisora == Línea Receptora? (RN-MAS-022)"}
+        VAL_FONDOS{"¿Saldo Disponible Emisora >= Monto? (RN-MAS-022)"}
+        TX_ATOMIC["Transacción Atómica: Débito en Emisora + Crédito en Receptora"]
+        AUDIT_LOG["Persistir histórico en lineaopex_fase_transferencia (RN-GLO-001)"]
+    end
+
+    A --> UI_OPEN
+    UI_OPEN --> UI_SELECT
+    UI_SELECT --> UI_MONTO
+    UI_MONTO --> UI_CONFIRM
+    UI_CONFIRM --> VAL_SCOPE
+
+    VAL_SCOPE -- "No autorizado" --> UI_ERR
+    VAL_SCOPE -- "Autorizado" --> VAL_MISMA
+
+    VAL_MISMA -- "Es la misma línea" --> UI_ERR
+    VAL_MISMA -- "Distintas" --> VAL_FONDOS
+
+    VAL_FONDOS -- "Saldo insuficiente" --> UI_ERR
+    VAL_FONDOS -- "Saldo suficiente" --> TX_ATOMIC
+
+    TX_ATOMIC --> AUDIT_LOG
+    AUDIT_LOG --> UI_OK
+    UI_OK --> A
+                </div>
+            </div>
+        </section>
+
+        <!-- Simulación Interactiva de UI/UX: Modal de Transferencia -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-arrow-right-arrow-left text-brand-600"></i>
+                    <h2 class="text-base font-semibold text-slate-900">Simulador de UI: Modal de Transferencia Presupuestal</h2>
+                </div>
+                <span class="text-xs bg-brand-50 text-brand-700 px-2.5 py-1 rounded border border-brand-200">
+                    <i class="fa-solid fa-calculator mr-1"></i> Prototipo Interactivo
+                </span>
+            </div>
+
+            <div class="p-6 bg-slate-100 flex justify-center items-center">
+                <div class="w-full max-w-2xl bg-white rounded-xl shadow-xl border border-slate-300 overflow-hidden">
+                    <!-- Cabecera del Modal -->
+                    <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                        <div class="flex items-center space-x-2">
+                            <i class="fa-solid fa-right-left text-brand-400"></i>
+                            <h3 class="text-sm font-semibold">Transferencia Presupuestal entre Líneas OPEX</h3>
+                        </div>
+                        <button class="text-slate-400 hover:text-white transition"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+
+                    <!-- Formulario de Transferencia en 2 Columnas -->
+                    <form id="simTransferForm" class="p-6 space-y-4 text-xs" onsubmit="event.preventDefault(); simularTransferencia();">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Columna Emisora -->
+                            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-2">
+                                <span class="font-bold text-slate-800 text-[11px] block uppercase tracking-wider text-rose-700">
+                                    <i class="fa-solid fa-arrow-up-from-bracket mr-1"></i> Línea Emisora (Débito)
+                                </span>
+                                <div>
+                                    <label class="block font-semibold text-slate-700 mb-1">Seleccione Línea Origen <span class="text-rose-500">*</span></label>
+                                    <select id="simEmisoraSelect" onchange="recalcularSaldos()" class="w-full border border-slate-300 rounded px-2.5 py-1.5 bg-white text-slate-800">
+                                        <option value="fibra" data-saldo="100000">Mantenimiento Red Fibra 2026</option>
+                                        <option value="sitios" data-saldo="40000">Soporte Técnico Sitios 2026</option>
+                                    </select>
+                                </div>
+                                <div class="text-[11px] space-y-1 font-mono pt-1">
+                                    <div class="flex justify-between text-slate-600">
+                                        <span>Saldo Actual:</span>
+                                        <span id="lblEmisoraActual" class="font-bold text-emerald-700">S/ 100,000.00</span>
+                                    </div>
+                                    <div class="flex justify-between text-slate-600">
+                                        <span>Saldo Proyectado:</span>
+                                        <span id="lblEmisoraProyectado" class="font-bold text-slate-800">S/ 70,000.00</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Columna Receptora -->
+                            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-2">
+                                <span class="font-bold text-slate-800 text-[11px] block uppercase tracking-wider text-emerald-700">
+                                    <i class="fa-solid fa-arrow-down-to-bracket mr-1"></i> Línea Receptora (Crédito)
+                                </span>
+                                <div>
+                                    <label class="block font-semibold text-slate-700 mb-1">Seleccione Línea Destino <span class="text-rose-500">*</span></label>
+                                    <select id="simReceptoraSelect" onchange="recalcularSaldos()" class="w-full border border-slate-300 rounded px-2.5 py-1.5 bg-white text-slate-800">
+                                        <option value="sitios" data-saldo="20000">Soporte Técnico Sitios 2026</option>
+                                        <option value="fibra" data-saldo="100000">Mantenimiento Red Fibra 2026</option>
+                                    </select>
+                                </div>
+                                <div class="text-[11px] space-y-1 font-mono pt-1">
+                                    <div class="flex justify-between text-slate-600">
+                                        <span>Saldo Actual:</span>
+                                        <span id="lblReceptoraActual" class="font-bold text-slate-700">S/ 20,000.00</span>
+                                    </div>
+                                    <div class="flex justify-between text-slate-600">
+                                        <span>Saldo Proyectado:</span>
+                                        <span id="lblReceptoraProyectado" class="font-bold text-indigo-700">S/ 50,000.00</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Panel de Captura de Monto -->
+                        <div class="p-4 bg-brand-50/50 rounded-lg border border-brand-200">
+                            <label class="block font-semibold text-slate-800 mb-1">Monto a Transferir (S/) <span class="text-rose-500">*</span></label>
+                            <input type="number" id="simMontoTransfer" value="30000" oninput="recalcularSaldos()" class="w-full border border-brand-300 rounded px-3 py-2 bg-white text-slate-900 font-mono text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none" step="1000">
+                            <p class="text-[10px] text-slate-500 mt-1 font-sans"><i class="fa-solid fa-shield-halved mr-1 text-brand-600"></i> No se permite transferir a la misma línea ni exceder el saldo disponible de la emisora (RN-MAS-022).</p>
+                        </div>
+
+                        <!-- Caja de Alertas Dinámicas -->
+                        <div id="simTransferAlert" class="hidden p-3 rounded-lg border text-xs"></div>
+
+                        <!-- Pie del Modal -->
+                        <div class="pt-4 border-t border-slate-200 flex items-center justify-end space-x-3">
+                            <button type="button" onclick="document.getElementById('simTransferForm').reset(); recalcularSaldos();" class="px-4 py-2 border border-slate-300 rounded-lg text-slate-600 hover:bg-slate-50 transition">
+                                Cancelar
+                            </button>
+                            <button type="submit" id="btnConfirmarTransfer" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white font-medium rounded-lg shadow-sm transition flex items-center">
+                                <i class="fa-solid fa-arrow-right-arrow-left mr-1.5"></i> Confirmar Transferencia
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Matriz de Reglas de Negocio -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <h2 class="text-base font-semibold text-slate-900 mb-4 flex items-center">
+                <i class="fa-solid fa-scale-balanced text-brand-600 mr-2"></i> Reglas de Negocio Vinculadas
+            </h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs text-slate-600 border-collapse">
+                    <thead class="bg-slate-50 text-slate-800 uppercase font-semibold border-b border-slate-200">
+                        <tr>
+                            <th class="py-3 px-4">Código Regla</th>
+                            <th class="py-3 px-4">Nombre / Título</th>
+                            <th class="py-3 px-4">Descripción y Comportamiento</th>
+                            <th class="py-3 px-4">Tipo</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-3 px-4 font-mono font-bold text-brand-700">RN-MAS-022</td>
+                            <td class="py-3 px-4 font-medium text-slate-900">Control de Sobregiro y Exclusión Mutua</td>
+                            <td class="py-3 px-4">1. La emisora debe tener saldo disponible &ge; monto a transferir (<code class="bg-slate-100 px-1 py-0.5 rounded">MSG-MAS-LNF-002</code>).<br>2. La emisora y receptora deben ser distintas (<code class="bg-slate-100 px-1 py-0.5 rounded">MSG-MAS-LNF-003</code>).</td>
+                            <td class="py-3 px-4"><span class="bg-rose-50 text-rose-700 px-2 py-0.5 rounded border border-rose-200 font-medium">Bloqueante</span></td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-3 px-4 font-mono font-bold text-brand-700">RN-MAS-010</td>
+                            <td class="py-3 px-4 font-medium text-slate-900">Exclusividad de Gasto Corriente OPEX</td>
+                            <td class="py-3 px-4">Las transferencias rebalancean partidas de gasto operativo corriente sin permitir salida o entrada de fondos CAPEX.</td>
+                            <td class="py-3 px-4"><span class="bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded border border-indigo-200 font-medium">Clasificación</span></td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-3 px-4 font-mono font-bold text-brand-700">RN-GLO-001</td>
+                            <td class="py-3 px-4 font-medium text-slate-900">Auditoría Inmutable de Transferencia</td>
+                            <td class="py-3 px-4">Persistencia inmutable de emisor, receptor, monto, fecha/hora y usuario de sesión en <code class="bg-slate-100 px-1 py-0.5 rounded">lineaopex_fase_transferencia</code>.</td>
+                            <td class="py-3 px-4"><span class="bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded border border-emerald-200 font-medium">Auditoría</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Escenarios BDD Gherkin -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <h2 class="text-base font-semibold text-slate-900 mb-4 flex items-center">
+                <i class="fa-solid fa-list-check text-brand-600 mr-2"></i> Escenarios de Aceptación Funcional (BDD)
+            </h2>
+            <div class="space-y-4">
+                <div class="border border-slate-200 rounded-lg p-4 bg-slate-50">
+                    <h3 class="text-sm font-bold text-slate-800 flex items-center mb-2">
+                        <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mr-2 text-xs font-bold">1</span>
+                        Escenario 1: Transferencia presupuestal exitosa entre líneas distintas (Camino Feliz)
+                    </h3>
+                    <p class="text-xs text-slate-600 font-mono leading-relaxed pl-8">
+                        <strong>DADO</strong> que la línea emisora cuenta con S/ 100,000.00 y la receptora con S/ 20,000.00,<br>
+                        <strong>CUANDO</strong> el analista transfiere S/ 30,000.00 y confirma la acción,<br>
+                        <strong>ENTONCES</strong> el sistema ejecuta el débito y crédito atómicos, audita el movimiento (RN-GLO-001), muestra el mensaje <span class="text-emerald-700 font-bold">MSG-MAS-SUC-067</span> y actualiza los saldos (Emisora: S/ 70,000.00, Receptora: S/ 50,000.00).
+                    </p>
+                </div>
+
+                <div class="border border-slate-200 rounded-lg p-4 bg-slate-50">
+                    <h3 class="text-sm font-bold text-slate-800 flex items-center mb-2">
+                        <span class="w-6 h-6 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center mr-2 text-xs font-bold">2</span>
+                        Escenario 2: Bloqueo por saldo insuficiente en emisora (RN-MAS-022)
+                    </h3>
+                    <p class="text-xs text-slate-600 font-mono leading-relaxed pl-8">
+                        <strong>DADO</strong> que la línea emisora cuenta con un saldo de S/ 15,000.00,<br>
+                        <strong>CUANDO</strong> el usuario intenta transferir S/ 25,000.00,<br>
+                        <strong>ENTONCES</strong> el sistema rechaza la operación con código HTTP 422, despliega la alerta <span class="text-rose-700 font-bold">MSG-MAS-LNF-002</span> ("No existe el monto suficiente") y no altera los saldos.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500">
+        <p>GESOSIS / HubLean Docs-as-Code Framework &copy; 2026. Dominio Más Despliegue.</p>
+    </footer>
+
+    <!-- Script de Interactividad y Simulador -->
+    <script>
+        // Zoom y Pan del Diagrama Mermaid
+        let currentZoom = 1;
+        const mermaidChart = document.getElementById('mermaidChart');
+        document.getElementById('btnZoomIn').addEventListener('click', () => {
+            currentZoom = Math.min(currentZoom + 0.15, 2.0);
+            mermaidChart.style.transform = `scale(${currentZoom})`;
+            mermaidChart.style.transformOrigin = 'top center';
+        });
+        document.getElementById('btnZoomOut').addEventListener('click', () => {
+            currentZoom = Math.max(currentZoom - 0.15, 0.6);
+            mermaidChart.style.transform = `scale(${currentZoom})`;
+            mermaidChart.style.transformOrigin = 'top center';
+        });
+        document.getElementById('btnResetZoom').addEventListener('click', () => {
+            currentZoom = 1;
+            mermaidChart.style.transform = 'scale(1)';
+        });
+
+        // Lógica Reactiva del Simulador
+        function recalcularSaldos() {
+            const emisora = document.getElementById('simEmisoraSelect');
+            const receptora = document.getElementById('simReceptoraSelect');
+            const monto = parseFloat(document.getElementById('simMontoTransfer').value) || 0;
+            const alertBox = document.getElementById('simTransferAlert');
+            const btnConfirmar = document.getElementById('btnConfirmarTransfer');
+
+            alertBox.classList.add('hidden');
+            btnConfirmar.disabled = false;
+
+            const saldoEmisoraActual = parseFloat(emisora.options[emisora.selectedIndex].dataset.saldo);
+            const saldoReceptoraActual = parseFloat(receptora.options[receptora.selectedIndex].dataset.saldo);
+
+            document.getElementById('lblEmisoraActual').innerText = 'S/ ' + saldoEmisoraActual.toLocaleString('es-PE', {minimumFractionDigits: 2});
+            document.getElementById('lblReceptoraActual').innerText = 'S/ ' + saldoReceptoraActual.toLocaleString('es-PE', {minimumFractionDigits: 2});
+
+            const saldoEmisoraProy = saldoEmisoraActual - monto;
+            const saldoReceptoraProy = saldoReceptoraActual + monto;
+
+            const lblEmisoraProy = document.getElementById('lblEmisoraProyectado');
+            lblEmisoraProy.innerText = 'S/ ' + saldoEmisoraProy.toLocaleString('es-PE', {minimumFractionDigits: 2});
+
+            if (saldoEmisoraProy < 0) {
+                lblEmisoraProy.className = 'font-bold text-rose-600';
+            } else {
+                lblEmisoraProy.className = 'font-bold text-slate-800';
+            }
+
+            document.getElementById('lblReceptoraProyectado').innerText = 'S/ ' + saldoReceptoraProy.toLocaleString('es-PE', {minimumFractionDigits: 2});
+
+            // Validación de Misma Línea
+            if (emisora.value === receptora.value) {
+                alertBox.className = 'p-3 rounded-lg border text-xs bg-rose-50 text-rose-800 border-rose-300';
+                alertBox.innerHTML = '<i class="fa-solid fa-ban mr-1.5"></i> <strong>MSG-MAS-LNF-003:</strong> No se puede transferir a la misma linea y fase.';
+                alertBox.classList.remove('hidden');
+                btnConfirmar.disabled = true;
+                return;
+            }
+
+            // Validación de Saldo Insuficiente
+            if (monto > saldoEmisoraActual) {
+                alertBox.className = 'p-3 rounded-lg border text-xs bg-rose-50 text-rose-800 border-rose-300';
+                alertBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-1.5"></i> <strong>MSG-MAS-LNF-002:</strong> No existe el monto suficiente en la línea emisora.';
+                alertBox.classList.remove('hidden');
+                btnConfirmar.disabled = true;
+                return;
+            }
+        }
+
+        function simularTransferencia() {
+            recalcularSaldos();
+            const btnConfirmar = document.getElementById('btnConfirmarTransfer');
+            if (btnConfirmar.disabled) return;
+
+            const alertBox = document.getElementById('simTransferAlert');
+            alertBox.className = 'p-3 rounded-lg border text-xs bg-emerald-50 text-emerald-800 border-emerald-300';
+            alertBox.innerHTML = '<i class="fa-solid fa-circle-check mr-1.5"></i> <strong>MSG-MAS-SUC-067:</strong> Transferencia presupuestal exitosa.';
+            alertBox.classList.remove('hidden');
+        }
+
+        recalcularSaldos();
+    </script>
+</body>
+</html>
+

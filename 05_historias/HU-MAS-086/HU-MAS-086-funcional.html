@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-086 - Especificación Funcional (Visor Interactivo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 480px; height: 540px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .diagram-content { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem }
+    .zoom-toolbar { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(30,41,59,0.9); padding:6px; border-radius:10px; border:1px solid #475569; }
+    .zoom-btn { width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-weight:700; background:#1e293b; color:#f1f5f9; border:1px solid #475569; border-radius:8px; cursor:pointer; transition: all 0.2s; }
+    .zoom-btn:hover { background: #334155; color: #38bdf8; }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/30">Generado</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Especificación Funcional</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-MAS-086: Liquidación Batch y Conciliación SAP</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-MAS-086-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-500/40 text-xs font-medium rounded-lg text-purple-300 bg-purple-500/10 hover:bg-purple-500/20 transition shadow-sm">⚙️ Ver Especificación Técnica (SDD)</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Side Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-slate-800/80 backdrop-blur p-5 rounded-2xl border border-slate-700/80 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">1. Propósito de Negocio</a>
+            <a href="#sec-2" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">2. Actores y Alcance</a>
+            <a href="#sec-3" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">3. Flujo Paso a Paso</a>
+            <a href="#sec-4" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">4. Simulador Interactivo</a>
+            <a href="#sec-5" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">5. Matriz de Controles UI</a>
+            <a href="#sec-6" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">6. Reglas de Negocio</a>
+            <a href="#sec-7" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">7. Mensajería Oficial</a>
+            <a href="#sec-8" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">8. Criterios de Aceptación</a>
+          </nav>
+          <div class="pt-4 border-t border-slate-700 text-xs text-slate-400 space-y-1">
+            <p><strong>Dominio:</strong> Más Despliegue</p>
+            <p><strong>Módulo:</strong> OC Bolsa Móvil</p>
+            <p><strong>Puntos de Historia:</strong> 8.00 SP (28h)</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-10">
+        
+        <!-- Metadata Header Banner -->
+        <section class="bg-gradient-to-br from-slate-800 to-slate-800/60 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-md">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+            <span class="px-3 py-1 bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-full text-xs font-semibold tracking-wide">HU-MAS-086 • Épica HL-134</span>
+            <span class="text-xs text-slate-400">Microservicio: <code>ms-obras-mas-despliegue</code> (8084)</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-3">Liquidación Transaccional Batch de Solicitudes de Bolsa y Conciliación SAP</h2>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Módulo transaccional de guardado masivo y conciliación contractual. Permite persistir de forma atómica en base de datos la imputación definitiva de Cesta, Orden de Compra y Costo SAP en solicitudes de bolsa válidas, mutando sincrónicamente el estado del contenedor macro de la bolsa (Creación $\rightarrow$ <code class="text-emerald-400">EN OBRA</code>, Edición $\rightarrow$ <code class="text-cyan-400">TERMINADO</code>, Anulación $\rightarrow$ <code class="text-rose-400">ANULADO</code>) bajo estricta auditoría delta y reversión integral ante fallos.
+          </p>
+        </section>
+
+        <!-- Section 1: Business Purpose -->
+        <section id="sec-1" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">1.</span> Propósito y Valor de Negocio
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <h4 class="font-semibold text-cyan-300 mb-1">Como:</h4>
+              <p class="text-slate-300">Analista GETEC (Finanzas / Gestión Económica) o Supervisor de Finanzas con facultades de compra.</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <h4 class="font-semibold text-emerald-300 mb-1">Quiero:</h4>
+              <p class="text-slate-300">Liquidar y atender masivamente el lote de solicitudes de bolsa validadas bajo una única confirmación transaccional.</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <h4 class="font-semibold text-purple-300 mb-1">Para:</h4>
+              <p class="text-slate-300">Asentar formalmente las órdenes de compra emitidas por SAP, garantizando consistencia financiera y trazabilidad inmutable.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Actors & Scope -->
+        <section id="sec-2" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">2.</span> Actores, Alcance y Límites de Operación
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="bg-slate-800/50 p-5 rounded-xl border border-slate-700 space-y-3">
+              <h4 class="font-bold text-emerald-400 flex items-center gap-2">✅ Dentro del Alcance</h4>
+              <ul class="list-disc list-inside space-y-1.5 text-slate-300">
+                <li>Botón de acción reactivo habilitado solo cuando existen registros conformes (&gt; 0).</li>
+                <li>Diálogo modal de confirmación (<code class="text-amber-300">dlgConfirmarAtencionMasiva</code>) con resumen de volumen e importe.</li>
+                <li>Transacción atómica de base de datos para actualización a estado <strong>ATENDIDO</strong>.</li>
+                <li>Mutación sincrónica del contenedor macro de bolsa según modalidad (Creación, Edición o Anulación).</li>
+                <li>Registro inmutable de auditoría delta para cada solicitud y contenedor afectado.</li>
+                <li>Manejo de reversión total (rollback) ante cualquier colisión o error en el lote.</li>
+              </ul>
+            </div>
+            <div class="bg-slate-800/50 p-5 rounded-xl border border-slate-700 space-y-3">
+              <h4 class="font-bold text-rose-400 flex items-center gap-2">🚫 Fuera del Alcance</h4>
+              <ul class="list-disc list-inside space-y-1.5 text-slate-300">
+                <li>Lectura y diagnóstico no destructivo del archivo Excel (cubierto en <code class="text-cyan-300">HU-MAS-085</code>).</li>
+                <li>Orquestación masiva y despacho de obras hijas a estado EN OBRA (mecanismo Fast-Track cubierto en <code class="text-cyan-300">HU-MAS-087</code>).</li>
+                <li>Edición manual o descarte unitario de registros dentro de la grilla de pre-validación.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Step-by-Step Flow with Zoom/Pan -->
+        <section id="sec-3" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">3.</span> Flujo de Navegación e Interacción Paso a Paso
+          </h3>
+          <p class="text-sm text-slate-300">
+            Diagrama interactivo del proceso de confirmación transaccional, mutación de estados y reversión ante colisiones:
+          </p>
+          <div class="diagram-viewport" id="viewport-flow">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn('content-flow')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('content-flow')" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoom('content-flow')" title="Restablecer">↺</button>
+            </div>
+            <div class="diagram-content" id="content-flow">
+              <div class="mermaid">
+flowchart TD
+    Inicio(["🟢 Inicio: Grilla con Pre-validación Exitosa"]) --> EvaluarRegistros{"¿Existen registros válidos > 0?"}
+    
+    EvaluarRegistros -- No --> DeshabilitarBoton["Deshabilitar botón 'btnAtenderMasivoPrincipal'"]
+    DeshabilitarBoton --> FinInactivo(["🔴 Fin: Espera de corrección"])
+    
+    EvaluarRegistros -- Sí --> HabilitarBoton["Habilitar botón 'btnAtenderMasivoPrincipal'"]
+    HabilitarBoton --> ClickAtender["Analista pulsa 'btnAtenderMasivoPrincipal'"]
+    
+    ClickAtender --> AbrirModal["Desplegar diálogo modal 'dlgConfirmarAtencionMasiva'"]
+    AbrirModal --> MostrarResumen["Mostrar conteo de solicitudes válidas e importe"]
+    MostrarResumen --> DecisionConfirmacion{"¿Analista confirma operación?"}
+    
+    DecisionConfirmacion -- Cancela --> CancelarAccion["Analista pulsa 'btnCancelarAtencionBatch'"]
+    CancelarAccion --> CerrarModal["Cerrar diálogo modal sin alterar datos"]
+    CerrarModal --> FinCancelado(["🔴 Fin: Operación descartada"])
+    
+    DecisionConfirmacion -- Confirma --> ClickConfirmar["Analista pulsa 'btnConfirmarAtencionBatch'"]
+    ClickConfirmar --> BloquearUI["Activar spinner 'spnGuardandoLiquidacionBatch' y deshabilitar interfaz"]
+    BloquearUI --> EnviarBatch["Transmitir payload de liquidación al backend"]
+    
+    EnviarBatch --> ValidarServidor{"¿Transacción atómica exitosa?"}
+    
+    ValidarServidor -- Error / Colisión --> RollbackTotal["Revertir transacción íntegramente (Rollback)"]
+    RollbackTotal --> NotificarError["Desplegar alerta 'MSG-MAS-ERR-086'"]
+    NotificarError --> DesbloquearUI["Restablecer controles en pantalla"]
+    DesbloquearUI --> FinError(["🔴 Fin: Transacción revertida"])
+    
+    ValidarServidor -- Éxito --> ActualizarSolicitudes["Actualizar solicitudes a estado 'ATENDIDO'"]
+    ActualizarSolicitudes --> EvaluarTipo{"Evaluar modalidad de lote"}
+    
+    EvaluarTipo -- Creación --> ActualizarCreacion["Asignar OC y Cesta, transicionar contenedor a 'EN OBRA'"]
+    EvaluarTipo -- Edición --> ActualizarEdicion["Actualizar Costo SAP, transicionar contenedor a 'TERMINADO'"]
+    EvaluarTipo -- Anulación --> ActualizarAnulacion["Desvincular OC, transicionar contenedor a 'ANULADO'"]
+    
+    ActualizarCreacion --> RegistrarAuditoria["Persistir logs de auditoría delta (RN-GLO-001)"]
+    ActualizarEdicion --> RegistrarAuditoria
+    ActualizarAnulacion --> RegistrarAuditoria
+    
+    RegistrarAuditoria --> NotificarExito["Mostrar notificación 'MSG-MAS-OCG-027'"]
+    NotificarExito --> LimpiarGrilla["Limpiar grilla de trabajo"]
+    LimpiarGrilla --> EvaluarFastTrack{"¿Modalidad Creación de OC?"}
+    
+    EvaluarFastTrack -- Sí --> InvocarFastTrack["Derivar a orquestador Fast-Track (HU-MAS-087)"]
+    EvaluarFastTrack -- No --> RedirigirBandeja["Retornar a bandeja principal de consultas"]
+    
+    InvocarFastTrack --> FinExito(["🟢 Fin: Liquidación completada y Fast-Track iniciado"])
+    RedirigirBandeja --> FinExito
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4: Interactive Simulator -->
+        <section id="sec-4" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">4.</span> Simulador Interactivo de Confirmación y Liquidación Masiva
+          </h3>
+          <p class="text-sm text-slate-300">
+            Pruebe el comportamiento reactivo de la barra inferior de acciones, el diálogo modal de confirmación y la conmutación atómica de estados:
+          </p>
+
+          <div class="bg-slate-800/80 p-6 rounded-2xl border border-slate-700 shadow-inner space-y-6">
+            <!-- Simulator Controls -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Modalidad de Solicitud:</label>
+                <select id="simModalidad" onchange="actualizarSimulador()" class="w-full bg-slate-900 border border-slate-700 text-sm rounded-lg p-2 text-slate-200 focus:outline-none focus:border-cyan-500">
+                  <option value="1">Creación de OC (tipoSol = 1)</option>
+                  <option value="2">Edición de OC (tipoSol = 2)</option>
+                  <option value="4">Anulación de OC (tipoSol = 4)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Registros Conformes en Grilla:</label>
+                <select id="simCantidad" onchange="actualizarSimulador()" class="w-full bg-slate-900 border border-slate-700 text-sm rounded-lg p-2 text-slate-200 focus:outline-none focus:border-cyan-500">
+                  <option value="15">15 solicitudes válidas (Conformes)</option>
+                  <option value="5">5 solicitudes válidas</option>
+                  <option value="0">0 solicitudes válidas (Bloqueo)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Simular Falla de Red / Rollback:</label>
+                <select id="simFalla" class="w-full bg-slate-900 border border-slate-700 text-sm rounded-lg p-2 text-slate-200 focus:outline-none focus:border-cyan-500">
+                  <option value="false">Transacción Exitosa (Happy Path)</option>
+                  <option value="true">Simular Error Concurrente / Rollback Total</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Pre-visualization Grid Preview -->
+            <div class="bg-slate-900/90 p-4 rounded-xl border border-slate-700">
+              <div class="flex items-center justify-between mb-3 text-xs">
+                <span class="font-bold text-slate-300">ESTADO DE PRE-VALIDACIÓN (HU-MAS-085)</span>
+                <span id="simBadgeRegistros" class="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold">15 Conformes</span>
+              </div>
+              <div class="overflow-x-auto text-xs">
+                <table class="w-full text-left text-slate-300">
+                  <thead class="bg-slate-800 text-slate-400">
+                    <tr>
+                      <th class="p-2">Itemplan / Solicitud</th>
+                      <th class="p-2">Cesta SAP</th>
+                      <th class="p-2">Orden de Compra</th>
+                      <th class="p-2">Costo Liquidado SAP</th>
+                      <th class="p-2">Diagnóstico</th>
+                    </tr>
+                  </thead>
+                  <tbody id="simTableBody" class="divide-y divide-slate-800 font-mono">
+                    <tr class="bg-emerald-950/20 text-emerald-300">
+                      <td class="p-2">24-0010000001 (Sol #101)</td>
+                      <td class="p-2">CST-2024-9981</td>
+                      <td class="p-2">OC-4500987123</td>
+                      <td class="p-2">S/ 48,500.00</td>
+                      <td class="p-2">✅ Conforme (Tolerancia 0.0%)</td>
+                    </tr>
+                    <tr class="bg-emerald-950/20 text-emerald-300">
+                      <td class="p-2">24-0010000002 (Sol #102)</td>
+                      <td class="p-2">CST-2024-9982</td>
+                      <td class="p-2">OC-4500987124</td>
+                      <td class="p-2">S/ 120,400.00</td>
+                      <td class="p-2">✅ Conforme (Tolerancia 0.2%)</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Sticky Bottom Action Bar Simulation -->
+            <div class="flex items-center justify-between bg-slate-900 p-4 rounded-xl border border-slate-700 shadow-md">
+              <div class="flex items-center gap-3">
+                <span class="text-xs text-slate-400">Total a liquidar:</span>
+                <span id="simTotalTexto" class="text-sm font-bold text-white">15 solicitudes conformes</span>
+              </div>
+              <button id="btnAtenderMasivoPrincipal" onclick="abrirModalConfirmacion()" class="px-5 py-2.5 rounded-xl font-bold text-sm bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white shadow-lg shadow-cyan-900/30 transition flex items-center gap-2">
+                <span>⚡ Guardar / Atender Masivo</span>
+              </button>
+            </div>
+
+            <!-- Feedback Area -->
+            <div id="simFeedbackArea" class="hidden p-4 rounded-xl border text-sm"></div>
+          </div>
+
+          <!-- Modal Simulation (Hidden by Default) -->
+          <div id="dlgConfirmarAtencionMasiva" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm hidden">
+            <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h4 class="text-lg font-bold text-white flex items-center gap-2">
+                  <span class="text-amber-400">⚠️</span> Confirmar Atención Masiva
+                </h4>
+                <button onclick="cerrarModalConfirmacion()" class="text-slate-400 hover:text-white text-lg">&times;</button>
+              </div>
+              <p id="lblResumenConfirmacionLote" class="text-slate-300 text-sm leading-relaxed">
+                ¿Está seguro de liquidar masivamente las 15 solicitudes de orden de compra grupal validadas en modalidad Creación de OC?
+              </p>
+              <div class="p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl text-xs text-amber-300 space-y-1">
+                <p><strong>Impacto de la Operación:</strong></p>
+                <p id="lblDetalleImpactoModal">• Las solicitudes pasarán a estado <strong>ATENDIDO</strong> y el contenedor macro transicionará a <strong>EN OBRA</strong>.</p>
+                <p>• Esta acción es irreversible y genera auditoría delta bajo la regla <code class="text-cyan-300">RN-GLO-001</code>.</p>
+              </div>
+              <div class="flex justify-end gap-3 pt-3 border-t border-slate-800">
+                <button id="btnCancelarAtencionBatch" onclick="cerrarModalConfirmacion()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-sm font-semibold transition">
+                  Cancelar
+                </button>
+                <button id="btnConfirmarAtencionBatch" onclick="ejecutarTransaccionSimulada()" class="px-5 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-lg text-sm font-bold shadow-md transition flex items-center gap-2">
+                  <span id="btnConfirmarTexto">Confirmar Liquidación</span>
+                  <svg id="spnModal" class="animate-spin h-4 w-4 text-white hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 5: UI Controls Matrix -->
+        <section id="sec-5" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">5.</span> Matriz de Componentes de Interfaz y Controles de Pantalla
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm text-slate-300 border border-slate-700 rounded-xl overflow-hidden">
+              <thead class="bg-slate-800 text-slate-200 text-xs uppercase tracking-wider">
+                <tr>
+                  <th class="p-3 border-b border-slate-700">Control UI</th>
+                  <th class="p-3 border-b border-slate-700">Tipo de Elemento</th>
+                  <th class="p-3 border-b border-slate-700 text-center">¿Obligatorio?</th>
+                  <th class="p-3 border-b border-slate-700">Función Operativa y Evento</th>
+                  <th class="p-3 border-b border-slate-700">Comportamiento Reactivo</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800 text-xs">
+                <tr>
+                  <td class="p-3 font-mono text-cyan-300">btnAtenderMasivoPrincipal</td>
+                  <td class="p-3">Botón de Acción Principal</td>
+                  <td class="p-3 text-center font-bold text-emerald-400">Sí</td>
+                  <td class="p-3">Abre el diálogo modal de confirmación. Dispara <code>onClick</code>.</td>
+                  <td class="p-3">Habilitado si <code>lblRegistrosValidos &gt; 0</code>. Deshabilitado si cero.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-mono text-cyan-300">dlgConfirmarAtencionMasiva</td>
+                  <td class="p-3">Diálogo Modal de Confirmación</td>
+                  <td class="p-3 text-center font-bold text-emerald-400">Sí</td>
+                  <td class="p-3">Exige confirmación explícita previa al commit masivo.</td>
+                  <td class="p-3">Fondo estático bloqueante. Muestra resumen cuantitativo e impacto.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-mono text-cyan-300">lblResumenConfirmacionLote</td>
+                  <td class="p-3">Etiqueta de Resumen</td>
+                  <td class="p-3 text-center font-bold text-emerald-400">Sí</td>
+                  <td class="p-3">Informa el volumen total y la modalidad procesada.</td>
+                  <td class="p-3">Formatea mensaje dinámico <code>MSG-MAS-CNF-086</code>.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-mono text-cyan-300">btnConfirmarAtencionBatch</td>
+                  <td class="p-3">Botón de Confirmación</td>
+                  <td class="p-3 text-center font-bold text-emerald-400">Sí</td>
+                  <td class="p-3">Envía el payload de liquidación al servidor.</td>
+                  <td class="p-3">Cierra el modal, bloquea la UI y muestra indicador de progreso.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-mono text-cyan-300">btnCancelarAtencionBatch</td>
+                  <td class="p-3">Botón de Cancelación</td>
+                  <td class="p-3 text-center text-slate-500">No</td>
+                  <td class="p-3">Cancela la acción y retorna a la grilla.</td>
+                  <td class="p-3">Cierra el cuadro de diálogo sin alterar datos en el sistema.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-mono text-cyan-300">spnGuardandoLiquidacionBatch</td>
+                  <td class="p-3">Indicador de Progreso</td>
+                  <td class="p-3 text-center text-slate-500">No</td>
+                  <td class="p-3">Feedback visual durante la transacción en base de datos.</td>
+                  <td class="p-3">Superposición de bloqueo indeterminado mientras dura la llamada.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-mono text-cyan-300">tstNotificacionLiquidacion</td>
+                  <td class="p-3">Toast de Notificación</td>
+                  <td class="p-3 text-center text-slate-500">No</td>
+                  <td class="p-3">Comunica el resultado final de la transacción.</td>
+                  <td class="p-3">Toast verde de éxito (<code>MSG-MAS-OCG-027</code>) o rojo de error (<code>MSG-MAS-ERR-086</code>).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 6: Business Rules -->
+        <section id="sec-6" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">6.</span> Reglas de Negocio Oficiales (SSOT)
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-slate-800/60 rounded-xl border border-slate-700">
+              <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-mono font-bold">RN-MAS-010</span>
+              <h4 class="font-bold text-slate-200 mt-2 mb-1">Imputación Presupuestaria Condicional OPEX vs CAPEX</h4>
+              <p class="text-slate-400">La liquidación respeta la naturaleza del financiamiento de la bolsa, canalizando las imputaciones hacia SAP PS o CECO según corresponda.</p>
+            </div>
+            <div class="p-4 bg-slate-800/60 rounded-xl border border-slate-700">
+              <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-mono font-bold">RN-MAS-011</span>
+              <h4 class="font-bold text-slate-200 mt-2 mb-1">Asociación Jerárquica Condicional a Itemplan Grupal</h4>
+              <p class="text-slate-400">La actualización transaccional se efectúa de manera sincrónica sobre la solicitud de bolsa individual y sobre el contenedor macro que agrupa las obras.</p>
+            </div>
+            <div class="p-4 bg-slate-800/60 rounded-xl border border-slate-700">
+              <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-mono font-bold">RN-MAS-013</span>
+              <h4 class="font-bold text-slate-200 mt-2 mb-1">Agrupación y Reglas de Presupuesto en OC Bolsa Móvil</h4>
+              <p class="text-slate-400">La Orden de Compra y Cesta registradas amparan formalmente el techo consolidado de compras del grupo de obras hijas.</p>
+            </div>
+            <div class="p-4 bg-slate-800/60 rounded-xl border border-slate-700">
+              <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-mono font-bold">RN-MAS-022</span>
+              <h4 class="font-bold text-slate-200 mt-2 mb-1">Validación de Disponibilidad Presupuestal y Contrato Marco</h4>
+              <p class="text-slate-400">La persistencia valida en el servidor que los contratos marco se encuentren vigentes y activos al momento del commit.</p>
+            </div>
+            <div class="p-4 bg-slate-800/60 rounded-xl border border-slate-700">
+              <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-mono font-bold">RN-MAS-024</span>
+              <h4 class="font-bold text-slate-200 mt-2 mb-1">Unicidad de Orden de Compra en Carga Masiva</h4>
+              <p class="text-slate-400">La transacción verifica a nivel de base de datos que ninguna de las órdenes de compra a registrar haya sido asignada concurrentemente a otra bolsa.</p>
+            </div>
+            <div class="p-4 bg-slate-800/60 rounded-xl border border-slate-700">
+              <span class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 font-mono font-bold">RN-GLO-001</span>
+              <h4 class="font-bold text-slate-200 mt-2 mb-1">Auditoría Inmutable del Sistema</h4>
+              <p class="text-slate-400">Cada actualización de solicitud y contenedor genera registros obligatorios de auditoría delta detallando usuario, fecha, hora y valores modificados.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 7: Official Messaging -->
+        <section id="sec-7" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">7.</span> Mensajería Oficial del Sistema
+          </h3>
+          <div class="space-y-2 text-xs">
+            <div class="p-3 bg-emerald-950/30 border border-emerald-500/30 rounded-xl flex items-center justify-between">
+              <div>
+                <span class="font-mono font-bold text-emerald-400">MSG-MAS-OCG-027</span>
+                <p class="text-slate-200 font-medium">"Todos los registros fueron procesados correctamente"</p>
+              </div>
+              <span class="text-slate-400 text-right">Confirmación de Éxito Transaccional</span>
+            </div>
+            <div class="p-3 bg-amber-950/30 border border-amber-500/30 rounded-xl flex items-center justify-between">
+              <div>
+                <span class="font-mono font-bold text-amber-400">MSG-MAS-CNF-086</span>
+                <p class="text-slate-200 font-medium">"¿Está seguro de liquidar masivamente las {totalValidos} solicitudes de orden de compra grupal validadas?"</p>
+              </div>
+              <span class="text-slate-400 text-right">Confirmación de Diálogo Modal</span>
+            </div>
+            <div class="p-3 bg-rose-950/30 border border-rose-500/30 rounded-xl flex items-center justify-between">
+              <div>
+                <span class="font-mono font-bold text-rose-400">MSG-MAS-ERR-086</span>
+                <p class="text-slate-200 font-medium">"Error transaccional al procesar la liquidación masiva de bolsas. Se ejecutó reversión total."</p>
+              </div>
+              <span class="text-slate-400 text-right">Alerta ante Fallo y Rollback</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 8: Acceptance Criteria BDD -->
+        <section id="sec-8" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">8.</span> Criterios de Aceptación (Escenarios BDD Gherkin)
+          </h3>
+          <div class="space-y-4 text-xs font-mono">
+            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-slate-300 space-y-1">
+              <span class="text-cyan-400 font-bold">@HU-MAS-086 @smoke @happy_path @commit</span>
+              <p class="text-emerald-400 font-bold">Escenario: Liquidación transaccional exitosa de lote en modalidad Creación de OC</p>
+              <p class="text-slate-400">Dado que el analista visualiza la grilla con 15 solicitudes de bolsa válidas en modalidad "Creación de OC"</p>
+              <p class="text-slate-400">Cuando el analista pulsa el botón "btnAtenderMasivoPrincipal"</p>
+              <p class="text-slate-400">Entonces se despliega el diálogo modal con el resumen de 15 solicitudes a liquidar</p>
+              <p class="text-slate-400">Cuando el analista pulsa el botón "btnConfirmarAtencionBatch"</p>
+              <p class="text-slate-400">Entonces el servidor ejecuta una transacción atómica que actualiza las 15 solicitudes al estado "ATENDIDO"</p>
+              <p class="text-slate-400">Y actualiza cada contenedor macro asignando la OC y transicionando su estado a "EN OBRA"</p>
+              <p class="text-slate-400">Y persiste los registros de auditoría delta y muestra "MSG-MAS-OCG-027"</p>
+            </div>
+            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-slate-300 space-y-1">
+              <span class="text-cyan-400 font-bold">@HU-MAS-086 @negative @rollback</span>
+              <p class="text-rose-400 font-bold">Escenario: Reversión total transaccional ante fallo de concurrencia en base de datos</p>
+              <p class="text-slate-400">Dado que se transmite un lote de 20 solicitudes para su liquidación</p>
+              <p class="text-slate-400">Y una de las solicitudes colisiona por bloqueo concurrente o pérdida de conexión</p>
+              <p class="text-slate-400">Cuando el backend procesa la transacción</p>
+              <p class="text-slate-400">Entonces detecta la excepción y ejecuta un rollback atómico total</p>
+              <p class="text-slate-400">Y ninguna solicitud ni bolsa sufre modificaciones en base de datos</p>
+              <p class="text-slate-400">Y despliega la alerta de error "MSG-MAS-ERR-086"</p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });
+
+    // Zoom & Pan Engine
+    const zoomStates = {};
+    function initZoom(contentId) {
+      if (!zoomStates[contentId]) {
+        zoomStates[contentId] = { scale: 1, translateX: 0, translateY: 0, isDragging: false, startX: 0, startY: 0 };
+        const content = document.getElementById(contentId);
+        const viewport = content.parentElement;
+
+        viewport.addEventListener('mousedown', (e) => {
+          zoomStates[contentId].isDragging = true;
+          zoomStates[contentId].startX = e.clientX - zoomStates[contentId].translateX;
+          zoomStates[contentId].startY = e.clientY - zoomStates[contentId].translateY;
+          viewport.style.cursor = 'grabbing';
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (!zoomStates[contentId].isDragging) return;
+          zoomStates[contentId].translateX = e.clientX - zoomStates[contentId].startX;
+          zoomStates[contentId].translateY = e.clientY - zoomStates[contentId].startY;
+          updateTransform(contentId);
+        });
+
+        window.addEventListener('mouseup', () => {
+          zoomStates[contentId].isDragging = false;
+          viewport.style.cursor = 'grab';
+        });
+
+        viewport.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          const delta = e.deltaY > 0 ? -0.1 : 0.1;
+          zoomStates[contentId].scale = Math.min(Math.max(0.4, zoomStates[contentId].scale + delta), 2.5);
+          updateTransform(contentId);
+        });
+      }
+    }
+
+    function updateTransform(contentId) {
+      const state = zoomStates[contentId];
+      const content = document.getElementById(contentId);
+      content.style.transform = `translate(${state.translateX}px, ${state.translateY}px) scale(${state.scale})`;
+    }
+
+    function zoomIn(contentId) {
+      initZoom(contentId);
+      zoomStates[contentId].scale = Math.min(2.5, zoomStates[contentId].scale + 0.15);
+      updateTransform(contentId);
+    }
+
+    function zoomOut(contentId) {
+      initZoom(contentId);
+      zoomStates[contentId].scale = Math.max(0.4, zoomStates[contentId].scale - 0.15);
+      updateTransform(contentId);
+    }
+
+    function resetZoom(contentId) {
+      initZoom(contentId);
+      zoomStates[contentId].scale = 1;
+      zoomStates[contentId].translateX = 0;
+      zoomStates[contentId].translateY = 0;
+      updateTransform(contentId);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initZoom('content-flow');
+      actualizarSimulador();
+    });
+
+    // Interactive Simulator Logic
+    function actualizarSimulador() {
+      const cantidad = parseInt(document.getElementById('simCantidad').value);
+      const modalidad = document.getElementById('simModalidad').value;
+      const btnPrincipal = document.getElementById('btnAtenderMasivoPrincipal');
+      const badge = document.getElementById('simBadgeRegistros');
+      const totalTexto = document.getElementById('simTotalTexto');
+      const tableBody = document.getElementById('simTableBody');
+
+      let nombreMod = 'Creación de OC';
+      if (modalidad === '2') nombreMod = 'Edición de OC';
+      if (modalidad === '4') nombreMod = 'Anulación de OC';
+
+      if (cantidad === 0) {
+        btnPrincipal.disabled = true;
+        btnPrincipal.className = 'px-5 py-2.5 rounded-xl font-bold text-sm bg-slate-800 text-slate-500 cursor-not-allowed flex items-center gap-2';
+        badge.className = 'px-2.5 py-1 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 font-semibold';
+        badge.textContent = '0 Conformes';
+        totalTexto.textContent = '0 solicitudes (Botón bloqueado)';
+        tableBody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-500 italic">No existen registros conformes listos para liquidación.</td></tr>';
+      } else {
+        btnPrincipal.disabled = false;
+        btnPrincipal.className = 'px-5 py-2.5 rounded-xl font-bold text-sm bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white shadow-lg shadow-cyan-900/30 transition flex items-center gap-2 cursor-pointer';
+        badge.className = 'px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold';
+        badge.textContent = `${cantidad} Conformes`;
+        totalTexto.textContent = `${cantidad} solicitudes en modalidad ${nombreMod}`;
+        tableBody.innerHTML = `
+          <tr class="bg-emerald-950/20 text-emerald-300">
+            <td class="p-2">24-0010000001 (Sol #101)</td>
+            <td class="p-2">CST-2024-9981</td>
+            <td class="p-2">OC-4500987123</td>
+            <td class="p-2">S/ 48,500.00</td>
+            <td class="p-2">✅ Conforme (Tolerancia 0.0%)</td>
+          </tr>
+          <tr class="bg-emerald-950/20 text-emerald-300">
+            <td class="p-2">24-0010000002 (Sol #102)</td>
+            <td class="p-2">CST-2024-9982</td>
+            <td class="p-2">OC-4500987124</td>
+            <td class="p-2">S/ 120,400.00</td>
+            <td class="p-2">✅ Conforme (Tolerancia 0.2%)</td>
+          </tr>
+        `;
+      }
+    }
+
+    function abrirModalConfirmacion() {
+      const cantidad = document.getElementById('simCantidad').value;
+      const modalidad = document.getElementById('simModalidad').value;
+      let nombreMod = 'Creación de OC';
+      let estadoContenedor = 'EN OBRA';
+
+      if (modalidad === '2') {
+        nombreMod = 'Edición de OC';
+        estadoContenedor = 'TERMINADO';
+      } else if (modalidad === '4') {
+        nombreMod = 'Anulación de OC';
+        estadoContenedor = 'ANULADO';
+      }
+
+      document.getElementById('lblResumenConfirmacionLote').textContent = 
+        `¿Está seguro de liquidar masivamente las ${cantidad} solicitudes de orden de compra grupal validadas en modalidad ${nombreMod}?`;
+
+      document.getElementById('lblDetalleImpactoModal').innerHTML = 
+        `• Las solicitudes pasarán a estado <strong>ATENDIDO</strong> y el contenedor macro transicionará a <strong>${estadoContenedor}</strong>.`;
+
+      document.getElementById('dlgConfirmarAtencionMasiva').classList.remove('hidden');
+    }
+
+    function cerrarModalConfirmacion() {
+      document.getElementById('dlgConfirmarAtencionMasiva').classList.add('hidden');
+    }
+
+    function ejecutarTransaccionSimulada() {
+      const btnConfirmar = document.getElementById('btnConfirmarAtencionBatch');
+      const spnModal = document.getElementById('spnModal');
+      const btnTexto = document.getElementById('btnConfirmarTexto');
+      const falla = document.getElementById('simFalla').value === 'true';
+      const feedback = document.getElementById('simFeedbackArea');
+
+      btnConfirmar.disabled = true;
+      spnModal.classList.remove('hidden');
+      btnTexto.textContent = 'Procesando commit...';
+
+      setTimeout(() => {
+        btnConfirmar.disabled = false;
+        spnModal.classList.add('hidden');
+        btnTexto.textContent = 'Confirmar Liquidación';
+        cerrarModalConfirmacion();
+
+        feedback.classList.remove('hidden');
+        if (falla) {
+          feedback.className = 'p-4 rounded-xl border border-rose-500/40 bg-rose-950/40 text-rose-300 space-y-1';
+          feedback.innerHTML = `
+            <div class="flex items-center gap-2 font-bold text-base">
+              <span>❌</span> Error Transaccional (Rollback Total)
+            </div>
+            <p class="font-mono text-xs">MSG-MAS-ERR-086: "Error transaccional al procesar la liquidación masiva de bolsas. Se ejecutó reversión total."</p>
+            <p class="text-xs text-slate-300">Ningún registro fue modificado en base de datos. Se garantizó la atomicidad (ACID) del sistema.</p>
+          `;
+        } else {
+          feedback.className = 'p-4 rounded-xl border border-emerald-500/40 bg-emerald-950/40 text-emerald-300 space-y-1';
+          feedback.innerHTML = `
+            <div class="flex items-center gap-2 font-bold text-base">
+              <span>✅</span> Liquidación Exitosa
+            </div>
+            <p class="font-mono text-xs">MSG-MAS-OCG-027: "Todos los registros fueron procesados correctamente"</p>
+            <p class="text-xs text-slate-300">Se conmutaron las solicitudes a estado <strong>ATENDIDO</strong>, se actualizaron los contenedores macro y se registraron los eventos de auditoría delta bajo <code>RN-GLO-001</code>.</p>
+          `;
+        }
+      }, 900);
+    }
+  </script>
+</body>
+</html>
+

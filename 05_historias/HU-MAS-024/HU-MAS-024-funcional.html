@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-024 - Certificación Individual de Solicitudes de OC CAPEX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; height: 460px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; display:flex; align-items:center; justify-content:center; }
+    .zt { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1 }
+    .zb { width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer; }
+    .gkw { color: #f43f5e; font-weight: 600; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+<!-- Top Navigation -->
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">HU-MAS-024</span>
+      <h1 class="text-base font-bold text-slate-900 truncate">Certificación Operativa Individual de OC CAPEX con Código Contable</h1>
+    </div>
+    <div class="flex items-center space-x-2">
+      <a href="HU-MAS-024-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+      <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+  <!-- Resumen de Usuario -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Como</span>
+      <p class="font-semibold text-slate-700">Administrador de Órdenes de Compra (ROLE_ADMIN_OC) o Analista de Gestión Económica (ROLE_GETEC) en Más Despliegue</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Quiero</span>
+      <p class="font-semibold text-slate-700">Certificar individualmente solicitudes de OC CAPEX en la bandeja, registrando el Código Oficial de Certificación contable de SAP y validando el 100% de firmas y saldo PEP 2</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Para</span>
+      <p class="font-semibold text-slate-700">Concluir formalmente el ciclo contable de la orden de compra (RN-MAS-008, RN-MAS-023) y habilitar a la EECC para la emisión de factura y trámite de la HES en SAP ERP</p>
+    </div>
+  </div>
+
+  <!-- Fases Operativas en 4 Pasos -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Ciclo de Certificación Individual de OC CAPEX (4 Fases Operativas)</h2>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
+      <div class="p-4 bg-purple-50 rounded-xl border border-purple-200">
+        <div class="w-8 h-8 rounded-full bg-purple-600 text-white flex items-center justify-center font-bold text-sm mb-2">1</div>
+        <h4 class="font-bold text-purple-800 mb-1">Verificación de Firmas</h4>
+        <p class="text-xs text-purple-700">El sistema evalúa que el Acta cuente con el 100% de firmas digitales suscritas (<code class="bg-purple-100 px-1 rounded">idEstadoFirma = 5</code>). Si cumple, habilita el botón <code class="bg-purple-100 px-1 rounded">icnCertificarSolicitud</code>.</p>
+      </div>
+      <div class="p-4 bg-indigo-50 rounded-xl border border-indigo-200">
+        <div class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-sm mb-2">2</div>
+        <h4 class="font-bold text-indigo-800 mb-1">Apertura y Datos</h4>
+        <p class="text-xs text-indigo-700">El operador abre el diálogo modal informativo con el código de solicitud, Itemplan, monto a certificar e imputación presupuestal PEP 2.</p>
+      </div>
+      <div class="p-4 bg-amber-50 rounded-xl border border-amber-200">
+        <div class="w-8 h-8 rounded-full bg-amber-600 text-white flex items-center justify-center font-bold text-sm mb-2">3</div>
+        <h4 class="font-bold text-amber-800 mb-1">Captura Código SAP</h4>
+        <p class="text-xs text-amber-700">El analista ingresa el Código Oficial de Certificación emitido por SAP ERP (ej. <code class="bg-amber-100 px-1 rounded">CERT-2026-8899</code>). El modal valida formato y no vacíos.</p>
+      </div>
+      <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-200">
+        <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm mb-2">4</div>
+        <h4 class="font-bold text-emerald-800 mb-1">Persistencia y Saldo</h4>
+        <p class="text-xs text-emerald-700">Transacción atómica: solicitud transiciona a ATENDIDO, se estampa el código contable, se concilia el saldo en bolsa PEP 2 y se emite evento Kafka.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Matriz de Controles UI -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Matriz de Componentes y Controles UI (Estándar Java/.NET)</h2>
+    <table class="min-w-full divide-y divide-slate-200 text-xs">
+      <thead class="bg-slate-50 text-slate-700">
+        <tr>
+          <th class="px-3 py-2 text-left font-semibold">Identificador</th>
+          <th class="px-3 py-2 text-left font-semibold">Tipo</th>
+          <th class="px-3 py-2 text-center font-semibold">Obligatorio</th>
+          <th class="px-3 py-2 text-left font-semibold">Función Operativa</th>
+          <th class="px-3 py-2 text-left font-semibold">Comportamiento Reactivo (Angular 18+)</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">icnCertificarSolicitud</td>
+          <td class="px-3 py-2">Botón Icono (Billete / Moneda)</td>
+          <td class="px-3 py-2 text-center text-rose-600 font-bold">Sí</td>
+          <td class="px-3 py-2">Dispara la acción de certificación individual en la grilla</td>
+          <td class="px-3 py-2">Habilitado solo si tipo_solicitud == 3, estado == PENDIENTE y firmas == 100% (idEstadoFirma == 5)</td>
+        </tr>
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">mdlCertificarSolicitud</td>
+          <td class="px-3 py-2">Diálogo Modal (MatDialog)</td>
+          <td class="px-3 py-2 text-center text-rose-600 font-bold">Sí</td>
+          <td class="px-3 py-2">Contenedor centrado para la certificación contable</td>
+          <td class="px-3 py-2">Bloqueo de backdrop oscuro y soporte para tecla Escape</td>
+        </tr>
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">lblMontoCertificar</td>
+          <td class="px-3 py-2">Etiqueta Informativa</td>
+          <td class="px-3 py-2 text-center text-slate-500">No</td>
+          <td class="px-3 py-2">Muestra el monto total a certificar en formato moneda</td>
+          <td class="px-3 py-2">Formato estricto S/ #,##0.00 con tipografía destacada</td>
+        </tr>
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">lblWbsPep2Cert</td>
+          <td class="px-3 py-2">Etiqueta Informativa</td>
+          <td class="px-3 py-2 text-center text-slate-500">No</td>
+          <td class="px-3 py-2">Despliega el código de imputación presupuestal PEP 2</td>
+          <td class="px-3 py-2">Solo lectura, cargado automáticamente de la solicitud</td>
+        </tr>
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">txtCodigoCertificacion</td>
+          <td class="px-3 py-2">Campo de Texto (MatInput)</td>
+          <td class="px-3 py-2 text-center text-rose-600 font-bold">Sí</td>
+          <td class="px-3 py-2">Captura el código oficial emitido por SAP ERP</td>
+          <td class="px-3 py-2">Validación reactiva alfanumérica; no admite espacios en blanco</td>
+        </tr>
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">btnConfirmarCertificacion</td>
+          <td class="px-3 py-2">Botón Éxito de Acción</td>
+          <td class="px-3 py-2 text-center text-rose-600 font-bold">Sí</td>
+          <td class="px-3 py-2">Despacha la transacción de certificación al backend</td>
+          <td class="px-3 py-2">Inhabilitado mientras txtCodigoCertificacion esté vacío o en envío</td>
+        </tr>
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">btnCancelarCertificacion</td>
+          <td class="px-3 py-2">Botón Descarte</td>
+          <td class="px-3 py-2 text-center text-slate-500">No</td>
+          <td class="px-3 py-2">Cierra el modal descartando cambios</td>
+          <td class="px-3 py-2">Restablece el formulario y cierra el modal limpiamente</td>
+        </tr>
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">tstNotificacionCertificacion</td>
+          <td class="px-3 py-2">Toast Flotante</td>
+          <td class="px-3 py-2 text-center text-slate-500">No</td>
+          <td class="px-3 py-2">Muestra el mensaje de éxito tras confirmar</td>
+          <td class="px-3 py-2">Despliega MSG-MAS-SUC-009 durante 4 segundos con el código asignado</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Diagrama de Flujo Funcional con Mermaid Pan/Zoom -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Diagrama de Flujo Funcional (Mermaid Interactivo)</h2>
+        <p class="text-xs text-slate-500">Arrastre para mover y use los botones (+ / - / Reset) para ampliar o restablecer la visualización.</p>
+      </div>
+      <span class="text-xs font-mono text-purple-600 bg-purple-50 px-2 py-1 rounded-md border border-purple-200">FLUJO-MAS-ADM-OC-CAPEX</span>
+    </div>
+    <div class="dv" id="v1">
+      <div class="zt">
+        <button class="zb" onclick="zi('c1')">+</button>
+        <button class="zb" onclick="zo('c1')">-</button>
+        <button class="zb" onclick="rz('c1')">↺</button>
+      </div>
+      <div class="dc" id="c1">
+        <div class="mermaid">
+flowchart TD
+    Inicio(["🟢 Inicio: Clic en icnCertificarSolicitud"]) --> ValidaTipo{"¿Solicitud es Certificación y estado PENDIENTE?"}
+    ValidaTipo -- "No" --> ErrTipo["🔴 Solicitud no apta para certificación"]
+    ValidaTipo -- "Sí" --> ValidaFirmas{"¿Acta con 100% de firmas (idEstadoFirma = 5)?"}
+    
+    ValidaFirmas -- "No" --> AlertaFirmas["Mostrar alerta: MSG-MAS-ADM-012 y bloquear acción"]
+    ValidaFirmas -- "Sí" --> AbreModal["Abrir modal mdlCertificarSolicitud"]
+    
+    AbreModal --> MuestraInfo["Desplegar código solicitud, Itemplan, monto y PEP 2"]
+    MuestraInfo --> DigitaCodigo["Operador ingresa código en txtCodigoCertificacion"]
+    
+    DigitaCodigo --> ClicConfirmar["Operador hace clic en btnConfirmarCertificacion"]
+    ClicConfirmar --> ValidaTexto{"¿Código no vacío y sin caracteres especiales?"}
+    ValidaTexto -- "No" --> AlertaTexto["Mostrar advertencia de código inválido"]
+    
+    ValidaTexto -- "Sí" --> ValidaSaldo{"¿Disponibilidad de saldo en Bolsa PEP 2 (RN-MAS-023)?"}
+    ValidaSaldo -- "No" --> AlertaSaldo["Mostrar error: MSG-MAS-ADM-010 y abortar transacción"]
+    
+    ValidaSaldo -- "Sí" --> Transac["Ejecutar persistencia atómica en backend"]
+    Transac --> UpdSol["Actualizar solicitud a ATENDIDO y estampar nro_certificacion"]
+    UpdSol --> UpdBolsa["Actualizar balance en planobra_bolsa"]
+    UpdBolsa --> CommitFin["Confirmar transacción y despachar evento Kafka"]
+    
+    CommitFin --> NotifToast["Mostrar notificación: MSG-MAS-SUC-009"]
+    NotifToast --> ActualizaGrilla["Actualizar fila en la bandeja a ATENDIDO"]
+    ActualizaGrilla --> Fin(["🔴 Fin: Solicitud Certificada"])
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reglas de Negocio Vinculadas -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Reglas de Negocio Oficiales Aplicadas (SSOT)</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+      <div class="p-4 rounded-xl border border-purple-200 bg-purple-50/50">
+        <span class="font-mono font-bold text-purple-700 block text-sm mb-1">RN-MAS-008: Validación Obligatoria de Firmas Digitales</span>
+        <p class="text-slate-600 mb-2">Ninguna solicitud de certificación puede ser liquidada si el Acta de Certificación no cuenta con el 100% de firmas digitales suscritas por los responsables técnicos y supervisores (<code class="bg-white px-1 border rounded font-mono font-bold">idEstadoFirma = 5</code>). De lo contrario, se bloquea preventivamente con el mensaje oficial <code class="bg-white px-1 border rounded">MSG-MAS-ADM-012</code>.</p>
+        <span class="inline-block px-2 py-0.5 bg-purple-100 text-purple-800 rounded font-semibold text-[11px]">Requisito: 100% Firmas en Acta (idEstadoFirma = 5)</span>
+      </div>
+      <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/50">
+        <span class="font-mono font-bold text-emerald-700 block text-sm mb-1">RN-MAS-023: Control de Techo Presupuestal en Bolsa PEP 2</span>
+        <p class="text-slate-600 mb-2">Antes de procesar la certificación, el sistema valida que el monto a certificar cuente con saldo disponible suficiente en la bolsa presupuestal PEP 2 de la obra. Si el saldo es insuficiente, se bloquea la transacción con el mensaje <code class="bg-white px-1 border rounded">MSG-MAS-ADM-010</code> para derivación a quiebres.</p>
+        <span class="inline-block px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded font-semibold text-[11px]">Validación: Saldo PEP 2 &ge; Monto a Certificar</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Escenarios BDD Gherkin -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <h2 class="text-lg font-bold text-slate-900">Criterios de Aceptación y Escenarios BDD (Gherkin)</h2>
+    
+    <div class="border border-slate-200 rounded-xl p-4 bg-slate-900 text-slate-100 font-mono text-xs">
+      <div class="text-emerald-400 font-bold mb-2"># Escenario 1: Certificación Conforme de Solicitud de OC CAPEX (Happy Path)</div>
+      <p><span class="gkw">DADO</span> que el Administrador de OC con scope "mas_despliegue:orden_compra_capex:certify" visualiza una solicitud de certificación en estado "PENDIENTE"</p>
+      <p><span class="gkw">Y</span> el Acta de Certificación registra el 100% de firmas digitales completadas (idEstadoFirma = 5)</p>
+      <p><span class="gkw">Y</span> la bolsa presupuestal PEP 2 cuenta con saldo suficiente para cubrir el importe de "S/ 14,250.80"</p>
+      <p><span class="gkw">CUANDO</span> pulsa "icnCertificarSolicitud", ingresa "CERT-2026-8899" en "txtCodigoCertificacion" y pulsa "btnConfirmarCertificacion"</p>
+      <p><span class="gkw">ENTONCES</span> el sistema actualiza la solicitud al estado "ATENDIDO"</p>
+      <p><span class="gkw">Y</span> graba "CERT-2026-8899" en el campo nro_certificacion</p>
+      <p><span class="gkw">Y</span> emite la notificación "Se certificó la solicitud de Orden de Compra exitosamente con el código CERT-2026-8899." (MSG-MAS-SUC-009)</p>
+    </div>
+
+    <div class="border border-slate-200 rounded-xl p-4 bg-slate-900 text-slate-100 font-mono text-xs">
+      <div class="text-amber-400 font-bold mb-2"># Escenario 2: Bloqueo de Certificación por Firmas Incompletas en el Acta (RN-MAS-008)</div>
+      <p><span class="gkw">DADO</span> que una solicitud de certificación registra su Acta con firmas pendientes (idEstadoFirma != 5)</p>
+      <p><span class="gkw">CUANDO</span> el usuario pasa el cursor o intenta pulsar "icnCertificarSolicitud"</p>
+      <p><span class="gkw">ENTONCES</span> el botón permanece inhabilitado y el servidor deniega la acción</p>
+      <p><span class="gkw">Y</span> muestra el mensaje "No se puede certificar la solicitud: el Acta de Certificación no cuenta con el 100% de firmas digitales suscritas." (MSG-MAS-ADM-012)</p>
+    </div>
+
+    <div class="border border-slate-200 rounded-xl p-4 bg-slate-900 text-slate-100 font-mono text-xs">
+      <div class="text-rose-400 font-bold mb-2"># Escenario 3: Bloqueo por Insuficiencia Presupuestal en Bolsa PEP 2 (RN-MAS-023)</div>
+      <p><span class="gkw">DADO</span> que el saldo disponible en la bolsa presupuestal PEP 2 es inferior al importe a certificar</p>
+      <p><span class="gkw">CUANDO</span> el usuario confirma la certificación</p>
+      <p><span class="gkw">ENTONCES</span> el sistema aborta la transacción y emite el mensaje "La solicitud no cuenta con saldo presupuestal suficiente para procesar la transacción." (MSG-MAS-ADM-010)</p>
+      <p><span class="gkw">Y</span> orienta a derivar la solicitud a la Bandeja de Quiebres Capex</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- Pan/Zoom Script -->
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+  const sc = {};
+  function zi(id) {
+    sc[id] = (sc[id] || 1) * 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function zo(id) {
+    sc[id] = (sc[id] || 1) / 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function rz(id) {
+    sc[id] = 1;
+    document.getElementById(id).style.transform = `scale(1)`;
+  }
+</script>
+
+</body>
+</html>
+

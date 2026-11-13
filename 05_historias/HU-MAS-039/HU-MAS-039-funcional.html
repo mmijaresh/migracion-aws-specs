@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-039 - Regularización de Evidencias en S3 para Quiebres CAPEX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; height: 480px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; display:flex; align-items:center; justify-content:center; }
+    .zt { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1 }
+    .zb { width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer; }
+    .gkw { color: #f43f5e; font-weight: 600; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+<!-- Top Navigation -->
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">HU-MAS-039</span>
+      <h1 class="text-base font-bold text-slate-900 truncate">Regularización de Evidencias en S3 para Quiebres CAPEX</h1>
+    </div>
+    <div class="flex items-center space-x-2">
+      <a href="HU-MAS-039-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+      <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+  <!-- Resumen de Usuario -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Como</span>
+      <p class="font-semibold text-slate-700">Analista de GETEC o Gestor de Integratel</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Quiero</span>
+      <p class="font-semibold text-slate-700">Cargar el expediente comprimido (.zip/.rar <= 10MB) de evidencias fotográficas para obras en quiebre documental (103/114)</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Para</span>
+      <p class="font-semibold text-slate-700">Subsanar el expediente técnico en Amazon S3 y habilitar la solicitud para su posterior liberación y certificación</p>
+    </div>
+  </div>
+
+  <!-- Diagrama Interactivo de Flujo -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide">Flujo Funcional de Carga y Regularización de Evidencias</h2>
+        <p class="text-xs text-slate-500">Secuencia de apertura de modal, validación de extensión y peso, transferencia a S3 y habilitación operativa</p>
+      </div>
+      <span class="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded font-mono">FLUJO-MAS-ADM-QUIEBRE-CAPEX</span>
+    </div>
+
+    <div class="dv" id="v1">
+      <div class="zt">
+        <button class="zb" onclick="z(1.2)" title="Acercar">+</button>
+        <button class="zb" onclick="z(0.8)" title="Alejar">-</button>
+        <button class="zb" onclick="r()" title="Restablecer">↺</button>
+      </div>
+      <div class="dc" id="c1">
+        <div class="mermaid">
+flowchart TD
+    subgraph S1 ["1. Disparo de Regularización"]
+        start_node(["🟢 Inicio: Clic en icnAccionRegularizarEvi"]) --> open_modal["🪟 Abrir Diálogo Modal mdlRegularizarEvidencia"]
+        open_modal --> show_summary["📋 Mostrar Detalle: Obra, Solicitud y Motivo de Quiebre"]
+    end
+
+    subgraph S2 ["2. Selección y Validación de Archivo"]
+        show_summary --> select_file["📁 Usuario selecciona archivo en fupArchivoEvidencia"]
+        select_file --> check_ext{"¿Extensión .zip o .rar?"}
+        check_ext -- "No" --> err_ext["⚠️ Alerta: Solo puede cargar archivos de tipo .zip!!"]
+        check_ext -- "Sí" --> check_size{"¿Tamaño <= 10 MB (RN-GLO-006)?"}
+        check_size -- "No" --> err_size["⚠️ Alerta: Supera el límite máximo de 10 MB"]
+        check_size -- "Sí" --> enable_save["✅ Habilitar Botón btnGuardarEvidencia"]
+    end
+
+    subgraph S3 ["3. Transferencia y Desbloqueo"]
+        enable_save --> click_save["👆 Clic en btnGuardarEvidencia"]
+        click_save --> show_spn["⏳ Activar Indicador de Carga spnCargaEvidencia"]
+        show_spn --> transfer_cloud["☁️ Transferir Archivo al Repositorio Cloud"]
+        transfer_cloud --> update_status["📝 Registrar Evidencia y Marcar Condición de Regularizada"]
+        update_status --> audit_log["🔒 Registrar Traza Inmutable de Auditoría"]
+        audit_log --> show_toast["🔔 Mostrar Notificación: Regularización Exitosa"]
+        show_toast --> refresh_grid["🔄 Actualizar Grilla y Habilitar Acción de Liberar"]
+        refresh_grid --> end_node(["🔴 Fin: Expediente Regularizado"])
+    end
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Componentes de Interfaz y Reglas -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide">Componentes de Interfaz (UI Elements)</h3>
+      <div class="space-y-3 text-xs">
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-purple-700 font-mono">mdlRegularizarEvidencia</span>
+          <p class="text-slate-600 mt-0.5">Diálogo modal con cabecera de obra, solicitud, motivo de quiebre y componente dropzone.</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-purple-700 font-mono">fupArchivoEvidencia</span>
+          <p class="text-slate-600 mt-0.5">Cargador de archivos con soporte drag-and-drop, validación de extensión (.zip/.rar) y límite de 10 MB.</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-purple-700 font-mono">btnGuardarEvidencia</span>
+          <p class="text-slate-600 mt-0.5">Botón de confirmación que inicia la transferencia multipart a S3 y persiste el estado de regularización.</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-purple-700 font-mono">icnAccionRegularizarEvi</span>
+          <p class="text-slate-600 mt-0.5">Icono en grilla activo exclusivamente para solicitudes con motivos de quiebre documental 103 o 114.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide">Reglas de Negocio Vinculadas (SSOT)</h3>
+      <div class="space-y-3 text-xs">
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-slate-900 font-mono">RN-MAS-004</span>
+          <p class="text-slate-600 mt-0.5">Exigencia de sustento fotográfico y protocolos de prueba completos para certificar la liquidación.</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-slate-900 font-mono">RN-MAS-026</span>
+          <p class="text-slate-600 mt-0.5">Catálogo y almacenamiento estructurado de evidencias bajo prefijo del Itemplan en Amazon S3.</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-slate-900 font-mono">RN-GLO-006</span>
+          <p class="text-slate-600 mt-0.5">Formatos restringidos a .zip y .rar con tamaño máximo de archivo de 10 MB.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Escenarios BDD Gherkin -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide">Criterios de Aceptación (BDD / Gherkin)</h3>
+    <div class="space-y-4 text-xs font-mono">
+      <div class="p-4 bg-slate-900 text-slate-100 rounded-xl space-y-1">
+        <span class="text-emerald-400 font-bold block mb-1"># Escenario 1: Carga Exitosa de Expediente en S3 (Happy Path)</span>
+        <p><span class="gkw">DADO QUE</span> una solicitud de certificación está en quiebre documental (motivo 114),</p>
+        <p><span class="gkw">CUANDO</span> el analista selecciona "informe_pruebas_obra.zip" (4.5 MB) y pulsa "Guardar",</p>
+        <p><span class="gkw">ENTONCES</span> el sistema transfiere el archivo a S3 y marca la evidencia como regularizada,</p>
+        <p><span class="gkw">Y</span> emite la notificación: "El archivo de evidencias para la obra 2601004589 fue transferido y regularizado exitosamente.",</p>
+        <p><span class="gkw">Y</span> habilita el icono de liberación presupuestal en la grilla.</p>
+      </div>
+      <div class="p-4 bg-slate-900 text-slate-100 rounded-xl space-y-1">
+        <span class="text-emerald-400 font-bold block mb-1"># Escenario 2: Rechazo por Extensión No Permitida</span>
+        <p><span class="gkw">DADO QUE</span> el usuario selecciona un archivo con extensión ".pdf",</p>
+        <p><span class="gkw">CUANDO</span> el control valida la extensión,</p>
+        <p><span class="gkw">ENTONCES</span> el sistema bloquea la carga y muestra la alerta: "Solo puede cargar archivos de tipo .zip!!".</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+  let s = 1, px = 0, py = 0, d = false, sx = 0, sy = 0;
+  const c = document.getElementById('c1'), v = document.getElementById('v1');
+  function up() { c.style.transform = `translate(${px}px, ${py}px) scale(${s})`; }
+  function z(f) { s = Math.min(Math.max(0.4, s * f), 3); up(); }
+  function r() { s = 1; px = 0; py = 0; up(); }
+  v.addEventListener('mousedown', e => { if (e.target.closest('.zt')) return; d = true; sx = e.clientX - px; sy = e.clientY - py; v.style.cursor = 'grabbing'; });
+  window.addEventListener('mousemove', e => { if (!d) return; px = e.clientX - sx; py = e.clientY - sy; up(); });
+  window.addEventListener('mouseup', () => { d = false; v.style.cursor = 'grab'; });
+</script>
+</body>
+</html>
+

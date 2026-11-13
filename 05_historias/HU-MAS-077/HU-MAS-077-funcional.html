@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-077 - Especificación Funcional (Visor Interactivo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 440px; height: 500px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .diagram-content { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem }
+    .zoom-toolbar { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(30,41,59,0.9); padding:6px; border-radius:10px; border:1px solid #475569; }
+    .zoom-btn { width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-weight:700; background:#1e293b; color:#f1f5f9; border:1px solid #475569; border-radius:8px; cursor:pointer; transition: all 0.2s; }
+    .zoom-btn:hover { background: #334155; color: #38bdf8; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .animate-spin-custom { animation: spin 1s linear infinite; }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/30">Generado</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Especificación Funcional</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-MAS-077: Búsqueda Reactiva de Elementos PEP</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-MAS-077-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-500/40 text-xs font-medium rounded-lg text-purple-300 bg-purple-500/10 hover:bg-purple-500/20 transition shadow-sm">⚙️ Ver Especificación Técnica (SDD)</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Side Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-slate-800/80 backdrop-blur p-5 rounded-2xl border border-slate-700/80 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">1. Propósito de Negocio</a>
+            <a href="#sec-2" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">2. Actores y Roles</a>
+            <a href="#sec-3" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">3. Precondiciones</a>
+            <a href="#sec-4" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">4. Matriz de Controles</a>
+            <a href="#sec-simulador" class="block px-3 py-2 text-emerald-400 hover:text-emerald-300 hover:bg-emerald-950/40 rounded-lg transition font-semibold">⚡ Simulador Reactivo</a>
+            <a href="#sec-5" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">5. Reglas de Negocio</a>
+            <a href="#sec-6" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">6. Mensajería Oficial</a>
+            <a href="#sec-7" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">7. Flujo Operativo</a>
+            <a href="#sec-8" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">8. Criterios BDD</a>
+            <a href="#sec-9" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">9. Errores y Excepciones</a>
+            <a href="#sec-10" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">10. Accesibilidad</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Banner Overview -->
+        <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 sm:p-8 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-700/80 pb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Dominio: Más Despliegue • Presupuesto</span>
+              <h2 class="text-2xl font-black text-white mt-1">HU-MAS-077: Búsqueda Reactiva y Verificación de Disponibilidad Operativa de Elementos PEP</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 rounded-full text-xs font-semibold">6.00 Story Points</span>
+              <span class="px-3 py-1 bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-full text-xs font-semibold">Prioridad Baja</span>
+            </div>
+          </div>
+          <p class="text-slate-300 text-sm leading-relaxed">
+            Componente UI reactivo para autocompletado en caliente de elementos PEP 1 con debounce de 300 ms, consulta indexada a la base sincronizada de SAP PS y verificación instantánea de saldos temporales disponibles para imputación a bolsas presupuestales CAPEX.
+          </p>
+        </div>
+
+        <!-- 1. Propósito de Negocio -->
+        <section id="sec-1" class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 sm:p-8 space-y-4">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> 1. Propósito y Objetivos de Negocio
+          </h3>
+          <p class="text-slate-300 text-sm leading-relaxed">
+            Agilizar la búsqueda y selección de códigos WBS en los procesos administrativos de constitución de bolsas y asignación de obras. Evita la saturación del frontend al prevenir consultas masivas y bloquea de manera preventiva la selección de elementos PEP cerrados o sin fondos disponibles.
+          </p>
+        </section>
+
+        <!-- SIMULADOR INTERACTIVO REACTIVO -->
+        <section id="sec-simulador" class="bg-gradient-to-br from-slate-800 to-slate-900 border-2 border-emerald-500/40 rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
+          <div class="flex items-center justify-between border-b border-slate-700/80 pb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">⚡ Simulador Reactivo en Vivo</span>
+              <h3 class="text-xl font-bold text-white mt-1">Buscador Autocomplete con Debounce (300 ms)</h3>
+            </div>
+            <span class="text-xs px-2.5 py-1 bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 rounded-lg">Angular 18+ Mock</span>
+          </div>
+
+          <!-- Input con spinner y autocomplete -->
+          <div class="relative max-w-xl mx-auto space-y-2">
+            <label class="block text-xs font-bold text-slate-300 uppercase tracking-wide">
+              Buscar Código PEP 1 (WBS SAP):
+            </label>
+            <div class="relative">
+              <input type="text" id="sim-input-pep" placeholder="Digite al menos 3 caracteres (ej. PEP, P-2024, FO)..." 
+                class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 text-white text-sm rounded-xl px-4 py-3 pr-20 outline-none transition font-mono">
+              
+              <!-- Spinner & Clear buttons -->
+              <div class="absolute right-3 top-3 flex items-center gap-2">
+                <span id="sim-spinner" class="hidden text-cyan-400">
+                  <svg class="animate-spin-custom h-5 w-5" viewBox="0 0 24 24" fill="none">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                  </svg>
+                </span>
+                <button id="sim-btn-clear" onclick="limpiarSimulador()" class="text-slate-400 hover:text-white text-xs px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 transition">
+                  ✕
+                </button>
+              </div>
+            </div>
+
+            <!-- Panel Flotante de Resultados -->
+            <div id="sim-panel-resultados" class="hidden absolute left-0 right-0 z-20 mt-1 bg-slate-950/95 border border-slate-700 rounded-xl shadow-2xl overflow-hidden max-h-72 overflow-y-auto">
+              <div id="sim-lista-cards" class="divide-y divide-slate-800">
+                <!-- Se inyecta dinámicamente -->
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-400 pt-1">
+              <span>Sugerencias de prueba: <code class="text-cyan-300 cursor-pointer" onclick="probarTermino('PEP-01')">PEP-01</code>, <code class="text-cyan-300 cursor-pointer" onclick="probarTermino('P-2024')">P-2024</code>, <code class="text-cyan-300 cursor-pointer" onclick="probarTermino('BLOQ')">BLOQ</code></span>
+              <span id="sim-status-text" class="text-slate-500 font-mono">Listo</span>
+            </div>
+          </div>
+
+          <!-- Toast Feedback -->
+          <div id="sim-toast" class="hidden bg-emerald-500/20 border border-emerald-500/50 rounded-xl p-4 text-emerald-300 text-xs flex items-center justify-between">
+            <span id="sim-toast-msg"></span>
+            <button onclick="document.getElementById('sim-toast').classList.add('hidden')" class="text-emerald-400 font-bold hover:text-white">✕</button>
+          </div>
+        </section>
+
+        <!-- 4. Matriz de Controles -->
+        <section id="sec-4" class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 sm:p-8 space-y-4">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> 4. Matriz de Componentes y Controles UI
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-700 bg-slate-900/40 text-slate-300">
+                  <th class="py-2.5 px-3">Control UI</th>
+                  <th class="py-2.5 px-3">Tipo Elemento</th>
+                  <th class="py-2.5 px-3">Obligatorio</th>
+                  <th class="py-2.5 px-3">Función Operativa</th>
+                  <th class="py-2.5 px-3">Comportamiento</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800 text-slate-300">
+                <tr>
+                  <td class="py-2.5 px-3 font-mono text-cyan-300">txtBuscadorPepOrigen</td>
+                  <td class="py-2.5 px-3">Input Autocomplete</td>
+                  <td class="py-2.5 px-3"><span class="text-emerald-400 font-bold">Sí</span></td>
+                  <td class="py-2.5 px-3">Captura texto de búsqueda PEP</td>
+                  <td class="py-2.5 px-3">Debounce de 300 ms, mínimo 3 caracteres</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-mono text-cyan-300">btnBuscarPepOrigen</td>
+                  <td class="py-2.5 px-3">Botón Acción</td>
+                  <td class="py-2.5 px-3">No</td>
+                  <td class="py-2.5 px-3">Dispara búsqueda manual forzada</td>
+                  <td class="py-2.5 px-3">Omite retardo y envía consulta HTTP</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-mono text-cyan-300">btnLimpiarBusquedaPep</td>
+                  <td class="py-2.5 px-3">Botón Descarte</td>
+                  <td class="py-2.5 px-3">No</td>
+                  <td class="py-2.5 px-3">Limpia input y cierra resultados</td>
+                  <td class="py-2.5 px-3">Restablece la vista de la consola</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-mono text-cyan-300">pnlResultadosBusquedaPep</td>
+                  <td class="py-2.5 px-3">Panel Desplegable</td>
+                  <td class="py-2.5 px-3"><span class="text-emerald-400 font-bold">Sí</span></td>
+                  <td class="py-2.5 px-3">Despliega lista de sugerencias</td>
+                  <td class="py-2.5 px-3">Hasta 20 tarjetas con badges de estado</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-mono text-cyan-300">crdItemPepResultado</td>
+                  <td class="py-2.5 px-3">Tarjeta Resultado</td>
+                  <td class="py-2.5 px-3">No</td>
+                  <td class="py-2.5 px-3">Muestra código, saldo y situación</td>
+                  <td class="py-2.5 px-3">Click propaga filtro a la consola</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 5. Reglas de Negocio -->
+        <section id="sec-5" class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 sm:p-8 space-y-4">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> 5. Reglas de Negocio Oficiales (SSOT)
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-slate-900/60 border border-slate-700/60 rounded-xl space-y-1">
+              <span class="font-bold text-cyan-300">RN-MAS-010: Exclusividad CAPEX</span>
+              <p class="text-slate-300">Aplica exclusivamente a proyectos de inversión CAPEX. No procesa imputaciones OPEX.</p>
+            </div>
+            <div class="p-4 bg-slate-900/60 border border-slate-700/60 rounded-xl space-y-1">
+              <span class="font-bold text-cyan-300">RN-MAS-013: Aptitud Presupuestal de PEP</span>
+              <p class="text-slate-300">Para vincular a bolsas: Situación = LIBERADO y Saldo Temporal > 0.00.</p>
+            </div>
+            <div class="p-4 bg-slate-900/60 border border-slate-700/60 rounded-xl space-y-1">
+              <span class="font-bold text-cyan-300">RN-MAS-022: Validación en Tiempo Real</span>
+              <p class="text-slate-300">Verifica la consistencia del saldo temporal contra SAP PS para prevenir compromisos sin fondos.</p>
+            </div>
+            <div class="p-4 bg-slate-900/60 border border-slate-700/60 rounded-xl space-y-1">
+              <span class="font-bold text-cyan-300">RN-GLO-002: Autorización RBAC</span>
+              <p class="text-slate-300">Requiere scope activo <code class="text-amber-300">mas_despliegue:presupuesto:pep_origen:read</code>.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. Flujo Operativo Mermaid con Zoom/Pan -->
+        <section id="sec-7" class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 sm:p-8 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> 7. Diagrama de Flujo Operativo (Mermaid Interactivo)
+            </h3>
+            <span class="text-xs text-slate-400">Arrastre para mover • Rueda de ratón para zoom</span>
+          </div>
+          
+          <div class="diagram-viewport" id="viewport-flujo">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn('flujo')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('flujo')" title="Alejar">−</button>
+              <button class="zoom-btn" onclick="resetZoom('flujo')" title="Restablecer">↺</button>
+            </div>
+            <div class="diagram-content" id="content-flujo">
+              <div class="mermaid">
+flowchart TD
+    Inicio(["🟢 Inicio: Operador en Consola"]) --> Input["Digita texto en txtBuscadorPepOrigen"]
+    Input --> ValidarLong{"¿Longitud &gt;= 3 caracteres?"}
+    ValidarLong -- No --> Esperar["Espera mayor entrada"]
+    ValidarLong -- Sí --> Debounce["Espera 300 ms de inactividad (Debounce)"]
+    Debounce --> Spinner["Activa spnBuscandoPep"]
+    Spinner --> Backend["Consulta GET /pep-origen/buscar"]
+    Backend --> Coincidencias{"¿Hay resultados?"}
+    Coincidencias -- No --> NoResultados["Muestra MSG-MAS-ERR-077<br>Sin coincidencias"]
+    Coincidencias -- Sí --> Desplegar["Despliega pnlResultadosBusquedaPep<br>(Hasta 20 registros)"]
+    Desplegar --> EvaluarAptitud["Evalúa RN-MAS-013:<br>LIBERADO y Saldo &gt; 0"]
+    EvaluarAptitud --> Seleccionar["Operador selecciona un PEP"]
+    Seleccionar --> AplicarFiltro["Filtra consola principal HU-MAS-076<br>y emite MSG-MAS-SUC-077"]
+    AplicarFiltro --> Fin(["🔴 Fin"])
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. Criterios BDD -->
+        <section id="sec-8" class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 sm:p-8 space-y-4">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> 8. Criterios de Aceptación (BDD Gherkin)
+          </h3>
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 overflow-x-auto text-xs text-cyan-300 font-mono">
+            <pre><code>@HU-MAS-077 @smoke @happy_path
+Escenario: Búsqueda reactiva exitosa de elemento PEP por código WBS
+  Dado que el operador con rol "ROLE_GESTOR_INTEGRATEL" está autenticado
+  Cuando digita "P-2026-001" en el campo "txtBuscadorPepOrigen"
+  Entonces el sistema espera 300 ms de inactividad
+  Y activa el spinner "spnBuscandoPep" mientras realiza la consulta
+  Y despliega el panel "pnlResultadosBusquedaPep" con las coincidencias encontradas
+  Y muestra la tarjeta "crdItemPepResultado" con el código "P-2026-001", saldo temporal y situación "LIBERADO"</code></pre>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="mt-12 py-6 border-t border-slate-800 text-center text-xs text-slate-500">
+    Framework Docs-as-Code GESOSIS — Subdominio Presupuesto +Despliegue — Microservicio ms-obras-mas-despliegue
+  </footer>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      securityLevel: 'loose'
+    });
+
+    // Zoom and Pan Handlers
+    const zoomState = {
+      flujo: { scale: 1, panX: 0, panY: 0, isDragging: false, startX: 0, startY: 0 }
+    };
+
+    function updateTransform(id) {
+      const state = zoomState[id];
+      const el = document.getElementById('content-' + id);
+      if (el) {
+        el.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.scale})`;
+      }
+    }
+
+    function zoomIn(id) {
+      if (zoomState[id].scale < 2.5) {
+        zoomState[id].scale += 0.15;
+        updateTransform(id);
+      }
+    }
+
+    function zoomOut(id) {
+      if (zoomState[id].scale > 0.5) {
+        zoomState[id].scale -= 0.15;
+        updateTransform(id);
+      }
+    }
+
+    function resetZoom(id) {
+      zoomState[id].scale = 1;
+      zoomState[id].panX = 0;
+      zoomState[id].panY = 0;
+      updateTransform(id);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const vp = document.getElementById('viewport-flujo');
+      const st = zoomState.flujo;
+
+      vp.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        st.isDragging = true;
+        st.startX = e.clientX - st.panX;
+        st.startY = e.clientY - st.panY;
+        vp.style.cursor = 'grabbing';
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!st.isDragging) return;
+        st.panX = e.clientX - st.startX;
+        st.panY = e.clientY - st.startY;
+        updateTransform('flujo');
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (st.isDragging) {
+          st.isDragging = false;
+          vp.style.cursor = 'grab';
+        }
+      });
+
+      vp.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        if (e.deltaY < 0) zoomIn('flujo');
+        else zoomOut('flujo');
+      }, { passive: false });
+    });
+
+    // --- Simulador Reactivo con Debounce ---
+    const mockData = [
+      { pep1: 'PEP-01-2024-001', origen: 'P-2024-FO-01', saldo: 450250.75, situacion: 'LIBERADO' },
+      { pep1: 'PEP-01-2024-002', origen: 'P-2024-FO-01', saldo: 120500.00, situacion: 'LIBERADO' },
+      { pep1: 'PEP-02-2024-105', origen: 'P-2024-LTE-03', saldo: 0.00, situacion: 'LIBERADO' },
+      { pep1: 'PEP-03-2024-BLOQ', origen: 'P-2024-FTTH-02', saldo: 850000.00, situacion: 'BLOQUEADO' },
+      { pep1: 'P-2024-SITE-991', origen: 'P-2024-SITES-01', saldo: 34000.50, situacion: 'LIBERADO' }
+    ];
+
+    let debounceTimer = null;
+    const input = document.getElementById('sim-input-pep');
+    const spinner = document.getElementById('sim-spinner');
+    const panel = document.getElementById('sim-panel-resultados');
+    const listaCards = document.getElementById('sim-lista-cards');
+    const statusText = document.getElementById('sim-status-text');
+
+    input.addEventListener('input', (e) => {
+      const val = e.target.value.trim();
+      clearTimeout(debounceTimer);
+
+      if (val.length < 3) {
+        panel.classList.add('hidden');
+        spinner.classList.add('hidden');
+        statusText.innerText = val.length === 0 ? 'Listo' : 'Mínimo 3 caracteres...';
+        return;
+      }
+
+      statusText.innerText = 'Esperando debounce (300 ms)...';
+      debounceTimer = setTimeout(() => {
+        ejecutarBusquedaMock(val);
+      }, 300);
+    });
+
+    function ejecutarBusquedaMock(query) {
+      spinner.classList.remove('hidden');
+      statusText.innerText = 'Consultando backend...';
+
+      setTimeout(() => {
+        spinner.classList.add('hidden');
+        const qUpper = query.toUpperCase();
+        const resultados = mockData.filter(d => d.pep1.toUpperCase().includes(qUpper) || d.origen.toUpperCase().includes(qUpper));
+
+        listaCards.innerHTML = '';
+        if (resultados.length === 0) {
+          listaCards.innerHTML = `
+            <div class="p-4 text-center text-xs text-slate-400">
+              ⚠️ MSG-MAS-ERR-077: El código de elemento PEP ingresado no existe en los registros de SAP WBS o se encuentra inactivo.
+            </div>`;
+          statusText.innerText = '0 coincidencias';
+        } else {
+          resultados.forEach(item => {
+            const esApto = item.situacion === 'LIBERADO' && item.saldo > 0;
+            const badgeAptitud = esApto 
+              ? `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">DISPONIBLE</span>`
+              : `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30">NO APTO</span>`;
+            
+            const badgeSit = item.situacion === 'LIBERADO'
+              ? `<span class="text-[10px] text-emerald-400 font-mono">LIBERADO</span>`
+              : `<span class="text-[10px] text-rose-400 font-mono">${item.situacion}</span>`;
+
+            const card = document.createElement('div');
+            card.className = 'p-3 hover:bg-slate-900 cursor-pointer transition flex items-center justify-between';
+            card.onclick = () => seleccionarPepMock(item, esApto);
+            card.innerHTML = `
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-mono font-bold text-white text-xs">${item.pep1}</span>
+                  ${badgeAptitud}
+                </div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Origen: ${item.origen} • Situación: ${badgeSit}</div>
+              </div>
+              <div class="text-right">
+                <div class="text-xs font-mono font-bold ${item.saldo > 0 ? 'text-cyan-300' : 'text-slate-500'}">
+                  S/ ${item.saldo.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </div>
+                <span class="text-[10px] text-slate-500">Saldo Temporal</span>
+              </div>
+            `;
+            listaCards.appendChild(card);
+          });
+          statusText.innerText = `${resultados.length} coincidencias encontradas`;
+        }
+        panel.classList.remove('hidden');
+      }, 200);
+    }
+
+    function seleccionarPepMock(item, esApto) {
+      panel.classList.add('hidden');
+      input.value = item.pep1;
+      const toast = document.getElementById('sim-toast');
+      const toastMsg = document.getElementById('sim-toast-msg');
+
+      if (esApto) {
+        toast.className = 'bg-emerald-500/20 border border-emerald-500/50 rounded-xl p-4 text-emerald-300 text-xs flex items-center justify-between';
+        toastMsg.innerHTML = `<strong>MSG-MAS-SUC-077:</strong> Búsqueda de PEP completada. Elemento <code>${item.pep1}</code> disponible con saldo temporal de S/ ${item.saldo.toLocaleString('es-PE', { minimumFractionDigits: 2 })}.`;
+      } else {
+        toast.className = 'bg-amber-500/20 border border-amber-500/50 rounded-xl p-4 text-amber-300 text-xs flex items-center justify-between';
+        toastMsg.innerHTML = `<strong>Advertencia:</strong> Elemento <code>${item.pep1}</code> seleccionado con restricciones operativas (Situación: ${item.situacion}, Saldo: S/ ${item.saldo.toFixed(2)}). No elegible para nueva bolsa.`;
+      }
+      toast.classList.remove('hidden');
+    }
+
+    function limpiarSimulador() {
+      input.value = '';
+      panel.classList.add('hidden');
+      spinner.classList.add('hidden');
+      document.getElementById('sim-toast').classList.add('hidden');
+      statusText.innerText = 'Listo';
+    }
+
+    function probarTermino(term) {
+      input.value = term;
+      input.dispatchEvent(new Event('input'));
+    }
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-092 - Especificación Técnica SDD (Visor Interactivo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 480px; height: 560px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .diagram-content { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem }
+    .zoom-toolbar { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(30,41,59,0.9); padding:6px; border-radius:10px; border:1px solid #475569; }
+    .zoom-btn { width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-weight:700; background:#1e293b; color:#f1f5f9; border:1px solid #475569; border-radius:8px; cursor:pointer; transition: all 0.2s; }
+    .zoom-btn:hover { background: #334155; color: #38bdf8; }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/30">Generado</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-500/20 text-purple-300 border border-purple-500/30">Especificación Técnica (SDD)</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-MAS-092: Consola Quiebres SDD</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-MAS-092-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-emerald-500/40 text-xs font-medium rounded-lg text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 transition shadow-sm">📄 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Side Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-slate-800/80 backdrop-blur p-5 rounded-2xl border border-slate-700/80 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Técnico (SDD)</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#tec-1" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">1. Stack y Arquitectura</a>
+            <a href="#tec-2" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">2. Contrato OpenAPI 3.0</a>
+            <a href="#tec-3" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">3. Secuencia E2E (Mermaid)</a>
+            <a href="#tec-4" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">4. DTOs Java 21 Records</a>
+            <a href="#tec-5" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">5. Consultas JPA Projections</a>
+            <a href="#tec-6" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">6. Servicio de Consulta</a>
+            <a href="#tec-7" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">7. Matriz CoE</a>
+          </nav>
+          <div class="pt-4 border-t border-slate-700 text-xs text-slate-400 space-y-1">
+            <p><strong>Microservicio:</strong> <code>ms-obras-mas-despliegue</code></p>
+            <p><strong>Puerto:</strong> 8084</p>
+            <p><strong>Contexto:</strong> <code>certificacion_compras</code></p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-10">
+        
+        <!-- Metadata Header Banner -->
+        <section class="bg-gradient-to-br from-slate-800 to-slate-800/60 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-md">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+            <span class="px-3 py-1 bg-purple-500/20 text-purple-300 border border-purple-500/30 rounded-full text-xs font-semibold tracking-wide">HU-MAS-092 • SDD Técnico</span>
+            <span class="text-xs text-slate-400">Spring Boot 3.3 • Java 21 • Aurora Read Replicas • Paginación ServerSide</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-3">Diseño Técnico de la Consola de Quiebres de Orden de Compra Grupal</h2>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Arquitectura de consulta paginada de contingencias en <code class="text-cyan-300">ms-obras-mas-despliegue</code>. Filtra de manera no bloqueante bajo <code class="text-emerald-400">readOnly = true</code> el universo de bolsas con <code class="text-amber-400">flg_quiebre = 1</code> en Amazon Aurora PostgreSQL, proyectando la causa raíz, importes acumulados y metadatos contractuales para el equipo financiero de GETEC.
+          </p>
+        </section>
+
+        <!-- Section 1: Tech Stack -->
+        <section id="tec-1" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">1.</span> Stack Tecnológico y Componentes de Arquitectura
+          </h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs font-mono">
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <span class="text-slate-400 block text-[10px] uppercase font-semibold mb-1">Capa Backend</span>
+              <span class="text-emerald-400 font-bold text-sm">Java 21 LTS</span>
+              <p class="text-slate-400 font-sans mt-1">Spring Boot 3.3.x + Virtual Threads</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <span class="text-slate-400 block text-[10px] uppercase font-semibold mb-1">Capa de Datos</span>
+              <span class="text-cyan-400 font-bold text-sm">Spring Data JPA</span>
+              <p class="text-slate-400 font-sans mt-1">Interface-based Projections</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <span class="text-slate-400 block text-[10px] uppercase font-semibold mb-1">Base de Datos</span>
+              <span class="text-amber-400 font-bold text-sm">Aurora PostgreSQL</span>
+              <p class="text-slate-400 font-sans mt-1">Query Paginado en Read Replica</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <span class="text-slate-400 block text-[10px] uppercase font-semibold mb-1">Seguridad</span>
+              <span class="text-purple-400 font-bold text-sm">Spring Security 6</span>
+              <p class="text-slate-400 font-sans mt-1">OAuth2 JWT + Permiso DB 453</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: OpenAPI Contract -->
+        <section id="tec-2" class="space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <h3 class="text-xl font-bold text-white flex items-center gap-2">
+              <span class="text-purple-400">2.</span> Contrato de Interfaz REST (OpenAPI 3.0)
+            </h3>
+            <span class="text-xs bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded border border-emerald-500/20 font-mono">POST /quiebres/search</span>
+          </div>
+
+          <div class="bg-slate-800/80 p-5 rounded-2xl border border-slate-700 font-mono text-xs">
+            <div class="flex items-center justify-between text-slate-400 pb-3 border-b border-slate-700 mb-3">
+              <span>Endpoint: <code>/api/v1/mas-despliegue/solicitudes-oc-grupal/quiebres/search</code></span>
+              <span class="text-cyan-300">Scope: mas_despliegue:solicitud_oc_grupal:quiebre:read</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <span class="text-slate-400 block font-semibold mb-1 text-[11px]">// Request Payload (Filtros):</span>
+                <pre class="text-slate-300 overflow-x-auto"><code>{
+  "codigoSolicitud": "SOL-BOL-2026",
+  "itemplanBolsa": null,
+  "idEstado": null,
+  "tipoPresupuesto": "CAPEX",
+  "page": 0,
+  "size": 10,
+  "sortBy": "fechaQuiebre",
+  "sortDirection": "DESC"
+}</code></pre>
+              </div>
+              <div>
+                <span class="text-emerald-400 block font-semibold mb-1 text-[11px]">// Response Payload (200 OK Paginado):</span>
+                <pre class="text-slate-300 overflow-x-auto"><code>{
+  "content": [
+    {
+      "idSolicitud": 1045,
+      "codigoSolicitud": "SOL-BOL-2026-0001",
+      "itemplanBolsa": "26-0110900010",
+      "idMotivoQuiebre": 42,
+      "motivoQuiebreDescripcion": "DÉFICIT PRESUPUESTAL SAP PS",
+      "comentarioQuiebre": "Saldo insuficiente en PEP P-2026-FO-LIMA-01.",
+      "fechaQuiebre": "2026-11-11T19:35:00Z",
+      "usuarioQuiebre": "CARLOS.ALVARADO",
+      "proveedor": "COBRA PERU S.A.",
+      "contratoMarco": "CM-2024-FO-01",
+      "hijosAprobados": 12,
+      "totalHijos": 12,
+      "costoTotal": 45280.500,
+      "estadoSolicitud": "EN QUIEBRE",
+      "tipoPresupuesto": "CAPEX"
+    }
+  ],
+  "pageNumber": 0,
+  "pageSize": 10,
+  "totalElements": 1,
+  "totalPages": 1,
+  "last": true
+}</code></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Sequence Diagram -->
+        <section id="tec-3" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">3.</span> Diagrama de Secuencia E2E (Mermaid Nativo)
+          </h3>
+          <div class="diagram-viewport" id="viewport-secuencia">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram('secuencia', 0.15)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram('secuencia', -0.15)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetDiagram('secuencia')" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="content-secuencia">
+              <pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Operador as Analista GETEC / Gestor Móvil
+    participant UI as Angular 18 (tblBandejaQuiebres)
+    participant GW as AWS API Gateway / Kong
+    participant Auth as Spring Security (OAuth2 / JWT)
+    participant Ctrl as QuiebreSolicitudBolsaConsultaController
+    participant Svc as QuiebreSolicitudBolsaConsultaService
+    participant Repo as SolicitudOcBolsaQuiebreRepository
+    participant DB as Aurora PostgreSQL (Read Replica)
+
+    Note over Operador, DB: 1. Navegación e Invocación Paginada (flg_quiebre = 1)
+    Operador->>UI: Accede a Bandeja de Quiebres y pulsa 'Consultar'
+    UI->>UI: Activa spinner de carga 'spnCargaBandeja'
+    
+    UI->>GW: POST /api/v1/mas-despliegue/solicitudes-oc-grupal/quiebres/search (Payload Filtros)
+    GW->>Auth: Verifica firma de Token JWT y Scope 'mas_despliegue:solicitud_oc_grupal:quiebre:read'
+    Auth-->>Ctrl: Contexto autorizado (Usuario: 'r_sanchez', Roles: [ROLE_ANALISTA_GETEC])
+
+    Note over Ctrl, DB: 2. Ejecución de Query Paginada en Read Replica (@Transactional readOnly=true)
+    Ctrl->>Svc: buscarSolicitudesEnQuiebre(request, pageable)
+    
+    rect rgb(20, 30, 45)
+        Svc->>Repo: findSolicitudesQuiebrePaginadas(filtros, pageable)
+        Repo->>DB: SELECT s.id, s.codigo_solicitud, s.itemplan_bolsa, pb.flg_quiebre, m.descripcion as motivo, ...<br>FROM certificacion_compras.solicitud_oc_bolsa s<br>INNER JOIN obras.planobra_bolsa pb ON s.itemplan_bolsa = pb.itemplan<br>LEFT JOIN catalogos.motivo m ON pb.motivo_quiebre_id = m.id<br>WHERE pb.flg_quiebre = 1<br>ORDER BY pb.fecha_quiebre DESC<br>LIMIT :size OFFSET :offset
+        DB-->>Repo: Page<SolicitudQuiebreProjection>
+    end
+
+    Note over Svc, UI: 3. Formateo y Renderizado Reactivo
+    Svc->>Svc: Mapea proyecciones a DTOs inmutables con tipología de presupuesto
+    Svc-->>Ctrl: PageResponse<SolicitudQuiebreItemResponse>
+    Ctrl-->>GW: HTTP 200 OK (JSON estructurado)
+    GW-->>UI: Retorna payload paginado
+    UI->>UI: Desactiva spinner y renderiza grilla con motivos en ámbar y badges
+    UI-->>Operador: Visualización de solicitudes retenidas en quiebre
+              </pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4: DTOs Java 21 Records -->
+        <section id="tec-4" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">4.</span> Modelos de Datos y DTOs (Java 21 Records)
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700 font-mono text-xs">
+              <span class="text-cyan-400 block font-semibold mb-2">// DTO Request de Filtros</span>
+              <pre class="text-slate-300"><code>public record BusquedaSolicitudesQuiebreRequest(
+    String codigoSolicitud,
+    String itemplanBolsa,
+    Integer idEstado,
+    String tipoPresupuesto,
+    int page,
+    int size,
+    String sortBy,
+    String sortDirection
+) {}</code></pre>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700 font-mono text-xs">
+              <span class="text-emerald-400 block font-semibold mb-2">// DTO Ítem de Solicitud en Quiebre</span>
+              <pre class="text-slate-300"><code>public record SolicitudQuiebreItemResponse(
+    Long idSolicitud,
+    String codigoSolicitud,
+    String itemplanBolsa,
+    Integer idMotivoQuiebre,
+    String motivoQuiebreDescripcion,
+    String comentarioQuiebre,
+    Instant fechaQuiebre,
+    String usuarioQuiebre,
+    String proveedor,
+    String contratoMarco,
+    int hijosAprobados,
+    int totalHijos,
+    BigDecimal costoTotal,
+    BigDecimal costoSap,
+    String estadoSolicitud,
+    String tipoPresupuesto
+) {}</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 5: JPA Projections -->
+        <section id="tec-5" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">5.</span> Consultas Nativas y Proyecciones JPA (Aurora Read Replica)
+          </h3>
+          <div class="bg-slate-800/80 p-5 rounded-2xl border border-slate-700 font-mono text-xs">
+            <div class="flex items-center justify-between text-slate-400 pb-3 border-b border-slate-700 mb-3">
+              <span>Repositorio: <code>SolicitudOcBolsaQuiebreRepository</code></span>
+              <span class="text-amber-400">Filtro Forzado: pb.flg_quiebre = 1</span>
+            </div>
+            <pre class="text-slate-300 overflow-x-auto"><code>@Query(value = """
+    SELECT 
+        s.id AS idSolicitud,
+        s.codigo_solicitud AS codigoSolicitud,
+        s.itemplan_bolsa AS itemplanBolsa,
+        pb.motivo_quiebre_id AS idMotivoQuiebre,
+        COALESCE(m.descripcion, 'SIN MOTIVO') AS motivoQuiebreDescripcion,
+        pb.comentario_quiebre AS comentarioQuiebre,
+        pb.fecha_quiebre AS fechaQuiebre,
+        pb.usuario_quiebre AS usuarioQuiebre,
+        ec.empresaColabDesc AS proveedor,
+        cp.contrato_padre_codigo AS contratoMarco,
+        s.hijos_aprobados AS hijosAprobados,
+        s.total_hijos AS totalHijos,
+        s.costo_solicitud AS costoTotal,
+        'EN QUIEBRE' AS estadoSolicitud,
+        CASE WHEN pb.id_producto_capex IS NOT NULL THEN 'CAPEX' ELSE 'OPEX' END AS tipoPresupuesto
+    FROM certificacion_compras.solicitud_oc_bolsa s
+    INNER JOIN obras.planobra_bolsa pb ON s.itemplan_bolsa = pb.itemplan
+    LEFT JOIN catalogos.motivo m ON pb.motivo_quiebre_id = m.id
+    LEFT JOIN obras.empresacolab ec ON s.id_empresa_colab = ec.idEmpresaColab
+    LEFT JOIN obras.contrato_padre cp ON s.id_contrato_padre = cp.id
+    WHERE pb.flg_quiebre = 1
+      AND (:codigoSolicitud IS NULL OR UPPER(s.codigo_solicitud) LIKE UPPER(CONCAT('%', :codigoSolicitud, '%')))
+      AND (:itemplanBolsa IS NULL OR UPPER(s.itemplan_bolsa) LIKE UPPER(CONCAT('%', :itemplanBolsa, '%')))
+    ORDER BY pb.fecha_quiebre DESC
+    """, nativeQuery = true)
+Page&lt;SolicitudQuiebreProjection&gt; findSolicitudesQuiebre(...);</code></pre>
+          </div>
+        </section>
+
+        <!-- Section 6: Service Implementation -->
+        <section id="tec-6" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">6.</span> Lógica de Servicio de Consulta
+          </h3>
+          <div class="bg-slate-800/80 p-5 rounded-2xl border border-slate-700 font-mono text-xs text-slate-300 overflow-x-auto">
+            <pre><code>@Service
+@RequiredArgsConstructor
+public class QuiebreSolicitudBolsaConsultaServiceImpl implements QuiebreSolicitudBolsaConsultaService {
+
+    private final SolicitudOcBolsaQuiebreRepository quiebreRepository;
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponse&lt;SolicitudQuiebreItemResponse&gt; buscarSolicitudesEnQuiebre(BusquedaSolicitudesQuiebreRequest req) {
+        Pageable pageable = PageRequest.of(req.page(), req.size());
+        
+        Page&lt;SolicitudQuiebreProjection&gt; page = quiebreRepository.findSolicitudesQuiebre(
+            req.codigoSolicitud(), req.itemplanBolsa(), req.tipoPresupuesto(), pageable
+        );
+
+        List&lt;SolicitudQuiebreItemResponse&gt; items = page.getContent().stream().map(p -> 
+            new SolicitudQuiebreItemResponse(
+                p.getIdSolicitud(), p.getCodigoSolicitud(), p.getItemplanBolsa(),
+                p.getIdMotivoQuiebre(), p.getMotivoQuiebreDescripcion(), p.getComentarioQuiebre(),
+                p.getFechaQuiebre(), p.getUsuarioQuiebre(), p.getProveedor(), p.getContratoMarco(),
+                p.getHijosAprobados(), p.getTotalHijos(), p.getCostoTotal(), p.getCostoSap(),
+                p.getEstadoSolicitud(), p.getTipoPresupuesto()
+            )
+        ).toList();
+
+        return new PageResponse&lt;&gt;(items, page.getNumber(), page.getSize(), page.getTotalElements(), page.getTotalPages(), page.isLast());
+    }
+}</code></pre>
+          </div>
+        </section>
+
+        <!-- Section 7: CoE Governance Matrix -->
+        <section id="tec-7" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">7.</span> Matriz de Cumplimiento CoE (Governance Cloud)
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700 space-y-2">
+              <span class="font-bold text-cyan-400 uppercase tracking-wide">CoE Seguridad & DevSecOps</span>
+              <p class="text-slate-300">Validación de scope <code>mas_despliegue:solicitud_oc_grupal:quiebre:read</code> y token JWT.</p>
+              <p class="text-slate-400">Consultas parametrizadas que previenen inyección SQL y exposición de datos.</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700 space-y-2">
+              <span class="font-bold text-emerald-400 uppercase tracking-wide">CoE Observabilidad & FinOps</span>
+              <p class="text-slate-300">Métricas Micrometer y SLA P95 &lt; 150ms.</p>
+              <p class="text-slate-400">Consultas no bloqueantes en Aurora Read Replicas bajo <code>@Transactional(readOnly = true)</code>.</p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });
+
+    const diagrams = {
+      secuencia: { scale: 1, panX: 0, panY: 0, isDragging: false, startX: 0, startY: 0 }
+    };
+
+    function updateTransform(id) {
+      const d = diagrams[id];
+      const el = document.getElementById('content-' + id);
+      if (el) {
+        el.style.transform = `translate(${d.panX}px, ${d.panY}px) scale(${d.scale})`;
+      }
+    }
+
+    function zoomDiagram(id, delta) {
+      const d = diagrams[id];
+      d.scale = Math.max(0.4, Math.min(2.5, d.scale + delta));
+      updateTransform(id);
+    }
+
+    function resetDiagram(id) {
+      const d = diagrams[id];
+      d.scale = 1;
+      d.panX = 0;
+      d.panY = 0;
+      updateTransform(id);
+    }
+
+    function setupDrag(id) {
+      const viewport = document.getElementById('viewport-' + id);
+      const d = diagrams[id];
+
+      viewport.addEventListener('mousedown', (e) => {
+        d.isDragging = true;
+        d.startX = e.clientX - d.panX;
+        d.startY = e.clientY - d.panY;
+        viewport.style.cursor = 'grabbing';
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!d.isDragging) return;
+        d.panX = e.clientX - d.startX;
+        d.panY = e.clientY - d.startY;
+        updateTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        d.isDragging = false;
+        viewport.style.cursor = 'grab';
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setupDrag('secuencia');
+    });
+  </script>
+</body>
+</html>
+

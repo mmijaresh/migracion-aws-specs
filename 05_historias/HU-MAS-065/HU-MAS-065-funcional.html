@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HU-MAS-065: Consola de Monitoreo de Presupuestos OPEX por Fase - Visor Funcional</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Mermaid.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                            800: '#0c4a6e',
+                            900: '#082f49'
+                        }
+                    }
+                }
+            }
+        };
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'neutral',
+            securityLevel: 'loose',
+            flowchart: { useMaxWidth: true, htmlLabels: true, curve: 'basis' }
+        });
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .mermaid svg { max-width: 100% !important; height: auto !important; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+    <!-- Navbar Superior -->
+    <header class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <span class="bg-brand-600 text-white font-bold px-3 py-1 rounded text-sm tracking-wide">HU-MAS-065</span>
+                <span class="text-slate-400">|</span>
+                <h1 class="text-lg font-semibold text-slate-900 truncate">Consola de Monitoreo de Presupuestos OPEX por Fase</h1>
+            </div>
+            <div class="flex items-center space-x-3">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 border border-emerald-300">
+                    <i class="fa-solid fa-circle-check mr-1.5 text-xs text-emerald-600"></i> Generado
+                </span>
+                <span class="text-xs text-slate-500 bg-slate-100 px-2 py-1 rounded border border-slate-200">6.00 SP (Baja)</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+        <!-- Card de Resumen Ejecutivo y Metadatos -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div>
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">Dominio / Bounded Context</span>
+                    <p class="text-sm font-medium text-slate-900 flex items-center">
+                        <i class="fa-solid fa-layer-group text-brand-500 mr-2"></i> +Despliegue / Presupuesto OPEX
+                    </p>
+                </div>
+                <div>
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">Épica Padre</span>
+                    <p class="text-sm font-medium text-slate-900 flex items-center">
+                        <i class="fa-solid fa-diagram-project text-indigo-500 mr-2"></i> HL-134 - Enlaces Operativos OPEX
+                    </p>
+                </div>
+                <div>
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">Actores de Negocio</span>
+                    <p class="text-sm font-medium text-slate-900 flex items-center">
+                        <i class="fa-solid fa-users text-amber-500 mr-2"></i> Analista GETEC / Supervisor Finanzas
+                    </p>
+                </div>
+                <div>
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">Flujo Vinculado</span>
+                    <p class="text-sm font-medium text-slate-900 flex items-center">
+                        <i class="fa-solid fa-code-merge text-emerald-500 mr-2"></i> FLUJO-MAS-ADM-PRE-LINEA-FASE
+                    </p>
+                </div>
+            </div>
+            <div class="mt-4 pt-4 border-t border-slate-100 text-sm text-slate-600 leading-relaxed">
+                <strong class="text-slate-800">Objetivo de Negocio:</strong> Proveer un tablero interactivo para consultar y monitorear el balance presupuestal anual de cada Línea OPEX (Presupuesto Base, Monto Real, Monto Proyectado y Saldo Disponible con semáforo de alerta), gobernando la disponibilidad financiera de fondos para Más Despliegue (<code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs font-mono text-slate-700">RN-MAS-022</code>).
+            </div>
+        </section>
+
+        <!-- Diagrama de Flujo Funcional con Controles de Zoom/Pan -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-diagram-precedence text-brand-600"></i>
+                    <h2 class="text-base font-semibold text-slate-900">Flujo Funcional de Consulta y Monitoreo de Presupuestos</h2>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button id="btnZoomIn" class="px-2.5 py-1 text-xs bg-white border border-slate-300 rounded shadow-sm text-slate-600 hover:bg-slate-50 transition" title="Acercar">
+                        <i class="fa-solid fa-magnifying-glass-plus"></i>
+                    </button>
+                    <button id="btnZoomOut" class="px-2.5 py-1 text-xs bg-white border border-slate-300 rounded shadow-sm text-slate-600 hover:bg-slate-50 transition" title="Alejar">
+                        <i class="fa-solid fa-magnifying-glass-minus"></i>
+                    </button>
+                    <button id="btnResetZoom" class="px-2.5 py-1 text-xs bg-white border border-slate-300 rounded shadow-sm text-slate-600 hover:bg-slate-50 transition" title="Restablecer">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="mermaidContainer" class="p-6 overflow-auto custom-scrollbar flex justify-center bg-white" style="min-height: 400px;">
+                <div id="mermaidChart" class="mermaid w-full">
+flowchart TD
+    subgraph Actores ["Actores de Negocio"]
+        A(["👤 Analista GETEC / Supervisor Finanzas / Gestores"])
+    end
+
+    subgraph UI ["Interfaz de Usuario (Consola de Presupuestos)"]
+        UI_NAV["1. Acceso a /presupuesto/linea-opex/fases"]
+        UI_FILT["2. Selección opcional de Línea OPEX o Fase"]
+        UI_BTN["3. Clic en 'btnFiltrarPresupuestos'"]
+        UI_GRID["4. Despliegue de grilla con semáforo de saldo"]
+        UI_MODALS["5. Clic en botones de acción: Alta, Transferencia o Excel"]
+    end
+
+    subgraph Core ["Motor de Negocio (+Despliegue)"]
+        VAL_RBAC{"¿Sesión activa y scope read? (RN-GLO-002)"}
+        FETCH_DATA["Consultar presupuestos en lineaopex_fase (RN-MAS-010)"]
+        CALC_SALDO["Calcular: Saldo = Presupuesto - (Real + Proyectado) (RN-MAS-022)"]
+        APPLY_SEMAFORO["Clasificar color semáforo: Verde (>20%), Ámbar (<=20%), Rojo (<=0)"]
+        AUDIT_LOG["Registrar log de consulta (RN-GLO-001)"]
+    end
+
+    A --> UI_NAV
+    UI_NAV --> VAL_RBAC
+    VAL_RBAC -- "No autorizado" --> A
+    VAL_RBAC -- "Autorizado" --> FETCH_DATA
+
+    FETCH_DATA --> CALC_SALDO
+    CALC_SALDO --> APPLY_SEMAFORO
+    APPLY_SEMAFORO --> UI_GRID
+
+    UI_GRID --> UI_FILT
+    UI_FILT --> UI_BTN
+    UI_BTN --> FETCH_DATA
+
+    UI_GRID --> UI_MODALS
+    UI_MODALS --> A
+                </div>
+            </div>
+        </section>
+
+        <!-- Simulación Interactiva de UI/UX: Consola de Monitoreo Financiero -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-chart-pie text-brand-600"></i>
+                    <h2 class="text-base font-semibold text-slate-900">Simulador de UI: Consola de Presupuestos OPEX por Fase</h2>
+                </div>
+                <span class="text-xs bg-brand-50 text-brand-700 px-2.5 py-1 rounded border border-brand-200">
+                    <i class="fa-solid fa-desktop mr-1"></i> Prototipo Interactivo
+                </span>
+            </div>
+
+            <div class="p-6 bg-slate-100 flex flex-col items-center">
+                <div class="w-full max-w-5xl bg-white rounded-xl shadow border border-slate-300 overflow-hidden space-y-4 p-6">
+                    <!-- Barra de Acciones Modales Globales -->
+                    <div class="flex flex-col sm:flex-row items-center justify-between pb-4 border-b border-slate-200 gap-3">
+                        <div class="flex items-center space-x-2 text-xs">
+                            <span class="font-bold text-slate-800"><i class="fa-solid fa-wallet text-brand-600 mr-1.5"></i> Presupuestos OPEX</span>
+                            <span class="text-slate-400">|</span>
+                            <span class="text-slate-500">Gestión de Techos y Transferencias</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 text-xs">
+                            <button onclick="alert('Invocando HU-MAS-066: Asignar / Modificar Techo')" class="px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white rounded shadow-sm font-medium transition flex items-center">
+                                <i class="fa-solid fa-plus-circle mr-1.5"></i> Asignar Techo
+                            </button>
+                            <button onclick="alert('Invocando HU-MAS-067: Transferencia entre Líneas')" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded shadow-sm font-medium transition flex items-center">
+                                <i class="fa-solid fa-arrow-right-arrow-left mr-1.5"></i> Transferir
+                            </button>
+                            <button onclick="alert('Invocando HU-MAS-068: Carga Masiva Excel')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded shadow-sm font-medium transition flex items-center">
+                                <i class="fa-solid fa-file-excel mr-1.5"></i> Carga Masiva
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Panel de Filtros -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-lg border border-slate-200 text-xs">
+                        <div>
+                            <label class="block font-semibold text-slate-700 mb-1">Línea OPEX</label>
+                            <select id="simFiltroLinea" class="w-full border border-slate-300 rounded px-2.5 py-1.5 bg-white text-slate-800">
+                                <option value="">-- Todas las líneas --</option>
+                                <option value="fibra">Mantenimiento Preventivo Red Fibra</option>
+                                <option value="sitios">Soporte Técnico Operativo Sitios</option>
+                                <option value="energia">Energía y Climatización Sitios</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-700 mb-1">Fase Anual</label>
+                            <select id="simFiltroFase" class="w-full border border-slate-300 rounded px-2.5 py-1.5 bg-white text-slate-800">
+                                <option value="2026" selected>2026 (Año Actual)</option>
+                                <option value="2025">2025</option>
+                                <option value="2024">2024</option>
+                            </select>
+                        </div>
+                        <div class="flex items-end space-x-2">
+                            <button onclick="filtrarSimulacion()" class="px-4 py-1.5 bg-brand-600 hover:bg-brand-700 text-white rounded font-medium shadow-sm transition flex items-center">
+                                <i class="fa-solid fa-filter mr-1.5"></i> Filtrar
+                            </button>
+                            <button onclick="limpiarFiltrosSimulacion()" class="px-3 py-1.5 border border-slate-300 bg-white hover:bg-slate-50 text-slate-600 rounded transition">
+                                Limpiar
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Grilla Financiera con Semáforos -->
+                    <div class="overflow-x-auto border border-slate-200 rounded-lg">
+                        <table class="w-full text-left text-xs text-slate-600 border-collapse">
+                            <thead class="bg-slate-50 text-slate-700 font-semibold border-b border-slate-200 uppercase text-[10px]">
+                                <tr>
+                                    <th class="py-3 px-3">Línea OPEX</th>
+                                    <th class="py-3 px-3 text-center">Fase</th>
+                                    <th class="py-3 px-3 text-right">Presupuesto Base</th>
+                                    <th class="py-3 px-3 text-right">Monto Real</th>
+                                    <th class="py-3 px-3 text-right">Monto Proyectado</th>
+                                    <th class="py-3 px-3 text-right">Monto Disponible</th>
+                                    <th class="py-3 px-3 text-center">Semáforo</th>
+                                    <th class="py-3 px-3 text-center">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="simTablePresupuestos" class="divide-y divide-slate-100 font-mono text-[11px]">
+                                <tr class="hover:bg-slate-50">
+                                    <td class="py-2.5 px-3 font-semibold text-slate-800 font-sans">Mantenimiento Preventivo Red Fibra</td>
+                                    <td class="py-2.5 px-3 text-center">2026</td>
+                                    <td class="py-2.5 px-3 text-right">S/ 1,500,000.00</td>
+                                    <td class="py-2.5 px-3 text-right">S/ 450,000.00</td>
+                                    <td class="py-2.5 px-3 text-right">S/ 200,000.00</td>
+                                    <td class="py-2.5 px-3 text-right font-bold text-emerald-700">S/ 850,000.00</td>
+                                    <td class="py-2.5 px-3 text-center">
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                                            🟢 56.7%
+                                        </span>
+                                    </td>
+                                    <td class="py-2.5 px-3 text-center">
+                                        <button onclick="alert('Modificar techo para: Mantenimiento Fibra')" class="text-brand-600 hover:text-brand-800 p-1" title="Ajustar Presupuesto">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-slate-50 bg-amber-50/30">
+                                    <td class="py-2.5 px-3 font-semibold text-slate-800 font-sans">Soporte Técnico Operativo Sitios</td>
+                                    <td class="py-2.5 px-3 text-center">2026</td>
+                                    <td class="py-2.5 px-3 text-right">S/ 800,000.00</td>
+                                    <td class="py-2.5 px-3 text-right">S/ 650,000.00</td>
+                                    <td class="py-2.5 px-3 text-right">S/ 120,000.00</td>
+                                    <td class="py-2.5 px-3 text-right font-bold text-amber-700">S/ 30,000.00</td>
+                                    <td class="py-2.5 px-3 text-center">
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">
+                                            🟡 3.8%
+                                        </span>
+                                    </td>
+                                    <td class="py-2.5 px-3 text-center">
+                                        <button onclick="alert('Modificar techo para: Soporte Técnico')" class="text-brand-600 hover:text-brand-800 p-1" title="Ajustar Presupuesto">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-slate-50 bg-rose-50/30">
+                                    <td class="py-2.5 px-3 font-semibold text-slate-800 font-sans">Energía y Climatización Sitios</td>
+                                    <td class="py-2.5 px-3 text-center">2026</td>
+                                    <td class="py-2.5 px-3 text-right">S/ 500,000.00</td>
+                                    <td class="py-2.5 px-3 text-right">S/ 480,000.00</td>
+                                    <td class="py-2.5 px-3 text-right">S/ 35,000.00</td>
+                                    <td class="py-2.5 px-3 text-right font-bold text-rose-700">-S/ 15,000.00</td>
+                                    <td class="py-2.5 px-3 text-center">
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800">
+                                            🔴 AGOTADO
+                                        </span>
+                                    </td>
+                                    <td class="py-2.5 px-3 text-center">
+                                        <button onclick="alert('Modificar techo para: Energía y Climatización')" class="text-brand-600 hover:text-brand-800 p-1" title="Ajustar Presupuesto">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Notificación Toast Dinámica -->
+                    <div id="simToast" class="p-2.5 rounded border text-xs bg-emerald-50 text-emerald-800 border-emerald-300">
+                        <i class="fa-solid fa-circle-check mr-1.5"></i> <strong>MSG-MAS-SUC-065:</strong> Presupuestos de Líneas OPEX por Fase consultados exitosamente. Se encontraron 3 registros.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Matriz de Reglas de Negocio -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <h2 class="text-base font-semibold text-slate-900 mb-4 flex items-center">
+                <i class="fa-solid fa-scale-balanced text-brand-600 mr-2"></i> Reglas de Negocio Vinculadas
+            </h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs text-slate-600 border-collapse">
+                    <thead class="bg-slate-50 text-slate-800 uppercase font-semibold border-b border-slate-200">
+                        <tr>
+                            <th class="py-3 px-4">Código Regla</th>
+                            <th class="py-3 px-4">Nombre / Título</th>
+                            <th class="py-3 px-4">Descripción y Comportamiento</th>
+                            <th class="py-3 px-4">Tipo</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-3 px-4 font-mono font-bold text-brand-700">RN-MAS-022</td>
+                            <td class="py-3 px-4 font-medium text-slate-900">Validación de Disponibilidad Financiera</td>
+                            <td class="py-3 px-4">El saldo disponible remanente (<code class="bg-slate-100 px-1 py-0.5 rounded">Presupuesto - [Real + Proyectado]</code>) condiciona el cupo máximo de aprobación de obras. Si entra en semáforo rojo, el sistema bloquea cotizaciones.</td>
+                            <td class="py-3 px-4"><span class="bg-rose-50 text-rose-700 px-2 py-0.5 rounded border border-rose-200 font-medium">Bloqueante</span></td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-3 px-4 font-mono font-bold text-brand-700">RN-MAS-010</td>
+                            <td class="py-3 px-4 font-medium text-slate-900">Exclusividad de Gasto Operativo OPEX</td>
+                            <td class="py-3 px-4">Los balances visualizados aplican únicamente para líneas de gasto corriente anualizado sin mezcla con fondos de capitalización CAPEX.</td>
+                            <td class="py-3 px-4"><span class="bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded border border-indigo-200 font-medium">Clasificación</span></td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-3 px-4 font-mono font-bold text-brand-700">RN-GLO-001</td>
+                            <td class="py-3 px-4 font-medium text-slate-900">Auditoría Inmutable de Balances</td>
+                            <td class="py-3 px-4">Toda línea expone la trazabilidad de fecha de última actualización y usuario responsable de la parametrización de techo.</td>
+                            <td class="py-3 px-4"><span class="bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded border border-emerald-200 font-medium">Auditoría</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Escenarios BDD Gherkin -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <h2 class="text-base font-semibold text-slate-900 mb-4 flex items-center">
+                <i class="fa-solid fa-list-check text-brand-600 mr-2"></i> Escenarios de Aceptación Funcional (BDD)
+            </h2>
+            <div class="space-y-4">
+                <div class="border border-slate-200 rounded-lg p-4 bg-slate-50">
+                    <h3 class="text-sm font-bold text-slate-800 flex items-center mb-2">
+                        <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mr-2 text-xs font-bold">1</span>
+                        Escenario 1: Consulta general exitosa de presupuestos OPEX (Camino Feliz)
+                    </h3>
+                    <p class="text-xs text-slate-600 font-mono leading-relaxed pl-8">
+                        <strong>DADO</strong> que el Analista GETEC accede a la consola de presupuestos por fase,<br>
+                        <strong>CUANDO</strong> el sistema valida los privilegios de lectura RBAC,<br>
+                        <strong>ENTONCES</strong> despliega la grilla con Presupuesto Base, Monto Real, Proyectado y Disponible con su semáforo de color y emite la notificación oficial <span class="text-emerald-700 font-bold">MSG-MAS-SUC-065</span>.
+                    </p>
+                </div>
+
+                <div class="border border-slate-200 rounded-lg p-4 bg-slate-50">
+                    <h3 class="text-sm font-bold text-slate-800 flex items-center mb-2">
+                        <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center mr-2 text-xs font-bold">2</span>
+                        Escenario 2: Filtrado por Fase anual activa
+                    </h3>
+                    <p class="text-xs text-slate-600 font-mono leading-relaxed pl-8">
+                        <strong>DADO</strong> que el usuario selecciona la fase "2026" en el selector y hace clic en "Filtrar",<br>
+                        <strong>CUANDO</strong> la consulta retorna los datos,<br>
+                        <strong>ENTONCES</strong> la grilla se actualiza mostrando exclusivamente los presupuestos correspondientes a dicha fase operativa.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500">
+        <p>GESOSIS / HubLean Docs-as-Code Framework &copy; 2026. Dominio Más Despliegue.</p>
+    </footer>
+
+    <!-- Script de Interactividad y Simulador -->
+    <script>
+        // Zoom y Pan del Diagrama Mermaid
+        let currentZoom = 1;
+        const mermaidChart = document.getElementById('mermaidChart');
+        document.getElementById('btnZoomIn').addEventListener('click', () => {
+            currentZoom = Math.min(currentZoom + 0.15, 2.0);
+            mermaidChart.style.transform = `scale(${currentZoom})`;
+            mermaidChart.style.transformOrigin = 'top center';
+        });
+        document.getElementById('btnZoomOut').addEventListener('click', () => {
+            currentZoom = Math.max(currentZoom - 0.15, 0.6);
+            mermaidChart.style.transform = `scale(${currentZoom})`;
+            mermaidChart.style.transformOrigin = 'top center';
+        });
+        document.getElementById('btnResetZoom').addEventListener('click', () => {
+            currentZoom = 1;
+            mermaidChart.style.transform = 'scale(1)';
+        });
+
+        // Simulación de Filtros
+        function filtrarSimulacion() {
+            const toast = document.getElementById('simToast');
+            toast.innerHTML = '<i class="fa-solid fa-circle-check mr-1.5"></i> <strong>MSG-MAS-SUC-065:</strong> Presupuestos de Líneas OPEX por Fase consultados exitosamente. Se encontraron 3 registros filtrados.';
+        }
+
+        function limpiarFiltrosSimulacion() {
+            document.getElementById('simFiltroLinea').value = '';
+            document.getElementById('simFiltroFase').value = '2026';
+            filtrarSimulacion();
+        }
+    </script>
+</body>
+</html>
+

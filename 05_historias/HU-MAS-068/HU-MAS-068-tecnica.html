@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-068 - Especificación Técnica (SDD Visor Interactivo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 440px; height: 560px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .diagram-content { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1rem }
+    .zoom-toolbar { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); }
+    .zoom-btn { width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer; transition: all 0.2s; }
+    .zoom-btn:hover { background: #f1f5f9; color: #7c3aed; }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-800">Diseño Técnico (SDD)</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-MAS-068: Importación Masiva de Presupuestos OPEX vía Excel</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-MAS-068-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-emerald-300 text-xs font-medium rounded-lg text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition shadow-sm">📄 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+      <!-- Sidebar Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Técnico (SDD)</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-2 text-slate-600 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition">1. Arquitectura de Solución</a>
+            <a href="#sec-2" class="block px-3 py-2 text-slate-600 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition">2. Seguridad y RBAC</a>
+            <a href="#sec-3" class="block px-3 py-2 text-slate-600 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition">3. Contratos OpenAPI 3.0</a>
+            <a href="#sec-4" class="block px-3 py-2 text-slate-600 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition">4. DTOs y Java 21 Records</a>
+            <a href="#sec-5" class="block px-3 py-2 text-slate-600 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition">5. Servicio Batch &amp; Parsing</a>
+            <a href="#sec-6" class="block px-3 py-2 text-slate-600 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition">6. Modelo PostgreSQL Aurora</a>
+            <a href="#sec-7" class="block px-3 py-2 text-slate-600 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition">7. Secuencia E2E Mermaid</a>
+            <a href="#sec-8" class="block px-3 py-2 text-slate-600 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition">8. Eventos Apache Kafka</a>
+            <a href="#sec-9" class="block px-3 py-2 text-slate-600 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition">9. Lineamientos CoE</a>
+            <a href="#sec-10" class="block px-3 py-2 text-slate-600 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition">10. Quality Gates DoD</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content Container -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Header Card -->
+        <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-purple-600">Arquitectura Backend Cloud Target</span>
+              <h2 class="text-2xl font-extrabold text-slate-900 mt-1">HU-MAS-068: Ingesta Batch de Presupuestos OPEX</h2>
+            </div>
+            <div class="text-right">
+              <span class="text-xs font-semibold text-slate-500">Puerto Microservicio: 8084</span>
+              <p class="text-xs text-purple-600 font-mono">ms-obras-mas-despliegue</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="text-slate-400 font-bold uppercase text-[10px]">Framework</span>
+              <p class="font-bold text-slate-800 mt-0.5">Spring Boot 3.3 / Java 21</p>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="text-slate-400 font-bold uppercase text-[10px]">Parser Excel</span>
+              <p class="font-bold text-slate-800 mt-0.5">Apache POI SAX Stream</p>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="text-slate-400 font-bold uppercase text-[10px]">Base de Datos</span>
+              <p class="font-bold text-slate-800 mt-0.5">Aurora PostgreSQL 16</p>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="text-slate-400 font-bold uppercase text-[10px]">Seguridad</span>
+              <p class="font-bold text-slate-800 mt-0.5">OAuth2 / Scope Validator</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 1 -->
+        <section id="sec-1" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-purple-100 text-purple-600 text-xs font-bold">1</span>
+            Arquitectura de la Solución y Streaming de Memoria
+          </h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            La solución implementa una estrategia de lectura en streaming basada en eventos XML (<code class="text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded font-mono">XSSFReader</code> con <code class="text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded font-mono">XSSFSheetXMLHandler</code>) que procesa los archivos Excel sin instanciar el árbol DOM completo en memoria heap. Esto previene degradación de rendimiento y picos de recolección de basura (GC pauses) durante la carga simultánea de archivos de hasta 10 MB.
+          </p>
+        </section>
+
+        <!-- Section 2 -->
+        <section id="sec-2" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-purple-100 text-purple-600 text-xs font-bold">2</span>
+            Seguridad, Roles y Perfilamiento OAuth2 / RBAC
+          </h3>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-slate-700">Scope Requerido:</span>
+              <code class="text-purple-700 font-mono bg-purple-50 px-2 py-0.5 rounded border border-purple-200">mas_despliegue:presupuesto:linea_fase:import</code>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-slate-700">Roles Autorizados:</span>
+              <span class="text-slate-600">ROLE_ANALISTA_GETEC, ROLE_SUPERVISOR_FINANZAS, ROLE_ADMINISTRADOR</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-slate-700">Validación ABAC:</span>
+              <span class="text-slate-600">custom:segmento == "MAS_DESPLIEGUE" &amp;&amp; custom:tipo_financiamiento == "OPEX"</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3 -->
+        <section id="sec-3" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-purple-100 text-purple-600 text-xs font-bold">3</span>
+            Matriz de Endpoints RESTful (OpenAPI 3.0)
+          </h3>
+          <div class="space-y-3">
+            <div class="border border-slate-200 rounded-xl overflow-hidden">
+              <div class="bg-slate-100 px-4 py-2.5 flex items-center justify-between">
+                <div class="flex items-center gap-2 font-mono text-xs">
+                  <span class="px-2 py-0.5 rounded bg-blue-600 text-white font-bold">GET</span>
+                  <span class="text-slate-800 font-bold">/api/v1/mas-despliegue/presupuesto/lineas-fases/plantilla</span>
+                </div>
+                <span class="text-xs text-slate-500 font-medium">Descarga Plantilla Excel</span>
+              </div>
+              <div class="p-4 text-xs text-slate-600 space-y-1">
+                <p>Retorna el archivo binario <code class="font-mono">formato_presupuesto_linea_fase.xlsx</code> con cabeceras protegidas y columnas de ejemplo.</p>
+              </div>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl overflow-hidden">
+              <div class="bg-slate-100 px-4 py-2.5 flex items-center justify-between">
+                <div class="flex items-center gap-2 font-mono text-xs">
+                  <span class="px-2 py-0.5 rounded bg-emerald-600 text-white font-bold">POST</span>
+                  <span class="text-slate-800 font-bold">/api/v1/mas-despliegue/presupuesto/lineas-fases/analizar-archivo</span>
+                </div>
+                <span class="text-xs text-slate-500 font-medium">Parsing y Diagnóstico Fila a Fila</span>
+              </div>
+              <div class="p-4 text-xs text-slate-600 space-y-1">
+                <p>Recibe <code class="font-mono">multipart/form-data</code> con parámetro <code class="font-mono">file</code>. Retorna diagnóstico con estado <code class="font-mono text-emerald-700">APTO</code> o <code class="font-mono text-rose-700">RECHAZADO</code> por fila.</p>
+              </div>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl overflow-hidden">
+              <div class="bg-slate-100 px-4 py-2.5 flex items-center justify-between">
+                <div class="flex items-center gap-2 font-mono text-xs">
+                  <span class="px-2 py-0.5 rounded bg-purple-600 text-white font-bold">POST</span>
+                  <span class="text-slate-800 font-bold">/api/v1/mas-despliegue/presupuesto/lineas-fases/confirmar-importacion</span>
+                </div>
+                <span class="text-xs text-slate-500 font-medium">Persistencia Batch Atómica</span>
+              </div>
+              <div class="p-4 text-xs text-slate-600 space-y-1">
+                <p>Recibe la lista JSON de items aptos confirmados y ejecuta <code class="font-mono">upsert</code> transaccional en <code class="font-mono">lineaopex_fase</code>.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4 -->
+        <section id="sec-4" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-purple-100 text-purple-600 text-xs font-bold">4</span>
+            Estructuras DTO y Java 21 Records
+          </h3>
+          <div class="p-4 rounded-xl bg-slate-900 text-slate-200 text-xs font-mono overflow-x-auto leading-relaxed">
+            <span class="text-purple-400">// Java 21 Record para Item Validado</span><br>
+            <span class="text-blue-400">public record</span> ItemValidacionFaseDto(<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-cyan-300">int</span> numeroFila,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-cyan-300">Long</span> idLineaOpex,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-cyan-300">String</span> nombreLineaOpex,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-cyan-300">Integer</span> faseAnual,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-cyan-300">BigDecimal</span> montoPresupuesto,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-cyan-300">String</span> diagnostico,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-cyan-300">EstadoFilaImportacion</span> estadoFila<br>
+            ) {}<br><br>
+            <span class="text-purple-400">// Java 21 Record para Resultado de Confirmación</span><br>
+            <span class="text-blue-400">public record</span> ResultadoImportacionResponseDto(<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-cyan-300">int</span> registrosProcesados,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-cyan-300">BigDecimal</span> montoTotalRegistrado,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-cyan-300">String</span> codigoMensaje,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-cyan-300">String</span> mensajeUsuario,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-cyan-300">Instant</span> timestamp<br>
+            ) {}
+          </div>
+        </section>
+
+        <!-- Section 5 -->
+        <section id="sec-5" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-purple-100 text-purple-600 text-xs font-bold">5</span>
+            Servicio Batch y Transaccionalidad
+          </h3>
+          <div class="p-4 rounded-xl bg-slate-900 text-slate-200 text-xs font-mono overflow-x-auto leading-relaxed">
+            <span class="text-purple-400">@Transactional(rollbackFor = Exception.class)</span><br>
+            <span class="text-blue-400">public</span> ResultadoImportacionResponseDto confirmarImportacion(ConfirmarImportacionRequestDto req, String user) {<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;List&lt;LineaOpexFase&gt; batch = <span class="text-blue-400">new</span> ArrayList&lt;&gt;();<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-blue-400">for</span> (<span class="text-blue-400">var</span> item : req.itemsAptos()) {<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="text-blue-400">var</span> entidad = resolverUpsert(item, user);<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;batch.add(entidad);<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;lineaOpexFaseRepository.saveAll(batch); <span class="text-slate-500">// Batch Size = 50</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-blue-400">return new</span> ResultadoImportacionResponseDto(batch.size(), sumaTotal, <span class="text-emerald-400">"MSG-MAS-SUC-068"</span>, msg, Instant.now());<br>
+            }
+          </div>
+        </section>
+
+        <!-- Section 6 -->
+        <section id="sec-6" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-purple-100 text-purple-600 text-xs font-bold">6</span>
+            Modelo de Datos Relacional (PostgreSQL Aurora)
+          </h3>
+          <div class="p-4 rounded-xl bg-slate-900 text-slate-200 text-xs font-mono overflow-x-auto leading-relaxed">
+            <span class="text-purple-400">-- Esquema mas_despliegue</span><br>
+            <span class="text-blue-400">CREATE TABLE IF NOT EXISTS</span> mas_despliegue.lineaopex_fase (<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;id <span class="text-cyan-300">BIGSERIAL PRIMARY KEY</span>,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;id_linea_opex <span class="text-cyan-300">BIGINT NOT NULL</span>,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;fase_anual <span class="text-cyan-300">INTEGER NOT NULL</span>,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;monto_asignado <span class="text-cyan-300">NUMERIC(15, 2) NOT NULL DEFAULT 0.00</span>,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;monto_real <span class="text-cyan-300">NUMERIC(15, 2) NOT NULL DEFAULT 0.00</span>,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;monto_proyectado <span class="text-cyan-300">NUMERIC(15, 2) NOT NULL DEFAULT 0.00</span>,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;estado <span class="text-cyan-300">SMALLINT NOT NULL DEFAULT 1</span>,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;id_usuario_registro <span class="text-cyan-300">VARCHAR(50) NOT NULL</span>,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;fecha_registro <span class="text-cyan-300">TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP</span>,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-blue-400">CONSTRAINT</span> uk_lineaopex_fase <span class="text-blue-400">UNIQUE</span> (id_linea_opex, fase_anual)<br>
+            );
+          </div>
+        </section>
+
+        <!-- Section 7 -->
+        <section id="sec-7" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-purple-100 text-purple-600 text-xs font-bold">7</span>
+            Diagrama de Secuencia E2E (Mermaid Nativo)
+          </h3>
+          
+          <div class="diagram-viewport" id="viewport-secuencia">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomInSeq()" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOutSeq()" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoomSeq()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="content-secuencia">
+              <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Operador as Analista GETEC / Finanzas
+    participant UI as Angular 18+ Client
+    participant GW as AWS API Gateway
+    participant CTRL as Controller Import
+    participant PARSER as Apache POI SAX Parser
+    participant SVC as PresupuestoLineaFaseImportService
+    participant DB as Aurora PostgreSQL
+
+    Operador->>UI: 1. Carga presupuestos_2026.xlsx y clics "Procesar Archivo"
+    UI->>GW: 2. POST /analizar-archivo (multipart)
+    GW->>CTRL: 3. Reenvía con JWT
+    CTRL->>PARSER: 4. parseAndValidate(InputStream)
+    PARSER->>DB: 5. Pre-cargar catálogos (linea_opex, fase)
+    DB-->>PARSER: 6. Maps en memoria
+    PARSER->>PARSER: 7. Validar cada fila (existencia, montos > 0)
+    PARSER-->>CTRL: 8. ResumenAnalisisImportacionDto (Aptos/Rechazados)
+    CTRL-->>GW: 9. HTTP 200 OK
+    GW-->>UI: 10. Despliega grilla de previsualización
+
+    Operador->>UI: 11. Clic en "Confirmar Importación"
+    UI->>GW: 12. POST /confirmar-importacion (JSON)
+    GW->>CTRL: 13. Reenvía petición
+    CTRL->>SVC: 14. confirmarImportacion(itemsAptos, user)
+    SVC->>DB: 15. BEGIN TRANSACTION
+    SVC->>DB: 16. Batch upsert en lineaopex_fase
+    DB-->>SVC: 17. Confirmación OK
+    SVC->>DB: 18. COMMIT
+    SVC-->>CTRL: 19. ResultadoImportacionResponseDto
+    CTRL-->>GW: 20. HTTP 200 OK (MSG-MAS-SUC-068)
+    GW-->>UI: 21. Notificación Toast éxito y cierre modal
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 8 -->
+        <section id="sec-8" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-purple-100 text-purple-600 text-xs font-bold">8</span>
+            Eventos Asíncronos (Apache Kafka MSK)
+          </h3>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2">
+            <p><strong>Tópico:</strong> <code class="text-purple-700 font-mono bg-purple-50 px-2 py-0.5 rounded">telecom.masdespliegue.presupuesto.eventos.v1</code></p>
+            <p><strong>Evento:</strong> <code class="text-purple-700 font-mono bg-purple-50 px-2 py-0.5 rounded">com.telecom.masdespliegue.presupuesto.linea_fase_importada</code></p>
+          </div>
+        </section>
+
+        <!-- Section 9 & 10 -->
+        <section id="sec-9" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-purple-100 text-purple-600 text-xs font-bold">9</span>
+            Lineamientos CoE y Quality Gates DoD
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-slate-600">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
+              <h4 class="font-bold text-slate-800">Directivas CoE Aplicadas</h4>
+              <p>• <strong>CoE Rendimiento:</strong> Streaming SAX para no exceder heap.</p>
+              <p>• <strong>CoE API:</strong> Códigos RFC 7807 ProblemDetails en excepciones.</p>
+              <p>• <strong>CoE Seguridad:</strong> Validación mágica de cabecera zip/xlsx.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
+              <h4 class="font-bold text-slate-800">Definition of Done (DoD)</h4>
+              <p>• Cobertura unitaria &ge; 85% en servicios de parsing.</p>
+              <p>• Pruebas de integración Testcontainers con rollback verificado.</p>
+              <p>• Cero vulnerabilidades críticas en escaneo SonarQube.</p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+
+    let currentZoomSeq = 1;
+    function zoomInSeq() {
+      currentZoomSeq += 0.15;
+      document.getElementById('content-secuencia').style.transform = `scale(${currentZoomSeq})`;
+    }
+    function zoomOutSeq() {
+      if (currentZoomSeq > 0.4) {
+        currentZoomSeq -= 0.15;
+        document.getElementById('content-secuencia').style.transform = `scale(${currentZoomSeq})`;
+      }
+    }
+    function resetZoomSeq() {
+      currentZoomSeq = 1;
+      document.getElementById('content-secuencia').style.transform = 'scale(1)';
+    }
+  </script>
+</body>
+</html>
+

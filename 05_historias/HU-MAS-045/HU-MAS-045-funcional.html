@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-045 - Inspección Modal y Selección Unívoca de Combinatorias de Línea OPEX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; height: 500px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; display:flex; align-items:center; justify-content:center; }
+    .zt { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1 }
+    .zb { width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer; }
+    .gkw { color: #f43f5e; font-weight: 600; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+<!-- Top Navigation -->
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">HU-MAS-045</span>
+      <h1 class="text-base font-bold text-slate-900 truncate">Inspección Modal y Selección Unívoca de Combinatorias OPEX</h1>
+    </div>
+    <div class="flex items-center space-x-2">
+      <a href="HU-MAS-045-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+      <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+  <!-- Resumen de Usuario -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Como</span>
+      <p class="font-semibold text-slate-700">Analista GETEC o Supervisor Financiero OPEX</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Quiero</span>
+      <p class="font-semibold text-slate-700">Consultar en tiempo real las combinatorias autorizadas para el Itemplan y seleccionar de forma unívoca la estructura contable con saldo</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Para</span>
+      <p class="font-semibold text-slate-700">Prevenir imputaciones deficitarias, asegurar la consistencia entre CECO, Cuenta, AF y Fase, y bloquear cambios en certificación</p>
+    </div>
+  </div>
+
+  <!-- Diagrama Interactivo de Flujo -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide">Flujo del Subcomponente de Combinatorias OPEX</h2>
+        <p class="text-xs text-slate-500">Secuencia de evaluación de tipo de solicitud, conmutación entre modo regular y manual, y selección unívoca</p>
+      </div>
+      <span class="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded font-mono">FLUJO-MAS-ADM-QUIEBRE-OPEX</span>
+    </div>
+
+    <div class="dv" id="v1">
+      <div class="zt">
+        <button class="zb" onclick="z(1.2)" title="Acercar">+</button>
+        <button class="zb" onclick="z(0.8)" title="Alejar">-</button>
+        <button class="zb" onclick="r()" title="Restablecer">↺</button>
+      </div>
+      <div class="dc" id="c1">
+        <div class="mermaid">
+flowchart TD
+    subgraph S1 ["1. Carga e Inspección de Combinatorias"]
+        start_node(["🟢 Inicio: Apertura de Modal de Liberación"]) --> check_cert{"¿Tipo de Solicitud = Certificación?"}
+        check_cert -- "Sí" --> lock_cert["🔒 Inhabilitar Cambio de Cuenta MSG-MAS-INF-045"]
+        lock_cert --> end_cert(["🔴 Fin: Obliga Modalidad SOLO LIBERAR"])
+        check_cert -- "No" --> check_mode{"¿Tipo de Subproyecto?"}
+        check_mode -- "Registro Manual" --> show_manual["📝 Desplegar Formulario de Entrada Libre pnlModoManualContable"]
+        check_mode -- "Registro Regular" --> fetch_combos["🔍 Consultar Combinatorias Autorizadas y Saldos de la Fase"]
+        fetch_combos --> render_grid["📊 Renderizar Grilla tblCombinatoriasOpex"]
+    end
+
+    subgraph S2 ["2. Interacción y Selección Excluyente"]
+        render_grid --> wait_user["👆 Analista selecciona una fila"]
+        wait_user --> click_check["☑️ Clic en Casilla de Fila chkSeleccionarCombinatoria"]
+        click_check --> uncheck_others["🔄 Desmarcar automáticamente las demás filas"]
+        uncheck_others --> highlight_row["🟩 Resaltar Fila Seleccionada en Verde Claro"]
+        highlight_row --> emit_data["📤 Transmitir CECO, Cuenta, Área Funcional y Línea al Formulario Padre"]
+    end
+
+    subgraph S3 ["3. Validación de Saldo"]
+        show_manual --> input_manual["✍️ Digitar CECO, Cuenta, AF y Seleccionar Línea OPEX"]
+        input_manual --> emit_data
+        emit_data --> check_saldo{"¿Saldo Proyectado >= Importe de la Solicitud?"}
+        check_saldo -- "No" --> warn_saldo["⚠️ Alerta Visual: Línea Deficitaria (Texto en Rojo)"]
+        check_saldo -- "Sí" --> ok_saldo["✅ Saldo Suficiente (Texto en Verde)"]
+        ok_saldo --> ready_parent["🚀 Habilitar Confirmación en Modal Padre"]
+        warn_saldo --> ready_parent
+    end
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Componentes de Interfaz y Reglas -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide">Componentes de Interfaz (UI Elements)</h3>
+      <div class="space-y-3 text-xs">
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-purple-700 font-mono">pnlCombinatoriasAutorizadas</span>
+          <p class="text-slate-600 mt-0.5">Contenedor dinámico que conmuta entre la tabla regular y el formulario manual según el subproyecto.</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-purple-700 font-mono">tblCombinatoriasOpex</span>
+          <p class="text-slate-600 mt-0.5">Grilla con 8 columnas de detalle contable y visualización semafórica de saldos proyectados.</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-purple-700 font-mono">chkSeleccionarCombinatoria</span>
+          <p class="text-slate-600 mt-0.5">Casilla de verificación excluyente que desmarca a los demás registros y resalta la fila activa en verde.</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-purple-700 font-mono">pnlModoManualContable</span>
+          <p class="text-slate-600 mt-0.5">Formulario de captura libre para subproyectos tipificados con registro manual.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide">Reglas de Negocio Vinculadas (SSOT)</h3>
+      <div class="space-y-3 text-xs">
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-slate-900 font-mono">RN-MAS-010</span>
+          <p class="text-slate-600 mt-0.5">Imputación contable OPEX: catálogo restringido a CECO, Cuenta, AF y Línea OPEX sin elementos PEP.</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-slate-900 font-mono">RN-MAS-022</span>
+          <p class="text-slate-600 mt-0.5">Disponibilidad presupuestal OPEX: alerta visual de suficiencia o déficit en tiempo real.</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-slate-900 font-mono">Bloqueo Certificación</span>
+          <p class="text-slate-600 mt-0.5">Inhabilitación forzada de cambio de cuenta contable en solicitudes de certificación técnica (MSG-MAS-INF-045).</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-slate-900 font-mono">RN-MAS-024</span>
+          <p class="text-slate-600 mt-0.5">Consistencia contable: validación de combinatorias autorizadas para la fase activa de la obra.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Escenarios BDD Gherkin -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide">Criterios de Aceptación (BDD / Gherkin)</h3>
+    <div class="space-y-4 text-xs font-mono">
+      <div class="p-4 bg-slate-900 text-slate-100 rounded-xl space-y-1">
+        <span class="text-emerald-400 font-bold block mb-1"># Escenario 1: Carga y Selección Unívoca de Combinatoria (Happy Path)</span>
+        <p><span class="gkw">DADO QUE</span> el analista abre el modal de liberación en una obra de subproyecto regular,</p>
+        <p><span class="gkw">CUANDO</span> el subcomponente carga las combinatorias autorizadas y el usuario marca una casilla,</p>
+        <p><span class="gkw">ENTONCES</span> la fila seleccionada se resalta en verde y se desmarcan automáticamente las demás,</p>
+        <p><span class="gkw">Y</span> los datos contables pueblan el formulario de liberación.</p>
+      </div>
+      <div class="p-4 bg-slate-900 text-slate-100 rounded-xl space-y-1">
+        <span class="text-emerald-400 font-bold block mb-1"># Escenario 2: Inhabilitación Automática en Certificación</span>
+        <p><span class="gkw">DADO QUE</span> la solicitud a liberar es de tipo Certificación,</p>
+        <p><span class="gkw">CUANDO</span> se inicializa el diálogo modal,</p>
+        <p><span class="gkw">ENTONCES</span> la opción "CAMBIAR CUENTA" se oculta e inhabilita mostrando el mensaje: "Las solicitudes de certificación no permiten modificación de combinatoria contable."</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+  let s = 1, px = 0, py = 0, d = false, sx = 0, sy = 0;
+  const c = document.getElementById('c1'), v = document.getElementById('v1');
+  function up() { c.style.transform = `translate(${px}px, ${py}px) scale(${s})`; }
+  function z(f) { s = Math.min(Math.max(0.4, s * f), 3); up(); }
+  function r() { s = 1; px = 0; py = 0; up(); }
+  v.addEventListener('mousedown', e => { if (e.target.closest('.zt')) return; d = true; sx = e.clientX - px; sy = e.clientY - py; v.style.cursor = 'grabbing'; });
+  window.addEventListener('mousemove', e => { if (!d) return; px = e.clientX - sx; py = e.clientY - sy; up(); });
+  window.addEventListener('mouseup', () => { d = false; v.style.cursor = 'grab'; });
+</script>
+</body>
+</html>
+

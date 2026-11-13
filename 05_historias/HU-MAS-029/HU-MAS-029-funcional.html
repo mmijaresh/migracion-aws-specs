@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-029 - Bandeja de Consulta y Filtrado Multicriterio de Solicitudes de OC OPEX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; height: 480px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; display:flex; align-items:center; justify-content:center; }
+    .zt { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1 }
+    .zb { width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer; }
+    .gkw { color: #f43f5e; font-weight: 600; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+<!-- Top Navigation -->
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">HU-MAS-029</span>
+      <h1 class="text-base font-bold text-slate-900 truncate">Bandeja de Consulta y Filtrado Multicriterio de Solicitudes de OC OPEX</h1>
+    </div>
+    <div class="flex items-center space-x-2">
+      <a href="HU-MAS-029-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+      <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+  <!-- Resumen de Usuario -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Como</span>
+      <p class="font-semibold text-slate-700">Gestor de Despliegue, Administrador de OC o Analista de Gestión Económica (GETEC)</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Quiero</span>
+      <p class="font-semibold text-slate-700">Consultar y filtrar solicitudes de OC OPEX por estado, promotor con gobernanza B2B, gerencia y códigos, auditando la imputación contable de 4 dimensiones</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Para</span>
+      <p class="font-semibold text-slate-700">Monitorear el parque de órdenes de compra OPEX, asegurar la consistencia contable (RN-MAS-024) y procesar ediciones, certificaciones o quiebres con trazabilidad</p>
+    </div>
+  </div>
+
+  <!-- Fases Operativas en 3 Pasos -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Ciclo de Consulta y Supervisión OPEX (3 Fases Operativas)</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <div class="flex items-center space-x-2 mb-2">
+          <span class="w-6 h-6 rounded-full bg-purple-600 text-white flex items-center justify-center text-xs font-bold">1</span>
+          <h3 class="font-bold text-slate-900">Gobernanza RBAC y B2B</h3>
+        </div>
+        <p class="text-xs text-slate-600">Evaluación automática del claim <code>custom:b2b_access</code> al cargar la consola. Bloquea o excluye promotores B2B según perfil de usuario (RN-GLO-003).</p>
+      </div>
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <div class="flex items-center space-x-2 mb-2">
+          <span class="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-bold">2</span>
+          <h3 class="font-bold text-slate-900">Búsqueda Multicriterio</h3>
+        </div>
+        <p class="text-xs text-slate-600">Filtrado reactivo por estados (Pendiente, Atendido, Cancelado, En Espera), gerencias, correlativo anual y código Itemplan de la obra.</p>
+      </div>
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <div class="flex items-center space-x-2 mb-2">
+          <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">3</span>
+          <h3 class="font-bold text-slate-900">Imputación Contable OPEX</h3>
+        </div>
+        <p class="text-xs text-slate-600">Presentación en grilla de las 4 dimensiones financieras: Línea OPEX, CECO, Cuenta Contable y Área Funcional con habilitación de acciones contextuales (RN-MAS-024).</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Diagrama Interactivo de Proceso -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Diagrama del Flujo de Consulta OPEX</h2>
+        <p class="text-xs text-slate-500">Arrastre con el ratón para desplazar; use los botones (+ / - / ↺) para zoom interactivo.</p>
+      </div>
+      <span class="text-xs font-mono text-purple-600 bg-purple-50 px-2 py-1 rounded border border-purple-200">FLUJO-MAS-ADM-OC-OPEX</span>
+    </div>
+    <div class="dv" id="v1">
+      <div class="zt">
+        <button class="zb" onclick="zi('c1')">+</button>
+        <button class="zb" onclick="zo('c1')">-</button>
+        <button class="zb" onclick="rz('c1')">↺</button>
+      </div>
+      <div class="dc" id="c1">
+        <div class="mermaid">
+flowchart TD
+    subgraph S1 ["1. Autenticación y Gobernanza B2B"]
+        start_node(["🟢 Inicio: Acceso a Bandeja OPEX"]) --> check_auth{"¿Usuario Autenticado y Autorizado?"}
+        check_auth -- "No" --> err_auth["🔴 Bloqueo: Sesión Expirada"]
+        check_auth -- "Sí" --> eval_b2b{"¿Posee Acceso Exclusivo B2B?"}
+        eval_b2b -- "Sí (ONLY_B2B)" --> lock_b2b["🔒 Fijar y Bloquear Selector en Promotor B2B"]
+        eval_b2b -- "No (ALL_EXCEPT_B2B)" --> exclude_b2b["🚫 Excluir Promotor B2B del Selector"]
+        eval_b2b -- "Total (UNRESTRICTED)" --> all_b2b["🔓 Cargar Catálogo Completo"]
+        lock_b2b --> show_filters["📋 Desplegar Consola con Filtros"]
+        exclude_b2b --> show_filters
+        all_b2b --> show_filters
+    end
+
+    subgraph S2 ["2. Configuración de Filtros y Búsqueda"]
+        show_filters --> select_params["📝 Configurar Criterios: Estado, Gerencia, Solicitud, Itemplan"]
+        select_params --> click_search["👆 Clic en botón 'Consultar'"]
+        click_search --> validate_inputs{"¿Parámetros Válidos?"}
+        validate_inputs -- "No" --> err_format["⚠️ Notificar Formato Inválido"]
+        validate_inputs -- "Sí" --> load_records["⏳ Consultar Solicitudes OPEX en el Sistema"]
+    end
+
+    subgraph S3 ["3. Presentación e Interacción en Grilla"]
+        load_records --> records_found{"¿Existen Solicitudes Coincidentes?"}
+        records_found -- "No" --> show_empty["ℹ️ Mensaje: 'No se encontraron solicitudes'"]
+        records_found -- "Sí" --> display_grid["📊 Renderizar Grilla con Combinatoria Contable"]
+        display_grid --> render_actions["🔘 Presentar Botones de Acción Contextuales"]
+        render_actions --> end_node(["🔴 Fin: Consola Lista para Gestión"])
+    end
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Componentes de Interfaz de Usuario -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <h2 class="text-lg font-bold text-slate-900">Catálogo de Componentes de Interfaz</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <h3 class="font-bold text-slate-900 mb-2">Panel de Filtros (pnlFiltrosOpex)</h3>
+        <ul class="space-y-1.5 text-slate-600">
+          <li><strong>cboEstado:</strong> Selector desplegable (Todos, Pendiente, Atendido, Cancelado, En Espera de Edición, En Espera de Acta).</li>
+          <li><strong>cboPromotores:</strong> Selector adaptativo según claim <code>custom:b2b_access</code> (RN-GLO-003).</li>
+          <li><strong>cboGerencia:</strong> Selector de gerencias de despliegue móvil.</li>
+          <li><strong>txtCodigoSolicitud:</strong> Texto con formato anual <code>YYYY-MM-XXXXX</code>.</li>
+          <li><strong>txtItemplan:</strong> Texto con código de obra (ej. <code>26-4220000002</code>).</li>
+          <li><strong>btnConsultar & btnLimpiarFiltros:</strong> Botones de acción reactiva.</li>
+        </ul>
+      </div>
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <h3 class="font-bold text-slate-900 mb-2">Grilla de Solicitudes (tblSolicitudesOcOpex)</h3>
+        <ul class="space-y-1.5 text-slate-600">
+          <li><strong>lblColAcciones:</strong> Lupa (Detalle), PDF (Acta), Check (Validar Edición), Monedas (Certificar), Maletín (Anular Posición), Cruz Roja (Quiebre), Carpeta (Evidencias).</li>
+          <li><strong>lblColSolicitud & lblColItemplan:</strong> Identificadores clave.</li>
+          <li><strong>Combinatoria Contable (RN-MAS-024):</strong> Línea OPEX, CECO, Cuenta Contable y Área Funcional.</li>
+          <li><strong>Datos Económicos:</strong> Contratista EECC, Cesta SAP, Orden de Compra e Importe en S/.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Criterios de Aceptación BDD -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Criterios de Aceptación (Escenarios BDD Gherkin)</h2>
+    <div class="space-y-3 text-xs">
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <span class="font-bold text-indigo-700 block mb-1">Escenario 1: Consulta General Conforme con Combinatoria Contable OPEX (Happy Path)</span>
+        <p class="text-slate-600 font-mono">
+          <span class="gkw">Dado que</span> el Gestor de Despliegue con permisos accede a la consola,<br>
+          <span class="gkw">Cuando</span> selecciona el estado "PENDIENTE" y presiona "btnConsultar",<br>
+          <span class="gkw">Entonces</span> el sistema despliega las solicitudes coincidentes con sus atributos completos,<br>
+          <span class="gkw">Y</span> exhibe en cada fila las columnas de Línea OPEX, CECO, Cuenta Contable y Área Funcional (RN-MAS-024),<br>
+          <span class="gkw">Y</span> habilita en cada fila los botones de acción contextuales correspondientes.
+        </p>
+      </div>
+
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <span class="font-bold text-indigo-700 block mb-1">Escenario 2: Restricción de Visibilidad por Rol B2B Exclusivo</span>
+        <p class="text-slate-600 font-mono">
+          <span class="gkw">Dado que</span> el usuario autenticado cuenta con el perfil exclusivo B2B ("ONLY_B2B"),<br>
+          <span class="gkw">Cuando</span> se carga la consola de Bandeja OPEX,<br>
+          <span class="gkw">Entonces</span> el selector "cboPromotores" se fija automáticamente de forma inhabilitada en el promotor B2B,<br>
+          <span class="gkw">Y</span> la grilla muestra exclusivamente solicitudes pertenecientes a dicho promotor (RN-GLO-003).
+        </p>
+      </div>
+
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <span class="font-bold text-indigo-700 block mb-1">Escenario 3: Exclusión de Promotor B2B para Usuarios Corporativos Estándar</span>
+        <p class="text-slate-600 font-mono">
+          <span class="gkw">Dado que</span> el usuario autenticado cuenta con el perfil corporativo general ("ALL_EXCEPT_B2B"),<br>
+          <span class="gkw">Cuando</span> despliega el selector "cboPromotores",<br>
+          <span class="gkw">Entonces</span> la opción del promotor B2B no está presente en la lista desplegable,<br>
+          <span class="gkw">Y</span> ninguna solicitud vinculada a dicho promotor es devuelta en las consultas.
+        </p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Pan/Zoom Script -->
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+  const sc = {};
+  function zi(id) {
+    sc[id] = (sc[id] || 1) * 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function zo(id) {
+    sc[id] = (sc[id] || 1) / 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function rz(id) {
+    sc[id] = 1;
+    document.getElementById(id).style.transform = `scale(1)`;
+  }
+</script>
+
+</body>
+</html>
+

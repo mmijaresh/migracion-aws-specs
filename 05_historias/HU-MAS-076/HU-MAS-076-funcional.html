@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-076 - Especificación Funcional (Visor Interactivo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 420px; height: 500px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .diagram-content { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1rem }
+    .zoom-toolbar { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); }
+    .zoom-btn { width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer; transition: all 0.2s; }
+    .zoom-btn:hover { background: #f1f5f9; color: #2563eb; }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Especificación Funcional</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-MAS-076: Elementos PEP 1 Origen SAP WBS</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-MAS-076-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Side Index Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">1. Declaración y Propósito</a>
+            <a href="#sec-2" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">2. Alcance Operativo</a>
+            <a href="#sec-3" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">3. Componentes de UI</a>
+            <a href="#sec-4" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">4. Reglas y Mensajes</a>
+            <a href="#sec-5" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">5. Flujo y Navegación</a>
+            <a href="#sec-6" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">6. Simulador Interactivo</a>
+            <a href="#sec-7" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">7. Casos de Uso</a>
+            <a href="#sec-8" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">8. Criterios BDD</a>
+            <a href="#sec-9" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">9. Dependencias</a>
+            <a href="#sec-10" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">10. Quality Gates</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Header Overview Card -->
+        <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Módulo Administrativo / Presupuesto y Finanzas CAPEX</span>
+              <h2 class="text-2xl font-extrabold text-slate-900 mt-1">HU-MAS-076: Consola de Consulta y Monitoreo de Elementos PEP 1 Origen SAP WBS</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 bg-slate-100 text-slate-700 text-xs font-semibold rounded-full">Épica: HL-134</span>
+              <span class="px-3 py-1 bg-amber-100 text-amber-800 text-xs font-semibold rounded-full">8.00 SP / 24h</span>
+            </div>
+          </div>
+
+          <!-- Section 1 -->
+          <section id="sec-1" class="space-y-4 pt-2">
+            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2 h-6 bg-blue-600 rounded-full"></span> 1. Declaración y Propósito de Negocio
+            </h3>
+            <div class="bg-blue-50/60 border border-blue-200/80 rounded-xl p-5 space-y-3">
+              <p class="text-sm text-slate-700 leading-relaxed">
+                <strong class="text-blue-900">Como</strong> Gestor de Integratel o Analista GETEC de Más Despliegue,<br>
+                <strong class="text-blue-900">Quiero</strong> consultar en una grilla interactiva el inventario completo de elementos PEP 1 originados en el módulo Project System (PS) de SAP WBS, auditando su origen presupuestal, montos iniciales, montos temporales y estado de situación operativa,<br>
+                <strong class="text-blue-900">Para</strong> verificar con total transparencia técnica y financiera la existencia y disponibilidad de fondos de inversión CAPEX en Más Despliegue antes de proceder a su parametrización en bolsas presupuestales o vinculación a proyectos de obra (<code class="text-xs bg-white px-1.5 py-0.5 rounded border border-blue-300">RN-MAS-010</code>, <code class="text-xs bg-white px-1.5 py-0.5 rounded border border-blue-300">RN-MAS-013</code>, <code class="text-xs bg-white px-1.5 py-0.5 rounded border border-blue-300">RN-MAS-022</code>).
+              </p>
+            </div>
+          </section>
+
+          <!-- Section 2 -->
+          <section id="sec-2" class="space-y-4 pt-4 border-t border-slate-100">
+            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2 h-6 bg-blue-600 rounded-full"></span> 2. Alcance Operativo y Bounded Context
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="p-4 bg-emerald-50/50 border border-emerald-200 rounded-xl">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-800 mb-2">✅ Dentro del Alcance (In Scope)</h4>
+                <ul class="text-xs text-slate-600 space-y-1.5 list-disc list-inside">
+                  <li>Consulta reactiva paginada del catálogo de elementos PEP 1 origen SAP.</li>
+                  <li>Filtrado por origen presupuestal y situación contable (<code class="text-xs font-bold">LIBERADO</code>, <code class="text-xs font-bold">BLOQUEADO</code>, <code class="text-xs font-bold">CERRADO</code>).</li>
+                  <li>Inspección de montos iniciales y saldos temporales disponibles.</li>
+                  <li>Semáforos de estado de situación y montos temporales.</li>
+                  <li>Mensajería informativa ante búsquedas vacías o éxito.</li>
+                </ul>
+              </div>
+              <div class="p-4 bg-rose-50/50 border border-rose-200 rounded-xl">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-rose-800 mb-2">🚫 Fuera del Alcance (Out of Scope)</h4>
+                <ul class="text-xs text-slate-600 space-y-1.5 list-disc list-inside">
+                  <li>Búsqueda reactiva instantánea por autocompletado (<code class="text-xs bg-white px-1 py-0.5 rounded">HU-MAS-077</code>).</li>
+                  <li>Asignación de margen de maniobra (<code class="text-xs bg-white px-1 py-0.5 rounded">HU-MAS-074</code>).</li>
+                  <li>Creación y asignación de bolsas PEP (<code class="text-xs bg-white px-1 py-0.5 rounded">HU-MAS-049</code> a <code class="text-xs bg-white px-1 py-0.5 rounded">052</code>).</li>
+                  <li>Proyectos y partidas de gasto operativo OPEX.</li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 3 -->
+          <section id="sec-3" class="space-y-4 pt-4 border-t border-slate-100">
+            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2 h-6 bg-blue-600 rounded-full"></span> 3. Componentes de UI (Estándar Canónico)
+            </h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
+                <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+                  <tr>
+                    <th class="p-3">Control UI</th>
+                    <th class="p-3">Tipo Elemento</th>
+                    <th class="p-3 text-center">Obligatorio</th>
+                    <th class="p-3">Función Operativa</th>
+                    <th class="p-3">Comportamiento y Validación</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 text-slate-600">
+                  <tr class="hover:bg-slate-50">
+                    <td class="p-3 font-mono font-semibold text-blue-700">pnlFiltrosPepOrigen</td>
+                    <td class="p-3">Panel Contenedor</td>
+                    <td class="p-3 text-center font-bold text-emerald-600">Sí</td>
+                    <td class="p-3">Agrupa filtros superiores de origen y situación</td>
+                    <td class="p-3">Tarjeta responsiva en cabecera de la consola</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="p-3 font-mono font-semibold text-blue-700">cboFiltroOrigenPep</td>
+                    <td class="p-3">Selector Desplegable</td>
+                    <td class="p-3 text-center text-slate-400">No</td>
+                    <td class="p-3">Filtra por fuente presupuestal de SAP</td>
+                    <td class="p-3">Opciones: Todos, NACIONAL, REGIONAL, LIMA</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="p-3 font-mono font-semibold text-blue-700">cboFiltroSituacionPep</td>
+                    <td class="p-3">Selector Desplegable</td>
+                    <td class="p-3 text-center text-slate-400">No</td>
+                    <td class="p-3">Filtra por estado operativo en SAP</td>
+                    <td class="p-3">Opciones: Todos, LIBERADO, BLOQUEADO, CERRADO</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="p-3 font-mono font-semibold text-blue-700">btnFiltrarPepOrigen</td>
+                    <td class="p-3">Botón Acción</td>
+                    <td class="p-3 text-center font-bold text-emerald-600">Sí</td>
+                    <td class="p-3">Ejecuta la consulta filtrada en base de datos</td>
+                    <td class="p-3">Dispara spinner y refresca <code class="text-xs">tblPepsOrigen</code></td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="p-3 font-mono font-semibold text-blue-700">tblPepsOrigen</td>
+                    <td class="p-3">Grilla de Datos</td>
+                    <td class="p-3 text-center font-bold text-emerald-600">Sí</td>
+                    <td class="p-3">Despliega el inventario de elementos PEP disponibles</td>
+                    <td class="p-3">Paginación (10, 25, 50, 100), ordenamiento y badges semánticos</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Section 4 -->
+          <section id="sec-4" class="space-y-4 pt-4 border-t border-slate-100">
+            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2 h-6 bg-blue-600 rounded-full"></span> 4. Reglas de Negocio Oficiales y Mensajería
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+                <span class="text-xs font-bold text-blue-600 font-mono">RN-MAS-010</span>
+                <h4 class="text-sm font-bold text-slate-900">Exclusión Presupuestaria CAPEX vs OPEX</h4>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  Los elementos PEP 1 visualizados representan estructuras WBS de capitalización CAPEX. Quedan excluidos de imputaciones operativas corrientes.
+                </p>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+                <span class="text-xs font-bold text-blue-600 font-mono">RN-MAS-013</span>
+                <h4 class="text-sm font-bold text-slate-900">Gobernanza de Bolsas Presupuestales PEP</h4>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  Un elemento PEP 1 solo es susceptible de ser asignado a una Bolsa PEP si su estado de situación contable en SAP es <code class="text-xs font-bold">LIBERADO</code> y su Monto Temporal es $> 0$.
+                </p>
+              </div>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-900 space-y-1">
+              <strong>Mensajes Clave:</strong>
+              <ul class="list-disc list-inside space-y-1 mt-1">
+                <li><code class="font-mono font-semibold">MSG-MAS-SUC-076:</code> "Inventario de PEPs origen SAP consultado exitosamente. Se encontraron {total} registros."</li>
+                <li><code class="font-mono font-semibold">MSG-MAS-POR-001:</code> "Su sesión ha expirado, ingrese nuevamente."</li>
+                <li><code class="font-mono font-semibold">MSG-MAS-ERR-076:</code> "No se encontraron elementos PEP origen para los criterios especificados."</li>
+              </ul>
+            </div>
+          </section>
+
+          <!-- Section 5 -->
+          <section id="sec-5" class="space-y-4 pt-4 border-t border-slate-100">
+            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2 h-6 bg-blue-600 rounded-full"></span> 5. Flujo Operativo y Navegación
+            </h3>
+            <div class="diagram-viewport" id="viewport-flujo">
+              <div class="zoom-toolbar">
+                <button class="zoom-btn" onclick="zoomDiagram(0.15)" title="Acercar">+</button>
+                <button class="zoom-btn" onclick="zoomDiagram(-0.15)" title="Alejar">−</button>
+                <button class="zoom-btn" onclick="resetDiagramZoom()" title="Restablecer">⟲</button>
+              </div>
+              <div class="diagram-content" id="content-flujo">
+                <div class="mermaid">
+flowchart TD
+    start_node(["🟢 Inicio: Acceso a PEPs Disponibles"]) --> check_auth{"❓ ¿Sesión y Scope?"}
+    check_auth -- "No" --> err_auth["🔴 Error MSG-MAS-POR-001"]
+    check_auth -- "Sí" --> load_data["⚙️ Consultar Registros de sap_detalle"]
+    
+    load_data --> render_table["📋 Renderizar tblPepsOrigen con Badges"]
+    render_table --> toast_msg["ℹ️ Notificación MSG-MAS-SUC-076"]
+    
+    render_table --> user_action{"❓ ¿Acción Solicitada?"}
+    user_action -- "Filtrar por Origen/Situación" --> apply_filter["🔍 Seleccionar Criterios y Clic en Filtrar"]
+    apply_filter --> load_data
+    
+    user_action -- "Búsqueda Reactiva" --> to_hu_077["🔗 Derivar a HU-MAS-077 (ajaxBusqueda)"]
+    user_action -- "Asignar a Bolsa PEP" --> to_hu_050["🔗 Derivar a HU-MAS-050 (Bolsa PEP)"]
+    
+    render_table --> end_node(["🔴 Fin: Inventario Consultado"])
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 6 -->
+          <section id="sec-6" class="space-y-4 pt-4 border-t border-slate-100">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-2 h-6 bg-emerald-600 rounded-full"></span> 6. Simulador Interactivo Funcional
+              </h3>
+              <span class="text-xs bg-emerald-100 text-emerald-800 font-semibold px-2.5 py-1 rounded-full">Prototipo UI Reactivo</span>
+            </div>
+            
+            <div class="bg-white border border-slate-300 rounded-2xl p-5 shadow-sm space-y-5">
+              <!-- Toolbar Simulator -->
+              <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <div class="flex flex-wrap items-center gap-2">
+                  <select id="simFiltroOrigen" class="text-xs px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 font-medium">
+                    <option value="">Origen: Todos</option>
+                    <option value="NACIONAL">NACIONAL</option>
+                    <option value="REGIONAL">REGIONAL</option>
+                    <option value="LIMA">LIMA</option>
+                  </select>
+
+                  <select id="simFiltroSituacion" class="text-xs px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 font-medium">
+                    <option value="">Situación: Todos</option>
+                    <option value="LIBERADO">LIBERADO</option>
+                    <option value="BLOQUEADO">BLOQUEADO</option>
+                    <option value="CERRADO">CERRADO</option>
+                  </select>
+
+                  <button onclick="simularFiltrarPepsOrigen()" class="text-xs px-4 py-2 bg-slate-800 text-white font-semibold rounded-lg hover:bg-slate-700 transition">Filtrar</button>
+                  <button onclick="simularLimpiarPepsOrigen()" class="text-xs px-4 py-2 bg-slate-200 text-slate-700 font-semibold rounded-lg hover:bg-slate-300 transition">Limpiar</button>
+                </div>
+                <div class="flex items-center gap-2 text-xs">
+                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Liberado</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Bloqueado</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span> Cerrado</span>
+                </div>
+              </div>
+
+              <!-- Table Simulator -->
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
+                  <thead class="bg-slate-100 text-slate-700 font-semibold uppercase text-[11px]">
+                    <tr>
+                      <th class="p-3 text-center">Nro</th>
+                      <th class="p-3">Origen</th>
+                      <th class="p-3">Elemento PEP 1</th>
+                      <th class="p-3 text-right">Monto Inicial</th>
+                      <th class="p-3 text-right">Monto Temporal</th>
+                      <th class="p-3 text-center">Situación</th>
+                      <th class="p-3 text-center">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="simTablaOrigenCuerpo" class="divide-y divide-slate-200 text-slate-700">
+                    <!-- Dynamic Rows -->
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Feedback Banner in Simulator -->
+              <div id="simFeedbackOrigen" class="hidden p-3 rounded-xl text-xs font-semibold"></div>
+            </div>
+          </section>
+
+          <!-- Section 7 -->
+          <section id="sec-7" class="space-y-4 pt-4 border-t border-slate-100">
+            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2 h-6 bg-blue-600 rounded-full"></span> 7. Casos de Uso y Matriz Operativa
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
+                <span class="text-xs font-bold text-blue-700">CU-01: Inspección de WBS</span>
+                <p class="text-xs text-slate-600">Verificación de elementos sincronizados de SAP PS antes de configurar bolsas de inversión.</p>
+              </div>
+              <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
+                <span class="text-xs font-bold text-emerald-700">CU-02: Filtro por Situación</span>
+                <p class="text-xs text-slate-600">Identificación de fondos en estado LIBERADO aptos para asignación presupuestal.</p>
+              </div>
+              <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
+                <span class="text-xs font-bold text-purple-700">CU-03: Tránsito a Búsqueda</span>
+                <p class="text-xs text-slate-600">Derivación hacia la búsqueda reactiva en tiempo real (HU-MAS-077) para consultas específicas.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 8 -->
+          <section id="sec-8" class="space-y-4 pt-4 border-t border-slate-100">
+            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2 h-6 bg-blue-600 rounded-full"></span> 8. Criterios de Aceptación (Gherkin BDD)
+            </h3>
+            <div class="space-y-3">
+              <div class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto">
+                <pre><code>@HU-MAS-076 @smoke @happy_path
+Escenario: Consulta general exitosa del inventario de PEPs origen SAP
+  Dado que el usuario con rol "ROLE_GESTOR_INTEGRATEL" y scope "mas_despliegue:presupuesto:pep_origen:read" está autenticado
+  Cuando accede a la ruta "/presupuesto/pep-disponibles"
+  Entonces el sistema valida satisfactoriamente sus credenciales de acceso
+  Y despliega la tabla "tblPepsOrigen" con el inventario de elementos PEP disponibles
+  Y presenta las columnas NRO, ORIGEN, PEP 1, MONTO INICIAL, MONTO TEMPORAL y SITUACIÓN
+  Y emite la notificación oficial "MSG-MAS-SUC-076" con el total de registros recuperados</code></pre>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 9 & 10 -->
+          <section id="sec-9" class="space-y-4 pt-4 border-t border-slate-100">
+            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2 h-6 bg-blue-600 rounded-full"></span> 9. Dependencias y Trazabilidad
+            </h3>
+            <p class="text-xs text-slate-600">
+              Pertenece a la épica <strong class="text-slate-800">HL-134</strong>. Sucesoras directas: <a href="../HU-MAS-077/HU-MAS-077-funcional.html" class="text-blue-600 underline font-semibold">HU-MAS-077 (Búsqueda Reactiva)</a> y <a href="../HU-MAS-050/HU-MAS-050-funcional.html" class="text-blue-600 underline font-semibold">HU-MAS-050 (Bolsa PEP)</a>.
+            </p>
+          </section>
+
+          <section id="sec-10" class="space-y-4 pt-4 border-t border-slate-100">
+            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2 h-6 bg-emerald-600 rounded-full"></span> 10. Quality Gates & Definition of Done
+            </h3>
+            <div class="bg-emerald-50/50 border border-emerald-200 rounded-xl p-4 text-xs text-emerald-900 space-y-1">
+              <div class="flex items-center gap-2"><span>✔</span> <span>Especificación funcional 100% libre de sintaxis SQL/DDL/JPA.</span></div>
+              <div class="flex items-center gap-2"><span>✔</span> <span>Reglas de gobernanza de situación (RN-MAS-013) verificadas.</span></div>
+              <div class="flex items-center gap-2"><span>✔</span> <span>Sintaxis Mermaid validada sin errores sintácticos.</span></div>
+              <div class="flex items-center gap-2"><span>✔</span> <span>Simulador interactivo con filtrado múltiple probado.</span></div>
+            </div>
+          </section>
+
+        </div>
+      </main>
+
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+
+    // Zoom/Pan for Mermaid Flowchart
+    let currentZoom = 1;
+    function zoomDiagram(delta) {
+      currentZoom = Math.min(Math.max(currentZoom + delta, 0.4), 2.5);
+      const el = document.getElementById('content-flujo');
+      if (el) el.style.transform = `scale(${currentZoom})`;
+    }
+    function resetDiagramZoom() {
+      currentZoom = 1;
+      const el = document.getElementById('content-flujo');
+      if (el) el.style.transform = 'scale(1)';
+    }
+
+    // Interactive Simulator State
+    let catalogoPepsOrigen = [
+      { id: 1, origen: 'NACIONAL', pep1: 'P-2026-001-01', montoInicial: 350000.00, montoTemporal: 120000.00, situacion: 'LIBERADO' },
+      { id: 2, origen: 'REGIONAL', pep1: 'P-2026-002-01', montoInicial: 500000.00, montoTemporal: 45000.00, situacion: 'LIBERADO' },
+      { id: 3, origen: 'LIMA', pep1: 'P-2026-003-01', montoInicial: 180000.00, montoTemporal: 0.00, situacion: 'BLOQUEADO' },
+      { id: 4, origen: 'REGIONAL', pep1: 'P-2026-004-01', montoInicial: 200000.00, montoTemporal: -15000.00, situacion: 'CERRADO' },
+      { id: 5, origen: 'NACIONAL', pep1: 'P-2026-005-01', montoInicial: 800000.00, montoTemporal: 650000.00, situacion: 'LIBERADO' }
+    ];
+
+    function formatearMoneda(val) {
+      return 'S/ ' + val.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function obtenerBadgeSituacion(sit) {
+      if (sit === 'LIBERADO') return 'bg-emerald-100 text-emerald-800';
+      if (sit === 'BLOQUEADO') return 'bg-rose-100 text-rose-800';
+      return 'bg-slate-200 text-slate-700';
+    }
+
+    function renderizarTablaOrigen(items) {
+      const tbody = document.getElementById('simTablaOrigenCuerpo');
+      tbody.innerHTML = '';
+      if (!items || items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-400 italic">No se encontraron elementos PEP origen para los criterios especificados (MSG-MAS-ERR-076).</td></tr>`;
+        return;
+      }
+
+      items.forEach((item, index) => {
+        const colorTemporal = item.montoTemporal > 0 ? 'text-emerald-600 font-bold' : 'text-rose-600 font-bold';
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50 transition border-b border-slate-100';
+        tr.innerHTML = `
+          <td class="p-3 text-center font-mono text-slate-400 font-bold">${index + 1}</td>
+          <td class="p-3 font-semibold text-slate-700">${item.origen}</td>
+          <td class="p-3 font-mono font-bold text-blue-700">${item.pep1}</td>
+          <td class="p-3 text-right font-mono">${formatearMoneda(item.montoInicial)}</td>
+          <td class="p-3 text-right font-mono ${colorTemporal}">${formatearMoneda(item.montoTemporal)}</td>
+          <td class="p-3 text-center"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${obtenerBadgeSituacion(item.situacion)}">${item.situacion}</span></td>
+          <td class="p-3 text-center">
+            <span class="text-xs text-slate-400 font-medium">Inspección</span>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function simularFiltrarPepsOrigen() {
+      const qOrigen = document.getElementById('simFiltroOrigen').value;
+      const qSit = document.getElementById('simFiltroSituacion').value;
+
+      const filtrados = catalogoPepsOrigen.filter(item => {
+        const mOri = !qOrigen || item.origen === qOrigen;
+        const mSit = !qSit || item.situacion === qSit;
+        return mOri && mSit;
+      });
+
+      renderizarTablaOrigen(filtrados);
+      mostrarToastFeedbackOrigen(`MSG-MAS-SUC-076: Se encontraron ${filtrados.length} registros.`, 'success');
+    }
+
+    function simularLimpiarPepsOrigen() {
+      document.getElementById('simFiltroOrigen').value = '';
+      document.getElementById('simFiltroSituacion').value = '';
+      renderizarTablaOrigen(catalogoPepsOrigen);
+      mostrarToastFeedbackOrigen('Filtros restablecidos. Mostrando catálogo completo.', 'info');
+    }
+
+    function mostrarToastFeedbackOrigen(msg, tipo) {
+      const b = document.getElementById('simFeedbackOrigen');
+      b.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'bg-blue-100', 'text-blue-800');
+      if (tipo === 'success') b.classList.add('bg-emerald-100', 'text-emerald-800');
+      else b.classList.add('bg-blue-100', 'text-blue-800');
+      b.innerText = msg;
+      setTimeout(() => { b.classList.add('hidden'); }, 5000);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderizarTablaOrigen(catalogoPepsOrigen);
+    });
+  </script>
+</body>
+</html>
+

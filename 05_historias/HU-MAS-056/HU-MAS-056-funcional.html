@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-056 - Carga y Procesamiento Masivo de Solicitudes de Edición de OC CAPEX (Adendas) vía Excel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; height: 500px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; display:flex; align-items:center; justify-content:center; }
+    .zt { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1 }
+    .zb { width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer; }
+    .gkw { color: #f43f5e; font-weight: 600; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+<!-- Top Navigation -->
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">HU-MAS-056</span>
+      <h1 class="text-base font-bold text-slate-900 truncate">Carga y Procesamiento Masivo de Solicitudes de Edición de OC CAPEX (Adendas) vía Excel</h1>
+    </div>
+    <div class="flex items-center space-x-2">
+      <a href="HU-MAS-056-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+      <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+  <!-- Resumen de Usuario -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Como</span>
+      <p class="font-semibold text-slate-700">Gestor Móvil Telefónica / Gestor Integratel</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Quiero</span>
+      <p class="font-semibold text-slate-700">Cargar una plantilla Excel con Itemplans y nuevos costos de adenda, validar estado Pre-Liquidado/Terminado y saldo PEP disponible, y confirmar el lote</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Para</span>
+      <p class="font-semibold text-slate-700">Tramitar en bloque adendas sobre OCs vigentes mitigando inconsistencias presupuestales contra el balance contable de SAP</p>
+    </div>
+  </div>
+
+  <!-- Diagrama Interactivo de Flujo -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Flujo Funcional de Diagnóstico y Emisión de Adendas Masivas</h2>
+        <p class="text-xs text-slate-500">Carga del archivo, cálculo en memoria de variación Delta (Costo Solicitud - Costo Original), control de saldo PEP y encolamiento en PENDIENTE</p>
+      </div>
+      <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md font-mono">Mermaid Nativo</span>
+    </div>
+
+    <div class="dv" id="diagramView">
+      <div class="zt">
+        <button class="zb" onclick="zoom(0.1)" title="Acercar">+</button>
+        <button class="zb" onclick="zoom(-0.1)" title="Alejar">-</button>
+        <button class="zb" onclick="resetZoom()" title="Restablecer">↺</button>
+      </div>
+      <div class="dc" id="diagramContainer">
+        <pre class="mermaid">
+flowchart TD
+    Inicio(["🟢 Inicio: Acceso a Consola Edición Masiva"]) --> DescargaPlantilla["Descargar Plantilla Oficial Excel (.xlsx)<br>Columnas: Itemplan | Costo Solicitud"]
+    DescargaPlantilla --> SeleccionArchivo["Adjuntar archivo diligenciado"]
+    SeleccionArchivo --> ClickValidar["Clic en 'Validar Archivo'"]
+    
+    ClickValidar --> ValidaEstructura{"¿Estructura válida?<br>(.xlsx, <= 10MB, cabeceras)"}
+    ValidaEstructura -- No --> MuestraErrorEstructura["Mostrar Error Estructural MSG-MAS-ADM-002/003"]
+    MuestraErrorEstructura --> SeleccionArchivo
+
+    ValidaEstructura -- Sí --> ProcesaRegistros["Motor analiza registros en memoria"]
+    
+    subgraph Diagnostico ["Diagnóstico de Reglas de Negocio"]
+        VerificaObra{"¿Obra con OC aprobada?"} -- No --> FilaRechazada["NO APTO: Sin OC previa"]
+        VerificaObra -- Sí --> VerificaEstado{"¿Estado en PRE-LIQUIDADO<br>o TERMINADO?"}
+        VerificaEstado -- No --> FilaRechazada2["NO APTO: Estado de obra no permite adenda (RN-MAS-006)"]
+        VerificaEstado -- Sí --> VerificaPendiente{"¿Tiene solicitud en PENDIENTE?"}
+        VerificaPendiente -- Sí --> FilaRechazada3["NO APTO: Solicitud previa en trámite (RN-MAS-010)"]
+        VerificaPendiente -- No --> ComparaCosto{"¿Costo Solicitado != Costo Original?"}
+        ComparaCosto -- No --> FilaRechazada4["NO APTO: Costo idéntico, flg_solicitud_edic=0"]
+        ComparaCosto -- Sí --> EvaluaDelta{"¿Delta > 0?"}
+        EvaluaDelta -- Sí --> ValidaSaldoPEP{"¿Saldo Disp. PEP >= Delta?"}
+        ValidaSaldoPEP -- No --> FilaRechazada5["NO APTO: Saldo PEP insuficiente (MSG-MAS-PEP-004)"]
+        ValidaSaldoPEP -- Sí --> FilaApta["🟢 APTO: Cobertura verificada"]
+        EvaluaDelta -- No --> FilaApta
+    end
+
+    ProcesaRegistros --> RenderizaGrilla["Presentar Grilla con Diagnóstico y Resumen de Aptos/Errores"]
+    RenderizaGrilla --> Confirmacion{"¿Confirmar procesamiento?"}
+    Confirmacion -- Sí --> Persistencia["Generar Solicitudes tipo_solicitud=2 en estado PENDIENTE"]
+    Persistencia --> Fin(["🟢 Fin: Solicitudes Encoladas"])
+        </pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reglas de Negocio -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Reglas de Negocio Aplicables</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <span class="font-bold text-blue-700 block mb-1">RN-MAS-006: Condiciones para Edición de OC</span>
+        <p class="text-slate-600">La obra debe encontrarse en estado <strong>PRE-LIQUIDADO</strong> o <strong>TERMINADO</strong>. Además, el costo solicitado debe presentar variación obligatoria frente al costo base de la OC vigente (<code>flg_solicitud_edic = 1</code>).</p>
+      </div>
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <span class="font-bold text-blue-700 block mb-1">RN-MAS-022: Control de Saldo PEP ante Incrementos</span>
+        <p class="text-slate-600">Si el nuevo costo genera un incremento (&Delta; &gt; 0), se valida en tiempo real que el saldo disponible del elemento PEP 1 o PEP 2 en SAP cubra dicho monto. En caso de déficit se emite <code>MSG-MAS-PEP-004</code>.</p>
+      </div>
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <span class="font-bold text-blue-700 block mb-1">RN-MAS-010: Unicidad de Solicitudes Pendientes</span>
+        <p class="text-slate-600">Se prohíbe el registro si la obra ya posee cualquier otra solicitud de orden de compra (creación, edición, anulación o certificación) en estado <strong>PENDIENTE</strong> de atención.</p>
+      </div>
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <span class="font-bold text-blue-700 block mb-1">RN-MAS-024: Tipificación de la Solicitud</span>
+        <p class="text-slate-600">La confirmación exitosa inserta registros en la tabla de solicitudes con <code>tipo_solicitud = 2</code> (Edición / Adenda) y <code>estado = 1</code> (PENDIENTE), asignando el código de producto corporativo <code>5000045046</code>.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Simulación de la Interfaz UI/UX -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Simulación de Interfaz: Consola de Edición Masiva</h2>
+        <p class="text-xs text-slate-500">Métricas en tiempo real, previsualización de cálculo Delta (&Delta;) y diagnósticos de negocio</p>
+      </div>
+      <button class="px-3 py-1.5 bg-blue-50 text-blue-700 border border-blue-200 rounded-lg text-xs font-semibold hover:bg-blue-100 transition">📥 Descargar Plantilla Oficial (.xlsx)</button>
+    </div>
+
+    <!-- Dropzone UI -->
+    <div class="border-2 border-dashed border-slate-300 rounded-2xl p-6 text-center bg-slate-50/50 hover:bg-slate-50 transition">
+      <div class="mx-auto w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 mb-2 font-bold text-xl">📄</div>
+      <p class="text-xs font-semibold text-slate-700">Arrastre aquí el archivo Excel diligenciado o haga clic para examinar</p>
+      <p class="text-[11px] text-slate-400 mt-1">Formato admitido: .xlsx (hasta 10 MB). Columnas requeridas: Itemplan, Costo Solicitud</p>
+      <div class="mt-4 flex justify-center gap-2">
+        <span class="inline-flex items-center px-3 py-1 bg-white border border-slate-300 rounded-md text-xs font-medium text-slate-700 shadow-sm">Adendas_CAPEX_Lote_Noviembre.xlsx (38.4 KB)</span>
+        <button class="px-3 py-1 bg-blue-600 text-white rounded-md text-xs font-semibold hover:bg-blue-700 shadow-sm">Validar Archivo</button>
+      </div>
+    </div>
+
+    <!-- Métricas -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
+        <span class="text-slate-400 block text-[10px] uppercase font-bold">Total Registros</span>
+        <span class="text-base font-extrabold text-slate-800">4</span>
+      </div>
+      <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200 text-center">
+        <span class="text-emerald-600 block text-[10px] uppercase font-bold">Aptos para Adenda</span>
+        <span class="text-base font-extrabold text-emerald-700">2</span>
+      </div>
+      <div class="bg-rose-50 p-3 rounded-xl border border-rose-200 text-center">
+        <span class="text-rose-600 block text-[10px] uppercase font-bold">Inconsistencias</span>
+        <span class="text-base font-extrabold text-rose-700">2</span>
+      </div>
+      <div class="bg-purple-50 p-3 rounded-xl border border-purple-200 text-center">
+        <span class="text-purple-600 block text-[10px] uppercase font-bold">Variación Neta (&sum; &Delta;)</span>
+        <span class="text-base font-extrabold text-purple-700">S/ +2,500.00</span>
+      </div>
+    </div>
+
+    <!-- Grilla Previsualización -->
+    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+      <table class="w-full text-[11px] text-left text-slate-600">
+        <thead class="bg-slate-100 text-slate-700 uppercase font-semibold text-[10px]">
+          <tr>
+            <th class="p-2.5"># Fila</th>
+            <th class="p-2.5">Itemplan</th>
+            <th class="p-2.5">Estado Obra</th>
+            <th class="p-2.5">OC Base Vigente</th>
+            <th class="p-2.5">Costo Base (S/)</th>
+            <th class="p-2.5">Nuevo Costo (S/)</th>
+            <th class="p-2.5">Delta &Delta; (S/)</th>
+            <th class="p-2.5">Saldo PEP (S/)</th>
+            <th class="p-2.5">Diagnóstico</th>
+            <th class="p-2.5">Detalle / Mensaje</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200 font-mono">
+          <tr class="hover:bg-slate-50">
+            <td class="p-2.5">2</td>
+            <td class="p-2.5 font-bold text-blue-600">24-0010020031</td>
+            <td class="p-2.5"><span class="px-1.5 py-0.5 bg-blue-50 text-blue-700 rounded text-[10px]">PRE-LIQUIDADO</span></td>
+            <td class="p-2.5">4500129840</td>
+            <td class="p-2.5">10,000.00</td>
+            <td class="p-2.5 font-semibold text-slate-900">12,500.00</td>
+            <td class="p-2.5 text-amber-600 font-bold">+2,500.00</td>
+            <td class="p-2.5">5,000.00</td>
+            <td class="p-2.5"><span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded font-semibold text-[10px]">APTO</span></td>
+            <td class="p-2.5 font-sans text-slate-500">Saldo PEP suficiente para cobertura</td>
+          </tr>
+          <tr class="hover:bg-slate-50">
+            <td class="p-2.5">3</td>
+            <td class="p-2.5 font-bold text-blue-600">24-0010020032</td>
+            <td class="p-2.5"><span class="px-1.5 py-0.5 bg-indigo-50 text-indigo-700 rounded text-[10px]">TERMINADO</span></td>
+            <td class="p-2.5">4500129841</td>
+            <td class="p-2.5">8,000.00</td>
+            <td class="p-2.5 font-semibold text-slate-900">11,000.00</td>
+            <td class="p-2.5 text-rose-600 font-bold">+3,000.00</td>
+            <td class="p-2.5 text-rose-600 font-bold">1,000.00</td>
+            <td class="p-2.5"><span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded font-semibold text-[10px]">NO APTO</span></td>
+            <td class="p-2.5 font-sans text-rose-600 font-medium">MSG-MAS-PEP-004: Saldo insuficiente en Elemento PEP</td>
+          </tr>
+          <tr class="hover:bg-slate-50">
+            <td class="p-2.5">4</td>
+            <td class="p-2.5 font-bold text-blue-600">24-0010020033</td>
+            <td class="p-2.5"><span class="px-1.5 py-0.5 bg-blue-50 text-blue-700 rounded text-[10px]">PRE-LIQUIDADO</span></td>
+            <td class="p-2.5">4500129842</td>
+            <td class="p-2.5">15,000.00</td>
+            <td class="p-2.5 font-semibold text-slate-900">15,000.00</td>
+            <td class="p-2.5 text-slate-400 font-bold">0.00</td>
+            <td class="p-2.5">20,000.00</td>
+            <td class="p-2.5"><span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded font-semibold text-[10px]">NO APTO</span></td>
+            <td class="p-2.5 font-sans text-rose-600 font-medium">MSG-MAS-EDI-002: Costo idéntico al original, no genera variación</td>
+          </tr>
+          <tr class="hover:bg-slate-50">
+            <td class="p-2.5">5</td>
+            <td class="p-2.5 font-bold text-blue-600">24-0010020035</td>
+            <td class="p-2.5"><span class="px-1.5 py-0.5 bg-blue-50 text-blue-700 rounded text-[10px]">PRE-LIQUIDADO</span></td>
+            <td class="p-2.5">4500129843</td>
+            <td class="p-2.5">18,000.00</td>
+            <td class="p-2.5 font-semibold text-slate-900">16,000.00</td>
+            <td class="p-2.5 text-emerald-600 font-bold">-2,000.00</td>
+            <td class="p-2.5">500.00</td>
+            <td class="p-2.5"><span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded font-semibold text-[10px]">APTO</span></td>
+            <td class="p-2.5 font-sans text-slate-500">Reducción de costo, liberación de fondos presupuestales</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Botonera Acciones -->
+    <div class="flex items-center justify-between pt-2">
+      <button class="px-3 py-1.5 border border-slate-300 text-slate-700 rounded-lg text-xs font-medium hover:bg-slate-50 transition">Descargar Reporte de Diagnóstico (.xlsx)</button>
+      <div class="flex items-center space-x-2">
+        <button class="px-3 py-1.5 border border-slate-300 text-slate-600 rounded-lg text-xs font-medium hover:bg-slate-50 transition">Cancelar</button>
+        <button class="px-4 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-semibold hover:bg-emerald-700 shadow-sm transition">Confirmar y Procesar (2 Aptos)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Escenarios BDD Cucumber -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Escenarios de Aceptación BDD (Gherkin)</h2>
+    <div class="space-y-3 text-xs">
+      <div class="p-4 bg-slate-900 text-slate-100 rounded-xl font-mono overflow-x-auto">
+        <span class="text-emerald-400 font-bold">Escenario: Carga de adenda de incremento presupuestal con saldo PEP suficiente (Camino Feliz)</span>
+        <pre class="mt-2 text-[11px] text-slate-300">
+<span class="text-rose-400">Dado</span> que el usuario autenticado tiene el rol "Gestor Móvil Telefónica"
+<span class="text-rose-400">Y</span> la obra "24-0010020031" se encuentra en estado "PRE-LIQUIDADO" con una OC base de S/ 10,000.00
+<span class="text-rose-400">Y</span> el Elemento PEP asociado tiene un saldo disponible en SAP de S/ 5,000.00
+<span class="text-blue-400">Cuando</span> el usuario carga un archivo Excel solicitando un nuevo costo de S/ 12,500.00
+<span class="text-emerald-400">Entonces</span> el sistema diagnostica la fila como "APTO" con una variación Delta de S/ +2,500.00
+<span class="text-emerald-400">Y</span> habilita la confirmación para encolar la solicitud con tipo_solicitud=2 en estado PENDIENTE
+        </pre>
+      </div>
+
+      <div class="p-4 bg-slate-900 text-slate-100 rounded-xl font-mono overflow-x-auto">
+        <span class="text-amber-400 font-bold">Escenario: Rechazo de adenda por superación del saldo disponible del Elemento PEP</span>
+        <pre class="mt-2 text-[11px] text-slate-300">
+<span class="text-rose-400">Dado</span> que la obra "24-0010020032" en "TERMINADO" solicita un nuevo costo de S/ 11,000.00 sobre una base de S/ 8,000.00
+<span class="text-rose-400">Y</span> el saldo disponible en SAP es únicamente de S/ 1,000.00
+<span class="text-blue-400">Cuando</span> el usuario ejecuta la validación del lote
+<span class="text-rose-400">Entonces</span> el sistema detecta que la variación Delta (+S/ 3,000.00) supera el saldo disponible
+<span class="text-rose-400">Y</span> marca la fila como "NO APTO" emitiendo "MSG-MAS-PEP-004: Saldo insuficiente en Elemento PEP"
+        </pre>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+
+  let scale = 1;
+  let p = false;
+  let startX, startY;
+  let tX = 0, tY = 0;
+  const c = document.getElementById('diagramContainer');
+  const v = document.getElementById('diagramView');
+
+  function update() {
+    c.style.transform = `translate(${tX}px, ${tY}px) scale(${scale})`;
+  }
+
+  function zoom(delta) {
+    scale = Math.min(Math.max(0.4, scale + delta), 2.5);
+    update();
+  }
+
+  function resetZoom() {
+    scale = 1;
+    tX = 0;
+    tY = 0;
+    update();
+  }
+
+  v.addEventListener('mousedown', (e) => {
+    if (e.target.closest('.zt')) return;
+    p = true;
+    startX = e.clientX - tX;
+    startY = e.clientY - tY;
+    v.style.cursor = 'grabbing';
+  });
+
+  window.addEventListener('mouseup', () => {
+    p = false;
+    v.style.cursor = 'grab';
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!p) return;
+    tX = e.clientX - startX;
+    tY = e.clientY - startY;
+    update();
+  });
+</script>
+
+</body>
+</html>
+

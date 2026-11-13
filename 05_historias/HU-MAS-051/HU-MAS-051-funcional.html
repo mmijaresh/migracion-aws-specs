@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-051 - Importación Masiva de Bolsas PEP CAPEX vía Excel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; height: 500px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; display:flex; align-items:center; justify-content:center; }
+    .zt { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1 }
+    .zb { width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer; }
+    .gkw { color: #f43f5e; font-weight: 600; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+<!-- Top Navigation -->
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">HU-MAS-051</span>
+      <h1 class="text-base font-bold text-slate-900 truncate">Importación y Procesamiento Batch Masivo de Bolsas PEP CAPEX vía Excel</h1>
+    </div>
+    <div class="flex items-center space-x-2">
+      <a href="HU-MAS-051-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+      <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+  <!-- Resumen de Usuario -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Como</span>
+      <p class="font-semibold text-slate-700">Analista GETEC / Supervisor Financiero CAPEX</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Quiero</span>
+      <p class="font-semibold text-slate-700">Cargar masivamente archivos Excel con asignaciones PEP y procesarlos bajo validación batch fila por fila</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Para</span>
+      <p class="font-semibold text-slate-700">Incorporar ágilmente cientos de elementos PEP al inicio del ejercicio fiscal garantizando consistencia de catálogos</p>
+    </div>
+  </div>
+
+  <!-- Diagrama Interactivo de Flujo -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Flujo de Carga Masiva y Procesamiento Batch (Excel)</h2>
+        <p class="text-xs text-slate-500">Descarga de plantilla, análisis fila por fila contra catálogos e inserción atómica o reporte de inconsistencias</p>
+      </div>
+      <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md font-mono">Mermaid Nativo</span>
+    </div>
+
+    <div class="dv" id="diagramView">
+      <div class="zt">
+        <button class="zb" onclick="zoom(0.1)" title="Acercar">+</button>
+        <button class="zb" onclick="zoom(-0.1)" title="Alejar">-</button>
+        <button class="zb" onclick="resetZoom()" title="Restablecer">↺</button>
+      </div>
+      <div class="dc" id="diagramContainer">
+        <div class="mermaid">
+flowchart TD
+    subgraph S1 ["1. Apertura y Descarga de Plantilla"]
+        start_node(["🟢 Inicio: Clic en Carga Masiva"]) --> open_modal["🪟 Desplegar Modal mdlImportacionBolsaPep"]
+        open_modal --> check_template{"¿Cuenta con Plantilla Oficial?"}
+        check_template -- "No" --> download_tpl["📥 Clic en btnDescargarPlantillaExcel"]
+        download_tpl --> get_file["📄 Descarga de formato_import_bolsa_pep.xlsx"]
+        get_file --> fill_data["📝 Diligenciar filas en Excel según formato"]
+        fill_data --> select_file
+        check_template -- "Sí" --> select_file["📂 Arrastrar o Seleccionar archivo fupArchivoExcelBolsaPep"]
+    end
+
+    subgraph S2 ["2. Validación en Cliente y Envío"]
+        select_file --> check_client{"¿Extensión .xlsx / .xls y Tamaño <= 5MB?"}
+        check_client -- "No" --> alert_format["⚠️ Alerta en Pantalla: Archivo no admitido"]
+        alert_format --> select_file
+        check_client -- "Sí" --> click_proc["👆 Clic en btnProcesarImportacion"]
+        click_proc --> show_spin["⏳ Mostrar spnProcesandoImportacionBatch"]
+    end
+
+    subgraph S3 ["3. Validación Batch en Servidor"]
+        show_spin --> server_check{"¿Inconsistencias en alguna fila del lote?"}
+        server_check -- "Subproyecto Inexistente" --> err_sub["🚫 Error MSG-MAS-PEP-005 en Fila N"]
+        server_check -- "Fase Inexistente" --> err_fase["🚫 Error MSG-MAS-PEP-006 en Fila N"]
+        server_check -- "Estación Inexistente" --> err_est["🚫 Error MSG-MAS-PEP-007 en Fila N"]
+        server_check -- "Fecha Pasada o Inválida" --> err_fec["🚫 Error MSG-MAS-PEP-004 en Fila N"]
+        server_check -- "Combinatoria Duplicada" --> err_dup["🚫 Error MSG-MAS-PEP-009 en Fila N"]
+        
+        err_sub --> show_grid["📋 Desplegar tblResultadoValidacionBatch con Observaciones"]
+        err_fase --> show_grid
+        err_est --> show_grid
+        err_fec --> show_grid
+        err_dup --> show_grid
+        show_grid --> fix_local["✏️ Analista corrige archivo local y reintenta"]
+        fix_local --> select_file
+    end
+
+    subgraph S4 ["4. Inserción Transaccional y Cierre"]
+        server_check -- "Lote 100% Conforme" --> persist_all["⚡ Inserción Atómica de todo el Lote en bolsa_pep"]
+        persist_all --> success_msg["🎉 Toast Verde MSG-MAS-SUC-051: N bolsas insertadas"]
+        success_msg --> close_modal["🔒 Cierre automático de diálogo modal"]
+        close_modal --> reload_parent["🔄 Refrescar Grilla de Consola Principal"]
+        reload_parent --> end_ok(["🔴 Fin: Bolsas Activas Disponibles"])
+    end
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Matriz de Reglas de Negocio -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Reglas de Negocio Aplicables (SSOT)</h2>
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-slate-200 text-xs">
+        <thead class="bg-slate-50">
+          <tr>
+            <th class="px-4 py-2.5 text-left font-bold text-slate-600">Código</th>
+            <th class="px-4 py-2.5 text-left font-bold text-slate-600">Nombre de la Regla</th>
+            <th class="px-4 py-2.5 text-left font-bold text-slate-600">Condición Lógica / Validación Algorítmica</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200 bg-white">
+          <tr>
+            <td class="px-4 py-2 font-mono font-bold text-purple-600">RN-MAS-010</td>
+            <td class="px-4 py-2 font-medium text-slate-900">Imputación Presupuestaria Condicional y Excluyente OPEX vs CAPEX</td>
+            <td class="px-4 py-2 text-slate-600">El parser valida que las filas del archivo correspondan estrictamente a proyectos y subproyectos de inversión CAPEX.</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-2 font-mono font-bold text-purple-600">RN-MAS-013</td>
+            <td class="px-4 py-2 font-medium text-slate-900">Gobernanza de Bolsas Presupuestales PEP</td>
+            <td class="px-4 py-2 text-slate-600">Cada fila válida genera un registro en base de datos con estado = 1 (ACTIVO), habilitando imputaciones para órdenes de compra.</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-2 font-mono font-bold text-purple-600">RN-MAS-016</td>
+            <td class="px-4 py-2 font-medium text-slate-900">Control de Días Operativos y Vencimiento</td>
+            <td class="px-4 py-2 text-slate-600">La fecha de programación de cada fila debe ser estrictamente válida (YYYY-MM-DD) y posterior a la fecha actual (días > 0).</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-2 font-mono font-bold text-purple-600">Catálogos</td>
+            <td class="px-4 py-2 font-medium text-slate-900">Consistencia Referencial con Maestros</td>
+            <td class="px-4 py-2 text-slate-600">Verifica la existencia exacta de Subproyecto (PEP-005), Fase (PEP-006), Estación (PEP-007) y Tipo PEP (PEP-008).</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-2 font-mono font-bold text-purple-600">Atomicidad</td>
+            <td class="px-4 py-2 font-medium text-slate-900">Integridad Total del Lote (All-or-Nothing)</td>
+            <td class="px-4 py-2 text-slate-600">Si al menos una fila del archivo presenta inconsistencias, se aborta la transacción completa y se devuelven los errores para corrección.</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-2 font-mono font-bold text-purple-600">RN-GLO-001</td>
+            <td class="px-4 py-2 font-medium text-slate-900">Auditoría Inmutable</td>
+            <td class="px-4 py-2 text-slate-600">Los registros insertados persisten usuario autenticado y timestamp del servidor sin alteración retroactiva.</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-2 font-mono font-bold text-purple-600">RN-GLO-002</td>
+            <td class="px-4 py-2 font-medium text-slate-900">Prerrequisito de Autenticación y Rol Activo RBAC/JWT</td>
+            <td class="px-4 py-2 text-slate-600">Exige sesión activa y posesión del scope mas_despliegue:presupuesto:bolsa_pep:import.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Catálogo de Mensajes y Controles UI -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+      <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Mensajería Oficial</h2>
+      <div class="space-y-2 text-xs">
+        <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-lg">
+          <span class="font-bold text-emerald-800 font-mono">MSG-MAS-SUC-051 (Éxito):</span>
+          <p class="text-emerald-700 mt-0.5">"El archivo fue procesado exitosamente. Se insertaron {total} nuevas bolsas PEP."</p>
+        </div>
+        <div class="p-3 bg-rose-50 border border-rose-200 rounded-lg">
+          <span class="font-bold text-rose-800 font-mono">MSG-MAS-PEP-005 (Catálogo Subproyecto):</span>
+          <p class="text-rose-700 mt-0.5">"No existe el subproyecto: {subproyecto} en nuestro catalogo."</p>
+        </div>
+        <div class="p-3 bg-rose-50 border border-rose-200 rounded-lg">
+          <span class="font-bold text-rose-800 font-mono">MSG-MAS-PEP-004 (Fecha Inválida):</span>
+          <p class="text-rose-700 mt-0.5">"Fecha incorrecta en la fila {fila}."</p>
+        </div>
+        <div class="p-3 bg-rose-50 border border-rose-200 rounded-lg">
+          <span class="font-bold text-rose-800 font-mono">MSG-MAS-PEP-009 (Duplicidad):</span>
+          <p class="text-rose-700 mt-0.5">"La combinación de Bolsa PEP, Subproyecto, Fase y Estación ya se encuentra registrada."</p>
+        </div>
+        <div class="p-3 bg-amber-50 border border-amber-200 rounded-lg">
+          <span class="font-bold text-amber-800 font-mono">MSG-MAS-PEP-003 (Validación Archivo):</span>
+          <p class="text-amber-700 mt-0.5">"Archivo no recibido."</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+      <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Matriz de Controles UI (Angular 18+)</h2>
+      <div class="space-y-2 text-xs">
+        <div class="flex justify-between items-start border-b border-slate-100 pb-2">
+          <div>
+            <span class="font-bold font-mono text-purple-700">btnDescargarPlantillaExcel</span>
+            <p class="text-slate-500">Botón de descarga de archivo ejemplo estructurado</p>
+          </div>
+          <span class="bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded text-[10px] font-semibold">Descarga</span>
+        </div>
+        <div class="flex justify-between items-start border-b border-slate-100 pb-2">
+          <div>
+            <span class="font-bold font-mono text-purple-700">fupArchivoExcelBolsaPep</span>
+            <p class="text-slate-500">File uploader con drag and drop y filtro .xlsx/.xls (máx 5MB)</p>
+          </div>
+          <span class="bg-purple-100 text-purple-700 px-2 py-0.5 rounded text-[10px] font-semibold">Obligatorio</span>
+        </div>
+        <div class="flex justify-between items-start border-b border-slate-100 pb-2">
+          <div>
+            <span class="font-bold font-mono text-purple-700">tblResultadoValidacionBatch</span>
+            <p class="text-slate-500">Grilla de resultados con desglose de filas y causa de rechazo</p>
+          </div>
+          <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-[10px] font-semibold">Condicional</span>
+        </div>
+        <div class="flex justify-between items-start border-b border-slate-100 pb-2">
+          <div>
+            <span class="font-bold font-mono text-purple-700">btnProcesarImportacion</span>
+            <p class="text-slate-500">Botón de confirmación con deshabilitado reactivo</p>
+          </div>
+          <span class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded text-[10px] font-semibold">Acción</span>
+        </div>
+        <div class="flex justify-between items-start">
+          <div>
+            <span class="font-bold font-mono text-purple-700">btnCerrarModalImportacion</span>
+            <p class="text-slate-500">Cierre de diálogo modal y limpieza de memoria</p>
+          </div>
+          <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-[10px] font-semibold">Cierre</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Criterios de Aceptación BDD Gherkin -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Criterios de Aceptación (BDD Gherkin)</h2>
+    <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto"><code><span class="gkw">@HU-MAS-051</span> <span class="text-cyan-400">@smoke</span> <span class="text-cyan-400">@happy_path</span>
+<span class="text-amber-400">Escenario:</span> Importación masiva exitosa de archivo Excel con bolsas PEP conformes
+  <span class="gkw">Dado que</span> el analista con rol "ROLE_ANALISTA_GETEC" y scope "mas_despliegue:presupuesto:bolsa_pep:import" abre el modal de importación
+  <span class="gkw">Y</span> selecciona un archivo Excel válido "bolsas_capex_2026.xlsx" con 50 registros conformes
+  <span class="gkw">Cuando</span> pulsa el botón "Procesar Archivo"
+  <span class="gkw">Entonces</span> el backend procesa el archivo validando todas las filas contra los catálogos maestros
+  <span class="gkw">Y</span> ejecuta la inserción masiva en la tabla "bolsa_pep" bajo transacción atómica
+  <span class="gkw">Y</span> cierra el diálogo modal mostrando el mensaje de éxito "MSG-MAS-SUC-051"
+  <span class="gkw">Y</span> la consola principal exhibe las 50 nuevas bolsas registradas en estado ACTIVO
+
+<span class="gkw">@HU-MAS-051</span> <span class="text-cyan-400">@negative</span> <span class="text-cyan-400">@catalog_validation</span>
+<span class="text-amber-400">Escenario:</span> Rechazo de archivo Excel por subproyecto inexistente en catálogo
+  <span class="gkw">Dado que</span> el usuario carga un archivo Excel donde la fila 15 contiene el subproyecto "SUBPROYECTO_INEXISTENTE"
+  <span class="gkw">Cuando</span> presiona "Procesar Archivo"
+  <span class="gkw">Entonces</span> el backend detiene el procesamiento sin insertar ninguna fila
+  <span class="gkw">Y</span> responde con el error "MSG-MAS-PEP-005" señalando la fila 15
+  <span class="gkw">Y</span> la interfaz despliega la grilla de inconsistencias "tblResultadoValidacionBatch" reportando el detalle para corrección
+
+<span class="gkw">@HU-MAS-051</span> <span class="text-cyan-400">@negative</span> <span class="text-cyan-400">@invalid_date</span>
+<span class="text-amber-400">Escenario:</span> Rechazo de archivo por formato de fecha incorrecto en fila
+  <span class="gkw">Dado que</span> el archivo Excel contiene en la fila 8 una fecha con formato inválido o texto libre
+  <span class="gkw">Cuando</span> el parser del backend procesa dicha fila
+  <span class="gkw">Entonces</span> rechaza el lote y emite la alerta "MSG-MAS-PEP-004" indicando la fila afectada
+
+<span class="gkw">@HU-MAS-051</span> <span class="text-cyan-400">@alternative</span> <span class="text-cyan-400">@template_download</span>
+<span class="text-amber-400">Escenario:</span> Descarga exitosa de plantilla estructurada de ejemplo
+  <span class="gkw">Dado que</span> el usuario se encuentra en el modal de importación masiva
+  <span class="gkw">Cuando</span> hace clic en el enlace o botón "Descargar Plantilla Excel"
+  <span class="gkw">Entonces</span> el sistema genera y descarga el archivo "formato_import_bolsa_pep.xlsx" conteniendo los encabezados oficiales</code></pre>
+  </div>
+
+</div>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+
+  let scale = 1;
+  let isPanning = false;
+  let startX = 0, startY = 0;
+  let translateX = 0, translateY = 0;
+
+  const container = document.getElementById('diagramContainer');
+  const view = document.getElementById('diagramView');
+
+  function updateTransform() {
+    container.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+  }
+
+  function zoom(delta) {
+    scale = Math.min(Math.max(0.4, scale + delta), 2.5);
+    updateTransform();
+  }
+
+  function resetZoom() {
+    scale = 1;
+    translateX = 0;
+    translateY = 0;
+    updateTransform();
+  }
+
+  view.addEventListener('mousedown', (e) => {
+    isPanning = true;
+    startX = e.clientX - translateX;
+    startY = e.clientY - translateY;
+    view.style.cursor = 'grabbing';
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!isPanning) return;
+    translateX = e.clientX - startX;
+    translateY = e.clientY - startY;
+    updateTransform();
+  });
+
+  window.addEventListener('mouseup', () => {
+    isPanning = false;
+    view.style.cursor = 'grab';
+  });
+
+  view.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const delta = e.deltaY > 0 ? -0.05 : 0.05;
+    zoom(delta);
+  });
+</script>
+</body>
+</html>
+

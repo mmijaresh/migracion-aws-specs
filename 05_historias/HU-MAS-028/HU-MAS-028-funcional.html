@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-028 - Exploración y Descarga de Evidencias de Obra en AWS S3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; height: 460px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; display:flex; align-items:center; justify-content:center; }
+    .zt { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1 }
+    .zb { width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer; }
+    .gkw { color: #f43f5e; font-weight: 600; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+<!-- Top Navigation -->
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">HU-MAS-028</span>
+      <h1 class="text-base font-bold text-slate-900 truncate">Exploración y Descarga de Evidencias de Obra en AWS S3</h1>
+    </div>
+    <div class="flex items-center space-x-2">
+      <a href="HU-MAS-028-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+      <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+  <!-- Resumen de Usuario -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Como</span>
+      <p class="font-semibold text-slate-700">Gestor de Proyectos de Despliegue, Auditor Técnico o Administrador de OC en Más Despliegue</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Quiero</span>
+      <p class="font-semibold text-slate-700">Seleccionar el icono de evidencias sobre una fila de la bandeja de OC CAPEX, abrir una modal interactiva con las fotos y planos de la obra en AWS S3 y descargarlas</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Para</span>
+      <p class="font-semibold text-slate-700">Verificar visualmente la ejecución real de las partidas de obra antes de conciliar costos o certificar, garantizando inmutabilidad y seguridad cloud (RN-GLO-001)</p>
+    </div>
+  </div>
+
+  <!-- Fases Operativas en 3 Pasos -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Ciclo de Exploración y Descarga de Evidencias (3 Fases Operativas)</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+      <div class="p-4 bg-purple-50 rounded-xl border border-purple-200">
+        <div class="w-8 h-8 rounded-full bg-purple-600 text-white flex items-center justify-center font-bold text-sm mb-2">1</div>
+        <h4 class="font-bold text-purple-800 mb-1">Invocación y Clic</h4>
+        <p class="text-xs text-purple-700">El usuario pulsa el botón de nube (<code class="bg-purple-100 px-1 rounded">icnVerEvidenciasAws</code>) en la fila de la solicitud en la bandeja principal de compras.</p>
+      </div>
+      <div class="p-4 bg-indigo-50 rounded-xl border border-indigo-200">
+        <div class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-sm mb-2">2</div>
+        <h4 class="font-bold text-indigo-800 mb-1">Carga Cloud S3</h4>
+        <p class="text-xs text-indigo-700">El backend consulta metadatos de la obra en BD y genera enlaces presignados temporales en Amazon S3 con vigencia de 15 minutos (TTL = 900 s).</p>
+      </div>
+      <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-200">
+        <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm mb-2">3</div>
+        <h4 class="font-bold text-emerald-800 mb-1">Inspección y Descarga</h4>
+        <p class="text-xs text-emerald-700">Se despliega la grilla de evidencias con nombre, fecha y tamaño, ofreciendo descarga individual directa o empaquetado consolidado en ZIP.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Matriz de Controles UI -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Matriz de Componentes y Controles UI (Estándar Java/.NET)</h2>
+    <table class="min-w-full divide-y divide-slate-200 text-xs">
+      <thead class="bg-slate-50 text-slate-700">
+        <tr>
+          <th class="px-3 py-2 text-left font-semibold">Identificador</th>
+          <th class="px-3 py-2 text-left font-semibold">Tipo</th>
+          <th class="px-3 py-2 text-center font-semibold">Obligatorio</th>
+          <th class="px-3 py-2 text-left font-semibold">Función Operativa</th>
+          <th class="px-3 py-2 text-left font-semibold">Comportamiento Reactivo (Angular 18+)</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">icnVerEvidenciasAws</td>
+          <td class="px-3 py-2">Botón Icono (Nube / Carpeta)</td>
+          <td class="px-3 py-2 text-center text-rose-600 font-bold">Sí</td>
+          <td class="px-3 py-2">Abre el modal de evidencias de la obra seleccionada</td>
+          <td class="px-3 py-2">Habilitado para toda obra con Itemplan en la grilla</td>
+        </tr>
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">mdlEvidenciasAws</td>
+          <td class="px-3 py-2">Diálogo Modal Grande (MatDialog)</td>
+          <td class="px-3 py-2 text-center text-rose-600 font-bold">Sí</td>
+          <td class="px-3 py-2">Ventana centrada de auditoría de archivos de sustento</td>
+          <td class="px-3 py-2">Bloqueo de backdrop oscuro y soporte para tecla Escape</td>
+        </tr>
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">tblEvidenciasAws</td>
+          <td class="px-3 py-2">Grilla de Datos Paginada</td>
+          <td class="px-3 py-2 text-center text-slate-500">No</td>
+          <td class="px-3 py-2">Lista las fotografías y documentos técnicos de la obra</td>
+          <td class="px-3 py-2">Paginación local y ordenamiento por fecha de subida</td>
+        </tr>
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">btnDescargarEvidenciaIndividual</td>
+          <td class="px-3 py-2">Botón Icono por Fila</td>
+          <td class="px-3 py-2 text-center text-rose-600 font-bold">Sí</td>
+          <td class="px-3 py-2">Descarga el archivo fotográfico mediante enlace seguro S3</td>
+          <td class="px-3 py-2">Descarga directa en navegador con URL presignada temporal</td>
+        </tr>
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">btnDescargarTodasZip</td>
+          <td class="px-3 py-2">Botón Primario Éxito</td>
+          <td class="px-3 py-2 text-center text-slate-500">No</td>
+          <td class="px-3 py-2">Empaqueta y descarga todas las evidencias en formato ZIP</td>
+          <td class="px-3 py-2">Activa spinner de compresión y emite MSG-MAS-SUC-013</td>
+        </tr>
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">btnCerrarModalEvidencias</td>
+          <td class="px-3 py-2">Botón de Descarte</td>
+          <td class="px-3 py-2 text-center text-slate-500">No</td>
+          <td class="px-3 py-2">Cierra la ventana modal de evidencias</td>
+          <td class="px-3 py-2">Cierra el diálogo y restablece el foco en la bandeja principal</td>
+        </tr>
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">spnCargandoEvidencias</td>
+          <td class="px-3 py-2">Indicador de Progreso / Spinner</td>
+          <td class="px-3 py-2 text-center text-slate-500">No</td>
+          <td class="px-3 py-2">Informa que se están generando las URLs en AWS S3</td>
+          <td class="px-3 py-2">Bloquea la grilla durante la carga inicial</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Diagrama de Flujo Funcional con Mermaid Pan/Zoom -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Diagrama de Flujo Funcional (Mermaid Interactivo)</h2>
+        <p class="text-xs text-slate-500">Arrastre para mover y use los botones (+ / - / Reset) para ampliar o restablecer la visualización.</p>
+      </div>
+      <span class="text-xs font-mono text-purple-600 bg-purple-50 px-2 py-1 rounded-md border border-purple-200">FLUJO-MAS-ADM-OC-CAPEX</span>
+    </div>
+    <div class="dv" id="v1">
+      <div class="zt">
+        <button class="zb" onclick="zi('c1')">+</button>
+        <button class="zb" onclick="zo('c1')">-</button>
+        <button class="zb" onclick="rz('c1')">↺</button>
+      </div>
+      <div class="dc" id="c1">
+        <div class="mermaid">
+flowchart TD
+    Inicio(["🟢 Inicio: Clic en icnVerEvidenciasAws"]) --> ValidaPermisos{"¿Usuario cuenta con scope read_evidences?"}
+    ValidaPermisos -- "No" --> AlertaPermisos["🔴 Acceso Denegado (403 Forbidden)"]
+    ValidaPermisos -- "Sí" --> AbreModal["Abrir modal mdlEvidenciasAws y activar spinner"]
+    
+    AbreModal --> ConsultaNube["Backend consulta metadatos en BD y prefijos en Amazon S3"]
+    ConsultaNube --> ValidaExiste{"¿Obra registra evidencias en S3?"}
+    ValidaExiste -- "No" --> MuestraVacio["Mostrar aviso: MSG-MAS-ADM-014"]
+    
+    ValidaExiste -- "Sí" --> GeneraUrls["Generar URLs presignadas con expiración de 15 minutos (RN-GLO-002)"]
+    GeneraUrls --> RenderizaGrilla["Renderizar lista de archivos en tblEvidenciasAws"]
+    
+    RenderizaGrilla --> DecideAccion{"¿Acción del auditor?"}
+    DecideAccion -- "Cerrar Modal" --> CierraModal["Cerrar diálogo y liberar recursos"]
+    DecideAccion -- "Descargar Individual" --> DescargaInd["Descargar archivo mediante URL presignada"]
+    DecideAccion -- "Descargar ZIP Completo" --> DescargaZip["Empaquetar y descargar Evidencias_{itemplan}.zip"]
+    
+    DescargaInd --> Fin(["🔴 Fin: Evidencias Auditadas"])
+    DescargaZip --> Fin
+    CierraModal --> Fin
+    MuestraVacio --> Fin
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reglas de Negocio Vinculadas -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Reglas de Negocio Oficiales Aplicadas (SSOT)</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+      <div class="p-4 rounded-xl border border-purple-200 bg-purple-50/50">
+        <span class="font-mono font-bold text-purple-700 block text-sm mb-1">RN-MAS-003: Trazabilidad Estricta de Evidencias por Itemplan</span>
+        <p class="text-slate-600 mb-2">Todas las fotografías, protocolos y planos de replanteo están unívocamente indexados bajo el prefijo del Itemplan en el bucket S3 corporativo, garantizando la correspondencia legal con el expediente.</p>
+        <span class="inline-block px-2 py-0.5 bg-purple-100 text-purple-800 rounded font-semibold text-[11px]">Indexación: Bucket S3 / {itemplan} /</span>
+      </div>
+      <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/50">
+        <span class="font-mono font-bold text-emerald-700 block text-sm mb-1">RN-GLO-002: Seguridad Cloud y Enlaces Temporales Presignados</span>
+        <p class="text-slate-600 mb-2">El acceso a los objetos en Amazon S3 se realiza exclusivamente mediante tokens presignados temporales con expiración estricta de 15 minutos (TTL = 900 s), sin exponer buckets ni credenciales públicas.</p>
+        <span class="inline-block px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded font-semibold text-[11px]">Seguridad Cloud: TTL Presignado = 15 min</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Escenarios BDD Gherkin -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <h2 class="text-lg font-bold text-slate-900">Criterios de Aceptación y Escenarios BDD (Gherkin)</h2>
+    
+    <div class="border border-slate-200 rounded-xl p-4 bg-slate-900 text-slate-100 font-mono text-xs">
+      <div class="text-emerald-400 font-bold mb-2"># Escenario 1: Consulta y Descarga Individual Exitosa en AWS S3 (Happy Path)</div>
+      <p><span class="gkw">DADO</span> que el Auditor Técnico con scope "mas_despliegue:orden_compra_capex:read_evidences" visualiza la bandeja de OC CAPEX</p>
+      <p><span class="gkw">Y</span> la obra "24-001234-CAPEX" registra archivos fotográficos en el repositorio cloud</p>
+      <p><span class="gkw">CUANDO</span> hace clic en el botón "icnVerEvidenciasAws"</p>
+      <p><span class="gkw">ENTONCES</span> el sistema abre el diálogo modal "mdlEvidenciasAws" y activa "spnCargandoEvidencias"</p>
+      <p><span class="gkw">Y</span> despliega en "tblEvidenciasAws" la lista de archivos con sus nombres, fechas y tamaños</p>
+      <p><span class="gkw">Y</span> al presionar "btnDescargarEvidenciaIndividual", el navegador descarga el archivo seleccionado directamente</p>
+    </div>
+
+    <div class="border border-slate-200 rounded-xl p-4 bg-slate-900 text-slate-100 font-mono text-xs">
+      <div class="text-indigo-400 font-bold mb-2"># Escenario 2: Descarga Masiva de Evidencias en Paquete ZIP</div>
+      <p><span class="gkw">DADO</span> el modal "mdlEvidenciasAws" abierto con múltiples archivos de sustento listados</p>
+      <p><span class="gkw">CUANDO</span> el analista pulsa el botón "btnDescargarTodasZip"</p>
+      <p><span class="gkw">ENTONCES</span> el sistema muestra la notificación "Se inició la descarga del paquete consolidado de evidencias en formato ZIP." (MSG-MAS-SUC-013)</p>
+      <p><span class="gkw">Y</span> el navegador inicia la descarga del archivo "Evidencias_24-001234-CAPEX.zip"</p>
+    </div>
+
+    <div class="border border-slate-200 rounded-xl p-4 bg-slate-900 text-slate-100 font-mono text-xs">
+      <div class="text-amber-400 font-bold mb-2"># Escenario 3: Manejo de Obra sin Evidencias Cargadas</div>
+      <p><span class="gkw">DADO</span> una obra recién aperturada sin fotografías subidas en campo</p>
+      <p><span class="gkw">CUANDO</span> el usuario intenta consultar sus evidencias</p>
+      <p><span class="gkw">ENTONCES</span> el modal despliega el mensaje informativo "La obra seleccionada no registra evidencias fotográficas ni técnicas en el repositorio." (MSG-MAS-ADM-014)</p>
+      <p><span class="gkw">Y</span> los botones de descarga permanecen inhabilitados</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- Pan/Zoom Script -->
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+  const sc = {};
+  function zi(id) {
+    sc[id] = (sc[id] || 1) * 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function zo(id) {
+    sc[id] = (sc[id] || 1) / 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function rz(id) {
+    sc[id] = 1;
+    document.getElementById(id).style.transform = `scale(1)`;
+  }
+</script>
+
+</body>
+</html>
+

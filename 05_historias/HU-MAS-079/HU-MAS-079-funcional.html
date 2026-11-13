@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-079 - Especificación Funcional (Visor Interactivo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 440px; height: 500px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .diagram-content { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem }
+    .zoom-toolbar { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(30,41,59,0.9); padding:6px; border-radius:10px; border:1px solid #475569; }
+    .zoom-btn { width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-weight:700; background:#1e293b; color:#f1f5f9; border:1px solid #475569; border-radius:8px; cursor:pointer; transition: all 0.2s; }
+    .zoom-btn:hover { background: #334155; color: #38bdf8; }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/30">Generado</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Especificación Funcional</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-MAS-079: Imputación de Obras a Grafos SAP</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-MAS-079-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-500/40 text-xs font-medium rounded-lg text-purple-300 bg-purple-500/10 hover:bg-purple-500/20 transition shadow-sm">⚙️ Ver Especificación Técnica (SDD)</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Side Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-slate-800/80 backdrop-blur p-5 rounded-2xl border border-slate-700/80 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">1. Propósito de Negocio</a>
+            <a href="#sec-2" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">2. Actores y Roles</a>
+            <a href="#sec-3" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">3. Precondiciones</a>
+            <a href="#sec-4" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">4. Matriz de Controles</a>
+            <a href="#sec-simulador" class="block px-3 py-2 text-emerald-400 hover:text-emerald-300 hover:bg-emerald-950/40 rounded-lg transition font-semibold">⚡ Simulador de Auditoría</a>
+            <a href="#sec-5" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">5. Reglas de Negocio</a>
+            <a href="#sec-6" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">6. Mensajería Oficial</a>
+            <a href="#sec-7" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">7. Flujo Operativo</a>
+            <a href="#sec-8" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">8. Criterios BDD</a>
+            <a href="#sec-9" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">9. Errores y Excepciones</a>
+            <a href="#sec-10" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">10. Accesibilidad</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Banner Overview -->
+        <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 sm:p-8 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-700/80 pb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Dominio: Más Despliegue • Presupuesto</span>
+              <h2 class="text-2xl font-black text-white mt-1">HU-MAS-079: Supervisión y Auditoría de Imputación de Obras (Itemplan) a Grafos SAP</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 rounded-full text-xs font-semibold">6.00 Story Points</span>
+              <span class="px-3 py-1 bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-full text-xs font-semibold">Prioridad Baja</span>
+            </div>
+          </div>
+          <p class="text-slate-300 text-sm leading-relaxed">
+            Consola interactiva de auditoría para la verificación del mapeo de obras físicas (<code class="text-cyan-300">Itemplan</code>) a números de <code class="text-amber-300">Grafo de Operación SAP PS</code> dentro de la consola <code class="text-purple-300">/mspg</code>, garantizando la consistencia WBS en adendas y liquidaciones contables CAPEX.
+          </p>
+        </div>
+
+        <!-- 1. Propósito de Negocio -->
+        <section id="sec-1" class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 sm:p-8 space-y-4">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> 1. Propósito y Objetivos de Negocio
+          </h3>
+          <p class="text-slate-300 text-sm leading-relaxed">
+            Permitir al gestor de despliegue y al analista financiero auditar en tiempo real la vinculación individual de cada obra física a su grafo de operación antes de emitir adendas de edición (<code class="text-cyan-300">HU-MAS-023</code>) o tramitar certificaciones en SAP ERP, garantizando que el consumo devengado coincida con la actividad de red autorizada.
+          </p>
+        </section>
+
+        <!-- SIMULADOR INTERACTIVO DE AUDITORÍA -->
+        <section id="sec-simulador" class="bg-gradient-to-br from-slate-800 to-slate-900 border-2 border-emerald-500/40 rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-700/80 pb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">⚡ Simulador Interactivo de Auditoría</span>
+              <h3 class="text-xl font-bold text-white mt-1">Bandeja de Imputación de Obras (Itemplan) a Grafos SAP</h3>
+            </div>
+            <span class="text-xs px-2.5 py-1 bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 rounded-lg">Consola /mspg</span>
+          </div>
+
+          <!-- Pestañas simuladas -->
+          <div class="flex border-b border-slate-700">
+            <button class="px-4 py-2 text-slate-400 hover:text-slate-200 text-xs font-medium">1. PEP 2 y Grafo SAP</button>
+            <button class="px-4 py-2 border-b-2 border-cyan-400 text-cyan-300 text-xs font-bold">2. Itemplan y Grafos (Auditoría)</button>
+            <button class="px-4 py-2 text-slate-400 hover:text-slate-200 text-xs font-medium">3. PEP 1 por Subproyecto</button>
+          </div>
+
+          <!-- Filtros multicriterio -->
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-3 bg-slate-950/60 p-4 rounded-xl border border-slate-800">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Código Itemplan:</label>
+              <input type="text" id="sim-filtro-itemplan" oninput="filtrarObrasMock()" placeholder="ej. 26-3510900001" 
+                class="w-full bg-slate-900 border border-slate-700 text-xs text-white rounded-lg px-3 py-2 outline-none focus:border-cyan-400 font-mono">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Posición PEP 2:</label>
+              <input type="text" id="sim-filtro-pep2" oninput="filtrarObrasMock()" placeholder="ej. P-2024" 
+                class="w-full bg-slate-900 border border-slate-700 text-xs text-white rounded-lg px-3 py-2 outline-none focus:border-cyan-400 font-mono">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Grafo SAP:</label>
+              <input type="text" id="sim-filtro-grafo" oninput="filtrarObrasMock()" placeholder="ej. 40001" 
+                class="w-full bg-slate-900 border border-slate-700 text-xs text-white rounded-lg px-3 py-2 outline-none focus:border-cyan-400 font-mono">
+            </div>
+            <div class="flex items-end">
+              <button onclick="limpiarFiltrosObras()" class="w-full px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-lg transition border border-slate-700">
+                Limpiar Filtros
+              </button>
+            </div>
+          </div>
+
+          <!-- Grilla Tabular de Obras e Imputaciones -->
+          <div class="overflow-x-auto bg-slate-950/80 rounded-xl border border-slate-800">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-800 bg-slate-900/80 text-slate-400">
+                  <th class="py-3 px-3 w-12 text-center">NRO</th>
+                  <th class="py-3 px-4">ITEMPLAN (OBRA)</th>
+                  <th class="py-3 px-4">SUBPROYECTO</th>
+                  <th class="py-3 px-4">POSICIÓN PEP 2</th>
+                  <th class="py-3 px-4">GRAFO SAP</th>
+                  <th class="py-3 px-4 text-center">ESTADO DE OBRA</th>
+                </tr>
+              </thead>
+              <tbody id="sim-tbody-obras" class="divide-y divide-slate-800/80 text-slate-300 font-mono">
+                <!-- Se inyecta dinámicamente -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Totalizador y Toast Feedback -->
+          <div class="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-800">
+            <span id="sim-total-registros">Mostrando 5 registros de obras</span>
+            <button onclick="probarToastExito()" class="text-xs text-cyan-400 hover:underline">
+              Simular notificación MSG-MAS-SUC-079
+            </button>
+          </div>
+
+          <div id="sim-toast" class="hidden bg-emerald-500/20 border border-emerald-500/50 rounded-xl p-4 text-emerald-300 text-xs flex items-center justify-between">
+            <span id="sim-toast-msg"></span>
+            <button onclick="document.getElementById('sim-toast').classList.add('hidden')" class="text-emerald-400 font-bold hover:text-white">✕</button>
+          </div>
+        </section>
+
+        <!-- 4. Matriz de Controles -->
+        <section id="sec-4" class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 sm:p-8 space-y-4">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> 4. Matriz de Componentes y Controles UI
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-700 bg-slate-900/40 text-slate-300">
+                  <th class="py-2.5 px-3">Control UI</th>
+                  <th class="py-2.5 px-3">Tipo Elemento</th>
+                  <th class="py-2.5 px-3">Obligatorio</th>
+                  <th class="py-2.5 px-3">Función Operativa</th>
+                  <th class="py-2.5 px-3">Comportamiento</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800 text-slate-300">
+                <tr>
+                  <td class="py-2.5 px-3 font-mono text-cyan-300">tabItemplanGrafo</td>
+                  <td class="py-2.5 px-3">Pestaña</td>
+                  <td class="py-2.5 px-3"><span class="text-emerald-400 font-bold">Sí</span></td>
+                  <td class="py-2.5 px-3">Conmuta a la auditoría de Itemplans</td>
+                  <td class="py-2.5 px-3">Carga grilla paginada de obras</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-mono text-cyan-300">txtFiltroItemplan</td>
+                  <td class="py-2.5 px-3">Input Texto</td>
+                  <td class="py-2.5 px-3">No</td>
+                  <td class="py-2.5 px-3">Filtra por código de obra</td>
+                  <td class="py-2.5 px-3">Búsqueda exacta o por prefijo de Itemplan</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-mono text-cyan-300">tblItemplanGrafo</td>
+                  <td class="py-2.5 px-3">Grilla de Datos</td>
+                  <td class="py-2.5 px-3"><span class="text-emerald-400 font-bold">Sí</span></td>
+                  <td class="py-2.5 px-3">Muestra asignación de grafos por obra</td>
+                  <td class="py-2.5 px-3">6 columnas: NRO, ITEMPLAN, SUBPROYECTO, PEP 2, GRAFO, ESTADO</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-mono text-cyan-300">bdgEstadoObra</td>
+                  <td class="py-2.5 px-3">Badge Semántico</td>
+                  <td class="py-2.5 px-3"><span class="text-emerald-400 font-bold">Sí</span></td>
+                  <td class="py-2.5 px-3">Estado operativo del Itemplan</td>
+                  <td class="py-2.5 px-3">Azul (EN OBRA), Ámbar (PRE-LIQUIDADO), Verde (TERMINADO)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 5. Reglas de Negocio -->
+        <section id="sec-5" class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 sm:p-8 space-y-4">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> 5. Reglas de Negocio Oficiales (SSOT)
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-slate-900/60 border border-slate-700/60 rounded-xl space-y-1">
+              <span class="font-bold text-cyan-300">RN-MAS-010: Exclusividad CAPEX</span>
+              <p class="text-slate-300">Aplica a proyectos de inversión de capital móvil. No contempla obras de mantenimiento OPEX.</p>
+            </div>
+            <div class="p-4 bg-slate-900/60 border border-slate-700/60 rounded-xl space-y-1">
+              <span class="font-bold text-cyan-300">RN-MAS-013: Jerarquía WBS de Obra</span>
+              <p class="text-slate-300">El Itemplan hereda la estructura de grafo del subproyecto asignado en el registro de obra.</p>
+            </div>
+            <div class="p-4 bg-slate-900/60 border border-slate-700/60 rounded-xl space-y-1">
+              <span class="font-bold text-cyan-300">RN-MAS-017: Formato PEP 2 Normalizado</span>
+              <p class="text-slate-300">La posición PEP 2 asociada al Itemplan mantiene la terminación de 3 dígitos correlativos.</p>
+            </div>
+            <div class="p-4 bg-slate-900/60 border border-slate-700/60 rounded-xl space-y-1">
+              <span class="font-bold text-cyan-300">RN-GLO-002: Autorización RBAC/JWT</span>
+              <p class="text-slate-300">Requiere scope activo <code class="text-amber-300">mas_despliegue:presupuesto:itemplan_grafo:read</code>.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. Flujo Operativo Mermaid con Zoom/Pan -->
+        <section id="sec-7" class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 sm:p-8 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> 7. Diagrama de Flujo Operativo (Mermaid Interactivo)
+            </h3>
+            <span class="text-xs text-slate-400">Arrastre para mover • Rueda de ratón para zoom</span>
+          </div>
+          
+          <div class="diagram-viewport" id="viewport-flujo">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn('flujo')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('flujo')" title="Alejar">−</button>
+              <button class="zoom-btn" onclick="resetZoom('flujo')" title="Restablecer">↺</button>
+            </div>
+            <div class="diagram-content" id="content-flujo">
+              <div class="mermaid">
+flowchart TD
+    Inicio(["🟢 Inicio: Operador en Consola /mspg"]) --> ClickTab["Selecciona tabItemplanGrafo"]
+    ClickTab --> Consulta["GET /api/v1/.../itemplan-grafo?page=0"]
+    Consulta --> Render["Renderiza tblItemplanGrafo con registros"]
+    Render --> Toast["Emite notificación MSG-MAS-SUC-079"]
+    Render --> Filtro{"¿Aplica Filtros de Búsqueda?"}
+    Filtro -- Sí --> IngresaCriterio["Digita Itemplan, PEP 2 o Grafo"]
+    IngresaCriterio --> ClickFiltrar["Presiona btnFiltrarItemplanGrafo"]
+    ClickFiltrar --> ConsultaFiltro["GET /itemplan-grafo con parámetros"]
+    ConsultaFiltro --> ActualizaGrilla["Actualiza grilla con coincidencias"]
+    Filtro -- No --> Auditoria["Verifica imputación previa a liquidación"]
+    ActualizaGrilla --> Auditoria
+    Auditoria --> Fin(["🔴 Fin"])
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. Criterios BDD -->
+        <section id="sec-8" class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 sm:p-8 space-y-4">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> 8. Criterios de Aceptación (BDD Gherkin)
+          </h3>
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 overflow-x-auto text-xs text-cyan-300 font-mono">
+            <pre><code>@HU-MAS-079 @smoke @happy_path
+Escenario: Consulta general exitosa de la asignación de Itemplans a Grafos SAP
+  Dado que el operador con rol "ROLE_GESTOR_INTEGRATEL" y scope "mas_despliegue:presupuesto:itemplan_grafo:read" está autenticado
+  Cuando accede a la pestaña "Itemplan y Grafos" en la consola de matriz relacional
+  Entonces el sistema valida los privilegios de acceso
+  Y despliega la grilla "tblItemplanGrafo" con el mapeo de obras
+  Y muestra las columnas NRO, ITEMPLAN, SUBPROYECTO, PEP 2, GRAFO SAP y ESTADO OBRA
+  Y emite la notificación oficial "MSG-MAS-SUC-079" con el recuento total de registros</code></pre>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="mt-12 py-6 border-t border-slate-800 text-center text-xs text-slate-500">
+    Framework Docs-as-Code GESOSIS — Subdominio Presupuesto +Despliegue — Microservicio ms-obras-mas-despliegue
+  </footer>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      securityLevel: 'loose'
+    });
+
+    // Zoom and Pan Handlers
+    const zoomState = {
+      flujo: { scale: 1, panX: 0, panY: 0, isDragging: false, startX: 0, startY: 0 }
+    };
+
+    function updateTransform(id) {
+      const state = zoomState[id];
+      const el = document.getElementById('content-' + id);
+      if (el) {
+        el.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.scale})`;
+      }
+    }
+
+    function zoomIn(id) {
+      if (zoomState[id].scale < 2.5) {
+        zoomState[id].scale += 0.15;
+        updateTransform(id);
+      }
+    }
+
+    function zoomOut(id) {
+      if (zoomState[id].scale > 0.5) {
+        zoomState[id].scale -= 0.15;
+        updateTransform(id);
+      }
+    }
+
+    function resetZoom(id) {
+      zoomState[id].scale = 1;
+      zoomState[id].panX = 0;
+      zoomState[id].panY = 0;
+      updateTransform(id);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const vp = document.getElementById('viewport-flujo');
+      const st = zoomState.flujo;
+
+      vp.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        st.isDragging = true;
+        st.startX = e.clientX - st.panX;
+        st.startY = e.clientY - st.panY;
+        vp.style.cursor = 'grabbing';
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!st.isDragging) return;
+        st.panX = e.clientX - st.startX;
+        st.panY = e.clientY - st.startY;
+        updateTransform('flujo');
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (st.isDragging) {
+          st.isDragging = false;
+          vp.style.cursor = 'grab';
+        }
+      });
+
+      vp.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        if (e.deltaY < 0) zoomIn('flujo');
+        else zoomOut('flujo');
+      }, { passive: false });
+    });
+
+    // --- Simulador Interactivo de Obras e Imputaciones a Grafos ---
+    const mockObras = [
+      { itemplan: '26-3510900001', subproyecto: 'AMPLIACION 4G LIMA NORTE', pep2: 'P-2024-LTE-03-001', grafo: '4000200891', estado: 'EN OBRA' },
+      { itemplan: '26-3510900002', subproyecto: 'AMPLIACION 4G LIMA NORTE', pep2: 'P-2024-LTE-03-002', grafo: '4000200892', estado: 'EN OBRA' },
+      { itemplan: '26-3510900003', subproyecto: 'FTTH PROVINCIAS SUR', pep2: 'P-2024-FO-01-001', grafo: '4000100234', estado: 'PRE-LIQUIDADO' },
+      { itemplan: '26-3510900004', subproyecto: 'FTTH PROVINCIAS SUR', pep2: 'P-2024-FO-01-002', grafo: '4000100235', estado: 'TERMINADO' },
+      { itemplan: '26-3510900005', subproyecto: 'NUEVOS SITES RURALES', pep2: 'P-2024-SITES-01-001', grafo: '4000300112', estado: 'EN OBRA' }
+    ];
+
+    function renderGrillaObras(lista = mockObras) {
+      const tbody = document.getElementById('sim-tbody-obras');
+      tbody.innerHTML = '';
+
+      if (lista.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500">⚠️ MSG-MAS-ERR-079: No se encontraron registros de asignación Itemplan-Grafo</td></tr>`;
+        document.getElementById('sim-total-registros').innerText = '0 registros encontrados';
+        return;
+      }
+
+      lista.forEach((item, idx) => {
+        let badgeColor = 'bg-blue-500/20 text-blue-300 border-blue-500/30';
+        if (item.estado === 'PRE-LIQUIDADO') badgeColor = 'bg-amber-500/20 text-amber-300 border-amber-500/30';
+        if (item.estado === 'TERMINADO') badgeColor = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30';
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-900/60 transition';
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 text-center text-slate-500">${idx + 1}</td>
+          <td class="py-2.5 px-4 font-bold text-white">${item.itemplan}</td>
+          <td class="py-2.5 px-4 text-slate-400 font-sans text-[11px]">${item.subproyecto}</td>
+          <td class="py-2.5 px-4 text-cyan-300">${item.pep2}</td>
+          <td class="py-2.5 px-4 text-amber-300 font-bold">${item.grafo}</td>
+          <td class="py-2.5 px-4 text-center">
+            <span class="px-2 py-0.5 rounded text-[10px] font-semibold border ${badgeColor}">${item.estado}</span>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('sim-total-registros').innerText = `Mostrando ${lista.length} registro(s) de obras`;
+    }
+
+    function filtrarObrasMock() {
+      const fItem = document.getElementById('sim-filtro-itemplan').value.trim().toUpperCase();
+      const fPep = document.getElementById('sim-filtro-pep2').value.trim().toUpperCase();
+      const fGrafo = document.getElementById('sim-filtro-grafo').value.trim();
+
+      const filtrados = mockObras.filter(item => {
+        const matchItem = !fItem || item.itemplan.toUpperCase().includes(fItem);
+        const matchPep = !fPep || item.pep2.toUpperCase().includes(fPep);
+        const matchGrafo = !fGrafo || item.grafo.includes(fGrafo);
+        return matchItem && matchPep && matchGrafo;
+      });
+
+      renderGrillaObras(filtrados);
+    }
+
+    function limpiarFiltrosObras() {
+      document.getElementById('sim-filtro-itemplan').value = '';
+      document.getElementById('sim-filtro-pep2').value = '';
+      document.getElementById('sim-filtro-grafo').value = '';
+      renderGrillaObras(mockObras);
+    }
+
+    function probarToastExito() {
+      const toast = document.getElementById('sim-toast');
+      const toastMsg = document.getElementById('sim-toast-msg');
+      toastMsg.innerHTML = `<strong>MSG-MAS-SUC-079:</strong> Mapeo de Itemplans a Grafos SAP consultado exitosamente. Se encontraron ${mockObras.length} registros.`;
+      toast.classList.remove('hidden');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderGrillaObras();
+    });
+  </script>
+</body>
+</html>
+

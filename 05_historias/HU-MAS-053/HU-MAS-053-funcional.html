@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-053 - Consola Hub de Gestión Masiva de Solicitudes OC CAPEX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; height: 500px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; display:flex; align-items:center; justify-content:center; }
+    .zt { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1 }
+    .zb { width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer; }
+    .gkw { color: #f43f5e; font-weight: 600; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+<!-- Top Navigation -->
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">HU-MAS-053</span>
+      <h1 class="text-base font-bold text-slate-900 truncate">Consola Hub y Menú Dinámico de Gestión Masiva de Solicitudes OC CAPEX</h1>
+    </div>
+    <div class="flex items-center space-x-2">
+      <a href="HU-MAS-053-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+      <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+  <!-- Resumen de Usuario -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Como</span>
+      <p class="font-semibold text-slate-700">Gestor Móvil Telefónica / Gestor Integratel</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Quiero</span>
+      <p class="font-semibold text-slate-700">Acceder a una consola centralizada de solicitudes masivas CAPEX con selector de modalidades y certificación bloqueada</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Para</span>
+      <p class="font-semibold text-slate-700">Canalizar de forma ágil y homogénea los lotes de compra hacia GETEC cumpliendo las normas de gobernanza corporativa</p>
+    </div>
+  </div>
+
+  <!-- Diagrama Interactivo de Flujo -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Flujo de Navegación y Despacho Operativo del Hub</h2>
+        <p class="text-xs text-slate-500">Autenticación RBAC, renderizado de catálogo de modalidades batch y habilitación reactiva de despacho</p>
+      </div>
+      <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md font-mono">Mermaid Nativo</span>
+    </div>
+
+    <div class="dv" id="diagramView">
+      <div class="zt">
+        <button class="zb" onclick="zoom(0.1)" title="Acercar">+</button>
+        <button class="zb" onclick="zoom(-0.1)" title="Alejar">-</button>
+        <button class="zb" onclick="resetZoom()" title="Restablecer">↺</button>
+      </div>
+      <div class="dc" id="diagramContainer">
+        <div class="mermaid">
+flowchart TD
+    subgraph S1 ["1. Verificación de Seguridad y Carga de Hub"]
+        start_node(["🟢 Inicio: Acceso a /solicitudes-oc-capex/menu"]) --> check_auth{"¿Sesión y Scope Válidos?"}
+        check_auth -- "No" --> alert_denied["🔴 Acceso Denegado MSG-MAS-GMC-002"]
+        alert_denied --> redirect_login["🔒 Redirigir a Login"]
+        check_auth -- "Sí" --> load_hub["📋 Desplegar Panel Hub pnlHubGestionMasivaOc"]
+    end
+
+    subgraph S2 ["2. Carga y Gobernanza de Modalidades"]
+        load_hub --> populate_cbo["🔽 Poblar Selector cboTipoSolicitudMasiva"]
+        populate_cbo --> show_options["📝 Opciones: Creación, Edición y Anulación"]
+        show_options --> lock_cert["🔒 Opción CERTIFICACION Bloqueada (RN-MAS-007 / 008)"]
+        lock_cert --> init_btn["⏸️ Botón btnIrAOpcion Inicialmente Inactivo"]
+    end
+
+    subgraph S3 ["3. Selección Reactiva y Despacho Operativo"]
+        init_btn --> user_pick{"¿Modalidad Elegida por el Gestor?"}
+        user_pick -- "CREACION (upMasiOcCre)" --> enable_btn["⚡ Habilitar Botón IR A OPCION"]
+        user_pick -- "EDICION (upMasiCreOcEdi)" --> enable_btn
+        user_pick -- "ANULACION (upMasiCreOcAnul)" --> enable_btn
+        
+        enable_btn --> click_go["👆 Clic en btnIrAOpcion"]
+        click_go --> dispatch_route{"¿Ruta Destino?"}
+        dispatch_route -- "CREACION" --> nav_cre["🧭 Despacho a Sub-Consola de Creación Masiva (HU-MAS-055)"]
+        dispatch_route -- "EDICION" --> nav_edi["🧭 Despacho a Sub-Consola de Edición Masiva (HU-MAS-056)"]
+        dispatch_route -- "ANULACION" --> nav_anu["🧭 Despacho a Sub-Consola de Anulación Masiva (HU-MAS-057)"]
+        
+        nav_cre --> end_ok(["🔴 Fin: Sub-Consola Cargada Satisfactoriamente"])
+        nav_edi --> end_ok
+        nav_anu --> end_ok
+    end
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Matriz de Reglas de Negocio -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Reglas de Negocio Aplicables (SSOT)</h2>
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-slate-200 text-xs">
+        <thead class="bg-slate-50">
+          <tr>
+            <th class="px-4 py-2.5 text-left font-bold text-slate-600">Código</th>
+            <th class="px-4 py-2.5 text-left font-bold text-slate-600">Nombre de la Regla</th>
+            <th class="px-4 py-2.5 text-left font-bold text-slate-600">Condición Lógica / Validación Algorítmica</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200 bg-white">
+          <tr>
+            <td class="px-4 py-2 font-mono font-bold text-purple-600">RN-MAS-007</td>
+            <td class="px-4 py-2 font-medium text-slate-900">Secuencia Jerárquica Estricta de Firmas Digitales</td>
+            <td class="px-4 py-2 text-slate-600">La suscripción del acta exige aprobación secuencial de 4 niveles jerárquicos. Se prohíbe la certificación masiva directa sin actas suscritas.</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-2 font-mono font-bold text-purple-600">RN-MAS-008</td>
+            <td class="px-4 py-2 font-medium text-slate-900">Sincronización Obligatoria entre Edición y Firmas para Certificar</td>
+            <td class="px-4 py-2 text-slate-600">La certificación solo procede si las adendas previas fueron atendidas en SAP, sustentando la inhabilitación del ítem de certificación en este hub.</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-2 font-mono font-bold text-purple-600">RN-MAS-010</td>
+            <td class="px-4 py-2 font-medium text-slate-900">Imputación Presupuestaria Condicional y Excluyente OPEX vs CAPEX</td>
+            <td class="px-4 py-2 text-slate-600">Gobierna exclusivamente requerimientos de inversión de capital vinculados a elementos PEP 1 y PEP 2 con producto estándar 5000045046.</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-2 font-mono font-bold text-purple-600">RN-GLO-001</td>
+            <td class="px-4 py-2 font-medium text-slate-900">Auditoría Inmutable</td>
+            <td class="px-4 py-2 text-slate-600">Registra traza estructurada de acceso al hub, modalidad seleccionada y timestamp de navegación.</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-2 font-mono font-bold text-purple-600">RN-GLO-002</td>
+            <td class="px-4 py-2 font-medium text-slate-900">Prerrequisito de Autenticación y Rol Activo RBAC/JWT</td>
+            <td class="px-4 py-2 text-slate-600">Exige sesión activa y token JWT con scope mas_despliegue:solicitud_oc_capex:menu:read.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Catálogo de Mensajes y Controles UI -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+      <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Mensajería Oficial</h2>
+      <div class="space-y-2 text-xs">
+        <div class="p-3 bg-amber-50 border border-amber-200 rounded-lg">
+          <span class="font-bold text-amber-800 font-mono">MSG-MAS-GMC-002 (Acceso Denegado):</span>
+          <p class="text-amber-700 mt-0.5">"Acceso denegado: no cuenta con privilegios para Gestión Masiva de Orden Compra CAPEX."</p>
+        </div>
+        <div class="p-3 bg-rose-50 border border-rose-200 rounded-lg">
+          <span class="font-bold text-rose-800 font-mono">MSG-MAS-GMC-004 (Gobernanza):</span>
+          <p class="text-rose-700 mt-0.5">"La opción seleccionada no está disponible para generación masiva directa."</p>
+        </div>
+        <div class="p-3 bg-rose-50 border border-rose-200 rounded-lg">
+          <span class="font-bold text-rose-800 font-mono">MSG-MAS-GMC-001 (Sesión Expirada):</span>
+          <p class="text-rose-700 mt-0.5">"Su sesión ha expirado. Ingrese nuevamente al sistema."</p>
+        </div>
+        <div class="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+          <span class="font-bold text-blue-800 font-mono">MSG-MAS-CNF-053 (Confirmación):</span>
+          <p class="text-blue-700 mt-0.5">"¿Está seguro de navegar hacia la sub-consola seleccionada?"</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+      <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Matriz de Controles UI (Angular 18+)</h2>
+      <div class="space-y-2 text-xs">
+        <div class="flex justify-between items-start border-b border-slate-100 pb-2">
+          <div>
+            <span class="font-bold font-mono text-purple-700">pnlHubGestionMasivaOc</span>
+            <p class="text-slate-500">Panel contenedor tipo tarjeta con descripción ejecutiva</p>
+          </div>
+          <span class="bg-purple-100 text-purple-700 px-2 py-0.5 rounded text-[10px] font-semibold">Contenedor</span>
+        </div>
+        <div class="flex justify-between items-start border-b border-slate-100 pb-2">
+          <div>
+            <span class="font-bold font-mono text-purple-700">cboTipoSolicitudMasiva</span>
+            <p class="text-slate-500">Selector desplegable reactivo con certificación bloqueada</p>
+          </div>
+          <span class="bg-purple-100 text-purple-700 px-2 py-0.5 rounded text-[10px] font-semibold">Selector</span>
+        </div>
+        <div class="flex justify-between items-start border-b border-slate-100 pb-2">
+          <div>
+            <span class="font-bold font-mono text-purple-700">btnIrAOpcion</span>
+            <p class="text-slate-500">Botón de navegación activado reactivamente tras selección</p>
+          </div>
+          <span class="bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded text-[10px] font-semibold">Acción</span>
+        </div>
+        <div class="flex justify-between items-start">
+          <div>
+            <span class="font-bold font-mono text-purple-700">spnCargandoMenuHub</span>
+            <p class="text-slate-500">Spinner de carga asíncrona durante inicialización</p>
+          </div>
+          <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-[10px] font-semibold">Progreso</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Criterios de Aceptación BDD Gherkin -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Criterios de Aceptación (BDD Gherkin)</h2>
+    <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto"><code><span class="gkw">@HU-MAS-053</span> <span class="text-cyan-400">@smoke</span> <span class="text-cyan-400">@happy_path</span>
+<span class="text-amber-400">Escenario:</span> Acceso exitoso a la consola Hub de Gestión Masiva de Solicitudes OC CAPEX
+  <span class="gkw">Dado que</span> el usuario con rol "ROLE_GESTOR_MOVIL" y scope "mas_despliegue:solicitud_oc_capex:menu:read" está autenticado
+  <span class="gkw">Cuando</span> accede a la ruta "/solicitudes-oc-capex/menu"
+  <span class="gkw">Entonces</span> el sistema valida satisfactoriamente los privilegios RBAC
+  <span class="gkw">Y</span> despliega el panel contenedor "pnlHubGestionMasivaOc"
+  <span class="gkw">Y</span> presenta el selector "cboTipoSolicitudMasiva" con las opciones habilitadas de Creación, Edición y Anulación
+  <span class="gkw">Y</span> el botón "btnIrAOpcion" se encuentra inicialmente en estado inactivo
+
+<span class="gkw">@HU-MAS-053</span> <span class="text-cyan-400">@business_rule</span> <span class="text-cyan-400">@governance</span>
+<span class="text-amber-400">Escenario:</span> Inhabilitación mandatoria de la opción de certificación directa en el menú
+  <span class="gkw">Dado que</span> el gestor se encuentra en la consola hub de gestión masiva
+  <span class="gkw">Cuando</span> despliega el listado de opciones de "cboTipoSolicitudMasiva"
+  <span class="gkw">Entonces</span> la opción "CERTIFICACION" se presenta en estado inactivo y bloqueado
+  <span class="gkw">Y</span> muestra un tooltip informando que la certificación exige firmas digitales jerárquicas previas según las reglas "RN-MAS-007" y "RN-MAS-008"
+
+<span class="gkw">@HU-MAS-053</span> <span class="text-cyan-400">@negative</span> <span class="text-cyan-400">@security</span>
+<span class="text-amber-400">Escenario:</span> Bloqueo de acceso a usuario sin privilegios RBAC requeridos
+  <span class="gkw">Dado que</span> un usuario autenticado carece del scope "mas_despliegue:solicitud_oc_capex:menu:read"
+  <span class="gkw">Cuando</span> intenta ingresar a la ruta "/solicitudes-oc-capex/menu"
+  <span class="gkw">Entonces</span> el sistema deniega el acceso con código HTTP 403 Forbidden
+  <span class="gkw">Y</span> redirige al usuario a la pantalla de login con la alerta "MSG-MAS-GMC-002"
+
+<span class="gkw">@HU-MAS-053</span> <span class="text-cyan-400">@alternative</span> <span class="text-cyan-400">@navigation</span>
+<span class="text-amber-400">Escenario:</span> Habilitación dinámica del botón de despacho ante selección válida
+  <span class="gkw">Dado que</span> el gestor visualiza el selector "cboTipoSolicitudMasiva"
+  <span class="gkw">Cuando</span> selecciona la opción "CREACION (upMasiOcCre)"
+  <span class="gkw">Entonces</span> el sistema actualiza reactivamente el estado del formulario
+  <span class="gkw">Y</span> habilita el botón "btnIrAOpcion" para permitir la navegación hacia la sub-consola correspondiente</code></pre>
+  </div>
+
+</div>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+
+  let scale = 1;
+  let isPanning = false;
+  let startX = 0, startY = 0;
+  let translateX = 0, translateY = 0;
+
+  const container = document.getElementById('diagramContainer');
+  const view = document.getElementById('diagramView');
+
+  function updateTransform() {
+    container.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+  }
+
+  function zoom(delta) {
+    scale = Math.min(Math.max(0.4, scale + delta), 2.5);
+    updateTransform();
+  }
+
+  function resetZoom() {
+    scale = 1;
+    translateX = 0;
+    translateY = 0;
+    updateTransform();
+  }
+
+  view.addEventListener('mousedown', (e) => {
+    isPanning = true;
+    startX = e.clientX - translateX;
+    startY = e.clientY - translateY;
+    view.style.cursor = 'grabbing';
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!isPanning) return;
+    translateX = e.clientX - startX;
+    translateY = e.clientY - startY;
+    updateTransform();
+  });
+
+  window.addEventListener('mouseup', () => {
+    isPanning = false;
+    view.style.cursor = 'grab';
+  });
+
+  view.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const delta = e.deltaY > 0 ? -0.05 : 0.05;
+    zoom(delta);
+  });
+</script>
+</body>
+</html>
+

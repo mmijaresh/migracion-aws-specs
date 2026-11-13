@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-043 (Técnica): Bandeja de Consulta y Filtrado Multicriterio de Solicitudes en Quiebre OPEX</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 540px; height: 680px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: center; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 5px; background: rgba(255,255,255,.95); padding: 5px; border-radius: 8px; border: 1px solid #cbd5e1; }
+    .zb { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 6px; color: #334155; cursor: pointer; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+  <div class="max-w-6xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+      <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Técnica (SDD)</span>
+      <h1 class="text-base font-bold text-slate-900">HU-MAS-043: ms-obras-mas-despliegue – Consulta Quiebres OPEX</h1>
+    </div>
+    <div class="flex gap-2">
+      <a href="HU-MAS-043-funcional.html" class="px-3 py-1.5 border border-indigo-300 text-xs font-medium rounded-lg text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition shadow-sm">📋 Ver Funcional</a>
+      <button onclick="window.print()" class="px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+
+  <!-- Resumen de Arquitectura -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Microservicio</span>
+      <p class="font-bold text-indigo-600 text-sm">ms-obras-mas-despliegue</p>
+      <p class="text-slate-500">Puerto 8084 • Spring Boot 3.3</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Bounded Context</span>
+      <p class="font-bold text-slate-800 text-sm">atencion_orden_compra</p>
+      <p class="text-slate-500">Dominio: mas_despliegue</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Scope OAuth2</span>
+      <p class="font-bold text-purple-600 text-sm truncate">mas_despliegue:quiebres_opex:read</p>
+      <p class="text-slate-500">Roles: GETEC / FINANZAS / INTEGRATEL</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Persistencia & Replicación</span>
+      <p class="font-bold text-emerald-600 text-sm">Aurora Reader Instance</p>
+      <p class="text-slate-500">26 Columnas Contables (Sin PEPs)</p>
+    </div>
+  </div>
+
+  <!-- Contratos REST y Query Relacional -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Contrato OpenAPI 3.0 & Query en Aurora PostgreSQL (Reader)</h2>
+    <div class="bg-slate-900 text-slate-200 font-mono text-xs p-5 rounded-xl overflow-x-auto space-y-4">
+      <div>
+        <span class="text-indigo-400 font-bold block mb-1"># Endpoint REST de Consulta Analítica (ms-obras-mas-despliegue)</span>
+        <pre class="text-slate-300">GET /api/v1/mas-despliegue/opex/quiebres?idGerencia=1&page=0&size=25&sort=fechaQuiebre,desc
+Authorization: Bearer &lt;JWT&gt; (Scope: mas_despliegue:quiebres_opex:read)
+X-Correlation-Id: a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d
+
+→ 200 OK:
+{
+  "content": [
+    {
+      "itemplan": "26-0009988112",
+      "codigoSolicitud": "SOL-OPX-2026-00192",
+      "fechaQuiebre": "2026-11-10T09:30:00Z",
+      "gestor": "INTEGRATEL",
+      "responsable": "ALVARADO, CARLOS",
+      "usuarioQuiebre": "SISTEMA_ROBOT",
+      "tipoTransaccion": "CREACION_OC",
+      "estadoSolicitud": "PENDIENTE_OC",
+      "gerencia": "GERENCIA DESPLIEGUE MOVIL",
+      "promotor": "PROMOTOR_B2B_LIMA",
+      "proyecto": "PROYECTO FIBRA EMPRESARIAL",
+      "subproyecto": "FTTH B2B URBANO",
+      "cm": "CM-SUR-01",
+      "eecc": "COBRA PERU S.A.",
+      "ordenCompra": null,
+      "importeOc": 15420.50,
+      "importeFinal": 15420.50,
+      "lineaOpex": "L-OPX-FTTH-2026",
+      "ceco": "PE100458",
+      "cuentaContable": "63110020",
+      "areaFuncional": "AF_OPERACIONAL",
+      "motivoQuiebre": "SIN SALDO LINEA OPEX",
+      "comentario": "Costo de solicitud supera saldo disponible proyectado",
+      "ultimaFechaRegistroRobot": "2026-11-10T09:30:15Z",
+      "motivoRobot": "DEFICIT_PRESUPUESTAL_OPEX",
+      "tieneActaPdf": false,
+      "flgPresupuestoOc": 1
+    }
+  ],
+  "page": 0,
+  "size": 25,
+  "totalElements": 142,
+  "totalPages": 6,
+  "last": false
+}
+→ 403 Forbidden: MSG-MAS-QBO-002 ("Acceso denegado: no cuenta con privilegios para la Bandeja de Quiebres OPEX.")</pre>
+      </div>
+
+      <div class="border-t border-slate-700 pt-4">
+        <span class="text-indigo-400 font-bold block mb-1"># Consulta Optimizada en Aurora PostgreSQL (RN-MAS-010 / RN-MAS-022)</span>
+        <pre class="text-slate-300">SELECT po.itemplan, ocs.codigo_solicitud, ocs.fecha_quiebre, po.gestor,
+       u.nombre_completo AS responsable, ocs.usuario_quiebre, ocs.tipo_solicitud,
+       ep.estado_plan_desc, g.gerencia_desc, p.promotor_desc, pry.proyecto_desc,
+       sp.subproyecto_desc, po.codigo_cm, ec.empresa_colab_desc, po.orden_compra,
+       ocs.costo_unitario_oc, ocs.costo_final_transaccion, lo.denominacion_linea AS linea_opex,
+       cc.codigo_ceco, cc.cuenta_contable, cc.area_funcional, mq.descripcion_motivo,
+       ocs.comentario_quiebre, ocs.fecha_registro_robot, ocs.motivo_robot, po.flg_presupuesto_oc
+  FROM planobra po
+  JOIN orden_compra_solicitud ocs ON po.itemplan = ocs.itemplan
+  JOIN estado_plan ep ON po.id_estado_plan = ep.id_estado_plan
+  JOIN subproyecto sp ON po.id_subproyecto = sp.id_subproyecto
+  JOIN proyecto pry ON sp.id_proyecto = pry.id_proyecto
+  JOIN empresa_colaboradora ec ON po.id_empresa_colab = ec.id_empresa_colab
+  LEFT JOIN configuracion_contable_opex cc ON po.id_subproyecto = cc.id_subproyecto
+  LEFT JOIN linea_opex lo ON cc.id_linea_opex = lo.id_linea_opex
+  LEFT JOIN gerencia g ON sp.id_gerencia = g.id_gerencia
+  LEFT JOIN promotor p ON po.id_promotor = p.id_promotor
+  LEFT JOIN usuario u ON po.id_usuario_responsable = u.id_usuario
+  LEFT JOIN motivo_quiebre mq ON ocs.id_motivo_quiebre = mq.id_motivo_quiebre
+ WHERE po.flg_presupuesto_oc IN (1, 2, 3)
+   AND pry.tipo_financiamiento = 'OPEX'
+   AND (:idGerencia IS NULL OR sp.id_gerencia = :idGerencia)
+   AND (:idPromotor IS NULL OR po.id_promotor = :idPromotor)
+   AND (:idResponsable IS NULL OR po.id_usuario_responsable = :idResponsable)
+ ORDER BY ocs.fecha_quiebre DESC
+ LIMIT :limit OFFSET :offset;</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Diagrama de Secuencia E2E Interactivo -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Diagrama de Secuencia E2E: Consulta de Quiebres OPEX y Gobernanza B2B</h2>
+        <p class="text-xs text-slate-500">Arrastre con el mouse para desplazarse y use los controles (+ / - / ↺) para zoom.</p>
+      </div>
+      <span class="text-xs font-mono text-purple-600 bg-purple-50 px-2 py-1 rounded border border-purple-200">ms-obras-mas-despliegue</span>
+    </div>
+    <div class="dv" id="v1">
+      <div class="zt">
+        <button class="zb" onclick="zi('c1')">+</button>
+        <button class="zb" onclick="zo('c1')">-</button>
+        <button class="zb" onclick="rz('c1')">↺</button>
+      </div>
+      <div class="dc" id="c1">
+        <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Analista as Analista GETEC (ROLE_ANALISTA_GETEC)
+    participant UI as Angular 18+ (tblSolicitudesQuiebreOpex)
+    participant GW as AWS API Gateway / Cognito
+    participant MS as ms-obras-mas-despliegue
+    participant DB as Aurora PostgreSQL (Reader Replica)
+
+    Analista->>UI: Accede a ruta /quiebres-opex
+    UI->>GW: GET /catalogos/quiebres-opex (Bearer JWT)
+    GW->>GW: Validar JWT & Scope: mas_despliegue:quiebres_opex:read
+    GW->>MS: Forward con claims ABAC
+    MS->>DB: Consultar Gerencias, Promotores y Responsables
+    DB-->>MS: Retornar Catálogos
+    MS-->>UI: Poblar selectores (Fijar B2B si corresponde)
+    Analista->>UI: Clic en btnMostrarBandeja
+    UI->>UI: Activar spnCargandoBandejaOpex
+    UI->>GW: GET /quiebres?params (JSON + JWT)
+    GW->>MS: Reenviar consulta paginada
+    activate MS
+    MS->>DB: SELECT 26 columnas contables WHERE flg_presupuesto_oc IN (1,2,3)
+    DB-->>MS: Dataset relacional paginado
+    deactivate MS
+    MS-->>GW: 200 OK (PageResponse<SolicitudQuiebreOpexDto>)
+    GW-->>UI: 200 OK JSON
+    UI->>UI: Renderizar grilla y desactivar spinner
+    UI->>Analista: Notificación Toast MSG-MAS-SUC-043
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Pan/Zoom Script -->
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+  const sc = {};
+  function zi(id) {
+    sc[id] = (sc[id] || 1) * 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function zo(id) {
+    sc[id] = (sc[id] || 1) / 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function rz(id) {
+    sc[id] = 1;
+    document.getElementById(id).style.transform = `scale(1)`;
+  }
+</script>
+
+</body>
+</html>
+

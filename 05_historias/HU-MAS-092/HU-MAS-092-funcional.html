@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-092 - Especificación Funcional (Visor Interactivo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 480px; height: 520px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .diagram-content { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .zoom-toolbar { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(30,41,59,0.9); padding:6px; border-radius:10px; border:1px solid #475569; }
+    .zoom-btn { width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-weight:700; background:#1e293b; color:#f1f5f9; border:1px solid #475569; border-radius:8px; cursor:pointer; transition: all 0.2s; }
+    .zoom-btn:hover { background: #334155; color: #38bdf8; }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/30">Generado</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Especificación Funcional</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-MAS-092: Consola de Quiebres de OC Grupal</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-MAS-092-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-500/40 text-xs font-medium rounded-lg text-purple-300 bg-purple-500/10 hover:bg-purple-500/20 transition shadow-sm">⚙️ Ver Especificación Técnica (SDD)</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Side Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-slate-800/80 backdrop-blur p-5 rounded-2xl border border-slate-700/80 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">1. Propósito de Negocio</a>
+            <a href="#sec-2" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">2. Actores y Alcance</a>
+            <a href="#sec-3" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">3. Flujo Paso a Paso</a>
+            <a href="#sec-4" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">4. Simulador Interactivo</a>
+            <a href="#sec-5" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">5. Matriz de Controles UI</a>
+            <a href="#sec-6" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">6. Reglas de Negocio</a>
+            <a href="#sec-7" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">7. Mensajería Oficial</a>
+            <a href="#sec-8" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">8. Criterios de Aceptación</a>
+          </nav>
+          <div class="pt-4 border-t border-slate-700 text-xs text-slate-400 space-y-1">
+            <p><strong>Dominio:</strong> Más Despliegue</p>
+            <p><strong>Módulo:</strong> Bandeja de Quiebres</p>
+            <p><strong>Puntos de Historia:</strong> 8.00 SP (24h)</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-10">
+        
+        <!-- Metadata Header Banner -->
+        <section class="bg-gradient-to-br from-slate-800 to-slate-800/60 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-md">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+            <span class="px-3 py-1 bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-full text-xs font-semibold tracking-wide">HU-MAS-092 • Épica HL-134</span>
+            <span class="text-xs text-slate-400">Microservicio: <code>ms-obras-mas-despliegue</code> (8084)</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-3">Consola de Consulta y Monitoreo Especializado de Solicitudes de Bolsa en Quiebre Presupuestal</h2>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Bandeja centralizada de supervisión financiera y gestión de contingencias para el equipo de GETEC y Gestores de Red. Permite filtrar y auditar exclusivamente el universo de solicitudes grupales retenidas por insuficiencia de fondos o reparos normativos (<code class="text-amber-400">flg_quiebre = 1</code>), exponiendo las causales oficiales, marcas temporales y enlaces directos hacia la auditoría de obras hijas (<code class="text-cyan-300">HU-MAS-093</code>) y la liberación transaccional (<code class="text-cyan-300">HU-MAS-094</code>).
+          </p>
+        </section>
+
+        <!-- Section 1: Business Purpose -->
+        <section id="sec-1" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">1.</span> Propósito y Valor de Negocio
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <h4 class="font-semibold text-cyan-300 mb-1">Como:</h4>
+              <p class="text-slate-300">Analista GETEC (Finanzas) o Gestor Móvil Telefónica.</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <h4 class="font-semibold text-emerald-300 mb-1">Quiero:</h4>
+              <p class="text-slate-300">Consultar y filtrar en una consola dedicada las solicitudes de bolsa retenidas en quiebre presupuestal.</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <h4 class="font-semibold text-purple-300 mb-1">Para:</h4>
+              <p class="text-slate-300">Identificar contingencias de fondos y priorizar su regularización previa al despacho ante SAP ERP.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Actors and Scope -->
+        <section id="sec-2" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">2.</span> Actores y Alcance Operativo
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-slate-800/40 p-5 rounded-xl border border-slate-700/80">
+              <h4 class="text-base font-semibold text-white mb-2 flex items-center gap-2">
+                <span class="text-emerald-400">✓</span> Dentro del Alcance
+              </h4>
+              <ul class="text-sm text-slate-300 space-y-2 list-disc list-inside">
+                <li>Control de acceso estricto mediante permisos RBAC de quiebres grupales (Permiso Legacy DB 453).</li>
+                <li>Panel de filtros reactivos por Código de Solicitud, Itemplan Grupal y Estado.</li>
+                <li>Consulta paginada serverSide con filtro forzado de retención (<code class="text-amber-300">flg_quiebre = 1</code>).</li>
+                <li>Grilla con 12 columnas informativas, formato numérico con 3 decimales y badges de Estado y Presupuesto.</li>
+                <li>Acciones por fila: <span class="text-emerald-300 font-semibold">Liberar</span> (HU-MAS-094), <span class="text-cyan-300 font-semibold">Ver Hijos</span> (HU-MAS-093) y <span class="text-purple-300 font-semibold">Ver Log</span> (HU-MAS-090).</li>
+                <li>Mensaje de cortesía ante cero resultados (<code class="text-slate-400">MSG-MAS-OCG-014</code>).</li>
+              </ul>
+            </div>
+            <div class="bg-slate-800/40 p-5 rounded-xl border border-slate-700/80">
+              <h4 class="text-base font-semibold text-white mb-2 flex items-center gap-2">
+                <span class="text-rose-400">✗</span> Fuera del Alcance
+              </h4>
+              <ul class="text-sm text-slate-300 space-y-2 list-disc list-inside">
+                <li>Desglose detallado de obras secundarias en modal (especificado en <code class="text-slate-400">HU-MAS-093</code>).</li>
+                <li>Transacción formal de liberación del quiebre (especificado en <code class="text-slate-400">HU-MAS-094</code>).</li>
+                <li>Solicitudes de orden de compra en modalidad unitaria regular.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Step-by-Step Flow -->
+        <section id="sec-3" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">3.</span> Flujo Operativo Paso a Paso
+          </h3>
+          <div class="diagram-viewport" id="viewport-flujo">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram('flujo', 0.15)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram('flujo', -0.15)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetDiagram('flujo')" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="content-flujo">
+              <pre class="mermaid">
+flowchart TD
+    Inicio(["🟢 Inicio: Usuario navega a Bandeja de Quiebres"]) --> ValidarPermiso{"¿Cuenta con Permiso de Quiebres (453)?"}
+    
+    ValidarPermiso -- "No" --> DenegarAcceso["Bloquea navegación y muestra: MSG-MAS-OCG-003<br>(Acceso denegado)"]
+    DenegarAcceso --> RedirigirLogin["Redirige a pantalla de inicio o login"]
+    RedirigirLogin --> FinBloqueo(["🔴 Fin con Bloqueo"])
+    
+    ValidarPermiso -- "Sí" --> CargarVista["Renderiza consola: Bandeja Quiebres OC Grupal"]
+    CargarVista --> CargarEstados["Carga catálogo de estados en selector"]
+    CargarEstados --> ConsultaAutomatica["Ejecuta consulta inicial serverSide (flg_quiebre = 1)"]
+    
+    ConsultaAutomatica --> EvaluarResultados{"¿Existen solicitudes en quiebre?"}
+    
+    EvaluarResultados -- "No" --> MensajeVacio["Despliega mensaje: MSG-MAS-OCG-014<br>(No se encontraron solicitudes en quiebre)"]
+    MensajeVacio --> EsperarAccion["Esperar interacción del usuario"]
+    
+    EvaluarResultados -- "Sí" --> RenderizarTabla["Renderiza grilla con 12 columnas y badges"]
+    RenderizarTabla --> EsperarAccion
+    
+    EsperarAccion --> AccionUsuario{"¿Qué acción ejecuta el operador?"}
+    
+    AccionUsuario -- "Filtrar / Buscar" --> AplicarFiltros["Aplica filtros de búsqueda y pulsa 'Consultar'"]
+    AplicarFiltros --> ConsultaAutomatica
+    
+    AccionUsuario -- "Limpiar Filtros" --> ResetFiltros["Pulsa 'Limpiar Filtros'"]
+    ResetFiltros --> LimpiarForm["Restablece campos y recarga grilla completa"]
+    LimpiarForm --> ConsultaAutomatica
+    
+    AccionUsuario -- "Ver Hijos" --> InvocarModalHijos["Abre modal de desglose de obras hijas (HU-MAS-093)"]
+    AccionUsuario -- "Ver Log" --> InvocarModalLog["Abre modal de bitácora cronológica (HU-MAS-090)"]
+    AccionUsuario -- "Liberar Solicitud" --> InvocarLiberacion["Abre flujo de dictamen de liberación (HU-MAS-094)"]
+              </pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4: Interactive Simulator -->
+        <section id="sec-4" class="space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <h3 class="text-xl font-bold text-white flex items-center gap-2">
+              <span class="text-cyan-400">4.</span> Simulador Interactivo de la Consola de Quiebres
+            </h3>
+            <span class="text-xs bg-cyan-500/10 text-cyan-400 px-2.5 py-1 rounded-full border border-cyan-500/20 font-medium">Prototipo de UI/UX</span>
+          </div>
+
+          <p class="text-sm text-slate-300">
+            Pruebe el comportamiento de la consola de quiebres grupales. Utilice el panel superior para filtrar por correlativo o Itemplan contenedor, o pruebe las acciones de fila para simular la navegación hacia la inspección de hijos (<code class="text-cyan-300">HU-MAS-093</code>), bitácora (<code class="text-cyan-300">HU-MAS-090</code>) o liberación (<code class="text-emerald-300">HU-MAS-094</code>).
+          </p>
+
+          <!-- Simulator Container -->
+          <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 space-y-6">
+            
+            <!-- Panel de Filtros -->
+            <div class="bg-slate-900/80 p-5 rounded-xl border border-slate-700/80 space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                  <span>🔍 Criterios de Búsqueda Especializada</span>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">flg_quiebre = 1</span>
+                </span>
+                <span id="sim-contador-total" class="text-xs font-semibold text-slate-300">3 expediente(s) retenidos</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                <div>
+                  <label class="block text-slate-300 font-semibold mb-1">Código de Solicitud:</label>
+                  <input type="text" id="sim-txt-solicitud" placeholder="Ej. SOL-BOL-2026-0001" class="w-full bg-slate-800 text-white rounded-lg p-2.5 border border-slate-700 focus:outline-none focus:border-cyan-400 font-mono">
+                </div>
+                <div>
+                  <label class="block text-slate-300 font-semibold mb-1">Itemplan Grupal Contenedor:</label>
+                  <input type="text" id="sim-txt-itemplan" placeholder="Ej. 26-0110900010" class="w-full bg-slate-800 text-white rounded-lg p-2.5 border border-slate-700 focus:outline-none focus:border-cyan-400 font-mono">
+                </div>
+                <div>
+                  <label class="block text-slate-300 font-semibold mb-1">Tipo de Presupuesto:</label>
+                  <select id="sim-cbo-tipo-ppt" class="w-full bg-slate-800 text-white rounded-lg p-2.5 border border-slate-700 focus:outline-none focus:border-cyan-400">
+                    <option value="">Todos los presupuestos</option>
+                    <option value="CAPEX">Solo CAPEX</option>
+                    <option value="OPEX">Solo OPEX</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-end gap-3 pt-2">
+                <button onclick="limpiarFiltrosSimulador()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold rounded-lg transition shadow-xs">
+                  Limpiar Filtros
+                </button>
+                <button onclick="filtrarQuiebresSimulador()" class="px-5 py-2 bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold rounded-lg transition flex items-center gap-1.5 shadow">
+                  <span>🔍</span> Consultar
+                </button>
+              </div>
+            </div>
+
+            <!-- Grilla Principal -->
+            <div class="space-y-3">
+              <div class="overflow-x-auto border border-slate-700 rounded-lg">
+                <table class="w-full text-left text-xs text-slate-300">
+                  <thead class="bg-slate-900 text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-700">
+                    <tr>
+                      <th class="px-3 py-2.5 text-center">Acciones</th>
+                      <th class="px-3 py-2.5">Solicitud</th>
+                      <th class="px-3 py-2.5">Itemplan Grupal</th>
+                      <th class="px-3 py-2.5">Motivo Quiebre</th>
+                      <th class="px-3 py-2.5">Comentario / Justificación</th>
+                      <th class="px-3 py-2.5">Fecha Quiebre</th>
+                      <th class="px-3 py-2.5">Proveedor</th>
+                      <th class="px-3 py-2.5 text-center"># Hijas</th>
+                      <th class="px-3 py-2.5 text-right">Costo Total</th>
+                      <th class="px-3 py-2.5 text-center">Estado</th>
+                      <th class="px-3 py-2.5 text-center">Régimen</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sim-grid-quiebres-body" class="divide-y divide-slate-800 bg-slate-900/60">
+                    <!-- Dynamic rows injected by JS -->
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Empty State Box -->
+              <div id="sim-empty-state-box" class="hidden p-8 text-center bg-slate-800/40 rounded-lg border border-slate-700/60">
+                <span class="text-2xl mb-2 block">ℹ️</span>
+                <p class="text-sm font-semibold text-slate-200">MSG-MAS-OCG-014</p>
+                <p class="text-xs text-slate-400 mt-1">No se encontraron solicitudes de bolsa en situación de quiebre para los filtros aplicados.</p>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- Section 5: UI Controls Matrix -->
+        <section id="sec-5" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">5.</span> Matriz de Controles de Interfaz
+          </h3>
+          <div class="overflow-x-auto border border-slate-700 rounded-xl">
+            <table class="w-full text-left text-xs sm:text-sm text-slate-300">
+              <thead class="bg-slate-800 text-slate-400 font-semibold border-b border-slate-700">
+                <tr>
+                  <th class="p-3">Control / Elemento</th>
+                  <th class="p-3">Tipo UI</th>
+                  <th class="p-3">Identificador / Clase</th>
+                  <th class="p-3">Comportamiento y Reglas de Negocio</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800">
+                <tr>
+                  <td class="p-3 font-medium text-white">Panel de Filtros</td>
+                  <td class="p-3">Panel Contenedor</td>
+                  <td class="p-3"><code class="text-cyan-300">pnlFiltrosQuiebre</code></td>
+                  <td class="p-3">Agrupa criterios de búsqueda reactiva por solicitud, Itemplan y estado.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-medium text-white">Botón Consultar</td>
+                  <td class="p-3">Botón Acción</td>
+                  <td class="p-3"><code class="text-cyan-300">btnBuscarQuiebres</code></td>
+                  <td class="p-3">Dispara consulta serverSide forzando la condición <code class="text-amber-300">flg_quiebre = 1</code>.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-medium text-white">Grilla de Quiebres</td>
+                  <td class="p-3">Tabla Reactiva</td>
+                  <td class="p-3"><code class="text-cyan-300">tblBandejaQuiebres</code></td>
+                  <td class="p-3">Renderiza dataset paginado con formato moneda, tooltip de justificación y badges.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-medium text-white">Botón Liberar Quiebre</td>
+                  <td class="p-3">Acción de Fila</td>
+                  <td class="p-3"><code class="text-emerald-400">btnLiberarFila</code></td>
+                  <td class="p-3">Inicia el flujo de dictamen resolutivo y liberación transaccional (HU-MAS-094).</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-medium text-white">Botón Ver Hijos</td>
+                  <td class="p-3">Acción de Fila</td>
+                  <td class="p-3"><code class="text-cyan-300">btnVerHijosFila</code></td>
+                  <td class="p-3">Despliega el modal de composición de obras secundarias e imputación PEP/CECO (HU-MAS-093).</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-medium text-white">Botón Ver Log</td>
+                  <td class="p-3">Acción de Fila</td>
+                  <td class="p-3"><code class="text-purple-400">btnVerLogFila</code></td>
+                  <td class="p-3">Abre modal de bitácora cronológica con badge Situación Quiebres (HU-MAS-090).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 6: Business Rules -->
+        <section id="sec-6" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">6.</span> Reglas de Negocio Oficiales (SSOT)
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded border border-cyan-500/20">RN-MAS-010 / 011</span>
+                <span class="text-xs text-slate-400">Integridad de Bolsa</span>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Todas las solicitudes corresponden a contenedores macro de bolsa. Los badges identifican inequívocamente si la contingencia afecta a elementos PEP (CAPEX) o combinatorias CECO/Línea OPEX (OPEX).
+              </p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">RN-MAS-024</span>
+                <span class="text-xs text-slate-400">Exclusión en Atención Masiva</span>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Las solicitudes con quiebre activo quedan estrictamente excluidas de los despachos de compra regulares hacia SAP ERP hasta que un analista emita la liberación formal en <code class="text-cyan-300">HU-MAS-094</code>.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 7: Official Messaging -->
+        <section id="sec-7" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">7.</span> Catálogo de Mensajería Oficial
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-rose-500/30">
+              <span class="font-bold text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded">MSG-MAS-OCG-003 (Seguridad)</span>
+              <p class="text-slate-300 mt-2 font-medium">"Acceso denegado: no cuenta con privilegios para la Bandeja de Quiebres de OC Grupal."</p>
+              <p class="text-slate-400 mt-1">Disparado cuando el operador carece del permiso 453.</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-blue-500/30">
+              <span class="font-bold text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded">MSG-MAS-OCG-014 (Info)</span>
+              <p class="text-slate-300 mt-2 font-medium">"No se encontraron solicitudes de bolsa en situación de quiebre para los filtros aplicados."</p>
+              <p class="text-slate-400 mt-1">Mensaje en grilla cuando la consulta retorna cero resultados.</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-rose-500/30">
+              <span class="font-bold text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded">MSG-MAS-OCG-013 (Error)</span>
+              <p class="text-slate-300 mt-2 font-medium">"Hubo un error al traer la información de la Solicitud Grupal."</p>
+              <p class="text-slate-400 mt-1">Fallo de red o error inesperado del servidor backend.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 8: Acceptance Criteria BDD -->
+        <section id="sec-8" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">8.</span> Criterios de Aceptación (Escenarios BDD)
+          </h3>
+          <div class="bg-slate-800/60 p-5 rounded-2xl border border-slate-700 font-mono text-xs sm:text-sm text-slate-300 space-y-4">
+            <div>
+              <span class="text-amber-400 font-bold">@smoke @happy_path</span>
+              <p class="text-emerald-400 font-bold mt-1">Escenario: Consulta exitosa de solicitudes de bolsa en quiebre presupuestal</p>
+              <p class="text-slate-400 pl-4 mt-1"><strong>Dado</strong> que el analista cuenta con rol "ROLE_ANALISTA_GETEC" y permiso para la bandeja de quiebres</p>
+              <p class="text-slate-400 pl-4"><strong>Cuando</strong> accede a la consola de quiebres y pulsa "Consultar"</p>
+              <p class="text-slate-400 pl-4"><strong>Entonces</strong> el sistema recupera únicamente bolsas con flg_quiebre = 1</p>
+              <p class="text-slate-400 pl-4"><strong>Y</strong> despliega en la grilla los motivos en ámbar, montos en moneda nacional y botones de Liberar, Hijos y Log</p>
+            </div>
+            <div class="pt-3 border-t border-slate-700">
+              <span class="text-amber-400 font-bold">@security @guard</span>
+              <p class="text-emerald-400 font-bold mt-1">Escenario: Bloqueo de acceso por ausencia de privilegios</p>
+              <p class="text-slate-400 pl-4 mt-1"><strong>Dado</strong> que un usuario autenticado carece del permiso 453</p>
+              <p class="text-slate-400 pl-4"><strong>Cuando</strong> intenta ingresar a la ruta de la consola</p>
+              <p class="text-slate-400 pl-4"><strong>Entonces</strong> el guardia intercepta la navegación y muestra "MSG-MAS-OCG-003"</p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });
+
+    // Zoom and Pan Utility
+    const diagrams = {
+      flujo: { scale: 1, panX: 0, panY: 0, isDragging: false, startX: 0, startY: 0 }
+    };
+
+    function updateTransform(id) {
+      const d = diagrams[id];
+      const el = document.getElementById('content-' + id);
+      if (el) {
+        el.style.transform = `translate(${d.panX}px, ${d.panY}px) scale(${d.scale})`;
+      }
+    }
+
+    function zoomDiagram(id, delta) {
+      const d = diagrams[id];
+      d.scale = Math.max(0.4, Math.min(2.5, d.scale + delta));
+      updateTransform(id);
+    }
+
+    function resetDiagram(id) {
+      const d = diagrams[id];
+      d.scale = 1;
+      d.panX = 0;
+      d.panY = 0;
+      updateTransform(id);
+    }
+
+    function setupDrag(id) {
+      const viewport = document.getElementById('viewport-' + id);
+      const d = diagrams[id];
+
+      viewport.addEventListener('mousedown', (e) => {
+        d.isDragging = true;
+        d.startX = e.clientX - d.panX;
+        d.startY = e.clientY - d.panY;
+        viewport.style.cursor = 'grabbing';
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!d.isDragging) return;
+        d.panX = e.clientX - d.startX;
+        d.panY = e.clientY - d.startY;
+        updateTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        d.isDragging = false;
+        viewport.style.cursor = 'grab';
+      });
+    }
+
+    // Dataset simulado para la bandeja de quiebres
+    const datasetQuiebres = [
+      {
+        solicitud: 'SOL-BOL-2026-0001',
+        itemplan: '26-0110900010',
+        motivo: 'DÉFICIT PRESUPUESTAL SAP PS',
+        comentario: 'Saldo insuficiente en elemento PEP P-2026-FO-LIMA-01 para cubrir el lote de 12 obras de fibra.',
+        fechaQuiebre: '11/11/2026 09:16:05',
+        proveedor: 'COBRA PERU S.A.',
+        hijas: '12 de 12',
+        monto: 'S/ 45,280.500',
+        estado: 'EN QUIEBRE',
+        tipoPpt: 'CAPEX'
+      },
+      {
+        solicitud: 'SOL-BOL-2026-0004',
+        itemplan: '26-0110900018',
+        motivo: 'VENCIMIENTO CONTRATO MARCO EECC',
+        comentario: 'Contrato marco CM-2023-MO-02 vencido pendiente de adenda financiera.',
+        fechaQuiebre: '10/11/2026 15:40:22',
+        proveedor: 'CAM PERU S.R.L.',
+        hijas: '8 de 8',
+        monto: 'S/ 24,150.000',
+        estado: 'EN QUIEBRE',
+        tipoPpt: 'OPEX'
+      },
+      {
+        solicitud: 'SOL-BOL-2026-0007',
+        itemplan: '26-0110900031',
+        motivo: 'DISCREPANCIA EN COTIZACIÓN MO',
+        comentario: 'Diferencia de tarifas en partidas unitarias de planta interna respecto al baremo homologado.',
+        fechaQuiebre: '09/11/2026 11:20:10',
+        proveedor: 'LARI CONTRATISTAS',
+        hijas: '15 de 15',
+        monto: 'S/ 63,890.750',
+        estado: 'EN QUIEBRE',
+        tipoPpt: 'CAPEX'
+      }
+    ];
+
+    function renderizarGrillaQuiebres(items) {
+      const tbody = document.getElementById('sim-grid-quiebres-body');
+      const emptyBox = document.getElementById('sim-empty-state-box');
+      const contadorTotal = document.getElementById('sim-contador-total');
+
+      tbody.innerHTML = '';
+
+      if (!items || items.length === 0) {
+        emptyBox.classList.remove('hidden');
+        contadorTotal.textContent = '0 expediente(s) encontrados';
+        return;
+      }
+
+      emptyBox.classList.add('hidden');
+      contadorTotal.textContent = `${items.length} expediente(s) retenidos`;
+
+      items.forEach(row => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-800/40 transition';
+
+        tr.innerHTML = `
+          <td class="px-3 py-2.5 text-center">
+            <div class="flex items-center justify-center gap-1.5">
+              <button onclick="simularAccion('Liberar', '${row.solicitud}')" title="Liberar Quiebre (HU-MAS-094)" class="p-1 text-emerald-400 hover:bg-emerald-500/20 rounded transition text-sm">
+                🔓
+              </button>
+              <button onclick="simularAccion('Ver Hijos', '${row.itemplan}')" title="Ver Obras Hijas (HU-MAS-093)" class="p-1 text-cyan-400 hover:bg-cyan-500/20 rounded transition text-sm">
+                👁️
+              </button>
+              <button onclick="simularAccion('Ver Log', '${row.solicitud}')" title="Ver Historial de Movimientos (HU-MAS-090)" class="p-1 text-purple-400 hover:bg-purple-500/20 rounded transition text-sm">
+                📋
+              </button>
+            </div>
+          </td>
+          <td class="px-3 py-2.5 font-mono text-cyan-300 font-semibold">${row.solicitud}</td>
+          <td class="px-3 py-2.5 font-mono text-slate-300">${row.itemplan}</td>
+          <td class="px-3 py-2.5 text-amber-300 font-bold">${row.motivo}</td>
+          <td class="px-3 py-2.5 text-slate-300 max-w-xs truncate" title="${row.comentario}">${row.comentario}</td>
+          <td class="px-3 py-2.5 font-mono text-slate-400">${row.fechaQuiebre}</td>
+          <td class="px-3 py-2.5 text-slate-300">${row.proveedor}</td>
+          <td class="px-3 py-2.5 text-center font-mono text-slate-400">${row.hijas}</td>
+          <td class="px-3 py-2.5 text-right font-mono font-semibold text-slate-200">${row.monto}</td>
+          <td class="px-3 py-2.5 text-center">
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">
+              ${row.estado}
+            </span>
+          </td>
+          <td class="px-3 py-2.5 text-center">
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${row.tipoPpt === 'CAPEX' ? 'bg-blue-500/20 text-blue-300 border border-blue-500/30' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'}">
+              ${row.tipoPpt}
+            </span>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function filtrarQuiebresSimulador() {
+      const sol = document.getElementById('sim-txt-solicitud').value.trim().toUpperCase();
+      const ip = document.getElementById('sim-txt-itemplan').value.trim().toUpperCase();
+      const ppt = document.getElementById('sim-cbo-tipo-ppt').value;
+
+      const filtered = datasetQuiebres.filter(r => {
+        const matchSol = !sol || r.solicitud.toUpperCase().includes(sol);
+        const matchIp = !ip || r.itemplan.toUpperCase().includes(ip);
+        const matchPpt = !ppt || r.tipoPpt === ppt;
+        return matchSol && matchIp && matchPpt;
+      });
+
+      renderizarGrillaQuiebres(filtered);
+    }
+
+    function limpiarFiltrosSimulador() {
+      document.getElementById('sim-txt-solicitud').value = '';
+      document.getElementById('sim-txt-itemplan').value = '';
+      document.getElementById('sim-cbo-tipo-ppt').value = '';
+      renderizarGrillaQuiebres(datasetQuiebres);
+    }
+
+    function simularAccion(tipo, codigo) {
+      alert(`[Simulador Interactivo]\nAcción invocada: '${tipo}' sobre el registro '${codigo}'.\n\nEn la suite oficial, esta acción enlaza con su componente correspondiente:\n- 'Liberar' -> HU-MAS-094 (Dictamen Resolutivo)\n- 'Ver Hijos' -> HU-MAS-093 (Desglose de Obras Hijas en Quiebre)\n- 'Ver Log' -> HU-MAS-090 (Bitácora Histórica de Auditoría)`);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setupDrag('flujo');
+      renderizarGrillaQuiebres(datasetQuiebres);
+    });
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-030 - Auditoría e Inspección Modal de Detalle de Obra y Partidas PO en OC OPEX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; height: 480px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; display:flex; align-items:center; justify-content:center; }
+    .zt { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1 }
+    .zb { width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer; }
+    .gkw { color: #f43f5e; font-weight: 600; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+<!-- Top Navigation -->
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">HU-MAS-030</span>
+      <h1 class="text-base font-bold text-slate-900 truncate">Auditoría e Inspección Modal de Detalle de Obra y Partidas PO en OC OPEX</h1>
+    </div>
+    <div class="flex items-center space-x-2">
+      <a href="HU-MAS-030-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+      <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+  <!-- Resumen de Usuario -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Como</span>
+      <p class="font-semibold text-slate-700">Gestor de Despliegue, Administrador de OC o Analista de Gestión Económica (GETEC)</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Quiero</span>
+      <p class="font-semibold text-slate-700">Pulsar el icono de lupa en la bandeja OPEX para abrir una ventana modal interactiva con pestañas de detalle de obra e inspección de partidas PO</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Para</span>
+      <p class="font-semibold text-slate-700">Auditar la conformidad técnica y la imputación contable cuatridimensional (RN-MAS-024) antes de autorizar adendas de edición o certificar la OC</p>
+    </div>
+  </div>
+
+  <!-- Fases Operativas en 3 Pasos -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Ciclo de Inspección Modal OPEX (3 Fases Operativas)</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <div class="flex items-center space-x-2 mb-2">
+          <span class="w-6 h-6 rounded-full bg-purple-600 text-white flex items-center justify-center text-xs font-bold">1</span>
+          <h3 class="font-bold text-slate-900">Disparo de Inspección</h3>
+        </div>
+        <p class="text-xs text-slate-600">Clic en el icono de lupa <code>icnVerDetalleSolicitud</code>. Se valida el código de solicitud y se abre el componente modal <code>mdlDetalleSolicitudOpex</code> con indicador de carga.</p>
+      </div>
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <div class="flex items-center space-x-2 mb-2">
+          <span class="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-bold">2</span>
+          <h3 class="font-bold text-slate-900">Detalle de Obra y Presupuesto</h3>
+        </div>
+        <p class="text-xs text-slate-600">Pestaña <code>tabDetalleObraOpex</code>: inspección de datos de localización, zonal, contrata, contrato padre y combinatoria contable (Línea OPEX, CECO, Cuenta y AF).</p>
+      </div>
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <div class="flex items-center space-x-2 mb-2">
+          <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">3</span>
+          <h3 class="font-bold text-slate-900">Partidas PO Mano de Obra</h3>
+        </div>
+        <p class="text-xs text-slate-600">Pestaña <code>tabDetallePOOpex</code>: grilla con desglose de baremos, descripción técnica normada, precio unitario, cantidad cotizada vs final y subtotal valorizado.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Diagrama Interactivo de Proceso -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Diagrama del Flujo de Inspección Modal</h2>
+        <p class="text-xs text-slate-500">Arrastre con el ratón para desplazar; use los botones (+ / - / ↺) para zoom interactivo.</p>
+      </div>
+      <span class="text-xs font-mono text-purple-600 bg-purple-50 px-2 py-1 rounded border border-purple-200">FLUJO-MAS-ADM-OC-OPEX</span>
+    </div>
+    <div class="dv" id="v1">
+      <div class="zt">
+        <button class="zb" onclick="zi('c1')">+</button>
+        <button class="zb" onclick="zo('c1')">-</button>
+        <button class="zb" onclick="rz('c1')">↺</button>
+      </div>
+      <div class="dc" id="c1">
+        <div class="mermaid">
+flowchart TD
+    subgraph S1 ["1. Disparo de Inspección"]
+        start_node(["🟢 Inicio: Clic en icnVerDetalleSolicitud"]) --> validate_id{"¿Código de Solicitud Válido?"}
+        validate_id -- "No" --> err_invalid["⚠️ Notificar: 'Hoja de Gestión o Solicitud no válida'"]
+        validate_id -- "Sí" --> open_dialog["🪟 Abrir Componente mdlDetalleSolicitudOpex"]
+        open_dialog --> show_spn["⏳ Activar Indicador de Carga spnCargaDetalle"]
+    end
+
+    subgraph S2 ["2. Recuperación Asíncrona de Datos"]
+        show_spn --> fetch_meta["⚙️ Obtener Metadatos de Obra y Combinatoria Contable"]
+        show_spn --> fetch_pos["⚙️ Obtener Desglose de Partidas de PO de Mano de Obra"]
+        fetch_meta --> render_tabs["📋 Cargar Pestañas en tabContenedorDetalleOpex"]
+        fetch_pos --> render_tabs
+    end
+
+    subgraph S3 ["3. Auditoría por Pestañas"]
+        render_tabs --> view_obra["📁 Pestaña 'Detalle Obra': Localización, EECC, CECO, Cuenta, Línea OPEX"]
+        render_tabs --> view_po["📁 Pestaña 'Detalle PO': Código PO, Partidas, Precios, Cantidades y Subtotales"]
+        view_obra --> user_action{"¿Acción del Operador?"}
+        view_po --> user_action
+        user_action -- "Cerrar Diálogo" --> close_modal["Cerrar mdlDetalleSolicitudOpex"]
+        close_modal --> end_node(["🔴 Fin: Inspección Modal Concluida"])
+    end
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Componentes de Interfaz de Usuario -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <h2 class="text-lg font-bold text-slate-900">Catálogo de Componentes de Interfaz Modal</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <h3 class="font-bold text-slate-900 mb-2">Pestaña Detalle de Obra (tabDetalleObraOpex)</h3>
+        <ul class="space-y-1.5 text-slate-600">
+          <li><strong>lblItemplanObra & lblNombreObra:</strong> Identificación oficial de la obra.</li>
+          <li><strong>lblSubproyectoObra & lblZonalObra:</strong> Clasificación técnica y geográfica.</li>
+          <li><strong>lblContratistaObra & lblContratoPadre:</strong> EECC adjudicada y contrato marco.</li>
+          <li><strong>Combinatoria Contable (RN-MAS-024):</strong> Línea OPEX, CECO, Cuenta Contable y Área Funcional.</li>
+          <li><strong>lblImporteTotal:</strong> Costo total acumulado en Nuevos Soles (S/).</li>
+        </ul>
+      </div>
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <h3 class="font-bold text-slate-900 mb-2">Pestaña Detalle de Partidas PO (tabDetallePOOpex)</h3>
+        <ul class="space-y-1.5 text-slate-600">
+          <li><strong>lblColCodigoPo:</strong> Código de la Purchase Order de transporte.</li>
+          <li><strong>lblColCodigoPartida:</strong> Código normado de baremo (ej. MO-TR-0044).</li>
+          <li><strong>lblColDescripcionPartida:</strong> Glosa descriptiva de la actividad ejecutada.</li>
+          <li><strong>lblColBaremo & lblColPrecio:</strong> Factor multiplicador y costo unitario.</li>
+          <li><strong>lblColCantidadInicial & Final:</strong> Volumen cotizado vs ejecutado real.</li>
+          <li><strong>lblColTotalPartida:</strong> Subtotal valorizado de la línea.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Criterios de Aceptación BDD -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Criterios de Aceptación (Escenarios BDD Gherkin)</h2>
+    <div class="space-y-3 text-xs">
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <span class="font-bold text-indigo-700 block mb-1">Escenario 1: Apertura Conforme y Auditoría de Obra y Combinatoria OPEX (Happy Path)</span>
+        <p class="text-slate-600 font-mono">
+          <span class="gkw">Dado que</span> el Gestor de Despliegue visualiza una solicitud OPEX en la bandeja,<br>
+          <span class="gkw">Cuando</span> hace clic sobre el icono de lupa "icnVerDetalleSolicitud",<br>
+          <span class="gkw">Entonces</span> el sistema abre el modal "mdlDetalleSolicitudOpex", activa "spnCargaDetalle" y recupera los datos de la obra,<br>
+          <span class="gkw">Y</span> despliega en "tabDetalleObraOpex" el Itemplan, zonal, subproyecto, EECC y la combinatoria contable (Línea OPEX, CECO, Cuenta y AF) segun "RN-MAS-024".
+        </p>
+      </div>
+
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <span class="font-bold text-indigo-700 block mb-1">Escenario 2: Inspección de Partidas de Transporte en Segunda Pestaña</span>
+        <p class="text-slate-600 font-mono">
+          <span class="gkw">Dado que</span> el operador tiene abierto el modal "mdlDetalleSolicitudOpex",<br>
+          <span class="gkw">Cuando</span> selecciona la pestaña "tabDetallePOOpex",<br>
+          <span class="gkw">Entonces</span> el sistema renderiza la grilla "tblDetallePartidasPOOpex" listando cada partida de baremo con su código, descripción, precio unitario pactado, cantidad final ejecutada y subtotal valorizado.
+        </p>
+      </div>
+
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <span class="font-bold text-indigo-700 block mb-1">Escenario 3: Bloqueo por Identificador de Solicitud Inválido</span>
+        <p class="text-slate-600 font-mono">
+          <span class="gkw">Dado que</span> la solicitud referenciada contiene un identificador no válido o inexistente,<br>
+          <span class="gkw">Cuando</span> el usuario solicita abrir el modal de detalle,<br>
+          <span class="gkw">Entonces</span> el sistema interrumpe la carga y despliega la notificación de error "Hoja de Gestión o Solicitud no válida." (MSG-MAS-OPE-002).
+        </p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Pan/Zoom Script -->
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+  const sc = {};
+  function zi(id) {
+    sc[id] = (sc[id] || 1) * 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function zo(id) {
+    sc[id] = (sc[id] || 1) / 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function rz(id) {
+    sc[id] = 1;
+    document.getElementById(id).style.transform = `scale(1)`;
+  }
+</script>
+
+</body>
+</html>
+

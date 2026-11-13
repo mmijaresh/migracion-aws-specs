@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HU-MAS-067: Transferencia Presupuestal OPEX - Visor Técnico SDD</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Mermaid.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        tech: {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                            500: '#64748b',
+                            600: '#475569',
+                            700: '#334155',
+                            800: '#1e293b',
+                            900: '#0f172a'
+                        },
+                        brand: {
+                            500: '#0284c7',
+                            600: '#0369a1'
+                        }
+                    }
+                }
+            }
+        };
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'dark',
+            securityLevel: 'loose',
+            sequence: { useMaxWidth: true, showSequenceNumbers: true }
+        });
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #1e293b; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #64748b; }
+        .mermaid svg { max-width: 100% !important; height: auto !important; }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans antialiased">
+    <!-- Header Técnico Superior -->
+    <header class="sticky top-0 z-40 bg-slate-950 border-b border-slate-800 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <span class="bg-indigo-600 text-white font-mono font-bold px-3 py-1 rounded text-sm tracking-wide">HU-MAS-067 [SDD]</span>
+                <span class="text-slate-600">|</span>
+                <h1 class="text-base font-semibold text-slate-200 truncate">Especificación Técnica: Transferencia y Rebalanceo Presupuestal OPEX</h1>
+            </div>
+            <div class="flex items-center space-x-3">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-950 text-emerald-400 border border-emerald-700">
+                    <i class="fa-solid fa-microchip mr-1.5 text-xs"></i> ms-obras-mas-despliegue:8084
+                </span>
+                <span class="text-xs text-slate-400 bg-slate-800 px-2 py-1 rounded border border-slate-700">Java 21 / Spring Boot 3</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+        <!-- Metadatos de Arquitectura -->
+        <section class="bg-slate-800/80 rounded-xl border border-slate-700 p-6 backdrop-blur-sm">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 text-xs">
+                <div>
+                    <span class="text-slate-400 uppercase font-mono tracking-wider block mb-1">Microservicio & Puerto</span>
+                    <p class="font-semibold text-slate-200 flex items-center">
+                        <i class="fa-solid fa-server text-indigo-400 mr-2"></i> ms-obras-mas-despliegue (:8084)
+                    </p>
+                </div>
+                <div>
+                    <span class="text-slate-400 uppercase font-mono tracking-wider block mb-1">Endpoint REST</span>
+                    <p class="font-semibold text-emerald-400 font-mono truncate" title="POST /presupuesto/lineas-fases/transferir">
+                        <span class="bg-emerald-950 text-emerald-400 px-1 py-0.5 rounded mr-1 text-[10px] border border-emerald-800">POST</span> /lineas-fases/transferir
+                    </p>
+                </div>
+                <div>
+                    <span class="text-slate-400 uppercase font-mono tracking-wider block mb-1">Atomicidad & Bloqueo</span>
+                    <p class="font-semibold text-cyan-400 flex items-center">
+                        <i class="fa-solid fa-lock mr-2"></i> Pessimistic Write (SELECT FOR UPDATE)
+                    </p>
+                </div>
+                <div>
+                    <span class="text-slate-400 uppercase font-mono tracking-wider block mb-1">Seguridad & Scope OAuth2</span>
+                    <p class="font-semibold text-amber-400 font-mono truncate" title="mas_despliegue:presupuesto:linea_fase:transfer">
+                        <i class="fa-solid fa-key text-amber-400 mr-1.5"></i> linea_fase:transfer
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Diagrama de Secuencia E2E -->
+        <section class="bg-slate-800/80 rounded-xl border border-slate-700 overflow-hidden shadow-lg">
+            <div class="px-6 py-4 bg-slate-900 border-b border-slate-700 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-arrow-progress text-indigo-400"></i>
+                    <h2 class="text-sm font-semibold text-slate-200">Diagrama de Secuencia E2E: Transacción Atómica de Transferencia</h2>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button id="btnZoomIn" class="px-2.5 py-1 text-xs bg-slate-800 border border-slate-600 rounded text-slate-300 hover:bg-slate-700 transition" title="Acercar">
+                        <i class="fa-solid fa-magnifying-glass-plus"></i>
+                    </button>
+                    <button id="btnZoomOut" class="px-2.5 py-1 text-xs bg-slate-800 border border-slate-600 rounded text-slate-300 hover:bg-slate-700 transition" title="Alejar">
+                        <i class="fa-solid fa-magnifying-glass-minus"></i>
+                    </button>
+                    <button id="btnResetZoom" class="px-2.5 py-1 text-xs bg-slate-800 border border-slate-600 rounded text-slate-300 hover:bg-slate-700 transition" title="Restablecer">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="mermaidContainer" class="p-6 overflow-auto custom-scrollbar flex justify-center bg-slate-950" style="min-height: 420px;">
+                <div id="mermaidChart" class="mermaid w-full">
+sequenceDiagram
+    autonumber
+    actor User as 👤 Analista GETEC / Finanzas
+    participant FE as 🖥️ Frontend (Angular 18+)
+    participant AGW as 🌐 AWS API Gateway / Kong
+    participant MS as ⚙️ ms-obras-mas-despliegue
+    participant DB as 🗄️ Aurora PostgreSQL
+
+    User->>FE: Selecciona emisora, receptora e ingresa monto
+    User->>FE: Clic en "Confirmar Transferencia"
+    FE->>AGW: POST /api/v1/presupuesto/lineas-fases/transferir (Payload JSON, Bearer JWT)
+    AGW->>AGW: Valida token y scope 'mas_despliegue:presupuesto:linea_fase:transfer'
+    AGW->>MS: Enruta transacción
+
+    Note over MS,DB: Inicio de Transacción Serializable con Bloqueo Pesimista
+    MS->>DB: SELECT * FROM lineaopex_fase WHERE id_linea_opex_fase IN (201, 202) FOR UPDATE
+    DB-->>MS: Retorna ambas entidades bloqueadas
+
+    MS->>MS: Valida idEmisora != idReceptora (RN-MAS-022)
+    MS->>MS: Valida saldoDisponibleEmisora >= montoTransferir (RN-MAS-022)
+
+    alt Si el saldo es insuficiente
+        MS-->>FE: HTTP 422 Unprocessable Entity (MSG-MAS-LNF-002)
+        FE-->>User: Despliega alerta "No existe el monto suficiente"
+    else Fondos suficientes
+        MS->>DB: UPDATE lineaopex_fase SET presupuesto_base = presupuesto_base - 30000 WHERE id_linea_opex_fase = 201
+        MS->>DB: UPDATE lineaopex_fase SET presupuesto_base = presupuesto_base + 30000 WHERE id_linea_opex_fase = 202
+        MS->>DB: INSERT INTO lineaopex_fase_transferencia (id_linea_emisora, id_linea_receptora, monto, fecha_registro, id_usuario_registro) VALUES (...)
+        DB-->>MS: Confirmación de transacción
+        MS-->>AGW: HTTP 200 OK (TransferenciaPresupuestoResponse)
+        AGW-->>FE: HTTP 200 OK
+        FE->>FE: Cierra modal, emite MSG-MAS-SUC-067 y refresca grilla
+        FE-->>User: Muestra Toast de éxito
+    end
+                </div>
+            </div>
+        </section>
+
+        <!-- Visor de Contrato OpenAPI 3.0 -->
+        <section class="bg-slate-800/80 rounded-xl border border-slate-700 overflow-hidden shadow-lg">
+            <div class="px-6 py-4 bg-slate-900 border-b border-slate-700 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-code text-cyan-400"></i>
+                    <h2 class="text-sm font-semibold text-slate-200">Contrato de Interfaz REST (OpenAPI 3.0)</h2>
+                </div>
+                <div class="flex space-x-1 bg-slate-950 p-1 rounded-lg border border-slate-800 text-xs">
+                    <button onclick="switchTab('tabTransferReq')" id="btnTabTransferReq" class="px-3 py-1 rounded bg-indigo-600 text-white font-medium">Request Payload</button>
+                    <button onclick="switchTab('tabResponse200')" id="btnTabResponse200" class="px-3 py-1 rounded text-slate-400 hover:text-white">Response 200 OK</button>
+                    <button onclick="switchTab('tabResponse422')" id="btnTabResponse422" class="px-3 py-1 rounded text-slate-400 hover:text-white">Response 422 Error</button>
+                </div>
+            </div>
+
+            <div class="p-6 bg-slate-950 font-mono text-xs overflow-x-auto custom-scrollbar">
+                <!-- Request Tab -->
+                <div id="tabTransferReq" class="space-y-2">
+                    <div class="text-slate-400 mb-2">// Payload JSON enviado en POST /presupuesto/lineas-fases/transferir</div>
+                    <pre class="text-indigo-300"><code>{
+  "idLineaEmisora": 201,
+  "idLineaReceptora": 202,
+  "montoTransferir": 30000.00
+}</code></pre>
+                </div>
+
+                <!-- Response 200 Tab -->
+                <div id="tabResponse200" class="hidden space-y-2">
+                    <div class="text-slate-400 mb-2">// Payload HTTP 200 OK con nuevos saldos calculados</div>
+                    <pre class="text-emerald-300"><code>{
+  "idTransferencia": 8801,
+  "idLineaEmisora": 201,
+  "idLineaReceptora": 202,
+  "montoTransferido": 30000.00,
+  "nuevoSaldoEmisora": 70000.00,
+  "nuevoSaldoReceptora": 50000.00,
+  "fechaTransferencia": "2026-11-11T18:30:00Z",
+  "idUsuarioRegistro": "calvarado",
+  "mensaje": "Transferencia presupuestal exitosa."
+}</code></pre>
+                </div>
+
+                <!-- Response 422 Tab -->
+                <div id="tabResponse422" class="hidden space-y-2">
+                    <div class="text-slate-400 mb-2">// Payload RFC 7807 ante saldo insuficiente en la línea emisora</div>
+                    <pre class="text-rose-300"><code>{
+  "type": "https://api.telefonica.com/errors/financial-overdraft",
+  "title": "Unprocessable Entity",
+  "status": 422,
+  "detail": "No existe el monto suficiente.",
+  "instance": "/api/v1/presupuesto/lineas-fases/transferir"
+}</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sentencia DDL y Servicio Java 21 -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- DDL PostgreSQL -->
+            <div class="bg-slate-800/80 rounded-xl border border-slate-700 overflow-hidden">
+                <div class="px-6 py-3 bg-slate-900 border-b border-slate-700 flex items-center justify-between">
+                    <h3 class="text-xs font-semibold text-slate-200 flex items-center font-mono">
+                        <i class="fa-solid fa-database text-cyan-400 mr-2"></i> DDL: lineaopex_fase_transferencia
+                    </h3>
+                    <span class="text-[10px] text-slate-400 font-mono">Bitácora Inmutable</span>
+                </div>
+                <div class="p-4 bg-slate-950 font-mono text-xs overflow-x-auto custom-scrollbar text-slate-300 max-h-80">
+                    <pre><code>CREATE TABLE IF NOT EXISTS lineaopex_fase_transferencia (
+    id_transferencia BIGSERIAL PRIMARY KEY,
+    id_linea_emisora BIGINT NOT NULL,
+    id_linea_receptora BIGINT NOT NULL,
+    monto_transferido NUMERIC(15, 2) NOT NULL CHECK (monto_transferido > 0),
+    fecha_registro TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    id_usuario_registro VARCHAR(50) NOT NULL,
+
+    CONSTRAINT fk_transf_emisora FOREIGN KEY (id_linea_emisora) 
+        REFERENCES lineaopex_fase (id_linea_opex_fase),
+    CONSTRAINT fk_transf_receptora FOREIGN KEY (id_linea_receptora) 
+        REFERENCES lineaopex_fase (id_linea_opex_fase),
+    CONSTRAINT chk_transf_distintas CHECK (id_linea_emisora <> id_linea_receptora)
+);</code></pre>
+                </div>
+            </div>
+
+            <!-- Java 21 Service -->
+            <div class="bg-slate-800/80 rounded-xl border border-slate-700 overflow-hidden">
+                <div class="px-6 py-3 bg-slate-900 border-b border-slate-700 flex items-center justify-between">
+                    <h3 class="text-xs font-semibold text-slate-200 flex items-center font-mono">
+                        <i class="fa-brands fa-java text-amber-400 mr-2"></i> Transacción Serializable y Débito/Crédito
+                    </h3>
+                    <span class="text-[10px] text-slate-400 font-mono">Java 21</span>
+                </div>
+                <div class="p-4 bg-slate-950 font-mono text-xs overflow-x-auto custom-scrollbar text-slate-300 max-h-80">
+                    <pre><code>@Transactional(isolation = Isolation.SERIALIZABLE)
+public TransferenciaPresupuestoResponse ejecutarTransferencia(...) {
+    if (request.idLineaEmisora().equals(request.idLineaReceptora())) {
+        throw new SameEntityTransferException("No se puede transferir a la misma linea y fase.");
+    }
+
+    LineaOpexFaseEntity emisora = repo.findByIdWithLock(request.idLineaEmisora());
+    LineaOpexFaseEntity receptora = repo.findByIdWithLock(request.idLineaReceptora());
+
+    if (request.montoTransferir().compareTo(disponibleEmisora) > 0) {
+        throw new FinancialOverdraftException("No existe el monto suficiente.");
+    }
+
+    emisora.setPresupuestoBase(emisora.getPresupuestoBase().subtract(monto));
+    receptora.setPresupuestoBase(receptora.getPresupuestoBase().add(monto));
+    // Persiste bitácora inmutable...
+}</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- Matriz de Trazabilidad Técnica -->
+        <section class="bg-slate-800/80 rounded-xl border border-slate-700 p-6">
+            <h2 class="text-sm font-semibold text-slate-200 mb-4 flex items-center">
+                <i class="fa-solid fa-table-list text-indigo-400 mr-2"></i> Matriz de Trazabilidad Técnica y Reglas CoE
+            </h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs text-slate-300 border-collapse">
+                    <thead class="bg-slate-900 text-slate-400 font-mono uppercase border-b border-slate-700">
+                        <tr>
+                            <th class="py-3 px-4">Componente</th>
+                            <th class="py-3 px-4">Clase / Recurso</th>
+                            <th class="py-3 px-4">Regla / Propósito</th>
+                            <th class="py-3 px-4">Estándar CoE</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800 font-mono">
+                        <tr class="hover:bg-slate-800/40">
+                            <td class="py-3 px-4 text-emerald-400">Controller</td>
+                            <td class="py-3 px-4 font-semibold text-slate-100">TransferenciaPresupuestoController</td>
+                            <td class="py-3 px-4 text-slate-300 font-sans">Endpoint transaccional protegido con scope RBAC</td>
+                            <td class="py-3 px-4 text-indigo-400">CoE Gobierno API</td>
+                        </tr>
+                        <tr class="hover:bg-slate-800/40">
+                            <td class="py-3 px-4 text-emerald-400">Service</td>
+                            <td class="py-3 px-4 font-semibold text-slate-100">TransferenciaPresupuestoServiceImpl</td>
+                            <td class="py-3 px-4 text-slate-300 font-sans">Débito y crédito atómicos con bloqueo pesimista (RN-MAS-022)</td>
+                            <td class="py-3 px-4 text-indigo-400">Arquitectura Limpia / ACID</td>
+                        </tr>
+                        <tr class="hover:bg-slate-800/40">
+                            <td class="py-3 px-4 text-emerald-400">Bitácora DB</td>
+                            <td class="py-3 px-4 font-semibold text-slate-100">lineaopex_fase_transferencia</td>
+                            <td class="py-3 px-4 text-slate-300 font-sans">Tabla histórica inmutable de transferencias (RN-GLO-001)</td>
+                            <td class="py-3 px-4 text-indigo-400">CoE Seguridad / Trazabilidad</td>
+                        </tr>
+                        <tr class="hover:bg-slate-800/40">
+                            <td class="py-3 px-4 text-emerald-400">Exceptions</td>
+                            <td class="py-3 px-4 font-semibold text-slate-100">FinancialOverdraftException / SameEntity</td>
+                            <td class="py-3 px-4 text-slate-300 font-sans">Mapeo a HTTP 422 con códigos oficiales MSG-MAS-LNF-002/003</td>
+                            <td class="py-3 px-4 text-indigo-400">CoE Observabilidad</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 border-t border-slate-800 py-6 text-center text-xs text-slate-500">
+        <p>GESOSIS / HubLean Docs-as-Code Framework &copy; 2026. Dominio Más Despliegue.</p>
+    </footer>
+
+    <!-- Scripts de Pestañas y Zoom -->
+    <script>
+        function switchTab(tabId) {
+            document.getElementById('tabTransferReq').classList.add('hidden');
+            document.getElementById('tabResponse200').classList.add('hidden');
+            document.getElementById('tabResponse422').classList.add('hidden');
+
+            document.getElementById('btnTabTransferReq').className = 'px-3 py-1 rounded text-slate-400 hover:text-white';
+            document.getElementById('btnTabResponse200').className = 'px-3 py-1 rounded text-slate-400 hover:text-white';
+            document.getElementById('btnTabResponse422').className = 'px-3 py-1 rounded text-slate-400 hover:text-white';
+
+            document.getElementById(tabId).classList.remove('hidden');
+
+            if (tabId === 'tabTransferReq') {
+                document.getElementById('btnTabTransferReq').className = 'px-3 py-1 rounded bg-indigo-600 text-white font-medium';
+            } else if (tabId === 'tabResponse200') {
+                document.getElementById('btnTabResponse200').className = 'px-3 py-1 rounded bg-indigo-600 text-white font-medium';
+            } else if (tabId === 'tabResponse422') {
+                document.getElementById('btnTabResponse422').className = 'px-3 py-1 rounded bg-indigo-600 text-white font-medium';
+            }
+        }
+
+        // Zoom y Pan del Diagrama Mermaid
+        let currentZoom = 1;
+        const mermaidChart = document.getElementById('mermaidChart');
+        document.getElementById('btnZoomIn').addEventListener('click', () => {
+            currentZoom = Math.min(currentZoom + 0.15, 2.0);
+            mermaidChart.style.transform = `scale(${currentZoom})`;
+            mermaidChart.style.transformOrigin = 'top center';
+        });
+        document.getElementById('btnZoomOut').addEventListener('click', () => {
+            currentZoom = Math.max(currentZoom - 0.15, 0.6);
+            mermaidChart.style.transform = `scale(${currentZoom})`;
+            mermaidChart.style.transformOrigin = 'top center';
+        });
+        document.getElementById('btnResetZoom').addEventListener('click', () => {
+            currentZoom = 1;
+            mermaidChart.style.transform = 'scale(1)';
+        });
+    </script>
+</body>
+</html>
+

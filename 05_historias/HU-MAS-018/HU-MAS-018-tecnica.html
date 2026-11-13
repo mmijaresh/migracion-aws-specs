@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-018 (Técnica): Atención Masiva en Lote de Edición de Orden de Compra OPEX</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 540px; height: 680px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: center; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 5px; background: rgba(255,255,255,.95); padding: 5px; border-radius: 8px; border: 1px solid #cbd5e1; }
+    .zb { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 6px; color: #334155; cursor: pointer; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+  <div class="max-w-6xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+      <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Técnica (SDD)</span>
+      <h1 class="text-base font-bold text-slate-900">HU-MAS-018: ms-obras-mas-despliegue – Atención Masiva Edición OC OPEX</h1>
+    </div>
+    <div class="flex gap-2">
+      <a href="HU-MAS-018-funcional.html" class="px-3 py-1.5 border border-indigo-300 text-xs font-medium rounded-lg text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition shadow-sm">📋 Ver Funcional</a>
+      <button onclick="window.print()" class="px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+
+  <!-- Resumen de Arquitectura -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Microservicio</span>
+      <p class="font-bold text-indigo-600 text-sm">ms-obras-mas-despliegue</p>
+      <p class="text-slate-500">Puerto 8084 • Spring Boot 3.3</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Bounded Context</span>
+      <p class="font-bold text-slate-800 text-sm">atencion_orden_compra</p>
+      <p class="text-slate-500">Dominio: mas_despliegue</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Scope OAuth2</span>
+      <p class="font-bold text-purple-600 text-sm truncate">mas_despliegue:orden_compra:atender_edicion_opex</p>
+      <p class="text-slate-500">Roles: ROLE_GETEC / ROLE_ADMIN</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Persistencia & Mensajería</span>
+      <p class="font-bold text-emerald-600 text-sm">Aurora PostgreSQL + MSK</p>
+      <p class="text-slate-500">CloudEvents 1.0 JSON</p>
+    </div>
+  </div>
+
+  <!-- Contratos REST y DDL -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Contratos OpenAPI 3.0 & Modelo DDL PostgreSQL</h2>
+    <div class="bg-slate-900 text-slate-200 font-mono text-xs p-5 rounded-xl overflow-x-auto space-y-4">
+      <div>
+        <span class="text-indigo-400 font-bold block mb-1"># Endpoints REST (ms-obras-mas-despliegue)</span>
+        <pre class="text-slate-300">GET  /api/v1/obras/ordenes-compra/opex/edicion/plantilla
+     → 200 OK: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet (plantilla_edicion_oc_opex.xlsx)
+
+POST /api/v1/obras/ordenes-compra/opex/edicion/validar-lote
+     Content-Type: multipart/form-data (archivo xls/xlsx, max 10MB)
+     → 200 OK: { totalRegistros: 25, totalConformes: 23, totalObservados: 2, detalles: [...] }
+     → 400 Bad Request: "Formato de archivo no soportado o columnas inválidas."
+
+POST /api/v1/obras/ordenes-compra/opex/edicion/procesar-lote
+     Content-Type: application/json
+     → 200 OK: { codigoTransaccion: "uuid", totalProcesados: 23, totalCertificacionesSincronizadas: 5 }
+     → 409 Conflict: "Tiene una solicitud en quiebre" / "SOLICITUD ATENDIDA / CANCELADA"</pre>
+      </div>
+
+      <div class="border-t border-slate-700 pt-4">
+        <span class="text-indigo-400 font-bold block mb-1"># Sentencias DDL y Actualización Transaccional</span>
+        <pre class="text-slate-300">-- 1. Actualización de solicitudes de edición OPEX a ATENDIDO (2)
+UPDATE solicitud_orden_compra
+SET estado = 2,
+    fecha_atencion = NOW(),
+    usuario_atencion = :usuario_ejecutor,
+    costo_sap_atendido = :nuevo_costo_sap,
+    numero_orden_compra = :orden_compra,
+    updated_at = NOW()
+WHERE codigo_solicitud = :codigo_solicitud AND tipo_solicitud = 2 AND tipo_presupuesto = 'OPEX' AND estado = 1;
+
+-- 2. Actualización de costo en planobra y bandera estado_oc_dev
+UPDATE planobra
+SET costo_sap = :nuevo_costo_sap,
+    estado_oc_dev = 'ATENDIDO',
+    fec_ult_edicion_oc = NOW(),
+    updated_at = NOW()
+WHERE itemplan = :itemplan;
+
+-- 3. Sincronización automática de certificaciones retenidas (RN-MAS-008)
+-- Firmas digitales completas -> PENDIENTE (1)
+UPDATE solicitud_orden_compra soc
+SET estado = 1, observacion_sincronizacion = 'Desbloqueada tras atencion OPEX', updated_at = NOW()
+FROM planobra po JOIN detalle_obra_firmas dof ON po.itemplan = dof.itemplan
+WHERE soc.itemplan = po.itemplan AND soc.itemplan = :itemplan AND soc.tipo_solicitud = 3 AND soc.estado = 4 AND dof.id_estado_firma = 5;
+
+-- Firmas pendientes -> EN ESPERA DE ACTA (5)
+UPDATE solicitud_orden_compra soc
+SET estado = 5, observacion_sincronizacion = 'Pasa a espera de acta tras atencion OPEX', updated_at = NOW()
+FROM planobra po LEFT JOIN detalle_obra_firmas dof ON po.itemplan = dof.itemplan
+WHERE soc.itemplan = po.itemplan AND soc.itemplan = :itemplan AND soc.tipo_solicitud = 3 AND soc.estado = 4 AND (dof.id_estado_firma IS NULL OR dof.id_estado_firma != 5);</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Evento Kafka CloudEvents -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-2">Evento Kafka Asíncrono (CloudEvents 1.0)</h2>
+    <p class="text-xs text-slate-500 mb-4">Publicado en el topic <code class="bg-slate-100 text-indigo-600 px-1 py-0.5 rounded font-mono">telecom.mas-despliegue.orden-compra.edicion-atendida-opex.v1</code> con partition key = <code class="font-mono">data.itemplan</code>.</p>
+    <div class="bg-slate-900 text-slate-200 font-mono text-xs p-5 rounded-xl overflow-x-auto">
+      <pre class="text-emerald-400">{
+  "specversion": "1.0",
+  "id": "e4b3c2a1-0987-4321-bca9-0123456789ab",
+  "source": "/ms-obras-mas-despliegue/atencion-oc/opex",
+  "type": "telecom.mas-despliegue.orden-compra.edicion-atendida-opex",
+  "datacontenttype": "application/json",
+  "time": "2026-11-11T16:45:00.000Z",
+  "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+  "data": {
+    "codigoSolicitud": "SOL-ED-OPEX-2026-0044",
+    "itemplan": "24-001234-OPEX",
+    "ordenCompra": "4500987654",
+    "costoSapAnterior": 38200.00,
+    "costoSapNuevo": 45800.50,
+    "tipoPresupuesto": "OPEX",
+    "centroCosto": "CECO-LIMA-NORTE-01",
+    "usuarioAtencion": "GETEC_ANALISTA",
+    "certificacionSincronizada": {
+      "aplicoSincronizacion": true,
+      "codigoSolicitudCert": "SOL-CERT-2026-0098",
+      "nuevoEstado": 1,
+      "descripcionEstado": "PENDIENTE"
+    }
+  }
+}</pre>
+    </div>
+  </div>
+
+  <!-- Diagrama de Secuencia E2E Interactivo -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Diagrama de Secuencia Transaccional E2E</h2>
+        <p class="text-xs text-slate-500">Arrastre con el mouse para desplazarse y use los controles (+ / - / ↺) para zoom.</p>
+      </div>
+      <span class="text-xs font-mono text-purple-600 bg-purple-50 px-2 py-1 rounded border border-purple-200">ms-obras-mas-despliegue</span>
+    </div>
+    <div class="dv" id="v1">
+      <div class="zt">
+        <button class="zb" onclick="zi('c1')">+</button>
+        <button class="zb" onclick="zo('c1')">-</button>
+        <button class="zb" onclick="rz('c1')">↺</button>
+      </div>
+      <div class="dc" id="c1">
+        <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Analista as Analista GETEC (Frontend)
+    participant APIGW as Amazon API Gateway
+    participant MS as ms-obras-mas-despliegue
+    participant DB as Aurora PostgreSQL (Master)
+    participant Kafka as Amazon MSK (Kafka)
+
+    Note over Analista,Kafka: Fase 1: Descarga y Validación de Archivo
+    Analista->>APIGW: GET /api/v1/obras/ordenes-compra/opex/edicion/plantilla (JWT)
+    APIGW->>MS: Forward GET /plantilla
+    MS-->>Analista: 200 OK (plantilla_edicion_oc_opex.xlsx)
+
+    Analista->>APIGW: POST /api/v1/obras/ordenes-compra/opex/edicion/validar-lote (Multipart)
+    APIGW->>MS: Forward POST /validar-lote
+    MS->>DB: Consultar solicitudes OPEX (estado = 1, tipo = 2) y quiebres activos
+    DB-->>MS: Filas existentes y estado de obras
+    MS-->>Analista: 200 OK (Balance de registros: Conformes / Observados)
+
+    Note over Analista,Kafka: Fase 2: Confirmación y Procesamiento Transaccional
+    Analista->>APIGW: POST /api/v1/obras/ordenes-compra/opex/edicion/procesar-lote (JSON)
+    APIGW->>MS: Forward POST /procesar-lote
+    
+    critical Bloque Transaccional @Transactional (Isolation = READ_COMMITTED)
+        MS->>DB: UPDATE solicitud_orden_compra SET estado = 2 (ATENDIDO)
+        MS->>DB: UPDATE planobra SET costo_sap = :nuevo_costo
+        MS->>DB: Sincronizar certificaciones retenidas (RN-MAS-008: PENDIENTE o EN ESPERA DE ACTA)
+        MS->>DB: INSERT log_auditoria_orden_compra
+    end
+
+    MS->>Kafka: Publish telecom.mas-despliegue.orden-compra.edicion-atendida-opex.v1
+    Kafka-->>MS: Ack Broker (RecordMetadata)
+    MS-->>APIGW: 200 OK (Resumen: Lote procesado y certificaciones sincronizadas)
+    APIGW-->>Analista: 200 OK (Renderizar confirmación y balance de éxito)
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Pan/Zoom Script -->
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+  const sc = {};
+  function zi(id) {
+    sc[id] = (sc[id] || 1) * 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function zo(id) {
+    sc[id] = (sc[id] || 1) / 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function rz(id) {
+    sc[id] = 1;
+    document.getElementById(id).style.transform = `scale(1)`;
+  }
+</script>
+
+</body>
+</html>
+

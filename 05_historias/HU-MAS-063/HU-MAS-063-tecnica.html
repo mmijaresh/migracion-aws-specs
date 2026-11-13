@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HU-MAS-063: Importación Masiva de Enlaces Subproyecto - Línea OPEX - Visor Técnico SDD</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Mermaid.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        tech: {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                            500: '#64748b',
+                            600: '#475569',
+                            700: '#334155',
+                            800: '#1e293b',
+                            900: '#0f172a'
+                        },
+                        brand: {
+                            500: '#0284c7',
+                            600: '#0369a1'
+                        }
+                    }
+                }
+            }
+        };
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'dark',
+            securityLevel: 'loose',
+            sequence: { useMaxWidth: true, showSequenceNumbers: true }
+        });
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #1e293b; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #64748b; }
+        .mermaid svg { max-width: 100% !important; height: auto !important; }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans antialiased">
+    <!-- Header Técnico Superior -->
+    <header class="sticky top-0 z-40 bg-slate-950 border-b border-slate-800 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <span class="bg-indigo-600 text-white font-mono font-bold px-3 py-1 rounded text-sm tracking-wide">HU-MAS-063 [SDD]</span>
+                <span class="text-slate-600">|</span>
+                <h1 class="text-base font-semibold text-slate-200 truncate">Especificación Técnica: Importación Masiva de Enlaces Subproyecto vía Excel</h1>
+            </div>
+            <div class="flex items-center space-x-3">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-950 text-emerald-400 border border-emerald-700">
+                    <i class="fa-solid fa-microchip mr-1.5 text-xs"></i> ms-obras-mas-despliegue:8084
+                </span>
+                <span class="text-xs text-slate-400 bg-slate-800 px-2 py-1 rounded border border-slate-700">Java 21 / Spring Boot 3</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+        <!-- Metadatos de Arquitectura -->
+        <section class="bg-slate-800/80 rounded-xl border border-slate-700 p-6 backdrop-blur-sm">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 text-xs">
+                <div>
+                    <span class="text-slate-400 uppercase font-mono tracking-wider block mb-1">Microservicio & Puerto</span>
+                    <p class="font-semibold text-slate-200 flex items-center">
+                        <i class="fa-solid fa-server text-indigo-400 mr-2"></i> ms-obras-mas-despliegue (:8084)
+                    </p>
+                </div>
+                <div>
+                    <span class="text-slate-400 uppercase font-mono tracking-wider block mb-1">Endpoints REST Clave</span>
+                    <p class="font-semibold text-emerald-400 font-mono truncate" title="/validar-excel & /importar">
+                        <span class="bg-emerald-950 text-emerald-400 px-1 py-0.5 rounded mr-1 text-[10px] border border-emerald-800">POST</span> /validar-excel | /importar
+                    </p>
+                </div>
+                <div>
+                    <span class="text-slate-400 uppercase font-mono tracking-wider block mb-1">Motor de Streaming</span>
+                    <p class="font-semibold text-slate-200 flex items-center">
+                        <i class="fa-solid fa-file-excel text-emerald-400 mr-2"></i> Apache POI SXSSF / SAX
+                    </p>
+                </div>
+                <div>
+                    <span class="text-slate-400 uppercase font-mono tracking-wider block mb-1">Seguridad & Scope OAuth2</span>
+                    <p class="font-semibold text-amber-400 font-mono truncate" title="mas_despliegue:presupuesto:subproyecto_linea:import">
+                        <i class="fa-solid fa-key text-amber-400 mr-1.5"></i> subproyecto_linea:import
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Diagrama de Secuencia E2E -->
+        <section class="bg-slate-800/80 rounded-xl border border-slate-700 overflow-hidden shadow-lg">
+            <div class="px-6 py-4 bg-slate-900 border-b border-slate-700 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-arrow-progress text-indigo-400"></i>
+                    <h2 class="text-sm font-semibold text-slate-200">Diagrama de Secuencia E2E: Validación y Procesamiento Batch</h2>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button id="btnZoomIn" class="px-2.5 py-1 text-xs bg-slate-800 border border-slate-600 rounded text-slate-300 hover:bg-slate-700 transition" title="Acercar">
+                        <i class="fa-solid fa-magnifying-glass-plus"></i>
+                    </button>
+                    <button id="btnZoomOut" class="px-2.5 py-1 text-xs bg-slate-800 border border-slate-600 rounded text-slate-300 hover:bg-slate-700 transition" title="Alejar">
+                        <i class="fa-solid fa-magnifying-glass-minus"></i>
+                    </button>
+                    <button id="btnResetZoom" class="px-2.5 py-1 text-xs bg-slate-800 border border-slate-600 rounded text-slate-300 hover:bg-slate-700 transition" title="Restablecer">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="mermaidContainer" class="p-6 overflow-auto custom-scrollbar flex justify-center bg-slate-950" style="min-height: 420px;">
+                <div id="mermaidChart" class="mermaid w-full">
+sequenceDiagram
+    autonumber
+    actor User as 👤 Analista GETEC / Finanzas
+    participant FE as 🖥️ Frontend (Angular 18+)
+    participant AGW as 🌐 AWS API Gateway / Kong
+    participant MS as ⚙️ ms-obras-mas-despliegue
+    participant DB as 🗄️ Aurora PostgreSQL
+
+    User->>FE: Carga archivo .xlsx en modal
+    User->>FE: Clic en "Procesar y Analizar Archivo"
+    FE->>AGW: POST /api/v1/presupuesto/subproyectos-lineas/validar-excel (Multipart, Bearer JWT)
+    AGW->>AGW: Valida token y scope 'mas_despliegue:presupuesto:subproyecto_linea:import'
+    AGW->>MS: Enruta archivo para validación
+
+    MS->>MS: Parsea hoja Excel mediante Apache POI Streaming
+    MS->>DB: Consultar catálogos maestros y relaciones activas existentes
+    DB-->>MS: Retorna entidades maestras y relaciones vigentes
+
+    loop Validación fila por fila
+        MS->>MS: Verifica existencia y condición OPEX (RN-MAS-010)
+        MS->>MS: Verifica no-duplicidad de relación (RN-MAS-022)
+        MS->>MS: Asigna clasificación: APTO / RECHAZADO / DUPLICADO
+    end
+
+    MS-->>AGW: HTTP 200 OK (ResumenValidacionLoteResponse)
+    AGW-->>FE: HTTP 200 OK
+    FE->>FE: Renderiza grilla de diagnóstico y balance general
+
+    User->>FE: Clic en "Confirmar Importación"
+    FE->>AGW: POST /api/v1/presupuesto/subproyectos-lineas/importar (Payload Lote Aprobado)
+    AGW->>MS: Ejecuta persistencia batch
+
+    MS->>DB: INSERT INTO subproyecto_lineaopex_combinatoria VALUES (...) [JDBC Batch]
+    DB-->>MS: Confirmación de N filas insertadas
+    MS-->>AGW: HTTP 201 Created (MSG-MAS-SUC-063)
+    AGW-->>FE: HTTP 201 Created
+    FE->>FE: Cierra modal y refresca grilla HU-MAS-061
+    FE-->>User: Despliega Toast oficial de éxito
+                </div>
+            </div>
+        </section>
+
+        <!-- Visor de Contrato OpenAPI 3.0 -->
+        <section class="bg-slate-800/80 rounded-xl border border-slate-700 overflow-hidden shadow-lg">
+            <div class="px-6 py-4 bg-slate-900 border-b border-slate-700 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-code text-cyan-400"></i>
+                    <h2 class="text-sm font-semibold text-slate-200">Contrato de Interfaz REST (OpenAPI 3.0)</h2>
+                </div>
+                <div class="flex space-x-1 bg-slate-950 p-1 rounded-lg border border-slate-800 text-xs">
+                    <button onclick="switchTab('tabValidarRes')" id="btnTabValidarRes" class="px-3 py-1 rounded bg-indigo-600 text-white font-medium">Validación Response</button>
+                    <button onclick="switchTab('tabImportReq')" id="btnTabImportReq" class="px-3 py-1 rounded text-slate-400 hover:text-white">Importar Request</button>
+                    <button onclick="switchTab('tabImportRes')" id="btnTabImportRes" class="px-3 py-1 rounded text-slate-400 hover:text-white">Importar Response</button>
+                </div>
+            </div>
+
+            <div class="p-6 bg-slate-950 font-mono text-xs overflow-x-auto custom-scrollbar">
+                <!-- Validar Response -->
+                <div id="tabValidarRes" class="space-y-2">
+                    <div class="text-slate-400 mb-2">// Payload HTTP 200 OK retornado tras el análisis de la hoja Excel</div>
+                    <pre class="text-emerald-300"><code>{
+  "totalFilas": 15,
+  "totalAptas": 11,
+  "totalDuplicadas": 2,
+  "totalRechazadas": 2,
+  "filas": [
+    {
+      "nroFila": 2,
+      "subproyecto": "SUB-MANT-FO-2024",
+      "lineaOpex": "Mantenimiento Preventivo Fibra",
+      "fase": "2024",
+      "combinatoria": "CTA: 651010 | CECO: CECO-LIM-NTE",
+      "diagnostico": "Validación correcta",
+      "estado": "APTO",
+      "idSubProyecto": 101,
+      "idLineaOpexFase": 201,
+      "idCombinatoria": 301
+    },
+    {
+      "nroFila": 3,
+      "subproyecto": "SUB-REPAR-TX-2024",
+      "lineaOpex": "Transmisión Microondas",
+      "fase": "2024",
+      "combinatoria": "CTA: 651020 | CECO: CECO-SUR-AQP",
+      "diagnostico": "Enlace ya registrado previamente (RN-MAS-022)",
+      "estado": "DUPLICADO",
+      "idSubProyecto": 102,
+      "idLineaOpexFase": 202,
+      "idCombinatoria": 302
+    }
+  ]
+}</code></pre>
+                </div>
+
+                <!-- Importar Request -->
+                <div id="tabImportReq" class="hidden space-y-2">
+                    <div class="text-slate-400 mb-2">// Payload JSON enviado para confirmar la inserción de las filas aptas</div>
+                    <pre class="text-indigo-300"><code>{
+  "itemsParaInsertar": [
+    {
+      "idSubProyecto": 101,
+      "idLineaOpexFase": 201,
+      "idCombinatoria": 301
+    },
+    {
+      "idSubProyecto": 105,
+      "idLineaOpexFase": 203,
+      "idCombinatoria": 304
+    }
+  ]
+}</code></pre>
+                </div>
+
+                <!-- Importar Response -->
+                <div id="tabImportRes" class="hidden space-y-2">
+                    <div class="text-slate-400 mb-2">// Payload HTTP 201 Created retornado tras la persistencia batch</div>
+                    <pre class="text-cyan-300"><code>{
+  "totalInsertados": 11,
+  "mensaje": "Se importaron exitosamente 11 configuraciones de subproyecto y línea OPEX.",
+  "fechaProcesamiento": "2026-11-11T17:45:00Z"
+}</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- Persistencia JDBC Batch y Java 21 Records -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- JDBC Batch Update -->
+            <div class="bg-slate-800/80 rounded-xl border border-slate-700 overflow-hidden">
+                <div class="px-6 py-3 bg-slate-900 border-b border-slate-700 flex items-center justify-between">
+                    <h3 class="text-xs font-semibold text-slate-200 flex items-center font-mono">
+                        <i class="fa-solid fa-bolt text-amber-400 mr-2"></i> Inserción JDBC Batch Optimizada
+                    </h3>
+                    <span class="text-[10px] text-slate-400 font-mono">batchUpdate (50 items)</span>
+                </div>
+                <div class="p-4 bg-slate-950 font-mono text-xs overflow-x-auto custom-scrollbar text-slate-300 max-h-80">
+                    <pre><code>String sql = """
+    INSERT INTO subproyecto_lineaopex_combinatoria 
+    (id_subproyecto, id_linea_opex_fase, id_combinatoria, estado, fecha_registro, id_usuario_registro) 
+    VALUES (?, ?, ?, 1, ?, ?)
+    ON CONFLICT (id_subproyecto, id_linea_opex_fase, id_combinatoria) WHERE estado = 1 DO NOTHING
+    """;
+
+jdbcTemplate.batchUpdate(
+    sql,
+    itemsAprobados,
+    50,
+    (ps, item) -> {
+        ps.setLong(1, item.idSubProyecto());
+        ps.setLong(2, item.idLineaOpexFase());
+        ps.setLong(3, item.idCombinatoria());
+        ps.setTimestamp(4, Timestamp.from(Instant.now()));
+        ps.setString(5, usuarioSesion);
+    }
+);</code></pre>
+                </div>
+            </div>
+
+            <!-- Java 21 Records DTO -->
+            <div class="bg-slate-800/80 rounded-xl border border-slate-700 overflow-hidden">
+                <div class="px-6 py-3 bg-slate-900 border-b border-slate-700 flex items-center justify-between">
+                    <h3 class="text-xs font-semibold text-slate-200 flex items-center font-mono">
+                        <i class="fa-brands fa-java text-amber-400 mr-2"></i> Java 21 DTOs (Records)
+                    </h3>
+                    <span class="text-[10px] text-slate-400 font-mono">Spring Boot 3</span>
+                </div>
+                <div class="p-4 bg-slate-950 font-mono text-xs overflow-x-auto custom-scrollbar text-slate-300 max-h-80">
+                    <pre><code>public final class ImportacionSubproyectoLineaDto {
+
+    public enum EstadoFila { APTO, DUPLICADO, RECHAZADO }
+
+    public record FilaDiagnosticoDto(
+        int nroFila,
+        String subproyecto,
+        String lineaOpex,
+        String fase,
+        String combinatoria,
+        String diagnostico,
+        EstadoFila estado,
+        Long idSubProyecto,
+        Long idLineaOpexFase,
+        Long idCombinatoria
+    ) {}
+
+    public record ResumenValidacionLoteResponse(
+        int totalFilas,
+        int totalAptas,
+        int totalDuplicadas,
+        int totalRechazadas,
+        List<FilaDiagnosticoDto> filas
+    ) {}
+}</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- Matriz de Trazabilidad Técnica -->
+        <section class="bg-slate-800/80 rounded-xl border border-slate-700 p-6">
+            <h2 class="text-sm font-semibold text-slate-200 mb-4 flex items-center">
+                <i class="fa-solid fa-table-list text-indigo-400 mr-2"></i> Matriz de Trazabilidad Técnica y Reglas CoE
+            </h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs text-slate-300 border-collapse">
+                    <thead class="bg-slate-900 text-slate-400 font-mono uppercase border-b border-slate-700">
+                        <tr>
+                            <th class="py-3 px-4">Componente</th>
+                            <th class="py-3 px-4">Clase / Recurso</th>
+                            <th class="py-3 px-4">Regla / Propósito</th>
+                            <th class="py-3 px-4">Estándar CoE</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800 font-mono">
+                        <tr class="hover:bg-slate-800/40">
+                            <td class="py-3 px-4 text-emerald-400">Controller</td>
+                            <td class="py-3 px-4 font-semibold text-slate-100">ImportacionSubproyectoLineaController</td>
+                            <td class="py-3 px-4 text-slate-300 font-sans">Endpoints multipart y batch JSON protegidos con RBAC</td>
+                            <td class="py-3 px-4 text-indigo-400">CoE Gobierno API</td>
+                        </tr>
+                        <tr class="hover:bg-slate-800/40">
+                            <td class="py-3 px-4 text-emerald-400">Parser</td>
+                            <td class="py-3 px-4 font-semibold text-slate-100">ExcelParserSubproyectoPort</td>
+                            <td class="py-3 px-4 text-slate-300 font-sans">Lectura de streams XLSX sin sobrecarga de memoria heap</td>
+                            <td class="py-3 px-4 text-indigo-400">CoE Rendimiento</td>
+                        </tr>
+                        <tr class="hover:bg-slate-800/40">
+                            <td class="py-3 px-4 text-emerald-400">Service</td>
+                            <td class="py-3 px-4 font-semibold text-slate-100">ImportacionSubproyectoLineaServiceImpl</td>
+                            <td class="py-3 px-4 text-slate-300 font-sans">Diagnóstico analítico y orquestación de batchUpdate</td>
+                            <td class="py-3 px-4 text-indigo-400">Arquitectura Limpia</td>
+                        </tr>
+                        <tr class="hover:bg-slate-800/40">
+                            <td class="py-3 px-4 text-emerald-400">Database</td>
+                            <td class="py-3 px-4 font-semibold text-slate-100">ON CONFLICT ... DO NOTHING</td>
+                            <td class="py-3 px-4 text-slate-300 font-sans">Garantiza idempotencia e integridad ante duplicados (RN-MAS-022)</td>
+                            <td class="py-3 px-4 text-indigo-400">CoE Seguridad / ACID</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 border-t border-slate-800 py-6 text-center text-xs text-slate-500">
+        <p>GESOSIS / HubLean Docs-as-Code Framework &copy; 2026. Dominio Más Despliegue.</p>
+    </footer>
+
+    <!-- Scripts de Pestañas y Zoom -->
+    <script>
+        function switchTab(tabId) {
+            document.getElementById('tabValidarRes').classList.add('hidden');
+            document.getElementById('tabImportReq').classList.add('hidden');
+            document.getElementById('tabImportRes').classList.add('hidden');
+
+            document.getElementById('btnTabValidarRes').className = 'px-3 py-1 rounded text-slate-400 hover:text-white';
+            document.getElementById('btnTabImportReq').className = 'px-3 py-1 rounded text-slate-400 hover:text-white';
+            document.getElementById('btnTabImportRes').className = 'px-3 py-1 rounded text-slate-400 hover:text-white';
+
+            document.getElementById(tabId).classList.remove('hidden');
+
+            if (tabId === 'tabValidarRes') {
+                document.getElementById('btnTabValidarRes').className = 'px-3 py-1 rounded bg-indigo-600 text-white font-medium';
+            } else if (tabId === 'tabImportReq') {
+                document.getElementById('btnTabImportReq').className = 'px-3 py-1 rounded bg-indigo-600 text-white font-medium';
+            } else if (tabId === 'tabImportRes') {
+                document.getElementById('btnTabImportRes').className = 'px-3 py-1 rounded bg-indigo-600 text-white font-medium';
+            }
+        }
+
+        // Zoom y Pan del Diagrama Mermaid
+        let currentZoom = 1;
+        const mermaidChart = document.getElementById('mermaidChart');
+        document.getElementById('btnZoomIn').addEventListener('click', () => {
+            currentZoom = Math.min(currentZoom + 0.15, 2.0);
+            mermaidChart.style.transform = `scale(${currentZoom})`;
+            mermaidChart.style.transformOrigin = 'top center';
+        });
+        document.getElementById('btnZoomOut').addEventListener('click', () => {
+            currentZoom = Math.max(currentZoom - 0.15, 0.6);
+            mermaidChart.style.transform = `scale(${currentZoom})`;
+            mermaidChart.style.transformOrigin = 'top center';
+        });
+        document.getElementById('btnResetZoom').addEventListener('click', () => {
+            currentZoom = 1;
+            mermaidChart.style.transform = 'scale(1)';
+        });
+    </script>
+</body>
+</html>
+

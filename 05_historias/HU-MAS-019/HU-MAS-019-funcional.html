@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-019 - Transición Masiva de Solicitudes a Pendiente CAPEX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; height: 480px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; display:flex; align-items:center; justify-content:center; }
+    .zt { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1 }
+    .zb { width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer; }
+    .gkw { color: #f43f5e; font-weight: 600; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+<!-- Top Navigation -->
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">HU-MAS-019</span>
+      <h1 class="text-base font-bold text-slate-900 truncate">Transición Masiva en Lote de Solicitudes de Certificación a Pendiente CAPEX</h1>
+    </div>
+    <div class="flex items-center space-x-2">
+      <a href="HU-MAS-019-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+      <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+  <!-- Resumen de Usuario -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Como</span>
+      <p class="font-semibold text-slate-700">Analista de Gestión Económica / Finanzas (ROLE_GETEC) o Administrador de Despliegue (ROLE_ADMIN_DESPLIEGUE)</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-blue-600 block uppercase mb-1">Quiero</span>
+      <p class="font-semibold text-slate-700">Cargar un archivo Excel con solicitudes retenidas en EN ESPERA DE ACTA, pre-validar en memoria y confirmar la transición en lote a PENDIENTE</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-emerald-600 block uppercase mb-1">Para</span>
+      <p class="font-semibold text-slate-700">Desbloquear administrativamente las solicitudes con actas firmadas (RN-MAS-008) y habilitarlas en la cola de certificación masiva (HU-MAS-014)</p>
+    </div>
+  </div>
+
+  <!-- Reglas de Negocio Clave -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Reglas de Negocio Oficiales (SSOT)</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+        <span class="font-bold text-indigo-600 block text-sm mb-1">RN-MAS-008: Sincronización de Actas y Certificación</span>
+        <p class="text-slate-600">Las solicitudes en espera de acta (estado 5) requieren la confirmación de firmas digitales para pasar a PENDIENTE (estado 1). Solicitudes en otros estados son rechazadas con mensaje tipificado.</p>
+      </div>
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+        <span class="font-bold text-indigo-600 block text-sm mb-1">RN-GLO-001: Auditoría Transaccional Inmutable</span>
+        <p class="text-slate-600">Toda transición masiva registra de forma indeleble el usuario que ejecutó el cambio y la fecha y hora exacta de la regularización.</p>
+      </div>
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+        <span class="font-bold text-indigo-600 block text-sm mb-1">RN-GLO-002: Control de Concurrencia y Bloqueo Optimista</span>
+        <p class="text-slate-600">El procesamiento en lote se ejecuta bajo aislamiento transaccional READ_COMMITTED para impedir colisiones o dobles transiciones sobre la misma solicitud.</p>
+      </div>
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+        <span class="font-bold text-indigo-600 block text-sm mb-1">RN-GLO-003: Trazabilidad E2E de Eventos de Integración</span>
+        <p class="text-slate-600">Las solicitudes transitadas quedan disponibles en tiempo real en los filtros de PENDIENTE de la consola de certificación CAPEX (HU-MAS-014).</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controles Principales UI -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Catálogo de Controles de Interfaz (Estándar Java/.NET)</h2>
+    <div class="overflow-x-auto text-xs">
+      <table class="min-w-full divide-y divide-slate-200">
+        <thead>
+          <tr class="bg-slate-50 font-bold text-slate-700">
+            <th class="px-3 py-2 text-left">Control</th>
+            <th class="px-3 py-2 text-left">Tipo</th>
+            <th class="px-3 py-2 text-center">Obligatorio</th>
+            <th class="px-3 py-2 text-left">Función Operativa</th>
+            <th class="px-3 py-2 text-left">Validación Reactiva (Angular 18+)</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 text-slate-600 font-mono">
+          <tr>
+            <td class="px-3 py-2 font-semibold text-purple-700">btnDescargarFormato</td>
+            <td class="px-3 py-2 font-sans">Botón Acción</td>
+            <td class="px-3 py-2 text-center font-sans">Sí</td>
+            <td class="px-3 py-2 font-sans">Descarga la plantilla Excel oficial (solicitud_oc.xls).</td>
+            <td class="px-3 py-2 font-sans">Stream binario de 1 columna (CODIGO SOLICITUD) con celdas de texto.</td>
+          </tr>
+          <tr>
+            <td class="px-3 py-2 font-semibold text-purple-700">fupArchivoExcel</td>
+            <td class="px-3 py-2 font-sans">Input File</td>
+            <td class="px-3 py-2 text-center font-sans">Sí</td>
+            <td class="px-3 py-2 font-sans">Selector de archivo Excel con códigos de solicitud.</td>
+            <td class="px-3 py-2 font-sans">Admite .xls y .xlsx, límite 10 MB. Alerta inline en formato erróneo.</td>
+          </tr>
+          <tr>
+            <td class="px-3 py-2 font-semibold text-purple-700">btnSubirArchivo</td>
+            <td class="px-3 py-2 font-sans">Botón Primario</td>
+            <td class="px-3 py-2 text-center font-sans">Sí</td>
+            <td class="px-3 py-2 font-sans">Envía archivo al backend para parseo y validación en memoria.</td>
+            <td class="px-3 py-2 font-sans">Habilitado solo con archivo seleccionado. Activa spinner.</td>
+          </tr>
+          <tr>
+            <td class="px-3 py-2 font-semibold text-purple-700">pnlResumenLote</td>
+            <td class="px-3 py-2 font-sans">Card Panel</td>
+            <td class="px-3 py-2 text-center font-sans">No</td>
+            <td class="px-3 py-2 font-sans">Resumen con contadores de Total, Válidos y Observados.</td>
+            <td class="px-3 py-2 font-sans">Resalta en verde registros OK y en rojo registros observados.</td>
+          </tr>
+          <tr>
+            <td class="px-3 py-2 font-semibold text-purple-700">tblPrevisualizacionTransicion</td>
+            <td class="px-3 py-2 font-sans">DataTable</td>
+            <td class="px-3 py-2 text-center font-sans">Sí</td>
+            <td class="px-3 py-2 font-sans">Grilla con detalle fila por fila para auditoría previa.</td>
+            <td class="px-3 py-2 font-sans">Muestra número de fila, código de solicitud y observación tipificada.</td>
+          </tr>
+          <tr>
+            <td class="px-3 py-2 font-semibold text-purple-700">btnProcesar</td>
+            <td class="px-3 py-2 font-sans">Botón Transaccional</td>
+            <td class="px-3 py-2 text-center font-sans">Sí</td>
+            <td class="px-3 py-2 font-sans">Ejecuta la persistencia atómica en lote a estado PENDIENTE.</td>
+            <td class="px-3 py-2 font-sans">Estrictamente deshabilitado si conteo de válidos es 0. Abre modal.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Diagrama de Flujo del Proceso -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Flujo Operativo de la Consola</h2>
+        <p class="text-xs text-slate-500">Diagrama de navegación, validaciones y persistencia masiva</p>
+      </div>
+      <span class="text-xs text-slate-400 font-mono">Usa la rueda o botones para Zoom/Pan</span>
+    </div>
+    <div class="dv" id="vp">
+      <div class="zt">
+        <button class="zb" onclick="zi()" title="Zoom In">+</button>
+        <button class="zb" onclick="zo()" title="Zoom Out">-</button>
+        <button class="zb" onclick="rz()" title="Reset">↺</button>
+      </div>
+      <div class="dc" id="dc">
+        <div class="mermaid">
+flowchart TD
+    subgraph S1 ["1. Descarga y Preparación"]
+        start_node(["🟢 Inicio: Acceso a Consola Transición Actas"]) --> check_auth{"¿Scope transitar_actas_capex?"}
+        check_auth -- "No" --> denied["🔴 403 Forbidden"]
+        check_auth -- "Sí" --> view_console["📋 Desplegar Consola de Transición"]
+        view_console --> click_download["👆 Clic en btnDescargarFormato"]
+        click_download --> get_template["📥 Descargar solicitud_oc.xls"]
+        get_template --> fill_excel["📝 Completar códigos de solicitud"]
+    end
+
+    subgraph S2 ["2. Carga y Validación"]
+        fill_excel --> select_file["📂 Cargar archivo en fupArchivoExcel"]
+        select_file --> click_upload["👆 Clic en btnSubirArchivo"]
+        click_upload --> show_spn["⏳ Activar spnProcesandoCarga"]
+        show_spn --> parse_mem["⚙️ Parseo de celdas y validación por fila"]
+    end
+
+    subgraph S3 ["3. Reglas de Validación"]
+        parse_mem --> for_row{"Para cada fila del archivo"}
+        for_row --> check_exists{"¿Solicitud existe en BD?"}
+        check_exists -- "No" --> err_not_found["❌ MSG-MAS-TPC-001: SOLICITUD NO RECONOCIDA"]
+        check_exists -- "Sí" --> check_estado{"¿Estado de la solicitud?"}
+        check_estado -- "estado = 1" --> err_pndte["❌ MSG-MAS-TPC-002: SOLICITUD PENDIENTE"]
+        check_estado -- "estado = 2" --> err_atendida["❌ MSG-MAS-TPC-003: SOLICITUD ATENDIDA"]
+        check_estado -- "estado = 3" --> err_cancel["❌ MSG-MAS-TPC-004: SOLICITUD CANCELADA"]
+        check_estado -- "estado = 4" --> err_edi["❌ MSG-MAS-TPC-005: SOLICITUD PDT DE EDICION"]
+        check_estado -- "estado = 5" --> check_cant{"¿Asociada a 1 obra?"}
+        check_cant -- "cant = 0" --> err_cero["❌ MSG-MAS-TPC-006: SOLICITUD SIN ITEMPLAN"]
+        check_cant -- "cant > 1" --> err_multi["❌ MSG-MAS-TPC-007: SOLICITUD CON MAS DE 1 ITEMPLAN"]
+        check_cant -- "cant = 1" --> mark_ok["✅ Dictamen OK (Badge Verde)"]
+    end
+
+    subgraph S4 ["4. Previsualización y Confirmación"]
+        err_not_found --> render_grid["📊 Desplegar tblPrevisualizacionTransicion"]
+        err_pndte --> render_grid
+        err_atendida --> render_grid
+        err_cancel --> render_grid
+        err_edi --> render_grid
+        err_cero --> render_grid
+        err_multi --> render_grid
+        mark_ok --> render_grid
+        render_grid --> update_summary["🔢 Actualizar pnlResumenLote"]
+        update_summary --> check_valid{"¿Existen registros válidos?"}
+        check_valid -- "No" --> disable_btn["🚫 btnProcesar Deshabilitado"]
+        check_valid -- "Sí" --> click_proc["👆 Clic en btnProcesar"]
+        click_proc --> open_modal["💬 Desplegar mdlConfirmacionProceso"]
+        open_modal -- "Confirmar" --> execute_batch["💾 Persistir Lote Atómico"]
+    end
+
+    subgraph S5 ["5. Finalización"]
+        execute_batch --> update_records["📝 Actualizar solicitudes a PENDIENTE"]
+        update_records --> show_toast["🔔 Notificación MSG-MAS-SUC-006"]
+        show_toast --> enable_downstream["🚀 Solicitudes Habilitadas para Certificación Masiva (HU-MAS-014)"]
+        enable_downstream --> end_node(["🔴 Fin: Solicitudes Desbloqueadas"])
+    end
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Criterios de Aceptación BDD -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Criterios de Aceptación BDD (Gherkin Oficial)</h2>
+    <div class="bg-slate-900 text-slate-100 p-5 rounded-xl text-xs font-mono space-y-4 overflow-x-auto">
+      <div>
+        <span class="text-purple-400">@HU-MAS-019 @smoke @happy_path</span><br>
+        <span class="gkw">Escenario:</span> Transición masiva conforme de solicitudes en espera de acta a estado pendiente<br>
+        &nbsp;&nbsp;<span class="gkw">Dado</span> que el analista con rol ROLE_GETEC y scope "mas_despliegue:orden_compra:transitar_actas_capex" está autenticado<br>
+        &nbsp;&nbsp;<span class="gkw">Y</span> existen solicitudes de certificación en estado "EN ESPERA DE ACTA" (estado 5) asociadas a 1 obra<br>
+        &nbsp;&nbsp;<span class="gkw">Cuando</span> selecciona y sube un archivo Excel válido con los Códigos de Solicitud<br>
+        &nbsp;&nbsp;<span class="gkw">Entonces</span> el sistema valida en memoria y despliega la grilla con filas en estado OK (verde)<br>
+        &nbsp;&nbsp;<span class="gkw">Cuando</span> pulsa "btnProcesar" y confirma en el diálogo modal de confirmación<br>
+        &nbsp;&nbsp;<span class="gkw">Entonces</span> las solicitudes transicionan a PENDIENTE con usuario_to_pndte y fecha_to_pndte con MSG-MAS-SUC-006<br>
+        &nbsp;&nbsp;<span class="gkw">Y</span> quedan habilitadas de inmediato en la cola de trabajo de HU-MAS-014
+      </div>
+      <div>
+        <span class="text-purple-400">@HU-MAS-019 @negative @validation</span><br>
+        <span class="gkw">Escenario:</span> Rechazo de fila en grilla por solicitud que ya se encuentra en estado pendiente<br>
+        &nbsp;&nbsp;<span class="gkw">Dado</span> que una solicitud en el archivo ya cuenta con estado "PENDIENTE" (estado = 1)<br>
+        &nbsp;&nbsp;<span class="gkw">Entonces</span> la fila se resalta en rojo con el mensaje "SOLICITUD PENDIENTE" (MSG-MAS-TPC-002)
+      </div>
+      <div>
+        <span class="text-purple-400">@HU-MAS-019 @negative @business_rule</span><br>
+        <span class="gkw">Escenario:</span> Rechazo de fila por solicitud en espera de adenda de edición de OC<br>
+        &nbsp;&nbsp;<span class="gkw">Dado</span> que una solicitud se encuentra en estado "PDT DE EDICION" (estado = 4)<br>
+        &nbsp;&nbsp;<span class="gkw">Entonces</span> marca la fila con badge rojo "ERROR" y observación "SOLICITUD SE ENCUENTRA PDT DE EDICION" (MSG-MAS-TPC-005)
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+  let s = 1, tx = 0, ty = 0;
+  function ut() { document.getElementById('dc').style.transform = `translate(${tx}px,${ty}px) scale(${s})`; }
+  function zi() { s = Math.min(s + .15, 2.5); ut(); }
+  function zo() { s = Math.max(s - .15, .4); ut(); }
+  function rz() { s = 1; tx = 0; ty = 0; ut(); }
+  let dr = false, sx, sy;
+  document.getElementById('vp').addEventListener('mousedown', e => {
+    if (e.target.closest('.zt')) return;
+    dr = true; sx = e.clientX - tx; sy = e.clientY - ty;
+  });
+  window.addEventListener('mousemove', e => {
+    if (!dr) return;
+    tx = e.clientX - sx; ty = e.clientY - sy; ut();
+  });
+  window.addEventListener('mouseup', () => { dr = false; });
+</script>
+</body>
+</html>
+

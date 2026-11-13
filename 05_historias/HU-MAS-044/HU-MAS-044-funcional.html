@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-044 - Dictamen de Liberación Presupuestal y Reasignación Contable OPEX con Vinculación SBE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; height: 500px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; display:flex; align-items:center; justify-content:center; }
+    .zt { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1 }
+    .zb { width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer; }
+    .gkw { color: #f43f5e; font-weight: 600; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+<!-- Top Navigation -->
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">HU-MAS-044</span>
+      <h1 class="text-base font-bold text-slate-900 truncate">Dictamen de Liberación Presupuestal y Reasignación Contable OPEX (SBE)</h1>
+    </div>
+    <div class="flex items-center space-x-2">
+      <a href="HU-MAS-044-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+      <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+  <!-- Resumen de Usuario -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Como</span>
+      <p class="font-semibold text-slate-700">Analista GETEC o Supervisor Financiero OPEX</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Quiero</span>
+      <p class="font-semibold text-slate-700">Dictaminar la liberación de una solicitud en quiebre OPEX, eligiendo entre mantener fondos o reasignar una combinatoria contable autorizada</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Para</span>
+      <p class="font-semibold text-slate-700">Restablecer la atención de compras en SAP, resolver el producto contable en contratos SBE y limpiar la condición de quiebre</p>
+    </div>
+  </div>
+
+  <!-- Diagrama Interactivo de Flujo -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide">Flujo Operativo de Liberación y Reasignación Contable</h2>
+        <p class="text-xs text-slate-500">Secuencia de selección de modalidad, validación de saldos proyectados, mapeo automático SBE y mutación atómica</p>
+      </div>
+      <span class="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded font-mono">FLUJO-MAS-ADM-QUIEBRE-OPEX</span>
+    </div>
+
+    <div class="dv" id="v1">
+      <div class="zt">
+        <button class="zb" onclick="z(1.2)" title="Acercar">+</button>
+        <button class="zb" onclick="z(0.8)" title="Alejar">-</button>
+        <button class="zb" onclick="r()" title="Restablecer">↺</button>
+      </div>
+      <div class="dc" id="c1">
+        <div class="mermaid">
+flowchart TD
+    subgraph S1 ["1. Apertura y Selección de Modalidad"]
+        start_node(["🟢 Inicio: Clic en icnAccionLiberarOpex"]) --> open_modal["🪟 Desplegar Modal mdlLiberarSolicitudOpex"]
+        open_modal --> check_tipo{"¿Tipo de Solicitud = Certificación?"}
+        check_tipo -- "Sí" --> lock_cert["🔒 Ocultar Opción CAMBIAR CUENTA y Fijar SOLO LIBERAR"]
+        check_tipo -- "No" --> show_options["📋 Mostrar Opciones: CAMBIAR CUENTA y SOLO LIBERAR"]
+        lock_cert --> select_mode["👆 Seleccionar Modalidad en rdoModalidadLiberarOpex"]
+        show_options --> select_mode
+    end
+
+    subgraph S2 ["2. Parametrización y Validación"]
+        select_mode --> eval_choice{"¿Modalidad Seleccionada?"}
+        eval_choice -- "SOLO LIBERAR" --> ready_submit["✅ Habilitar Botón Aceptar"]
+        eval_choice -- "CAMBIAR CUENTA" --> show_sub["📂 Desplegar Selector de Combinatoria Contable"]
+        show_sub --> pick_combo["📑 Seleccionar CECO, Cuenta, Área Funcional y Línea OPEX"]
+        pick_combo --> check_funds{"¿Saldo Proyectado >= Costo Solicitud?"}
+        check_funds -- "No" --> warn_funds["⚠️ Alerta: Saldo insuficiente en Línea OPEX"]
+        warn_funds --> pick_combo
+        check_funds -- "Sí" --> ready_submit
+    end
+
+    subgraph S3 ["3. Procesamiento y Cierre"]
+        ready_submit --> click_accept["👆 Clic en btnAceptarLiberarOpex"]
+        click_accept --> show_spn["⏳ Activar Indicador spnProcesandoLiberacionOpex"]
+        show_spn --> check_sbe{"¿Contrato Padre SBE?"}
+        check_sbe -- "Sí" --> resolve_sbe["🔍 Resolver Producto Homólogo en Catálogo SBE"]
+        resolve_sbe --> sbe_ok{"¿Producto Encontrado?"}
+        sbe_ok -- "No" --> err_sbe["🚫 Error MSG-MAS-QBO-010: Cuenta sin producto homólogo"]
+        err_sbe --> end_fail(["🔴 Fin: Transacción Abortada"])
+        sbe_ok -- "Sí" --> apply_changes["📝 Asignar Producto Homólogo y Actualizar Imputación"]
+        check_sbe -- "No" --> apply_changes
+        apply_changes --> clean_flag["🧹 Remover Marca de Quiebre de la Obra"]
+        clean_flag --> audit_log["📝 Asentar Registro Inmutable en Bitácora de Auditoría"]
+        audit_log --> emit_success["🎉 Emitir Notificación de Éxito MSG-MAS-SUC-044"]
+        emit_success --> refresh_view["🔄 Actualizar Grilla y Remover Solicitud Atendida"]
+        refresh_view --> end_success(["🔴 Fin: Solicitud Derivada para Generación de OC"])
+    end
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Componentes de Interfaz y Reglas -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide">Componentes de Interfaz (UI Elements)</h3>
+      <div class="space-y-3 text-xs">
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-purple-700 font-mono">mdlLiberarSolicitudOpex</span>
+          <p class="text-slate-600 mt-0.5">Diálogo modal centrado (650px) con selector de modalidad resolutiva y cabecera descriptiva.</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-purple-700 font-mono">rdoModalidadLiberarOpex</span>
+          <p class="text-slate-600 mt-0.5">Grupo de radio buttons: CAMBIAR CUENTA (valor 'S') y LIBERAR (valor 'P'). Se bloquea en certificaciones.</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-purple-700 font-mono">pnlCuentaContableOpex</span>
+          <p class="text-slate-600 mt-0.5">Contenedor condicional que expone los campos de CECO, Cuenta, Área Funcional y Línea OPEX.</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-purple-700 font-mono">btnAceptarLiberarOpex</span>
+          <p class="text-slate-600 mt-0.5">Botón principal que dispara la transacción atómica y activa el indicador de carga reactivo.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide">Reglas de Negocio Vinculadas (SSOT)</h3>
+      <div class="space-y-3 text-xs">
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-slate-900 font-mono">RN-MAS-010</span>
+          <p class="text-slate-600 mt-0.5">Imputación contable OPEX estricta: CECO, Cuenta, Área Funcional y Línea OPEX; prohíbe elementos PEP.</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-slate-900 font-mono">RN-MAS-022</span>
+          <p class="text-slate-600 mt-0.5">Disponibilidad presupuestal OPEX: validación de saldos proyectados suficientes antes de autorizar.</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-slate-900 font-mono">Regla SBE</span>
+          <p class="text-slate-600 mt-0.5">Resolución automática de id_producto en cuenta_x_producto para contratos padre SBE (id_contrato_padre = 1).</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-slate-900 font-mono">RN-MAS-024</span>
+          <p class="text-slate-600 mt-0.5">Limpieza atómica de la condición de quiebre (flg_presupuesto_oc = NULL) y marca de liberación (flg_liberacion = 1).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Escenarios BDD Gherkin -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide">Criterios de Aceptación (BDD / Gherkin)</h3>
+    <div class="space-y-4 text-xs font-mono">
+      <div class="p-4 bg-slate-900 text-slate-100 rounded-xl space-y-1">
+        <span class="text-emerald-400 font-bold block mb-1"># Escenario 1: Liberación con Reasignación de Cuenta Contable (Happy Path)</span>
+        <p><span class="gkw">DADO QUE</span> una solicitud de OC está en quiebre por falta de saldo en Línea OPEX,</p>
+        <p><span class="gkw">CUANDO</span> el analista selecciona "CAMBIAR CUENTA" y asocia una combinatoria autorizada con saldo suficiente,</p>
+        <p><span class="gkw">ENTONCES</span> el sistema actualiza la imputación contable, limpia la bandera de quiebre y asienta la auditoría,</p>
+        <p><span class="gkw">Y</span> emite la notificación: "La solicitud de la obra ha sido liberada exitosamente."</p>
+      </div>
+      <div class="p-4 bg-slate-900 text-slate-100 rounded-xl space-y-1">
+        <span class="text-emerald-400 font-bold block mb-1"># Escenario 2: Bloqueo en Contratos SBE por Cuenta sin Producto Homólogo</span>
+        <p><span class="gkw">DADO QUE</span> la obra pertenece a un contrato padre SBE (id_contrato_padre = 1),</p>
+        <p><span class="gkw">CUANDO</span> el usuario selecciona una cuenta contable que carece de correlación en "cuenta_x_producto",</p>
+        <p><span class="gkw">ENTONCES</span> el sistema bloquea la transacción y muestra el error: "No se encontró el id producto asociado a la cuenta."</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+  let s = 1, px = 0, py = 0, d = false, sx = 0, sy = 0;
+  const c = document.getElementById('c1'), v = document.getElementById('v1');
+  function up() { c.style.transform = `translate(${px}px, ${py}px) scale(${s})`; }
+  function z(f) { s = Math.min(Math.max(0.4, s * f), 3); up(); }
+  function r() { s = 1; px = 0; py = 0; up(); }
+  v.addEventListener('mousedown', e => { if (e.target.closest('.zt')) return; d = true; sx = e.clientX - px; sy = e.clientY - py; v.style.cursor = 'grabbing'; });
+  window.addEventListener('mousemove', e => { if (!d) return; px = e.clientX - sx; py = e.clientY - sy; up(); });
+  window.addEventListener('mouseup', () => { d = false; v.style.cursor = 'grab'; });
+</script>
+</body>
+</html>
+

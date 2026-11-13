@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-033 - Certificación Operativa Individual de Solicitudes de OC OPEX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; height: 480px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; display:flex; align-items:center; justify-content:center; }
+    .zt { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1 }
+    .zb { width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer; }
+    .gkw { color: #f43f5e; font-weight: 600; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+<!-- Top Navigation -->
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">HU-MAS-033</span>
+      <h1 class="text-base font-bold text-slate-900 truncate">Certificación Operativa Individual de Solicitudes de OC OPEX</h1>
+    </div>
+    <div class="flex items-center space-x-2">
+      <a href="HU-MAS-033-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+      <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+  <!-- Resumen de Usuario -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Como</span>
+      <p class="font-semibold text-slate-700">Administrador de Órdenes de Compra o Analista de Gestión Económica (GETEC)</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Quiero</span>
+      <p class="font-semibold text-slate-700">Validar firmas digitales en el acta, verificar saldo en Línea OPEX y registrar el Código de Certificación oficial</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Para</span>
+      <p class="font-semibold text-slate-700">Formalizar el cierre contable de gasto corriente (RN-MAS-008), imputar a CECO/Cuenta (RN-MAS-024) y habilitar el pago a la EECC</p>
+    </div>
+  </div>
+
+  <!-- Fases Operativas en 3 Pasos -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Ciclo de Certificación Individual OPEX (3 Fases Operativas)</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <div class="flex items-center space-x-2 mb-2">
+          <span class="w-6 h-6 rounded-full bg-purple-600 text-white flex items-center justify-center text-xs font-bold">1</span>
+          <h3 class="font-bold text-slate-900">Verificación de Premisas</h3>
+        </div>
+        <p class="text-xs text-slate-600">Comprobación de estado PENDIENTE, existencia de al menos 1 PO, 100% de firmas en el Acta (RN-MAS-008) y saldo en Línea OPEX (RN-MAS-024).</p>
+      </div>
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <div class="flex items-center space-x-2 mb-2">
+          <span class="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-bold">2</span>
+          <h3 class="font-bold text-slate-900">Captura de Código Contable</h3>
+        </div>
+        <p class="text-xs text-slate-600">Apertura de modal <code>mdlCertificarSolicitudOpex</code> e ingreso del número oficial de certificación contable emitido por SAP ERP MM.</p>
+      </div>
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <div class="flex items-center space-x-2 mb-2">
+          <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">3</span>
+          <h3 class="font-bold text-slate-900">Transacción y Cierre</h3>
+        </div>
+        <p class="text-xs text-slate-600">Persistencia atómica de la certificación, conmutación a estado ATENDIDO y registro inmutable en auditoría (RN-GLO-001).</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Diagrama Interactivo de Proceso -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Diagrama del Flujo de Certificación Individual</h2>
+        <p class="text-xs text-slate-500">Arrastre con el ratón para desplazar; use los botones (+ / - / ↺) para zoom interactivo.</p>
+      </div>
+      <span class="text-xs font-mono text-purple-600 bg-purple-50 px-2 py-1 rounded border border-purple-200">FLUJO-MAS-ADM-OC-OPEX</span>
+    </div>
+    <div class="dv" id="v1">
+      <div class="zt">
+        <button class="zb" onclick="zi('c1')">+</button>
+        <button class="zb" onclick="zo('c1')">-</button>
+        <button class="zb" onclick="rz('c1')">↺</button>
+      </div>
+      <div class="dc" id="c1">
+        <div class="mermaid">
+flowchart TD
+    subgraph S1 ["1. Verificación de Premisas OPEX"]
+        start_node(["🟢 Inicio: Clic en icnCertificarSolicitud"]) --> check_status{"¿Solicitud tipo CERTIFICACIÓN y estado PENDIENTE?"}
+        check_status -- "No" --> err_status["⚠️ Notificar: 'Estado de Hoja No Válido'"]
+        check_status -- "Sí" --> check_pos{"¿Cuenta con al menos 1 PO asociada?"}
+        check_pos -- "No" --> err_pos["⚠️ Notificar: 'Requiere al menos 1 PO'"]
+        check_pos -- "Sí" --> check_firmas{"¿Acta con 100% de firmas digitales suscritas?"}
+        check_firmas -- "No" --> err_firmas["⚠️ Notificar: 'Firmas Digitales Incompletas'"]
+        check_firmas -- "Sí" --> check_saldo{"¿Saldo disponible en Línea OPEX?"}
+        check_saldo -- "No" --> err_saldo["⚠️ Notificar: 'Sin saldo en línea OPEX'"]
+        check_saldo -- "Sí" --> open_modal["🪟 Abrir Componente mdlCertificarSolicitudOpex"]
+    end
+
+    subgraph S2 ["2. Captura y Validación de Código de Certificación"]
+        open_modal --> show_contable["📋 Mostrar Combinatoria: Línea OPEX, CECO, Cuenta y AF"]
+        show_contable --> input_codigo["📝 Ingresar Código Oficial en txtCodigoCertificacion"]
+        input_codigo --> click_confirm["👆 Clic en btnConfirmarCertificacion"]
+        click_confirm --> validate_input{"¿Código no vacío y formato válido?"}
+        validate_input -- "No" --> err_input["⚠️ Notificar formato de código no válido"]
+        err_input --> input_codigo
+        validate_input -- "Sí" --> start_tx["💾 Iniciar Transacción Atómica"]
+    end
+
+    subgraph S3 ["3. Persistencia Atómica y Cierre"]
+        start_tx --> update_sol["📝 Actualizar Solicitud a ATENDIDO con código contable y usuario"]
+        update_sol --> commit_tx["✅ Confirmar Transacción"]
+        commit_tx --> show_toast["🔔 Notificar: Certificación Exitosa MSG-MAS-SUC-015"]
+        show_toast --> refresh_row["🔄 Actualizar Fila en Grilla a ATENDIDO"]
+        refresh_row --> end_node(["🔴 Fin: Solicitud OPEX Certificada"])
+    end
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Componentes de Interfaz de Usuario -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <h2 class="text-lg font-bold text-slate-900">Catálogo de Componentes de Interfaz</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <h3 class="font-bold text-slate-900 mb-2">Disparador en Grilla</h3>
+        <ul class="space-y-1.5 text-slate-600">
+          <li><strong>icnCertificarSolicitud:</strong> Botón con icono de dinero (btn-primary), activo en solicitudes de certificación pendientes con firmas completas.</li>
+          <li><strong>spnProcesandoCertificacion:</strong> Spinner de progreso visual durante el commit transaccional.</li>
+        </ul>
+      </div>
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <h3 class="font-bold text-slate-900 mb-2">Diálogo Modal (mdlCertificarSolicitudOpex)</h3>
+        <ul class="space-y-1.5 text-slate-600">
+          <li><strong>lblMontoCertificar:</strong> Importe acumulado de mano de obra a liquidar.</li>
+          <li><strong>lblCombinatoriaContableCert:</strong> Detalle de Línea OPEX, CECO, Cuenta y AF.</li>
+          <li><strong>txtCodigoCertificacion:</strong> Campo obligatorio de 5 a 20 caracteres alfanuméricos.</li>
+          <li><strong>btnConfirmarCertificacion & btnCancelarCertificacion:</strong> Acciones de resolución.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Criterios de Aceptación BDD -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Criterios de Aceptación (Escenarios BDD Gherkin)</h2>
+    <div class="space-y-3 text-xs">
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <span class="font-bold text-indigo-700 block mb-1">Escenario 1: Certificación Conforme de Solicitud OPEX (Happy Path)</span>
+        <p class="text-slate-600 font-mono">
+          <span class="gkw">Dado que</span> el Administrador de OC visualiza una solicitud de certificación OPEX en estado "PENDIENTE",<br>
+          <span class="gkw">Y</span> la solicitud cuenta con al menos 1 PO de transporte asociada,<br>
+          <span class="gkw">Y</span> el Acta de Certificación registra sus 4 firmas digitales suscritas (RN-MAS-008),<br>
+          <span class="gkw">Y</span> existe saldo disponible en la línea OPEX configurada (RN-MAS-024),<br>
+          <span class="gkw">Cuando</span> hace clic en "icnCertificarSolicitud", ingresa "CERT-OPEX-2026-0012" en "txtCodigoCertificacion" y pulsa "btnConfirmarCertificacion",<br>
+          <span class="gkw">Entonces</span> el sistema actualiza la solicitud al estado "ATENDIDO",<br>
+          <span class="gkw">Y</span> graba "CERT-OPEX-2026-0012" en el registro contable de la solicitud,<br>
+          <span class="gkw">Y</span> emite la notificación "Se certificó la solicitud de Orden de Compra OPEX exitosamente con el código CERT-OPEX-2026-0012." (MSG-MAS-SUC-015),<br>
+          <span class="gkw">Y</span> refresca la fila en la grilla reflejando el estado atendido y el código contable.
+        </p>
+      </div>
+
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <span class="font-bold text-indigo-700 block mb-1">Escenario 2: Bloqueo de Certificación por Falta de POs Asociadas</span>
+        <p class="text-slate-600 font-mono">
+          <span class="gkw">Dado que</span> una solicitud de certificación no registra ninguna PO vinculada,<br>
+          <span class="gkw">Cuando</span> el usuario intenta certificarla,<br>
+          <span class="gkw">Entonces</span> el sistema bloquea la acción y emite el mensaje "La Hoja de Gestión debe tener al menos 1 PO para Certificarla." (MSG-MAS-OPE-004).
+        </p>
+      </div>
+
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <span class="font-bold text-indigo-700 block mb-1">Escenario 3: Bloqueo de Certificación por Firmas Incompletas en el Acta</span>
+        <p class="text-slate-600 font-mono">
+          <span class="gkw">Dado que</span> una solicitud de certificación registra su Acta con firmas pendientes,<br>
+          <span class="gkw">Cuando</span> el usuario intenta interactuar con el control de certificación,<br>
+          <span class="gkw">Entonces</span> el sistema mantiene inactivo el botón "icnCertificarSolicitud" o deniega la petición en backend,<br>
+          <span class="gkw">Y</span> muestra el mensaje bloqueante "No se puede certificar la solicitud: el Acta de Certificación no cuenta con el 100% de firmas digitales suscritas." (MSG-MAS-ADM-012).
+        </p>
+      </div>
+
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <span class="font-bold text-indigo-700 block mb-1">Escenario 4: Bloqueo por Insuficiencia Presupuestal en Línea OPEX</span>
+        <p class="text-slate-600 font-mono">
+          <span class="gkw">Dado que</span> el saldo disponible en la línea OPEX asignada es inferior al importe a certificar,<br>
+          <span class="gkw">Cuando</span> el usuario intenta confirmar la certificación,<br>
+          <span class="gkw">Entonces</span> el sistema aborta la transacción y muestra el mensaje "La solicitud no cuenta con saldo presupuestal suficiente en la línea OPEX configurada." (MSG-MAS-OPE-009).
+        </p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Pan/Zoom Script -->
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+  const sc = {};
+  function zi(id) {
+    sc[id] = (sc[id] || 1) * 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function zo(id) {
+    sc[id] = (sc[id] || 1) / 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function rz(id) {
+    sc[id] = 1;
+    document.getElementById(id).style.transform = `scale(1)`;
+  }
+</script>
+
+</body>
+</html>
+

@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-094 - Especificación Funcional (Visor Interactivo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 480px; height: 520px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .diagram-content { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .zoom-toolbar { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(30,41,59,0.9); padding:6px; border-radius:10px; border:1px solid #475569; }
+    .zoom-btn { width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-weight:700; background:#1e293b; color:#f1f5f9; border:1px solid #475569; border-radius:8px; cursor:pointer; transition: all 0.2s; }
+    .zoom-btn:hover { background: #334155; color: #38bdf8; }
+    .row-fade-out { transition: all 0.5s ease-out; opacity: 0; transform: translateX(30px); }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/30">Generado</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Especificación Funcional</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-MAS-094: Dictamen Resolutivo y Liberación Transaccional de Solicitudes en Quiebre</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-MAS-094-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-500/40 text-xs font-medium rounded-lg text-purple-300 bg-purple-500/10 hover:bg-purple-500/20 transition shadow-sm">⚙️ Ver Especificación Técnica (SDD)</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Side Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-slate-800/80 backdrop-blur p-5 rounded-2xl border border-slate-700/80 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">1. Propósito de Negocio</a>
+            <a href="#sec-2" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">2. Actores y Alcance</a>
+            <a href="#sec-3" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">3. Flujo Paso a Paso</a>
+            <a href="#sec-4" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">4. Simulador de Liberación</a>
+            <a href="#sec-5" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">5. Matriz de Controles UI</a>
+            <a href="#sec-6" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">6. Reglas de Negocio</a>
+            <a href="#sec-7" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">7. Mensajería Oficial</a>
+            <a href="#sec-8" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">8. Criterios de Aceptación</a>
+          </nav>
+          <div class="pt-4 border-t border-slate-700 text-xs text-slate-400 space-y-1">
+            <p><strong>Dominio:</strong> Más Despliegue</p>
+            <p><strong>Módulo:</strong> Bandeja de Quiebres</p>
+            <p><strong>Puntos de Historia:</strong> 8.00 SP (24h)</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-10">
+        
+        <!-- Metadata Header Banner -->
+        <section class="bg-gradient-to-br from-slate-800 to-slate-800/60 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-md">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+            <span class="px-3 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-full text-xs font-semibold tracking-wide">HU-MAS-094 • Épica HL-134</span>
+            <span class="text-xs text-slate-400">Microservicio: <code>ms-obras-mas-despliegue</code> (8084)</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-3">Dictamen Resolutivo y Liberación Transaccional de Solicitudes de Bolsa en Quiebre Presupuestal</h2>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Mecanismo funcional y resolutivo que permite a los roles autorizados (<code class="text-cyan-300">ROLE_ANALISTA_GETEC</code>, <code class="text-cyan-300">ROLE_SUPERVISOR_FINANZAS</code>) levantar formalmente la retención preventiva de una solicitud grupal de bolsa que subsanó su saldo o fue exonerada extraordinariamente, reintegrándola al carril operativo estándar en estado <span class="text-emerald-400 font-semibold">PENDIENTE</span> y saneando la bolsa para su tramitación regular en SAP.
+          </p>
+        </section>
+
+        <!-- Section 1: Business Purpose -->
+        <section id="sec-1" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">1.</span> Propósito y Valor de Negocio
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <h4 class="font-semibold text-cyan-300 mb-1">Como:</h4>
+              <p class="text-slate-300">Analista GETEC o Supervisor de Finanzas Telefónica.</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <h4 class="font-semibold text-emerald-300 mb-1">Quiero:</h4>
+              <p class="text-slate-300">Ejecutar el dictamen resolutivo de liberación sobre una solicitud de bolsa retenida en la Bandeja de Quiebres.</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <h4 class="font-semibold text-purple-300 mb-1">Para:</h4>
+              <p class="text-slate-300">Restablecer la vigencia operativa de la orden, apagar la bandera de quiebre y reencaminar la solicitud hacia la generación de OC en SAP.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Actors & Scope -->
+        <section id="sec-2" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">2.</span> Actores y Alcance Operativo
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <h4 class="text-base font-semibold text-white mb-2">Actores y Permisos</h4>
+              <ul class="space-y-2 text-slate-300">
+                <li class="flex items-start gap-2">
+                  <span class="text-cyan-400">👤</span>
+                  <div><strong>Analista GETEC:</strong> Evalúa la regularización de fondos en SAP y ejecuta la liberación con nota de descargo.</div>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-emerald-400">👤</span>
+                  <div><strong>Supervisor de Finanzas:</strong> Dictamina autorizaciones de liberación excepcional o ampliación presupuestal.</div>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-purple-400">🛡️</span>
+                  <div><strong>Permiso Legacy / Scope:</strong> Código Legacy 453 • Scope <code>mas_despliegue:solicitud_oc_grupal:quiebre:liberar</code>.</div>
+                </li>
+              </ul>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <h4 class="text-base font-semibold text-white mb-2">Alcance y Restricciones</h4>
+              <ul class="space-y-2 text-slate-300">
+                <li class="flex items-start gap-2">
+                  <span class="text-emerald-400">✔</span>
+                  <div><strong>Incluido:</strong> Validación de estado en quiebre, cuadro de diálogo modal de confirmación, ingreso de nota de descargo, apagado de quiebre en bolsa y mutación a estado PENDIENTE.</div>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-rose-400">✖</span>
+                  <div><strong>Excluido:</strong> Modificación del árbol de imputación PEP o CECO (gestión exclusiva en SAP/CO).</div>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Step-by-Step Flow -->
+        <section id="sec-3" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">3.</span> Diagrama y Flujo Paso a Paso
+          </h3>
+          <p class="text-sm text-slate-300">
+            El siguiente diagrama modela el flujo resolutivo interactivo de liberación transaccional en la consola de quiebres:
+          </p>
+
+          <div class="diagram-viewport" id="viewport-flujo">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn('flujo')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('flujo')" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoom('flujo')" title="Restablecer">↺</button>
+            </div>
+            <div class="diagram-content" id="content-flujo">
+              <div class="mermaid">
+flowchart TD
+    Inicio(["🟢 Inicio: Analista en Bandeja de Quiebres"]) --> Seleccion["1. Ubica Solicitud de Bolsa en estado Quiebre"]
+    Seleccion --> ClicLiberar["2. Clic en botón 'Liberar Solicitud' (btnLiberarFila)"]
+    ClicLiberar --> VerifEstado{"¿Bolsa retiene flg_quiebre = 1?"}
+    VerifEstado -- "No (Ya liberada)" --> ErrEstado["Mostrar Alerta Informativa (MSG-MAS-OCG-013)"]
+    VerifEstado -- "Sí" --> ModalConfirm["3. Abre Diálogo Modal de Confirmación (dlgConfirmarLiberacion)"]
+    ModalConfirm --> EntradaNota["4. Analista ingresa justificación/nota de regularización (txtComentarioLiberacion)"]
+    EntradaNota --> DecisionConfirm{"¿Confirma dictamen de liberación?"}
+    DecisionConfirm -- "Cancela" --> CierreModal["Cierra diálogo sin mutar datos"]
+    DecisionConfirm -- "Confirma" --> Spinner["5. Activa Spinner y deshabilita botones de acción"]
+    Spinner --> MutacionTransaccional["6. Ejecuta mutación transaccional ACID:
+      - planobra_bolsa: flg_quiebre = 0
+      - solicitud_oc_bolsa: estado = 1 (PENDIENTE), tipo_movimiento = 5 (LIBERACION)
+      - Registra bitácora de auditoría"]
+    MutacionTransaccional --> RespBackend{"¿Transacción Exitosa?"}
+    RespBackend -- "Error" --> ToastError["Notifica error transaccional (MSG-MAS-OCG-003)"]
+    RespBackend -- "Éxito" --> ToastExito["7. Muestra Notificación de Éxito (MSG-MAS-OCG-012)"]
+    ToastExito --> RemocionFila["8. Desvanece y remueve fila de la grilla de quiebres"]
+    RemocionFila --> Fin(["🔴 Fin: Solicitud reintegrada al carril operativo estándar"])
+
+    classDef proceso fill:#1e293b,stroke:#38bdf8,stroke-width:1.5px,color:#f8fafc;
+    classDef decision fill:#0f172a,stroke:#f59e0b,stroke-width:1.5px,color:#f8fafc;
+    classDef inicioFin fill:#064e3b,stroke:#10b981,stroke-width:2px,color:#ecfdf5;
+    classDef error fill:#4c0519,stroke:#f43f5e,stroke-width:1.5px,color:#ffe4e6;
+
+    class Seleccion,ClicLiberar,ModalConfirm,EntradaNota,Spinner,MutacionTransaccional,RemocionFila proceso;
+    class VerifEstado,DecisionConfirm,RespBackend decision;
+    class Inicio,Fin inicioFin;
+    class ErrEstado,ToastError error;
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4: Interactive Simulator -->
+        <section id="sec-4" class="space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <h3 class="text-xl font-bold text-white flex items-center gap-2">
+              <span class="text-cyan-400">4.</span> Simulador Interactivo de Liberación y Dictamen
+            </h3>
+            <button onclick="resetSimuladorLiberacion()" class="px-2.5 py-1 text-xs bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 rounded-lg border border-slate-700 transition">
+              ↺ Restablecer Solicitudes de Prueba
+            </button>
+          </div>
+          <p class="text-sm text-slate-300">
+            Haga clic en el botón <strong class="text-emerald-400">"Liberar"</strong> de cualquiera de las solicitudes retenidas en la grilla para experimentar el flujo modal resolutivo con registro de comentario y feedback reactivo:
+          </p>
+
+          <!-- Toast Container -->
+          <div id="sim-toast-container" class="fixed top-20 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+          <!-- Simulator Container -->
+          <div class="bg-slate-800/90 rounded-2xl border border-slate-700 p-5 space-y-4">
+            
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/80 p-3.5 rounded-xl border border-slate-800 text-xs">
+              <div class="flex items-center gap-2 text-slate-300">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
+                <span>Bandeja de Quiebres: <strong id="sim-contador-quiebres" class="text-white">3 solicitudes pendientes de dictamen</strong></span>
+              </div>
+              <div class="text-slate-400">
+                Rol Activo: <span class="text-cyan-300 font-semibold font-mono">ROLE_ANALISTA_GETEC</span> (Carlos Alvarado)
+              </div>
+            </div>
+
+            <!-- Table -->
+            <div class="overflow-x-auto rounded-xl border border-slate-700/80">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead class="bg-slate-950/80 text-slate-300 uppercase font-semibold text-[11px] border-b border-slate-700">
+                  <tr>
+                    <th class="px-4 py-3"># Solicitud</th>
+                    <th class="px-4 py-3">Código Bolsa / Itemplan</th>
+                    <th class="px-4 py-3">Proyecto / Tipo</th>
+                    <th class="px-4 py-3 text-right">Monto Solicitado</th>
+                    <th class="px-4 py-3">Diagnóstico Causa Raíz</th>
+                    <th class="px-4 py-3 text-center">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="sim-tbody-quiebres" class="divide-y divide-slate-800 bg-slate-900/60 font-sans">
+                  <!-- Dynamically Rendered -->
+                </tbody>
+              </table>
+              <div id="sim-empty-state" class="hidden p-8 text-center text-slate-400">
+                <div class="text-3xl mb-2">🎉</div>
+                <p class="font-semibold text-white">¡No existen solicitudes retenidas en quiebre presupuestal!</p>
+                <p class="text-xs text-slate-400 mt-1">Todas las solicitudes de bolsa han sido dictaminadas o liberadas exitosamente.</p>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Modal Dialog Simulator -->
+          <div id="sim-modal-overlay" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+            <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full shadow-2xl p-6 space-y-5 animate-in fade-in zoom-in-95 duration-150">
+              
+              <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-2">
+                  <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">✓</div>
+                  <div>
+                    <h4 class="font-bold text-white text-sm sm:text-base">Dictamen Resolutivo de Liberación</h4>
+                    <p class="text-[11px] text-slate-400">Levantamiento de retención preventiva por quiebre</p>
+                  </div>
+                </div>
+                <button onclick="cerrarModalLiberacion()" class="text-slate-400 hover:text-white text-lg font-bold">✕</button>
+              </div>
+
+              <div class="space-y-3 text-xs">
+                <div class="bg-slate-800/80 p-3.5 rounded-xl border border-slate-700 space-y-1.5">
+                  <div class="flex justify-between">
+                    <span class="text-slate-400">Solicitud Seleccionada:</span>
+                    <span id="modal-lbl-solicitud" class="font-mono text-cyan-300 font-bold">SOL-OCG-2026-0041</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-400">Bolsa Asociada:</span>
+                    <span id="modal-lbl-bolsa" class="font-mono text-white font-semibold">PLAN_OBRA_BOLSA_2026_001</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-400">Monto Comprometido:</span>
+                    <span id="modal-lbl-monto" class="font-mono text-emerald-400 font-bold">S/ 48,500.000</span>
+                  </div>
+                </div>
+
+                <div class="p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl text-amber-200 leading-relaxed text-[11px]">
+                  <strong>Aviso Oficial (MSG-MAS-OCG-016):</strong> ¿Está seguro de dictaminar la liberación de la solicitud de bolsa seleccionada? Al confirmar, el indicador de quiebre se apagará y la solicitud retornará al estado <strong>PENDIENTE</strong> para su tramitación regular en SAP.
+                </div>
+
+                <div class="space-y-1">
+                  <label for="modal-txt-comentario" class="block font-semibold text-slate-300">
+                    Justificación o Referencia de Saneamiento SAP (Opcional):
+                  </label>
+                  <textarea id="modal-txt-comentario" rows="3" placeholder="Ej: Se incrementó techo presupuestal PEP en SAP mediante reserva MIGO-99824. Bolsa regularizada." class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-cyan-500 placeholder-slate-500"></textarea>
+                  <span class="text-[10px] text-slate-400">Esta observación se registrará permanentemente en el log de auditoría del expediente.</span>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+                <button id="modal-btn-cancelar" onclick="cerrarModalLiberacion()" class="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition">
+                  Cancelar
+                </button>
+                <button id="modal-btn-confirmar" onclick="ejecutarLiberacionSimulada()" class="px-4 py-2 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-2 transition shadow-md">
+                  <span id="modal-btn-spinner" class="hidden animate-spin">⏳</span>
+                  <span id="modal-btn-text">Confirmar Liberación</span>
+                </button>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 5: UI Controls Matrix -->
+        <section id="sec-5" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">5.</span> Matriz de Controles e Interfaz de Usuario
+          </h3>
+          <div class="overflow-x-auto rounded-xl border border-slate-700">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-800 text-slate-300 uppercase font-semibold">
+                <tr>
+                  <th class="px-4 py-3">Control UI</th>
+                  <th class="px-4 py-3">Tipo</th>
+                  <th class="px-4 py-3">Propósito Funcional</th>
+                  <th class="px-4 py-3">Eventos y Validaciones</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800 bg-slate-900/60">
+                <tr>
+                  <td class="px-4 py-2.5 font-mono text-cyan-300 font-semibold">btnLiberarFila</td>
+                  <td class="px-4 py-2.5">Botón Acción Fila</td>
+                  <td class="px-4 py-2.5">Inicia el flujo de dictamen de liberación para la solicitud seleccionada en la grilla.</td>
+                  <td class="px-4 py-2.5">Valida rol RBAC y abre el cuadro modal <code>dlgConfirmarLiberacion</code>.</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-mono text-cyan-300 font-semibold">dlgConfirmarLiberacion</td>
+                  <td class="px-4 py-2.5">Diálogo Modal</td>
+                  <td class="px-4 py-2.5">Expone los datos resumen del expediente y solicita confirmación expresa del usuario.</td>
+                  <td class="px-4 py-2.5">Bloquea interacción de fondo (backdrop modal); tecla Escape o botón cancelar cierran sin mutar.</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-mono text-cyan-300 font-semibold">txtComentarioLiberacion</td>
+                  <td class="px-4 py-2.5">Área de Texto</td>
+                  <td class="px-4 py-2.5">Permite registrar justificación, número de reserva SAP o motivo de la liberación.</td>
+                  <td class="px-4 py-2.5">Opcional; longitud máxima 500 caracteres; sanitizado contra scripts.</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-mono text-cyan-300 font-semibold">btnConfirmarLiberacion</td>
+                  <td class="px-4 py-2.5">Botón Acción Modal</td>
+                  <td class="px-4 py-2.5">Dispara la transacción de liberación en el backend.</td>
+                  <td class="px-4 py-2.5">Muestra spinner reactivo, deshabilita doble clic e invoca la API transaccional.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 6: Business Rules -->
+        <section id="sec-6" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">6.</span> Reglas de Negocio Oficiales
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700 space-y-1.5">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">RN-MAS-024</span>
+              <h4 class="font-bold text-white text-sm">Dictamen Resolutivo y Liberación de Quiebre</h4>
+              <p class="text-slate-300 leading-relaxed">
+                Toda solicitud retenida en quiebre presupuestal podrá ser liberada exclusivamente mediante dictamen expreso de los roles autorizados. La liberación exige confirmación, apaga la bandera de quiebre en la bolsa matriz (<code class="text-cyan-300">flg_quiebre = 0</code>), retorna la solicitud a estado <span class="text-emerald-400 font-semibold">PENDIENTE (1)</span> con movimiento <code class="text-cyan-300">LIBERACION_QUIEBRE (5)</code> y registra la auditoría inmutable.
+              </p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700 space-y-1.5">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30">RN-MAS-022</span>
+              <h4 class="font-bold text-white text-sm">Retención Preventiva por Déficit Presupuestal</h4>
+              <p class="text-slate-300 leading-relaxed">
+                Las solicitudes en quiebre no pueden ser aprobadas ni enviadas a generar OC en SAP hasta que se haya ejecutado su liberación resolutiva mediante esta funcionalidad.
+              </p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700 space-y-1.5">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">RN-GLO-001</span>
+              <h4 class="font-bold text-white text-sm">Trazabilidad y Auditoría de Operaciones</h4>
+              <p class="text-slate-300 leading-relaxed">
+                Toda mutación de estado debe consignar estampas inmutables: identificador de usuario resolutor, fecha/hora exacta y comentario de justificación tanto en la bitácora de la solicitud como en el historial de quiebres.
+              </p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700 space-y-1.5">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">RN-GLO-002</span>
+              <h4 class="font-bold text-white text-sm">Integridad Transaccional ACID</h4>
+              <p class="text-slate-300 leading-relaxed">
+                La actualización de la bolsa matriz, la solicitud de orden de compra y las tablas de bitácora deben ejecutarse bajo una transacción atómica única. En caso de falla en cualquier paso, se produce rollback total.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 7: Official Messaging -->
+        <section id="sec-7" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">7.</span> Catálogo de Mensajes del Sistema
+          </h3>
+          <div class="overflow-x-auto rounded-xl border border-slate-700">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-800 text-slate-300 uppercase font-semibold">
+                <tr>
+                  <th class="px-4 py-3">Código</th>
+                  <th class="px-4 py-3">Tipo</th>
+                  <th class="px-4 py-3">Texto Oficial</th>
+                  <th class="px-4 py-3">Condición de Activación</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800 bg-slate-900/60">
+                <tr>
+                  <td class="px-4 py-2.5 font-mono text-emerald-400 font-bold">MSG-MAS-OCG-012</td>
+                  <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded text-[10px] bg-emerald-500/20 text-emerald-300">Éxito</span></td>
+                  <td class="px-4 py-2.5 text-white">"La solicitud ha sido liberada exitosamente."</td>
+                  <td class="px-4 py-2.5 text-slate-400">Culminación exitosa de la mutación transaccional de liberación.</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-mono text-amber-400 font-bold">MSG-MAS-OCG-016</td>
+                  <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded text-[10px] bg-amber-500/20 text-amber-300">Confirmación</span></td>
+                  <td class="px-4 py-2.5 text-white">"¿Está seguro de dictaminar la liberación de la solicitud de bolsa seleccionada?"</td>
+                  <td class="px-4 py-2.5 text-slate-400">Apertura del diálogo modal previo a ejecutar la mutación.</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-mono text-rose-400 font-bold">MSG-MAS-OCG-013</td>
+                  <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded text-[10px] bg-rose-500/20 text-rose-300">Validación</span></td>
+                  <td class="px-4 py-2.5 text-white">"La solicitud no se encuentra en estado de retención por quiebre presupuestal."</td>
+                  <td class="px-4 py-2.5 text-slate-400">Intento concurrente sobre una solicitud previamente liberada.</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-mono text-rose-400 font-bold">MSG-MAS-OCG-003</td>
+                  <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded text-[10px] bg-rose-500/20 text-rose-300">Error</span></td>
+                  <td class="px-4 py-2.5 text-white">"Error interno al procesar la transacción. Intente nuevamente."</td>
+                  <td class="px-4 py-2.5 text-slate-400">Excepción no controlada durante el commit en base de datos.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 8: Acceptance Criteria -->
+        <section id="sec-8" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">8.</span> Criterios de Aceptación (Gherkin BDD)
+          </h3>
+          <div class="space-y-4 text-xs">
+            
+            <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-700 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-white text-sm">Escenario 1: Liberación exitosa con comentario de justificación</span>
+                <span class="px-2 py-0.5 rounded text-[10px] bg-emerald-500/20 text-emerald-300 font-mono">Happy Path</span>
+              </div>
+              <pre class="bg-slate-950 p-3 rounded-lg text-slate-300 leading-relaxed font-mono">
+<strong>DADO</strong> que el usuario con rol "ROLE_ANALISTA_GETEC" se encuentra en la Bandeja de Quiebres
+<strong>Y</strong> visualiza la solicitud "SOL-OCG-2026-0041" con "flg_quiebre = 1"
+<strong>CUANDO</strong> hace clic en el botón "Liberar Solicitud" (btnLiberarFila)
+<strong>Y</strong> el sistema despliega el diálogo "dlgConfirmarLiberacion" con el mensaje MSG-MAS-OCG-016
+<strong>Y</strong> el usuario ingresa la justificación "Ampliación aprobada por Finanzas" y pulsa "Confirmar"
+<strong>ENTONCES</strong> el sistema ejecuta la actualización transaccional:
+  | Entidad | Campo Modificado | Nuevo Valor |
+  | planobra_bolsa | flg_quiebre | 0 |
+  | solicitud_oc_bolsa | estado | 1 (PENDIENTE) |
+  | solicitud_oc_bolsa | tipo_movimiento | 5 (LIBERACION_QUIEBRE) |
+<strong>Y</strong> registra los logs inmutables en bitácora con el comentario ingresado
+<strong>Y</strong> muestra el toast de éxito con el mensaje MSG-MAS-OCG-012
+<strong>Y</strong> remueve reactivamente la solicitud de la grilla de quiebres.</pre>
+            </div>
+
+            <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-700 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-white text-sm">Escenario 2: Cancelación de la confirmación modal</span>
+                <span class="px-2 py-0.5 rounded text-[10px] bg-slate-700 text-slate-300 font-mono">Cancel Flow</span>
+              </div>
+              <pre class="bg-slate-950 p-3 rounded-lg text-slate-300 leading-relaxed font-mono">
+<strong>DADO</strong> que el usuario abrió el diálogo modal "dlgConfirmarLiberacion" para la solicitud "SOL-OCG-2026-0042"
+<strong>CUANDO</strong> hace clic en "Cancelar" o pulsa la tecla "Escape"
+<strong>ENTONCES</strong> el diálogo se cierra inmediatamente
+<strong>Y</strong> el estado de la solicitud y de la bolsa permanecen invariables con "flg_quiebre = 1"
+<strong>Y</strong> no se invoca ninguna llamada transaccional al backend.</pre>
+            </div>
+
+            <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-700 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-white text-sm">Escenario 3: Manejo de concurrencia sobre solicitud ya liberada</span>
+                <span class="px-2 py-0.5 rounded text-[10px] bg-rose-500/20 text-rose-300 font-mono">Concurrency Edge Case</span>
+              </div>
+              <pre class="bg-slate-950 p-3 rounded-lg text-slate-300 leading-relaxed font-mono">
+<strong>DADO</strong> que otro usuario liberó previamente la solicitud "SOL-OCG-2026-0041" en paralelo
+<strong>CUANDO</strong> el analista actual confirma la liberación desde su consola sin haber refrescado la página
+<strong>ENTONCES</strong> el backend detecta mediante bloqueo pesimista que "flg_quiebre == 0"
+<strong>Y</strong> retorna código HTTP 409 CONFLICT con el mensaje oficial MSG-MAS-OCG-013
+<strong>Y</strong> la interfaz notifica al usuario y actualiza automáticamente la lista excluyendo la fila.</pre>
+            </div>
+
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      themeVariables: {
+        darkMode: true,
+        background: '#0f172a',
+        primaryColor: '#1e293b',
+        primaryTextColor: '#f8fafc',
+        primaryBorderColor: '#38bdf8',
+        lineColor: '#94a3b8'
+      }
+    });
+
+    // Zoom and Pan Engine
+    const zoomState = {
+      flujo: { scale: 1, panning: false, pointX: 0, pointY: 0, startX: 0, startY: 0 }
+    };
+
+    function updateTransform(id) {
+      const state = zoomState[id];
+      const el = document.getElementById(`content-${id}`);
+      if (el) {
+        el.style.transform = `translate(${state.pointX}px, ${state.pointY}px) scale(${state.scale})`;
+      }
+    }
+
+    function zoomIn(id) {
+      zoomState[id].scale = Math.min(zoomState[id].scale * 1.2, 3);
+      updateTransform(id);
+    }
+
+    function zoomOut(id) {
+      zoomState[id].scale = Math.max(zoomState[id].scale / 1.2, 0.4);
+      updateTransform(id);
+    }
+
+    function resetZoom(id) {
+      zoomState[id].scale = 1;
+      zoomState[id].pointX = 0;
+      zoomState[id].pointY = 0;
+      updateTransform(id);
+    }
+
+    function setupDrag(id) {
+      const viewport = document.getElementById(`viewport-${id}`);
+      const state = zoomState[id];
+      if (!viewport) return;
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        e.preventDefault();
+        state.panning = true;
+        state.startX = e.clientX - state.pointX;
+        state.startY = e.clientY - state.pointY;
+        viewport.style.cursor = 'grabbing';
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!state.panning) return;
+        state.pointX = e.clientX - state.startX;
+        state.pointY = e.clientY - state.startY;
+        updateTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        state.panning = false;
+        viewport.style.cursor = 'grab';
+      });
+    }
+
+    // Dataset Inicial del Simulador
+    const initialDatasetLiberacion = [
+      {
+        id: "SOL-OCG-2026-0041",
+        codigoBolsa: "PLAN_OBRA_BOLSA_2026_001",
+        itemplan: "26-0110900001",
+        proyecto: "MÓVIL BARRANCA - CAPEX",
+        monto: 48500.000,
+        diagnostico: "Déficit PEP 2: 'P-2026-MOV-BARR-01' (Saldo: S/ 1,200.000)",
+        estado: "QUIEBRE PRESUPUESTAL"
+      },
+      {
+        id: "SOL-OCG-2026-0042",
+        codigoBolsa: "PLAN_OBRA_BOLSA_2026_002",
+        itemplan: "26-0110900002",
+        proyecto: "FIBRA HUARAZ - OPEX",
+        monto: 19800.750,
+        diagnostico: "Tope CECO: 'CC-TRANSP-HUARAZ' excedido por S/ 4,120.500",
+        estado: "QUIEBRE PRESUPUESTAL"
+      },
+      {
+        id: "SOL-OCG-2026-0044",
+        codigoBolsa: "PLAN_OBRA_BOLSA_2026_004",
+        itemplan: "26-0110900004",
+        proyecto: "AMPLIACIÓN CALLAO - CAPEX",
+        monto: 63890.750,
+        diagnostico: "Presupuesto anual agotado en Línea Financiera",
+        estado: "QUIEBRE PRESUPUESTAL"
+      }
+    ];
+
+    let datasetQuiebres = [];
+    let solicitudSeleccionada = null;
+
+    function renderTablaQuiebres() {
+      const tbody = document.getElementById('sim-tbody-quiebres');
+      const emptyState = document.getElementById('sim-empty-state');
+      const contador = document.getElementById('sim-contador-quiebres');
+      tbody.innerHTML = '';
+
+      if (datasetQuiebres.length === 0) {
+        emptyState.classList.remove('hidden');
+        contador.textContent = "0 solicitudes pendientes de dictamen";
+        contador.className = "text-emerald-400 font-bold";
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      contador.textContent = `${datasetQuiebres.length} solicitud(es) pendiente(s) de dictamen`;
+      contador.className = "text-white font-bold";
+
+      datasetQuiebres.forEach(s => {
+        const tr = document.createElement('tr');
+        tr.id = `row-${s.id}`;
+        tr.className = 'hover:bg-slate-800/40 transition duration-150';
+        tr.innerHTML = `
+          <td class="px-4 py-3 font-mono text-cyan-300 font-bold">${s.id}</td>
+          <td class="px-4 py-3">
+            <div class="font-mono text-white font-semibold">${s.codigoBolsa}</div>
+            <div class="text-[10px] text-slate-400 font-mono">${s.itemplan}</div>
+          </td>
+          <td class="px-4 py-3 text-slate-300">${s.proyecto}</td>
+          <td class="px-4 py-3 text-right font-mono font-semibold text-slate-200">
+            S/ ${s.monto.toLocaleString('es-PE', { minimumFractionDigits: 3, maximumFractionDigits: 3 })}
+          </td>
+          <td class="px-4 py-3">
+            <span class="inline-block px-2 py-0.5 rounded text-[10px] font-medium bg-rose-500/20 text-rose-300 border border-rose-500/30">
+              ${s.diagnostico}
+            </span>
+          </td>
+          <td class="px-4 py-3 text-center">
+            <button onclick="abrirModalLiberacion('${s.id}')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg text-xs flex items-center justify-center gap-1.5 transition shadow-sm mx-auto">
+              <span>✓</span> Liberar
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function abrirModalLiberacion(id) {
+      solicitudSeleccionada = datasetQuiebres.find(s => s.id === id);
+      if (!solicitudSeleccionada) return;
+
+      document.getElementById('modal-lbl-solicitud').textContent = solicitudSeleccionada.id;
+      document.getElementById('modal-lbl-bolsa').textContent = `${solicitudSeleccionada.codigoBolsa} (${solicitudSeleccionada.itemplan})`;
+      document.getElementById('modal-lbl-monto').textContent = `S/ ${solicitudSeleccionada.monto.toLocaleString('es-PE', { minimumFractionDigits: 3, maximumFractionDigits: 3 })}`;
+      document.getElementById('modal-txt-comentario').value = '';
+
+      document.getElementById('sim-modal-overlay').classList.remove('hidden');
+    }
+
+    function cerrarModalLiberacion() {
+      document.getElementById('sim-modal-overlay').classList.add('hidden');
+      solicitudSeleccionada = null;
+    }
+
+    function mostrarToast(mensaje, tipo = 'success') {
+      const container = document.getElementById('sim-toast-container');
+      const toast = document.createElement('div');
+      toast.className = `p-4 rounded-xl border shadow-xl flex items-center gap-3 text-xs font-semibold text-white pointer-events-auto transition duration-300 ${
+        tipo === 'success' 
+          ? 'bg-slate-900 border-emerald-500/50 text-emerald-200' 
+          : 'bg-slate-900 border-rose-500/50 text-rose-200'
+      }`;
+      toast.innerHTML = `
+        <span class="text-base">${tipo === 'success' ? '✅' : '❌'}</span>
+        <div>${mensaje}</div>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-10px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    function ejecutarLiberacionSimulada() {
+      if (!solicitudSeleccionada) return;
+
+      const btnConfirmar = document.getElementById('modal-btn-confirmar');
+      const btnCancelar = document.getElementById('modal-btn-cancelar');
+      const spinner = document.getElementById('modal-btn-spinner');
+      const btnText = document.getElementById('modal-btn-text');
+
+      btnConfirmar.disabled = true;
+      btnCancelar.disabled = true;
+      spinner.classList.remove('hidden');
+      btnText.textContent = "Procesando...";
+
+      setTimeout(() => {
+        const idLiberado = solicitudSeleccionada.id;
+        
+        // Mutar dataset local
+        datasetQuiebres = datasetQuiebres.filter(s => s.id !== idLiberado);
+
+        cerrarModalLiberacion();
+
+        btnConfirmar.disabled = false;
+        btnCancelar.disabled = false;
+        spinner.classList.add('hidden');
+        btnText.textContent = "Confirmar Liberación";
+
+        // Animación de remoción de fila
+        const filaDOM = document.getElementById(`row-${idLiberado}`);
+        if (filaDOM) {
+          filaDOM.classList.add('row-fade-out');
+          setTimeout(() => {
+            renderTablaQuiebres();
+          }, 450);
+        } else {
+          renderTablaQuiebres();
+        }
+
+        mostrarToast("MSG-MAS-OCG-012: La solicitud ha sido liberada exitosamente.", "success");
+      }, 600);
+    }
+
+    function resetSimuladorLiberacion() {
+      datasetQuiebres = JSON.parse(JSON.stringify(initialDatasetLiberacion));
+      renderTablaQuiebres();
+      mostrarToast("Solicitudes de prueba restablecidas en la bandeja de quiebres.", "success");
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setupDrag('flujo');
+      resetSimuladorLiberacion();
+    });
+  </script>
+</body>
+</html>
