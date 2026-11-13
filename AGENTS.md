@@ -39,6 +39,13 @@ Para evitar alucinaciones, contaminación del contexto y desalineación con el b
     - Únicamente tras la validación exhaustiva del analista funcional y la ejecución de la habilidad `sincronizar-historias-funcionales`, se actualiza el estado a `status: Validado_Funcional` y se aprovisiona (o chanca) la copia aislada en `05_historias/_validadas_funcional/<codigo>/` para la revisión y aprobación posterior del equipo de Integratel.
 13. 🛡️ **Principio de Inmutabilidad Textual y Anclaje a Línea Base (Anti-Drift):**
     - Si la carpeta de una historia (`05_historias/<codigo>/`) ya existe en el disco al solicitar su generación o actualización, la IA **DEBE** tratar los archivos existentes como Línea Base Oficial. Queda terminantemente prohibido parafrasear, reescribir frases, reordenar tablas o alterar secciones no observadas. Se aplican exclusivamente ediciones quirúrgicas sobre los elementos modificados y se registra la bitácora de control de cambios.
+14. 🌐 **Cero Rutas Absolutas en Archivos Versionados (Portabilidad Total Docs-as-Code):**
+    - Queda terminantemente prohibido generar, inyectar o preservar cualquier tipo de ruta absoluta (ej. esquemas `file:///`, letras de unidad `C:/`, `D:/`, rutas de usuario `/Users/...`, `/home/...`, rutas de proyectos específicos `c:/GESOSIS/...`, `c:/projects/...` o cualquier path absoluto del sistema operativo) dentro de los archivos Markdown (`.md`), HTML (`.html`), YAML o CSV del repositorio.
+    - Todos los enlaces, imágenes, evidencias y referencias inter-documentales DENTRO de los archivos deben ser 100% portables y estrictamente relativos a la ubicación del propio archivo:
+      * **Evidencias visuales e imágenes:** `assets/<nombre_imagen>.<ext>` (o `![Alt](assets/<nombre_imagen>.<ext>)`), nunca con prefijos absolutos.
+      * **Documentos hermanos en la misma carpeta:** `<codigo>-funcional.md`, `<codigo>-tecnica.md` (o `./<codigo>-funcional.md`).
+      * **Documentos en otras carpetas del repositorio:** Rutas relativas navegadas, ej. `../../01_glosario/dominios/<dominio>.md` o `../../02_contexto/flujos/<dominio>/<flujo>.md`.
+    - ⚠️ **Distinción Crítica (Poka-Yoke de Fuga de Instrucción):** Las directivas de enlaces `file:///` o rutas absolutas de herramientas o entornos de IA aplican ÚNICAMENTE a los mensajes interactivos en el chat con el usuario. NUNCA deben filtrarse ni escribirse dentro del contenido de los archivos que se persisten en el repositorio.
 
 
 ---
@@ -166,6 +173,7 @@ Cuando se solicite procesar un nuevo requerimiento:
      * `05_historias/<codigo>/<codigo>-funcional.md` y `.html`: Especificación funcional y visor interactivo.
      * `05_historias/<codigo>/<codigo>-tecnica.md` y `.html`: Especificación técnica con diagrama de secuencia E2E y visor interactivo.
      * Copia las evidencias visuales a `05_historias/<codigo>/assets/`.
+     * 🌐 **Portabilidad Estricta de Enlaces:** Todo enlace interno o referencia a evidencias dentro de los archivos generados debe ser 100% relativo (`assets/<imagen>`, `<codigo>-funcional.md`, `../../02_contexto/...`). Queda estrictamente prohibido incluir rutas absolutas o esquemas `file:///` dentro de los archivos.
 6. **Paso 6 (Diagramas Nativos en Mermaid - Reglas Poka-Yoke de Sintaxis):**
    - Todo diagrama debe estar embebido directamente en sintaxis Mermaid nativa (`flowchart`, `sequenceDiagram`, `erDiagram`). No usar herramientas externas ni crear subcarpetas `diagramas/`.
    - 🛡️ **Sintaxis Mermaid Poka-Yoke:**
