@@ -164,6 +164,8 @@ stateDiagram-v2
 
 * **`RN-PAN-006` (Consolidación de Costo Total en Validación Excluyendo POs Canceladas):** El cálculo del monto `Total` de la obra en validación suma los montos finales de Materiales (`MAT`) y Mano de Obra (`MO`) únicamente de las POs vigentes, descartando las POs canceladas o anuladas.
 * **`RN-PAN-007` (Clasificación de Estado de Nivel e Indicador de Quiebre):** Exposición transparente del nivel de revisión (`PENDIENTE`, `VALIDADO NIVEL 1`, `VALIDADO NIVEL 2`, `RECHAZADO`) y trazabilidad completa de quiebres históricos.
+* **`RN-PAN-019` (Consulta de Bandeja de Validación de Obras, Estados por Niveles y Alertas de Quiebre):** Especificación integral de visualización de la bandeja en solo lectura, cálculo consolidado, alertas de quiebre y descargas directas de pruebas/actas.
+* **`RN-PAN-020` (Consulta de Detalle General de Partidas Efectivas/No Efectivas y Observaciones de Validación):** Desglose consolidado de partidas de órdenes de pedido de mano de obra con cantidades efectivas y no efectivas, y consulta de texto de observación técnica en modo estrictamente de solo lectura, suprimiendo controles de edición y guardado.
 * **`RN-PAN-005` (Inmutabilidad Estricta en Consulta Histórica):** Las observaciones de bandeja y las evidencias cargadas se proyectan exclusivamente en modo lectura y descarga, deshabilitando cualquier formulario de edición o validación.
 * **`RN-GLO-002` (Segregación Multitenant por EECC):** Filtrado obligatorio por empresa colaboradora.
 

@@ -33,14 +33,26 @@ En el marco de la **Migración a AWS**, este dominio se restringe exclusivamente
 | **Entidad de Licencia** | Organismo municipal o concesionaria ante el cual se tramita un expediente de permiso para la ejecución de la obra en una estación y distrito determinados. | Pestaña `Licencia` |
 | **Estado de Nivel de Validación** | Indicador de gobernanza técnica en la Bandeja de Validación que refleja la instancia de revisión alcanzada por una obra pre-liquidada (`PENDIENTE`, `VALIDADO NIVEL 1`, `VALIDADO NIVEL 2`, `RECHAZADO`). | `RN-PAN-007` |
 | **Quiebre de Obra** | Rechazo u observación crítica registrada durante la validación técnica de un Itemplan Hijo que impedía su liquidación, conservando el motivo (`motivoQuiebre`), usuario y fecha del incidente. | `RN-PAN-007` |
-| **Cantidad Ejecutada Efectiva / No Efectiva** | Desglose de auditoría en el Detalle General de Partidas por PO que distingue las unidades de obra realmente reconocidas y operativas frente a las unidades ejecutadas no computables o sin efecto. | `HL-PAN-003` |
-| **Observación de Validación** | Anotación o comentario técnico registrado en la Bandeja de Validación sobre un Itemplan específico para dejar constancia de hallazgos durante la revisión documental. | `HL-PAN-003` |
+| **Cantidad Ejecutada Efectiva / No Efectiva** | Desglose de auditoría en el Detalle General de Partidas por PO que distingue las unidades de obra realmente reconocidas y operativas frente a las unidades ejecutadas no computables o sin efecto. | `RN-PAN-020`, `HL-PAN-003` |
+| **Observación de Validación** | Anotación o comentario técnico registrado en la Bandeja de Validación sobre un Itemplan específico para dejar constancia de hallazgos durante la revisión documental. | `RN-PAN-020`, `HL-PAN-003` |
 | **SolPed (Cesta)** | Solicitud de Pedido SAP registrada en la gestión administrativa de la Obra Madre como paso previo o vinculado a la emisión de la Orden de Compra (`orden_compra`). | `HL-PAN-004` |
 | **Imputación Contable OPEX** | Conjunto de 4 dimensiones financieras (`CeCo` - Centro de Costo, `Cuenta` contable, `Área Funcional` y `Línea OPEX`) aplicables a las solicitudes de OC de subproyectos de gasto operativo. | `RN-PAN-010` |
 | **Imputación de Inversión CAPEX** | Elementos de Plan de Estructura de Proyecto (`PEP1` y `PEP2`) aplicables a las solicitudes de OC de subproyectos de inversión de capital. | `RN-PAN-010` |
 | **Fórmula Financiera `P * Q`** | Relación económica en las solicitudes de OC de Obra Madre donde `P` es el preciario unitario del contrato, `P*Q` es el costo total acumulado de la solicitud y `Q` es la cantidad equivalente calculada (`ROUND(Costo Total / P, 2)`). | `RN-PAN-009` |
 | **Etapa de Firma Digital (`Estado Firma`)** | Indicador de avance del acta de certificación en su circuito de aprobación (`1` = Pendiente Jefe EECC, `2` = Pendiente Jefe de Obra, `4` = Pendiente Gerente, `5` = Firma Completada). | `RN-PAN-011` |
 | **Rol por Subproyecto (`rol_x_subproyecto`)** | Matriz de gobernanza que vincula a cada usuario aprobador (Jefe EECC, Jefe de Obra o Gerente) con los subproyectos específicos cuyas actas está autorizado a visualizar y revisar. | `RN-PAN-011` |
+| **Paginación Server-Side (Grilla Tabular)** | Mecanismo de consulta paginada en servidor donde el backend procesa parámetros de página, tamaño de bloque, ordenamiento y filtros multicriterio, retornando exclusivamente el segmento requerido junto con `recordsTotal` y `recordsFiltered`. | `RN-PAN-013`, `RN-GLO-001` |
+| **Factor Planificado (Cantidad)** | Indicador cuantitativo asignado al Itemplan Hijo que representa el volumen proyectado de intervención (ej. cantidad de departamentos o accesos planificados en un edificio). | Operativa de obra |
+| **Visor Cartográfico / Mapa Georreferenciado** | Componente cartográfico interactivo que proyecta la ubicación espacial de la obra a partir de sus coordenadas geográficas (Latitud y Longitud), posicionando un marcador centrado en el predio o edificio intervenido con zoom urbano. | `RN-PAN-017` |
+| **Última Bitácora de Situación** | Evento técnico o hito operativo más reciente reportado durante los trabajos de campo de la obra (ej. *"Terminado con Potencia"*, *"Trabajos en Curso"*), visible como tarjeta destacada en la ficha técnica para rápida supervisión. | `RN-PAN-017` |
+| **Comentario de Quiebre / Rechazo** | Alerta contextual destacada en la ficha técnica que se expone cuando la obra ha sufrido un rechazo técnico durante su ciclo operativo, informando la causal o motivo del incidente. | `RN-PAN-007`, `RN-PAN-017` |
+| **Pestañas de Ciclo de Vida (Gestión de Obra)** | Estructura modular de navegación en la vista de detalle de obra que permite consultar el avance histórico en cuatro fases: `Licencia`, `En Obra`, `Liquidado` y `Terminado`. | `RN-PAN-018` |
+| **Expediente de Licencia** | Trámite administrativo formal registrado ante una entidad pública o municipal para autorizar trabajos en una estación técnica de la obra, vinculando número de expediente, vigencia distrital y archivo de sustento digital. | `RN-PAN-018` |
+| **Comprobante de Pago de Licencia** | Documento financiero que acredita la cancelación de las tasas municipales de un expediente de licencia, custodiando número de comprobante, fecha de emisión, monto en Soles y archivo digital de sustento. | `RN-PAN-018` |
+| **Bandeja de Validación de Obras** | Consola especializada de supervisión y auditoría técnica que lista las obras hijas en estado pre-liquidado para verificar su nivel de validación técnica, alertas de quiebre y costo consolidado de ejecución antes de su cierre. | `RN-PAN-019`, `HL-PAN-003` |
+| **Alerta de Quiebre Histórico** | Indicador visual (ícono de alerta/rayo) desplegado en la grilla que advierte sobre un rechazo técnico registrado durante la revisión de la obra, exponiendo el motivo de quiebre, el usuario responsable y la estampa cronológica del evento. | `RN-PAN-007`, `RN-PAN-019` |
+| **Evidencia de Pruebas de Estación** | Archivo documental o reporte técnico en formato PDF cargado como sustento de las pruebas de reflectometría o conectividad de la estación técnica del Itemplan, disponible para descarga directa en la bandeja de validación. | `RN-PAN-019` |
+| **Acta de Obra Hija (Descarga Directa)** | Archivo digital del acta de culminación o entrega de la obra hija custodiado en almacenamiento cloud, accesible mediante botón de descarga en la bandeja cuando se encuentra registrado. | `RN-PAN-019` |
 
 ---
 
@@ -54,3 +66,17 @@ En el marco de la **Migración a AWS**, este dominio se restringe exclusivamente
 * **`MSG-PAN-006`**: *"La Obra Madre seleccionada no registra solicitudes de orden de compra ni certificaciones en el repositorio histórico."*
 * **`MSG-PAN-007`**: *"Iniciando descarga segura del documento de acta oficial..."*
 * **`MSG-PAN-008`**: *"El documento de acta oficial no se encuentra disponible temporalmente en el repositorio de almacenamiento cloud o el enlace ha caducado."*
+* **`MSG-PAN-009`**: *"El código de Itemplan ingresado no cumple con el formato requerido de 13 caracteres (ej. 24-0000000001)."*
+* **`MSG-PAN-010`**: *"El Itemplan seleccionado no registra transiciones de estado en la bitácora histórica."*
+* **`MSG-PAN-011`**: *"La estación seleccionada no cuenta con órdenes de pedido (PO) registradas en el repositorio histórico."*
+* **`MSG-PAN-012`**: *"La orden de pedido seleccionada no registra transiciones de estado en su bitácora histórica (Log PO)."*
+* **`MSG-PAN-013`**: *"La orden de pedido seleccionada no registra desglose de partidas ni materiales asociados."*
+* **`MSG-PAN-014`**: *"El Itemplan seleccionado no registra evidencias de campo en el repositorio histórico."*
+* **`MSG-PAN-015`**: *"Las coordenadas geográficas no se encuentran registradas para esta obra o presentan valores no válidos para su geolocalización."*
+* **`MSG-PAN-016`**: *"La obra seleccionada no registra expedientes de licencias municipales en el repositorio histórico."*
+* **`MSG-PAN-017`**: *"La obra seleccionada no registra situaciones reportadas en su bitácora de campo."*
+* **`MSG-PAN-018`**: *"El expediente seleccionado no cuenta con comprobantes de pago de licencias registrados."*
+* **`MSG-PAN-019`**: *"No se registran obras en proceso de validación técnica en el repositorio histórico."*
+* **`MSG-PAN-020`**: *"El archivo de prueba técnica o acta de obra solicitado no se encuentra disponible temporalmente en el repositorio de almacenamiento cloud."*
+* **`MSG-PAN-021`**: *"La obra seleccionada no registra órdenes de pedido ni partidas de mano de obra en el repositorio histórico."*
+* **`MSG-PAN-022`**: *"La obra seleccionada no registra observaciones técnicas de validación en el repositorio histórico."*
