@@ -124,9 +124,9 @@ priority: High
   - `MSG-PAN-002`: *"La Obra Madre seleccionada no cuenta con Itemplans Hijas asociadas en el repositorio histórico."*
   - `MSG-PAN-004`: *"El archivo de evidencia solicitado no se encuentra disponible temporalmente en el repositorio de almacenamiento cloud."*
   - `MSG-PAN-005`: *"Ha excedido el tiempo de espera en la consulta. Por favor seleccione un rango de fechas o proyecto más acotado."*
+  - `MSG-PAN-014`: *"El Itemplan seleccionado no registra evidencias de campo en el repositorio histórico."*
   - `MSG-ERR-001`: *"Su sesión ha expirado o no posee los permisos requeridos para consultar esta información. Por favor inicie sesión nuevamente."*
-- ⚠️ **Mensajes sugeridos faltantes:**
-  - `MSG-PAN-007`: *"La obra hija seleccionada no registra archivos de evidencia técnica cargados."* (Mensaje informativo cuando se abre el modal de evidencias y la lista se encuentra vacía).
+- ⚠️ **Mensajes sugeridos faltantes:** Ninguno pendiente. El catálogo oficial cubre los estados vacíos de hijas y evidencias, indisponibilidad de almacenamiento y control de acceso.
 
 ---
 
@@ -136,8 +136,8 @@ priority: High
 * **Archivo local:** [`assets/modal_itemplan_hijos_gestion_obra_madre_pangeaco.png`](assets/modal_itemplan_hijos_gestion_obra_madre_pangeaco.png)  
 * **Tipo de Referencia:** `[Sistema Actual - As-Is]`
 * **Descripción Funcional (✅ Entregada por el funcional):**  
-  Captura de pantalla de la interfaz legacy en producción que exhibe la ventana modal "ITEMPLANS HIJAS" para el Itemplan Madre `M-EXT-24-12-001`. Se visualiza la cabecera degradada con el título y código de obra madre, el botón de cierre 'X', la tabla con 7 columnas estructuradas (`ITEMPLAN`, `FECHA REGISTRO`, `ESTADO`, `CANTIDAD`, `PRECIO`, `MONTO`, `Evidencia`), las 5 obras hijas listadas con estado `CERTIFICADO`, cantidades decimales, precios unitarios de 43.41, montos calculados y el botón con icono de documento para abrir las evidencias. Al pie se observa el acumulador que en el legacy mostraba `TOTAL : 0` con la leyenda `Sumatoria de terminados` por no considerar obras certificadas, y el botón `Cerrar`.
-* **Comportamiento esperado en el nuevo sistema:** Implementar el modal en Angular 17+ con diseño responsivo, controles de paginación interna a **10 registros por página**, formato numérico monetario estandarizado y el cálculo dinámico del acumulador: al estar la totalidad de las hijas en estado `CERTIFICADO`, el nuevo sistema totalizará los montos de las obras certificadas (`S/. 5,686.71`) con la leyenda dinámicamente conmutada a *"Sumatoria de certificados"*, manteniendo la descarga estrictamente unitaria de evidencias.
+  Captura de pantalla de la interfaz legacy en producción que exhibe la ventana modal "ITEMPLANS HIJAS" para el Itemplan Madre `M-EXT-24-12-001`. Se visualiza la cabecera con el título y código de obra madre, el botón de cierre 'X', la tabla con 7 columnas estructuradas (`ITEMPLAN`, `FECHA REGISTRO`, `ESTADO`, `CANTIDAD`, `PRECIO`, `MONTO`, `Evidencia`), las 5 obras hijas listadas con estado `CERTIFICADO`, cantidades decimales, precios unitarios de 43.41, montos calculados y el botón con icono de documento para abrir las evidencias. Al pie se observa el acumulador que en el legacy mostraba `TOTAL : 0` con la leyenda `Sumatoria de terminados` por no considerar obras certificadas, y el botón `Cerrar`.
+* **Comportamiento esperado en el nuevo sistema:** Implementar el modal en el nuevo módulo de consulta con diseño adaptativo, controles de paginación interna a **10 registros por página**, formato numérico monetario estandarizado y el cálculo dinámico del acumulador: al estar la totalidad de las hijas en estado `CERTIFICADO`, el nuevo sistema totalizará los montos de las obras certificadas (`S/. 5,686.71`) con la leyenda dinámicamente conmutada a *"Sumatoria de certificados"*, manteniendo la descarga estrictamente unitaria de evidencias.
 
 ### Referencia Visual 02: Bandeja Principal de Consulta de Obra Madre y Disparador de Hijas
 * **Archivo local:** [`assets/listado_gestion_obra_madre_pangeaco.png`](assets/listado_gestion_obra_madre_pangeaco.png)  
@@ -147,14 +147,14 @@ priority: High
 * **Comportamiento esperado en el nuevo sistema:** Conservar la consistencia entre el conteo exhibido en la bandeja rectora y el número de registros cargados en la ventana modal subordinada.
 
 ### Referencia Visual 03: Mockup To-Be Propuesto
-* ⚠️ **[FALTA AGREGAR POR EL FUNCIONAL]:** Pendiente adjuntar mockups To-Be en Figma que ilustren el diseño adaptativo del modal en Angular 17+ con los componentes oficiales del Design System corporativo, paginación a 10 registros por página y el visor integrado de evidencias fotográficas.
+* ⚠️ **[FALTA AGREGAR POR EL FUNCIONAL]:** Pendiente adjuntar mockups To-Be en Figma alineados al Design System corporativo con paginación a 10 registros por página y el visor integrado de evidencias fotográficas.
 
 ---
 
 ## 7. Referencias Documentales y Trazabilidad
 
-- **Path Sistema Actual (si aplica):** `/dashboard/itemplan-madre/consulta-madre`  
-- **Jira / Ticket Origen:** `⚠️ [FALTA AGREGAR / POR DEFINIR]`  
+- **Path Sistema Actual (si aplica):** `/dashboard/getConsultaItemMadre`  
+- **Jira / Ticket Origen:** `HL-PAN-001 / REQ-PAN-002`  
 - **Figma / UX:** `⚠️ [FALTA AGREGAR / POR DEFINIR]`  
 - **Flujo de Proceso Oficial:** [`02_contexto/flujos/pangeaco/consulta_obra_madre.md`](../../02_contexto/flujos/pangeaco/consulta_obra_madre.md) (`FLUJO-PAN-001`).  
 - **Matriz de Dominio:** [`02_contexto/matrices/matriz_pangeaco.csv`](../../02_contexto/matrices/matriz_pangeaco.csv) (Fila 2, `HU-PAN-002`).  

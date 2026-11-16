@@ -110,9 +110,9 @@ priority: Medium
 - **Mensajes de Error y Bloqueo:**
   - `MSG-PAN-001`: *"No se encontraron obras con los criterios de búsqueda seleccionados. Por favor ajuste los filtros e intente nuevamente."*
   - `MSG-PAN-005`: *"Ha excedido el tiempo de espera en la consulta. Por favor seleccione un rango de fechas o proyecto más acotado."*
+  - `MSG-PAN-026`: *"La Obra Madre seleccionada no registra transiciones de estado en la bitácora histórica."*
   - `MSG-ERR-001`: *"Su sesión ha expirado o no posee los permisos requeridos para consultar esta información. Por favor inicie sesión nuevamente."*
-- ⚠️ **Mensajes sugeridos faltantes:**
-  - `MSG-PAN-008`: *"La Obra Madre seleccionada no registra transiciones de estado en la bitácora histórica."* (Mensaje informativo cuando se abre el modal y la lista de estados se encuentra vacía).
+- ⚠️ **Mensajes sugeridos faltantes:** Ninguno pendiente. El catálogo oficial cubre el estado vacío de bitácora, demora de consulta y control de acceso.
 
 ---
 
@@ -122,8 +122,8 @@ priority: Medium
 * **Archivo local:** [`assets/modal_log_estados_gestion_obra_madre_pangeaco.png`](assets/modal_log_estados_gestion_obra_madre_pangeaco.png)  
 * **Tipo de Referencia:** `[Sistema Actual - As-Is]`
 * **Descripción Funcional (✅ Entregada por el funcional):**  
-  Captura de pantalla de la interfaz legacy en producción que exhibe la ventana modal "LOG DE ESTADOS" para la Obra Madre consultada. Se visualiza la cabecera degradada con el título y código de obra madre, el botón de cierre 'X', la tabla con 5 columnas estructuradas (`ESTADO`, `FECHA`, `USUARIO`, `MOTIVO`, `COMENTARIO`), los estados históricos listados con marcas de tiempo cronológicas, nombres de usuario en mayúsculas, columna de motivo y observaciones registradas, finalizando con el botón `Cerrar` al pie.
-* **Comportamiento esperado en el nuevo sistema:** Implementar el modal en Angular 17+ con diseño responsivo, controles de paginación ligera a **10 registros por página**, orden cronológico ascendente por defecto (desde el estado inicial `REGISTRADO` hasta el actual), estandarización de celdas sin motivo formal mediante un guion (`-`) e insignias de estado acordes al Design System corporativo, garantizando una visualización limpia e inmutable de la auditoría histórica.
+  Captura de pantalla de la interfaz legacy en producción que exhibe la ventana modal "LOG DE ESTADOS" para la Obra Madre consultada. Se visualiza la cabecera con el título y código de obra madre (`ItemPlan: M-EXT-24-12-001`), el botón de cierre 'X', la tabla con 5 columnas estructuradas (`ESTADO`, `FECHA`, `USUARIO`, `MOTIVO`, `COMENTARIO`), los estados históricos listados con marcas de tiempo cronológicas, nombres de usuario en mayúsculas, columna de motivo y observaciones registradas, finalizando con el botón `Cerrar` al pie.
+* **Comportamiento esperado en el nuevo sistema:** Implementar el modal en el nuevo módulo de consulta con diseño adaptativo, controles de paginación ligera a **10 registros por página**, orden cronológico ascendente por defecto (desde el estado inicial `REGISTRADO` hasta el actual), estandarización de celdas sin motivo formal mediante un guion (`-`) e insignias de estado acordes al Design System corporativo, garantizando una visualización limpia e inmutable de la auditoría histórica.
 
 ### Referencia Visual 02: Bandeja Principal de Consulta de Obra Madre y Disparador de Log de Estados
 * **Archivo local:** [`assets/listado_gestion_obra_madre_pangeaco.png`](assets/listado_gestion_obra_madre_pangeaco.png)  
@@ -133,14 +133,14 @@ priority: Medium
 * **Comportamiento esperado en el nuevo sistema:** Conservar el disparador visual mediante un botón accesible e intuitivo en la columna de acciones de la bandeja rectora.
 
 ### Referencia Visual 03: Mockup To-Be Propuesto
-* ⚠️ **[FALTA AGREGAR POR EL FUNCIONAL]:** Pendiente adjuntar mockups To-Be en Figma que ilustren el diseño adaptativo del modal en Angular 17+ con los componentes oficiales del Design System corporativo y la línea de tiempo o grilla de auditoría.
+* ⚠️ **[FALTA AGREGAR POR EL FUNCIONAL]:** Pendiente adjuntar mockups To-Be en Figma alineados al Design System corporativo para la línea de tiempo o grilla de auditoría.
 
 ---
 
 ## 7. Referencias Documentales y Trazabilidad
 
-- **Path Sistema Actual (si aplica):** `/dashboard/itemplan-madre/consulta-madre`  
-- **Jira / Ticket Origen:** `⚠️ [FALTA AGREGAR / POR DEFINIR]`  
+- **Path Sistema Actual (si aplica):** `/dashboard/getConsultaItemMadre`  
+- **Jira / Ticket Origen:** `HL-PAN-001 / REQ-PAN-003`  
 - **Figma / UX:** `⚠️ [FALTA AGREGAR / POR DEFINIR]`  
 - **Flujo de Proceso Oficial:** [`02_contexto/flujos/pangeaco/consulta_obra_madre.md`](../../02_contexto/flujos/pangeaco/consulta_obra_madre.md) (`FLUJO-PAN-001`).  
 - **Matriz de Dominio:** [`02_contexto/matrices/matriz_pangeaco.csv`](../../02_contexto/matrices/matriz_pangeaco.csv) (Fila 3, `HU-PAN-003`).  

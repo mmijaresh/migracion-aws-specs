@@ -122,9 +122,9 @@ priority: High
 - **Mensajes de Error y Bloqueo:**
   - `MSG-PAN-003`: *"El documento de acta oficial aún no ha sido emitido o se encuentra en proceso de aprobación."*
   - `MSG-PAN-005`: *"Ha excedido el tiempo de espera en la consulta. Por favor seleccione un rango de fechas o proyecto más acotado."*
+  - `MSG-PAN-027`: *"La Obra Madre seleccionada no registra solicitudes de certificación ni eventos en el circuito de aprobación de actas."*
   - `MSG-ERR-001`: *"No cuenta con los permisos necesarios para consultar la trazabilidad de actas de esta obra."* (Control RBAC multitenant).
-- ⚠️ **Mensajes sugeridos faltantes:**
-  - `MSG-PAN-008`: *"La Obra Madre seleccionada no registra solicitudes de certificación ni eventos en el circuito de aprobación de actas."* (Presentación en panel informativo de lista vacía en el cuerpo del modal cuando no existan registros históricos).
+- ⚠️ **Mensajes sugeridos faltantes:** Ninguno pendiente. El catálogo oficial cubre el estado vacío de firmas, demora de consulta y control de acceso.
 
 ---
 
@@ -134,9 +134,9 @@ priority: High
 * **Archivo local:** [`assets/modal_log_aprobacion_acta_gestion_obra_madre_pangeaco.png`](assets/modal_log_aprobacion_acta_gestion_obra_madre_pangeaco.png)
 * **Tipo de Referencia:** `[Sistema Actual - As-Is]`
 * **Descripción Funcional (✅ Entregada por el funcional):**  
-  Ventana modal desplegada al pulsar el botón con icono de libro en la columna de acciones de la bandeja de obras madre. Presenta cabecera con fondo azul oscuro conteniendo el título "LOG APROBACIÓN DE ACTA" y el código de obra ("ItemPlan: M-EXT-24-12-001"). En el cuerpo incorpora barra de herramientas con caja de texto "Buscar registros...", menú "Visibilidad de Columna" y botones de exportación rápida ("PDF", "Excel", "CSV", "Copiar", "Imprimir"). La tabla contiene las columnas "ITEMPLAN", "CÓDIGO", "NOMBRE", "ESTADO" y "FECHA", mostrando los cuatro hitos del circuito (`PENDIENTE EECC` por Samuel Martel, `ATENDIDO EECC` por Harold Lopez, `ATENDIDO JEFE OBRA` y `ATENDIDO GERENTE` por Luis Tacza) con sus fechas y horas. En el pie exhibe paginación, total de registros y botón "Cerrar".
+  Ventana modal desplegada al pulsar el botón con icono de libro en la columna de acciones de la bandeja de obras madre. Presenta cabecera conteniendo el título "LOG APROBACIÓN DE ACTA" y el código de obra ("ItemPlan: M-EXT-24-12-001"). En el cuerpo incorpora barra de herramientas con caja de texto "Buscar registros...", menú "Visibilidad de Columna" y botones de exportación rápida ("PDF", "Excel", "CSV", "Copiar", "Imprimir"). La tabla contiene las columnas "ITEMPLAN", "CÓDIGO", "NOMBRE", "ESTADO" y "FECHA", mostrando los cuatro hitos del circuito (`PENDIENTE EECC` por Samuel Martel, `ATENDIDO EECC` por Harold Lopez, `ATENDIDO JEFE OBRA` y `ATENDIDO GERENTE` por Luis Tacza) con sus fechas y horas. En el pie exhibe paginación, total de registros y botón "Cerrar".
 * **Comportamiento esperado en el nuevo sistema:**  
-  Mantener la misma estructura de información, herramientas de exportación y claridad tabular en el microfrontend Angular, asegurando tiempos de respuesta inmediatos y diseño responsivo.
+  Mantener la misma estructura de información, herramientas de exportación y claridad tabular en el nuevo módulo de consulta, asegurando tiempos de respuesta inmediatos y diseño adaptativo.
 
 ### Referencia Visual 02: Disparador en Bandeja Principal de Consulta de Obras Madre
 * **Archivo local:** [`assets/listado_gestion_obra_madre_pangeaco.png`](assets/listado_gestion_obra_madre_pangeaco.png)

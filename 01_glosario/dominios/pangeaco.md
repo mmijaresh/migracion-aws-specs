@@ -53,6 +53,8 @@ En el marco de la **Migración a AWS**, este dominio se restringe exclusivamente
 | **Alerta de Quiebre Histórico** | Indicador visual (ícono de alerta/rayo) desplegado en la grilla que advierte sobre un rechazo técnico registrado durante la revisión de la obra, exponiendo el motivo de quiebre, el usuario responsable y la estampa cronológica del evento. | `RN-PAN-007`, `RN-PAN-019` |
 | **Evidencia de Pruebas de Estación** | Archivo documental o reporte técnico en formato PDF cargado como sustento de las pruebas de reflectometría o conectividad de la estación técnica del Itemplan, disponible para descarga directa en la bandeja de validación. | `RN-PAN-019` |
 | **Acta de Obra Hija (Descarga Directa)** | Archivo digital del acta de culminación o entrega de la obra hija custodiado en almacenamiento cloud, accesible mediante botón de descarga en la bandeja cuando se encuentra registrado. | `RN-PAN-019` |
+| **Detalle de Posiciones de Solicitud OC** | Desglose tabular en ventana modal que exhibe las posiciones SAP asociadas a una Solicitud de Orden de Compra de Obra Madre, detallando el código de Obra Madre (`Itemplan`), subproyecto, nombre del proyecto, costo de mano de obra (`Costo MO`), número de Solicitud de Pedido (`SolPed`), número de Orden de Compra (`OC`) y número de posición (`Posición`). | `RN-PAN-021`, `HL-PAN-004` |
+| **Bandeja de Aprobación de Acta - Item Madre** | Consola de gobernanza y auditoría que lista las solicitudes de certificación de Obra Madre (`CERTIFICACION OC`) junto con su etapa de firma digital (`Estado Firma`), orden de compra, costo total e imputación contable (`CeCo`, `Cuenta`, `Área Funcional`), controlada por perfil Administrador o por asignación de rol en el subproyecto. | `RN-PAN-011`, `HL-PAN-005` |
 
 ---
 
@@ -80,3 +82,9 @@ En el marco de la **Migración a AWS**, este dominio se restringe exclusivamente
 * **`MSG-PAN-020`**: *"El archivo de prueba técnica o acta de obra solicitado no se encuentra disponible temporalmente en el repositorio de almacenamiento cloud."*
 * **`MSG-PAN-021`**: *"La obra seleccionada no registra órdenes de pedido ni partidas de mano de obra en el repositorio histórico."*
 * **`MSG-PAN-022`**: *"La obra seleccionada no registra observaciones técnicas de validación en el repositorio histórico."*
+* **`MSG-PAN-023`**: *"No se encontraron solicitudes de orden de compra para los criterios y el tipo de presupuesto consultados."*
+* **`MSG-PAN-024`**: *"La solicitud de orden de compra seleccionada no registra posiciones detalladas en el repositorio histórico."*
+* **`MSG-PAN-025`**: *"No existen actas de certificación registradas para los criterios o subproyectos asignados a su rol."*
+* **`MSG-PAN-026`**: *"La Obra Madre seleccionada no registra transiciones de estado en la bitácora histórica."*
+* **`MSG-PAN-027`**: *"La Obra Madre seleccionada no registra solicitudes de certificación ni eventos en el circuito de aprobación de actas."*
+* **`MSG-PAN-028`**: *"La búsqueda sin filtros puede demorar unos segundos adicionales al paginar grandes volúmenes de datos históricos."*

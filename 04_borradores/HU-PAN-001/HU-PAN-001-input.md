@@ -133,9 +133,9 @@ priority: High
 - **Mensajes de Error y Bloqueo:**
   - `MSG-PAN-001`: *"No se encontraron obras con los criterios de búsqueda seleccionados. Por favor ajuste los filtros e intente nuevamente."*
   - `MSG-PAN-005`: *"Ha excedido el tiempo de espera en la consulta. Por favor seleccione un rango de fechas o proyecto más acotado."*
+  - `MSG-PAN-028`: *"La búsqueda sin filtros puede demorar unos segundos adicionales al paginar grandes volúmenes de datos históricos."*
   - `MSG-ERR-001`: *"Su sesión ha expirado o no posee los permisos requeridos para consultar esta bandeja. Por favor inicie sesión nuevamente."*
-- ⚠️ **Mensajes sugeridos faltantes:**
-  - `MSG-PAN-006`: *"La búsqueda sin filtros puede demorar unos segundos adicionales al paginar grandes volúmenes de datos históricos."* (Mensaje informativo de orientación en caso de alta latencia).
+- ⚠️ **Mensajes sugeridos faltantes:** Ninguno pendiente. El catálogo oficial cubre los escenarios de estado vacío, latencia y control de acceso.
 
 ---
 
@@ -146,17 +146,17 @@ priority: High
 * **Tipo de Referencia:** `[Sistema Actual - As-Is]`
 * **Descripción Funcional (✅ Entregada por el funcional):**  
   Captura de pantalla de la interfaz legacy en producción que muestra la consola tabular de Consulta Itemplan Madre. Se visualiza la cabecera con el campo de búsqueda rápida (`Buscar registros...`), los botones de exportación multiformato (`PDF`, `Excel`, `CSV`, `Copiar`, `Imprimir`), el selector de visibilidad de columnas, la grilla con 16 columnas estructuradas, las filas con agrupador por fecha de registro, los botones de acción por fila (lupa para log de obra madre, bodega para hijas, calculadora para log OC, libro para firmas de acta y descarga de acta) y el botón flotante en la esquina inferior derecha para abrir el modal de filtros multicriterio.
-* **Comportamiento esperado en el nuevo sistema:** Implementar la bandeja en Angular 17+ con paginación server-side, diseño responsivo, selector de visibilidad de columnas, exportación y apertura limpia de modales de auditoría, manteniendo fidelidad con la estructura de datos histórica.
+* **Comportamiento esperado en el nuevo sistema:** Implementar la bandeja en el nuevo módulo de consulta con paginación en servidor, diseño adaptativo, selector de visibilidad de columnas, exportación y apertura limpia de modales de auditoría, manteniendo fidelidad con la estructura de datos histórica.
 
 ### Referencia Visual 02: Mockup To-Be Propuesto
-* ⚠️ **[FALTA AGREGAR POR EL FUNCIONAL]:** Pendiente adjuntar mockups To-Be de Figma para el diseño adaptativo en Angular 17+ con componentes oficiales del Design System corporativo.
+* ⚠️ **[FALTA AGREGAR POR EL FUNCIONAL]:** Pendiente adjuntar mockups To-Be de Figma alineados al Design System corporativo.
 
 ---
 
 ## 7. Referencias Documentales y Trazabilidad
 
-- **Path Sistema Actual (si aplica):** `/dashboard/itemplan-madre/consulta-madre`  
-- **Jira / Ticket Origen:** `⚠️ [FALTA AGREGAR / POR DEFINIR]`  
+- **Path Sistema Actual (si aplica):** `/dashboard/getConsultaItemMadre`  
+- **Jira / Ticket Origen:** `HL-PAN-001 / REQ-PAN-001`  
 - **Figma / UX:** `⚠️ [FALTA AGREGAR / POR DEFINIR]`  
 - **Flujo de Proceso Oficial:** [`02_contexto/flujos/pangeaco/consulta_obra_madre.md`](../../02_contexto/flujos/pangeaco/consulta_obra_madre.md) (`FLUJO-PAN-001`).  
 - **Matriz de Dominio:** [`02_contexto/matrices/matriz_pangeaco.csv`](../../02_contexto/matrices/matriz_pangeaco.csv) (Fila 1, `HU-PAN-001`).  
