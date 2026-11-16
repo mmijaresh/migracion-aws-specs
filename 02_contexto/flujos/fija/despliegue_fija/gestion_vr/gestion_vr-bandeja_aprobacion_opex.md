@@ -1,13 +1,14 @@
 ---
 flow_id: "FL-FIJ-RT-LIQUIOPEX"
-name: "Bandeja de Aprobación PO OPEX y Asignación de Vale de Reserva"
+name: "Flujo Oficial de Proceso: Bandeja de Aprobación OPEX (liquiOpex)"
 domain: "fija"
 subdomain: "despliegue_fija"
+bounded_context: "gestion_vr"
 application: "Plan Obra 2.0 / HubLean"
-version: "1.0.0"
+version: "2.0.0"
 status: "IN_REVIEW"
 jira_metadata:
-  parent_epic: "HL-296"
+  parent_epic: "HL-133"
   child_stories:
     - "HU-FIJ-207"
     - "HU-FIJ-208"
@@ -19,352 +20,451 @@ jira_metadata:
 legacy_trace:
   route: "liquiOpex"
   permission_db_id: 296
-  controller: "controllers/cf_liquidacion/C_liquidacion_opex.php"
-  view: "views/vf_liquidacion/v_liquidacion_opex.php"
+  parent_permission_id: 229
+  controller: "controllers/cf_gestion_vr/C_gestion_vr.php"
+  method: "liquiOpex"
+  legacy_controller: "controllers/cf_liquidacion/C_liquidacion_opex.php"
+  primary_view: "views/vf_gestion_vr/v_bandeja_aprobacion_opex.php"
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
+  database: "Amazon Aurora PostgreSQL"
 applicable_business_rules:
   - "RN-GLO-001"
   - "RN-GLO-002"
+  - "RN-FIJ-001"
+  - "RN-FIJ-005"
   - "RN-FIJ-023"
-  - "RN-FIJ-024"
   - "RN-FIJ-025"
 ---
 
-# Bandeja de Aprobación PO OPEX y Asignación de Vale de Reserva (`/liquiOpex`)
+# Flujo Oficial de Proceso: Bandeja de Aprobación OPEX (`liquiOpex`)
 
 > **Identificador del Flujo:** `FL-FIJ-RT-LIQUIOPEX`  
-> **Propósito Operativo:** Administrar la evaluación, aprobación y asignación de Vale de Reserva (VR) de 7 dígitos sobre Órdenes de Pedido (PO) financiadas con presupuesto OPEX, ejecutando la actualización transaccional de estados de obra, el débito presupuestal en cuenta OPEX, la orquestación asíncrona hacia el sistema SIOM y la exportación del informe de materiales en Excel.  
-> **Ruta Legacy de Acceso:** `liquiOpex` (Permiso DB: `296` - NUEVO MODELO GESTION VR / Bandeja Aprob OPEX)  
-> **Dominio:** Fija | **Subdominio:** Despliegue Fija (`despliegue_fija`)  
+> **Propósito Operativo:** Consola de auditoría técnica y financiera para la revisión de materiales y aprobación formal de órdenes de trabajo (PTR/PO) en proyectos de financiamiento OPEX, mediante la asignación obligatoria de un Vale de Reserva (VR) de 7 dígitos numéricos, habilitando la transición atómica del ItemPlan a ejecución en campo ("En Obra").  
+> **Ruta Canónica de Entrada:** `liquiOpex` (Permiso DB: `296` - Bandeja Aprobación OPEX, Permiso Padre: `229` - Gestión VR)  
+> **Dominio:** Fija | **Subdominio:** Despliegue Fija (`despliegue_fija`) | **Bounded Context:** `gestion_vr`  
+> **Glosarios y Reglas Relacionadas:** [Glosario Dominio Fija](../../../../../01_glosario/dominios/fija.md) | [Reglas de Negocio Fija](../../../../../01_glosario/reglas_negocio/fija.md) | [Glosario Usuarios y Roles](../../../../../01_glosario/dominios/usuarios.md) | [Catálogo Maestro SSOT de Perfiles y Permisos](../../../../../01_glosario/insumos/fija/fija_catalogo_permisos_y_perfiles.md) | [Catálogo Maestro de Almacenes](../../../../../01_glosario/insumos/fija/fija_catalogo_almacenes.md)
 
 ---
 
-## 1. Objetivo, Alcance y Gobernanza RACI
+## 1. Identificación, Gobernanza RACI y Matriz de Perfiles (SoD)
 
-### 1.1 Propósito Operacional
-El módulo **Bandeja de Aprobación PO OPEX** constituye la consola financiera y operacional encargada de gobernar la validación técnica y la imputación presupuestaria de las órdenes de trabajo de gasto operativo (OPEX) en Red Fija. Permite a los gestores autorizados:
+### 1.1 Actor Responsable Principal del Módulo
+La operación de la **Bandeja de Aprobación OPEX (`liquiOpex`)** está gobernada por el **Gestor de Integratel (TDP)** como actor de negocio responsable de auditar los materiales cargados en las PTR/PO de proyectos OPEX, asignar el Vale de Reserva (VR) de 7 dígitos y ejecutar la aprobación formal de la solicitud para transicionar la obra al estado "En Obra".
 
-1. **Monitoreo y Filtrado:** Consultar la grilla interactiva de POs OPEX en estado pendiente (`1` o `2`), aplicando filtros combinados por Subproyecto, Empresa Colaboradora (EECC), Zonal, Fase anual, Estado, Mes/Año de ejecución y Área (`MO` / `MAT`).
-2. **Asignación de Vale de Reserva:** Asignar mediante diálogo modal asistido el código de Vale de Reserva de exactamente 7 dígitos numéricos a la PO seleccionada.
-3. **Transición Atómica de Estados:** Transicionar el estado de la PO a `APROBADO (3)`, debitar el monto en la bolsa `cuenta_opex_pex` y avanzar el expediente del Itemplan a estado `EN OBRA (4)`.
-4. **Orquestación e Integración SIOM:** Despachar de manera automatizada la Orden de Servicio (OS) hacia la API del sistema SIOM para la ejecución en campo por la EECC.
-5. **Reporte de Materiales:** Generar y descargar el archivo consolidado en Excel del Vale de Datos de materiales asociados a la PO.
+### 1.2 Matriz Oficial de Perfiles Activos con Acceso a liquiOpex (Permiso DB 296 - SSOT)
+Conforme a la auditoría del Catálogo Maestro SSOT [`01_glosario/insumos/fija/fija_catalogo_permisos_y_perfiles.md`](../../../../../01_glosario/insumos/fija/fija_catalogo_permisos_y_perfiles.md), el permiso `ID: 296` (`Bandeja Aprob (OPEX)` / ruta `liquiOpex`) está habilitado estrictamente para los siguientes **7 perfiles activos en producción**:
 
-### 1.2 Alcance Funcional
-Aplica a los **Validadores OPEX**, **Analistas de Control Presupuestal GETEC**, **Gestores de Obra de Integratel** y supervisores de contratos de Red Fija. Inicia con la carga de la bandeja `/liquiOpex`, abarca la asignación controlada del Vale de Reserva y culmina con la persistencia en base de datos, el registro de auditoría dual y la notificación asíncrona a SIOM.
+| ID Perfil | Nombre Oficial del Perfil / Rol RBAC | Familia / Dominio Funcional | Rol en el Proceso | Alcance Operativo en `liquiOpex` | Scopes JWT Target (Spring Boot 3) |
+|:---:|:---|:---|:---:|---|---|
+| `145` | **`TERRITORIO_INGENIERIA_GESTOR`** | Territorio e Ingeniería PEX | **A / R (Operador Principal)** | Gestor de Integratel (TDP). Acceso operativo completo a nivel de su jefatura territorial para auditar materiales, capturar VR de 7 dígitos y aprobar solicitudes. | `fija:opex:approve`, `fija:vr:assign`, `fija:materiales:audit` |
+| `124` | **`TERRITORIO_PEX_GESTOR`** | Territorio e Ingeniería PEX | **A / R (Gestor Territorial)** | Gestión territorial PEX. Auditoría y aprobación de órdenes de materiales en proyectos de planta externa a su cargo. | `fija:opex:approve`, `fija:vr:assign`, `fija:materiales:audit` |
+| `150` | **`TERRITORIO_PEX_CERTIFICADOR`** | Territorio e Ingeniería PEX | **A / R (Certificador PEX)** | Certificación técnica. Validación de metrados y auditoría de materiales en la descarga Excel previo a la aprobación definitiva. | `fija:opex:approve`, `fija:vr:assign`, `fija:materiales:audit` |
+| `151` | **`TERRITORIO_PEX_HFC_OPERACIONES`** | Territorio e Ingeniería PEX | **A / R (Operaciones HFC)** | Gestión de operaciones y mantenimiento de infraestructura coaxial y de fibra (HFC/FTTH). Aprobación y asignación de VR. | `fija:opex:approve`, `fija:vr:assign`, `fija:materiales:audit` |
+| `126` | **`TERRITORIO_INGENIERIA_SOPORTE`** | Territorio e Ingeniería PEX | **S (Soporte Especializado)** | Soporte técnico de ingeniería zonal. Asistencia operativa, atención de quiebres y validación concurrente de órdenes complejas. | `fija:opex:approve`, `fija:vr:assign`, `fija:materiales:audit`, `fija:support:manage` |
+| `106` | **`DESPLIEGUE_SOPORTE`** | Despliegue Red Fija y Móvil | **S (Soporte Despliegue)** | Soporte transversal de despliegue. Intervención en órdenes con quiebre de asignación o contingencias operativas. | `fija:opex:approve`, `fija:vr:assign`, `fija:support:manage` |
+| `149` | **`TI_SOPORTE`** | Soporte, Auditoría y SoD | **S (Super-Usuario Operativo)** | Soporte TI central nivel 2. Acceso para reprocesamiento de tramas, resolución de inconsistencias y contingencias técnicas. | `fija:admin:soporte`, `fija:opex:approve`, `fija:vr:assign` |
 
-### 1.3 Matriz de Gobernanza RACI y Mapeo RBAC por Swimlane
+### 1.3 Matriz de Segregación de Funciones (SoD) y Perfiles Excluidos
+El diseño de seguridad del módulo `liquiOpex` aplica estrictamente las políticas de Segregación de Funciones (Separation of Duties - SoD) definidas en el Catálogo Maestro:
 
-#### 1.3.1 Matriz RACI por Fase Operativa
-| Fase Operativa del Proceso | Validador OPEX | Gestor GETEC | Jefe Obra EECC | Administrador | HubLean (Sistema Orquestador) |
+| Perfil / Actor Excluido | Perfiles Técnicos Representativos | Estado en Módulo | Justificación SoD y Regla de Seguridad |
+|:---|---|:---:|---|
+| **Empresas Colaboradoras (EECC)** | `TERRITORIO_INGENIERIA_CONTRATAS` (`127`), `DESPLIEGUE_REDES_CONTRATAS` (`136`), `DESPLIEGUE_MOVIL_CONTRATAS` (`109`), `DESPLIEGUE_ENERGIA_CONTRATAS` (`107`), Jefaturas EECC. | **DENEGADO (Bloqueo SoD)** | `SOD-FIJ-001`: La contrata es la ejecutora de los trabajos; tiene prohibido auditarse a sí misma, auto-asignarse Vales de Reserva o auto-aprobar órdenes de materiales. |
+| **Auditoría de Seguridad y SoD** | `SEGOPE_SOD_ANALISTA` (`161`), `AUDITORIA_CONSULTOR` (`147`). | **SOLO LECTURA DE LOGS** | `SOD-FIJ-005`: Los analistas SoD no participan en la aprobación operativa para preservar la imparcialidad en la auditoría de accesos. |
+| **Control Presupuestal / FinOps** | `PLANESTRATEGICA_CONTROLADOR` (`112`). | **CONSULTA / FINOPS** | Monitoreo del saldo presupuestal en `cuenta_opex_pex` sin intervención en la aprobación individual de PTRs en esta bandeja. |
+| **Perfiles Legados Deprecados** | `ADMINISTRADOR` (`4`), `CAP` (`45`), `GESTOR VIP` (`10`), `EECC` (`5`), etc. | **BLOQUEADO (Inactivo)** | Prohibición absoluta de acceso para perfiles legados desactivados, mitigando riesgos de sobre-privilegio. |
+
+### 1.4 Matriz RACI Detallada por Operación del Módulo liquiOpex
+| Operación Funcional del Módulo `liquiOpex` | Gestor Integratel TDP (`145`, `124`, `150`, `151`) | Soporte Zonal / Despliegue (`126`, `106`) | Soporte TI Central (`149`) | Empresa Colaboradora (EECC) | Control Presupuestal (GETEC) |
 |---|:---:|:---:|:---:|:---:|:---:|
-| **Fase 1: Acceso y Validación de Permisos** | **A / R** | I | - | C | **S** (Control de Acceso) |
-| **Fase 2: Filtrado Multidimensional de POs** | **R** | I | - | - | **A** (Consulta BD) |
-| **Fase 3: Asignación de Vale de Reserva (VR)** | **A / R** | C | I | - | **S** (Validación Máscara 7d) |
-| **Fase 4: Transacción y Débito Presupuestal** | I | **A** | - | - | **R** (Operación Transaccional Segura) |
-| **Fase 5: Despacho e Integración con SIOM** | I | I | **R** | - | **A** (Orquestación HTTP PUT) |
-| **Fase 6: Exportación de Vale de Materiales** | **R** | I | I | - | **S** (Generación Excel) |
+| **1. Carga y Visualización de la Grilla (14 Columnas)** | **A / R** | **R** | **R** | - | I |
+| **2. Búsqueda y Filtrado Reactivo en Tiempo Real** | **A / R** | **R** | **R** | - | - |
+| **3. Acción 1: Auditoría y Descarga Excel de Materiales (.xlsx)** | **A / R** | **R** | **R** | - | I |
+| **4. Acción 2 - Paso 1: Apertura de Modal e Ingreso de VR (7 dígitos)** | **A / R** | **R** | **R** | - | - |
+| **5. Acción 2 - Paso 2: Confirmación TO BE ("vale de reserva")** | **A / R** | **R** | **R** | - | - |
+| **6. Acción 2 - Paso 3: Aprobación Atómica (PO a Aprobado, Itemplan a En Obra)** | **A / R** | **R** (Asistencia) | **R** (Contingencia) | - | C (Débito Cuenta) |
+| **7. Trazabilidad Transaccional en `log_planobra_po`** | I | I | I | - | I |
 
-#### 1.3.2 Mapeo RBAC y Scopes JWT por Swimlane
-| Swimlane Mermaid | Actor RACI | Perfil BD del Dominio | Rol en RACI | Scopes JWT Target |
-|---|---|:---:|:---:|---|
-| `sub_validador` | Validador OPEX | `ID: 296 - BANDEJA APROB OPEX` | **A / R** | `fija:opex:approve`, `fija:vr:assign` |
-| `sub_getec` | Gestor GETEC | `ID: 97 - GESTOR GETEC` | **A / C** | `fija:presupuesto:read`, `fija:cuenta_opex:manage` |
-| `sub_eecc` | Jefe de Obra EECC | `ID: 91 - JEFE DE OBRA EECC` | **R / I** | `fija:po:view_assigned` |
-| `sub_admin` | Administrador | `ID: 1 - ADMINISTRADOR` | **C** | `fija:system:audit` |
-
----
-
-## 2. Precondiciones y Catálogos de Dominio
-
-### 2.1 Precondiciones Operativas y de Seguridad
-1. **Autenticación Válida:** Sesión activa en HubLean / Plan Obra con token JWT vigente y claims de segmento `FIJA`.
-2. **Permiso de Seguridad RBAC:** Asignación obligatoria del Permiso DB `296` (`NUEVO MODELO GESTION VR - Bandeja Aprob OPEX`). Si el usuario carece del permiso, es redirigido a la pantalla de login.
-3. **Preexistencia de la PO:** La Orden de Pedido debe haber sido creada previamente vinculada a un Subproyecto configurado como OPEX (`flg_opex = 2`) y encontrarse en estado `PENDIENTE (1)` o `EN PROCESO (2)`.
-4. **Disponibilidad de Saldo en Cuenta OPEX:** Existencia de saldo presupuestal en la cuenta parametrizada (`cuenta_opex_pex`) para soportar el débito del costo de la PO.
-
-### 2.2 Catálogo Maestro de Estaciones Técnicas (SSOT Red Fija)
-La aprobación de POs OPEX impacta sobre el Catálogo Maestro de **28 Estaciones Técnicas** del dominio Fija:
-
-| ID Estación | Denominación Oficial | Ámbito Operativo / Tipo |
-|:---:|:---|:---|
-| 01 | `DISEÑO` | Ingeniería y expediente de diseño técnico |
-| 02 | `COAXIAL` | Red Coaxial HFC |
-| 03 | `OC COAXIAL` | Solicitud / Orden de Compra Coaxial |
-| 04 | `FUENTE` | Alimentación de energía en campo |
-| 05 | `FO` | Fibra Óptica (Tendido y empalmes) |
-| 06 | `OC FO` | Solicitud / Orden de Compra Fibra Óptica |
-| 07 | `ENERGIA` | Sistemas de fuerza y tableros de energía |
-| 08 | `MULTIPAR` | Red de Cobre / Pares de abonado |
-| 09 | `INST. TROBA` | Instalación de Trobadas HFC |
-| 10 | `INTEGRACION TROBA` | Integración y comisión de Trobas |
-| 11 | `PIN` | Planta Interna (Salas MDF / Core) |
-| 12 | `PART. OPTICA` | Partidas de empalme y medición óptica |
-| 13 | `UM` | Última Milla de cliente final |
-| 14 | `AT. CLIENTE` | Atención técnica y acometida |
-| 15 | `FO_ALIM` | Fibra Óptica Alimentadora |
-| 16 | `FO_DIST` | Fibra Óptica Distribuidora |
-| 17 | `ODF` | Distribuidor de Fibra Óptica (Optical Distribution Frame) |
-| 18 | `RETIRO_CABLE` | Desmontaje y retiro de infraestructura en desuso |
-| 19 | `RUTA FO` | Canalización y troncales de fibra óptica |
-| 20 | `LICENCIA` | Gestiones municipales y permisos viales |
-| 21 | `ADICIONALES_EXTRA` | Obras complementarias no estandarizadas |
-| 22 | `MANTENIMIENTO` | Mantenimiento preventivo y correctivo |
-| 23 | `RUTA COAX` | Canalización y tendido coaxial |
-| 24 | `TRANSPORTE` | Enlaces de alta capacidad / Backhaul |
-| 25 | `POSTE` | Izado y mantenimiento de posteado |
-| 26 | `INFRAESTRUCTURA` | Obras civiles, cámaras y canalizaciones |
-| 27 | `SIN TAPA` | Regularización de buzones sin tapa |
-| 28 | `TAPA DAÑADA` | Sustitución de tapas de buzón deterioradas |
-
-### 2.3 Catálogo de Estados Operativos de PO y Obra
-| Entidad | ID Estado | Denominación Estado | Descripción en el Flujo |
-|---|:---:|:---|:---|
-| `planobra_po` | `1` | `PENDIENTE` | Estado inicial de la orden de pedido OPEX antes de aprobación. |
-| `planobra_po` | `2` | `EN PROCESO` | PO pre-aprobada en evaluación técnica. |
-| `planobra_po` | `3` | `APROBADO / ASIGNADO` | PO con Vale de Reserva asignado y presupuesto debitado. |
-| `planobra` | `4` | `EN OBRA` | Obra habilitada para ejecución física en campo tras aprobación del VR. |
+### 1.5 Mapeo RBAC y Scopes JWT Target (Spring Boot 3)
+| Perfil Técnico Oficial | Rol en Gobernanza | Permiso DB Legacy | Scopes JWT Target | Nivel de Privilegio |
+|---|:---:|:---:|---|:---:|
+| `TERRITORIO_INGENIERIA_GESTOR` (`145`) | **Responsable / Aprobador (R / A)** | `ID: 296` (Padre `229`) | `fija:opex:approve`, `fija:vr:assign`, `fija:materiales:audit` | Tier 1 (Gestor Especialidad) |
+| `TERRITORIO_PEX_GESTOR` (`124`) | **Responsable / Aprobador (R / A)** | `ID: 296` (Padre `229`) | `fija:opex:approve`, `fija:vr:assign`, `fija:materiales:audit` | Tier 1 (Gestor Especialidad) |
+| `TERRITORIO_PEX_CERTIFICADOR` (`150`) | **Responsable / Aprobador (R / A)** | `ID: 296` (Padre `229`) | `fija:opex:approve`, `fija:vr:assign`, `fija:materiales:audit` | Tier 2 (Certificación) |
+| `TERRITORIO_PEX_HFC_OPERACIONES` (`151`) | **Responsable / Aprobador (R / A)** | `ID: 296` (Padre `229`) | `fija:opex:approve`, `fija:vr:assign`, `fija:materiales:audit` | Tier 1 (Gestor Operaciones) |
+| `TERRITORIO_INGENIERIA_SOPORTE` (`126`) | **Soporte Zonal (S)** | `ID: 296` (Padre `229`) | `fija:opex:approve`, `fija:vr:assign`, `fija:support:manage` | Tier 6 (Soporte Especializado) |
+| `DESPLIEGUE_SOPORTE` (`106`) | **Soporte Despliegue (S)** | `ID: 296` (Padre `229`) | `fija:opex:approve`, `fija:vr:assign`, `fija:support:manage` | Tier 6 (Soporte Despliegue) |
+| `TI_SOPORTE` (`149`) | **Soporte TI Central (S)** | `ID: 296` (Padre `229`) | `fija:admin:soporte`, `fija:opex:approve`, `fija:vr:assign` | Tier 6 (Super-Usuario Operativo) |
+| `PLANESTRATEGICA_CONTROLADOR` (`112`) | **Consultor FinOps (C)** | `ID: 97` | `fija:presupuesto:read`, `fija:cuenta_opex:read` | Tier 5 (Control Estratégico) |
+| `SEGOPE_SOD_ANALISTA` (`161`) | **Auditor SoD (I)** | `ID: 296` (Auditoría) | `fija:security:sod`, `fija:system:audit` | Tier 6 (Auditoría de Accesos) |
+| `TERRITORIO_INGENIERIA_CONTRATAS` (`127`) | **Excluido (-)** | Sin Permiso en Módulo | `fija:eecc:operador` | Tier 0 (Bloqueo Total SoD) |
 
 ---
 
-## 3. Operativa Secuencial por Pestañas / Modalidades
+## 2. Objetivo Operativo y Condiciones de Entrada al Módulo
 
-### 3.1 Operativa en Modalidad Consulta y Filtrado Multidimensional
-1. **Paso 1 (Carga Inicial de Bandeja):** El Validador OPEX accede a la ruta `/liquiOpex`. El sistema verifica el Permiso DB `296` y carga los catálogos en los selectores `#selectSubProy`, `#selectEECC`, `#selectZonal`, `#selectFase`, `#selectEstado`, `#selectMesEjec`, `#selectAno` y `#selectArea`.
-2. **Paso 2 (Aplicación de Criterios de Filtro):** El operador selecciona los parámetros deseados. El evento `onchange` de cada selector dispara asíncronamente la función `filtrarTabla()`, transmitiendo la petición AJAX POST a `/getDataTable`.
-3. **Paso 3 (Renderizado Dinámico de Grilla):** El servidor ejecuta el servicio de liquidación OPEX y actualiza el contenedor `#contTabla` renderizando la tabla `#data-table` con las columnas informativas (Proyecto, Subproyecto, Itemplan, PTR, Costo Total, Estado PO, Estación, EECC, Fase, Situación de Presupuesto, CECO, Cuenta y Área Funcional).
+### 2.1 Objetivo del Módulo
+Auditar la carga y dimensionamiento de materiales de las órdenes de trabajo (PTR/PO) pertenecientes a proyectos con financiamiento operativo (OPEX) y ejecutar su aprobación formal mediante la asignación validada de un Vale de Reserva (VR), habilitando el pase de la obra al estado "En Obra" para el inicio inmediato de las labores de campo.
 
-### 3.2 Operativa en Modalidad Transaccional de Asignación de Vale de Reserva (Modal `#modalVR`)
-1. **Paso 1 (Selección de PO):** Sobre la fila de la PO a aprobar, el usuario hace clic en el ícono de verificación `btnCheck` (`circle-check`), disparando la función `addValeReserva(component)`.
-2. **Paso 2 (Apertura de Modal y Captura de VR):** El sistema limpia el campo `#inputVR`, asocia el atributo `data-ptr` al botón `#botonContinuar` y despliega la ventana modal flotante `#modalVR`.
-3. **Paso 3 (Validación de Formato):** El usuario digita el código de Vale de Reserva. El control implementa máscara numérica obligatoria (`data-mask="0000000"`, `maxlength="7"`). Al pulsar `#botonContinuar`, la función `asignarGrafo()` valida que la longitud sea estrictamente igual a 7 dígitos (`RN-FIJ-023`). Si no cumple, detiene el envío y notifica error.
-4. **Paso 4 (Confirmación y Operación Transaccional Segura):** El validador confirma el diálogo de seguridad SweetAlert. El cliente envía la petición POST a `/asigGrafoOpex`. El backend inicia una operación transaccional segura (`trans_begin`):
-   - Actualiza `planobra_po` estableciendo `estado_po = 3` y `vale_reserva = $vale_re`.
-   - Inserta la bitácora en `log_planobra_po` con controlador `'BANDEJA APROB OPEX'` y usuario de sesión.
-   - Actualiza el Itemplan en `planobra` a estado `EN OBRA (4)` con descripción `'VR OPEX'`.
-   - Debita el costo total de la PO en `cuenta_opex_pex` (`monto_real = monto_real - costo_total`).
-5. **Paso 5 (Orquestación SIOM y Cierre):** Verifica si el expediente ya cuenta con registro en SIOM (`getCountSiom`). Si no existe, resuelve el emplazamiento (`getEmplazamientoIdSiomByidCentral`) y transmite la Orden de Servicio vía API PUT a SIOM (`sendDataToSiom`), registrando el resultado en `siom_obra` y `log_tramas_siom`. Confirma la transacción (`trans_commit`), refresca `#contTabla` y emite notificación de éxito.
+### 2.2 Condición de Entrada e Ingesta de Registros
+La bandeja procesa y lista exclusivamente aquellos registros que satisfagan de manera copulativa los siguientes criterios de consulta en base de datos:
 
-### 3.3 Operativa en Modalidad Exportación de Vale de Materiales (Excel)
-1. **Paso 1 (Solicitud de Exportación):** El operador hace clic en el ícono de descarga `btnDownload` (`zmdi-case-download`) de una PO aprobada.
-2. **Paso 2 (Disparo de Generación):** La función `generarExcelMat()` puebla los campos ocultos `#itemplan`, `#codigopo` e `#idEECC` en el formulario `#formGenerarExcelMat` y ejecuta el submit asíncrono hacia `/getExcelPOMatAprobOpex`.
-3. **Paso 3 (Descarga de Archivo):** El controlador consulta el servicio de liquidación OPEX, construye el libro de trabajo con la librería `excel` y devuelve la URL del archivo generado para descarga automática en el navegador.
+1. **Estado de la Orden de Trabajo (PTR / PO):** La orden debe encontrarse en estado operativo **"Pre-aprobado"** o **"Registrado"** (`estado_po IN (1, 2)`).
+2. **Estado del ItemPlan Asociado:** El ItemPlan matriz debe pertenecer a un proyecto/subproyecto tipificado como OPEX y encontrarse en estado operativo **"En Aprobación"** (`idEstadoPlan = 3`).
+3. **Tipología de Área:** Aplica a órdenes de materiales (`flg_tipo_area = 1` / `MAT`) vinculadas a la ejecución de infraestructura de red fija.
+
+### 2.3 Matriz de Hallazgos y Directivas de Normalización (AS IS vs TO BE)
+A partir de la auditoría funcional en entornos de prueba reales, se establecen las siguientes directivas de normalización entre el modelo heredado y la arquitectura objetivo:
+
+| Elemento / Control | Comportamiento AS IS (Heredado / Desalineado) | Especificación TO BE (Estándar Oficial) | Impacto y Justificación |
+|---|---|---|---|
+| **Formato del Vale de Reserva (VR)** | Validaciones dispersas en scripts cliente; riesgo de aceptar longitudes variables o texto alfanumérico. | Validación estricta de **exactamente 7 dígitos numéricos** (`^[0-9]{7}$`) tanto en frontend reactivo como en bean validation backend. | Cumplimiento estricto del estándar SAP y la regla de negocio `RN-FIJ-023`. |
+| **Etiqueta en Diálogo de Confirmación** | Muestra erróneamente la palabra **"grafo"**: *"¿Está seguro de asignar al grafo?"* y botón *"Sí, asignar grafo"*. | Corrección integral de etiqueta a **"vale de reserva"**: *"¿Está seguro de asignar el vale de reserva?"* y botón *"Sí, asignar vale de reserva"*. | Poka-Yoke terminológico: en proyectos OPEX se gestiona Vale de Reserva de materiales y no grafos de inversión CAPEX. |
+| **Centro Logístico por Defecto en Materiales** | Asignación implícita en scripts de exportación. | Parámetro formalizado y constante con el valor fijo **`PR02`** en la extracción de materiales. | Estandarización de aprovisionamiento logístico para contratas de red fija. |
+| **Transición de Estado del ItemPlan** | Disparada mediante lógica acoplada en base de datos. | Transición atómica y trazable: de **"En Aprobación"** a **"En Obra"** con evento de auditoría en `log_planobra_po`. | Habilitación formal de cuadrillas en campo y trazabilidad contractual. |
 
 ---
 
-## 4. Diagramas del Proceso (Mermaid Nativo)
+## 3. Controles Superiores y Estructura de la Grilla Principal (`liquiOpex`)
 
-### 4.1 Diagrama de Navegación Operativa (Flowchart con Subgrafos)
+### 3.1 Controles Superiores de la Consola
+En la cabecera superior de la bandeja se ubican los siguientes controles utilitarios interactivos:
+
+* **Buscador Rápido en Tiempo Real (`txtBuscarRegistros`):**
+  * Etiqueta / Placeholder: `"Buscar registros..."`.
+  * Comportamiento: Filtro reactivo en memoria que evalúa en tiempo real cada coincidencia sobre las 14 columnas de la grilla conforme el operador digita.
+* **Selector de Paginación Configurable:**
+  * Valor por Defecto: **`15 Registros`**.
+  * Opciones Desplegables Disponibles: `15`, `30`, `45` y `Todo` (renderizado completo sin paginación).
+* **Botones Utilitarios de Cabecera:**
+  * **Imprimir (`btnPrint`):** Genera la vista optimizada para impresión en formato de documento tabular.
+  * **Pantalla Completa (`btnFullScreen`):** Maximiza el área de trabajo ocultando menús superiores y laterales.
+  * **Exportación Excel (`btnExportExcel`):** Descarga inmediata en formato `.xlsx` del listado completo de registros resultantes del filtro activo en la grilla.
+  * **Exportación CSV (`btnExportCsv`):** Descarga del listado estructurado en archivo de texto plano separado por comas (`.csv`).
+
+### 3.2 Estructura de Columnas de la Tabla Principal
+La grilla principal presenta exactamente las siguientes **14 columnas informativas y transaccionales**:
+
+| N° | Columna Oficial | Tipo de Dato | Origen / Campo Técnico | Descripción Funcional y Regla Operativa |
+|:---:|---|---|---|---|
+| **1** | **ACCIÓN** | Interactiva / Botones | Componente UI Dual | Contiene dos botones operativos interactivos por registro: (1) Botón Superior para Aprobación y Asignación de VR (abre modal de captura), y (2) Botón Inferior para Descarga de Evidencia de Materiales (descarga archivo Excel). |
+| **2** | **PROYECTO** | Alfanumérico | `proyectoDesc` | Denominación del proyecto macro (ej. `HFC`, `SISGOS`, `DESPLIEGUE FTTH 2026`). |
+| **3** | **SUB PROYECTO** | Alfanumérico | `subProyectoDesc` | Nombre del subproyecto técnico específico de despliegue o mantenimiento. |
+| **4** | **ITEMPLAN** | Alfanumérico (13 car.) | `itemplan` | Código identificador unívoco de la obra en el sistema. |
+| **5** | **PTR** | Alfanumérico | `codigo_po` / `ptr` | Código correlativo de la Petición de Trabajo / Orden de Trabajo (PO). |
+| **6** | **COSTO TOTAL** | Numérico Decimal | `costo_total` | Importe económico total acumulado de la orden (expresado en Soles S/.). |
+| **7** | **ESTADO PO** | Texto Estado | `estadoPoDesc` | Estado actual de la orden: estrictamente `"Pre-aprobado"` o `"Registrado"`. |
+| **8** | **ESTACIÓN** | Alfanumérico | `estacionDesc` | Tipología técnica o infraestructura intervenida (ej. `COAXIAL`, `FO / Fibra Óptica`, `FUENTE`). |
+| **9** | **EECC** | Alfanumérico | `empresaColabDesc` | Razón social de la Empresa Colaboradora asignada a la obra (ej. `COBRA`, `TECHTRONIC`, `CONFICA`, `LARI`, `DOMINION`). |
+| **10** | **FASE** | Numérico (4 car.) | `faseDesc` | Año operativo en curso en que se ejecuta la obra (ej. `2026`). |
+| **11** | **SITUACIÓN** | Alfanumérico | `situacion` | Tipificación presupuestal y documental de la obra (ej. `CON PRESUPUESTO`, `SIN PRESUPUESTO`, `SIN ADJUNTO`). |
+| **12** | **CECO** | Alfanumérico | `ceco` | Código de Centro de Costo presupuestal OPEX asociado a la obra. |
+| **13** | **CUENTA** | Alfanumérico | `cuentaContable` | Cuenta contable financiera imputada para el gasto operativo OPEX. |
+| **14** | **ÁREA FUNCIONAL** | Alfanumérico | `areaFuncional` | Código de área funcional presupuestal OPEX asignado en la bolsa de gasto. |
+
+---
+
+## 4. Acción 1: Descarga y Auditoría de Materiales (Botón Evidencias PO)
+
+### 4.1 Mecánica Operativa y Disparo
+1. El Gestor de Integratel (TDP) hace clic en el **botón inferior de la columna ACCIÓN** de la fila correspondiente.
+2. El sistema captura de manera contextual los identificadores del registro (`itemplan`, `codigo_po`, `idEmpresaColab`).
+3. El frontend emite una solicitud asíncrona hacia el servicio de exportación de materiales.
+4. El servidor genera en tiempo de ejecución y descarga automáticamente en el navegador un archivo de hoja de cálculo en formato Excel (`.xlsx`) sin necesidad de recargar la página.
+
+### 4.2 Estructura del Reporte Descargado de Materiales
+El archivo Excel descargado contiene una estructura tabular normalizada compuesta por **12 campos de detalle**:
+
+| N° | Columna del Reporte Excel | Tipo de Dato | Valor / Regla de Formato | Descripción de Negocio |
+|:---:|---|---|---|---|
+| **1** | **ITEMPLAN** | Alfanumérico | 13 caracteres | Código identificador del ItemPlan auditado. |
+| **2** | **ESTADO PLAN** | Texto | Valor vigente (ej. `En Aprobación`) | Estado operativo actual en que se encuentra el expediente de obra. |
+| **3** | **CÓDIGO PO** | Alfanumérico | Código correlativo | Identificador unívoco de la PTR / PO de materiales. |
+| **4** | **ESTADO PO** | Texto | `Pre-aprobado` / `Registrado` | Estado operativo de la orden previo a la asignación de VR. |
+| **5** | **CÓDIGO MATERIAL** | Alfanumérico | Código SAP maestro | Código de catálogo homologado de material en SAP ERP. |
+| **6** | **MATERIAL** | Alfanumérico | Texto descriptivo | Descripción técnica normalizada del material. |
+| **7** | **EECC** | Alfanumérico | Razón social | Empresa Colaboradora responsable asignada a la orden. |
+| **8** | **CENTRO** | Alfanumérico | Valor fijo: **`PR02`** | Centro logístico de aprovisionamiento asociado al almacén de red fija. |
+| **9** | **ALMACÉN** | Alfanumérico | Código de 4 caracteres | Almacén asignado determinísticamente según el [Catálogo Maestro de Almacenes](../../../../../01_glosario/insumos/fija/fija_catalogo_almacenes.md) cruzando Jefatura y EE.CC. bajo el Centro logístico `PR02`. |
+| **10** | **COSTO MATERIAL** | Numérico Decimal | Formato moneda (S/.) | Precio unitario oficial vigente asignado al material en el catálogo. |
+| **11** | **CANT. INGRESADA** | Numérico Entero/Decimal | Cantidad solicitada | Unidades físicas solicitadas y cargadas en la orden de trabajo. |
+| **12** | **TOTAL** | Numérico Calculado | Formato moneda (S/.) | Importe formulado: $\text{TOTAL} = \text{COSTO MATERIAL} \times \text{CANT. INGRESADA}$. |
+
+---
+
+## 5. Acción 2: Flujo Operativo de Aprobación y Asignación de Vale de Reserva (VR)
+
+El proceso de aprobación transaccional y asignación del Vale de Reserva se ejecuta a través de tres pasos operativos estrictamente secuenciales:
+
+```
+[Grilla liquiOpex] 
+        │
+        ▼ (Clic en Botón Superior ACCIÓN)
+┌────────────────────────────────────────────────────────┐
+│ PASO 1: Modal "Ingrese vale de reserva"                 │
+│ • Input obligatorio con máscara de 7 dígitos numéricos │
+│ • Placeholder: "ejm: 0000000"                          │
+│ • Botones: [CONTINUAR] y [CANCELAR]                    │
+└────────────────────────────────────────────────────────┘
+        │
+        ▼ (Validación exitosa 7 dígitos + Clic en CONTINUAR)
+┌────────────────────────────────────────────────────────┐
+│ PASO 2: Modal de Confirmación (Corrección TO BE)       │
+│ • "¿Está seguro de asignar el vale de reserva?"       │
+│ • Botón Confirmación: "Sí, asignar vale de reserva"    │
+│ • Botón Cancelación: "Cancelar"                        │
+└────────────────────────────────────────────────────────┘
+        │
+        ▼ (Clic en "Sí, asignar vale de reserva")
+┌────────────────────────────────────────────────────────┐
+│ PASO 3: Transición Atómica y Cierre                    │
+│ 1. PTR / PO: "Pre-aprobado" -> "Aprobado" (+ VR 7d)    │
+│ 2. ItemPlan OPEX: "En Aprobación" -> "En Obra"         │
+│ 3. Débito en cuenta OPEX + Auditoría log_planobra_po   │
+│ 4. Mensaje Toast de éxito + Remoción de fila en grilla │
+└────────────────────────────────────────────────────────┘
+```
+
+### 5.1 Paso 1: Apertura de Modal e Ingreso del Vale de Reserva (VR)
+1. **Disparador:** El Gestor TDP hace clic en el **botón superior de la columna ACCIÓN** de la orden seleccionada.
+2. **Despliegue de Interfaz:** Se abre la ventana modal con el título oficial: `"Ingrese vale de reserva"`.
+3. **Controles del Modal:**
+   * **Campo de Captura:** Input numérico con texto de ayuda / ejemplo en pantalla: `"ejm: 0000000"`.
+   * **Regla de Validación de Formato (`RN-FIJ-023`):** El valor ingresado debe contener **estrictamente 7 dígitos numéricos** (expresión regular `^[0-9]{7}$`). El sistema impide el ingreso de caracteres alfabéticos, espacios o caracteres especiales.
+   * **Botón "CONTINUAR":** Valida el cumplimiento de la máscara y habilita el paso siguiente. Si el campo está vacío o no cumple con exactamente 7 dígitos, el sistema bloquea el avance y despliega la notificación de advertencia correspondiente.
+   * **Botón "CANCELAR":** Cierra la ventana modal, limpia los datos ingresados y retorna a la grilla sin alterar el estado del registro.
+
+### 5.2 Paso 2: Diálogo Modal de Confirmación (Directiva de Corrección AS IS vs TO BE)
+1. **Disparador:** El usuario presiona el botón `"CONTINUAR"` tras ingresar un código de VR válido.
+2. **Despliegue del Diálogo:** Se muestra una alerta modal de seguridad y confirmación explícita.
+3. **Corrección de Etiqueta (Poka-Yoke Terminológico):**
+   * **Versión AS IS (Legacy Desalineado):** El modal mostraba de forma anacrónica la palabra "grafo" (*"¿Está seguro de asignar al grafo?"* y botón *"Sí, asignar grafo"*).
+   * **Versión TO BE (Estándar Oficial):** La interfaz muestra el texto corregido de forma inequívoca:
+     * Mensaje: **"¿Está seguro de asignar el vale de reserva?"**.
+     * Botón de Aceptación: **"Sí, asignar vale de reserva"**.
+     * Botón de Rechazo: **"Cancelar"** (retorna al modal de captura para rectificación).
+
+### 5.3 Paso 3: Transición Atómica de Estados, Débito y Cierre Transaccional
+Al pulsar `"Sí, asignar vale de reserva"`, el backend ejecuta una transacción atómica bajo control transaccional estricto (ACID), materializando las siguientes operaciones:
+
+1. **Mutación de Estado de la Orden (PTR / PO):**
+   * La orden cambia formalmente de `"Pre-aprobado"` o `"Registrado"` al estado definitivo **`"Aprobado"`** (`estado_po = 3`).
+   * Se almacena y persiste el código de Vale de Reserva de 7 dígitos en el campo `vale_reserva` de la orden de trabajo.
+2. **Mutación de Estado del ItemPlan OPEX:**
+   * El ItemPlan vinculado transiciona de forma inmediata del estado `"En Aprobación"` (`idEstadoPlan = 3`) al estado operativo **`"En Obra"`** (`idEstadoPlan = 4`), autorizando y habilitando el despliegue físico de las contratas en campo.
+3. **Débito Presupuestal OPEX:**
+   * Se debita el importe de `costo_total` de la orden sobre el saldo disponible de la bolsa presupuestal `cuenta_opex_pex`.
+4. **Registro Inmutable de Auditoría:**
+   * Se inserta un registro histórico en la tabla de bitácora `log_planobra_po`, documentando: identificador de orden, fecha y hora exacta, usuario Gestor TDP autenticado, controlador de origen (`'BANDEJA APROB OPEX'`), código de VR de 7 dígitos y transición de estado.
+5. **Cierre en Interfaz de Usuario:**
+   * Se presenta el mensaje de confirmación de operación exitosa (`MSG-FIJ-600`: `"Operación exitosa: Vale de Reserva asignado y obra en estado En Obra."`).
+   * Se cierran automáticamente las ventanas modales abiertas.
+   * La grilla principal se actualiza dinámicamente, retirando la fila procesada de la vista activa para evitar duplicidad operativa.
+
+---
+
+## 6. Diagramas del Proceso (Mermaid Nativo)
+
+### 6.1 Diagrama de Navegación Operativa (Flowchart)
 
 ```mermaid
 flowchart TD
-    subgraph sub_filtros ["1. Acceso y Filtros Multidimensionales"]
-        A(["🟢 Inicio: Acceso a Consola /liquiOpex"]) --> val_rbac{"¿Cuenta con Permiso DB 296?"}
-        val_rbac -- "No" --> blk_auth["🔴 Bloqueo: Redirección a Login"]
-        val_rbac -- "Sí" --> load_grid["📋 Cargar Consola y Grilla de POs Pendientes (#data-table)"]
-        load_grid --> act_filter["🔍 Modificar Filtros (Subproyecto, EECC, Zonal, Fase, Estado)"]
-        act_filter --> exec_ajax_filter["Consultar y renderizar grilla operativa"]
-        exec_ajax_filter --> load_grid
+    subgraph sub_carga ["1. Carga y Filtros en Tiempo Real (liquiOpex)"]
+        A(["🟢 Inicio: Carga de Bandeja liquiOpex"]) --> chk_auth{"¿Usuario es Gestor TDP con Permiso DB 296?"}
+        chk_auth -- "No" --> err_sod["🔴 Bloqueo SoD: Acceso Denegado (EECC o Perfil no Autorizado)"]
+        chk_auth -- "Sí" --> load_records["Cargar registros: PO en 'Pre-aprobado'/'Registrado' e ItemPlan en 'En Aprobación'"]
+        load_records --> render_grid["Renderizar Grilla de 14 Columnas con Controles Superiores"]
+        render_grid --> usr_search["🔍 Uso de Buscador Rápido / Paginador (15, 30, 45, Todo) / Exportar"]
+        usr_search --> render_grid
     end
 
-    subgraph sub_vr ["2. Asignación de Vale de Reserva y Transición"]
-        load_grid --> click_check["✏️ Clic en Ícono de Aprobación (btnCheck)"]
-        click_check --> open_modal["📝 Abrir Modal de Captura (#modalVR)"]
-        open_modal --> input_code["🔢 Digitar Vale de Reserva (7 dígitos)"]
-        input_code --> click_save["⚡ Pulsar Botón Continuar (#botonContinuar)"]
-        click_save --> val_len{"¿Código VR tiene exactamente 7 dígitos?"}
-        val_len -- "No" --> err_vr["⚠️ Notificación de Error: Requiere 7 dígitos"]
-        err_vr --> open_modal
-        val_len -- "Sí" --> confirm_swal["❓ Diálogo SweetAlert: ¿Confirmar Asignación?"]
-        confirm_swal -- "Cancelar" --> open_modal
-        confirm_swal -- "Confirmar" --> start_tx["💾 Iniciar Operación Transaccional Segura en Base de Datos"]
-        start_tx --> upd_po["⚙️ Actualizar planobra_po: estado_po = 3 y vale_reserva"]
-        upd_po --> log_po["📝 Registrar Auditoría en log_planobra_po"]
-        upd_po --> upd_plan["⚙️ Actualizar planobra: Estado del Plan: En Obra [ID: 3]"]
-        upd_po --> debit_opex["💰 Debitar Monto en cuenta_opex_pex"]
+    subgraph sub_materiales ["2. Acción 1: Auditoría y Descarga de Materiales"]
+        render_grid --> click_down["📄 Clic en Botón Inferior de ACCIÓN (Descarga Materiales)"]
+        click_down --> req_excel["Solicitar exportación de materiales a backend"]
+        req_excel --> gen_excel["Construir reporte con 12 columnas y Centro PR02"]
+        gen_excel --> download_xlsx["📥 Descarga automática de archivo Excel (.xlsx)"]
+        download_xlsx --> render_grid
     end
 
-    subgraph sub_siom ["3. Orquestación e Integración SIOM"]
-        debit_opex --> check_siom_reg{"¿PO cuenta con registro previo en SIOM?"}
-        check_siom_reg -- "Ya Existe" --> commit_tx["✅ Confirmar Transacción (trans_commit)"]
-        check_siom_reg -- "No Existe" --> eval_nodo{"¿Se encontró Nodo Emplazamiento Central?"}
-        eval_nodo -- "No" --> log_siom_err["📝 Registrar Error (Estado 4: NODO NO ENCONTRADO) en log_tramas_siom"]
-        log_siom_err --> commit_tx
-        eval_nodo -- "Sí" --> call_siom["📡 Despachar Orden de Servicio a API SIOM (sendDataToSiom)"]
-        call_siom --> save_siom["📝 Registrar OS generada en siom_obra y log_tramas_estados_siom"]
-        save_siom --> commit_tx
+    subgraph sub_vr_step1 ["3. Acción 2 - Paso 1: Ingreso de Vale de Reserva"]
+        render_grid --> click_aprob["✏️ Clic en Botón Superior de ACCIÓN (Aprobación)"]
+        click_aprob --> open_modal_vr["Abrir modal 'Ingrese vale de reserva'"]
+        open_modal_vr --> input_vr["Digitar código VR (Placeholder: 'ejm: 0000000')"]
+        input_vr --> click_cont["Pulsar botón CONTINUAR"]
+        click_cont --> val_7d{"¿Cumple exactamente 7 dígitos numéricos?"}
+        val_7d -- "No" --> alert_vr["⚠️ Notificación: 'El vale de reserva debe tener 7 dígitos.'"]
+        alert_vr --> open_modal_vr
     end
 
-    subgraph sub_export ["4. Exportación de Vale de Materiales"]
-        load_grid --> click_download["📄 Clic en Ícono de Descarga (btnDownload)"]
-        click_download --> submit_form["⚡ Submit a /getExcelPOMatAprobOpex"]
-        submit_form --> gen_excel["💾 Construir Libro Excel con Detalle de Materiales SAP"]
-        gen_excel --> download_file["📥 Descarga Directa de Archivo .xls"]
+    subgraph sub_vr_step2 ["4. Acción 2 - Paso 2: Confirmación TO BE"]
+        val_7d -- "Sí" --> open_modal_conf["Desplegar modal de confirmación corregido (TO BE)"]
+        open_modal_conf --> prompt_conf{"¿Está seguro de asignar el vale de reserva?"}
+        prompt_conf -- "Cancelar" --> open_modal_vr
     end
 
-    commit_tx --> refresh_grid["🔄 Actualizar Grilla de POs y Cerrar Modal"]
-    refresh_grid --> end_ok(["🔴 Fin: Aprobación PO OPEX y Cierre Transaccional Registrado"])
-    download_file --> end_ok
-    blk_auth --> end_ok
+    subgraph sub_transicion ["5. Acción 2 - Paso 3: Transición Atómica y Cierre"]
+        prompt_conf -- "Sí, asignar vale de reserva" --> start_tx["💾 Iniciar Transacción ACID en Base de Datos"]
+        start_tx --> upd_po["Actualizar PTR/PO: estado = 'Aprobado' y persistir VR de 7 dígitos"]
+        upd_po --> upd_plan["Actualizar ItemPlan: estado = 'En Obra'"]
+        upd_plan --> debit_opex["Debitar monto de PTR en cuenta_opex_pex"]
+        debit_opex --> log_audit["Registrar bitácora en log_planobra_po"]
+        log_audit --> commit_tx["✅ Confirmar Transacción (Commit)"]
+        commit_tx --> toast_ok["Mostrar Toast: Operación exitosa"]
+        toast_ok --> refresh_grid["Actualizar grilla y remover fila procesada"]
+    end
+
+    refresh_grid --> fin_ok(["🔴 Fin: PTR Aprobada e ItemPlan En Obra"])
+    err_sod --> fin_error(["🔴 Fin: Acceso Bloqueado"])
 ```
 
-### 4.2 Diagrama de Secuencia E2E (Sequence Diagram Nativo Mermaid)
+### 6.2 Diagrama de Secuencia E2E (Sequence Diagram)
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Validador as Validador OPEX
+    actor Gestor as Gestor Integratel (TDP)
     participant UI as Consola Web (/liquiOpex)
-    participant Ctrl as Controlador Backend (C_liquidacion_opex)
-    participant Model as Modelo Liquidación (m_liquidacion_opex)
-    participant Utils as Modelo Utilidades (m_utils)
-    participant DB as Repositorio BD (MySQL / Aurora)
-    participant SIOM as API Externa SIOM
+    participant Gateway as API Gateway / Security
+    participant Backend as Backend Spring Boot 3
+    participant DB as Aurora PostgreSQL
 
-    Validador->>UI: 1. Accede a /liquiOpex
-    UI->>Ctrl: 2. GET index()
-    Ctrl->>Ctrl: 3. Validar Permiso DB 296 en sesión
-    Ctrl->>Utils: 4. Cargar listas maestras (EECC, Zonal, Subproyecto, Fase)
-    Ctrl->>Model: 5. Consultar POs OPEX pendientes (getPoOpexToAprobacion)
-    Model->>DB: 6. SELECT ppo.* FROM planobra_po WHERE flg_tipo_area = 1 AND estado_po IN (1,2)
-    DB-->>Model: 7. Retornar conjunto de órdenes
-    Ctrl-->>UI: 8. Renderizar vista v_liquidacion_opex y tabla #data-table
+    Note over Gestor,DB: Fase 1: Carga y Consulta de la Bandeja OPEX
+    Gestor->>UI: 1. Ingresa a la Bandeja de Aprobación OPEX
+    UI->>Gateway: 2. GET /api/v1/opex/aprobaciones/pendientes (JWT Token)
+    Gateway->>Gateway: 3. Validar Rol Gestor TDP y Scope fija:opex:approve
+    Gateway->>Backend: 4. Reenviar petición autorizada
+    Backend->>DB: 5. SELECT órdenes (estado_po IN (1,2) AND idEstadoPlan = 3)
+    DB-->>Backend: 6. Retorna conjunto de órdenes OPEX con presupuesto
+    Backend-->>UI: 7. Retorna JSON con 14 atributos por registro
+    UI-->>Gestor: 8. Renderiza Grilla de 14 columnas y controles superiores
 
-    Validador->>UI: 9. Clic en btnCheck sobre una PO
-    UI->>UI: 10. Desplegar modal #modalVR
-    Validador->>UI: 11. Ingresa código VR (ej. '1234567') y presiona Continuar
-    UI->>UI: 12. Validar máscara (longitud == 7) y confirmar SweetAlert
-    UI->>Ctrl: 13. POST asigGrafoOpex (id_ptr, vale_reserva)
-    
-    Ctrl->>DB: 14. Iniciar Transacción ($this->db->trans_begin())
-    Ctrl->>Model: 15. Consultar detalle de la PO (getInfoPoByCodPo)
-    Ctrl->>Model: 16. Ejecutar asignarVrOpex(dataPo, dataLog, dataItemplan)
-    Model->>DB: 17. UPDATE planobra_po (estado_po=3, vale_reserva)
-    Model->>DB: 18. INSERT log_planobra_po (controlador: 'BANDEJA APROB OPEX')
-    Model->>DB: 19. UPDATE planobra (Estado del Plan: En Obra [ID: 3])
-    Model->>DB: 20. UPDATE cuenta_opex_pex (monto_real = monto_real - costo)
-
-    Ctrl->>Utils: 21. Verificar si existe registro previo (getCountSiom)
-    alt Registro SIOM Inexistente
-        Ctrl->>Model: 22. Obtener emplazamiento por Central (getEmplazamientoIdSiomByidCentral)
-        alt Emplazamiento Encontrado
-            Ctrl->>SIOM: 23. Despachar Orden de Servicio via API PUT (sendDataToSiom)
-            SIOM-->>Ctrl: 24. Retornar código OS (codigo_siom)
-            Ctrl->>Model: 25. Registrar inserción en siom_obra y log_tramas_estados_siom
-        else Emplazamiento No Encontrado
-            Ctrl->>Model: 26. Registrar error de nodo en log_tramas_siom (estado=4)
-        end
+    opt Acción 1: Auditoría y Descarga de Materiales
+        Gestor->>UI: 9. Clic en botón inferior ACCIÓN (Descarga)
+        UI->>Backend: 10. GET /api/v1/opex/po/{codigoPo}/materiales/exportar
+        Backend->>DB: 11. Consultar materiales con Centro logístico PR02
+        DB-->>Backend: 12. Retorna lista de materiales y costos formulados
+        Backend-->>UI: 13. Retorna stream binario de archivo Excel (.xlsx)
+        UI-->>Gestor: 14. Descarga automática del reporte con 12 columnas
     end
 
-    Ctrl->>DB: 27. Confirmar Transacción ($this->db->trans_commit())
-    Ctrl->>Model: 28. Regenerar tabla actualizada de POs
-    Ctrl-->>UI: 29. Retornar JSON { error: 0, tablaAsigGrafo, msj: 'Operación exitosa' }
-    UI-->>Validador: 30. Cerrar modal, refrescar grilla y mostrar toast de éxito
+    Note over Gestor,DB: Acción 2: Aprobación y Asignación de Vale de Reserva (VR)
+    Gestor->>UI: 15. Clic en botón superior ACCIÓN (Aprobación)
+    UI-->>Gestor: 16. Muestra modal "Ingrese vale de reserva"
+    Gestor->>UI: 17. Digita VR de 7 dígitos y presiona "CONTINUAR"
+    UI->>UI: 18. Validar máscara ^[0-9]{7}$
+    UI-->>Gestor: 19. Muestra alerta confirmación TO BE: "¿Está seguro de asignar el vale de reserva?"
+    Gestor->>UI: 20. Clic en "Sí, asignar vale de reserva"
+    
+    UI->>Backend: 21. POST /api/v1/opex/po/{codigoPo}/asignar-vr (Body: vr_codigo, itemplan)
+    Backend->>DB: 22. Iniciar transacción segura (@Transactional)
+    Backend->>DB: 23. UPDATE planobra_po SET estado_po = 3, vale_reserva = :vr WHERE codigo_po = :codigoPo
+    Backend->>DB: 24. UPDATE planobra SET idEstadoPlan = 4 WHERE itemplan = :itemplan
+    Backend->>DB: 25. UPDATE cuenta_opex_pex SET monto_real = monto_real - :costoTotal WHERE ceco = :ceco
+    Backend->>DB: 26. INSERT INTO log_planobra_po (itemplan, codigo_po, accion, usuario, fecha) VALUES (...)
+    Backend->>DB: 27. Commit de transacción
+    DB-->>Backend: 28. Transacción exitosa confirmada
+    Backend-->>UI: 29. Retorna HTTP 200 { status: "SUCCESS", message: "Operación exitosa" }
+    UI-->>Gestor: 30. Cierra modales, muestra mensaje de éxito y retira registro de la grilla
 ```
 
 ---
 
-## 5. Catálogo de Insumos y Componentes de Interfaz
+## 7. Matriz de Estados, Transiciones y Reglas de Negocio (SSOT)
 
-| Componente UI | Tipo Funcional | Datos / Catálogo / Dependencia | Comportamiento y Validación |
-|---|---|---|---|
-| `#contTabla` | Contenedor HTML | Renderizado AJAX de grilla | Aloja la tabla dinámica `#data-table` refrescada asíncronamente. |
-| `#data-table` | Grilla DataTable | el servicio de liquidación OPEX | Despliega POs con columnas de Proyecto, Subproyecto, Itemplan, PTR, Costo, Estado, Estación, EECC, Fase, CECO, Cuenta y Área Funcional. |
-| `#selectSubProy` | Dropdown Select2 | Catálogo Subproyectos (el catálogo oficial del sistema) | Filtro multidimensional. Dispara `filtrarTabla()` en evento `onchange`. |
-| `#selectEECC` | Dropdown Select2 | Catálogo Contratas (el catálogo oficial del sistema) | Filtro multidimensional de empresas colaboradoras habilitadas. |
-| `#selectZonal` | Dropdown Select2 Múltiple | Catálogo Zonales (el catálogo oficial del sistema) | Permite selección múltiple de zonales territoriales. |
-| `#selectHasItemPlan` | Dropdown Select2 | Opciones binarias (`SI` / `NO`) | Filtra registros que cuenten o no con código de Itemplan asociado. |
-| `#selectEstado` | Dropdown Select2 Múltiple | Catálogo Estados de PO (`01`, `003`) | Filtra por estados específicos de la orden de pedido. |
-| `#selectMesEjec` | Dropdown Select2 | Catálogo Meses (01 a 12) | Filtro por mes proyectado de ejecución de la obra. |
-| `#selectAno` | Dropdown Select2 | Catálogo Años (2016 a 2019+) | Filtro por vigencia cronológica anual. |
-| `#selectArea` | Dropdown Select2 | Opciones fijas (`MAT` / `MO`) | Filtra la tipología de compra por Materiales o Mano de Obra. |
-| `btnCheck` | Ícono / Botón de Grilla | Atributo `data-ptr` | Dispara `addValeReserva(this)` para abrir el modal `#modalVR`. |
-| `btnDownload` | Ícono / Botón de Grilla | Atributos `data-ptr`, `data-itemplan`, `data-eecc` | Dispara `generarExcelMat(this)` para exportar el detalle de materiales. |
-| `#modalVR` | Diálogo Modal | Ventana Bootstrap Modal | Modal interactivo para ingreso y confirmación del Vale de Reserva. |
-| `#inputVR` | Input Texto | Máscara numérica `0000000` | Obligatorio. Longitud exacta de 7 dígitos (`maxlength="7"`). |
-| `#botonContinuar` | Botón Acción Modal | Atributo `data-ptr` inyectado | Dispara la función `asignarGrafo(this)` tras validar la máscara. |
-| `#formGenerarExcelMat` | Formulario Oculto | Formulario POST asíncrono | Contiene inputs ocultos `#itemplan`, `#codigopo` e `#idEECC`. |
+### 7.1 Matriz de Transiciones de Estado
+| Entidad | Estado Inicial | Evento / Acción Disparadora | Estado Final | Efecto de Negocio y Sistema |
+|---|---|---|---|---|
+| **Orden de Trabajo (`planobra_po`)** | `"Pre-aprobado"` (`2`) / `"Registrado"` (`1`) | Asignación confirmada de Vale de Reserva de 7 dígitos | **`"Aprobado"` (`3`)** | La orden queda formalmente autorizada y provista de su código VR para despacho de materiales. |
+| **Expediente de Obra (`planobra`)** | `"En Aprobación"` (`3`) | Aprobación de la orden de materiales OPEX | **`"En Obra"` (`4`)** | El ItemPlan habilita la intervención física en campo y generación de cuadrillas por la contrata. |
+| **Cuenta Presupuestal (`cuenta_opex_pex`)** | Saldo disponible inicial | Deducción por costo acumulado de la orden | Saldo deducido | Se reserva y debita el presupuesto operativo vinculado a la combinación CECO / Cuenta / Área Funcional. |
+
+### 7.2 Reglas de Negocio Aplicables (Catálogo Oficial)
+* **`RN-GLO-001` (Inmutabilidad de Identificadores y Secuencia de Estados):** Los códigos correlativos de ItemPlan y PTR/PO son inmutables. La transición de estado hacia "En Obra" solo procede si la obra se encuentra formalmente en estado "En Aprobación".
+* **`RN-GLO-002` (Autenticación y Autorización RBAC / JWT):** Solo los usuarios con sesión activa, claim institucional TDP y permiso específico asignado (`fija:opex:approve`) pueden ejecutar la aprobación y asignación de VR. Las contratas carecen de atribuciones de escritura sobre este módulo.
+* **`RN-FIJ-001` (Validación de Itemplan y Estado Operativo):** Toda aprobación exige la verificación previa de existencia y estado activo de la obra en el repositorio de Red Fija.
+* **`RN-FIJ-005` (Verificación y Reserva Presupuestal OPEX):** La aprobación debita automáticamente el costo total de la orden contra la bolsa financiera asignada a la cuenta de gasto operativo correspondiente.
+* **`RN-FIJ-023` (Formato Estricto de Vale de Reserva de 7 Dígitos):** El código de Vale de Reserva (VR) debe estar conformado obligatoriamente por una secuencia numérica de exactamente 7 dígitos (`^[0-9]{7}$`). Cualquier intento de registro con longitud menor, mayor o que incluya caracteres alfanuméricos debe ser rechazado de forma bloqueante.
+* **`RN-FIJ-025` (Trazabilidad y Auditoría Transaccional):** Toda asignación de Vale de Reserva genera un registro de auditoría en `log_planobra_po` con estampado de tiempo, usuario y controlador, garantizando no repudio.
 
 ---
 
-## 6. Matriz de Excepciones y Respuestas de Control
+## 8. Matriz de Excepciones y Mensajes Oficiales (SSOT)
 
-| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
-|---|---|---|---|---|---|
-| Sesión de usuario caducada al intentar aprobar PO | `MSG-FIJ-601` | `asignarGrafo()` / Exception | GESTOR / SISTEMAS | Bloqueo / Redirección | "Su sesión ha expirado, ingrese nuevamente." |
-| Ingreso de Vale de Reserva con longitud diferente a 7 dígitos | `MSG-FIJ-602` | `asignarGrafo()` / Client Check | VALIDADOR OPEX | Alerta Modal / Bloqueo | "El vale de reserva debe tener 7 dígitos." |
-| Falla en la respuesta AJAX al aplicar filtros sobre la grilla | `MSG-FIJ-603` | `filtrarTabla()` / error == 1 | VALIDADOR OPEX | Notificación Toast | "Hubo problemas al filtrar los datos!" |
-| Error en la transacción de base de datos al asociar Vale de Reserva | `MSG-FIJ-604` | `asignarGrafo()` / error == 1 | SISTEMAS / GETEC | Notificación Toast | "Error al asociar Grafo" |
-| Nodo central de la PO no cuenta con emplazamiento registrado en SIOM | `MSG-FIJ-605` | `asignarGrafo()` / estadoError=4 | OPERACIONES / SIOM | Registro en Log SIOM | "NO SE ENCONTRO EMPLAZAMIENTO ID PARA ESE NODO" |
-| Servicio web SIOM no devuelve código de Orden de Servicio | `MSG-FIJ-606` | `sendDataToSiom()` / Null Return | OPERACIONES / SIOM | Registro en Log SIOM | "No se recepcionó un código siom" |
-| Acceso a consola sin asignación del Permiso DB 296 | `MSG-FIJ-607` | `index()` / hasPermiso == false | SEGURIDAD / RBAC | Redirección a Login | "Acceso denegado: El usuario no cuenta con el permiso para la Bandeja de Aprobación OPEX." |
-
----
-
-## 7. Reglas de Negocio Vinculadas (SSOT)
-
-* **RN-GLO-001 (Inmutabilidad de Identificadores):** El código correlativo de PO y el código de Itemplan son inmutables durante toda la fase de aprobación y liquidación.
-* **RN-GLO-002 (Control de Acceso y Autorización RBAC):** Solo usuarios con sesión autenticada y Permiso DB `296` (`NUEVO MODELO GESTION VR - Bandeja Aprob OPEX`) pueden acceder a la consola y autorizar vales de reserva.
-* **RN-FIJ-023 (Formato de Vale de Reserva OPEX):** El código de Vale de Reserva asignado para financiamiento OPEX debe estar compuesto obligatoriamente por una cadena numérica de exactamente 7 dígitos.
-* **RN-FIJ-024 (Integración Automática de Orden de Servicio a SIOM):** Toda PO OPEX aprobada dispara la creación de una Orden de Servicio en SIOM asociada al emplazamiento de nodo central, garantizando la visibilidad del trabajo para la EECC en campo.
-* **RN-FIJ-025 (Trazabilidad y Auditoría de Movimientos VR):** Cada aprobación registra el movimiento en `log_planobra_po` identificando al controlador `'BANDEJA APROB OPEX'`, fecha/hora y usuario de sesión, debitando simultáneamente el costo de la obra en `cuenta_opex_pex`.
+| Disparador / Causa de la Excepción | Código SSOT | Tipo de Evento | Comportamiento del Sistema | Mensaje Literal en Pantalla / Toast |
+|---|:---:|:---:|---|---|
+| Aprobación y asignación de VR culminada exitosamente | **`MSG-FIJ-600`** | Éxito | Cierra modales, debita cuenta, actualiza estados y refresca grilla | `"Operación exitosa: Vale de Reserva asignado y obra transicionada a En Obra."` |
+| Sesión de usuario expirada al momento de interactuar | **`MSG-FIJ-601`** | Bloqueo | Intercepta solicitud y redirige a pantalla de login | `"Su sesión ha expirado, ingrese nuevamente."` |
+| Ingreso de código VR con longitud o caracteres diferentes a 7 dígitos | **`MSG-FIJ-602`** | Advertencia | Bloquea el botón CONTINUAR y mantiene abierto el modal | `"El vale de reserva debe tener 7 dígitos."` |
+| Error en la transacción de base de datos durante la asignación | **`MSG-FIJ-604`** | Error Transaccional | Ejecuta rollback atómico y mantiene el estado inicial | `"Error al asociar Vale de Reserva. La transacción no se completó."` |
+| Intento de acceso sin permisos o desde rol no autorizado (EECC) | **`MSG-FIJ-607`** | Seguridad | Bloqueo de navegación y redirección | `"Acceso denegado: El usuario no cuenta con atribuciones para operar la Bandeja de Aprobación OPEX."` |
+| Falla al generar o descargar el archivo de materiales Excel | **`MSG-FIJ-608`** | Error Operativo | Muestra notificación toast de error sin afectar la grilla | `"Error al generar el reporte de materiales de la orden seleccionada."` |
 
 ---
 
-## 8. Desglose Operacional y Desacoplamiento (Base para Jira)
+## 9. Criterios de Aceptación BDD (INVEST / Gherkin)
 
-### 8.1 Catálogo de Capacidades Operativas del Módulo
+### Escenario 1: Asignación Exitosa de Vale de Reserva y Transición a En Obra (Happy Path)
+```gherkin
+@happy_path @aprobacion_vr_opex
+Escenario: Aprobación formal de PTR OPEX con asignación de Vale de Reserva de 7 dígitos
+  Dado que el Gestor de Integratel (TDP) se encuentra autenticado en la consola "/liquiOpex"
+  Y visualiza en la grilla una orden PTR "PTR-2026-00891" vinculada al ItemPlan "26-00012345678"
+  Y la orden se encuentra en estado "Pre-aprobado" y el ItemPlan en estado "En Aprobación"
+  Cuando hace clic en el botón superior de la columna ACCIÓN correspondiente a la orden
+  Y se despliega el modal "Ingrese vale de reserva"
+  Y el gestor ingresa el código numérico "7654321" y presiona el botón "CONTINUAR"
+  Y el sistema despliega el diálogo confirmatorio con la etiqueta "¿Está seguro de asignar el vale de reserva?"
+  Y el gestor confirma la operación presionando "Sí, asignar vale de reserva"
+  Entonces el sistema actualiza la orden "PTR-2026-00891" al estado "Aprobado" asociando el VR "7654321"
+  Y actualiza simultáneamente el ItemPlan "26-00012345678" al estado "En Obra"
+  Y debita el costo acumulado de la PTR de la bolsa presupuestal "cuenta_opex_pex"
+  Y registra el movimiento en la bitácora "log_planobra_po"
+  Y presenta la notificación de éxito "MSG-FIJ-600" retirando la fila de la grilla principal.
+```
 
-#### Capacidad 1: Consulta y Filtrado Multidimensional de POs OPEX Pendientes [HU-FIJ-207]
-* **Propósito Operativo:** Brindar a los validadores una consola interactiva para explorar, filtrar y localizar órdenes de pedido OPEX pendientes de aprobación técnica y presupuestal.
-* **Criterios de Entrada:** Parámetros de consulta `selectSubProy`, `selectEECC`, `selectZonal`, `selectHasItemPlan`, `selectEstado`, `selectMesEjec`, `selectAno` y `selectArea`.
-* **Lógica de Decisión y Reglas de Negocio:** Validar sesión RBAC 296. Ejecutar consulta SQL sobre `planobra_po` filtrando por `flg_tipo_area = 1` y estados `1` o `2`, vinculando datos de CECO, Cuenta y Área Funcional desde `itemplan_solicitud_orden_compra`.
-* **Resultado y Efecto de Negocio:** Renderizado dinámico de la grilla `#data-table` con las órdenes listas para gestión.
-* 📌 *Traza Legacy de Verificación:* Endpoints GET `/liquiOpex` (`index`) y POST `/getDataTable` (`filtrarTabla`) en `C_liquidacion_opex.php`.
+### Escenario 2: Bloqueo por Formato Inválido de Vale de Reserva (Validación 7 Dígitos)
+```gherkin
+@validation @error_formato_vr
+Escenario: Validación estricta de longitud y máscara de 7 dígitos numéricos en Vale de Reserva
+  Dado que el Gestor de Integratel (TDP) ha abierto el modal "Ingrese vale de reserva" para una PTR
+  Cuando ingresa una cadena no conforme como "12345" o "VR-1234" o deja el campo vacío
+  Y presiona el botón "CONTINUAR"
+  Entonces el sistema intercepta el avance y bloquea la apertura del diálogo de confirmación
+  Y emite el mensaje de advertencia "MSG-FIJ-602": "El vale de reserva debe tener 7 dígitos."
+  Y mantiene la ventana modal abierta permitiendo la rectificación inmediata del dato.
+```
 
-#### Capacidad 2: Asignación de Vale de Reserva y Aprobación Transaccional de PO OPEX [HU-FIJ-208]
-* **Propósito Operativo:** Asignar el código de Vale de Reserva de 7 dígitos a una PO seleccionada, aprobando la orden y habilitando la ejecución de la obra.
-* **Criterios de Entrada:** `id_ptr` (código PO) y `vale_reserva` (7 dígitos numéricos).
-* **Lógica de Decisión y Reglas de Negocio:** Validar longitud exacta de 7 dígitos (`RN-FIJ-023`). Ejecutar operación transaccional segura en base de datos: actualizar `estado_po = 3`, insertar auditoría en `log_planobra_po`, actualizar obra a `EN OBRA (4)` y debitar el monto en `cuenta_opex_pex` (`RN-FIJ-025`).
-* **Resultado y Efecto de Negocio:** PO aprobada formalmente, expediente en estado de ejecución y saldo presupuestal OPEX debitado.
-* 📌 *Traza Legacy de Verificación:* Endpoint POST `/asigGrafoOpex` (`asignarGrafo`) en `C_liquidacion_opex.php`.
+### Escenario 3: Descarga y Auditoría del Detalle de Materiales en Excel
+```gherkin
+@auditoria @descarga_materiales_excel
+Escenario: Descarga automática de evidencias de materiales con Centro logístico PR02
+  Dado que el Gestor de Integratel (TDP) localiza una orden PTR en la grilla "/liquiOpex"
+  Cuando hace clic en el botón inferior de la columna ACCIÓN correspondiente a la orden
+  Entonces el sistema procesa la consulta de materiales de la orden
+  Y descarga en el navegador un archivo de hoja de cálculo en formato ".xlsx"
+  Y el archivo contiene exactamente las 12 columnas oficiales de auditoría
+  Y la columna CENTRO refleja el valor fijo operacional "PR02"
+  Y la columna TOTAL refleja el cálculo formulado de COSTO MATERIAL multiplicado por CANT. INGRESADA.
+```
 
-#### Capacidad 3: Transmisión e Integración Automática de Orden de Servicio a SIOM [HU-FIJ-209]
-* **Propósito Operativo:** Orquestar de manera asíncrona la creación de la Orden de Servicio en la plataforma externa SIOM para habilitar la liquidación física por parte de la contrata.
-* **Criterios de Entrada:** `itemplan`, `idEstacion`, `estacionDesc`, `idCentralPqt`, `id_eecc_reg` y `codigo_po`.
-* **Lógica de Decisión y Reglas de Negocio:** Validar si ya existe registro en `siom_obra`. De ser nuevo, consultar emplazamiento de nodo central. Si existe nodo, invocar API PUT SIOM; si no existe, registrar error en `log_tramas_siom` con estado `4` (`RN-FIJ-024`).
-* **Resultado y Efecto de Negocio:** Orden de Servicio generada y trazabilidad completa en `siom_obra` y `log_tramas_estados_siom`.
-* 📌 *Traza Legacy de Verificación:* Método interno `sendDataToSiom()` y llamadas a el servicio de liquidación OPEX en `C_liquidacion_opex.php`.
+### Escenario 4: Segregación de Funciones e Inaccesibilidad para Contratas (SoD)
+```gherkin
+@seguridad @sod @bloqueo_eecc
+Escenario: Restricción de acceso y operación para usuarios de Empresas Colaboradoras (EECC)
+  Dado que un usuario con rol "Jefe de Obra EECC" o "Supervisor EECC" inicia sesión en la plataforma
+  Cuando intenta navegar directamente hacia la ruta "/liquiOpex" o invocar su API de aprobación
+  Entonces el sistema valida la ausencia del permiso DB 296 y del scope "fija:opex:approve"
+  Y bloquea el acceso emitiendo el mensaje de seguridad "MSG-FIJ-607"
+  Y redirige al usuario a su panel de gestión autorizado sin exponer datos ni operaciones OPEX.
+```
 
-#### Capacidad 4: Generación y Exportación de Vale de Datos de Materiales en Formato Excel [HU-FIJ-210]
-* **Propósito Operativo:** Permitir la descarga del reporte formal de materiales SAP asociados a la PO aprobada para conciliación con la contrata y auditoría de compras.
-* **Criterios de Entrada:** `itemplan`, `codigoPO` e `idEmpresaColab`.
-* **Lógica de Decisión y Reglas de Negocio:** Consultar el catálogo de materiales en el servicio de liquidación OPEX, estructurar libro de cálculo con cabeceras oficiales y generar archivo descargable.
-* **Resultado y Efecto de Negocio:** Archivo `.xls` generado y puesto a disposición del operador en navegador web.
-* 📌 *Traza Legacy de Verificación:* Endpoint POST `/getExcelPOMatAprobOpex` (`getExcelPOMatAprob`) en `C_liquidacion_opex.php`.
+---
 
-### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
-Los registros generados durante la aprobación en esta bandeja impactan sobre los siguientes subsistemas:
-1. **Plataforma Externa SIOM (Gestión en Campo):** Consume la Orden de Servicio despachada para que los técnicos de la EECC reporten el avance de los trabajos de planta externa/interna.
-2. **Módulo de Liquidación y Certificación OPEX:** Recibe las POs en estado `APROBADO (3)` para que, tras la ejecución, se proceda con la carga de metrados reales y emisión de solicitudes de certificación.
-3. **Módulo de Control Presupuestal CECO/Cuenta:** Monitorea la bolsa `cuenta_opex_pex` debitada para proyectar ampliaciones de saldo ante el área financiera de Telefónica / GETEC.
-4. **Tópico Kafka AWS MSK (`fija.vr.opex_aprobado`):** Emite el evento de dominio tras la confirmación de la transacción para notificar a los microservicios analíticos de la arquitectura target.
+## 10. Historial de Control de Cambios y Versionado
 
-### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
-
-* **Escenario 1: Aprobación Exitosa de PO OPEX con Vale de Reserva y Despacho a SIOM (Happy Path)**
-  * **Dado que** el Validador OPEX se encuentra autenticado con Permiso DB 296 en la consola `/liquiOpex`,
-  * **Cuando** localiza una PO en estado PENDIENTE, hace clic en el ícono de verificación `btnCheck`, ingresa un Vale de Reserva válido de 7 dígitos numéricos (`1234567`) y confirma la operación,
-  * **Entonces** el sistema actualiza la PO a estado `3` (APROBADO), marca la obra en estado `4` (EN OBRA), debita el monto en `cuenta_opex_pex`, despacha la Orden de Servicio a SIOM, registra la auditoría en `log_planobra_po` y presenta la notificación exitosa refrescando la grilla.
-
-* **Escenario 2: Bloqueo de Aprobación por Formato Inválido de Vale de Reserva (Excepción)**
-  * **Dado que** el operador abre el modal `#modalVR` para registrar el vale de reserva,
-  * **Cuando** ingresa una cadena de 5 dígitos (ej. `12345`) o deja el campo incompleto y pulsa `#botonContinuar`,
-  * **Entonces** el sistema intercepta el evento en cliente, detiene el envío HTTP y emite la alerta `MSG-FIJ-602`: `"El vale de reserva debe tener 7 dígitos."`, manteniendo la modal abierta para corrección.
-
-* **Escenario 3: Exportación de Vale de Datos de Materiales en Excel**
-  * **Dado que** existe una PO OPEX aprobada en la grilla interactiva,
-  * **Cuando** el usuario presiona el ícono `btnDownload` de la fila,
-  * **Entonces** el sistema procesa la consulta de materiales SAP en backend y genera el archivo `.xls` para descarga directa en el navegador.
+| Versión | Fecha | Autor / Equipo | Naturaleza del Cambio y Justificación |
+|:---:|:---:|:---:|---|
+| **1.0.0** | 2026-11-05 | Equipo de Arquitectura | Borrador inicial del flujo heredado sobre ruta `/liquiOpex`. |
+| **2.0.0** | 2026-11-16 | Equipo de Arquitectura & Antigravity | Reestructuración integral y normalización a estándar oficial: (1) Delimitación exclusiva del rol Gestor de Integratel (TDP) y segregación estricta SoD para EECC; (2) Especificación completa de la grilla de 14 columnas con filtros superiores y botones utilitarios; (3) Formalización de la Acción 1 de auditoría y descarga de materiales en Excel (.xlsx) con 12 columnas y Centro fijo PR02; (4) Formalización de la Acción 2 con validación de Vale de Reserva de exactamente 7 dígitos numéricos (RN-FIJ-023); (5) Corrección terminológica Poka-Yoke en modal de confirmación TO BE sustituyendo 'grafo' por 'vale de reserva'; (6) Transición atómica de estados: PO a 'Aprobado' e ItemPlan a 'En Obra' con débito presupuestal y registro de bitácora. |
