@@ -73,8 +73,21 @@ La partición funcional incluye:
 
 ### 2.3 Documentos Técnicos, Legales y Administrativos
 * **`FVT / TSS (Ficha de Validación Técnica / Technical Site Survey)`:** Estudio topográfico y técnico de campo cargado por el Torrero para validar la viabilidad del candidato.
-* **`FUIT (Formulario Único de Trámite)`:** Formulario administrativo obligatorio ante entidades municipales para la autorización de instalación de infraestructura.
-* **`D.J. (Declaración Jurada)`:** Documento legal obligatorio suscrito para la gestión administrativa del sitio.
+* **`FUIT (Formulario Único de Trámite)`:** Formulario administrativo obligatorio ante entidades municipales para la autorización de instalación de infraestructura de telecomunicaciones.
+* **`D.J. (Declaración Jurada)`:** Documento legal obligatorio suscrito ante las autoridades municipales para la gestión administrativa y licenciamiento del sitio. Su registro asegura la reserva y generación del Código Único definitivo en el inventario.
+* **`PMA (Plan de Monitoreo Arqueológico)`:** Instrumento arqueológico de control y mitigación durante la ejecución de obras civiles en el predio.
+* **`CIRA (Certificado de Inexistencia de Restos Arqueológicos)`:** Certificación oficial emitida por el Ministerio de Cultura que acredita la ausencia de vestigios arqueológicos en el terreno.
+* **`PEA (Proyecto de Evaluación Arqueológica)`:** Autorización y expediente de prospección arqueológica previo al inicio de obras de infraestructura.
+* **`DGAC (Dirección General de Aeronáutica Civil)`:** Autorización y estudio técnico de superficies limitadoras de obstáculos aeronáuticos emitida para torres de telecomunicaciones.
+* **`Ficha Exoneración EIA`:** Documento administrativo que certifica la inaplicabilidad de exigencia de un Estudio de Impacto Ambiental detallado.
+* **`IGA Complementaria (Instrumento de Gestión Ambiental Complementaria)`:** Herramienta de adecuación ambiental correctiva para instalaciones de telecomunicaciones.
+* **`EVAP (Evaluación Preliminar Ambiental)`:** Instrumento ambiental inicial presentado ante la autoridad competente para la clasificación del proyecto.
+* **`SEIA (Sistema Nacional de Evaluación de Impacto Ambiental - Semi Desarrollado / Desarrollado)`:** Expediente ambiental integral que evalúa los impactos ambientales de la instalación.
+* **`DIA (Declaración de Impacto Ambiental)`:** Instrumento de gestión ambiental preventivo para proyectos de infraestructura con impactos ambientales leves o moderados.
+* **`ITS (Informe Técnico Sustentatorio)`:** Modificación o ampliación técnica de infraestructura aprobada que genera impactos no significativos.
+* **`PAMA (Programa de Adecuación y Manejo Ambiental)`:** Plan de medidas de control y monitoreo ambiental para la operación continua de la infraestructura.
+* **`Licencia Municipal`:** Resolución o autorización municipal otorgada para la instalación y obras de infraestructura de telecomunicaciones.
+* **`Uso de Derecho de Vías (MTC)`:** Autorización otorgada por el Ministerio de Transportes y Comunicaciones para la ocupación y uso de franjas de derecho de vía en carreteras o vías nacionales.
 * **`LPE (Licencia de Planta Externa / Entrega de Obra)`:** Documento formal de entrega física de obra civil y electromecánica emitido al culminar la construcción.
 * **`Reportes AC / DC`:** Informes técnicos independientes de suministro eléctrico en Corriente Alterna (empresa distribuidora) y Corriente Continua (rectificadores y bancos de baterías).
 * **`Acta de Aceptación`:** Documento de conformidad técnica suscrito por el Torrero y Gestores TDP previo a la energización final.

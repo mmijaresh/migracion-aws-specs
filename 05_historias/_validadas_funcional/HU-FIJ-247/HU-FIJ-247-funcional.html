@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-247 (Funcional): Edición de Partidas de PTR Rechazada con Sustento Técnico</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 540px; height: 720px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Funcional · Fija</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Planta Interna · FL-FIJ-RT-BANDEJARECHAZADOS</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-247: Edición de Partidas de PTR Rechazada</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-247-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-247</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Reglas: RN-GLO-001 / RN-GLO-002 / RN-FIJ-001 / RN-FIJ-015 / RN-FIJ-016 / RN-FIJ-019</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Permiso DB: 103</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Scope: fija:po_rechazadas:write</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Edición de Partidas de PTR Rechazada con Sustento Técnico y Comentario Obligatorio</h1>
+      <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Permite al Gestor de Redes de Integratel (TDP) acceder desde la Bandeja de PTR Rechazadas a la pantalla operativa "EDITAR PTR: [CÓDIGO_PTR]", interactuar con la consola de doble tabla reactiva para incorporar actividades mediante casillas CHECK, eliminar partidas improcedentes con ícono de tacho, modificar cantidades recalculando en tiempo real Mano de Obra, Materiales y Total consolidado, y condicionar la persistencia al despliegue del modal "SOLICITUD EXCESO" para adjuntar obligatoriamente el archivo probatorio de sustento y registrar el comentario explicativo antes de formalizar la solicitud de exceso.</p>
+    </div>
+
+    <!-- Declaración Como / Quiero / Para -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Como</span>
+        <p class="text-xs text-slate-600 leading-relaxed">Gestor de Redes de Integratel (TDP) con Permiso DB ID 103 (<code>DESPLIEGUE_REDES_GESTOR</code> [110], <code>DESPLIEGUE_REDES_JEFE` [119] o `DESPLIEGUE_SOPORTE</code> [106]) y scope <code>fija:po_rechazadas:write</code>.</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-indigo-600 block uppercase text-xs mb-1">Quiero</span>
+        <p class="text-xs text-slate-600 leading-relaxed">Acceder a la pantalla "EDITAR PTR", seleccionar actividades del catálogo, editar cantidades en la tabla de partidas con recálculo en tiempo real, eliminar partidas improcedentes y, al pulsar Guardar, cargar sustento y justificación en el modal de exceso.</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-emerald-600 block uppercase text-xs mb-1">Para</span>
+        <p class="text-xs text-slate-600 leading-relaxed">Reajustar la composición técnica y presupuestal de la orden desestimada con exactitud tarifaria, respaldo probatorio obligatorio y generación automática de la Solicitud de Exceso en la plataforma.</p>
+      </div>
+    </div>
+
+    <!-- Sección 1: Necesidad de Negocio y Matriz de Componentes UI -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">1. Necesidad de Negocio y Matriz de Componentes UI</h2>
+          <p class="text-xs text-slate-500">Mapeo de pantallas, controles, tablas y wireframes según estándares Java/.NET y Angular 18+</p>
+        </div>
+        <span class="text-xs bg-indigo-50 text-indigo-700 font-semibold px-2.5 py-1 rounded-md">Mantenimiento Excepcional PIN</span>
+      </div>
+
+      <!-- Wireframe Editar PTR -->
+      <div class="space-y-2">
+        <h3 class="text-sm font-bold text-slate-800">Wireframe Conceptual 1: Pantalla Operativa "EDITAR PTR: [CÓDIGO_PTR]"</h3>
+        <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">+----------------------------------------------------------------------------------------------------------------------------------+
+| EDITAR PTR: 2019-25060013                                                                                       [GESTOR TDP] [X] |
++----------------------------------------------------------------------------------------------------------------------------------+
+| TABLA SUPERIOR: CATÁLOGO DE ACTIVIDADES DISPONIBLES (tblCatalogoActividades)                                                     |
+| Toolbar: [Q Buscar registros...                    ]                              [= 5 Filas |v]   [Imprimir] [Expandir] [Export]|
+| +-------------------------------------------------------------------+--------+-----------+-------+                               |
+| | ACTIVIDAD                                                         | BAREMO | COSTO KIT | CHECK |                               |
+| +-------------------------------------------------------------------+--------+-----------+-------+                               |
+| | ADECUACIONES INDOOR                                               |      7 |    300.00 |  [ ]  |                               |
+| | AMPLIACION DE TARJETAS INDOOR                                     |      7 |         0 |  [ ]  |                               |
+| | AMPLIACION MDF                                                    |     11 |   2828.57 |  [X]  | ---> (Seleccionada)           |
+| | AMPLIACIÓN ENLACES X SATURACIÓN                                   |      5 |    156.55 |  [ ]  |                               |
+| | APAGADO DE EQUIPOS                                                |      5 |     41.32 |  [ ]  |                               |
+| +-------------------------------------------------------------------+--------+-----------+-------+                               |
+| Mostrando 1 a 5 de 34 registros                                              [ < ] (1) [2] [3] [4] [5] [6] [7] [ > ]              |
++----------------------------------------------------------------------------------------------------------------------------------+
+|                                                                                                                                  |
+| TABLA INFERIOR: DESGLOSE DE COTIZACIÓN DE LA PTR (tblCotizacionPtr)                                                              |
+| +--------------------------------+--------+--------+----------+----------+------------+-----------+--------------+--------+    |
+| | PARTIDA                        | PRECIO | BAREMO | CANTIDAD | COSTO MO | PRECIO KIT | COSTO MAT | TOTAL        | ACCIÓN |    |
+| +--------------------------------+--------+--------+----------+----------+------------+-----------+--------------+--------+    |
+| | TECHNICAL SITE SURVEY RESID... |  45.77 |      3 | [  1   ] |   129.57 |          0 |      0.00 |       129.57 |  (🗑)  |    |
+| | AMPLIACION MDF                 |  45.77 |     11 | [  4   ] |  2013.88 |    2828.57 |  11314.28 | S/. 13328.16 |  (🗑)  |    |
+| +--------------------------------+--------+--------+----------+----------+------------+-----------+--------------+--------+    |
+|                                                                                                                                  |
+| FILA DE CIERRE Y CONSOLIDADO:                                                                                                    |
+| [ Guardar ] (#btnGuardarPtr)                                                                       TOTAL:S/. 13457.73            |
++----------------------------------------------------------------------------------------------------------------------------------+</pre>
+      </div>
+
+      <!-- Wireframe Modal Exceso -->
+      <div class="space-y-2 pt-4">
+        <h3 class="text-sm font-bold text-slate-800">Wireframe Conceptual 2: Modal Emergente "SOLICITUD EXCESO"</h3>
+        <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">+------------------------------------------------------------------------------+
+|                                     (!)                                      |
+|                              SOLICITUD EXCESO                                |
++------------------------------------------------------------------------------+
+|                                                                              |
+|  SUBIR EVIDENCIA EXCESO  [ Elegir archivo ] No se eligió ningún archivo      |
+|  (#fupEvidenciaExceso)                                                       |
+|                                                                              |
+|  +------------------------------------------------------------------------+  |
+|  | Ingresar Comentario...                                                 |  |
+|  | (#txtComentarioExceso)                                                 |  |
+|  +------------------------------------------------------------------------+  |
+|                                                                              |
+|                     [ Si, generar Solicitud! ]    [ Cancel ]                 |
+|                     (#btnGenerarSolicitudExceso)  (#btnCancelarSolicitud)    |
++------------------------------------------------------------------------------+</pre>
+      </div>
+
+      <!-- Tablas de Matriz UI -->
+      <div class="space-y-4 pt-4">
+        <h3 class="text-sm font-bold text-slate-800">Catálogo de Controles de Pantalla (Zonas A, B, C y D)</h3>
+
+        <h4 class="text-xs font-bold text-indigo-700 uppercase tracking-wider">Zona A: Catálogo Superior de Actividades</h4>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+              <tr>
+                <th class="p-3">Control UI</th>
+                <th class="p-3">Tipo</th>
+                <th class="p-3">Oblig.</th>
+                <th class="p-3">Función Operativa y Validación</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr><td class="p-3 font-mono text-indigo-600 font-medium">txtBuscarActividad</td><td class="p-3">Texto</td><td class="p-3">No</td><td class="p-3 text-slate-600">Búsqueda reactiva con debounce de 300 ms sobre la descripción de actividades técnicas.</td></tr>
+              <tr><td class="p-3 font-mono text-indigo-600 font-medium">cboPaginacionCatalogo</td><td class="p-3">Select</td><td class="p-3">Sí</td><td class="p-3 text-slate-600">Paginación configurable: 5 (default), 10, 20 registros por vista.</td></tr>
+              <tr><td class="p-3 font-mono text-indigo-600 font-medium">tblCatalogoActividades</td><td class="p-3">DataTable</td><td class="p-3">Sí</td><td class="p-3 text-slate-600">Grilla superior con las 34 tareas autorizadas de Planta Interna.</td></tr>
+              <tr><td class="p-3 font-mono text-indigo-600 font-medium">chkSeleccionActividad</td><td class="p-3">Checkbox</td><td class="p-3">No</td><td class="p-3 text-slate-600">Al marcarse, traslada la actividad a la tabla inferior inicializando CANTIDAD = 1. Al desmarcarse, la retira y recalcula.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4 class="text-xs font-bold text-indigo-700 uppercase tracking-wider pt-2">Zona B: Desglose de Cotización de la PTR</h4>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left text-xs">
+            <tbody class="divide-y divide-slate-100">
+              <tr><td class="p-3 font-mono text-indigo-600 font-medium w-48">tblCotizacionPtr</td><td class="p-3">DataTable</td><td class="p-3 text-slate-600">Tabla inferior precargada con las partidas de la PTR rechazada.</td></tr>
+              <tr><td class="p-3 font-mono text-indigo-600 font-medium">txtCantidadPartida</td><td class="p-3">Input Numérico (Editable)</td><td class="p-3 text-slate-600">Metrado editable. Dispara recálculo síncrono de MO, MAT y TOTAL. Debe ser mayor a cero.</td></tr>
+              <tr><td class="p-3 font-mono text-indigo-600 font-medium">lblColCostoMoPartida</td><td class="p-3">Etiqueta Numérica</td><td class="p-3 text-slate-600">Cómputo reactivo de Mano de Obra: PRECIO * BAREMO * CANTIDAD.</td></tr>
+              <tr><td class="p-3 font-mono text-indigo-600 font-medium">lblColCostoMatPartida</td><td class="p-3">Etiqueta Numérica</td><td class="p-3 text-slate-600">Cómputo reactivo de Materiales: PRECIO KIT * CANTIDAD.</td></tr>
+              <tr><td class="p-3 font-mono text-indigo-600 font-medium">lblColTotalPartida</td><td class="p-3">Etiqueta Numérica</td><td class="p-3 text-slate-600">Total por partida: COSTO MO + COSTO MAT.</td></tr>
+              <tr><td class="p-3 font-mono text-indigo-600 font-medium">btnEliminarPartida</td><td class="p-3">Botón Ícono Tacho Rojo</td><td class="p-3 text-slate-600">Remueve la fila, desmarca la casilla CHECK en catálogo y descuenta el importe del consolidado.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4 class="text-xs font-bold text-indigo-700 uppercase tracking-wider pt-2">Zona D: Modal "SOLICITUD EXCESO" (mdlSolicitudExceso)</h4>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left text-xs">
+            <tbody class="divide-y divide-slate-100">
+              <tr><td class="p-3 font-mono text-indigo-600 font-medium w-48">fupEvidenciaExceso</td><td class="p-3">Cargador de Archivos (Obligatorio)</td><td class="p-3 text-slate-600">Archivo probatorio de sustento técnico (PDF, XLSX, ZIP, PNG, JPG). Máximo 25 MB.</td></tr>
+              <tr><td class="p-3 font-mono text-indigo-600 font-medium">txtComentarioExceso</td><td class="p-3">Área de Texto (Obligatorio)</td><td class="p-3 text-slate-600">Justificación técnica detallada de la modificación. Mínimo 10 caracteres requeridos.</td></tr>
+              <tr><td class="p-3 font-mono text-indigo-600 font-medium">btnGenerarSolicitudExceso</td><td class="p-3">Botón Primario Azul</td><td class="p-3 text-slate-600">Valida requisitos, persiste cambios, genera la Solicitud de Exceso en base de datos y audita en log.</td></tr>
+              <tr><td class="p-3 font-mono text-indigo-600 font-medium">btnCancelarSolicitud</td><td class="p-3">Botón Secundario Blanco</td><td class="p-3 text-slate-600">Cierra el modal y mantiene la pantalla de edición activa sin persistir modificaciones.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 2: Reglas de Negocio Oficiales y Mensajería -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">2. Reglas de Negocio Oficiales y Mensajería</h2>
+          <p class="text-xs text-slate-500">Catálogo de invariantes de seguridad, auditoría, formulación algorítmica y códigos MSG</p>
+        </div>
+        <span class="text-xs bg-emerald-50 text-emerald-700 font-semibold px-2.5 py-1 rounded-md">SSOT Glosario</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-xs text-indigo-600 font-mono">RN-GLO-001</span>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-red-100 text-red-700">Seguridad / Bloqueante</span>
+          </div>
+          <h4 class="text-sm font-bold text-slate-800">Control de Acceso RBAC y Segregación de Funciones</h4>
+          <p class="text-xs text-slate-600 leading-relaxed">Edición exclusiva para personal autorizado de Redes TDP (Permiso DB ID 103). Prohibición terminante a contratas EECC.</p>
+        </div>
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-xs text-indigo-600 font-mono">RN-GLO-002</span>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-blue-100 text-blue-700">Auditoría / Inmutable</span>
+          </div>
+          <h4 class="text-sm font-bold text-slate-800">Integridad y Trazabilidad Transaccional</h4>
+          <p class="text-xs text-slate-600 leading-relaxed">El sustento técnico, el comentario y el desglose de partidas se registran de forma inmutable con estampa UTC y usuario.</p>
+        </div>
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-xs text-indigo-600 font-mono">RN-FIJ-016</span>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-700">Validación Bloqueante</span>
+          </div>
+          <h4 class="text-sm font-bold text-slate-800">Obligatoriedad de Sustento en Modificaciones</h4>
+          <p class="text-xs text-slate-600 leading-relaxed">Ninguna edición puede guardarse sin adjuntar archivo de sustento válido y redactar un comentario justificativo no vacío (min 10 car.).</p>
+        </div>
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-xs text-indigo-600 font-mono">RN-FIJ-019</span>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-700">Consistencia Matemática</span>
+          </div>
+          <h4 class="text-sm font-bold text-slate-800">Formulación Matemática de Costos</h4>
+          <p class="text-xs text-slate-600 leading-relaxed">Cálculo en tiempo real: MO = PRECIO * BAREMO * CANTIDAD, MAT = PRECIO KIT * CANTIDAD, TOTAL = MO + MAT y TOTAL CONSOLIDADO = sumatoria.</p>
+        </div>
+      </div>
+
+      <!-- Alertas de Mensajería -->
+      <div class="space-y-2 pt-2">
+        <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Mensajería Oficial Vinculada</h4>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div class="p-3 bg-red-50 border border-red-200 rounded-lg text-red-800">
+            <span class="font-bold font-mono">MSG-FIJ-734:</span> "Debe adjuntar obligatoriamente el archivo de sustento técnico y redactar un comentario justificativo."
+          </div>
+          <div class="p-3 bg-red-50 border border-red-200 rounded-lg text-red-800">
+            <span class="font-bold font-mono">MSG-FIJ-731:</span> "Acceso denegado: este módulo está reservado exclusivamente a personal autorizado de Redes TDP."
+          </div>
+          <div class="p-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-800">
+            <span class="font-bold font-mono">MSG-FIJ-704:</span> "Debe completar todos los campos obligatorios del formulario"
+          </div>
+          <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-800">
+            <span class="font-bold font-mono">MSG-FIJ-735:</span> "Solicitud de exceso generada exitosamente con código [CÓDIGO_SOLICITUD]."
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 3: Flujo Operativo Funcional (Mermaid Interactivo) -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">3. Flujo Operativo Funcional</h2>
+          <p class="text-xs text-slate-500">Diagrama de flujo end-to-end con compuertas de validación y control de errores</p>
+        </div>
+        <span class="text-xs text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded border border-indigo-200 no-print">💡 Arrastra para mover o usa zoom (+ / -)</span>
+      </div>
+
+      <div class="dv" id="dv">
+        <div class="zt">
+          <button class="zb" onclick="zoom(1.2)" title="Acercar">+</button>
+          <button class="zb" onclick="zoom(0.8)" title="Alejar">-</button>
+          <button class="zb" onclick="resetZ()" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="dc">
+          <div class="mermaid text-xs">
+flowchart TD
+    Start(["🟢 Inicio: Gestor TDP en Bandeja de PTR Rechazadas"]) --> ClickEditar["Hacer clic en botón con ícono de lápiz 'Editar PTR'"]
+    ClickEditar --> ValidateRbac{"¿Usuario cuenta con Permiso DB ID 103?"}
+    
+    ValidateRbac -->|No| BlockAccess["Bloquear acceso con alerta MSG-FIJ-731"]
+    BlockAccess --> EndDenied(["🔴 Fin: Acceso Denegado"])
+    
+    ValidateRbac -->|Sí| OpenEdicion["Abrir pantalla EDITAR PTR: [CÓDIGO_PTR]"]
+    OpenEdicion --> LoadData["Cargar catálogo superior (tblCatalogoActividades) y partidas existentes en tabla inferior (tblCotizacionPtr)"]
+    
+    LoadData --> UserAction{"¿Qué acción realiza el gestor?"}
+    
+    UserAction -->|Buscar o Paginar Catálogo| FilterCat["Escribe en txtBuscarActividad o cambia cboPaginacionCatalogo"]
+    FilterCat --> LoadData
+    
+    UserAction -->|Seleccionar Actividad| CheckItem["Marcar casilla CHECK en fila de actividad"]
+    CheckItem --> AddPartida["Incorporar actividad en tabla inferior con CANTIDAD = 1"]
+    AddPartida --> RecalcLive["Recálculo reactivo de COSTO MO, COSTO MAT y TOTAL"]
+    RecalcLive --> UpdateConsolidado["Actualizar sumatoria en TOTAL:S/."]
+    UpdateConsolidado --> UserAction
+    
+    UserAction -->|Editar Cantidad| ChangeQty["Modificar valor en txtCantidadPartida"]
+    ChangeQty --> RecalcLive
+    
+    UserAction -->|Eliminar Partida| DeleteItem["Hacer clic en botón tacho rojo btnEliminarPartida"]
+    DeleteItem --> RemovePartida["Remover fila de tabla inferior"]
+    RemovePartida --> UncheckCat["Desmarcar casilla CHECK en catálogo superior"]
+    UncheckCat --> UpdateConsolidado
+    
+    UserAction -->|Pulsar Guardar| ClickGuardar["Pulsar botón azul Guardar (btnGuardarPtr)"]
+    ClickGuardar --> CheckTable{"¿Tabla inferior tiene al menos 1 partida con CANTIDAD > 0?"}
+    
+    CheckTable -->|No| ShowErrQty["Mostrar alerta bloqueante MSG-FIJ-704"]
+    ShowErrQty --> UserAction
+    
+    CheckTable -->|Sí| OpenModalExceso["Desplegar diálogo modal emergente SOLICITUD EXCESO"]
+    OpenModalExceso --> ModalAction{"¿Acción en el modal?"}
+    
+    ModalAction -->|Clic en Cancel| CloseModal["Cerrar modal y regresar a pantalla de edición sin persistir"]
+    CloseModal --> UserAction
+    
+    ModalAction -->|Clic en Si generar Solicitud| ValidateModalReq{"¿Se adjuntó archivo y comentario >= 10 caracteres?"}
+    
+    ValidateModalReq -->|No| ShowErrModal["Mostrar alerta bloqueante MSG-FIJ-734"]
+    ShowErrModal --> OpenModalExceso
+    
+    ValidateModalReq -->|Sí| ProcessSave["Backend procesa actualización atómica de partidas y subida de sustento"]
+    ProcessSave --> GenExceso["Generar Solicitud de Exceso con código unívoco y registrar bitácora"]
+    GenExceso --> ShowSuccess["Desplegar confirmación MSG-FIJ-735 con código de solicitud"]
+    ShowSuccess --> RedirectBandeja["Retornar automáticamente a la Bandeja de PTR Rechazadas"]
+    RedirectBandeja --> EndSuccess(["🟢 Fin: PTR Actualizada y Exceso Encolado"])
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 4: Criterios de Aceptación (Gherkin BDD) -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">4. Criterios de Aceptación (Gherkin BDD)</h2>
+          <p class="text-xs text-slate-500">Escenarios automatizables para pruebas funcionales y QA</p>
+        </div>
+        <span class="text-xs bg-purple-50 text-purple-700 font-semibold px-2.5 py-1 rounded-md">Cucumber / Karate</span>
+      </div>
+
+      <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed"><code>@HU-FIJ-247 @smoke @happy_path
+Escenario: Edición conforme de partidas, recálculo automático y confirmación de Solicitud de Exceso
+  Dado que el gestor técnico de TDP con scope "fija:po_rechazadas:write" accede a la pantalla "EDITAR PTR: 2019-25060013"
+  Y visualiza en la tabla inferior la partida existente "TECHNICAL SITE SURVEY RESIDENCIAL" con Total "129.57"
+  Cuando busca en el catálogo superior la actividad "AMPLIACION MDF" y marca su casilla CHECK
+  Entonces la actividad se incorpora inmediatamente a la tabla inferior de cotización
+  Cuando ingresa en el campo CANTIDAD el valor "4"
+  Entonces el sistema computa reactivamente:
+    * COSTO MO  = 45.77 * 11 * 4 = 2013.88
+    * COSTO MAT = 2828.57 * 4    = 11314.28
+    * TOTAL     = 2013.88 + 11314.28 = 13328.16
+  Y actualiza la sumatoria global consolidada en "TOTAL:S/. 13457.73"
+  Cuando pulsa el botón primario "Guardar"
+  Entonces el sistema despliega el modal interactivo "SOLICITUD EXCESO"
+  Cuando adjunta el archivo técnico "sustento_replanteo_pin.pdf" en "fupEvidenciaExceso"
+  E ingresa en "txtComentarioExceso" el texto "Ampliación de MDF por requerimiento de capacidad en sala técnica"
+  Y pulsa el botón "Si, generar Solicitud!"
+  Entonces el backend persiste la nueva composición de partidas de la PTR
+  Y genera la Solicitud de Exceso correspondiente
+  Y registra la auditoría inmutable en log_planobra
+  Y emite el mensaje de confirmación "MSG-FIJ-735".
+
+@HU-FIJ-247 @negative @validation
+Escenario: Bloqueo de confirmación por omisión de evidencia o comentario en el modal
+  Dado que el gestor modificó las partidas y tiene abierto el modal "SOLICITUD EXCESO"
+  Cuando intenta presionar "Si, generar Solicitud!" sin adjuntar archivo o con el comentario vacío
+  Entonces el sistema bloquea inmediatamente el envío
+  Y despliega la alerta de validación "MSG-FIJ-734"
+  Y no realiza ninguna invocación de mutación al backend ni genera la solicitud de exceso.
+
+@HU-FIJ-247 @functional @deletion
+Escenario: Eliminación de partida desde la tabla inferior y recálculo automático
+  Dado que la tabla inferior contiene la partida "TECHNICAL SITE SURVEY RESIDENCIAL" con total "129.57"
+  Cuando el gestor hace clic en el ícono de tacho de basura en círculo rojo de dicha fila
+  Entonces la partida se remueve inmediatamente de la tabla inferior
+  Y la casilla CHECK correspondiente en el catálogo superior se desmarca
+  Y el TOTAL consolidado se actualiza descontando el importe de la partida eliminada.
+
+@HU-FIJ-247 @alternative @cancel
+Escenario: Cancelación desde el modal de solicitud de exceso
+  Dado que el gestor se encuentra en el modal "SOLICITUD EXCESO"
+  Cuando pulsa el botón secundario "Cancel"
+  Entonces el modal se cierra inmediatamente
+  Y la pantalla de edición se mantiene activa con las partidas editadas sin persistir transacciones en base de datos.
+
+@HU-FIJ-247 @negative @security
+Escenario: Bloqueo de acceso y edición a perfiles no autorizados
+  Dado que un usuario con perfil de contrata "TERRITORIO_INGENIERIA_CONTRATAS" intenta acceder a la ruta de edición de PTR
+  Cuando el sistema evalúa sus credenciales y scopes de seguridad
+  Entonces bloquea el acceso con código HTTP 403 Forbidden
+  Y despliega la notificación de advertencia "MSG-FIJ-731".</code></pre>
+    </div>
+
+    <!-- Sección 5: Evidencias Visuales y Referencias As-Is -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">5. Evidencias Visuales y Referencias de Producción</h2>
+          <p class="text-xs text-slate-500">Capturas de pantallas reales en producción que respaldan la especificación</p>
+        </div>
+        <span class="text-xs bg-slate-100 text-slate-700 font-semibold px-2.5 py-1 rounded-md">As-Is Production</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+          <div class="bg-slate-100 p-3 border-b border-slate-200 flex justify-between items-center">
+            <span class="text-xs font-bold text-slate-700">Evidencia 1: Pantalla "EDITAR PTR"</span>
+            <span class="text-xs font-mono text-slate-500">assets/Editar PTR.png</span>
+          </div>
+          <div class="p-3 bg-slate-50">
+            <img src="assets/Editar%20PTR.png" alt="Editar PTR" class="w-full h-auto rounded-lg border border-slate-200 shadow-inner">
+          </div>
+          <div class="p-3 text-xs text-slate-600 border-t border-slate-200 bg-white">
+            Estructura de doble tabla vinculada: Catálogo superior (34 tareas) y Desglose inferior con partida existente `TECHNICAL SITE SURVEY RESIDENCIAL` (Total 129.57).
+          </div>
+        </div>
+
+        <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+          <div class="bg-slate-100 p-3 border-b border-slate-200 flex justify-between items-center">
+            <span class="text-xs font-bold text-slate-700">Evidencia 2: Modal "SOLICITUD EXCESO"</span>
+            <span class="text-xs font-mono text-slate-500">assets/Sustento y comentario.png</span>
+          </div>
+          <div class="p-3 bg-slate-50">
+            <img src="assets/Sustento%20y%20comentario.png" alt="Modal Sustento y Comentario" class="w-full h-auto rounded-lg border border-slate-200 shadow-inner">
+          </div>
+          <div class="p-3 text-xs text-slate-600 border-t border-slate-200 bg-white">
+            Modal interactivo superpuesto con cargador obligatorio `SUBIR EVIDENCIA EXCESO`, comentario justificativo y recálculo acumulado a `TOTAL:S/. 13457.73`.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">
+    HU-FIJ-247 — Framework Lean Docs-as-Code — Visor Funcional Oficial
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+    let scale = 1, translateX = 0, translateY = 0, isDragging = false, startX = 0, startY = 0;
+    const viewport = document.getElementById('dv');
+    const content = document.getElementById('dc');
+    function updateTransform() { content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
+    function zoom(factor) { scale = Math.min(Math.max(scale * factor, 0.4), 3.0); updateTransform(); }
+    function resetZ() { scale = 1; translateX = 0; translateY = 0; updateTransform(); }
+    viewport.addEventListener('wheel', (e) => { e.preventDefault(); const factor = e.deltaY < 0 ? 1.1 : 0.9; zoom(factor); }, { passive: false });
+    viewport.addEventListener('mousedown', (e) => { if (e.target.closest('.zt')) return; isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; });
+    window.addEventListener('mousemove', (e) => { if (!isDragging) return; translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform(); });
+    window.addEventListener('mouseup', () => { isDragging = false; });
+  </script>
+</body>
+</html>

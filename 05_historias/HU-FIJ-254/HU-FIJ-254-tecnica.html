@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-254 (Técnica): Dictamen Resolutivo de Validación de Obra PIN y Disparo de Solicitudes OC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 520px; height: 680px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(30,41,59,0.9); padding: 6px; border-radius: 10px; border: 1px solid #475569; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #1e293b; border: 1px solid #475569; border-radius: 8px; color: #e2e8f0; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #334155; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Técnica · Backend / Cloud</span>
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Spring Boot 3 · Java 21 LTS</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-FIJ-254: API Dictamen Resolutivo de Validación y Disparo de Solicitudes OC</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-254-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-blue-500/50 text-xs font-medium rounded-lg text-blue-300 bg-blue-950/60 hover:bg-blue-900/60 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges Técnicos -->
+    <div class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-700 text-slate-200">Microservicio: fija-planta-interna-service</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">PostgreSQL Aurora Writer Instance</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-900/60 text-blue-300 border border-blue-700/50">Scope: fija:validacion_pin:write</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-900/60 text-amber-300 border border-amber-700/50">Permiso DB: 99</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Transaccional ACID + Lock Pesimista</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200">Generado</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Especificación Técnica: Dictamen Resolutivo de Validación de Obra PIN y Disparo de Solicitudes OC</h1>
+      <p class="mt-2 text-slate-400 text-sm sm:text-base leading-relaxed">Arquitectura backend Cloud-Native en Spring Boot 3 y Java 21 LTS que moderniza los métodos legacy <code>C_bandeja_validacion.php::aprobarValidacionPIN</code> y <code>rechazarValidacionPIN</code>. Orquesta transacciones ACID atómicas con bloqueo pesimista en Amazon Aurora Serverless v2, ejecuta la bifurcación financiera de órdenes de compra según <span class="font-mono text-amber-300 font-semibold">RN-FIJ-003</span> (Edición OC + Certificación OC ante variaciones; o Certificación directa sin variación), revierte expedientes observados a <strong class="text-slate-200">En Obra</strong>, y publica eventos de dominio en Amazon MSK para su ingesta asíncrona por ROBOTOC y SAP ERP.</p>
+    </div>
+
+    <!-- Contratos REST OpenAPI 3.0 -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-6">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">1. Contratos REST OpenAPI 3.0</h2>
+          <p class="text-xs text-slate-400">Endpoints expuestos por fija-planta-interna-service asegurados con Spring Security OAuth2</p>
+        </div>
+        <span class="text-xs bg-purple-900/50 text-purple-300 border border-purple-700/50 font-semibold px-2.5 py-1 rounded-md">OpenAPI 3.0</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-700 text-xs text-left">
+          <thead class="bg-slate-900/60 font-bold text-slate-300">
+            <tr>
+              <th class="px-3 py-2.5">Método</th>
+              <th class="px-3 py-2.5">Ruta del Endpoint</th>
+              <th class="px-3 py-2.5">Scope Requerido</th>
+              <th class="px-3 py-2.5">Propósito y Reglas de Negocio</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-700/60">
+            <tr>
+              <td class="px-3 py-2 font-mono font-bold text-emerald-400">POST</td>
+              <td class="px-3 py-2 font-mono text-slate-200">/api/v1/fija/planta-interna/validaciones/{itemplan}/aprobar</td>
+              <td class="px-3 py-2 font-mono text-purple-300">fija:validacion_pin:write</td>
+              <td class="px-3 py-2">Procesa el dictamen de aprobación: transiciona la obra a <code>Terminado</code> (4), genera solicitudes de OC bajo <code>RN-FIJ-003</code> y asienta auditoría.</td>
+            </tr>
+            <tr class="bg-slate-900/30">
+              <td class="px-3 py-2 font-mono font-bold text-rose-400">POST</td>
+              <td class="px-3 py-2 font-mono text-slate-200">/api/v1/fija/planta-interna/validaciones/{itemplan}/rechazar</td>
+              <td class="px-3 py-2 font-mono text-purple-300">fija:validacion_pin:write</td>
+              <td class="px-3 py-2">Procesa el dictamen de rechazo: desestima la preliquidación, revierte la obra a <code>En Obra</code> (3) y registra auditoría para subsanación.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Payloads JSON Canónicos -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-6">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">2. Payloads JSON Canónicos</h2>
+          <p class="text-xs text-slate-400">Estructuras DTO camelCase y respuestas de excepción según RFC 7807 Problem Details</p>
+        </div>
+        <span class="text-xs bg-blue-900/50 text-blue-300 border border-blue-700/50 font-semibold px-2.5 py-1 rounded-md">JSON Schema</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Request Body Aprobar -->
+        <div class="space-y-2">
+          <span class="text-xs font-bold text-slate-300 block">POST .../aprobar (Request Body)</span>
+          <pre class="bg-slate-950 p-4 rounded-xl font-mono text-xs text-emerald-300 overflow-x-auto border border-slate-800 leading-relaxed">{
+  "comentario": "Conformidad técnica y documental verificada en sala MDF conforme a protocolos reflectométricos.",
+  "idUsuarioValidador": 110
+}</pre>
+        </div>
+
+        <!-- Response Body Aprobar Con Variación -->
+        <div class="space-y-2">
+          <span class="text-xs font-bold text-slate-300 block">POST .../aprobar (Response 200 OK - Con Variación)</span>
+          <pre class="bg-slate-950 p-4 rounded-xl font-mono text-xs text-blue-300 overflow-x-auto border border-slate-800 leading-relaxed">{
+  "itemplan": "25-5476731912",
+  "estadoAnterior": "Pre Liquidado",
+  "estadoNuevo": "Terminado",
+  "idEstadoPlan": 4,
+  "huboVariacion": true,
+  "montoCotizado": 35000.00,
+  "montoLiquidado": 39491.60,
+  "solicitudesOcGeneradas": [
+    {
+      "codigoSolicitud": "SOL-ED-2026-000451",
+      "tipoSolicitud": "EDICION_OC",
+      "idTipoSolicitud": 2,
+      "estadoSolicitud": "PENDIENTE",
+      "monto": 39491.60
+    },
+    {
+      "codigoSolicitud": "SOL-CERT-2026-000892",
+      "tipoSolicitud": "CERTIFICACION_OC",
+      "idTipoSolicitud": 3,
+      "estadoSolicitud": "EN ESPERA ACTA",
+      "monto": 39491.60
+    }
+  ],
+  "fechaValidacion": "2026-11-09T18:15:30Z",
+  "mensaje": "La obra ha sido validada y dada por terminada con éxito. Solicitudes de OC generadas."
+}</pre>
+        </div>
+
+        <!-- Request Body Rechazar -->
+        <div class="space-y-2">
+          <span class="text-xs font-bold text-slate-300 block">POST .../rechazar (Request Body)</span>
+          <pre class="bg-slate-950 p-4 rounded-xl font-mono text-xs text-amber-300 overflow-x-auto border border-slate-800 leading-relaxed">{
+  "motivoRechazo": "Metrados discrepantes en partida 23109-6 y ausencia de panel fotográfico en rack de transmisión.",
+  "idUsuarioValidador": 110
+}</pre>
+        </div>
+
+        <!-- Response Body Rechazar -->
+        <div class="space-y-2">
+          <span class="text-xs font-bold text-slate-300 block">POST .../rechazar (Response 200 OK)</span>
+          <pre class="bg-slate-950 p-4 rounded-xl font-mono text-xs text-rose-300 overflow-x-auto border border-slate-800 leading-relaxed">{
+  "itemplan": "25-5476731912",
+  "estadoAnterior": "Pre Liquidado",
+  "estadoNuevo": "En Obra",
+  "idEstadoPlan": 3,
+  "fechaRechazo": "2026-11-09T18:15:30Z",
+  "mensaje": "La preliquidación ha sido rechazada y la obra ha retornado al estado En Obra."
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diagrama de Secuencia E2E (Mermaid Nativo) -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">3. Diagrama de Secuencia E2E (Mermaid Nativo)</h2>
+          <p class="text-xs text-slate-400">Interacción completa: Angular UI, API Gateway, Spring Boot 3, Aurora Writer, Amazon MSK y SAP ERP</p>
+        </div>
+        <span class="text-xs bg-indigo-900/50 text-indigo-300 border border-indigo-700/50 font-semibold px-2.5 py-1 rounded-md">Sequence Diagram Pan / Zoom</span>
+      </div>
+
+      <div class="dv" id="seq-viewport">
+        <div class="zt">
+          <button class="zb" onclick="zoomSeq(1.2)" title="Acercar (Zoom In)">+</button>
+          <button class="zb" onclick="zoomSeq(0.8)" title="Alejar (Zoom Out)">-</button>
+          <button class="zb" onclick="resetSeq()" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="seq-content">
+          <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Gestor as Gestor Integratel (TDP)
+    participant UI as Angular 18 (Validación PIN)
+    participant GW as AWS API Gateway / Kong
+    participant Ctrl as ValidacionPinController
+    participant Svc as ValidacionPinService
+    participant DB as Amazon Aurora PostgreSQL
+    participant MSK as Amazon MSK (Apache Kafka)
+    participant SAP as ROBOTOC / SAP ERP
+
+    Note over Gestor,UI: 1. Dictamen Resolutivo de Validación
+    alt Caso A: Dictamen APROBAR (Ícono Check)
+        Gestor->>UI: Clic en btnAprobarObra en grilla
+        UI-->>Gestor: Despliega mdlConfirmacionAprobacion (Cabecera Roja)
+        Gestor->>UI: Clic en btnConfirmarAprobacion ("Aceptar")
+        UI->>GW: POST /api/v1/fija/planta-interna/validaciones/{itemplan}/aprobar
+        GW->>Ctrl: Enruta con Bearer JWT (Valida Scope fija:validacion_pin:write)
+        Ctrl->>Svc: aprobarValidacion(itemplan, requestDto, authUser)
+        
+        Svc->>DB: SELECT * FROM planobra WHERE itemplan = ? FOR UPDATE
+        DB-->>Svc: Retorna registro (Valida id_estado_plan == 9)
+        
+        Svc->>DB: UPDATE planobra SET id_estado_plan = 4 (TERMINADO), fecha_termino = NOW()
+        
+        alt Si Monto Liquidado != Monto Cotizado (Con Variación)
+            Svc->>DB: INSERT INTO solicitud_orden_compra (tipo=2 EDICION, estado='PENDIENTE')
+            Svc->>DB: INSERT INTO solicitud_orden_compra (tipo=3 CERTIFICACION, estado='EN ESPERA ACTA')
+            Svc->>DB: INSERT INTO itemplan_solicitud_orden_compra (asocia solicitudes)
+        else Si Monto Liquidado == Monto Cotizado (Sin Variación)
+            Svc->>DB: INSERT INTO solicitud_orden_compra (tipo=3 CERTIFICACION, estado='EN ESPERA ACTA')
+            Svc->>DB: INSERT INTO itemplan_solicitud_orden_compra (asocia solicitud)
+        end
+        
+        Svc->>DB: INSERT INTO log_planobra (itemplan, origen=9, destino=4, usuario, NOW())
+        DB-->>Svc: Commit de Transacción ACID Exitosa
+        
+        Svc->>MSK: Publish Event com.telecom.fija.obra_aprobada
+        Svc->>MSK: Publish Event com.telecom.fija.solicitud_oc_generada
+        MSK-->>SAP: Ingesta asíncrona de solicitudes para ROBOTOC
+        
+        Svc-->>Ctrl: AprobarValidacionResponseDto (200 OK)
+        Ctrl-->>GW: HTTP 200 OK (MSG-FIJ-752)
+        GW-->>UI: HTTP 200 OK
+        UI-->>Gestor: Cierra modal, toast de éxito y remueve fila de la grilla
+
+    else Caso B: Dictamen RECHAZAR (Ícono Tacho)
+        Gestor->>UI: Clic en btnRechazarObra en grilla
+        UI-->>Gestor: Despliega mdlConfirmacionRechazo (Alerta Naranja '!')
+        Gestor->>UI: Clic en btnConfirmarRechazo ("SI")
+        UI->>GW: POST /api/v1/fija/planta-interna/validaciones/{itemplan}/rechazar
+        GW->>Ctrl: Enruta con Bearer JWT
+        Ctrl->>Svc: rechazarValidacion(itemplan, requestDto, authUser)
+        
+        Svc->>DB: SELECT * FROM planobra WHERE itemplan = ? FOR UPDATE
+        DB-->>Svc: Retorna registro (Valida id_estado_plan == 9)
+        
+        Svc->>DB: UPDATE planobra SET id_estado_plan = 3 (En Obra), updated_at = NOW()
+        Svc->>DB: INSERT INTO log_planobra (itemplan, origen=9, destino=3, motivo, usuario, NOW())
+        DB-->>Svc: Commit de Transacción ACID Exitosa
+        
+        Svc->>MSK: Publish Event com.telecom.fija.obra_rechazada
+        Note over DB,MSK: Evento interno de auditoría y read-model; sin notificación automática a EECC (la contrata consulta en su bandeja)
+        
+        Svc-->>Ctrl: RechazarValidacionResponseDto (200 OK)
+        Ctrl-->>GW: HTTP 200 OK (MSG-FIJ-753)
+        GW-->>UI: HTTP 200 OK
+        UI-->>Gestor: Cierra modal, toast de advertencia y retira fila de la bandeja
+    end
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modelo de Datos PostgreSQL DDL -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">4. Modelo de Datos PostgreSQL DDL (Amazon Aurora Serverless v2)</h2>
+          <p class="text-xs text-slate-400">Esquema relacional fija: tablas planobra, solicitud_orden_compra, itemplan_solicitud_orden_compra y log_planobra</p>
+        </div>
+        <span class="text-xs bg-emerald-900/50 text-emerald-300 border border-emerald-700/50 font-semibold px-2.5 py-1 rounded-md">DDL SQL</span>
+      </div>
+
+      <pre class="bg-slate-950 p-4 rounded-xl font-mono text-xs text-slate-300 overflow-x-auto border border-slate-800 leading-relaxed">-- Tabla Maestra de Obras (Actualización de Estado y Fechas)
+CREATE TABLE IF NOT EXISTS fija.planobra (
+    itemplan VARCHAR(20) PRIMARY KEY,
+    id_subproyecto INTEGER NOT NULL,
+    id_central INTEGER NOT NULL,
+    id_zonal INTEGER NOT NULL,
+    id_empresa_colab INTEGER NOT NULL,
+    id_tipo_planta INTEGER NOT NULL DEFAULT 2, -- 2: Planta Interna (PIN)
+    id_estado_plan INTEGER NOT NULL DEFAULT 1,  -- 1: PRE-DISEÑO, 9: PRE-LIQUIDADO, 4: TERMINADO, 3: EN OBRA
+    monto_cotizado_total NUMERIC(14,2) NOT NULL DEFAULT 0.00,
+    monto_liquidado_total NUMERIC(14,2) NOT NULL DEFAULT 0.00,
+    fecha_termino TIMESTAMP WITH TIME ZONE,
+    fecha_valida TIMESTAMP WITH TIME ZONE,
+    usuario_valida VARCHAR(50),
+    version BIGINT NOT NULL DEFAULT 0
+);
+
+-- Tabla de Solicitudes de Orden de Compra (Inserción en Aprobación)
+CREATE TABLE IF NOT EXISTS fija.solicitud_orden_compra (
+    id_solicitud BIGSERIAL PRIMARY KEY,
+    codigo_solicitud VARCHAR(30) UNIQUE NOT NULL,
+    id_tipo_solicitud INTEGER NOT NULL, -- 2: Edición, 3: Certificación
+    id_estado_solicitud VARCHAR(30) NOT NULL, -- 'PENDIENTE', 'EN ESPERA ACTA'
+    monto NUMERIC(14,2) NOT NULL,
+    fecha_creacion TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    usuario_creacion VARCHAR(50) NOT NULL,
+    observacion TEXT
+);
+
+-- Tabla Relacional Itemplan - Solicitud de Orden de Compra
+CREATE TABLE IF NOT EXISTS fija.itemplan_solicitud_orden_compra (
+    itemplan VARCHAR(20) NOT NULL REFERENCES fija.planobra(itemplan),
+    id_solicitud BIGINT NOT NULL REFERENCES fija.solicitud_orden_compra(id_solicitud),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (itemplan, id_solicitud)
+);
+
+-- Tabla Inmutable de Bitácora de Auditoría
+CREATE TABLE IF NOT EXISTS fija.log_planobra (
+    id_log BIGSERIAL PRIMARY KEY,
+    itemplan VARCHAR(20) NOT NULL REFERENCES fija.planobra(itemplan),
+    id_estado_plan_origen INTEGER,
+    id_estado_plan_destino INTEGER NOT NULL,
+    usuario VARCHAR(50) NOT NULL,
+    fecha_registro TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    origen VARCHAR(100) NOT NULL DEFAULT 'Bandeja Validación PIN',
+    comentario TEXT
+);</pre>
+    </div>
+
+    <!-- Quality Gates Técnicos -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-slate-800/80 p-6 rounded-2xl border border-slate-700 shadow-xl space-y-3">
+        <div class="flex items-center space-x-2 border-b border-slate-700 pb-2">
+          <span class="w-3 h-3 rounded-full bg-blue-400"></span>
+          <h3 class="font-bold text-white text-sm">Monitoreo y Resiliencia Cloud</h3>
+        </div>
+        <ul class="text-xs text-slate-400 space-y-1.5 list-disc list-inside">
+          <li>Transacción atómica ACID asegurada con <code>@Transactional(rollbackFor = Exception.class)</code>.</li>
+          <li>Bloqueo pesimista <code>PESSIMISTIC_WRITE</code> para evitar carreras en doble dictamen concurrente.</li>
+          <li>Trazabilidad distribuida mediante AWS X-Ray inyectando <code>traceId</code> en logs de auditoría.</li>
+          <li>Métricas operativas en CloudWatch: <code>fija.validaciones.aprobadas</code> y <code>fija.validaciones.rechazadas</code>.</li>
+        </ul>
+      </div>
+
+      <div class="bg-slate-800/80 p-6 rounded-2xl border border-slate-700 shadow-xl space-y-3">
+        <div class="flex items-center space-x-2 border-b border-slate-700 pb-2">
+          <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+          <h3 class="font-bold text-white text-sm">Quality Gates Técnicos (DoD)</h3>
+        </div>
+        <ul class="text-xs text-slate-400 space-y-1.5 list-disc list-inside">
+          <li>Cobertura de pruebas unitarias y de integración $\ge 85\%$ evaluada con Jacoco.</li>
+          <li>Pruebas de concurrencia e integración con Testcontainers PostgreSQL Aurora.</li>
+          <li>Escaneo estático SonarQube sin vulnerabilidades (Quality Gate Passed).</li>
+          <li>Estado oficial establecido en <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Generado</span>.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="bg-slate-900 border-t border-slate-800 py-6 text-center text-xs text-slate-500 mt-12 no-print">
+    HU-Factory (Docs-as-Code) — Visor Técnico Oficial · Red Fija · Planta Interna
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+    let scaleSeq = 1, translateXSeq = 0, translateYSeq = 0, isDraggingSeq = false, startXSeq = 0, startYSeq = 0;
+    const viewportSeq = document.getElementById('seq-viewport');
+    const contentSeq = document.getElementById('seq-content');
+    function updateTransformSeq(){ contentSeq.style.transform = `translate(${translateXSeq}px, ${translateYSeq}px) scale(${scaleSeq})`; }
+    function zoomSeq(factor){ scaleSeq = Math.min(Math.max(scaleSeq * factor, 0.3), 3.5); updateTransformSeq(); }
+    function resetSeq(){ scaleSeq = 1; translateXSeq = 0; translateYSeq = 0; updateTransformSeq(); }
+    viewportSeq.addEventListener('wheel', (e)=>{ e.preventDefault(); const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9; zoomSeq(zoomFactor); }, { passive:false });
+    viewportSeq.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zt')) return; isDraggingSeq = true; startXSeq = e.clientX - translateXSeq; startYSeq = e.clientY - translateYSeq; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDraggingSeq) return; translateXSeq = e.clientX - startXSeq; translateYSeq = e.clientY - startYSeq; updateTransformSeq(); });
+    window.addEventListener('mouseup', ()=>{ isDraggingSeq = false; });
+  </script>
+</body>
+</html>

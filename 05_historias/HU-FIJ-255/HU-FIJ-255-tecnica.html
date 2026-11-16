@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-255 (Técnica): Despliegue de Modal y Resolución Territorial de Central y EECC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .mermaid-container { position: relative; width: 100%; height: 500px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 1rem; overflow: hidden; }
+    .zoom-controls { position: absolute; top: 12px; right: 12px; z-index: 20; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 4px; border-radius: 8px; border: 1px solid #cbd5e1; }
+    .zoom-btn { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: bold; background: white; border: 1px solid #e2e8f0; border-radius: 6px; cursor: pointer; color: #334155; }
+    .zoom-btn:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .mermaid-container { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-700">Especificación Técnica</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-255: Despliegue de Modal y Resolución Territorial de Central y EECC</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-255-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Navegación Lateral (TOC) -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Técnico</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">1. Alcance General</a>
+            <a href="#sec-2" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">2. Infraestructura y Cloud</a>
+            <a href="#sec-3" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">3. Monitoreo de Salud</a>
+            <a href="#sec-4" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">4. Narrativa de Arquitectura</a>
+            <a href="#sec-5" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">5. Endpoints y Parámetros</a>
+            <a href="#sec-6" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">6. Esquemas JSON</a>
+            <a href="#sec-7" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">7. Persistencia y Canales</a>
+            <a href="#sec-8" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">8. DDL PostgreSQL Aurora</a>
+            <a href="#sec-9" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">9. Modelo de Datos (ERD)</a>
+            <a href="#sec-10" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">10. Diagrama Secuencia E2E</a>
+            <a href="#sec-11" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">11. Quality Gates y CoE</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Contenido Principal -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Title Card -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap gap-2 mb-3">
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-255</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Stack: Spring Boot 3 · Java 21 · Aurora PG</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Caché: ElastiCache Redis</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Especificación Técnica: Despliegue de Modal y Resolución Territorial de Central y EECC</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Arquitectura de microservicios RESTful stateless, control de acceso OAuth2/ABAC con claims JWT (Permiso 92 y REF-604), catálogo maestro de 935 sitios técnicos acelerado con Redis y persistencia en Amazon Aurora Serverless v2 PostgreSQL.</p>
+        </div>
+
+        <!-- Section 1: Alcance -->
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Alcance General y Propósito del Componente</h2>
+          </div>
+          <p class="text-xs text-slate-700 leading-relaxed">
+            Sustituye la lógica legacy en PHP CodeIgniter 3 (<code class="bg-slate-100 px-1 py-0.5 rounded">cf_plan_obra/C_planobra_pi.php</code>, métodos <code class="bg-slate-100 px-1 py-0.5 rounded">getEECCPI</code>, <code class="bg-slate-100 px-1 py-0.5 rounded">getZonalPI</code>) por un frontend SPA en Angular 18+ (Reactive Forms y Signals) y microservicios en Spring Boot 3 (Java 21 LTS) protegidos por Spring Security OAuth2 Resource Server. Gobierna la carga reactiva de proyectos PIN, cascada de subproyectos y resolución territorial de centrales y EECC.
+          </p>
+        </section>
+
+        <!-- Section 2: Infraestructura -->
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Datos de Infraestructura y Configuración Cloud</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+              <span class="font-bold text-slate-800 block">Cómputo y Persistencia</span>
+              <p class="text-slate-600">• Cómputo: AWS ECS Fargate (<code class="text-blue-600">fija-planta-interna-service</code>)</p>
+              <p class="text-slate-600">• Base de Datos: Amazon Aurora Serverless v2 PostgreSQL 15+</p>
+              <p class="text-slate-600">• Caché en Memoria: Amazon ElastiCache Redis 7.x (TTL 24h)</p>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+              <span class="font-bold text-slate-800 block">Seguridad y Mensajería</span>
+              <p class="text-slate-600">• Identidad: AWS Cognito User Pools / WSO2 OIDC (JWT RFC 7519)</p>
+              <p class="text-slate-600">• Event Broker: Amazon MSK (Apache Kafka) tópico auditoría</p>
+              <p class="text-slate-600">• API Gateway: Kong Gateway Enterprise con Rate Limiting</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Monitoreo de Salud -->
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Tabla de Monitoreo de Salud (/actuator/health)</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-xs text-left">
+              <thead class="bg-slate-100 font-semibold text-slate-700">
+                <tr>
+                  <th class="px-3 py-2">Componente</th>
+                  <th class="px-3 py-2">Check Actuator</th>
+                  <th class="px-2 py-2 text-center">Estado</th>
+                  <th class="px-3 py-2">Criterio de Falla y Severidad</th>
+                  <th class="px-3 py-2">Acción Mitigatoria</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr class="hover:bg-slate-50">
+                  <td class="px-3 py-2 font-mono font-medium text-slate-900">db.aurora.postgresql</td>
+                  <td class="px-3 py-2">DataSourceHealthIndicator</td>
+                  <td class="px-2 py-2 text-center text-emerald-600 font-bold">UP</td>
+                  <td class="px-3 py-2">Caída de cluster o query > 1000 ms (Crítica).</td>
+                  <td class="px-3 py-2">Failover automático a réplica Aurora. Reintentos HikariCP.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="px-3 py-2 font-mono font-medium text-slate-900">cache.redis.centrales</td>
+                  <td class="px-3 py-2">RedisHealthIndicator</td>
+                  <td class="px-2 py-2 text-center text-emerald-600 font-bold">UP</td>
+                  <td class="px-3 py-2">Timeout > 500 ms o conexión rechazada (Alta).</td>
+                  <td class="px-3 py-2">Fallback graceful: consulta directa a base de datos Aurora.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="px-3 py-2 font-mono font-medium text-slate-900">security.jwt.decoder</td>
+                  <td class="px-3 py-2">JwtDecoderHealthCheck</td>
+                  <td class="px-2 py-2 text-center text-emerald-600 font-bold">UP</td>
+                  <td class="px-3 py-2">Fallo en JWKS endpoint de Cognito (Alta).</td>
+                  <td class="px-3 py-2">Caché local de JWKS con TTL de 24h y backoff exponencial.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 4: Narrativa Técnica -->
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">4</span>
+            <h2 class="text-xl font-bold text-slate-900">4. Narrativa Técnica y Premisas de Arquitectura</h2>
+          </div>
+          <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2 text-xs text-slate-700">
+            <p><strong>Patrón de Reactividad en Angular 18:</strong> El cliente SPA implementa Signals para la propagación reactiva de eventos entre <code class="bg-slate-200 px-1 py-0.5 rounded">cboProyecto</code>, <code class="bg-slate-200 px-1 py-0.5 rounded">cboSubproyecto</code> y <code class="bg-slate-200 px-1 py-0.5 rounded">cboCentral</code>. Al cambiar de central, se dispara una consulta REST que autocompleta <code class="bg-slate-200 px-1 py-0.5 rounded">txtZonal</code> en modo inmutable.</p>
+            <p><strong>Caché Distribuida con Redis:</strong> El catálogo de 935 sitios técnicos se pre-carga en Redis en el arranque del servicio. Las consultas de resolución territorial (<code class="bg-slate-200 px-1 py-0.5 rounded">GET /centrales/{id}/resolucion-territorial</code>) obtienen la respuesta en memoria (< 15 ms), reduciendo la carga sobre la base de datos Aurora.</p>
+            <p><strong>Gobernanza ABAC / Claims JWT:</strong> La concesión de libre elección de contrata no reside en parámetros del cliente. El backend valida obligatoriamente que el token JWT del usuario contenga el claim <code class="bg-slate-200 px-1 py-0.5 rounded">fija:pin:nacional</code> (Permiso REF-604). Si el usuario sólo posee <code class="bg-slate-200 px-1 py-0.5 rounded">fija:pin:gestor</code> (Permiso 92), el backend fuerza <code class="bg-slate-200 px-1 py-0.5 rounded">permiteSeleccionLibreEECC: false</code>.</p>
+          </div>
+        </section>
+
+        <!-- Section 5: Endpoints -->
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Endpoints y Parámetros OpenAPI 3.0</h2>
+          </div>
+          
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-xs text-left">
+              <thead class="bg-slate-100 font-semibold text-slate-700">
+                <tr>
+                  <th class="px-3 py-2">Endpoint</th>
+                  <th class="px-2 py-2 text-center">Método</th>
+                  <th class="px-3 py-2">Scopes Permitidos</th>
+                  <th class="px-3 py-2">Parámetros</th>
+                  <th class="px-3 py-2">Propósito Técnico</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr class="hover:bg-slate-50">
+                  <td class="px-3 py-2 font-mono font-medium text-slate-900">/api/v1/fija/planta-interna/proyectos-activos</td>
+                  <td class="px-2 py-2 text-center font-bold text-emerald-600">GET</td>
+                  <td class="px-3 py-2">fija:pin:gestor / fija:pin:nacional</td>
+                  <td class="px-3 py-2">Ninguno</td>
+                  <td class="px-3 py-2">Proyectos activos de Planta Interna (idTipoPlanta = 2).</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="px-3 py-2 font-mono font-medium text-slate-900">/api/v1/fija/proyectos/{idProyecto}/subproyectos-pin</td>
+                  <td class="px-2 py-2 text-center font-bold text-emerald-600">GET</td>
+                  <td class="px-3 py-2">fija:pin:gestor / fija:pin:nacional</td>
+                  <td class="px-3 py-2">idProyecto (path, integer)</td>
+                  <td class="px-3 py-2">Subproyectos dependientes del proyecto seleccionado.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="px-3 py-2 font-mono font-medium text-slate-900">/api/v1/fija/centrales</td>
+                  <td class="px-2 py-2 text-center font-bold text-emerald-600">GET</td>
+                  <td class="px-3 py-2">fija:pin:gestor / fija:pin:nacional</td>
+                  <td class="px-3 py-2">query (query, opcional)</td>
+                  <td class="px-3 py-2">Catálogo de 935 sitios técnicos acelerado por Redis.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="px-3 py-2 font-mono font-medium text-slate-900">/api/v1/fija/centrales/{idCentral}/resolucion-territorial</td>
+                  <td class="px-2 py-2 text-center font-bold text-emerald-600">GET</td>
+                  <td class="px-3 py-2">fija:pin:gestor / fija:pin:nacional</td>
+                  <td class="px-3 py-2">idCentral (path), modoSinRestriccion (query)</td>
+                  <td class="px-3 py-2">Resuelve Zonal y EECC natural. Evalúa claim para permitir cambio.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="px-3 py-2 font-mono font-medium text-slate-900">/api/v1/fija/empresas-colaboradoras</td>
+                  <td class="px-2 py-2 text-center font-bold text-emerald-600">GET</td>
+                  <td class="px-3 py-2">fija:pin:nacional</td>
+                  <td class="px-3 py-2">Ninguno</td>
+                  <td class="px-3 py-2">Catálogo nacional de contratas activas para modo libre. Excluye ID 11.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 6: Payloads -->
+        <section id="sec-6" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">6</span>
+            <h2 class="text-xl font-bold text-slate-900">6. Esquema de Payloads JSON</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <span class="font-bold text-slate-700 text-xs block mb-1">Response 200 OK: Resolución Territorial (Modo Estándar)</span>
+              <pre class="bg-slate-900 text-slate-100 p-3 rounded-lg overflow-x-auto text-[11px] leading-relaxed"><code>{
+  "idCentral": 120,
+  "codigoCentral": "AR1E",
+  "nombreCentral": "15 DE ENERO",
+  "idZonal": 8,
+  "nombreZonal": "AREQUIPA",
+  "idJefatura": 2,
+  "nombreJefatura": "JEFATURA PROVINCIA SUR",
+  "idEmpresaColab": 3,
+  "nombreEmpresaColab": "DOMINION",
+  "permiteSeleccionLibreEECC": false,
+  "modoOperativo": "ESTANDAR_CON_RESTRICCION"
+}</code></pre>
+            </div>
+            <div>
+              <span class="font-bold text-slate-700 text-xs block mb-1">Response 200 OK: Resolución Territorial (Modo Sin Restricción)</span>
+              <pre class="bg-slate-900 text-slate-100 p-3 rounded-lg overflow-x-auto text-[11px] leading-relaxed"><code>{
+  "idCentral": 120,
+  "codigoCentral": "AR1E",
+  "nombreCentral": "15 DE ENERO",
+  "idZonal": 8,
+  "nombreZonal": "AREQUIPA",
+  "idJefatura": 2,
+  "nombreJefatura": "JEFATURA PROVINCIA SUR",
+  "idEmpresaColab": 3,
+  "nombreEmpresaColab": "DOMINION",
+  "permiteSeleccionLibreEECC": true,
+  "modoOperativo": "SIN_RESTRICCION_ZONAL"
+}</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 8: DDL PostgreSQL -->
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Modelo de Datos PostgreSQL DDL (Aurora Serverless v2)</h2>
+          </div>
+          <pre class="bg-slate-900 text-slate-100 p-3 rounded-lg overflow-x-auto text-[11px] leading-relaxed"><code>-- Tabla Maestra de Centrales / MDFs (935 sitios técnicos)
+CREATE TABLE IF NOT EXISTS fija_catalogo.central (
+    id_central SERIAL PRIMARY KEY,
+    codigo_central VARCHAR(10) UNIQUE NOT NULL,
+    nombre_central VARCHAR(150) NOT NULL,
+    id_zonal INT NOT NULL REFERENCES fija_catalogo.zonal(id_zonal),
+    id_jefatura INT NOT NULL,
+    id_empresa_colab INT NOT NULL REFERENCES fija_catalogo.empresa_colab(id_empresa_colab),
+    activo BOOLEAN DEFAULT TRUE,
+    fecha_actualizacion TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_central_codigo_nombre 
+ON fija_catalogo.central (codigo_central, nombre_central);
+
+-- Tabla de Auditoría de Excepciones Territoriales
+CREATE TABLE IF NOT EXISTS fija_operativa.log_resolucion_territorial_pi (
+    id_log BIGSERIAL PRIMARY KEY,
+    username VARCHAR(100) NOT NULL,
+    id_perfil INT NOT NULL,
+    id_central INT NOT NULL REFERENCES fija_catalogo.central(id_central),
+    id_empresa_colab_natural INT NOT NULL REFERENCES fija_catalogo.empresa_colab(id_empresa_colab),
+    id_empresa_colab_asignada INT NOT NULL REFERENCES fija_catalogo.empresa_colab(id_empresa_colab),
+    es_excepcion_zonal BOOLEAN NOT NULL DEFAULT FALSE,
+    ip_origen VARCHAR(45) NOT NULL,
+    fecha_registro TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);</code></pre>
+        </section>
+
+        <!-- Section 9: Modelo de Datos ERD -->
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">9</span>
+              <h2 class="text-xl font-bold text-slate-900">9. Modelo de Datos y Persistencia (ERD)</h2>
+            </div>
+            <span class="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 no-print">💡 Pan & Zoom disponible</span>
+          </div>
+          <div class="mermaid-container" id="erd-container">
+            <div class="zoom-controls">
+              <button class="zoom-btn" onclick="zoomIn('erd-svg')">+</button>
+              <button class="zoom-btn" onclick="zoomOut('erd-svg')">-</button>
+              <button class="zoom-btn" onclick="resetZoom('erd-svg')">⟲</button>
+            </div>
+            <pre class="mermaid text-xs" id="erd-svg">
+erDiagram
+    TIPO_PLANTA ||--o{ PROYECTO : clasifica
+    PROYECTO ||--o{ SUBPROYECTO : contiene
+    ZONAL ||--o{ CENTRAL : agrupa
+    EMPRESA_COLAB ||--o{ CENTRAL : atiende
+    CENTRAL ||--o{ LOG_RESOLUCION_TERRITORIAL_PI : audita
+    EMPRESA_COLAB ||--o{ LOG_RESOLUCION_TERRITORIAL_PI : asigna
+
+    TIPO_PLANTA {
+        int id_tipo_planta PK
+        string nombre_tipo_planta
+        string descripcion
+        boolean activo
+    }
+    PROYECTO {
+        int id_proyecto PK
+        string codigo_proyecto UK
+        string nombre_proyecto
+        int id_tipo_planta FK
+        boolean activo
+    }
+    SUBPROYECTO {
+        int id_subproyecto PK
+        int id_proyecto FK
+        string codigo_subproyecto UK
+        string nombre_subproyecto
+        int cant_factor
+        boolean activo
+    }
+    ZONAL {
+        int id_zonal PK
+        string nombre_zonal
+        boolean activo
+    }
+    EMPRESA_COLAB {
+        int id_empresa_colab PK
+        string nombre_empresa_colab
+        boolean activo
+    }
+    CENTRAL {
+        int id_central PK
+        string codigo_central UK
+        string nombre_central
+        int id_zonal FK
+        int id_jefatura
+        int id_empresa_colab FK
+        boolean activo
+    }
+    LOG_RESOLUCION_TERRITORIAL_PI {
+        bigint id_log PK
+        string username
+        int id_perfil
+        int id_central FK
+        int id_empresa_colab_natural FK
+        int id_empresa_colab_asignada FK
+        boolean es_excepcion_zonal
+        string ip_origen
+        timestamp fecha_registro
+    }
+            </pre>
+          </div>
+        </section>
+
+        <!-- Section 10: Diagrama Secuencia -->
+        <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">10</span>
+              <h2 class="text-xl font-bold text-slate-900">10. Diagrama de Secuencia E2E (Mermaid Nativo)</h2>
+            </div>
+            <span class="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 no-print">💡 Secuencia E2E Nativa</span>
+          </div>
+          <div class="overflow-x-auto bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <pre class="mermaid text-xs">
+sequenceDiagram
+    autonumber
+    actor Gestor as Gestor TDP
+    participant UI as Angular 18+ (#mdlRegistrarPlanobra)
+    participant Gateway as API Gateway (Kong / AWS)
+    participant Core as Spring Boot 3 (Genesis Core)
+    participant Redis as ElastiCache Redis
+    participant DB as Aurora PostgreSQL
+
+    Note over Gestor,DB: Fase 1: Apertura de Modal y Carga de Proyectos PIN
+    Gestor->>UI: Clic en "AGREGAR PLAN OBRA" (#btnOpenModalAdd)
+    UI->>Gateway: GET /api/v1/fija/planta-interna/proyectos-activos
+    Gateway->>Core: Validar JWT (Claim fija:pin:gestor o fija:pin:nacional)
+    alt Usuario Contratista EECC (ID 123)
+        Core-->>Gateway: HTTP 403 Forbidden (MSG-SEC-001)
+        Gateway-->>UI: HTTP 403 Forbidden
+        UI-->>Gestor: Despliega alerta modal MSG-SEC-001 (Acceso denegado)
+    else Gestor TDP Autorizado
+        Core->>DB: SELECT * FROM fija_catalogo.proyecto WHERE id_tipo_planta = 2 AND activo = true
+        DB-->>Core: Lista de Proyectos PIN
+        Core-->>Gateway: HTTP 200 OK
+        Gateway-->>UI: HTTP 200 OK
+        UI-->>Gestor: Despliega modal interactivo #mdlRegistrarPlanobra con cboProyecto poblado
+    end
+
+    Note over Gestor,DB: Fase 2: Cascada Reactiva de Subproyecto
+    Gestor->>UI: Selecciona Proyecto PIN (idProyecto = 52)
+    UI->>Gateway: GET /api/v1/fija/proyectos/52/subproyectos-pin
+    Gateway->>Core: Enrutar consulta
+    Core->>DB: SELECT * FROM fija_catalogo.subproyecto WHERE id_proyecto = 52 AND activo = true
+    DB-->>Core: Lista de Subproyectos
+    Core-->>Gateway: HTTP 200 OK
+    Gateway-->>UI: HTTP 200 OK
+    UI-->>Gestor: Habilita cboSubproyecto y puebla opciones dependientes
+
+    Note over Gestor,DB: Fase 3: Selección de Central y Cascada Determinística
+    Gestor->>UI: Selecciona Central "AR1E - 15 DE ENERO" (#cboCentral)
+    UI->>Gateway: GET /api/v1/fija/centrales/120/resolucion-territorial?modoSinRestriccion={bool}
+    Gateway->>Core: Procesar resolución territorial
+    Core->>Redis: GET central::120
+    alt Cache Miss en Redis
+        Redis-->>Core: null
+        Core->>DB: SELECT c.*, z.nombre_zonal, ec.nombre_empresa_colab FROM central c ...
+        DB-->>Core: Registro territorial de Central
+        Core->>Redis: SETEX central::120 86400 (cache por 24h)
+    else Cache Hit en Redis
+        Redis-->>Core: JSON con datos territoriales de Central
+    end
+
+    alt Modalidad Estándar (/regindPI - Permiso 92)
+        Core-->>Gateway: HTTP 200 OK (permiteSeleccionLibreEECC: false, EECC: DOMINION)
+        Gateway-->>UI: HTTP 200 OK
+        UI->>UI: Autocompletar txtZonal = "AREQUIPA" (ReadOnly)
+        UI->>UI: Autocompletar cboEmpresaColab = "DOMINION" y bloquear (disabled = true)
+        UI-->>Gestor: Formulario listo con contrata natural fija
+    else Modalidad Sin Restricción (/regindPI?zona=true - Permiso REF-604)
+        Core->>Core: Validar claim fija:pin:nacional en token JWT
+        Core-->>Gateway: HTTP 200 OK (permiteSeleccionLibreEECC: true, EECC: DOMINION)
+        Gateway-->>UI: HTTP 200 OK
+        UI->>UI: Autocompletar txtZonal = "AREQUIPA" (ReadOnly)
+        UI->>Gateway: GET /api/v1/fija/empresas-colaboradoras
+        Gateway->>Core: Consultar catálogo de contratas activas
+        Core->>DB: SELECT * FROM fija_catalogo.empresa_colab WHERE id != 11 AND activo = true
+        DB-->>Core: Lista nacional de EECC
+        Core-->>Gateway: HTTP 200 OK
+        Gateway-->>UI: HTTP 200 OK
+        UI->>UI: Desbloquear cboEmpresaColab con lista completa de contratas
+        Gestor->>UI: Selecciona libremente contrata nacional (ej: LARI)
+        UI-->>Gestor: Contrata seleccionada conforme con estampa de excepción
+    end
+            </pre>
+          </div>
+        </section>
+
+        <!-- Section 11: Quality Gates -->
+        <section id="sec-11" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">11</span>
+            <h2 class="text-xl font-bold text-slate-900">11. Quality Gates Técnicos</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="bg-blue-50 p-4 rounded-xl border border-blue-200 space-y-1.5">
+              <span class="font-bold text-blue-900 block text-sm mb-1">DoR Técnico (Definition of Ready)</span>
+              <div class="flex items-center space-x-2 text-blue-800"><span class="font-bold">☑</span><span>Contratos OpenAPI 3.0 documentados para ambos modos operativos.</span></div>
+              <div class="flex items-center space-x-2 text-blue-800"><span class="font-bold">☑</span><span>Modelo relacional DDL PostgreSQL con esquemas e índices B-tree optimizados.</span></div>
+              <div class="flex items-center space-x-2 text-blue-800"><span class="font-bold">☑</span><span>Diagrama de secuencia E2E estructurado con sintaxis nativa poka-yoke.</span></div>
+              <div class="flex items-center space-x-2 text-blue-800"><span class="font-bold">☑</span><span>Seguridad Spring Security OAuth2 Resource Server y claims JWT especificados.</span></div>
+            </div>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1.5">
+              <span class="font-bold text-slate-900 block text-sm mb-1">DoD Técnico (Definition of Done)</span>
+              <div class="flex items-center space-x-2 text-slate-700"><span class="font-bold">☐</span><span>Cobertura de pruebas unitarias y de integración Testcontainers ≥ 85%.</span></div>
+              <div class="flex items-center space-x-2 text-slate-700"><span class="font-bold">☐</span><span>Latencia de resolución territorial verificada < 150 ms en p95.</span></div>
+              <div class="flex items-center space-x-2 text-slate-700"><span class="font-bold">☐</span><span>Análisis estático SonarQube con 0 vulnerabilidades de seguridad.</span></div>
+              <div class="flex items-center space-x-2 text-slate-700"><span class="font-bold">☐</span><span>Verificación de 403 Forbidden para usuarios de contrata externa.</span></div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">
+    HU-Factory (Docs-as-Code) — Visor Técnico Oficial · Telefónica del Perú / Integratel
+  </footer>
+
+  <script>
+    const panZoomInstances = {};
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const svgElements = document.querySelectorAll('.mermaid-container svg');
+        svgElements.forEach((svg) => {
+          const id = svg.id || 'svg-' + Math.random().toString(36).substr(2,9);
+          svg.id = id;
+          try {
+            panZoomInstances[id] = svgPanZoom(svg, { zoomEnabled: true, controlIconsEnabled: false, fit: true, center: true, minZoom: 0.2, maxZoom: 10 });
+          } catch(e){ console.warn(e); }
+        });
+      }, 600);
+    });
+    function getTarget(id) { const el = document.getElementById(id); return el ? el.querySelector('svg') : null; }
+    function zoomIn(id){ const s = getTarget(id); if (s && panZoomInstances[s.id]) panZoomInstances[s.id].zoomIn(); }
+    function zoomOut(id){ const s = getTarget(id); if (s && panZoomInstances[s.id]) panZoomInstances[s.id].zoomOut(); }
+    function resetZoom(id){ const s = getTarget(id); if (s && panZoomInstances[s.id]) { panZoomInstances[s.id].resetZoom(); panZoomInstances[s.id].center(); } }
+  </script>
+</body>
+</html>

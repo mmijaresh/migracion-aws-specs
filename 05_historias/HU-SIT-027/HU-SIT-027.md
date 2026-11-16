@@ -141,7 +141,7 @@ Y despliega el mensaje MSG-SIT-ERR-104: "Enode B: No se permite vaciar el identi
 * **Épica Contenedora:** `HL-SIT-002` (Operaciones Masivas y Actualización en Lote de Celdas).
 * **Dependencia Compartida:** Dominio `usuarios` (Autenticación JWT y scope `sites:cells:write`).
 * **Documentos Relacionados:**
-  - Especificación Funcional: [HU-SIT-027-funcional.md](file:///c:/GESOSIS/migracion-aws-specs/05_historias/HU-SIT-027/HU-SIT-027-funcional.md)
-  - Visor HTML Funcional: [HU-SIT-027-funcional.html](file:///c:/GESOSIS/migracion-aws-specs/05_historias/HU-SIT-027/HU-SIT-027-funcional.html)
-  - Especificación Técnica: [HU-SIT-027-tecnica.md](file:///c:/GESOSIS/migracion-aws-specs/05_historias/HU-SIT-027/HU-SIT-027-tecnica.md)
-  - Visor HTML Técnico: [HU-SIT-027-tecnica.html](file:///c:/GESOSIS/migracion-aws-specs/05_historias/HU-SIT-027/HU-SIT-027-tecnica.html)
+  - Especificación Funcional: [HU-SIT-027-funcional.md](HU-SIT-027-funcional.md)
+  - Visor HTML Funcional: [HU-SIT-027-funcional.html](HU-SIT-027-funcional.html)
+  - Especificación Técnica: [HU-SIT-027-tecnica.md](HU-SIT-027-tecnica.md)
+  - Visor HTML Técnico: [HU-SIT-027-tecnica.html](HU-SIT-027-tecnica.html)

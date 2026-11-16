@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-246 (Funcional): Consulta y Filtrado Multicriterio de PTRs Rechazadas PIN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 540px; height: 720px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Funcional · Fija</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Planta Interna · Consola de PTRs Rechazadas</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-246: Consulta de PTRs Rechazadas PIN</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-246-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-246</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Reglas: RN-GLO-001 / RN-GLO-002 / RN-FIJ-001 / RN-FIJ-015 / RN-FIJ-019</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Permiso DB: 103</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Scope: fija:po_rechazadas:read</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Consulta y Filtrado Multicriterio de PTRs Rechazadas en Planta Interna</h1>
+      <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Permite al Gestor de Integratel (TDP) acceder a la bandeja de órdenes de trabajo desestimadas de Planta Interna (<code class="bg-slate-100 px-1 py-0.5 rounded text-xs text-slate-800 font-mono">/bandejaRechazados</code>), filtrar mediante una matriz superior de 6 selectores relacionales (2 filas x 3 columnas), utilizar un buscador dinámico reactivo con retardo algorítmico, y visualizar una grilla paginada de 12 columnas operativas limpias donde el código crudo <code class="bg-slate-100 px-1 py-0.5 rounded text-xs font-mono">01</code> se normaliza a la insignia visual <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">RECHAZADA</span>, erradicando cualquier input disfuncional en blanco en la columna de acción.</p>
+    </div>
+
+    <!-- Declaración Canónica Como / Quiero / Para -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Como</span>
+        <p class="text-xs text-slate-600 leading-relaxed">Gestor de Integratel (TDP) autorizado con perfil técnico oficial (<code>DESPLIEGUE_REDES_GESTOR</code> [110], <code>DESPLIEGUE_REDES_JEFE</code> [119], <code>DESPLIEGUE_SOPORTE</code> [106]) y scope <code>fija:po_rechazadas:read</code> (Permiso DB ID 103).</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-indigo-600 block uppercase text-xs mb-1">Quiero</span>
+        <p class="text-xs text-slate-600 leading-relaxed">Acceder a <code>/bandejaRechazados</code>, filtrar órdenes mediante 6 selectores en cuadrícula 2x3 y un buscador dinámico, y visualizar una grilla de 12 columnas limpias con el código 01 normalizado a insignia RECHAZADA y sin inputs en blanco residuales.</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-emerald-600 block uppercase text-xs mb-1">Para</span>
+        <p class="text-xs text-slate-600 leading-relaxed">Monitorear con exactitud técnica y financiera las peticiones de trabajo desestimadas de Planta Interna que requieren corrección de partidas y montos, garantizando una interfaz depurada y trazable previo a su mantenimiento en HU-FIJ-247.</p>
+      </div>
+    </div>
+
+    <!-- Sección 2: Necesidad de Negocio y Matriz de Componentes UI -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">1. Necesidad de Negocio y Matriz de Componentes UI</h2>
+          <p class="text-xs text-slate-500">Mapeo de controles, tablas y wireframes según estándares Java/.NET y directivas To-Be</p>
+        </div>
+        <span class="text-xs bg-indigo-50 text-indigo-700 font-semibold px-2.5 py-1 rounded-md">Consola PIN</span>
+      </div>
+
+      <!-- Wireframe Conceptual -->
+      <div class="space-y-2">
+        <h3 class="text-sm font-bold text-slate-800">Wireframe Conceptual: Pantalla Principal Bandeja de PTR Rechazadas (<code>/bandejaRechazados</code>)</h3>
+        <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">+-----------------------------------------------------------------------------------------------------------------------------------------+
+| BANDEJA DE PTR RECHAZADAS                                                                                               [GESTOR TDP] [X]|
++-----------------------------------------------------------------------------------------------------------------------------------------+
+| FILTROS SUPERIORES DE BÚSQUEDA (Matriz 2 Filas x 3 Columnas):                                                                           |
+| [Fila 1]                                                                                                                                |
+| SUB PROYECTO:                                  EECC:                                           ZONAL:                                   |
+| [ Todos los Subproyectos PIN               |v] [ Todas las Contratas                       |v] [ Todas las Zonales                 |v]      |
+| (#cboSubproyecto)                              (#cboEmpresaColaboradora)                       (#cboZonal)                              |
+| [Fila 2]                                                                                                                                |
+| MES PREVISTO EJECUCION:                        AREA:                                           USUARIO:                                 |
+| [ Todos los Meses                          |v] [ Todos (MO_PIN / MAT_PIN)                  |v] [ Todos los Gestores                |v]      |
+| (#cboMesPrevisto)                              (#cboArea)                                      (#cboUsuario)                            |
++-----------------------------------------------------------------------------------------------------------------------------------------+
+| BARRA DE HERRAMIENTAS:                                                                                                                  |
+| [Q Buscar registros...                     ]                                                   [= 15 Registros |v]   [Impr] [Full] [Exp]|
+| (#txtBuscadorRapido)                                                                           (#cboPaginacion)                         |
++-----------------------------------------------------------------------------------------------------------------------------------------+
+| GRILLA PRINCIPAL DE ÓRDENES RECHAZADAS (tblPtrsRechazadas):                                                                             |
+| +--------+---------------+---------------+---------------------------+------------+--------+----------+------------+------------+... |
+| | ACCIÓN | PTR           | ITEM PLAN     | SUB PROY                  | ZONAL      | EECC   | DES. AREA| FEC.PREV.  | VALOR MAT  |... |
+| +--------+---------------+---------------+---------------------------+------------+--------+----------+------------+------------+... |
+| |[$][Pnc]| 2019-25060013 | 19-2520600013 | ADECUACIONES INDOOR/OUT...| ICA        | LARI   | MO_PIN   | 2020-01-01 |       0.00 |... |
+| |[$][Pnc]| 2019-26110103 | 19-2611100110 | VIDEO DIGITAL             | LIMA OESTE | COBRA  | MO_PIN   | 2019-12-28 |   4,168.50 |... |
+| |[$][Pnc]| 2019-26110104 | 19-2611100113 | VIDEO DIGITAL             | LIMA OESTE | COBRA  | MO_PIN   | 2019-12-28 |   4,367.00 |... |
+| |[$][Pnc]| 2019-26110105 | 19-2611100112 | VIDEO DIGITAL             | LIMA OESTE | COBRA  | MO_PIN   | 2019-12-28 |   4,565.50 |... |
+| |[$][Pnc]| 2019-26110106 | 19-2611100114 | VIDEO DIGITAL             | LIMA OESTE | COBRA  | MO_PIN   | 2019-12-28 |   4,764.00 |... |
+| |[$][Pnc]| 2019-26110107 | 19-2611100115 | VIDEO DIGITAL             | LIMA OESTE | COBRA  | MO_PIN   | 2019-12-28 |     794.00 |... |
+| +--------+---------------+---------------+---------------------------+------------+--------+----------+------------+------------+... |
+| Leyenda: ACCIÓN: [$] = btnValorizacion (Ícono verde) | [Pnc] = btnEditarPtr (Ícono lápiz)                                               |
+|          ESTADO: bdgEstadoPtr (As-Is: código crudo '01' / To-Be: Insignia destacada 'RECHAZADA')                                       |
++-----------------------------------------------------------------------------------------------------------------------------------------+</pre>
+      </div>
+
+      <!-- Callouts Poka-Yoke -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-amber-50 p-4 rounded-xl border border-amber-200">
+          <span class="font-bold text-amber-800 text-xs uppercase block mb-1">🛡️ Poka-Yoke 1: Normalización del Campo ESTADO</span>
+          <p class="text-xs text-amber-700 leading-relaxed">En producción As-Is, la grilla desplegaba el valor numérico crudo <strong><code>01</code></strong>. En la solución To-Be en Angular 18+, el componente <code class="bg-white px-1 py-0.5 rounded border border-amber-300">bdgEstadoPtr</code> renderiza una insignia visual estilizada con texto legible <strong><code>RECHAZADA</code></strong> y fondo distintivo de advertencia, aportando comprensión inmediata al operador.</p>
+        </div>
+        <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-200">
+          <span class="font-bold text-emerald-800 text-xs uppercase block mb-1">🛡️ Poka-Yoke 2: Erradicación de Input en Blanco</span>
+          <p class="text-xs text-emerald-700 leading-relaxed">El sistema legacy contenía un campo de texto en blanco editable dentro de la columna <strong>ACCIÓN</strong> que carecía de función operativa. En el To-Be se elimina completamente dicho control disfuncional, preservando únicamente el botón informativo de valorización (<code>btnValorizacion</code>) y el botón de edición (<code>btnEditarPtr</code>).</p>
+        </div>
+      </div>
+
+      <!-- Tabla de Filtros 2x3 -->
+      <div class="space-y-2">
+        <h3 class="text-sm font-bold text-slate-800">Catálogo de Filtros Superiores de Búsqueda (Matriz 2x3)</h3>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-xs text-left">
+            <thead class="bg-slate-50 font-bold text-slate-700">
+              <tr>
+                <th class="px-3 py-2.5">Identificador UI</th>
+                <th class="px-3 py-2.5">Etiqueta UI</th>
+                <th class="px-3 py-2.5">Tipo de Control</th>
+                <th class="px-3 py-2.5">¿Obligatorio?</th>
+                <th class="px-3 py-2.5">Función Operativa y Comportamiento Reactivo</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr>
+                <td class="px-3 py-2 font-mono text-indigo-600">cboSubproyecto</td>
+                <td class="px-3 py-2 font-bold">SUB PROYECTO</td>
+                <td class="px-3 py-2">Selector Desplegable</td>
+                <td class="px-3 py-2 text-center text-slate-400">No</td>
+                <td class="px-3 py-2">Filtra por subproyecto técnico de PIN (ej. <code>ADECUACIONES INDOOR/OUTDOOR</code>, <code>VIDEO DIGITAL</code>). Dispara consulta reactiva.</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 font-mono text-indigo-600">cboEmpresaColaboradora</td>
+                <td class="px-3 py-2 font-bold">EECC</td>
+                <td class="px-3 py-2">Selector Desplegable</td>
+                <td class="px-3 py-2 text-center text-slate-400">No</td>
+                <td class="px-3 py-2">Filtra por contratista asignada (ej. <code>LARI</code>, <code>COBRA</code>, <code>DOMINION</code>).</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 font-mono text-indigo-600">cboZonal</td>
+                <td class="px-3 py-2 font-bold">ZONAL</td>
+                <td class="px-3 py-2">Selector Desplegable</td>
+                <td class="px-3 py-2 text-center text-slate-400">No</td>
+                <td class="px-3 py-2">Filtra por demarcación territorial de la central o nodo (ej. <code>ICA</code>, <code>LIMA OESTE</code>).</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 font-mono text-indigo-600">cboMesPrevisto</td>
+                <td class="px-3 py-2 font-bold">MES PREVISTO EJECUCION</td>
+                <td class="px-3 py-2">Selector Desplegable</td>
+                <td class="px-3 py-2 text-center text-slate-400">No</td>
+                <td class="px-3 py-2">Filtra por mes programado (12 meses cronológicos de Enero a Diciembre).</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 font-mono text-indigo-600">cboArea</td>
+                <td class="px-3 py-2 font-bold">AREA</td>
+                <td class="px-3 py-2">Selector Desplegable</td>
+                <td class="px-3 py-2 text-center text-slate-400">No</td>
+                <td class="px-3 py-2">Discrimina órdenes por área presupuestal (<code>TODOS</code>, <code>MO_PIN</code>, <code>MAT_PIN</code>).</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 font-mono text-indigo-600">cboUsuario</td>
+                <td class="px-3 py-2 font-bold">USUARIO</td>
+                <td class="px-3 py-2">Selector Desplegable</td>
+                <td class="px-3 py-2 text-center text-slate-400">No</td>
+                <td class="px-3 py-2">Filtra por cuenta de usuario gestor asignado al expediente.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tabla de Grilla Principal 12 Columnas -->
+      <div class="space-y-2">
+        <h3 class="text-sm font-bold text-slate-800">Estructura Oficial de la Grilla Principal (12 Columnas)</h3>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-xs text-left">
+            <thead class="bg-slate-50 font-bold text-slate-700">
+              <tr>
+                <th class="px-3 py-2.5">N°</th>
+                <th class="px-3 py-2.5">Cabecera Oficial</th>
+                <th class="px-3 py-2.5">Identificador UI</th>
+                <th class="px-3 py-2.5">Tipo de Dato</th>
+                <th class="px-3 py-2.5">Formato Visual To-Be</th>
+                <th class="px-3 py-2.5">Semántica Operativa</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr>
+                <td class="px-3 py-2 font-bold text-center">1</td>
+                <td class="px-3 py-2 font-bold">ACCIÓN</td>
+                <td class="px-3 py-2 font-mono text-indigo-600">btnValorizacion / btnEditarPtr</td>
+                <td class="px-3 py-2">Botones de Acción</td>
+                <td class="px-3 py-2"><span class="text-emerald-700 font-bold">[$]</span> <span class="text-indigo-700 font-bold">[✏️]</span></td>
+                <td class="px-3 py-2">Acceso a modal de cotización y redirección a edición (<code>HU-FIJ-247</code>). Cero inputs en blanco.</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 font-bold text-center">2</td>
+                <td class="px-3 py-2 font-bold">PTR</td>
+                <td class="px-3 py-2 font-mono text-indigo-600">lblPtr</td>
+                <td class="px-3 py-2">Alfanumérico</td>
+                <td class="px-3 py-2 font-mono">2019-25060013</td>
+                <td class="px-3 py-2">Código unívoco identificador de la orden de trabajo en estado rechazado.</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 font-bold text-center">3</td>
+                <td class="px-3 py-2 font-bold">ITEM PLAN</td>
+                <td class="px-3 py-2 font-mono text-indigo-600">lblItemplan</td>
+                <td class="px-3 py-2">Alfanumérico (10 car.)</td>
+                <td class="px-3 py-2 font-mono">19-2520600013</td>
+                <td class="px-3 py-2">Código unívoco del plan de obra vinculado a la PTR.</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 font-bold text-center">4</td>
+                <td class="px-3 py-2 font-bold">SUB PROY</td>
+                <td class="px-3 py-2 font-mono text-indigo-600">lblSubproyecto</td>
+                <td class="px-3 py-2">Texto Descriptivo</td>
+                <td class="px-3 py-2">ADECUACIONES INDOOR/OUT...</td>
+                <td class="px-3 py-2">Denominación del subproyecto técnico de Planta Interna.</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 font-bold text-center">5</td>
+                <td class="px-3 py-2 font-bold">ZONAL</td>
+                <td class="px-3 py-2 font-mono text-indigo-600">lblZonal</td>
+                <td class="px-3 py-2">Texto Geográfico</td>
+                <td class="px-3 py-2">ICA / LIMA OESTE</td>
+                <td class="px-3 py-2">Demarcación territorial operativa de la central o nodo técnico.</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 font-bold text-center">6</td>
+                <td class="px-3 py-2 font-bold">EECC</td>
+                <td class="px-3 py-2 font-mono text-indigo-600">lblEecc</td>
+                <td class="px-3 py-2">Texto</td>
+                <td class="px-3 py-2">LARI / COBRA</td>
+                <td class="px-3 py-2">Razón social de la Empresa Colaboradora asignada para los trabajos.</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 font-bold text-center">7</td>
+                <td class="px-3 py-2 font-bold">DES. AREA</td>
+                <td class="px-3 py-2 font-mono text-indigo-600">lblDesArea</td>
+                <td class="px-3 py-2">Alfanumérico</td>
+                <td class="px-3 py-2 font-mono">MO_PIN</td>
+                <td class="px-3 py-2">Clasificación técnica del área presupuestal asignada a la PTR.</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 font-bold text-center">8</td>
+                <td class="px-3 py-2 font-bold">FEC. PREVISTA</td>
+                <td class="px-3 py-2 font-mono text-indigo-600">lblFecPrevista</td>
+                <td class="px-3 py-2">Fecha (YYYY-MM-DD)</td>
+                <td class="px-3 py-2 font-mono">2020-01-01</td>
+                <td class="px-3 py-2">Fecha prevista de ejecución programada originalmente para la PTR.</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 font-bold text-center">9</td>
+                <td class="px-3 py-2 font-bold">VALOR MAT</td>
+                <td class="px-3 py-2 font-mono text-indigo-600">lblValorMat</td>
+                <td class="px-3 py-2">Moneda Decimal (PEN)</td>
+                <td class="px-3 py-2 text-right font-mono">S/ 4,168.50</td>
+                <td class="px-3 py-2">Importe acumulado de materiales registrado en la PTR.</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 font-bold text-center">10</td>
+                <td class="px-3 py-2 font-bold">VALOR MO</td>
+                <td class="px-3 py-2 font-mono text-indigo-600">lblValorMo</td>
+                <td class="px-3 py-2">Moneda Decimal (PEN)</td>
+                <td class="px-3 py-2 text-right font-mono">S/ 453.50</td>
+                <td class="px-3 py-2">Importe acumulado de mano de obra según partidas y baremos.</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 font-bold text-center">11</td>
+                <td class="px-3 py-2 font-bold">TOTAL</td>
+                <td class="px-3 py-2 font-mono text-indigo-600">lblTotal</td>
+                <td class="px-3 py-2">Moneda Decimal (PEN)</td>
+                <td class="px-3 py-2 text-right font-mono font-bold text-indigo-700">S/ 4,622.00</td>
+                <td class="px-3 py-2">Importe consolidado: TOTAL = VALOR MAT + VALOR MO.</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 font-bold text-center">12</td>
+                <td class="px-3 py-2 font-bold">ESTADO</td>
+                <td class="px-3 py-2 font-mono text-indigo-600">bdgEstadoPtr</td>
+                <td class="px-3 py-2">Badge / Insignia</td>
+                <td class="px-3 py-2"><span class="px-2 py-0.5 rounded text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">RECHAZADA</span></td>
+                <td class="px-3 py-2">Normalización visual del código numérico crudo <code>01</code> a insignia informativa legible.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 3: Reglas de Negocio Oficiales y Mensajería -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">2. Reglas de Negocio Oficiales y Mensajería (SSOT)</h2>
+          <p class="text-xs text-slate-500">Gobernanza de seguridad, integridad y desduplicación de reglas y mensajes</p>
+        </div>
+        <span class="text-xs bg-amber-50 text-amber-700 font-semibold px-2.5 py-1 rounded-md">Reglas SSOT</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-200 text-xs text-left">
+          <thead class="bg-slate-50 font-bold text-slate-700">
+            <tr>
+              <th class="px-3 py-2.5">Código Regla</th>
+              <th class="px-3 py-2.5">Nombre Oficial</th>
+              <th class="px-3 py-2.5">Tipo de Control</th>
+              <th class="px-3 py-2.5">Condición Lógica / Validación Algorítmica</th>
+              <th class="px-3 py-2.5">Mensaje Asociado</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="px-3 py-2 font-mono font-bold text-indigo-600">RN-GLO-001</td>
+              <td class="px-3 py-2 font-bold">Control de Acceso RBAC y SoD</td>
+              <td class="px-3 py-2"><span class="px-2 py-0.5 rounded text-xs font-semibold bg-red-100 text-red-800">Seguridad / Bloqueante</span></td>
+              <td class="px-3 py-2">Acceso restringido exclusivamente a personal interno de Redes TDP con Permiso DB ID 103 (<code>fija:po_rechazadas:read</code>). Prohibición tajante a contratas EECC bajo la política de Segregación de Funciones.</td>
+              <td class="px-3 py-2 font-mono text-red-600 font-bold">MSG-FIJ-731</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono font-bold text-indigo-600">RN-GLO-002</td>
+              <td class="px-3 py-2 font-bold">Integridad y Trazabilidad Transaccional</td>
+              <td class="px-3 py-2"><span class="px-2 py-0.5 rounded text-xs font-semibold bg-blue-100 text-blue-800">Auditoría</span></td>
+              <td class="px-3 py-2">Las consultas, filtros y exportaciones preservan la inmutabilidad histórica, registrando traza de auditoría con estampa de tiempo UTC y usuario gestor sin alterar estados operativos.</td>
+              <td class="px-3 py-2 text-slate-400">—</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono font-bold text-indigo-600">RN-FIJ-001</td>
+              <td class="px-3 py-2 font-bold">Validación de Itemplan y Estado Operativo</td>
+              <td class="px-3 py-2"><span class="px-2 py-0.5 rounded text-xs font-semibold bg-purple-100 text-purple-800">Integridad de Entidad</span></td>
+              <td class="px-3 py-2">Las órdenes de trabajo listadas deben pertenecer a Itemplans válidos registrados en el maestro general de obras de Planta Interna.</td>
+              <td class="px-3 py-2 text-slate-400">—</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono font-bold text-indigo-600">RN-FIJ-015</td>
+              <td class="px-3 py-2 font-bold">Segmentación PIN</td>
+              <td class="px-3 py-2"><span class="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 text-emerald-800">Dominio Operativo</span></td>
+              <td class="px-3 py-2">La bandeja lista exclusivamente peticiones de trabajo correspondientes a Planta Interna (<code>idTipoPlanta = 2</code>).</td>
+              <td class="px-3 py-2 text-slate-400">—</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono font-bold text-indigo-600">RN-FIJ-019</td>
+              <td class="px-3 py-2 font-bold">Formulación de Totales</td>
+              <td class="px-3 py-2"><span class="px-2 py-0.5 rounded text-xs font-semibold bg-indigo-100 text-indigo-800">Validación Matemática</span></td>
+              <td class="px-3 py-2">El importe consolidado en la columna TOTAL debe respetar estrictamente: <code>TOTAL = VALOR MAT + VALOR MO</code>.</td>
+              <td class="px-3 py-2 text-slate-400">—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Catálogo de Mensajes -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="p-4 rounded-xl border border-red-200 bg-red-50/50 space-y-1">
+          <span class="font-mono text-xs font-bold text-red-700">MSG-FIJ-731</span>
+          <p class="text-xs text-slate-700">"Acceso denegado: este módulo está reservado exclusivamente a personal autorizado de Redes TDP."</p>
+          <span class="text-xs text-slate-500 block">Intento de navegación o consulta por parte de contratistas o usuarios no autorizados.</span>
+        </div>
+        <div class="p-4 rounded-xl border border-blue-200 bg-blue-50/50 space-y-1">
+          <span class="font-mono text-xs font-bold text-blue-700">MSG-GLO-004</span>
+          <p class="text-xs text-slate-700">"No se encontraron PTRs rechazadas que coincidan con los criterios de búsqueda aplicados."</p>
+          <span class="text-xs text-slate-500 block">Búsqueda reactiva o combinación de filtros que resulta en 0 coincidencias.</span>
+        </div>
+        <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/50 space-y-1">
+          <span class="font-mono text-xs font-bold text-amber-700">MSG-FIJ-691</span>
+          <p class="text-xs text-slate-700">"Su sesión ha expirado, ingrese nuevamente al sistema."</p>
+          <span class="text-xs text-slate-500 block">Token de autenticación JWT vencido o revocado.</span>
+        </div>
+        <div class="p-4 rounded-xl border border-purple-200 bg-purple-50/50 space-y-1">
+          <span class="font-mono text-xs font-bold text-purple-700">MSG-FIJ-692</span>
+          <p class="text-xs text-slate-700">"Acceso denegado: No cuenta con el permiso requerido para esta acción."</p>
+          <span class="text-xs text-slate-500 block">Falta de scope <code>fija:po_rechazadas:read</code> en los claims del usuario.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 4: Flujo Operativo Funcional (Mermaid Interactivo) -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">3. Flujo Operativo Funcional</h2>
+          <p class="text-xs text-slate-500">Secuencia de estados, compuertas lógicas y derivaciones operativas</p>
+        </div>
+        <span class="text-xs text-brand-600 bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded border border-indigo-200 no-print">💡 Arrastra para mover o usa la rueda del mouse para zoom</span>
+      </div>
+
+      <div class="dv" id="flow-viewport">
+        <div class="zt">
+          <button class="zb" onclick="zoomDiagram(1.2)" title="Acercar (Zoom In)">+</button>
+          <button class="zb" onclick="zoomDiagram(0.8)" title="Alejar (Zoom Out)">-</button>
+          <button class="zb" onclick="resetDiagram()" title="Restablecer Posición">⟲</button>
+        </div>
+        <div class="dc" id="flow-content">
+          <div class="mermaid">
+flowchart TD
+    subgraph S1 ["1. Autenticación y Control de Acceso (RBAC / SoD)"]
+        A(["🟢 Inicio: Acceso a Bandeja de PTR Rechazadas"])
+        eval_perm{"¿Usuario cuenta con Permiso DB ID 103 y es Personal Interno TDP?"}
+        sec_err["🔴 Denegar Acceso (HTTP 403 Forbidden) - Mostrar MSG-FIJ-731"]
+        end_denied(["🔴 Fin: Sesión Bloqueada"])
+    end
+
+    subgraph S2 ["2. Carga Inicial y Configuración de Filtros"]
+        load_master["📥 Descargar catálogos maestros de filtros (Subproyectos PIN, EECC, Zonales, Meses)"]
+        render_view["🖥️ Renderizar interfaz con matriz de 6 filtros (2x3) y toolbar"]
+        query_default["⚙️ Ejecutar consulta inicial de órdenes rechazadas (estado = '01', idTipoPlanta = 2)"]
+    end
+
+    subgraph S3 ["3. Consulta y Filtrado Multicriterio"]
+        user_filter{"¿Acción del Gestor TDP?"}
+        apply_cbo["🎛️ Modificar selector de filtro (Subproyecto, EECC, Zonal, Mes, Área, Usuario)"]
+        apply_search["🔍 Escribir en Buscador Rápido (Debounce 300 ms)"]
+        apply_export["📊 Clic en Botón Exportar (Excel / CSV)"]
+        apply_action["🖱️ Clic en control de columna ACCIÓN"]
+    end
+
+    subgraph S4 ["4. Evaluación de Resultados y Renderizado de Grilla"]
+        chk_results{"¿Existen órdenes que coinciden con los criterios?"}
+        show_empty["⚠️ Desplegar mensaje informativo: MSG-GLO-004"]
+        show_grid["📋 Renderizar tabla 'tblPtrsRechazadas' (12 columnas)"]
+        norm_estado["🏷️ Normalizar ESTADO '01' a insignia 'RECHAZADA' (bdgEstadoPtr)"]
+        clean_action["🧹 Renderizar botones 'btnValorizacion' y 'btnEditarPtr' (Cero inputs en blanco)"]
+    end
+
+    subgraph S5 ["5. Acciones y Derivaciones Operativas"]
+        eval_action{"¿Qué botón de ACCIÓN se pulsó?"}
+        view_val["💵 Mostrar diálogo modal informativo de Valorización (Partidas cotizadas)"]
+        redir_edit["✏️ Redirigir a consola 'EDITAR PTR' (HU-FIJ-247)"]
+        download_file["📥 Generar y descargar archivo de reporte (XLSX / CSV)"]
+        end_ok(["🔴 Fin: Operación de Consulta / Navegación Exitosa"])
+    end
+
+    A --> eval_perm
+    eval_perm -->|No / Es EECC| sec_err
+    sec_err --> end_denied
+    eval_perm -->|Sí / TDP Autorizado| load_master
+    load_master --> render_view
+    render_view --> query_default
+    query_default --> chk_results
+
+    chk_results -->|No| show_empty
+    chk_results -->|Sí| show_grid
+    show_grid --> norm_estado
+    norm_estado --> clean_action
+    clean_action --> user_filter
+
+    user_filter -->|Cambiar Selectores| apply_cbo
+    apply_cbo --> query_default
+
+    user_filter -->|Buscador Rápido| apply_search
+    apply_search --> chk_results
+
+    user_filter -->|Exportar| apply_export
+    apply_export --> download_file
+    download_file --> end_ok
+
+    user_filter -->|Interacción en Grilla| apply_action
+    apply_action --> eval_action
+
+    eval_action -->|btnValorizacion| view_val
+    view_val --> end_ok
+
+    eval_action -->|btnEditarPtr| redir_edit
+    redir_edit --> end_ok
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 5: Criterios de Aceptación (BDD Gherkin) -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">4. Criterios de Aceptación BDD (Gherkin)</h2>
+          <p class="text-xs text-slate-500">Escenarios ejecutables automatizados para pruebas funcionales y QA</p>
+        </div>
+        <span class="text-xs bg-emerald-50 text-emerald-700 font-semibold px-2.5 py-1 rounded-md">Cucumber / Gherkin</span>
+      </div>
+
+      <pre class="bg-slate-900 text-emerald-400 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">@HU-FIJ-246 @smoke @happy_path
+Escenario: Filtrado de PTRs rechazadas y visualización limpia de grilla To-Be
+  Dado que el Gestor de Integratel con scope "fija:po_rechazadas:read" accede a "/bandejaRechazados"
+  Cuando aplica filtros por Subproyecto "VIDEO DIGITAL" y Zonal "LIMA OESTE"
+  Entonces el sistema consulta las órdenes en estado rechazado que cumplen ambos criterios
+  Y renderiza la tabla "tblPtrsRechazadas" estructurada en 12 columnas con paginación de 15 registros por vista
+  Y la columna ACCIÓN presenta los botones de acción sin ningún campo de texto en blanco
+  Y la columna ESTADO muestra la insignia "RECHAZADA" en lugar del código numérico "01"
+  Y los montos de VALOR MAT, VALOR MO y TOTAL se muestran formateados con decimales y separador de miles.
+
+@HU-FIJ-246 @functional @data_integrity
+Escenario: Carga de registro de producción y verificación de totales
+  Dado que la grilla carga la orden "2019-26110103" perteneciente al Itemplan "19-2611100110"
+  Entonces verifica que el Subproyecto sea "VIDEO DIGITAL" y la EECC sea "COBRA"
+  Y el área corresponda a "MO_PIN" con fecha prevista "2019-12-28"
+  Y el VALOR MAT sea "4,168.50" y el VALOR MO sea "453.50"
+  Y el TOTAL compute exactamente "4,622.00" cumpliendo la regla RN-FIJ-019.
+
+@HU-FIJ-246 @negative @security
+Escenario: Bloqueo de acceso para empresas colaboradoras (SoD)
+  Dado que un usuario con perfil de contrata "TERRITORIO_INGENIERIA_CONTRATAS" intenta acceder a "/bandejaRechazados"
+  Cuando el sistema evalúa sus credenciales y scopes
+  Entonces deniega el acceso respondiendo HTTP 403 Forbidden bajo la regla RN-GLO-001
+  Y muestra la alerta oficial de seguridad "MSG-FIJ-731".
+
+@HU-FIJ-246 @alternative @export
+Escenario: Exportación de datos de PTRs rechazadas a Excel y CSV
+  Dado que el gestor tiene una lista filtrada de órdenes en la grilla
+  Cuando hace clic en "btnExportarExcel"
+  Entonces descarga el archivo ".xlsx" con las 12 columnas y la integridad de metadatos
+  Y al hacer clic en "btnExportarCsv" descarga el archivo delimitado por comas en codificación UTF-8.</pre>
+    </div>
+
+    <!-- Sección 6: Evidencias Visuales y Trazabilidad de Assets -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">5. Evidencias Visuales y Trazabilidad de Assets</h2>
+          <p class="text-xs text-slate-500">Captura de pantalla oficial de producción contrastada contra las directivas To-Be</p>
+        </div>
+        <span class="text-xs bg-slate-100 text-slate-700 font-semibold px-2.5 py-1 rounded-md">Evidencia Real</span>
+      </div>
+
+      <div class="space-y-3">
+        <h4 class="text-xs font-bold text-slate-700 uppercase">Captura de Pantalla: Bandeja de PTR Rechazadas en Producción</h4>
+        <a href="assets/Bandeja%20PTR%20Rechazadas.png" target="_blank" class="block border border-slate-200 rounded-xl overflow-hidden hover:shadow-md transition">
+          <img src="assets/Bandeja%20PTR%20Rechazadas.png" alt="Bandeja PTR Rechazadas en Producción" class="w-full h-auto object-cover" />
+        </a>
+        <p class="text-xs text-slate-500">Valida la cuadrícula de 6 selectores de filtrado en matriz 2x3, la barra de herramientas utilitarias, la grilla de 12 columnas operativas, la presencia del código numérico crudo <code>01</code> (normalizado en To-Be a insignia <code>RECHAZADA</code>) y el input residual en blanco de la columna Acción (erradicado en To-Be).</p>
+      </div>
+    </div>
+
+    <!-- Sección 7: Quality Gates y Criterios DoR / DoD -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <div class="flex items-center space-x-2 border-b border-slate-100 pb-2">
+          <span class="w-3 h-3 rounded-full bg-blue-500"></span>
+          <h3 class="font-bold text-slate-900 text-sm">Definition of Ready (DoR) Funcional</h3>
+        </div>
+        <ul class="text-xs text-slate-600 space-y-1.5 list-disc list-inside">
+          <li>Requerimiento contrastado contra captura oficial de producción (<code>Bandeja PTR Rechazadas.png</code>).</li>
+          <li>Matriz exhaustiva de componentes UI con nomenclatura oficial Java/.NET (<code>cbo</code>, <code>txt</code>, <code>btn</code>, <code>tbl</code>, <code>lbl</code>, <code>bdg</code>, <code>spn</code>).</li>
+          <li>Dictamen arquitectural Poka-Yoke de normalización de ESTADO y erradicación del input en blanco.</li>
+          <li>Catálogo de 5 reglas de negocio (RN) y 4 mensajes oficiales (MSG) desduplicados.</li>
+        </ul>
+      </div>
+
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <div class="flex items-center space-x-2 border-b border-slate-100 pb-2">
+          <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+          <h3 class="font-bold text-slate-900 text-sm">Definition of Done (DoD) Funcional</h3>
+        </div>
+        <ul class="text-xs text-slate-600 space-y-1.5 list-disc list-inside">
+          <li>4 escenarios BDD Gherkin especificados con cobertura de smoke, integridad de datos, seguridad y exportación.</li>
+          <li>Diagrama Mermaid interactivo con soporte de pan/zoom y sintaxis Poka-Yoke validada.</li>
+          <li>Estado oficial establecido en <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Generado</span>.</li>
+          <li>Suite documental completa generada en <code>05_historias/HU-FIJ-246/</code> sin errores de formato.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">
+    HU-Factory (Docs-as-Code) — Visor Funcional Oficial · Red Fija · Planta Interna · HL-133
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+    let scale = 1, translateX = 0, translateY = 0, isDragging = false, startX = 0, startY = 0;
+    const viewport = document.getElementById('flow-viewport');
+    const content = document.getElementById('flow-content');
+    function updateTransform(){ content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
+    function zoomDiagram(factor){ scale = Math.min(Math.max(scale * factor, 0.3), 3.5); updateTransform(); }
+    function resetDiagram(){ scale = 1; translateX = 0; translateY = 0; updateTransform(); }
+    viewport.addEventListener('wheel', (e)=>{ e.preventDefault(); const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9; zoomDiagram(zoomFactor); }, { passive:false });
+    viewport.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zt')) return; isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDragging) return; translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform(); });
+    window.addEventListener('mouseup', ()=>{ isDragging = false; });
+  </script>
+</body>
+</html>

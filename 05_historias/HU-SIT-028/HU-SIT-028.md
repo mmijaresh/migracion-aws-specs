@@ -138,7 +138,7 @@ Y mantiene el valor original "DBS3900" sin alterar la base de datos
 * **Épica Contenedora:** `HL-SIT-002` (Operaciones Masivas y Actualización en Lote de Celdas).
 * **Dependencia Compartida:** Dominio `usuarios` (Autenticación JWT y scope `sites:cells:write`).
 * **Documentos Relacionados:**
-  - Especificación Funcional: [HU-SIT-028-funcional.md](file:///c:/GESOSIS/migracion-aws-specs/05_historias/HU-SIT-028/HU-SIT-028-funcional.md)
-  - Visor HTML Funcional: [HU-SIT-028-funcional.html](file:///c:/GESOSIS/migracion-aws-specs/05_historias/HU-SIT-028/HU-SIT-028-funcional.html)
-  - Especificación Técnica: [HU-SIT-028-tecnica.md](file:///c:/GESOSIS/migracion-aws-specs/05_historias/HU-SIT-028/HU-SIT-028-tecnica.md)
-  - Visor HTML Técnico: [HU-SIT-028-tecnica.html](file:///c:/GESOSIS/migracion-aws-specs/05_historias/HU-SIT-028/HU-SIT-028-tecnica.html)
+  - Especificación Funcional: [HU-SIT-028-funcional.md](HU-SIT-028-funcional.md)
+  - Visor HTML Funcional: [HU-SIT-028-funcional.html](HU-SIT-028-funcional.html)
+  - Especificación Técnica: [HU-SIT-028-tecnica.md](HU-SIT-028-tecnica.md)
+  - Visor HTML Técnico: [HU-SIT-028-tecnica.html](HU-SIT-028-tecnica.html)

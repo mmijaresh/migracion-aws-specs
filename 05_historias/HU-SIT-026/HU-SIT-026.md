@@ -141,7 +141,7 @@ Entonces el sistema persiste el campo controlador como NULL en base de datos sin
 * **Épica Contenedora:** `HL-SIT-002` (Operaciones Masivas y Actualización en Lote de Celdas).
 * **Dependencia Compartida:** Dominio `usuarios` (Autenticación JWT y verificación de scopes RBAC `sites:cells:write`).
 * **Documentos Relacionados:**
-  - Especificación Funcional: [HU-SIT-026-funcional.md](file:///c:/GESOSIS/migracion-aws-specs/05_historias/HU-SIT-026/HU-SIT-026-funcional.md)
-  - Visor HTML Funcional: [HU-SIT-026-funcional.html](file:///c:/GESOSIS/migracion-aws-specs/05_historias/HU-SIT-026/HU-SIT-026-funcional.html)
-  - Especificación Técnica: [HU-SIT-026-tecnica.md](file:///c:/GESOSIS/migracion-aws-specs/05_historias/HU-SIT-026/HU-SIT-026-tecnica.md)
-  - Visor HTML Técnico: [HU-SIT-026-tecnica.html](file:///c:/GESOSIS/migracion-aws-specs/05_historias/HU-SIT-026/HU-SIT-026-tecnica.html)
+  - Especificación Funcional: [HU-SIT-026-funcional.md](HU-SIT-026-funcional.md)
+  - Visor HTML Funcional: [HU-SIT-026-funcional.html](HU-SIT-026-funcional.html)
+  - Especificación Técnica: [HU-SIT-026-tecnica.md](HU-SIT-026-tecnica.md)
+  - Visor HTML Técnico: [HU-SIT-026-tecnica.html](HU-SIT-026-tecnica.html)
