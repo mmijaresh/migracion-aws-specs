@@ -36,7 +36,7 @@ last_updated: "2026-11-11"
 > **Subdominio:** Administrativo / Certificación y Compras CAPEX  
 > **Microservicio:** `ms-obras-mas-despliegue` (Puerto: `8084`)  
 > **Bounded Context:** `administrativo`  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-SOL-MAS-CAPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/gestion_masiva_oc_capex.md)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-SOL-MAS-CAPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/gestion_masiva_oc_capex.md)  
 > **Ruta Legacy:** `/upMasiCreOcMen` (Permiso DB: `307`) $\longrightarrow$ función JS `goToOption()`
 
 ---
@@ -47,9 +47,9 @@ last_updated: "2026-11-11"
 La historia de usuario implementa el componente reactivo de **selección, validación y despacho operativo** de modalidades de generación masiva de órdenes de compra (**OC**) bajo financiamiento de capital (**CAPEX**) en Más Despliegue. Provee el motor de enrutamiento dinámico que evalúa la opción elegida por el gestor de red móvil, asegura la validez del estado del formulario y canaliza la transición fluida hacia las sub-consolas batch correspondientes:
 1. **Validación Previa al Despacho:** Verifica que la modalidad seleccionada no sea vacía (`MSG-MAS-GMC-003`) ni corresponda a opciones restringidas o deshabilitadas (`MSG-MAS-GMC-004`).
 2. **Despacho Reactivo sin Recarga (Angular Router):** Ejecuta la transición de vista mediante el enrutador de Angular 18+ hacia las sub-consolas hijas:
-   * `upMasiOcCre` $\longrightarrow$ `/solicitudes-oc-capex/creacion-masiva` ([`HU-MAS-055`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-055/HU-MAS-055.md)).
-   * `upMasiCreOcEdi` $\longrightarrow$ `/solicitudes-oc-capex/edicion-masiva` ([`HU-MAS-056`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-056/HU-MAS-056.md)).
-   * `upMasiCreOcAnul` $\longrightarrow$ `/solicitudes-oc-capex/anulacion-masiva` ([`HU-MAS-057`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-057/HU-MAS-057.md)).
+   * `upMasiOcCre` $\longrightarrow$ `/solicitudes-oc-capex/creacion-masiva` ([`HU-MAS-055`](../HU-MAS-055/HU-MAS-055.md)).
+   * `upMasiCreOcEdi` $\longrightarrow$ `/solicitudes-oc-capex/edicion-masiva` ([`HU-MAS-056`](../HU-MAS-056/HU-MAS-056.md)).
+   * `upMasiCreOcAnul` $\longrightarrow$ `/solicitudes-oc-capex/anulacion-masiva` ([`HU-MAS-057`](../HU-MAS-057/HU-MAS-057.md)).
 3. **Gobernanza de Certificación y Firmas (`RN-MAS-007`, `RN-MAS-008`):** Impide cualquier intento de despacho hacia procesos de certificación abierta en lote, preservando la exclusividad del circuito de firmas digitales jerárquicas.
 4. **Protección Perimetral y Auditoría (`RN-GLO-002`):** Valida la vigencia de la sesión y emite feedback visual inmediato (spinner de despacho y notificación de redirección `MSG-MAS-INF-054`).
 

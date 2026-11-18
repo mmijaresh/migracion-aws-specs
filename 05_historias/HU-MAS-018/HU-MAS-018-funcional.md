@@ -35,7 +35,7 @@ last_updated: "2026-11-11"
 
 * **Como:** Analista de Gestión Económica / Finanzas (`ROLE_GETEC`) o Administrador de Despliegue (`ROLE_ADMIN_DESPLIEGUE`) con facultades de control presupuestal en Más Despliegue.
 * **Quiero:** Descargar la plantilla oficial en formato Excel (de 3 columnas: Código de Solicitud, Orden de Compra y Costo SAP), cargar el archivo con las adendas de costo operativo aprobadas en SAP ERP, pre-visualizar en memoria los resultados de validación fila por fila (verificando la presencia de datos, ausencia de quiebres presupuestales, existencia de la solicitud y unicidad de obra) y confirmar la persistencia atómica en lote.
-* **Para:** Conciliar masivamente las variaciones presupuestales de gasto operativo (OPEX) derivadas de la liquidación final de obra frente a SAP ERP, actualizar el saldo contable imputado a centros de costo en el sistema, y desbloquear automáticamente el circuito de certificación contable retenido por adenda ([HU-MAS-015](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-015/HU-MAS-015-funcional.md)) según el estado de las firmas digitales (`RN-MAS-008`), asegurando que las obras operativas no se certifiquen con montos desactualizados.
+* **Para:** Conciliar masivamente las variaciones presupuestales de gasto operativo (OPEX) derivadas de la liquidación final de obra frente a SAP ERP, actualizar el saldo contable imputado a centros de costo en el sistema, y desbloquear automáticamente el circuito de certificación contable retenido por adenda ([HU-MAS-015](../HU-MAS-015/HU-MAS-015-funcional.md)) según el estado de las firmas digitales (`RN-MAS-008`), asegurando que las obras operativas no se certifiquen con montos desactualizados.
 
 ---
 
@@ -85,7 +85,7 @@ Paralelamente, para evitar que una obra sea certificada con un importe inferior 
 ### 3.1 Catálogo de Reglas de Negocio
 * **`RN-MAS-006` (Disparo Condicional de Solicitud de Edición de OC):** Toda variación económica que incremente o reduzca el monto de la orden de compra operativa original requiere una solicitud de edición atendida por GETEC antes de consolidar el costo definitivo en el maestro de obra.
 * **`RN-MAS-008` (Sincronización Obligatoria entre Edición de OC y Firmas para Habilitar Certificación):** Cuando una obra cuenta con una solicitud de certificación contable retenida por adenda en trámite (`tipo_solicitud = 3 AND estado = 4`), la atención formal de la edición desencadena automáticamente la sincronización de la certificación:
-  - Si el acta cuenta con todas sus firmas digitales (`idEstadoFirma = 5`): La certificación transita a `PENDIENTE` (`1`), habilitándola para que GETEC asigne el código contable en [HU-MAS-015](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-015/HU-MAS-015-funcional.md).
+  - Si el acta cuenta con todas sus firmas digitales (`idEstadoFirma = 5`): La certificación transita a `PENDIENTE` (`1`), habilitándola para que GETEC asigne el código contable en [HU-MAS-015](../HU-MAS-015/HU-MAS-015-funcional.md).
   - Si aún faltan firmas digitales por suscribir (`idEstadoFirma != 5`): La certificación transita a `EN ESPERA DE ACTA` (`5`), permitiendo que el circuito de firmas continúe sin bloqueos.
 * **`RN-GLO-001` (Registro Inmutable de Auditoría Transaccional):** Toda atención masiva registra usuario validador, timestamp y trazabilidad de los costos actualizados en la solicitud y en la obra.
 * **`RN-GLO-002` (Control de Concurrencia y Bloqueo Optimista):** La transacción por lote bloquea atómicamente los registros de la solicitud para impedir dobles atenciones concurrentes.
@@ -185,7 +185,7 @@ flowchart TD
 5. La grilla muestra las filas con badge `OK` en verde y el panel de resumen totaliza los registros válidos.
 6. El usuario pulsa `btnProcesar`, revisa el diálogo de confirmación y hace clic en `Confirmar`.
 7. El sistema actualiza las solicitudes de edición a `ATENDIDO`, graba el nuevo Costo SAP en el maestro de obras y evalúa las certificaciones vinculadas.
-8. Para las certificaciones cuyas actas ya cuentan con todas las firmas, las transiciona de inmediato a `PENDIENTE` (`1`), habilitándolas en la cola de trabajo de [HU-MAS-015](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-015/HU-MAS-015-funcional.md).
+8. Para las certificaciones cuyas actas ya cuentan con todas las firmas, las transiciona de inmediato a `PENDIENTE` (`1`), habilitándolas en la cola de trabajo de [HU-MAS-015](../HU-MAS-015/HU-MAS-015-funcional.md).
 
 ### 5.2 Casos de Excepción y Flujos Alternos
 * **Certificación con Firmas Faltantes:** Si la obra cuenta con certificación retenida pero el acta aún carece de alguna firma digital, la certificación transita a `EN ESPERA DE ACTA` (`5`), permitiendo que el circuito de firmas continúe sin obstáculos técnicos.
@@ -283,8 +283,8 @@ Scenario: Cancelación y descarte del lote pre-validado sin impacto en el sistem
 ## 9. Supuestos y Dependencias Funcionales
 
 1. **Conciliación Previa en SAP:** Se asume que los importes de Costo SAP consignados en el archivo corresponden a las adendas oficiales emitidas en el ERP contable.
-2. **Disponibilidad de [HU-MAS-015](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-015/HU-MAS-015-funcional.md):** Las solicitudes de certificación desbloqueadas a `PENDIENTE` en este proceso quedan disponibles inmediatamente para su certificación contable.
-3. **Aislamiento Presupuestal OPEX:** Esta consola opera con exclusividad sobre solicitudes de edición imputadas a gasto operativo. Las ediciones CAPEX se atienden en [HU-MAS-017](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-017/HU-MAS-017-funcional.md).
+2. **Disponibilidad de [HU-MAS-015](../HU-MAS-015/HU-MAS-015-funcional.md):** Las solicitudes de certificación desbloqueadas a `PENDIENTE` en este proceso quedan disponibles inmediatamente para su certificación contable.
+3. **Aislamiento Presupuestal OPEX:** Esta consola opera con exclusividad sobre solicitudes de edición imputadas a gasto operativo. Las ediciones CAPEX se atienden en [HU-MAS-017](../HU-MAS-017/HU-MAS-017-funcional.md).
 
 ---
 

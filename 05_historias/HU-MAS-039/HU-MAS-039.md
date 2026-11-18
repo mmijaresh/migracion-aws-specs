@@ -36,7 +36,7 @@ last_updated: "2026-11-11"
 > **Subdominio:** Administrativo / Gestión Financiera de Quiebres CAPEX  
 > **Microservicio:** `ms-obras-mas-despliegue` (Puerto: `8084`)  
 > **Bounded Context:** `atencion_orden_compra`  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-QUIEBRE-CAPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_capex.md)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-QUIEBRE-CAPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_capex.md)  
 > **Ruta Legacy:** `/getBandejaPresuOCCapex` (Permiso DB: `329`) $\rightarrow$ `/reguEviQuiebrePinMasDespliegue`
 
 ---
@@ -178,11 +178,11 @@ flowchart TD
 ## 5. Trazabilidad, Dependencias y Matriz de Impacto
 
 ### 5.1 Enlaces de Trazabilidad
-* **Borrador de Entrada:** [`04_borradores/HU-MAS-039/HU-MAS-039-input.md`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-039/HU-MAS-039-input.md)
-* **Especificación Funcional Detallada:** [`05_historias/HU-MAS-039/HU-MAS-039-funcional.md`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-039/HU-MAS-039-funcional.md)
-* **Visor Funcional Interactivo:** [`05_historias/HU-MAS-039/HU-MAS-039-funcional.html`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-039/HU-MAS-039-funcional.html)
-* **Especificación Técnica Detallada:** [`05_historias/HU-MAS-039/HU-MAS-039-tecnica.md`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-039/HU-MAS-039-tecnica.md)
-* **Visor Técnico Interactivo:** [`05_historias/HU-MAS-039/HU-MAS-039-tecnica.html`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-039/HU-MAS-039-tecnica.html)
-* **Flujo Maestro:** [`02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_capex.md`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_capex.md)
-* **Matriz de Operaciones:** Fila 40 de [`02_contexto/matrices/matriz_mas_despliegue.csv`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/matrices/matriz_mas_despliegue.csv)
+* **Borrador de Entrada:** [`04_borradores/HU-MAS-039/HU-MAS-039-input.md`](../../04_borradores/HU-MAS-039/HU-MAS-039-input.md)
+* **Especificación Funcional Detallada:** [`05_historias/HU-MAS-039/HU-MAS-039-funcional.md`](HU-MAS-039-funcional.md)
+* **Visor Funcional Interactivo:** [`05_historias/HU-MAS-039/HU-MAS-039-funcional.html`](HU-MAS-039-funcional.html)
+* **Especificación Técnica Detallada:** [`05_historias/HU-MAS-039/HU-MAS-039-tecnica.md`](HU-MAS-039-tecnica.md)
+* **Visor Técnico Interactivo:** [`05_historias/HU-MAS-039/HU-MAS-039-tecnica.html`](HU-MAS-039-tecnica.html)
+* **Flujo Maestro:** [`02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_capex.md`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_capex.md)
+* **Matriz de Operaciones:** Fila 40 de [`02_contexto/matrices/matriz_mas_despliegue.csv`](../../02_contexto/matrices/matriz_mas_despliegue.csv)
 

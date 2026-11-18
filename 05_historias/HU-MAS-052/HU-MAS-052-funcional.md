@@ -4,8 +4,8 @@
 > **Dominio:** Más Despliegue (`mas_despliegue`)  
 > **Subdominio:** Administrativo / Presupuesto y Finanzas CAPEX  
 > **Módulo:** Presupuesto - Gestión de Bolsas PEP  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-PRE-BOLSA-PEP`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bolsa_pep.md)  
-> **Historia Relacionada:** [`HU-MAS-052.md`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-052/HU-MAS-052.md)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-PRE-BOLSA-PEP`](../../02_contexto/flujos/mas_despliegue/administrativo/bolsa_pep.md)  
+> **Historia Relacionada:** [`HU-MAS-052.md`](HU-MAS-052.md)  
 > **Estado:** Generado  
 
 ---
@@ -87,7 +87,7 @@ flowchart TD
 ## 5. Especificación Detallada de Componentes de Interfaz de Usuario (UI)
 
 ### 5.1 Icono de Inactivación en Fila (`icnAccionEliminarBolsa`)
-* **Ubicación:** Primera columna de la grilla de la consola principal de Bolsas PEP ([`HU-MAS-049`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-049/HU-MAS-049.md)).
+* **Ubicación:** Primera columna de la grilla de la consola principal de Bolsas PEP ([`HU-MAS-049`](../HU-MAS-049/HU-MAS-049.md)).
 * **Representación:** Icono de papelera (`delete` / papelera roja/ámbar).
 * **Visibilidad:** Visible únicamente si la fila se encuentra en estado `ACTIVO` y si el usuario autenticado posee el rol y scope de eliminación. En filas con estado `INACTIVO / CANCELADO` el icono no se renderiza.
 * **Acción al Clic:** Captura los datos de la fila y levanta el diálogo modal `mdlConfirmarInactivacionBolsa`.
@@ -136,7 +136,7 @@ flowchart TD
 * **`RN-MAS-013` (Bloqueo Downstream Inmediato e Irreversible):**
   * Al confirmarse la inactivación, la bolsa transita a estado `INACTIVO / CANCELADO`.
   * Toda bolsa inactiva queda inhabilitada para ser seleccionada en nuevas solicitudes de compra, cotizaciones de contratistas o quiebres presupuestales.
-  * Los módulos downstream ([`HU-MAS-010`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-010/HU-MAS-010.md), [`HU-MAS-021`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-021/HU-MAS-021.md)) verifican el estado en caliente; si detectan una bolsa inactiva, abortan la imputación.
+  * Los módulos downstream ([`HU-MAS-010`](../HU-MAS-010/HU-MAS-010.md), [`HU-MAS-021`](../HU-MAS-021/HU-MAS-021.md)) verifican el estado en caliente; si detectan una bolsa inactiva, abortan la imputación.
 * **`RN-GLO-001` (Auditoría Inmutable y Soft Delete Obligatorio):**
   * Queda terminantemente prohibido el borrado físico de registros de bolsas PEP.
   * El sistema conserva permanentemente los datos originales de la bolsa y añade:

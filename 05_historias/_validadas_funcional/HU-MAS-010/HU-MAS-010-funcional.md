@@ -11,7 +11,7 @@ last_updated: 2026-11-18
 > **Audiencia:** Product Owners, Analistas Funcionales, Diseñadores UX/UI y QA Testers.  
 > **Macroproceso:** `HL-115: Gestión de Solicitudes y Órdenes de Compra CAPEX`  
 > **Módulo:** Consola Administrativa → Orden de Compra → Atención Masiva → Creación CAPEX  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-OC-MAS-CRE`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/atencion_masiva_creacion_oc_capex.md)
+> **Flujo Origen:** [`FLUJO-MAS-ADM-OC-MAS-CRE`](../../../02_contexto/flujos/mas_despliegue/administrativo/atencion_masiva_creacion_oc_capex.md)
 
 ---
 
@@ -261,7 +261,7 @@ Escenario: Descarte del lote analizado sin guardar cambios
 ## 9. Evidencias Visuales y Referencias As-Is
 
 * **Evidencia As-Is del Módulo Legacy:**
-  ![Consola de Atención Masiva de Creación OC](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-010/assets/01_actualizacion_masiva_creacion_oc.png)
+  ![Consola de Atención Masiva de Creación OC](assets/01_actualizacion_masiva_creacion_oc.png)
   *Referencia visual del formulario legacy `v_registro_oc_solicitud_masivo.php` (`/upMasiOc`), base funcional para el rediseño reactivo.*
 
 ---

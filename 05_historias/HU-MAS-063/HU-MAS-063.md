@@ -208,10 +208,10 @@ sequenceDiagram
 ## 5. Trazabilidad, Dependencias y Enlaces
 
 ### 5.1 Enlaces de Documentación Local
-- **Especificación Funcional Detallada:** [HU-MAS-063-funcional.md](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-063/HU-MAS-063-funcional.md)
-- **Visor Funcional Interactivo:** [HU-MAS-063-funcional.html](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-063/HU-MAS-063-funcional.html)
-- **Especificación Técnica Detallada (SDD):** [HU-MAS-063-tecnica.md](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-063/HU-MAS-063-tecnica.md)
-- **Visor Técnico Interactivo (SDD):** [HU-MAS-063-tecnica.html](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-063/HU-MAS-063-tecnica.html)
+- **Especificación Funcional Detallada:** [HU-MAS-063-funcional.md](HU-MAS-063-funcional.md)
+- **Visor Funcional Interactivo:** [HU-MAS-063-funcional.html](HU-MAS-063-funcional.html)
+- **Especificación Técnica Detallada (SDD):** [HU-MAS-063-tecnica.md](HU-MAS-063-tecnica.md)
+- **Visor Técnico Interactivo (SDD):** [HU-MAS-063-tecnica.html](HU-MAS-063-tecnica.html)
 
 ### 5.2 Dependencias del Framework HubLean
 - **Historias Prerrequisito:** `HU-MAS-058` (Catálogo de Combinatorias OPEX), `HU-MAS-061` (Consola de Consulta de Enlaces).

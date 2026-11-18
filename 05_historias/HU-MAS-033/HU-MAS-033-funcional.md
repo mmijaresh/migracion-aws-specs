@@ -9,7 +9,7 @@ last_updated: "2026-11-11"
 # HU-MAS-033 -- Especificación Funcional: Certificación Operativa Individual de Solicitudes de OC OPEX con Asignación de Código Contable
 
 > **Audiencia:** Analistas Funcionales, Product Owners, Diseñadores UX/UI, Analistas QA y Gestores de Negocio (TDP / GETEC / EECC).  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-OC-OPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_orden_compra_opex.md) (Capacidad 5: Certificación Operativa Individual)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-OC-OPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_orden_compra_opex.md) (Capacidad 5: Certificación Operativa Individual)  
 > **Ruta Legacy de Referencia:** `/mCreacionOCItemplan` (Permiso: `283`) $\rightarrow$ `/certificarSolicitudOcOpex`  
 > **Sistema Target:** Consola Unificada de Órdenes de Compra Más Despliegue (Angular 18+)
 

@@ -10,9 +10,9 @@ last_updated: "2026-11-11"
 
 > **Audiencia:** Product Owners, Analistas de Negocio, Especialistas de Gestión Económica, Diseñadores UX/UI y QA Funcionales.  
 > **Sistema Origen:** HubLean (+Despliegue) / Módulo Administrativo / Bandeja Orden de Compra CAPEX  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-OC-CAPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_orden_compra_capex.md)  
-> **Historia Precursora:** [HU-MAS-021 (Bandeja de Consulta y Filtrado Multicriterio de Solicitudes de OC CAPEX)](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-021/HU-MAS-021.md)  
-> **Historia Conexa:** [HU-MAS-024 (Certificación Operativa Individual de Solicitudes de OC CAPEX)](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-024/HU-MAS-024.md)
+> **Flujo Origen:** [`FLUJO-MAS-ADM-OC-CAPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_orden_compra_capex.md)  
+> **Historia Precursora:** [HU-MAS-021 (Bandeja de Consulta y Filtrado Multicriterio de Solicitudes de OC CAPEX)](../HU-MAS-021/HU-MAS-021.md)  
+> **Historia Conexa:** [HU-MAS-024 (Certificación Operativa Individual de Solicitudes de OC CAPEX)](../HU-MAS-024/HU-MAS-024.md)
 
 ---
 
@@ -168,7 +168,7 @@ Scenario: Manejo de error controlado por fallo en el motor de reportes
 
 * **Inmutabilidad Documental:** El acta generada en PDF constituye un instrumento definitivo e inalterable que respalda la liquidación de la orden de compra.
 * **Seguridad de Visualización:** El documento debe transmitirse mediante flujos binarios seguros en memoria (sin archivos huérfanos temporales en disco del cliente ni del servidor).
-* **Trazabilidad Funcional:** Enlaza directamente con la solicitud certificada en [HU-MAS-024](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-024/HU-MAS-024.md) y originada en [HU-MAS-021](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-021/HU-MAS-021.md).
+* **Trazabilidad Funcional:** Enlaza directamente con la solicitud certificada en [HU-MAS-024](../HU-MAS-024/HU-MAS-024.md) y originada en [HU-MAS-021](../HU-MAS-021/HU-MAS-021.md).
 
 ---
 

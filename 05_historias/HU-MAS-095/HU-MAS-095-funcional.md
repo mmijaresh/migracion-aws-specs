@@ -200,9 +200,9 @@ Escenario: Bloqueo de acceso por carecer del permiso padre del módulo
 
 | Historia de Usuario Relacionada | Tipo de Vínculo | Descripción de la Relación Operativa |
 | :--- | :--- | :--- |
-| [`HU-MAS-088`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-088/HU-MAS-088.md) | Submódulo Destino | Consola de Consulta y Monitoreo de Solicitudes de Bolsa de Orden de Compra Grupal. |
-| [`HU-MAS-092`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-092/HU-MAS-092.md) | Submódulo Destino | Consola de Consulta y Monitoreo Especializado de Solicitudes de Bolsa en Quiebre Presupuestal. |
-| [`HU-MAS-085`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-085/HU-MAS-085.md) | Submódulo Destino | Consola de Atención Masiva y Creación Batch SAP de Órdenes de Compra Grupal. |
+| [`HU-MAS-088`](../HU-MAS-088/HU-MAS-088.md) | Submódulo Destino | Consola de Consulta y Monitoreo de Solicitudes de Bolsa de Orden de Compra Grupal. |
+| [`HU-MAS-092`](../HU-MAS-092/HU-MAS-092.md) | Submódulo Destino | Consola de Consulta y Monitoreo Especializado de Solicitudes de Bolsa en Quiebre Presupuestal. |
+| [`HU-MAS-085`](../HU-MAS-085/HU-MAS-085.md) | Submódulo Destino | Consola de Atención Masiva y Creación Batch SAP de Órdenes de Compra Grupal. |
 
 ---
 

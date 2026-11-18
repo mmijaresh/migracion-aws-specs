@@ -52,9 +52,9 @@ responsible: "Carlos Alvarado"
 * **Bounded Context:** `certificacion_compras`
 * **Dominio:** Más Despliegue (`mas_despliegue`)
 * **Épica Madre:** `HL-134` (Mantenimiento de Presupuesto y Finanzas)
-* **Flujo Relacionado:** [`FLUJO-MAS-ADM-OC-ATENCION-MASIVA-GRUPAL`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/atencion_masiva_oc_grupal.md)
+* **Flujo Relacionado:** [`FLUJO-MAS-ADM-OC-ATENCION-MASIVA-GRUPAL`](../../02_contexto/flujos/mas_despliegue/administrativo/atencion_masiva_oc_grupal.md)
 * **Microservicio Target:** `ms-obras-mas-despliegue` (Puerto `8084`)
-* **Prerrequisito Obligatorio:** [`HU-MAS-086`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-086/HU-MAS-086.md) (Liquidación Transaccional Batch de Solicitudes de Bolsa y Conciliación SAP)
+* **Prerrequisito Obligatorio:** [`HU-MAS-086`](../HU-MAS-086/HU-MAS-086.md) (Liquidación Transaccional Batch de Solicitudes de Bolsa y Conciliación SAP)
 * **Estimación:** **6.00 Story Points** (34.00 horas estimadas totales)
 
 ### 1.2 Declaración de Valor (User Story)

@@ -11,7 +11,7 @@ last_updated: "2026-11-11"
 > **Audiencia:** Arquitectos Cloud, Desarrolladores Backend (Java 21 / Spring Boot 3), Desarrolladores Frontend (Angular 18+), Especialistas DevSecOps e Ingenieros de Integración SAP.  
 > **Microservicio:** `ms-obras-mas-despliegue` (Puerto: `8084`)  
 > **Bounded Context:** `atencion_orden_compra`  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-OC-OPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_orden_compra_opex.md) (Capacidad 7: Derivación a Bandeja de Quiebres OPEX)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-OC-OPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_orden_compra_opex.md) (Capacidad 7: Derivación a Bandeja de Quiebres OPEX)  
 > **Ruta Legacy de Referencia:** `/mCreacionOCItemplan` (Permiso: `283`) $\rightarrow$ `/openModalQuiebreSolOcOpex` y `/enviarQuiebreSolOcOpex`
 
 ---

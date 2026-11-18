@@ -37,7 +37,7 @@ last_updated: "2026-11-11"
 > **Subdominio:** Administrativo / Certificación y Compras CAPEX  
 > **Microservicio:** `ms-obras-mas-despliegue` (Puerto: `8084`)  
 > **Bounded Context:** `administrativo`  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-SOL-MAS-CAPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/gestion_masiva_oc_capex.md)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-SOL-MAS-CAPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/gestion_masiva_oc_capex.md)  
 > **Ruta Legacy:** `/upMasiCreOcMen` (Permiso DB: `307`) $\longrightarrow$ `/cf_certificacion/C_creacion_solicitud_oc_menu`
 
 ---

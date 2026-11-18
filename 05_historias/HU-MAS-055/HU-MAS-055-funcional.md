@@ -4,8 +4,8 @@
 > **Dominio:** Más Despliegue (`mas_despliegue`)  
 > **Subdominio:** Administrativo / Certificación y Compras CAPEX  
 > **Módulo:** Gestión Masiva de Solicitudes OC CAPEX  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-SOL-MAS-CAPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/gestion_masiva_oc_capex.md)  
-> **Historia Relacionada:** [`HU-MAS-055.md`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-055/HU-MAS-055.md)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-SOL-MAS-CAPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/gestion_masiva_oc_capex.md)  
+> **Historia Relacionada:** [`HU-MAS-055.md`](HU-MAS-055.md)  
 > **Estado:** Generado  
 
 ---

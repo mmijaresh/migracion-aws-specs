@@ -33,7 +33,7 @@ last_updated: "2026-11-11"
 
 * **Como:** Gestor de Proyectos de Despliegue Móvil (`ROLE_GESTOR_DESPLIEGUE`), Administrador de Órdenes de Compra (`ROLE_ADMIN_OC`) o Analista de Gestión Económica (`ROLE_GETEC`)
 * **Quiero:** Seleccionar el icono de inspección (lupa) sobre cualquier solicitud en la bandeja de OC CAPEX para abrir una ventana modal interactiva de dos pestañas (`DETALLE OBRA` y `DETALLE PO`), inspeccionar los datos estructurales de la obra (WBS PEP 2, estación matriz, contratista, montos presupuestales) y examinar el desglose pormenorizado de las POs asociadas, visualizando partidas de baremo, descripciones técnicas, cantidades cotizadas vs ejecutadas, costos unitarios y motivos de cancelación si existieran
-* **Para:** Auditar la consistencia técnica, contractual y económica de los trabajos liquidados antes de autorizar la edición de montos ([HU-MAS-023](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-023/HU-MAS-023-input.md)) o la certificación contable ([HU-MAS-024](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-024/HU-MAS-024-input.md)) de la orden de compra, garantizando que ninguna partida no autorizada sea imputada contra el presupuesto de capital de la obra (`RN-MAS-003`, `RN-GLO-001`).
+* **Para:** Auditar la consistencia técnica, contractual y económica de los trabajos liquidados antes de autorizar la edición de montos ([HU-MAS-023](../../04_borradores/HU-MAS-023/HU-MAS-023-input.md)) o la certificación contable ([HU-MAS-024](../../04_borradores/HU-MAS-024/HU-MAS-024-input.md)) de la orden de compra, garantizando que ninguna partida no autorizada sea imputada contra el presupuesto de capital de la obra (`RN-MAS-003`, `RN-GLO-001`).
 
 ---
 
@@ -128,12 +128,12 @@ flowchart TD
 ## 5. Casos de Uso y Escenarios Detallados
 
 ### 5.1 Caso de Uso Principal (Happy Path)
-1. El analista de GETEC o Administrador de OC visualiza una solicitud en la grilla principal de [HU-MAS-021](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-021/HU-MAS-021-funcional.md).
+1. El analista de GETEC o Administrador de OC visualiza una solicitud en la grilla principal de [HU-MAS-021](../HU-MAS-021/HU-MAS-021-funcional.md).
 2. Hace clic en el icono de lupa `icnVerDetalleSolicitud` correspondiente a la fila.
 3. Se abre el diálogo modal `mdlDetalleSolicitud` mostrando en cabecera el código de la solicitud y el código de Itemplan.
 4. En la pestaña `tabDetalleObra`, el operador verifica el nombre del proyecto, la estación base, el contratista adjudicado y la bolsa presupuestal WBS PEP 2.
 5. Cambia a la pestaña `tabDetallePO` para revisar el listado de partidas valorizadas. Constata que las cantidades ejecutadas y los precios unitarios concuerdan con el contrato marco.
-6. Pulsa `btnCerrarModalDetalle` para cerrar el modal y proceder con la validación de edición ([HU-MAS-023](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-023/HU-MAS-023-input.md)) o certificación ([HU-MAS-024](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-024/HU-MAS-024-input.md)).
+6. Pulsa `btnCerrarModalDetalle` para cerrar el modal y proceder con la validación de edición ([HU-MAS-023](../../04_borradores/HU-MAS-023/HU-MAS-023-input.md)) o certificación ([HU-MAS-024](../../04_borradores/HU-MAS-024/HU-MAS-024-input.md)).
 
 ### 5.2 Casos de Excepción y Flujos Alternos
 * **Partidas Canceladas:** Si durante la liquidación de campo se anularon partidas que figuraban en la cotización inicial, la grilla las resalta con badge rojo `CANCELADA` y detalla en la columna de motivo la justificación técnica de la exclusión (por ejemplo, *"Actividad no ejecutada por replanteo de diseño"*).

@@ -9,7 +9,7 @@ last_updated: "2026-11-11"
 # HU-MAS-043 -- Especificación Funcional: Bandeja de Consulta y Filtrado Multicriterio de Solicitudes en Quiebre OPEX con Imputación Contable y Gobernanza B2B
 
 > **Audiencia:** Analistas Funcionales, Product Owners, Diseñadores UX/UI, Analistas Financieros y Auditores de Control (TDP / GETEC / Finanzas).  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-QUIEBRE-OPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_opex.md)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-QUIEBRE-OPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_opex.md)  
 > **Ruta Legacy de Referencia:** `/getBandejaQuiebreOpex` (Permiso: `337`) $\longrightarrow$ `/getBandejaSolOpexRobotDespliegue`  
 > **Sistema Target:** Consola Unificada de Gestión de Quiebres OPEX (Angular 18+)
 
@@ -201,7 +201,7 @@ Escenario: Intento de acceso sin permisos suficientes
 
 ## 10. Trazabilidad con Otros Módulos
 
-* **Módulo Precedente:** [`Validación y Aprobación Técnica OPEX (HU-MAS-016)`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-016/HU-MAS-016.md) — Obras técnicas derivadas a contingencia presupuestal.
-* **Módulo Sucesor:** [`Liberación y Reasignación Contable OPEX (HU-MAS-044)`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-044/HU-MAS-044.md) — Acción de liberación resolutiva de las solicitudes listadas en la bandeja.
-* **Flujo Maestro:** [`FLUJO-MAS-ADM-QUIEBRE-OPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_opex.md).
+* **Módulo Precedente:** [`Validación y Aprobación Técnica OPEX (HU-MAS-016)`](../HU-MAS-016/HU-MAS-016.md) — Obras técnicas derivadas a contingencia presupuestal.
+* **Módulo Sucesor:** [`Liberación y Reasignación Contable OPEX (HU-MAS-044)`](../HU-MAS-044/HU-MAS-044.md) — Acción de liberación resolutiva de las solicitudes listadas en la bandeja.
+* **Flujo Maestro:** [`FLUJO-MAS-ADM-QUIEBRE-OPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_opex.md).
 

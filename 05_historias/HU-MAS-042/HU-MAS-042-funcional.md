@@ -9,7 +9,7 @@ last_updated: "2026-11-11"
 # HU-MAS-042 -- Especificación Funcional: Liberación Administrativa Directa de Contingencia Presupuestal CAPEX
 
 > **Audiencia:** Analistas Funcionales, Product Owners, Diseñadores UX/UI, Jefaturas de Proyecto y Auditores Financieros (TDP / GETEC / Finanzas).  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-QUIEBRE-CAPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_capex.md)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-QUIEBRE-CAPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_capex.md)  
 > **Ruta Legacy de Referencia:** `/getBandejaPresuOCCapex` (Permiso: `329`) $\longrightarrow$ `/liberarQuiebreAdm`  
 > **Sistema Target:** Consola Unificada de Gestión de Quiebres CAPEX (Angular 18+)
 
@@ -182,7 +182,7 @@ Escenario: Cancelación de la confirmación de liberación administrativa
 
 ## 10. Trazabilidad con Otros Módulos
 
-* **Módulo Origen:** [`Bandeja de Quiebres CAPEX (HU-MAS-037)`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-037/HU-MAS-037.md) — Grilla principal de identificación de solicitudes en contingencia.
-* **Módulo Receptor:** [`Atención Masiva de Órdenes de Compra (HU-MAS-031)`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-031/HU-MAS-031.md) — Bandeja destino que recibe la solicitud habilitada para la generación de la OC en SAP.
-* **Flujo Maestro:** [`FLUJO-MAS-ADM-QUIEBRE-CAPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_capex.md).
+* **Módulo Origen:** [`Bandeja de Quiebres CAPEX (HU-MAS-037)`](../HU-MAS-037/HU-MAS-037.md) — Grilla principal de identificación de solicitudes en contingencia.
+* **Módulo Receptor:** [`Atención Masiva de Órdenes de Compra (HU-MAS-031)`](../HU-MAS-031/HU-MAS-031.md) — Bandeja destino que recibe la solicitud habilitada para la generación de la OC en SAP.
+* **Flujo Maestro:** [`FLUJO-MAS-ADM-QUIEBRE-CAPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_capex.md).
 

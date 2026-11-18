@@ -9,7 +9,7 @@ last_updated: "2026-11-11"
 # HU-MAS-050 -- Especificación Funcional: Registro Interactivo Unitario de Bolsa PEP CAPEX con Asignación Múltiple
 
 > **Audiencia:** Analistas Funcionales, Product Owners, Diseñadores UX/UI, Analistas QA y Gestores de Presupuesto (TDP / GETEC / Integratel).  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-PRE-BOLSA-PEP`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bolsa_pep.md)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-PRE-BOLSA-PEP`](../../02_contexto/flujos/mas_despliegue/administrativo/bolsa_pep.md)  
 > **Ruta Legacy de Referencia:** `/getBoPep` (Permiso: `320`) $\longrightarrow$ `/savePepBol`  
 > **Sistema Target:** Consola Unificada de Gestión Presupuestal CAPEX (Angular 18+)
 
@@ -211,8 +211,8 @@ Escenario: Cancelación del registro de bolsa PEP
 
 ## 10. Trazabilidad con Otros Módulos
 
-* **Módulo Origen:** [`Consola de Bolsas PEP (HU-MAS-049)`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-049/HU-MAS-049.md) — Consola desde donde se activa el modal de alta.
-* **Módulo Sucesivo:** [`Importación Masiva Excel de Bolsas PEP (HU-MAS-051)`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-051/HU-MAS-051.md) — Alternativa de carga por lotes para altas masivas no interactivas.
-* **Módulo Sucesivo:** [`Inactivación Lógica de Bolsa PEP (HU-MAS-052)`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-052/HU-MAS-052.md) — Acción para dar de baja las bolsas creadas.
-* **Flujo Maestro:** [`FLUJO-MAS-ADM-PRE-BOLSA-PEP`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bolsa_pep.md).
+* **Módulo Origen:** [`Consola de Bolsas PEP (HU-MAS-049)`](../HU-MAS-049/HU-MAS-049.md) — Consola desde donde se activa el modal de alta.
+* **Módulo Sucesivo:** [`Importación Masiva Excel de Bolsas PEP (HU-MAS-051)`](../HU-MAS-051/HU-MAS-051.md) — Alternativa de carga por lotes para altas masivas no interactivas.
+* **Módulo Sucesivo:** [`Inactivación Lógica de Bolsa PEP (HU-MAS-052)`](../HU-MAS-052/HU-MAS-052.md) — Acción para dar de baja las bolsas creadas.
+* **Flujo Maestro:** [`FLUJO-MAS-ADM-PRE-BOLSA-PEP`](../../02_contexto/flujos/mas_despliegue/administrativo/bolsa_pep.md).
 

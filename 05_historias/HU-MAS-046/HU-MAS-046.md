@@ -36,7 +36,7 @@ last_updated: "2026-11-11"
 > **Subdominio:** Administrativo / Gestión Financiera de Quiebres OPEX  
 > **Microservicio:** `ms-obras-mas-despliegue` (Puerto: `8084`)  
 > **Bounded Context:** `atencion_orden_compra`  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-QUIEBRE-OPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_opex.md)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-QUIEBRE-OPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_opex.md)  
 > **Ruta Legacy:** `/getBandejaQuiebreOpex` (Permiso DB: `337`) $\longrightarrow$ `/devolverObraQuiebreOpex`
 
 ---
@@ -197,7 +197,7 @@ COMMIT;
 
 | Código | Tipo | Relación | Descripción del Impacto |
 |---|---|---|---|
-| [`HU-MAS-043`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-043/HU-MAS-043.md) | Historia Prerrequisito | Insumo Directo | Provee la bandeja de quiebres OPEX y el listado de solicitudes retenidas para dictamen. |
-| [`HU-MAS-013`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-013/HU-MAS-013.md) | Historia Sucesora | Consumidor Funcional | Recibe la obra en estado `PRE-LIQUIDADO` en la consola de validación de obra para ajuste de partidas. |
-| [`FLUJO-MAS-ADM-QUIEBRE-OPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_opex.md) | Proceso de Negocio | Origen Arquitectónico | Define la Capacidad 4 del flujo administrativo de regularización de órdenes OPEX. |
+| [`HU-MAS-043`](../HU-MAS-043/HU-MAS-043.md) | Historia Prerrequisito | Insumo Directo | Provee la bandeja de quiebres OPEX y el listado de solicitudes retenidas para dictamen. |
+| [`HU-MAS-013`](../HU-MAS-013/HU-MAS-013.md) | Historia Sucesora | Consumidor Funcional | Recibe la obra en estado `PRE-LIQUIDADO` en la consola de validación de obra para ajuste de partidas. |
+| [`FLUJO-MAS-ADM-QUIEBRE-OPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_opex.md) | Proceso de Negocio | Origen Arquitectónico | Define la Capacidad 4 del flujo administrativo de regularización de órdenes OPEX. |
 

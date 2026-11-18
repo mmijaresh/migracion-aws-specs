@@ -9,7 +9,7 @@ last_updated: "2026-11-11"
 # HU-MAS-049 -- Especificación Funcional: Consola de Consulta y Filtrado Multicriterio de Bolsas PEP CAPEX con Cálculo de Días Operativos
 
 > **Audiencia:** Analistas Funcionales, Product Owners, Diseñadores UX/UI, Analistas QA y Supervisores Financieros CAPEX (TDP / GETEC / Integratel).  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-PRE-BOLSA-PEP`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bolsa_pep.md)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-PRE-BOLSA-PEP`](../../02_contexto/flujos/mas_despliegue/administrativo/bolsa_pep.md)  
 > **Ruta Legacy de Referencia:** `/getBoPep` (Permiso: `320`) $\longrightarrow$ `/filtroPepBolsa`  
 > **Sistema Target:** Consola Unificada de Gestión Presupuestal CAPEX (Angular 18+)
 
@@ -188,8 +188,8 @@ Escenario: Intento de consulta de bolsas PEP sin permisos autorizados
 
 ## 10. Trazabilidad con Otros Módulos
 
-* **Módulo Base:** [`Configuración y Datos Maestros (HU-MAS-010)`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-010/HU-MAS-010.md) — Provee los catálogos de proyectos y subproyectos.
-* **Módulo Siguiente:** [`Registro Unitario de Bolsa PEP (HU-MAS-050)`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-050/HU-MAS-050.md) — Acción para crear una nueva bolsa desde el encabezado de esta consola.
-* **Módulo Siguiente:** [`Carga Masiva Excel de Bolsas PEP (HU-MAS-051)`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-051/HU-MAS-051.md) — Acción para importar lotes masivos.
-* **Flujo Maestro:** [`FLUJO-MAS-ADM-PRE-BOLSA-PEP`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bolsa_pep.md).
+* **Módulo Base:** [`Configuración y Datos Maestros (HU-MAS-010)`](../HU-MAS-010/HU-MAS-010.md) — Provee los catálogos de proyectos y subproyectos.
+* **Módulo Siguiente:** [`Registro Unitario de Bolsa PEP (HU-MAS-050)`](../HU-MAS-050/HU-MAS-050.md) — Acción para crear una nueva bolsa desde el encabezado de esta consola.
+* **Módulo Siguiente:** [`Carga Masiva Excel de Bolsas PEP (HU-MAS-051)`](../HU-MAS-051/HU-MAS-051.md) — Acción para importar lotes masivos.
+* **Flujo Maestro:** [`FLUJO-MAS-ADM-PRE-BOLSA-PEP`](../../02_contexto/flujos/mas_despliegue/administrativo/bolsa_pep.md).
 

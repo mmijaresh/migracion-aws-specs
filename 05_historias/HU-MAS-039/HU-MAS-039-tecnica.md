@@ -11,7 +11,7 @@ last_updated: "2026-11-11"
 > **Audiencia:** Arquitectos Cloud, Desarrolladores Backend (Java 21 / Spring Boot 3), Desarrolladores Frontend (Angular 18+), Especialistas DevSecOps e Ingenieros Cloud AWS.  
 > **Microservicio:** `ms-obras-mas-despliegue` (Puerto: `8084`)  
 > **Bounded Context:** `atencion_orden_compra`  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-QUIEBRE-CAPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_capex.md)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-QUIEBRE-CAPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_capex.md)  
 > **Ruta Legacy de Referencia:** `/getBandejaPresuOCCapex` (Permiso: `329`) $\rightarrow$ `/reguEviQuiebrePinMasDespliegue`
 
 ---

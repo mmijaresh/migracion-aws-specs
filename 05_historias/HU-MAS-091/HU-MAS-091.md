@@ -51,9 +51,9 @@ responsible: "Carlos Alvarado"
 * **Bounded Context:** `certificacion_compras`
 * **Dominio:** Más Despliegue (`mas_despliegue`)
 * **Épica Madre:** `HL-134` (Mantenimiento de Presupuesto y Finanzas)
-* **Flujo Relacionado:** [`FLUJO-MAS-ADM-OC-BANDEJA-GRUPAL`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_orden_compra_grupal.md)
+* **Flujo Relacionado:** [`FLUJO-MAS-ADM-OC-BANDEJA-GRUPAL`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_orden_compra_grupal.md)
 * **Microservicio Target:** `ms-obras-mas-despliegue` (Puerto `8084`)
-* **Prerrequisito Obligatorio:** [`HU-MAS-088`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-088/HU-MAS-088.md) (Consola de Consulta y Monitoreo Multicriterio de Solicitudes de Orden de Compra Grupal)
+* **Prerrequisito Obligatorio:** [`HU-MAS-088`](../HU-MAS-088/HU-MAS-088.md) (Consola de Consulta y Monitoreo Multicriterio de Solicitudes de Orden de Compra Grupal)
 * **Estimación:** **8.00 Story Points** (24.00 horas estimadas totales)
 
 ### 1.2 Declaración de Valor (User Story)
@@ -173,9 +173,9 @@ Escenario: Cancelación voluntaria del desvío sin guardar cambios
 
 ## 5. Matriz de Trazabilidad y Dependencias
 
-* **Historias Prerrequisito:** [`HU-MAS-088`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-088/HU-MAS-088.md) (Consola de Monitoreo de Solicitudes de Bolsa).
+* **Historias Prerrequisito:** [`HU-MAS-088`](../HU-MAS-088/HU-MAS-088.md) (Consola de Monitoreo de Solicitudes de Bolsa).
 * **Historias Sucesoras:**
-  * [`HU-MAS-092`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-092/HU-MAS-092-input.md) (Consola de Monitoreo de Solicitudes de Bolsa en Quiebre Presupuestal).
-  * [`HU-MAS-094`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-094/HU-MAS-094-input.md) (Dictamen Resolutivo y Liberación Transaccional de Solicitudes de Bolsa en Quiebre).
+  * [`HU-MAS-092`](../../04_borradores/HU-MAS-092/HU-MAS-092-input.md) (Consola de Monitoreo de Solicitudes de Bolsa en Quiebre Presupuestal).
+  * [`HU-MAS-094`](../../04_borradores/HU-MAS-094/HU-MAS-094-input.md) (Dictamen Resolutivo y Liberación Transaccional de Solicitudes de Bolsa en Quiebre).
 * **Políticas Aplicadas:** `RN-MAS-010`, `RN-MAS-011`, `RN-MAS-013`, `RN-MAS-022`, `RN-GLO-001`, `RN-GLO-002`.
 

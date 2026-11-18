@@ -32,7 +32,7 @@ last_updated: "2026-11-11"
 > **Subdominio:** Administrativo / Certificación / Anulación de Posición OPEX  
 > **Microservicio:** `ms-obras-mas-despliegue` (Puerto: `8084`)  
 > **Bounded Context:** `atencion_orden_compra`  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-OC-OPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_orden_compra_opex.md) (Capacidad 6: Validación de Anulación de Posición OC)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-OC-OPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_orden_compra_opex.md) (Capacidad 6: Validación de Anulación de Posición OC)  
 > **Ruta Legacy:** `/mCreacionOCItemplan` (Permiso DB: `283`) $\rightarrow$ `/validarAnulacionOcOpex`
 
 ---
@@ -167,11 +167,11 @@ flowchart TD
 ## 5. Trazabilidad, Dependencias y Matriz de Impacto
 
 ### 5.1 Enlaces de Trazabilidad
-* **Borrador de Entrada:** [`04_borradores/HU-MAS-034/HU-MAS-034-input.md`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-034/HU-MAS-034-input.md)
-* **Especificación Funcional Detallada:** [`05_historias/HU-MAS-034/HU-MAS-034-funcional.md`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-034/HU-MAS-034-funcional.md)
-* **Visor Funcional Interactivo:** [`05_historias/HU-MAS-034/HU-MAS-034-funcional.html`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-034/HU-MAS-034-funcional.html)
-* **Especificación Técnica Detallada:** [`05_historias/HU-MAS-034/HU-MAS-034-tecnica.md`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-034/HU-MAS-034-tecnica.md)
-* **Visor Técnico Interactivo:** [`05_historias/HU-MAS-034/HU-MAS-034-tecnica.html`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-034/HU-MAS-034-tecnica.html)
-* **Flujo Maestro:** [`02_contexto/flujos/mas_despliegue/administrativo/bandeja_orden_compra_opex.md`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_orden_compra_opex.md)
-* **Matriz de Operaciones:** Fila 35 de [`02_contexto/matrices/matriz_mas_despliegue.csv`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/matrices/matriz_mas_despliegue.csv)
+* **Borrador de Entrada:** [`04_borradores/HU-MAS-034/HU-MAS-034-input.md`](../../04_borradores/HU-MAS-034/HU-MAS-034-input.md)
+* **Especificación Funcional Detallada:** [`05_historias/HU-MAS-034/HU-MAS-034-funcional.md`](HU-MAS-034-funcional.md)
+* **Visor Funcional Interactivo:** [`05_historias/HU-MAS-034/HU-MAS-034-funcional.html`](HU-MAS-034-funcional.html)
+* **Especificación Técnica Detallada:** [`05_historias/HU-MAS-034/HU-MAS-034-tecnica.md`](HU-MAS-034-tecnica.md)
+* **Visor Técnico Interactivo:** [`05_historias/HU-MAS-034/HU-MAS-034-tecnica.html`](HU-MAS-034-tecnica.html)
+* **Flujo Maestro:** [`02_contexto/flujos/mas_despliegue/administrativo/bandeja_orden_compra_opex.md`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_orden_compra_opex.md)
+* **Matriz de Operaciones:** Fila 35 de [`02_contexto/matrices/matriz_mas_despliegue.csv`](../../02_contexto/matrices/matriz_mas_despliegue.csv)
 

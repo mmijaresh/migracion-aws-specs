@@ -9,7 +9,7 @@ last_updated: "2026-11-11"
 # HU-MAS-044 -- Especificación Funcional: Dictamen de Liberación Presupuestal y Reasignación Contable OPEX con Vinculación SBE
 
 > **Audiencia:** Analistas Funcionales, Product Owners, Diseñadores UX/UI, Analistas Contables y Auditores de Gasto Operativo (TDP / GETEC / Finanzas).  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-QUIEBRE-OPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_opex.md)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-QUIEBRE-OPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_opex.md)  
 > **Ruta Legacy de Referencia:** `/getBandejaQuiebreOpex` (Permiso: `337`) $\longrightarrow$ `/liberarSolicitudOpexRobotRPADespliegue`  
 > **Sistema Target:** Consola Unificada de Gestión de Quiebres OPEX (Angular 18+)
 
@@ -207,8 +207,8 @@ Escenario: Descarte del diálogo de liberación
 
 ## 10. Trazabilidad con Otros Módulos
 
-* **Módulo Origen:** [`Bandeja de Quiebres OPEX (HU-MAS-043)`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-043/HU-MAS-043.md) — Grilla analítica desde donde se dispara la acción.
-* **Componente de Apoyo:** [`Inspección Modal y Selección Unívoca de Combinatorias OPEX (HU-MAS-045)`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-045/HU-MAS-045.md) — Proveedor de la combinatoria contable seleccionada.
-* **Módulo Receptor:** [`Atención Masiva de Órdenes de Compra OPEX (HU-MAS-031)`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-031/HU-MAS-031.md) — Bandeja que recibe la solicitud liberada para la asignación de Cesta y OC en SAP.
-* **Flujo Maestro:** [`FLUJO-MAS-ADM-QUIEBRE-OPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_opex.md).
+* **Módulo Origen:** [`Bandeja de Quiebres OPEX (HU-MAS-043)`](../HU-MAS-043/HU-MAS-043.md) — Grilla analítica desde donde se dispara la acción.
+* **Componente de Apoyo:** [`Inspección Modal y Selección Unívoca de Combinatorias OPEX (HU-MAS-045)`](../HU-MAS-045/HU-MAS-045.md) — Proveedor de la combinatoria contable seleccionada.
+* **Módulo Receptor:** [`Atención Masiva de Órdenes de Compra OPEX (HU-MAS-031)`](../HU-MAS-031/HU-MAS-031.md) — Bandeja que recibe la solicitud liberada para la asignación de Cesta y OC en SAP.
+* **Flujo Maestro:** [`FLUJO-MAS-ADM-QUIEBRE-OPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_opex.md).
 

@@ -11,7 +11,7 @@ last_updated: "2026-11-11"
 > **Audiencia:** Arquitectos Cloud, Desarrolladores Backend (Java 21 / Spring Boot 3), Desarrolladores Frontend (Angular 18+), Especialistas DevSecOps e Ingenieros Cloud AWS.  
 > **Microservicio:** `ms-obras-mas-despliegue` (Puerto: `8084`)  
 > **Bounded Context:** `presupuesto`  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-PRE-BOLSA-PEP`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bolsa_pep.md)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-PRE-BOLSA-PEP`](../../02_contexto/flujos/mas_despliegue/administrativo/bolsa_pep.md)  
 > **Ruta Legacy de Referencia:** `/getBoPep` (Permiso: `320`) $\longrightarrow$ `/presupuesto/importBolsaPep`
 
 ---

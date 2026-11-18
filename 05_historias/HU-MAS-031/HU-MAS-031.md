@@ -32,7 +32,7 @@ last_updated: "2026-11-11"
 > **Subdominio:** Administrativo / Certificación  
 > **Microservicio:** `ms-obras-mas-despliegue` (Puerto: `8084`)  
 > **Bounded Context:** `atencion_orden_compra`  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-OC-OPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_orden_compra_opex.md) (Capacidad 3: Consulta y Descarga de Acta de Certificación OPEX)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-OC-OPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_orden_compra_opex.md) (Capacidad 3: Consulta y Descarga de Acta de Certificación OPEX)  
 > **Ruta Legacy:** `/mCreacionOCItemplan` (Permiso DB: `283`) $\rightarrow$ `/getActaCertificacion`
 
 ---

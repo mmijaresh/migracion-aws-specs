@@ -10,9 +10,9 @@ last_updated: "2026-11-11"
 
 > **Audiencia:** Product Owners, Analistas de Negocio, Especialistas de Gestión Económica, Diseñadores UX/UI y QA Funcionales.  
 > **Sistema Origen:** HubLean (+Despliegue) / Módulo Administrativo / Bandeja Orden de Compra CAPEX  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-OC-CAPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_orden_compra_capex.md)  
-> **Historia Precursora:** [HU-MAS-021 (Bandeja de Consulta y Filtrado Multicriterio de Solicitudes de OC CAPEX)](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-021/HU-MAS-021.md)  
-> **Historia Sucesora:** [HU-MAS-024 (Certificación Operativa Individual de Solicitudes de OC CAPEX)](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-024/HU-MAS-024-input.md)
+> **Flujo Origen:** [`FLUJO-MAS-ADM-OC-CAPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_orden_compra_capex.md)  
+> **Historia Precursora:** [HU-MAS-021 (Bandeja de Consulta y Filtrado Multicriterio de Solicitudes de OC CAPEX)](../HU-MAS-021/HU-MAS-021.md)  
+> **Historia Sucesora:** [HU-MAS-024 (Certificación Operativa Individual de Solicitudes de OC CAPEX)](../../04_borradores/HU-MAS-024/HU-MAS-024-input.md)
 
 ---
 
@@ -41,8 +41,8 @@ last_updated: "2026-11-11"
   * Desbloqueo y promoción automática de solicitudes de certificación asociadas en espera de edición al estado PENDIENTE.
   * Notificación flotante de confirmación y refresco reactivo de la bandeja.
 * **Fuera del Alcance:**
-  * Procesamiento masivo por archivo Excel (atendido específicamente en [HU-MAS-017](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-017/HU-MAS-017.md)).
-  * Certificación contable de la orden de compra (gestionada en [HU-MAS-024](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-024/HU-MAS-024-input.md)).
+  * Procesamiento masivo por archivo Excel (atendido específicamente en [HU-MAS-017](../HU-MAS-017/HU-MAS-017.md)).
+  * Certificación contable de la orden de compra (gestionada en [HU-MAS-024](../../04_borradores/HU-MAS-024/HU-MAS-024-input.md)).
   * Anulación de órdenes de compra o envío a quiebre presupuestal (atendidos en historias subsiguientes).
 
 ---
@@ -127,7 +127,7 @@ flowchart TD
 ### `RN-MAS-008` [Sincronización de Edición y Firmas para Habilitar Certificación]
 * En el flujo de gestión de obras de Más Despliegue, una solicitud de certificación contable puede quedar temporalmente retenida en estado `EN ESPERA DE EDICION` cuando existe una adenda de costo no regularizada.
 * Al validarse y atenderse la solicitud de edición de OC, el sistema debe inspeccionar automáticamente si la obra tiene una certificación contable retenida por adenda.
-* De cumplirse la condición, el sistema promueve dicha solicitud de certificación al estado `PENDIENTE`, habilitándola inmediatamente para continuar su circuito hacia la certificación contable definitiva en [HU-MAS-024](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-024/HU-MAS-024-input.md).
+* De cumplirse la condición, el sistema promueve dicha solicitud de certificación al estado `PENDIENTE`, habilitándola inmediatamente para continuar su circuito hacia la certificación contable definitiva en [HU-MAS-024](../../04_borradores/HU-MAS-024/HU-MAS-024-input.md).
 
 ### `RN-GLO-001` [Registro Inmutable de Auditoría Transaccional]
 * Cada operación de validación de edición registra un log de auditoría inmutable que incluye el identificador de la solicitud, el código de obra, el usuario validador, la marca de tiempo, el costo anterior y el nuevo costo conciliado.
@@ -201,7 +201,7 @@ Scenario: Cancelación del diálogo modal sin modificaciones
 
 * **Retroalimentación Inmediata:** La interfaz debe calcular y mostrar la diferencia frente a Web PO instantáneamente al digitar cada carácter en el campo de Costo SAP.
 * **Gobernanza Visual de Acciones:** El botón de validación no debe mostrarse activo para solicitudes que no correspondan al tipo Edición o que ya hayan sido atendidas o canceladas.
-* **Trazabilidad Funcional:** Toda validación debe quedar enlazada con la historia precursora ([HU-MAS-021](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-021/HU-MAS-021.md)) y preparar el escenario de certificación para la historia sucesora ([HU-MAS-024](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-024/HU-MAS-024-input.md)).
+* **Trazabilidad Funcional:** Toda validación debe quedar enlazada con la historia precursora ([HU-MAS-021](../HU-MAS-021/HU-MAS-021.md)) y preparar el escenario de certificación para la historia sucesora ([HU-MAS-024](../../04_borradores/HU-MAS-024/HU-MAS-024-input.md)).
 
 ---
 

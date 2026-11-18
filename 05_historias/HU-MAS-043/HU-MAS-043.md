@@ -39,7 +39,7 @@ last_updated: "2026-11-11"
 > **Subdominio:** Administrativo / Gestión Financiera de Quiebres OPEX  
 > **Microservicio:** `ms-obras-mas-despliegue` (Puerto: `8084`)  
 > **Bounded Context:** `atencion_orden_compra`  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-QUIEBRE-OPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_opex.md)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-QUIEBRE-OPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_opex.md)  
 > **Ruta Legacy:** `/getBandejaQuiebreOpex` (Permiso DB: `337`) $\longrightarrow$ `/getBandejaSolOpexRobotDespliegue`
 
 ---
@@ -281,10 +281,10 @@ sequenceDiagram
 
 ## 6. Trazabilidad y Dependencias
 * **Historias Precedentes:**
-  * [`HU-MAS-016`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-016/HU-MAS-016.md): Validación y Aprobación Técnica de Obras y Liquidaciones OPEX.
-  * [`HU-MAS-029`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-029/HU-MAS-029.md): Bandeja de Consulta y Gestión de Solicitudes de Orden de Compra OPEX.
+  * [`HU-MAS-016`](../HU-MAS-016/HU-MAS-016.md): Validación y Aprobación Técnica de Obras y Liquidaciones OPEX.
+  * [`HU-MAS-029`](../HU-MAS-029/HU-MAS-029.md): Bandeja de Consulta y Gestión de Solicitudes de Orden de Compra OPEX.
 * **Historias Sucesoras:**
-  * [`HU-MAS-044`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-044/HU-MAS-044.md): Dictamen de Liberación Presupuestal y Reasignación Contable OPEX.
-  * [`HU-MAS-045`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-045/HU-MAS-045.md): Inspección Modal y Selección Unívoca de Combinatorias de Línea OPEX.
-* **Matriz de Operaciones:** Consolidado en fila 44 de [`02_contexto/matrices/matriz_mas_despliegue.csv`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/matrices/matriz_mas_despliegue.csv).
+  * [`HU-MAS-044`](../HU-MAS-044/HU-MAS-044.md): Dictamen de Liberación Presupuestal y Reasignación Contable OPEX.
+  * [`HU-MAS-045`](../HU-MAS-045/HU-MAS-045.md): Inspección Modal y Selección Unívoca de Combinatorias de Línea OPEX.
+* **Matriz de Operaciones:** Consolidado en fila 44 de [`02_contexto/matrices/matriz_mas_despliegue.csv`](../../02_contexto/matrices/matriz_mas_despliegue.csv).
 

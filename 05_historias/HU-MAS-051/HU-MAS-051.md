@@ -36,7 +36,7 @@ last_updated: "2026-11-11"
 > **Subdominio:** Administrativo / Presupuesto y Finanzas CAPEX  
 > **Microservicio:** `ms-obras-mas-despliegue` (Puerto: `8084`)  
 > **Bounded Context:** `presupuesto`  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-PRE-BOLSA-PEP`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bolsa_pep.md)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-PRE-BOLSA-PEP`](../../02_contexto/flujos/mas_despliegue/administrativo/bolsa_pep.md)  
 > **Ruta Legacy:** `/getBoPep` (Permiso DB: `320`) $\longrightarrow$ `/presupuesto/importBolsaPep`
 
 ---
@@ -49,7 +49,7 @@ La historia de usuario implementa el componente batch de importación y procesam
 2. Implementa un motor de parsing con Apache POI que valida exhaustivamente fila por fila la consistencia de catálogos maestros (`Subproyecto`, `Fase`, `Estación` y `Tipo de PEP`).
 3. Valida la integridad temporal de la fecha de programación, exigiendo formato `YYYY-MM-DD` y vigencia estrictamente posterior a la fecha actual ($\text{días operativos} > 0$) conforme a `RN-MAS-016`.
 4. Garantiza la **atomicidad transaccional del lote (All-or-Nothing)**: si una sola fila presenta inconsistencias de catálogo, formato o duplicidad (`MSG-MAS-PEP-009`), se aborta el commit de base de datos y se retorna la grilla de errores `tblResultadoValidacionBatch` indicando la fila y causa exacta.
-5. Tras validar el 100% de los registros, ejecuta la inserción masiva en `bolsa_pep` con `estado = 1` (ACTIVO), emite el mensaje de éxito `MSG-MAS-SUC-051` y refresca la consola principal de bolsas PEP ([`HU-MAS-049`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-049/HU-MAS-049.md)).
+5. Tras validar el 100% de los registros, ejecuta la inserción masiva en `bolsa_pep` con `estado = 1` (ACTIVO), emite el mensaje de éxito `MSG-MAS-SUC-051` y refresca la consola principal de bolsas PEP ([`HU-MAS-049`](../HU-MAS-049/HU-MAS-049.md)).
 
 ### 1.2 Declaración de Usuario (INVEST)
 * **Como:** Analista GETEC / Supervisor Financiero CAPEX (`ROLE_ANALISTA_GETEC`, `ROLE_ADMIN_FINANCIERO_QUIEBRES`).

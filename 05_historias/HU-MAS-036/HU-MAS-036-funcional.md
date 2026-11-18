@@ -9,7 +9,7 @@ last_updated: "2026-11-11"
 # HU-MAS-036 -- Especificación Funcional: Inspección y Descarga de Evidencias Fotográficas y Técnicas de Obra OPEX en AWS S3
 
 > **Audiencia:** Analistas Funcionales, Product Owners, Diseñadores UX/UI, Analistas QA y Auditores Técnicos (TDP / GETEC / EECC).  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-OC-OPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_orden_compra_opex.md) (Capacidad 8: Inspección de Evidencias AWS S3)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-OC-OPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_orden_compra_opex.md) (Capacidad 8: Inspección de Evidencias AWS S3)  
 > **Ruta Legacy de Referencia:** `/mCreacionOCItemplan` (Permiso: `283`) $\rightarrow$ `/tablaEvidenciaAws`  
 > **Sistema Target:** Consola Unificada de Órdenes de Compra Más Despliegue (Angular 18+)
 

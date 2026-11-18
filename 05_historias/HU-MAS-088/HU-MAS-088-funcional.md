@@ -218,9 +218,9 @@ Escenario: Bloqueo de acceso por carencia de privilegios de lectura
 
 * **Historias Previas Relacionadas:** Módulo de Registro y Configuración de Subproyectos Móviles (`HU-MAS-010`, `HU-MAS-013`).
 * **Historias Posteriores Conectadas:**
-  * [`HU-MAS-089`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-089/HU-MAS-089-input.md) (Auditoría Jerárquica y Desglose Financiero de Obras Hijas en Solicitudes de Bolsa).
-  * [`HU-MAS-090`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-090/HU-MAS-090-input.md) (Inspección Histórica y Trazabilidad Cronológica de Movimientos de Solicitud de Bolsa).
-  * [`HU-MAS-091`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-091/HU-MAS-091-input.md) (Desvío Controlado y Asignación de Solicitud de Bolsa a Bandeja de Quiebres).
+  * [`HU-MAS-089`](../../04_borradores/HU-MAS-089/HU-MAS-089-input.md) (Auditoría Jerárquica y Desglose Financiero de Obras Hijas en Solicitudes de Bolsa).
+  * [`HU-MAS-090`](../../04_borradores/HU-MAS-090/HU-MAS-090-input.md) (Inspección Histórica y Trazabilidad Cronológica de Movimientos de Solicitud de Bolsa).
+  * [`HU-MAS-091`](../../04_borradores/HU-MAS-091/HU-MAS-091-input.md) (Desvío Controlado y Asignación de Solicitud de Bolsa a Bandeja de Quiebres).
   * Consola de Atención Masiva de Solicitudes (`HU-MAS-085`, `HU-MAS-086`).
 
 ---

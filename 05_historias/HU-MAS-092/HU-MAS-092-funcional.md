@@ -235,10 +235,10 @@ Característica: Consola de Consulta y Monitoreo Especializado de Solicitudes de
 
 ## 9. Trazabilidad y Dependencias de Negocio
 
-* **Historia Antecesora:** [`HU-MAS-091`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-091/HU-MAS-091.md) (Desvío Preventivo y Retención por Quiebre Presupuestal).
+* **Historia Antecesora:** [`HU-MAS-091`](../HU-MAS-091/HU-MAS-091.md) (Desvío Preventivo y Retención por Quiebre Presupuestal).
 * **Historias Sucesoras Directas:**
-  * [`HU-MAS-093`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-093/HU-MAS-093-input.md) (Inspección de Causa Raíz y Desglose Financiero de Obras Hijas en Quiebre).
-  * [`HU-MAS-094`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-094/HU-MAS-094-input.md) (Dictamen Resolutivo y Liberación Transaccional de Solicitudes de Bolsa en Quiebre).
+  * [`HU-MAS-093`](../../04_borradores/HU-MAS-093/HU-MAS-093-input.md) (Inspección de Causa Raíz y Desglose Financiero de Obras Hijas en Quiebre).
+  * [`HU-MAS-094`](../../04_borradores/HU-MAS-094/HU-MAS-094-input.md) (Dictamen Resolutivo y Liberación Transaccional de Solicitudes de Bolsa en Quiebre).
 * **Políticas Globales Aplicadas:** `RN-MAS-010`, `RN-MAS-011`, `RN-MAS-022`, `RN-MAS-024`, `RN-GLO-001`, `RN-GLO-002`.
 
 ---

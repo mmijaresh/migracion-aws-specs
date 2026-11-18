@@ -10,9 +10,9 @@ last_updated: "2026-11-11"
 
 > **Audiencia:** Product Owners, Analistas de Negocio, Especialistas de Gestión Económica, Diseñadores UX/UI y QA Funcionales.  
 > **Sistema Origen:** HubLean (+Despliegue) / Módulo Administrativo / Bandeja Orden de Compra CAPEX  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-OC-CAPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_orden_compra_capex.md)  
-> **Historia Precursora:** [HU-MAS-021 (Bandeja de Consulta y Filtrado Multicriterio de Solicitudes de OC CAPEX)](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-021/HU-MAS-021.md)  
-> **Historias Conexas:** [HU-MAS-023 (Conciliación de Edición de OC)](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-023/HU-MAS-023.md), [HU-MAS-024 (Certificación Operativa de OC)](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-024/HU-MAS-024.md)
+> **Flujo Origen:** [`FLUJO-MAS-ADM-OC-CAPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_orden_compra_capex.md)  
+> **Historia Precursora:** [HU-MAS-021 (Bandeja de Consulta y Filtrado Multicriterio de Solicitudes de OC CAPEX)](../HU-MAS-021/HU-MAS-021.md)  
+> **Historias Conexas:** [HU-MAS-023 (Conciliación de Edición de OC)](../HU-MAS-023/HU-MAS-023.md), [HU-MAS-024 (Certificación Operativa de OC)](../HU-MAS-024/HU-MAS-024.md)
 
 ---
 
@@ -41,7 +41,7 @@ last_updated: "2026-11-11"
   * Notificación flotante de confirmación (`tstNotificacionQuiebre`) y refresco reactivo de la grilla operativa.
 * **Fuera del Alcance:**
   * Resolución o reasignación presupuestal dentro de la Bandeja de Quiebres Capex (atendida en módulo de gestión de quiebres).
-  * Anulación definitiva de órdenes de compra (gestionada en [HU-MAS-025](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-025/HU-MAS-025.md)).
+  * Anulación definitiva de órdenes de compra (gestionada en [HU-MAS-025](../HU-MAS-025/HU-MAS-025.md)).
 
 ---
 
@@ -177,7 +177,7 @@ Scenario: Bloqueo de desvío por política institucional de no-rechazo en el sub
 
 * **Completitud Mandatoria de Datos:** Ninguna solicitud puede ser suspendida sin registrar la causa tipificada y el sustento argumental.
 * **Seguridad de Operación:** La derivación suspende la solicitud y la traslada fuera de la vista operativa de compras para evitar intentos de cierre en falso.
-* **Trazabilidad Funcional:** Enlaza directamente con la bandeja de origen ([HU-MAS-021](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-021/HU-MAS-021.md)).
+* **Trazabilidad Funcional:** Enlaza directamente con la bandeja de origen ([HU-MAS-021](../HU-MAS-021/HU-MAS-021.md)).
 
 ---
 

@@ -9,7 +9,7 @@ last_updated: "2026-11-11"
 # HU-MAS-038 -- Especificación Funcional: Dictamen de Liberación Presupuestal y Reasignación de PEP 1 en Solicitudes de OC CAPEX
 
 > **Audiencia:** Analistas Funcionales, Product Owners, Diseñadores UX/UI, Analistas QA y Gestores de Finanzas (TDP / GETEC / EECC).  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-QUIEBRE-CAPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_capex.md)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-QUIEBRE-CAPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_capex.md)  
 > **Ruta Legacy de Referencia:** `/getBandejaPresuOCCapex` (Permiso: `329`) $\rightarrow$ `/liberarSolicitudRobotRPA`  
 > **Sistema Target:** Consola Unificada de Gestión de Quiebres CAPEX (Angular 18+)
 

@@ -51,9 +51,9 @@ responsible: "Carlos Alvarado"
 * **Bounded Context:** `certificacion_compras`
 * **Dominio:** Más Despliegue (`mas_despliegue`)
 * **Épica Madre:** `HL-134` (Mantenimiento de Presupuesto y Finanzas)
-* **Flujo Relacionado:** [`FLUJO-MAS-ADM-QUIEBRE-OC-GRUPAL`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_oc_grupal.md)
+* **Flujo Relacionado:** [`FLUJO-MAS-ADM-QUIEBRE-OC-GRUPAL`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_oc_grupal.md)
 * **Microservicio Target:** `ms-obras-mas-despliegue` (Puerto `8084`)
-* **Prerrequisito Obligatorio:** [`HU-MAS-092`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-092/HU-MAS-092.md) (Consola de Consulta y Monitoreo Especializado de Solicitudes de Bolsa en Quiebre Presupuestal)
+* **Prerrequisito Obligatorio:** [`HU-MAS-092`](../HU-MAS-092/HU-MAS-092.md) (Consola de Consulta y Monitoreo Especializado de Solicitudes de Bolsa en Quiebre Presupuestal)
 * **Estimación:** **8.00 Story Points** (24.00 horas estimadas totales)
 
 ### 1.2 Declaración de Valor (User Story)
@@ -173,10 +173,10 @@ Escenario: Cancelación de la confirmación de liberación
 ## 5. Matriz de Trazabilidad y Dependencias
 
 * **Historias Antecesoras:**
-  * [`HU-MAS-092`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-092/HU-MAS-092.md) (Consola de Consulta y Monitoreo Especializado de Quiebres).
-  * [`HU-MAS-093`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-093/HU-MAS-093.md) (Inspección de Causa Raíz y Obras Hijas en Quiebre).
+  * [`HU-MAS-092`](../HU-MAS-092/HU-MAS-092.md) (Consola de Consulta y Monitoreo Especializado de Quiebres).
+  * [`HU-MAS-093`](../HU-MAS-093/HU-MAS-093.md) (Inspección de Causa Raíz y Obras Hijas en Quiebre).
 * **Historias Sucesoras Directas:**
-  * [`HU-MAS-085`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-085/HU-MAS-085.md) (Consola de Atención Masiva de Solicitudes OC Grupal).
-  * [`HU-MAS-086`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-086/HU-MAS-086.md) (Liquidación Transaccional Batch de Solicitudes de Bolsa y Conciliación SAP).
+  * [`HU-MAS-085`](../HU-MAS-085/HU-MAS-085.md) (Consola de Atención Masiva de Solicitudes OC Grupal).
+  * [`HU-MAS-086`](../HU-MAS-086/HU-MAS-086.md) (Liquidación Transaccional Batch de Solicitudes de Bolsa y Conciliación SAP).
 * **Políticas Aplicadas:** `RN-MAS-010`, `RN-MAS-011`, `RN-MAS-022`, `RN-MAS-024`, `RN-GLO-001`, `RN-GLO-002`.
 

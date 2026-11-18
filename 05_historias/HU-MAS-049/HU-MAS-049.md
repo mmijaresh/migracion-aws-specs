@@ -38,7 +38,7 @@ last_updated: "2026-11-11"
 > **Subdominio:** Administrativo / Presupuesto y Finanzas CAPEX  
 > **Microservicio:** `ms-obras-mas-despliegue` (Puerto: `8084`)  
 > **Bounded Context:** `presupuesto`  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-PRE-BOLSA-PEP`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bolsa_pep.md)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-PRE-BOLSA-PEP`](../../02_contexto/flujos/mas_despliegue/administrativo/bolsa_pep.md)  
 > **Ruta Legacy:** `/getBoPep` (Permiso DB: `320`) $\longrightarrow$ `/filtroPepBolsa`
 
 ---
@@ -182,10 +182,10 @@ ORDER BY b.fecha_programacion DESC;
 
 | Código | Tipo | Relación | Descripción del Impacto |
 |---|---|---|---|
-| [`HU-MAS-010`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-010/HU-MAS-010.md) | Historia Prerrequisito | Insumo Estructural | Provee el modelo base de configuración y datos maestros de Más Despliegue. |
-| [`HU-MAS-021`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-021/HU-MAS-021.md) | Historia Prerrequisito | Catálogo Técnico | Provee catálogos de estaciones técnicas y subproyectos móviles. |
-| [`HU-MAS-050`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-050/HU-MAS-050.md) | Historia Sucesora | Acción en Consola | Registro interactivo unitario de Bolsa PEP con asignación múltiple. |
-| [`HU-MAS-051`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-051/HU-MAS-051.md) | Historia Sucesora | Acción en Consola | Importación y procesamiento batch masivo de Bolsas PEP vía Excel. |
-| [`HU-MAS-052`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-052/HU-MAS-052.md) | Historia Sucesora | Acción en Consola | Inactivación lógica y Soft Delete de Bolsa PEP desde la grilla. |
-| [`FLUJO-MAS-ADM-PRE-BOLSA-PEP`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bolsa_pep.md) | Proceso de Negocio | Origen Arquitectónico | Define la Capacidad 1 de consulta multicriterio de bolsas PEP. |
+| [`HU-MAS-010`](../HU-MAS-010/HU-MAS-010.md) | Historia Prerrequisito | Insumo Estructural | Provee el modelo base de configuración y datos maestros de Más Despliegue. |
+| [`HU-MAS-021`](../HU-MAS-021/HU-MAS-021.md) | Historia Prerrequisito | Catálogo Técnico | Provee catálogos de estaciones técnicas y subproyectos móviles. |
+| [`HU-MAS-050`](../HU-MAS-050/HU-MAS-050.md) | Historia Sucesora | Acción en Consola | Registro interactivo unitario de Bolsa PEP con asignación múltiple. |
+| [`HU-MAS-051`](../HU-MAS-051/HU-MAS-051.md) | Historia Sucesora | Acción en Consola | Importación y procesamiento batch masivo de Bolsas PEP vía Excel. |
+| [`HU-MAS-052`](../HU-MAS-052/HU-MAS-052.md) | Historia Sucesora | Acción en Consola | Inactivación lógica y Soft Delete de Bolsa PEP desde la grilla. |
+| [`FLUJO-MAS-ADM-PRE-BOLSA-PEP`](../../02_contexto/flujos/mas_despliegue/administrativo/bolsa_pep.md) | Proceso de Negocio | Origen Arquitectónico | Define la Capacidad 1 de consulta multicriterio de bolsas PEP. |
 

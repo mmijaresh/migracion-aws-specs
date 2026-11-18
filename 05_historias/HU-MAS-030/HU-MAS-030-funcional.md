@@ -9,7 +9,7 @@ last_updated: "2026-11-11"
 # HU-MAS-030 -- Especificación Funcional: Auditoría e Inspección Modal de Detalle de Obra y Partidas de Mano de Obra (POs) en OC OPEX
 
 > **Audiencia:** Analistas Funcionales, Product Owners, Diseñadores UX/UI, Analistas QA y Gestores Operativos (TDP / GETEC).  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-OC-OPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_orden_compra_opex.md) (Capacidad 2: Auditoría e Inspección Modal)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-OC-OPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_orden_compra_opex.md) (Capacidad 2: Auditoría e Inspección Modal)  
 > **Ruta Legacy de Referencia:** `/mCreacionOCItemplan` (Permiso: `283`) $\rightarrow$ `/getPtrByHGestionOCItemPlan`  
 > **Sistema Target:** Consola Unificada de Órdenes de Compra Más Despliegue (Angular 18+)
 

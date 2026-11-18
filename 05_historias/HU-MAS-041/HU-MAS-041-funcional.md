@@ -9,7 +9,7 @@ last_updated: "2026-11-11"
 # HU-MAS-041 -- Especificación Funcional: Cancelación Atómica y Desvinculación de Solicitud de OC en Quiebre CAPEX
 
 > **Audiencia:** Analistas Funcionales, Product Owners, Diseñadores UX/UI, Analistas QA y Auditores Técnicos (TDP / GETEC / Finanzas).  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-QUIEBRE-CAPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_capex.md)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-QUIEBRE-CAPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_capex.md)  
 > **Ruta Legacy de Referencia:** `/getBandejaPresuOCCapex` (Permiso: `329`) $\longrightarrow$ `/cancelarSolicitudQuiebre`  
 > **Sistema Target:** Consola Unificada de Gestión de Quiebres CAPEX (Angular 18+)
 
@@ -180,7 +180,7 @@ Escenario: Descarte del diálogo de cancelación
 
 ## 10. Trazabilidad con Otros Módulos
 
-* **Módulo Origen:** [`Bandeja de Quiebres CAPEX (HU-MAS-037)`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-037/HU-MAS-037.md) — Suministra la lista de solicitudes observadas.
-* **Módulo Sucesor:** [`Liberación Administrativa Directa de Contingencia (HU-MAS-042)`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-042/HU-MAS-042.md) — Gestión complementaria de contingencias presupuestales directas.
-* **Flujo Maestro:** [`FLUJO-MAS-ADM-QUIEBRE-CAPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_capex.md).
+* **Módulo Origen:** [`Bandeja de Quiebres CAPEX (HU-MAS-037)`](../HU-MAS-037/HU-MAS-037.md) — Suministra la lista de solicitudes observadas.
+* **Módulo Sucesor:** [`Liberación Administrativa Directa de Contingencia (HU-MAS-042)`](../HU-MAS-042/HU-MAS-042.md) — Gestión complementaria de contingencias presupuestales directas.
+* **Flujo Maestro:** [`FLUJO-MAS-ADM-QUIEBRE-CAPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_capex.md).
 

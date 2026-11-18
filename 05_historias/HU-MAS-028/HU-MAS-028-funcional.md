@@ -10,9 +10,9 @@ last_updated: "2026-11-11"
 
 > **Audiencia:** Product Owners, Analistas de Negocio, Supervisores de Campo, Diseñadores UX/UI y QA Funcionales.  
 > **Sistema Origen:** HubLean (+Despliegue) / Módulo Administrativo / Bandeja Orden de Compra CAPEX  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-OC-CAPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_orden_compra_capex.md)  
-> **Historia Precursora:** [HU-MAS-021 (Bandeja de Consulta y Filtrado Multicriterio de Solicitudes de OC CAPEX)](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-021/HU-MAS-021.md)  
-> **Historias Conexas:** [HU-MAS-022 (Auditoría Modal de Detalle de Obra y POs)](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-022/HU-MAS-022.md), [HU-MAS-027 (Acta de Certificación en PDF)](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-027/HU-MAS-027.md)
+> **Flujo Origen:** [`FLUJO-MAS-ADM-OC-CAPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_orden_compra_capex.md)  
+> **Historia Precursora:** [HU-MAS-021 (Bandeja de Consulta y Filtrado Multicriterio de Solicitudes de OC CAPEX)](../HU-MAS-021/HU-MAS-021.md)  
+> **Historias Conexas:** [HU-MAS-022 (Auditoría Modal de Detalle de Obra y POs)](../HU-MAS-022/HU-MAS-022.md), [HU-MAS-027 (Acta de Certificación en PDF)](../HU-MAS-027/HU-MAS-027.md)
 
 ---
 
@@ -173,7 +173,7 @@ Scenario: Denegación de acceso por falta de permisos de auditoría documental
 ## 9. Requisitos Funcionales Transversales y Trazabilidad
 
 * **Protección de Datos en Tránsito:** Toda transmisión de archivos se realiza a través de conexiones cifradas TLS 1.3 con URLs presignadas HTTPS.
-* **Trazabilidad Funcional:** Enlaza directamente con la orden de compra en la bandeja principal ([HU-MAS-021](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-021/HU-MAS-021.md)).
+* **Trazabilidad Funcional:** Enlaza directamente con la orden de compra en la bandeja principal ([HU-MAS-021](../HU-MAS-021/HU-MAS-021.md)).
 
 ---
 

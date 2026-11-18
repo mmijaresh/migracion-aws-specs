@@ -54,7 +54,7 @@ responsible: "Carlos Alvarado"
 * **Bounded Context:** `certificacion_compras`
 * **Dominio:** Más Despliegue (`mas_despliegue`)
 * **Épica Madre:** `HL-134` (Mantenimiento de Presupuesto y Finanzas)
-* **Flujo Relacionado:** [`FLUJO-MAS-ADM-OC-IP-GRUPAL-HUB`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/orden_de_compra_ip_grupal.md)
+* **Flujo Relacionado:** [`FLUJO-MAS-ADM-OC-IP-GRUPAL-HUB`](../../02_contexto/flujos/mas_despliegue/administrativo/orden_de_compra_ip_grupal.md)
 * **Microservicio Target:** `ms-obras-mas-despliegue` (Puerto `8084`)
 * **Prerrequisito Obligatorio:** Ninguno (Punto de entrada raíz del módulo de Órdenes de Compra Grupales)
 * **Estimación:** **6.00 Story Points** (18.00 horas estimadas totales)
@@ -203,9 +203,9 @@ flowchart TD
 
 ## 6. Enlaces de Navegación y Entregables Relacionados
 
-* 📄 **Especificación Funcional Detallada:** [`HU-MAS-095-funcional.md`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-095/HU-MAS-095-funcional.md)
-* 🌐 **Visor Funcional Interactivo:** [`HU-MAS-095-funcional.html`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-095/HU-MAS-095-funcional.html)
-* ⚙️ **Especificación Técnica Detallada (SDD):** [`HU-MAS-095-tecnica.md`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-095/HU-MAS-095-tecnica.md)
-* 🌐 **Visor Técnico Interactivo (SDD):** [`HU-MAS-095-tecnica.html`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-095/HU-MAS-095-tecnica.html)
-* 📁 **Carpeta de Assets:** [`assets/`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-095/assets/)
+* 📄 **Especificación Funcional Detallada:** [`HU-MAS-095-funcional.md`](HU-MAS-095-funcional.md)
+* 🌐 **Visor Funcional Interactivo:** [`HU-MAS-095-funcional.html`](HU-MAS-095-funcional.html)
+* ⚙️ **Especificación Técnica Detallada (SDD):** [`HU-MAS-095-tecnica.md`](HU-MAS-095-tecnica.md)
+* 🌐 **Visor Técnico Interactivo (SDD):** [`HU-MAS-095-tecnica.html`](HU-MAS-095-tecnica.html)
+* 📁 **Carpeta de Assets:** [`assets/`](assets/)
 

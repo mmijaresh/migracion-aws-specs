@@ -11,7 +11,7 @@ last_updated: "2026-11-11"
 > **Audiencia:** Arquitectos Cloud, Desarrolladores Backend (Java 21 / Spring Boot 3), Desarrolladores Frontend (Angular 18+), Especialistas DevSecOps e Ingenieros Cloud AWS.  
 > **Microservicio:** `ms-obras-mas-despliegue` (Puerto: `8084`)  
 > **Bounded Context:** `presupuesto`  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-PRE-BOLSA-PEP`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bolsa_pep.md)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-PRE-BOLSA-PEP`](../../02_contexto/flujos/mas_despliegue/administrativo/bolsa_pep.md)  
 > **Ruta Legacy de Referencia:** `/getBoPep` (Permiso: `320`) $\longrightarrow$ `/filtroPepBolsa`
 
 ---
@@ -641,10 +641,10 @@ class BolsaPepQueryServiceTest {
 ## 10. Trazabilidad y Dependencias de Arquitectura
 
 * **Componente Invocador:** `Consola de Bolsas PEP` (Angular 18+).
-* **Módulo Base:** [`Configuración y Datos Maestros (HU-MAS-010)`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-010/HU-MAS-010.md).
+* **Módulo Base:** [`Configuración y Datos Maestros (HU-MAS-010)`](../HU-MAS-010/HU-MAS-010.md).
 * **Módulos Sucesores:**
-  * [`Registro Unitario de Bolsa PEP (HU-MAS-050)`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-050/HU-MAS-050.md)
-  * [`Carga Masiva Excel de Bolsas PEP (HU-MAS-051)`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-051/HU-MAS-051.md)
-  * [`Inactivación Lógica de Bolsa PEP (HU-MAS-052)`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-052/HU-MAS-052.md)
-* **Flujo Maestro:** [`FLUJO-MAS-ADM-PRE-BOLSA-PEP`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bolsa_pep.md).
+  * [`Registro Unitario de Bolsa PEP (HU-MAS-050)`](../HU-MAS-050/HU-MAS-050.md)
+  * [`Carga Masiva Excel de Bolsas PEP (HU-MAS-051)`](../HU-MAS-051/HU-MAS-051.md)
+  * [`Inactivación Lógica de Bolsa PEP (HU-MAS-052)`](../HU-MAS-052/HU-MAS-052.md)
+* **Flujo Maestro:** [`FLUJO-MAS-ADM-PRE-BOLSA-PEP`](../../02_contexto/flujos/mas_despliegue/administrativo/bolsa_pep.md).
 

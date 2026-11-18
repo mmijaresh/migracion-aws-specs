@@ -222,8 +222,8 @@ Característica: Inspección de Causa Raíz y Desglose Financiero de Obras Hijas
 
 ## 9. Trazabilidad y Dependencias de Negocio
 
-* **Historia Prerrequisito:** [`HU-MAS-092`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-092/HU-MAS-092.md) (Consola de Consulta y Monitoreo Especializado de Solicitudes de Bolsa en Quiebre).
-* **Historia Sucesora Directa:** [`HU-MAS-094`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-094/HU-MAS-094-input.md) (Dictamen Resolutivo y Liberación Transaccional de Solicitudes de Bolsa en Quiebre).
+* **Historia Prerrequisito:** [`HU-MAS-092`](../HU-MAS-092/HU-MAS-092.md) (Consola de Consulta y Monitoreo Especializado de Solicitudes de Bolsa en Quiebre).
+* **Historia Sucesora Directa:** [`HU-MAS-094`](../../04_borradores/HU-MAS-094/HU-MAS-094-input.md) (Dictamen Resolutivo y Liberación Transaccional de Solicitudes de Bolsa en Quiebre).
 * **Políticas Aplicadas:** `RN-MAS-010`, `RN-MAS-011`, `RN-MAS-022`, `RN-GLO-001`, `RN-GLO-002`.
 
 ---

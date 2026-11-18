@@ -9,7 +9,7 @@ last_updated: "2026-11-11"
 # HU-MAS-035 -- Especificación Funcional: Suspensión Presupuestal y Desvío de Solicitudes de OC a Bandeja de Quiebres OPEX
 
 > **Audiencia:** Analistas Funcionales, Product Owners, Diseñadores UX/UI, Analistas QA y Gestores de Negocio (TDP / GETEC / EECC).  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-OC-OPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_orden_compra_opex.md) (Capacidad 7: Derivación a Bandeja de Quiebres OPEX)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-OC-OPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_orden_compra_opex.md) (Capacidad 7: Derivación a Bandeja de Quiebres OPEX)  
 > **Ruta Legacy de Referencia:** `/mCreacionOCItemplan` (Permiso: `283`) $\rightarrow$ `/openModalQuiebreSolOcOpex` y `/enviarQuiebreSolOcOpex`  
 > **Sistema Target:** Consola Unificada de Órdenes de Compra Más Despliegue (Angular 18+)
 

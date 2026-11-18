@@ -50,9 +50,9 @@ responsible: "Carlos Alvarado"
 * **Bounded Context:** `certificacion_compras`
 * **Dominio:** Más Despliegue (`mas_despliegue`)
 * **Épica Madre:** `HL-134` (Mantenimiento de Presupuesto y Finanzas)
-* **Flujo Relacionado:** [`FLUJO-MAS-ADM-QUIEBRE-OC-GRUPAL`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_oc_grupal.md)
+* **Flujo Relacionado:** [`FLUJO-MAS-ADM-QUIEBRE-OC-GRUPAL`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_oc_grupal.md)
 * **Microservicio Target:** `ms-obras-mas-despliegue` (Puerto `8084`)
-* **Prerrequisito Obligatorio:** [`HU-MAS-092`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-092/HU-MAS-092.md) (Consola de Consulta y Monitoreo Especializado de Solicitudes de Bolsa en Quiebre Presupuestal)
+* **Prerrequisito Obligatorio:** [`HU-MAS-092`](../HU-MAS-092/HU-MAS-092.md) (Consola de Consulta y Monitoreo Especializado de Solicitudes de Bolsa en Quiebre Presupuestal)
 * **Estimación:** **8.00 Story Points** (22.00 horas estimadas totales)
 
 ### 1.2 Declaración de Valor (User Story)
@@ -185,7 +185,7 @@ Escenario: Cierre de modal y preservación del contexto de la bandeja
 
 ## 5. Matriz de Trazabilidad y Dependencias
 
-* **Historia Prerrequisito:** [`HU-MAS-092`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-092/HU-MAS-092.md) (Consola de Consulta y Monitoreo de Solicitudes en Quiebre).
-* **Historias Sucesoras Directas:** [`HU-MAS-094`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-094/HU-MAS-094-input.md) (Dictamen Resolutivo y Liberación Transaccional de Solicitudes de Bolsa en Quiebre).
+* **Historia Prerrequisito:** [`HU-MAS-092`](../HU-MAS-092/HU-MAS-092.md) (Consola de Consulta y Monitoreo de Solicitudes en Quiebre).
+* **Historias Sucesoras Directas:** [`HU-MAS-094`](../../04_borradores/HU-MAS-094/HU-MAS-094-input.md) (Dictamen Resolutivo y Liberación Transaccional de Solicitudes de Bolsa en Quiebre).
 * **Políticas Aplicadas:** `RN-MAS-010`, `RN-MAS-011`, `RN-MAS-022`, `RN-GLO-001`, `RN-GLO-002`.
 

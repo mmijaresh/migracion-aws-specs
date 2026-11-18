@@ -11,7 +11,7 @@ last_updated: 2026-11-18
 > **Audiencia:** Arquitectos Cloud, Desarrolladores Backend (Java 21 / Spring Boot 3), Desarrolladores Frontend (Angular 18+), DevOps y Especialistas DevSecOps.  
 > **Microservicio:** `ms-obras-mas-despliegue` (Puerto: `8084`)  
 > **Bounded Context:** `atencion_orden_compra`  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-OC-MAS-CRE`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/atencion_masiva_creacion_oc_capex.md)
+> **Flujo Origen:** [`FLUJO-MAS-ADM-OC-MAS-CRE`](../../02_contexto/flujos/mas_despliegue/administrativo/atencion_masiva_creacion_oc_capex.md)
 
 ---
 

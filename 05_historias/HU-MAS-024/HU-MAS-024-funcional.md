@@ -10,9 +10,9 @@ last_updated: "2026-11-11"
 
 > **Audiencia:** Product Owners, Analistas de Negocio, Especialistas de Gestión Económica, Diseñadores UX/UI y QA Funcionales.  
 > **Sistema Origen:** HubLean (+Despliegue) / Módulo Administrativo / Bandeja Orden de Compra CAPEX  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-OC-CAPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_orden_compra_capex.md)  
-> **Historia Precursora:** [HU-MAS-021 (Bandeja de Consulta y Filtrado Multicriterio de Solicitudes de OC CAPEX)](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-021/HU-MAS-021.md)  
-> **Historia Sucesora:** [HU-MAS-027 (Generación, Visualización y Descarga de Acta de Certificación CAPEX en PDF con Firmas Digitales)](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-027/HU-MAS-027-input.md)
+> **Flujo Origen:** [`FLUJO-MAS-ADM-OC-CAPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_orden_compra_capex.md)  
+> **Historia Precursora:** [HU-MAS-021 (Bandeja de Consulta y Filtrado Multicriterio de Solicitudes de OC CAPEX)](../HU-MAS-021/HU-MAS-021.md)  
+> **Historia Sucesora:** [HU-MAS-027 (Generación, Visualización y Descarga de Acta de Certificación CAPEX en PDF con Firmas Digitales)](../../04_borradores/HU-MAS-027/HU-MAS-027-input.md)
 
 ---
 
@@ -41,9 +41,9 @@ last_updated: "2026-11-11"
   * Transición de la solicitud al estado ATENDIDO con registro de número de certificación contable, fecha y usuario validador.
   * Notificación flotante de confirmación exitosa (`tstNotificacionCertificacion`) y actualización visual reactiva de la fila en la grilla.
 * **Fuera del Alcance:**
-  * Generación y descarga del documento PDF del Acta firmada (gestionada en [HU-MAS-027](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-027/HU-MAS-027-input.md)).
-  * Certificación masiva por archivo Excel (atendida en [HU-MAS-014](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-014/HU-MAS-014.md)).
-  * Tratamiento de solicitudes que caen en quiebre presupuestal (atendido en [HU-MAS-026](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-026/HU-MAS-026-input.md)).
+  * Generación y descarga del documento PDF del Acta firmada (gestionada en [HU-MAS-027](../../04_borradores/HU-MAS-027/HU-MAS-027-input.md)).
+  * Certificación masiva por archivo Excel (atendida en [HU-MAS-014](../HU-MAS-014/HU-MAS-014.md)).
+  * Tratamiento de solicitudes que caen en quiebre presupuestal (atendido en [HU-MAS-026](../../04_borradores/HU-MAS-026/HU-MAS-026-input.md)).
 
 ---
 
@@ -119,7 +119,7 @@ flowchart TD
 
 ### `RN-MAS-023` [Control de Techo Presupuestal PEP 2]
 * Antes de consumar la certificación, el sistema valida que el monto liquidado a certificar no rebase el saldo disponible en la bolsa presupuestal PEP 2 asociada a la obra.
-* Si el saldo es insuficiente para cubrir la transacción, el sistema aborta la operación, emite la alerta `MSG-MAS-ADM-010` y orienta al operador a derivar la solicitud a la Bandeja de Quiebres CAPEX ([HU-MAS-026](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-026/HU-MAS-026-input.md)).
+* Si el saldo es insuficiente para cubrir la transacción, el sistema aborta la operación, emite la alerta `MSG-MAS-ADM-010` y orienta al operador a derivar la solicitud a la Bandeja de Quiebres CAPEX ([HU-MAS-026](../../04_borradores/HU-MAS-026/HU-MAS-026-input.md)).
 
 ### `RN-GLO-001` [Registro Inmutable de Auditoría Transaccional]
 * Cada transacción de certificación genera un registro inmutable en la bitácora que contiene el código de solicitud, Itemplan, número oficial de certificación contable, usuario validador y marca de tiempo exacta.
@@ -196,7 +196,7 @@ Scenario: Cancelación del modal de certificación sin mutación de datos
 
 * **Condicionalidad Estricta de Acciones:** El botón de certificación no debe mostrarse activo bajo ninguna circunstancia si el acta no posee el 100% de firmas digitales (`RN-MAS-008`).
 * **Consistencia Presupuestal:** Toda liquidación debe estar respaldada por el elemento PEP 2 de la obra (`RN-MAS-023`).
-* **Trazabilidad Funcional:** La certificación exitosa habilita la consulta y descarga del acta firmada en [HU-MAS-027](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-027/HU-MAS-027-input.md).
+* **Trazabilidad Funcional:** La certificación exitosa habilita la consulta y descarga del acta firmada en [HU-MAS-027](../../04_borradores/HU-MAS-027/HU-MAS-027-input.md).
 
 ---
 

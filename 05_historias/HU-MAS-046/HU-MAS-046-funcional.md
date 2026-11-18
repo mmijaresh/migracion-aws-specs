@@ -9,7 +9,7 @@ last_updated: "2026-11-11"
 # HU-MAS-046 -- Especificación Funcional: Devolución y Rollback Transaccional de Obra OPEX a Estado Pre-Liquidado
 
 > **Audiencia:** Analistas Funcionales, Product Owners, Diseñadores UX/UI, Analistas QA y Supervisores Financieros (TDP / GETEC / Contratistas).  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-QUIEBRE-OPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_opex.md)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-QUIEBRE-OPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_opex.md)  
 > **Ruta Legacy de Referencia:** `/getBandejaQuiebreOpex` (Permiso: `337`) $\longrightarrow$ `/devolverObraQuiebreOpex`  
 > **Sistema Target:** Consola Unificada de Gestión de Quiebres OPEX (Angular 18+)
 
@@ -192,7 +192,7 @@ Escenario: Descarte del diálogo de devolución de obra OPEX
 
 ## 10. Trazabilidad con Otros Módulos
 
-* **Módulo Origen:** [`Bandeja de Quiebres OPEX (HU-MAS-043)`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-043/HU-MAS-043.md) — Provee la lista de obras en quiebre sobre las cuales se ejecuta el dictamen de devolución.
-* **Módulo Receptor:** [`Gestión de Obras y Liquidación (HU-MAS-013)`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-013/HU-MAS-013.md) — Recibe la obra en estado `PRE-LIQUIDADO` en la consola de validación de obra para que la contrata reajuste partidas.
-* **Flujo Maestro:** [`FLUJO-MAS-ADM-QUIEBRE-OPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_opex.md).
+* **Módulo Origen:** [`Bandeja de Quiebres OPEX (HU-MAS-043)`](../HU-MAS-043/HU-MAS-043.md) — Provee la lista de obras en quiebre sobre las cuales se ejecuta el dictamen de devolución.
+* **Módulo Receptor:** [`Gestión de Obras y Liquidación (HU-MAS-013)`](../HU-MAS-013/HU-MAS-013.md) — Recibe la obra en estado `PRE-LIQUIDADO` en la consola de validación de obra para que la contrata reajuste partidas.
+* **Flujo Maestro:** [`FLUJO-MAS-ADM-QUIEBRE-OPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_opex.md).
 

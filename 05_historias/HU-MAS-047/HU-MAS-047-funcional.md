@@ -9,7 +9,7 @@ last_updated: "2026-11-11"
 # HU-MAS-047 -- Especificación Funcional: Cancelación Atómica y Desvinculación de Solicitud de OC en Quiebre OPEX
 
 > **Audiencia:** Analistas Funcionales, Product Owners, Diseñadores UX/UI, Analistas QA y Supervisores Financieros (TDP / GETEC / Contratistas).  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-QUIEBRE-OPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_opex.md)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-QUIEBRE-OPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_opex.md)  
 > **Ruta Legacy de Referencia:** `/getBandejaQuiebreOpex` (Permiso: `337`) $\longrightarrow$ `/cancelarSolicitudQuiebreDespliegue`  
 > **Sistema Target:** Consola Unificada de Gestión de Quiebres OPEX (Angular 18+)
 
@@ -178,7 +178,7 @@ Escenario: Descarte del diálogo de cancelación OPEX
 
 ## 10. Trazabilidad con Otros Módulos
 
-* **Módulo Origen:** [`Bandeja de Quiebres OPEX (HU-MAS-043)`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-043/HU-MAS-043.md) — Provee la lista de solicitudes retenidas sobre las cuales se realiza la depuración.
-* **Módulo Complementario:** [`Liberación Presupuestal OPEX (HU-MAS-044)`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-044/HU-MAS-044.md) — Atiende las solicitudes que sí continúan su curso financiero.
-* **Flujo Maestro:** [`FLUJO-MAS-ADM-QUIEBRE-OPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_opex.md).
+* **Módulo Origen:** [`Bandeja de Quiebres OPEX (HU-MAS-043)`](../HU-MAS-043/HU-MAS-043.md) — Provee la lista de solicitudes retenidas sobre las cuales se realiza la depuración.
+* **Módulo Complementario:** [`Liberación Presupuestal OPEX (HU-MAS-044)`](../HU-MAS-044/HU-MAS-044.md) — Atiende las solicitudes que sí continúan su curso financiero.
+* **Flujo Maestro:** [`FLUJO-MAS-ADM-QUIEBRE-OPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_opex.md).
 

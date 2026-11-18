@@ -36,7 +36,7 @@ last_updated: "2026-11-11"
 > **Subdominio:** Administrativo / Presupuesto y Finanzas CAPEX  
 > **Microservicio:** `ms-obras-mas-despliegue` (Puerto: `8084`)  
 > **Bounded Context:** `presupuesto`  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-PRE-BOLSA-PEP`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bolsa_pep.md)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-PRE-BOLSA-PEP`](../../02_contexto/flujos/mas_despliegue/administrativo/bolsa_pep.md)  
 > **Ruta Legacy:** `/getBoPep` (Permiso DB: `320`) $\longrightarrow$ `/savePepBol`
 
 ---
@@ -186,8 +186,8 @@ COMMIT;
 
 | Código | Tipo | Relación | Descripción del Impacto |
 |---|---|---|---|
-| [`HU-MAS-049`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-049/HU-MAS-049.md) | Historia Prerrequisito | Invocador UI | Consola principal desde donde se abre el modal `#modalAddPep`. |
-| [`HU-MAS-010`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-010/HU-MAS-010.md) | Historia Sucesora | Consumidor Funcional | Obras registradas imputan a las bolsas PEP creadas. |
-| [`HU-MAS-021`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-021/HU-MAS-021.md) | Historia Sucesora | Consumidor Funcional | Estaciones y subproyectos móviles vinculados a las bolsas PEP. |
-| [`FLUJO-MAS-ADM-PRE-BOLSA-PEP`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bolsa_pep.md) | Proceso de Negocio | Origen Arquitectónico | Define la Capacidad 2 de registro interactivo unitario de bolsas PEP. |
+| [`HU-MAS-049`](../HU-MAS-049/HU-MAS-049.md) | Historia Prerrequisito | Invocador UI | Consola principal desde donde se abre el modal `#modalAddPep`. |
+| [`HU-MAS-010`](../HU-MAS-010/HU-MAS-010.md) | Historia Sucesora | Consumidor Funcional | Obras registradas imputan a las bolsas PEP creadas. |
+| [`HU-MAS-021`](../HU-MAS-021/HU-MAS-021.md) | Historia Sucesora | Consumidor Funcional | Estaciones y subproyectos móviles vinculados a las bolsas PEP. |
+| [`FLUJO-MAS-ADM-PRE-BOLSA-PEP`](../../02_contexto/flujos/mas_despliegue/administrativo/bolsa_pep.md) | Proceso de Negocio | Origen Arquitectónico | Define la Capacidad 2 de registro interactivo unitario de bolsas PEP. |
 

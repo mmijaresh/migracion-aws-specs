@@ -215,10 +215,10 @@ Característica: Inspección Histórica y Trazabilidad Cronológica de Movimient
 
 ## 9. Trazabilidad y Dependencias de Negocio
 
-* **Historia Prerrequisito:** [`HU-MAS-088`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-088/HU-MAS-088.md) (Consola de Consulta y Monitoreo Multicriterio de Solicitudes de Orden de Compra Grupal).
+* **Historia Prerrequisito:** [`HU-MAS-088`](../HU-MAS-088/HU-MAS-088.md) (Consola de Consulta y Monitoreo Multicriterio de Solicitudes de Orden de Compra Grupal).
 * **Historias Relacionadas:**
-  * [`HU-MAS-086`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-086/HU-MAS-086.md) (Liquidación Transaccional Batch de Solicitudes de Bolsa y Conciliación SAP).
-  * [`HU-MAS-089`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-089/HU-MAS-089.md) (Auditoría Jerárquica y Desglose Financiero de Obras Hijas en Solicitudes de Bolsa).
+  * [`HU-MAS-086`](../HU-MAS-086/HU-MAS-086.md) (Liquidación Transaccional Batch de Solicitudes de Bolsa y Conciliación SAP).
+  * [`HU-MAS-089`](../HU-MAS-089/HU-MAS-089.md) (Auditoría Jerárquica y Desglose Financiero de Obras Hijas en Solicitudes de Bolsa).
 * **Políticas Globales Aplicadas:** `RN-GLO-001` (Auditoría Inmutable) y `RN-GLO-002` (Autenticación y Perfilamiento).
 
 ---

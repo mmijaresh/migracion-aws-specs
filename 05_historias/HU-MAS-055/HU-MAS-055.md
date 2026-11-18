@@ -37,7 +37,7 @@ last_updated: "2026-11-11"
 > **Subdominio:** Administrativo / Certificación y Compras CAPEX  
 > **Microservicio:** `ms-obras-mas-despliegue` (Puerto: `8084`)  
 > **Bounded Context:** `administrativo`  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-SOL-MAS-CAPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/gestion_masiva_oc_capex.md)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-SOL-MAS-CAPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/gestion_masiva_oc_capex.md)  
 > **Ruta Legacy:** `/upMasiOcCre` (Permiso DB: `307`) $\longrightarrow$ `/cf_certificacion/C_creacion_solicitud_creacion_masivo`
 
 ---
@@ -53,7 +53,7 @@ La historia de usuario implementa el componente operativo y transaccional para l
    * Ausencia de solicitudes de compra previas en estado pendiente para el mismo Itemplan (`RN-MAS-024`).
    * Cobertura presupuestal concurrente en los elementos `PEP 1` y `PEP 2` asociados (`RN-MAS-022`).
 3. **Persistencia Transaccional Selectiva:** Permite confirmar la generación exclusivamente para las obras que obtuvieron diagnóstico `APTO`, persistiendo las órdenes en la entidad `solicitud_orden_compra` en estado `PENDIENTE` (`estado = 1`, `tipo_solicitud = 1`) con producto estándar de telecomunicaciones `5000045046` (`config_id_producto_capex`).
-4. **Alimentación Downstream a GETEC:** Las solicitudes generadas quedan encoladas de inmediato para su atención financiera en la bandeja de gestión de compras CAPEX ([`HU-MAS-010`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-010/HU-MAS-010.md)).
+4. **Alimentación Downstream a GETEC:** Las solicitudes generadas quedan encoladas de inmediato para su atención financiera en la bandeja de gestión de compras CAPEX ([`HU-MAS-010`](../HU-MAS-010/HU-MAS-010.md)).
 
 ### 1.2 Declaración de Usuario (INVEST)
 * **Como:** Gestor Móvil Telefónica / Gestor Integratel (`ROLE_GESTOR_MOVIL`, `ROLE_GESTOR_INTEGRATEL`, `ROLE_ADMINISTRADOR`, `ROLE_GESTOR_PRESUPUESTAL`).

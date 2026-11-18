@@ -35,7 +35,7 @@ last_updated: "2026-11-11"
 > **Subdominio:** Administrativo / Presupuesto y Finanzas CAPEX  
 > **Microservicio:** `ms-obras-mas-despliegue` (Puerto: `8084`)  
 > **Bounded Context:** `presupuesto`  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-PRE-BOLSA-PEP`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bolsa_pep.md)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-PRE-BOLSA-PEP`](../../02_contexto/flujos/mas_despliegue/administrativo/bolsa_pep.md)  
 > **Ruta Legacy:** `/getBoPep` (Permiso DB: `320`) $\longrightarrow$ `/delPepBolsa`
 
 ---
@@ -46,7 +46,7 @@ last_updated: "2026-11-11"
 La historia de usuario implementa el componente operativo y transaccional para la **baja lógica controlada (*Soft Delete*)** de **Bolsas Presupuestales PEP** de proyectos de inversión de capital (**CAPEX**) en Más Despliegue. Provee un mecanismo seguro e irreversible para que el área de Finanzas y Control Presupuestal inhabilite la imputación de nuevas órdenes de compra sobre bolsas agotadas, vencidas o reasignadas territorialmente, garantizando:
 1. **Preservación Estricta de Integridad Referencial:** Queda terminantemente prohibido el borrado físico (`DELETE`) en base de datos. Se actualiza el estado a `INACTIVO / CANCELADO` (`estado = 2`), protegiendo el histórico financiero de obras ya liquidadas o certificadas que consumieron fondos de dicho elemento PEP.
 2. **Auditoría Forense e Inmutable (`RN-GLO-001`):** La transacción registra de manera indeleble el usuario cancelador (`usuario_cancela`) y el timestamp exacto del servidor (`fecha_cancela = CURRENT_TIMESTAMP`), insertando adicionalmente un evento en la tabla de auditoría.
-3. **Bloqueo Inmediato Downstream (`RN-MAS-013`):** Al transitar a estado inactivo, el motor de cotizaciones y emisión de órdenes de compra CAPEX ([`HU-MAS-010`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-010/HU-MAS-010.md), [`HU-MAS-021`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-021/HU-MAS-021.md)) bloquea cualquier intento de imputación de fondos contra dicha combinatoria.
+3. **Bloqueo Inmediato Downstream (`RN-MAS-013`):** Al transitar a estado inactivo, el motor de cotizaciones y emisión de órdenes de compra CAPEX ([`HU-MAS-010`](../HU-MAS-010/HU-MAS-010.md), [`HU-MAS-021`](../HU-MAS-021/HU-MAS-021.md)) bloquea cualquier intento de imputación de fondos contra dicha combinatoria.
 4. **Control de Acción Contextual en UI:** El icono de inactivación (`icnAccionEliminarBolsa`) solo se renderiza para bolsas con `estado = 1` (ACTIVO) y usuarios con el scope `mas_despliegue:presupuesto:bolsa_pep:delete`, exigiendo confirmación explícita mediante el diálogo `mdlConfirmarInactivacionBolsa` (`MSG-MAS-CNF-052`).
 
 ### 1.2 Declaración de Usuario (INVEST)

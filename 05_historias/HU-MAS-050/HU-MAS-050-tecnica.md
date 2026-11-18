@@ -11,7 +11,7 @@ last_updated: "2026-11-11"
 > **Audiencia:** Arquitectos Cloud, Desarrolladores Backend (Java 21 / Spring Boot 3), Desarrolladores Frontend (Angular 18+), Especialistas DevSecOps e Ingenieros Cloud AWS.  
 > **Microservicio:** `ms-obras-mas-despliegue` (Puerto: `8084`)  
 > **Bounded Context:** `presupuesto`  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-PRE-BOLSA-PEP`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bolsa_pep.md)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-PRE-BOLSA-PEP`](../../02_contexto/flujos/mas_despliegue/administrativo/bolsa_pep.md)  
 > **Ruta Legacy de Referencia:** `/getBoPep` (Permiso: `320`) $\longrightarrow$ `/savePepBol`
 
 ---
@@ -621,9 +621,9 @@ class CrearBolsaPepServiceTest {
 ## 10. Trazabilidad y Dependencias de Arquitectura
 
 * **Componente Invocador:** `Consola de Bolsas PEP` (Angular 18+).
-* **Módulo Origen:** [`Consola de Bolsas PEP (HU-MAS-049)`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-049/HU-MAS-049.md).
+* **Módulo Origen:** [`Consola de Bolsas PEP (HU-MAS-049)`](../HU-MAS-049/HU-MAS-049.md).
 * **Módulos Sucesores:**
-  * [`Configuración y Datos Maestros (HU-MAS-010)`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-010/HU-MAS-010.md).
-  * [`Estaciones y Subproyectos Móviles (HU-MAS-021)`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-021/HU-MAS-021.md).
-* **Flujo Maestro:** [`FLUJO-MAS-ADM-PRE-BOLSA-PEP`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bolsa_pep.md).
+  * [`Configuración y Datos Maestros (HU-MAS-010)`](../HU-MAS-010/HU-MAS-010.md).
+  * [`Estaciones y Subproyectos Móviles (HU-MAS-021)`](../HU-MAS-021/HU-MAS-021.md).
+* **Flujo Maestro:** [`FLUJO-MAS-ADM-PRE-BOLSA-PEP`](../../02_contexto/flujos/mas_despliegue/administrativo/bolsa_pep.md).
 

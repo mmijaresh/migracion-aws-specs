@@ -35,7 +35,7 @@ last_updated: "2026-11-11"
 > **Subdominio:** Administrativo / Gestión Financiera de Quiebres CAPEX  
 > **Microservicio:** `ms-obras-mas-despliegue` (Puerto: `8084`)  
 > **Bounded Context:** `atencion_orden_compra`  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-QUIEBRE-CAPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_capex.md)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-QUIEBRE-CAPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_capex.md)  
 > **Ruta Legacy:** `/getBandejaPresuOCCapex` (Permiso DB: `329`) $\longrightarrow$ `/liberarQuiebreAdm`
 
 ---
@@ -216,7 +216,7 @@ sequenceDiagram
 ---
 
 ## 6. Trazabilidad y Dependencias
-* **Historias Precedentes:** [`HU-MAS-037`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-037/HU-MAS-037.md) (Consulta y filtrado en bandeja de quiebres).
-* **Historias Sucesoras:** [`HU-MAS-043`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-043/HU-MAS-043.md) (Bandeja de Consulta y Filtrado Multicriterio de Solicitudes en Quiebre OPEX).
-* **Matriz de Operaciones:** Consolidado en fila 43 de [`02_contexto/matrices/matriz_mas_despliegue.csv`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/matrices/matriz_mas_despliegue.csv).
+* **Historias Precedentes:** [`HU-MAS-037`](../HU-MAS-037/HU-MAS-037.md) (Consulta y filtrado en bandeja de quiebres).
+* **Historias Sucesoras:** [`HU-MAS-043`](../HU-MAS-043/HU-MAS-043.md) (Bandeja de Consulta y Filtrado Multicriterio de Solicitudes en Quiebre OPEX).
+* **Matriz de Operaciones:** Consolidado en fila 43 de [`02_contexto/matrices/matriz_mas_despliegue.csv`](../../02_contexto/matrices/matriz_mas_despliegue.csv).
 

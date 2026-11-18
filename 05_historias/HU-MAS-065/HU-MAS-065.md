@@ -232,10 +232,10 @@ sequenceDiagram
 ## 5. Trazabilidad, Dependencias y Enlaces
 
 ### 5.1 Enlaces de Documentación Local
-- **Especificación Funcional Detallada:** [HU-MAS-065-funcional.md](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-065/HU-MAS-065-funcional.md)
-- **Visor Funcional Interactivo:** [HU-MAS-065-funcional.html](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-065/HU-MAS-065-funcional.html)
-- **Especificación Técnica Detallada (SDD):** [HU-MAS-065-tecnica.md](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-065/HU-MAS-065-tecnica.md)
-- **Visor Técnico Interactivo (SDD):** [HU-MAS-065-tecnica.html](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-065/HU-MAS-065-tecnica.html)
+- **Especificación Funcional Detallada:** [HU-MAS-065-funcional.md](HU-MAS-065-funcional.md)
+- **Visor Funcional Interactivo:** [HU-MAS-065-funcional.html](HU-MAS-065-funcional.html)
+- **Especificación Técnica Detallada (SDD):** [HU-MAS-065-tecnica.md](HU-MAS-065-tecnica.md)
+- **Visor Técnico Interactivo (SDD):** [HU-MAS-065-tecnica.html](HU-MAS-065-tecnica.html)
 
 ### 5.2 Dependencias del Framework HubLean
 - **Historias Prerrequisito:** Ninguna (Consola raíz del módulo de techos presupuestarios).

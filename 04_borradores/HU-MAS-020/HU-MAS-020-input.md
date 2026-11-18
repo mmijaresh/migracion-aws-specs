@@ -45,7 +45,7 @@ priority: "High"
 * **Módulo Funcional:** Módulo Administrativo / Certificación / Regularización de Actas OPEX (✅ Entregado)
 * **Rol de Usuario (Como):** Analista de Gestión Económica / Finanzas o Soporte Nivel 2 (`ROLE_GETEC`, `ROLE_SOPORTE_N2`, `ROLE_ADMIN_DESPLIEGUE`) (✅ Entregado)
 * **Acción / Necesidad (Quiero):** Descargar la plantilla oficial en formato Excel (1 columna: `CODIGO SOLICITUD`), cargar el archivo con las solicitudes de Certificación de Orden de Compra OPEX retenidas en estado `EN ESPERA DE ACTA` (`estado = 5`), auditar en memoria la grilla previa de validaciones (verificación de existencia en base de datos, financiamiento OPEX, unicidad de Itemplan asociado y estado inicial estricto en `5`), y confirmar la persistencia atómica en lote para transicionar dichas solicitudes al estado **`PENDIENTE`** (`estado = 1`), registrando la auditoría del usuario ejecutor y la marca temporal de actualización. (✅ Entregado)
-* **Valor / Beneficio (Para):** Desbloquear administrativamente y en bloque las solicitudes de certificación OPEX cuyas actas de conformidad han completado su circuito de suscripción de firmas o han sido regularizadas administrativamente (`RN-MAS-008`), permitiendo que queden inmediatamente disponibles en la cola de trabajo de [HU-MAS-015](file:///c:/Users/Fernando/PhpstormProjects/migracion-aws-specs/04_borradores/HU-MAS-015/HU-MAS-015-input.md) para recibir el Código Oficial de Certificación contable de 10 dígitos, erradicando cuellos de botella operativos y desacoplando la dependencia de usuarios hardcodeados legacy (`RN-GLO-002`, `RN-MAS-010`). (✅ Entregado)
+* **Valor / Beneficio (Para):** Desbloquear administrativamente y en bloque las solicitudes de certificación OPEX cuyas actas de conformidad han completado su circuito de suscripción de firmas o han sido regularizadas administrativamente (`RN-MAS-008`), permitiendo que queden inmediatamente disponibles en la cola de trabajo de [HU-MAS-015](../HU-MAS-015/HU-MAS-015-input.md) para recibir el Código Oficial de Certificación contable de 10 dígitos, erradicando cuellos de botella operativos y desacoplando la dependencia de usuarios hardcodeados legacy (`RN-GLO-002`, `RN-MAS-010`). (✅ Entregado)
 
 ### 1.1 Perfilamiento, Seguridad y Permisos Requeridos (OAuth2 / ABAC)
 * **Roles RBAC Autorizados (SSOT):**
@@ -212,7 +212,7 @@ flowchart TD
 
 ## 5. Reglas de Negocio Vinculadas (SSOT)
 
-* **`RN-MAS-008` (Sincronización de Actas y Certificación):** Toda solicitud de certificación de OC OPEX retenida en espera de acta (`estado = 5`) requiere la constatación de firmas digitales completadas o la regularización administrativa autorizada para transitar al estado `PENDIENTE` (`estado = 1`), condición técnica indispensable para que el analista de GETEC pueda imputar el código contable de certificación en [HU-MAS-015](file:///c:/Users/Fernando/PhpstormProjects/migracion-aws-specs/04_borradores/HU-MAS-015/HU-MAS-015-input.md).
+* **`RN-MAS-008` (Sincronización de Actas y Certificación):** Toda solicitud de certificación de OC OPEX retenida en espera de acta (`estado = 5`) requiere la constatación de firmas digitales completadas o la regularización administrativa autorizada para transitar al estado `PENDIENTE` (`estado = 1`), condición técnica indispensable para que el analista de GETEC pueda imputar el código contable de certificación en [HU-MAS-015](../HU-MAS-015/HU-MAS-015-input.md).
 * **`RN-MAS-010` (Imputación Presupuestaria Condicional y Excluyente OPEX vs CAPEX):** Esta sub-consola aplica exclusivamente sobre solicitudes asociadas a proyectos de gasto operativo (**OPEX**), verificando la imputación a Centros de Costo (CECO), Cuentas Contables y Áreas Funcionales, e inhibiendo la mezcla con órdenes de inversión CAPEX.
 * **`RN-GLO-001` (Registro Inmutable de Auditoría Transaccional):** Toda transición masiva registra el usuario que promovió la solicitud (`usuario_to_pndte`) y la fecha exacta del movimiento (`fecha_to_pndte`).
 * **`RN-GLO-002` (Control de Concurrencia y Bloqueo Optimista):** La transacción por lote bloquea atómicamente los registros de la solicitud para impedir dobles transiciones concurrentes.
@@ -274,7 +274,7 @@ flowchart TD
 - [x] Controles UI nombrados bajo nomenclatura estándar Java/.NET (`lbl...`, `btn...`, `frm...`, `fup...`, `tbl...`, `pnl...`, `mdl...`, `tst...`).
 - [x] CERO dependencias de capturas/imágenes As-Is (`assets/*.png`); diseño descrito exhaustivamente.
 - [x] Seguridad desacoplada mediante Scope OAuth2 (`mas_despliegue:orden_compra:transitar_actas_opex`) y claims ABAC.
-- [x] Regularización atómica de solicitudes hacia estado `PENDIENTE` (`1`) para habilitar [HU-MAS-015](file:///c:/Users/Fernando/PhpstormProjects/migracion-aws-specs/04_borradores/HU-MAS-015/HU-MAS-015-input.md).
+- [x] Regularización atómica de solicitudes hacia estado `PENDIENTE` (`1`) para habilitar [HU-MAS-015](../HU-MAS-015/HU-MAS-015-input.md).
 - [x] Catálogo exhaustivo de mensajes de negocio (`MSG-MAS-TOP-001` .. `MSG-MAS-TOP-010` y `MSG-MAS-SUC-007`).
 - [x] Trazabilidad estricta con el flujo de proceso origen (`FLUJO-MAS-ADM-OC-MAS-TOPENCERT-OPEX`).
 - [x] CERO modificaciones en `05_historias/` (aislamiento garantizado).

@@ -38,7 +38,7 @@ last_updated: "2026-11-11"
 > **Subdominio:** Administrativo / Gestión Financiera de Quiebres OPEX  
 > **Microservicio:** `ms-obras-mas-despliegue` (Puerto: `8084`)  
 > **Bounded Context:** `atencion_orden_compra`  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-QUIEBRE-OPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_opex.md)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-QUIEBRE-OPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_opex.md)  
 > **Ruta Legacy:** `/getBandejaQuiebreOpex` (Permiso DB: `337`) $\longrightarrow$ `/liberarSolicitudOpexRobotRPADespliegue`
 
 ---
@@ -262,9 +262,9 @@ sequenceDiagram
 
 ## 6. Trazabilidad y Dependencias
 * **Historias Precedentes:**
-  * [`HU-MAS-043`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-043/HU-MAS-043.md): Bandeja de Consulta y Filtrado Multicriterio de Solicitudes en Quiebre OPEX.
-  * [`HU-MAS-045`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-045/HU-MAS-045.md): Inspección Modal y Selección Unívoca de Combinatorias de Línea OPEX.
+  * [`HU-MAS-043`](../HU-MAS-043/HU-MAS-043.md): Bandeja de Consulta y Filtrado Multicriterio de Solicitudes en Quiebre OPEX.
+  * [`HU-MAS-045`](../HU-MAS-045/HU-MAS-045.md): Inspección Modal y Selección Unívoca de Combinatorias de Línea OPEX.
 * **Historias Sucesoras:**
-  * [`HU-MAS-046`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-046/HU-MAS-046.md): Devolución y Rollback Transaccional de Obra OPEX a Estado Pre-Liquidado.
-* **Matriz de Operaciones:** Consolidado en fila 45 de [`02_contexto/matrices/matriz_mas_despliegue.csv`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/matrices/matriz_mas_despliegue.csv).
+  * [`HU-MAS-046`](../HU-MAS-046/HU-MAS-046.md): Devolución y Rollback Transaccional de Obra OPEX a Estado Pre-Liquidado.
+* **Matriz de Operaciones:** Consolidado en fila 45 de [`02_contexto/matrices/matriz_mas_despliegue.csv`](../../02_contexto/matrices/matriz_mas_despliegue.csv).
 

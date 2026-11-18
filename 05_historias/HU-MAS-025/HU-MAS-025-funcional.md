@@ -10,9 +10,9 @@ last_updated: "2026-11-11"
 
 > **Audiencia:** Product Owners, Analistas de Negocio, Especialistas de Gestión Económica, Diseñadores UX/UI y QA Funcionales.  
 > **Sistema Origen:** HubLean (+Despliegue) / Módulo Administrativo / Bandeja Orden de Compra CAPEX  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-OC-CAPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_orden_compra_capex.md)  
-> **Historia Precursora:** [HU-MAS-021 (Bandeja de Consulta y Filtrado Multicriterio de Solicitudes de OC CAPEX)](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-021/HU-MAS-021.md)  
-> **Historias Conexas:** [HU-MAS-022 (Auditoría Modal de Detalle de Obra y POs)](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-022/HU-MAS-022.md)
+> **Flujo Origen:** [`FLUJO-MAS-ADM-OC-CAPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_orden_compra_capex.md)  
+> **Historia Precursora:** [HU-MAS-021 (Bandeja de Consulta y Filtrado Multicriterio de Solicitudes de OC CAPEX)](../HU-MAS-021/HU-MAS-021.md)  
+> **Historias Conexas:** [HU-MAS-022 (Auditoría Modal de Detalle de Obra y POs)](../HU-MAS-022/HU-MAS-022.md)
 
 ---
 
@@ -40,9 +40,9 @@ last_updated: "2026-11-11"
   * Transición de la solicitud al estado ATENDIDO con registro del usuario ejecutor y fecha.
   * Notificación flotante de éxito (`tstNotificacionAnulacion`) y refresco dinámico de la bandeja de órdenes de compra.
 * **Fuera del Alcance:**
-  * Tratamiento de solicitudes que caen en quiebre presupuestal (atendido en [HU-MAS-026](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-026/HU-MAS-026-input.md)).
-  * Edición de montos de compra (atendida en [HU-MAS-023](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-023/HU-MAS-023.md)).
-  * Certificación contable de órdenes de compra (atendida en [HU-MAS-024](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-024/HU-MAS-024.md)).
+  * Tratamiento de solicitudes que caen en quiebre presupuestal (atendido en [HU-MAS-026](../../04_borradores/HU-MAS-026/HU-MAS-026-input.md)).
+  * Edición de montos de compra (atendida en [HU-MAS-023](../HU-MAS-023/HU-MAS-023.md)).
+  * Certificación contable de órdenes de compra (atendida en [HU-MAS-024](../HU-MAS-024/HU-MAS-024.md)).
 
 ---
 
@@ -166,7 +166,7 @@ Scenario: Detección y rechazo de solicitud huérfana sin Itemplan
 
 * **Protección contra Doble Clic:** El botón de confirmación debe deshabilitarse inmediatamente tras la primera pulsación para evitar envíos transaccionales redundantes.
 * **Consistencia de Expediente:** La anulación atiende la solicitud administrativa dejando el registro inmutable para consulta en auditorías.
-* **Trazabilidad Funcional:** La anulación concluye el ciclo de vida de la solicitud originada en la bandeja general ([HU-MAS-021](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-021/HU-MAS-021.md)).
+* **Trazabilidad Funcional:** La anulación concluye el ciclo de vida de la solicitud originada en la bandeja general ([HU-MAS-021](../HU-MAS-021/HU-MAS-021.md)).
 
 ---
 

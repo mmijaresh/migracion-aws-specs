@@ -11,7 +11,7 @@ last_updated: 2026-11-11
 > **Audiencia:** Product Owners, Analistas Funcionales, Diseñadores UX/UI y QA Testers.  
 > **Macroproceso:** `HL-134: Gestión de Órdenes de Compra CAPEX`  
 > **Módulo:** Consola Administrativa → Orden de Compra → Atención Masiva → Anulación CAPEX  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-OC-MAS-ANUL`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/atencion_masiva_anulacion_oc_capex.md)
+> **Flujo Origen:** [`FLUJO-MAS-ADM-OC-MAS-ANUL`](../../02_contexto/flujos/mas_despliegue/administrativo/atencion_masiva_anulacion_oc_capex.md)
 
 ---
 

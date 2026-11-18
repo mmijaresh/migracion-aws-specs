@@ -206,10 +206,10 @@ Escenario: Error al consultar un identificador de Itemplan Grupal no existente
 
 ## 9. Trazabilidad y Dependencias de Negocio
 
-* **Historia Previa Requerida:** [`HU-MAS-088`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-088/HU-MAS-088.md) (Consola de Consulta y Monitoreo Multicriterio de Solicitudes de Orden de Compra Grupal).
+* **Historia Previa Requerida:** [`HU-MAS-088`](../HU-MAS-088/HU-MAS-088.md) (Consola de Consulta y Monitoreo Multicriterio de Solicitudes de Orden de Compra Grupal).
 * **Historias Posteriores Conectadas:**
-  * [`HU-MAS-090`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-090/HU-MAS-090-input.md) (Inspección Histórica y Trazabilidad Cronológica de Movimientos de Solicitud de Bolsa).
-  * [`HU-MAS-091`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-091/HU-MAS-091-input.md) (Desvío Controlado y Asignación de Solicitud de Bolsa a Bandeja de Quiebres).
+  * [`HU-MAS-090`](../../04_borradores/HU-MAS-090/HU-MAS-090-input.md) (Inspección Histórica y Trazabilidad Cronológica de Movimientos de Solicitud de Bolsa).
+  * [`HU-MAS-091`](../../04_borradores/HU-MAS-091/HU-MAS-091-input.md) (Desvío Controlado y Asignación de Solicitud de Bolsa a Bandeja de Quiebres).
   * Consola de Atención Masiva de Solicitudes (`HU-MAS-085`, `HU-MAS-086`).
 
 ---

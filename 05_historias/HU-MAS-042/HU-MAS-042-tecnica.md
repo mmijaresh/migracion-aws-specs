@@ -11,7 +11,7 @@ last_updated: "2026-11-11"
 > **Audiencia:** Arquitectos Cloud, Desarrolladores Backend (Java 21 / Spring Boot 3), Desarrolladores Frontend (Angular 18+), Especialistas DevSecOps e Ingenieros Cloud AWS.  
 > **Microservicio:** `ms-obras-mas-despliegue` (Puerto: `8084`)  
 > **Bounded Context:** `atencion_orden_compra`  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-QUIEBRE-CAPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_capex.md)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-QUIEBRE-CAPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_capex.md)  
 > **Ruta Legacy de Referencia:** `/getBandejaPresuOCCapex` (Permiso: `329`) $\longrightarrow$ `/liberarQuiebreAdm`
 
 ---
@@ -440,8 +440,8 @@ sequenceDiagram
 * **Microservicio:** `ms-obras-mas-despliegue`
 * **Rama Git:** `feature/HI-mas-despliegue`
 * **Entregables:**
-  - Código unificado: [`HU-MAS-042.md`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-042/HU-MAS-042.md)
-  - Especificación funcional: [`HU-MAS-042-funcional.md`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-042/HU-MAS-042-funcional.md)
-  - Visor funcional HTML: [`HU-MAS-042-funcional.html`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-042/HU-MAS-042-funcional.html)
-  - Visor técnico HTML: [`HU-MAS-042-tecnica.html`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-042/HU-MAS-042-tecnica.html)
+  - Código unificado: [`HU-MAS-042.md`](HU-MAS-042.md)
+  - Especificación funcional: [`HU-MAS-042-funcional.md`](HU-MAS-042-funcional.md)
+  - Visor funcional HTML: [`HU-MAS-042-funcional.html`](HU-MAS-042-funcional.html)
+  - Visor técnico HTML: [`HU-MAS-042-tecnica.html`](HU-MAS-042-tecnica.html)
 

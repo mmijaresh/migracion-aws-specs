@@ -9,7 +9,7 @@ last_updated: "2026-11-11"
 # HU-MAS-032 -- Especificación Funcional: Validación Transaccional de Solicitudes de Edición de OC OPEX y Conciliación Financiera
 
 > **Audiencia:** Analistas Funcionales, Product Owners, Diseñadores UX/UI, Analistas QA y Gestores de Negocio (TDP / GETEC).  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-OC-OPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_orden_compra_opex.md) (Capacidad 4: Validación de Edición de OC OPEX)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-OC-OPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_orden_compra_opex.md) (Capacidad 4: Validación de Edición de OC OPEX)  
 > **Ruta Legacy de Referencia:** `/mCreacionOCItemplan` (Permiso: `283`) $\rightarrow$ `/valSolEdiOCopex`  
 > **Sistema Target:** Consola Unificada de Órdenes de Compra Más Despliegue (Angular 18+)
 

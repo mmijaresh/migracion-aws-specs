@@ -4,8 +4,8 @@
 > **Dominio:** Más Despliegue (`mas_despliegue`)  
 > **Subdominio:** Administrativo / Presupuesto y Finanzas CAPEX  
 > **Módulo:** Presupuesto - Gestión de Bolsas PEP  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-PRE-BOLSA-PEP`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bolsa_pep.md)  
-> **Historia Relacionada:** [`HU-MAS-051.md`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-051/HU-MAS-051.md)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-PRE-BOLSA-PEP`](../../02_contexto/flujos/mas_despliegue/administrativo/bolsa_pep.md)  
+> **Historia Relacionada:** [`HU-MAS-051.md`](HU-MAS-051.md)  
 > **Estado:** Generado  
 
 ---

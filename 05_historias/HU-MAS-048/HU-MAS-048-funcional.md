@@ -9,7 +9,7 @@ last_updated: "2026-11-11"
 # HU-MAS-048 -- Especificación Funcional: Liberación Administrativa Directa de Solicitud en Quiebre OPEX
 
 > **Audiencia:** Analistas Funcionales, Product Owners, Diseñadores UX/UI, Analistas QA y Jefaturas Financieras (TDP / GETEC / Contratistas).  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-QUIEBRE-OPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_opex.md)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-QUIEBRE-OPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_opex.md)  
 > **Ruta Legacy de Referencia:** `/getBandejaQuiebreOpex` (Permiso: `337`) $\longrightarrow$ `/liberarQuiebreAdmOpex`  
 > **Sistema Target:** Consola Unificada de Gestión de Quiebres OPEX (Angular 18+)
 
@@ -176,7 +176,7 @@ Escenario: Cancelación de la confirmación de liberación administrativa OPEX
 
 ## 10. Trazabilidad con Otros Módulos
 
-* **Módulo Origen:** [`Bandeja de Quiebres OPEX (HU-MAS-043)`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-043/HU-MAS-043.md) — Provee la consola de quiebres sobre la cual se invoca la acción acelerada.
-* **Módulo Receptor:** [`Atención Masiva de Compras OPEX (HU-MAS-016)`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-016/HU-MAS-016.md) — Recibe la solicitud habilitada para atención de pedidos en SAP.
-* **Flujo Maestro:** [`FLUJO-MAS-ADM-QUIEBRE-OPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_opex.md).
+* **Módulo Origen:** [`Bandeja de Quiebres OPEX (HU-MAS-043)`](../HU-MAS-043/HU-MAS-043.md) — Provee la consola de quiebres sobre la cual se invoca la acción acelerada.
+* **Módulo Receptor:** [`Atención Masiva de Compras OPEX (HU-MAS-016)`](../HU-MAS-016/HU-MAS-016.md) — Recibe la solicitud habilitada para atención de pedidos en SAP.
+* **Flujo Maestro:** [`FLUJO-MAS-ADM-QUIEBRE-OPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_opex.md).
 

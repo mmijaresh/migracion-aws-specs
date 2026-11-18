@@ -35,7 +35,7 @@ last_updated: "2026-11-11"
 
 * **Como:** Analista de Gestión Económica / Finanzas (`ROLE_GETEC`), Soporte Técnico Nivel 2 (`ROLE_SOPORTE_N2`) o Administrador de Despliegue (`ROLE_ADMIN_DESPLIEGUE`) con facultades de control y regularización operativa en Más Despliegue.
 * **Quiero:** Descargar la plantilla oficial en formato Excel (de 1 columna: Código de Solicitud), cargar el archivo con las solicitudes de Certificación de Orden de Compra OPEX retenidas en estado `EN ESPERA DE ACTA`, pre-visualizar en memoria los resultados de validación fila por fila (verificando la existencia de la solicitud, imputación a gasto operativo OPEX, que cuente con exactamente una obra asociada y que no se encuentre en estados improcedentes) y confirmar la persistencia atómica en lote.
-* **Para:** Desbloquear administrativamente y en bloque las solicitudes de certificación OPEX cuyas actas de conformidad han completado su circuito formal de firmas o han recibido exención administrativa autorizada (`RN-MAS-008`), transicionándolas al estado `PENDIENTE` para que queden inmediatamente disponibles en la cola de trabajo de [HU-MAS-015](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-015/HU-MAS-015-funcional.md) para recibir el Código Oficial de Certificación contable de 10 dígitos, erradicando cuellos de botella operativos y desacoplando la dependencia de usuarios hardcodeados legacy (`RN-GLO-002`, `RN-MAS-010`).
+* **Para:** Desbloquear administrativamente y en bloque las solicitudes de certificación OPEX cuyas actas de conformidad han completado su circuito formal de firmas o han recibido exención administrativa autorizada (`RN-MAS-008`), transicionándolas al estado `PENDIENTE` para que queden inmediatamente disponibles en la cola de trabajo de [HU-MAS-015](../HU-MAS-015/HU-MAS-015-funcional.md) para recibir el Código Oficial de Certificación contable de 10 dígitos, erradicando cuellos de botella operativos y desacoplando la dependencia de usuarios hardcodeados legacy (`RN-GLO-002`, `RN-MAS-010`).
 
 ---
 
@@ -44,7 +44,7 @@ last_updated: "2026-11-11"
 ### 2.1 Justificación Operativa y Valor de Negocio
 En las intervenciones de mantenimiento, desmontaje y soporte técnico sobre infraestructura de telecomunicaciones financiadas mediante gasto operativo (**OPEX**), la liquidación económica requiere la emisión y firma jerárquica del Acta de Conformidad de Servicio. Mientras las partes no concluyen la suscripción digital o subsanación de observaciones, el expediente permanece retenido preventivamente en el estado `EN ESPERA DE ACTA`.
 
-Históricamente en el aplicativo legacy, la regularización de estas actas requería la intervención forzada de un usuario estático configurado en código fuente (`'hub lean soporte 2'`), generando cuellos de botella y riesgos de indisponibilidad. En la arquitectura moderna, esta funcionalidad se concibe como una consola especializada y gobernada por roles RBAC (`ROLE_GETEC`, `ROLE_SOPORTE_N2`), permitiendo a los operadores procesar lotes masivos de solicitudes con análisis previo en memoria y transición inmediata a `PENDIENTE`, habilitándolas para la asignación del código contable en la historia [HU-MAS-015](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-015/HU-MAS-015-funcional.md).
+Históricamente en el aplicativo legacy, la regularización de estas actas requería la intervención forzada de un usuario estático configurado en código fuente (`'hub lean soporte 2'`), generando cuellos de botella y riesgos de indisponibilidad. En la arquitectura moderna, esta funcionalidad se concibe como una consola especializada y gobernada por roles RBAC (`ROLE_GETEC`, `ROLE_SOPORTE_N2`), permitiendo a los operadores procesar lotes masivos de solicitudes con análisis previo en memoria y transición inmediata a `PENDIENTE`, habilitándolas para la asignación del código contable en la historia [HU-MAS-015](../HU-MAS-015/HU-MAS-015-funcional.md).
 
 ### 2.2 Matriz de Controles de Interfaz (Estándar Java/.NET)
 
@@ -79,7 +79,7 @@ Históricamente en el aplicativo legacy, la regularización de estas actas reque
 ## 3. Reglas de Negocio Oficiales y Mensajería (SSOT)
 
 ### 3.1 Catálogo de Reglas de Negocio
-* **`RN-MAS-008` (Sincronización de Actas y Certificación):** Toda solicitud de certificación de Orden de Compra OPEX en espera de acta requiere la confirmación formal de firmas digitales o subsanación administrativa para transitar al estado `PENDIENTE`, condición indispensable para que el analista de GETEC pueda imputar el código contable de certificación en [HU-MAS-015](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-015/HU-MAS-015-funcional.md).
+* **`RN-MAS-008` (Sincronización de Actas y Certificación):** Toda solicitud de certificación de Orden de Compra OPEX en espera de acta requiere la confirmación formal de firmas digitales o subsanación administrativa para transitar al estado `PENDIENTE`, condición indispensable para que el analista de GETEC pueda imputar el código contable de certificación en [HU-MAS-015](../HU-MAS-015/HU-MAS-015-funcional.md).
 * **`RN-MAS-010` (Imputación Presupuestaria Condicional y Excluyente OPEX vs CAPEX):** Esta consola opera exclusivamente sobre solicitudes de gasto operativo (OPEX) imputadas a Centros de Costo (CECO), Cuentas Contables y Áreas Funcionales. Cualquier solicitud perteneciente a bolsa de inversión CAPEX es bloqueada o excluida del lote.
 * **`RN-GLO-001` (Registro Inmutable de Auditoría Transaccional):** Toda transición masiva registra de forma inmutable el usuario que promovió la solicitud y la fecha y hora exacta del movimiento.
 * **`RN-GLO-002` (Control de Concurrencia y Bloqueo Optimista):** La transacción por lote bloquea atómicamente los registros de la solicitud para impedir dobles transiciones concurrentes sobre el mismo expediente.
@@ -176,7 +176,7 @@ flowchart TD
 5. La grilla muestra las filas con badge `OK` en verde y el panel de resumen indica el total de registros aptos.
 6. El usuario pulsa `btnProcesar`, revisa el diálogo de confirmación y hace clic en `Confirmar`.
 7. El sistema actualiza las solicitudes a estado `PENDIENTE`, registra el usuario y la fecha actual, y emite la notificación `MSG-MAS-SUC-007`.
-8. Las solicitudes quedan inmediatamente disponibles en la consola de certificación OPEX de [HU-MAS-015](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-015/HU-MAS-015-funcional.md).
+8. Las solicitudes quedan inmediatamente disponibles en la consola de certificación OPEX de [HU-MAS-015](../HU-MAS-015/HU-MAS-015-funcional.md).
 
 ### 5.2 Casos de Excepción y Flujos Alternos
 * **Solicitud que ya está Pendiente:** Si una solicitud ya se encuentra en `PENDIENTE`, se resalta en rojo con `MSG-MAS-TOP-004` para alertar al operador de que ya está lista para certificación.
@@ -288,8 +288,8 @@ Scenario: Cancelación y descarte del lote pre-validado sin impacto en el sistem
 ## 9. Supuestos y Dependencias Funcionales
 
 1. **Circuito de Firmas Digitales en OPEX:** Se asume que las solicitudes incluidas en el archivo cuentan con el sustento documental de firmas completadas en el Acta de Conformidad Digital o disponen de autorización formal de exención emitida por GETEC o Soporte Nivel 2 (`RN-MAS-008`).
-2. **Disponibilidad de [HU-MAS-015](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-015/HU-MAS-015-funcional.md):** Las solicitudes transitadas a `PENDIENTE` en esta historia son consumidas inmediatamente por la consola de atención masiva de certificación OPEX para el cierre contable.
-3. **Aislamiento Presupuestal OPEX:** Esta consola opera exclusivamente sobre solicitudes de tipo Certificación con presupuesto operativo (OPEX). Las certificaciones CAPEX cuentan con su propio circuito en [HU-MAS-019](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-019/HU-MAS-019-funcional.md).
+2. **Disponibilidad de [HU-MAS-015](../HU-MAS-015/HU-MAS-015-funcional.md):** Las solicitudes transitadas a `PENDIENTE` en esta historia son consumidas inmediatamente por la consola de atención masiva de certificación OPEX para el cierre contable.
+3. **Aislamiento Presupuestal OPEX:** Esta consola opera exclusivamente sobre solicitudes de tipo Certificación con presupuesto operativo (OPEX). Las certificaciones CAPEX cuentan con su propio circuito en [HU-MAS-019](../HU-MAS-019/HU-MAS-019-funcional.md).
 
 ---
 

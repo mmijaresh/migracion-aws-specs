@@ -35,7 +35,7 @@ last_updated: "2026-11-11"
 > **Subdominio:** Administrativo / Gestión Financiera de Quiebres OPEX  
 > **Microservicio:** `ms-obras-mas-despliegue` (Puerto: `8084`)  
 > **Bounded Context:** `atencion_orden_compra`  
-> **Flujo Origen:** [`FLUJO-MAS-ADM-QUIEBRE-OPEX`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_opex.md)  
+> **Flujo Origen:** [`FLUJO-MAS-ADM-QUIEBRE-OPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/bandeja_quiebres_opex.md)  
 > **Ruta Legacy:** `/getBandejaQuiebreOpex` (Permiso DB: `337`) $\longrightarrow$ `/openModalLiberarSol`
 
 ---
@@ -233,7 +233,7 @@ sequenceDiagram
 ---
 
 ## 6. Trazabilidad y Dependencias
-* **Historias Precedentes:** [`HU-MAS-043`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-043/HU-MAS-043.md) (Bandeja de Consulta y Filtrado Multicriterio de Solicitudes en Quiebre OPEX).
-* **Historias Sucesoras:** [`HU-MAS-044`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-044/HU-MAS-044.md) (Dictamen de Liberación Presupuestal y Reasignación Contable OPEX con Vinculación SBE).
-* **Matriz de Operaciones:** Consolidado en fila 46 de [`02_contexto/matrices/matriz_mas_despliegue.csv`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/02_contexto/matrices/matriz_mas_despliegue.csv).
+* **Historias Precedentes:** [`HU-MAS-043`](../HU-MAS-043/HU-MAS-043.md) (Bandeja de Consulta y Filtrado Multicriterio de Solicitudes en Quiebre OPEX).
+* **Historias Sucesoras:** [`HU-MAS-044`](../HU-MAS-044/HU-MAS-044.md) (Dictamen de Liberación Presupuestal y Reasignación Contable OPEX con Vinculación SBE).
+* **Matriz de Operaciones:** Consolidado en fila 46 de [`02_contexto/matrices/matriz_mas_despliegue.csv`](../../02_contexto/matrices/matriz_mas_despliegue.csv).
 

@@ -229,11 +229,11 @@ Característica: Desvío Preventivo y Retención por Quiebre Presupuestal de Sol
 
 ## 9. Trazabilidad y Dependencias de Negocio
 
-* **Historia Prerrequisito:** [`HU-MAS-088`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-088/HU-MAS-088.md) (Consola de Consulta y Monitoreo Multicriterio de Solicitudes de Orden de Compra Grupal).
+* **Historia Prerrequisito:** [`HU-MAS-088`](../HU-MAS-088/HU-MAS-088.md) (Consola de Consulta y Monitoreo Multicriterio de Solicitudes de Orden de Compra Grupal).
 * **Historias Sucesoras:**
-  * [`HU-MAS-092`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-092/HU-MAS-092-input.md) (Consola de Consulta y Monitoreo Especializado de Solicitudes de Bolsa en Quiebre Presupuestal).
-  * [`HU-MAS-094`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-094/HU-MAS-094-input.md) (Dictamen Resolutivo y Liberación Transaccional de Solicitudes de Bolsa en Quiebre Presupuestal).
-* **Historias de Trazabilidad:** [`HU-MAS-090`](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-090/HU-MAS-090.md) (Inspección Histórica y Trazabilidad Cronológica de Movimientos de Solicitud de Bolsa).
+  * [`HU-MAS-092`](../../04_borradores/HU-MAS-092/HU-MAS-092-input.md) (Consola de Consulta y Monitoreo Especializado de Solicitudes de Bolsa en Quiebre Presupuestal).
+  * [`HU-MAS-094`](../../04_borradores/HU-MAS-094/HU-MAS-094-input.md) (Dictamen Resolutivo y Liberación Transaccional de Solicitudes de Bolsa en Quiebre Presupuestal).
+* **Historias de Trazabilidad:** [`HU-MAS-090`](../HU-MAS-090/HU-MAS-090.md) (Inspección Histórica y Trazabilidad Cronológica de Movimientos de Solicitud de Bolsa).
 
 ---
 

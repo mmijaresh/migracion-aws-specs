@@ -68,13 +68,13 @@ Esta bandeja proporciona un tablero de supervisión ágil y potente con filtros 
 | `spnCargandoBandeja` | Indicador de Progreso | No (Display) | Informa que la bandeja está recuperando datos del servidor. | Spinner reactivo que previene interacciones duplicadas durante la consulta. |
 | `tblSolicitudesOcCapex` | Grilla DataTable | **Sí** | Despliega el listado de solicitudes con sus atributos de negocio. | Grilla interactiva paginada (10/25/50/100 registros), ordenable por columna y con buscador en memoria. |
 | `lblColAcciones` | Columna Grilla | **Sí** | Agrupa los botones de acción contextuales por fila. | Los botones se habilitan condicionalmente según la tipología (`CREACION`, `EDICION`, `CERTIFICACION`, `ANULACION`) y el estado (`PENDIENTE`). |
-| `icnVerDetalleSolicitud` | Botón Icono (Lupa) | **Sí** | Abre el modal de auditoría de detalle de obra y desglose de POs. | Invoca la historia sucesora [HU-MAS-022](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-022/HU-MAS-022-input.md). Disponible en todas las filas. |
-| `icnValidarEdicion` | Botón Icono (Check verde) | No (Condicional) | Dispara la conciliación de Costo SAP para solicitudes de Edición. | Visible únicamente si `Transacción == EDICION OC` y `Estado == PENDIENTE`. Invoca [HU-MAS-023](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-023/HU-MAS-023-input.md). |
-| `icnCertificarSolicitud` | Botón Icono (Moneda) | No (Condicional) | Abre el formulario de imputación de código contable de certificación. | Visible únicamente si `Transacción == CERTIFICACION OC` y `Estado == PENDIENTE`. Invoca [HU-MAS-024](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-024/HU-MAS-024-input.md). |
-| `icnAnularPosicionOc` | Botón Icono (Maletín) | No (Condicional) | Inicia el flujo de baja de posición de OC. | Visible si `Transacción == ANULACION POS. OC` y `Estado == PENDIENTE`. Invoca [HU-MAS-025](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-025/HU-MAS-025-input.md). |
-| `icnSuspenderQuiebre` | Botón Icono (Cruz roja) | No (Condicional) | Abre el modal de derivación de solicitud a quiebre presupuestal. | Visible en solicitudes `PENDIENTE` que presenten observaciones presupuestales. Invoca [HU-MAS-026](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-026/HU-MAS-026-input.md). |
-| `icnDescargarActaPdf` | Botón Icono (PDF) | No (Condicional) | Descarga el documento formal del Acta de Certificación suscrita. | Visible si existe acta digital generada. Invoca [HU-MAS-027](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-027/HU-MAS-027-input.md). |
-| `icnVerEvidenciasAws` | Botón Icono (Carpeta) | No (Condicional) | Abre la galería de evidencias fotográficas en Amazon S3. | Visible para obras con repositorio de fotos vinculado. Invoca [HU-MAS-028](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-028/HU-MAS-028-input.md). |
+| `icnVerDetalleSolicitud` | Botón Icono (Lupa) | **Sí** | Abre el modal de auditoría de detalle de obra y desglose de POs. | Invoca la historia sucesora [HU-MAS-022](../../04_borradores/HU-MAS-022/HU-MAS-022-input.md). Disponible en todas las filas. |
+| `icnValidarEdicion` | Botón Icono (Check verde) | No (Condicional) | Dispara la conciliación de Costo SAP para solicitudes de Edición. | Visible únicamente si `Transacción == EDICION OC` y `Estado == PENDIENTE`. Invoca [HU-MAS-023](../../04_borradores/HU-MAS-023/HU-MAS-023-input.md). |
+| `icnCertificarSolicitud` | Botón Icono (Moneda) | No (Condicional) | Abre el formulario de imputación de código contable de certificación. | Visible únicamente si `Transacción == CERTIFICACION OC` y `Estado == PENDIENTE`. Invoca [HU-MAS-024](../../04_borradores/HU-MAS-024/HU-MAS-024-input.md). |
+| `icnAnularPosicionOc` | Botón Icono (Maletín) | No (Condicional) | Inicia el flujo de baja de posición de OC. | Visible si `Transacción == ANULACION POS. OC` y `Estado == PENDIENTE`. Invoca [HU-MAS-025](../../04_borradores/HU-MAS-025/HU-MAS-025-input.md). |
+| `icnSuspenderQuiebre` | Botón Icono (Cruz roja) | No (Condicional) | Abre el modal de derivación de solicitud a quiebre presupuestal. | Visible en solicitudes `PENDIENTE` que presenten observaciones presupuestales. Invoca [HU-MAS-026](../../04_borradores/HU-MAS-026/HU-MAS-026-input.md). |
+| `icnDescargarActaPdf` | Botón Icono (PDF) | No (Condicional) | Descarga el documento formal del Acta de Certificación suscrita. | Visible si existe acta digital generada. Invoca [HU-MAS-027](../../04_borradores/HU-MAS-027/HU-MAS-027-input.md). |
+| `icnVerEvidenciasAws` | Botón Icono (Carpeta) | No (Condicional) | Abre la galería de evidencias fotográficas en Amazon S3. | Visible para obras con repositorio de fotos vinculado. Invoca [HU-MAS-028](../../04_borradores/HU-MAS-028/HU-MAS-028-input.md). |
 
 ---
 
@@ -143,7 +143,7 @@ flowchart TD
 3. El operador selecciona el estado `"PENDIENTE"`, la gerencia responsable y hace clic en `btnConsultar`.
 4. El sistema realiza la búsqueda y presenta las solicitudes coincidentes en `tblSolicitudesOcCapex`.
 5. Cada fila exhibe el código de solicitud correlativo, código de Itemplan, promotor, gerencia, proyecto, subproyecto, contratista, PEP 2, Cesta, número de OC e importes financieros.
-6. El operador puede inspeccionar el detalle de obra haciendo clic en el icono de lupa (`icnVerDetalleSolicitud`), abriendo el modal de [HU-MAS-022](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-022/HU-MAS-022-input.md).
+6. El operador puede inspeccionar el detalle de obra haciendo clic en el icono de lupa (`icnVerDetalleSolicitud`), abriendo el modal de [HU-MAS-022](../../04_borradores/HU-MAS-022/HU-MAS-022-input.md).
 
 ### 5.2 Casos de Excepción y Flujos Alternos
 * **Segregación de Promotor B2B Exclusivo:** Si un usuario pertenece a una contrata o célula B2B (`ONLY_B2B`), el combo de promotores aparece bloqueado en el promotor B2B y las consultas filtran automáticamente solo obras B2B, impidiendo el acceso a proyectos no B2B (`RN-GLO-003`).
@@ -237,7 +237,7 @@ Scenario: Restablecimiento de filtros de búsqueda a valores predeterminados
 ## 9. Supuestos y Dependencias Funcionales
 
 1. **Catálogos Maestros:** Se asume que los catálogos de gerencias, promotores y subproyectos se encuentran sincronizados y activos en la base de datos de Más Despliegue.
-2. **Disponibilidad de Microhistorias Accesorias:** Las acciones avanzadas por fila (detalle de POs, conciliación de Costo SAP, certificación y desvío a quiebres) son gobernadas por sus respectivas microhistorias ([HU-MAS-022](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-022/HU-MAS-022-input.md) a [HU-MAS-028](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/04_borradores/HU-MAS-028/HU-MAS-028-input.md)).
+2. **Disponibilidad de Microhistorias Accesorias:** Las acciones avanzadas por fila (detalle de POs, conciliación de Costo SAP, certificación y desvío a quiebres) son gobernadas por sus respectivas microhistorias ([HU-MAS-022](../../04_borradores/HU-MAS-022/HU-MAS-022-input.md) a [HU-MAS-028](../../04_borradores/HU-MAS-028/HU-MAS-028-input.md)).
 3. **Aislamiento Presupuestal CAPEX:** Esta consola supervisa exclusivamente solicitudes de financiamiento de capital (CAPEX). Las órdenes operativas OPEX son gobernadas en sus consolas dedicadas.
 
 ---

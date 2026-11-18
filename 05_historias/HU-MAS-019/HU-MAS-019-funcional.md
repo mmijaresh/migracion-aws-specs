@@ -34,7 +34,7 @@ last_updated: "2026-11-11"
 
 * **Como:** Analista de Gestión Económica / Finanzas (`ROLE_GETEC`) o Administrador de Despliegue (`ROLE_ADMIN_DESPLIEGUE`) con facultades de control y regularización administrativa en Más Despliegue.
 * **Quiero:** Descargar la plantilla oficial en formato Excel (de 1 columna: Código de Solicitud), cargar el archivo con las solicitudes de Certificación de Orden de Compra CAPEX retenidas en estado `EN ESPERA DE ACTA`, pre-visualizar en memoria los resultados de validación fila por fila (verificando la existencia de la solicitud, que cuente con exactamente una obra asociada y que no se encuentre en estados improcedentes) y confirmar la persistencia atómica en lote.
-* **Para:** Desbloquear administrativamente y en bloque las solicitudes de certificación cuyas actas digitales han completado su circuito formal de firmas o han recibido exención administrativa (`RN-MAS-008`), transicionándolas al estado `PENDIENTE` para que queden inmediatamente disponibles en la cola de trabajo de [HU-MAS-014](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-014/HU-MAS-014-funcional.md) para recibir el Código de Certificación contable de SAP ERP, evitando demoras operativas y garantizando una auditoría inmutable de la regularización.
+* **Para:** Desbloquear administrativamente y en bloque las solicitudes de certificación cuyas actas digitales han completado su circuito formal de firmas o han recibido exención administrativa (`RN-MAS-008`), transicionándolas al estado `PENDIENTE` para que queden inmediatamente disponibles en la cola de trabajo de [HU-MAS-014](../HU-MAS-014/HU-MAS-014-funcional.md) para recibir el Código de Certificación contable de SAP ERP, evitando demoras operativas y garantizando una auditoría inmutable de la regularización.
 
 ---
 
@@ -43,7 +43,7 @@ last_updated: "2026-11-11"
 ### 2.1 Justificación Operativa y Valor de Negocio
 En el flujo de obras de Más Despliegue con presupuesto de capital (CAPEX), cuando una obra concluye sus trabajos físicos y pasa a la etapa de liquidación, se emite un Acta de Certificación Digital que debe ser suscrita por los distintos niveles jerárquicos de la empresa (contratista, supervisor, gestor territorial). Mientras las firmas se encuentran en proceso de recolección, la solicitud de certificación permanece en el estado `EN ESPERA DE ACTA`.
 
-Una vez que las firmas digitales son completadas o que se emite una subsanación formal por el área de control financiero (GETEC), estas solicitudes deben ser promovidas al estado `PENDIENTE`. Esta consola especializada proporciona al analista una herramienta masiva y segura para procesar en lote decenas o cientos de solicitudes simultáneamente mediante un archivo Excel, aplicando validaciones preventivas antes de consolidar el cambio de estado y habilitándolas de inmediato para la imputación contable en la historia [HU-MAS-014](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-014/HU-MAS-014-funcional.md).
+Una vez que las firmas digitales son completadas o que se emite una subsanación formal por el área de control financiero (GETEC), estas solicitudes deben ser promovidas al estado `PENDIENTE`. Esta consola especializada proporciona al analista una herramienta masiva y segura para procesar en lote decenas o cientos de solicitudes simultáneamente mediante un archivo Excel, aplicando validaciones preventivas antes de consolidar el cambio de estado y habilitándolas de inmediato para la imputación contable en la historia [HU-MAS-014](../HU-MAS-014/HU-MAS-014-funcional.md).
 
 ### 2.2 Matriz de Controles de Interfaz (Estándar Java/.NET)
 
@@ -78,7 +78,7 @@ Una vez que las firmas digitales son completadas o que se emite una subsanación
 ## 3. Reglas de Negocio Oficiales y Mensajería (SSOT)
 
 ### 3.1 Catálogo de Reglas de Negocio
-* **`RN-MAS-008` (Sincronización de Actas y Certificación):** Toda solicitud de certificación de Orden de Compra en espera de acta requiere la confirmación formal de firmas digitales o subsanación administrativa para transitar al estado `PENDIENTE`, condición indispensable para que el analista de GETEC pueda imputar el código contable de certificación en [HU-MAS-014](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-014/HU-MAS-014-funcional.md).
+* **`RN-MAS-008` (Sincronización de Actas y Certificación):** Toda solicitud de certificación de Orden de Compra en espera de acta requiere la confirmación formal de firmas digitales o subsanación administrativa para transitar al estado `PENDIENTE`, condición indispensable para que el analista de GETEC pueda imputar el código contable de certificación en [HU-MAS-014](../HU-MAS-014/HU-MAS-014-funcional.md).
 * **`RN-GLO-001` (Registro Inmutable de Auditoría Transaccional):** Toda transición masiva registra de forma inmutable el usuario que promovió la solicitud y la fecha y hora exacta del movimiento.
 * **`RN-GLO-002` (Control de Concurrencia y Bloqueo Optimista):** La transacción por lote bloquea atómicamente los registros de la solicitud para impedir dobles transiciones concurrentes sobre el mismo expediente.
 * **`RN-GLO-003` (Trazabilidad E2E de Eventos de Integración):** Las solicitudes transitadas quedan inmediatamente disponibles en las vistas y filtros de estado `PENDIENTE` de la consola de certificación CAPEX.
@@ -173,7 +173,7 @@ flowchart TD
 5. La grilla muestra las filas con badge `OK` en verde y el panel de resumen indica el total de registros aptos.
 6. El usuario pulsa `btnProcesar`, revisa el diálogo de confirmación y hace clic en `Confirmar`.
 7. El sistema actualiza las solicitudes a estado `PENDIENTE`, registra el usuario y la fecha actual, y emite la notificación `MSG-MAS-SUC-006`.
-8. Las solicitudes quedan inmediatamente disponibles en la consola de certificación de [HU-MAS-014](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-014/HU-MAS-014-funcional.md).
+8. Las solicitudes quedan inmediatamente disponibles en la consola de certificación de [HU-MAS-014](../HU-MAS-014/HU-MAS-014-funcional.md).
 
 ### 5.2 Casos de Excepción y Flujos Alternos
 * **Solicitud que ya está Pendiente:** Si una solicitud ya se encuentra en `PENDIENTE`, se resalta en rojo con `MSG-MAS-TPC-002` para evitar dobles transiciones y alertar al operador de que ya puede ser certificada.
@@ -276,7 +276,7 @@ Scenario: Cancelación y descarte del lote pre-validado sin impacto en el sistem
 ## 9. Supuestos y Dependencias Funcionales
 
 1. **Circuito de Firmas Digitales:** Se asume que las solicitudes incluidas en el archivo cuentan con el sustento documental de firmas completas en el Acta de Certificación Digital o disponen de autorización formal de exención emitida por GETEC (`RN-MAS-008`).
-2. **Disponibilidad de [HU-MAS-014](file:///c:/Users/Felix%20Chavarry/OneDrive/Desktop/GESOSIS/migracion-aws-specs/05_historias/HU-MAS-014/HU-MAS-014-funcional.md):** Las solicitudes transitadas a `PENDIENTE` en esta historia son consumidas inmediatamente por la consola de atención masiva de certificación CAPEX para el cierre contable.
+2. **Disponibilidad de [HU-MAS-014](../HU-MAS-014/HU-MAS-014-funcional.md):** Las solicitudes transitadas a `PENDIENTE` en esta historia son consumidas inmediatamente por la consola de atención masiva de certificación CAPEX para el cierre contable.
 3. **Aislamiento Presupuestal:** Esta consola opera exclusivamente sobre solicitudes de tipo Certificación con financiamiento CAPEX. Las certificaciones OPEX cuentan con su propio circuito y controles diferenciados.
 
 ---
