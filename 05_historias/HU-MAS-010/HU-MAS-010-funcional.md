@@ -2,8 +2,8 @@
 id: HU-MAS-010
 title: "Especificación Funcional: Atención Masiva en Lote de Creación de Orden de Compra CAPEX"
 domain: mas_despliegue
-status: Generated
-last_updated: 2026-11-11
+status: Validado_Funcional
+last_updated: 2026-11-18
 ---
 
 # HU-MAS-010 -- Especificación Funcional: Atención Masiva en Lote de Creación de Orden de Compra CAPEX
