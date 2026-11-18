@@ -138,7 +138,7 @@ Y mantiene el valor original "625" en inventario sin modificar la base de datos
 * **Épica Contenedora:** `HL-SIT-002` (Operaciones Masivas y Actualización en Lote de Celdas).
 * **Dependencia Compartida:** Dominio `usuarios` (Autenticación JWT y scope `sites:cells:write`).
 * **Documentos Relacionados:**
-  - Especificación Funcional: [HU-SIT-029-funcional.md](file:///c:/GESOSIS/migracion-aws-specs/05_historias/HU-SIT-029/HU-SIT-029-funcional.md)
-  - Visor HTML Funcional: [HU-SIT-029-funcional.html](file:///c:/GESOSIS/migracion-aws-specs/05_historias/HU-SIT-029/HU-SIT-029-funcional.html)
-  - Especificación Técnica: [HU-SIT-029-tecnica.md](file:///c:/GESOSIS/migracion-aws-specs/05_historias/HU-SIT-029/HU-SIT-029-tecnica.md)
-  - Visor HTML Técnico: [HU-SIT-029-tecnica.html](file:///c:/GESOSIS/migracion-aws-specs/05_historias/HU-SIT-029/HU-SIT-029-tecnica.html)
+  - Especificación Funcional: [HU-SIT-029-funcional.md](HU-SIT-029-funcional.md)
+  - Visor HTML Funcional: [HU-SIT-029-funcional.html](HU-SIT-029-funcional.html)
+  - Especificación Técnica: [HU-SIT-029-tecnica.md](HU-SIT-029-tecnica.md)
+  - Visor HTML Técnico: [HU-SIT-029-tecnica.html](HU-SIT-029-tecnica.html)

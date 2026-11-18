@@ -324,8 +324,8 @@ Feature: Edición Individual de Nombres en el Catálogo Maestro de Controladores
 
 | Referencia Visual | Archivo Local | Descripción Funcional |
 | :--- | :--- | :--- |
-| **Referencia Visual 01** | [vista_listado_controladores.png](file:///c:/GESOSIS/migracion-aws-specs/05_historias/HU-SIT-042/assets/vista_listado_controladores.png) | Pantalla general del submódulo `CONTROLADORES` dentro de `CELL INVENTORY`. Se visualiza la cabecera superior con breadcrumb, filtros por nombre, botón primario `CREAR CONTROLADOR`, y la grilla maestra conteniendo las columnas `Acción` (botón `⋮`) y `Nombre`, con totalizador `Total 181`. |
-| **Referencia Visual 02** | [vista_listado_controladores_con_boton_acciones_desplegado.png](file:///c:/GESOSIS/migracion-aws-specs/05_historias/HU-SIT-042/assets/vista_listado_controladores_con_boton_acciones_desplegado.png) | Menú popover desplegado al pulsar los tres puntos verticales (`⋮`) en la fila `BSC05HLV`, exhibiendo la opción interactiva `✏️ Editar controlador`. |
+| **Referencia Visual 01** | [vista_listado_controladores.png](assets/vista_listado_controladores.png) | Pantalla general del submódulo `CONTROLADORES` dentro de `CELL INVENTORY`. Se visualiza la cabecera superior con breadcrumb, filtros por nombre, botón primario `CREAR CONTROLADOR`, y la grilla maestra conteniendo las columnas `Acción` (botón `⋮`) y `Nombre`, con totalizador `Total 181`. |
+| **Referencia Visual 02** | [vista_listado_controladores_con_boton_acciones_desplegado.png](assets/vista_listado_controladores_con_boton_acciones_desplegado.png) | Menú popover desplegado al pulsar los tres puntos verticales (`⋮`) en la fila `BSC05HLV`, exhibiendo la opción interactiva `✏️ Editar controlador`. |
 
 ---
 
