@@ -1,24 +1,31 @@
 ---
 flow_id: "FL-FIJ-RT-GETBANDEJASOLICITUDVR"
-name: "Flujo Oficial de Proceso: Bandeja de Solicitud VR (getBandejaSolicitudVr)"
+name: "Flujo Oficial de Proceso: Bandeja Solicitud Vale Reserva (getBandejaSolicitudVr)"
 domain: "fija"
 subdomain: "despliegue_fija"
 bounded_context: "gestion_vr"
 application: "Plan Obra 2.0 / HubLean"
-version: "1.0.0"
+version: "2.0.0"
 status: "IN_REVIEW"
 jira_metadata:
   parent_epic: "HL-133"
   child_stories:
     - "HU-FIJ-290"
     - "HU-FIJ-291"
+    - "HU-FIJ-292"
+  antecessor_stories:
+    - "HU-FIJ-219"
+    - "HU-FIJ-220"
+  successor_stories:
+    - "HU-FIJ-215"
+    - "HU-FIJ-216"
 legacy_trace:
   route: "getBandejaSolicitudVr"
   permission_db_id: 128
   parent_permission_id: 229
   controller: "controllers/cf_liquidacion/C_bandeja_solicitud_vr.php"
   view: "views/vf_liquidacion/v_bandeja_solicitud_vr.php"
-  comment: "Bandeja de atención, consulta y validación de solicitudes de Vale de Reserva (VR)"
+  comment: "Bandeja de gestión, auditoría, asignación a RPA y validación manual de solicitudes de Vale de Reserva"
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
@@ -27,227 +34,556 @@ applicable_business_rules:
   - "RN-GLO-001"
   - "RN-GLO-002"
   - "RN-FIJ-023"
-  - "RN-FIJ-032"
-  - "RN-FIJ-033"
+  - "RN-FIJ-026"
+  - "RN-FIJ-027"
+  - "RN-FIJ-028"
   - "RN-FIJ-035"
+  - "RN-FIJ-VR-001"
+  - "RN-FIJ-VR-002"
+  - "RN-FIJ-VR-003"
+  - "RN-FIJ-VR-004"
+  - "RN-FIJ-VR-005"
 ---
 
-# Flujo Oficial de Proceso: Bandeja de Solicitud VR (`getBandejaSolicitudVr`)
+# Flujo Oficial de Proceso: Bandeja Solicitud Vale Reserva (`getBandejaSolicitudVr`)
 
 > **Identificador del Flujo:** `FL-FIJ-RT-GETBANDEJASOLICITUDVR`  
-> **Propósito Operativo:** Administrar la supervisión, filtrado, auditoría de partidas y validación o rechazo de solicitudes de Vale de Reserva (VR) de adición y devolución de materiales generadas por empresas colaboradoras o gestores de obra, asegurando la actualización del estado de atención de la obra, el recálculo presupuestal y la interoperabilidad con robots RPA de abastecimiento.  
+> **Propósito Operativo:** Administrar la supervisión, filtrado, asignación automatizada a robot RPA y resolución manual (validación o rechazo) de las solicitudes de modificación, adición y devolución de materiales emitidas sobre Peticiones de Trabajo (PTR/PO) con Vale de Reserva (VR) asignado en proyectos de Planta Fija, garantizando la segregación estricta de funciones para la validación manual y la integridad del estado consolidado de atención.  
 > **Ruta Canónica de Entrada:** `getBandejaSolicitudVr` (Permiso DB: `128` - Bandeja Solicitud VR, Permiso Padre: `229` - Gestión VR)  
 > **Dominio:** Fija | **Subdominio:** Despliegue Fija (`despliegue_fija`) | **Bounded Context:** `gestion_vr`  
 
 ---
 
-## 1. Objetivo, Alcance y Gobernanza RACI
+## 1. Identificación, Gobernanza RACI y Alcance del Módulo
 
-### 1.1 Propósito Operacional
-Permitir a los analistas de liquidación examinar los requerimientos de adición o devolución de materiales vinculados a vales de reserva de obras en curso, garantizando la verificación técnica de cantidades frente a kits autorizados, dictamen a nivel de partida individual y recálculo presupuestal de la orden de pedido.
+### 1.1 Ficha Técnica de Navegación y Permisos
 
-### 1.2 Matriz RACI
+| Parámetro | Valor Técnico / Operativo | Descripción y Especificación |
+|---|---|---|
+| **Ruta del Módulo** | `getBandejaSolicitudVr` | Punto de entrada del menú principal en HubLean / PlanObra. |
+| **Identificador Permiso DB** | `128` | Clave foránea en matriz de perfiles (`hasPermiso == 128`). |
+| **Permiso Agrupador Padre** | `229` | Agrupador macro de navegación: *"Gestión VR"*. |
+| **Controlador Legacy** | `C_bandeja_solicitud_vr.php` | Lógica PHP de consulta, asignación RPA, mutación y validación. |
+| **Vista Legacy** | `v_bandeja_solicitud_vr.php` | Interfaz gráfica con grilla de 21 columnas y modales operativos. |
+| **Arquitectura TO BE** | Angular 18+ / Spring Boot 3 | Microservicio reactivo con persistencia en Amazon Aurora PostgreSQL. |
 
-| Actividad Operativa / Fase | Validador de Liquidación | Gestor de Obra / EECC | HubLean Core Engine | Repositorio Base de Datos |
-|---|:---:|:---:|:---:|:---:|
-| **1. Filtrado y supervisión de solicitudes VR** | **R** | I | **A** | C |
-| **2. Inspección de materiales en modal (#modalCheck)** | **R** | C | **A** | I |
-| **3. Dictamen de aprobación o rechazo de partida** | **A** | I | **R** | C |
-| **4. Actualización atómica de orden y auditoría** | I | I | **A** | **R** |
+### 1.2 Actores y Responsabilidades Operativas
 
-*Leyenda: R: Responsable ejecutor | A: Aprobador final | C: Consultado | I: Informado*
+El módulo cuenta con una gobernanza de roles estrictamente diferenciada:
+
+1. **Gestor de Integratel (TDP) - Responsable Principal:**
+   - Rol operador principal de la bandeja.
+   - Facultado para realizar consultas, aplicar filtros, auditar las solicitudes emitidas por la Empresa Colaboradora (EECC), activar el marcado de envío al robot RPA y gestionar el rechazo manual de materiales no procedentes.
+2. **Rol Exclusivo para Validación Manual (`despliegue_soporte`):**
+   - Perfil de soporte técnico senior de despliegue (ej. J. Romero, A. Romaní).
+   - **Exclusividad Operativa:** Es el **único rol facultado para marcar la casilla `VALIDAR`** dentro del modal de detalle de materiales para aprobar manualmente un requerimiento.
+   - **Restricción:** Para cualquier gestor que no posea el perfil `despliegue_soporte`, la casilla de verificación `VALIDAR` permanece bloqueada, deshabilitada o inaccesible, impidiendo la aprobación no autorizada.
+3. **Rechazo Manual Abierto a Gestores:**
+   - **Cualquier gestor con acceso autorizado al módulo** está facultado para rechazar un material digitando obligatoriamente el sustento de la negativa en la columna `RECHAZAR`.
+4. **Actor Automatizado Complementario (Robot RPA / `RPASAPUSER`):**
+   - Agente de software desatendido encargado de procesar de manera automatizada en SAP/Sirope las solicitudes que se encuentren marcadas con `CHECK RPA`.
+   - **Identidad de Sistema y Ejecución:** En la base de datos opera bajo la cuenta técnica `RPASAPUSER` (o `RPA SAP USER`). No realiza inicio de sesión (login) interactivo en la interfaz web ni dispone de perfiles RBAC en la herramienta (figura en la tabla de usuarios como inactivo y sin perfiles asociados).
+   - **Consumo Directo de API y Trazabilidad:** Consume directamente los endpoints/APIs de backend para la orquestación con SAP y queda registrado en la bitácora de atenciones de VR, en el Detalle del ItemPlan y en el `LOG PO` como el usuario que procesa los materiales o traslada la PO/PTR a estado de aprobación tras la atención del Vale de Reserva.
+
+### 1.3 Matriz Oficial de Perfiles Activos con Acceso a `getBandejaSolicitudVr` (Permiso DB 128 - SSOT)
+
+Conforme a la auditoría del Catálogo Maestro SSOT [`01_glosario/insumos/fija/fija_catalogo_permisos_y_perfiles.md`](../../../../../01_glosario/insumos/fija/fija_catalogo_permisos_y_perfiles.md), el permiso `ID: 128` (`Bandeja Solicitud VR` / ruta `getBandejaSolicitudVr`) se encuentra habilitado para los siguientes **perfiles activos en producción**:
+
+| ID Perfil | Nombre Oficial del Perfil / Rol RBAC | Familia / Dominio Funcional | Rol RACI | Alcance Operativo en `getBandejaSolicitudVr` | Scopes JWT Target (Spring Boot 3) |
+|:---:|:---|:---|:---:|---|---|
+| `104` | **`DESPLIEGUE_APAGADOS_GESTOR`** | Despliegue Red Fija y Móvil | **R / A (Gestor Apagados)** | Gestor de proyectos de apagado de centrales y migración tecnológica. Consulta, auditoría de partidas, marcado RPA y rechazo manual. | `fija:vr:read`, `fija:vr:rpa:assign`, `fija:vr:reject` |
+| `105` | **`DESPLIEGUE_ENERGIA_GESTOR`** | Despliegue Red Fija y Móvil | **R / A (Gestor Energía)** | Gestor de infraestructura de energía y climatización. Consulta y rechazo de materiales de estaciones de energía. | `fija:vr:read`, `fija:vr:rpa:assign`, `fija:vr:reject` |
+| `108` | **`DESPLIEGUE_MOVIL_GESTOR`** | Despliegue Red Fija y Móvil | **R / A (Gestor Móvil)** | Gestor de despliegue móvil en coubicaciones fijas. Consulta y auditoría de materiales asociados a radiobases fijas. | `fija:vr:read`, `fija:vr:rpa:assign`, `fija:vr:reject` |
+| `110` | **`DESPLIEGUE_REDES_GESTOR`** | Despliegue Red Fija y Móvil | **R / A (Gestor Redes)** | Gestor de proyectos de red de acceso y transporte fijo. Consulta, marcado RPA y rechazo con sustento. | `fija:vr:read`, `fija:vr:rpa:assign`, `fija:vr:reject` |
+| `131` | **`TERRITORIO_INGENIERIA_SISEGOS_GESTOR`** | Territorio e Ingeniería PEX | **R / A (Gestor Sisegos)** | Gestor territorial PEX de proyectos corporativos SISEGO / B2B. Auditoría de solicitudes VR y rechazo formal. | `fija:vr:read`, `fija:vr:rpa:assign`, `fija:vr:reject` |
+| `129` | **`TERRITORIO_INGENIERIA_VERTICAL_GESTOR`** | Territorio e Ingeniería PEX | **R / A (Gestor Edificios)** | Gestor de despliegue vertical (edificios y condominios). Consulta y rechazo de materiales no conformes. | `fija:vr:read`, `fija:vr:rpa:assign`, `fija:vr:reject` |
+| `145` | **`TERRITORIO_INGENIERIA_GESTOR`** | Territorio e Ingeniería PEX | **R / A (Operador Principal)** | Gestor de Integratel (TDP). Operador principal de la bandeja: auditoría integral, marcado manual RPA, rechazo y actualización de VR ROBOT. | `fija:vr:read`, `fija:vr:rpa:assign`, `fija:vr:reject`, `fija:vr:robot:update` |
+| `126` | **`TERRITORIO_INGENIERIA_SOPORTE`** | Territorio e Ingeniería PEX | **S (Soporte Especializado)** | Soporte técnico territorial PEX. Diagnóstico de solicitudes en quiebre, auditoría de partidas y edición de VR ROBOT. | `fija:vr:read`, `fija:vr:rpa:assign`, `fija:vr:reject`, `fija:vr:robot:update` |
+| `132` | **`TERRITORIO_INGENIERIA_JEFE`** | Territorio e Ingeniería PEX | **A (Jefatura de Ingeniería)** | Jefatura territorial de ingeniería. Supervisión ejecutiva de solicitudes de materiales, auditoría de avance y control de tiempos. | `fija:vr:read`, `fija:vr:audit:view`, `fija:vr:reject` |
+| `124` | **`TERRITORIO_PEX_GESTOR`** | Territorio e Ingeniería PEX | **R / A (Gestor Territorial)** | Gestión territorial PEX. Auditoría de solicitudes de contratas a su cargo y rechazo de partidas. | `fija:vr:read`, `fija:vr:rpa:assign`, `fija:vr:reject` |
+| `150` | **`TERRITORIO_PEX_CERTIFICADOR`** | Territorio e Ingeniería PEX | **R / A (Certificador PEX)** | Certificación técnica. Validación de metrados y auditoría de materiales en adición/devolución. | `fija:vr:read`, `fija:vr:reject`, `fija:materiales:audit` |
+| `151` | **`TERRITORIO_PEX_HFC_OPERACIONES`** | Territorio e Ingeniería PEX | **R / A (Operaciones HFC)** | Gestión de operaciones y mantenimiento de infraestructura HFC/FTTH. Auditoría y gestión de solicitudes de materiales de planta externa. | `fija:vr:read`, `fija:vr:rpa:assign`, `fija:vr:reject` |
+| `115` | **`OYM_NORORIENTE_GESTOR`** | Operación y Mantenimiento (O&M) | **R / A (Gestor O&M)** | Gestor de Operación y Mantenimiento de la región Nororiente. Auditoría territorial de solicitudes de materiales. | `fija:vr:read`, `fija:vr:rpa:assign`, `fija:vr:reject` |
+| `106` | **`DESPLIEGUE_SOPORTE`** | Soporte Operativo, RPA y SoD | **A / R (ROL EXCLUSIVO PARA VALIDACIÓN MANUAL)** | Soporte técnico senior de despliegue. **Único rol con facultad para marcar la casilla `VALIDAR`** y aprobar manualmente materiales en el modal (`RN-FIJ-VR-001`). Además puede auditar, rechazar y editar VR ROBOT. | `fija:vr:read`, `fija:vr:manual:validate`, `fija:vr:reject`, `fija:vr:rpa:assign`, `fija:vr:robot:update` |
+| `149` | **`TI_SOPORTE`** | Soporte Operativo, RPA y SoD | **S (Super-Usuario Operativo)** | Soporte TI nivel 2. Monitoreo de tramas, auditoría de consistencia de datos y actualización técnica de VR ROBOT. | `fija:admin:soporte`, `fija:vr:read`, `fija:vr:robot:update` |
+| `4` | **`ADMINISTRADOR`** | Administración y Seguridad | **C (Gobierno Global)** | Control de gobernanza, auditoría global y parametrización de catálogos maestros en base de datos. | `fija:admin:global`, `fija:system:audit` |
+
+> [!IMPORTANT]
+> **Segregación Estricta en Validación Manual (`RN-FIJ-VR-001`):** De los 15 perfiles activos con acceso al módulo, **únicamente el rol `106` (`DESPLIEGUE_SOPORTE`) tiene habilitada la casilla `VALIDAR`** dentro del modal de detalle de materiales. El resto de perfiles pueden consultar, derivar a robot (`CHECK RPA`) o rechazar con sustento obligatorio (`RECHAZAR`), pero tienen bloqueada la aprobación manual directa.
+
+> [!NOTE]
+> **Identidad del Agente Automatizado RPA (`RPASAPUSER`):**
+> - **Inexistencia de Perfil Web / Permiso RBAC:** En la base de datos relacional no existe el permiso `SVC-RPA` ni el perfil `SERVICE_RPA_PLANOBRA`. El usuario del robot (`RPASAPUSER` / `RPA SAP USER`) figura formalmente en estado **INACTIVO** y **sin perfiles RBAC asignados** en la herramienta PlanObra.
+> - **Consumo Directo por API (Sin Login Interactivo):** El robot no inicia sesión interactiva en la interfaz web ni valida tokens de sesión de usuario humano; consume directamente endpoints y servicios backend de integración con SAP ERP.
+> - **Asiento de Trazabilidad en Logs e Itemplan:** A pesar de estar catalogado como inactivo y sin roles web, el backend estampa explícitamente a `RPASAPUSER` como el autor de las transacciones automatizadas en las atenciones de VR, en el Detalle del ItemPlan y en el `LOG PO` (por ejemplo, al encolar o cambiar la PO/PTR de materiales al estado *"En Aprobación"* y al registrar la asignación del Vale de Reserva).
+> - **Modelo Target AWS (Spring Boot 3 / M2M):** En la arquitectura destino, este canal se formaliza como autenticación Machine-to-Machine (M2M) mediante OAuth2 Client Credentials o ingesta asíncrona vía Amazon MSK (Kafka), preservando a `RPASAPUSER` como valor de auditoría (`audit_user`) para salvaguardar la continuidad operativa y la trazabilidad histórica.
+
+### 1.4 Matriz RACI
+
+| Actividad Operativa / Capacidad | Gestor TDP General | Gestor `despliegue_soporte` | Empresa Colaboradora (EECC) | Robot RPA | Core Engine / BD |
+|---|:---:|:---:|:---:|:---:|:---:|
+| **1. Consulta y filtrado de solicitudes VR** | **R** / **A** | **R** / **A** | I | N/A | C |
+| **2. Marcado manual de envío a RPA (`CHECK RPA`)** | **R** / **A** | **R** / **A** | I | I | C |
+| **3. Procesamiento automatizado de movimientos en SAP** | I | I | I | **R** / **A** | C |
+| **4. Rechazo manual de materiales con sustento** | **R** / **A** | **R** / **A** | I | N/A | C |
+| **5. Validación manual de materiales (`VALIDAR`)** | I (Bloqueado) | **R** / **A** (Exclusivo) | I | N/A | C |
+| **6. Actualización manual de `VR ROBOT` (7 dígitos)** | **R** / **A** | **R** / **A** | I | I | C |
+| **7. Consolidación atómica de estado al 100%** | I | I | I | N/A | **R** / **A** |
+
+*Leyenda: R: Responsable de la ejecución | A: Aprobador final | C: Consultado | I: Informado | N/A: No Aplica*
 
 ---
 
-## 2. Precondiciones y Catálogos de Dominio
+## 2. Objetivo y Reglas de Estado de Atención de la Solicitud
 
-### 2.1 Precondiciones de Entorno y Sesión
-1. **Sesión Activa:** El usuario debe contar con sesión activa y autenticada (`RN-GLO-001`).
-2. **Autorización RBAC:** Requiere perfil asignado con el identificador formal de permiso de bandeja de solicitud VR (`Permiso DB 128`, `RN-GLO-002`).
-3. **Segregación SoD:** La empresa colaboradora que genera la solicitud en `getSolicitudVR` no puede auto-aprobarse en esta bandeja (`SOD-FIJ-001`).
+### 2.1 Propósito Operacional
 
-### 2.2 Catálogos de Dominio y Mapeo de Parámetros
-| Campo / Parámetro | Catálogo Origen | Tipo de Dato | Propósito Operacional |
+Permitir a los gestores de Integratel auditar y dictaminar las solicitudes de cambio de materiales (**Adición**, **Devolución** o **Modificación**) emitidas por las Empresas Colaboradoras sobre órdenes de trabajo (PTR/PO) que ya cuentan con un Vale de Reserva (VR) formal de 7 dígitos numéricos, decidiendo si se derivan a la atención automática por Robot RPA o se dictaminan manualmente en la plataforma.
+
+### 2.2 Estados Consolidados de Atención (Columna `ESTADO`)
+
+El estado de la solicitud refleja la situación operativa de la totalidad de sus partidas:
+
+1. **`ATENCIÓN PENDIENTE`:**
+   - Ningún movimiento o ítem de material de la solicitud ha sido gestionado todavía (estado inicial al ser creada la solicitud por la EECC).
+2. **`ATENCIÓN PARCIAL`:**
+   - En solicitudes que contienen múltiples movimientos o ítems (ej. una Adición combinada con una Modificación o Devolución), al menos un ítem fue validado favorablemente y otro fue rechazado, o se encuentra en dictamen mixto.
+3. **`ATENCIÓN RECHAZADA`:**
+   - La totalidad de los movimientos e ítems de la solicitud fueron rechazados formalmente con su respectivo sustento.
+4. **`ATENCIÓN TOTAL`:**
+   - La totalidad de los movimientos e ítems de la solicitud fueron atendidos y validados favorablemente (vía RPA o validación manual conforme).
+
+### 2.3 Regla de Transición Consolidada (Comportamiento AS IS vs. TO BE)
+
+- **Comportamiento Operativo Actual (AS IS):**
+  * El estado general de la solicitud se mantiene invariablemente como `ATENCIÓN PENDIENTE` mientras exista al menos un ítem o movimiento sin gestionar dentro del modal.
+  * **El estado general de la fila se actualiza recién cuando se ha terminado de gestionar el 100% de los movimientos** contenidos en la solicitud. En ese instante, el sistema evalúa el consolidado de resoluciones individuales y asigna el estado final (`ATENCIÓN TOTAL`, `ATENCIÓN PARCIAL` o `ATENCIÓN RECHAZADA`).
+- **Evolución Objetivo (TO BE):**
+  * Se mantiene la regla de cierre consolidado al 100% para preservar la compatibilidad con los sistemas downstream (SAP, Logística y Órdenes de Compra).
+  * Se añade un indicador de progreso en tiempo real (`X de Y ítems gestionados`) tanto en la grilla principal como en la cabecera del modal para evitar ambigüedades operativas.
+
+---
+
+## 3. Filtros Superiores de Búsqueda
+
+La cabecera del módulo cuenta con un panel superior de filtros multidimensionales:
+
+| Control de Filtro | Tipo de Elemento | Opciones / Catálogo Asociado | Valor por Defecto / Comportamiento |
 |---|---|---|---|
-| `cmbJefatura` | Catálogo Jefaturas SAP (`jefatura_sap`) | Numérico | Filtro territorial por jefatura responsable de la obra. |
-| `cmbEcc` | Catálogo Contratas (`empresacolab`) | Numérico | Filtro por Empresa Colaboradora ejecutora del trabajo. |
-| `selectFase` | Catálogo Fases Anuales (`fase`) | Numérico | Ciclo de ejecución anual del proyecto de planta fija. |
-| `cmbTipoAtencion` | Catálogo Estados de Atención | Numérico | Filtra solicitudes en estado Pendiente, Parcial, Total o Rechazada. |
-| `txtItemPlan` | Maestro de Obras (`planobra`) | Alfanumérico | Búsqueda puntual por código único de obra. |
+| **Seleccionar Jefatura** | Dropdown con buscador predictivo | Catálogo territorial de jefaturas (Arequipa, Ayacucho, Cajamarca, Chiclayo, Chimbote, Cuzco, Huancayo, Huánuco, Huaraz, Ica, Iquitos, Juliaca, Lima, Piura, Puno, Tacna, Tarapoto, Trujillo, Tumbes). | Vacío (Muestra todas las jefaturas territoriales). |
+| **Seleccionar EECC** | Dropdown con buscador predictivo | Catálogo de Empresas Colaboradoras activas (ANDRADE RGC, AP WIRELESS, ATC, CAMPERU, COBRA, DOMINION, EZENTIS, LARI, LITEYCA, etc.). | Vacío (Muestra todas las contratas asignadas). |
+| **Seleccionar FASE** | Dropdown de selección simple | Catálogo de fases operativas anuales (2023, 2024, 2025, 2026, etc.). | **Fase actual preseleccionada** (ej. `2026`). |
+| **Seleccionar Tipo de Solicitud** | Dropdown de selección simple | `Adicionar`, `Devolucion`, `Modificar`. | Vacío (Permite consultar todos los tipos de movimiento). |
+| **Seleccionar Estado Atencion** | Dropdown de selección simple | `Atencion Parcial`, `Atencion Pendiente`, `Atencion Rechazada`, `Atencion Total`. | Vacío (Permite consultar todos los estados de atención). |
+| **ItemPlan** | Campo de texto libre | Código alfanumérico identificador de la obra (ej. `26-7987999620`). | Vacío (Búsqueda puntual por coincidencia exacta o prefijo). |
+| **Botón "CONSULTAR"** | Botón de acción principal | Disparador de petición HTTP GET / POST al backend. | Ejecuta la consulta combinando los criterios y actualiza la grilla. |
 
 ---
 
-## 3. Operativa Secuencial por Pestañas / Modalidades
+## 4. Estructura de la Grilla Principal (`getBandejaSolicitudVr`)
 
-### 3.1 Operativa de Consulta y Filtrado Multidimensional
-1. **Paso 1 (Acceso a la Consola):** El usuario navega hacia `getBandejaSolicitudVr`. El sistema verifica la sesión y el perfil con Permiso DB 128.
-2. **Paso 2 (Carga de Maestros):** Se inicializan los filtros por Jefatura, Empresa Colaboradora, Tipo de Solicitud, Fase, Tipo de Atención e Itemplan.
-3. **Paso 3 (Consulta Dinámica):** El analista selecciona los criterios y acciona el botón de consulta. El sistema recupera el consolidado de solicitudes calculando los indicadores de atención (Pendiente, Parcial, Rechazada o Total) y tiempos transcurridos.
+### 4.1 Controles de Navegación y Paginación
 
-### 3.2 Operativa de Auditoría y Dictamen de Materiales
-1. **Paso 1 (Apertura de Expediente):** El operador localiza la solicitud y acciona el control de inspección sobre la fila.
-2. **Paso 2 (Despliegue de Partidas):** Se abre la ventana modal con la lista de materiales solicitados, mostrando código de material, descripción, cantidad solicitada, cantidad devuelta/adicional y observaciones.
-3. **Paso 3 (Resolución de Partidas):** El analista marca las casillas de aprobación o introduce observaciones de rechazo para cada partida.
-4. **Paso 4 (Persistencia Atómica):** Al confirmar el dictamen, el sistema ejecuta la actualización transaccional:
-   - Actualiza el estado de las partidas y de la solicitud general.
-   - Si es devolución, recalcula el costo de la orden de pedido.
-   - Registra el asiento de trazabilidad en la bitácora de auditoría.
-5. **Paso 5 (Cierre y Notificación):** Se notifica el resultado exitoso y se actualiza la grilla de la bandeja.
+- **Buscador Rápido Dinámico:** Campo de texto *"Buscar registros..."* que filtra en memoria del cliente por cualquier coincidencia de texto visible.
+- **Selector de Paginación:** Menú desplegable configurable con opciones `10`, `15`, `25`, `50`, `100` filas por vista (por defecto: `15 Filas`).
+
+### 4.2 Catálogo de Columnas de la Tabla Principal (21 Columnas)
+
+| # | Nombre de Columna | Tipo de Dato | Origen / Formato | Propósito y Comportamiento Operativo |
+|---:|---|---|---|---|
+| 1 | **ACCIÓN** | Controles UI | 2 Botones interactivos | **Botón Superior (Ícono Edición / Documento):** Abre el Modal de Atención y Validación de Materiales. / **Botón Inferior (Ícono Herramienta / Configuración):** Abre el Modal de Actualización de `VR ROBOT`. |
+| 2 | **PTR** | Alfanumérico | `ptr.codigo` | Código de la Petición de Trabajo / Orden de materiales (ej. `202602140012`). |
+| 3 | **ITEMPLAN** | Alfanumérico | `planobra.itemplan` | Código identificador de la obra en Planta Fija (ej. `26-7987999620`). |
+| 4 | **CODIGO** | Numérico | `solicitud_vr.codigo` | Identificador correlativo único de la solicitud de VR (ej. `201935988`). |
+| 5 | **VR** | Numérico (7 Dígitos) | `solicitud_vr.vr` | Código actual del Vale de Reserva asignado a la PTR (ej. `6023036`). |
+| 6 | **VR ROBOT** | Numérico (7 Dígitos) | `solicitud_vr.vr_robot` | Código de Vale de Reserva asignado o actualizado por/para el robot RPA. |
+| 7 | **JEFATURA** | Texto | `jefatura.descripcion` | Jefatura territorial a la que pertenece la obra (ej. `Arequipa`). |
+| 8 | **EECC** | Texto | `empresacolab.nombre` | Razón social de la Empresa Colaboradora ejecutora (ej. `COBRA`). |
+| 9 | **FASE** | Numérico | `fase.fase` | Año de la fase del despliegue (ej. `2026`). |
+| 10 | **TIPO SOLICITUD** | Texto | `tipo_solicitud` | Tipo de movimiento solicitado. Si la solicitud agrupa varios tipos, se muestran concatenados por coma (ej. `ADICIONAR,MODIFICAR`). |
+| 11 | **ESTADO RPA** | Etiqueta | `estado_rpa` | Estado de automatización: `RPA 100%` (listo para bot) o `CHECK RPA PENDIENTE` (requiere activación manual). |
+| 12 | **TIEMPO ATENCIÓN** | Formato Tiempo | `HH:MM:SS` | Contador dinámico que mide el tiempo transcurrido desde la creación de la solicitud. |
+| 13 | **USUARIO VALIDACIÓN** | Texto | `usuario.nombre` | Nombre o usuario del gestor que ejecutó la validación o dictamen manual. |
+| 14 | **FECHA REGISTRO** | Datetime | `YYYY-MM-DD HH:MM:SS` | Fecha y hora en que la contrata generó la solicitud en el sistema. |
+| 15 | **FECHA ATENCIÓN** | Datetime | `YYYY-MM-DD HH:MM:SS` | Fecha y hora en que se completó formalmente el dictamen de la solicitud. |
+| 16 | **ESTADO** | Etiqueta Estado | `estado_atencion` | Estado consolidado: `ATENCIÓN PENDIENTE`, `ATENCIÓN PARCIAL`, `ATENCIÓN RECHAZADA` o `ATENCIÓN TOTAL`. |
+| 17 | **PEP1** | Alfanumérico | `elemento_pep1` | Código de Elemento PEP nivel 1 de imputación contable. |
+| 18 | **PEP2** | Alfanumérico | `elemento_pep2` | Código de Elemento PEP nivel 2 presupuestal asignado a la obra. |
+| 19 | **GRAFO** | Alfanumérico | `grafo.codigo` | Código de grafo de operaciones SAP. |
+| 20 | **PROYECTO** | Texto | `proyecto.nombre` | Nombre o identificador del proyecto macro de inversión. |
+| 21 | **SUBPROYECTO** | Texto | `subproyecto.nombre`| Nombre del subproyecto técnico específico. |
 
 ---
 
-## 4. Diagramas del Proceso (Mermaid Nativo)
+## 5. Acción 1: Modal de Gestión y Atención de Materiales (Botón Superior de ACCIÓN)
 
-### 4.1 Diagrama de Navegación Operativa (Flowchart)
+### 5.1 Encabezado y Controles del Modal
+
+- **Encabezado Dinámico:** Muestra el código de la obra en el formato: `"Itemplan: [CÓDIGO_ITEMPLAN]"` (ej. `Itemplan: 26-7987999620`).
+- **Controles Superiores:** Buscador dinámico interno *"Buscar registros..."* y selector de visualización *"15 Filas"*.
+- **Controles Inferiores:** Botón de confirmación *"Aceptar"* y botón de cierre *"Cerrar"*.
+
+### 5.2 Estructura de la Tabla Interna del Modal (10 Columnas)
+
+| # | Nombre de Columna | Tipo de Control | Descripción y Regla de Negocio Operativa |
+|---:|---|---|---|
+| 1 | **CHECK RPA** | Casilla de Selección | Checkbox para habilitar que el robot RPA procese el ítem de forma automatizada. Su comportamiento difiere según el tipo de solicitud. |
+| 2 | **PTR** | Texto de Solo Lectura | Código identificador de la PTR/PO asociada. |
+| 3 | **CÓDIGO** | Texto de Solo Lectura | Código identificador único de la solicitud de VR. |
+| 4 | **CÓDIGO MATERIAL** | Texto de Solo Lectura | Código SAP del material compuesto por 7 dígitos (ej. `2100045`). |
+| 5 | **MATERIAL** | Texto de Solo Lectura | Denominación técnica oficial del material (ej. `CABLE FO 24 FO MONOMODO`). |
+| 6 | **CANTIDAD** | Numérico | Cantidad solicitada sujeta a adición, devolución o modificación. |
+| 7 | **TIPO SOLICITUD** | Etiqueta | Clasificación del movimiento individual: `ADICIONAR`, `DEVOLUCION` o `MODIFICAR`. |
+| 8 | **VR** | Numérico (7 Dígitos) | Número de Vale de Reserva asociado actualmente. |
+| 9 | **RECHAZAR** | Campo de Texto Editable | Campo de ingreso de texto obligatorio para motivar el rechazo. **Habilitado para cualquier gestor con acceso al módulo.** |
+| 10 | **VALIDAR** | Casilla de Selección | Checkbox de aprobación manual directa. **Habilitado EXCLUSIVAMENTE para usuarios con el rol `despliegue_soporte`.** |
+
+### 5.3 Flujo Operativo A: Envío a Robot RPA (`CHECK RPA`)
+
+#### Regla de Marcado Automático vs. Manual
+- **Solicitudes de Tipo `MODIFICAR`:**
+  * El sistema marca **automáticamente** la casilla `CHECK RPA` como activa al cargar el modal.
+  * En la grilla principal, la solicitud se lista con estado RPA: `RPA 100%`.
+- **Solicitudes de Tipo `ADICIONAR` y `DEVOLUCION`:**
+  * Las casillas `CHECK RPA` aparecen **desmarcadas por defecto**.
+  * Requiere que el Gestor TDP **marque manualmente** la casilla para autorizar la gestión desatendida del robot.
+  * Mientras no se marque manualmente, la solicitud figura en la grilla como `CHECK RPA PENDIENTE`.
+
+#### Protocolo de Confirmación y Retroalimentación
+1. El gestor marca o confirma la casilla `CHECK RPA` y acciona el botón *"Aceptar"*.
+2. El sistema despliega el diálogo modal de confirmación de advertencia:
+   - **Título:** `"¿ESTÁ SEGURO DE REALIZAR ESTA ACCIÓN?"`
+   - **Subtítulo:** `"Al aceptar, se confirma que este material podrá enviar el robot."`
+   - **Opciones:** Botón *"Cerrar"* (cancela la operación) y botón *"Aceptar"* (confirma el envío).
+3. Tras pulsar *"Aceptar"*, el sistema procesa la asignación y responde:
+   - **Mensaje AS IS:** Modal con check de éxito: `"se asignó el material [CODIGO_SOLICITUD] para el robot"` / `"CORRECTO"` con botón *"OK"*.
+   - **Estandarización TO BE:** Notificación formal estandarizada: *"El material [CODIGO_MATERIAL] de la Solicitud [CODIGO_SOLICITUD] ha sido derivado exitosamente al robot RPA para su procesamiento en SAP."*
+
+### 5.4 Flujo Operativo B: Atención Manual (Validar o Rechazar)
+
+#### Protocolo de Rechazo Manual (Habilitado para Todo Gestor)
+1. Cualquier gestor autorizado ingresa el motivo mandatorio en la columna `RECHAZAR` para las partidas no procedentes.
+2. Si el gestor intenta rechazar sin ingresar texto en la columna, el sistema bloquea el guardado exigiendo el sustento de rechazo.
+3. El gestor acciona *"Aceptar"*.
+
+#### Protocolo de Validación Manual (Exclusivo Rol `despliegue_soporte`)
+1. Únicamente los usuarios que cuenten con el rol `despliegue_soporte` (ej. analistas de soporte técnico senior) tienen habilitada la casilla `VALIDAR`.
+2. Para cualquier otro gestor que no disponga de dicho rol, el checkbox permanece deshabilitado (`disabled`) con tooltip explicativo: *"La validación manual requiere el rol despliegue_soporte"*.
+3. El usuario autorizado marca el checkbox `VALIDAR` en las partidas conformes y acciona *"Aceptar"*.
+
+#### Protocolo de Confirmación de Atención Manual
+1. Al accionar *"Aceptar"*, se despliega el diálogo modal de advertencia:
+   - **Título:** `"¿ESTÁ SEGURO DE REALIZAR ESTA ACCIÓN?"`
+   - **Subtítulo:** `"Aceptar: ya no podrá modificar"`
+   - **Opciones:** Botón *"Cerrar"* y botón *"Aceptar"*.
+2. Al confirmar *"Aceptar"*:
+   - **Mensaje AS IS:** Modal con check de éxito: `"ingreso correcto"` / `"CORRECTO"` con botón *"OK"*.
+   - **Estandarización TO BE:** Notificación formal unificada indicando: *"La atención manual de la Solicitud [CODIGO_SOLICITUD] ha sido procesada exitosamente. Estado de Solicitud: [NUEVO_ESTADO]."*
+
+---
+
+## 6. Acción 2: Modal de Actualización de VR ROBOT (Botón Inferior de ACCIÓN)
+
+### 6.1 Encabezado y Campo de Entrada
+
+Al accionar el botón inferior de la columna `ACCIÓN` (ícono de herramienta / configuración), se despliega una ventana modal modalizada:
+
+- **Encabezado:** `"Itemplan: [CÓDIGO_ITEMPLAN], PTR: [CÓDIGO_PTR], CODIGO: [CÓDIGO_SOLICITUD]"`
+- **Campo de Formulario:** Campo editable denominado `"VR ROBOT"`.
+- **Regla de Validación Estricta de Formato (`RN-FIJ-VR-004`):**
+  * Debe contener de manera estricta **7 dígitos numéricos** (expresión regular: `^[0-9]{7}$`).
+  * Se rechaza cualquier valor con caracteres alfabéticos, espacios, caracteres especiales o longitud distinta a 7 dígitos.
+- **Controles del Modal:** Botón *"Aceptar"* y botón *"Cerrar"*.
+
+### 6.2 Protocolo de Confirmación y Persistencia
+
+1. El gestor digita el nuevo código de 7 dígitos y acciona el botón *"Aceptar"*.
+2. El sistema despliega el diálogo modal de confirmación:
+   - **Mensaje:** `"Esta seguro de actualizar el vr de robot?? Asegurese de validar la informacion."`
+   - **Opciones:** Botón *"SI"* (confirma) y botón *"NO"* (cancela y retorna al formulario).
+3. Al seleccionar *"SI"*:
+   - El sistema persiste el nuevo valor en base de datos (`solicitud_vr.vr_robot`).
+   - Cierra el modal y actualiza en caliente el valor en la columna `VR ROBOT` de la grilla principal.
+   - **Estandarización TO BE:** El sistema muestra una notificación formal de éxito: *"El Vale de Reserva del Robot ha sido actualizado correctamente a [NUEVO_VR_ROBOT] para la Solicitud [CODIGO_SOLICITUD]."*
+
+---
+
+## 7. Diagramas del Proceso (Mermaid Nativo)
+
+### 7.1 Flujograma de Decisión y Atención Operativa (`flowchart TD`)
 
 ```mermaid
 flowchart TD
-    subgraph sub_filtro ["1. Filtrado y Exploración de Solicitudes"]
-        A(["🟢 Inicio: Acceso a getBandejaSolicitudVr"]) --> check_auth{"¿Cuenta con Permiso Autorizado?"}
-        check_auth -- "No" --> denied["🔴 Bloqueo: Acceso Denegado"]
-        check_auth -- "Sí" --> load_console["📋 Cargar Consola y Filtros (Jefatura, EECC, Fase, Tipo)"]
-        load_console --> apply_filters["🔍 Configurar Criterios y Clic en Consultar"]
-        apply_filters --> req_query["📡 Consultar Solicitudes Agrupadas"]
-        req_query --> render_grid["📊 Renderizar Grilla Principal (#data-table)"]
+    subgraph G1 ["1. Navegación y Filtros Superiores"]
+        A(["🟢 Inicio: Acceso a getBandejaSolicitudVr"]) --> B{"¿Sesión Activa y Permiso DB 128?"}
+        B -- "No" --> C["🔴 Acceso Denegado / Redirección Login"]
+        B -- "Sí" --> D["📋 Cargar Consola y Filtros (Jefatura, EECC, Fase=2026, Tipo, Estado, Itemplan)"]
+        D --> E["🔍 Gestor TDP Aplica Criterios y Clic en CONSULTAR"]
+        E --> F["📊 Renderizar Grilla Principal (21 Columnas, 15 Filas/Página)"]
     end
 
-    subgraph sub_dictamen ["2. Dictamen y Validación de Materiales"]
-        render_grid --> select_sol["👉 Clic en Inspeccionar Solicitud en Fila"]
-        select_sol --> req_modal["📡 Recuperar Detalle de Materiales de la Solicitud"]
-        req_modal --> open_modal["🪟 Desplegar Ventana Modal de Validación (#modalCheck)"]
-        open_modal --> mark_items["✏️ Dictaminar Partidas (Aprobar / Rechazar)"]
-        mark_items --> confirm_save["⚡ Clic en Guardar Dictamen"]
-        confirm_save --> start_tx["💾 Iniciar Transacción Atómica de Validación"]
-        start_tx --> persist_status["⚙️ Actualizar Estado de Partidas y Solicitud"]
-        persist_status --> recalc_cost["💰 Recalcular Costo Total de la Orden de Pedido"]
-        recalc_cost --> save_audit["📝 Registrar Asiento en Bitácora de Auditoría"]
-        save_audit --> commit_tx["✅ Confirmar Transacción de Persistencia"]
+    subgraph G2 ["2. Bifurcación de Acciones en Grilla"]
+        F --> G{"Selección de Acción"}
+        G -- "Botón Superior: Gestión Materiales" --> H["🪟 Abrir Modal Detalle: Itemplan [CODIGO_ITEMPLAN]"]
+        G -- "Botón Inferior: Editar VR ROBOT" --> I["⚙️ Abrir Modal Edición VR ROBOT"]
     end
 
-    commit_tx --> notify_ok["🔔 Notificación de Dictamen Exitoso"]
-    notify_ok --> close_modal["❌ Cerrar Ventana Modal"]
-    close_modal --> refresh_table["🔄 Refrescar Grilla de Solicitudes"]
-    refresh_table --> end_flow(["🔴 Fin: Dictamen de Solicitud Registrado"])
-    denied --> end_flow
+    subgraph G3 ["3. Modal Acción 1: Gestión de Materiales (10 Columnas)"]
+        H --> J{"¿Tipo de Movimiento del Ítem?"}
+        J -- "MODIFICAR" --> K["🤖 Sistema Marca Automáticamente CHECK RPA (RPA 100%)"]
+        J -- "ADICIONAR o DEVOLUCION" --> L["👤 Check RPA Desmarcado (CHECK RPA PENDIENTE)"]
+        
+        K --> M{"¿Canal de Resolución?"}
+        L --> M
+        
+        M -- "Canal RPA: Enviar a Robot" --> N["☑️ Gestor Marca CHECK RPA y Clic en Aceptar"]
+        N --> O["⚠️ Modal Advertencia: ¿Está seguro? Se confirma envío al robot"]
+        O -- "Confirmar" --> P["✅ Éxito: Material derivado a robot RPA"]
+        
+        M -- "Canal Manual: Rechazar" --> Q["✍️ Gestor Ingresa Motivo Mandatorio en RECHAZAR"]
+        Q --> R["⚠️ Modal Advertencia: ¿Está seguro? Ya no podrá modificar"]
+        R -- "Confirmar" --> S["❌ Ítem Rechazado Formalmente"]
+        
+        M -- "Canal Manual: Validar" --> T{"¿Usuario Posee Rol despliegue_soporte?"}
+        T -- "No" --> U["🚫 Checkbox VALIDAR Bloqueado / Permiso Insuficiente"]
+        T -- "Sí" --> V["☑️ Soporte Marca Casilla VALIDAR y Clic en Aceptar"]
+        V --> W["⚠️ Modal Advertencia: ¿Está seguro? Ya no podrá modificar"]
+        W -- "Confirmar" --> X["✅ Ítem Validado Favorablemente"]
+    end
+
+    subgraph G4 ["4. Consolidación de Estado de Solicitud (Regla 100%)"]
+        P --> Y{"¿100% de Ítems Gestionados en Solicitud?"}
+        S --> Y
+        X --> Y
+        Y -- "No (Quedan ítems pendientes)" --> Z["⏳ Mantener Estado ATENCIÓN PENDIENTE"]
+        Y -- "Sí (Todos dictaminados)" --> AA{"Evaluar Resultado Consolidado"}
+        AA -- "100% Validados" --> AB["🟢 Asignar ATENCIÓN TOTAL"]
+        AA -- "Mixto (Validados + Rechazados)" --> AC["🟡 Asignar ATENCIÓN PARCIAL"]
+        AA -- "100% Rechazados" --> AD["🔴 Asignar ATENCIÓN RECHAZADA"]
+    end
+
+    subgraph G5 ["5. Modal Acción 2: Actualización de VR ROBOT"]
+        I --> AE["⌨️ Gestor Ingresa Nuevo Código VR ROBOT"]
+        AE --> AF{"¿Formato Válido? (Exactamente 7 Dígitos Numéricos)"}
+        AF -- "No" --> AG["🔴 Alerta: Formato inválido, debe ingresar 7 dígitos numéricos"]
+        AF -- "Sí" --> AH["❓ Modal: ¿Está seguro de actualizar el VR de robot? (SI / NO)"]
+        AH -- "NO" --> I
+        AH -- "SI" --> AI["💾 Persistir VR ROBOT en BD y Actualizar Columna en Grilla"]
+        AI --> AJ["✅ Notificación de Éxito TO BE"]
+    end
+
+    AB --> AK["🔄 Refrescar Grilla Principal"]
+    AC --> AK
+    AD --> AK
+    AJ --> AK
+    AK --> AL(["🔴 Fin del Flujo Operativo"])
+    C --> AL
 ```
 
-### 4.2 Diagrama de Secuencia E2E
+### 7.2 Diagrama de Secuencia E2E (`sequenceDiagram`)
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Validador as Analista de Liquidación
+    actor Gestor as Gestor TDP / Soporte
     participant UI as Consola Web (getBandejaSolicitudVr)
-    participant Ctrl as Controlador Backend
-    participant Svc as Servicio de Liquidaciones
-    participant DB as Repositorio BD (Aurora / MySQL)
+    participant Ctrl as API Gateway / Controlador VR
+    participant Svc as Servicio Gestión VR (Spring Boot)
+    participant DB as Amazon Aurora PostgreSQL
+    participant Bot as Robot RPA / Cola SAP
 
-    Validador->>UI: 1. Navega hacia getBandejaSolicitudVr
-    UI->>Ctrl: 2. Solicitar inicialización de bandeja
-    Ctrl->>Ctrl: 3. Validar sesión activa y perfil RBAC (Permiso DB 128)
-    Ctrl->>Svc: 4. Cargar catálogos de filtro
-    Svc->>DB: 5. Recuperar listas maestras
-    DB-->>Svc: 6. Retornar datos
-    Svc-->>Ctrl: 7. Consolidar catálogos
-    Ctrl-->>UI: 8. Renderizar vista y controles operativos
+    Note over Gestor,UI: 1. Acceso y Filtrado de Solicitudes
+    Gestor->>UI: Navega a getBandejaSolicitudVr
+    UI->>Ctrl: GET /api/v1/fija/gestion-vr/bandeja-solicitudes (filtros)
+    Ctrl->>Svc: consultarSolicitudesVr(filtros)
+    Svc->>DB: SELECT * FROM vr_solicitud WHERE fase = 2026 ...
+    DB-->>Svc: Dataset de solicitudes (21 columnas)
+    Svc-->>Ctrl: DTO consolidado con estados RPA y tiempos
+    Ctrl-->>UI: 200 OK con registros de bandeja
+    UI->>Gestor: Renderiza grilla con 21 columnas y paginador
 
-    Validador->>UI: 9. Selecciona filtros y presiona Consultar
-    UI->>Ctrl: 10. Enviar parámetros de búsqueda
-    Ctrl->>Svc: 11. Ejecutar consulta de solicitudes VR
-    Svc->>DB: 12. Consultar registros agrupados
-    DB-->>Svc: 13. Retornar dataset de solicitudes
-    Svc-->>Ctrl: 14. Formatear grilla con semáforos de atención
-    Ctrl-->>UI: 15. Renderizar grilla interactiva (#data-table)
+    Note over Gestor,UI: 2. Apertura de Modal Acción 1 (Atención Materiales)
+    Gestor->>UI: Clic en botón superior de fila (Acción 1)
+    UI->>Ctrl: GET /api/v1/fija/gestion-vr/solicitudes/{codigo}/materiales
+    Ctrl->>Svc: obtenerDetalleMaterialesSolicitud(codigo)
+    Svc->>DB: SELECT * FROM vr_solicitud_detalle WHERE id_solicitud = ?
+    DB-->>Svc: Lista de materiales con tipo de solicitud
+    Svc-->>Ctrl: DTO materiales (marca CHECK RPA si MODIFICAR)
+    Ctrl-->>UI: 200 OK con partidas del modal
+    UI->>Gestor: Despliega modal Itemplan: [CODIGO] (10 columnas)
 
-    Validador->>UI: 16. Clic en botón de inspección de una solicitud
-    UI->>Ctrl: 17. Solicitar detalle de materiales (id_solicitud, itemplan, ptr)
-    Ctrl->>Svc: 18. Consultar partidas de la solicitud
-    Svc->>DB: 19. Recuperar detalle de materiales
-    DB-->>Svc: 20. Retornar registros
-    Svc-->>Ctrl: 21. Construir detalle de validación
-    Ctrl-->>UI: 22. Desplegar ventana modal (#modalCheck)
+    alt Caso A: Asignación a Robot RPA (Automático en Modificar / Manual en Adicionar-Devolver)
+        Gestor->>UI: Confirma CHECK RPA activo y pulsa Aceptar
+        UI->>Gestor: Muestra modal confirmación: ¿Está seguro? Se enviará al robot
+        Gestor->>UI: Clic en botón Aceptar
+        UI->>Ctrl: POST /api/v1/fija/gestion-vr/solicitudes/{codigo}/asignar-rpa
+        Ctrl->>Svc: derivarSolicitudRobot(codigo, items)
+        Svc->>DB: UPDATE vr_solicitud_detalle SET check_rpa = true, estado_rpa = 'RPA 100%'
+        Svc->>Bot: Publicar evento Kafka / Encolar orden en cola RPA
+        DB-->>Svc: Persistencia confirmada
+        Svc-->>Ctrl: Resultado exitoso
+        Ctrl-->>UI: 200 OK
+        UI->>Gestor: Muestra mensaje de éxito (material derivado a robot)
+    else Caso B: Validación Manual (Exclusivo rol despliegue_soporte)
+        alt Usuario NO posee rol despliegue_soporte
+            UI-->>Gestor: Checkbox VALIDAR deshabilitado (Lectura)
+        else Usuario posee rol despliegue_soporte
+            Gestor->>UI: Marca checkbox VALIDAR en partidas conformes y pulsa Aceptar
+            UI->>Gestor: Muestra modal confirmación: ¿Está seguro? Ya no podrá modificar
+            Gestor->>UI: Clic en botón Aceptar
+            UI->>Ctrl: POST /api/v1/fija/gestion-vr/solicitudes/{codigo}/validar-manual
+            Ctrl->>Svc: validarPartidasManualmente(codigo, items, usuario)
+            Svc->>DB: UPDATE vr_solicitud_detalle SET estado_item = 'VALIDADO', usuario_val = ?
+            Svc->>Svc: evaluarCierreTotal(codigo)
+            opt Si 100% de ítems dictaminados
+                Svc->>DB: UPDATE vr_solicitud SET estado = [ATENCION_TOTAL | PARCIAL]
+            end
+            DB-->>Svc: Transacción confirmada
+            Svc-->>Ctrl: DTO de respuesta con nuevo estado consolidado
+            Ctrl-->>UI: 200 OK
+            UI->>Gestor: Muestra modal de éxito y refresca grilla
+        end
+    else Caso C: Rechazo Manual (Cualquier Gestor Autorizado)
+        Gestor->>UI: Ingresa sustento mandatorio en columna RECHAZAR y pulsa Aceptar
+        UI->>Gestor: Muestra modal confirmación: ¿Está seguro? Ya no podrá modificar
+        Gestor->>UI: Clic en botón Aceptar
+        UI->>Ctrl: POST /api/v1/fija/gestion-vr/solicitudes/{codigo}/rechazar-manual
+        Ctrl->>Svc: rechazarPartidasManualmente(codigo, items, motivo, usuario)
+        Svc->>DB: UPDATE vr_solicitud_detalle SET estado_item = 'RECHAZADO', motivo_rechazo = ?
+        Svc->>Svc: evaluarCierreTotal(codigo)
+        opt Si 100% de ítems dictaminados
+            Svc->>DB: UPDATE vr_solicitud SET estado = [ATENCION_RECHAZADA | PARCIAL]
+        end
+        DB-->>Svc: Transacción confirmada
+        Svc-->>Ctrl: 200 OK
+        Ctrl-->>UI: Notificación de rechazo procesado
+        UI->>Gestor: Muestra mensaje de éxito y refresca grilla
+    end
 
-    Validador->>UI: 23. Dictamina partidas y pulsa Guardar
-    UI->>Ctrl: 24. Enviar dictamen confirmado (array_items, observaciones)
-    Ctrl->>Svc: 25. Procesar validación transaccional
-    Svc->>DB: 26. Iniciar transacción atómica
-    Svc->>DB: 27. Actualizar partidas y estado de solicitud
-    Svc->>DB: 28. Recalcular costo total de orden
-    Svc->>DB: 29. Asentar registro en bitácora de auditoría
-    Svc->>DB: 30. Confirmar transacción atómica
-    DB-->>Svc: 31. Confirmación de persistencia
-    Svc-->>Ctrl: 32. Resultado favorable
-    Ctrl-->>UI: 33. Respuesta exitosa
-    UI->>Validador: 34. Mensaje de éxito, cierre de modal y refresco de grilla
+    Note over Gestor,UI: 3. Apertura de Modal Acción 2 (Actualización VR ROBOT)
+    Gestor->>UI: Clic en botón inferior de fila (Acción 2)
+    UI->>Gestor: Despliega modal Itemplan, PTR, CODIGO con input editable VR ROBOT
+    Gestor->>UI: Ingresa nuevo VR (7 dígitos) y pulsa Aceptar
+    UI->>UI: Valida expresión regular ^[0-9]{7}$
+    UI->>Gestor: Muestra modal: ¿Está seguro de actualizar el VR de robot? (SI / NO)
+    Gestor->>UI: Clic en SI
+    UI->>Ctrl: PUT /api/v1/fija/gestion-vr/solicitudes/{codigo}/vr-robot
+    Ctrl->>Svc: actualizarVrRobot(codigo, nuevoVr)
+    Svc->>DB: UPDATE vr_solicitud SET vr_robot = ? WHERE codigo = ?
+    DB-->>Svc: Actualización exitosa
+    Svc-->>Ctrl: DTO confirmación con nuevo VR
+    Ctrl-->>UI: 200 OK
+    UI->>UI: Actualiza columna VR ROBOT en fila de la grilla
+    UI->>Gestor: Cierra modal y despliega confirmación de éxito
 ```
 
 ---
 
-## 5. Catálogo de Insumos y Componentes de Interfaz
+### 7.3 Desglose de Capacidades y Mapeo a Historias de Usuario (Jira Child Stories)
 
-| Componente UI | Tipo Funcional | Datos / Catálogo / Dependencia | Comportamiento y Validación |
-|---|---|---|---|
-| `#contTabla` | Contenedor HTML | Renderizado asíncrono | Aloja la tabla dinámica `#data-table`. |
-| `#data-table` | Grilla DataTable | Servicio de solicitudes VR | Despliega solicitudes con columnas de Obra, PTR, VR, Jefatura, EECC, Estado de Atención y Acciones. |
-| `#cmbJefatura` | Dropdown Select2 | Catálogo Jefaturas SAP | Filtro territorial por jefatura responsable. |
-| `#cmbEcc` | Dropdown Select2 | Catálogo Contratas | Filtro por Empresa Colaboradora ejecutora. |
-| `#selectFase` | Dropdown Select2 | Catálogo Fases Anuales | Filtro por ciclo operativo del despliegue. |
-| `#cmbTipoAtencion` | Dropdown Select2 | Estados de Atención | Filtra por Atención Pendiente, Parcial, Total o Rechazada. |
-| `#modalCheck` | Ventana Modal | Componente de Dictamen | Despliega la grilla de partidas para validación individual de materiales. |
+A partir de la descomposición nuclear del flujo `FL-FIJ-RT-GETBANDEJASOLICITUDVR` conforme a los estándares IEEE 29148 e INVEST, se formalizan las siguientes **3 Historias de Usuario atómicas**, gestionadas en `04_borradores/` y catalogadas en `matriz_fija.csv`:
+
+| ID Historia | Capacidad Operativa Atómica | Alcance y Responsabilidad Funcional | Tipo de Flujo | Estado |
+|:---:|---|---|---|:---:|
+| **`HU-FIJ-290`** | **Consulta y Filtrado Multicriterio en Bandeja Solicitud VR** | Acceso para Gestores de Integratel TDP con Permiso DB 128 (`fija:vr:read`), panel de 6 filtros con fase actual `2026` por defecto, grilla de 21 columnas con estado RPA (`RPA 100%` / `CHECK RPA PENDIENTE`), contador de tiempo de atención (`HH:MM:SS`), estados consolidados y dos controles de acción en fila (`btnGestionarMateriales` y `btnEditarVrRobot`). | Frontend / Operativo | `Draft` |
+| **`HU-FIJ-291`** | **Modal de Atención de Materiales, Despacho RPA y Validación Exclusiva** | Acción superior de fila (`btnGestionarMateriales`): despliegue de modal de 10 columnas, activación diferenciada de `CHECK RPA` (automático en `MODIFICAR` y manual en `ADICIONAR`/`DEVOLUCION`), **validación manual exclusiva para rol `despliegue_soporte` (`RN-FIJ-VR-001`)**, rechazo manual con sustento obligatorio abierto a todo gestor, y actualización de estado consolidado únicamente al completar el 100% de ítems dictaminados (`RN-FIJ-VR-003`). | Frontend / Transaccional | `Draft` |
+| **`HU-FIJ-292`** | **Modal de Validación de Máscara (7 Dígitos) y Actualización de VR ROBOT** | Acción inferior de fila (`btnEditarVrRobot`): despliegue de modal contextual, validación estricta de máscara de exactamente 7 dígitos numéricos (`^[0-9]{7}$` / `RN-FIJ-VR-004`), diálogo de doble confirmación con botones SI/NO, persistencia en base de datos y actualización reactiva en caliente de la columna `VR ROBOT` en grilla sin recargar página. | Frontend / Operativo | `Draft` |
 
 ---
 
-## 6. Matriz de Excepciones y Respuestas de Control
+## 8. Reglas de Negocio Vinculadas y Catálogo Oficial de Mensajes (SSOT)
 
-| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
-|---|---|---|---|---|---|
-| Sesión inactiva o credenciales expiradas al acceder | `MSG-FIJ-651` | `index` / session == null | SEGURIDAD / RBAC | Redirección inmediata a pantalla de login | "Su sesión ha expirado, ingrese nuevamente." |
-| Usuario carece de permisos de bandeja de solicitud en su perfil | `MSG-FIJ-652` | `index` / hasPermiso == false | SEGURIDAD / RBAC | Denegación perimetral con bloqueo de pantalla | "Acceso denegado: El usuario no cuenta con el permiso para la Bandeja Solicitud VR." |
-| Búsqueda sin registros coincidentes bajo los filtros | `MSG-FIJ-653` | `getTabla` / count == 0 | LIQUIDACIÓN / LOGÍSTICA | Grilla vacía informando sin resultados | "No se encontraron solicitudes coincidentes." |
-| Intento de enviar dictamen sin seleccionar partidas | `MSG-FIJ-654` | `validarVR` / count == 0 | LIQUIDACIÓN / VALIDADOR | Alerta de validación en pantalla | "Debe seleccionar al menos una partida para dictaminar." |
-| Falla durante la actualización transaccional de materiales | `MSG-FIJ-655` | `validarVR` / db_error == 1 | SISTEMAS / SOPORTE | Cancelación de cambios y notificación de error | "Error al procesar el dictamen de materiales en base de datos." |
-| Dictamen registrado y procesado exitosamente | `MSG-FIJ-656` | `validarVR` / success == 1 | LIQUIDACIÓN / CONTROL | Notificación Toast de éxito y actualización de grilla | "El dictamen de materiales ha sido procesado exitosamente." |
+### 8.1 Matriz de Reglas de Negocio Oficiales
+
+| Código de Regla | Denominación Oficial | Enunciado Normativo y Lógica de Decisión |
+|---|---|---|
+| **`RN-GLO-001`** | Auditoría Transaccional Inmutable | Toda operación de marcado RPA, rechazo manual, validación o cambio de VR ROBOT debe asentar un registro inmutable con usuario, timestamp y valores previos/nuevos en la bitácora de auditoría. |
+| **`RN-GLO-002`** | Autenticación y Perfil Activo | El acceso al módulo exige sesión activa debidamente autenticada con posesión del Permiso DB `128` (Bandeja Solicitud VR) bajo el agrupador `229`. |
+| **`RN-FIJ-023`** | Formato de Vale de Reserva | Todo código de Vale de Reserva (VR y VR ROBOT) debe ser numérico estricto de exactamente 7 dígitos (`^[0-9]{7}$`). |
+| **`RN-FIJ-026`** | Segregación de Funciones (SoD) | La Empresa Colaboradora que genera la solicitud en `getSolicitudVR` no tiene acceso a este módulo y queda expresamente prohibida de auto-auditarse o validarse. |
+| **`RN-FIJ-027`** | Determinación de Estado Consolidado | El estado consolidado de la solicitud (`TOTAL`, `PARCIAL`, `RECHAZADA`) se determina de forma agregada a partir del dictamen individual de todas las partidas que la componen. |
+| **`RN-FIJ-028`** | Trazabilidad Granular por Material | Cada ítem de material de una solicitud cuenta con su propio registro de estado, responsable de validación, fecha y motivo de rechazo si aplica. |
+| **`RN-FIJ-035`** | Correlativo Único de Solicitud | Toda solicitud de VR dispone de un código numérico correlativo único anual generado al registrarse, el cual actúa como llave de auditoría inter-módulos. |
+| **`RN-FIJ-VR-001`** | Segregación de Validación vs. Rechazo Manual | La validación manual en el modal de detalle (`VALIDAR`) es exclusiva para usuarios con el rol `despliegue_soporte`. El rechazo manual está disponible para cualquier gestor autorizado con acceso al módulo. |
+| **`RN-FIJ-VR-002`** | Activación Diferenciada de `CHECK RPA` | Los movimientos de tipo `MODIFICAR` se activan automáticamente con `CHECK RPA` (`RPA 100%`). Los movimientos de `ADICIONAR` y `DEVOLUCION` requieren activación manual por el Gestor TDP (`CHECK RPA PENDIENTE`). |
+| **`RN-FIJ-VR-003`** | Inmutabilidad de Estado Consolidado AS IS | La solicitud permanece en estado `ATENCIÓN PENDIENTE` mientras existan partidas sin gestionar. El estado consolidado se calcula y actualiza únicamente cuando el 100% de las partidas ha sido resuelto. |
+| **`RN-FIJ-VR-004`** | Validación Estricta de `VR ROBOT` | El campo `VR ROBOT` dentro del modal de la Acción 2 no admite valores vacíos, nulos, alfanuméricos ni longitudes distintas de 7 dígitos numéricos. |
+| **`RN-FIJ-VR-005`** | Estandarización de Feedback TO BE | Todos los diálogos de éxito deben presentar una estructura unificada que identifique de forma unívoca el código de solicitud, la acción ejecutada y el nuevo estado o valor resultante. |
+
+### 8.2 Catálogo Oficial de Mensajes del Sistema (SSOT)
+
+| Código Mensaje | Canal / Disparador | Tipo de Notificación | Texto Literal AS IS / TO BE | Significado de Negocio |
+|---|---|---|---|---|
+| **`MSG-FIJ-VR-001`** | Acceso a Bandeja | Error de Bloqueo | *"Acceso denegado: El usuario no cuenta con el permiso para la Bandeja Solicitud VR."* | El usuario carece del Permiso DB 128. |
+| **`MSG-FIJ-VR-002`** | Consulta Filtros | Informativo | *"No se encontraron solicitudes de Vale de Reserva coincidentes con los filtros seleccionados."* | Búsqueda sin resultados en base de datos. |
+| **`MSG-FIJ-VR-003`** | Modal Acción 1 | Confirmación Advertencia | *"¿ESTÁ SEGURO DE REALIZAR ESTA ACCIÓN? Al aceptar, se confirma que este material podrá enviar el robot."* | Diálogo previo al envío de partidas a la cola del bot RPA. |
+| **`MSG-FIJ-VR-004`** | Modal Acción 1 (RPA) | Éxito AS IS | *"se asignó el material [CODIGO_SOLICITUD] para el robot / CORRECTO"* | Confirmación de asignación de partidas al bot RPA. |
+| **`MSG-FIJ-VR-005`** | Modal Acción 1 (RPA) | Éxito TO BE | *"Los materiales de la Solicitud [CODIGO_SOLICITUD] han sido asignados exitosamente al Robot RPA."* | Notificación estandarizada para el modelo objetivo. |
+| **`MSG-FIJ-VR-006`** | Modal Acción 1 (Manual) | Confirmación Advertencia | *"¿ESTÁ SEGURO DE REALIZAR ESTA ACCIÓN? Aceptar: ya no podrá modificar"* | Diálogo previo a registrar la validación o rechazo manual. |
+| **`MSG-FIJ-VR-007`** | Modal Acción 1 (Manual) | Éxito AS IS | *"ingreso correcto / CORRECTO"* | Confirmación legacy de dictamen manual exitoso. |
+| **`MSG-FIJ-VR-008`** | Modal Acción 1 (Manual) | Éxito TO BE | *"La atención manual de la Solicitud [CODIGO_SOLICITUD] ha sido procesada exitosamente."* | Notificación estandarizada para atención manual. |
+| **`MSG-FIJ-VR-009`** | Modal Acción 1 (Validar) | Validación Negocio | *"La validación manual de partidas requiere contar con el rol exclusivo de despliegue_soporte."* | Usuario sin rol `despliegue_soporte` intenta validar. |
+| **`MSG-FIJ-VR-010`** | Modal Acción 1 (Rechazo) | Validación Negocio | *"Debe ingresar obligatoriamente el sustento de rechazo en la columna RECHAZAR para continuar."* | Gestor intenta rechazar sin justificación textual. |
+| **`MSG-FIJ-VR-011`** | Modal Acción 2 (Input) | Validación Formato | *"El código de VR ROBOT debe contener exactamente 7 dígitos numéricos."* | Longitud o caracteres no conformes con `^[0-9]{7}$`. |
+| **`MSG-FIJ-VR-012`** | Modal Acción 2 (Confirm) | Confirmación Pregunta | *"Esta seguro de actualizar el vr de robot?? Asegurese de validar la informacion."* | Diálogo de doble confirmación con botones SI / NO. |
+| **`MSG-FIJ-VR-013`** | Modal Acción 2 (Éxito) | Éxito TO BE | *"El Vale de Reserva del Robot para la Solicitud [CODIGO_SOLICITUD] ha sido actualizado a [VR_ROBOT]."* | Notificación formal de éxito al persistir el nuevo VR. |
+| **`MSG-FIJ-VR-014`** | Backend Transaccional | Error de Sistema | *"Error transaccional al actualizar la solicitud en base de datos. Se cancelaron los cambios."* | Falla de consistencia en el microservicio o base de datos. |
+| **`MSG-FIJ-VR-015`** | Evaluación Consolidada | Informativo Grilla | *"Solicitud [CODIGO_SOLICITUD] completada al 100%. Nuevo estado de atención: [ESTADO_CONSOLIDADO]."* | Notificación de actualización de estado general en grilla. |
+
 ---
 
-## 7. Reglas de Negocio Vinculadas (SSOT)
+## 9. Criterios de Aceptación para Historias de Usuario (INVEST - Formato Gherkin)
 
-* **RN-GLO-001 (Auditoría Transaccional Obligatoria):** Todo proceso de dictamen y mutación de materiales debe registrar asiento inmutable en la bitácora de auditoría.
-* **RN-GLO-002 (Control de Sesión y Autenticación Activa):** El acceso a la bandeja exige sesión activa debidamente autenticada y autorizada con Permiso DB 128.
-* **RN-FIJ-023 (Formato Obligatorio de Vale de Reserva):** Los códigos de VR asociados deben corresponder a 7 dígitos numéricos válidos.
-* **RN-FIJ-032 (No Concurrencia de Solicitudes VR sin Atender):** No se admiten registros concurrentes que colisionen con solicitudes previas en evaluación.
-* **RN-FIJ-033 (Restricción de Solicitud sobre Estaciones Liquidadas):** No se autorizan adiciones sobre estaciones que registren avance al 100%.
-* **RN-FIJ-035 (Generación de Código Correlativo Único de Solicitud):** Toda solicitud procesada debe asociar su código correlativo único anual para trazabilidad.
+### Escenario 1: Filtrado y despliegue multidimensional de solicitudes con cálculo de tiempos
+- **Dado que** un Gestor de Integratel con Permiso DB 128 accede a `getBandejaSolicitudVr`,
+- **Cuando** selecciona la Fase `2026`, la Jefatura `Arequipa` y pulsa el botón *"CONSULTAR"*,
+- **Entonces** el sistema recupera las solicitudes coincidentes y renderiza la grilla con 21 columnas, presentando para cada registro el contador de tiempo de atención en formato `HH:MM:SS` y el estado RPA correspondiente.
+
+### Escenario 2: Asignación automática de `CHECK RPA` para movimientos de Modificación
+- **Dado que** una solicitud contiene materiales registrados con tipo de solicitud `MODIFICAR`,
+- **Cuando** el Gestor TDP abre el modal de gestión de materiales (botón superior de Acción),
+- **Entonces** el sistema marca automáticamente la casilla `CHECK RPA` de esas partidas, y en la grilla principal muestra el estado `RPA 100%`.
+
+### Escenario 3: Marcado manual de `CHECK RPA` para Adición y Devolución
+- **Dado que** una solicitud contiene materiales registrados con tipo de solicitud `ADICIONAR` o `DEVOLUCION`,
+- **Cuando** el Gestor TDP abre el modal de gestión de materiales,
+- **Entonces** las casillas `CHECK RPA` se muestran desmarcadas por defecto con estado `CHECK RPA PENDIENTE`, requiriendo que el gestor las active manualmente para habilitar su despacho al robot RPA.
+
+### Escenario 4: Validación manual exclusiva por usuario con rol `despliegue_soporte`
+- **Dado que** un usuario que posee el rol `despliegue_soporte` abre el modal de gestión de materiales,
+- **Cuando** marca la casilla `VALIDAR` sobre una partida conforme, pulsa *"Aceptar"* y confirma el diálogo de advertencia,
+- **Entonces** el sistema registra la validación favorable de la partida, consigna su identificador como usuario de validación y muestra la confirmación exitosa.
+
+### Escenario 5: Bloqueo de validación manual para usuarios sin rol `despliegue_soporte`
+- **Dado que** un Gestor TDP que no posee el rol `despliegue_soporte` abre el modal de gestión de materiales,
+- **Cuando** visualiza la grilla del modal,
+- **Entonces** la columna `VALIDAR` permanece bloqueada y no operable, impidiendo la aprobación manual indebida.
+
+### Escenario 6: Rechazo manual de partida con sustento obligatorio por cualquier gestor
+- **Dado que** cualquier gestor autorizado con acceso al módulo abre el modal de gestión de materiales,
+- **Cuando** digita el sustento técnico en el campo `RECHAZAR` de una partida, pulsa *"Aceptar"* y confirma el diálogo de advertencia,
+- **Entonces** el sistema registra el rechazo formal de la partida almacenando el motivo de rechazo en la bitácora.
+
+### Escenario 7: Actualización de estado consolidado únicamente al completar el 100% de movimientos
+- **Dado que** una solicitud de VR cuenta con 3 partidas de materiales y se encuentra en estado `ATENCIÓN PENDIENTE`,
+- **Cuando** el gestor valida o rechaza únicamente 2 de las 3 partidas,
+- **Entonces** la solicitud se mantiene invariablemente en estado `ATENCIÓN PENDIENTE`, y recién al dictaminar la tercera partida el sistema calcula el resultado consolidado y actualiza la fila a `ATENCIÓN TOTAL`, `ATENCIÓN PARCIAL` o `ATENCIÓN RECHAZADA`.
+
+### Escenario 8: Actualización de `VR ROBOT` con validación estricta de 7 dígitos numéricos
+- **Dado que** un Gestor TDP pulsa el botón inferior de Acción sobre una solicitud,
+- **Cuando** ingresa el código `6023037` (7 dígitos numéricos), pulsa *"Aceptar"* y confirma con *"SI"* el modal de advertencia,
+- **Entonces** el sistema persiste el nuevo valor en la base de datos, cierra el modal y actualiza en caliente la columna `VR ROBOT` de la grilla principal.
+
+### Escenario 9: Rechazo de actualización de `VR ROBOT` por formato inválido
+- **Dado que** un Gestor TDP abre el modal de edición de `VR ROBOT`,
+- **Cuando** ingresa un valor con letras (ej. `VR12345`) o una longitud distinta de 7 dígitos (ej. `12345`),
+- **Entonces** el sistema bloquea el guardado y despliega el mensaje de error: *"El código de VR ROBOT debe contener exactamente 7 dígitos numéricos."*
 
 ---
 
-## 8. Desglose Operacional y Desacoplamiento (Base para Jira)
+## 10. Historial de Control de Cambios y Versionado
 
-### 8.1 Catálogo de Capacidades Operativas del Módulo
-
-#### Capacidad 1: Consulta y Filtrado Multidimensional de Solicitudes VR (`HU-FIJ-290`)
-* **Propósito Operativo:** Proporcionar al área de Liquidación y Control una consola interactiva para explorar, filtrar y priorizar las solicitudes de vales de reserva pendientes de atención.
-* **Criterios de Entrada:** Parámetros de consulta en los selectores superiores (Jefatura, EECC, Fase, Tipo Atención, Itemplan).
-* **Lógica de Decisión y Reglas de Negocio:** Validar sesión RBAC autorizada. Consultar solicitudes activas calculando de forma dinámica los contadores de materiales validados, rechazados y pendientes para dictaminar el estado de atención de la obra.
-* **Resultado y Efecto de Negocio:** Renderizado dinámico de la grilla de solicitudes consolidada.
-* 📌 *Traza Legacy de Verificación:* Endpoints asociados en `C_bandeja_solicitud_vr.php`.
-
-#### Capacidad 2: Inspección y Dictamen Transaccional de Materiales VR (`HU-FIJ-291`)
-* **Propósito Operativo:** Dictaminar la validez técnica de cada partida de material solicitada en ventana modal, impactando de forma atómica sobre la orden de pedido y asentando la trazabilidad.
-* **Criterios de Entrada:** Selección de solicitud en grilla y matriz de estados por partida ingresada en modal.
-* **Lógica de Decisión y Reglas de Negocio:** Abrir bloque transaccional protegido. Registrar la aprobación o rechazo de cantidades, recalcular el costo total de la orden de pedido y asentar el asiento en la bitácora de auditoría.
-* **Resultado y Efecto de Negocio:** Mutación confirmada de las partidas, actualización del estado general de la solicitud y refresco de grilla.
-* 📌 *Traza Legacy de Verificación:* Métodos transaccionales de dictamen en `C_bandeja_solicitud_vr.php`.
-
-### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
-* **Gestión de Órdenes de Compra (PROI-806):** Asegura que las partidas de materiales reflejen las cantidades netas autorizadas.
-* **Almacenes y Logística SAP:** Las solicitudes validadas liberan las reservas para despacho o reingreso en almacén.
-
-### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
-* **Escenario Exitoso (Dictamen Conforme de Materiales):**
-  * *Dado que* un Analista de Liquidación inspecciona una solicitud en el modal `#modalCheck`,
-  * *Cuando* marca la validación para las partidas conformes y confirma el guardado,
-  * *Entonces* el sistema ejecuta la transacción actualizando las cantidades aprobadas, recalcula el costo de la orden y refresca la grilla.
-* **Escenario de Excepción (Sin Partidas Seleccionadas):**
-  * *Dado que* se remite una petición de guardado sin ítems seleccionados,
-  * *Cuando* el servicio procesa la solicitud,
-  * *Entonces* el sistema aborta la transacción y notifica el mensaje `MSG-FIJ-654`: *"Debe seleccionar al menos una partida para dictaminar"*.
+| Versión | Fecha | Autor / Equipo | Naturaleza del Cambio y Justificación |
+|---|:---:|---|---|
+| **1.0.0** | 2026-10-15 | Equipo de Arquitectura | Versión inicial preliminar del flujo base para Bandeja de Solicitud VR (`getBandejaSolicitudVr`). |
+| **2.0.0** | 2026-11-19 | Equipo de Arquitectura y Especificaciones Funcionales | Reestructuración integral y normalización a estándar oficial TO BE: (1) Incorporación formal del rol Gestor de Integratel (TDP) como responsable principal y del Robot RPA como actor automatizado.; (2) Definición estricta de la segregación de perfiles: exclusividad del rol `despliegue_soporte` para la validación manual (`VALIDAR`) frente al rechazo manual habilitado para todo gestor autorizado.; (3) Especificación del comportamiento diferenciado de `CHECK RPA`: marcado automático para `MODIFICAR` (`RPA 100%`) vs. marcado manual para `ADICIONAR` y `DEVOLUCION` (`CHECK RPA PENDIENTE`).; (4) Formalización de la regla AS IS de cálculo de estado consolidado (`ATENCIÓN PENDIENTE` inmutable hasta completar el 100% de movimientos dictaminados).; (5) Detalle exhaustivo de la grilla principal con sus 21 columnas y del modal de Acción 1 con sus 10 columnas internas.; (6) Detalle del modal de Acción 2 para actualización de `VR ROBOT` con validación estricta de 7 dígitos numéricos (`^[0-9]{7}$`) y doble confirmación.; (7) Inclusión de diagramas de proceso nativos en Mermaid (`flowchart TD` y `sequenceDiagram`), catálogo SSOT de mensajes de control y criterios de aceptación Gherkin (INVEST). |

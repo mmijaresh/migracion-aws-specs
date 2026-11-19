@@ -17,7 +17,8 @@ jira_metadata:
     - "HU-FIJ-208"
     - "HU-FIJ-212"
   successor_stories:
-    - "HU-FIJ-222"
+    - "HU-FIJ-215"
+    - "HU-FIJ-290"
 legacy_trace:
   route: "getSolicitudVR"
   permission_db_id: 125
@@ -398,6 +399,18 @@ sequenceDiagram
         UI-->>EECC: 40. Modal Unificado TO BE (Éxito + Código) y limpieza total del formulario al cerrar
     end
 ```
+
+---
+
+### 6.3 Desglose de Capacidades y Mapeo a Historias de Usuario (Jira Child Stories)
+
+A partir de las capacidades operativas y compuertas lógicas definidas en el presente flujo (`FL-FIJ-RT-GETSOLICITUDVR`), se formalizan tres historias de usuario nucleares atómicas bajo estándar INVEST:
+
+| ID Historia | Capacidad Funcional Nuclear | Tipo de Flujo | Complejidad | Actor Principal | Reglas Asociadas |
+|---|---|---|:---:|---|---|
+| **`HU-FIJ-219`** | Consulta de ItemPlan, Filtrado de PTRs Aprobadas con VR y Autocompletado Logístico con Bloqueo Preventivo | Frontend / Operativo | Media | Contratista EECC (`TERRITORIO_INGENIERIA_CONTRATAS`) | `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-023`, `RN-FIJ-032`, `RN-FIJ-037` |
+| **`HU-FIJ-220`** | Gestión de Grilla de Materiales de Obra, Incorporación de Kit Material y Cálculo Reactivo Multi-Operación | Frontend / Operativo | Media | Contratista EECC (`TERRITORIO_INGENIERIA_CONTRATAS`) | `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-035` |
+| **`HU-FIJ-221`** | Evaluación Transaccional de Solicitud VR, Gestión de Exceso con Evidencia S3 y Cierre Estandarizado TO BE | Frontend / Transaccional | Alta | Contratista EECC (`TERRITORIO_INGENIERIA_CONTRATAS`) | `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-005`, `RN-FIJ-033`, `RN-FIJ-035` |
 
 ---
 

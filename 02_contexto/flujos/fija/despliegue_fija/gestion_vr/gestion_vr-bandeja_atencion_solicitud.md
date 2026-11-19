@@ -277,6 +277,17 @@ sequenceDiagram
 
 ---
 
+### 6.3 Desglose de Capacidades y Mapeo a Historias de Usuario (Jira Child Stories)
+
+A partir de la descomposición nuclear del flujo `FL-FIJ-RT-GETBANDEJAATENCIONSOLICITUD` conforme a los estándares IEEE 29148 e INVEST, se formalizan las siguientes **2 Historias de Usuario atómicas**, gestionadas en `04_borradores/` y catalogadas en `matriz_fija.csv`:
+
+| ID Historia | Capacidad Operativa Atómica | Alcance y Responsabilidad Funcional | Tipo de Flujo | Estado |
+|:---:|---|---|---|:---:|
+| **`HU-FIJ-215`** | **Consulta y Filtrado Multicriterio en Bandeja Atención Solicitud VR** | Acceso dual regulado (EECC e Integratel TDP bajo Permiso DB 129 / `fija:vr:status:read`), panel de 6 filtros superiores con fase actual `2026` por defecto, grilla interactiva de 12 columnas (VR de 7 dígitos, VR ROBOT, tipos concatenados por coma, estados consolidados de atención y traza de usuario validador) con buscador rápido, paginación configurable y utilitarios de exportación e impresión. | Frontend / Operativo | `Draft` |
+| **`HU-FIJ-216`** | **Modal de Consulta y Auditoría Granular de Materiales por Solicitud VR** | Acción de fila (`btnConsultarDetalle`): despliegue de modal `mdlConsultaDetalle` con subtítulo dinámico del ItemPlan, tabla interna de 8 columnas de partidas de materiales, veredictos individuales (`VALIDADO`, `PENDIENTE`, `RECHAZADO`), exposición obligatoria del sustento técnico en columna `DESCRIPCIÓN` ante ítems rechazados, utilitarios de exportación independientes y cierre limpio sin mutación de datos. | Frontend / Operativo | `Draft` |
+
+---
+
 ## 7. Reglas de Negocio Vinculadas y Catálogo Oficial de Mensajes (SSOT)
 
 ### 7.1 Reglas de Negocio Aplicables

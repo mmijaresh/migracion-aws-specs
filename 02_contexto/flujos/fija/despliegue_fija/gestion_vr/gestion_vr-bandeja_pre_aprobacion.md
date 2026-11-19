@@ -356,6 +356,17 @@ sequenceDiagram
 
 ---
 
+### 6.3 Desglose de Capacidades y Mapeo a Historias de Usuario (Jira Child Stories)
+
+A partir de la descomposición nuclear del flujo `FL-FIJ-RT-PREAPROB` conforme a los estándares IEEE 29148 e INVEST, se formalizan las siguientes **2 Historias de Usuario atómicas**, gestionadas en `04_borradores/` y catalogadas en `matriz_fija.csv`:
+
+| ID Historia | Capacidad Operativa Atómica | Alcance y Responsabilidad Funcional | Tipo de Flujo | Estado |
+|:---:|---|---|---|:---:|
+| **`HU-FIJ-217`** | **Consulta y Filtrado Multicriterio en Bandeja de Pre-Aprobación** | Acceso exclusivo para Gestores de Integratel TDP con Permiso DB 12 (`fija:preaprob:execute`), panel superior de filtros TO BE (Subproyecto, EECC, Fase=2026, Zonal, Mes, Año), grilla interactiva de 15 columnas con corrección léxica de cabecera `AÑO. PREVISTO`, buscador rápido dinámico, selector de paginación y exportación a Excel. | Frontend / Operativo | `Draft` |
+| **`HU-FIJ-218`** | **Pre-Aprobación Transaccional, Reasignación de PEP/Grafo y Habilitación Downstream** | Acción sobre la fila (`btnAccionPreAprobar`): modales exactos de advertencia y confirmación (*"Esta seguro de actualizar el estado a Preaprobado?"*, *"Operacion Exitosa."* / `MSG-FIJ-636`), mutación atómica a `PRE-APROBADO` (`estado_po = 2`), reasignación de Elemento PEP 2 y Grafo SAP, reserva presupuestal (`loadPresupuestoMatOnePtr`), bitácora en `log_planobra_po` y habilitación inmediata en Bandeja CAPEX (`/liqui`) por cumplimiento de la triple condición. | Frontend / Transaccional | `Draft` |
+
+---
+
 ## 7. Reglas de Negocio Vinculadas y Mensajería Oficial (SSOT)
 
 ### 7.1 Reglas de Negocio Aplicables

@@ -371,6 +371,19 @@ sequenceDiagram
 
 ---
 
+### 6.3 Desglose de Capacidades y Mapeo a Historias de Usuario (Jira Child Stories)
+
+A partir de la descomposición nuclear del flujo `FL-FIJ-RT-LIQUIOPEX`, se formalizan las siguientes **4 Historias de Usuario atómicas (INVEST)**, gestionadas en `04_borradores/` y catalogadas en `matriz_fija.csv`:
+
+| ID Historia | Capacidad Operativa Atómica | Alcance y Responsabilidad Funcional | Tipo de Flujo | Estado |
+|:---:|---|---|---|:---:|
+| **`HU-FIJ-207`** | **Consulta y Filtrado Multicriterio en Bandeja OPEX** | Carga de la grilla principal de 14 columnas, buscador rápido en tiempo real (`txtBuscarRegistros`), selector de paginación (`cboPaginacion`: 15, 30, 45, Todo) y controles utilitarios de exportación e impresión. | Frontend / Operativo | `Draft` |
+| **`HU-FIJ-208`** | **Descarga y Auditoría de Evidencias de Materiales en Excel** | Acción 1 sobre la fila: generación asíncrona y descarga de hoja de cálculo `.xlsx` con 12 columnas normalizadas, Centro logístico fijo `PR02` y cálculo formulado de costos totales para control previo de cantidades. | Frontend / Operativo | `Draft` |
+| **`HU-FIJ-209`** | **Modal de Captura y Validación de Formato de Vale de Reserva** | Acción 2 (Pasos 1 y 2): despliegue de modal `mdlIngresoVR`, validación estricta de máscara de 7 dígitos numéricos (`^[0-9]{7}$`) con advertencia bloqueante y modal confirmatorio corregido TO BE (*"¿Está seguro de asignar el vale de reserva?"*). | Frontend / Operativo | `Draft` |
+| **`HU-FIJ-210`** | **Aprobación Transaccional de PO OPEX, Débito y Pase a En Obra** | Acción 2 (Paso 3): transacción atómica ACID que conmuta la PTR a `"Aprobado"` con persistencia del VR de 7 dígitos, pasa el ItemPlan a `"En Obra"`, debita el saldo de `cuenta_opex_pex`, asienta la bitácora en `log_planobra_po` y remueve la fila de la grilla con feedback visual. | Frontend / Transaccional | `Draft` |
+
+---
+
 ## 7. Matriz de Estados, Transiciones y Reglas de Negocio (SSOT)
 
 ### 7.1 Matriz de Transiciones de Estado

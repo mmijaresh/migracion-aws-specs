@@ -77,9 +77,15 @@ Conforme a la auditoría del Catálogo Maestro SSOT [`01_glosario/insumos/fija/f
 | `106` | **`DESPLIEGUE_SOPORTE`** | Despliegue Red Fija y Móvil | **S (Soporte Despliegue)** | Soporte transversal de despliegue. Intervención en órdenes complejas o incidencias de interfaz SIOM. | `fija:capex:approve`, `fija:vr:assign`, `fija:support:manage` |
 | `149` | **`TI_SOPORTE`** | Soporte, Auditoría y SoD | **S (Super-Usuario Operativo)** | Soporte TI nivel 2. Monitoreo de tramas, resolución de inconsistencias y contingencias técnicas. | `fija:admin:soporte`, `fija:capex:approve`, `fija:vr:assign` |
 | `4` | **`ADMINISTRADOR`** | Administración y Seguridad | **C (Gobierno Global)** | Control de gobernanza, auditoría global y parametrización de catálogos maestros. | `fija:admin:global`, `fija:system:audit` |
-| `SVC-RPA` | **`SERVICE_RPA_PLANOBRA`** | Automatización Batch | **R (Agente Automatizado)** | Cuenta de servicio de máquina para ejecución desatendida, registro de VR y persistencia de logs de ejecución. | `fija:rpa:execute`, `fija:vr:assign`, `fija:log:write` |
 
 ---
+
+> [!NOTE]
+> **Identidad del Agente Automatizado RPA (`RPASAPUSER`):**
+> - **Inexistencia de Perfil Web / Permiso RBAC:** En la matriz RBAC no existe el permiso `SVC-RPA` ni el perfil `SERVICE_RPA_PLANOBRA`. El usuario técnico (`RPASAPUSER` / `RPA SAP USER`) se encuentra registrado en base de datos en estado **INACTIVO** y **sin perfiles asociados** en el catálogo de seguridad.
+> - **Consumo Directo por API (Sin Login Interactivo):** El robot opera de manera desatendida consumiendo directamente APIs backend de integración con SAP ERP sin requerir inicio de sesión web ni token de sesión de usuario humano.
+> - **Asiento de Trazabilidad en Logs e Itemplan:** A pesar de su estado inactivo y carencia de perfiles web, el sistema estampa a `RPASAPUSER` en los logs de atención de VR, en el Detalle del ItemPlan y en la bitácora `LOG PO` como el ejecutor que envía la PO/PTR de materiales a estado *"En Aprobación"* o registra el número de VR tras la gestión en SAP.
+> - **Modelo Target AWS (Spring Boot 3 / M2M):** En la nube AWS, la integración se estructura mediante autenticación Machine-to-Machine (M2M) con scopes de servicio o eventos Kafka, conservando el identificador `RPASAPUSER` en las bitácoras de auditoría para garantizar la trazabilidad de extremo a extremo.
 
 ### 1.4 Matriz de Segregación de Funciones (SoD) y Perfiles Excluidos
 El diseño de seguridad del módulo `liqui` aplica estrictamente las políticas de Segregación de Funciones (Separation of Duties - SoD):
@@ -302,6 +308,19 @@ Al hacer clic en el botón `"Sí, asignar vale de reserva"`, el backend ejecuta 
      * Muestra una notificación Toast de éxito definitivo: **"Operación exitosa: Vale de Reserva asignado y PO aprobada correctamente."** (`MSG-FIJ-618`).
      * **Cierra automáticamente y de forma definitiva** la ventana modal sin reabrir formularios previos.
      * **Remueve reactivamente la fila** aprobada de la grilla sin necesidad de recargar la página completa.
+
+---
+
+### 6.4 Desglose de Capacidades y Mapeo a Historias de Usuario (Jira Child Stories)
+
+A partir de la descomposición nuclear del flujo `FL-FIJ-RT-LIQUI` conforme a los estándares IEEE 29148 e INVEST, se formalizan las siguientes **4 Historias de Usuario atómicas**, gestionadas en `04_borradores/` y catalogadas en `matriz_fija.csv`:
+
+| ID Historia | Capacidad Operativa Atómica | Alcance y Responsabilidad Funcional | Tipo de Flujo | Estado |
+|:---:|---|---|---|:---:|
+| **`HU-FIJ-211`** | **Consulta y Filtrado Multicriterio en Bandeja CAPEX con Triple Condición** | Acceso por roles autorizados (Permiso DB 11 / `fija:capex:approve`), carga de grilla de 24 columnas TO BE bajo la triple condición simultánea obligatoria (PEP 2, Grafo y estado Pre-aprobado), panel de filtros superiores TO BE (Subproyecto, EECC, Fase, Zonal, Mes, Año), buscador rápido (`txtBuscarRegistros`), paginación (`cboPaginacion`) y diagnóstico del robot RPA (`RPASAPUSER`). | Frontend / Operativo | `Draft` |
+| **`HU-FIJ-212`** | **Descarga y Auditoría de Evidencias de Materiales en Excel con Layout SAP** | Acción 1 sobre la fila (`btnDescargarMateriales`): generación y descarga directa de archivo `.xlsx` de 16 columnas (A hasta P) respetando el layout logístico de SAP ERP, con Centro mandatorio fijo `PR02` y código de almacén determinado por el Catálogo Maestro SSOT (`RN-FIJ-037`). | Frontend / Operativo | `Draft` |
+| **`HU-FIJ-213`** | **Modal de Captura y Validación de Máscara de Vale de Reserva y Diálogo TO BE** | Acción 2 (Pasos 1 y 2): despliegue de modal `mdlIngresoVr`, validación reactiva estricta de máscara de 7 dígitos numéricos (`^[0-9]{7}$`) con alerta bloqueante `MSG-FIJ-602` y diálogo confirmatorio corregido TO BE (*"¿Está seguro de asignar el vale de reserva?"* / `MSG-FIJ-CNF-601`). | Frontend / Operativo | `Draft` |
+| **`HU-FIJ-214`** | **Aprobación Transaccional de PO CAPEX, Asignación de VR, Pase a En Obra y SIOM** | Acción 2 (Paso 3): confirmación transaccional ACID en backend que valida unicidad del VR, conmuta la PO a `"Aprobado"`, transiciona el ItemPlan a `"En Obra"`, sincroniza enlaces PEP-Grafo, orquesta la Orden de Servicio en SIOM y notificación a SISEGO, estampa bitácora en `log_planobra_po`, publica evento Kafka, emite `MSG-FIJ-618`, cierra limpiamente modales y remueve reactivamente la fila en grilla. | Frontend / Transaccional | `Draft` |
 
 ---
 

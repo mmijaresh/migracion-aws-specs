@@ -1,24 +1,27 @@
 ---
 flow_id: "FL-FIJ-RT-CANCELPO"
-name: "Flujo Oficial de Proceso: Bandeja de Cancelación PO (cancelPO)"
+name: "Flujo Oficial de Proceso: Bandeja Cancelación PO (cancelPO)"
 domain: "fija"
 subdomain: "despliegue_fija"
 bounded_context: "gestion_vr"
 application: "Plan Obra 2.0 / HubLean"
-version: "1.0.0"
+version: "2.0.0"
 status: "IN_REVIEW"
 jira_metadata:
   parent_epic: "HL-133"
   child_stories:
+    - "HU-FIJ-293"
+    - "HU-FIJ-294"
+  antecessor_stories:
     - "HU-FIJ-028"
-    - "HU-FIJ-029"
+  successor_stories: []
 legacy_trace:
   route: "cancelPO"
   permission_db_id: 149
   parent_permission_id: 229
   controller: "controllers/cf_liquidacion/C_bandeja_cancelacion_po.php"
   view: "views/vf_liquidacion/v_bandeja_cancelacion_po.php"
-  comment: "Bandeja de gestión y aprobación de solicitudes de cancelación de PO de materiales y MO"
+  comment: "Bandeja de auditoría y aprobación de cancelación definitiva de PO de materiales en estado Pre-cancelado"
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
@@ -30,212 +33,421 @@ applicable_business_rules:
   - "RN-FIJ-053"
   - "RN-FIJ-054"
   - "RN-FIJ-055"
+  - "RN-FIJ-VR-010"
+  - "RN-FIJ-VR-011"
+  - "RN-FIJ-VR-012"
+  - "RN-FIJ-VR-013"
+  - "RN-FIJ-VR-014"
 ---
 
-# Flujo Oficial de Proceso: Bandeja de Cancelación PO (`cancelPO`)
+# Flujo Oficial de Proceso: Bandeja Cancelación PO (`cancelPO`)
 
 > **Identificador del Flujo:** `FL-FIJ-RT-CANCELPO`  
-> **Propósito Operativo:** Administrar la evaluación, dictamen y cancelación de órdenes de pedido (PO) de materiales y mano de obra registradas en estado de pre-cancelación o solicitud de anulación, garantizando la desvinculación presupuestal, auditoría de motivos y orquestación con sistemas de aprovisionamiento.  
+> **Propósito Operativo:** Administrar la supervisión, auditoría de motivos/observaciones y aprobación de la cancelación definitiva de Peticiones de Trabajo / Órdenes de Pedido (PO) de materiales que fueron colocadas en estado `Pre-cancelado` desde el Detalle del ItemPlan, garantizando la liberación presupuestal de los materiales, la inmutabilidad de la bitácora (`LOG PO`) y la trazabilidad del gestor autorizador.  
 > **Ruta Canónica de Entrada:** `cancelPO` (Permiso DB: `149` - Bandeja Cancelación PO, Permiso Padre: `229` - Gestión VR)  
 > **Dominio:** Fija | **Subdominio:** Despliegue Fija (`despliegue_fija`) | **Bounded Context:** `gestion_vr`  
 
 ---
 
-## 1. Objetivo, Alcance y Gobernanza RACI
+## 1. Identificación, Gobernanza RACI y Alcance del Módulo
 
-### 1.1 Propósito Operacional
-Permitir a los analistas de control de liquidación examinar de manera centralizada las órdenes de pedido que presentan solicitud de anulación o que requieren ser canceladas debido a quiebres operativos, cambios de diseño, reprogramaciones técnicas o duplicidad de requerimientos, asegurando la liberación del compromiso presupuestal y el registro en bitácora de auditoría.
+### 1.1 Ficha Técnica de Navegación y Permisos
 
-### 1.2 Matriz RACI
+| Parámetro | Valor Técnico / Operativo | Descripción y Especificación |
+|---|---|---|
+| **Ruta Canónica** | `cancelPO` | Punto de entrada en la estructura de navegación del sistema PlanObra / HubLean. |
+| **Identificador Permiso DB** | `149` | Permiso requerido en matriz de perfiles RBAC (`hasPermiso == 149`). |
+| **Permiso Agrupador Padre** | `229` | Módulo contenedor de alto nivel: *"Gestión VR"*. |
+| **Controlador Legacy** | `C_bandeja_cancelacion_po.php` | Controlador PHP encargado de la consulta y persistencia de cancelación. |
+| **Vista Legacy** | `v_bandeja_cancelacion_po.php` | Interfaz gráfica de filtrado, grilla de 15 columnas y modales de confirmación. |
+| **Arquitectura TO BE** | Angular 18+ / Spring Boot 3 | Microservicio de gestión de órdenes y persistencia en Amazon Aurora PostgreSQL. |
 
-| Actividad Operativa / Fase | Gestor de Obra / Liquidación | Supervisor Contrata (EECC) | HubLean Core Engine | Auditoría / Base de Datos |
+### 1.2 Actor / Responsable Exclusivo del Módulo
+
+- **Rol Responsable Único: Gestor de Integratel (TDP):**
+  * Es el **único operador humano facultado** para ingresar a la bandeja, revisar el motivo y la observación registrados durante la pre-cancelación de la orden, y validar su anulación formal.
+- **Exclusión Estricta de la Empresa Colaboradora (EECC):**
+  * La Empresa Colaboradora (EECC) no tiene acceso ni opera esta bandeja. Las contratas solo pueden solicitar la anulación desde el flujo de gestión de obra si tienen habilitada dicha función, pero la auditoría y decisión de cancelación definitiva recae de manera exclusiva en el Gestor TDP para salvaguardar el presupuesto de materiales.
+
+### 1.3 Matriz Oficial de Perfiles Activos con Acceso a `cancelPO` (Permiso DB 149 - SSOT)
+
+Conforme a la auditoría del Catálogo Maestro SSOT [`01_glosario/insumos/fija/fija_catalogo_permisos_y_perfiles.md`](../../../../../01_glosario/insumos/fija/fija_catalogo_permisos_y_perfiles.md), el permiso `ID: 149` (`Bandeja Cancelación PO` / ruta `cancelPO`) se encuentra habilitado para los siguientes **perfiles activos en producción**:
+
+| ID Perfil | Nombre Oficial del Perfil / Rol RBAC | Familia / Dominio Funcional | Rol RACI | Alcance Operativo en `cancelPO` | Scopes JWT Target (Spring Boot 3) |
+|:---:|:---|:---|:---:|---|---|
+| `124` | **`TERRITORIO_PEX_GESTOR`** | Territorio e Ingeniería PEX | **R / A (Gestor Territorial)** | Gestor territorial PEX. Auditoría de motivo/observación y aprobación formal de cancelación de POs de materiales bajo su jurisdicción. | `fija:po:cancel:read`, `fija:po:cancel:approve` |
+| `150` | **`TERRITORIO_PEX_CERTIFICADOR`** | Territorio e Ingeniería PEX | **R / A (Certificador PEX)** | Certificador técnico de obra. Verificación de no ejecución ni consumo de partidas y aprobación de cancelación definitiva. | `fija:po:cancel:read`, `fija:po:cancel:approve` |
+| `151` | **`TERRITORIO_PEX_HFC_OPERACIONES`** | Territorio e Ingeniería PEX | **R / A (Operaciones HFC)** | Gestión de operaciones y mantenimiento HFC/FTTH. Auditoría de solicitudes de baja técnica de POs de materiales en planta externa. | `fija:po:cancel:read`, `fija:po:cancel:approve` |
+| `106` | **`DESPLIEGUE_SOPORTE`** | Soporte Operativo, RPA y SoD | **A / R (Soporte Despliegue)** | Soporte transversal de despliegue. Auditoría de cancelaciones en órdenes complejas, resolución de contingencias y aprobación de la anulación. | `fija:po:cancel:read`, `fija:po:cancel:approve`, `fija:support:manage` |
+| `149` | **`TI_SOPORTE`** | Soporte Operativo, RPA y SoD | **S (Super-Usuario Operativo)** | Soporte TI nivel 2. Control técnico de consistencia de estados, verificación de desvinculación presupuestal y auditoría de bitácora `LOG PO`. | `fija:admin:soporte`, `fija:po:cancel:read`, `fija:po:cancel:approve` |
+| `4` | **`ADMINISTRADOR`** | Administración y Seguridad | **C (Gobierno Global)** | Control de gobernanza, auditoría global y parametrización de catálogos maestros en base de datos. | `fija:admin:global`, `fija:system:audit` |
+
+> [!NOTE]
+> **Exclusión Total de Contratas (SoD):** Ningún perfil perteneciente a la Empresa Colaboradora (ej. `127` `TERRITORIO_INGENIERIA_CONTRATAS`) cuenta con asignación sobre el Permiso DB 149. La cancelación definitiva de POs de materiales constituye una facultad exclusiva de los gestores de Telefónica (TDP).
+
+### 1.4 Matriz RACI
+
+| Actividad Operativa / Fase | Gestor TDP (Integratel) | Empresa Colaboradora (EECC) | Core Engine (Backend) | Auditoría / Base de Datos |
 |---|:---:|:---:|:---:|:---:|
-| **1. Búsqueda y filtrado de POs en cancelación** | **R** | I | **A** | C |
-| **2. Evaluación técnica de motivos de anulación** | **A** | C | **R** | I |
-| **3. Dictamen de aprobación o rechazo de cancelación** | **A** | I | **R** | C |
-| **4. Desvinculación de presupuesto y registro en bitácora** | I | I | **A** | **R** |
+| **1. Solicitud de anulación desde Detalle ItemPlan** | C | **R** / **A** | **R** | C |
+| **2. Encolamiento automático en estado `Pre-cancelado`** | I | I | **R** / **A** | **R** |
+| **3. Filtrado y exploración de POs pre-canceladas** | **R** / **A** | I (Sin Acceso) | **R** | C |
+| **4. Auditoría de Motivo, Observación y Valor Material** | **R** / **A** | I | **R** | I |
+| **5. Aprobación transaccional de cancelación definitiva** | **R** / **A** | I | **R** | C |
+| **6. Asiento inmutable en bitácora `LOG PO` del ItemPlan** | I | I | **R** / **A** | **R** |
+| **7. Liberación del compromiso presupuestal y reservas** | I | I | **R** / **A** | **R** |
 
-*Leyenda: R: Responsable ejecutor | A: Aprobador final | C: Consultado | I: Informado*
+*Leyenda: R: Responsable de la ejecución | A: Aprobador final | C: Consultado | I: Informado*
 
 ---
 
-## 2. Precondiciones y Catálogos de Dominio
+## 2. Objetivo y Reglas de Entrada (Condición de Visibilidad)
 
-### 2.1 Precondiciones de Entorno y Sesión
-1. **Sesión Activa:** El usuario debe contar con sesión activa y autenticada (`RN-GLO-001`).
-2. **Autorización RBAC:** Requiere perfil asignado con el identificador de permiso de cancelación de PO (`Permiso DB 149`, `RN-GLO-002`).
-3. **Segregación SoD:** Las contratas y empresas colaboradoras no pueden dictaminar cancelaciones de forma unilateral (`SOD-FIJ-001`).
+### 2.1 Propósito Operacional
 
-### 2.2 Catálogos de Dominio y Mapeo de Parámetros
-| Campo / Parámetro | Catálogo Origen | Tipo de Dato | Propósito Operacional |
+Proveer una consola de control centralizada donde el Gestor de Integratel pueda examinar detalladamente la justificación técnica de las órdenes de materiales que se solicitaron anular, verificando el motivo, los comentarios de soporte y el impacto económico para aprobar su cancelación definitiva en la plataforma.
+
+### 2.2 Origen y Regla de Visibilidad (Disparador desde Detalle de Obra)
+
+1. **Disparador en Detalle del ItemPlan:**
+   - La pre-cancelación no se origina en esta bandeja, sino en la consola del **"Detalle del ItemPlan"** (o módulo de gestión de órdenes de obra).
+   - Cuando un usuario acciona el comando de cancelación sobre una **PO de Materiales**, el sistema exige de forma mandatoria:
+     * Un **Motivo** formal seleccionado desde el catálogo maestro (ej. `SIN NECESIDAD DE MATERIAL`, `CANCELADO`, `Por Solicitud de Telefónica`).
+     * Una **Observación / Comentario** detallado que sustente técnicamente la decisión (ej. `no se requiere material`, `A SOLICITUD DE COBRA`).
+2. **Encolamiento Diferenciado de PO de Materiales (`RN-FIJ-VR-010`):**
+   - A diferencia de las órdenes de Mano de Obra (MO) u otras tipologías operativas que pueden anularse de forma directa según su regla de flujo, **toda PO de materiales solicitada para anulación no transiciona directamente al estado "CANCELADO"**.
+   - El sistema conmuta automáticamente la PO al estado operativo intermedio **`Pre-cancelado`** y la encola de inmediato en la *"Bandeja Cancelación PO"* para auditoría humana del Gestor TDP.
+3. **Criterios de Pertenencia y Visibilidad en la Bandeja:**
+   - Para que una orden aparezca visible en esta bandeja debe cumplir copulativamente:
+     * Pertenecer a una orden de materiales (`TIPO = 'MAT'`).
+     * Encontrarse en estado operativo `Pre-cancelado`.
+     * Contar con motivo, observación y usuario de pre-cancelación registrados.
+
+---
+
+## 3. Filtros Superiores de Búsqueda
+
+La consola cuenta con un panel superior de filtrado estructurado:
+
+| Campo de Filtro | Tipo de Componente | Catálogo / Opciones Asociadas | Comportamiento y Valor por Defecto |
 |---|---|---|---|
-| `selectSubProy` | Catálogo Subproyectos (`subproyecto`) | Alfanumérico | Delimita las órdenes por subproyecto de infraestructura fija. |
-| `selectEECC` | Catálogo Contratas (`empresacolab`) | Numérico | Filtra las órdenes asociadas a la empresa colaboradora ejecutora. |
-| `selectZonal` | Catálogo Zonales (`zonal`) | Numérico | Filtro de demarcación geográfica/territorial. |
-| `selectFase` | Catálogo Fases Anuales (`fase`) | Numérico | Ciclo anual de inversión y ejecución física. |
-| `selectEstado` | Catálogo Estados de PO (`po_estado`) | Numérico | Estado operativo de la orden de pedido. |
+| **SUB PROYECTO** | Menú desplegable con buscador predictivo | Catálogo maestro de subproyectos de Planta Fija. | Vacío (Muestra todos los subproyectos). Permite teclear para auto-completar. |
+| **EECC** | Menú desplegable con buscador predictivo | Catálogo de Empresas Colaboradoras activas (ANDRADE RGC, AP WIRELESS, ATC, CAMPERU, COBRA, DOMINION, EZENTIS, LARI, LITEYCA, etc.). | Vacío (Muestra todas las contratas). |
+| **FASE** | Menú desplegable de selección simple | Catálogo de fases anuales de inversión (2023, 2024, 2025, 2026, etc.). | **Preselecciona por defecto la fase actual (ej. `2026`).** |
+| **ZONAL** | Menú desplegable con buscador predictivo | Catálogo territorial de zonales de planta fija (Lima, Zonal Norte, Zonal Sur, Zonal Centro, etc.). | Vacío (Muestra todas las zonales). |
+| **Botón "Buscar"** | Botón de acción principal | Ejecuta petición asíncrona hacia el backend. | Aplica los filtros seleccionados y recarga los registros en la grilla principal. |
 
 ---
 
-## 3. Operativa Secuencial por Pestañas / Modalidades
+## 4. Estructura de la Grilla Principal (`cancelPO`)
 
-### 3.1 Operativa de Consulta y Filtrado
-1. **Paso 1 (Acceso a la Consola):** El usuario navega hacia la ruta `cancelPO`. El sistema valida la sesión y las facultades del perfil para este módulo.
-2. **Paso 2 (Carga de Parámetros):** Se inicializan los catálogos de filtro: Empresa Colaboradora, Zonal, Fase, Subproyecto y Estado de PO.
-3. **Paso 3 (Ejecución del Filtro):** El analista define los criterios y presiona el botón de consulta. El sistema recupera las órdenes de pedido en estado de cancelación pendiente y las presenta en la grilla dinámica.
+### 4.1 Controles de Navegación, Paginación y Utilidades
 
-### 3.2 Operativa de Dictamen y Cancelación Transaccional
-1. **Paso 1 (Inspección de Registro):** El analista selecciona una orden para revisar el detalle de partidas, costos, motivos argumentados y antecedentes de obra.
-2. **Paso 2 (Confirmación de Acción):** Si el dictamen es procedente, acciona el control de aprobación de cancelación. Se despliega una ventana modal solicitando la confirmación y justificación formal.
-3. **Paso 3 (Procesamiento Atómico):** Tras la confirmación, el servicio ejecuta la actualización del estado de la PO a Cancelado, libera las reservas presupuestales asociadas y asienta el registro en la bitácora de auditoría con la estampa de tiempo y responsable.
-4. **Paso 4 (Notificación y Actualización):** El sistema confirma la operación mediante notificación visual y actualiza de forma automática la grilla operativa.
+- **Buscador Rápido Dinámico:** Campo de texto *"Buscar registros..."* que filtra en tiempo real sobre cualquier término visible en la tabla (ItemPlan, PO, Motivo, EECC, etc.).
+- **Selector de Paginación Configurable:** Desplegable con opciones de visualización:
+  * `15 Registros` (Configuración por defecto).
+  * `30 Registros`.
+  * `45 Registros`.
+  * `Todo` (Renderizado completo de la consulta).
+- **Botones Utilitarios de Cabecera:**
+  * **Imprimir:** Genera la vista optimizada de impresión para auditorías físicas.
+  * **Pantalla Completa (Full Screen):** Maximiza el área de visualización de la grilla en el monitor.
+  * **Excel (`.xlsx`):** Descarga el archivo de hoja de cálculo con la totalidad de registros coincidentes.
+  * **CSV (`.csv`):** Exporta los datos en formato delimitado por comas para conciliaciones analíticas.
+
+### 4.2 Catálogo de Columnas de la Tabla Principal (15 Columnas)
+
+| # | Nombre de Columna | Tipo de Dato | Origen / Formato | Propósito y Comportamiento Operativo |
+|---:|---|---|---|---|
+| 1 | **ACCIÓN** | Control UI | Botón interactivo (Ícono circular con "X") | Control único que abre el modal de confirmación para ejecutar la aprobación de la cancelación de la PO. |
+| 2 | **PO** | Alfanumérico | `ptr.codigo` | Código identificador de la Petición de Trabajo / PO de materiales (ej. `2026-101360387`). |
+| 3 | **ITEMPLAN** | Alfanumérico | `planobra.itemplan` | Código identificador único de la obra en Planta Fija (ej. `26-9938563197`). |
+| 4 | **MOTIVO** | Texto | `motivo.descripcion` | Causal tipificada al pre-cancelar la orden (ej. `SIN NECESIDAD DE MATERIAL`, `CANCELADO`, `Por Solicitud de Telefónica`). |
+| 5 | **OBSERVACIÓN** | Texto | `po_cancelacion.observacion` | Sustento o comentario detallado ingresado por el solicitante (ej. `no se requiere material`, `A SOLICITUD DE COBRA`). |
+| 6 | **USU. PRECAN.** | Texto | `usuario.nombre_completo` | Nombre completo del usuario que solicitó la anulación en el Detalle del ItemPlan. |
+| 7 | **FECHA DE REGISTRO** | Datetime | `YYYY-MM-DD HH:MM:SS` | **Fecha y hora de creación/alta original de la PO de materiales en su log histórico.** No corresponde a la fecha de creación del ItemPlan ni a la fecha de la solicitud de pre-cancelación (`RN-FIJ-VR-012`). |
+| 8 | **SUB PROY** | Texto | `subproyecto.nombre` | Subproyecto técnico asignado a la obra. |
+| 9 | **ZONAL** | Texto | `zonal.descripcion` | Demarcación zonal territorial a la que pertenece la orden. |
+| 10 | **EECC** | Texto | `empresacolab.nombre` | Razón social de la Empresa Colaboradora ejecutora. |
+| 11 | **FASE** | Numérico | `fase.fase` | Año operativo de la fase del despliegue (ej. `2026`). |
+| 12 | **AREA** | Texto | `area.codigo` | Código de área técnica de materiales (ej. `MAT_FO`, `MAT_COAX`, `MAT_FUENTE`). |
+| 13 | **TIPO** | Texto | `tipo_po` | Tipificación del recurso asociado a la orden (`MAT`). |
+| 14 | **VALOR MAT** | Moneda | `S/ #,##0.00` | Importe económico acumulado de los materiales valorizados en la PO. |
+| 15 | **ESTADO** | Etiqueta | `Pre-cancelado` | Estado operativo actual de la orden en la bandeja. |
 
 ---
 
-## 4. Diagramas del Proceso (Mermaid Nativo)
+## 5. Flujo Interactivo de Aprobación de Cancelación (Columna ACCIÓN)
 
-### 4.1 Diagrama de Navegación Operativa (Flowchart)
+### 5.1 Alcance Unidireccional de la Acción (Solo Aprobación)
+
+- **Principio de Operación Unidireccional (`RN-FIJ-VR-011`):**
+  * Esta bandeja funciona **estrictamente como un visor de auditoría y validador de cancelación**.
+  * **No existe funcionalidad de rechazo**, desestimación ni mecanismo de reversión para retornar la PO hacia un estado previo (como `Aprobado` o `Pre-aprobado`).
+  * Si la cancelación no debe proceder por motivos técnicos u operativos, la orden se mantiene en la bandeja pendiente de resolución o se coordina administrativamente la regularización presupuestal.
+
+### 5.2 Paso 1: Diálogo Modal de Confirmación
+
+1. El Gestor TDP localiza la orden en la grilla y pulsa el botón interactivo de la columna **ACCIÓN** (ícono circular con "X").
+2. El sistema despliega una ventana modal de advertencia destacada:
+   - **Título:** `"¿Está seguro de realizar esta acción?"`
+   - **Subtítulo:** `"Al aceptar, se cancelará la PO."`
+   - **Controles:**
+     * Botón `"Cancelar"`: Aborta la operación, cierra la ventana modal y no altera los datos de la orden.
+     * Botón `"Aceptar"`: Dispara la solicitud transaccional hacia el backend para procesar la baja definitiva.
+
+### 5.3 Paso 2: Diálogo Modal de Éxito y Transición de Estado (AS IS vs. TO BE)
+
+Al accionar el botón *"Aceptar"*, el microservicio procesa la cancelación atómica y retorna la respuesta:
+
+- **Comportamiento Actual (AS IS):**
+  * Despliega un diálogo modal genérico con ícono de verificación:
+    - Mensaje: `"Success / Se actualizó, correctamente!"`
+    - Control: Botón `"OK"`.
+  * *Observación de Calidad:* No especifica el identificador de la PO ni el ItemPlan intervenido.
+- **Estandarización Objetivo (TO BE - `RN-FIJ-VR-014`):**
+  * Se estandariza el diálogo modal o notificación Toast para incluir la traza completa de la operación:
+    - Mensaje: `"Operación Exitosa: Se aprobó la cancelación de la PO [CÓDIGO_PO] (ItemPlan: [CÓDIGO_ITEMPLAN]) correctamente."`
+    - Control: Botón `"Aceptar"` o autocierre con feedback visual.
+
+### 5.4 Efecto en el Sistema y Trazabilidad Transaccional (`LOG PO`)
+
+Una vez confirmada la cancelación en base de datos, el sistema ejecuta de manera atómica:
+
+1. **Remoción de la Bandeja:**
+   - La orden deja de cumplir la condición `estado = 'Pre-cancelado'` y **desaparece automáticamente de la grilla** de pendientes al refrescarse la vista.
+2. **Mutación de Estado de la PO:**
+   - El estado de la orden de materiales conmuta formalmente de `"Pre-cancelado"` a **`"CANCELADO"`**.
+3. **Liberación Presupuestal y Reservas:**
+   - El importe económico (`VALOR MAT`) es desvinculado de los compromisos presupuestales del proyecto y las reservas de materiales en almacenes o sistemas de aprovisionamiento son liberadas.
+4. **Asiento Inmutable en Bitácora (`LOG PO` - `RN-FIJ-VR-013`):**
+   - En la pestaña o sección `LOG PO` del módulo "Detalle del ItemPlan", se inserta de forma automática un nuevo registro histórico con los siguientes atributos:
+     * **Estado:** `CANCELADO`.
+     * **Fecha y Hora:** Timestamp exacto del momento en que el Gestor TDP pulsó *"Aceptar"*.
+     * **Usuario:** Nombre completo y código de sesión del Gestor TDP que validó la cancelación.
+     * **Motivo y Observación:** Copia inmutable del motivo y observación justificados originalmente durante la pre-cancelación.
+
+---
+
+## 6. Diagramas del Proceso (Mermaid Nativo)
+
+### 6.1 Flujograma de Ciclo de Vida y Decisión Operativa (`flowchart TD`)
 
 ```mermaid
 flowchart TD
-    subgraph sub_filtro ["1. Acceso y Filtrado de Órdenes"]
-        A(["🟢 Inicio: Acceso a cancelPO"]) --> check_auth{"¿Cuenta con Permiso Autorizado?"}
-        check_auth -- "No" --> denied["🔴 Bloqueo: Acceso Denegado"]
-        check_auth -- "Sí" --> load_view["📋 Cargar Consola y Criterios de Filtro"]
-        load_view --> select_filters["🔍 Configurar Filtros (EECC, Zonal, Subproyecto, Estado)"]
-        select_filters --> trigger_search["⚡ Ejecutar Búsqueda"]
-        trigger_search --> fetch_data["📡 Consultar Órdenes Pendientes de Cancelación"]
-        fetch_data --> render_table["📊 Renderizar Grilla de Órdenes (#data-table)"]
+    subgraph G1 ["1. Origen: Detalle del ItemPlan"]
+        A(["🟢 Inicio: Obra en Ejecución"]) --> B["Detalle del ItemPlan: Gestión de POs"]
+        B --> C{"¿Usuario Solicita Cancelar PO de Materiales?"}
+        C -- "No" --> D["Continuar Operación Normal"]
+        C -- "Sí" --> E["📝 Exigir Captura Obligatoria: Motivo y Observación"]
+        E --> F["⚙️ Sistema Conmuta PO a Estado Pre-cancelado"]
+        F --> G["📬 Encolar Automáticamente en Bandeja Cancelación PO"]
     end
 
-    subgraph sub_dictamen ["2. Dictamen y Cancelación Transaccional"]
-        render_table --> select_row["👉 Seleccionar Orden de Pedido para Anulación"]
-        select_row --> view_detail["👀 Inspeccionar Detalle y Motivo de Cancelación"]
-        view_detail --> confirm_dialog{"❓ Diálogo de Confirmación: ¿Aprobar Cancelación?"}
-        confirm_dialog -- "Cancelar" --> render_table
-        confirm_dialog -- "Confirmar" --> start_tx["💾 Iniciar Transacción Atómica de Cancelación"]
-        start_tx --> mark_canceled["⚙️ Actualizar Estado de PO a Cancelado"]
-        mark_canceled --> release_budget["💰 Liberar Compromiso Presupuestal y Reservas"]
-        release_budget --> save_log["📝 Registrar Asiento en Bitácora de Auditoría"]
-        save_log --> commit_tx["✅ Confirmar Transacción de Persistencia"]
+    subgraph G2 ["2. Navegación y Filtros en cancelPO"]
+        G --> H(["🟢 Gestor TDP Accede a cancelPO"])
+        H --> I{"¿Sesión Activa y Permiso DB 149?"}
+        I -- "No" --> J["🔴 Acceso Denegado / Bloqueo"]
+        I -- "Sí" --> K["📋 Cargar Filtros (Subproyecto, EECC, Fase=2026, Zonal)"]
+        K --> L["🔍 Gestor Aplica Criterios y Clic en Buscar"]
+        L --> M["📊 Renderizar Grilla (15 Columnas, 15 Filas/Pág, Exportadores)"]
     end
 
-    commit_tx --> notify_user["🔔 Notificación de Cancelación Exitosa"]
-    notify_user --> refresh_grid["🔄 Refrescar Grilla Operativa"]
-    refresh_grid --> end_flow(["🔴 Fin: Operación de Cancelación Concluida"])
-    denied --> end_flow
+    subgraph G3 ["3. Auditoría e Inspección de la Orden"]
+        M --> N["👀 Auditar Motivo, Observación, Usu. Precan. y Valor Mat."]
+        N --> O["ℹ️ Constatar Fecha de Registro como Alta Original de la PO"]
+        O --> P{"¿Proceder con Cancelación Definitiva?"}
+        P -- "No Cancelar" --> Q["⏸️ Mantener en Bandeja (Sin Acción / No Existe Botón Rechazar)"]
+        P -- "Aprobar Cancelación" --> R["👉 Clic en Botón ACCIÓN (Ícono Circular con X)"]
+    end
+
+    subgraph G4 ["4. Confirmación y Transacción Atómica"]
+        R --> S["⚠️ Modal Advertencia: ¿Está seguro? Al aceptar se cancelará la PO"]
+        S --> T{"¿Confirmación del Gestor?"}
+        T -- "Cancelar" --> M
+        T -- "Aceptar" --> U["💾 Iniciar Transacción Atómica de Cancelación"]
+        U --> V["⚙️ Mutar Estado de PO a CANCELADO"]
+        V --> W["💰 Liberar Compromiso Presupuestal y Reservas"]
+        W --> X["📝 Insertar Asiento Inmutable en LOG PO del ItemPlan"]
+        X --> Y["✅ Confirmar Transacción en BD"]
+    end
+
+    Y --> Z["🔔 Modal de Éxito TO BE: Cancelación de PO aprobada exitosamente"]
+    Z --> AA["🔄 Refrescar Grilla: Registro pre-cancelado desaparece"]
+    AA --> AB(["🔴 Fin del Flujo Operativo"])
+    J --> AB
+    D --> AB
 ```
 
-### 4.2 Diagrama de Secuencia E2E
+### 6.2 Diagrama de Secuencia E2E (`sequenceDiagram`)
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Operador as Analista de Liquidación
-    participant UI as Consola Web (cancelPO)
-    participant Ctrl as Controlador Backend
-    participant Svc as Servicio de Liquidaciones
-    participant DB as Repositorio BD (Aurora / MySQL)
+    actor Solicitante as Usuario Detalle ItemPlan
+    actor Gestor as Gestor Integratel (TDP)
+    participant UI_Plan as Consola Detalle ItemPlan
+    participant UI_Can as Consola Web (cancelPO)
+    participant Ctrl as API Gateway / Controlador PO
+    participant Svc as Servicio Gestión PO (Spring Boot)
+    participant DB as Amazon Aurora PostgreSQL
+    participant Presupuesto as Downstream Presupuesto / SAP
 
-    Operador->>UI: 1. Ingresa a la ruta cancelPO
-    UI->>Ctrl: 2. Solicitar inicialización de bandeja
-    Ctrl->>Ctrl: 3. Validar sesión activa y permisos RBAC
-    Ctrl->>Svc: 4. Consultar catálogos maestros de filtro
-    Svc->>DB: 5. Recuperar listas maestras
-    DB-->>Svc: 6. Retornar datos
-    Svc-->>Ctrl: 7. Consolidar catálogos
-    Ctrl-->>UI: 8. Renderizar interfaz y filtros operativos
+    Note over Solicitante,DB: 1. Fase Previa: Solicitud de Pre-Cancelación
+    Solicitante->>UI_Plan: Solicita anular PO de materiales
+    UI_Plan->>Solicitante: Exige Motivo y Observación
+    Solicitante->>UI_Plan: Ingresa datos y confirma
+    UI_Plan->>Ctrl: POST /api/v1/fija/po/{codigo_po}/pre-cancelar
+    Ctrl->>Svc: precancelarPoMateriales(codigo_po, motivo, obs, usuario)
+    Svc->>DB: UPDATE po SET estado = 'Pre-cancelado', motivo = ?, obs = ?
+    DB-->>Svc: Persistencia confirmada
+    Svc-->>Ctrl: PO en estado Pre-cancelado
+    Ctrl-->>UI_Plan: Notificación de orden enviada a bandeja de aprobación
 
-    Operador->>UI: 9. Selecciona criterios y presiona Buscar
-    UI->>Ctrl: 10. Enviar solicitud de filtrado (subproyecto, eecc, zonal, estado)
-    Ctrl->>Svc: 11. Consultar órdenes en proceso de cancelación
-    Svc->>DB: 12. Consultar registros coincidentes
-    DB-->>Svc: 13. Retornar dataset de órdenes
-    Svc-->>Ctrl: 14. Consolidar dataset formateado
-    Ctrl-->>UI: 15. Retornar grilla de órdenes operativas
+    Note over Gestor,UI_Can: 2. Consulta y Filtrado en cancelPO
+    Gestor->>UI_Can: Accede a cancelPO
+    UI_Can->>Ctrl: GET /api/v1/fija/po/bandeja-cancelacion (filtros, fase=2026)
+    Ctrl->>Svc: consultarPosPrecanceladas(filtros)
+    Svc->>DB: SELECT * FROM vista_po_cancelacion WHERE estado = 'Pre-cancelado' ...
+    DB-->>Svc: Dataset de órdenes pre-canceladas (15 columnas)
+    Svc-->>Ctrl: DTO de órdenes formateado
+    Ctrl-->>UI_Can: 200 OK con registros de órdenes
+    UI_Can->>Gestor: Renderiza grilla con 15 columnas y botones utilitarios
 
-    Operador->>UI: 16. Selecciona orden y acciona Cancelar PO
-    UI->>UI: 17. Desplegar diálogo modal de confirmación y captura de motivo
-    Operador->>UI: 18. Confirma la cancelación
-    UI->>Ctrl: 19. Enviar orden de cancelación confirmada (codigo_po, motivo)
-    Ctrl->>Svc: 20. Ejecutar cancelación atómica
-    Svc->>DB: 21. Iniciar transacción de persistencia
-    Svc->>DB: 22. Actualizar estado de PO a Cancelado
-    Svc->>DB: 23. Asentar registro en bitácora de auditoría
-    Svc->>DB: 24. Confirmar transacción de persistencia
-    DB-->>Svc: 25. Confirmación de actualización exitosa
-    Svc-->>Ctrl: 26. Retornar resultado favorable
-    Ctrl-->>UI: 27. Responder confirmación de operación
-    UI->>Operador: 28. Notificación visual y refresco automático de grilla
+    Note over Gestor,UI_Can: 3. Aprobación de la Cancelación Definitiva
+    Gestor->>UI_Can: Clic en botón ACCIÓN (Ícono circular rojo con X)
+    UI_Can->>Gestor: Despliega modal: ¿Está seguro de realizar esta acción? Al aceptar, se cancelará la PO
+    Gestor->>UI_Can: Clic en botón Aceptar
+    UI_Can->>Ctrl: POST /api/v1/fija/po/{codigo_po}/aprobar-cancelacion
+    Ctrl->>Svc: cancelarPoDefinitiva(codigo_po, gestor_tdp)
+
+    activate Svc
+    Note over Svc,DB: Transacción Atómica de Cancelación
+    Svc->>DB: UPDATE po SET estado = 'CANCELADO' WHERE codigo_po = ?
+    Svc->>DB: INSERT INTO log_po (codigo_po, estado, fecha, usuario, motivo, observacion) VALUES (?, 'CANCELADO', NOW(), ?, ?, ?)
+    Svc->>Presupuesto: Liberar compromiso económico (VALOR MAT) y reservas
+    Presupuesto-->>Svc: Compromiso liberado
+    DB-->>Svc: Transacción confirmada exitosamente
+    deactivate Svc
+
+    Svc-->>Ctrl: Resultado favorable con DTO de cancelación
+    Ctrl-->>UI_Can: 200 OK
+    UI_Can->>Gestor: Muestra modal de éxito TO BE con código de PO cancelada
+    UI_Can->>UI_Can: Remueve la orden de la grilla de pendientes
 ```
 
 ---
 
-## 5. Catálogo de Insumos y Componentes de Interfaz
+### 6.3 Desglose de Capacidades y Mapeo a Historias de Usuario (Jira Child Stories)
 
-| Componente UI | Tipo Funcional | Datos / Catálogo / Dependencia | Comportamiento y Validación |
+A partir de la descomposición nuclear del flujo `FL-FIJ-RT-CANCELPO` conforme a los estándares IEEE 29148 e INVEST, se formalizan las siguientes **2 Historias de Usuario atómicas**, gestionadas en `04_borradores/` y catalogadas en `matriz_fija.csv`:
+
+| ID Historia | Capacidad Operativa Atómica | Alcance y Responsabilidad Funcional | Tipo de Flujo | Estado |
+|:---:|---|---|---|:---:|
+| **`HU-FIJ-293`** | **Consulta y Filtrado Multicriterio en Bandeja Cancelación PO** | Acceso exclusivo para Gestores de Integratel TDP con Permiso DB 149 (`fija:po:cancel:read`), panel superior de 4 filtros con fase actual `2026` por defecto, grilla interactiva de 15 columnas con distinción semántica de `FECHA DE REGISTRO` como alta original de la PO (`RN-FIJ-VR-012`), buscador rápido en tiempo real, selector de paginación y exportadores utilitarios a Excel y CSV. | Frontend / Operativo | `Draft` |
+| **`HU-FIJ-294`** | **Aprobación Transaccional de Cancelación Definitiva con Asiento en LOG PO** | Acción sobre la fila (`btnAccionCancelar`): despliegue de modal de advertencia, confirmación unidireccional sin rechazo (`RN-FIJ-VR-011`), mutación atómica a `CANCELADO`, liberación presupuestal y de reservas (`RN-FIJ-054`), asiento inmutable en la bitácora `LOG PO` del Detalle del ItemPlan (`RN-FIJ-VR-013`), feedback formal TO BE con código explícito de la PO (`RN-FIJ-VR-014` / `MSG-FIJ-606`) y remoción reactiva de la fila en grilla. | Frontend / Transaccional | `Draft` |
+
+---
+
+## 7. Catálogo de Insumos y Componentes de Interfaz
+
+| Componente UI | Identificador Funcional | Origen de Datos / Dependencia | Propósito y Comportamiento en Pantalla |
 |---|---|---|---|
-| `#contTabla` | Contenedor HTML | Renderizado asíncrono | Aloja la tabla dinámica de órdenes de pedido. |
-| `#data-table` | Grilla DataTable | Servicio de cancelaciones | Despliega columnas: Itemplan, PO, Tipo Área, EECC, Zonal, Costo, Estado y Acciones. |
-| `#selectSubProy` | Dropdown Select2 | Catálogo Subproyectos | Filtro multidimensional por subproyecto de despliegue. |
-| `#selectEECC` | Dropdown Select2 | Catálogo Contratas | Filtro por Empresa Colaboradora adjudicada. |
-| `#selectZonal` | Dropdown Select2 | Catálogo Zonales | Filtro territorial por zona de despliegue. |
-| `#btnBuscar` | Botón de Acción | Disparador de consulta | Ejecuta la consulta asíncrona de datos con validación de filtros. |
-| `#modalConfirm` | Ventana Modal | SweetAlert interactivo | Captura la confirmación explícita y motivo justificado para proceder con la cancelación. |
+| **Contenedor Principal** | `#contTabla` | Renderizado reactivo Angular | Aloja y actualiza la estructura de la grilla de órdenes pre-canceladas. |
+| **Grilla Principal** | `#data-table` | Endpoint `/bandeja-cancelacion` | Despliega las 15 columnas de datos con ordenamiento dinámico por cabecera. |
+| **Buscador Rápido** | `#inputSearch` | Evento input en cliente | Filtra en tiempo real los registros visibles sin recargar la página. |
+| **Selector Paginación** | `#selectPagination` | Configuración de grilla | Alterna entre 15, 30, 45 filas o vista total de datos. |
+| **Filtro Subproyecto** | `#selectSubProy` | Catálogo `subproyecto` | Menú desplegable con autocompletado para delimitar por subproyecto. |
+| **Filtro EECC** | `#selectEECC` | Catálogo `empresacolab` | Menú desplegable para filtrar por contrata responsable. |
+| **Filtro Fase** | `#selectFase` | Catálogo `fase` | Menú desplegable con preselección automática de la fase operativa actual. |
+| **Filtro Zonal** | `#selectZonal` | Catálogo `zonal` | Menú desplegable predictivo para filtrar por demarcación territorial. |
+| **Botón de Búsqueda** | `#btnBuscar` | Disparador de consulta | Ejecuta la búsqueda en backend aplicando los criterios combinados. |
+| **Botón Acción Cancelar** | `#btnAccionCancelar` | Evento click en fila | Despliega el modal de advertencia para confirmar la anulación definitiva. |
+| **Modal Advertencia** | `#modalConfirmCancel` | Componente Modal de Diálogo | Solicita la confirmación explícita con botones *"Cancelar"* y *"Aceptar"*. |
+| **Modal Éxito TO BE** | `#modalSuccessCancel` | Componente Feedback Visual | Presenta el mensaje formal de éxito integrando el código de la PO cancelada. |
+| **Exportador Excel** | `#btnExportExcel` | Librería XLSX / Backend | Genera y descarga el archivo `.xlsx` con la totalidad de registros. |
+| **Exportador CSV** | `#btnExportCsv` | Generador CSV delimitado | Descarga el reporte tabular plano para auditorías externas. |
 
 ---
 
-## 6. Matriz de Excepciones y Respuestas de Control
+## 8. Matriz de Excepciones y Respuestas de Control (SSOT)
 
-| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
-|---|---|---|---|---|---|
-| Sesión inactiva o credenciales expiradas al acceder | `MSG-FIJ-601` | `index` / session == null | SEGURIDAD / RBAC | Redirección obligatoria al portal de login | "Su sesión ha expirado, ingrese nuevamente." |
-| Usuario carece de permisos de cancelación en su perfil | `MSG-FIJ-602` | `index` / hasPermiso == false | SEGURIDAD / RBAC | Denegación perimetral con bloqueo de acceso | "Acceso denegado: El usuario no cuenta con el permiso para la Bandeja de Cancelación PO." |
-| Consulta sin órdenes coincidentes bajo los filtros seleccionados | `MSG-FIJ-603` | `getTabla` / count == 0 | CONTROL OPERATIVO | Grilla vacía con leyenda estándar de sin registros | "No se encontraron registros coincidentes con los filtros aplicados." |
-| Intento de cancelar una PO en estado no permitido (ej. ya liquidada) | `MSG-FIJ-604` | `cancelarPO` / flg_estado != 1 | LIQUIDACIÓN / CONTROL | Bloqueo preventivo de la operación | "La orden no se encuentra en estado habilitado para cancelación." |
-| Falla o interrupción en la transacción de persistencia | `MSG-FIJ-605` | `cancelarPO` / db_error == 1 | SISTEMAS / SOPORTE | Cancelación de cambios en base de datos | "Error al procesar la cancelación de la orden en base de datos." |
-| Cancelación procesada y confirmada exitosamente | `MSG-FIJ-606` | `cancelarPO` / success == 1 | LIQUIDACIÓN / CONTRATA | Notificación Toast de confirmación y recarga de grilla | "La orden de pedido ha sido cancelada exitosamente." |
----
-
-## 7. Reglas de Negocio Vinculadas (SSOT)
-
-* **RN-GLO-001 (Auditoría Transaccional Obligatoria):** Todo proceso de cancelación debe registrar asiento inmutable en la bitácora con estampa de tiempo, usuario y justificación.
-* **RN-GLO-002 (Control de Sesión y Autenticación Activa):** El acceso exige sesión activa debidamente autenticada y autorizada con Permiso DB 149.
-* **RN-FIJ-001 (Inmutabilidad de Estados Liquidados):** Queda estrictamente prohibida la cancelación de órdenes que ya cuenten con liquidación o certificación firme.
-* **RN-FIJ-053 (Justificación Obligatoria de Cancelación):** Todo dictamen de anulación de PO debe registrar obligatoriamente el motivo formal y analista autorizador.
-* **RN-FIJ-054 (Liberación de Compromiso Financiero):** La anulación de una PO debe desvincular inmediatamente los montos comprometidos de la cuenta de proyecto.
-* **RN-FIJ-055 (Registro de Trazabilidad y Auditoría):** Toda mutación sobre órdenes de compra debe persistirse en la bitácora con estampa de tiempo y contexto.
+| Código de Mensaje | Evento / Disparador | Canal / Tipo Notificación | Texto Literal del Mensaje (AS IS / TO BE) | Significado Operativo y Acción del Sistema |
+|---|---|---|---|---|
+| **`MSG-FIJ-601`** | Acceso al Módulo | Pantalla / Bloqueo | *"Su sesión ha expirado, ingrese nuevamente."* | Sesión inactiva o token JWT caducado. Redirige al login de la plataforma. |
+| **`MSG-FIJ-602`** | Validación RBAC | Modal / Alerta | *"Acceso denegado: El usuario no cuenta con el permiso para la Bandeja de Cancelación PO."* | Usuario no dispone del Permiso DB 149. Bloquea el renderizado de la consola. |
+| **`MSG-FIJ-603`** | Consulta de Grilla | Informativo en Tabla | *"No se encontraron registros coincidentes con los filtros aplicados."* | La búsqueda no arrojó órdenes en estado `Pre-cancelado` bajo los filtros. |
+| **`MSG-FIJ-604`** | Procesar Cancelación | Modal / Advertencia | *"¿Está seguro de realizar esta acción? Al aceptar, se cancelará la PO."* | Diálogo de advertencia previo a la ejecución de la baja definitiva. |
+| **`MSG-FIJ-605`** | Confirmación Exitosa | Modal Éxito AS IS | *"Success / Se actualizó, correctamente!"* | Mensaje genérico de éxito sin código de orden en la operativa actual. |
+| **`MSG-FIJ-606`** | Confirmación Exitosa | Modal Éxito TO BE | *"Operación Exitosa: Se aprobó la cancelación de la PO [CÓDIGO_PO] (ItemPlan: [CÓDIGO_ITEMPLAN]) correctamente."* | Mensaje formal unificado con traza unívoca para el modelo objetivo. |
+| **`MSG-FIJ-607`** | Transacción BD | Toast / Error Crítico | *"Error transaccional al cancelar la orden en base de datos. Se cancelaron los cambios."* | Falla de consistencia en el backend. Ejecuta rollback y no altera la PO. |
+| **`MSG-FIJ-608`** | Validación Estado PO | Modal / Bloqueo | *"La orden no se encuentra en estado Pre-cancelado habilitado para confirmación."* | Concurrencia operativa donde la PO cambió de estado antes de pulsar Aceptar. |
+| **`MSG-FIJ-609`** | Integración Presupuesto | Toast / Advertencia | *"La orden fue cancelada en plataforma pero se detectó demora en la sincronización con presupuesto SAP."* | Alerta de conciliación asíncrona hacia sistemas contables. |
+| **`MSG-FIJ-610`** | Exportación Datos | Notificación Sistema | *"Generando archivo de exportación con [CANTIDAD] registros coincidentes."* | Feedback visual durante la descarga de archivos Excel y CSV. |
 
 ---
 
-## 8. Desglose Operacional y Desacoplamiento (Base para Jira)
+## 9. Reglas de Negocio Vinculadas (SSOT)
 
-### 8.1 Catálogo de Capacidades Operativas del Módulo
+### 9.1 Matriz de Reglas Oficiales
 
-#### Capacidad 1: Consulta y Exploración de Órdenes en Cancelación (`HU-FIJ-028`)
-* **Propósito Operativo:** Brindar al analista una interfaz para explorar, filtrar y seleccionar órdenes de pedido propuestas para cancelación.
-* **Criterios de Entrada:** Selección de filtros en consola (EECC, Zonal, Subproyecto, Fase).
-* **Lógica de Decisión y Reglas de Negocio:** Validar sesión RBAC autorizada. Recuperar órdenes en estados preliminares o de solicitud de anulación y formatear grilla de visualización.
-* **Resultado y Efecto de Negocio:** Visualización estructurada de las órdenes candidatas a baja técnica o presupuestal.
-* 📌 *Traza Legacy de Verificación:* Ruta `/cancelPO` en `C_bandeja_cancelacion_po.php`.
+| Código de Regla | Denominación Oficial | Enunciado Normativo y Lógica de Decisión |
+|---|---|---|
+| **`RN-GLO-001`** | Auditoría Transaccional Obligatoria | Toda operación de cambio de estado sobre una orden debe registrar asiento inmutable en la bitácora con usuario, timestamp y estado anterior/nuevo. |
+| **`RN-GLO-002`** | Autenticación y Perfil Activo | El acceso a `cancelPO` requiere sesión autenticada activa y posesión del Permiso DB `149` (Bandeja Cancelación PO) bajo el agrupador `229`. |
+| **`RN-FIJ-001`** | Inmutabilidad de Estados Liquidados | Queda terminantemente prohibido cancelar órdenes de materiales que ya se encuentren en estado de liquidación, certificación firme o consumidas físicamente. |
+| **`RN-FIJ-053`** | Justificación Obligatoria de Cancelación | Toda solicitud de anulación de PO de materiales debe contener mandatoriamente un motivo formal tipificado y un texto de observación técnica explicativa. |
+| **`RN-FIJ-054`** | Liberación de Compromiso Financiero | La cancelación definitiva de una PO de materiales debe desvincular inmediatamente los montos comprometidos de la cuenta del proyecto y liberar las reservas asociadas. |
+| **`RN-FIJ-055`** | Registro de Trazabilidad y Contexto | La bitácora histórica de la orden debe almacenar de manera permanente el identificador del gestor que autorizó la baja definitiva. |
+| **`RN-FIJ-VR-010`** | Encolamiento de PO Materiales en Pre-cancelado | A diferencia de otras tipologías de órdenes, las POs de materiales solicitadas para anulación desde el Detalle del ItemPlan transicionan automáticamente a `Pre-cancelado` y se encolan en esta bandeja. |
+| **`RN-FIJ-VR-011`** | Flujo Unidireccional sin Rechazo ni Reversión | La bandeja opera con alcance unidireccional exclusivo: solo admite la aprobación de la cancelación de la PO. No existe botón ni mecanismo de rechazo o reactivación en la interfaz. |
+| **`RN-FIJ-VR-012`** | Definición Semántica de Fecha de Registro | La columna `FECHA DE REGISTRO` corresponde estrictamente a la fecha y hora de creación/alta original de la PO en su log histórico, no a la fecha del ItemPlan ni a la fecha de la pre-cancelación. |
+| **`RN-FIJ-VR-013`** | Trazabilidad Atómica en `LOG PO` del ItemPlan | La aprobación de la cancelación debe insertar un nuevo hito inmutable `CANCELADO` en la sección `LOG PO` del Detalle del ItemPlan con la estampa temporal y el nombre del Gestor TDP. |
+| **`RN-FIJ-VR-014`** | Estandarización de Retroalimentación TO BE | El modal de confirmación exitosa debe exhibir explícitamente el código de la PO cancelada para asegurar la confirmación visual unívoca de la operación realizada. |
 
-#### Capacidad 2: Dictamen y Transacción Atómica de Cancelación (`HU-FIJ-029`)
-* **Propósito Operativo:** Ejecutar de forma segura la baja de la orden de pedido, desvinculando montos y registrando la auditoría.
-* **Criterios de Entrada:** Identificador único de orden y motivo de cancelación capturado en modal.
-* **Lógica de Decisión y Reglas de Negocio:** Abrir transacción protegida. Verificar que la orden no esté liquidada (`RN-FIJ-001`). Actualizar estado a Cancelado, liberar reservas y registrar evento en log (`RN-FIJ-053`, `RN-FIJ-054`, `RN-FIJ-055`).
-* **Resultado y Efecto de Negocio:** Orden cancelada, presupuesto liberado y confirmación visual al usuario.
-* 📌 *Traza Legacy de Verificación:* Métodos transaccionales en `C_bandeja_cancelacion_po.php`.
+---
 
-### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
-* **Gestión de Órdenes de Compra (PROI-806):** Evita la generación de solicitudes de compra sobre órdenes canceladas.
-* **Control Presupuestal:** Restituye el saldo disponible en las bolsas de inversión de la jefatura o proyecto.
+## 10. Criterios de Aceptación para Historias de Usuario (INVEST - Formato Gherkin)
 
-### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
-* **Escenario Exitoso (Cancelación de Orden Conforme):**
-  * *Dado que* un Analista de Liquidación selecciona una orden habilitada para cancelación,
-  * *Cuando* confirma el modal de anulación ingresando el motivo formal,
-  * *Entonces* el sistema actualiza el estado de la PO a Cancelado, asienta la bitácora y refresca la consola.
-* **Escenario de Excepción (Orden no Elegible):**
-  * *Dado que* una orden cambió de estado a liquidada de forma concurrente,
-  * *Cuando* el analista intenta procesar la cancelación,
-  * *Entonces* el sistema intercepta la petición, aborta la operación y notifica el mensaje `MSG-FIJ-604`.
+### Escenario 1: Filtrado y consulta de órdenes pre-canceladas con fase actual por defecto
+- **Dado que** un Gestor de Integratel con Permiso DB 149 accede a la ruta `cancelPO`,
+- **Cuando** la consola finaliza su renderizado inicial,
+- **Entonces** el sistema preselecciona automáticamente la Fase actual (ej. `2026`) en el filtro superior,
+- **Y cuando** el gestor selecciona un subproyecto específico y pulsa *"Buscar"*,
+- **Entonces** la grilla presenta únicamente órdenes de materiales en estado `Pre-cancelado` asociadas a dichos criterios, desplegando las 15 columnas oficiales y el selector de paginación en `15 Registros`.
+
+### Escenario 2: Aprobación exitosa de cancelación de PO de materiales con notificación estandarizada
+- **Dado que** el Gestor TDP localiza en la grilla una PO de materiales en estado `Pre-cancelado` (ej. `2026-101360387`),
+- **Cuando** hace clic en el botón de la columna `ACCIÓN` (ícono circular con "X"),
+- **Entonces** se despliega el modal de advertencia: *"¿Está seguro de realizar esta acción? Al aceptar, se cancelará la PO."*,
+- **Y cuando** el gestor pulsa el botón *"Aceptar"*,
+- **Entonces** el sistema procesa la anulación en base de datos, muta el estado de la PO a `CANCELADO`, remueve la fila de la grilla de pendientes y despliega el modal de éxito TO BE con el mensaje: *"Operación Exitosa: Se aprobó la cancelación de la PO 2026-101360387 correctamente."*.
+
+### Escenario 3: Trazabilidad inmutable en la bitácora `LOG PO` del Detalle de Obra
+- **Dado que** se aprobó formalmente la cancelación de una PO de materiales desde esta bandeja,
+- **Cuando** cualquier usuario autorizado consulta la pestaña `LOG PO` en el módulo "Detalle del ItemPlan",
+- **Entonces** constata la existencia del nuevo registro con estado `CANCELADO`, reflejando la fecha y hora exacta de la validación, el nombre completo del Gestor TDP responsable y el motivo u observación heredados de la pre-cancelación.
+
+### Escenario 4: Auditoría temporal distinguiendo Fecha de Registro original de la PO
+- **Dado que** una orden de materiales fue creada originalmente el `2026-01-15 10:30:00` y su pre-cancelación fue solicitada el `2026-02-14 18:45:00`,
+- **Cuando** el Gestor TDP visualiza la fila en la grilla principal de `cancelPO`,
+- **Entonces** la columna `FECHA DE REGISTRO` muestra de manera inequívoca `2026-01-15 10:30:00` (fecha de alta original en su log histórico), garantizando la correcta evaluación de la antigüedad de la orden.
+
+### Escenario 5: Operativa unidireccional sin opción de rechazo o reversión
+- **Dado que** el Gestor TDP audita una PO de materiales pre-cancelada en la grilla,
+- **Cuando** inspecciona los controles interactivos disponibles para la orden,
+- **Entonces** constata que el único control disponible es el botón de aprobación de cancelación en la columna `ACCIÓN`, sin que existan opciones ni botones para rechazar la solicitud o revertir la orden al estado `Aprobado`.
+
+### Escenario 6: Exportación de datos de órdenes pre-canceladas a Excel y CSV
+- **Dado que** el Gestor TDP obtiene un conjunto de órdenes pre-canceladas en la grilla,
+- **Cuando** hace clic en el botón utilitario *"Excel (.xlsx)"* o *"CSV (.csv)"*,
+- **Entonces** el sistema genera y descarga de forma inmediata el archivo que consolida la totalidad de las 15 columnas visibles para auditoría presupuestal y conciliación de almacenes.
+
+---
+
+## 11. Historial de Control de Cambios y Versionado
+
+| Versión | Fecha | Autor / Equipo | Naturaleza del Cambio y Justificación |
+|:---:|:---:|:---:|---|
+| **1.0.0** | 2026-10-15 | Equipo de Arquitectura | Borrador inicial del flujo base sobre la ruta `/cancelPO`. |
+| **2.0.0** | 2026-11-19 | Equipo de Arquitectura y Especificaciones Funcionales | Reestructuración integral y normalización a estándar oficial TO BE: (1) Formalización del rol exclusivo del Gestor de Integratel (TDP) y exclusión de acceso a la EECC; (2) Detalle de la condición de entrada desde el Detalle del ItemPlan exigiendo motivo y observación obligatorios; (3) Especificación del encolamiento diferenciado de órdenes de materiales en estado `Pre-cancelado` (RN-FIJ-VR-010); (4) Definición del flujo unidireccional estricto (solo aprobación de cancelación, sin rechazo ni reversión - RN-FIJ-VR-011); (5) Aclaración semántica de la columna `FECHA DE REGISTRO` como fecha de alta original de la PO en su log histórico (RN-FIJ-VR-012); (6) Detalle exhaustivo de la grilla de 15 columnas con selector de paginación y exportadores; (7) Estandarización del modal de confirmación exitosa en el modelo TO BE integrando el código explícito de la PO (RN-FIJ-VR-014); (8) Documentación del impacto atómico en la pestaña `LOG PO` del Detalle del ItemPlan (RN-FIJ-VR-013) y diagramas Mermaid nativos (Flowchart y Sequence). |
