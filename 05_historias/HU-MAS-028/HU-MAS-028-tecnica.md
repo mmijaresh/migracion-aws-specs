@@ -2,8 +2,8 @@
 id: HU-MAS-028
 title: "Especificación Técnica: Exploración y Descarga de Evidencias Fotográficas y Técnicas de Obra en AWS S3"
 domain: mas_despliegue
-status: Generated
-last_updated: "2026-11-11"
+status: Validado_Funcional
+last_updated: "2026-11-19"
 ---
 
 # HU-MAS-028 -- Especificación Técnica: Exploración y Descarga de Evidencias Fotográficas y Técnicas de Obra en AWS S3

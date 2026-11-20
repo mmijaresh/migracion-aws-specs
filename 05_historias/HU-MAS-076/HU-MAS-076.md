@@ -2,7 +2,7 @@
 id: "HU-MAS-076"
 code: "HU-MAS-076"
 title: "Consola de Consulta y Monitoreo de Elementos PEP 1 Origen SAP WBS"
-status: "Generated"
+status: Validado_Funcional
 priority: "Medium"
 estimate_story_points: 8.00
 dev_hours: 10.00

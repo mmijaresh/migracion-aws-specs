@@ -24,10 +24,10 @@ legacy_reference:
 target_architecture:
   frontend: "Angular 18+ (Reactive Forms / File Uploader / Batch Validation Table)"
   backend: "Genesis / Spring Boot 3 (Java 21+) / Apache POI / Aurora PostgreSQL"
-status: Generated
+status: Validado_Funcional
 priority: High
 estimate_story_points: 8.00
-last_updated: "2026-11-11"
+last_updated: "2026-11-19"
 ---
 
 # HU-MAS-051 -- Importación y Procesamiento Batch Masivo de Bolsas PEP CAPEX vía Excel

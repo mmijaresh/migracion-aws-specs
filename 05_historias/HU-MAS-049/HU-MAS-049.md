@@ -26,10 +26,10 @@ legacy_reference:
 target_architecture:
   frontend: "Angular 18+ (Reactive Forms / Angular Material Data Tables)"
   backend: "Genesis / Spring Boot 3 (Java 21+) / Aurora PostgreSQL"
-status: Generated
+status: Validado_Funcional
 priority: High
 estimate_story_points: 8.00
-last_updated: "2026-11-11"
+last_updated: "2026-11-19"
 ---
 
 # HU-MAS-049 -- Consola de Consulta y Filtrado Multicriterio de Bolsas PEP CAPEX con Cálculo de Días Operativos

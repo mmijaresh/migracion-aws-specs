@@ -19,7 +19,7 @@ legacy_reference:
 target_architecture:
   frontend: "Angular 18+ (Material Dialog / Chronological Audit Table / Situation Badge)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
-status: "Generated"
+status: Validado_Funcional
 priority: "Low"
 estimate_story_points: 6.00
 estimated_hours:

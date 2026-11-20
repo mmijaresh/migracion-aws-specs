@@ -24,7 +24,7 @@ legacy_reference:
 target_architecture:
   frontend: "Angular 18+ (Reactive Forms / File Uploader Component)"
   backend: "Genesis / Spring Boot 3 (Java 21+) / AWS S3 Integration"
-status: Generated
+status: Validado_Funcional
 priority: Medium
 estimate_story_points: 8.00
 last_updated: "2026-11-11"

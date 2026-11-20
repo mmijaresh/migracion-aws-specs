@@ -2,7 +2,7 @@
 id: "HU-MAS-064"
 code: "HU-MAS-064"
 title: "Desvinculación Controlada de Subproyecto y Línea OPEX con Auditoría Inmutable"
-status: "Generated"
+status: Validado_Funcional
 priority: "Low"
 estimate_story_points: 6.00
 dev_hours: 8.00
@@ -29,6 +29,7 @@ flow_reference: "FLUJO-MAS-ADM-PRE-CONF-SUBPROY"
 microservice_target: "ms-obras-mas-despliegue"
 port: 8084
 created_at: "2026-11-11"
+last_updated: "2026-11-19"
 ---
 
 # HU-MAS-064: Desvinculación Controlada de Subproyecto y Línea OPEX con Auditoría Inmutable
@@ -44,7 +45,7 @@ created_at: "2026-11-11"
 | **Épica Padre** | `HL-134` - Configuración de Presupuestos y Enlaces Operativos OPEX |
 | **Flujo de Proceso Vinculado** | `FLUJO-MAS-ADM-PRE-CONF-SUBPROY` (`02_contexto/flujos/mas_despliegue/administrativo/linea_opex_fase_subproyecto.md`) |
 | **Complejidad / Estimación** | Baja / 6.00 Story Points (8h Dev, 2h QA, 4h Arq = 20h Totales) |
-| **Estado** | `Generated` |
+| **Estado** | `Validado Funcional` |
 | **Actores de Negocio** | Analista GETEC / Supervisor Financiero OPEX |
 
 ### Declaración de la Historia

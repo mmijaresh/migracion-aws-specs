@@ -2,8 +2,8 @@
 id: HU-MAS-044
 title: "Especificación Técnica: Dictamen de Liberación Presupuestal y Reasignación Contable OPEX con Vinculación SBE"
 domain: mas_despliegue
-status: Generated
-last_updated: "2026-11-11"
+status: Validado_Funcional
+last_updated: "2026-11-19"
 ---
 
 # HU-MAS-044 -- Especificación Técnica: Dictamen de Liberación Presupuestal y Reasignación Contable OPEX con Vinculación SBE

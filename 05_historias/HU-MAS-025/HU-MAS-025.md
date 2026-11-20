@@ -13,7 +13,7 @@ applicable_business_rules:
   - RN-MAS-003
   - RN-GLO-001
   - RN-GLO-002
-status: Generated
+status: Validado_Funcional
 priority: Medium
 technical_stack:
   frontend: Angular 18+ (LTS)

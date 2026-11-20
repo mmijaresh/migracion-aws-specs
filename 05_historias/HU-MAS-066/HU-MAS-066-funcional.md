@@ -12,7 +12,7 @@
   - **Supervisor Financiero OPEX:** Auditor de control presupuestal que valida que los ajustes no generen inconsistencias ni saldos en sobregiro.
 - **Flujo de Proceso Vinculado:** `FLUJO-MAS-ADM-PRE-LINEA-FASE` (`02_contexto/flujos/mas_despliegue/administrativo/linea_opex_fase.md`)
 - **Complejidad / Estimación:** Media / 8.00 Story Points (10h Dev, 2h QA, 4h Arq = 24h Totales)
-- **Estado:** Generado (`Generated`)
+- **Estado:** Validado Funcional
 
 ---
 

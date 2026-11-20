@@ -2,8 +2,8 @@
 id: HU-MAS-055
 title: "Especificación Técnica: Carga y Procesamiento Masivo de Solicitudes de Creación de OC CAPEX vía Archivo Excel"
 domain: mas_despliegue
-status: Generated
-last_updated: "2026-11-11"
+status: Validado_Funcional
+last_updated: "2026-11-19"
 ---
 
 # HU-MAS-055 -- Especificación Técnica: Carga y Procesamiento Masivo de Solicitudes de Creación de OC CAPEX vía Archivo Excel

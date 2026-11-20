@@ -14,7 +14,7 @@
 | **Actores Principales** | Analista GETEC, Supervisor Financiero OPEX, Administrador de Sistema |
 | **Flujo de Negocio** | `FLUJO-MAS-ADM-PRE-COMBINATORIA` (`02_contexto/flujos/mas_despliegue/administrativo/linea_opex_combinatoria.md`) |
 | **Complejidad / Estimación** | Media / **8.00 Story Points** (24 horas ideales) |
-| **Estado** | `Generated` |
+| **Estado** | `Validado Funcional` |
 | **Historial de Versiones** | 1.0.0 (Migración Cloud Nativa Spring Boot 3 / AWS Aurora PostgreSQL) |
 
 ### 1.1. Contexto de Negocio

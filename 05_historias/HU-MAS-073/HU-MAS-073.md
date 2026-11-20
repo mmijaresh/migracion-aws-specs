@@ -2,7 +2,7 @@
 id: "HU-MAS-073"
 code: "HU-MAS-073"
 title: "Consola de Consulta y Supervisión de Métricas Financieras y Saldos SAP por PEP"
-status: "Generated"
+status: Validado_Funcional
 priority: "Medium"
 estimate_story_points: 8.00
 dev_hours: 10.00

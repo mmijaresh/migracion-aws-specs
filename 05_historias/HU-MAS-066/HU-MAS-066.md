@@ -2,7 +2,7 @@
 id: "HU-MAS-066"
 code: "HU-MAS-066"
 title: "Asignación Unitaria y Ajuste de Techo Presupuestal OPEX por Línea y Fase"
-status: "Generated"
+status: Validado_Funcional
 priority: "Medium"
 estimate_story_points: 8.00
 dev_hours: 10.00
@@ -29,6 +29,7 @@ flow_reference: "FLUJO-MAS-ADM-PRE-LINEA-FASE"
 microservice_target: "ms-obras-mas-despliegue"
 port: 8084
 created_at: "2026-11-11"
+last_updated: "2026-11-19"
 ---
 
 # HU-MAS-066: Asignación Unitaria y Ajuste de Techo Presupuestal OPEX por Línea y Fase
@@ -44,7 +45,7 @@ created_at: "2026-11-11"
 | **Épica Padre** | `HL-134` - Configuración de Presupuestos y Enlaces Operativos OPEX |
 | **Flujo de Proceso Vinculado** | `FLUJO-MAS-ADM-PRE-LINEA-FASE` (`02_contexto/flujos/mas_despliegue/administrativo/linea_opex_fase.md`) |
 | **Complejidad / Estimación** | Media / 8.00 Story Points (10h Dev, 2h QA, 4h Arq = 24h Totales) |
-| **Estado** | `Generated` |
+| **Estado** | `Validado Funcional` |
 | **Actores de Negocio** | Analista GETEC / Supervisor Financiero OPEX |
 
 ### Declaración de la Historia

@@ -12,7 +12,7 @@
   - **Supervisor Financiero OPEX:** Auditor y validador de las relaciones y consistencia contable del lote cargado.
 - **Flujo de Proceso Vinculado:** `FLUJO-MAS-ADM-PRE-CONF-SUBPROY` (`02_contexto/flujos/mas_despliegue/administrativo/linea_opex_fase_subproyecto.md`)
 - **Complejidad / Estimación:** Media / 8.00 Story Points (12h Dev, 4h QA, 6h Arq = 30h Totales)
-- **Estado:** Generado (`Generated`)
+- **Estado:** Validado Funcional
 
 ---
 

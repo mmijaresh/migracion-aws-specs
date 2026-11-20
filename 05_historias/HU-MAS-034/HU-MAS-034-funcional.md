@@ -2,8 +2,8 @@
 id: HU-MAS-034
 title: "Especificación Funcional: Validación y Confirmación de Anulación de Posición de Orden de Compra OPEX"
 domain: mas_despliegue
-status: Generated
-last_updated: "2026-11-11"
+status: Validado_Funcional
+last_updated: "2026-11-19"
 ---
 
 # HU-MAS-034 -- Especificación Funcional: Validación y Confirmación de Anulación de Posición de Orden de Compra OPEX

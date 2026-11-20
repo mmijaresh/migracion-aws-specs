@@ -12,7 +12,7 @@
   - **Supervisor de Finanzas:** Validador y auditor de las combinatorias contables asignadas a cada subproyecto.
 - **Flujo de Proceso Vinculado:** `FLUJO-MAS-ADM-PRE-CONF-SUBPROY` (`02_contexto/flujos/mas_despliegue/administrativo/linea_opex_fase_subproyecto.md`)
 - **Complejidad / Estimación:** Media / 8.00 Story Points (10h Dev, 2h QA, 4h Arq = 24h Totales)
-- **Estado:** Generado (`Generated`)
+- **Estado:** Validado Funcional
 
 ---
 

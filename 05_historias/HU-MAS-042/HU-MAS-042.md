@@ -23,10 +23,10 @@ legacy_reference:
 target_architecture:
   frontend: "Angular 18+ (Direct Action / Confirmation Modal)"
   backend: "Genesis / Spring Boot 3 (Java 21+) / Aurora PostgreSQL Transaccional"
-status: Generated
+status: Validado_Funcional
 priority: Low
 estimate_story_points: 6.00
-last_updated: "2026-11-11"
+last_updated: "2026-11-19"
 ---
 
 # HU-MAS-042 -- Liberación Administrativa Directa de Contingencia Presupuestal CAPEX

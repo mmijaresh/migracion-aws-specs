@@ -12,7 +12,7 @@
   - **Supervisor Financiero OPEX:** Autorizador superior de movimientos presupuestales y auditor de balances anualizados.
 - **Flujo de Proceso Vinculado:** `FLUJO-MAS-ADM-PRE-LINEA-FASE` (`02_contexto/flujos/mas_despliegue/administrativo/linea_opex_fase.md`)
 - **Complejidad / Estimación:** Media (Prioridad Alta) / 8.00 Story Points (12h Dev, 2h QA, 6h Arq = 28h Totales)
-- **Estado:** Generado (`Generated`)
+- **Estado:** Validado Funcional
 
 ---
 

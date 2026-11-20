@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-025 - Validación y Confirmación de Anulación de Posición de OC CAPEX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; height: 460px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; display:flex; align-items:center; justify-content:center; }
+    .zt { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1 }
+    .zb { width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer; }
+    .gkw { color: #f43f5e; font-weight: 600; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+<!-- Top Navigation -->
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">HU-MAS-025</span>
+      <h1 class="text-base font-bold text-slate-900 truncate">Validación y Confirmación de Anulación de Posición de OC CAPEX</h1>
+    </div>
+    <div class="flex items-center space-x-2">
+      <a href="HU-MAS-025-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+      <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+  <!-- Resumen de Usuario -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Como</span>
+      <p class="font-semibold text-slate-700">Administrador de Órdenes de Compra (ROLE_ADMIN_OC) o Analista de Gestión Económica (ROLE_GETEC) en Más Despliegue</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Quiero</span>
+      <p class="font-semibold text-slate-700">Seleccionar la acción de anulación sobre una solicitud de Anulación de Posición de OC en estado PENDIENTE, visualizar el modal y confirmar la baja</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Para</span>
+      <p class="font-semibold text-slate-700">Formalizar la baja de posiciones de compra canceladas en campo, liberar reservas presupuestarias en SAP ERP (RN-GLO-001) y transitar la solicitud a ATENDIDO</p>
+    </div>
+  </div>
+
+  <!-- Fases Operativas en 3 Pasos -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Ciclo de Anulación de Posición de OC CAPEX (3 Fases Operativas)</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+      <div class="p-4 bg-purple-50 rounded-xl border border-purple-200">
+        <div class="w-8 h-8 rounded-full bg-purple-600 text-white flex items-center justify-center font-bold text-sm mb-2">1</div>
+        <h4 class="font-bold text-purple-800 mb-1">Identificación y Clic</h4>
+        <p class="text-xs text-purple-700">El analista ubica la solicitud de anulación en estado PENDIENTE en la bandeja y pulsa el botón de baja (<code class="bg-purple-100 px-1 rounded">icnAnularPosicionOc</code>).</p>
+      </div>
+      <div class="p-4 bg-amber-50 rounded-xl border border-amber-200">
+        <div class="w-8 h-8 rounded-full bg-amber-600 text-white flex items-center justify-center font-bold text-sm mb-2">2</div>
+        <h4 class="font-bold text-amber-800 mb-1">Confirmación Modal</h4>
+        <p class="text-xs text-amber-700">El sistema abre el diálogo modal centrado con el resumen descriptivo de la obra, código de OC y posición afectada, solicitando confirmación explícita.</p>
+      </div>
+      <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-200">
+        <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm mb-2">3</div>
+        <h4 class="font-bold text-emerald-800 mb-1">Persistencia y Baja</h4>
+        <p class="text-xs text-emerald-700">Transacción atómica: solicitud pasa a ATENDIDO con registro de usuario y fecha, se emite evento Kafka de auditoría y se actualiza la grilla.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Matriz de Controles UI -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Matriz de Componentes y Controles UI (Estándar Java/.NET)</h2>
+    <table class="min-w-full divide-y divide-slate-200 text-xs">
+      <thead class="bg-slate-50 text-slate-700">
+        <tr>
+          <th class="px-3 py-2 text-left font-semibold">Identificador</th>
+          <th class="px-3 py-2 text-left font-semibold">Tipo</th>
+          <th class="px-3 py-2 text-center font-semibold">Obligatorio</th>
+          <th class="px-3 py-2 text-left font-semibold">Función Operativa</th>
+          <th class="px-3 py-2 text-left font-semibold">Comportamiento Reactivo (Angular 18+)</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">icnAnularPosicionOc</td>
+          <td class="px-3 py-2">Botón Icono (Maletín / Baja)</td>
+          <td class="px-3 py-2 text-center text-rose-600 font-bold">Sí</td>
+          <td class="px-3 py-2">Dispara la acción de anulación de la posición en la grilla</td>
+          <td class="px-3 py-2">Habilitado solo en filas con tipo_solicitud == 4 y estado == PENDIENTE</td>
+        </tr>
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">mdlConfirmarAnulacion</td>
+          <td class="px-3 py-2">Diálogo Modal (MatDialog)</td>
+          <td class="px-3 py-2 text-center text-rose-600 font-bold">Sí</td>
+          <td class="px-3 py-2">Ventana centrada de confirmación explícita de baja</td>
+          <td class="px-3 py-2">Bloqueo de backdrop oscuro y soporte para tecla Escape</td>
+        </tr>
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">lblMensajeConfirmacionAnulacion</td>
+          <td class="px-3 py-2">Etiqueta Informativa Warning</td>
+          <td class="px-3 py-2 text-center text-slate-500">No</td>
+          <td class="px-3 py-2">Presenta la advertencia con datos de la solicitud e Itemplan</td>
+          <td class="px-3 py-2">Tipografía destacada de advertencia</td>
+        </tr>
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">btnConfirmarAnulacion</td>
+          <td class="px-3 py-2">Botón Destructivo (btn-danger)</td>
+          <td class="px-3 py-2 text-center text-rose-600 font-bold">Sí</td>
+          <td class="px-3 py-2">Ejecuta la transacción de baja hacia el backend</td>
+          <td class="px-3 py-2">Previene doble clic y muestra spinner durante la petición</td>
+        </tr>
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">btnCancelarAnulacion</td>
+          <td class="px-3 py-2">Botón Descarte</td>
+          <td class="px-3 py-2 text-center text-slate-500">No</td>
+          <td class="px-3 py-2">Cierra el modal descartando la acción</td>
+          <td class="px-3 py-2">Cierra el diálogo inmediatamente sin mutar datos</td>
+        </tr>
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">tstNotificacionAnulacion</td>
+          <td class="px-3 py-2">Toast Flotante</td>
+          <td class="px-3 py-2 text-center text-slate-500">No</td>
+          <td class="px-3 py-2">Muestra el mensaje de éxito tras confirmar</td>
+          <td class="px-3 py-2">Despliega MSG-MAS-SUC-010 durante 4 segundos</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Diagrama de Flujo Funcional con Mermaid Pan/Zoom -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Diagrama de Flujo Funcional (Mermaid Interactivo)</h2>
+        <p class="text-xs text-slate-500">Arrastre para mover y use los botones (+ / - / Reset) para ampliar o restablecer la visualización.</p>
+      </div>
+      <span class="text-xs font-mono text-purple-600 bg-purple-50 px-2 py-1 rounded-md border border-purple-200">FLUJO-MAS-ADM-OC-CAPEX</span>
+    </div>
+    <div class="dv" id="v1">
+      <div class="zt">
+        <button class="zb" onclick="zi('c1')">+</button>
+        <button class="zb" onclick="zo('c1')">-</button>
+        <button class="zb" onclick="rz('c1')">↺</button>
+      </div>
+      <div class="dc" id="c1">
+        <div class="mermaid">
+flowchart TD
+    Inicio(["🟢 Inicio: Clic en icnAnularPosicionOc"]) --> ValidaTipo{"¿Solicitud es Anulación (tipo 4) y estado PENDIENTE?"}
+    ValidaTipo -- "No" --> ErrTipo["🔴 Acción no permitida para esta solicitud"]
+    ValidaTipo -- "Sí" --> AbreModal["Abrir modal de confirmación mdlConfirmarAnulacion"]
+    
+    AbreModal --> MuestraResumen["Mostrar datos de la obra, código de OC y posición afectada"]
+    MuestraResumen --> DecideOperador{"¿Operador confirma la baja?"}
+    
+    DecideOperador -- "No / Cancelar" --> CierraModal["Cerrar diálogo modal sin cambios"]
+    DecideOperador -- "Sí / Confirmar" --> ClicConfirmar["Operador hace clic en btnConfirmarAnulacion"]
+    
+    ClicConfirmar --> Transac["Ejecutar persistencia atómica en backend"]
+    Transac --> UpdSol["Actualizar solicitud a ATENDIDO (registro de usuario y fecha)"]
+    UpdSol --> CommitFin["Confirmar transacción y publicar evento Kafka"]
+    
+    CommitFin --> NotifToast["Mostrar notificación: MSG-MAS-SUC-010"]
+    NotifToast --> ActualizaGrilla["Actualizar fila en la bandeja a ATENDIDO"]
+    ActualizaGrilla --> Fin(["🔴 Fin: Posición Anulada"])
+    CierraModal --> Fin
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reglas de Negocio Vinculadas -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Reglas de Negocio Oficiales Aplicadas (SSOT)</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+      <div class="p-4 rounded-xl border border-purple-200 bg-purple-50/50">
+        <span class="font-mono font-bold text-purple-700 block text-sm mb-1">RN-MAS-003: Identificador Único y Trazabilidad de Solicitud</span>
+        <p class="text-slate-600 mb-2">Toda solicitud de anulación cuenta con un código único correlativo anual y vincula estrictamente una única obra (Itemplan base), garantizando la integridad de los expedientes contractuales y presupuestales.</p>
+        <span class="inline-block px-2 py-0.5 bg-purple-100 text-purple-800 rounded font-semibold text-[11px]">Unicidad: Código Solicitud &harr; Itemplan</span>
+      </div>
+      <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/50">
+        <span class="font-mono font-bold text-emerald-700 block text-sm mb-1">RN-GLO-001: Registro Inmutable de Auditoría Transaccional</span>
+        <p class="text-slate-600 mb-2">Al confirmarse la anulación de la posición, el sistema estampa de forma automática e inalterable el identificador del usuario ejecutor, la marca de tiempo de resolución y actualiza el estado a <code class="bg-white px-1 border rounded">ATENDIDO</code>.</p>
+        <span class="inline-block px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded font-semibold text-[11px]">Auditoría: Usuario + Marca de Tiempo ISO 8601</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Escenarios BDD Gherkin -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <h2 class="text-lg font-bold text-slate-900">Criterios de Aceptación y Escenarios BDD (Gherkin)</h2>
+    
+    <div class="border border-slate-200 rounded-xl p-4 bg-slate-900 text-slate-100 font-mono text-xs">
+      <div class="text-emerald-400 font-bold mb-2"># Escenario 1: Anulación Exitosa de Posición de OC (Happy Path)</div>
+      <p><span class="gkw">DADO</span> que el Administrador de OC con scope "mas_despliegue:orden_compra_capex:cancel_position" visualiza una solicitud de anulación en estado "PENDIENTE"</p>
+      <p><span class="gkw">CUANDO</span> hace clic en "icnAnularPosicionOc" y presiona "btnConfirmarAnulacion" en el modal de confirmación</p>
+      <p><span class="gkw">ENTONCES</span> el sistema actualiza la solicitud a estado "ATENDIDO"</p>
+      <p><span class="gkw">Y</span> registra el usuario y fecha de validación en la base de datos</p>
+      <p><span class="gkw">Y</span> emite la notificación "Se confirmó la anulación de la posición de Orden de Compra satisfactoriamente." (MSG-MAS-SUC-010)</p>
+      <p><span class="gkw">Y</span> actualiza la fila en la grilla reflejando el nuevo estado</p>
+    </div>
+
+    <div class="border border-slate-200 rounded-xl p-4 bg-slate-900 text-slate-100 font-mono text-xs">
+      <div class="text-amber-400 font-bold mb-2"># Escenario 2: Cancelación del Diálogo sin Persistir Cambios</div>
+      <p><span class="gkw">DADO</span> que el operador tiene abierto el modal "mdlConfirmarAnulacion"</p>
+      <p><span class="gkw">CUANDO</span> pulsa "btnCancelarAnulacion" o hace clic fuera del modal</p>
+      <p><span class="gkw">ENTONCES</span> el sistema cierra el diálogo sin enviar ninguna petición al servidor</p>
+      <p><span class="gkw">Y</span> la solicitud permanece intacta en estado "PENDIENTE"</p>
+    </div>
+
+    <div class="border border-slate-200 rounded-xl p-4 bg-slate-900 text-slate-100 font-mono text-xs">
+      <div class="text-rose-400 font-bold mb-2"># Escenario 3: Conflicto de Concurrencia al Intentar Anular una Solicitud ya Procesada</div>
+      <p><span class="gkw">DADO</span> que otro operador atendió previamente la solicitud de anulación en paralelo</p>
+      <p><span class="gkw">CUANDO</span> el usuario intenta confirmar la anulación</p>
+      <p><span class="gkw">ENTONCES</span> el servidor rechaza la operación informando conflicto concurrente (409 Conflict)</p>
+      <p><span class="gkw">Y</span> despliega la alerta "SOLICITUD ATENDIDA / CANCELADA"</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- Pan/Zoom Script -->
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+  const sc = {};
+  function zi(id) {
+    sc[id] = (sc[id] || 1) * 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function zo(id) {
+    sc[id] = (sc[id] || 1) / 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function rz(id) {
+    sc[id] = 1;
+    document.getElementById(id).style.transform = `scale(1)`;
+  }
+</script>
+
+</body>
+</html>
+

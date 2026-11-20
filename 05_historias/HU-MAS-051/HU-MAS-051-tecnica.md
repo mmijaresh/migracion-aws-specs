@@ -2,8 +2,8 @@
 id: HU-MAS-051
 title: "Especificación Técnica: Importación y Procesamiento Batch Masivo de Bolsas PEP CAPEX vía Excel"
 domain: mas_despliegue
-status: Generated
-last_updated: "2026-11-11"
+status: Validado_Funcional
+last_updated: "2026-11-19"
 ---
 
 # HU-MAS-051 -- Especificación Técnica: Importación y Procesamiento Batch Masivo de Bolsas PEP CAPEX vía Excel

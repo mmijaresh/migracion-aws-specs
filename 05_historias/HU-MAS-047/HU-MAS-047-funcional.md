@@ -2,8 +2,8 @@
 id: HU-MAS-047
 title: "Especificación Funcional: Cancelación Atómica y Desvinculación de Solicitud de OC en Quiebre OPEX"
 domain: mas_despliegue
-status: Generated
-last_updated: "2026-11-11"
+status: Validado_Funcional
+last_updated: "2026-11-19"
 ---
 
 # HU-MAS-047 -- Especificación Funcional: Cancelación Atómica y Desvinculación de Solicitud de OC en Quiebre OPEX

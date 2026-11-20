@@ -15,14 +15,14 @@ applicable_business_rules:
   - RN-GLO-001
   - RN-GLO-002
   - RN-GLO-003
-status: Generated
+status: Validado_Funcional
 priority: High
 target_audience:
   - Product Owner
   - Analistas Funcionales
   - Diseñadores UX/UI
   - QA Engineers
-last_updated: "2026-11-11"
+last_updated: 2026-11-19
 ---
 
 # HU-MAS-014 -- Atención Masiva en Lote de Certificación de Orden de Compra CAPEX

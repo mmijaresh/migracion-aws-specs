@@ -25,10 +25,10 @@ legacy_reference:
 target_architecture:
   frontend: "Angular 18+ (File Uploader / Batch Preview Grid / MatTable / Signals)"
   backend: "Genesis / Spring Boot 3 (Java 21+ / Apache POI Streaming / JdbcTemplate Batch)"
-status: Generated
+status: Validado_Funcional
 priority: High
 estimate_story_points: 8.00
-last_updated: "2026-11-11"
+last_updated: "2026-11-19"
 ---
 
 # HU-MAS-055 -- Carga y Procesamiento Masivo de Solicitudes de Creación de OC CAPEX vía Archivo Excel

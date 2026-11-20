@@ -2,8 +2,8 @@
 id: HU-MAS-019
 title: "Especificación Técnica: Transición Masiva en Lote de Solicitudes de Certificación a Pendiente CAPEX"
 domain: mas_despliegue
-status: Generated
-last_updated: "2026-11-11"
+status: Validado_Funcional
+last_updated: 2026-11-19
 ---
 
 # HU-MAS-019 -- Especificación Técnica: Transición Masiva en Lote de Solicitudes de Certificación a Pendiente CAPEX

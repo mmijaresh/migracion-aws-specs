@@ -2,7 +2,7 @@
 id: "HU-MAS-074"
 code: "HU-MAS-074"
 title: "Asignación y Ajuste Interactivo de Margen de Maniobra Presupuestal por PEP"
-status: "Generated"
+status: Validado_Funcional
 priority: "Medium"
 estimate_story_points: 8.00
 dev_hours: 10.00

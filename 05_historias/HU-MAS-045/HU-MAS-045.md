@@ -23,10 +23,10 @@ legacy_reference:
 target_architecture:
   frontend: "Angular 18+ (Subcomponent / Reactive Selection Grid)"
   backend: "Genesis / Spring Boot 3 (Java 21+) / Aurora PostgreSQL"
-status: Generated
+status: Validado_Funcional
 priority: High
 estimate_story_points: 8.00
-last_updated: "2026-11-11"
+last_updated: "2026-11-19"
 ---
 
 # HU-MAS-045 -- Inspección Modal y Selección Unívoca de Combinatorias de Línea OPEX con Saldos Proyectados

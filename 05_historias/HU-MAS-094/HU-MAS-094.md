@@ -23,7 +23,7 @@ legacy_reference:
 target_architecture:
   frontend: "Angular 18+ (SweetAlert2 / Material Confirmation Dialog / Reactive Notification Toast)"
   backend: "Genesis / Spring Boot 3 (Java 21+ / @Transactional Service)"
-status: "Generated"
+status: Validado_Funcional
 priority: "Medium"
 estimate_story_points: 8.00
 estimated_hours:

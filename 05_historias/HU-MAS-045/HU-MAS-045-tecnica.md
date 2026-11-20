@@ -2,8 +2,8 @@
 id: HU-MAS-045
 title: "Especificación Técnica: Inspección Modal y Selección Unívoca de Combinatorias de Línea OPEX con Saldos Proyectados"
 domain: mas_despliegue
-status: Generated
-last_updated: "2026-11-11"
+status: Validado_Funcional
+last_updated: "2026-11-19"
 ---
 
 # HU-MAS-045 -- Especificación Técnica: Inspección Modal y Selección Unívoca de Combinatorias de Línea OPEX con Saldos Proyectados

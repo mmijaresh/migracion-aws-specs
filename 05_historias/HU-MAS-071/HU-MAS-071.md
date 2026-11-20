@@ -2,7 +2,7 @@
 id: "HU-MAS-071"
 code: "HU-MAS-071"
 title: "Consola y Gestión Integral de Identificadores de Producto CAPEX (Inversión)"
-status: "Generated"
+status: Validado_Funcional
 priority: "Medium"
 estimate_story_points: 8.00
 dev_hours: 10.00

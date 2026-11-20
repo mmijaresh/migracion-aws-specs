@@ -2,8 +2,8 @@
 id: "HU-MAS-068-tecnica"
 code: "HU-MAS-068"
 title: "Especificación Técnica (SDD): Importación y Procesamiento Masivo de Presupuestos OPEX por Fase vía Archivo Excel"
-status: "Generated"
-last_updated: "2026-11-11"
+status: Validado_Funcional
+last_updated: "2026-11-19"
 version: "1.0.0"
 domain: "mas_despliegue"
 bounded_context: "presupuesto"
@@ -22,7 +22,7 @@ target_stack:
 
 > **Documento:** Especificación Técnica de Diseño de Software (SDD)  
 > **Microservicio:** `ms-obras-mas-despliegue` (Puerto 8084)  
-> **Estado:** `Generated`  
+> **Estado:** Validado Funcional  
 > **Flujo Origen:** `FLUJO-MAS-ADM-PRE-LINEA-FASE` (`02_contexto/flujos/mas_despliegue/administrativo/linea_opex_fase.md`)  
 
 ---

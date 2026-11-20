@@ -24,10 +24,10 @@ legacy_reference:
 target_architecture:
   frontend: "Angular 18+ (Reactive Router / Dynamic Dispatcher / Signals)"
   backend: "Genesis / Spring Boot 3 (Java 21+) / Spring Security 6.3"
-status: Generated
+status: Validado_Funcional
 priority: Medium
 estimate_story_points: 6.00
-last_updated: "2026-11-11"
+last_updated: "2026-11-19"
 ---
 
 # HU-MAS-054 -- Selector y Despacho Operativo de Modalidades Batch de Compra CAPEX

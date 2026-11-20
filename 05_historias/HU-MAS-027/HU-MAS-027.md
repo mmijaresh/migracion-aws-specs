@@ -12,7 +12,7 @@ successor_stories: []
 applicable_business_rules:
   - RN-MAS-008
   - RN-GLO-001
-status: Generated
+status: Validado_Funcional
 priority: Medium
 technical_stack:
   frontend: Angular 18+ (LTS)

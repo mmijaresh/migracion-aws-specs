@@ -2,8 +2,8 @@
 id: "HU-MAS-069-funcional"
 code: "HU-MAS-069"
 title: "Especificación Funcional: Consola de Consulta y Exportación del Catálogo Maestro de Líneas OPEX Base"
-status: "Generated"
-last_updated: "2026-11-11"
+status: Validado_Funcional
+last_updated: "2026-11-19"
 version: "1.0.0"
 domain: "mas_despliegue"
 bounded_context: "presupuesto"
@@ -17,7 +17,7 @@ flow_reference: "FLUJO-MAS-ADM-PRE-LINEA-OPEX"
 > **Documento:** Especificación Funcional de Detalle  
 > **Sistema Destino:** Plan Obra 2.1 / HubLean / Más Despliegue  
 > **Módulo:** Administrativo / Presupuesto y Finanzas OPEX  
-> **Estado:** `Generated`  
+> **Estado:** Validado Funcional  
 > **Flujo Origen:** `FLUJO-MAS-ADM-PRE-LINEA-OPEX` (`02_contexto/flujos/mas_despliegue/administrativo/linea_opex.md`)  
 
 ---

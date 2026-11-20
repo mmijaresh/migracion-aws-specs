@@ -2,7 +2,7 @@
 id: "HU-MAS-062"
 code: "HU-MAS-062"
 title: "Asignación Unitaria de Subproyecto a Línea OPEX y Combinatoria Contable"
-status: "Generated"
+status: Validado_Funcional
 priority: "Medium"
 estimate_story_points: 8.00
 dev_hours: 10.00
@@ -30,6 +30,7 @@ flow_reference: "FLUJO-MAS-ADM-PRE-CONF-SUBPROY"
 microservice_target: "ms-obras-mas-despliegue"
 port: 8084
 created_at: "2026-11-11"
+last_updated: "2026-11-19"
 ---
 
 # HU-MAS-062: Asignación Unitaria de Subproyecto a Línea OPEX y Combinatoria Contable
@@ -45,7 +46,7 @@ created_at: "2026-11-11"
 | **Épica Padre** | `HL-134` - Configuración de Presupuestos y Enlaces Operativos OPEX |
 | **Flujo de Proceso Vinculado** | `FLUJO-MAS-ADM-PRE-CONF-SUBPROY` (`02_contexto/flujos/mas_despliegue/administrativo/linea_opex_fase_subproyecto.md`) |
 | **Complejidad / Estimación** | Media / 8.00 Story Points (10h Dev, 2h QA, 4h Arq = 24h Totales) |
-| **Estado** | `Generated` |
+| **Estado** | `Validado Funcional` |
 | **Actores de Negocio** | Analista GETEC (Operador/Formulador), Supervisor de Finanzas (Aprobador/Auditor) |
 
 ### Declaración de la Historia

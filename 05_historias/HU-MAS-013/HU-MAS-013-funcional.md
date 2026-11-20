@@ -2,8 +2,8 @@
 id: HU-MAS-013
 title: "Especificación Funcional: Atención Masiva en Lote de Anulación de Posiciones de Orden de Compra CAPEX"
 domain: mas_despliegue
-status: Generated
-last_updated: 2026-11-11
+status: Validado_Funcional
+last_updated: 2026-11-19
 ---
 
 # HU-MAS-013 -- Especificación Funcional: Atención Masiva en Lote de Anulación de Posiciones de Orden de Compra CAPEX

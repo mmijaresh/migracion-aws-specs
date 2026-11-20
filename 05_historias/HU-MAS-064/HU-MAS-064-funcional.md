@@ -12,7 +12,7 @@
   - **Supervisor Financiero OPEX:** Validador y auditor de las bajas de vinculaciones presupuestarias operativas.
 - **Flujo de Proceso Vinculado:** `FLUJO-MAS-ADM-PRE-CONF-SUBPROY` (`02_contexto/flujos/mas_despliegue/administrativo/linea_opex_fase_subproyecto.md`)
 - **Complejidad / Estimación:** Baja / 6.00 Story Points (8h Dev, 2h QA, 4h Arq = 20h Totales)
-- **Estado:** Generado (`Generated`)
+- **Estado:** Validado Funcional
 
 ---
 

@@ -26,7 +26,7 @@ legacy_reference:
 target_architecture:
   frontend: "Angular 18+ (Material File Upload / Reactive Validation Grid / Dynamic Mode Switcher)"
   backend: "Genesis / Spring Boot 3 (Java 21+ Virtual Threads / Apache POI Streaming)"
-status: "Generated"
+status: Validado_Funcional
 priority: "High"
 estimate_story_points: 8.00
 effort_hours:

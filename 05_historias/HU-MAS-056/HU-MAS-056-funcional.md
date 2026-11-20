@@ -14,7 +14,7 @@
 | **Actores Principales** | Gestor Móvil Telefónica (Operador / Aprobador), Gestor Integratel (Contratista / Solicitante) |
 | **Flujo de Negocio** | `FLUJO-MAS-ADM-SOL-MAS-CAPEX` (`02_contexto/flujos/mas_despliegue/administrativo/gestion_masiva_oc_capex.md`) |
 | **Complejidad / Estimación** | Media / 8.00 Story Points (28 horas ideales) |
-| **Estado** | `Generated` |
+| **Estado** | `Validado Funcional` |
 | **Historial de Versiones** | 1.0.0 (Migración Cloud Nativa Spring Boot 3 / AWS Aurora PostgreSQL) |
 
 ### 1.1. Contexto de Negocio

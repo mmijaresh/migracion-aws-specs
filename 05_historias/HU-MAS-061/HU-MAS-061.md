@@ -22,7 +22,7 @@ target_architecture:
   frontend: "Angular 18+ (Material Data Tables / Standalone Grid Component)"
   backend: "Genesis / Spring Boot 3.3 (Java 21 LTS)"
   database: "Amazon Aurora PostgreSQL 16.x Multi-AZ"
-status: "Generated"
+status: Validado_Funcional
 priority: "Medium"
 estimate_story_points: 6.00
 estimated_hours:
@@ -32,6 +32,7 @@ estimated_hours:
   total: 20.00
 assigned_lead: "Carlos Alvarado"
 assigned_developer: "Backend / Frontend Squad +Despliegue"
+last_updated: "2026-11-19"
 ---
 
 # Historia de Usuario HU-MAS-061: Consola de Consulta y Visualización de Enlaces Subproyecto - Línea OPEX
@@ -51,7 +52,7 @@ assigned_developer: "Backend / Frontend Squad +Despliegue"
 | **Flujo de Negocio** | `FLUJO-MAS-ADM-PRE-CONF-SUBPROY` (`02_contexto/flujos/mas_despliegue/administrativo/linea_opex_fase_subproyecto.md`) |
 | **Microservicio Target** | `ms-obras-mas-despliegue` (Puerto 8084) |
 | **Estimación y Complejidad** | Media / **6.00 Story Points** (20.00 horas ideales) |
-| **Estado** | `Generated` |
+| **Estado** | `Validado Funcional` |
 
 ### 1.1. Propósito de Negocio
 En los proyectos de infraestructura de telecomunicaciones ejecutados bajo gasto operativo (**OPEX**) en Más Despliegue, cada obra técnica pertenece a un **Subproyecto** y debe imputarse contablemente a una **Línea de Presupuesto OPEX** anualizada (fase) vinculada a una terna contable (**CECO**, **Cuenta Contable** y **Área Funcional**).

@@ -25,7 +25,7 @@ legacy_reference:
 target_architecture:
   frontend: "Angular 18+ (Material Confirmation Dialog / Transactional Batch Trigger)"
   backend: "Genesis / Spring Boot 3 (Java 21+ Virtual Threads / Atomic Transactional Commit)"
-status: "Generated"
+status: Validado_Funcional
 priority: "High"
 estimate_story_points: 8.00
 effort_hours:

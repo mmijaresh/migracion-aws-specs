@@ -2,8 +2,8 @@
 id: "HU-MAS-071-funcional"
 code: "HU-MAS-071"
 title: "Especificación Funcional: Consola y Gestión Integral de Identificadores de Producto CAPEX (Inversión)"
-status: "Generated"
-last_updated: "2026-11-11"
+status: Validado_Funcional
+last_updated: "2026-11-19"
 version: "1.0.0"
 domain: "mas_despliegue"
 bounded_context: "presupuesto"
@@ -17,7 +17,7 @@ flow_reference: "FLUJO-MAS-ADM-PRE-ID-PRODUCTO"
 > **Documento:** Especificación Funcional de Detalle  
 > **Sistema Destino:** Plan Obra 2.1 / HubLean / Más Despliegue  
 > **Módulo:** Administrativo / Presupuesto y Finanzas CAPEX  
-> **Estado:** `Generated`  
+> **Estado:** Validado Funcional  
 > **Flujo Origen:** `FLUJO-MAS-ADM-PRE-ID-PRODUCTO` (`02_contexto/flujos/mas_despliegue/administrativo/mant_id_producto.md`)  
 
 ---

@@ -2,7 +2,7 @@
 id: "HU-MAS-075"
 code: "HU-MAS-075"
 title: "Clasificación y Tipificación Operativa de Margen de Maniobra en Elementos PEP"
-status: "Generated"
+status: Validado_Funcional
 priority: "Low"
 estimate_story_points: 6.00
 dev_hours: 8.00

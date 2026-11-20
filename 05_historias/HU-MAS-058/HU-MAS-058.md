@@ -21,7 +21,7 @@ target_architecture:
   frontend: "Angular 18+ (Material Data Tables / Standalone Grid Component)"
   backend: "Genesis / Spring Boot 3.3 (Java 21 LTS)"
   database: "Amazon Aurora PostgreSQL 16.x Multi-AZ"
-status: "Generated"
+status: Validado_Funcional
 priority: "Medium"
 estimate_story_points: 6.00
 estimated_hours:
@@ -31,6 +31,7 @@ estimated_hours:
   total: 20.00
 assigned_lead: "Carlos Alvarado"
 assigned_developer: "Backend / Frontend Squad +Despliegue"
+last_updated: "2026-11-19"
 ---
 
 # Historia de Usuario HU-MAS-058: Consola de Consulta y Visualización del Catálogo de Combinatorias Contables OPEX

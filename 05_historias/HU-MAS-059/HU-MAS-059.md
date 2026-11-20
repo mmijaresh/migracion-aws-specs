@@ -22,7 +22,7 @@ target_architecture:
   frontend: "Angular 18+ (Reactive Forms / MatDialog Modal)"
   backend: "Genesis / Spring Boot 3.3 (Java 21 LTS)"
   database: "Amazon Aurora PostgreSQL 16.x Multi-AZ"
-status: "Generated"
+status: Validado_Funcional
 priority: "Medium"
 estimate_story_points: 8.00
 estimated_hours:
@@ -32,6 +32,7 @@ estimated_hours:
   total: 24.00
 assigned_lead: "Carlos Alvarado"
 assigned_developer: "Backend / Frontend Squad +Despliegue"
+last_updated: "2026-11-19"
 ---
 
 # Historia de Usuario HU-MAS-059: Registro Unitario Interactivo de Combinatoria Contable OPEX con Validación de Unicidad

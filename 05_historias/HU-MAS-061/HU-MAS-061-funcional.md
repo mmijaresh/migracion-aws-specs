@@ -14,7 +14,7 @@
 | **Actores Principales** | Analista GETEC, Supervisor Financiero OPEX, Gestor Móvil Telefónica, Gestor Integratel |
 | **Flujo de Negocio** | `FLUJO-MAS-ADM-PRE-CONF-SUBPROY` (`02_contexto/flujos/mas_despliegue/administrativo/linea_opex_fase_subproyecto.md`) |
 | **Complejidad / Estimación** | Media / **6.00 Story Points** (20 horas ideales) |
-| **Estado** | `Generated` |
+| **Estado** | `Validado Funcional` |
 | **Historial de Versiones** | 1.0.0 (Migración Cloud Nativa Spring Boot 3 / AWS Aurora PostgreSQL) |
 
 ### 1.1. Contexto de Negocio

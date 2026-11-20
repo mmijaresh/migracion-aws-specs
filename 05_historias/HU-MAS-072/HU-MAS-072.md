@@ -2,7 +2,7 @@
 id: "HU-MAS-072"
 code: "HU-MAS-072"
 title: "Consola y Parametrización de Cuentas Contables por Producto OPEX (Gasto Corriente)"
-status: "Generated"
+status: Validado_Funcional
 priority: "Medium"
 estimate_story_points: 8.00
 dev_hours: 10.00

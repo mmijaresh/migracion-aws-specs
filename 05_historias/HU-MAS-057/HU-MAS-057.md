@@ -23,7 +23,7 @@ target_architecture:
   frontend: "Angular 18+ (File Uploader / Cancellation Batch Grid)"
   backend: "Genesis / Spring Boot 3.3 (Java 21 LTS / Apache POI Streaming)"
   database: "Amazon Aurora PostgreSQL 16.x Multi-AZ"
-status: "Generated"
+status: Validado_Funcional
 priority: "Medium"
 estimate_story_points: 8.00
 estimated_hours:
@@ -33,6 +33,7 @@ estimated_hours:
   total: 24.00
 assigned_lead: "Carlos Alvarado"
 assigned_developer: "Backend / Frontend Squad +Despliegue"
+last_updated: "2026-11-19"
 ---
 
 # Historia de Usuario HU-MAS-057: Carga y Procesamiento Masivo de Solicitudes de Anulación de Posición OC CAPEX vía Archivo Excel

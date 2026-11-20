@@ -22,7 +22,7 @@ applicable_business_rules:
   - RN-GLO-001
   - RN-GLO-002
   - RN-GLO-003
-status: Generated
+status: Validado_Funcional
 priority: High
 technical_stack:
   frontend: Angular 18+ (LTS)

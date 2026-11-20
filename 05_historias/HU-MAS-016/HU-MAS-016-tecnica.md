@@ -2,8 +2,8 @@
 id: HU-MAS-016
 title: "Especificación Técnica: Atención Masiva en Lote de Creación de Orden de Compra OPEX"
 domain: mas_despliegue
-status: Generated
-last_updated: "2026-11-11"
+status: Validado_Funcional
+last_updated: 2026-11-19
 ---
 
 # HU-MAS-016 -- Especificación Técnica: Atención Masiva en Lote de Creación de Orden de Compra OPEX

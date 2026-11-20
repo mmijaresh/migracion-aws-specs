@@ -2,8 +2,8 @@
 id: HU-MAS-036
 title: "Especificación Funcional: Inspección y Descarga de Evidencias Fotográficas y Técnicas de Obra OPEX en AWS S3"
 domain: mas_despliegue
-status: Generated
-last_updated: "2026-11-11"
+status: Validado_Funcional
+last_updated: "2026-11-19"
 ---
 
 # HU-MAS-036 -- Especificación Funcional: Inspección y Descarga de Evidencias Fotográficas y Técnicas de Obra OPEX en AWS S3

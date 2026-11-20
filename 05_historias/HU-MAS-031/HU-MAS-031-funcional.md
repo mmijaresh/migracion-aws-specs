@@ -2,8 +2,8 @@
 id: HU-MAS-031
 title: "Especificación Funcional: Generación, Consulta y Descarga de Acta de Certificación OPEX en PDF con Firmas Digitales"
 domain: mas_despliegue
-status: Generated
-last_updated: "2026-11-11"
+status: Validado_Funcional
+last_updated: "2026-11-19"
 ---
 
 # HU-MAS-031 -- Especificación Funcional: Generación, Consulta y Descarga de Acta de Certificación OPEX en PDF con Firmas Digitales

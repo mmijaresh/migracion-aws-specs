@@ -2,8 +2,8 @@
 id: HU-MAS-033
 title: "Especificación Funcional: Certificación Operativa Individual de Solicitudes de OC OPEX con Asignación de Código Contable"
 domain: mas_despliegue
-status: Generated
-last_updated: "2026-11-11"
+status: Validado_Funcional
+last_updated: "2026-11-19"
 ---
 
 # HU-MAS-033 -- Especificación Funcional: Certificación Operativa Individual de Solicitudes de OC OPEX con Asignación de Código Contable

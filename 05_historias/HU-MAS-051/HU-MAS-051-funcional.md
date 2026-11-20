@@ -6,7 +6,7 @@
 > **Módulo:** Presupuesto - Gestión de Bolsas PEP  
 > **Flujo Origen:** [`FLUJO-MAS-ADM-PRE-BOLSA-PEP`](../../02_contexto/flujos/mas_despliegue/administrativo/bolsa_pep.md)  
 > **Historia Relacionada:** [`HU-MAS-051.md`](HU-MAS-051.md)  
-> **Estado:** Generado  
+> **Estado:** Validado Funcional  
 
 ---
 

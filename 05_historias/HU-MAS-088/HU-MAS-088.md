@@ -22,7 +22,7 @@ legacy_reference:
 target_architecture:
   frontend: "Angular 18+ (Material Data Tables / Standalone Reactive Filter Form / Dynamic Action Buttons)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
-status: "Generated"
+status: Validado_Funcional
 priority: "Medium"
 estimate_story_points: 8.00
 estimated_hours:

@@ -2,7 +2,7 @@
 id: "HU-MAS-069"
 code: "HU-MAS-069"
 title: "Consola de Consulta y Exportación del Catálogo Maestro de Líneas OPEX Base"
-status: "Generated"
+status: Validado_Funcional
 priority: "Medium"
 estimate_story_points: 6.00
 dev_hours: 8.00
@@ -29,6 +29,7 @@ flow_reference: "FLUJO-MAS-ADM-PRE-LINEA-OPEX"
 microservice_target: "ms-obras-mas-despliegue"
 port: 8084
 created_at: "2026-11-11"
+last_updated: "2026-11-19"
 ---
 
 # HU-MAS-069: Consola de Consulta y Exportación del Catálogo Maestro de Líneas OPEX Base
@@ -44,7 +45,7 @@ created_at: "2026-11-11"
 | **Épica Padre** | `HL-134` - Mantenimiento de Presupuestos y Enlaces Operativos OPEX |
 | **Flujo de Proceso Vinculado** | `FLUJO-MAS-ADM-PRE-LINEA-OPEX` (`02_contexto/flujos/mas_despliegue/administrativo/linea_opex.md`) |
 | **Complejidad / Estimación** | Baja / 6.00 Story Points (8h Dev, 4h QA, 2h Infra = 20h Totales) |
-| **Estado** | `Generated` |
+| **Estado** | `Validado Funcional` |
 | **Actores de Negocio** | Analista GETEC / Supervisor Financiero OPEX / Gestores Móvil e Integratel |
 
 ### Declaración de la Historia (Perspectiva Product Owner)

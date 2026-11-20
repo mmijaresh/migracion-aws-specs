@@ -2,8 +2,8 @@
 id: HU-MAS-032
 title: "Especificación Funcional: Validación Transaccional de Solicitudes de Edición de OC OPEX y Conciliación Financiera"
 domain: mas_despliegue
-status: Generated
-last_updated: "2026-11-11"
+status: Validado_Funcional
+last_updated: "2026-11-19"
 ---
 
 # HU-MAS-032 -- Especificación Funcional: Validación Transaccional de Solicitudes de Edición de OC OPEX y Conciliación Financiera

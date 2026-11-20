@@ -21,7 +21,7 @@ legacy_reference:
 target_architecture:
   frontend: "Angular 18+ (Material Stepper / Drag-and-Drop File Upload / Observability Table)"
   backend: "Genesis / Spring Boot 3 (Java 21+ Virtual Threads / Apache POI Streaming)"
-status: "Generated"
+status: Validado_Funcional
 priority: "High"
 estimate_story_points: 12.00
 effort_hours:

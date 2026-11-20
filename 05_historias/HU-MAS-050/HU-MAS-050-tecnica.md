@@ -2,8 +2,8 @@
 id: HU-MAS-050
 title: "Especificación Técnica: Registro Interactivo Unitario de Bolsa PEP CAPEX con Asignación Múltiple"
 domain: mas_despliegue
-status: Generated
-last_updated: "2026-11-11"
+status: Validado_Funcional
+last_updated: "2026-11-19"
 ---
 
 # HU-MAS-050 -- Especificación Técnica: Registro Interactivo Unitario de Bolsa PEP CAPEX con Asignación Múltiple

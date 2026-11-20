@@ -2,7 +2,7 @@
 id: "HU-MAS-067"
 code: "HU-MAS-067"
 title: "Transferencia y Rebalanceo Presupuestal entre Líneas y Fases OPEX con Control de Sobregiro"
-status: "Generated"
+status: Validado_Funcional
 priority: "High"
 estimate_story_points: 8.00
 dev_hours: 12.00
@@ -30,6 +30,7 @@ flow_reference: "FLUJO-MAS-ADM-PRE-LINEA-FASE"
 microservice_target: "ms-obras-mas-despliegue"
 port: 8084
 created_at: "2026-11-11"
+last_updated: "2026-11-19"
 ---
 
 # HU-MAS-067: Transferencia y Rebalanceo Presupuestal entre Líneas y Fases OPEX con Control de Sobregiro
@@ -45,7 +46,7 @@ created_at: "2026-11-11"
 | **Épica Padre** | `HL-134` - Configuración de Presupuestos y Enlaces Operativos OPEX |
 | **Flujo de Proceso Vinculado** | `FLUJO-MAS-ADM-PRE-LINEA-FASE` (`02_contexto/flujos/mas_despliegue/administrativo/linea_opex_fase.md`) |
 | **Complejidad / Estimación** | Media (Prioridad Alta) / 8.00 Story Points (12h Dev, 2h QA, 6h Arq = 28h Totales) |
-| **Estado** | `Generated` |
+| **Estado** | `Validado Funcional` |
 | **Actores de Negocio** | Analista GETEC / Supervisor Financiero OPEX |
 
 ### Declaración de la Historia

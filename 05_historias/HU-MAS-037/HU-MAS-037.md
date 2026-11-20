@@ -29,7 +29,7 @@ legacy_reference:
 target_architecture:
   frontend: "Angular 18+ (Reactive Forms / Angular Material Data Tables)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
-status: Generated
+status: Validado_Funcional
 priority: High
 estimate_story_points: 8.00
 last_updated: "2026-11-11"

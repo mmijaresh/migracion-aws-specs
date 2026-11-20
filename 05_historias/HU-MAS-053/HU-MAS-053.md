@@ -25,10 +25,10 @@ legacy_reference:
 target_architecture:
   frontend: "Angular 18+ (Standalone Components / Reactive Navigation Hub / Signals)"
   backend: "Genesis / Spring Boot 3 (Java 21+) / Spring Security 6.3"
-status: Generated
+status: Validado_Funcional
 priority: Medium
 estimate_story_points: 6.00
-last_updated: "2026-11-11"
+last_updated: "2026-11-19"
 ---
 
 # HU-MAS-053 -- Consola Hub y Menú Dinámico de Gestión Masiva de Solicitudes de Orden de Compra CAPEX

@@ -2,8 +2,8 @@
 id: HU-MAS-035
 title: "Especificación Técnica: Suspensión Presupuestal y Desvío de Solicitudes de OC a Bandeja de Quiebres OPEX"
 domain: mas_despliegue
-status: Generated
-last_updated: "2026-11-11"
+status: Validado_Funcional
+last_updated: "2026-11-19"
 ---
 
 # HU-MAS-035 -- Especificación Técnica: Suspensión Presupuestal y Desvío de Solicitudes de OC a Bandeja de Quiebres OPEX

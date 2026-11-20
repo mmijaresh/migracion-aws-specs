@@ -6,7 +6,7 @@
 > **Módulo:** Gestión Masiva de Solicitudes OC CAPEX  
 > **Flujo Origen:** [`FLUJO-MAS-ADM-SOL-MAS-CAPEX`](../../02_contexto/flujos/mas_despliegue/administrativo/gestion_masiva_oc_capex.md)  
 > **Historia Relacionada:** [`HU-MAS-055.md`](HU-MAS-055.md)  
-> **Estado:** Generado  
+> **Estado:** Validado Funcional  
 
 ---
 

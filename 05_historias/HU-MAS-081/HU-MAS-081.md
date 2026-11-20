@@ -21,7 +21,7 @@ legacy_reference:
 target_architecture:
   frontend: "Angular 18+ (Material Dialog / Reactive Form / Cascading Selectors)"
   backend: "Genesis / Spring Boot 3 (Java 21+ Virtual Threads)"
-status: "Generated"
+status: Validado_Funcional
 priority: "Medium"
 estimate_story_points: 8.00
 effort_hours:

@@ -14,14 +14,14 @@ successor_stories:
 applicable_business_rules:
   - RN-MAS-003
   - RN-GLO-001
-status: Generated
+status: Validado_Funcional
 priority: High
 target_audience:
   - Product Owner
   - Analistas Funcionales
   - Diseñadores UX/UI
   - QA Engineers
-last_updated: "2026-11-11"
+last_updated: "2026-11-19"
 ---
 
 # HU-MAS-022 -- Auditoría e Inspección Modal de Detalle de Obra y Purchase Orders (POs) en OC CAPEX

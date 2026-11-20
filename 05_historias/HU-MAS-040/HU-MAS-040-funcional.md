@@ -2,8 +2,8 @@
 id: HU-MAS-040
 title: "Especificación Funcional: Devolución y Rollback Transaccional de Obra CAPEX a Estado Pre-Liquidado"
 domain: mas_despliegue
-status: Generated
-last_updated: "2026-11-11"
+status: Validado_Funcional
+last_updated: "2026-11-19"
 ---
 
 # HU-MAS-040 -- Especificación Funcional: Devolución y Rollback Transaccional de Obra CAPEX a Estado Pre-Liquidado
