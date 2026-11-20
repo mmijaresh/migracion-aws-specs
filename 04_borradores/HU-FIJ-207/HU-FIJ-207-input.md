@@ -41,7 +41,7 @@ priority: "High"
 * **Sistema Origen:** Plan Obra 2.0 / HubLean (✅ Entregado)
 * **Módulo Funcional:** Gestión VR / Bandeja de Aprobación OPEX (`/liquiOpex`) (✅ Entregado)
 * **Rol de Usuario (Como):** Gestor de Integratel (TDP) (Perfiles oficiales autorizados: `TERRITORIO_INGENIERIA_GESTOR`, `TERRITORIO_PEX_GESTOR`, `TERRITORIO_PEX_CERTIFICADOR`, `TERRITORIO_PEX_HFC_OPERACIONES`, `TERRITORIO_INGENIERIA_SOPORTE`, `DESPLIEGUE_SOPORTE`, `TI_SOPORTE`) (✅ Entregado)
-* **Acción / Necesidad (Quiero):** Visualizar de manera centralizada la grilla interactiva de 14 columnas con todas las órdenes de trabajo (PTR/PO) de materiales pertenecientes a proyectos OPEX en estado "Pre-aprobado" o "Registrado" vinculadas a ItemPlans en estado "En Aprobación", aplicando filtros en tiempo real mediante el buscador dinámico, configurando el volumen de paginación y utilizando controles utilitarios de impresión y exportación, (✅ Entregado)
+* **Acción / Necesidad (Quiero):** Visualizar de manera centralizada la grilla interactiva de 14 columnas (iniciando con la columna normalizada "ACCIÓN" que contiene los accesos directos para aprobación con Vale de Reserva y descarga de detalle de materiales en Excel) con todas las órdenes de trabajo (PTR/PO) de materiales pertenecientes a proyectos OPEX en estado estrictamente "Pre-aprobado" (`estado_po = 2`) vinculadas a ItemPlans en estado "En Aprobación", aplicando filtros en tiempo real mediante el buscador dinámico, configurando el volumen de paginación y utilizando controles utilitarios de impresión y exportación, (✅ Entregado)
 * **Valor / Beneficio (Para):** Priorizar, auditar y fiscalizar de forma inmediata las órdenes de materiales que requieren aprobación financiera y técnica antes de su ejecución física en campo, evitando cuellos de botella en la asignación de recursos operativos. (✅ Entregado)
 
 ### 1.1 Perfilamiento, Seguridad y Permisos Requeridos (OAuth2 / ABAC)
@@ -66,10 +66,10 @@ priority: "High"
 ## 2. Contexto Operativo y Alcance
 
 * **Contexto de Negocio:** Las obras financiadas bajo gasto operativo (OPEX) requieren un control riguroso de imputación a Centros de Costo (CECO), Cuentas Contables y Áreas Funcionales. Esta bandeja centraliza las PTRs de materiales que ya fueron generadas por diseño o contratas y aguardan la auditoría de Integratel para liberar su pase a obra.
-* **Paso previo en la operación:** La contrata o el proyectista registró la orden de materiales (PTR) vinculada a un ItemPlan OPEX en estado "En Aprobación", dejando la PTR en estado "Pre-aprobado" o "Registrado".
+* **Paso previo en la operación:** La orden de materiales (PTR) vinculada al ItemPlan OPEX en estado "En Aprobación" completó satisfactoriamente su pre-aprobación en la bandeja correspondiente, alcanzando el estado "Pre-aprobado" (`estado_po = 2`).
 * **Paso posterior en la operación:** El gestor audita los materiales descargando el Excel (`HU-FIJ-208`) o procede a capturar el Vale de Reserva (`HU-FIJ-209`) para aprobar formalmente la orden (`HU-FIJ-210`).
 * **Premisas de Estado:**
-  * Estado de la PTR/PO: `Pre-aprobado` (`estado_po = 2`) o `Registrado` (`estado_po = 1`).
+  * Estado de la PTR/PO: estrictamente `Pre-aprobado` (`estado_po = 2`). Las órdenes en estado `Registrado` (`estado_po = 1`) no son elegibles para aprobación de VR.
   * Estado del ItemPlan matriz: `En Aprobación` (`idEstadoPlan = 3`).
   * Tipo de área de la orden: Materiales (`MAT` / `flg_tipo_area = 1`).
 * 🚫 **Fuera de Alcance:** La aprobación transaccional del Vale de Reserva (cubierta en `HU-FIJ-209` y `HU-FIJ-210`), la descarga del detalle de materiales en Excel (cubierta en `HU-FIJ-208`), y la gestión de proyectos de inversión CAPEX.
@@ -87,12 +87,15 @@ priority: "High"
 | `btnExportExcel` | Botón de Acción | No | Exporta grilla activa, dispara onClick | Descarga archivo `.xlsx` con los registros filtrados en la vista actual | ✅ Entregado |
 | `btnExportCsv` | Botón de Acción | No | Exporta grilla activa, dispara onClick | Descarga archivo `.csv` delimitado por comas con los registros visibles | ✅ Entregado |
 | `tblAprobacionOpex` | Grilla DataTable | Sí | Despliega registros de órdenes OPEX, ordenamiento reactivo | Grilla interactiva de 14 columnas con scroll horizontal y sorting por cabecera | ✅ Entregado |
+| `colAccion` / `pnlAccion` | Columna de Tabla / Celda | Sí | Columna 1 de la tabla. En el AS IS la cabecera se mostraba vacía; en el TO BE se titula formalmente como **"ACCIÓN"**. Contiene dos botones operativos interactivos por registro | Columna fija anclada a la izquierda con diseño dual de botones (`btnAprobarVr` superior y `btnDescargarEvidencia` inferior) | ✅ Entregado |
+| `btnAprobarVr` | Botón de Acción / Ícono | Sí | Botón superior de la columna ACCIÓN: Inicia el flujo de aprobación formal de la orden OPEX. Dispara `onClick` | Abre la ventana modal `mdlIngresoVR` para captura y validación del Vale de Reserva de 7 dígitos numéricos (`HU-FIJ-209`). Disponible para gestores TDP | ✅ Entregado |
+| `btnDescargarEvidencia` | Botón de Acción / Ícono | Sí | Botón inferior de la columna ACCIÓN: Dispara la descarga del reporte de materiales de la PTR en Excel. Dispara `onClick` | Ejecuta llamada asíncrona al backend y descarga archivo `.xlsx` de 12 columnas con Centro logístico fijo `PR02` (`HU-FIJ-208`) | ✅ Entregado |
 | `lblProyecto` | Etiqueta / Texto | Sí | Muestra el nombre del macroproyecto | Columna 2 de la tabla: Solo lectura | ✅ Entregado |
 | `lblSubProyecto` | Etiqueta / Texto | Sí | Muestra el nombre del subproyecto técnico | Columna 3 de la tabla: Solo lectura | ✅ Entregado |
 | `lblItemPlan` | Etiqueta / Texto | Sí | Muestra el código de obra (13 car.) | Columna 4 de la tabla: Solo lectura, formato `XX-XXXXXXXXXX` | ✅ Entregado |
 | `lblPtr` | Etiqueta / Texto | Sí | Muestra el código correlativo de PTR/PO | Columna 5 de la tabla: Solo lectura | ✅ Entregado |
 | `lblCostoTotal` | Etiqueta / Moneda | Sí | Muestra el importe económico total | Columna 6 de la tabla: Formateado en moneda nacional (`S/ #,##0.00`) | ✅ Entregado |
-| `bdgEstadoPo` | Badge de Estado | Sí | Presenta el estado de la PTR | Columna 7: Badge distintivo (`Pre-aprobado` o `Registrado`) | ✅ Entregado |
+| `bdgEstadoPo` | Badge de Estado | Sí | Presenta el estado de la PTR | Columna 7: Badge distintivo (`Pre-aprobado` / `estado_po = 2`) | ✅ Entregado |
 | `lblEstacion` | Etiqueta / Texto | Sí | Tipología de infraestructura intervenida | Columna 8: FO, COAXIAL, FUENTE, etc. | ✅ Entregado |
 | `lblEecc` | Etiqueta / Texto | Sí | Razón social de la contratista | Columna 9: Solo lectura | ✅ Entregado |
 | `lblFase` | Etiqueta / Numérico | Sí | Año operativo en curso | Columna 10: Solo lectura (ej. 2026) | ✅ Entregado |
@@ -110,7 +113,7 @@ priority: "High"
 |---|---|---|:---:|
 | `RN-GLO-001` | Inmutabilidad de Identificadores y Secuencia de Estados | La consulta solo recupera órdenes vinculadas a ItemPlans en estado "En Aprobación" (`idEstadoPlan = 3`). | Bloqueante |
 | `RN-GLO-002` | Autenticación y Autorización RBAC / JWT | Acceso restringido exclusivamente a usuarios con rol TDP y scope `fija:opex:approve`. | Bloqueante |
-| `RN-FIJ-001` | Validación de Itemplan y Estado Operativo | La PTR debe encontrarse en estado operativo "Pre-aprobado" (`2`) o "Registrado" (`1`). | Bloqueante |
+| `RN-FIJ-001` | Validación de Itemplan y Estado Operativo Pre-Aprobado | La PTR debe encontrarse estrictamente en estado operativo "Pre-aprobado" (`2`). Las órdenes en estado "Registrado" (`1`) no son elegibles para aprobación directa de VR. | Bloqueante |
 | `RN-FIJ-005` | Verificación y Reserva Presupuestal OPEX | Solo se listan órdenes del tipo materiales (`MAT`) imputadas a bolsas financieras OPEX. | Visualización |
 
 ---
@@ -127,6 +130,19 @@ priority: "High"
 
 ### 6.1 Desglose Funcional de Controles y Acciones UI (Estándar Java/.NET)
 
+* **`colAccion` / Columna 1 de la Grilla (Normalización de Cabecera "ACCIÓN"):**
+  * *Contexto AS IS vs TO BE:* En la interfaz legacy (AS IS), la cabecera de la primera columna se encontraba visualmente vacía (sin texto identificador). Para el modelo objetivo (TO BE), se estandariza obligatoriamente con el título formal **`"ACCIÓN"`**, garantizando accesibilidad y consistencia con las directivas de diseño de Angular Material.
+  * *Disposición UI:* Celda fija anclada a la izquierda que aloja dos botones operativos interactivos (`btnAprobarVr` superior y `btnDescargarEvidencia` inferior).
+* **`btnAprobarVr` (Botón de Aprobación y Asignación de VR - Superior):**
+  * *Función Operativa:* Iniciar el trámite de validación y pase a obra de la orden de materiales OPEX seleccionada.
+  * *Evento Disparador:* `onClick`.
+  * *Validación y Reglas Asociadas:* Permite abrir el modal `mdlIngresoVR` para el ingreso del Vale de Reserva de exactamente 7 dígitos numéricos (`RN-FIJ-023` / `HU-FIJ-209`).
+  * *Feedback Visual:* Ícono interactivo representativo con tooltip explicativo *"Aprobar y Asignar Vale de Reserva"*.
+* **`btnDescargarEvidencia` (Botón de Descarga de Evidencias de Materiales - Inferior):**
+  * *Función Operativa:* Solicitar al backend la extracción y generación asíncrona del detalle consolidado de materiales y partidas asociados a la PTR/PO seleccionada.
+  * *Evento Disparador:* `onClick`.
+  * *Validación y Reglas Asociadas:* Despacha la descarga automática del archivo Excel (`.xlsx`) estructurado con 12 columnas normalizadas y Centro logístico fijo `PR02` (`HU-FIJ-208`).
+  * *Feedback Visual:* Ícono interactivo de descarga con tooltip *"Descargar Detalle de Materiales (.xlsx)"*, mostrando micro-spinner en el botón durante la generación del stream binario.
 * **`txtBuscarRegistros` (Input de Búsqueda Rápida):**
   * *Función Operativa:* Permite al gestor filtrar dinámicamente cualquier registro visible por coincidencia de texto en Itemplan, PTR, EECC, CECO o Subproyecto.
   * *Evento Disparador:* `onInput` con operador reactivo `debounceTime(300)` para optimizar el rendimiento.
@@ -149,11 +165,13 @@ priority: "High"
 
 ```gherkin
 @HU-FIJ-207 @smoke @happy_path
-Escenario: Carga y renderizado exitoso de la grilla de aprobación OPEX
+Escenario: Carga y renderizado exitoso de la grilla de aprobación OPEX con cabecera ACCIÓN
   Dado que un Gestor de Integratel (TDP) con permiso DB 296 y scope "fija:opex:approve" accede a la ruta "/liquiOpex"
   Cuando la bandeja finaliza su consulta asíncrona al backend
   Entonces el sistema renderiza la grilla "tblAprobacionOpex" con exactamente 14 columnas
-  Y presenta las órdenes en estado "Pre-aprobado" o "Registrado" pertenecientes a ItemPlans en "En Aprobación"
+  Y la primera columna se titula formalmente como "ACCIÓN" (sustituyendo la cabecera vacía del AS IS)
+  Y cada fila presenta los dos botones operativos interactivos "btnAprobarVr" y "btnDescargarEvidencia"
+  Y presenta las órdenes en estado estrictamente "Pre-aprobado" (`estado_po = 2`) pertenecientes a ItemPlans en "En Aprobación"
   Y el selector "cboPaginacion" se inicializa en "15 Registros".
 
 @HU-FIJ-207 @happy_path @search

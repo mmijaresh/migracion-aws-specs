@@ -81,28 +81,33 @@ priority: "Medium"
 
 | Identificador Control (Estándar Java/.NET) | Tipo de Elemento UI | ¿Obligatorio? | Función Operativa y Evento Disparador | Comportamiento y Validación Reactiva (Angular 18+) | Estado Auditoría |
 |---|---|:---:|---|---|:---:|
-| `btnDescargarMateriales` | Botón de Fila (Icono Documento / Descarga) | Sí | Inicia descarga de Excel de materiales, dispara onClick | Captura `itemplan`, `codigo_po`, `idEmpresaColab`, activa spinner en fila | ✅ Entregado |
-| `spnDescargaExcel` | Indicador de Progreso / Spinner | No | Feedback visual durante descarga | Reemplaza temporalmente el icono del botón mientras genera el binario | ✅ Entregado |
+| `btnDescargarEvidencia` / `btnDescargarMateriales` | Botón de Fila (Columna ACCIÓN, Inferior) | Sí | Inicia descarga de Excel de materiales de la orden seleccionada, dispara onClick | Captura identificadores (`itemplan`, `codigo_po`, `idEmpresaColab`), activa micro-spinner en el botón y descarga el archivo `.xlsx` | ✅ Entregado |
+| `spnDescargaExcel` | Indicador de Progreso / Spinner | No | Feedback visual durante descarga | Reemplaza temporalmente el icono de descarga mientras se genera el binario | ✅ Entregado |
 | `tstNotificacionDescarga` | Toast / Notificación Flotante | No | Notifica inicio o fallo de la descarga | Muestra alerta informativa o de error según resultado de la API | ✅ Entregado |
 
 ### 3.1 Estructura del Archivo Excel Descargado (Layout Logístico SAP de 16 Columnas A a P)
 
-| Columna | Encabezado | Tipo de Dato | Ejemplo / Formato | Regla de Negocio / Fuente |
+> **Evidencia Visual Corroborada (`assets/Reporte Excel.png`):**  
+> * **Nombre de la Hoja / Pestaña:** `ValeDatos`  
+> * **Nombre del Archivo:** En AS-IS generado como `ValeDatos<timestamp>.xls` (ej. `ValeDatos1744465465.xls`); en TO-BE se estandariza a formato OpenXML moderno `.xlsx` (`ValeDatos_[CODIGO_PO].xlsx`).  
+> * **Distribución de Columnas:** Exactamente 16 columnas (A a P), donde las columnas técnicas intermedias (D, E, I, J, K, M, O) se reservan sin texto en cabecera para compatibilidad estricta con las tramas de carga masiva de SAP ERP.
+
+| Columna | Encabezado Fila 1 | Tipo de Dato | Ejemplo Corroborado | Regla de Negocio / Comportamiento Logístico |
 |:---:|:---|:---|:---|:---|
-| **A** | `MATERIAL` | Numérico / Texto | `10400000000` | Código SAP oficial del material solicitado en la orden |
+| **A** | `MATERIAL` | Numérico (11 dígitos) | `10402520314`, `10402520352` | Código maestro SAP oficial del material solicitado en la orden |
 | **B** | `CENTRO` | Alfanumérico Fijo | **`PR02`** | Centro logístico mandatorio nacional de Planta Fija en SAP ERP |
-| **C** | `CTD` | Numérico | `1`, `25.5` | Cantidad física de unidades requeridas |
-| **D** | *(Vacía)* | Sin valor | *(En blanco)* | Columna reservada para compatibilidad de interfaz SAP |
-| **E** | *(Vacía)* | Sin valor | *(En blanco)* | Columna reservada para compatibilidad de interfaz SAP |
+| **C** | `CTD` | Numérico | `1`, `25.5` | Cantidad física de unidades requeridas del material |
+| **D** | *(Cabecera vacía)* | Sin valor | *(Celda en blanco)* | Columna reservada para compatibilidad de interfaz SAP |
+| **E** | *(Cabecera vacía)* | Sin valor | *(Celda en blanco)* | Columna reservada para compatibilidad de interfaz SAP |
 | **F** | `T` | Alfanumérico (1 char) | `L` | Tipo de posición / imputación logística de almacén |
-| **G** | `R` | Alfanumérico (1 char) | *(En blanco)* | Indicador auxiliar de reserva |
-| **H** | `ALMACEN` | Alfanumérico | `BM11`, `BP12` | Código de almacén resuelto por cruce de Jefatura x EECC (`RN-FIJ-037`) |
-| **I, J, K** | *(Vacías)* | Sin valor | *(En blanco)* | Columnas reservadas para interfaz SAP |
-| **L** | `FECHA` | Fecha | `16.11.2026` | Fecha de generación del reporte en formato `DD.MM.AAAA` |
-| **M** | *(Vacía)* | Sin valor | *(En blanco)* | Columna reservada para interfaz SAP |
-| **N** | `OBSERV` | Texto Libre | *(En blanco)* | Campo de notas u observaciones logísticas |
-| **O** | *(Vacía)* | Sin valor | *(En blanco)* | Columna reservada para interfaz SAP |
-| **P** | `CODIGO PO` | Alfanumérico | `2020-012000402` | Código correlativo de la PO auditada |
+| **G** | `R` | Alfanumérico (1 char) | *(Celda en blanco por defecto)* | Indicador auxiliar de reserva (rótulo `R` en cabecera) |
+| **H** | `ALMACEN` | Alfanumérico | `BZ05`, `BM11` | Código de almacén resuelto por cruce de Jefatura x EECC (`RN-FIJ-037`), ej. Huancayo x Lari -> `BZ05` |
+| **I, J, K** | *(Cabeceras vacías)* | Sin valor | *(Celdas en blanco)* | Columnas reservadas para interfaz SAP |
+| **L** | `FECHA` | Fecha | `20.11.2026` | Fecha de generación del reporte en formato con puntos `DD.MM.AAAA` |
+| **M** | *(Cabecera vacía)* | Sin valor | *(Celda en blanco)* | Columna reservada para interfaz SAP |
+| **N** | `OBSERV` | Texto Libre | *(Celda en blanco por defecto)* | Campo de notas u observaciones logísticas (rótulo `OBSERV` en cabecera) |
+| **O** | *(Cabecera vacía)* | Sin valor | *(Celda en blanco)* | Columna reservada para interfaz SAP |
+| **P** | `CODIGO PO` | Alfanumérico | `2026-881600267` | Código correlativo de la PO auditada (coincide con fila en grilla) |
 
 ---
 
@@ -113,7 +118,7 @@ priority: "Medium"
 | `RN-GLO-001` | Inmutabilidad de Identificadores | Los códigos de material y PO coinciden estrictamente con la base de datos. | Integridad |
 | `RN-GLO-002` | Segregación SoD | Solo perfiles autorizados de Integratel pueden descargar el layout logístico. | Seguridad |
 | `RN-FIJ-025` | Trazabilidad de Auditoría | La descarga queda trazada en logs operativos del servidor. | Auditoría |
-| `RN-FIJ-037` | Determinación de Almacén de Despacho | Resuelve almacén por cruce de Jefatura y EECC bajo centro `PR02` según Catálogo Maestro. | Negocio / Logística |
+| `RN-FIJ-037` | Determinación de Almacén de Despacho | Resuelve almacén por cruce de Jefatura y EECC bajo centro `PR02` según Catálogo Maestro (ej. Huancayo x LARI -> `BZ05`). | Negocio / Logística |
 
 ---
 
@@ -130,15 +135,16 @@ priority: "Medium"
 
 ### 6.1 Desglose Funcional de Controles y Acciones UI (Estándar Java/.NET)
 
-* **`btnDescargarMateriales` (Botón de Fila en Columna ACCIÓN):**
-  * *Función Operativa:* Solicita al backend la generación del archivo Excel de materiales de la orden en la que se hace clic (botón inferior de la celda de acciones).
+* **`btnDescargarEvidencia` / `btnDescargarMateriales` (Botón Inferior en Columna ACCIÓN):**
+  * *Contexto Visual Corroborado:* Ubicado en la celda de la columna **`ACCIÓN`** (columna 1), inmediatamente debajo del botón de aprobación con check circular, según se visualiza en `assets/Grilla principal.png`.
+  * *Función Operativa:* Solicita al backend la generación del archivo Excel de materiales de la orden seleccionada (ej. PTR `2026-881600267`).
   * *Evento Disparador:* `onClick`.
-  * *Comportamiento Reactivo:* Deshabilita temporalmente el botón, muestra `spnDescargaExcel` y dispara la descarga en el navegador con nombre de archivo sugerido `Materiales_[CODIGO_PO].xlsx`.
+  * *Comportamiento Reactivo:* Deshabilita temporalmente el botón, muestra `spnDescargaExcel` y dispara la descarga en el navegador del archivo `.xlsx` con hoja `ValeDatos`.
   * *Feedback Visual:* Si la descarga falla, restaura el botón y emite notificación Toast con `MSG-FIJ-ERR-008`.
 
 ### 6.2 Experiencia de Usuario y Navegación To-Be (Angular 18+)
 
-* **Flujo de Interacción:** El gestor localiza la fila deseada en `tblAprobacionCapex`, hace clic en el botón inferior con icono de documento de la columna `ACCIÓN`. El navegador inicia la descarga directa del archivo sin abandonar ni recargar la bandeja.
+* **Flujo de Interacción:** El gestor localiza la fila deseada en `tblAprobacionCapex` (ej. fila con PTR `2026-881600267` de la contrata LARI), hace clic en el botón inferior con icono de descarga de la columna `ACCIÓN`. El navegador inicia la descarga directa del archivo Excel `.xlsx` sin abandonar ni recargar la bandeja, permitiendo auditar inmediatamente los materiales solicitados frente a las existencias logísticas.
 
 ---
 
@@ -147,24 +153,26 @@ priority: "Medium"
 ```gherkin
 @HU-FIJ-212 @smoke @happy_path
 Escenario: Descarga exitosa de archivo Excel de materiales con layout SAP de 16 columnas
-  Dado que el Gestor de Integratel localiza una orden "2020-012000402" en la grilla "/liqui"
-  Cuando hace clic en el botón inferior "btnDescargarMateriales" de la columna ACCIÓN
+  Dado que el Gestor de Integratel localiza la orden "2026-881600267" (ItemPlan "26-9851038981", Zonal "HUANCAYO", EECC "LARI") en la grilla "/liqui"
+  Cuando hace clic en el botón inferior "btnDescargarEvidencia" de la columna ACCIÓN
   Entonces el backend procesa los materiales asociados a la orden
-  Y resuelve el almacén "BM11" cruzando la Jefatura territorial y la contrata asignada
-  Y genera y descarga un archivo en formato ".xlsx"
+  Y resuelve el almacén "BZ05" cruzando la Jefatura territorial Huancayo y la contrata LARI
+  Y genera y descarga un archivo en formato ".xlsx" con la hoja "ValeDatos"
   Y el archivo contiene exactamente 16 columnas (A hasta P) respetando el layout SAP:
     | Columna | Campo | Valor / Formato |
-    | A | MATERIAL | Código numérico SAP del material |
+    | A | MATERIAL | Código numérico SAP del material ("10402520314", "10402520352") |
     | B | CENTRO | Valor fijo "PR02" |
-    | C | CTD | Cantidad requerida de unidades |
-    | D, E | (Vacías) | Sin valor para compatibilidad SAP |
+    | C | CTD | Cantidad requerida de unidades ("1") |
+    | D, E | (Cabecera vacía) | Sin valor para compatibilidad SAP |
     | F | T | Valor fijo "L" |
-    | G | R | Sin valor |
-    | H | ALMACEN | Código de almacén resuelto "BM11" |
-    | I, J, K | (Vacías) | Sin valor para compatibilidad SAP |
-    | L | FECHA | Fecha actual en formato "DD.MM.AAAA" |
-    | M, N, O | (Vacías / Obs) | Campos reservados SAP |
-    | P | CODIGO PO | Código "2020-012000402" |
+    | G | R | Cabecera con rótulo "R" y celdas en blanco |
+    | H | ALMACEN | Código de almacén resuelto "BZ05" |
+    | I, J, K | (Cabecera vacía) | Sin valor para compatibilidad SAP |
+    | L | FECHA | Fecha actual en formato "DD.MM.AAAA" (ej. "20.11.2026") |
+    | M | (Cabecera vacía) | Sin valor para compatibilidad SAP |
+    | N | OBSERV | Cabecera con rótulo "OBSERV" y celdas en blanco |
+    | O | (Cabecera vacía) | Sin valor para compatibilidad SAP |
+    | P | CODIGO PO | Código correlativo "2026-881600267" |
 
 @HU-FIJ-212 @negative @almacen_inexistente
 Escenario: Alerta ante combinación territorial sin almacén en Catálogo Maestro

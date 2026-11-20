@@ -41,7 +41,7 @@ priority: "High"
 * **Sistema Origen:** Plan Obra 2.0 / HubLean (✅ Entregado)
 * **Módulo Funcional:** Gestión VR / Bandeja de Aprobación OPEX (`/liquiOpex`) (✅ Entregado)
 * **Rol de Usuario (Como):** Gestor de Integratel (TDP) (Perfiles autorizados con Permiso DB ID 296) (✅ Entregado)
-* **Acción / Necesidad (Quiero):** Presionar el botón inferior de la columna ACCIÓN (icono de evidencias/descarga) para generar y descargar inmediatamente en el navegador una hoja de cálculo en formato Excel (`.xlsx`) que consolide los materiales valorizados de la PTR seleccionada con 12 columnas estandarizadas y Centro logístico fijo `PR02`, (✅ Entregado)
+* **Acción / Necesidad (Quiero):** Presionar el botón inferior de la columna ACCIÓN (icono de evidencias/descarga) para generar y descargar inmediatamente en el navegador una hoja de cálculo en formato Excel que consolide los materiales valorizados de la PTR seleccionada con la estructura exacta de 12 columnas: `ITEMPLAN`, `ESTADOPLAN`, `CODIGO PO`, `ESTADO PO`, `CODIGO MATERIAL`, `MATERIAL`, `EECC`, `CENTRO` (PR02), `ALMACEN`, `COSTO MAT`, `CANT. INGRESADA` y `TOTAL`, (✅ Entregado)
 * **Valor / Beneficio (Para):** Auditar exhaustivamente la cuantía de materiales, validar el cruce de almacén por Jefatura y EECC, y verificar que los costos totales concuerden con las partidas autorizadas antes de comprometer el presupuesto y asignar el Vale de Reserva. (✅ Entregado)
 
 ### 1.1 Perfilamiento, Seguridad y Permisos Requeridos (OAuth2 / ABAC)
@@ -77,20 +77,20 @@ priority: "High"
 
 | Identificador Control (Estándar Java/.NET) | Tipo de Elemento UI | ¿Obligatorio? | Función Operativa y Evento Disparador | Comportamiento y Validación Reactiva (Angular 18+) | Estado Auditoría |
 |---|---|:---:|---|---|:---:|
-| `btnDescargarMateriales` | Botón Interactivo en Fila | Sí | Dispara solicitud de descarga Excel, onClick | Emite petición asíncrona al backend, muestra spinner en fila y descarga archivo | ✅ Entregado |
-| `lblItemPlan` | Columna Reporte Excel | Sí | Identificador de la obra auditada | 13 caracteres alfanuméricos | ✅ Entregado |
-| `lblEstadoPlan` | Columna Reporte Excel | Sí | Estado del ItemPlan matriz | Valor `En Aprobación` | ✅ Entregado |
-| `lblProyecto` | Columna Reporte Excel | Sí | Macroproyecto de inversión | Solo lectura | ✅ Entregado |
-| `lblSubProyecto` | Columna Reporte Excel | Sí | Subproyecto técnico | Solo lectura | ✅ Entregado |
-| `lblFase` | Columna Reporte Excel | Sí | Año operativo en curso | 4 dígitos numéricos (ej. 2026) | ✅ Entregado |
-| `lblPtr` | Columna Reporte Excel | Sí | Código de la orden PTR | Alfanumérico unívoco | ✅ Entregado |
-| `lblCodigoMaterial` | Columna Reporte Excel | Sí | Código SAP oficial del material | Numérico / alfanumérico SAP | ✅ Entregado |
-| `lblDescMaterial` | Columna Reporte Excel | Sí | Descripción técnica homologada | Texto descriptivo | ✅ Entregado |
-| `lblCostoMaterial` | Columna Reporte Excel | Sí | Precio unitario del material | Numérico decimal con 2 decimales | ✅ Entregado |
-| `lblCantIngresada` | Columna Reporte Excel | Sí | Unidades requeridas de material | Numérico entero o decimal según unidad de medida | ✅ Entregado |
-| `lblTotalFormulado` | Columna Reporte Excel | Sí | Costo total del ítem | Campo formulado: `CANTIDAD * COSTO_UNITARIO` | ✅ Entregado |
-| `lblCentroLogistico` | Columna Reporte Excel | Sí | Centro de distribución logístico | **Fijo operacional: `PR02`** (Catálogo de Almacenes) | ✅ Entregado |
-| `tstErrorDescarga` | Notificación Flotante | No | Alerta ante fallas de generación | Muestra mensaje de error sin recargar la página | ✅ Entregado |
+| `btnDescargarMateriales` | Botón Interactivo en Fila | Sí | Dispara solicitud de descarga Excel, onClick | Emite petición asíncrona al backend, muestra spinner en fila y descarga archivo de hoja de cálculo | ✅ Entregado |
+| `colItemplan` | Columna Reporte Excel | Sí | Identificador unívoco del ItemPlan auditado | Cabecera: `ITEMPLAN`. Formato: 13 caracteres alfanuméricos (ej. `26-1351322590`) | ✅ Entregado |
+| `colEstadoPlan` | Columna Reporte Excel | Sí | Estado operativo del ItemPlan matriz | Cabecera: `ESTADOPLAN`. Valor operativo vigente (ej. `En Obra`, `En Aprobación`) | ✅ Entregado |
+| `colCodigoPo` | Columna Reporte Excel | Sí | Código correlativo de la orden PTR/PO de materiales | Cabecera: `CODIGO PO`. Alfanumérico unívoco (ej. `2026-030300015`) | ✅ Entregado |
+| `colEstadoPo` | Columna Reporte Excel | Sí | Estado actual de la orden previo a aprobación | Cabecera: `ESTADO PO`. Valor: `Pre-aprobado` (`estado_po = 2`) | ✅ Entregado |
+| `colCodigoMaterial` | Columna Reporte Excel | Sí | Código maestro homologado del material en SAP ERP | Cabecera: `CODIGO MATERIAL`. Código alfanumérico SAP (ej. `10407900138`) | ✅ Entregado |
+| `colMaterial` | Columna Reporte Excel | Sí | Denominación y descripción técnica del material | Cabecera: `MATERIAL`. Texto técnico (ej. `CABLE F.OPT.MONOMODO KP 32 FIBRAS NOMCT`) | ✅ Entregado |
+| `colEecc` | Columna Reporte Excel | Sí | Empresa Colaboradora responsable asignada | Cabecera: `EECC`. Razón social contratista (ej. `TECHTRONIC`, `COBRA`) | ✅ Entregado |
+| `colCentro` | Columna Reporte Excel | Sí | Centro de distribución y aprovisionamiento logístico | Cabecera: `CENTRO`. **Valor constante fijado: `PR02`** | ✅ Entregado |
+| `colAlmacen` | Columna Reporte Excel | Sí | Código de almacén de despacho de red fija | Cabecera: `ALMACEN`. Resuelto según cruce Jefatura x EECC (ej. `BF12`) | ✅ Entregado |
+| `colCostoMat` | Columna Reporte Excel | Sí | Precio unitario oficial vigente del material | Cabecera: `COSTO MAT`. Numérico decimal en Soles (ej. `1,76`) | ✅ Entregado |
+| `colCantIngresada` | Columna Reporte Excel | Sí | Unidades físicas solicitadas en la orden | Cabecera: `CANT. INGRESADA`. Numérico entero/decimal (ej. `700`) | ✅ Entregado |
+| `colTotal` | Columna Reporte Excel | Sí | Costo total formulado del material en la orden | Cabecera: `TOTAL`. Importe calculado: `COSTO MAT * CANT. INGRESADA` (ej. `1232`) | ✅ Entregado |
+| `tstErrorDescarga` | Notificación Flotante | No | Alerta ante fallas de generación | Muestra mensaje de error sin recargar la página (`MSG-FIJ-608`) | ✅ Entregado |
 
 ---
 
@@ -120,8 +120,22 @@ priority: "High"
 * **`btnDescargarMateriales` (Botón Inferior de ACCIÓN en Grilla):**
   * *Función Operativa:* Solicita al microservicio de liquidaciones la generación al vuelo del reporte binario de materiales vinculado a la orden de trabajo de la fila pulsada.
   * *Evento Disparador:* `onClick`. Pasa los identificadores `{codigoPo, itemplan, idEmpresaColab}` en la cabecera de la petición.
-  * *Comportamiento Reactivo:* Despliega un micro-spinner en el propio botón durante la generación del stream binario. Una vez recibido el blob, dispara la descarga nativa mediante `window.URL.createObjectURL` asignando el nombre `Materiales_PTR_[CODIGO_PO].xlsx`.
+  * *Comportamiento Reactivo:* Despliega un micro-spinner en el propio botón durante la generación del stream binario. Una vez recibido el blob, dispara la descarga nativa mediante `window.URL.createObjectURL` asignando el nombre `ValeDatos[TIMESTAMP].xls` / `Materiales_PTR_[CODIGO_PO].xlsx`.
   * *Manejo de Errores:* Si el servidor responde con error HTTP (500/504), captura la excepción y presenta la notificación Toast `MSG-FIJ-608` sin afectar la continuidad operativa en la grilla.
+* **Estructura Tabular del Reporte Descargado (Pestaña "ValeDatos"):**
+  * La hoja de cálculo descargada se estructura bajo la pestaña `"ValeDatos"` y presenta exactamente las siguientes 12 columnas oficiales evidenciadas en las pruebas operativas del módulo:
+    1. `ITEMPLAN`: Código identificador de la obra (13 caracteres alfanuméricos, ej. `26-1351322590`).
+    2. `ESTADOPLAN`: Estado operativo del ItemPlan matriz al momento de consulta (ej. `En Obra`).
+    3. `CODIGO PO`: Código unívoco correlativo de la orden PTR/PO de materiales (ej. `2026-030300015`).
+    4. `ESTADO PO`: Estado operativo actual de la orden previo a aprobación (estrictamente `Pre-aprobado` / `estado_po = 2`).
+    5. `CODIGO MATERIAL`: Código SAP homologado maestro del material (ej. `10407900138`).
+    6. `MATERIAL`: Denominación y descripción técnica normalizada del material (ej. `CABLE F.OPT.MONOMODO KP 32 FIBRAS NOMCT`).
+    7. `EECC`: Razón social de la Empresa Colaboradora responsable asignada (ej. `TECHTRONIC`).
+    8. `CENTRO`: Centro logístico de aprovisionamiento de red fija (valor constante fijo: `PR02`).
+    9. `ALMACEN`: Código de almacén de red fija determinado por el cruce Jefatura x EECC (ej. `BF12`).
+    10. `COSTO MAT`: Precio unitario oficial vigente asignado al material en Soles (ej. `1,76`).
+    11. `CANT. INGRESADA`: Unidades físicas solicitadas en la orden de trabajo (ej. `700`).
+    12. `TOTAL`: Importe total formulado del ítem: $\text{TOTAL} = \text{COSTO MAT} \times \text{CANT. INGRESADA}$ (ej. `1232`).
 
 ### 6.2 Experiencia de Usuario y Navegación To-Be (Angular 18+)
 
@@ -133,13 +147,14 @@ priority: "High"
 
 ```gherkin
 @HU-FIJ-208 @smoke @happy_path
-Escenario: Descarga exitosa del reporte de materiales en formato Excel (.xlsx)
+Escenario: Descarga exitosa del reporte de materiales en formato Excel con estructura oficial de 12 columnas
   Dado que el Gestor TDP visualiza una orden PTR en la grilla "/liquiOpex"
-  Cuando hace clic en el botón inferior "btnDescargarMateriales" de la fila
-  Entonces el sistema procesa la exportación y descarga automáticamente el archivo "Materiales_PTR_[CODIGO_PO].xlsx"
-  Y el archivo contiene exactamente las 12 columnas oficiales de auditoría
+  Cuando hace clic en el botón inferior "btnDescargarMateriales" de la columna ACCIÓN correspondiente a la orden
+  Entonces el sistema procesa la exportación y descarga automáticamente el archivo de hoja de cálculo
+  Y el archivo contiene exactamente las 12 columnas oficiales en la pestaña "ValeDatos":
+    | ITEMPLAN | ESTADOPLAN | CODIGO PO | ESTADO PO | CODIGO MATERIAL | MATERIAL | EECC | CENTRO | ALMACEN | COSTO MAT | CANT. INGRESADA | TOTAL |
   Y la columna CENTRO refleja el valor constante "PR02"
-  Y la columna TOTAL refleja la multiplicación exacta de CANT. INGRESADA por COSTO MATERIAL.
+  Y la columna TOTAL refleja el cálculo formulado de COSTO MAT multiplicado por CANT. INGRESADA.
 
 @HU-FIJ-208 @negative @error_backend
 Escenario: Manejo de error por falla en la generación del archivo Excel

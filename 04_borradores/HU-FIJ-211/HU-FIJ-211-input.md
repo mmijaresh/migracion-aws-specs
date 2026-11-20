@@ -97,29 +97,32 @@ priority: "High"
 | `btnFullScreen` | Botón de Acción | No | Alterna pantalla completa, dispara onClick | Maximiza el contenedor de la grilla ocultando paneles laterales | ✅ Entregado |
 | `btnExportExcel` | Botón de Acción | No | Exporta grilla activa, dispara onClick | Descarga archivo `.xlsx` con los registros filtrados en pantalla | ✅ Entregado |
 | `tblAprobacionCapex` | Grilla DataTable | Sí | Despliega POs elegibles, ordenamiento reactivo | Grilla interactiva de 24 columnas TO BE con ordenamiento por cabecera | ✅ Entregado |
-| `lblPtr` | Etiqueta / Texto | Sí | Muestra código de PO/PTR | Columna 2: Código unívoco de la orden (solo lectura) | ✅ Entregado |
-| `lblItemPlan` | Etiqueta / Texto | Sí | Muestra código de obra (13 car.) | Columna 3: Formato `XX-XXXXXXXXXX` | ✅ Entregado |
-| `bdgEstadoPlan` | Badge Informativo | Sí | Estado del ItemPlan asociado | Columna 4: `Cerrado`, `En Obra`, `En Licencia`, `En Aprobación`, `Cancelado` | ✅ Entregado |
-| `lblPep2` | Etiqueta / Texto | Sí | Muestra código Elemento PEP 2 | Columna 5: Código financiero SAP garantizado | ✅ Entregado |
-| `lblGrafo` | Etiqueta / Texto | Sí | Muestra código Grafo SAP | Columna 6: Identificador de estructura de red SAP | ✅ Entregado |
-| `lblSubProyecto` | Etiqueta / Texto | Sí | Muestra subproyecto de la obra | Columna 7: Solo lectura | ✅ Entregado |
-| `lblZonal` | Etiqueta / Texto | Sí | Muestra demarcación territorial | Columna 8: Solo lectura | ✅ Entregado |
-| `lblEecc` | Etiqueta / Texto | Sí | Muestra contratista asignada | Columna 9: Razón social de la EECC | ✅ Entregado |
-| `lblFase` | Etiqueta / Numérico | Sí | Muestra año operativo | Columna 10: Solo lectura (ej. 2026) | ✅ Entregado |
-| `lblPer` | Etiqueta / Texto | No | Dato de plan heredado | Columna 11: Solo lectura | ✅ Entregado |
-| `lblFecSol` | Etiqueta / Fecha | Sí | Fecha de registro de la PO | Columna 12: Formato `DD/MM/AAAA HH:MM` | ✅ Entregado |
-| `lblTipoEsp` | Etiqueta / Texto | No | Especialidad técnica heredada | Columna 13: Solo lectura | ✅ Entregado |
-| `lblMesPrevisto` | Etiqueta / Texto | Sí | Mes programado de ejecución | Columna 14: Mes del calendario (`ENE` a `DIC`) | ✅ Entregado |
-| `lblAnioPrevisto` | Etiqueta / Numérico | Sí | Año programado de ejecución | Columna 15: Año numérico | ✅ Entregado |
-| `lblArea` | Etiqueta / Texto | Sí | Especialidad de materiales | Columna 16: Código de área (ej. `MAT_FO`) | ✅ Entregado |
-| `lblTipo` | Etiqueta / Texto | Sí | Tipo de recurso | Columna 17: Fijo `MAT` (Materiales) | ✅ Entregado |
-| `lblValorMat` | Etiqueta / Moneda | Sí | Valor monetario de materiales | Columna 18: Formato moneda (`S/ #,##0.00`) | ✅ Entregado |
-| `bdgEstado` | Badge de Estado | Sí | Estado operativo de la PO | Columna 19: Fijo `Pre` (Pre-aprobado) | ✅ Entregado |
-| `bdgPriorizado` | Badge Booleano | Sí | Prioridad comercial / estratégica | Columna 20: `SÍ` (rojo) / `NO` (gris) | ✅ Entregado |
-| `bdgNuevoModelo` | Badge Booleano | Sí | Metodología de costeo | Columna 21: `SÍ` / `NO` | ✅ Entregado |
-| `bdgConLicencia` | Badge Booleano | Sí | Permisos municipales requeridos | Columna 22: `SÍ` / `NO` | ✅ Entregado |
-| `lblFEnvioRobot` | Etiqueta / Fecha | No | Marca temporal de atención bot | Columna 23: `DD/MM/AAAA HH:MM:SS` (auditoría RPA) | ✅ Entregado |
-| `lblUltimoMsgRobot` | Etiqueta / Texto | No | Traza diagnóstica de robot RPA | Columna 24: Log retornado por el bot SAP (`RPASAPUSER`) | ✅ Entregado |
+| `colAccion` / `pnlAccion` | Columna de Tabla / Celda | Sí | Columna 1 de la grilla principal. En el AS IS la cabecera se encontraba vacía (sin texto identificador, visible en assets); en el TO BE debe llamarse formalmente como **"ACCIÓN"**. Contiene dos botones operativos interactivos por registro | Columna fija anclada a la izquierda con diseño dual de botones (`btnAprobarVr` superior y `btnDescargarEvidencia` inferior) | ✅ Entregado |
+| `btnAprobarVr` | Botón de Acción / Ícono en Fila | Sí | Botón superior de la columna ACCIÓN: Inicia el flujo de aprobación formal de la orden CAPEX y asignación de Vale de Reserva (VR). Dispara `onClick` | Abre la ventana modal `mdlIngresoVR` para captura y validación del código VR de exactamente 7 dígitos numéricos (`RN-FIJ-023` / `HU-FIJ-213`). Disponible para gestores TDP con permiso DB 11 | ✅ Entregado |
+| `btnDescargarEvidencia` | Botón de Acción / Ícono en Fila | Sí | Botón inferior de la columna ACCIÓN: Dispara la descarga del reporte y detalle de materiales de la PTR/PO en Excel. Dispara `onClick` | Ejecuta la extracción asíncrona y descarga de archivo `.xlsx` estructurado en 16 columnas con layout logístico SAP y Centro fijo `PR02` (`HU-FIJ-212`) | ✅ Entregado |
+| `lblPtr` | Etiqueta / Texto | Sí | Muestra código de PO/PTR | Columna 2 de la tabla: Código unívoco de la orden (solo lectura) | ✅ Entregado |
+| `lblItemPlan` | Etiqueta / Texto | Sí | Muestra código de obra (13 car.) | Columna 3 de la tabla: Formato `XX-XXXXXXXXXX` | ✅ Entregado |
+| `bdgEstadoPlan` | Badge Informativo | Sí | Estado del ItemPlan asociado | Columna 4 de la tabla: `Cerrado`, `En Obra`, `En Licencia`, `En Aprobación`, `Cancelado` | ✅ Entregado |
+| `lblPep2` | Etiqueta / Texto | Sí | Muestra código Elemento PEP 2 | Columna 5 de la tabla: Código financiero SAP garantizado | ✅ Entregado |
+| `lblGrafo` | Etiqueta / Texto | Sí | Muestra código Grafo SAP | Columna 6 de la tabla: Identificador de estructura de red SAP | ✅ Entregado |
+| `lblSubProyecto` | Etiqueta / Texto | Sí | Muestra subproyecto de la obra | Columna 7 de la tabla: Solo lectura | ✅ Entregado |
+| `lblZonal` | Etiqueta / Texto | Sí | Muestra demarcación territorial | Columna 8 de la tabla: Solo lectura | ✅ Entregado |
+| `lblEecc` | Etiqueta / Texto | Sí | Muestra contratista asignada | Columna 9 de la tabla: Razón social de la EECC | ✅ Entregado |
+| `lblFase` | Etiqueta / Numérico | Sí | Muestra año operativo | Columna 10 de la tabla: Solo lectura (ej. 2026) | ✅ Entregado |
+| `lblPer` | Etiqueta / Texto | No | Dato de plan heredado | Columna 11 de la tabla: Solo lectura | ✅ Entregado |
+| `lblFecSol` | Etiqueta / Fecha | Sí | Fecha de registro de la PO | Columna 12 de la tabla: Formato `DD/MM/AAAA HH:MM` | ✅ Entregado |
+| `lblTipoEsp` | Etiqueta / Texto | No | Especialidad técnica heredada | Columna 13 de la tabla: Solo lectura | ✅ Entregado |
+| `lblMesPrevisto` | Etiqueta / Texto | Sí | Mes programado de ejecución | Columna 14 de la tabla: Mes del calendario (`ENE` a `DIC`) | ✅ Entregado |
+| `lblAnioPrevisto` | Etiqueta / Numérico | Sí | Año programado de ejecución | Columna 15 de la tabla: Año numérico | ✅ Entregado |
+| `lblArea` | Etiqueta / Texto | Sí | Especialidad de materiales | Columna 16 de la tabla: Código de área (ej. `MAT_FO`) | ✅ Entregado |
+| `lblTipo` | Etiqueta / Texto | Sí | Tipo de recurso | Columna 17 de la tabla: Fijo `MAT` (Materiales) | ✅ Entregado |
+| `lblValorMat` | Etiqueta / Moneda | Sí | Valor monetario de materiales | Columna 18 de la tabla: Formato moneda (`S/ #,##0.00`) | ✅ Entregado |
+| `bdgEstado` | Badge de Estado | Sí | Estado operativo de la PO | Columna 19 de la tabla: Fijo `Pre` (Pre-aprobado) | ✅ Entregado |
+| `bdgPriorizado` | Badge Booleano | Sí | Prioridad comercial / estratégica | Columna 20 de la tabla: `SÍ` (rojo) / `NO` (gris) | ✅ Entregado |
+| `bdgNuevoModelo` | Badge Booleano | Sí | Metodología de costeo | Columna 21 de la tabla: `SÍ` / `NO` | ✅ Entregado |
+| `bdgConLicencia` | Badge Booleano | Sí | Permisos municipales requeridos | Columna 22 de la tabla: `SÍ` / `NO` | ✅ Entregado |
+| `lblFEnvioRobot` | Etiqueta / Fecha | No | Marca temporal de atención bot | Columna 23 de la tabla: `DD/MM/AAAA HH:MM:SS` (auditoría RPA) | ✅ Entregado |
+| `lblUltimoMsgRobot` | Etiqueta / Texto | No | Traza diagnóstica de robot RPA | Columna 24 de la tabla: Log retornado por el bot SAP (`RPASAPUSER`) | ✅ Entregado |
 
 ---
 
@@ -162,6 +165,19 @@ priority: "High"
   * *Función Operativa:* Presenta el listado tabular de órdenes pre-aprobadas con soporte de sorting en cabeceras y renderizado condicional.
   * *Depuración TO BE:* Elimina la columna `VALOR MO` (que mostraba siempre S/. 0.00 en el sistema legado) concentrándose exclusivamente en materiales.
   * *Columnas de Diagnóstico RPA:* Las columnas `lblFEnvioRobot` y `lblUltimoMsgRobot` permiten auditar el estado del procesamiento desatendido ejecutado por `RPASAPUSER`.
+* **`colAccion` / Columna 1 de la Grilla (Normalización de Cabecera "ACCIÓN"):**
+  * *Contexto AS IS vs TO BE:* En la interfaz legacy (AS IS, evidenciado en `assets/Grilla principal.png` y `assets/Filtros.png`), la cabecera de la primera columna se encontraba visualmente vacía (sin texto o rótulo identificador). Para el modelo objetivo (TO BE), se titula obligatoriamente como **`"ACCIÓN"`**, garantizando accesibilidad, usabilidad y cumplimiento de estándares UI.
+  * *Disposición UI:* Celda fija anclada a la izquierda que aloja dos botones operativos interactivos (`btnAprobarVr` superior y `btnDescargarEvidencia` inferior).
+* **`btnAprobarVr` (Botón de Aprobación y Asignación de VR - Superior):**
+  * *Función Operativa:* Iniciar el trámite de validación y pase a obra de la orden de materiales CAPEX seleccionada.
+  * *Evento Disparador:* `onClick`.
+  * *Validación y Reglas Asociadas:* Permite abrir el modal `mdlIngresoVR` para el ingreso del Vale de Reserva de exactamente 7 dígitos numéricos (`RN-FIJ-023` / `HU-FIJ-213`).
+  * *Feedback Visual:* Ícono interactivo representativo (check circular en el AS-IS) con tooltip explicativo *"Aprobar y Asignar Vale de Reserva"*.
+* **`btnDescargarEvidencia` (Botón de Descarga de Evidencias de Materiales - Inferior):**
+  * *Función Operativa:* Solicitar al backend la extracción y generación asíncrona del detalle consolidado de materiales y partidas asociados a la PTR/PO seleccionada.
+  * *Evento Disparador:* `onClick`.
+  * *Validación y Reglas Asociadas:* Despacha la descarga automática del archivo Excel (`.xlsx`) estructurado en 16 columnas normalizadas con layout logístico SAP y Centro logístico fijo `PR02` (`HU-FIJ-212`).
+  * *Feedback Visual:* Ícono interactivo de descarga (flecha hacia bandeja) con tooltip *"Descargar Detalle de Materiales (.xlsx)"*, mostrando micro-spinner en el botón durante la generación del stream binario.
 
 ### 6.2 Experiencia de Usuario y Navegación To-Be (Angular 18+)
 
@@ -179,6 +195,7 @@ Escenario: Consulta exitosa de órdenes CAPEX bajo la triple condición obligato
   Dado que el Gestor de Integratel (TDP) con permiso DB 11 y scope "fija:capex:approve" accede a "/liqui"
   Cuando el sistema consulta el repositorio de órdenes de trabajo
   Entonces despliega la grilla "tblAprobacionCapex" con 24 columnas operativas
+  Y la primera columna se titula formalmente como "ACCIÓN" alojando los botones duales de aprobación ("btnAprobarVr") y descarga de evidencias ("btnDescargarEvidencia")
   Y la tabla incluye únicamente órdenes que satisfacen simultáneamente:
     | Condicion | Regla de Validación |
     | PEP 2 | po.pep2 no es nulo, no está vacío y no es "SIN CONFIGURACIÓN" |

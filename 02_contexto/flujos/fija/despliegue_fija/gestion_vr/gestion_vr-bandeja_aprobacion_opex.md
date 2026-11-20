@@ -111,7 +111,7 @@ Auditar la carga y dimensionamiento de materiales de las órdenes de trabajo (PT
 ### 2.2 Condición de Entrada e Ingesta de Registros
 La bandeja procesa y lista exclusivamente aquellos registros que satisfagan de manera copulativa los siguientes criterios de consulta en base de datos:
 
-1. **Estado de la Orden de Trabajo (PTR / PO):** La orden debe encontrarse en estado operativo **"Pre-aprobado"** o **"Registrado"** (`estado_po IN (1, 2)`).
+1. **Estado de la Orden de Trabajo (PTR / PO):** La orden debe encontrarse estrictamente en estado operativo **"Pre-aprobado"** (`estado_po = 2`). Las órdenes en estado "Registrado" (`estado_po = 1`) deben pasar previamente por la fase de pre-aprobación y no son elegibles para aprobación directa ni asignación de Vale de Reserva.
 2. **Estado del ItemPlan Asociado:** El ItemPlan matriz debe pertenecer a un proyecto/subproyecto tipificado como OPEX y encontrarse en estado operativo **"En Aprobación"** (`idEstadoPlan = 3`).
 3. **Tipología de Área:** Aplica a órdenes de materiales (`flg_tipo_area = 1` / `MAT`) vinculadas a la ejecución de infraestructura de red fija.
 
@@ -121,7 +121,8 @@ A partir de la auditoría funcional en entornos de prueba reales, se establecen 
 | Elemento / Control | Comportamiento AS IS (Heredado / Desalineado) | Especificación TO BE (Estándar Oficial) | Impacto y Justificación |
 |---|---|---|---|
 | **Formato del Vale de Reserva (VR)** | Validaciones dispersas en scripts cliente; riesgo de aceptar longitudes variables o texto alfanumérico. | Validación estricta de **exactamente 7 dígitos numéricos** (`^[0-9]{7}$`) tanto en frontend reactivo como en bean validation backend. | Cumplimiento estricto del estándar SAP y la regla de negocio `RN-FIJ-023`. |
-| **Etiqueta en Diálogo de Confirmación** | Muestra erróneamente la palabra **"grafo"**: *"¿Está seguro de asignar al grafo?"* y botón *"Sí, asignar grafo"*. | Corrección integral de etiqueta a **"vale de reserva"**: *"¿Está seguro de asignar el vale de reserva?"* y botón *"Sí, asignar vale de reserva"*. | Poka-Yoke terminológico: en proyectos OPEX se gestiona Vale de Reserva de materiales y no grafos de inversión CAPEX. |
+| **Etiqueta en Diálogo de Confirmación** | Muestra erróneamente la palabra **"grafo"**: *"¿Está seguro de asignar al grafo?"* y botón *"Si, Asignar Grafo"*. | Corrección integral de etiqueta a **"vale de reserva"**: *"¿Está seguro de asignar el vale de reserva?"* y botón *"Si, Asignar VR"*. | Poka-Yoke terminológico: en proyectos OPEX se gestiona Vale de Reserva de materiales y no grafos de inversión CAPEX. |
+| **Cabecera de Primera Columna de Grilla** | En el sistema AS IS la cabecera se mostraba vacía (sin texto o rótulo identificador). | En el modelo TO BE la columna se titula formalmente como **"ACCIÓN"**, alojando los dos botones operativos: aprobación (ingreso de VR) y descarga de evidencias de materiales en Excel. | Mejora de usabilidad, accesibilidad y estandarización de interfaz de usuario. |
 | **Centro Logístico por Defecto en Materiales** | Asignación implícita en scripts de exportación. | Parámetro formalizado y constante con el valor fijo **`PR02`** en la extracción de materiales. | Estandarización de aprovisionamiento logístico para contratas de red fija. |
 | **Transición de Estado del ItemPlan** | Disparada mediante lógica acoplada en base de datos. | Transición atómica y trazable: de **"En Aprobación"** a **"En Obra"** con evento de auditoría en `log_planobra_po`. | Habilitación formal de cuadrillas en campo y trazabilidad contractual. |
 
@@ -149,13 +150,13 @@ La grilla principal presenta exactamente las siguientes **14 columnas informativ
 
 | N° | Columna Oficial | Tipo de Dato | Origen / Campo Técnico | Descripción Funcional y Regla Operativa |
 |:---:|---|---|---|---|
-| **1** | **ACCIÓN** | Interactiva / Botones | Componente UI Dual | Contiene dos botones operativos interactivos por registro: (1) Botón Superior para Aprobación y Asignación de VR (abre modal de captura), y (2) Botón Inferior para Descarga de Evidencia de Materiales (descarga archivo Excel). |
+| **1** | **ACCIÓN** | Interactiva / Botones | Componente UI Dual | Contiene dos botones operativos interactivos por registro: (1) Botón Superior para Aprobación y Asignación de VR (abre modal de captura), y (2) Botón Inferior para Descarga de Evidencia de Materiales (descarga archivo Excel). En el AS IS la cabecera se mostraba vacía; en el TO BE se titula formalmente como "ACCIÓN". |
 | **2** | **PROYECTO** | Alfanumérico | `proyectoDesc` | Denominación del proyecto macro (ej. `HFC`, `SISGOS`, `DESPLIEGUE FTTH 2026`). |
 | **3** | **SUB PROYECTO** | Alfanumérico | `subProyectoDesc` | Nombre del subproyecto técnico específico de despliegue o mantenimiento. |
 | **4** | **ITEMPLAN** | Alfanumérico (13 car.) | `itemplan` | Código identificador unívoco de la obra en el sistema. |
 | **5** | **PTR** | Alfanumérico | `codigo_po` / `ptr` | Código correlativo de la Petición de Trabajo / Orden de Trabajo (PO). |
 | **6** | **COSTO TOTAL** | Numérico Decimal | `costo_total` | Importe económico total acumulado de la orden (expresado en Soles S/.). |
-| **7** | **ESTADO PO** | Texto Estado | `estadoPoDesc` | Estado actual de la orden: estrictamente `"Pre-aprobado"` o `"Registrado"`. |
+| **7** | **ESTADO PO** | Texto Estado | `estadoPoDesc` | Estado actual de la orden: estrictamente `"Pre-aprobado"` (`estado_po = 2`). |
 | **8** | **ESTACIÓN** | Alfanumérico | `estacionDesc` | Tipología técnica o infraestructura intervenida (ej. `COAXIAL`, `FO / Fibra Óptica`, `FUENTE`). |
 | **9** | **EECC** | Alfanumérico | `empresaColabDesc` | Razón social de la Empresa Colaboradora asignada a la obra (ej. `COBRA`, `TECHTRONIC`, `CONFICA`, `LARI`, `DOMINION`). |
 | **10** | **FASE** | Numérico (4 car.) | `faseDesc` | Año operativo en curso en que se ejecuta la obra (ej. `2026`). |
@@ -175,22 +176,22 @@ La grilla principal presenta exactamente las siguientes **14 columnas informativ
 4. El servidor genera en tiempo de ejecución y descarga automáticamente en el navegador un archivo de hoja de cálculo en formato Excel (`.xlsx`) sin necesidad de recargar la página.
 
 ### 4.2 Estructura del Reporte Descargado de Materiales
-El archivo Excel descargado contiene una estructura tabular normalizada compuesta por **12 campos de detalle**:
+El archivo Excel descargado se estructura bajo la pestaña o libro **`"ValeDatos"`** y contiene una estructura tabular normalizada compuesta por **12 campos de detalle**:
 
 | N° | Columna del Reporte Excel | Tipo de Dato | Valor / Regla de Formato | Descripción de Negocio |
 |:---:|---|---|---|---|
-| **1** | **ITEMPLAN** | Alfanumérico | 13 caracteres | Código identificador del ItemPlan auditado. |
-| **2** | **ESTADO PLAN** | Texto | Valor vigente (ej. `En Aprobación`) | Estado operativo actual en que se encuentra el expediente de obra. |
-| **3** | **CÓDIGO PO** | Alfanumérico | Código correlativo | Identificador unívoco de la PTR / PO de materiales. |
-| **4** | **ESTADO PO** | Texto | `Pre-aprobado` / `Registrado` | Estado operativo de la orden previo a la asignación de VR. |
-| **5** | **CÓDIGO MATERIAL** | Alfanumérico | Código SAP maestro | Código de catálogo homologado de material en SAP ERP. |
-| **6** | **MATERIAL** | Alfanumérico | Texto descriptivo | Descripción técnica normalizada del material. |
-| **7** | **EECC** | Alfanumérico | Razón social | Empresa Colaboradora responsable asignada a la orden. |
+| **1** | **ITEMPLAN** | Alfanumérico | 13 caracteres | Código identificador del ItemPlan auditado (ej. `26-1351322590`). |
+| **2** | **ESTADOPLAN** | Texto | Valor vigente (ej. `En Obra`, `En Aprobación`) | Estado operativo actual en que se encuentra el expediente de obra. |
+| **3** | **CODIGO PO** | Alfanumérico | Código correlativo | Identificador unívoco de la PTR / PO de materiales (ej. `2026-030300015`). |
+| **4** | **ESTADO PO** | Texto | `Pre-aprobado` | Estado operativo de la orden previo a la asignación de VR (estrictamente Pre-aprobado). |
+| **5** | **CODIGO MATERIAL** | Alfanumérico | Código SAP maestro | Código de catálogo homologado de material en SAP ERP (ej. `10407900138`). |
+| **6** | **MATERIAL** | Alfanumérico | Texto descriptivo | Descripción técnica normalizada del material (ej. `CABLE F.OPT.MONOMODO KP 32 FIBRAS NOMCT`). |
+| **7** | **EECC** | Alfanumérico | Razón social | Empresa Colaboradora responsable asignada a la orden (ej. `TECHTRONIC`). |
 | **8** | **CENTRO** | Alfanumérico | Valor fijo: **`PR02`** | Centro logístico de aprovisionamiento asociado al almacén de red fija. |
-| **9** | **ALMACÉN** | Alfanumérico | Código de 4 caracteres | Almacén asignado determinísticamente según el [Catálogo Maestro de Almacenes](../../../../../01_glosario/insumos/fija/fija_catalogo_almacenes.md) cruzando Jefatura y EE.CC. bajo el Centro logístico `PR02`. |
-| **10** | **COSTO MATERIAL** | Numérico Decimal | Formato moneda (S/.) | Precio unitario oficial vigente asignado al material en el catálogo. |
-| **11** | **CANT. INGRESADA** | Numérico Entero/Decimal | Cantidad solicitada | Unidades físicas solicitadas y cargadas en la orden de trabajo. |
-| **12** | **TOTAL** | Numérico Calculado | Formato moneda (S/.) | Importe formulado: $\text{TOTAL} = \text{COSTO MATERIAL} \times \text{CANT. INGRESADA}$. |
+| **9** | **ALMACEN** | Alfanumérico | Código de 4 caracteres | Almacén asignado determinísticamente según el [Catálogo Maestro de Almacenes](../../../../../01_glosario/insumos/fija/fija_catalogo_almacenes.md) cruzando Jefatura y EE.CC. bajo el Centro logístico `PR02` (ej. `BF12`). |
+| **10** | **COSTO MAT** | Numérico Decimal | Formato moneda (S/.) | Precio unitario oficial vigente asignado al material en el catálogo (ej. `1,76`). |
+| **11** | **CANT. INGRESADA** | Numérico Entero/Decimal | Cantidad solicitada | Unidades físicas solicitadas y cargadas en la orden de trabajo (ej. `700`). |
+| **12** | **TOTAL** | Numérico Calculado | Formato moneda (S/.) | Importe formulado: $\text{TOTAL} = \text{COSTO MAT} \times \text{CANT. INGRESADA}$ (ej. `1232`). |
 
 ---
 
@@ -213,11 +214,11 @@ El proceso de aprobación transaccional y asignación del Vale de Reserva se eje
 ┌────────────────────────────────────────────────────────┐
 │ PASO 2: Modal de Confirmación (Corrección TO BE)       │
 │ • "¿Está seguro de asignar el vale de reserva?"       │
-│ • Botón Confirmación: "Sí, asignar vale de reserva"    │
+│ • Botón Confirmación: "Si, Asignar VR" (AS-IS: Grafo)  │
 │ • Botón Cancelación: "Cancelar"                        │
 └────────────────────────────────────────────────────────┘
         │
-        ▼ (Clic en "Sí, asignar vale de reserva")
+        ▼ (Clic en "Si, Asignar VR")
 ┌────────────────────────────────────────────────────────┐
 │ PASO 3: Transición Atómica y Cierre                    │
 │ 1. PTR / PO: "Pre-aprobado" -> "Aprobado" (+ VR 7d)    │
@@ -240,17 +241,17 @@ El proceso de aprobación transaccional y asignación del Vale de Reserva se eje
 1. **Disparador:** El usuario presiona el botón `"CONTINUAR"` tras ingresar un código de VR válido.
 2. **Despliegue del Diálogo:** Se muestra una alerta modal de seguridad y confirmación explícita.
 3. **Corrección de Etiqueta (Poka-Yoke Terminológico):**
-   * **Versión AS IS (Legacy Desalineado):** El modal mostraba de forma anacrónica la palabra "grafo" (*"¿Está seguro de asignar al grafo?"* y botón *"Sí, asignar grafo"*).
+   * **Versión AS IS (Legacy Desalineado):** El modal mostraba de forma anacrónica la palabra "grafo" (*"¿Está seguro de asignar al grafo?"* y botón *"Si, Asignar Grafo"*).
    * **Versión TO BE (Estándar Oficial):** La interfaz muestra el texto corregido de forma inequívoca:
      * Mensaje: **"¿Está seguro de asignar el vale de reserva?"**.
-     * Botón de Aceptación: **"Sí, asignar vale de reserva"**.
+     * Botón de Aceptación: **"Si, Asignar VR"**.
      * Botón de Rechazo: **"Cancelar"** (retorna al modal de captura para rectificación).
 
 ### 5.3 Paso 3: Transición Atómica de Estados, Débito y Cierre Transaccional
-Al pulsar `"Sí, asignar vale de reserva"`, el backend ejecuta una transacción atómica bajo control transaccional estricto (ACID), materializando las siguientes operaciones:
+Al pulsar `"Si, Asignar VR"`, el backend ejecuta una transacción atómica bajo control transaccional estricto (ACID), materializando las siguientes operaciones:
 
 1. **Mutación de Estado de la Orden (PTR / PO):**
-   * La orden cambia formalmente de `"Pre-aprobado"` o `"Registrado"` al estado definitivo **`"Aprobado"`** (`estado_po = 3`).
+   * La orden cambia formalmente de `"Pre-aprobado"` (`estado_po = 2`) al estado definitivo **`"Aprobado"`** (`estado_po = 3`).
    * Se almacena y persiste el código de Vale de Reserva de 7 dígitos en el campo `vale_reserva` de la orden de trabajo.
 2. **Mutación de Estado del ItemPlan OPEX:**
    * El ItemPlan vinculado transiciona de forma inmediata del estado `"En Aprobación"` (`idEstadoPlan = 3`) al estado operativo **`"En Obra"`** (`idEstadoPlan = 4`), autorizando y habilitando el despliegue físico de las contratas en campo.
@@ -274,7 +275,7 @@ flowchart TD
     subgraph sub_carga ["1. Carga y Filtros en Tiempo Real (liquiOpex)"]
         A(["🟢 Inicio: Carga de Bandeja liquiOpex"]) --> chk_auth{"¿Usuario es Gestor TDP con Permiso DB 296?"}
         chk_auth -- "No" --> err_sod["🔴 Bloqueo SoD: Acceso Denegado (EECC o Perfil no Autorizado)"]
-        chk_auth -- "Sí" --> load_records["Cargar registros: PO en 'Pre-aprobado'/'Registrado' e ItemPlan en 'En Aprobación'"]
+        chk_auth -- "Sí" --> load_records["Cargar registros: PO estrictamente en 'Pre-aprobado' e ItemPlan en 'En Aprobación'"]
         load_records --> render_grid["Renderizar Grilla de 14 Columnas con Controles Superiores"]
         render_grid --> usr_search["🔍 Uso de Buscador Rápido / Paginador (15, 30, 45, Todo) / Exportar"]
         usr_search --> render_grid
@@ -305,7 +306,7 @@ flowchart TD
     end
 
     subgraph sub_transicion ["5. Acción 2 - Paso 3: Transición Atómica y Cierre"]
-        prompt_conf -- "Sí, asignar vale de reserva" --> start_tx["💾 Iniciar Transacción ACID en Base de Datos"]
+        prompt_conf -- "Si, Asignar VR" --> start_tx["💾 Iniciar Transacción ACID en Base de Datos"]
         start_tx --> upd_po["Actualizar PTR/PO: estado = 'Aprobado' y persistir VR de 7 dígitos"]
         upd_po --> upd_plan["Actualizar ItemPlan: estado = 'En Obra'"]
         upd_plan --> debit_opex["Debitar monto de PTR en cuenta_opex_pex"]
@@ -335,7 +336,7 @@ sequenceDiagram
     UI->>Gateway: 2. GET /api/v1/opex/aprobaciones/pendientes (JWT Token)
     Gateway->>Gateway: 3. Validar Rol Gestor TDP y Scope fija:opex:approve
     Gateway->>Backend: 4. Reenviar petición autorizada
-    Backend->>DB: 5. SELECT órdenes (estado_po IN (1,2) AND idEstadoPlan = 3)
+    Backend->>DB: 5. SELECT órdenes (estado_po = 2 AND idEstadoPlan = 3)
     DB-->>Backend: 6. Retorna conjunto de órdenes OPEX con presupuesto
     Backend-->>UI: 7. Retorna JSON con 14 atributos por registro
     UI-->>Gestor: 8. Renderiza Grilla de 14 columnas y controles superiores
@@ -355,7 +356,7 @@ sequenceDiagram
     Gestor->>UI: 17. Digita VR de 7 dígitos y presiona "CONTINUAR"
     UI->>UI: 18. Validar máscara ^[0-9]{7}$
     UI-->>Gestor: 19. Muestra alerta confirmación TO BE: "¿Está seguro de asignar el vale de reserva?"
-    Gestor->>UI: 20. Clic en "Sí, asignar vale de reserva"
+    Gestor->>UI: 20. Clic en "Si, Asignar VR"
     
     UI->>Backend: 21. POST /api/v1/opex/po/{codigoPo}/asignar-vr (Body: vr_codigo, itemplan)
     Backend->>DB: 22. Iniciar transacción segura (@Transactional)
@@ -389,14 +390,14 @@ A partir de la descomposición nuclear del flujo `FL-FIJ-RT-LIQUIOPEX`, se forma
 ### 7.1 Matriz de Transiciones de Estado
 | Entidad | Estado Inicial | Evento / Acción Disparadora | Estado Final | Efecto de Negocio y Sistema |
 |---|---|---|---|---|
-| **Orden de Trabajo (`planobra_po`)** | `"Pre-aprobado"` (`2`) / `"Registrado"` (`1`) | Asignación confirmada de Vale de Reserva de 7 dígitos | **`"Aprobado"` (`3`)** | La orden queda formalmente autorizada y provista de su código VR para despacho de materiales. |
+| **Orden de Trabajo (`planobra_po`)** | `"Pre-aprobado"` (`2`) | Asignación confirmada de Vale de Reserva de 7 dígitos | **`"Aprobado"` (`3`)** | La orden queda formalmente autorizada y provista de su código VR para despacho de materiales. |
 | **Expediente de Obra (`planobra`)** | `"En Aprobación"` (`3`) | Aprobación de la orden de materiales OPEX | **`"En Obra"` (`4`)** | El ItemPlan habilita la intervención física en campo y generación de cuadrillas por la contrata. |
 | **Cuenta Presupuestal (`cuenta_opex_pex`)** | Saldo disponible inicial | Deducción por costo acumulado de la orden | Saldo deducido | Se reserva y debita el presupuesto operativo vinculado a la combinación CECO / Cuenta / Área Funcional. |
 
 ### 7.2 Reglas de Negocio Aplicables (Catálogo Oficial)
 * **`RN-GLO-001` (Inmutabilidad de Identificadores y Secuencia de Estados):** Los códigos correlativos de ItemPlan y PTR/PO son inmutables. La transición de estado hacia "En Obra" solo procede si la obra se encuentra formalmente en estado "En Aprobación".
 * **`RN-GLO-002` (Autenticación y Autorización RBAC / JWT):** Solo los usuarios con sesión activa, claim institucional TDP y permiso específico asignado (`fija:opex:approve`) pueden ejecutar la aprobación y asignación de VR. Las contratas carecen de atribuciones de escritura sobre este módulo.
-* **`RN-FIJ-001` (Validación de Itemplan y Estado Operativo):** Toda aprobación exige la verificación previa de existencia y estado activo de la obra en el repositorio de Red Fija.
+* **`RN-FIJ-001` (Validación de Itemplan y Estado Operativo Pre-Aprobado):** Toda aprobación exige la verificación previa de existencia y estado activo de la obra en el repositorio de Red Fija. La orden de trabajo (PTR/PO) de materiales debe encontrarse obligatoriamente en estado operativo "Pre-aprobado" (`estado_po = 2`) para ser elegible de asignación de Vale de Reserva; las órdenes en estado "Registrado" (`1`) no son elegibles de aprobación directa.
 * **`RN-FIJ-005` (Verificación y Reserva Presupuestal OPEX):** La aprobación debita automáticamente el costo total de la orden contra la bolsa financiera asignada a la cuenta de gasto operativo correspondiente.
 * **`RN-FIJ-023` (Formato Estricto de Vale de Reserva de 7 Dígitos):** El código de Vale de Reserva (VR) debe estar conformado obligatoriamente por una secuencia numérica de exactamente 7 dígitos (`^[0-9]{7}$`). Cualquier intento de registro con longitud menor, mayor o que incluya caracteres alfanuméricos debe ser rechazado de forma bloqueante.
 * **`RN-FIJ-025` (Trazabilidad y Auditoría Transaccional):** Toda asignación de Vale de Reserva genera un registro de auditoría en `log_planobra_po` con estampado de tiempo, usuario y controlador, garantizando no repudio.
@@ -429,7 +430,7 @@ Escenario: Aprobación formal de PTR OPEX con asignación de Vale de Reserva de 
   Y se despliega el modal "Ingrese vale de reserva"
   Y el gestor ingresa el código numérico "7654321" y presiona el botón "CONTINUAR"
   Y el sistema despliega el diálogo confirmatorio con la etiqueta "¿Está seguro de asignar el vale de reserva?"
-  Y el gestor confirma la operación presionando "Sí, asignar vale de reserva"
+  Y el gestor confirma la operación presionando "Si, Asignar VR"
   Entonces el sistema actualiza la orden "PTR-2026-00891" al estado "Aprobado" asociando el VR "7654321"
   Y actualiza simultáneamente el ItemPlan "26-00012345678" al estado "En Obra"
   Y debita el costo acumulado de la PTR de la bolsa presupuestal "cuenta_opex_pex"
@@ -456,10 +457,11 @@ Escenario: Descarga automática de evidencias de materiales con Centro logístic
   Dado que el Gestor de Integratel (TDP) localiza una orden PTR en la grilla "/liquiOpex"
   Cuando hace clic en el botón inferior de la columna ACCIÓN correspondiente a la orden
   Entonces el sistema procesa la consulta de materiales de la orden
-  Y descarga en el navegador un archivo de hoja de cálculo en formato ".xlsx"
-  Y el archivo contiene exactamente las 12 columnas oficiales de auditoría
+  Y descarga en el navegador un archivo de hoja de cálculo con la pestaña "ValeDatos"
+  Y el archivo contiene exactamente las 12 columnas oficiales de auditoría:
+    | ITEMPLAN | ESTADOPLAN | CODIGO PO | ESTADO PO | CODIGO MATERIAL | MATERIAL | EECC | CENTRO | ALMACEN | COSTO MAT | CANT. INGRESADA | TOTAL |
   Y la columna CENTRO refleja el valor fijo operacional "PR02"
-  Y la columna TOTAL refleja el cálculo formulado de COSTO MATERIAL multiplicado por CANT. INGRESADA.
+  Y la columna TOTAL refleja el cálculo formulado de COSTO MAT multiplicado por CANT. INGRESADA.
 ```
 
 ### Escenario 4: Segregación de Funciones e Inaccesibilidad para Contratas (SoD)

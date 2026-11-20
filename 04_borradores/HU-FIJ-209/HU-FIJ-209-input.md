@@ -66,7 +66,7 @@ priority: "High"
 * **Contexto de Negocio:** En los proyectos OPEX, el Vale de Reserva (VR) es el identificador logístico y presupuestal de 7 dígitos emitido por el área de almacenes o sistemas corporativos que habilita la entrega de materiales a la contrata. Para asegurar la integridad de la orden, este código debe validarse contra una máscara estricta de 7 caracteres numéricos.
 * **Paso previo en la operación:** El gestor auditó la orden en la grilla (`HU-FIJ-207`) y revisó las cantidades en el archivo de materiales (`HU-FIJ-208`).
 * **Paso posterior en la operación:** Al confirmar el diálogo modal, se dispara la transacción atómica de aprobación y pase a obra (`HU-FIJ-210`).
-* **Premisas de Estado:** La orden seleccionada debe encontrarse en estado `Pre-aprobado` o `Registrado`.
+* **Premisas de Estado:** La orden seleccionada debe encontrarse estrictamente en estado `Pre-aprobado` (`estado_po = 2`). Las órdenes en estado `Registrado` (`estado_po = 1`) deben pre-aprobarse previamente.
 * 🚫 **Fuera de Alcance:** La persistencia final en base de datos y la mutación de estado de la obra (cubierta en `HU-FIJ-210`).
 
 ---
@@ -81,7 +81,7 @@ priority: "High"
 | `btnContinuarVR` | Botón de Acción | Sí | Valida el formato y abre confirmación, onClick | Habilitado solo si `txtValeReserva` tiene exactamente 7 dígitos numéricos | ✅ Entregado |
 | `btnCancelarVR` | Botón de Acción | No | Descarta la operación, dispara onClick | Cierra `mdlIngresoVR`, resetea el formulario y retorna a la grilla | ✅ Entregado |
 | `mdlConfirmacionVR` | Ventana Modal de Alerta | Sí | Diálogo confirmatorio de seguridad TO BE | Muestra texto: *"¿Está seguro de asignar el vale de reserva?"* | ✅ Entregado |
-| `btnConfirmarVR` | Botón de Acción | Sí | Dispara la persistencia, dispara onClick | Pasa el control a `HU-FIJ-210` para la ejecución transaccional | ✅ Entregado |
+| `btnConfirmarVR` | Botón de Acción | Sí | Botón de confirmación final en modal. En AS-IS dice "Si, Asignar Grafo"; en TO-BE debe decir "Si, Asignar VR". Dispara onClick | Pasa el control a `HU-FIJ-210` para la ejecución transaccional | ✅ Entregado |
 | `btnDescartarConfirmacion` | Botón de Acción | No | Retorna al paso 1, dispara onClick | Cierra `mdlConfirmacionVR` y mantiene abierto `mdlIngresoVR` para edición | ✅ Entregado |
 | `lblAlertaFormatoVR` | Mensaje de Validación | No | Muestra advertencia si el formato no cumple | Texto reactivo: *"El vale de reserva debe tener 7 dígitos."* (`MSG-FIJ-602`) | ✅ Entregado |
 
@@ -119,7 +119,7 @@ priority: "High"
 * **`btnContinuarVR` (Botón CONTINUAR):**
   * *Comportamiento:* Si el campo es válido, oculta temporalmente `mdlIngresoVR` y despliega `mdlConfirmacionVR`. Si no es válido, emite la alerta `MSG-FIJ-602` y resalta el borde en rojo.
 * **`mdlConfirmacionVR` (Modal Confirmatorio TO BE):**
-  * *Corrección Poka-Yoke:* Erradica la etiqueta As-Is *"¿Está seguro de asignar al grafo?"* y presenta el texto homologado: **"¿Está seguro de asignar el vale de reserva?"** con los botones **"Sí, asignar vale de reserva"** (`btnConfirmarVR`) y **"Cancelar"** (`btnDescartarConfirmacion`).
+  * *Corrección Poka-Yoke:* Erradica la etiqueta As-Is *"¿Está seguro de asignar al grafo?"* con el botón *"Si, Asignar Grafo"*, y presenta el texto homologado: **"¿Está seguro de asignar el vale de reserva?"** con los botones **"Si, Asignar VR"** (`btnConfirmarVR`) y **"Cancelar"** (`btnDescartarConfirmacion`).
 
 ### 6.2 Experiencia de Usuario y Navegación To-Be (Angular 18+)
 
@@ -137,7 +137,7 @@ Escenario: Apertura de modal e ingreso conforme de Vale de Reserva de 7 dígitos
   Entonces el sistema despliega el modal "mdlIngresoVR" con el título "Ingrese vale de reserva"
   Y cuando el gestor ingresa "6543210" en "txtValeReserva" y presiona "btnContinuarVR"
   Entonces el sistema valida el formato de 7 dígitos
-  Y despliega el diálogo confirmatorio "mdlConfirmacionVR" con la pregunta "¿Está seguro de asignar el vale de reserva?".
+  Y despliega el diálogo confirmatorio "mdlConfirmacionVR" con la pregunta "¿Está seguro de asignar el vale de reserva?" y el botón de acción "Si, Asignar VR".
 
 @HU-FIJ-209 @negative @validation_length
 Escenario: Bloqueo por ingreso de Vale de Reserva con menos de 7 dígitos

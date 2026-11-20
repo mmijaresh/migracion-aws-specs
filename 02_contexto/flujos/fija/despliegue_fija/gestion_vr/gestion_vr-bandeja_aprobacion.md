@@ -165,7 +165,7 @@ La tabla principal cuenta con herramientas de productividad integradas:
 
 | N° | Columna de la Grilla | Tipo de Dato | Valor / Formato | Justificación Operativa y Clasificación (AS IS vs TO BE) |
 |:---:|:---|:---|:---|:---|
-| **1** | **`ACCIÓN`** | Botones Interactivos | Dos controles tácticos | **Botón Superior:** Asignación de Vale de Reserva (VR) / Aprobación. **Botón Inferior:** Descarga de evidencias de materiales cargados. |
+| **1** | **`ACCIÓN`** | Botones Interactivos | Dos controles tácticos | En el sistema AS IS la cabecera se mostraba vacía (sin texto o rótulo identificador); en el TO BE se titula formalmente como **"ACCIÓN"**. **Botón Superior:** Asignación de Vale de Reserva (VR) / Aprobación (abre modal de captura de VR). **Botón Inferior:** Descarga de evidencias de materiales cargados (genera archivo Excel en layout SAP). |
 | **2** | **`PTR`** | Alfanumérico | Código correlativo | Identificador unívoco de la Petición de Trabajo / PO de materiales. |
 | **3** | **`ITEMPLAN`** | Alfanumérico | 13 caracteres | Código unívoco del proyecto / obra asociada en PlanObra. |
 | **4** | **`ESTADO PLAN`** | Texto | Estado oficial | Estado operativo actual del ItemPlan (ej. `Cerrado`, `En Obra`, `En Licencia`, `En Aprobación`, `Cancelado`). |
@@ -205,7 +205,7 @@ La tabla principal cuenta con herramientas de productividad integradas:
 
 ### 5.2 Layout Oficial de Columnas del Archivo Excel Descargado (Layout Logístico SAP)
 
-El archivo exportado implementa una estructura normalizada de **16 columnas (A hasta P)**, diseñada para mantener compatibilidad con las plantillas de aprovisionamiento de materiales de SAP ERP:
+El archivo exportado implementa una estructura normalizada de **16 columnas (A hasta P)** en la hoja **`ValeDatos`**, diseñada para mantener compatibilidad con las plantillas de aprovisionamiento de materiales de SAP ERP:
 
 | Posición | Columna Excel | Nombre del Campo | Tipo de Dato | Ejemplo / Formato | Regla de Negocio y Gobernanza Logística |
 |:---:|:---:|:---|:---|:---|:---|
@@ -248,11 +248,11 @@ El proceso de aprobación transaccional y asignación del Vale de Reserva se eje
 │ PASO 2: Pop-up Modal de Confirmación (Corrección TO BE) │
 │ • Texto corregido: "¿Está seguro de asignar el vale de │
 │   reserva?"                                            │
-│ • Botón Confirmación: "Sí, asignar vale de reserva"    │
+│ • Botón Confirmación: "Si, Asignar VR" (AS-IS: Grafo)  │
 │ • Botón Cancelación: "Cancelar"                        │
 └────────────────────────────────────────────────────────┘
         │
-        ▼ (Clic en "Sí, asignar vale de reserva")
+        ▼ (Clic en "Si, Asignar VR")
 ┌────────────────────────────────────────────────────────┐
 │ PASO 3: Transición Atómica y Cierre Limpio (TO BE)     │
 │ 1. Transacción ACID: planobra_po -> Aprobado [ID: 3]   │
@@ -280,16 +280,16 @@ El proceso de aprobación transaccional y asignación del Vale de Reserva se eje
 1. **Disparador:** El usuario presiona el botón `"CONTINUAR"` tras ingresar un código de VR que satisface los 7 dígitos numéricos.
 2. **Despliegue de Pop-up de Advertencia:** Se despliega una ventana modal secundaria de confirmación de seguridad.
 3. **Corrección de Etiqueta Poka-Yoke (Alineación AS IS vs. TO BE):**
-   * **Versión AS IS (Legacy Desalineado):** La ventana mostraba erróneamente el texto anacrónico: *"¿Está seguro de asignar al grafo? Recuerde que luego tendrá que asignar el grafo en SAP"* y el botón azul *"Sí, asignar grafo"*.
+   * **Versión AS IS (Legacy Desalineado):** La ventana mostraba erróneamente el texto anacrónico: *"¿Está seguro de asignar al grafo? Recuerde que luego tendrá que asignar el grafo en SAP"* y el botón azul *"Si, Asignar Grafo"*.
    * **Versión TO BE (Estándar Oficial Corregido):** La interfaz corrige íntegramente la terminología hacia el objeto de negocio real:
      * Mensaje Oficial: **"¿Está seguro de asignar el vale de reserva?"**.
-     * Botón de Confirmación: **"Sí, asignar vale de reserva"**.
+     * Botón de Confirmación: **"Si, Asignar VR"**.
      * Botón de Rechazo: **"Cancelar"** (retorna al paso 1 para modificar o revisar el código).
 
 ---
 
 ### 6.3 Paso 3: Transición Atómica, Cierre Limpio y Mensaje Definitivo (Mejora TO BE)
-Al hacer clic en el botón `"Sí, asignar vale de reserva"`, el backend ejecuta una transacción atómica segura (ACID) bajo las siguientes directivas:
+Al hacer clic en el botón `"Si, Asignar VR"`, el backend ejecuta una transacción atómica segura (ACID) bajo las siguientes directivas:
 
 1. **Validación de Unicidad de Vale de Reserva:** Verifica que el código ingresado no exista previamente en `planobra_po` ni en `web_unificada_det` (`existVROnAprobacion`). Si existe colisión, revierte la transacción emitiendo `MSG-FIJ-611`: `"El vale de Reserva ya se encuentra registrado."`.
 2. **Actualización de la PO (`planobra_po`):**
@@ -363,7 +363,7 @@ flowchart TD
         warn_mask --> modal_step1
         val_mask -- "Sí" --> modal_step2["❓ Modal Paso 2: ¿Está seguro de asignar el vale de reserva?"]
         modal_step2 -- "Cancelar" --> modal_step1
-        modal_step2 -- "Sí, asignar vale de reserva" --> tx_start["💾 Iniciar Transacción ACID en Backend"]
+        modal_step2 -- "Si, Asignar VR" --> tx_start["💾 Iniciar Transacción ACID en Backend"]
         tx_start --> chk_dup{"¿VR ya se encuentra registrado previamente?"}
         chk_dup -- "Duplicado" --> err_dup["🔴 Error: El vale de Reserva ya se encuentra registrado (MSG-FIJ-611)"]
         err_dup --> tx_rb["↩️ Revertir Transacción (Rollback)"]
@@ -420,7 +420,7 @@ sequenceDiagram
         Operador->>UI: 16. Digita código VR (ej. 0101013) y presiona "CONTINUAR"
         UI->>UI: 17. Valida máscara de exactamente 7 dígitos numéricos (RN-FIJ-023)
         UI->>UI: 18. Despliega Modal Paso 2: "¿Está seguro de asignar el vale de reserva?"
-        Operador->>UI: 19. Clic en "Sí, asignar vale de reserva"
+        Operador->>UI: 19. Clic en "Si, Asignar VR"
         UI->>GW: 20. POST /api/v1/fija/capex/ordenes/{codigo_po}/asignar-vr (payload: vale_reserva, 7d)
         GW->>Svc: 21. Iniciar Transacción ACID de Aprobación
         Svc->>DB: 22. Validar no colisión del VR (existVROnAprobacion)
@@ -501,7 +501,7 @@ Escenario: Captura de VR de 7 dígitos, confirmación y cierre automático de ve
   Y se despliega la modal "Ingrese vale de reserva"
   Y digita un código numérico conforme de 7 dígitos como "0101013" y presiona "CONTINUAR"
   Entonces el sistema despliega el pop-up corregido "¿Está seguro de asignar el vale de reserva?"
-  Cuando el gestor pulsa "Sí, asignar vale de reserva"
+  Cuando el gestor pulsa "Si, Asignar VR"
   Entonces el sistema procesa la transacción atómica
   Y actualiza la PO a estado "Aprobado" y el ItemPlan a "En Obra"
   Y despacha la Orden de Servicio a la API SIOM
