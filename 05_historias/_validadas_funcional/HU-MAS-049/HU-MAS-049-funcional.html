@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-049 - Consola de Consulta y Filtrado Multicriterio de Bolsas PEP CAPEX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; height: 500px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; display:flex; align-items:center; justify-content:center; }
+    .zt { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1 }
+    .zb { width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer; }
+    .gkw { color: #f43f5e; font-weight: 600; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+<!-- Top Navigation -->
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">HU-MAS-049</span>
+      <h1 class="text-base font-bold text-slate-900 truncate">Consola de Consulta y Filtrado Multicriterio de Bolsas PEP CAPEX</h1>
+    </div>
+    <div class="flex items-center space-x-2">
+      <a href="HU-MAS-049-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+      <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+  <!-- Resumen de Usuario -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Como</span>
+      <p class="font-semibold text-slate-700">Analista GETEC / Supervisor Financiero CAPEX</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Quiero</span>
+      <p class="font-semibold text-slate-700">Consultar y filtrar por Proyecto, Subproyecto y códigos PEP las bolsas presupuestales vigentes e inactivas</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Para</span>
+      <p class="font-semibold text-slate-700">Monitorear la vigencia y días operativos restantes de las estructuras WBS antes de autorizar órdenes de compra</p>
+    </div>
+  </div>
+
+  <!-- Diagrama Interactivo de Flujo -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Flujo de Consulta y Cálculo Dinámico de Días Operativos</h2>
+        <p class="text-xs text-slate-500">Filtrado en cascada y categorización semafórica de vigencia de Bolsas PEP</p>
+      </div>
+      <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md font-mono">Mermaid Nativo</span>
+    </div>
+
+    <div class="dv" id="diagramView">
+      <div class="zt">
+        <button class="zb" onclick="zoom(0.1)" title="Acercar">+</button>
+        <button class="zb" onclick="zoom(-0.1)" title="Alejar">-</button>
+        <button class="zb" onclick="resetZoom()" title="Restablecer">↺</button>
+      </div>
+      <div class="dc" id="diagramContainer">
+        <div class="mermaid">
+flowchart TD
+    subgraph S1 ["1. Acceso y Carga de Filtros en Cascada"]
+        start_node(["🟢 Inicio: Acceso a Consola de Bolsas PEP"]) --> load_projects["📋 Cargar Catálogo de Macroproyectos en cboFiltroProyecto"]
+        load_projects --> select_project{"¿Usuario Selecciona Proyecto?"}
+        select_project -- "Sí" --> load_subprojects["🔄 Cargar Subproyectos Dependientes en cboFiltroSubproyecto"]
+        select_project -- "No" --> wait_criteria["⏳ Esperar Criterios Opcionales (PEP 1, PEP 2)"]
+        load_subprojects --> wait_criteria
+    end
+
+    subgraph S2 ["2. Disparo de Búsqueda"]
+        wait_criteria --> click_filter["👆 Clic en btnFiltrarBolsaPep"]
+        click_filter --> execute_query["⚙️ Consultar Inventario de Bolsas PEP"]
+    end
+
+    subgraph S3 ["3. Cálculo Algorítmico y Renderizado"]
+        execute_query --> calc_days["🧮 Calcular Días Operativos: Fecha Programación - Fecha Actual"]
+        calc_days --> eval_status{"¿Días Operativos?"}
+        eval_status -- "> 30 Días" --> tag_green["🟢 Resaltar Celda en Verde (Vigente Holgada)"]
+        eval_status -- "1 a 30 Días" --> tag_amber["🟡 Resaltar Celda en Ámbar (Próxima a Vencer)"]
+        eval_status -- "<= 0 Días" --> tag_red["🔴 Resaltar Celda en Rojo (Vencida / Bloqueada)"]
+        tag_green --> render_table["📊 Renderizar Grilla con 12 Columnas Oficiales"]
+        tag_amber --> render_table
+        tag_red --> render_table
+    end
+
+    subgraph S4 ["4. Feedback y Navegación"]
+        render_table --> emit_msg["🎉 Notificar MSG-MAS-SUC-049"]
+        emit_msg --> end_node(["🔴 Fin: Grilla Lista para Auditoría o Acciones Posteriores"])
+    end
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Matriz de Reglas de Negocio -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Reglas de Negocio Aplicables (SSOT)</h2>
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-slate-200 text-xs">
+        <thead class="bg-slate-50">
+          <tr>
+            <th class="px-4 py-2.5 text-left font-bold text-slate-600">Código</th>
+            <th class="px-4 py-2.5 text-left font-bold text-slate-600">Nombre de la Regla</th>
+            <th class="px-4 py-2.5 text-left font-bold text-slate-600">Condición Lógica / Validación Algorítmica</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200 bg-white">
+          <tr>
+            <td class="px-4 py-2 font-mono font-bold text-purple-600">RN-MAS-010</td>
+            <td class="px-4 py-2 font-medium text-slate-900">Imputación Presupuestaria Condicional y Excluyente OPEX vs CAPEX</td>
+            <td class="px-4 py-2 text-slate-600">Aplica exclusivamente a proyectos de inversión CAPEX basados en elementos WBS de SAP PS.</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-2 font-mono font-bold text-purple-600">RN-MAS-013</td>
+            <td class="px-4 py-2 font-medium text-slate-900">Gobernanza de Bolsas Presupuestales PEP</td>
+            <td class="px-4 py-2 text-slate-600">Toda orden de compra debe imputarse a una bolsa PEP activa, vigente y con tipo de área coincidente.</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-2 font-mono font-bold text-purple-600">RN-MAS-016</td>
+            <td class="px-4 py-2 font-medium text-slate-900">Control de Días Operativos y Vencimiento</td>
+            <td class="px-4 py-2 text-slate-600">Calcula los días restantes. Si días operativos ≤ 0, la bolsa queda bloqueada para nuevas imputaciones.</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-2 font-mono font-bold text-purple-600">RN-GLO-001</td>
+            <td class="px-4 py-2 font-medium text-slate-900">Auditoría Inmutable</td>
+            <td class="px-4 py-2 text-slate-600">Persistencia transparente de usuario creador, fecha de registro y trazas de cancelación.</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-2 font-mono font-bold text-purple-600">RN-GLO-002</td>
+            <td class="px-4 py-2 font-medium text-slate-900">Prerrequisito de Autenticación y Rol Activo RBAC/JWT</td>
+            <td class="px-4 py-2 text-slate-600">Requiere scope mas_despliegue:presupuesto:bolsa_pep:read y rol ROLE_ANALISTA_GETEC o superior.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Catálogo de Mensajes y Controles UI -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+      <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Mensajería Oficial</h2>
+      <div class="space-y-2 text-xs">
+        <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-lg">
+          <span class="font-bold text-emerald-800 font-mono">MSG-MAS-SUC-049 (Éxito):</span>
+          <p class="text-emerald-700 mt-0.5">"Bolsas PEP consultadas exitosamente. Se encontraron {total} registros."</p>
+        </div>
+        <div class="p-3 bg-amber-50 border border-amber-200 rounded-lg">
+          <span class="font-bold text-amber-800 font-mono">MSG-MAS-PEP-001 (Sesión):</span>
+          <p class="text-amber-700 mt-0.5">"Su sesión ha caducado, actualizar la página."</p>
+        </div>
+        <div class="p-3 bg-rose-50 border border-rose-200 rounded-lg">
+          <span class="font-bold text-rose-800 font-mono">MSG-MAS-PEP-002 (Seguridad):</span>
+          <p class="text-rose-700 mt-0.5">"Acceso denegado: no cuenta con privilegios para administrar Bolsas PEP."</p>
+        </div>
+        <div class="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+          <span class="font-bold text-blue-800 font-mono">MSG-MAS-ERR-001 (Informativo):</span>
+          <p class="text-blue-700 mt-0.5">"No se encontraron bolsas PEP para los criterios de búsqueda especificados."</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+      <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Matriz de Controles UI (Angular 18+)</h2>
+      <div class="space-y-2 text-xs">
+        <div class="flex justify-between items-start border-b border-slate-100 pb-2">
+          <div>
+            <span class="font-bold font-mono text-purple-700">cboFiltroProyecto</span>
+            <p class="text-slate-500">Selector de macroproyectos CAPEX con cascada</p>
+          </div>
+          <span class="bg-purple-100 text-purple-700 px-2 py-0.5 rounded text-[10px] font-semibold">Filtro Cascada</span>
+        </div>
+        <div class="flex justify-between items-start border-b border-slate-100 pb-2">
+          <div>
+            <span class="font-bold font-mono text-purple-700">cboFiltroSubproyecto</span>
+            <p class="text-slate-500">Selector dinámico dependiente de subproyectos</p>
+          </div>
+          <span class="bg-purple-100 text-purple-700 px-2 py-0.5 rounded text-[10px] font-semibold">Filtro Cascada</span>
+        </div>
+        <div class="flex justify-between items-start border-b border-slate-100 pb-2">
+          <div>
+            <span class="font-bold font-mono text-purple-700">txtFiltroPep1 / txtFiltroPep2</span>
+            <p class="text-slate-500">Inputs alfanuméricos WBS con búsqueda parcial</p>
+          </div>
+          <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-[10px] font-semibold">Búsqueda</span>
+        </div>
+        <div class="flex justify-between items-start border-b border-slate-100 pb-2">
+          <div>
+            <span class="font-bold font-mono text-purple-700">btnFiltrarBolsaPep</span>
+            <p class="text-slate-500">Botón de consulta con indicador de progreso</p>
+          </div>
+          <span class="bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded text-[10px] font-semibold">Acción</span>
+        </div>
+        <div class="flex justify-between items-start">
+          <div>
+            <span class="font-bold font-mono text-purple-700">tblBolsasPep</span>
+            <p class="text-slate-500">Grilla interactiva oficial de 12 columnas paginada</p>
+          </div>
+          <span class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded text-[10px] font-semibold">Visualización</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Criterios de Aceptación BDD Gherkin -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Criterios de Aceptación (BDD Gherkin)</h2>
+    <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto"><code><span class="gkw">@HU-MAS-049</span> <span class="text-cyan-400">@smoke</span> <span class="text-cyan-400">@happy_path</span>
+<span class="text-amber-400">Escenario:</span> Consulta general exitosa de bolsas PEP CAPEX sin filtros restrictivos
+  <span class="gkw">Dado que</span> el analista de GETEC con rol "ROLE_ANALISTA_GETEC" y scope "mas_despliegue:presupuesto:bolsa_pep:read" accede a la consola de Bolsas PEP
+  <span class="gkw">Cuando</span> pulsa sobre el botón "Filtrar" sin seleccionar criterios específicos
+  <span class="gkw">Entonces</span> el sistema consulta las bolsas registradas en "bolsa_pep"
+  <span class="gkw">Y</span> renderiza la grilla de resultados con las 12 columnas oficiales de auditoría
+  <span class="gkw">Y</span> calcula en tiempo real los días operativos restantes para cada bolsa respecto a la fecha actual
+  <span class="gkw">Y</span> despliega el mensaje de éxito "MSG-MAS-SUC-049"
+
+<span class="gkw">@HU-MAS-049</span> <span class="text-cyan-400">@happy_path</span> <span class="text-cyan-400">@cascade_filter</span>
+<span class="text-amber-400">Escenario:</span> Filtrado en cascada de Subproyectos al seleccionar un Proyecto
+  <span class="gkw">Dado que</span> el usuario se encuentra en la consola de Bolsas PEP
+  <span class="gkw">Cuando</span> selecciona el proyecto "PLAN MOVIL 2026" en el selector "cboFiltroProyecto"
+  <span class="gkw">Entonces</span> el sistema dispara la consulta dependiente de subproyectos
+  <span class="gkw">Y</span> puebla reactivamente el selector "cboFiltroSubproyecto" con los subproyectos pertenecientes a dicho proyecto
+
+<span class="gkw">@HU-MAS-049</span> <span class="text-cyan-400">@business_rule</span> <span class="text-cyan-400">@expired_alert</span>
+<span class="text-amber-400">Escenario:</span> Detección y resaltado visual de bolsas PEP vencidas
+  <span class="gkw">Dado que</span> una bolsa PEP cuenta con una fecha de programación anterior a la fecha actual
+  <span class="gkw">Cuando</span> la grilla de datos renderiza el registro
+  <span class="gkw">Entonces</span> calcula un valor de días operativos menor o igual a cero
+  <span class="gkw">Y</span> resalta la celda en color rojo de advertencia indicando caducidad de vigencia según "RN-MAS-016"
+
+<span class="gkw">@HU-MAS-049</span> <span class="text-cyan-400">@security</span> <span class="text-cyan-400">@unauthorized</span>
+<span class="text-amber-400">Escenario:</span> Intento de consulta de bolsas PEP sin permisos autorizados
+  <span class="gkw">Dado que</span> un usuario sin el scope "mas_despliegue:presupuesto:bolsa_pep:read" intenta acceder a la consola
+  <span class="gkw">Cuando</span> el enrutador o el backend evalúa la petición
+  <span class="gkw">Entonces</span> responde con código HTTP 403 Forbidden
+  <span class="gkw">Y</span> redirige a la pantalla de acceso denegado mostrando el mensaje "MSG-MAS-PEP-002"</code></pre>
+  </div>
+
+</div>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+
+  let scale = 1;
+  let isPanning = false;
+  let startX = 0, startY = 0;
+  let translateX = 0, translateY = 0;
+
+  const container = document.getElementById('diagramContainer');
+  const view = document.getElementById('diagramView');
+
+  function updateTransform() {
+    container.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+  }
+
+  function zoom(delta) {
+    scale = Math.min(Math.max(0.4, scale + delta), 2.5);
+    updateTransform();
+  }
+
+  function resetZoom() {
+    scale = 1;
+    translateX = 0;
+    translateY = 0;
+    updateTransform();
+  }
+
+  view.addEventListener('mousedown', (e) => {
+    isPanning = true;
+    startX = e.clientX - translateX;
+    startY = e.clientY - translateY;
+    view.style.cursor = 'grabbing';
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!isPanning) return;
+    translateX = e.clientX - startX;
+    translateY = e.clientY - startY;
+    updateTransform();
+  });
+
+  window.addEventListener('mouseup', () => {
+    isPanning = false;
+    view.style.cursor = 'grab';
+  });
+
+  view.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const delta = e.deltaY > 0 ? -0.05 : 0.05;
+    zoom(delta);
+  });
+</script>
+</body>
+</html>
+

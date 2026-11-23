@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HU-MAS-062: Asignación Unitaria de Subproyecto a Línea OPEX - Visor Técnico SDD</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Mermaid.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        tech: {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                            500: '#64748b',
+                            600: '#475569',
+                            700: '#334155',
+                            800: '#1e293b',
+                            900: '#0f172a'
+                        },
+                        brand: {
+                            500: '#0284c7',
+                            600: '#0369a1'
+                        }
+                    }
+                }
+            }
+        };
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'dark',
+            securityLevel: 'loose',
+            sequence: { useMaxWidth: true, showSequenceNumbers: true }
+        });
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #1e293b; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #64748b; }
+        .mermaid svg { max-width: 100% !important; height: auto !important; }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans antialiased">
+    <!-- Header Técnico Superior -->
+    <header class="sticky top-0 z-40 bg-slate-950 border-b border-slate-800 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <span class="bg-indigo-600 text-white font-mono font-bold px-3 py-1 rounded text-sm tracking-wide">HU-MAS-062 [SDD]</span>
+                <span class="text-slate-600">|</span>
+                <h1 class="text-base font-semibold text-slate-200 truncate">Especificación Técnica: Asignación Unitaria Subproyecto a Línea OPEX</h1>
+            </div>
+            <div class="flex items-center space-x-3">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-950 text-emerald-400 border border-emerald-700">
+                    <i class="fa-solid fa-microchip mr-1.5 text-xs"></i> ms-obras-mas-despliegue:8084
+                </span>
+                <span class="text-xs text-slate-400 bg-slate-800 px-2 py-1 rounded border border-slate-700">Java 21 / Spring Boot 3</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+        <!-- Metadatos de Arquitectura -->
+        <section class="bg-slate-800/80 rounded-xl border border-slate-700 p-6 backdrop-blur-sm">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 text-xs">
+                <div>
+                    <span class="text-slate-400 uppercase font-mono tracking-wider block mb-1">Microservicio & Puerto</span>
+                    <p class="font-semibold text-slate-200 flex items-center">
+                        <i class="fa-solid fa-server text-indigo-400 mr-2"></i> ms-obras-mas-despliegue (:8084)
+                    </p>
+                </div>
+                <div>
+                    <span class="text-slate-400 uppercase font-mono tracking-wider block mb-1">Endpoint REST</span>
+                    <p class="font-semibold text-emerald-400 font-mono flex items-center">
+                        <span class="bg-emerald-950 text-emerald-400 px-1.5 py-0.5 rounded mr-1.5 border border-emerald-800 text-[10px]">POST</span> /presupuesto/subproyectos-lineas
+                    </p>
+                </div>
+                <div>
+                    <span class="text-slate-400 uppercase font-mono tracking-wider block mb-1">Motor de Persistencia</span>
+                    <p class="font-semibold text-slate-200 flex items-center">
+                        <i class="fa-solid fa-database text-cyan-400 mr-2"></i> PostgreSQL 16 (Aurora v2)
+                    </p>
+                </div>
+                <div>
+                    <span class="text-slate-400 uppercase font-mono tracking-wider block mb-1">Seguridad & Scope OAuth2</span>
+                    <p class="font-semibold text-amber-400 font-mono truncate" title="mas_despliegue:presupuesto:subproyecto_linea:create">
+                        <i class="fa-solid fa-key text-amber-400 mr-1.5"></i> subproyecto_linea:create
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Diagrama de Secuencia E2E -->
+        <section class="bg-slate-800/80 rounded-xl border border-slate-700 overflow-hidden shadow-lg">
+            <div class="px-6 py-4 bg-slate-900 border-b border-slate-700 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-arrow-progress text-indigo-400"></i>
+                    <h2 class="text-sm font-semibold text-slate-200">Diagrama de Secuencia E2E: Flujo Transaccional de Asignación</h2>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button id="btnZoomIn" class="px-2.5 py-1 text-xs bg-slate-800 border border-slate-600 rounded text-slate-300 hover:bg-slate-700 transition" title="Acercar">
+                        <i class="fa-solid fa-magnifying-glass-plus"></i>
+                    </button>
+                    <button id="btnZoomOut" class="px-2.5 py-1 text-xs bg-slate-800 border border-slate-600 rounded text-slate-300 hover:bg-slate-700 transition" title="Alejar">
+                        <i class="fa-solid fa-magnifying-glass-minus"></i>
+                    </button>
+                    <button id="btnResetZoom" class="px-2.5 py-1 text-xs bg-slate-800 border border-slate-600 rounded text-slate-300 hover:bg-slate-700 transition" title="Restablecer">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="mermaidContainer" class="p-6 overflow-auto custom-scrollbar flex justify-center bg-slate-950" style="min-height: 400px;">
+                <div id="mermaidChart" class="mermaid w-full">
+sequenceDiagram
+    autonumber
+    actor User as 👤 Analista GETEC / Finanzas
+    participant FE as 🖥️ Frontend (Angular 17+)
+    participant AGW as 🌐 AWS API Gateway / Kong
+    participant MS as ⚙️ ms-obras-mas-despliegue
+    participant DB as 🗄️ Aurora PostgreSQL
+
+    User->>FE: Selecciona Subproyecto, Línea OPEX y Combinatoria en modal
+    User->>FE: Clic en "Guardar Asignación"
+    FE->>FE: Valida completitud de campos en cliente
+
+    FE->>AGW: POST /api/v1/presupuesto/subproyectos-lineas (Bearer JWT, JSON)
+    AGW->>AGW: Inspecciona token y valida scope 'mas_despliegue:presupuesto:subproyecto_linea:create'
+    AGW->>MS: Enruta petición con headers de usuario propagados
+
+    MS->>MS: Valida @Valid DTO AsignacionSubproyectoLineaRequest
+
+    MS->>DB: SELECT count(1) FROM subproyecto WHERE id_subproyecto = :id AND tipo_gasto = 'OPEX' AND estado = 1
+    DB-->>MS: Retorna 1 (Subproyecto OPEX válido)
+
+    MS->>DB: SELECT count(1) FROM subproyecto_lineaopex_combinatoria WHERE id_subproyecto = :sub AND id_linea_opex_fase = :lin AND id_combinatoria = :comb AND estado = 1
+    DB-->>MS: Retorna 0 (No existe duplicado)
+
+    alt Si ya existe relación activa (RN-MAS-022)
+        MS-->>FE: HTTP 409 Conflict (RFC 7807: MSG-MAS-CFS-002)
+        FE-->>User: Despliega alerta de conflicto en el modal
+    else Si no existe relación (Camino Válido)
+        MS->>DB: INSERT INTO subproyecto_lineaopex_combinatoria (id_subproyecto, id_linea_opex_fase, id_combinatoria, estado, fecha_registro, id_usuario_registro) VALUES (...)
+        DB-->>MS: Retorna registro generado con id_asignacion
+        MS-->>AGW: HTTP 201 Created (AsignacionSubproyectoLineaResponse)
+        AGW-->>FE: HTTP 201 Created
+        FE->>FE: Cierra modal y refresca grilla HU-MAS-061
+        FE-->>User: Muestra notificación de éxito MSG-MAS-SUC-062
+    end
+                </div>
+            </div>
+        </section>
+
+        <!-- Visor de Contrato OpenAPI 3.0 -->
+        <section class="bg-slate-800/80 rounded-xl border border-slate-700 overflow-hidden shadow-lg">
+            <div class="px-6 py-4 bg-slate-900 border-b border-slate-700 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-code text-cyan-400"></i>
+                    <h2 class="text-sm font-semibold text-slate-200">Contrato de Interfaz REST (OpenAPI 3.0)</h2>
+                </div>
+                <div class="flex space-x-1 bg-slate-950 p-1 rounded-lg border border-slate-800 text-xs">
+                    <button onclick="switchTab('tabRequest')" id="btnTabRequest" class="px-3 py-1 rounded bg-indigo-600 text-white font-medium">Request Payload</button>
+                    <button onclick="switchTab('tabResponse201')" id="btnTabResponse201" class="px-3 py-1 rounded text-slate-400 hover:text-white">Response 201 Created</button>
+                    <button onclick="switchTab('tabResponse409')" id="btnTabResponse409" class="px-3 py-1 rounded text-slate-400 hover:text-white">Response 409 Conflict</button>
+                </div>
+            </div>
+
+            <div class="p-6 bg-slate-950 font-mono text-xs overflow-x-auto custom-scrollbar">
+                <!-- Request Tab -->
+                <div id="tabRequest" class="space-y-2">
+                    <div class="text-slate-400 mb-2">// Payload JSON enviado por el cliente en POST /presupuesto/subproyectos-lineas</div>
+                    <pre class="text-indigo-300"><code>{
+  "idSubProyecto": 101,
+  "idLineaOpexFase": 201,
+  "idCombinatoria": 301
+}</code></pre>
+                </div>
+
+                <!-- Response 201 Tab -->
+                <div id="tabResponse201" class="hidden space-y-2">
+                    <div class="text-slate-400 mb-2">// Payload HTTP 201 Created retornado tras la persistencia exitosa</div>
+                    <pre class="text-emerald-300"><code>{
+  "idAsignacion": 4501,
+  "idSubProyecto": 101,
+  "idLineaOpexFase": 201,
+  "idCombinatoria": 301,
+  "estado": 1,
+  "fechaRegistro": "2026-11-11T17:30:00Z",
+  "idUsuarioRegistro": "calvarado",
+  "mensaje": "La asignación del Subproyecto a la Línea OPEX y Combinatoria Contable se registró exitosamente."
+}</code></pre>
+                </div>
+
+                <!-- Response 409 Tab -->
+                <div id="tabResponse409" class="hidden space-y-2">
+                    <div class="text-slate-400 mb-2">// Payload HTTP 409 Conflict normalizado bajo RFC 7807 (Problem Details)</div>
+                    <pre class="text-rose-300"><code>{
+  "type": "https://api.telefonica.com/errors/conflict",
+  "title": "Conflict",
+  "status": 409,
+  "detail": "El subproyecto ya se encuentra asociado a esta línea y combinatoria contable (RN-MAS-022).",
+  "instance": "/api/v1/presupuesto/subproyectos-lineas",
+  "timestamp": "2026-11-11T17:30:05Z"
+}</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- Persistencia DDL PostgreSQL y Modelos JPA -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- DDL Script -->
+            <div class="bg-slate-800/80 rounded-xl border border-slate-700 overflow-hidden">
+                <div class="px-6 py-3 bg-slate-900 border-b border-slate-700 flex items-center justify-between">
+                    <h3 class="text-xs font-semibold text-slate-200 flex items-center font-mono">
+                        <i class="fa-solid fa-database text-cyan-400 mr-2"></i> DDL: subproyecto_lineaopex_combinatoria
+                    </h3>
+                    <span class="text-[10px] text-slate-400 font-mono">V1.32 Flyway</span>
+                </div>
+                <div class="p-4 bg-slate-950 font-mono text-xs overflow-x-auto custom-scrollbar text-slate-300 max-h-80">
+                    <pre><code>CREATE TABLE IF NOT EXISTS subproyecto_lineaopex_combinatoria (
+    id_asignacion BIGSERIAL PRIMARY KEY,
+    id_subproyecto BIGINT NOT NULL,
+    id_linea_opex_fase BIGINT NOT NULL,
+    id_combinatoria BIGINT NOT NULL,
+    estado SMALLINT NOT NULL DEFAULT 1 CHECK (estado IN (0, 1)),
+    fecha_registro TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    id_usuario_registro VARCHAR(50) NOT NULL,
+    fecha_modificacion TIMESTAMPTZ,
+    id_usuario_modificacion VARCHAR(50),
+
+    CONSTRAINT fk_subproj_linea_subproyecto FOREIGN KEY (id_subproyecto)
+        REFERENCES subproyecto (id_subproyecto),
+    CONSTRAINT fk_subproj_linea_fase FOREIGN KEY (id_linea_opex_fase)
+        REFERENCES linea_opex_fase (id_linea_opex_fase),
+    CONSTRAINT fk_subproj_linea_combinatoria FOREIGN KEY (id_combinatoria)
+        REFERENCES combinatoria_contable_opex (id_combinatoria)
+);
+
+-- Índice único compuesto para asegurar RN-MAS-022
+CREATE UNIQUE INDEX IF NOT EXISTS uq_subproyecto_linea_comb_activo
+    ON subproyecto_lineaopex_combinatoria (id_subproyecto, id_linea_opex_fase, id_combinatoria)
+    WHERE estado = 1;</code></pre>
+                </div>
+            </div>
+
+            <!-- Java 21 Records DTO -->
+            <div class="bg-slate-800/80 rounded-xl border border-slate-700 overflow-hidden">
+                <div class="px-6 py-3 bg-slate-900 border-b border-slate-700 flex items-center justify-between">
+                    <h3 class="text-xs font-semibold text-slate-200 flex items-center font-mono">
+                        <i class="fa-brands fa-java text-amber-400 mr-2"></i> Java 21 DTOs (Records)
+                    </h3>
+                    <span class="text-[10px] text-slate-400 font-mono">Spring Boot 3</span>
+                </div>
+                <div class="p-4 bg-slate-950 font-mono text-xs overflow-x-auto custom-scrollbar text-slate-300 max-h-80">
+                    <pre><code>public final class AsignacionSubproyectoLineaDto {
+
+    public record AsignacionSubproyectoLineaRequest(
+        @NotNull(message = "idSubProyecto es requerido")
+        @Positive Long idSubProyecto,
+
+        @NotNull(message = "idLineaOpexFase es requerido")
+        @Positive Long idLineaOpexFase,
+
+        @NotNull(message = "idCombinatoria es requerido")
+        @Positive Long idCombinatoria
+    ) {}
+
+    public record AsignacionSubproyectoLineaResponse(
+        Long idAsignacion,
+        Long idSubProyecto,
+        Long idLineaOpexFase,
+        Long idCombinatoria,
+        Integer estado,
+        Instant fechaRegistro,
+        String idUsuarioRegistro,
+        String mensaje
+    ) {}
+}</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- Matriz de Trazabilidad Técnica -->
+        <section class="bg-slate-800/80 rounded-xl border border-slate-700 p-6">
+            <h2 class="text-sm font-semibold text-slate-200 mb-4 flex items-center">
+                <i class="fa-solid fa-table-list text-indigo-400 mr-2"></i> Matriz de Trazabilidad Técnica y Reglas CoE
+            </h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs text-slate-300 border-collapse">
+                    <thead class="bg-slate-900 text-slate-400 font-mono uppercase border-b border-slate-700">
+                        <tr>
+                            <th class="py-3 px-4">Componente</th>
+                            <th class="py-3 px-4">Clase / Recurso</th>
+                            <th class="py-3 px-4">Regla / Propósito</th>
+                            <th class="py-3 px-4">Estándar CoE</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800 font-mono">
+                        <tr class="hover:bg-slate-800/40">
+                            <td class="py-3 px-4 text-emerald-400">Controller</td>
+                            <td class="py-3 px-4 font-semibold text-slate-100">AsignacionSubproyectoLineaController</td>
+                            <td class="py-3 px-4 text-slate-300 font-sans">Exposición REST y control RBAC (RN-GLO-002)</td>
+                            <td class="py-3 px-4 text-indigo-400">CoE Gobierno API</td>
+                        </tr>
+                        <tr class="hover:bg-slate-800/40">
+                            <td class="py-3 px-4 text-emerald-400">Service</td>
+                            <td class="py-3 px-4 font-semibold text-slate-100">AsignacionSubproyectoLineaServiceImpl</td>
+                            <td class="py-3 px-4 text-slate-300 font-sans">Validación OPEX (RN-MAS-010) y unicidad (RN-MAS-022)</td>
+                            <td class="py-3 px-4 text-indigo-400">Arquitectura Limpia</td>
+                        </tr>
+                        <tr class="hover:bg-slate-800/40">
+                            <td class="py-3 px-4 text-emerald-400">Database</td>
+                            <td class="py-3 px-4 font-semibold text-slate-100">uq_subproyecto_linea_comb_activo</td>
+                            <td class="py-3 px-4 text-slate-300 font-sans">Índice único condicional que garantiza integridad ACID</td>
+                            <td class="py-3 px-4 text-indigo-400">CoE Seguridad / ACID</td>
+                        </tr>
+                        <tr class="hover:bg-slate-800/40">
+                            <td class="py-3 px-4 text-emerald-400">Exception</td>
+                            <td class="py-3 px-4 font-semibold text-slate-100">BusinessConflictException</td>
+                            <td class="py-3 px-4 text-slate-300 font-sans">Manejo de HTTP 409 Conflict con RFC 7807</td>
+                            <td class="py-3 px-4 text-indigo-400">CoE Observabilidad</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 border-t border-slate-800 py-6 text-center text-xs text-slate-500">
+        <p>GESOSIS / HubLean Docs-as-Code Framework &copy; 2026. Dominio Más Despliegue.</p>
+    </footer>
+
+    <!-- Scripts de Pestañas y Zoom -->
+    <script>
+        function switchTab(tabId) {
+            document.getElementById('tabRequest').classList.add('hidden');
+            document.getElementById('tabResponse201').classList.add('hidden');
+            document.getElementById('tabResponse409').classList.add('hidden');
+
+            document.getElementById('btnTabRequest').className = 'px-3 py-1 rounded text-slate-400 hover:text-white';
+            document.getElementById('btnTabResponse201').className = 'px-3 py-1 rounded text-slate-400 hover:text-white';
+            document.getElementById('btnTabResponse409').className = 'px-3 py-1 rounded text-slate-400 hover:text-white';
+
+            document.getElementById(tabId).classList.remove('hidden');
+
+            if (tabId === 'tabRequest') {
+                document.getElementById('btnTabRequest').className = 'px-3 py-1 rounded bg-indigo-600 text-white font-medium';
+            } else if (tabId === 'tabResponse201') {
+                document.getElementById('btnTabResponse201').className = 'px-3 py-1 rounded bg-indigo-600 text-white font-medium';
+            } else if (tabId === 'tabResponse409') {
+                document.getElementById('btnTabResponse409').className = 'px-3 py-1 rounded bg-indigo-600 text-white font-medium';
+            }
+        }
+
+        // Zoom y Pan del Diagrama Mermaid
+        let currentZoom = 1;
+        const mermaidChart = document.getElementById('mermaidChart');
+        document.getElementById('btnZoomIn').addEventListener('click', () => {
+            currentZoom = Math.min(currentZoom + 0.15, 2.0);
+            mermaidChart.style.transform = `scale(${currentZoom})`;
+            mermaidChart.style.transformOrigin = 'top center';
+        });
+        document.getElementById('btnZoomOut').addEventListener('click', () => {
+            currentZoom = Math.max(currentZoom - 0.15, 0.6);
+            mermaidChart.style.transform = `scale(${currentZoom})`;
+            mermaidChart.style.transformOrigin = 'top center';
+        });
+        document.getElementById('btnResetZoom').addEventListener('click', () => {
+            currentZoom = 1;
+            mermaidChart.style.transform = 'scale(1)';
+        });
+    </script>
+</body>
+</html>
+

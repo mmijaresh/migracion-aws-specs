@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-045 (Técnica): Inspección Modal y Selección Unívoca de Combinatorias de Línea OPEX</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 540px; height: 680px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: center; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 5px; background: rgba(255,255,255,.95); padding: 5px; border-radius: 8px; border: 1px solid #cbd5e1; }
+    .zb { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 6px; color: #334155; cursor: pointer; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+  <div class="max-w-6xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+      <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Técnica (SDD)</span>
+      <h1 class="text-base font-bold text-slate-900">HU-MAS-045: ms-obras-mas-despliegue – Combinatorias OPEX & Saldos</h1>
+    </div>
+    <div class="flex gap-2">
+      <a href="HU-MAS-045-funcional.html" class="px-3 py-1.5 border border-indigo-300 text-xs font-medium rounded-lg text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition shadow-sm">📋 Ver Funcional</a>
+      <button onclick="window.print()" class="px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+
+  <!-- Resumen de Arquitectura -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Microservicio</span>
+      <p class="font-bold text-indigo-600 text-sm">ms-obras-mas-despliegue</p>
+      <p class="text-slate-500">Puerto 8084 • Spring Boot 3.3</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Bounded Context</span>
+      <p class="font-bold text-slate-800 text-sm">atencion_orden_compra</p>
+      <p class="text-slate-500">Dominio: mas_despliegue</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Scope OAuth2</span>
+      <p class="font-bold text-purple-600 text-sm truncate">mas_despliegue:quiebres_opex:read_combinatorias</p>
+      <p class="text-slate-500">Roles: GETEC / FINANZAS</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Caché & Persistencia</span>
+      <p class="font-bold text-emerald-600 text-sm">Caffeine + Aurora Reader</p>
+      <p class="text-slate-500">Saldos Proyectados Subproyecto/Fase</p>
+    </div>
+  </div>
+
+  <!-- Contratos REST y Query Relacional -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Contrato OpenAPI 3.0 & Query en Aurora PostgreSQL</h2>
+    <div class="bg-slate-900 text-slate-200 font-mono text-xs p-5 rounded-xl overflow-x-auto space-y-4">
+      <div>
+        <span class="text-indigo-400 font-bold block mb-1"># Endpoint REST de Consulta de Combinatorias (ms-obras-mas-despliegue)</span>
+        <pre class="text-slate-300">GET /api/v1/mas-despliegue/opex/quiebres/{itemplan}/combinatorias
+Authorization: Bearer &lt;JWT&gt; (Scope: mas_despliegue:quiebres_opex:read_combinatorias)
+X-Correlation-Id: c3d4e5f6-a7b8-4c9d-0e1f-2a3b4c5d6e7f
+
+→ 200 OK:
+{
+  "itemplan": "26-0003322114",
+  "subproyecto": "MANTENIMIENTO FO PLANTA EXTERNA",
+  "faseActiva": 2026,
+  "modoManual": false,
+  "permiteCambioCuenta": true,
+  "combinatorias": [
+    {
+      "idCombinatoria": 104,
+      "ceco": "PE102030",
+      "cuentaContable": "6220101000",
+      "areaFuncional": "1001",
+      "fase": 2026,
+      "presupuesto": 150000.00,
+      "disponibleProyectado": 45800.50,
+      "idLineaOpex": 14,
+      "denominacionLinea": "MANTENIMIENTO_FO",
+      "tieneSaldoSuficiente": true
+    },
+    {
+      "idCombinatoria": 105,
+      "ceco": "PE102031",
+      "cuentaContable": "6220102000",
+      "areaFuncional": "1002",
+      "fase": 2026,
+      "presupuesto": 80000.00,
+      "disponibleProyectado": 1200.00,
+      "idLineaOpex": 15,
+      "denominacionLinea": "EMERGENCIAS_RED",
+      "tieneSaldoSuficiente": false
+    }
+  ]
+}
+→ 403 Forbidden: MSG-MAS-QBO-002 ("Acceso denegado: no cuenta con privilegios para la Bandeja de Quiebres OPEX.")
+→ 404 Not Found: MSG-MAS-QBO-008 ("No se encontró el código de solicitud o Itemplan.")</pre>
+      </div>
+
+      <div class="border-t border-slate-700 pt-4">
+        <span class="text-indigo-400 font-bold block mb-1"># Consulta Relacional de Combinatorias y Disponibilidad (RN-MAS-010 / RN-MAS-022)</span>
+        <pre class="text-slate-300">SELECT slo.id_combinatoria, slo.ceco, slo.cuenta_contable, slo.area_funcional, slo.fase,
+       slo.monto_presupuesto, slo.monto_disponible_proyectado, lo.id_linea_opex, lo.denominacion_linea,
+       (slo.monto_disponible_proyectado &gt;= ocs.costo_unitario_oc) AS tiene_saldo_suficiente,
+       sp.flg_reg_item_capex_opex
+  FROM planobra po
+  JOIN subproyecto sp ON po.id_subproyecto = sp.id_subproyecto
+  JOIN subproyecto_lineaopex_combinatoria slo 
+    ON sp.id_subproyecto = slo.id_subproyecto 
+   AND po.id_fase = slo.id_fase
+  JOIN linea_opex lo ON slo.id_linea_opex = lo.id_linea_opex
+  JOIN orden_compra_solicitud ocs 
+    ON po.itemplan = ocs.itemplan 
+   AND ocs.estado IN (1, 2)
+ WHERE po.itemplan = :itemplan
+   AND slo.estado_activo = TRUE
+ ORDER BY slo.monto_disponible_proyectado DESC;</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Diagrama de Secuencia E2E Interactivo -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Diagrama de Secuencia E2E: Inspección de Combinatorias y Selección Unívoca</h2>
+        <p class="text-xs text-slate-500">Arrastre con el mouse para desplazarse y use los controles (+ / - / ↺) para zoom.</p>
+      </div>
+      <span class="text-xs font-mono text-purple-600 bg-purple-50 px-2 py-1 rounded border border-purple-200">ms-obras-mas-despliegue</span>
+    </div>
+    <div class="dv" id="v1">
+      <div class="zt">
+        <button class="zb" onclick="zi('c1')">+</button>
+        <button class="zb" onclick="zo('c1')">-</button>
+        <button class="zb" onclick="rz('c1')">↺</button>
+      </div>
+      <div class="dc" id="c1">
+        <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Analista as Analista GETEC (ROLE_ANALISTA_GETEC)
+    participant Modal as Modal Liberar (Angular 18+)
+    participant SubComponent as Subcomponente Combinatorias
+    participant GW as AWS API Gateway / Cognito
+    participant MS as ms-obras-mas-despliegue
+    participant DB as Aurora PostgreSQL (Reader Replica)
+
+    Analista->>Modal: Abre modal de liberación para Itemplan
+    Modal->>SubComponent: Inicializa subcomponente con Itemplan
+    SubComponent->>GW: GET /quiebres/{itemplan}/combinatorias (Bearer JWT)
+    GW->>GW: Validar JWT & Scope: mas_despliegue:quiebres_opex:read_combinatorias
+    GW->>MS: Reenviar consulta
+    activate MS
+    MS->>DB: Consultar combinatorias autorizadas y saldos proyectados de la fase
+    DB-->>MS: Dataset de combinatorias contables
+    MS-->>GW: HTTP 200 OK (CombinatoriasOpexResponse)
+    deactivate MS
+    GW-->>SubComponent: HTTP 200 OK JSON
+    SubComponent->>SubComponent: Renderizar tblCombinatoriasOpex con semáforo de saldos
+    Analista->>SubComponent: Marca checkbox de combinatoria con saldo
+    SubComponent->>SubComponent: Resalta fila en verde y desmarca las demás
+    SubComponent-->>Modal: Emite evento con CECO, Cuenta, AF e idLineaOpex
+    Modal-->>Analista: Formulario listo para confirmar liberación
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Pan/Zoom Script -->
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+  const sc = {};
+  function zi(id) {
+    sc[id] = (sc[id] || 1) * 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function zo(id) {
+    sc[id] = (sc[id] || 1) / 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function rz(id) {
+    sc[id] = 1;
+    document.getElementById(id).style.transform = `scale(1)`;
+  }
+</script>
+
+</body>
+</html>
+

@@ -23,7 +23,7 @@ legacy_reference:
 target_architecture:
   frontend: "Angular 18+ (Reactive Forms)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
-status: "Draft"
+status: Validado_Funcional
 priority: "High"
 ---
 
@@ -31,7 +31,7 @@ priority: "High"
 
 > **Identificador:** `HU-MAS-019`  
 > **Flujo Origen:** `FLUJO-MAS-ADM-OC-MAS-TOPENCERT`  
-> **Estado:** Borrador Funcional Nuclear  
+> **Estado:** Validado Funcional  
 > **Leyenda de Auditoría:** ✅ **[Dato Entregado]** | ⚠️ **[FALTA AGREGAR / POR DEFINIR]**
 
 ---
@@ -44,7 +44,7 @@ priority: "High"
 * **Módulo Funcional:** Módulo Administrativo / Certificación / Regularización de Actas CAPEX (✅ Entregado)
 * **Rol de Usuario (Como):** Analista de Gestión Económica / Finanzas (`ROLE_GETEC` / `planestrategia_controlador`) (✅ Entregado)
 * **Acción / Necesidad (Quiero):** Descargar la plantilla oficial en formato Excel (1 columna: `CODIGO SOLICITUD`), cargar el archivo con las solicitudes de Certificación de Orden de Compra CAPEX retenidas en estado `EN ESPERA DE ACTA` (`estado = 5`), auditar en memoria la grilla previa de validaciones (verificación de existencia en base de datos, unicidad de Itemplan asociado y estado inicial estricto en `5`), y confirmar la persistencia atómica en lote para transicionar dichas solicitudes al estado **`PENDIENTE`** (`estado = 1`), registrando la auditoría del usuario y fecha de desbloqueo. (✅ Entregado)
-* **Valor / Beneficio (Para):** Desbloquear administrativamente y en bloque las solicitudes de certificación cuyas actas digitales han completado su circuito de suscripción o han recibido exención formal de firmas (`RN-MAS-008`), permitiendo que queden inmediatamente disponibles en la cola de trabajo de [HU-MAS-014](file:///c:/Users/Fernando/PhpstormProjects/migracion-aws-specs/04_borradores/HU-MAS-014/HU-MAS-014-input.md) para recibir el Código de Certificación contable de SAP ERP, evitando cuellos de botella operativos y garantizando la trazabilidad inmutable de la regularización. (✅ Entregado)
+* **Valor / Beneficio (Para):** Desbloquear administrativamente y en bloque las solicitudes de certificación cuyas actas digitales han completado su circuito de suscripción o han recibido exención formal de firmas (`RN-MAS-008`), permitiendo que queden inmediatamente disponibles en la cola de trabajo de [HU-MAS-014](../HU-MAS-014/HU-MAS-014-input.md) para recibir el Código de Certificación contable de SAP ERP, evitando cuellos de botella operativos y garantizando la trazabilidad inmutable de la regularización. (✅ Entregado)
 
 ### 1.1 Perfilamiento, Seguridad y Permisos Requeridos (OAuth2 / ABAC)
 * **Roles RBAC Autorizados (SSOT):**
@@ -207,7 +207,7 @@ flowchart TD
 
 ## 5. Reglas de Negocio Vinculadas (SSOT)
 
-* **`RN-MAS-008` (Sincronización de Actas y Certificación):** Toda solicitud de certificación de OC en espera de acta (`estado = 5`) requiere la confirmación formal de firmas digitales o subsanación administrativa para transitar al estado `PENDIENTE` (`estado = 1`), condición indispensable para que GETEC pueda imputar el código contable de certificación en [HU-MAS-014](file:///c:/Users/Fernando/PhpstormProjects/migracion-aws-specs/04_borradores/HU-MAS-014/HU-MAS-014-input.md).
+* **`RN-MAS-008` (Sincronización de Actas y Certificación):** Toda solicitud de certificación de OC en espera de acta (`estado = 5`) requiere la confirmación formal de firmas digitales o subsanación administrativa para transitar al estado `PENDIENTE` (`estado = 1`), condición indispensable para que GETEC pueda imputar el código contable de certificación en [HU-MAS-014](../HU-MAS-014/HU-MAS-014-input.md).
 * **`RN-GLO-001` (Registro Inmutable de Auditoría Transaccional):** Toda transición masiva registra el usuario que promovió la solicitud (`usuario_to_pndte`) y la fecha exacta del movimiento (`fecha_to_pndte`).
 * **`RN-GLO-002` (Control de Concurrencia y Bloqueo Optimista):** La transacción por lote bloquea atómicamente los registros de la solicitud para impedir dobles transiciones concurrentes.
 * **`RN-GLO-003` (Trazabilidad E2E de Eventos de Integración):** Las solicitudes transitadas quedan disponibles en tiempo real en los filtros de estado `PENDIENTE` de la consola de certificación CAPEX.
@@ -262,7 +262,7 @@ flowchart TD
 - [x] Controles UI nombrados bajo nomenclatura estándar Java/.NET (`lbl...`, `btn...`, `frm...`, `fup...`, `tbl...`, `pnl...`, `mdl...`, `tst...`).
 - [x] CERO dependencias de capturas/imágenes As-Is (`assets/*.png`); diseño descrito exhaustivamente.
 - [x] Seguridad desacoplada mediante Scope OAuth2 (`mas_despliegue:orden_compra:transitar_actas_capex`) y claims ABAC.
-- [x] Regularización atómica de solicitudes hacia estado `PENDIENTE` (`1`) para habilitar [HU-MAS-014](file:///c:/Users/Fernando/PhpstormProjects/migracion-aws-specs/04_borradores/HU-MAS-014/HU-MAS-014-input.md).
+- [x] Regularización atómica de solicitudes hacia estado `PENDIENTE` (`1`) para habilitar [HU-MAS-014](../HU-MAS-014/HU-MAS-014-input.md).
 - [x] Catálogo exhaustivo de mensajes de negocio (`MSG-MAS-TPC-001` .. `MSG-MAS-TPC-009` y `MSG-MAS-SUC-006`).
 - [x] Trazabilidad estricta con el flujo de proceso origen (`FLUJO-MAS-ADM-OC-MAS-TOPENCERT`).
 - [x] CERO modificaciones en `05_historias/` (aislamiento garantizado).

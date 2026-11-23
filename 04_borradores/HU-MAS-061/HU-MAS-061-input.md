@@ -21,7 +21,7 @@ legacy_reference:
 target_architecture:
   frontend: "Angular 18+ (Material Data Tables / Standalone Grid Component)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
-status: "Draft"
+status: Validado_Funcional
 priority: "Medium"
 ---
 
@@ -29,7 +29,7 @@ priority: "Medium"
 
 > **Identificador:** `HU-MAS-061`  
 > **Flujo Origen:** `FLUJO-MAS-ADM-PRE-CONF-SUBPROY`  
-> **Estado:** Borrador Funcional Nuclear  
+> **Estado:** Validado Funcional  
 > **Leyenda de Auditoría:** ✅ **[Dato Entregado]** | ⚠️ **[FALTA AGREGAR / POR DEFINIR]**
 
 ---

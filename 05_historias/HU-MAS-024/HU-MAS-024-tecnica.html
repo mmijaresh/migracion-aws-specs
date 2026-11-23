@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-024 (Técnica): Certificación Operativa Individual de Solicitudes de OC CAPEX</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 540px; height: 680px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: center; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 5px; background: rgba(255,255,255,.95); padding: 5px; border-radius: 8px; border: 1px solid #cbd5e1; }
+    .zb { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 6px; color: #334155; cursor: pointer; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+  <div class="max-w-6xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+      <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Técnica (SDD)</span>
+      <h1 class="text-base font-bold text-slate-900">HU-MAS-024: ms-obras-mas-despliegue – Certificación Individual OC CAPEX</h1>
+    </div>
+    <div class="flex gap-2">
+      <a href="HU-MAS-024-funcional.html" class="px-3 py-1.5 border border-indigo-300 text-xs font-medium rounded-lg text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition shadow-sm">📋 Ver Funcional</a>
+      <button onclick="window.print()" class="px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+
+  <!-- Resumen de Arquitectura -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Microservicio</span>
+      <p class="font-bold text-indigo-600 text-sm">ms-obras-mas-despliegue</p>
+      <p class="text-slate-500">Puerto 8084 • Spring Boot 3.3</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Bounded Context</span>
+      <p class="font-bold text-slate-800 text-sm">atencion_orden_compra</p>
+      <p class="text-slate-500">Dominio: mas_despliegue</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Scope OAuth2</span>
+      <p class="font-bold text-purple-600 text-sm truncate">mas_despliegue:orden_compra_capex:certify</p>
+      <p class="text-slate-500">Roles: ROLE_ADMIN_OC / ROLE_GETEC</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Persistencia & Mensajería</span>
+      <p class="font-bold text-emerald-600 text-sm">Aurora PostgreSQL + MSK</p>
+      <p class="text-slate-500">CloudEvents 1.0 JSON</p>
+    </div>
+  </div>
+
+  <!-- Contratos REST y DDL -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Contratos OpenAPI 3.0 & Modelo DDL PostgreSQL</h2>
+    <div class="bg-slate-900 text-slate-200 font-mono text-xs p-5 rounded-xl overflow-x-auto space-y-4">
+      <div>
+        <span class="text-indigo-400 font-bold block mb-1"># Endpoint REST Transaccional (ms-obras-mas-despliegue)</span>
+        <pre class="text-slate-300">POST /api/v1/mas-despliegue/orden-compra/capex/certificacion/procesar
+     Authorization: Bearer &lt;JWT&gt; (Scope: mas_despliegue:orden_compra_capex:certify)
+     Content-Type: application/json
+     Request Body:
+     {
+       "codigoSolicitud": "2026-03-00089",
+       "codigoCertificacion": "CERT-2026-8899",
+       "observacion": "Certificación contable por cierre conforme de obra."
+     }
+     
+     → 200 OK:
+     {
+       "codigoSolicitud": "2026-03-00089",
+       "itemplan": "24-001234-CAPEX",
+       "nroCertificacion": "CERT-2026-8899",
+       "estado": "ATENDIDO",
+       "montoCertificado": 14250.80,
+       "elementoPep2": "P-2026-LIMA-001.2",
+       "fechaCertificacion": "2026-11-11T17:30:00.000Z",
+       "usuarioCertificador": "ADMIN_OC_USER",
+       "mensaje": "Se certificó la solicitud de Orden de Compra exitosamente con el código CERT-2026-8899."
+     }
+     → 409 Conflict: MSG-MAS-ADM-012 ("Acta no cuenta con el 100% de firmas digitales suscritas.")
+     → 409 Conflict: MSG-MAS-ADM-010 ("La solicitud no cuenta con saldo presupuestal suficiente...")</pre>
+      </div>
+
+      <div class="border-t border-slate-700 pt-4">
+        <span class="text-indigo-400 font-bold block mb-1"># Sentencias DDL y Actualización Transaccional Atómica</span>
+        <pre class="text-slate-300">-- 1. Actualización de solicitud de certificación a ATENDIDO (2)
+UPDATE solicitud_orden_compra
+SET estado = 2,
+    nro_certificacion = :codigo_certificacion,
+    usuario_valida = :usuario_ejecutor,
+    fecha_valida = NOW(),
+    updated_at = NOW()
+WHERE codigo_solicitud = :codigo_solicitud AND tipo_solicitud = 3 AND estado = 1;
+
+-- 2. Actualización del consumo presupuestal en la bolsa PEP 2
+UPDATE planobra_bolsa
+SET monto_consumido = monto_consumido + :monto_solicitud,
+    saldo_disponible = saldo_disponible - :monto_solicitud,
+    fec_ult_consumo = NOW(),
+    updated_at = NOW()
+WHERE codigo_pep = :codigo_pep2;
+
+-- 3. Registro de auditoría transaccional inmutable (RN-GLO-001)
+INSERT INTO log_auditoria_orden_compra (
+    id_log, codigo_solicitud, itemplan, tipo_evento, nro_certificacion, monto_liquidado, usuario_registro, fecha_registro
+) VALUES (
+    gen_random_uuid(), :codigo_solicitud, :itemplan, 'CERTIFICACION_INDIVIDUAL_CAPEX', :codigo_certificacion, :monto_solicitud, :usuario_ejecutor, NOW()
+);</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Evento Kafka CloudEvents -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-2">Evento Kafka Asíncrono (CloudEvents 1.0)</h2>
+    <p class="text-xs text-slate-500 mb-4">Publicado en el topic <code class="bg-slate-100 text-indigo-600 px-1 py-0.5 rounded font-mono">telecom.mas-despliegue.orden-compra.certificada-capex.v1</code> con partition key = <code class="font-mono">data.itemplan</code>.</p>
+    <div class="bg-slate-900 text-slate-200 font-mono text-xs p-5 rounded-xl overflow-x-auto">
+      <pre class="text-emerald-400">{
+  "specversion": "1.0",
+  "id": "b1a2c3d4-5678-90ab-cdef-1234567890ab",
+  "source": "/ms-obras-mas-despliegue/orden-compra/capex",
+  "type": "telecom.mas-despliegue.orden-compra.certificada-capex",
+  "datacontenttype": "application/json",
+  "time": "2026-11-11T17:30:00.000Z",
+  "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+  "data": {
+    "codigoSolicitud": "2026-03-00089",
+    "itemplan": "24-001234-CAPEX",
+    "tipoPresupuesto": "CAPEX",
+    "nroCertificacion": "CERT-2026-8899",
+    "montoCertificado": 14250.80,
+    "elementoPep2": "P-2026-LIMA-001.2",
+    "idEstadoFirma": 5,
+    "usuarioCertificador": "ADMIN_OC_USER",
+    "fechaCertificacion": "2026-11-11T17:30:00.000Z"
+  }
+}</pre>
+    </div>
+  </div>
+
+  <!-- Diagrama de Secuencia E2E Interactivo -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Diagrama de Secuencia Transaccional E2E</h2>
+        <p class="text-xs text-slate-500">Arrastre con el mouse para desplazarse y use los controles (+ / - / ↺) para zoom.</p>
+      </div>
+      <span class="text-xs font-mono text-purple-600 bg-purple-50 px-2 py-1 rounded border border-purple-200">ms-obras-mas-despliegue</span>
+    </div>
+    <div class="dv" id="v1">
+      <div class="zt">
+        <button class="zb" onclick="zi('c1')">+</button>
+        <button class="zb" onclick="zo('c1')">-</button>
+        <button class="zb" onclick="rz('c1')">↺</button>
+      </div>
+      <div class="dc" id="c1">
+        <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Analista as Administrador OC / GETEC (Frontend)
+    participant APIGW as Amazon API Gateway
+    participant MS as ms-obras-mas-despliegue
+    participant DB as Aurora PostgreSQL (Master)
+    participant Kafka as Amazon MSK (Kafka)
+
+    Note over Analista,Kafka: Fase 1: Solicitud de Certificación
+    Analista->>Analista: Clic en icnCertificarSolicitud en fila de grilla
+    Analista->>Analista: Desplegar modal mdlCertificarSolicitud y auditar montos
+    Analista->>Analista: Digitar txtCodigoCertificacion (ej. CERT-2026-8899)
+    Analista->>APIGW: POST /api/v1/mas-despliegue/orden-compra/capex/certificacion/procesar (JSON + JWT)
+    APIGW->>MS: Forward request con claims validados
+
+    Note over Analista,Kafka: Fase 2: Ejecución Transaccional Atómica
+    MS->>DB: Consultar solicitud y verificar idEstadoFirma = 5 (RN-MAS-008)
+    alt Firmas Incompletas (idEstadoFirma != 5)
+        DB-->>MS: idEstadoFirma = 3 (Firmas pendientes)
+        MS-->>APIGW: 409 Conflict (MSG-MAS-ADM-012)
+        APIGW-->>Analista: 409 Error "Acta no cuenta con el 100% de firmas digitales"
+    else Firmas Completas (idEstadoFirma = 5)
+        MS->>DB: Consultar disponibilidad en bolsa presupuestal PEP 2 (RN-MAS-023)
+        alt Saldo Insuficiente en Bolsa PEP 2
+            DB-->>MS: saldo_disponible < monto_solicitud
+            MS-->>APIGW: 409 Conflict (MSG-MAS-ADM-010)
+            APIGW-->>Analista: 409 Error "Sin saldo presupuestal suficiente en PEP 2"
+        else Saldo Presupuestal Suficiente
+            critical Bloque Transaccional @Transactional
+                MS->>DB: UPDATE solicitud_orden_compra SET estado = 2, nro_certificacion = :codigo
+                MS->>DB: UPDATE planobra_bolsa SET saldo_disponible = saldo_disponible - :monto
+                MS->>DB: INSERT INTO log_auditoria_orden_compra
+            end
+            MS->>Kafka: Publish telecom.mas-despliegue.orden-compra.certificada-capex.v1
+            Kafka-->>MS: Ack Broker (RecordMetadata)
+            MS-->>APIGW: 200 OK (RespuestaCertificacionCapex)
+            APIGW-->>Analista: 200 OK (Cerrar modal, emitir MSG-MAS-SUC-009 y actualizar grilla)
+        end
+    end
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Pan/Zoom Script -->
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+  const sc = {};
+  function zi(id) {
+    sc[id] = (sc[id] || 1) * 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function zo(id) {
+    sc[id] = (sc[id] || 1) / 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function rz(id) {
+    sc[id] = 1;
+    document.getElementById(id).style.transform = `scale(1)`;
+  }
+</script>
+
+</body>
+</html>
+

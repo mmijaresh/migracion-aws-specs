@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-018 - Atención Masiva de Edición de Orden de Compra OPEX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; height: 460px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; display:flex; align-items:center; justify-content:center; }
+    .zt { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1 }
+    .zb { width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer; }
+    .gkw { color: #f43f5e; font-weight: 600; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+<!-- Top Navigation -->
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">HU-MAS-018</span>
+      <h1 class="text-base font-bold text-slate-900 truncate">Atención Masiva en Lote de Edición de Orden de Compra OPEX</h1>
+    </div>
+    <div class="flex items-center space-x-2">
+      <a href="HU-MAS-018-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+      <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+  <!-- Resumen de Usuario -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Como</span>
+      <p class="font-semibold text-slate-700">Analista de Gestión Económica / Finanzas (ROLE_GETEC) con permisos de control presupuestal OPEX (CECO) en Más Despliegue</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Quiero</span>
+      <p class="font-semibold text-slate-700">Cargar masivamente el archivo Excel de 3 columnas (Solicitud, OC y Costo SAP), validar en memoria y procesar el lote de adendas OPEX</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Para</span>
+      <p class="font-semibold text-slate-700">Conciliar adendas de costo sobre gasto operativo CECO con SAP, actualizar el maestro de obras y sincronizar el circuito de certificación retenida (RN-MAS-008)</p>
+    </div>
+  </div>
+
+  <!-- Fases Operativas en 4 Pasos -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Módulo de Atención Masiva de Edición OC OPEX (4 Fases Operativas)</h2>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
+      <div class="p-4 bg-purple-50 rounded-xl border border-purple-200">
+        <div class="w-8 h-8 rounded-full bg-purple-600 text-white flex items-center justify-center font-bold text-sm mb-2">1</div>
+        <h4 class="font-bold text-purple-800 mb-1">Descarga Formato</h4>
+        <p class="text-xs text-purple-700">Descarga plantilla <code class="bg-purple-100 px-1 rounded">plantilla_edicion_oc_opex.xlsx</code> con 3 columnas: Código Solicitud, Orden Compra y Costo SAP.</p>
+      </div>
+      <div class="p-4 bg-indigo-50 rounded-xl border border-indigo-200">
+        <div class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-sm mb-2">2</div>
+        <h4 class="font-bold text-indigo-800 mb-1">Carga e Inspección</h4>
+        <p class="text-xs text-indigo-700">Carga el archivo completado. El backend valida existencia de solicitud tipo Edición OPEX, estado PENDIENTE, CECO válido y consistencia matemática.</p>
+      </div>
+      <div class="p-4 bg-amber-50 rounded-xl border border-amber-200">
+        <div class="w-8 h-8 rounded-full bg-amber-600 text-white flex items-center justify-center font-bold text-sm mb-2">3</div>
+        <h4 class="font-bold text-amber-800 mb-1">Pre-Visualización</h4>
+        <p class="text-xs text-amber-700">Audita la grilla reactiva con métricas en tiempo real: Total Registros, Conformes (badge verde) y Observados (badge rojo con motivo de error).</p>
+      </div>
+      <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-200">
+        <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm mb-2">4</div>
+        <h4 class="font-bold text-emerald-800 mb-1">Procesar y Desbloquear</h4>
+        <p class="text-xs text-emerald-700">Confirma en modal y ejecuta lote atómico: solicitudes a ATENDIDO, obras con nuevo costo y certificación vinculada sincronizada (RN-MAS-008).</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Matriz de Controles UI -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Matriz de Componentes y Controles UI (Estándar Java/.NET)</h2>
+    <table class="min-w-full divide-y divide-slate-200 text-xs">
+      <thead class="bg-slate-50 text-slate-700">
+        <tr>
+          <th class="px-3 py-2 text-left font-semibold">Identificador</th>
+          <th class="px-3 py-2 text-left font-semibold">Tipo</th>
+          <th class="px-3 py-2 text-center font-semibold">Obligatorio</th>
+          <th class="px-3 py-2 text-left font-semibold">Función Operativa</th>
+          <th class="px-3 py-2 text-left font-semibold">Comportamiento Reactivo (Angular 18+)</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">btnDescargarPlantilla</td>
+          <td class="px-3 py-2">Botón Acción</td>
+          <td class="px-3 py-2 text-center text-slate-500">No</td>
+          <td class="px-3 py-2">Descarga plantilla oficial de 3 columnas</td>
+          <td class="px-3 py-2">Invoca endpoint binario sin recargar página</td>
+        </tr>
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">fileInputExcel</td>
+          <td class="px-3 py-2">Selector Archivo</td>
+          <td class="px-3 py-2 text-center text-rose-600 font-bold">Sí</td>
+          <td class="px-3 py-2">Selección de archivo .xls o .xlsx (hasta 10MB)</td>
+          <td class="px-3 py-2">Valida extensión y peso en cliente; activa botón Cargar</td>
+        </tr>
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">btnCargarArchivo</td>
+          <td class="px-3 py-2">Botón Primario</td>
+          <td class="px-3 py-2 text-center text-rose-600 font-bold">Sí</td>
+          <td class="px-3 py-2">Envía multipart/form-data a validación en memoria</td>
+          <td class="px-3 py-2">Muestra spinner y deshabilita interacción mientras procesa</td>
+        </tr>
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">gridPrevisualizacion</td>
+          <td class="px-3 py-2">Grilla Paginada</td>
+          <td class="px-3 py-2 text-center text-slate-500">No</td>
+          <td class="px-3 py-2">Muestra registros leídos con estado Conforme / Observado</td>
+          <td class="px-3 py-2">Filtrado local por estado y búsqueda instantánea</td>
+        </tr>
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">btnProcesarLote</td>
+          <td class="px-3 py-2">Botón Éxito</td>
+          <td class="px-3 py-2 text-center text-rose-600 font-bold">Sí</td>
+          <td class="px-3 py-2">Abre modal de confirmación y despacha ejecución atómica</td>
+          <td class="px-3 py-2">Habilitado solo si existe al menos 1 registro conforme</td>
+        </tr>
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">modalConfirmacionProceso</td>
+          <td class="px-3 py-2">Modal Diálogo</td>
+          <td class="px-3 py-2 text-center text-rose-600 font-bold">Sí</td>
+          <td class="px-3 py-2">Solicita confirmación explícita indicando cantidad de adendas OPEX</td>
+          <td class="px-3 py-2">Al confirmar, invoca API de procesamiento transaccional</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Diagrama de Flujo Funcional con Mermaid Pan/Zoom -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Diagrama de Flujo Funcional (Mermaid Interactivo)</h2>
+        <p class="text-xs text-slate-500">Arrastre para mover y use los botones (+ / - / Reset) para ampliar o restablecer la visualización.</p>
+      </div>
+      <span class="text-xs font-mono text-purple-600 bg-purple-50 px-2 py-1 rounded-md border border-purple-200">FLUJO-MAS-ADM-OC-MAS-DEV-OPEX</span>
+    </div>
+    <div class="dv" id="v1">
+      <div class="zt">
+        <button class="zb" onclick="zi('c1')">+</button>
+        <button class="zb" onclick="zo('c1')">-</button>
+        <button class="zb" onclick="rz('c1')">↺</button>
+      </div>
+      <div class="dc" id="c1">
+        <div class="mermaid">
+flowchart TD
+    Inicio(["🟢 Inicio: Módulo Edición Masiva OC OPEX"]) --> Descarga["Analista descarga plantilla Excel de 3 columnas"]
+    Descarga --> Llena["Completa Códigos de Solicitud, OC y Nuevo Costo SAP"]
+    Llena --> Sube["Selecciona archivo y hace clic en Cargar Archivo"]
+    Sube --> ValidaFormat{"¿Formato .xls/.xlsx y columnas correctas?"}
+    ValidaFormat -- No --> ErrFormat["🔴 Mostrar Error MSG-MAS-VAL-001 y rechazar"]
+    ValidaFormat -- Sí --> ValidaFilas["Backend valida fila por fila contra BD en memoria"]
+    
+    ValidaFilas --> ValReg{"¿Fila cumple reglas de negocio?"}
+    ValReg -- No --> MarcaObs["Marcar registro como OBSERVADO con motivo"]
+    ValReg -- Sí --> MarcaConf["Marcar registro como CONFORME"]
+    
+    MarcaObs --> RenderGrid["Renderizar Grilla de Pre-visualización"]
+    MarcaConf --> RenderGrid
+    
+    RenderGrid --> HayConf{"¿Existe al menos 1 registro conforme?"}
+    HayConf -- No --> BloqProc["Bloquear botón 'Procesar Lote'"]
+    HayConf -- Sí --> HabilitaProc["Habilitar botón 'Procesar Lote'"]
+    
+    HabilitaProc --> ClickProc["Analista hace clic en 'Procesar Lote'"]
+    ClickProc --> Modal["Mostrar modal de confirmación con balance"]
+    Modal --> Confirma{"¿Usuario confirma?"}
+    Confirma -- No --> Cancelar["Cerrar modal y mantener grilla"]
+    Confirma -- Sí --> Transac["Ejecutar lote transaccional atómico"]
+    
+    Transac --> UpdSol["Actualizar solicitud_orden_compra a ATENDIDO (estado = 2)"]
+    UpdSol --> UpdObra["Actualizar planobra costo_sap = nuevo_costo"]
+    UpdObra --> EvalCert{"¿Obra tiene certificación retenida por adenda (tipo=3, est=4)?"}
+    
+    EvalCert -- Sí --> EvalFirmas{"¿Acta con firmas digitales completas (idEstadoFirma = 5)?"}
+    EvalFirmas -- Sí --> CertPend["Actualizar certificación a PENDIENTE (1) - Habilitada para HU-MAS-015"]
+    EvalFirmas -- No --> CertActa["Actualizar certificación a EN ESPERA DE ACTA (5)"]
+    
+    EvalCert -- No --> FinAudit["Registrar log de auditoría y despachar evento Kafka"]
+    CertPend --> FinAudit
+    CertActa --> FinAudit
+    
+    FinAudit --> Fin(["🔴 Fin: Lote OPEX procesado con éxito"])
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reglas de Negocio Vinculadas -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Reglas de Negocio Oficiales Aplicadas</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+      <div class="p-4 rounded-xl border border-purple-200 bg-purple-50/50">
+        <span class="font-mono font-bold text-purple-700 block text-sm mb-1">RN-MAS-006: Despacho y Atención de Edición de OC</span>
+        <p class="text-slate-600 mb-2">Permite la edición de la orden de compra y adenda de costo OPEX. Al ser atendida, el estado de la solicitud cambia a ATENDIDO (2), se registra la fecha/usuario de atención y se sincroniza el nuevo <code class="bg-white px-1 border rounded">costo_sap</code> en el maestro de obras.</p>
+        <span class="inline-block px-2 py-0.5 bg-purple-100 text-purple-800 rounded font-semibold text-[11px]">Estado Solicitud: ATENDIDO (2)</span>
+      </div>
+      <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/50">
+        <span class="font-mono font-bold text-emerald-700 block text-sm mb-1">RN-MAS-008: Sincronización de Certificación Retenida</span>
+        <p class="text-slate-600 mb-2">Si la obra registra una solicitud de certificación contable retenida por adenda pendiente (<code class="bg-white px-1 border rounded">tipo_solicitud = 3 AND estado = 4</code>), al atenderse la edición OPEX:</p>
+        <ul class="list-disc list-inside text-slate-600 space-y-1">
+          <li>Si el acta tiene firmas digitales completas (<code class="bg-white px-1 border rounded">idEstadoFirma = 5</code>): pasa a <strong>PENDIENTE (1)</strong>, lista para certificar en <a href="HU-MAS-015.html" class="text-emerald-700 underline font-semibold">HU-MAS-015</a>.</li>
+          <li>Si el acta no tiene firmas completas (<code class="bg-white px-1 border rounded">idEstadoFirma != 5</code>): pasa a <strong>EN ESPERA DE ACTA (5)</strong>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Escenarios BDD Gherkin -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <h2 class="text-lg font-bold text-slate-900">Criterios de Aceptación y Escenarios BDD (Gherkin)</h2>
+    
+    <div class="border border-slate-200 rounded-xl p-4 bg-slate-900 text-slate-100 font-mono text-xs">
+      <div class="text-emerald-400 font-bold mb-2"># Escenario 1: Carga, validación conforme y procesamiento atómico con sincronización RN-MAS-008</div>
+      <p><span class="gkw">DADO</span> que el Analista de Gestión Económica tiene el permiso "mas_despliegue:orden_compra:atender_edicion_opex"</p>
+      <p><span class="gkw">Y</span> existen solicitudes de edición OPEX en estado PENDIENTE con montos de adenda aprobados</p>
+      <p><span class="gkw">Y</span> la obra "24-001234-OPEX" tiene una certificación retenida (tipo 3, estado 4) con firmas completas (idEstadoFirma = 5)</p>
+      <p><span class="gkw">CUANDO</span> el usuario carga el archivo Excel con 50 registros conformes y confirma en el modal de procesamiento</p>
+      <p><span class="gkw">ENTONCES</span> el sistema actualiza las 50 solicitudes a estado ATENDIDO (2)</p>
+      <p><span class="gkw">Y</span> actualiza el costo_sap en las obras correspondientes</p>
+      <p><span class="gkw">Y</span> transiciona la certificación de la obra "24-001234-OPEX" a estado PENDIENTE (1)</p>
+      <p><span class="gkw">Y</span> publica el evento Kafka "telecom.mas-despliegue.orden-compra.edicion-atendida-opex.v1"</p>
+    </div>
+
+    <div class="border border-slate-200 rounded-xl p-4 bg-slate-900 text-slate-100 font-mono text-xs">
+      <div class="text-rose-400 font-bold mb-2"># Escenario 2: Detección de inconsistencias y bloqueo preventivo</div>
+      <p><span class="gkw">DADO</span> que el usuario sube un archivo Excel que contiene códigos de solicitud inexistentes o ya atendidos</p>
+      <p><span class="gkw">O</span> valores de costo negativos o alfanuméricos</p>
+      <p><span class="gkw">CUANDO</span> el servicio procesa la validación en memoria</p>
+      <p><span class="gkw">ENTONCES</span> los registros defectuosos se marcan como OBSERVADO con su motivo específico en la grilla</p>
+      <p><span class="gkw">Y</span> si la totalidad de registros están observados, el botón "Procesar Lote" permanece inhabilitado</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- Pan/Zoom Script -->
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+  const sc = {};
+  function zi(id) {
+    sc[id] = (sc[id] || 1) * 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function zo(id) {
+    sc[id] = (sc[id] || 1) / 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function rz(id) {
+    sc[id] = 1;
+    document.getElementById(id).style.transform = `scale(1)`;
+  }
+</script>
+
+</body>
+</html>
+

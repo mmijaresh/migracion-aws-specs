@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-052 - Inactivación y Baja Lógica (Soft Delete) de Bolsa PEP CAPEX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; height: 500px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; display:flex; align-items:center; justify-content:center; }
+    .zt { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1 }
+    .zb { width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer; }
+    .gkw { color: #f43f5e; font-weight: 600; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+<!-- Top Navigation -->
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">HU-MAS-052</span>
+      <h1 class="text-base font-bold text-slate-900 truncate">Inactivación y Baja Lógica (Soft Delete) de Bolsa PEP CAPEX con Auditoría Inmutable</h1>
+    </div>
+    <div class="flex items-center space-x-2">
+      <a href="HU-MAS-052-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+      <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+  <!-- Resumen de Usuario -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Como</span>
+      <p class="font-semibold text-slate-700">Analista GETEC / Supervisor Financiero CAPEX</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Quiero</span>
+      <p class="font-semibold text-slate-700">Inactivar lógicamente una Bolsa PEP activa mediante diálogo de confirmación y registro de auditoría inmutable</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Para</span>
+      <p class="font-semibold text-slate-700">Bloquear la imputación de nuevas órdenes de compra preservando el histórico y la integridad referencial de obras previas</p>
+    </div>
+  </div>
+
+  <!-- Diagrama Interactivo de Flujo -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Flujo de Inactivación y Baja Lógica (Soft Delete)</h2>
+        <p class="text-xs text-slate-500">Selección contextual en grilla, diálogo de confirmación, actualización transaccional y bloqueo downstream</p>
+      </div>
+      <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md font-mono">Mermaid Nativo</span>
+    </div>
+
+    <div class="dv" id="diagramView">
+      <div class="zt">
+        <button class="zb" onclick="zoom(0.1)" title="Acercar">+</button>
+        <button class="zb" onclick="zoom(-0.1)" title="Alejar">-</button>
+        <button class="zb" onclick="resetZoom()" title="Restablecer">↺</button>
+      </div>
+      <div class="dc" id="diagramContainer">
+        <div class="mermaid">
+flowchart TD
+    subgraph S1 ["1. Identificación y Selección en Consola"]
+        start_node(["🟢 Inicio: Operador en Consola de Bolsas PEP"]) --> locate_row["🔍 Localizar Fila de Bolsa en Grilla"]
+        locate_row --> check_status{"¿Estado = ACTIVO?"}
+        check_status -- "No (Inactivo)" --> hide_action["🔒 Icono Oculto / Deshabilitado"]
+        hide_action --> end_blocked(["🔴 Fin: Acción No Disponible"])
+        check_status -- "Sí (Activo)" --> click_trash["👆 Clic en Icono icnAccionEliminarBolsa"]
+    end
+
+    subgraph S2 ["2. Confirmación Explícita de Baja"]
+        click_trash --> open_modal["🪟 Desplegar Modal mdlConfirmarInactivacionBolsa"]
+        open_modal --> show_summary["📋 Exhibir Detalles: PEP 1, Subproyecto, Estación, Fase"]
+        show_summary --> user_decision{"¿Decisión del Usuario?"}
+        user_decision -- "Cancelar / ESC" --> click_cancel["❌ Clic en btnCancelarInactivacionBolsa"]
+        click_cancel --> close_modal_cancel["🔒 Cerrar Diálogo Modal"]
+        close_modal_cancel --> keep_active["🟢 La bolsa permanece ACTIVA sin cambios"]
+        keep_active --> end_cancel(["🔴 Fin: Operación Cancelada"])
+    end
+
+    subgraph S3 ["3. Ejecución Transaccional y Auditoría"]
+        user_decision -- "Confirmar Inactivación" --> click_confirm["⚠️ Clic en btnConfirmarInactivacionBolsa"]
+        click_confirm --> show_spin["⏳ Mostrar spnInactivandoBolsa"]
+        show_spin --> update_db["⚡ Actualizar estado = 2, fecha_cancela y usuario_cancela"]
+        update_db --> check_concurrency{"¿Fila afectada == 1?"}
+        check_concurrency -- "No (Bolsa ya inactiva)" --> err_concurrency["🚫 Alerta MSG-MAS-ERR-003: Bolsa no hallada o ya inactiva"]
+        err_concurrency --> close_modal_cancel
+        check_concurrency -- "Sí" --> log_audit["📝 Persistir Evento en Tabla de Auditoría Inmutable"]
+        log_audit --> emit_success["🎉 Toast Verde MSG-MAS-SUC-052: Bolsa inactivada correctamente"]
+        emit_success --> close_modal_ok["🔒 Cerrar Diálogo Modal"]
+        close_modal_ok --> update_grid["🔄 Actualizar Badge a INACTIVO y Ocultar Icono de Acción"]
+        update_grid --> end_ok(["🔴 Fin: Bolsa Inactivada y Bloqueada Downstream"])
+    end
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Matriz de Reglas de Negocio -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Reglas de Negocio Aplicables (SSOT)</h2>
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-slate-200 text-xs">
+        <thead class="bg-slate-50">
+          <tr>
+            <th class="px-4 py-2.5 text-left font-bold text-slate-600">Código</th>
+            <th class="px-4 py-2.5 text-left font-bold text-slate-600">Nombre de la Regla</th>
+            <th class="px-4 py-2.5 text-left font-bold text-slate-600">Condición Lógica / Validación Algorítmica</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200 bg-white">
+          <tr>
+            <td class="px-4 py-2 font-mono font-bold text-purple-600">RN-MAS-010</td>
+            <td class="px-4 py-2 font-medium text-slate-900">Imputación Presupuestaria Condicional y Excluyente OPEX vs CAPEX</td>
+            <td class="px-4 py-2 text-slate-600">Aplica exclusivamente sobre bolsas de inversión de capital (CAPEX) en Más Despliegue.</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-2 font-mono font-bold text-purple-600">RN-MAS-013</td>
+            <td class="px-4 py-2 font-medium text-slate-900">Gobernanza de Bolsas Presupuestales PEP</td>
+            <td class="px-4 py-2 text-slate-600">Al transitar a estado = 2 (INACTIVO), el motor presupuestal bloquea de forma inmediata cualquier nueva orden de compra o cotización.</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-2 font-mono font-bold text-purple-600">RN-GLO-001</td>
+            <td class="px-4 py-2 font-medium text-slate-900">Auditoría Inmutable (Soft Delete Obligatorio)</td>
+            <td class="px-4 py-2 text-slate-600">Prohibición estricta de eliminación física (DELETE). La baja se ejecuta actualizando estado = 2, fecha_cancela = NOW() y usuario_cancela.</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-2 font-mono font-bold text-purple-600">RN-GLO-002</td>
+            <td class="px-4 py-2 font-medium text-slate-900">Prerrequisito de Autenticación y Rol Activo RBAC/JWT</td>
+            <td class="px-4 py-2 text-slate-600">Exige sesión activa y posesión del scope mas_despliegue:presupuesto:bolsa_pep:delete.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Catálogo de Mensajes y Controles UI -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+      <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Mensajería Oficial</h2>
+      <div class="space-y-2 text-xs">
+        <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-lg">
+          <span class="font-bold text-emerald-800 font-mono">MSG-MAS-SUC-052 (Éxito):</span>
+          <p class="text-emerald-700 mt-0.5">"La bolsa PEP {pep1} para el subproyecto {subproyecto} fue inactivada correctamente."</p>
+        </div>
+        <div class="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+          <span class="font-bold text-blue-800 font-mono">MSG-MAS-CNF-052 (Confirmación):</span>
+          <p class="text-blue-700 mt-0.5">"¿Está seguro de que desea inactivar la bolsa PEP {pep1}? Esta acción impedirá que se imputen nuevas órdenes de compra sobre esta combinatoria."</p>
+        </div>
+        <div class="p-3 bg-rose-50 border border-rose-200 rounded-lg">
+          <span class="font-bold text-rose-800 font-mono">MSG-MAS-ERR-003 (Error / Concurrencia):</span>
+          <p class="text-rose-700 mt-0.5">"No se encontró la bolsa presupuestal especificada o ya se encuentra inactiva."</p>
+        </div>
+        <div class="p-3 bg-amber-50 border border-amber-200 rounded-lg">
+          <span class="font-bold text-amber-800 font-mono">MSG-MAS-PEP-002 (Seguridad):</span>
+          <p class="text-amber-700 mt-0.5">"Acceso denegado: no cuenta con privilegios para administrar Bolsas PEP."</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+      <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Matriz de Controles UI (Angular 18+)</h2>
+      <div class="space-y-2 text-xs">
+        <div class="flex justify-between items-start border-b border-slate-100 pb-2">
+          <div>
+            <span class="font-bold font-mono text-purple-700">icnAccionEliminarBolsa</span>
+            <p class="text-slate-500">Icono contextual de papelera condicionado a estado ACTIVO</p>
+          </div>
+          <span class="bg-rose-100 text-rose-700 px-2 py-0.5 rounded text-[10px] font-semibold">Acción Fila</span>
+        </div>
+        <div class="flex justify-between items-start border-b border-slate-100 pb-2">
+          <div>
+            <span class="font-bold font-mono text-purple-700">mdlConfirmarInactivacionBolsa</span>
+            <p class="text-slate-500">Diálogo modal de confirmación con backdrop bloqueante</p>
+          </div>
+          <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-[10px] font-semibold">Modal 480px</span>
+        </div>
+        <div class="flex justify-between items-start border-b border-slate-100 pb-2">
+          <div>
+            <span class="font-bold font-mono text-purple-700">lblDetalleBolsaInactivar</span>
+            <p class="text-slate-500">Resumen formateado de PEP1, Subproyecto, Fase y Estación</p>
+          </div>
+          <span class="bg-purple-100 text-purple-700 px-2 py-0.5 rounded text-[10px] font-semibold">Solo Lectura</span>
+        </div>
+        <div class="flex justify-between items-start border-b border-slate-100 pb-2">
+          <div>
+            <span class="font-bold font-mono text-purple-700">btnConfirmarInactivacionBolsa</span>
+            <p class="text-slate-500">Botón de acción destacada en tono de peligro</p>
+          </div>
+          <span class="bg-rose-100 text-rose-700 px-2 py-0.5 rounded text-[10px] font-semibold">Confirmar</span>
+        </div>
+        <div class="flex justify-between items-start">
+          <div>
+            <span class="font-bold font-mono text-purple-700">btnCancelarInactivacionBolsa</span>
+            <p class="text-slate-500">Botón de descarte sin modificar estado de base de datos</p>
+          </div>
+          <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-[10px] font-semibold">Descarte</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Criterios de Aceptación BDD Gherkin -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Criterios de Aceptación (BDD Gherkin)</h2>
+    <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto"><code><span class="gkw">@HU-MAS-052</span> <span class="text-cyan-400">@smoke</span> <span class="text-cyan-400">@happy_path</span>
+<span class="text-amber-400">Escenario:</span> Inactivación lógica exitosa de bolsa PEP activa (Soft Delete)
+  <span class="gkw">Dado que</span> una bolsa PEP con código "P-2026-02-4433" para el subproyecto "FTTH_SUR" y estación "FO" está en estado ACTIVO (estado = 1)
+  <span class="gkw">Y</span> el analista de GETEC con scope "mas_despliegue:presupuesto:bolsa_pep:delete" pulsa el icono de eliminar en dicha fila
+  <span class="gkw">Cuando</span> confirma la acción en el diálogo "mdlConfirmarInactivacionBolsa"
+  <span class="gkw">Entonces</span> el backend actualiza la entidad "bolsa_pep" seteando "estado = 2", fecha de cancelación actual y usuario de sesión
+  <span class="gkw">Y</span> no ejecuta ninguna sentencia de borrado físico DELETE
+  <span class="gkw">Y</span> cierra el diálogo modal mostrando el mensaje de éxito "MSG-MAS-SUC-052"
+  <span class="gkw">Y</span> actualiza el badge de la fila a "INACTIVO / CANCELADO" deshabilitando futuras imputaciones de compra
+
+<span class="gkw">@HU-MAS-052</span> <span class="text-cyan-400">@business_rule</span> <span class="text-cyan-400">@downstream_block</span>
+<span class="text-amber-400">Escenario:</span> Bloqueo de imputación presupuestaria downstream sobre bolsa inactivada
+  <span class="gkw">Dado que</span> una bolsa PEP fue inactivada previamente (estado = 2)
+  <span class="gkw">Cuando</span> un usuario operativo intenta generar una cotización u orden de compra para dicho subproyecto y estación
+  <span class="gkw">Entonces</span> el motor de validación presupuestal ("RN-MAS-013") detecta la bolsa inactiva
+  <span class="gkw">Y</span> bloquea la transacción informando la falta de bolsa presupuestal activa
+
+<span class="gkw">@HU-MAS-052</span> <span class="text-cyan-400">@alternative</span> <span class="text-cyan-400">@cancel</span>
+<span class="text-amber-400">Escenario:</span> Cancelación de la confirmación de baja lógica
+  <span class="gkw">Dado que</span> el usuario abrió el modal de confirmación de inactivación
+  <span class="gkw">Cuando</span> pulsa el botón "Cancelar"
+  <span class="gkw">Entonces</span> el diálogo se cierra inmediatamente
+  <span class="gkw">Y</span> la bolsa PEP permanece en estado ACTIVO (estado = 1) sin sufrir modificaciones</code></pre>
+  </div>
+
+</div>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+
+  let scale = 1;
+  let isPanning = false;
+  let startX = 0, startY = 0;
+  let translateX = 0, translateY = 0;
+
+  const container = document.getElementById('diagramContainer');
+  const view = document.getElementById('diagramView');
+
+  function updateTransform() {
+    container.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+  }
+
+  function zoom(delta) {
+    scale = Math.min(Math.max(0.4, scale + delta), 2.5);
+    updateTransform();
+  }
+
+  function resetZoom() {
+    scale = 1;
+    translateX = 0;
+    translateY = 0;
+    updateTransform();
+  }
+
+  view.addEventListener('mousedown', (e) => {
+    isPanning = true;
+    startX = e.clientX - translateX;
+    startY = e.clientY - translateY;
+    view.style.cursor = 'grabbing';
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!isPanning) return;
+    translateX = e.clientX - startX;
+    translateY = e.clientY - startY;
+    updateTransform();
+  });
+
+  window.addEventListener('mouseup', () => {
+    isPanning = false;
+    view.style.cursor = 'grab';
+  });
+
+  view.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const delta = e.deltaY > 0 ? -0.05 : 0.05;
+    zoom(delta);
+  });
+</script>
+</body>
+</html>
+

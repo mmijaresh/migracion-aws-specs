@@ -21,7 +21,7 @@ legacy_reference:
 target_architecture:
   frontend: "Angular 18+ (Reactive Forms / MatDialog Modal / Live Balance Calculation)"
   backend: "Genesis / Spring Boot 3 (Java 21+ / Transactional Atomic Debit-Credit)"
-status: "Draft"
+status: Validado_Funcional
 priority: "High"
 ---
 
@@ -29,7 +29,7 @@ priority: "High"
 
 > **Identificador:** `HU-MAS-067`  
 > **Flujo Origen:** `FLUJO-MAS-ADM-PRE-LINEA-FASE`  
-> **Estado:** Borrador Funcional Nuclear  
+> **Estado:** Validado Funcional  
 > **Leyenda de Auditoría:** ✅ **[Dato Entregado]** | ⚠️ **[FALTA AGREGAR / POR DEFINIR]**
 
 ---

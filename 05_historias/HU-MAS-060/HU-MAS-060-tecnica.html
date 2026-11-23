@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-060 (Técnica): Importación Batch de Combinatorias Contables OPEX</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 540px; height: 680px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: center; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 5px; background: rgba(255,255,255,.95); padding: 5px; border-radius: 8px; border: 1px solid #cbd5e1; }
+    .zb { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 6px; color: #334155; cursor: pointer; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+  <div class="max-w-6xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+      <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Técnica (SDD)</span>
+      <h1 class="text-base font-bold text-slate-900">HU-MAS-060: ms-obras-mas-despliegue – Importación Batch de Combinatorias Contables</h1>
+    </div>
+    <div class="flex gap-2">
+      <a href="HU-MAS-060-funcional.html" class="px-3 py-1.5 border border-indigo-300 text-xs font-medium rounded-lg text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition shadow-sm">📋 Ver Funcional</a>
+      <button onclick="window.print()" class="px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+
+  <!-- Resumen de Arquitectura -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Microservicio</span>
+      <p class="font-bold text-indigo-600 text-sm">ms-obras-mas-despliegue</p>
+      <p class="text-slate-500">Puerto 8084 • Spring Boot 3.3</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Bounded Context</span>
+      <p class="font-bold text-slate-800 text-sm">presupuesto</p>
+      <p class="text-slate-500">Subdominio: Finanzas OPEX</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Scope OAuth2</span>
+      <p class="font-bold text-purple-600 text-sm truncate">mas_despliegue:presupuesto:combinatoria_opex:import</p>
+      <p class="text-slate-500">Roles: GETEC / Finanzas / Admin</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Motor Batch & DB</span>
+      <p class="font-bold text-emerald-600 text-sm">Apache POI + Aurora</p>
+      <p class="text-slate-500">SAX Streaming & JdbcTemplate Batch</p>
+    </div>
+  </div>
+
+  <!-- Diagrama de Secuencia E2E Interactivo -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Secuencia E2E: Diagnóstico Streaming y Persistencia Batch de Combinatorias</h2>
+        <p class="text-xs text-slate-500">Parsing SAX de archivo Excel, verificación de no existencia contra set de hashes en memoria O(1), e inserción transaccional por lotes en Aurora</p>
+      </div>
+      <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md font-mono">Mermaid Nativo</span>
+    </div>
+
+    <div class="dv" id="seqView">
+      <div class="zt">
+        <button class="zb" onclick="zoomSeq(0.1)" title="Acercar">+</button>
+        <button class="zb" onclick="zoomSeq(-0.1)" title="Alejar">-</button>
+        <button class="zb" onclick="resetSeq()" title="Restablecer">↺</button>
+      </div>
+      <div class="dc" id="seqContainer">
+        <pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Usuario as "Analista GETEC / Supervisor Finanzas"
+    participant Front as "FrontEnd Angular 18+ (MatDialog)"
+    participant Gateway as "AWS API Gateway"
+    participant MS as "ms-obras-mas-despliegue"
+    participant Aurora as "Aurora PostgreSQL"
+
+    Usuario ->> Front: Adjunta archivo Excel y solicita validación
+    Front ->> Gateway: POST /presupuesto/combinatorias-opex/validar-lote (Multipart)
+    Gateway ->> MS: Reenvía petición con Claims JWT
+    MS ->> MS: Valida cabeceras y parsea streaming (Apache POI)
+    MS ->> Aurora: SELECT CONCAT(ceco, '|', cuenta, '|', area_funcional) FROM combinatoria_opex
+    Aurora -->> MS: Claves existentes en catálogo
+    MS ->> MS: Evalúa RN-MAS-022 (Unicidad interna en archivo y externa contra BD)
+    MS -->> Gateway: 200 OK con RespuestaDiagnosticoLoteDTO (Aptos / Duplicados / Rechazados)
+    Gateway -->> Front: 200 OK
+    Front -->> Usuario: Despliega grilla con diagnósticos y botón de confirmación
+
+    Usuario ->> Front: Revisa resumen y pulsa 'Confirmar Importación (30 Aptos)'
+    Front ->> Gateway: POST /presupuesto/combinatorias-opex/confirmar-lote (JSON)
+    Gateway ->> MS: Reenvía lista de registros confirmados
+    MS ->> Aurora: BEGIN TRANSACTION
+    MS ->> Aurora: Inserción batch en combinatoria_opex con ON CONFLICT DO NOTHING
+    MS ->> Aurora: COMMIT TRANSACTION
+    MS -->> Gateway: 201 Created (ResultadoLoteDTO)
+    Gateway -->> Front: 201 Created
+    Front ->> Front: Cierra diálogo modal
+    Front -->> Usuario: Emite notificación Toast MSG-MAS-SUC-060
+        </pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contratos OpenAPI y Sentencias DDL -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+    <!-- OpenAPI Spec -->
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Contrato OpenAPI 3.0 (Endpoints)</h3>
+        <span class="text-[10px] bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded font-mono">YAML</span>
+      </div>
+      <div class="bg-slate-900 rounded-xl p-4 text-[11px] font-mono text-slate-200 overflow-x-auto max-h-96">
+        <pre><code>paths:
+  /presupuesto/combinatorias-opex/plantilla:
+    get:
+      summary: Descargar formato oficial Excel
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+
+  /presupuesto/combinatorias-opex/validar-lote:
+    post:
+      summary: Validar y diagnosticar archivo Excel
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              properties:
+                archivo:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaDiagnosticoLoteDTO'
+
+  /presupuesto/combinatorias-opex/confirmar-lote:
+    post:
+      summary: Confirmar e insertar lote de combinatorias
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmacionLoteCombinatoriasDTO'
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultadoProcesamientoLoteDTO'</code></pre>
+      </div>
+    </div>
+
+    <!-- DDL Aurora PostgreSQL -->
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Persistencia DDL Aurora PostgreSQL</h3>
+        <span class="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded font-mono">SQL / Flyway</span>
+      </div>
+      <div class="bg-slate-900 rounded-xl p-4 text-[11px] font-mono text-slate-200 overflow-x-auto max-h-96">
+        <pre><code>-- Índices para búsqueda rápida y auditoría
+CREATE INDEX IF NOT EXISTS idx_combinatoria_opex_import_lookup 
+ON combinatoria_opex (ceco, cuenta, area_funcional);
+
+-- Tabla de auditoría inmutable de lotes de importación
+CREATE TABLE IF NOT EXISTS auditoria_lote_combinatoria_opex (
+    id_auditoria BIGSERIAL PRIMARY KEY,
+    codigo_lote UUID NOT NULL UNIQUE,
+    usuario_registro VARCHAR(60) NOT NULL,
+    total_filas_archivo INT NOT NULL,
+    total_insertados INT NOT NULL,
+    total_descartados INT NOT NULL,
+    ip_origen VARCHAR(45) NOT NULL,
+    fecha_procesamiento TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    payload_resumen JSONB NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_auditoria_lote_comb_fecha 
+ON auditoria_lote_combinatoria_opex (fecha_procesamiento DESC);</code></pre>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Consideraciones Técnicas y CoE -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Cumplimiento de Lineamientos CoE y Arquitectura</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <span class="font-bold text-indigo-700 block mb-1">CoE Arquitectura & Rendimiento</span>
+        <p class="text-slate-600">Patrón <strong>SAX Streaming Parser</strong> con Apache POI para evitar el desbordamiento de memoria heap. Inserción atómica con <code>JdbcTemplate.batchUpdate</code> procesando hasta 1,000 registros en una única transacción.</p>
+      </div>
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <span class="font-bold text-indigo-700 block mb-1">CoE Seguridad & DevSecOps</span>
+        <p class="text-slate-600">Validación de firmas Zip-Bomb (<code>ZipSecureFile</code>), token JWT validado en API Gateway, y auditoría obligatoria inmutable con IP de origen y usuario autenticado bajo <code>RN-GLO-001</code>.</p>
+      </div>
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <span class="font-bold text-indigo-700 block mb-1">CoE Observabilidad & FinOps</span>
+        <p class="text-slate-600">Métricas personalizadas en CloudWatch para monitoreo de registros insertados y tasas de duplicidad, permitiendo dimensionamiento eficiente de contenedores en ECS Fargate.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+
+  let scale = 1;
+  let p = false;
+  let startX, startY;
+  let tX = 0, tY = 0;
+  const c = document.getElementById('seqContainer');
+  const v = document.getElementById('seqView');
+
+  function update() {
+    c.style.transform = `translate(${tX}px, ${tY}px) scale(${scale})`;
+  }
+
+  function zoomSeq(delta) {
+    scale = Math.min(Math.max(0.4, scale + delta), 2.5);
+    update();
+  }
+
+  function resetSeq() {
+    scale = 1;
+    tX = 0;
+    tY = 0;
+    update();
+  }
+
+  v.addEventListener('mousedown', (e) => {
+    if (e.target.closest('.zt')) return;
+    p = true;
+    startX = e.clientX - tX;
+    startY = e.clientY - tY;
+    v.style.cursor = 'grabbing';
+  });
+
+  window.addEventListener('mouseup', () => {
+    p = false;
+    v.style.cursor = 'grab';
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!p) return;
+    tX = e.clientX - startX;
+    tY = e.clientY - startY;
+    update();
+  });
+</script>
+
+</body>
+</html>
+

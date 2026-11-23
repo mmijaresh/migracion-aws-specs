@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-022 - Auditoría e Inspección Modal de Detalle de Obra y POs en OC CAPEX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; height: 460px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; display:flex; align-items:center; justify-content:center; }
+    .zt { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1 }
+    .zb { width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer; }
+    .gkw { color: #f43f5e; font-weight: 600; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+<!-- Top Navigation -->
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">HU-MAS-022</span>
+      <h1 class="text-base font-bold text-slate-900 truncate">Auditoría e Inspección Modal de Detalle de Obra y POs en OC CAPEX</h1>
+    </div>
+    <div class="flex items-center space-x-2">
+      <a href="HU-MAS-022-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+      <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+  <!-- Resumen de Usuario -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Como</span>
+      <p class="font-semibold text-slate-700">Gestor de Despliegue (ROLE_GESTOR_DESPLIEGUE), Administrador de OC o Analista GETEC</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-blue-600 block uppercase mb-1">Quiero</span>
+      <p class="font-semibold text-slate-700">Abrir el modal de inspección para revisar los datos de obra (PEP 2, estación, contratista) y el desglose de partidas de POs</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-emerald-600 block uppercase mb-1">Para</span>
+      <p class="font-semibold text-slate-700">Auditar la consistencia técnica y contractual de los trabajos liquidados antes de validar edición o certificar la OC</p>
+    </div>
+  </div>
+
+  <!-- Reglas de Negocio Clave -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Reglas de Negocio Oficiales (SSOT)</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+        <span class="font-bold text-indigo-600 block text-sm mb-1">RN-MAS-003: Identificador Único y Trazabilidad</span>
+        <p class="text-slate-600">Toda solicitud vincula de forma unívoca un único Itemplan base, garantizando la consistencia de los metadatos y partidas valorizadas.</p>
+      </div>
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+        <span class="font-bold text-indigo-600 block text-sm mb-1">RN-GLO-001: Auditoría Transaccional y de Consulta</span>
+        <p class="text-slate-600">Toda apertura de la ventana de auditoría técnica queda sujeta a registro en logs estructurados con la identidad del operador y fecha de acceso.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controles Principales UI -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Catálogo de Controles de Interfaz (Estándar Java/.NET)</h2>
+    <div class="overflow-x-auto text-xs">
+      <table class="min-w-full divide-y divide-slate-200">
+        <thead>
+          <tr class="bg-slate-50 font-bold text-slate-700">
+            <th class="px-3 py-2 text-left">Control</th>
+            <th class="px-3 py-2 text-left">Tipo</th>
+            <th class="px-3 py-2 text-center">Obligatorio</th>
+            <th class="px-3 py-2 text-left">Función Operativa</th>
+            <th class="px-3 py-2 text-left">Comportamiento Reactivo (Angular 18+)</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 text-slate-600 font-mono">
+          <tr>
+            <td class="px-3 py-2 font-semibold text-purple-700">icnVerDetalleSolicitud</td>
+            <td class="px-3 py-2 font-sans">Botón Icono (Lupa)</td>
+            <td class="px-3 py-2 text-center font-sans">Sí</td>
+            <td class="px-3 py-2 font-sans">Abre el modal de auditoría en la grilla.</td>
+            <td class="px-3 py-2 font-sans">Dispara evento onClick, captura código de solicitud y abre mdlDetalleSolicitud.</td>
+          </tr>
+          <tr>
+            <td class="px-3 py-2 font-semibold text-purple-700">mdlDetalleSolicitud</td>
+            <td class="px-3 py-2 font-sans">Diálogo Modal</td>
+            <td class="px-3 py-2 text-center font-sans">Sí</td>
+            <td class="px-3 py-2 font-sans">Ventana emergente interactiva de auditoría.</td>
+            <td class="px-3 py-2 font-sans">Componente MatDialog con cabecera fija y dos pestañas.</td>
+          </tr>
+          <tr>
+            <td class="px-3 py-2 font-semibold text-purple-700">tabDetalleObra</td>
+            <td class="px-3 py-2 font-sans">Pestaña 1</td>
+            <td class="px-3 py-2 text-center font-sans">Sí</td>
+            <td class="px-3 py-2 font-sans">Muestra datos estructurales de la obra.</td>
+            <td class="px-3 py-2 font-sans">Despliega Itemplan, PEP 2, Estación, Contratista y montos.</td>
+          </tr>
+          <tr>
+            <td class="px-3 py-2 font-semibold text-purple-700">tabDetallePO</td>
+            <td class="px-3 py-2 font-sans">Pestaña 2</td>
+            <td class="px-3 py-2 text-center font-sans">Sí</td>
+            <td class="px-3 py-2 font-sans">Despliega grilla de Purchase Orders (POs).</td>
+            <td class="px-3 py-2 font-sans">Lista partidas de baremo, cantidades, costos y motivos de cancelación.</td>
+          </tr>
+          <tr>
+            <td class="px-3 py-2 font-semibold text-purple-700">tblDetallePartidasPO</td>
+            <td class="px-3 py-2 font-sans">DataTable</td>
+            <td class="px-3 py-2 text-center font-sans">Sí</td>
+            <td class="px-3 py-2 font-sans">Grilla detallada de partidas valorizadas.</td>
+            <td class="px-3 py-2 font-sans">Paginación y buscador rápido de partidas de baremo.</td>
+          </tr>
+          <tr>
+            <td class="px-3 py-2 font-semibold text-purple-700">btnCerrarModalDetalle</td>
+            <td class="px-3 py-2 font-sans">Botón Acción</td>
+            <td class="px-3 py-2 text-center font-sans">Sí</td>
+            <td class="px-3 py-2 font-sans">Cierra el modal y retorna a la bandeja.</td>
+            <td class="px-3 py-2 font-sans">Cierra el diálogo sin aplicar mutaciones.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Diagrama de Flujo del Proceso -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Flujo Operativo de Inspección Modal</h2>
+        <p class="text-xs text-slate-500">Diagrama de interacción modal y navegación de pestañas</p>
+      </div>
+      <span class="text-xs text-slate-400 font-mono">Usa la rueda o botones para Zoom/Pan</span>
+    </div>
+    <div class="dv" id="vp">
+      <div class="zt">
+        <button class="zb" onclick="zi()" title="Zoom In">+</button>
+        <button class="zb" onclick="zo()" title="Zoom Out">-</button>
+        <button class="zb" onclick="rz()" title="Reset">↺</button>
+      </div>
+      <div class="dc" id="dc">
+        <div class="mermaid">
+flowchart TD
+    subgraph S1 ["1. Disparo de Inspección"]
+        start_node(["🟢 Inicio: Clic en icnVerDetalleSolicitud"]) --> validate_id{"¿Código de Solicitud Válido?"}
+        validate_id -- "No" --> err_invalid["⚠️ Notificación: MSG-MAS-ADM-009"]
+        validate_id -- "Sí" --> open_dialog["🪟 Abrir Componente mdlDetalleSolicitud"]
+        open_dialog --> show_spn["⏳ Activar spnCargaDetalle"]
+    end
+
+    subgraph S2 ["2. Recuperación Asíncrona de Datos"]
+        show_spn --> fetch_meta["⚙️ Cargar Metadatos de Obra, Estación y WBS PEP 2"]
+        show_spn --> fetch_pos["⚙️ Cargar Desglose de Partidas de POs de Mano de Obra"]
+        fetch_meta --> render_tabs["📋 Poblar Contenedor tabContenedorDetalle"]
+        fetch_pos --> render_tabs
+    end
+
+    subgraph S3 ["3. Auditoría por Pestañas"]
+        render_tabs --> view_obra["📁 tabDetalleObra: Itemplan, PEP 2, Estación, Contratista, Montos"]
+        render_tabs --> view_po["📁 tabDetallePO: Código PO, Partidas, Cantidades, Precios, Subtotales"]
+        view_obra --> user_action{"¿Acción del Operador?"}
+        view_po --> user_action
+        user_action -- "Revisar Partidas Canceladas" --> audit_cancel["🔍 Inspeccionar motivos de cancelación de partidas"]
+        user_action -- "Cerrar Modal" --> close_modal["Cerrar mdlDetalleSolicitud"]
+        audit_cancel --> close_modal
+        close_modal --> end_node(["🔴 Fin: Auditoría Concluida"])
+    end
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Criterios de Aceptación BDD -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Criterios de Aceptación BDD (Gherkin Oficial)</h2>
+    <div class="bg-slate-900 text-slate-100 p-5 rounded-xl text-xs font-mono space-y-4 overflow-x-auto">
+      <div>
+        <span class="text-purple-400">@HU-MAS-022 @smoke @happy_path</span><br>
+        <span class="gkw">Escenario:</span> Apertura conforme y visualización de metadatos de obra en primera pestaña<br>
+        &nbsp;&nbsp;<span class="gkw">Dado</span> que el usuario con rol ROLE_GESTOR_DESPLIEGUE y scope "mas_despliegue:orden_compra_capex:read" está autenticado<br>
+        &nbsp;&nbsp;<span class="gkw">Cuando</span> hace clic en el icono de lupa "icnVerDetalleSolicitud" de una solicitud válida ("2026-03-00012")<br>
+        &nbsp;&nbsp;<span class="gkw">Entonces</span> el sistema abre el modal "mdlDetalleSolicitud" y activa el spinner "spnCargaDetalle"<br>
+        &nbsp;&nbsp;<span class="gkw">Y</span> despliega en "tabDetalleObra" el código de Itemplan, nombre de obra, subproyecto, estación, contratista y WBS PEP 2
+      </div>
+      <div>
+        <span class="text-purple-400">@HU-MAS-022 @query @detail_po</span><br>
+        <span class="gkw">Escenario:</span> Inspección de partidas y desglose de POs en segunda pestaña<br>
+        &nbsp;&nbsp;<span class="gkw">Dado</span> que el operador tiene abierto el modal "mdlDetalleSolicitud"<br>
+        &nbsp;&nbsp;<span class="gkw">Cuando</span> selecciona la pestaña "tabDetallePO"<br>
+        &nbsp;&nbsp;<span class="gkw">Entonces</span> el sistema renderiza la grilla "tblDetallePartidasPO" listando cada partida con su baremo, descripción, unidad, precio y subtotal
+      </div>
+      <div>
+        <span class="text-purple-400">@HU-MAS-022 @query @cancelled_items</span><br>
+        <span class="gkw">Escenario:</span> Auditoría de partidas canceladas con visualización de motivo técnico<br>
+        &nbsp;&nbsp;<span class="gkw">Dado</span> que una de las POs registra partidas canceladas durante la liquidación técnica<br>
+        &nbsp;&nbsp;<span class="gkw">Entonces</span> dichas partidas se resaltan con badge "CANCELADA" en rojo y muestran la justificación técnica de su exclusión
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+  let s = 1, tx = 0, ty = 0;
+  function ut() { document.getElementById('dc').style.transform = `translate(${tx}px,${ty}px) scale(${s})`; }
+  function zi() { s = Math.min(s + .15, 2.5); ut(); }
+  function zo() { s = Math.max(s - .15, .4); ut(); }
+  function rz() { s = 1; tx = 0; ty = 0; ut(); }
+  let dr = false, sx, sy;
+  document.getElementById('vp').addEventListener('mousedown', e => {
+    if (e.target.closest('.zt')) return;
+    dr = true; sx = e.clientX - tx; sy = e.clientY - ty;
+  });
+  window.addEventListener('mousemove', e => {
+    if (!dr) return;
+    tx = e.clientX - sx; ty = e.clientY - sy; ut();
+  });
+  window.addEventListener('mouseup', () => { dr = false; });
+</script>
+</body>
+</html>
+

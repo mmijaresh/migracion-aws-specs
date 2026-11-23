@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-075 - Especificación Funcional (Visor Interactivo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 420px; height: 500px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .diagram-content { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1rem }
+    .zoom-toolbar { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); }
+    .zoom-btn { width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer; transition: all 0.2s; }
+    .zoom-btn:hover { background: #f1f5f9; color: #2563eb; }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Especificación Funcional</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-MAS-075: Tipificación Operativa de Margen PEP</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-MAS-075-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Side Index Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">1. Declaración y Propósito</a>
+            <a href="#sec-2" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">2. Alcance Operativo</a>
+            <a href="#sec-3" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">3. Componentes de UI</a>
+            <a href="#sec-4" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">4. Reglas y Mensajes</a>
+            <a href="#sec-5" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">5. Flujo y Navegación</a>
+            <a href="#sec-6" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">6. Simulador Interactivo</a>
+            <a href="#sec-7" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">7. Casos de Uso</a>
+            <a href="#sec-8" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">8. Criterios BDD</a>
+            <a href="#sec-9" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">9. Dependencias</a>
+            <a href="#sec-10" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">10. Quality Gates</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Header Overview Card -->
+        <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Módulo Administrativo / Control Presupuestal CAPEX</span>
+              <h2 class="text-2xl font-extrabold text-slate-900 mt-1">HU-MAS-075: Clasificación y Tipificación Operativa de Margen de Maniobra en Elementos PEP</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 bg-slate-100 text-slate-700 text-xs font-semibold rounded-full">Épica: HL-134</span>
+              <span class="px-3 py-1 bg-blue-100 text-blue-800 text-xs font-semibold rounded-full">6.00 SP / 20h</span>
+            </div>
+          </div>
+
+          <!-- Section 1 -->
+          <section id="sec-1" class="space-y-4 pt-2">
+            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2 h-6 bg-blue-600 rounded-full"></span> 1. Declaración y Propósito de Negocio
+            </h3>
+            <div class="bg-blue-50/60 border border-blue-200/80 rounded-xl p-5 space-y-3">
+              <p class="text-sm text-slate-700 leading-relaxed">
+                <strong class="text-blue-900">Como</strong> Analista GETEC o Supervisor Financiero de Más Despliegue,<br>
+                <strong class="text-blue-900">Quiero</strong> abrir un diálogo modal interactivo para categorizar o actualizar la tipología operativa de margen de un elemento PEP 1 (especialmente para aquellos identificados en estado 'SIN TIPO'), seleccionando una categoría estandarizada del catálogo corporativo,<br>
+                <strong class="text-blue-900">Para</strong> clasificar de manera formal el ámbito y política de tolerancia de los elementos PEP según los lineamientos de auditoría financiera de Telefónica e Integratel, facilitando reportes segmentados y reglas de excepción diferenciadas (<code class="text-xs bg-white px-1.5 py-0.5 rounded border border-blue-300">RN-MAS-010</code>, <code class="text-xs bg-white px-1.5 py-0.5 rounded border border-blue-300">RN-MAS-013</code>, <code class="text-xs bg-white px-1.5 py-0.5 rounded border border-blue-300">RN-MAS-022</code>).
+              </p>
+            </div>
+          </section>
+
+          <!-- Section 2 -->
+          <section id="sec-2" class="space-y-4 pt-4 border-t border-slate-100">
+            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2 h-6 bg-blue-600 rounded-full"></span> 2. Alcance Operativo y Bounded Context
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="p-4 bg-emerald-50/50 border border-emerald-200 rounded-xl">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-800 mb-2">✅ Dentro del Alcance (In Scope)</h4>
+                <ul class="text-xs text-slate-600 space-y-1.5 list-disc list-inside">
+                  <li>Modal interactivo para asignación de categoría de margen PEP.</li>
+                  <li>Catálogo homologado: <code class="text-xs font-bold">ESTÁNDAR</code>, <code class="text-xs font-bold">EXCEPCIÓN</code>, <code class="text-xs font-bold">URGENCIA</code>, <code class="text-xs font-bold">RESTRINGIDO</code>.</li>
+                  <li>Reclasificación de elementos en estado inicial <code class="text-xs">SIN TIPO</code>.</li>
+                  <li>Confirmación obligatoria con diálogo modal (<code class="text-xs bg-white px-1 py-0.5 rounded">MSG-MAS-CNF-075</code>).</li>
+                  <li>Actualización reactiva del badge de color en la consola principal.</li>
+                </ul>
+              </div>
+              <div class="p-4 bg-rose-50/50 border border-rose-200 rounded-xl">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-rose-800 mb-2">🚫 Fuera del Alcance (Out of Scope)</h4>
+                <ul class="text-xs text-slate-600 space-y-1.5 list-disc list-inside">
+                  <li>Modificación del importe monetario del margen (atendido en <code class="text-xs bg-white px-1 py-0.5 rounded">HU-MAS-074</code>).</li>
+                  <li>Consulta general y filtros de la grilla (<code class="text-xs bg-white px-1 py-0.5 rounded">HU-MAS-073</code>).</li>
+                  <li>Partidas operativas de gasto corriente OPEX.</li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 3 -->
+          <section id="sec-3" class="space-y-4 pt-4 border-t border-slate-100">
+            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2 h-6 bg-blue-600 rounded-full"></span> 3. Componentes de UI (Estándar Canónico)
+            </h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
+                <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+                  <tr>
+                    <th class="p-3">Control UI</th>
+                    <th class="p-3">Tipo Elemento</th>
+                    <th class="p-3 text-center">Obligatorio</th>
+                    <th class="p-3">Función Operativa</th>
+                    <th class="p-3">Comportamiento y Validación</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 text-slate-600">
+                  <tr class="hover:bg-slate-50">
+                    <td class="p-3 font-mono font-semibold text-blue-700">mdlTipoMargenPep</td>
+                    <td class="p-3">Diálogo Modal</td>
+                    <td class="p-3 text-center font-bold text-emerald-600">Sí</td>
+                    <td class="p-3">Contenedor emergente para la tipificación de margen</td>
+                    <td class="p-3">Bloquea backdrop; cierre mediante Cancelar o Escape</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="p-3 font-mono font-semibold text-blue-700">lblModalTipoPep1</td>
+                    <td class="p-3">Etiqueta Informativa</td>
+                    <td class="p-3 text-center font-bold text-emerald-600">Sí</td>
+                    <td class="p-3">Muestra el código del elemento PEP 1 en tipificación</td>
+                    <td class="p-3">Monospace resaltado (ej. <code class="text-xs">P-2026-001</code>)</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="p-3 font-mono font-semibold text-blue-700">cboModalTipoMargen</td>
+                    <td class="p-3">Selector Desplegable</td>
+                    <td class="p-3 text-center font-bold text-emerald-600">Sí</td>
+                    <td class="p-3">Permite seleccionar la nueva categoría de margen</td>
+                    <td class="p-3">Opciones: ESTÁNDAR, EXCEPCIÓN, URGENCIA, RESTRINGIDO</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="p-3 font-mono font-semibold text-blue-700">btnGuardarTipoMargen</td>
+                    <td class="p-3">Botón Acción Modal</td>
+                    <td class="p-3 text-center font-bold text-emerald-600">Sí</td>
+                    <td class="p-3">Abre diálogo de confirmación y transmite la petición</td>
+                    <td class="p-3">Deshabilitado si no se ha seleccionado ninguna opción</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Section 4 -->
+          <section id="sec-4" class="space-y-4 pt-4 border-t border-slate-100">
+            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2 h-6 bg-blue-600 rounded-full"></span> 4. Reglas de Negocio Oficiales y Mensajería
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+                <span class="text-xs font-bold text-blue-600 font-mono">RN-MAS-013</span>
+                <h4 class="text-sm font-bold text-slate-900">Categorización y Perfil de Margen</h4>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  La categoría asignada define el perfil operativo y la tolerancia aceptable para autorizaciones de órdenes de compra en HubLean.
+                </p>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+                <span class="text-xs font-bold text-blue-600 font-mono">RN-MAS-022</span>
+                <h4 class="text-sm font-bold text-slate-900">Validación de Categoría Homologada</h4>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  La tipología debe corresponder obligatoriamente a una de las categorías válidas homologadas del catálogo corporativo.
+                </p>
+              </div>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-900 space-y-1">
+              <strong>Mensajes Clave:</strong>
+              <ul class="list-disc list-inside space-y-1 mt-1">
+                <li><code class="font-mono font-semibold">MSG-MAS-SUC-075:</code> "Categoría del margen PEP actualizada exitosamente a {tipo}."</li>
+                <li><code class="font-mono font-semibold">MSG-MAS-CNF-075:</code> "¿Está seguro de asignar la categoría de margen {tipo} al elemento PEP {pep1}?"</li>
+                <li><code class="font-mono font-semibold">MSG-MAS-ERR-075:</code> "Debe seleccionar una categoría de margen válida."</li>
+              </ul>
+            </div>
+          </section>
+
+          <!-- Section 5 -->
+          <section id="sec-5" class="space-y-4 pt-4 border-t border-slate-100">
+            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2 h-6 bg-blue-600 rounded-full"></span> 5. Flujo Operativo y Navegación
+            </h3>
+            <div class="diagram-viewport" id="viewport-flujo">
+              <div class="zoom-toolbar">
+                <button class="zoom-btn" onclick="zoomDiagram(0.15)" title="Acercar">+</button>
+                <button class="zoom-btn" onclick="zoomDiagram(-0.15)" title="Alejar">−</button>
+                <button class="zoom-btn" onclick="resetDiagramZoom()" title="Restablecer">⟲</button>
+              </div>
+              <div class="diagram-content" id="content-flujo">
+                <div class="mermaid">
+flowchart TD
+    start_node(["🟢 Inicio: Clic en Tipo Margen"]) --> check_auth{"❓ ¿Scope Write?"}
+    check_auth -- "No" --> err_auth["🔴 Error MSG-MAS-MAR-002"]
+    check_auth -- "Sí" --> open_modal["📋 Cargar Modal mdlTipoMargenPep"]
+    
+    open_modal --> select_type["📝 Seleccionar Categoría en cboModalTipoMargen"]
+    select_type --> val_type{"❓ ¿Selección Válida?"}
+    val_type -- "No" --> alert_err["⚠️ Alerta MSG-MAS-ERR-075"]
+    alert_err --> select_type
+    val_type -- "Sí" --> click_save["👆 Clic en Guardar Tipo"]
+    
+    click_save --> confirm_dlg{"❓ ¿Confirma en dlgConfirmarTipoMargen?"}
+    confirm_dlg -- "Cancelar" --> open_modal
+    confirm_dlg -- "Aceptar" --> persist_data["⚙️ Persistir Categoría en Servidor"]
+    
+    persist_data --> toast_success["✅ Toast MSG-MAS-SUC-075"]
+    toast_success --> reload_parent["🔄 Refrescar Grilla HU-MAS-073"]
+    reload_parent --> end_node(["🔴 Fin: Categoría Actualizada"])
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 6 -->
+          <section id="sec-6" class="space-y-4 pt-4 border-t border-slate-100">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-2 h-6 bg-emerald-600 rounded-full"></span> 6. Simulador Interactivo Funcional
+              </h3>
+              <span class="text-xs bg-emerald-100 text-emerald-800 font-semibold px-2.5 py-1 rounded-full">Prototipo UI Reactivo</span>
+            </div>
+            
+            <div class="bg-white border border-slate-300 rounded-2xl p-5 shadow-sm space-y-5">
+              <!-- Selector de Elemento PEP Simulado -->
+              <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <div class="flex items-center gap-2">
+                  <label class="text-xs font-bold text-slate-700">Seleccionar PEP para Tipificar:</label>
+                  <select id="simSelectPepTipo" onchange="seleccionarPepTipoSimulado()" class="text-xs px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 font-mono font-bold">
+                    <option value="P-2026-003">P-2026-003 (Categoría Actual: SIN TIPO)</option>
+                    <option value="P-2026-001">P-2026-001 (Categoría Actual: ESTÁNDAR)</option>
+                    <option value="P-2026-002">P-2026-002 (Categoría Actual: EXCEPCIÓN)</option>
+                  </select>
+                </div>
+                <button onclick="abrirModalTipo()" class="text-xs px-4 py-2 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700 transition shadow-sm">
+                  Abrir Modal de Tipificación
+                </button>
+              </div>
+
+              <!-- Resumen Visual Actual del PEP -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                  <span class="text-slate-500 block text-[11px]">Elemento PEP</span>
+                  <span id="simCardTipoPep" class="font-mono font-bold text-blue-700 text-sm">P-2026-003</span>
+                </div>
+                <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                  <span class="text-slate-500 block text-[11px]">Categoría Asignada</span>
+                  <span id="simCardTipoBadge" class="inline-block mt-1 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">SIN TIPO</span>
+                </div>
+                <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                  <span class="text-slate-500 block text-[11px]">Política de Tolerancia</span>
+                  <span id="simCardTipoPolitica" class="text-slate-600 block mt-1 font-medium">Sin perfil asignado. Requiere tipificación.</span>
+                </div>
+              </div>
+
+              <!-- Feedback Toast Simulator -->
+              <div id="simFeedbackTipo" class="hidden p-3 rounded-xl text-xs font-semibold"></div>
+            </div>
+
+            <!-- Modal Interactivo Simulador -->
+            <div id="simModalTipo" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+              <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <h4 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <span>Tipificar Margen PEP</span>
+                    <span id="simModalTipoPepTitle" class="font-mono text-blue-600 font-bold text-xs">P-2026-003</span>
+                  </h4>
+                  <button onclick="cerrarModalTipo()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
+                </div>
+
+                <div class="space-y-4 text-xs">
+                  <div class="p-3 bg-slate-100 rounded-xl border border-slate-200 flex justify-between items-center">
+                    <span class="text-slate-600 font-medium">Categoría Actual:</span>
+                    <span id="simModalCategoriaActual" class="font-bold text-slate-800">SIN TIPO</span>
+                  </div>
+
+                  <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Nueva Categoría Operativa de Margen:</label>
+                    <select id="simModalSelectTipo" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 font-bold text-xs outline-none">
+                      <option value="">-- Seleccione una categoría --</option>
+                      <option value="ESTÁNDAR">ESTÁNDAR (Tolerancia normal según contrato)</option>
+                      <option value="EXCEPCIÓN">EXCEPCIÓN (Autorización de contingencia financiera)</option>
+                      <option value="URGENCIA">URGENCIA (Obras críticas por corte de servicio)</option>
+                      <option value="RESTRINGIDO">RESTRINGIDO (Sin tolerancia adicional admitida)</option>
+                    </select>
+                    <span id="simModalErrorTipo" class="text-rose-600 text-[11px] hidden mt-1 block font-medium">Debe seleccionar una categoría de margen válida (MSG-MAS-ERR-075).</span>
+                  </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                  <button onclick="cerrarModalTipo()" class="px-4 py-2 bg-slate-100 text-slate-700 text-xs font-semibold rounded-lg hover:bg-slate-200 transition">Cancelar</button>
+                  <button onclick="confirmarGuardadoTipoModal()" class="px-4 py-2 bg-blue-600 text-white text-xs font-bold rounded-lg hover:bg-blue-700 transition">Guardar Categoría</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 7 -->
+          <section id="sec-7" class="space-y-4 pt-4 border-t border-slate-100">
+            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2 h-6 bg-blue-600 rounded-full"></span> 7. Casos de Uso y Matriz Operativa
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
+                <span class="text-xs font-bold text-blue-700">CU-01: Asignación Inicial</span>
+                <p class="text-xs text-slate-600">Clasificación de elementos huérfanos en estado SIN TIPO hacia una política formal.</p>
+              </div>
+              <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
+                <span class="text-xs font-bold text-amber-700">CU-02: Reclasificación</span>
+                <p class="text-xs text-slate-600">Cambio de categoría ante modificaciones contractuales o auditorías internas.</p>
+              </div>
+              <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
+                <span class="text-xs font-bold text-purple-700">CU-03: Validación Obligatoria</span>
+                <p class="text-xs text-slate-600">Bloqueo de guardado si no se selecciona ninguna opción admisible.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 8 -->
+          <section id="sec-8" class="space-y-4 pt-4 border-t border-slate-100">
+            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2 h-6 bg-blue-600 rounded-full"></span> 8. Criterios de Aceptación (Gherkin BDD)
+            </h3>
+            <div class="space-y-3">
+              <div class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto">
+                <pre><code>@HU-MAS-075 @smoke @happy_path
+Escenario: Asignación exitosa de categoría de margen a elemento PEP 1
+  Dado que el analista con rol "ROLE_ANALISTA_GETEC" y scope "mas_despliegue:presupuesto:margen_pep:write" está autenticado
+  Y abrió el modal "mdlTipoMargenPep" para el PEP "P-2026-001" en estado "SIN TIPO"
+  Cuando selecciona la categoría "ESTÁNDAR" en "cboModalTipoMargen"
+  Y presiona el botón "btnGuardarTipoMargen"
+  Y confirma la acción en el diálogo "dlgConfirmarTipoMargen"
+  Entonces el sistema valida la tipología seleccionada
+  Y persiste la categoría en "pep1_margen"
+  Y cierra el diálogo modal y emite "MSG-MAS-SUC-075"</code></pre>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 9 & 10 -->
+          <section id="sec-9" class="space-y-4 pt-4 border-t border-slate-100">
+            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2 h-6 bg-blue-600 rounded-full"></span> 9. Dependencias y Trazabilidad
+            </h3>
+            <p class="text-xs text-slate-600">
+              Pertenece a la épica <strong class="text-slate-800">HL-134</strong>. Invocada desde la consola principal <a href="../HU-MAS-073/HU-MAS-073-funcional.html" class="text-blue-600 underline font-semibold">HU-MAS-073 (Saldos SAP por PEP)</a>. Hermana de <a href="../HU-MAS-074/HU-MAS-074-funcional.html" class="text-blue-600 underline font-semibold">HU-MAS-074 (Asignación de Margen)</a>.
+            </p>
+          </section>
+
+          <section id="sec-10" class="space-y-4 pt-4 border-t border-slate-100">
+            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2 h-6 bg-emerald-600 rounded-full"></span> 10. Quality Gates & Definition of Done
+            </h3>
+            <div class="bg-emerald-50/50 border border-emerald-200 rounded-xl p-4 text-xs text-emerald-900 space-y-1">
+              <div class="flex items-center gap-2"><span>✔</span> <span>Especificación funcional 100% libre de sintaxis SQL/DDL/JPA.</span></div>
+              <div class="flex items-center gap-2"><span>✔</span> <span>Validación de opciones homologadas (RN-MAS-022).</span></div>
+              <div class="flex items-center gap-2"><span>✔</span> <span>Sintaxis Mermaid validada sin errores sintácticos.</span></div>
+              <div class="flex items-center gap-2"><span>✔</span> <span>Simulador interactivo con selector y badges dinámicos probado.</span></div>
+            </div>
+          </section>
+
+        </div>
+      </main>
+
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+
+    // Zoom/Pan for Mermaid Flowchart
+    let currentZoom = 1;
+    function zoomDiagram(delta) {
+      currentZoom = Math.min(Math.max(currentZoom + delta, 0.4), 2.5);
+      const el = document.getElementById('content-flujo');
+      if (el) el.style.transform = `scale(${currentZoom})`;
+    }
+    function resetDiagramZoom() {
+      currentZoom = 1;
+      const el = document.getElementById('content-flujo');
+      if (el) el.style.transform = 'scale(1)';
+    }
+
+    // Interactive Simulator State
+    let datosPepsTipo = {
+      'P-2026-003': { tipo: 'SIN TIPO', politica: 'Sin perfil asignado. Requiere tipificación.' },
+      'P-2026-001': { tipo: 'ESTÁNDAR', politica: 'Tolerancia normal según contrato marco.' },
+      'P-2026-002': { tipo: 'EXCEPCIÓN', politica: 'Autorización especial de contingencia.' }
+    };
+
+    let pepActivoTipo = 'P-2026-003';
+
+    function obtenerBadgeClass(tipo) {
+      if (tipo === 'ESTÁNDAR') return 'bg-blue-100 text-blue-800';
+      if (tipo === 'EXCEPCIÓN') return 'bg-amber-100 text-amber-800';
+      if (tipo === 'URGENCIA') return 'bg-rose-100 text-rose-800';
+      if (tipo === 'RESTRINGIDO') return 'bg-purple-100 text-purple-800';
+      return 'bg-slate-200 text-slate-700';
+    }
+
+    function seleccionarPepTipoSimulado() {
+      pepActivoTipo = document.getElementById('simSelectPepTipo').value;
+      actualizarCardsTipo();
+    }
+
+    function actualizarCardsTipo() {
+      const data = datosPepsTipo[pepActivoTipo];
+      document.getElementById('simCardTipoPep').innerText = pepActivoTipo;
+      const badge = document.getElementById('simCardTipoBadge');
+      badge.innerText = data.tipo;
+      badge.className = 'inline-block mt-1 px-2.5 py-1 rounded-full text-xs font-bold ' + obtenerBadgeClass(data.tipo);
+      document.getElementById('simCardTipoPolitica').innerText = data.politica;
+    }
+
+    function abrirModalTipo() {
+      const data = datosPepsTipo[pepActivoTipo];
+      document.getElementById('simModalTipoPepTitle').innerText = pepActivoTipo;
+      document.getElementById('simModalCategoriaActual').innerText = data.tipo;
+      document.getElementById('simModalSelectTipo').value = '';
+      document.getElementById('simModalErrorTipo').classList.add('hidden');
+      document.getElementById('simModalTipo').classList.remove('hidden');
+    }
+
+    function cerrarModalTipo() {
+      document.getElementById('simModalTipo').classList.add('hidden');
+    }
+
+    function confirmarGuardadoTipoModal() {
+      const nuevoTipo = document.getElementById('simModalSelectTipo').value;
+      const errEl = document.getElementById('simModalErrorTipo');
+
+      if (!nuevoTipo) {
+        errEl.classList.remove('hidden');
+        return;
+      }
+      errEl.classList.add('hidden');
+
+      if (!confirm(`MSG-MAS-CNF-075: ¿Está seguro de asignar la categoría de margen ${nuevoTipo} al elemento PEP ${pepActivoTipo}?`)) {
+        return;
+      }
+
+      datosPepsTipo[pepActivoTipo].tipo = nuevoTipo;
+      if (nuevoTipo === 'ESTÁNDAR') datosPepsTipo[pepActivoTipo].politica = 'Tolerancia normal según contrato marco.';
+      else if (nuevoTipo === 'EXCEPCIÓN') datosPepsTipo[pepActivoTipo].politica = 'Autorización especial de contingencia.';
+      else if (nuevoTipo === 'URGENCIA') datosPepsTipo[pepActivoTipo].politica = 'Obras críticas por corte de servicio.';
+      else if (nuevoTipo === 'RESTRINGIDO') datosPepsTipo[pepActivoTipo].politica = 'Sin tolerancia adicional admitida.';
+
+      actualizarCardsTipo();
+      cerrarModalTipo();
+      mostrarToastFeedbackTipo(`MSG-MAS-SUC-075: Categoría del margen PEP actualizada exitosamente a ${nuevoTipo}.`, 'success');
+    }
+
+    function mostrarToastFeedbackTipo(msg, tipo) {
+      const b = document.getElementById('simFeedbackTipo');
+      b.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800');
+      b.classList.add('bg-emerald-100', 'text-emerald-800');
+      b.innerText = msg;
+      setTimeout(() => { b.classList.add('hidden'); }, 5000);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      actualizarCardsTipo();
+    });
+  </script>
+</body>
+</html>
+

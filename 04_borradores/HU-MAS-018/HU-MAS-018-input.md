@@ -24,7 +24,7 @@ legacy_reference:
 target_architecture:
   frontend: "Angular 18+ (Reactive Forms)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
-status: "Draft"
+status: Validado_Funcional
 priority: "High"
 ---
 
@@ -32,7 +32,7 @@ priority: "High"
 
 > **Identificador:** `HU-MAS-018`  
 > **Flujo Origen:** `FLUJO-MAS-ADM-OC-MAS-DEV-OPEX`  
-> **Estado:** Borrador Funcional Nuclear  
+> **Estado:** Validado Funcional  
 > **Leyenda de Auditoría:** ✅ **[Dato Entregado]** | ⚠️ **[FALTA AGREGAR / POR DEFINIR]**
 
 ---
@@ -45,7 +45,7 @@ priority: "High"
 * **Módulo Funcional:** Módulo Administrativo / Certificación / Atención Masiva de Edición OC OPEX (✅ Entregado)
 * **Rol de Usuario (Como):** Analista de Gestión Económica / Finanzas (`ROLE_GETEC` / `planestrategia_controlador`) (✅ Entregado)
 * **Acción / Necesidad (Quiero):** Descargar la plantilla oficial de edición OPEX en formato Excel (3 columnas: `CODIGO SOLICITUD`, `ORDEN COMPRA`, `COSTO SAP`), cargar el archivo con las adendas de gasto operativo aprobadas en SAP ERP (imputadas contra cuentas de gasto y CECO), auditar en memoria la grilla previa de validaciones (verificación de presencia de datos, existencia de la solicitud de tipo edición, ausencia de quiebres presupuestales, unicidad de Itemplan y estado pendiente), y confirmar la persistencia atómica en lote para dar por atendidas las solicitudes, actualizar el nuevo costo operativo oficial en el maestro de obras (`planobra`), marcar la bandera `estado_oc_dev = 'ATENDIDO'`, y sincronizar automáticamente el estado de las solicitudes de certificación contable retenidas por adenda (`RN-MAS-008`), transitándolas a `PENDIENTE` (`1`) si el acta cuenta con todas sus firmas digitales o a `EN ESPERA DE ACTA` (`5`) si aún restan suscripciones. (✅ Entregado)
-* **Valor / Beneficio (Para):** Conciliar masiva y concurrentemente las variaciones presupuestales de gasto operativo (OPEX) derivadas de la liquidación final de obra frente a SAP ERP, actualizar el saldo contable imputado a centros de costo en HubLean, evitar desfases en la asignación de recursos y desbloquear de forma automática y consistente el circuito de certificación contable ([HU-MAS-015](file:///c:/Users/Fernando/PhpstormProjects/migracion-aws-specs/04_borradores/HU-MAS-015/HU-MAS-015-input.md)), asegurando que las órdenes de compra operativas no se certifiquen con montos desactualizados. (✅ Entregado)
+* **Valor / Beneficio (Para):** Conciliar masiva y concurrentemente las variaciones presupuestales de gasto operativo (OPEX) derivadas de la liquidación final de obra frente a SAP ERP, actualizar el saldo contable imputado a centros de costo en HubLean, evitar desfases en la asignación de recursos y desbloquear de forma automática y consistente el circuito de certificación contable ([HU-MAS-015](../HU-MAS-015/HU-MAS-015-input.md)), asegurando que las órdenes de compra operativas no se certifiquen con montos desactualizados. (✅ Entregado)
 
 ### 1.1 Perfilamiento, Seguridad y Permisos Requeridos (OAuth2 / ABAC)
 * **Roles RBAC Autorizados (SSOT):**
@@ -223,7 +223,7 @@ flowchart TD
 
 * **`RN-MAS-006` (Disparo Condicional de Solicitud de Edición de OC):** Toda variación económica que incremente o reduzca el monto de la orden de compra operativa original (generada tras liquidación en `HU-MAS-012` cuando `Monto Liquidado != Monto Creación OC`) requiere una solicitud de edición atendida por GETEC antes de consolidar el costo definitivo en el maestro de obra.
 * **`RN-MAS-008` (Sincronización Obligatoria entre Edición de OC y Firmas para Certificar):** Cuando una obra cuenta con una solicitud de certificación contable retenida por adenda en trámite (`tipo_solicitud = 3 AND estado = 4`), la atención formal de la edición desencadena automáticamente la sincronización de la certificación:
-  - Si el acta cuenta con todas sus firmas digitales (`idEstadoFirma = 5`): La certificación transita a `PENDIENTE` (`1`), habilitándola para que GETEC asigne el código contable en [HU-MAS-015](file:///c:/Users/Fernando/PhpstormProjects/migracion-aws-specs/04_borradores/HU-MAS-015/HU-MAS-015-input.md).
+  - Si el acta cuenta con todas sus firmas digitales (`idEstadoFirma = 5`): La certificación transita a `PENDIENTE` (`1`), habilitándola para que GETEC asigne el código contable en [HU-MAS-015](../HU-MAS-015/HU-MAS-015-input.md).
   - Si aún faltan firmas digitales por suscribir (`idEstadoFirma != 5`): La certificación transita a `EN ESPERA DE ACTA` (`5`), permitiendo que el circuito de firmas continúe sin bloqueos.
 * **`RN-GLO-001` (Registro Inmutable de Auditoría Transaccional):** Toda atención masiva registra usuario validador (`idUsuario`), timestamp y trazabilidad de los costos actualizados en la solicitud y en la obra.
 * **`RN-GLO-002` (Control de Concurrencia y Bloqueo Optimista):** La transacción por lote bloquea atómicamente los registros de la solicitud para impedir dobles atenciones concurrentes.

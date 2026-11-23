@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HU-MAS-063: Importación Masiva de Enlaces Subproyecto - Línea OPEX vía Excel - Visor Funcional</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Mermaid.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                            800: '#0c4a6e',
+                            900: '#082f49'
+                        }
+                    }
+                }
+            }
+        };
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'neutral',
+            securityLevel: 'loose',
+            flowchart: { useMaxWidth: true, htmlLabels: true, curve: 'basis' }
+        });
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .mermaid svg { max-width: 100% !important; height: auto !important; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+    <!-- Navbar Superior -->
+    <header class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <span class="bg-brand-600 text-white font-bold px-3 py-1 rounded text-sm tracking-wide">HU-MAS-063</span>
+                <span class="text-slate-400">|</span>
+                <h1 class="text-lg font-semibold text-slate-900 truncate">Importación Masiva de Enlaces Subproyecto - Línea OPEX vía Excel</h1>
+            </div>
+            <div class="flex items-center space-x-3">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 border border-emerald-300">
+                    <i class="fa-solid fa-circle-check mr-1.5 text-xs text-emerald-600"></i> Validado Funcional
+                </span>
+                <span class="text-xs text-slate-500 bg-slate-100 px-2 py-1 rounded border border-slate-200">8.00 SP (Media)</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+        <!-- Card de Resumen Ejecutivo y Metadatos -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div>
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">Dominio / Bounded Context</span>
+                    <p class="text-sm font-medium text-slate-900 flex items-center">
+                        <i class="fa-solid fa-layer-group text-brand-500 mr-2"></i> +Despliegue / Presupuesto OPEX
+                    </p>
+                </div>
+                <div>
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">Épica Padre</span>
+                    <p class="text-sm font-medium text-slate-900 flex items-center">
+                        <i class="fa-solid fa-diagram-project text-indigo-500 mr-2"></i> HL-134 - Enlaces Operativos OPEX
+                    </p>
+                </div>
+                <div>
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">Actores de Negocio</span>
+                    <p class="text-sm font-medium text-slate-900 flex items-center">
+                        <i class="fa-solid fa-users text-amber-500 mr-2"></i> Analista GETEC / Sup. Finanzas
+                    </p>
+                </div>
+                <div>
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">Flujo Vinculado</span>
+                    <p class="text-sm font-medium text-slate-900 flex items-center">
+                        <i class="fa-solid fa-code-merge text-emerald-500 mr-2"></i> FLUJO-MAS-ADM-PRE-CONF-SUBPROY
+                    </p>
+                </div>
+            </div>
+            <div class="mt-4 pt-4 border-t border-slate-100 text-sm text-slate-600 leading-relaxed">
+                <strong class="text-slate-800">Objetivo de Negocio:</strong> Proveer un diálogo modal (<code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs font-mono text-slate-700">mdlImportacionSubproyectoLinea</code>) para cargar hojas de cálculo Excel estructuradas, previsualizar diagnósticos de consistencia contra catálogos y confirmar la inserción por lotes de las configuraciones de financiamiento operativo válidas, previniendo duplicidades (<code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs font-mono text-slate-700">RN-MAS-022</code>).
+            </div>
+        </section>
+
+        <!-- Diagrama de Flujo Funcional con Controles de Zoom/Pan -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-diagram-precedence text-brand-600"></i>
+                    <h2 class="text-base font-semibold text-slate-900">Flujo Funcional de Procesamiento por Lotes (Excel)</h2>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button id="btnZoomIn" class="px-2.5 py-1 text-xs bg-white border border-slate-300 rounded shadow-sm text-slate-600 hover:bg-slate-50 transition" title="Acercar">
+                        <i class="fa-solid fa-magnifying-glass-plus"></i>
+                    </button>
+                    <button id="btnZoomOut" class="px-2.5 py-1 text-xs bg-white border border-slate-300 rounded shadow-sm text-slate-600 hover:bg-slate-50 transition" title="Alejar">
+                        <i class="fa-solid fa-magnifying-glass-minus"></i>
+                    </button>
+                    <button id="btnResetZoom" class="px-2.5 py-1 text-xs bg-white border border-slate-300 rounded shadow-sm text-slate-600 hover:bg-slate-50 transition" title="Restablecer">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="mermaidContainer" class="p-6 overflow-auto custom-scrollbar flex justify-center bg-white" style="min-height: 400px;">
+                <div id="mermaidChart" class="mermaid w-full">
+flowchart TD
+    subgraph Actores ["Actores de Negocio"]
+        A(["👤 Analista GETEC / Supervisor Finanzas"])
+    end
+
+    subgraph UI ["Interfaz de Usuario (Modal mdlImportacionSubproyectoLinea)"]
+        UI_OPEN["1. Clic en 'Carga Masiva' en HU-MAS-061"]
+        UI_TEMP["2. Descarga de Plantilla Excel (Opcional)"]
+        UI_UPLOAD["3. Carga y Subida de Archivo .xlsx"]
+        UI_PREV["4. Visualización de Grilla de Diagnóstico y Balance"]
+        UI_CONFIRM["5. Clic en 'Confirmar Importación'"]
+        UI_CLOSE["6. Cierre de Modal y Notificación de Éxito"]
+    end
+
+    subgraph Core ["Motor de Negocio y Validación (+Despliegue)"]
+        PARSE_XLSX["Parsing de Archivo Streaming (Apache POI)"]
+        VAL_ESTRUCT{"¿Estructura y cabeceras válidas?"}
+        VAL_MAESTROS{"¿Subproyecto y Línea existen en Catálogos? (RN-MAS-010)"}
+        VAL_UNICIDAD{"¿Relación es única y no duplicada? (RN-MAS-022)"}
+        GEN_DIAGNOSTICO["Generar resumen de diagnóstico por fila (APTO / RECHAZADO / DUPLICADO)"]
+        BATCH_INSERT["Persistencia Batch en subproyecto_lineaopex_combinatoria (RN-GLO-001)"]
+    end
+
+    A --> UI_OPEN
+    UI_OPEN --> UI_TEMP
+    UI_TEMP --> UI_UPLOAD
+    UI_UPLOAD --> PARSE_XLSX
+
+    PARSE_XLSX --> VAL_ESTRUCT
+    VAL_ESTRUCT -- "Inválido" --> UI_PREV
+    VAL_ESTRUCT -- "Válido" --> VAL_MAESTROS
+
+    VAL_MAESTROS --> VAL_UNICIDAD
+    VAL_UNICIDAD --> GEN_DIAGNOSTICO
+    GEN_DIAGNOSTICO --> UI_PREV
+
+    UI_PREV --> UI_CONFIRM
+    UI_CONFIRM --> BATCH_INSERT
+    BATCH_INSERT --> UI_CLOSE
+    UI_CLOSE --> A
+                </div>
+            </div>
+        </section>
+
+        <!-- Simulación Interactiva del Formulario Modal de Carga Masiva UI/UX -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-file-excel text-emerald-600"></i>
+                    <h2 class="text-base font-semibold text-slate-900">Simulador de UI: Modal de Carga Masiva y Previsualización</h2>
+                </div>
+                <span class="text-xs bg-brand-50 text-brand-700 px-2.5 py-1 rounded border border-brand-200">
+                    <i class="fa-solid fa-play mr-1"></i> Prototipo Interactivo
+                </span>
+            </div>
+
+            <div class="p-6 bg-slate-100 flex flex-col items-center">
+                <div class="w-full max-w-4xl bg-white rounded-xl shadow-xl border border-slate-300 overflow-hidden">
+                    <!-- Cabecera del Modal -->
+                    <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                        <div class="flex items-center space-x-2">
+                            <i class="fa-solid fa-cloud-arrow-up text-brand-400"></i>
+                            <h3 class="text-sm font-semibold">Importación Masiva de Enlaces Subproyecto - Línea OPEX</h3>
+                        </div>
+                        <button class="text-slate-400 hover:text-white transition"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+
+                    <!-- Cuerpo del Modal -->
+                    <div class="p-6 space-y-6">
+                        <!-- Barra de Herramientas y Descarga -->
+                        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 bg-slate-50 rounded-lg border border-slate-200 text-xs">
+                            <div class="text-slate-600">
+                                <span class="font-semibold text-slate-800 block mb-0.5">Plantilla Oficial de Importación:</span>
+                                Use el formato estándar con cabeceras de Subproyecto, Línea OPEX, Fase y Combinatoria Contable.
+                            </div>
+                            <button type="button" onclick="alert('Descargando plantilla: formato_subproyecto_linea_opex.xlsx')" class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-100 font-medium shadow-sm transition flex items-center shrink-0">
+                                <i class="fa-solid fa-file-arrow-down text-emerald-600 mr-1.5"></i> Descargar Plantilla (.xlsx)
+                            </button>
+                        </div>
+
+                        <!-- Zona Drag & Drop -->
+                        <div id="dropZone" class="border-2 border-dashed border-slate-300 rounded-xl p-6 text-center hover:border-brand-500 bg-slate-50 transition cursor-pointer" onclick="simularSeleccionArchivo()">
+                            <i class="fa-solid fa-file-excel text-3xl text-emerald-500 mb-2"></i>
+                            <p class="text-xs font-semibold text-slate-700">Arrastre y suelte su archivo Excel aquí, o haga clic para seleccionar</p>
+                            <p class="text-[11px] text-slate-400 mt-1">Archivos permitidos: .xlsx | Tamaño máximo: 10 MB</p>
+                            <div id="fileInfo" class="hidden mt-3 inline-flex items-center space-x-2 bg-emerald-50 text-emerald-800 border border-emerald-300 px-3 py-1 rounded text-xs font-mono font-medium">
+                                <i class="fa-solid fa-check"></i> <span id="fileName">enlaces_subproyectos_2024.xlsx (42 KB)</span>
+                            </div>
+                        </div>
+
+                        <!-- Botón de Análisis -->
+                        <div class="flex justify-center">
+                            <button id="btnProcesarSim" onclick="procesarArchivoSimulado()" class="px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-medium rounded-lg text-xs shadow-sm transition flex items-center space-x-2 disabled:opacity-50">
+                                <i class="fa-solid fa-magnifying-glass-chart"></i> <span>Procesar y Analizar Archivo</span>
+                            </button>
+                        </div>
+
+                        <!-- Sección de Resultados y Grilla Previa (Oculta al inicio) -->
+                        <div id="seccionResultados" class="hidden space-y-4 pt-4 border-t border-slate-200">
+                            <!-- Tarjetas de Balance -->
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                                <div class="bg-slate-50 border border-slate-200 p-3 rounded-lg">
+                                    <span class="text-[10px] uppercase font-bold text-slate-400 block">Total Filas</span>
+                                    <span class="text-base font-bold text-slate-800 font-mono">15</span>
+                                </div>
+                                <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-lg">
+                                    <span class="text-[10px] uppercase font-bold text-emerald-600 block">Aptas para Inserción</span>
+                                    <span class="text-base font-bold text-emerald-700 font-mono">11</span>
+                                </div>
+                                <div class="bg-amber-50 border border-amber-200 p-3 rounded-lg">
+                                    <span class="text-[10px] uppercase font-bold text-amber-600 block">Duplicadas (Excluidas)</span>
+                                    <span class="text-base font-bold text-amber-700 font-mono">2</span>
+                                </div>
+                                <div class="bg-rose-50 border border-rose-200 p-3 rounded-lg">
+                                    <span class="text-[10px] uppercase font-bold text-rose-600 block">Rechazadas (Error)</span>
+                                    <span class="text-base font-bold text-rose-700 font-mono">2</span>
+                                </div>
+                            </div>
+
+                            <!-- Tabla de Previsualización -->
+                            <div class="overflow-x-auto border border-slate-200 rounded-lg">
+                                <table class="w-full text-left text-xs text-slate-600 border-collapse">
+                                    <thead class="bg-slate-50 text-slate-700 font-semibold border-b border-slate-200">
+                                        <tr>
+                                            <th class="py-2.5 px-3">Fila</th>
+                                            <th class="py-2.5 px-3">Subproyecto</th>
+                                            <th class="py-2.5 px-3">Línea OPEX</th>
+                                            <th class="py-2.5 px-3">Fase</th>
+                                            <th class="py-2.5 px-3">Combinatoria</th>
+                                            <th class="py-2.5 px-3">Diagnóstico</th>
+                                            <th class="py-2.5 px-3">Estado</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100 font-mono text-[11px]">
+                                        <tr class="hover:bg-slate-50">
+                                            <td class="py-2 px-3 text-slate-400">2</td>
+                                            <td class="py-2 px-3 text-slate-800 font-semibold">SUB-MANT-FO-2024</td>
+                                            <td class="py-2 px-3">Mantenimiento Fibra</td>
+                                            <td class="py-2 px-3">2024</td>
+                                            <td class="py-2 px-3">CTA: 651010 | CECO-LIM</td>
+                                            <td class="py-2 px-3 text-emerald-600 font-sans">Validación correcta</td>
+                                            <td class="py-2 px-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded text-[10px] font-bold">APTO</span></td>
+                                        </tr>
+                                        <tr class="hover:bg-slate-50 bg-amber-50/40">
+                                            <td class="py-2 px-3 text-slate-400">3</td>
+                                            <td class="py-2 px-3 text-slate-800 font-semibold">SUB-REPAR-TX-2024</td>
+                                            <td class="py-2 px-3">Transmisión Microondas</td>
+                                            <td class="py-2 px-3">2024</td>
+                                            <td class="py-2 px-3">CTA: 651020 | CECO-SUR</td>
+                                            <td class="py-2 px-3 text-amber-700 font-sans">Enlace ya registrado previamente (RN-MAS-022)</td>
+                                            <td class="py-2 px-3"><span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded text-[10px] font-bold">DUPLICADO</span></td>
+                                        </tr>
+                                        <tr class="hover:bg-slate-50 bg-rose-50/40">
+                                            <td class="py-2 px-3 text-slate-400">4</td>
+                                            <td class="py-2 px-3 text-slate-800 font-semibold">SUB-EXP-DESP-009</td>
+                                            <td class="py-2 px-3">Despliegue Capital</td>
+                                            <td class="py-2 px-3">2024</td>
+                                            <td class="py-2 px-3">CTA: 651099 | CECO-NTE</td>
+                                            <td class="py-2 px-3 text-rose-700 font-sans">Subproyecto es de naturaleza CAPEX (RN-MAS-010)</td>
+                                            <td class="py-2 px-3"><span class="bg-rose-100 text-rose-800 px-2 py-0.5 rounded text-[10px] font-bold">RECHAZADO</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Botones de Acción Final -->
+                            <div class="pt-4 flex items-center justify-between border-t border-slate-200 text-xs">
+                                <span class="text-slate-500 font-sans">Se importarán <strong>11 registros</strong> aprobados.</span>
+                                <div class="flex space-x-3">
+                                    <button type="button" onclick="reiniciarSimulador()" class="px-4 py-2 border border-slate-300 rounded-lg text-slate-600 hover:bg-slate-50">Cancelar</button>
+                                    <button type="button" onclick="confirmarImportacionSimulada()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white font-medium rounded-lg shadow-sm flex items-center">
+                                        <i class="fa-solid fa-circle-check mr-1.5"></i> Confirmar Importación
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Toast de Confirmación -->
+                        <div id="simToast" class="hidden p-3 rounded-lg border text-xs bg-emerald-50 text-emerald-800 border-emerald-300"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Matriz de Reglas de Negocio -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <h2 class="text-base font-semibold text-slate-900 mb-4 flex items-center">
+                <i class="fa-solid fa-scale-balanced text-brand-600 mr-2"></i> Reglas de Negocio Vinculadas
+            </h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs text-slate-600 border-collapse">
+                    <thead class="bg-slate-50 text-slate-800 uppercase font-semibold border-b border-slate-200">
+                        <tr>
+                            <th class="py-3 px-4">Código Regla</th>
+                            <th class="py-3 px-4">Nombre / Título</th>
+                            <th class="py-3 px-4">Descripción y Comportamiento</th>
+                            <th class="py-3 px-4">Tipo</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-3 px-4 font-mono font-bold text-brand-700">RN-MAS-010</td>
+                            <td class="py-3 px-4 font-medium text-slate-900">Exclusividad Subproyectos OPEX</td>
+                            <td class="py-3 px-4">Cada fila debe referenciar a un subproyecto registrado y clasificado como gasto operativo (OPEX). Si es CAPEX o inexistente, la fila se clasifica como <code class="bg-slate-100 px-1 py-0.5 rounded">RECHAZADO</code>.</td>
+                            <td class="py-3 px-4"><span class="bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded border border-indigo-200 font-medium">Validación</span></td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-3 px-4 font-mono font-bold text-brand-700">RN-MAS-022</td>
+                            <td class="py-3 px-4 font-medium text-slate-900">Unicidad de Enlaces</td>
+                            <td class="py-3 px-4">La terna (Subproyecto, Línea OPEX, Combinatoria) no puede estar previamente activa; los duplicados se clasifican como <code class="bg-slate-100 px-1 py-0.5 rounded">DUPLICADO</code> y se excluyen del lote.</td>
+                            <td class="py-3 px-4"><span class="bg-rose-50 text-rose-700 px-2 py-0.5 rounded border border-rose-200 font-medium">Restricción</span></td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-3 px-4 font-mono font-bold text-brand-700">RN-GLO-001</td>
+                            <td class="py-3 px-4 font-medium text-slate-900">Auditoría Transaccional Obligatoria</td>
+                            <td class="py-3 px-4">Persistencia del usuario autenticado, timestamp oficial del servidor y estado inicial ACTIVO (1).</td>
+                            <td class="py-3 px-4"><span class="bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded border border-emerald-200 font-medium">Auditoría</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Escenarios BDD Gherkin -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <h2 class="text-base font-semibold text-slate-900 mb-4 flex items-center">
+                <i class="fa-solid fa-list-check text-brand-600 mr-2"></i> Escenarios de Aceptación Funcional (BDD)
+            </h2>
+            <div class="space-y-4">
+                <div class="border border-slate-200 rounded-lg p-4 bg-slate-50">
+                    <h3 class="text-sm font-bold text-slate-800 flex items-center mb-2">
+                        <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mr-2 text-xs font-bold">1</span>
+                        Escenario 1: Importación masiva exitosa de lote completo (Camino Feliz)
+                    </h3>
+                    <p class="text-xs text-slate-600 font-mono leading-relaxed pl-8">
+                        <strong>DADO</strong> que el Analista GETEC sube un archivo Excel con 12 enlaces válidos contra catálogos,<br>
+                        <strong>CUANDO</strong> procesa el archivo y confirma la importación,<br>
+                        <strong>ENTONCES</strong> el sistema inserta los 12 registros con estado ACTIVO (RN-GLO-001), muestra el mensaje oficial <span class="text-emerald-700 font-bold">MSG-MAS-SUC-063</span> ("Se importaron exitosamente 12 configuraciones...") y refresca la grilla principal.
+                    </p>
+                </div>
+
+                <div class="border border-slate-200 rounded-lg p-4 bg-slate-50">
+                    <h3 class="text-sm font-bold text-slate-800 flex items-center mb-2">
+                        <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center mr-2 text-xs font-bold">2</span>
+                        Escenario 2: Detección y exclusión de registros duplicados (RN-MAS-022)
+                    </h3>
+                    <p class="text-xs text-slate-600 font-mono leading-relaxed pl-8">
+                        <strong>DADO</strong> que el archivo incluye 2 filas cuya combinación ya existe activa en la base de datos,<br>
+                        <strong>CUANDO</strong> se procesa la validación,<br>
+                        <strong>ENTONCES</strong> la grilla marca dichas filas como "DUPLICADO", las excluye de la inserción y permite confirmar solo las filas válidas.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500">
+        <p>GESOSIS / HubLean Docs-as-Code Framework &copy; 2026. Dominio Más Despliegue.</p>
+    </footer>
+
+    <!-- Script de Interactividad y Simulador -->
+    <script>
+        // Zoom y Pan del Diagrama Mermaid
+        let currentZoom = 1;
+        const mermaidChart = document.getElementById('mermaidChart');
+        document.getElementById('btnZoomIn').addEventListener('click', () => {
+            currentZoom = Math.min(currentZoom + 0.15, 2.0);
+            mermaidChart.style.transform = `scale(${currentZoom})`;
+            mermaidChart.style.transformOrigin = 'top center';
+        });
+        document.getElementById('btnZoomOut').addEventListener('click', () => {
+            currentZoom = Math.max(currentZoom - 0.15, 0.6);
+            mermaidChart.style.transform = `scale(${currentZoom})`;
+            mermaidChart.style.transformOrigin = 'top center';
+        });
+        document.getElementById('btnResetZoom').addEventListener('click', () => {
+            currentZoom = 1;
+            mermaidChart.style.transform = 'scale(1)';
+        });
+
+        // Funciones del Simulador
+        function simularSeleccionArchivo() {
+            document.getElementById('fileInfo').classList.remove('hidden');
+        }
+
+        function procesarArchivoSimulado() {
+            const fileInfo = document.getElementById('fileInfo');
+            if (fileInfo.classList.contains('hidden')) {
+                alert('Por favor seleccione un archivo .xlsx primero.');
+                return;
+            }
+            document.getElementById('seccionResultados').classList.remove('hidden');
+        }
+
+        function confirmarImportacionSimulada() {
+            const toast = document.getElementById('simToast');
+            toast.classList.remove('hidden');
+            toast.innerHTML = '<i class="fa-solid fa-circle-check mr-1.5"></i> <strong>MSG-MAS-SUC-063:</strong> Se importaron exitosamente 11 configuraciones de subproyecto y línea OPEX.';
+        }
+
+        function reiniciarSimulador() {
+            document.getElementById('fileInfo').classList.add('hidden');
+            document.getElementById('seccionResultados').classList.add('hidden');
+            document.getElementById('simToast').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
+

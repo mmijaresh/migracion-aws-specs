@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-069 - Especificación Técnica (SDD Visor Interactivo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 420px; height: 540px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .diagram-content { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1rem }
+    .zoom-toolbar { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); }
+    .zoom-btn { width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer; transition: all 0.2s; }
+    .zoom-btn:hover { background: #f1f5f9; color: #7c3aed; }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-800">Diseño Técnico (SDD)</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-MAS-069: Consulta y Exportación de Líneas OPEX Base</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-MAS-069-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-emerald-300 text-xs font-medium rounded-lg text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition shadow-sm">📄 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+      <!-- Sidebar Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Técnico (SDD)</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-2 text-slate-600 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition">1. Arquitectura de Solución</a>
+            <a href="#sec-2" class="block px-3 py-2 text-slate-600 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition">2. Seguridad y RBAC</a>
+            <a href="#sec-3" class="block px-3 py-2 text-slate-600 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition">3. Contratos OpenAPI 3.0</a>
+            <a href="#sec-4" class="block px-3 py-2 text-slate-600 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition">4. DTOs y Java 21 Records</a>
+            <a href="#sec-5" class="block px-3 py-2 text-slate-600 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition">5. Servicios de Consulta</a>
+            <a href="#sec-6" class="block px-3 py-2 text-slate-600 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition">6. Modelo PostgreSQL Aurora</a>
+            <a href="#sec-7" class="block px-3 py-2 text-slate-600 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition">7. Secuencia E2E Mermaid</a>
+            <a href="#sec-8" class="block px-3 py-2 text-slate-600 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition">8. Eventos y Observabilidad</a>
+            <a href="#sec-9" class="block px-3 py-2 text-slate-600 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition">9. Lineamientos CoE</a>
+            <a href="#sec-10" class="block px-3 py-2 text-slate-600 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition">10. Quality Gates DoD</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content Container -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Header Card -->
+        <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-purple-600">Arquitectura Backend Cloud Target</span>
+              <h2 class="text-2xl font-extrabold text-slate-900 mt-1">HU-MAS-069: Catálogo Maestro de Líneas OPEX Base</h2>
+            </div>
+            <div class="text-right">
+              <span class="text-xs font-semibold text-slate-500">Puerto Microservicio: 8084</span>
+              <p class="text-xs text-purple-600 font-mono">ms-obras-mas-despliegue</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="text-slate-400 font-bold uppercase text-[10px]">Framework</span>
+              <p class="font-bold text-slate-800 mt-0.5">Spring Boot 3.3 / Java 21</p>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="text-slate-400 font-bold uppercase text-[10px]">Paginación &amp; Filtros</span>
+              <p class="font-bold text-slate-800 mt-0.5">JPA Specifications</p>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="text-slate-400 font-bold uppercase text-[10px]">Base de Datos</span>
+              <p class="font-bold text-slate-800 mt-0.5">Aurora PostgreSQL 16</p>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="text-slate-400 font-bold uppercase text-[10px]">Exportación</span>
+              <p class="font-bold text-slate-800 mt-0.5">HTTP Streaming CSV</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 1 -->
+        <section id="sec-1" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-purple-100 text-purple-600 text-xs font-bold">1</span>
+            Arquitectura de la Solución y Streaming de Exportación
+          </h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            La arquitectura expone endpoints RESTful de consulta paginada utilizando <code class="text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded font-mono">Pageable</code> y especificaciones JPA dinámicas. La exportación CSV se realiza directamente sobre el <code class="text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded font-mono">OutputStream</code> del servlet en modo streaming sin instanciar colecciones voluminosas en la memoria JVM, garantizando un tiempo de respuesta constante y evitando saturación de heap.
+          </p>
+        </section>
+
+        <!-- Section 2 -->
+        <section id="sec-2" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-purple-100 text-purple-600 text-xs font-bold">2</span>
+            Seguridad, Roles y Perfilamiento OAuth2 / RBAC
+          </h3>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-slate-700">Scope Requerido:</span>
+              <code class="text-purple-700 font-mono bg-purple-50 px-2 py-0.5 rounded border border-purple-200">mas_despliegue:presupuesto:linea_opex:read</code>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-slate-700">Roles Autorizados:</span>
+              <span class="text-slate-600">ROLE_ANALISTA_GETEC, ROLE_SUPERVISOR_FINANZAS, ROLE_ADMINISTRADOR, ROLE_GESTOR_MOVIL, ROLE_GESTOR_INTEGRATEL</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-slate-700">Validación ABAC:</span>
+              <span class="text-slate-600">custom:segmento == "MAS_DESPLIEGUE" &amp;&amp; custom:tipo_financiamiento == "OPEX"</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3 -->
+        <section id="sec-3" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-purple-100 text-purple-600 text-xs font-bold">3</span>
+            Matriz de Endpoints RESTful (OpenAPI 3.0)
+          </h3>
+          <div class="space-y-3">
+            <div class="border border-slate-200 rounded-xl overflow-hidden">
+              <div class="bg-slate-100 px-4 py-2.5 flex items-center justify-between">
+                <div class="flex items-center gap-2 font-mono text-xs">
+                  <span class="px-2 py-0.5 rounded bg-blue-600 text-white font-bold">GET</span>
+                  <span class="text-slate-800 font-bold">/api/v1/mas-despliegue/presupuesto/lineas-opex</span>
+                </div>
+                <span class="text-xs text-slate-500 font-medium">Consulta Paginada y Filtrada</span>
+              </div>
+              <div class="p-4 text-xs text-slate-600 space-y-1">
+                <p>Parámetros Query: <code class="font-mono">descripcion</code>, <code class="font-mono">faseAnual</code>, <code class="font-mono">estado</code> (default 1), <code class="font-mono">page</code>, <code class="font-mono">size</code>, <code class="font-mono">sort</code>.</p>
+                <p>Retorna <code class="font-mono text-purple-700">Page&lt;LineaOpexResponseDto&gt;</code>.</p>
+              </div>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl overflow-hidden">
+              <div class="bg-slate-100 px-4 py-2.5 flex items-center justify-between">
+                <div class="flex items-center gap-2 font-mono text-xs">
+                  <span class="px-2 py-0.5 rounded bg-emerald-600 text-white font-bold">GET</span>
+                  <span class="text-slate-800 font-bold">/api/v1/mas-despliegue/presupuesto/lineas-opex/export/csv</span>
+                </div>
+                <span class="text-xs text-slate-500 font-medium">Exportación en Streaming a CSV</span>
+              </div>
+              <div class="p-4 text-xs text-slate-600 space-y-1">
+                <p>Genera la descarga del archivo plano <code class="font-mono text-emerald-700">LineaOpex.csv</code> con cabecera estándar y delimitador punto y coma (;).</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4 -->
+        <section id="sec-4" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-purple-100 text-purple-600 text-xs font-bold">4</span>
+            Estructuras DTO y Java 21 Records
+          </h3>
+          <div class="p-4 rounded-xl bg-slate-900 text-slate-200 text-xs font-mono overflow-x-auto leading-relaxed">
+            <span class="text-purple-400">// Java 21 Record para Item Individual</span><br>
+            <span class="text-blue-400">public record</span> LineaOpexResponseDto(<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-cyan-300">Long</span> id,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-cyan-300">String</span> descripcion,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-cyan-300">Integer</span> faseAnual,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-cyan-300">Integer</span> estado,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-cyan-300">String</span> idUsuarioRegistro,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-cyan-300">Instant</span> fechaRegistro<br>
+            ) {}<br><br>
+            <span class="text-purple-400">// Java 21 Record para Paginación</span><br>
+            <span class="text-blue-400">public record</span> PageLineaOpexResponseDto(<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-cyan-300">List</span>&lt;LineaOpexResponseDto&gt; content,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-cyan-300">int</span> pageNumber,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-cyan-300">int</span> pageSize,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-cyan-300">long</span> totalElements,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-cyan-300">int</span> totalPages,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-cyan-300">boolean</span> isFirst,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-cyan-300">boolean</span> isLast<br>
+            ) {}
+          </div>
+        </section>
+
+        <!-- Section 5 -->
+        <section id="sec-5" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-purple-100 text-purple-600 text-xs font-bold">5</span>
+            Servicio de Dominio y Lógica de Consulta
+          </h3>
+          <div class="p-4 rounded-xl bg-slate-900 text-slate-200 text-xs font-mono overflow-x-auto leading-relaxed">
+            <span class="text-purple-400">@Transactional(readOnly = true)</span><br>
+            <span class="text-blue-400">public</span> PageLineaOpexResponseDto consultarLineasOpex(String desc, Integer fase, Integer estado, Pageable pageable) {<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;Specification&lt;LineaOpex&gt; spec = LineaOpexSpecifications.conFiltros(desc, fase, estado);<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;Page&lt;LineaOpex&gt; page = lineaOpexRepository.findAll(spec, pageable);<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-blue-400">return new</span> PageLineaOpexResponseDto(<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;page.getContent().stream().map(<span class="text-blue-400">this</span>::mapToDto).toList(),<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;page.getNumber(), page.getSize(), page.getTotalElements(), page.getTotalPages(),<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;page.isFirst(), page.isLast()<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;);<br>
+            }
+          </div>
+        </section>
+
+        <!-- Section 6 -->
+        <section id="sec-6" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-purple-100 text-purple-600 text-xs font-bold">6</span>
+            Modelo de Datos Relacional (PostgreSQL Aurora)
+          </h3>
+          <div class="p-4 rounded-xl bg-slate-900 text-slate-200 text-xs font-mono overflow-x-auto leading-relaxed">
+            <span class="text-purple-400">-- Esquema mas_despliegue</span><br>
+            <span class="text-blue-400">CREATE TABLE IF NOT EXISTS</span> mas_despliegue.lineaopex (<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;id <span class="text-cyan-300">BIGSERIAL PRIMARY KEY</span>,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;descripcion <span class="text-cyan-300">VARCHAR(255) NOT NULL</span>,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;fase_anual <span class="text-cyan-300">INTEGER NOT NULL</span>,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;estado <span class="text-cyan-300">SMALLINT NOT NULL DEFAULT 1</span>,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;id_usuario_registro <span class="text-cyan-300">VARCHAR(50) NOT NULL</span>,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;fecha_registro <span class="text-cyan-300">TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP</span>,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-blue-400">CONSTRAINT</span> uk_lineaopex_desc_fase <span class="text-blue-400">UNIQUE</span> (descripcion, fase_anual)<br>
+            );<br><br>
+            <span class="text-blue-400">CREATE INDEX IF NOT EXISTS</span> idx_lineaopex_fase <span class="text-blue-400">ON</span> mas_despliegue.lineaopex (fase_anual);
+          </div>
+        </section>
+
+        <!-- Section 7 -->
+        <section id="sec-7" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-purple-100 text-purple-600 text-xs font-bold">7</span>
+            Diagrama de Secuencia E2E (Mermaid Nativo)
+          </h3>
+          
+          <div class="diagram-viewport" id="viewport-secuencia">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomInSeq()" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOutSeq()" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoomSeq()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="content-secuencia">
+              <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Operador as Analista GETEC / Finanzas
+    participant UI as Angular 18+ Client (/presupuesto/linea-opex)
+    participant GW as AWS API Gateway / Reverse Proxy
+    participant CTRL as LineaOpexConsultaController
+    participant SVC as LineaOpexConsultaService
+    participant DB as Aurora PostgreSQL (mas_despliegue.lineaopex)
+
+    Operador->>UI: 1. Accede a la consola de Líneas OPEX
+    UI->>GW: 2. GET /api/v1/mas-despliegue/presupuesto/lineas-opex?page=0&size=25
+    GW->>CTRL: 3. Valida JWT y scope linea_opex:read
+    CTRL->>SVC: 4. consultarLineasOpex(desc, fase, estado, pageable)
+    SVC->>DB: 5. SELECT * FROM lineaopex WHERE estado = 1 LIMIT 25 OFFSET 0
+    DB-->>SVC: 6. Dataset de entidades
+    SVC-->>CTRL: 7. PageLineaOpexResponseDto
+    CTRL-->>GW: 8. HTTP 200 OK con JSON
+    GW-->>UI: 9. Renderiza grilla tblLineasOpex
+
+    Operador->>UI: 10. Clic en "Descargar CSV"
+    UI->>GW: 11. GET /api/v1/.../export/csv
+    GW->>CTRL: 12. Reenvía petición
+    CTRL->>SVC: 13. exportarCsv(desc, fase, estado, writer)
+    SVC->>DB: 14. SELECT cursor FROM lineaopex WHERE estado = 1
+    DB-->>SVC: 15. Stream de registros
+    SVC-->>CTRL: 16. Escribe líneas CSV en buffer HTTP
+    CTRL-->>GW: 17. HTTP 200 OK (Content-Type: text/csv, LineaOpex.csv)
+    GW-->>UI: 18. Descarga de archivo iniciada en navegador
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 8 -->
+        <section id="sec-8" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-purple-100 text-purple-600 text-xs font-bold">8</span>
+            Eventos y Observabilidad
+          </h3>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2">
+            <p>Operación de sólo lectura sin emisión de eventos mutacionales en Apache Kafka. Métrica de latencia y throughput instrumentada con Micrometer: <code class="text-purple-700 font-mono bg-purple-50 px-2 py-0.5 rounded">presupuesto.linea_opex.consulta.duration</code>.</p>
+          </div>
+        </section>
+
+        <!-- Section 9 & 10 -->
+        <section id="sec-9" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-purple-100 text-purple-600 text-xs font-bold">9</span>
+            Lineamientos CoE y Quality Gates DoD
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-slate-600">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
+              <h4 class="font-bold text-slate-800">Directivas CoE Aplicadas</h4>
+              <p>• <strong>CoE Rendimiento:</strong> Streaming HTTP directo para exportación CSV.</p>
+              <p>• <strong>CoE API:</strong> Parámetros de paginación estándar OpenAPI.</p>
+              <p>• <strong>CoE Seguridad:</strong> Scope granular con RBAC/ABAC.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
+              <h4 class="font-bold text-slate-800">Definition of Done (DoD)</h4>
+              <p>• Cobertura unitaria &ge; 85% en Controller y Service.</p>
+              <p>• Pruebas de integración MockMvc con filtros y exportación verificados.</p>
+              <p>• Cero vulnerabilidades críticas en escaneo SonarQube.</p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+
+    let currentZoomSeq = 1;
+    function zoomInSeq() {
+      currentZoomSeq += 0.15;
+      document.getElementById('content-secuencia').style.transform = `scale(${currentZoomSeq})`;
+    }
+    function zoomOutSeq() {
+      if (currentZoomSeq > 0.4) {
+        currentZoomSeq -= 0.15;
+        document.getElementById('content-secuencia').style.transform = `scale(${currentZoomSeq})`;
+      }
+    }
+    function resetZoomSeq() {
+      currentZoomSeq = 1;
+      document.getElementById('content-secuencia').style.transform = 'scale(1)';
+    }
+  </script>
+</body>
+</html>
+

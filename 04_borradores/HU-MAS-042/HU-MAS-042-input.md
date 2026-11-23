@@ -22,7 +22,7 @@ legacy_reference:
 target_architecture:
   frontend: "Angular 18+ (Direct Action / Confirmation Modal)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
-status: "Draft"
+status: Validado_Funcional
 priority: "Medium"
 ---
 
@@ -30,7 +30,7 @@ priority: "Medium"
 
 > **Identificador:** `HU-MAS-042`  
 > **Flujo Origen:** `FLUJO-MAS-ADM-QUIEBRE-CAPEX`  
-> **Estado:** Borrador Funcional Nuclear  
+> **Estado:** Validado Funcional  
 > **Leyenda de Auditoría:** ✅ **[Dato Entregado]** | ⚠️ **[FALTA AGREGAR / POR DEFINIR]**
 
 ---
