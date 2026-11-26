@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-022 (Técnica): Auditoría e Inspección Modal de Detalle de Obra y POs en OC CAPEX</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 540px; height: 680px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: center; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 5px; background: rgba(255,255,255,.95); padding: 5px; border-radius: 8px; border: 1px solid #cbd5e1; }
+    .zb { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 6px; color: #334155; cursor: pointer; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+  <div class="max-w-6xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+      <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Técnica (SDD)</span>
+      <h1 class="text-base font-bold text-slate-900">HU-MAS-022: ms-obras-mas-despliegue – Detalle de Solicitud y POs</h1>
+    </div>
+    <div class="flex gap-2">
+      <a href="HU-MAS-022-funcional.html" class="px-3 py-1.5 border border-indigo-300 text-xs font-medium rounded-lg text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition shadow-sm">📋 Ver Funcional</a>
+      <button onclick="window.print()" class="px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+
+  <!-- Resumen de Arquitectura -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Microservicio</span>
+      <p class="font-bold text-indigo-600 text-sm">ms-obras-mas-despliegue</p>
+      <p class="text-slate-500">Puerto 8084 • Spring Boot 3.3</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Bounded Context</span>
+      <p class="font-bold text-slate-800 text-sm">atencion_orden_compra</p>
+      <p class="text-slate-500">Dominio: mas_despliegue</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Scope OAuth2</span>
+      <p class="font-bold text-slate-800 text-xs break-all">mas_despliegue:orden_compra_capex:read</p>
+      <p class="text-slate-500">Roles: ROLE_GESTOR_DESPLIEGUE / ROLE_ADMIN</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Observabilidad</span>
+      <p class="font-bold text-emerald-600 text-sm">OpenTelemetry + Micrometer</p>
+      <p class="text-slate-500">W3C traceparent standard</p>
+    </div>
+  </div>
+
+  <!-- Endpoints REST Oficiales -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-base font-bold text-slate-900 mb-4">Matriz de Endpoints REST (OpenAPI 3.0 Contract)</h2>
+    <div class="space-y-3 font-mono text-xs">
+      <div class="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-200">
+        <div class="flex items-center space-x-3">
+          <span class="px-2 py-1 rounded bg-blue-100 text-blue-700 font-bold">GET</span>
+          <span class="text-slate-800 font-semibold">/api/v1/mas-despliegue/orden-compra/capex/solicitudes/{codigoSolicitud}/detalle</span>
+        </div>
+        <span class="text-slate-500">Metadatos de obra y desglose de partidas de POs</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Diagrama de Secuencia E2E -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h2 class="text-base font-bold text-slate-900">Diagrama de Secuencia E2E (Mermaid Nativo)</h2>
+        <p class="text-xs text-slate-500">Recuperación reactiva de expediente de obra y partidas valorizadas</p>
+      </div>
+      <span class="text-xs text-slate-400 font-mono">Usa la rueda o controles para Zoom/Pan</span>
+    </div>
+    <div class="dv" id="vp">
+      <div class="zt">
+        <button class="zb" onclick="zi()" title="Zoom In">+</button>
+        <button class="zb" onclick="zo()" title="Zoom Out">-</button>
+        <button class="zb" onclick="rz()" title="Reset">↺</button>
+      </div>
+      <div class="dc" id="dc">
+        <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Gestor as Gestor / Administrador OC
+    participant UI as Angular 18 Modal Component
+    participant GW as API Gateway / Traefik
+    participant MS as ms-obras-mas-despliegue
+    participant DB as Aurora PostgreSQL (Read Replica)
+
+    Gestor->>UI: 1. Clic en "icnVerDetalleSolicitud"
+    UI->>UI: 2. Abre mdlDetalleSolicitud y activa spnCargaDetalle
+    UI->>GW: 3. GET /api/v1/.../solicitudes/{codigoSolicitud}/detalle (Bearer JWT)
+    GW->>MS: 4. Valida scope mas_despliegue:orden_compra_capex:read
+    MS->>DB: 5. Ejecuta SELECT metadatos de obra y WBS PEP 2
+    DB-->>MS: 6. Dataset de obra
+    MS->>DB: 7. Ejecuta SELECT desglose de partidas de POs
+    DB-->>MS: 8. Dataset de partidas valorizadas
+    MS->>MS: 9. Consolida objeto DetalleSolicitudOcCapexDTO
+    MS-->>GW: 10. 200 OK con JSON de detalle
+    GW-->>UI: 11. Respuesta con datos
+    UI->>UI: 12. Oculta spinner y renderiza tabDetalleObra y tabDetallePO
+    UI-->>Gestor: 13. Presenta modal listo para auditoría
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Consultas DDL SQL de Rendimiento -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h3 class="text-sm font-bold text-slate-900 mb-3">Consultas de Lectura Optimizadas (PostgreSQL Aurora)</h3>
+    <div class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs font-mono overflow-x-auto">
+<pre>-- Consulta compuesta de metadatos de obra y PEP 2
+SELECT s.codigo_solicitud, p.itemplan, p.nombre_proyecto AS nombre_obra,
+       sp.subproyecto_desc, e.estacion_desc, p.pep2, ec.razon_social AS contratista,
+       s.costo_total AS costo_total_web_po, p.costo_sap AS costo_sap_conciliado
+FROM operaciones_mas_despliegue.solicitud_orden_compra s
+JOIN operaciones_mas_despliegue.solicitud_orden_compra_itemplan si ON s.codigo_solicitud = si.codigo_solicitud
+JOIN operaciones_mas_despliegue.planobra p ON si.itemplan = p.itemplan
+WHERE s.codigo_solicitud = :codigoSolicitud;
+
+-- Consulta de partidas de POs de mano de obra
+SELECT po.codigo_po, b.codigo_partida, b.descripcion_partida, b.unidad_medida,
+       pz.precio_baremo, pz.cantidad_final, (pz.cantidad_final * pz.precio_baremo) AS subtotal_partida,
+       pz.estado_partida, pz.motivo_cancelacion
+FROM operaciones_mas_despliegue.ptr_x_actividades_x_zonal pz
+JOIN operaciones_mas_despliegue.po_orden_pedido po ON pz.id_po = po.id_po
+JOIN operaciones_mas_despliegue.partidas_baremo b ON pz.id_partida = b.id_partida
+WHERE pz.itemplan = :itemplan;</pre>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+  let s = 1, tx = 0, ty = 0;
+  function ut() { document.getElementById('dc').style.transform = `translate(${tx}px,${ty}px) scale(${s})`; }
+  function zi() { s = Math.min(s + .15, 2.5); ut(); }
+  function zo() { s = Math.max(s - .15, .4); ut(); }
+  function rz() { s = 1; tx = 0; ty = 0; ut(); }
+  let dr = false, sx, sy;
+  document.getElementById('vp').addEventListener('mousedown', e => {
+    if (e.target.closest('.zt')) return;
+    dr = true; sx = e.clientX - tx; sy = e.clientY - ty;
+  });
+  window.addEventListener('mousemove', e => {
+    if (!dr) return;
+    tx = e.clientX - sx; ty = e.clientY - sy; ut();
+  });
+  window.addEventListener('mouseup', () => { dr = false; });
+</script>
+</body>
+</html>
+

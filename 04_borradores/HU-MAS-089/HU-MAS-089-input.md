@@ -24,7 +24,7 @@ legacy_reference:
 target_architecture:
   frontend: "Angular 18+ (Material Dialog / Hierarchical Sub-Table / Client-side Accumulators)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
-status: "Draft"
+status: Validado_Funcional
 priority: "Medium"
 ---
 

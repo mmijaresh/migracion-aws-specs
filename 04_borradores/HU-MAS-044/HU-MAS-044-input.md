@@ -25,7 +25,7 @@ legacy_reference:
 target_architecture:
   frontend: "Angular 18+ (Reactive Forms / Modal Dialogs)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
-status: "Draft"
+status: Validado_Funcional
 priority: "High"
 ---
 
@@ -33,7 +33,7 @@ priority: "High"
 
 > **Identificador:** `HU-MAS-044`  
 > **Flujo Origen:** `FLUJO-MAS-ADM-QUIEBRE-OPEX`  
-> **Estado:** Borrador Funcional Nuclear  
+> **Estado:** Validado Funcional  
 > **Leyenda de Auditoría:** ✅ **[Dato Entregado]** | ⚠️ **[FALTA AGREGAR / POR DEFINIR]**
 
 ---

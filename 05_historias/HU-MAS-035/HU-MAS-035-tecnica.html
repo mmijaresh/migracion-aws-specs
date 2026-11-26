@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-035 (Técnica): Suspensión Presupuestal y Desvío de Solicitudes a Quiebres OPEX</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 540px; height: 680px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: center; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 5px; background: rgba(255,255,255,.95); padding: 5px; border-radius: 8px; border: 1px solid #cbd5e1; }
+    .zb { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 6px; color: #334155; cursor: pointer; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+  <div class="max-w-6xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+      <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Técnica (SDD)</span>
+      <h1 class="text-base font-bold text-slate-900">HU-MAS-035: ms-obras-mas-despliegue – Desvío a Quiebres OPEX</h1>
+    </div>
+    <div class="flex gap-2">
+      <a href="HU-MAS-035-funcional.html" class="px-3 py-1.5 border border-indigo-300 text-xs font-medium rounded-lg text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition shadow-sm">📋 Ver Funcional</a>
+      <button onclick="window.print()" class="px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+
+  <!-- Resumen de Arquitectura -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Microservicio</span>
+      <p class="font-bold text-indigo-600 text-sm">ms-obras-mas-despliegue</p>
+      <p class="text-slate-500">Puerto 8084 • Spring Boot 3.3</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Bounded Context</span>
+      <p class="font-bold text-slate-800 text-sm">atencion_orden_compra</p>
+      <p class="text-slate-500">Dominio: mas_despliegue</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Scope OAuth2</span>
+      <p class="font-bold text-purple-600 text-sm truncate">mas_despliegue:orden_compra_opex:divert_quiebre</p>
+      <p class="text-slate-500">Roles: GESTOR_DESP / ADMIN_OC</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Persistencia & Controles</span>
+      <p class="font-bold text-emerald-600 text-sm">Aurora PostgreSQL Writer</p>
+      <p class="text-slate-500">No-Rechazo (MSG-MAS-OPE-008) + Bitácora (RN-GLO-001)</p>
+    </div>
+  </div>
+
+  <!-- Contratos REST y DDL -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Contratos OpenAPI 3.0 & Transacción ACID PostgreSQL</h2>
+    <div class="bg-slate-900 text-slate-200 font-mono text-xs p-5 rounded-xl overflow-x-auto space-y-4">
+      <div>
+        <span class="text-indigo-400 font-bold block mb-1"># Endpoints REST (ms-obras-mas-despliegue)</span>
+        <pre class="text-slate-300">1. GET /api/v1/mas-despliegue/orden-compra/opex/quiebre/motivos
+   Authorization: Bearer &lt;JWT&gt;
+   → 200 OK: [{"idMotivo": 12, "descripcion": "SIN SALDO LINEA OPEX", "activo": true}, ...]
+
+2. POST /api/v1/mas-despliegue/orden-compra/opex/quiebre/derivar
+   Authorization: Bearer &lt;JWT&gt; (Scope: mas_despliegue:orden_compra_opex:divert_quiebre)
+   Body:
+   {
+     "codigoSolicitud": "SOL-OPEX-2026-0045",
+     "itemplan": "2601004589",
+     "idMotivoQuiebre": 12,
+     "comentarioQuiebre": "Saldo insuficiente en línea OPEX. Requiere ampliación de bolsa en Finanzas."
+   }
+
+   → 200 OK:
+   {
+     "codigoSolicitud": "SOL-OPEX-2026-0045",
+     "itemplan": "2601004589",
+     "estadoOperativo": "EN_QUIEBRE_OPEX",
+     "usuarioRechazo": "GESTOR_DESP_USER",
+     "fechaRechazo": "2026-11-11T14:40:00Z",
+     "mensaje": "La solicitud se derivó satisfactoriamente a la Bandeja de Quiebres Opex."
+   }
+   → 400 Bad Request: "Debe ingresar un comentario / Debe seleccionar un motivo"
+   → 403 Forbidden: MSG-MAS-OPE-008 ("HUBLEAN NO PERMITE RECHAZAR, COORDINAR CON EL ADMINISTRADOR DEL SISTEMA.")</pre>
+      </div>
+
+      <div class="border-t border-slate-700 pt-4">
+        <span class="text-indigo-400 font-bold block mb-1"># Transacción Atómica en Base de Datos (RN-MAS-024 / RN-GLO-001)</span>
+        <pre class="text-slate-300">BEGIN;
+-- 1. Actualizar estado y justificación en maestro de obra
+UPDATE planobra
+SET id_motivo_quiebre = :idMotivoQuiebre,
+    comentario_quiebre = :comentarioQuiebre,
+    usuario_rechazo = :usuarioRechazo,
+    fecha_rechazo = NOW(),
+    estado_quiebre_opex = 'EN_QUIEBRE'
+WHERE itemplan = :itemplan;
+
+-- 2. Registrar bitácora inmutable en log_bandeja_quiebre (RN-GLO-001)
+INSERT INTO log_bandeja_quiebre (
+    id_log_quiebre, codigo_solicitud, itemplan, id_motivo_quiebre,
+    comentario_quiebre, tipo_presupuesto, usuario_registro, fecha_registro
+) VALUES (
+    gen_random_uuid(), :codigoSolicitud, :itemplan, :idMotivoQuiebre,
+    :comentarioQuiebre, 'OPEX', :usuarioRechazo, NOW()
+);
+COMMIT;</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Diagrama de Secuencia E2E Interactivo -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Diagrama de Secuencia E2E: Suspensión y Desvío a Quiebres OPEX</h2>
+        <p class="text-xs text-slate-500">Arrastre con el mouse para desplazarse y use los controles (+ / - / ↺) para zoom.</p>
+      </div>
+      <span class="text-xs font-mono text-purple-600 bg-purple-50 px-2 py-1 rounded border border-purple-200">ms-obras-mas-despliegue</span>
+    </div>
+    <div class="dv" id="v1">
+      <div class="zt">
+        <button class="zb" onclick="zi('c1')">+</button>
+        <button class="zb" onclick="zo('c1')">-</button>
+        <button class="zb" onclick="rz('c1')">↺</button>
+      </div>
+      <div class="dc" id="c1">
+        <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Operador as Operador (ROLE_GESTOR_DESPLIEGUE)
+    participant UI as Angular 18+ (MatDialog)
+    participant GW as AWS API Gateway
+    participant MS as ms-obras-mas-despliegue
+    participant DB as Amazon Aurora PostgreSQL
+
+    Operador->>UI: Clic en icnSuspenderQuiebre
+    UI->>GW: GET /quiebre/motivos (JWT Bearer)
+    GW->>MS: Forward request
+    MS->>DB: SELECT * FROM motivo_quiebre_opex WHERE flg_activo = true
+    DB-->>MS: Retorna catálogo de motivos
+    MS-->>UI: 200 OK List<MotivoQuiebreResponse>
+    UI->>UI: Renderizar cboMotivoQuiebre y txtComentarioQuiebre
+    Operador->>UI: Selecciona motivo y redacta justificación
+    Operador->>UI: Clic en btnConfirmarQuiebre
+    UI->>UI: Activar spnProcesandoQuiebre
+    UI->>GW: POST /quiebre/derivar (DerivarQuiebreOpexRequest)
+    GW->>GW: Validar JWT & Scope: mas_despliegue:orden_compra_opex:divert_quiebre
+    GW->>MS: Enrutar payload con claims validados
+    MS->>DB: SELECT flg_no_rechazo FROM subproyecto WHERE id = ?
+    alt Subproyecto con No-Rechazo Activo
+        DB-->>MS: flg_no_rechazo == true
+        MS-->>GW: 403 Forbidden (MSG-MAS-OPE-008)
+        GW-->>UI: Error payload
+        UI->>Operador: Alerta "HUBLEAN NO PERMITE RECHAZAR, COORDINAR CON EL ADMINISTRADOR DEL SISTEMA."
+    else Subproyecto Permite Quiebre
+        MS->>DB: Iniciar Transacción (@Transactional)
+        MS->>DB: UPDATE planobra SET id_motivo_quiebre = ?, comentario_quiebre = ?, usuario_rechazo = ?, fecha_rechazo = NOW()
+        MS->>DB: INSERT INTO log_bandeja_quiebre (...)
+        DB-->>MS: Commit Exitoso
+        MS-->>GW: 200 OK (DerivarQuiebreOpexResponse)
+        GW-->>UI: 200 OK JSON
+        UI->>UI: Cerrar diálogo modal & Remover solicitud de grilla
+        UI->>Operador: Mostrar tstNotificacionQuiebre (MSG-MAS-SUC-017)
+    end
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Pan/Zoom Script -->
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+  const sc = {};
+  function zi(id) {
+    sc[id] = (sc[id] || 1) * 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function zo(id) {
+    sc[id] = (sc[id] || 1) / 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function rz(id) {
+    sc[id] = 1;
+    document.getElementById(id).style.transform = `scale(1)`;
+  }
+</script>
+
+</body>
+</html>
+

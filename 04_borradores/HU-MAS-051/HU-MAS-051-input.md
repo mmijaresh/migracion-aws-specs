@@ -22,7 +22,7 @@ legacy_reference:
 target_architecture:
   frontend: "Angular 18+ (Reactive Forms / File Uploader / Batch Validation Table)"
   backend: "Genesis / Spring Boot 3 (Java 21+ / Apache POI)"
-status: "Draft"
+status: Validado_Funcional
 priority: "High"
 ---
 
@@ -30,7 +30,7 @@ priority: "High"
 
 > **Identificador:** `HU-MAS-051`  
 > **Flujo Origen:** `FLUJO-MAS-ADM-PRE-BOLSA-PEP`  
-> **Estado:** Borrador Funcional Nuclear  
+> **Estado:** Validado Funcional  
 > **Leyenda de Auditoría:** ✅ **[Dato Entregado]** | ⚠️ **[FALTA AGREGAR / POR DEFINIR]**
 
 ---

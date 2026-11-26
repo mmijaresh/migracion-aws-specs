@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-042 - Liberación Administrativa Directa de Contingencia Presupuestal CAPEX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; height: 500px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; display:flex; align-items:center; justify-content:center; }
+    .zt { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1 }
+    .zb { width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer; }
+    .gkw { color: #f43f5e; font-weight: 600; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+<!-- Top Navigation -->
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">HU-MAS-042</span>
+      <h1 class="text-base font-bold text-slate-900 truncate">Liberación Administrativa Directa de Contingencia Presupuestal CAPEX</h1>
+    </div>
+    <div class="flex items-center space-x-2">
+      <a href="HU-MAS-042-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+      <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+  <!-- Resumen de Usuario -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Como</span>
+      <p class="font-semibold text-slate-700">Jefatura GETEC o Supervisor Financiero Autorizado</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Quiero</span>
+      <p class="font-semibold text-slate-700">Ejecutar la liberación administrativa directa y acelerada de una solicitud en quiebre que posea visto bueno gerencial</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Para</span>
+      <p class="font-semibold text-slate-700">Levantar la contingencia de inmediato, registrar la auditoría especial y transferir la solicitud al circuito de compra</p>
+    </div>
+  </div>
+
+  <!-- Diagrama Interactivo de Flujo -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide">Flujo Operativo de Liberación Administrativa Directa</h2>
+        <p class="text-xs text-slate-500">Secuencia de evaluación de atribución ejecutiva, confirmación de responsabilidad, limpieza de quiebre y derivación a compras</p>
+      </div>
+      <span class="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded font-mono">FLUJO-MAS-ADM-QUIEBRE-CAPEX</span>
+    </div>
+
+    <div class="dv" id="v1">
+      <div class="zt">
+        <button class="zb" onclick="z(1.2)" title="Acercar">+</button>
+        <button class="zb" onclick="z(0.8)" title="Alejar">-</button>
+        <button class="zb" onclick="r()" title="Restablecer">↺</button>
+      </div>
+      <div class="dc" id="c1">
+        <div class="mermaid">
+flowchart TD
+    subgraph S1 ["1. Disparo de Liberación Directa"]
+        start_node(["🟢 Inicio: Clic en icnAccionLiberarAdm"]) --> check_auth{"¿Usuario con Permiso Supervisor/Jefatura?"}
+        check_auth -- "No" --> show_err["🚫 Alerta MSG-MAS-QBR-009: Acción No Autorizada"]
+        show_err --> end_blocked(["🔴 Fin: Operación Bloqueada"])
+        check_auth -- "Sí" --> open_modal["🪟 Desplegar Diálogo Modal mdlConfirmarLiberacionAdmin"]
+    end
+
+    subgraph S2 ["2. Confirmación de Atribución"]
+        open_modal --> show_summary["📋 Presentar Resumen: Obra, Solicitud y Monto Retenido"]
+        show_summary --> prompt_confirm["❓ Mostrar Advertencia MSG-MAS-CNF-042 (Responsabilidad Financiera)"]
+        prompt_confirm --> user_choice{"¿Decisión del Usuario?"}
+        user_choice -- "Cancelar / Cerrar" --> cancel_action["❌ Cerrar Diálogo sin Modificaciones"]
+        cancel_action --> end_discard(["🔴 Fin: Solicitud Permanece en Quiebre"])
+        user_choice -- "Confirmar Liberación" --> execute_release["⚡ Disparar Transacción de Liberación Directa"]
+    end
+
+    subgraph S3 ["3. Procesamiento y Cierre"]
+        execute_release --> clean_contingency["🧹 Remover Marca de Quiebre Presupuestal de la Obra"]
+        clean_contingency --> audit_entry["📝 Registrar Traza Inmutable: Tipo LIBERADO / Comentario ADMINISTRATIVO"]
+        audit_entry --> set_ready["🚀 Habilitar Solicitud para Atención Masiva de Compras"]
+        set_ready --> emit_success["🎉 Emitir Mensaje de Éxito MSG-MAS-SUC-042"]
+        emit_success --> refresh_view["🔄 Actualizar Grilla y Retirar Registro de la Bandeja"]
+        refresh_view --> end_success(["🔴 Fin: Solicitud Derivada para Generación de OC"])
+    end
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Componentes de Interfaz y Reglas -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide">Componentes de Interfaz (UI Elements)</h3>
+      <div class="space-y-3 text-xs">
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-purple-700 font-mono">icnAccionLiberarAdm</span>
+          <p class="text-slate-600 mt-0.5">Icono en grilla condicionado por scope que permite acceso directo a la atribución especial.</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-purple-700 font-mono">mdlConfirmarLiberacionAdmin</span>
+          <p class="text-slate-600 mt-0.5">Diálogo modal focalizado (450px) con advertencia de responsabilidad financiera y detalle de la obra.</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-purple-700 font-mono">btnEjecutarLiberacionAdmin</span>
+          <p class="text-slate-600 mt-0.5">Botón principal en tono institucional que dispara la transacción y activa el indicador de carga.</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-purple-700 font-mono">spnLiberandoAdmin</span>
+          <p class="text-slate-600 mt-0.5">Rueda animada de progreso superpuesta en el botón durante la ejecución transaccional.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide">Reglas de Negocio Vinculadas (SSOT)</h3>
+      <div class="space-y-3 text-xs">
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-slate-900 font-mono">RN-MAS-024</span>
+          <p class="text-slate-600 mt-0.5">Unicidad y ausencia de quiebres: la liberación limpia la marca de contingencia presupuestal en la obra.</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-slate-900 font-mono">RN-MAS-028</span>
+          <p class="text-slate-600 mt-0.5">Auditoría de excepción: asienta la traza con tipo LIBERADO y comentario ADMINISTRATIVO.</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-slate-900 font-mono">RN-GLO-001</span>
+          <p class="text-slate-600 mt-0.5">Integridad de ciclo de vida: preserva el estado del Itemplan sin regresiones arbitrarias.</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-slate-900 font-mono">RN-GLO-002</span>
+          <p class="text-slate-600 mt-0.5">Seguridad y autorización: sustituye listas hardcodeadas por comprobación dinámica de scope JWT.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Escenarios BDD Gherkin -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide">Criterios de Aceptación (BDD / Gherkin)</h3>
+    <div class="space-y-4 text-xs font-mono">
+      <div class="p-4 bg-slate-900 text-slate-100 rounded-xl space-y-1">
+        <span class="text-emerald-400 font-bold block mb-1"># Escenario 1: Liberación Administrativa Exitosa (Happy Path)</span>
+        <p><span class="gkw">DADO QUE</span> una solicitud de OC está en quiebre y posee visto bueno gerencial,</p>
+        <p><span class="gkw">CUANDO</span> el supervisor autorizado confirma la liberación directa en el diálogo modal,</p>
+        <p><span class="gkw">ENTONCES</span> el sistema limpia la marca de quiebre en la obra sin exigir cambio de PEP,</p>
+        <p><span class="gkw">Y</span> asienta la auditoría con tipo "LIBERADO" y comentario "ADMINISTRATIVO",</p>
+        <p><span class="gkw">Y</span> emite la notificación: "La solicitud de la obra fue liberada administrativamente con éxito."</p>
+      </div>
+      <div class="p-4 bg-slate-900 text-slate-100 rounded-xl space-y-1">
+        <span class="text-emerald-400 font-bold block mb-1"># Escenario 2: Bloqueo por Privilegios Insuficientes</span>
+        <p><span class="gkw">DADO QUE</span> un usuario sin el scope de liberación administrativa intenta invocar la acción,</p>
+        <p><span class="gkw">CUANDO</span> el backend valida el token de seguridad,</p>
+        <p><span class="gkw">ENTONCES</span> bloquea la operación con HTTP 403 y muestra la alerta: "Acción no autorizada: requiere privilegios de supervisión financiera."</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+  let s = 1, px = 0, py = 0, d = false, sx = 0, sy = 0;
+  const c = document.getElementById('c1'), v = document.getElementById('v1');
+  function up() { c.style.transform = `translate(${px}px, ${py}px) scale(${s})`; }
+  function z(f) { s = Math.min(Math.max(0.4, s * f), 3); up(); }
+  function r() { s = 1; px = 0; py = 0; up(); }
+  v.addEventListener('mousedown', e => { if (e.target.closest('.zt')) return; d = true; sx = e.clientX - px; sy = e.clientY - py; v.style.cursor = 'grabbing'; });
+  window.addEventListener('mousemove', e => { if (!d) return; px = e.clientX - sx; py = e.clientY - sy; up(); });
+  window.addEventListener('mouseup', () => { d = false; v.style.cursor = 'grab'; });
+</script>
+</body>
+</html>
+

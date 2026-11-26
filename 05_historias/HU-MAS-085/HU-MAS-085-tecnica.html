@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-085 - Especificación Técnica SDD (Visor Interactivo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 480px; height: 560px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .diagram-content { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem }
+    .zoom-toolbar { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(30,41,59,0.9); padding:6px; border-radius:10px; border:1px solid #475569; }
+    .zoom-btn { width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-weight:700; background:#1e293b; color:#f1f5f9; border:1px solid #475569; border-radius:8px; cursor:pointer; transition: all 0.2s; }
+    .zoom-btn:hover { background: #334155; color: #38bdf8; }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/30">Generado</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-500/20 text-purple-300 border border-purple-500/30">Especificación Técnica (SDD)</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-MAS-085: Pre-validación Batch OC Grupal SDD</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-MAS-085-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-emerald-500/40 text-xs font-medium rounded-lg text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 transition shadow-sm">📄 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Side Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-slate-800/80 backdrop-blur p-5 rounded-2xl border border-slate-700/80 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Técnico (SDD)</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#tec-1" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">1. Stack y Arquitectura</a>
+            <a href="#tec-2" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">2. Contratos OpenAPI 3.0</a>
+            <a href="#tec-3" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">3. Secuencia E2E (Mermaid)</a>
+            <a href="#tec-4" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">4. DTOs Java 21 Records</a>
+            <a href="#tec-5" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">5. Tolerancia Financiera</a>
+            <a href="#tec-6" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">6. Seguridad y DoS</a>
+            <a href="#tec-7" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">7. Matriz CoE</a>
+          </nav>
+          <div class="pt-4 border-t border-slate-700 text-xs text-slate-400 space-y-1">
+            <p><strong>Microservicio:</strong> <code>ms-obras-mas-despliegue</code></p>
+            <p><strong>Puerto:</strong> 8084</p>
+            <p><strong>Contexto:</strong> <code>certificacion_compras</code></p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-10">
+        
+        <!-- Metadata Header Banner -->
+        <section class="bg-gradient-to-br from-slate-800 to-slate-800/60 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-md">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+            <span class="px-3 py-1 bg-purple-500/20 text-purple-300 border border-purple-500/30 rounded-full text-xs font-semibold tracking-wide">HU-MAS-085 • SDD Técnico</span>
+            <span class="text-xs text-slate-400">Spring Boot 3.3 • Java 21 • Apache POI Streaming • Aurora PostgreSQL</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-3">Diseño Técnico de Pre-validación Batch de Solicitudes OC Grupal</h2>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Arquitectura de análisis no destructivo de alto rendimiento en <code class="text-cyan-300">ms-obras-mas-despliegue</code>. Procesa archivos multipart de liquidaciones SAP mediante lectores streaming SAX (<code class="text-amber-300">XSSFReader</code>), verificando tolerancias de margen financiero (<code class="text-cyan-300">RN-MAS-023</code>), ausencia de quiebres y estricta unicidad global de la Orden de Compra (<code class="text-cyan-300">RN-MAS-024</code>) bajo modo <code class="text-emerald-400">readOnly = true</code>.
+          </p>
+        </section>
+
+        <!-- Section 1: Tech Stack -->
+        <section id="tec-1" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">1.</span> Stack Tecnológico y Componentes de Arquitectura
+          </h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs font-mono">
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <span class="text-slate-400 block text-[10px] uppercase font-semibold mb-1">Capa Backend</span>
+              <span class="text-emerald-400 font-bold text-sm">Java 21 LTS</span>
+              <p class="text-slate-400 font-sans mt-1">Spring Boot 3.3.x + Virtual Threads</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <span class="text-slate-400 block text-[10px] uppercase font-semibold mb-1">Motor de Archivos</span>
+              <span class="text-cyan-400 font-bold text-sm">Apache POI 5.3</span>
+              <p class="text-slate-400 font-sans mt-1">Streaming SAX / XSSFReader</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <span class="text-slate-400 block text-[10px] uppercase font-semibold mb-1">Base de Datos</span>
+              <span class="text-amber-400 font-bold text-sm">Aurora PostgreSQL</span>
+              <p class="text-slate-400 font-sans mt-1">Consultas no bloqueantes readOnly</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <span class="text-slate-400 block text-[10px] uppercase font-semibold mb-1">Seguridad OAuth2</span>
+              <span class="text-rose-400 font-bold text-sm">Spring Security 6</span>
+              <p class="text-slate-400 font-sans mt-1">Scope <code>:atencion_masiva:import</code></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: REST API Contracts -->
+        <section id="tec-2" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">2.</span> Contratos de API REST (OpenAPI 3.0)
+          </h3>
+          <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700 space-y-3 text-xs font-mono">
+            <div class="flex items-center space-x-2">
+              <span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded font-bold">POST</span>
+              <span class="text-slate-200">/api/v1/mas-despliegue/solicitudes-oc-grupal/atencion-masiva/pre-validar</span>
+            </div>
+            <p class="text-slate-400 font-sans">Recepción multipart/form-data con archivo binario y tipo de solicitud (1=Creación, 2=Edición, 4=Anulación).</p>
+            <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 text-slate-300">
+              <span class="text-slate-500">// Response 200 OK (PrevalidacionAtencionMasivaResponse)</span>
+              <pre class="text-emerald-400">{
+  "totalRegistros": 4,
+  "registrosValidos": 2,
+  "registrosRechazados": 2,
+  "resumenCargaTexto": "Se muestran la cantidad registros a cargar (2 de 4)",
+  "archivoProcesado": "Liquidacion_SAP_Lote1.xlsx",
+  "tipoSolicitud": 1,
+  "detalleFilas": [
+    { "filaExcel": 2, "codigoSolicitud": "20261111000145", "estadoValidacion": "APTO", "costoSap": 12450.00 },
+    { "filaExcel": 3, "codigoSolicitud": "20261111000146", "estadoValidacion": "ERROR", "observacion": "COSTO SAP FUERA DE MARGEN" }
+  ]
+}</pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Sequence Diagram -->
+        <section id="tec-3" class="space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <h3 class="text-xl font-bold text-white flex items-center gap-2">
+              <span class="text-purple-400">3.</span> Diagrama de Secuencia E2E (Mermaid)
+            </h3>
+            <span class="text-xs text-slate-400">Controles interactivos de Zoom y Pan</span>
+          </div>
+
+          <div class="diagram-viewport" id="viewport-secuencia">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomSeqDiagram(0.15)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomSeqDiagram(-0.15)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetSeqDiagramZoom()" title="Restablecer">↺</button>
+            </div>
+            <div class="diagram-content" id="seq-diagram-container">
+              <pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Operador as Analista GETEC (Finanzas)
+    participant UI as Angular 18 (pnlAtencionMasivaGrupal)
+    participant GW as AWS API Gateway / Kong
+    participant Auth as Spring Security (JWT / Scope)
+    participant Ctrl as AtencionMasivaOcGrupalController
+    participant Svc as AtencionMasivaOcGrupalService
+    participant Parser as Apache POI (Streaming SAX)
+    participant Repo as SolicitudOcBolsaRepository
+    participant DB as Aurora PostgreSQL (certificacion_compras)
+
+    Note over Operador, DB: 1. Ingesta Multipart y Pre-análisis Diagnóstico No Destructivo
+    Operador->>UI: Selecciona Tipo (1=Creación), adjunta .xlsx y pulsa 'Pre-validar'
+    UI->>GW: POST /solicitudes-oc-grupal/atencion-masiva/pre-validar
+    GW->>Auth: Valida Scope 'mas_despliegue:solicitud_oc_grupal:atencion_masiva:import'
+    Auth-->>Ctrl: Autorizado (SecurityContext: sub="usr_calvarado")
+    
+    Ctrl->>Svc: prevalidarArchivoExcel(file, tipoSolicitud, authUser)
+    
+    rect rgb(20, 30, 45)
+        Note over Svc, Parser: Parseo Secuencial Streaming SAX
+        Svc->>Parser: Procesa celdas con XSSFReader SheetHandler
+        Parser-->>Svc: Lista de filas crudas (solicitud, cesta, oc, costoSap)
+    end
+
+    loop Validación por Fila en Memoria y Base de Datos (readOnly)
+        Svc->>Svc: Valida longitud 14 caracteres de código de solicitud
+        Svc->>Repo: findSolicitudConBolsa(codigoSolicitud)
+        Repo->>DB: SELECT s.*, b.estado_bolsa, b.moneda, b.costo_web FROM solicitud_oc_bolsa s JOIN planobra_bolsa b ...
+        DB-->>Repo: Datos de solicitud y bolsa
+        
+        alt Solicitud no encontrada o no pendiente
+            Svc->>Svc: Marca Fila: ERROR
+        else Solicitud en quiebre (flg_quiebre = 1)
+            Svc->>Svc: Marca Fila: ERROR
+        else Validación de Unicidad de OC (RN-MAS-024)
+            Svc->>Svc: Verifica duplicados intra-archivo
+            Svc->>Repo: existsByOrdenCompraInHistorial(ordenCompra)
+            Repo->>DB: SELECT 1 FROM planobra_bolsa WHERE orden_compra = :oc
+            DB-->>Repo: true / false
+        else Validación de Margen de Tolerancia (RN-MAS-023)
+            alt Moneda == 'USD'
+                Svc->>Svc: Exención de margen (Aprobado automáticamente)
+            else Moneda == 'PEN'
+                Svc->>Svc: Evalúa |costoSap - costoWeb| <= 1.00 PEN O <= 5%
+            end
+        end
+        Svc->>Svc: Si supera todo -> Marca Fila: APTO
+    end
+
+    Svc-->>Ctrl: PrevalidacionBatchResponseDTO (total, aptos, observados, filas)
+    Ctrl-->>GW: HTTP 200 OK + JSON Diagnóstico
+    GW-->>UI: Renderiza tblPrevisualizacionAtencion y actualiza contadores
+              </pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4: DTOs Java 21 -->
+        <section id="tec-4" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">4.</span> DTOs y Modelos en Java 21 (Records Inmutables)
+          </h3>
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 font-mono text-xs text-slate-300 overflow-x-auto">
+            <pre class="text-purple-400">public record <span class="text-cyan-300">PrevalidacionAtencionMasivaResponse</span>(
+    int totalRegistros,
+    int registrosValidos,
+    int registrosRechazados,
+    String resumenCargaTexto,
+    String archivoProcesado,
+    int tipoSolicitud,
+    List&lt;FilaPrevalidacionDTO&gt; detalleFilas
+) {}
+
+public record <span class="text-cyan-300">FilaPrevalidacionDTO</span>(
+    int filaExcel,
+    String codigoSolicitud,
+    String itemplanGrupal,
+    String cesta,
+    String ordenCompra,
+    String moneda,
+    BigDecimal costoWeb,
+    BigDecimal costoSap,
+    EstadoValidacion estadoValidacion,
+    String observacion
+) {
+    public enum EstadoValidacion { APTO, ERROR }
+}</pre>
+          </div>
+        </section>
+
+        <!-- Section 5: Financial Tolerance -->
+        <section id="tec-5" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">5.</span> Algoritmo de Tolerancia Financiera (RN-MAS-023)
+          </h3>
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 font-mono text-xs text-slate-300 overflow-x-auto">
+            <pre class="text-cyan-300">public boolean <span class="text-emerald-400">validarToleranciaCosto</span>(BigDecimal costoWeb, BigDecimal costoSap, String moneda) {
+    if ("USD".equalsIgnoreCase(moneda)) {
+        return true; <span class="text-slate-500">// Exención automática de tolerancia en moneda extranjera</span>
+    }
+    BigDecimal diff = costoSap.subtract(costoWeb).abs();
+    if (diff.compareTo(new BigDecimal("1.00")) &lt;= 0) {
+        return true; <span class="text-slate-500">// Criterio 1: Desviación absoluta &lt;= 1.00 PEN</span>
+    }
+    if (costoWeb.compareTo(BigDecimal.ZERO) &gt; 0) {
+        BigDecimal maxAllowed = costoWeb.multiply(new BigDecimal("0.05"));
+        return diff.compareTo(maxAllowed) &lt;= 0; <span class="text-slate-500">// Criterio 2: Desviación porcentual &lt;= 5%</span>
+    }
+    return false;
+}</pre>
+          </div>
+        </section>
+
+        <!-- Section 6: Security and DoS -->
+        <section id="tec-6" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">6.</span> Seguridad y Control de Acceso
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <h4 class="font-bold text-white mb-2">Scope OAuth2 Requerido</h4>
+              <p class="font-mono text-cyan-300 bg-slate-900 p-2 rounded border border-slate-800">
+                @PreAuthorize("hasAuthority('SCOPE_mas_despliegue:solicitud_oc_grupal:atencion_masiva:import')")
+              </p>
+              <p class="text-slate-400 mt-2">Corresponde al permiso legacy 452 bajo módulo de órdenes de compra.</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <h4 class="font-bold text-white mb-2">Protección contra DoS de Memoria</h4>
+              <p class="text-slate-300">Límite estricto de archivo de 15 MB y arquitectura SAX Streaming que garantiza una huella de memoria plana en contenedores ECS/Fargate.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 7: CoE Matrix -->
+        <section id="tec-7" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">7.</span> Matriz de Cumplimiento de Lineamientos CoE
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-300 border-collapse">
+              <thead>
+                <tr class="bg-slate-800 text-slate-400 uppercase tracking-wider border-b border-slate-700">
+                  <th class="py-3 px-4 font-semibold">Lineamiento CoE</th>
+                  <th class="py-3 px-4 font-semibold">Directiva Aplicada</th>
+                  <th class="py-3 px-4 font-semibold text-center">Estado</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800 font-sans">
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-3 px-4 font-bold text-cyan-300">Gobierno API</td>
+                  <td class="py-3 px-4 text-slate-300">POST multipart estandarizado con respuestas JSON tipadas y ProblemDetails RFC 7807.</td>
+                  <td class="py-3 px-4 text-center text-emerald-400 font-bold">✅ Cumple</td>
+                </tr>
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-3 px-4 font-bold text-cyan-300">Seguridad</td>
+                  <td class="py-3 px-4 text-slate-300">Validación de scopes OAuth2, sanitización de archivos Excel y protección DoS (15 MB).</td>
+                  <td class="py-3 px-4 text-center text-emerald-400 font-bold">✅ Cumple</td>
+                </tr>
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-3 px-4 font-bold text-cyan-300">FastData / Batch</td>
+                  <td class="py-3 px-4 text-slate-300">Procesamiento no bloqueante readOnly para salvaguardar la concurrencia de Aurora PostgreSQL.</td>
+                  <td class="py-3 px-4 text-center text-emerald-400 font-bold">✅ Cumple</td>
+                </tr>
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-3 px-4 font-bold text-cyan-300">Observabilidad</td>
+                  <td class="py-3 px-4 text-slate-300">Métricas Micrometer de solicitudes válidas/rechazadas y trazabilidad distribuida OpenTelemetry.</td>
+                  <td class="py-3 px-4 text-center text-emerald-400 font-bold">✅ Cumple</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Interactive JavaScript Logic -->
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });
+
+    // Sequence Diagram Zoom & Pan
+    let seqScale = 1;
+    let isSeqPanning = false;
+    let seqStartX = 0, seqStartY = 0;
+    let seqTranslateX = 0, seqTranslateY = 0;
+
+    const seqViewport = document.getElementById('viewport-secuencia');
+    const seqContainer = document.getElementById('seq-diagram-container');
+
+    function updateSeqTransform() {
+      seqContainer.style.transform = `translate(${seqTranslateX}px, ${seqTranslateY}px) scale(${seqScale})`;
+    }
+
+    function zoomSeqDiagram(delta) {
+      seqScale = Math.min(Math.max(0.4, seqScale + delta), 2.2);
+      updateSeqTransform();
+    }
+
+    function resetSeqDiagramZoom() {
+      seqScale = 1;
+      seqTranslateX = 0;
+      seqTranslateY = 0;
+      updateSeqTransform();
+    }
+
+    seqViewport.addEventListener('mousedown', (e) => {
+      isSeqPanning = true;
+      seqStartX = e.clientX - seqTranslateX;
+      seqStartY = e.clientY - seqTranslateY;
+      seqViewport.style.cursor = 'grabbing';
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isSeqPanning) return;
+      seqTranslateX = e.clientX - seqStartX;
+      seqTranslateY = e.clientY - seqStartY;
+      updateSeqTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isSeqPanning = false;
+      seqViewport.style.cursor = 'grab';
+    });
+  </script>
+</body>
+</html>
+

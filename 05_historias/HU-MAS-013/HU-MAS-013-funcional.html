@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-013 (Funcional): Atención Masiva en Lote de Anulación de Posiciones de Orden de Compra CAPEX</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .gkw { color: #7c3aed; font-weight: 700; }
+    .dv { position: relative; width: 100%; min-height: 540px; height: 680px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: center; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 5px; background: rgba(255,255,255,.95); padding: 5px; border-radius: 8px; border: 1px solid #cbd5e1; }
+    .zb { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 6px; color: #334155; cursor: pointer; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+  <div class="max-w-6xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+      <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Funcional</span>
+      <h1 class="text-base font-bold text-slate-900">HU-MAS-013: Atención Masiva Anulación OC CAPEX</h1>
+    </div>
+    <div class="flex gap-2">
+      <a href="HU-MAS-013-tecnica.html" class="px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+      <button onclick="window.print()" class="px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+
+  <!-- Resumen de Usuario -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Como</span>
+      <p class="font-semibold text-slate-700">Analista de Gestión Económica / Finanzas (ROLE_GETEC) con permisos de control de gasto CAPEX en Más Despliegue</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Quiero</span>
+      <p class="font-semibold text-slate-700">Cargar masivamente el archivo Excel de anulaciones de compras comunicadas por SAP (Solicitud y OC de 10 dígitos), auditar en memoria y procesar el lote</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Para</span>
+      <p class="font-semibold text-slate-700">Dar de baja formalmente las compras canceladas en SAP, regularizar los expedientes sin transicionar a obra trunca y garantizar trazabilidad</p>
+    </div>
+  </div>
+
+  <!-- Fases Operativas en 4 Pasos -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Módulo de Atención Masiva de Anulación OC (4 Fases Operativas)</h2>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
+      <div class="p-4 bg-purple-50 rounded-xl border border-purple-200">
+        <div class="w-8 h-8 rounded-full bg-purple-600 text-white flex items-center justify-center font-bold text-sm mb-2">1</div>
+        <h4 class="font-bold text-purple-800 mb-1">Descarga Formato</h4>
+        <p class="text-xs text-purple-700">Descarga <code class="bg-purple-100 px-1 rounded">solicitud_oc.xls</code> con 2 columnas: Código Solicitud y Orden Compra (10 dígitos).</p>
+      </div>
+      <div class="p-4 bg-indigo-50 rounded-xl border border-indigo-200">
+        <div class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-sm mb-2">2</div>
+        <h4 class="font-bold text-indigo-800 mb-1">Carga e Inspección</h4>
+        <p class="text-xs text-indigo-700">Arrastra el archivo completado (máx 5 MB). El backend valida en memoria estado pendiente, ausencia de quiebres y obra única.</p>
+      </div>
+      <div class="p-4 bg-amber-50 rounded-xl border border-amber-200">
+        <div class="w-8 h-8 rounded-full bg-amber-600 text-white flex items-center justify-center font-bold text-sm mb-2">3</div>
+        <h4 class="font-bold text-amber-800 mb-1">Pre-Visualización</h4>
+        <p class="text-xs text-amber-700">Audita la grilla con contadores: Total, Válidos (verde) y Observados (rojo) por solicitud no encontrada, quiebre o ya atendida.</p>
+      </div>
+      <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-200">
+        <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm mb-2">4</div>
+        <h4 class="font-bold text-emerald-800 mb-1">Procesar Lote</h4>
+        <p class="text-xs text-emerald-700">Confirma en diálogo modal. Marca solicitudes como <strong>ATENDIDO</strong> y regulariza el expediente sin alterar el estado operativo.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alertas de Reglas de Negocio Clave -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="bg-amber-50 border border-amber-200 p-4 rounded-2xl text-sm">
+      <span class="font-bold text-amber-800 block mb-1">🛡️ RN-MAS-DOM-001: Aislamiento Móvil (Sin Obra Trunca)</span>
+      <p class="text-amber-700 text-xs leading-relaxed">En Más Despliegue, la atención de anulación de compra <strong>NO deriva la obra al estado de 'Obra Trunca'</strong> (concepto exclusivo de Red Fija). La obra mantiene su estado operativo y regulariza el expediente de compra.</p>
+    </div>
+    <div class="bg-red-50 border border-red-200 p-4 rounded-2xl text-sm">
+      <span class="font-bold text-red-800 block mb-1">🚨 RN-MAS-024: Control de Quiebres y Estado Pendiente</span>
+      <p class="text-red-700 text-xs leading-relaxed">Cada solicitud debe pertenecer a tipo 4 (Anulación), encontrarse en estado <strong>PENDIENTE</strong>, estar vinculada a una única obra y no registrar quiebres presupuestales activos.</p>
+    </div>
+  </div>
+
+  <!-- Diagrama de Flujo Mermaid con Controles Zoom/Pan -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="flex items-center justify-between mb-2">
+      <h2 class="text-lg font-bold text-slate-900">Flujo Operativo End-to-End</h2>
+      <span class="text-xs text-slate-500">Arrastra para mover • Botones +/- para zoom</span>
+    </div>
+    <div class="dv" id="vp">
+      <div class="zt">
+        <button class="zb" onclick="zi()" title="Acercar">+</button>
+        <button class="zb" onclick="zo()" title="Alejar">-</button>
+        <button class="zb" onclick="rz()" title="Restablecer">⟲</button>
+      </div>
+      <div class="dc" id="dc">
+        <div class="mermaid">
+flowchart TD
+    Start(["🟢 Analista GETEC accede a /upMasiOcAnul"]) --> Step1["Descarga plantilla oficial de 2 columnas ('solicitud_oc.xls')"]
+    Step1 --> FillData["Completa Código Solicitud y Orden Compra (10 dígitos) según reporte SAP"]
+    FillData --> Upload["Sube archivo a la consola (/upFiPoMoOCMasAnul)"]
+    Upload --> Loop{"Para cada fila del archivo"}
+    Loop --> ValSol{"¿Solicitud existe y es tipo anulación?"}
+    ValSol -- "No" --> ErrSol["MSG-MAS-ANL-001: SOLICITUD NO RECONOCIDA"]
+    ValSol -- "Sí" --> ValQbr{"¿Tiene quiebre presupuestal activo?"}
+    ValQbr -- "Sí" --> ErrQbr["MSG-MAS-ANL-002: Tiene una solicitud en quiebre"]
+    ValQbr -- "No" --> ValObra{"¿Vinculada a un único Itemplan?"}
+    ValObra -- "No" --> ErrObra["MSG-MAS-ANL-003 / 004: Sin Itemplan o más de 1"]
+    ValObra -- "Sí" --> ValStatus{"¿Solicitud en estado PENDIENTE?"}
+    ValStatus -- "No" --> ErrStatus["MSG-MAS-ANL-005: Ya atendida / MSG-MAS-ANL-006: Cancelada"]
+    ValStatus -- "Sí" --> RowOK["Fila Válida (OK verde)"]
+    ErrSol --> RenderGrid["Renderiza Grilla con Resumen y Badges"]
+    ErrQbr --> RenderGrid
+    ErrObra --> RenderGrid
+    ErrStatus --> RenderGrid
+    RowOK --> RenderGrid
+    RenderGrid --> CheckVal{"¿Existen filas válidas?"}
+    CheckVal -- "No" --> DisableProc["Botón PROCESAR permanece deshabilitado"]
+    CheckVal -- "Sí" --> EnableProc["Habilita botón PROCESAR con total de válidos"]
+    EnableProc --> ClickProc["Clic en PROCESAR y confirma en modal (MSG-MAS-CNF-009)"]
+    ClickProc --> Execute["Persistencia transaccional atómica (/saPoMoOCMasAnul)"]
+    Execute --> UpdateRecs["Solicitudes a ATENDIDO, expediente regularizado sin obra trunca (RN-MAS-DOM-001)"]
+    UpdateRecs --> ShowToast["Toast MSG-MAS-SUC-007: Anulaciones atendidas con éxito"]
+    ShowToast --> End(["🔴 Fin: Expedientes liberados conforme"])
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Criterios de Aceptación BDD -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Criterios de Aceptación BDD (Gherkin Oficial)</h2>
+    <div class="bg-slate-900 text-slate-100 p-5 rounded-xl text-xs font-mono space-y-4 overflow-x-auto">
+      <div>
+        <span class="text-purple-400">@HU-MAS-013 @smoke @happy_path</span><br>
+        <span class="gkw">Escenario:</span> Atención masiva conforme de solicitudes de anulación de OC CAPEX<br>
+        &nbsp;&nbsp;<span class="gkw">Dado</span> que el analista ROLE_GETEC está autenticado con solicitudes de anulación en PENDIENTE<br>
+        &nbsp;&nbsp;<span class="gkw">Cuando</span> selecciona y sube un archivo Excel válido con Solicitud y OC de 10 dígitos<br>
+        &nbsp;&nbsp;<span class="gkw">Entonces</span> el sistema valida en memoria y despliega la grilla con filas en estado OK (verde)<br>
+        &nbsp;&nbsp;<span class="gkw">Cuando</span> pulsa "PROCESAR" y confirma en el diálogo modal<br>
+        &nbsp;&nbsp;<span class="gkw">Entonces</span> las solicitudes transicionan a ATENDIDO y regulariza el expediente sin derivar a obra trunca (RN-MAS-DOM-001)
+      </div>
+      <div>
+        <span class="text-purple-400">@HU-MAS-013 @negative @validation</span><br>
+        <span class="gkw">Escenario:</span> Rechazo de fila en grilla por solicitud inexistente<br>
+        &nbsp;&nbsp;<span class="gkw">Dado</span> que una fila contiene un código de solicitud que no existe en el sistema<br>
+        &nbsp;&nbsp;<span class="gkw">Entonces</span> la fila se resalta en rojo con el mensaje literal "SOLICITUD NO RECONOCIDA" (MSG-MAS-ANL-001)
+      </div>
+      <div>
+        <span class="text-purple-400">@HU-MAS-013 @negative @business_rule</span><br>
+        <span class="gkw">Escenario:</span> Rechazo de fila por solicitud con quiebre presupuestal activo<br>
+        &nbsp;&nbsp;<span class="gkw">Dado</span> que una de las solicitudes registra quiebre activo no resuelto<br>
+        &nbsp;&nbsp;<span class="gkw">Entonces</span> marca la fila con badge rojo "ERROR" y observación "Tiene una solicitud en quiebre" (MSG-MAS-ANL-002)
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+  let s = 1, tx = 0, ty = 0;
+  function ut() { document.getElementById('dc').style.transform = `translate(${tx}px,${ty}px) scale(${s})`; }
+  function zi() { s = Math.min(s + .15, 2.5); ut(); }
+  function zo() { s = Math.max(s - .15, .4); ut(); }
+  function rz() { s = 1; tx = 0; ty = 0; ut(); }
+  let dr = false, sx, sy;
+  document.getElementById('vp').addEventListener('mousedown', e => {
+    if (e.target.closest('.zt')) return;
+    dr = true; sx = e.clientX - tx; sy = e.clientY - ty;
+  });
+  window.addEventListener('mousemove', e => {
+    if (!dr) return;
+    tx = e.clientX - sx; ty = e.clientY - sy; ut();
+  });
+  window.addEventListener('mouseup', () => { dr = false; });
+</script>
+</body>
+</html>
+
