@@ -483,6 +483,31 @@
 * **Tipo:** Regla de Negocio / Arquitectura de Integración.
 * **Mensaje:** `MSG-FIJ-072`.
 
+### `RN-FIJ-073`: Obligatoriedad de Criterio de Filtrado en Consulta sobre Bandeja de Atención de Solicitudes VR
+* **Descripción:** Para ejecutar la consulta sobre la bandeja de atención de solicitudes VR (`getBandejaAtencionSolicitud`), es mandatorio que el usuario aplique al menos un (1) filtro de búsqueda (`Jefatura`, `EECC`, `Fase`, `Tipo de Solicitud`, `Estado de Atención` o `ItemPlan`). Si se presiona el botón CONSULTAR sin filtros aplicados, el sistema no trae datos (retorna grilla vacía / `No data available in table`). Esta medida es mandatoria debido a la alta volumetría de la tabla `solicitud_vale_reserva` y la complejidad de sus consultas relacionales (uniones con tablas de partidas, materiales y obras), salvaguardando el motor de base de datos de sobrecargas y bloqueando escaneos masivos no indexados.
+* **Tipo:** Regla Bloqueante / Optimización de Rendimiento y Queries.
+* **Mensaje:** `MSG-FIJ-623` / Comportamiento preventivo de grilla vacía.
+
+### `RN-FIJ-074`: No Concurrencia de Solicitudes VR Pendientes en Bandeja Solicitud Vale Reserva
+* **Descripción:** Al colocar el `ItemPlan` o seleccionar una PTR/PO en el módulo de Solicitud VR (`getSolicitudVR`), el sistema evalúa si la obra o PTR registra una solicitud previa de Vale de Reserva en estado pendiente de validación en la `Bandeja Solicitud Vale Reserva`. De existir una solicitud en curso, se bloquea la carga de la grilla de materiales y se despliega la alerta modal bloqueante `MSG-FIJ-641` ("TIENE SOLICITUD PENDIENTE DE VALIDACIÓN EN \"BANDEJA SOLICITUD VALE RESERVA\"."). Ninguna orden puede tramitar solicitudes concurrentes sin que la previa haya sido resuelta por Integratel (TDP) o Logística.
+* **Tipo:** Regla Bloqueante / Prevención de Concurrencia e Integridad Operativa.
+* **Mensaje:** `MSG-FIJ-641`.
+
+### `RN-FIJ-075`: Resolución Determinística de Centro PR02 y Almacén Logístico por Cruce EECC y Jefatura
+* **Descripción:** En la cabecera operativa del formulario de Solicitud de Vale de Reserva (`getSolicitudVR`), el Centro logístico se fija determinísticamente en `PR02` (Planta Fija), y el código de Almacén se autocompleta de manera bloqueada (`readonly`) derivándose automáticamente del cruce entre la Empresa Colaboradora (`EECC`) y la `Jefatura` territorial asignada al ItemPlan conforme al Catálogo Maestro de Almacenes, impidiendo la digitación o alteración manual por parte de la contrata.
+* **Tipo:** Regla de Dominio / Asignación Determinística de Almacén.
+* **Mensaje:** `MSG-FIJ-037`.
+
+### `RN-FIJ-076`: Bloqueo Transaccional por Solicitud de Exceso Pendiente en Solicitud VR
+* **Descripción:** Al presionar el botón "Aceptar" al pie de la grilla en el formulario de Solicitud de Vale de Reserva (`getSolicitudVR`), el sistema valida si la orden de trabajo (PTR/PO) o Itemplan cuenta previamente con una Solicitud de Exceso de Obra en estado pendiente de aprobación por el Gestor TDP. De existir dicha solicitud en curso, se bloquea la persistencia de cambios y se despliega la ventana modal informativa bloqueante `MSG-FIJ-647` (Texto Oficial TO BE: *"No se pueden aplicar los cambios debido a que cuenta con una solicitud de exceso pendiente de aprobación."*, saneando la errata gramatical heredada del legacy *"debido ah"*).
+* **Tipo:** Regla Bloqueante / Integridad Presupuestal.
+* **Mensaje:** `MSG-FIJ-647`.
+
+### `RN-FIJ-077`: Generación de Solicitud de Exceso de Obra con Sustento Excel de 40 MB y Justificación Técnica
+* **Descripción:** Si las variaciones configuradas en la grilla de materiales hacen que el nuevo monto total de la orden supere el monto cotizado inicial aprobado, el sistema bloquea el registro directo y habilita la emisión obligatoria de una Solicitud de Ampliación de Costo de Obra (Exceso). El modal presenta el desglose financiero exacto (monto excedido, cotizado, consumido y nuevo total) y exige adjuntar obligatoriamente el archivo de sustento en formato Excel (`.xlsx`/`.xls` hasta 40 MB persistido en S3) y la justificación técnica en el campo de comentario antes de permitir la confirmación.
+* **Tipo:** Control Presupuestal / Flujo Excepcional de Ampliación.
+* **Mensaje:** `MSG-FIJ-648`.
+
 
 
 

@@ -70,7 +70,7 @@ priority: "High"
 * **Paso previo en la operación:** El gestor capturó y validó el formato de 7 dígitos del Vale de Reserva en el modal (`HU-FIJ-209`).
 * **Paso posterior en la operación:** La obra transiciona a "En Obra", habilitando a la contrata para registrar cuadrillas, solicitar materiales y avanzar en la ejecución física.
 * **Premisas de Estado:**
-  * La PTR debe encontrarse estrictamente en estado `Pre-aprobado` (`estado_po = 2`). Las órdenes en estado `Registrado` (`estado_po = 1`) no son elegibles para aprobación directa.
+  * La PTR debe encontrarse obligatoriamente en estado `Pre-aprobado` (`estado_po = 2`).
   * El ItemPlan debe encontrarse en estado `En Aprobación` (`idEstadoPlan = 3`).
 * 🚫 **Fuera de Alcance:** La liquidación o certificación de obra, la generación de órdenes de compra (OC) y la gestión de vales de reserva en proyectos CAPEX.
 
@@ -93,7 +93,7 @@ priority: "High"
 |---|---|---|:---:|
 | `RN-GLO-001` | Inmutabilidad de Identificadores y Secuencia de Estados | La transacción conmuta de forma atómica: (1) `estado_po` de `"Pre-aprobado"` (`2`) a `"Aprobado"` (`3`), y (2) `idEstadoPlan` de `"En Aprobación"` (`3`) a `"En Obra"` (`4`). | Transición Atómica |
 | `RN-GLO-002` | Autenticación y Autorización RBAC / JWT | La confirmación exige sesión activa con el scope `fija:opex:approve`. | Bloqueante |
-| `RN-FIJ-001` | Validación de Itemplan y Estado Operativo Pre-Aprobado | Valida que la obra continúe en estado "En Aprobación" y que la PTR se encuentre estrictamente en estado "Pre-aprobado" (`estado_po = 2`) al momento de la concurrencia. | Bloqueante |
+| `RN-FIJ-001` | Validación de Itemplan y Estado Operativo | Valida que la obra continúe en estado "En Aprobación" (`idEstadoPlan = 3`) y que la PTR se encuentre estrictamente en estado "Pre-aprobado" (`estado_po = 2`) al momento de la concurrencia. | Bloqueante |
 | `RN-FIJ-005` | Verificación y Reserva Presupuestal OPEX | Debita automáticamente el monto acumulado de la PTR (`costo_total`) sobre el saldo de la bolsa presupuestal `cuenta_opex_pex`. | Financiero |
 | `RN-FIJ-023` | Formato Estricto de Vale de Reserva de 7 Dígitos | Persiste el código numérico de 7 dígitos en el campo `vale_reserva` de la orden de trabajo. | Integridad |
 | `RN-FIJ-025` | Trazabilidad y Auditoría Transaccional | Inserta un registro inmutable en `log_planobra_po` con identificador de orden, usuario gestor, estampa de tiempo y origen `'BANDEJA APROB OPEX'`. | Auditoría |

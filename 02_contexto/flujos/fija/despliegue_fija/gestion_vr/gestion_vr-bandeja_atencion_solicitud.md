@@ -35,6 +35,7 @@ applicable_business_rules:
   - "RN-FIJ-027"
   - "RN-FIJ-028"
   - "RN-FIJ-035"
+  - "RN-FIJ-073"
 ---
 
 # Flujo Oficial de Proceso: Bandeja Atención Solicitud VR (`getBandejaAtencionSolicitud`)
@@ -121,7 +122,7 @@ El panel superior de control permite a los operadores delimitar la consulta medi
 | **4** | **`Seleccionar Tipo de Solicitud`** | Menú desplegable (`Select2`) | Opciones fijas de catálogo | Valores disponibles: `Adicionar`, `Devolucion`, `Modificar`. Permite acotar por la naturaleza del movimiento de materiales. |
 | **5** | **`Seleccionar Estado Atencion`** | Menú desplegable (`Select2`) | Opciones consolidadas de atención | Valores disponibles: `Atencion Parcial`, `Atencion Pendiente`, `Atencion Rechazada`, `Atencion Total`. |
 | **6** | **`ItemPlan`** | Campo de texto editable (`Input Text`) | 13 caracteres alfanuméricos | Permite buscar de forma puntual e inmediata las solicitudes vinculadas a una obra específica. |
-| **7** | **Botón `"CONSULTAR"`** | Botón de Acción Principal | Disparador HTTP / AJAX | Ejecuta la consulta combinada y renderiza la grilla interactiva con los resultados coincidentes. |
+| **7** | **Botón `"CONSULTAR"`** | Botón de Acción Principal | Disparador HTTP / AJAX | Ejecuta la consulta combinada y renderiza la grilla interactiva con los resultados coincidentes. **Regla Mandatoria de Filtrado Previo (`RN-FIJ-073`):** Exige obligatoriamente al menos un (1) filtro activo (`Jefatura`, `EECC`, `FASE`, `Tipo de Solicitud`, `Estado Atención` o `ItemPlan`). Si se presiona CONSULTAR sin filtros, el sistema no trae datos (`No data available in table` corroborado en `Filtros.png`) para proteger el motor de base de datos dada la alta volumetría de la tabla `solicitud_vale_reserva`. |
 
 ---
 
@@ -217,7 +218,7 @@ flowchart TD
         render_grid --> click_action["🔍 Clic en Botón de Columna ACCIÓN"]
         click_action --> open_modal["🪟 Desplegar Modal CONSULTA con subtítulo Itemplan"]
         open_modal --> fetch_detail["📦 Cargar partidas individuales de materiales en tabla interna"]
-        fetch_detail --> render_items["📋 Renderizar Tabla Interna de Materiales (8 columnas)"]
+        fetch_detail --> render_items["📋 Renderizar Tabla Interna de Materiales (9 columnas)"]
         render_items --> inspect_items{"¿Evaluar Veredicto de Partida?"}
         inspect_items -- "VALIDADO" --> view_ok["✅ Movimiento Aprobado (Cant. Final confirmada)"]
         inspect_items -- "PENDIENTE" --> view_wait["⏳ Movimiento en espera de validación logística"]
@@ -269,7 +270,7 @@ sequenceDiagram
     Svc->>DB: 17. SELECT partidas de materiales, cantidades, tipo y log_solicitud_vr
     DB-->>Svc: 18. Retorna detalle de ítems y motivos de rechazo
     Svc-->>UI: 19. HTTP 200 OK (dataset partidas)
-    UI->>UI: 20. Despliega Modal "CONSULTA" (Itemplan: [CÓDIGO]) con grilla de 8 columnas
+    UI->>UI: 20. Despliega Modal "CONSULTA" (Itemplan: [CÓDIGO]) con grilla de 9 columnas
     Note over Operador,UI: El operador audita cantidades, veredicto (VALIDADO/RECHAZADO) y columna DESCRIPCIÓN
     Operador->>UI: 21. Clic en botón "Cerrar" del modal
     UI->>UI: 22. Cierra ventana modal y retorna a la grilla principal
@@ -284,7 +285,7 @@ A partir de la descomposición nuclear del flujo `FL-FIJ-RT-GETBANDEJAATENCIONSO
 | ID Historia | Capacidad Operativa Atómica | Alcance y Responsabilidad Funcional | Tipo de Flujo | Estado |
 |:---:|---|---|---|:---:|
 | **`HU-FIJ-215`** | **Consulta y Filtrado Multicriterio en Bandeja Atención Solicitud VR** | Acceso dual regulado (EECC e Integratel TDP bajo Permiso DB 129 / `fija:vr:status:read`), panel de 6 filtros superiores con fase actual `2026` por defecto, grilla interactiva de 12 columnas (VR de 7 dígitos, VR ROBOT, tipos concatenados por coma, estados consolidados de atención y traza de usuario validador) con buscador rápido, paginación configurable y utilitarios de exportación e impresión. | Frontend / Operativo | `Draft` |
-| **`HU-FIJ-216`** | **Modal de Consulta y Auditoría Granular de Materiales por Solicitud VR** | Acción de fila (`btnConsultarDetalle`): despliegue de modal `mdlConsultaDetalle` con subtítulo dinámico del ItemPlan, tabla interna de 8 columnas de partidas de materiales, veredictos individuales (`VALIDADO`, `PENDIENTE`, `RECHAZADO`), exposición obligatoria del sustento técnico en columna `DESCRIPCIÓN` ante ítems rechazados, utilitarios de exportación independientes y cierre limpio sin mutación de datos. | Frontend / Operativo | `Draft` |
+| **`HU-FIJ-216`** | **Modal de Consulta y Auditoría Granular de Materiales por Solicitud VR** | Acción de fila (`btnConsultarDetalle`): despliegue de modal `mdlConsultaDetalle` con subtítulo dinámico del ItemPlan, tabla interna de 9 columnas de partidas de materiales (incluyendo `CÓDIGO` de solicitud), veredictos individuales (`VALIDADO`, `PENDIENTE`, `RECHAZADO`), exposición obligatoria del sustento técnico en columna `DESCRIPCIÓN` ante ítems rechazados, utilitarios de exportación independientes y cierre limpio sin mutación de datos. | Frontend / Operativo | `Draft` |
 
 ---
 
@@ -298,6 +299,7 @@ A partir de la descomposición nuclear del flujo `FL-FIJ-RT-GETBANDEJAATENCIONSO
 * **`RN-FIJ-027` (Trazabilidad y Sustento de Rechazo):** Toda partida evaluada como `RECHAZADO` debe conservar obligatoriamente en `DESCRIPCIÓN` el motivo registrado por el validador, así como la identificación en grilla principal de `USUARIO VALIDACIÓN` y `FECHA ATENCIÓN`.
 * **`RN-FIJ-028` (Trazabilidad de Robot RPA):** El sistema mantiene la trazabilidad del código asignado al componente automatizado mediante la columna `VR ROBOT`.
 * **`RN-FIJ-035` (Concatenación de Tipos de Movimiento Múltiples):** Cuando una solicitud agrupa más de un tipo de operación sobre materiales, la columna `TIPO` presenta los valores concatenados por coma (ej. `ADICIONAR,MODIFICAR`).
+* **`RN-FIJ-073` (Obligatoriedad de Criterio de Filtrado en Consulta):** Para ejecutar la consulta sobre la bandeja de atención de solicitudes VR es mandatorio aplicar al menos un (1) filtro de búsqueda (Jefatura, EECC, Fase, Tipo de Solicitud, Estado de Atención o ItemPlan). Si se presiona CONSULTAR sin filtros, el sistema no trae datos. Esta medida es mandatoria debido a la alta volumetría de la tabla `solicitud_vale_reserva` y la complejidad de sus queries de unión, previniendo sobrecargas de base de datos y consultas masivas no acotadas.
 
 ---
 
@@ -346,9 +348,10 @@ Escenario: Inspección granular de partidas de materiales en ventana emergente
   Dado que se listan solicitudes en la grilla principal
   Cuando el usuario hace clic en el botón de la columna "ACCIÓN" de una solicitud específica
   Entonces se despliega la ventana modal con el título "CONSULTA" y el subtítulo "Itemplan: [CÓDIGO_ITEMPLAN]"
-  Y muestra la tabla interna de detalle compuesta exactamente por las 8 columnas oficiales:
+  Y muestra la tabla interna de detalle compuesta exactamente por las 9 columnas oficiales:
     | Columna | Descripción |
     | PTR | Código de la PO asociada |
+    | CÓDIGO | Código correlativo de la solicitud de VR |
     | CÓDIGO MATERIAL | Código SAP del material |
     | MATERIAL | Descripción técnica |
     | CANTIDAD SOLICITADA | Cantidad inicial registrada |
@@ -384,4 +387,4 @@ Escenario: Descarga de información en hoja de cálculo y archivo delimitado
 | Versión | Fecha | Autor / Equipo | Naturaleza del Cambio y Justificación |
 |:---:|:---:|:---:|---|
 | **1.0.0** | 2026-11-05 | Equipo de Arquitectura | Borrador inicial del flujo heredado sobre ruta `/getBandejaAtencionSolicitud`. |
-| **2.0.0** | 2026-11-18 | Equipo de Arquitectura & Antigravity | Reestructuración integral y normalización a estándar oficial TO BE: (1) Formalización de acceso dual (EECC e Integratel TDP) y naturaleza estrictamente read-only (consulta y auditoría sin mutación de datos); (2) Definición formal de la lógica de determinación de estados consolidados de atención (Pendiente, Parcial, Rechazada, Total); (3) Especificación completa de los 6 filtros superiores con fase actual 2026 por defecto; (4) Grilla principal de 12 columnas incluyendo VR de 7 dígitos, VR ROBOT y concatenación de tipos múltiples; (5) Especificación exhaustiva del modal CONSULTA con subtítulo Itemplan, tabla interna de 8 columnas, estados individuales (VALIDADO, PENDIENTE, RECHAZADO) y justificación en DESCRIPCIÓN; (6) Incorporación de diagramas nativos Mermaid (Flowchart y Sequence) y matriz RBAC DB 129. |
+| **2.0.0** | 2026-11-18 | Equipo de Arquitectura & Antigravity | Reestructuración integral y normalización a estándar oficial TO BE: (1) Formalización de acceso dual (EECC e Integratel TDP) y naturaleza estrictamente read-only (consulta y auditoría sin mutación de datos); (2) Definición formal de la lógica de determinación de estados consolidados de atención (Pendiente, Parcial, Rechazada, Total); (3) Especificación completa de los 6 filtros superiores con fase actual 2026 por defecto; (4) Grilla principal de 12 columnas incluyendo VR de 7 dígitos, VR ROBOT y concatenación de tipos múltiples; (5) Especificación exhaustiva del modal CONSULTA con subtítulo Itemplan, tabla interna de 9 columnas (incorporando CÓDIGO de solicitud), estados individuales (VALIDADO, PENDIENTE, RECHAZADO) y justificación en DESCRIPCIÓN; (6) Incorporación de diagramas nativos Mermaid (Flowchart y Sequence) y matriz RBAC DB 129. |

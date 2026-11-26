@@ -119,7 +119,7 @@ La cabecera operativa del formulario se compone de **7 campos** con carga autom�
 
 | N° | Campo de Cabecera | Modo de Interacción | Fuente de Datos y Regla de Autocompletado |
 |:---:|:---|:---|:---|
-| **1** | **`Itemplan`** | Texto editable | La EECC digita el código identificador del ItemPlan y presiona la tecla `Enter` para disparar la consulta y validación de bloqueo previo. |
+| **1** | **`Itemplan`** | Texto editable | La EECC coloca el código identificador del ItemPlan. **No existe botón de búsqueda (`btnBuscarItemplan`)**: el sistema evalúa y busca automáticamente de forma reactiva si existen órdenes PTR/PO de materiales en estado "Aprobado" con Vale de Reserva asignado y valida que no existan solicitudes VR previas pendientes (`RN-FIJ-074`). |
 | **2** | **`PTR`** | Menú desplegable | Lista exclusivamente las PTR/PO de materiales en estado `"Aprobado"` asociadas al ItemPlan. Al seleccionar una PTR sin bloqueo VR pendiente, autocompleta los campos 3 a 7 y despliega la grilla inferior de materiales. |
 | **3** | **`VR`** | Solo lectura (bloqueado) | Se autocompleta con el código de **7 dígitos numéricos** del Vale de Reserva asignado a la PTR seleccionada (ej. `6013045`). |
 | **4** | **`EECC`** | Solo lectura (bloqueado) | Se autocompleta con la razón social de la Empresa Colaboradora asignada al ItemPlan (ej. `DOMINION`, `LARI`). |
@@ -132,8 +132,8 @@ La cabecera operativa del formulario se compone de **7 campos** con carga autom�
 ## 4. Sección Inferior: Grilla de "Materiales Para la obra"
 
 ### 4.1 Controles de Cabecera, Pie de Grilla y Depuración TO BE
-* **Indicador Económico Dinámico:** Muestra en tiempo real en la parte superior de la grilla el importe acumulado resultante de los materiales configurados: `"Para la obra Total: [Importe]"` (ej. `Para la obra Total: 472.04`). Se recalcula automáticamente ante cada modificación de cantidad o incorporación de nuevo material.
-* **Botón `"NUEVO MATERIAL"`:** Permite abrir el catálogo maestro para incorporar materiales no presentes inicialmente en la PTR/PO.
+* **Indicador Económico Dinámico:** Muestra en tiempo real en la parte superior de la grilla (bajo los títulos en magenta "Materiales" y "Para la obra") el costo total acumulado o delta calculado: `"total: [Importe]"` (ej. `total: 719.36`). Se recalcula automáticamente ante cada modificación de cantidad o incorporación de nuevo material.
+* **Botón `"nuevo material"`:** Ubicado en el margen superior izquierdo de la grilla (texto literal en minúsculas), permite abrir el catálogo maestro ("KIT MATERIAL") para incorporar materiales no presentes inicialmente en la PTR/PO.
 * **Botón Principal de Envío `"Aceptar"` (Depuración AS IS vs. TO BE):**
   * **AS IS:** La interfaz mostraba un botón `"Aceptar"` duplicado en la cabecera superior y otro al pie de la grilla.
   * **TO BE:** Se depura el botón redundante de la cabecera y se conserva únicamente el botón principal **`"Aceptar"`** ubicado al pie de la grilla, asegurando que el usuario confirme el envío solo tras revisar y configurar los movimientos de materiales.
@@ -166,7 +166,7 @@ La cabecera operativa del formulario se compone de **7 campos** con carga autom�
 | **4** | **`COSTO MATERIAL`** | Numérico Decimal | Precio unitario oficial vigente asignado al material. |
 | **5** | **`CANTIDAD PARA OBRA`** | Numérico Decimal | Cantidad inicial aprobada/asignada en la PO (o `0.00` para ítems agregados vía `"NUEVO MATERIAL"`). |
 | **6** | **`CANTIDAD SOBRANTE`** | Numérico Calculado | Cantidad final resultante calculada en tiempo real según el `TIPO` de movimiento y la `CANTIDAD` ingresada. |
-| **7** | **`TIPO`** | Menú desplegable por fila | Selector de operación de movimiento: `Seleccionar`, `Adicionar`, `Devolver` o `Modificar`. |
+| **7** | **`TIPO`** | Menú desplegable por fila | Selector de operación de movimiento: `Seleccionar`, `Adicionar`, `Devolucion` o `Modificar`. |
 | **8** | **`CANTIDAD`** | Input numérico editable | Cantidad física digitada por la EECC para adicionar, devolver o establecer como nuevo valor. |
 
 ---
@@ -177,7 +177,7 @@ La cabecera operativa del formulario se compone de **7 campos** con carga autom�
 |:---|:---|:---|:---|
 | **`Seleccionar`** | Sin movimiento | `CANTIDAD SOBRANTE = CANTIDAD PARA OBRA` | La fila no genera cambio ni se incluye en el delta de la solicitud. |
 | **`Adicionar`** | Incremento de material | `CANTIDAD SOBRANTE = CANTIDAD PARA OBRA + CANTIDAD` | Requiere `CANTIDAD > 0`. Impacta al alza en el `"Para la obra Total"`. |
-| **`Devolver`** | Reintegro de material a almacén | `CANTIDAD SOBRANTE = CANTIDAD PARA OBRA - CANTIDAD` | Requiere `0 < CANTIDAD <= CANTIDAD PARA OBRA` (no admite saldo negativo). |
+| **`Devolucion`** | Reintegro de material a almacén | `CANTIDAD SOBRANTE = CANTIDAD PARA OBRA - CANTIDAD` | Requiere `0 < CANTIDAD <= CANTIDAD PARA OBRA` (no admite saldo negativo). |
 | **`Modificar`** | Reemplazo directo de metrado | `CANTIDAD SOBRANTE = CANTIDAD` | Establece directamente el nuevo volumen final requerido del ítem. |
 
 ---
@@ -408,9 +408,9 @@ A partir de las capacidades operativas y compuertas lógicas definidas en el pre
 
 | ID Historia | Capacidad Funcional Nuclear | Tipo de Flujo | Complejidad | Actor Principal | Reglas Asociadas |
 |---|---|---|:---:|---|---|
-| **`HU-FIJ-219`** | Consulta de ItemPlan, Filtrado de PTRs Aprobadas con VR y Autocompletado Logístico con Bloqueo Preventivo | Frontend / Operativo | Media | Contratista EECC (`TERRITORIO_INGENIERIA_CONTRATAS`) | `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-023`, `RN-FIJ-032`, `RN-FIJ-037` |
-| **`HU-FIJ-220`** | Gestión de Grilla de Materiales de Obra, Incorporación de Kit Material y Cálculo Reactivo Multi-Operación | Frontend / Operativo | Media | Contratista EECC (`TERRITORIO_INGENIERIA_CONTRATAS`) | `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-035` |
-| **`HU-FIJ-221`** | Evaluación Transaccional de Solicitud VR, Gestión de Exceso con Evidencia S3 y Cierre Estandarizado TO BE | Frontend / Transaccional | Alta | Contratista EECC (`TERRITORIO_INGENIERIA_CONTRATAS`) | `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-005`, `RN-FIJ-033`, `RN-FIJ-035` |
+| **`HU-FIJ-219`** | Consulta de ItemPlan, Filtrado de PTRs Aprobadas con VR y Autocompletado Logístico con Bloqueo Preventivo | Frontend / Operativo | Media | Contratista EECC (`TERRITORIO_INGENIERIA_CONTRATAS`) | `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`, `RN-FIJ-023`, `RN-FIJ-074`, `RN-FIJ-075` |
+| **`HU-FIJ-220`** | Gestión de Grilla de Materiales de Obra, Incorporación de Kit Material y Cálculo Reactivo Multi-Operación | Frontend / Operativo | Media | Contratista EECC (`TERRITORIO_INGENIERIA_CONTRATAS`) | `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`, `RN-FIJ-058`, `RN-FIJ-VR-CALC` |
+| **`HU-FIJ-221`** | Evaluación Transaccional de Solicitud VR, Gestión de Exceso con Evidencia S3 y Cierre Estandarizado TO BE | Frontend / Transaccional | Alta | Contratista EECC (`TERRITORIO_INGENIERIA_CONTRATAS`) | `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`, `RN-FIJ-076`, `RN-FIJ-077` |
 
 ---
 
@@ -419,25 +419,25 @@ A partir de las capacidades operativas y compuertas lógicas definidas en el pre
 ### 7.1 Reglas de Negocio Aplicables
 * **`RN-GLO-001` (Inmutabilidad de Identificadores):** Los códigos de ItemPlan, PTR/PO y Vale de Reserva son inmutables durante la emisión de solicitudes de modificación, adición o devolución.
 * **`RN-GLO-002` (Autorización RBAC y Segregación SoD):** El acceso exige Permiso DB `125` (`getSolicitudVR`). La EECC emite la solicitud pero nunca puede aprobarla en las bandejas downstream.
-* **`RN-FIJ-005` (Control Presupuestal sobre Monto Cotizado):** Toda adición o modificación que supere el monto cotizado inicial de materiales exige obligatoriamente generar una Solicitud de Ampliación de Costo (Exceso) respaldada con evidencia Excel (máx. 40 MB) y comentario técnico.
+* **`RN-FIJ-077` (Generación de Solicitud de Exceso con Sustento Excel de 40 MB y Justificación):** Toda adición o modificación que supere el monto cotizado inicial de materiales exige obligatoriamente generar una Solicitud de Ampliación de Costo (Exceso) respaldada con evidencia Excel (máx. 40 MB) y comentario técnico.
 * **`RN-FIJ-023` (Precondición de Vale de Reserva de 7 Dígitos):** Solo son elegibles PTRs en estado `"Aprobado"` que ya cuenten con un código VR válido de 7 dígitos numéricos.
-* **`RN-FIJ-032` (No Concurrencia de Solicitudes VR Pendientes):** Bloquea nuevas solicitudes VR sobre una PTR mientras exista una solicitud previa sin validar en `"Bandeja Solicitud Vale Reserva"`.
-* **`RN-FIJ-033` (Bloqueo Independiente por Exceso Pendiente):** Bloquea el registro de cambios de materiales mientras exista una solicitud de exceso pendiente de aprobación por el Gestor TDP.
+* **`RN-FIJ-074` (No Concurrencia de Solicitudes VR Pendientes):** Bloquea nuevas solicitudes VR sobre una PTR mientras exista una solicitud previa sin validar en `"Bandeja Solicitud Vale Reserva"`.
+* **`RN-FIJ-076` (Bloqueo Transaccional por Solicitud de Exceso Pendiente):** Bloquea el registro de cambios de materiales mientras exista una solicitud de exceso pendiente de aprobación por el Gestor TDP.
 * **`RN-FIJ-035` (Código Correlativo Único y Cierre Estandarizado TO BE):** Todo registro exitoso genera un código correlativo único presentado en un modal unificado junto al mensaje estándar de éxito, disparando el reseteo automático del formulario al cerrar.
-* **`RN-FIJ-037` (Resolución Determinística de Centro y Almacén):** Centro logístico fijo `PR02` y almacén resuelto automáticamente por cruce Jefatura x EECC desde el [Catálogo Maestro de Almacenes](../../../../../01_glosario/insumos/fija/fija_catalogo_almacenes.md).
+* **`RN-FIJ-075` (Resolución Determinística de Centro y Almacén):** Centro logístico fijo `PR02` y almacén resuelto automáticamente por cruce Jefatura x EECC desde el [Catálogo Maestro de Almacenes](../../../../../01_glosario/insumos/fija/fija_catalogo_almacenes.md).
 
 ---
 
-### 7.2 Catálogo Oficial de Mensajes de Interfaz (SSOT)
+### 7.2 Catálogo Oficial de Mensajes de Interfaz (SSOT Desduplicada)
 
-| Código Mensaje | Tipo | Texto Literal en Interfaz | Condición de Disparo |
-|:---:|:---:|:---|:---|
-| **`MSG-FIJ-641`** | Bloqueo | `"TIENE SOLICITUD PENDIENTE DE VALIDACIÓN EN "BANDEJA SOLICITUD VALE RESERVA"."` | Al consultar un ItemPlan/PTR con una solicitud VR previa sin validar. |
-| **`MSG-FIJ-646`** | Éxito | `"Se ingreso material para la solicitud"` | Al confirmar la adición de nuevos materiales desde el modal `"KIT MATERIAL"`. |
-| **`MSG-FIJ-647`** | Bloqueo | `"No se pueden aplicar los cambios debido al que cuenta con una Solicitud de Exceso Pendiente de Aprobacion."` | Escenario A: Al pulsar `"Aceptar"` existiendo una solicitud de exceso pendiente de aprobación. |
-| **`MSG-FIJ-648`** | Advertencia | `"No se puede registrar la PO de Material debido a que excede en [Monto Exceso] el Monto Cotizado Material: S/. [Monto Inicial]"` | Escenario B: Al pulsar `"Aceptar"` cuando el nuevo total supera el presupuesto cotizado inicial. |
-| **`MSG-FIJ-649`** | Confirmación | `"¿ESTAS SEGURO DE REALIZAR ESTA ACCION? Al aceptar, se registrará el formulario."` | Escenario C: Confirmación previa al guardado estándar sin exceso presupuestal. |
-| **`MSG-FIJ-650`** | Éxito (TO BE) | `"Operación Exitosa: Se registró la solicitud correctamente. Código de Solicitud: [NRO_SOLICITUD]"` | Cierre unificado TO BE para Escenarios B y C, seguido de limpieza automática del formulario. |
+| Código Mensaje | Tipo | Texto AS IS (Heredado de Asset) | Texto Oficial TO BE (Redacción y Ortografía RAE) | Condición de Disparo |
+|:---:|:---:|:---|:---|:---|
+| **`MSG-FIJ-641`** | Bloqueo | `"TIENE SOLICITUD PENDIENTE DE VALIDACIÓN EN "BANDEJA SOLICITUD VALE RESERVA"."` | `"Tiene una solicitud pendiente de validación en la Bandeja Solicitud Vale Reserva."` | Al consultar un ItemPlan/PTR con una solicitud VR previa sin validar. |
+| **`MSG-FIJ-646`** | Éxito | `"Se ingreso material para la solicitud"` | `"Se ingresó el material para la solicitud."` | Al confirmar la adición de nuevos materiales desde el modal `"KIT MATERIAL"`. |
+| **`MSG-FIJ-647`** | Bloqueo | `"No se pueden aplicar los cambios, debido ah que cuenta con una Solicitud de Exceso Pendiente de Aprobacion."` | `"No se pueden aplicar los cambios debido a que cuenta con una solicitud de exceso pendiente de aprobación."` | Escenario A: Al pulsar `"Aceptar"` existiendo una solicitud de exceso pendiente de aprobación (saneada errata *"ah"*). |
+| **`MSG-FIJ-648`** | Advertencia | `"No se pudo procesar la Solicitud / No se puede registrar la po de Material debido ah que excedeen S/.[Monto]"` | `"No se puede registrar la PO de Material debido a que excede en S/. [Monto Exceso] el monto cotizado de material: S/. [Monto Inicial]. ¿Desea generar una solicitud de ampliación de costo de obra por: S/. [Monto Exceso]?"` | Escenario B: Al pulsar `"Aceptar"` cuando el nuevo total supera el presupuesto cotizado inicial. |
+| **`MSG-FIJ-649`** | Confirmación | `"¿ESTÁ SEGURO DE REALIZAR ESTA ACCIÓN? Al aceptar, se registrará el formulario"` | `"¿Está seguro de realizar esta acción? Al aceptar, se registrará el formulario."` | Escenario C: Confirmación previa al guardado estándar sin exceso presupuestal. |
+| **`MSG-FIJ-650`** | Éxito | N/A (Evolución de confirmación múltiple) | `"Operación Exitosa: Se registró la solicitud correctamente. Código de Solicitud: [NRO_SOLICITUD]"` | Cierre unificado TO BE para Escenarios B y C, seguido de limpieza automática del formulario. |
 
 ---
 
@@ -448,7 +448,7 @@ A partir de las capacidades operativas y compuertas lógicas definidas en el pre
 @consulta @autocompletado @condicion_entrada
 Escenario: Carga exitosa de PTR aprobada con VR y resolución determinística de almacén
   Dado que un usuario de la Empresa Colaboradora (EECC) accede a "/getSolicitudVR" con Permiso DB 125
-  Cuando ingresa un código de ItemPlan sin solicitudes VR pendientes y presiona Enter
+  Cuando coloca un código de ItemPlan sin solicitudes VR pendientes (sin requerir botón de búsqueda)
   Entonces el menú desplegable "PTR" lista únicamente las PTR/PO de materiales en estado "Aprobado" con VR de 7 dígitos asignado
   Cuando selecciona una PTR válida del desplegable
   Entonces el sistema autocompleta los campos de solo lectura "VR" (7 dígitos), "EECC", "Jefatura", "Centro" ("PR02") y "Almacén" según el Catálogo Maestro

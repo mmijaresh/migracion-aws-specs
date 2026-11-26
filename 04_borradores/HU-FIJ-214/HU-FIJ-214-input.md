@@ -44,8 +44,8 @@ priority: "High"
 * **Sistema Origen:** Plan Obra 2.0 / HubLean (✅ Entregado)
 * **Módulo Funcional:** Gestión VR / Bandeja de Aprobación CAPEX (`/liqui`) (✅ Entregado)
 * **Rol de Usuario (Como):** Gestor de Integratel (TDP) (Perfiles autorizados: `TERRITORIO_INGENIERIA_GESTOR`, `TERRITORIO_PEX_GESTOR`, `TERRITORIO_PEX_CERTIFICADOR`, `TERRITORIO_PEX_HFC_OPERACIONES`, `TERRITORIO_INGENIERIA_SOPORTE`, `DESPLIEGUE_SOPORTE`, `TI_SOPORTE`, `ADMINISTRADOR`) y componente automatizado Robot RPA (`RPASAPUSER`) (✅ Entregado)
-* **Acción / Necesidad (Quiero):** Confirmar la asignación del Vale de Reserva validado desde el diálogo de confirmación TO BE ("Sí, asignar vale de reserva"), ejecutando una transacción atómica ACID en backend que valide no duplicidad del VR, actualice la PO a estado "Aprobado", transicione el ItemPlan matriz a estado "En Obra", sincronice enlaces relacionales PEP-Grafo, orqueste el despacho de la Orden de Servicio a SIOM y notificación a SISEGO, registre la bitácora inmutable en `log_planobra_po` y publique el evento de dominio en Kafka, (✅ Entregado)
-* **Valor / Beneficio (Para):** Cerrar limpiamente el ciclo de certificación de materiales en proyectos CAPEX, garantizando que el expediente pase inmediatamente a ejecución física sin quiebres de interfaces ni duplicidades de reserva, cerrando automáticamente modales y removiendo reactivamente la fila en la grilla sin recargas innecesarias. (✅ Entregado)
+* **Acción / Necesidad (Quiero):** Confirmar la asignación del Vale de Reserva validado desde el diálogo de confirmación TO BE ("Sí, asignar vale de reserva"), ejecutando una transacción atómica ACID en backend que valide no duplicidad del VR, actualice la PO a estado "Aprobado", transicione el ItemPlan matriz a estado "En Obra", sincronice enlaces relacionales PEP-Grafo, orqueste el despacho de la Orden de Servicio a SIOM y notificación a SISEGO, registre la bitácora inmutable en `log_planobra_po` y publique el evento de dominio en Kafka; reflejando inmediatamente la aprobación en la consola de Detalle Itemplan (cambio de estado a "Aprobado" y mutación de color a verde) y en la vista Detalle de la PO (exhibiendo en la pestaña PRESUPUESTO el número de VR de 7 dígitos en la columna VALE DE RESERVA), (✅ Entregado)
+* **Valor / Beneficio (Para):** Cerrar limpiamente el ciclo de certificación de materiales en proyectos CAPEX, garantizando que el expediente pase inmediatamente a ejecución física sin quiebres de interfaces ni duplicidades de reserva, cerrando automáticamente modales, removiendo reactivamente la fila en la grilla y permitiendo la auditoría inmediata en la consola de control de obra y detalle presupuestal de la orden. (✅ Entregado)
 
 ### 1.1 Perfilamiento, Seguridad y Permisos Requeridos (OAuth2 / ABAC)
 
@@ -72,7 +72,10 @@ priority: "High"
 
 * **Contexto de Negocio:** La confirmación de la asignación del VR es el hito decisivo que transforma un requerimiento presupuestado en una orden legalmente aprobada para consumo de materiales en almacenes centrales y ejecución en campo. Requiere orquestación síncrona de base de datos y despacho asíncrono hacia sistemas satélites de planta externa (SIOM y SISEGO).
 * **Paso previo en la operación:** El gestor validó la máscara de 7 dígitos y confirmó el diálogo en `HU-FIJ-213`.
-* **Paso posterior en la operación:** La contrata visualiza el ItemPlan en estado "En Obra" con su Vale de Reserva asignado y procede al retiro de materiales en almacén y replanteo de campo.
+* **Paso posterior en la operación:**
+  * **En Consola de Control de Obra (Detalle Itemplan - `assets/PO_MAT aprobada.png`):** En el bloque de la estación técnica intervenida (ej. `FO`), la orden de materiales (`MAT_FO`, ej. `2026-881600267`) muta de estado a **`Aprobado`** y su color de fondo cambia inmediatamente a **verde esmeralda / turquesa (`#009688`)**, contrastando visualmente con órdenes pendientes (como `MO_FO` en color salmón/rojo claro `#ff7875`).
+  * **En Ventana Modal (Detalle de la PO - `assets/VR adjunto a la PO.png`):** Al acceder a la pestaña **`PRESUPUESTO`** (sección SAP), en la tabla de imputación presupuestal la columna **`VALE DE RESERVA`** visualiza formalmente el número de VR asignado de exactamente 7 dígitos numéricos (ej. `1232131`), junto con su correlación a `PEP1`, `PEP2`, `GRAFO` y `MONTO`.
+  * **En Campo / Logística:** La contrata visualiza el ItemPlan en estado "En Obra" con su Vale de Reserva asignado y procede al retiro de materiales en almacenes centrales y ejecución física.
 * **Premisas de Estado y Consistencia:**
   * El código de Vale de Reserva de 7 dígitos no debe existir previamente en `planobra_po` ni en `web_unificada_det`.
   * La PO debe encontrarse en estado `Pre-aprobado` (`2`).
@@ -88,6 +91,26 @@ priority: "High"
 | `spnProcesandoAprobacion` | Spinner de Carga | No | Indicador de espera durante transacción | Overlay bloqueante que impide clics concurrentes | ✅ Entregado |
 | `tstNotificacionExito` | Toast / Notificación Flotante | Sí | Despliega éxito consolidado TO BE | Muestra `MSG-FIJ-618` con estilo de éxito durante 4 segundos | ✅ Entregado |
 | `tstNotificacionError` | Toast / Notificación Flotante | No | Despliega alerta de colisión o error | Muestra `MSG-FIJ-611` si el VR ya existe o `MSG-FIJ-ERR-010` si falla la BD | ✅ Entregado |
+
+### 3.1 Controles y Visualización Post-Aprobación en Consola de Obra (Corroboración con Assets)
+
+> **Evidencias Visuales Corroboradas:**  
+> * **`assets/PO_MAT aprobada.png`:** En la consola unificada "Detalle Itemplan", la tarjeta de la orden de materiales `MAT_FO` conmuta a estado `Aprobado` y cambia su color de fondo a verde esmeralda (`#009688`).
+> * **`assets/VR adjunto a la PO.png`:** En el modal "Información / Detalle de la PO", pestaña `PRESUPUESTO` (sección SAP), la columna `VALE DE RESERVA` exhibe formalmente el número de 7 dígitos (`1232131`).
+
+| Identificador Control (Estándar Java/.NET) | Tipo de Elemento UI | ¿Obligatorio? | Función Operativa y Evento Disparador | Comportamiento y Validación Reactiva (Angular 18+) | Estado Auditoría |
+|---|---|:---:|---|---|:---:|
+| `cardPoMatAprobada` | Tarjeta / Badge de Orden | Sí | Visualización de PO de Materiales en Detalle Itemplan (`assets/PO_MAT aprobada.png`) | Presenta el código de la PO (ej. `2026-881600267`), muta a estado `Aprobado` y adopta fondo verde esmeralda (`#009688`) | ✅ Entregado |
+| `cardPoMoPendiente` | Tarjeta / Badge de Orden | Sí | Visualización de PO de Mano de Obra en Detalle Itemplan (`assets/PO_MAT aprobada.png`) | Presenta código de PO MO (ej. `2026-881600268`) en color salmón/rojo claro (`#ff7875`) si aún no ha sido aprobada | ✅ Entregado |
+| `tabPresupuestoPo` | Pestaña Interactiva | Sí | Tab de información presupuestal dentro del Detalle de la PO (`assets/VR adjunto a la PO.png`) | Activa la sección SAP donde se auditan los vínculos financieros de la orden | ✅ Entregado |
+| `tblPresupuestoSap` | Grilla DataTable | Sí | Grilla de imputación presupuestal SAP | Tabla interactiva con buscador reactivo, selector de filas (15 por defecto) y controles de exportación | ✅ Entregado |
+| `colPep1` | Columna de Tabla | Sí | Código de Elemento PEP Nivel 1 | Alfanumérico estructurado (ej. `P-0055-26-0048-00112`) | ✅ Entregado |
+| `colPep2` | Columna de Tabla | Sí | Código de Elemento PEP Nivel 2 | Alfanumérico estructurado (ej. `P-0055-26-0048-00112-001`) | ✅ Entregado |
+| `colGrafo` | Columna de Tabla | Sí | Identificador de Grafo SAP | Valor numérico SAP de 12 dígitos (ej. `400000764464`) | ✅ Entregado |
+| `colNroCert` | Columna de Tabla | No | Número de certificado contable | Celda vacía en etapa de aprobación de reserva | ✅ Entregado |
+| `colOrdenCompra` | Columna de Tabla | No | Número de Orden de Compra asociada | Celda vacía previo a emisión de OC | ✅ Entregado |
+| `colValeReserva` | Columna de Tabla | Sí | **Número de Vale de Reserva asignado** | **Exhibe formalmente el número de VR de exactamente 7 dígitos numéricos (ej. `1232131`) asignado a la PO** | ✅ Entregado |
+| `colMonto` | Columna de Tabla | Sí | Importe valorizado acumulado de la orden | Numérico decimal en Soles con tres decimales (ej. `231.990`) | ✅ Entregado |
 
 ---
 
@@ -144,6 +167,17 @@ priority: "High"
 6. **Auditoría:** `INSERT INTO log_planobra_po (codigo_po, itemplan, idUsuario, fecha_registro, idEstadoPo, controlador) VALUES (:po, :itemplan, :user, NOW(), 3, 'BANDEJA APROB')`.
 7. **Publicación Evento MSK:** Envía evento Kafka `fija.vr.capex_aprobado` con payload JSON del movimiento.
 
+### 6.3 Verificación y Trazabilidad Visual en Consola de Obra (Detalle Itemplan y Detalle de PO)
+
+* **Reflejo en Consola "Detalle Itemplan" (`assets/PO_MAT aprobada.png`):**
+  * La consola unificada de control de obra agrupa las intervenciones por estación técnica (ej. `FO`).
+  * Tras confirmarse la asignación del Vale de Reserva en la bandeja de aprobación, la tarjeta de la orden de materiales (`MAT_FO`, código `2026-881600267`) actualiza su estado a **`Aprobado`**.
+  * **Cambio de Color Distintivo:** El contenedor de `MAT_FO` adopta reactivamente un color de fondo **verde esmeralda / turquesa (`#009688`)**, proporcionando una confirmación visual inequívoca frente a órdenes que continúan en evaluación o pendientes (como `MO_FO` en fondo salmón/rojo claro `#ff7875`).
+* **Inspección en Ventana "Información / Detalle de la PO" (`assets/VR adjunto a la PO.png`):**
+  * Al hacer clic sobre la orden de materiales en la consola de obra, se abre la ventana modal "Información / Detalle de la PO", la cual presenta 5 pestañas: `DETALLE PO`, `LOG PO`, `VALE RESERVA`, `PARTIDAS` y **`PRESUPUESTO`**.
+  * Al ingresar a la pestaña **`PRESUPUESTO`** (sección SAP), se despliega una tabla interactiva dotada de buscador dinámico, control de visualización de filas (`15 Filas`) y utilitarios de impresión y exportación.
+  * En la grilla presupuestal, la columna **`VALE DE RESERVA`** visualiza con total nitidez el número de VR de **7 dígitos numéricos** (ej. `1232131`) asociado de forma inmutable a la combinación de `PEP1`, `PEP2`, `GRAFO` y `MONTO` (`231.990`), consolidando la trazabilidad de la reserva aprobada.
+
 ---
 
 ## 7. Criterios de Aceptación (BDD Gherkin Exhaustivos)
@@ -164,6 +198,17 @@ Escenario: Aprobación transaccional exitosa de orden CAPEX con cierre limpio y 
   Y presenta la notificación Toast de éxito "MSG-FIJ-618"
   Y remueve reactivamente la fila aprobada de la grilla "tblAprobacionCapex" sin recargar la página.
 
+@HU-FIJ-214 @e2e @visualizacion_post_aprobacion
+Escenario: Verificación de cambio de estado, color y visualización de Vale de Reserva en Detalle Itemplan y Detalle de PO
+  Dado que la PO de materiales "2026-881600267" de la estación "FO" fue aprobada transaccionalmente con el Vale de Reserva "1232131"
+  Cuando el usuario consulta el ItemPlan en la vista "Detalle Itemplan"
+  Entonces la tarjeta de la orden de materiales "MAT_FO" se visualiza en estado "Aprobado"
+  Y el fondo de la tarjeta muta al color verde esmeralda distintivo de aprobación
+  Y al hacer clic sobre la orden y acceder a la pestaña "PRESUPUESTO" en el modal de detalle
+  Entonces la grilla presupuestal SAP presenta la fila correspondiente con PEP1 "P-0055-26-0048-00112", PEP2 "P-0055-26-0048-00112-001" y Grafo "400000764464"
+  Y en la columna "VALE DE RESERVA" se visualiza el código de 7 dígitos "1232131"
+  Y en la columna "MONTO" se exhibe el importe total asignado "231.990".
+
 @HU-FIJ-214 @negative @vr_duplicado
 Escenario: Bloqueo de aprobación por código de Vale de Reserva ya existente
   Dado que el gestor confirma la asignación de un código de VR "7654321"
@@ -179,6 +224,6 @@ Escenario: Manejo de falla de infraestructura o quiebre de persistencia
   Dado que ocurre una interrupción de conectividad con la base de datos durante la confirmación
   Cuando el backend procesa la petición
   Entonces se ejecuta el rollback atómico completo de la transacción
-  Y preserva el estado original "Pre-aprobado" de la orden y del ItemPlan
+  Y preserva el estado original "Pre-aprobado" de la orden y el estado vigente del ItemPlan
   Y notifica al operador con el mensaje "MSG-FIJ-ERR-010": "Error al asociar Vale de Reserva. La transacción no se completó."
 ```\n

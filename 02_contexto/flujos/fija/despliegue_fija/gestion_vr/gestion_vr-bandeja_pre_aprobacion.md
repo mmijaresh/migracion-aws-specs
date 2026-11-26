@@ -164,7 +164,7 @@ Este módulo recicla la estructura de filtros de la Bandeja de Aprobación CAPEX
 
 ---
 
-### 4.2 Especificación Integral de Columnas de la Tabla Principal (16 Columnas)
+### 4.2 Especificación Integral de Columnas de la Tabla Principal (16 Columnas AS IS / 14 Columnas TO BE)
 
 Las columnas de la tabla principal corresponden a la estructura reciclada y homologada con la Bandeja de Aprobación CAPEX:
 
@@ -184,7 +184,7 @@ Las columnas de la tabla principal corresponden a la estructura reciclada y homo
 | **12** | **`MES. PREVISTO`** | Alfanumérico | `ENE`, `FEB`, etc. | Mes programado para la ejecución física en terreno. |
 | **13** | **`AÑO. PREVISTO`** | Alfanumérico | Año numérico (ej. 2026) | **Corrección Poka-Yoke TO BE:** En el sistema AS IS presentaba error de codificación en cabecera como `"AÃ±O. PREVISTO"`; se corrige formalmente a **`"AÑO. PREVISTO"`**. |
 | **14** | **`AREA`** | Alfanumérico | `MAT_COAX`, `MAT_FO` | Código técnico de especialidad de materiales de la orden. |
-| **15** | **`TIPO`** | Alfanumérico | Valor fijo: `MAT` | Tipificación del recurso asociado a la orden (Materiales). |
+| **15** | **`TIPO`** | Alfanumérico | Valor fijo: `MAT` | **Depuración TO BE:** Tipificación del recurso asociado a la orden. En el TO BE esta columna se retira formalmente de la grilla principal, ya que la bandeja procesa exclusivamente órdenes de materiales y nunca Mano de Obra (MO), resultando un dato completamente redundante. |
 | **16** | **`ESTADO`** | Texto | Valor vigente: `Pre` | Estado operativo de la orden en la bandeja. |
 
 ---
@@ -256,8 +256,8 @@ Al hacer clic en `"Si, actualizar estado!"`, el frontend envía una solicitud HT
    * Invoca el procedimiento `getGrafoOnePTR` / `execGetGrafosOnePtr` para evaluar y enlazar la estructura PEP 2 y Grafo SAP correspondiente a la orden.
 3. **Reserva y Carga Presupuestal:**
    * Ejecuta `loadPresupuestoMatOnePtr` para reservar el presupuesto de materiales y sincronizar los saldos contables en SAP.
-4. **Inserción de Bitácora de Auditoría:**
-   * Registra el evento en `log_planobra_po` con el usuario de sesión de Integratel (TDP), fecha y hora exacta.
+4. **Inserción de Bitácora de Auditoría e Historial de Estados:**
+   * Registra el evento en `log_planobra_po` con el usuario de sesión de Integratel (TDP), fecha y hora exacta (`NOW()`). Esto alimenta directamente la consulta de detalle de la PO, reflejando en la tabla de Historial de Estados el registro: `ESTADO = "PRE-APROBADO"`, `FECHA = YYYY-MM-DD HH:mm:ss` y `USUARIO = [Nombre Usuario]` (ej. `HUBLEAN SOPORTE`).
 
 ---
 
@@ -332,7 +332,7 @@ sequenceDiagram
     GW->>Svc: 4. Consultar dataset de órdenes de materiales pendientes
     Svc->>DB: 5. SELECT * FROM planobra_po WHERE estado_po NOT IN (2, 3)
     DB-->>Svc: 6. Retorna órdenes con rezago presupuestal
-    Svc-->>UI: 7. Renderiza grilla con 16 columnas y botón check en columna 1
+    Svc-->>UI: 7. Renderiza grilla con 14 columnas TO BE y botón check en columna 1
 
     Gestor->>UI: 8. Clic en botón circular con check de una orden
     UI->>UI: 9. Despliega Modal: "Esta seguro de actualizar el estado a Preaprobado?"
@@ -362,7 +362,7 @@ A partir de la descomposición nuclear del flujo `FL-FIJ-RT-PREAPROB` conforme a
 
 | ID Historia | Capacidad Operativa Atómica | Alcance y Responsabilidad Funcional | Tipo de Flujo | Estado |
 |:---:|---|---|---|:---:|
-| **`HU-FIJ-217`** | **Consulta y Filtrado Multicriterio en Bandeja de Pre-Aprobación** | Acceso exclusivo para Gestores de Integratel TDP con Permiso DB 12 (`fija:preaprob:execute`), panel superior de filtros TO BE (Subproyecto, EECC, Fase=2026, Zonal, Mes, Año), grilla interactiva de 15 columnas con corrección léxica de cabecera `AÑO. PREVISTO`, buscador rápido dinámico, selector de paginación y exportación a Excel. | Frontend / Operativo | `Draft` |
+| **`HU-FIJ-217`** | **Consulta y Filtrado Multicriterio en Bandeja de Pre-Aprobación** | Acceso exclusivo para Gestores de Integratel TDP con Permiso DB 12 (`fija:preaprob:execute`), panel superior de filtros TO BE (Subproyecto, EECC, Fase=2026, Zonal, Mes, Año), grilla interactiva de 14 columnas TO BE (depuradas columnas AS IS redundantes `MONTO MO` y `TIPO`, ya que en esta consola se gestionan exclusivamente órdenes de materiales y nunca Mano de Obra) con corrección léxica de cabecera `AÑO. PREVISTO`, buscador rápido dinámico, selector de paginación y exportación a Excel. | Frontend / Operativo | `Draft` |
 | **`HU-FIJ-218`** | **Pre-Aprobación Transaccional, Reasignación de PEP/Grafo y Habilitación Downstream** | Acción sobre la fila (`btnAccionPreAprobar`): modales exactos de advertencia y confirmación (*"Esta seguro de actualizar el estado a Preaprobado?"*, *"Operacion Exitosa."* / `MSG-FIJ-636`), mutación atómica a `PRE-APROBADO` (`estado_po = 2`), reasignación de Elemento PEP 2 y Grafo SAP, reserva presupuestal (`loadPresupuestoMatOnePtr`), bitácora en `log_planobra_po` y habilitación inmediata en Bandeja CAPEX (`/liqui`) por cumplimiento de la triple condición. | Frontend / Transaccional | `Draft` |
 
 ---
@@ -399,7 +399,7 @@ A partir de la descomposición nuclear del flujo `FL-FIJ-RT-PREAPROB` conforme a
 Escenario: Consulta de órdenes de materiales pendientes con filtros depurados
   Dado que el Gestor de Integratel (TDP) se encuentra autenticado con Permiso DB 12 en "/preAprob"
   Cuando selecciona filtros por Subproyecto y EECC y presiona el botón azul "Buscar"
-  Entonces el sistema ejecuta la consulta y despliega la grilla de 16 columnas
+  Entonces el sistema ejecuta la consulta y despliega la grilla de 14 columnas TO BE (sin columnas redundantes "MONTO MO" ni "TIPO")
   Y la columna 1 muestra el botón circular con check de pre-aprobación
   Y la columna "AÑO. PREVISTO" se presenta con la codificación de caracteres corregida sin errores léxicos
   Y se excluyen los filtros obsoletos "Con Item Plan", "Estado" y "Área".
@@ -465,4 +465,4 @@ Escenario: Bloqueo de acceso perimetral a contratas colaboradoras
 | Versión | Fecha | Autor / Equipo | Naturaleza del Cambio y Justificación |
 |:---:|:---:|:---:|---|
 | **1.0.0** | 2026-11-05 | Equipo de Arquitectura | Borrador inicial del flujo heredado sobre ruta `/preAprob`. |
-| **2.0.0** | 2026-11-16 | Equipo de Arquitectura & Antigravity | Reestructuración integral y normalización a estándar oficial TO BE: (1) Delimitación exclusiva del rol Gestor de Integratel (TDP) y segregación perimetral SoD para EE.CC.; (2) Definición formal del objetivo de pre-aprobación y su efecto funcional de reasignación automática de PEP 2 y Grafo SAP; (3) Mapeo del enlace aguas abajo con la Bandeja de Aprobación CAPEX (/liqui) habilitando la orden al cumplir la triple condición; (4) Reciclaje y depuración de filtros superiores eliminando 'Con Item Plan', 'Estado' y 'Área'; (5) Especificación de la grilla de 16 columnas con retiro de 'Monto MO' y corrección léxica de cabecera 'AÑO. PREVISTO'; (6) Especificación textual exacta de los modales de confirmación ('Esta seguro de actualizar el estado a Preaprobado?', 'Si, actualizar estado!') y de éxito ('Operacion Exitosa.', 'OK'); (7) Diagramas Mermaid nativos (Flowchart y Sequence) y matriz de perfiles DB 12. |
+| **2.0.0** | 2026-11-16 | Equipo de Arquitectura & Antigravity | Reestructuración integral y normalización a estándar oficial TO BE: (1) Delimitación exclusiva del rol Gestor de Integratel (TDP) y segregación perimetral SoD para EE.CC.; (2) Definición formal del objetivo de pre-aprobación y su efecto funcional de reasignación automática de PEP 2 y Grafo SAP; (3) Mapeo del enlace aguas abajo con la Bandeja de Aprobación CAPEX (/liqui) habilitando la orden al cumplir la triple condición; (4) Reciclaje y depuración de filtros superiores eliminando 'Con Item Plan', 'Estado' y 'Área'; (5) Especificación de la grilla de 14 columnas TO BE con retiro de 'Monto MO' y 'Tipo' (exclusivo para PO de materiales) y corrección léxica de cabecera 'AÑO. PREVISTO'; (6) Especificación textual exacta de los modales de confirmación ('Esta seguro de actualizar el estado a Preaprobado?', 'Si, actualizar estado!') y de éxito ('Operacion Exitosa.', 'OK'); (7) Diagramas Mermaid nativos (Flowchart y Sequence) y matriz de perfiles DB 12. |

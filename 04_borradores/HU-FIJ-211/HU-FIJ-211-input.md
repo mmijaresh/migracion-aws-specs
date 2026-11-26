@@ -72,7 +72,8 @@ priority: "High"
 * **Premisas de Estado y Triple Condición Obligatoria de Visibilidad:**
   * 1) **PEP 2 Asociada:** `po.pep2 IS NOT NULL AND po.pep2 != ''` y no igual a `'SIN CONFIGURACIÓN'`.
   * 2) **Grafo Asociado:** `po.grafo IS NOT NULL AND po.grafo != ''`.
-  * 3) **Estado Operativo:** `estado_po = 'Pre'` (`2`).
+  * 3) **Estado Operativo de la PO:** La PO debe encontrarse **estrictamente en estado `Pre-aprobado` (`2`)**. Toda orden listada cumple mandatoriamente esta condición.
+  * **Variabilidad del Estado del ItemPlan:** A diferencia de la PO, el estado del ItemPlan asociado **puede variar** libremente según la fase de la obra (`En Licencia`, `En Aprobación`, `Pre Registro`, etc.), visible en la columna `ESTADO PLAN` de la grilla.
   * *Poka-Yoke de Exclusión:* Si la PO carece de cualquiera de estas 3 condiciones, el motor de consultas la excluye automáticamente del dataset.
 * 🚫 **Fuera de Alcance:** La descarga del archivo Excel de materiales con layout SAP (cubierta en `HU-FIJ-212`), el modal de ingreso y validación del código VR (cubierto en `HU-FIJ-213`), la aprobación transaccional y orquestación externa a SIOM/SISEGO (cubierta en `HU-FIJ-214`), y las órdenes de mano de obra (MO) que operan en consolas independientes.
 

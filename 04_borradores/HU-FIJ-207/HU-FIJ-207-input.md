@@ -69,7 +69,7 @@ priority: "High"
 * **Paso previo en la operación:** La orden de materiales (PTR) vinculada al ItemPlan OPEX en estado "En Aprobación" completó satisfactoriamente su pre-aprobación en la bandeja correspondiente, alcanzando el estado "Pre-aprobado" (`estado_po = 2`).
 * **Paso posterior en la operación:** El gestor audita los materiales descargando el Excel (`HU-FIJ-208`) o procede a capturar el Vale de Reserva (`HU-FIJ-209`) para aprobar formalmente la orden (`HU-FIJ-210`).
 * **Premisas de Estado:**
-  * Estado de la PTR/PO: estrictamente `Pre-aprobado` (`estado_po = 2`). Las órdenes en estado `Registrado` (`estado_po = 1`) no son elegibles para aprobación de VR.
+  * Estado de la PTR/PO: estrictamente `Pre-aprobado` (`estado_po = 2`), siendo la condición mandatoria de elegibilidad para la aprobación y asignación de Vale de Reserva.
   * Estado del ItemPlan matriz: `En Aprobación` (`idEstadoPlan = 3`).
   * Tipo de área de la orden: Materiales (`MAT` / `flg_tipo_area = 1`).
 * 🚫 **Fuera de Alcance:** La aprobación transaccional del Vale de Reserva (cubierta en `HU-FIJ-209` y `HU-FIJ-210`), la descarga del detalle de materiales en Excel (cubierta en `HU-FIJ-208`), y la gestión de proyectos de inversión CAPEX.
@@ -113,7 +113,7 @@ priority: "High"
 |---|---|---|:---:|
 | `RN-GLO-001` | Inmutabilidad de Identificadores y Secuencia de Estados | La consulta solo recupera órdenes vinculadas a ItemPlans en estado "En Aprobación" (`idEstadoPlan = 3`). | Bloqueante |
 | `RN-GLO-002` | Autenticación y Autorización RBAC / JWT | Acceso restringido exclusivamente a usuarios con rol TDP y scope `fija:opex:approve`. | Bloqueante |
-| `RN-FIJ-001` | Validación de Itemplan y Estado Operativo Pre-Aprobado | La PTR debe encontrarse estrictamente en estado operativo "Pre-aprobado" (`2`). Las órdenes en estado "Registrado" (`1`) no son elegibles para aprobación directa de VR. | Bloqueante |
+| `RN-FIJ-001` | Validación de Itemplan y Estado Operativo | El ItemPlan debe encontrarse en estado operativo "En Aprobación" (`idEstadoPlan = 3`) y su orden PTR/PO asociada estrictamente en estado "Pre-aprobado" (`2`) para figurar en la bandeja. | Bloqueante |
 | `RN-FIJ-005` | Verificación y Reserva Presupuestal OPEX | Solo se listan órdenes del tipo materiales (`MAT`) imputadas a bolsas financieras OPEX. | Visualización |
 
 ---

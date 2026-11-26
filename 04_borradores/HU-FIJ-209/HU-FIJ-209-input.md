@@ -40,7 +40,7 @@ priority: "High"
 * **Sistema Origen:** Plan Obra 2.0 / HubLean (✅ Entregado)
 * **Módulo Funcional:** Gestión VR / Bandeja de Aprobación OPEX (`/liquiOpex`) (✅ Entregado)
 * **Rol de Usuario (Como):** Gestor de Integratel (TDP) (Perfiles autorizados con Permiso DB ID 296) (✅ Entregado)
-* **Acción / Necesidad (Quiero):** Hacer clic en el botón superior de la columna ACCIÓN (icono de aprobación/lápiz) para desplegar el modal "Ingrese vale de reserva", capturar el código del Vale de Reserva validando de forma estricta y reactiva que contenga exactamente 7 dígitos numéricos, y habilitar el modal confirmatorio corregido TO BE ("¿Está seguro de asignar el vale de reserva?"), (✅ Entregado)
+* **Acción / Necesidad (Quiero):** Hacer clic en el botón superior de la columna ACCIÓN (ícono de círculo con check dentro) para desplegar el modal "Ingrese vale de reserva", capturar el código del Vale de Reserva validando de forma estricta y reactiva que contenga exactamente 7 dígitos numéricos, y habilitar el modal confirmatorio corregido TO BE ("¿Está seguro de asignar el vale de reserva?"), (✅ Entregado)
 * **Valor / Beneficio (Para):** Prevenir errores de digitación de vales de reserva en órdenes OPEX, erradicar la terminología anacrónica ("grafo") en los mensajes de confirmación y asegurar que solo se envíen códigos con formato homologado hacia la persistencia transaccional. (✅ Entregado)
 
 ### 1.1 Perfilamiento, Seguridad y Permisos Requeridos (OAuth2 / ABAC)
@@ -66,7 +66,7 @@ priority: "High"
 * **Contexto de Negocio:** En los proyectos OPEX, el Vale de Reserva (VR) es el identificador logístico y presupuestal de 7 dígitos emitido por el área de almacenes o sistemas corporativos que habilita la entrega de materiales a la contrata. Para asegurar la integridad de la orden, este código debe validarse contra una máscara estricta de 7 caracteres numéricos.
 * **Paso previo en la operación:** El gestor auditó la orden en la grilla (`HU-FIJ-207`) y revisó las cantidades en el archivo de materiales (`HU-FIJ-208`).
 * **Paso posterior en la operación:** Al confirmar el diálogo modal, se dispara la transacción atómica de aprobación y pase a obra (`HU-FIJ-210`).
-* **Premisas de Estado:** La orden seleccionada debe encontrarse estrictamente en estado `Pre-aprobado` (`estado_po = 2`). Las órdenes en estado `Registrado` (`estado_po = 1`) deben pre-aprobarse previamente.
+* **Premisas de Estado:** La orden seleccionada debe encontrarse obligatoriamente en estado `Pre-aprobado` (`estado_po = 2`) para ingresar a este flujo.
 * 🚫 **Fuera de Alcance:** La persistencia final en base de datos y la mutación de estado de la obra (cubierta en `HU-FIJ-210`).
 
 ---

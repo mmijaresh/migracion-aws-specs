@@ -41,7 +41,7 @@ priority: "High"
 * **Sistema Origen:** Plan Obra 2.0 / HubLean (✅ Entregado)
 * **Módulo Funcional:** Gestión VR / Bandeja Atención Solicitud VR (`/getBandejaAtencionSolicitud`) (✅ Entregado)
 * **Rol de Usuario (Como):** Empresa Colaboradora (EECC) o Gestor de Integratel (TDP) (Perfiles autorizados: `TERRITORIO_INGENIERIA_CONTRATAS`, `TERRITORIO_INGENIERIA_GESTOR`, `TERRITORIO_INGENIERIA_SOPORTE`, `DESPLIEGUE_SOPORTE`, `TI_SOPORTE`, `ADMINISTRADOR`, `CAP`) (✅ Entregado)
-* **Acción / Necesidad (Quiero):** Hacer clic en el botón de acción de una solicitud en la grilla principal, abrir la ventana modal interactiva "CONSULTA" con el subtítulo dinámico del ItemPlan y examinar la tabla interna de 8 columnas con el detalle de materiales, cantidades solicitadas, cantidades finales, veredicto individual (VALIDADO, PENDIENTE, RECHAZADO) y la justificación técnica de rechazo en la columna DESCRIPCIÓN, (✅ Entregado)
+* **Acción / Necesidad (Quiero):** Hacer clic en el botón de acción de una solicitud en la grilla principal (ícono de herramienta en columna ACCIÓN), abrir la ventana modal interactiva "CONSULTA" con el subtítulo dinámico del ItemPlan y examinar la tabla interna de 9 columnas que detalla el código de la PO/PTR, el código de la solicitud de VR (`CÓDIGO`), el código SAP y descripción del material, las cantidades solicitadas y finales, el tipo de movimiento, el sustento técnico de rechazo en la columna DESCRIPCIÓN y el veredicto individual (VALIDADO, PENDIENTE, RECHAZADO), (✅ Entregado)
 * **Valor / Beneficio (Para):** Auditar minuciosamente partida por partida la resolución tomada sobre cada material, permitiendo a la contrata conocer la justificación formal ante ítems denegados y a Integratel validar la consistencia de los metrados aprobados sin alterar datos de la orden. (✅ Entregado)
 
 ### 1.1 Perfilamiento, Seguridad y Permisos Requeridos (OAuth2 / ABAC)
@@ -89,15 +89,16 @@ priority: "High"
 | `btnFullScreenModal` | Botón de Acción | No | Maximiza modal, dispara onClick | Alterna tamaño completo del modal en pantalla | ✅ Entregado |
 | `btnExportExcelModal` | Botón de Acción | No | Exporta detalle a Excel, dispara onClick | Genera y descarga archivo `.xlsx` con las partidas visibles | ✅ Entregado |
 | `btnExportCsvModal` | Botón de Acción | No | Exporta detalle a CSV, dispara onClick | Genera y descarga archivo `.csv` con las partidas | ✅ Entregado |
-| `tblDetalleMateriales` | Grilla DataTable Interna | Sí | Despliega partidas de la solicitud, ordenamiento reactivo | Tabla interactiva de 8 columnas en solo lectura | ✅ Entregado |
-| `lblPtr` | Etiqueta / Texto | Sí | Código de la PO/PTR | Columna 1: Código correlativo de la orden asociada | ✅ Entregado |
-| `lblCodigoMaterial` | Etiqueta / Texto | Sí | Código SAP del material | Columna 2: Identificador técnico de catálogo SAP | ✅ Entregado |
-| `lblMaterial` | Etiqueta / Texto | Sí | Descripción técnica del material | Columna 3: Nombre descriptivo del material | ✅ Entregado |
-| `lblCantidadSolicitada` | Etiqueta / Numérico Decimal | Sí | Volumen registrado inicialmente | Columna 4: Formato decimal `#0.00` | ✅ Entregado |
-| `lblCantidadFinal` | Etiqueta / Numérico Decimal | Sí | Volumen resultante tras atención | Columna 5: Formato decimal `#0.00` | ✅ Entregado |
-| `lblTipoSolicitud` | Etiqueta / Texto | Sí | Movimiento de la partida | Columna 6: `ADICIONAR`, `DEVOLUCION`, `MODIFICAR` | ✅ Entregado |
-| `lblDescripcion` | Etiqueta / Área de Texto | Sí | Motivo de rechazo o sustento | Columna 7: Sustento formal del validador para ítems rechazados (`RN-FIJ-027`) | ✅ Entregado |
-| `bdgValidado` | Badge de Veredicto Individual | Sí | Veredicto individual del ítem | Columna 8: Badges distintivos (`VALIDADO`, `PENDIENTE`, `RECHAZADO`) | ✅ Entregado |
+| `tblDetalleMateriales` | Grilla DataTable Interna | Sí | Despliega partidas de la solicitud, ordenamiento reactivo | Tabla interactiva de 9 columnas en solo lectura (`assets/Consulta.png`) | ✅ Entregado |
+| `lblPtr` | Etiqueta / Texto | Sí | Código de la PO/PTR | Columna 1: Código correlativo de la orden asociada (ej. `2026-1951300004`) | ✅ Entregado |
+| `lblCodigo` | Etiqueta / Texto | Sí | Código de la Solicitud de VR | Columna 2: Identificador correlativo unívoco de la solicitud de Vale de Reserva (ej. `201936016`, corroborado en `assets/Consulta.png`) | ✅ Entregado |
+| `lblCodigoMaterial` | Etiqueta / Texto | Sí | Código SAP del material | Columna 3: Identificador técnico de catálogo SAP (ej. `10402530107`) | ✅ Entregado |
+| `lblMaterial` | Etiqueta / Texto | Sí | Descripción técnica del material | Columna 4: Nombre descriptivo normalizado del material (ej. `cable f.opt.monomodo kp 32 fibras`) | ✅ Entregado |
+| `lblCantidadSolicitada` | Etiqueta / Numérico | Sí | Volumen registrado inicialmente en la solicitud | Columna 5: Unidades físicas solicitadas (ej. `450`, `1`) | ✅ Entregado |
+| `lblCantidadFinal` | Etiqueta / Numérico | Sí | Volumen resultante tras la atención/evaluación | Columna 6: Unidades físicas autorizadas o resultantes (ej. `1200`, `1`) | ✅ Entregado |
+| `lblTipoSolicitud` | Etiqueta / Texto | Sí | Movimiento de la partida en la orden | Columna 7: `ADICIONAR`, `DEVOLUCION`, `MODIFICAR` | ✅ Entregado |
+| `lblDescripcion` | Etiqueta / Área de Texto | Sí | Motivo de rechazo o sustento de auditoría | Columna 8: Sustento formal del validador para ítems rechazados (`RN-FIJ-027`) | ✅ Entregado |
+| `bdgValidado` | Badge de Veredicto Individual | Sí | Veredicto individual del material | Columna 9: Badges distintivos (`VALIDADO`, `PENDIENTE`, `RECHAZADO`) | ✅ Entregado |
 | `btnCerrarModal` | Botón de Acción Secundario | Sí | Cierra ventana modal, dispara onClick | Cierra `mdlConsultaDetalle` y retorna a la grilla principal sin cambios | ✅ Entregado |
 
 ---
@@ -129,12 +130,17 @@ priority: "High"
 * **`mdlConsultaDetalle` (Ventana Modal "CONSULTA"):**
   * *Estructura Visual:* Encabezado con título principal `"CONSULTA"` y subtítulo destacado `"Itemplan: [CÓDIGO_ITEMPLAN]"`.
   * *Barra de Controles Interna:* Integra buscador reactivo `txtBuscarRegistrosModal`, selector `cboPaginacionModal` y utilitarios `btnPrintModal`, `btnFullScreenModal`, `btnExportExcelModal`, `btnExportCsvModal`.
-* **`tblDetalleMateriales` (Tabla de 8 Columnas):**
-  * *Columna DESCRIPCIÓN (`lblDescripcion`):* Texto descriptivo en solo lectura. Cuando un ítem fue denegado por el validador, expone de forma íntegra el sustento técnico registrado (ej. `"Excede metrado de ingeniería aprobado"` o `"Material no contemplado en expediente inicial"`).
-  * *Columna VALIDADO (`bdgValidado`):*
-    - `VALIDADO`: Badge verde de éxito (`bg-green-100 text-green-800`).
-    - `PENDIENTE`: Badge amarillo de espera (`bg-yellow-100 text-yellow-800`).
-    - `RECHAZADO`: Badge rojo de denegación (`bg-red-100 text-red-800`).
+* **`tblDetalleMateriales` (Tabla de 9 Columnas - Corroborada en `assets/Consulta.png`):**
+  * *Estructura de Columnas:*
+    1. `PTR`: Código correlativo de la orden de trabajo asociada (`lblPtr`, ej. `2026-1951300004`).
+    2. `CÓDIGO`: Identificador correlativo unívoco de la solicitud de Vale de Reserva (`lblCodigo`, ej. `201936016`).
+    3. `CÓDIGO MATERIAL`: Código maestro homologado SAP del material (`lblCodigoMaterial`, ej. `10402530107`).
+    4. `MATERIAL`: Denominación técnica normalizada del material (`lblMaterial`, ej. `cable f.opt.monomodo kp 32 fibras`).
+    5. `CANTIDAD SOLICITUD`: Unidades físicas formuladas en la solicitud (`lblCantidadSolicitada`, ej. `450`).
+    6. `CANTIDAD FINAL`: Unidades físicas aprobadas tras la evaluación (`lblCantidadFinal`, ej. `1200`).
+    7. `TIPO SOLICITUD`: Tipología de movimiento de materiales (`lblTipoSolicitud`: `ADICIONAR`, `DEVOLUCION`, `MODIFICAR`).
+    8. `DESCRIPCIÓN`: Área de texto en solo lectura (`lblDescripcion`). Cuando un ítem fue denegado por el validador, expone de forma íntegra el sustento técnico registrado (ej. `"Excede metrado de ingeniería aprobado"`).
+    9. `VALIDADO`: Badge distintivo de veredicto individual (`bdgValidado`: `VALIDADO`, `PENDIENTE`, `RECHAZADO`).
 * **`btnCerrarModal` (Botón Inferior "Cerrar"):**
   * *Función:* Descarta el modal, libera la memoria de la colección secundaria y restablece el foco sobre la grilla principal.
 
@@ -148,17 +154,18 @@ priority: "High"
 
 ```gherkin
 @HU-FIJ-216 @smoke @happy_path
-Escenario: Apertura exitosa de modal CONSULTA con desglose de 8 columnas de materiales
+Escenario: Apertura exitosa de modal CONSULTA con desglose de 9 columnas de materiales
   Dado que el usuario localiza una solicitud en la grilla principal "/getBandejaAtencionSolicitud"
   Cuando hace clic en el botón "btnConsultarDetalle" de la columna ACCIÓN
   Entonces el sistema despliega la ventana modal "mdlConsultaDetalle"
   Y exhibe en la cabecera el título "CONSULTA" y el subtítulo dinámico "Itemplan: [CÓDIGO_ITEMPLAN]"
-  Y carga en la tabla "tblDetalleMateriales" exactamente las 8 columnas oficiales:
+  Y carga en la tabla "tblDetalleMateriales" exactamente las 9 columnas oficiales:
     | Columna | Control UI |
     | PTR | lblPtr |
+    | CÓDIGO | lblCodigo |
     | CÓDIGO MATERIAL | lblCodigoMaterial |
     | MATERIAL | lblMaterial |
-    | CANTIDAD SOLICITADA | lblCantidadSolicitada |
+    | CANTIDAD SOLICITUD | lblCantidadSolicitada |
     | CANTIDAD FINAL | lblCantidadFinal |
     | TIPO SOLICITUD | lblTipoSolicitud |
     | DESCRIPCIÓN | lblDescripcion |

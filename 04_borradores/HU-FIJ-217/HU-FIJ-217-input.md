@@ -41,7 +41,7 @@ priority: "High"
 * **Sistema Origen:** Plan Obra 2.0 / HubLean (✅ Entregado)
 * **Módulo Funcional:** Gestión VR / Bandeja de Pre-Aprobación (`/preAprob`) (✅ Entregado)
 * **Rol de Usuario (Como):** Gestor de Integratel (TDP) (Perfiles autorizados: `TERRITORIO_INGENIERIA_GESTOR`, `TERRITORIO_INGENIERIA_SOPORTE`, `DESPLIEGUE_SOPORTE`, `TI_SOPORTE`, `ADMINISTRADOR`, `GESTOR DE OBRA`, `CAP`) (✅ Entregado)
-* **Acción / Necesidad (Quiero):** Acceder a la consola `/preAprob`, filtrar órdenes de trabajo (PTR/PO) de materiales que se encuentran pendientes de certificación o con rezago presupuestal mediante selectores superiores TO BE (Subproyecto, EECC, Fase con año en curso 2026, Zonal, Mes Previsto y Año), visualizar la grilla interactiva de 15 columnas con el importe acumulado de materiales y la acción de pre-aprobación, utilizando buscador rápido reactivo y utilitarios de exportación, (✅ Entregado)
+* **Acción / Necesidad (Quiero):** Acceder a la consola `/preAprob`, filtrar órdenes de trabajo (PTR/PO) de materiales que se encuentran pendientes de certificación o con rezago presupuestal mediante selectores superiores TO BE (Subproyecto, EECC, Fase con año en curso 2026, Zonal, Mes Previsto y Año), visualizar la grilla interactiva de 14 columnas TO BE (habiendo depurado las columnas redundantes del AS IS `MONTO MO` y `TIPO`, ya que en esta consola se procesan exclusivamente órdenes de materiales y nunca Mano de Obra) con el importe acumulado de materiales y la acción de pre-aprobación, utilizando buscador rápido reactivo y utilitarios de exportación, (✅ Entregado)
 * **Valor / Beneficio (Para):** Identificar, priorizar y examinar con rapidez las órdenes de materiales que requieren ser elevadas a estado "PRE-APROBADO" para reasignarles estructura financiera en SAP y permitir su posterior aprobación en la Bandeja CAPEX sin riesgo de cuellos de botella operativos. (✅ Entregado)
 
 ### 1.1 Perfilamiento, Seguridad y Permisos Requeridos (OAuth2 / ABAC)
@@ -69,7 +69,7 @@ priority: "High"
 * **Paso previo en la operación:** La orden de materiales fue creada y se encuentra en estado pendiente o registrado sin haber satisfecho la triple condición de la Bandeja CAPEX.
 * **Paso posterior en la operación:** El gestor acciona el botón de pre-aprobación en la primera columna (`HU-FIJ-218`), mutando el estado a "PRE-APROBADO" y reasignando PEP 2 y Grafo SAP para que pase automáticamente a la Bandeja de Aprobación CAPEX (`/liqui`).
 * **Premisas de Estado:**
-  * Órdenes exclusivas de Materiales (`TIPO = 'MAT'`).
+  * Órdenes exclusivas de Materiales: La bandeja procesa únicamente POs de materiales (`MAT`). Por tanto, en la arquitectura TO BE se depuran y eliminan las columnas redundantes `TIPO` y `MONTO MO`, ya que al no existir órdenes de Mano de Obra (`MO`) en este flujo, dicha tipificación no aporta valor operativo.
   * La orden no debe encontrarse previamente aprobada ni liquidada.
 * 🚫 **Fuera de Alcance:** La asignación formal del Vale de Reserva (7 dígitos) y pase a "EN OBRA" (cubiertos en `HU-FIJ-213` y `HU-FIJ-214` en `/liqui`), la descarga del layout logístico SAP de 16 columnas (cubierta en `HU-FIJ-212`) y las órdenes de mano de obra (`MO`).
 
@@ -93,7 +93,7 @@ priority: "High"
 | `btnPrint` | Botón de Acción | No | Genera vista de impresión, dispara onClick | Abre diálogo de impresión del navegador con estilos optimizados | ✅ Entregado |
 | `btnFullScreen` | Botón de Acción | No | Alterna pantalla completa, dispara onClick | Maximiza la tabla ocultando paneles superiores | ✅ Entregado |
 | `btnExportExcel` | Botón de Acción | No | Exporta grilla activa, dispara onClick | Genera y descarga archivo `.xlsx` con los registros filtrados | ✅ Entregado |
-| `tblBandejaPreAprob` | Grilla DataTable | Sí | Despliega órdenes pendientes, ordenamiento reactivo | Tabla interactiva de 15 columnas TO BE con ordenamiento en cabeceras | ✅ Entregado |
+| `tblBandejaPreAprob` | Grilla DataTable | Sí | Despliega órdenes pendientes, ordenamiento reactivo | Tabla interactiva de 14 columnas TO BE con ordenamiento en cabeceras (depuradas columnas AS IS `MONTO MO` y `TIPO`) | ✅ Entregado |
 | `btnAccionPreAprobar` | Botón de Fila (Icono Circular con Check) | Sí | Inicia pre-aprobación formal, dispara onClick | Columna 1 (ACCIÓN): Captura `id_ptr`, `itemplan` y emite evento a `HU-FIJ-218` | ✅ Entregado |
 | `lblPo` | Etiqueta / Texto | Sí | Muestra código de la orden (ej. `2020-011301193`) | Columna 2: Identificador correlativo de la PO | ✅ Entregado |
 | `lblItemPlan` | Etiqueta / Texto | Sí | Muestra código de obra (13 car.) | Columna 3: Código unívoco del proyecto en PlanObra | ✅ Entregado |
@@ -107,8 +107,7 @@ priority: "High"
 | `lblMesPrevisto` | Etiqueta / Texto | Sí | Mes programado de ejecución | Columna 11: Mes del calendario (`ENE` a `DIC`) | ✅ Entregado |
 | `lblAnioPrevisto` | Etiqueta / Numérico | Sí | Año programado de ejecución | Columna 12: Cabecera corregida TO BE (`AÑO. PREVISTO`) | ✅ Entregado |
 | `lblArea` | Etiqueta / Texto | Sí | Especialidad de materiales | Columna 13: `MAT_COAX`, `MAT_FO`, etc. | ✅ Entregado |
-| `lblTipo` | Etiqueta / Texto | Sí | Tipo de recurso | Columna 14: Fijo `MAT` (Materiales) | ✅ Entregado |
-| `bdgEstado` | Badge de Estado | Sí | Estado operativo actual | Columna 15: Estado en bandeja (`Pendiente` / `Registrado`) | ✅ Entregado |
+| `bdgEstado` | Badge de Estado | Sí | Estado operativo actual | Columna 14: Estado en bandeja (`Pendiente` / `Registrado`) | ✅ Entregado |
 
 ---
 
@@ -141,8 +140,8 @@ priority: "High"
 * **`pnlFiltrosPreAprob` (Panel Superior de Filtros):**
   * *Función Operativa:* Acota la consulta por Subproyecto, EECC, Fase, Zonal, Mes y Año.
   * *Depuración TO BE:* Elimina los selectores redundantes del AS IS (`CON ITEM PLAN`, `ESTADO`, `ÁREA`).
-* **`tblBandejaPreAprob` (Grilla Principal de 15 Columnas TO BE):**
-  * *Depuración TO BE:* Elimina la columna obsoleta `MONTO MO` (que mostraba un guion `"-"` por ser órdenes exclusivas de materiales).
+* **`tblBandejaPreAprob` (Grilla Principal de 14 Columnas TO BE):**
+  * *Depuración TO BE:* Elimina formalmente las columnas obsoletas `MONTO MO` (que mostraba un guion `"-"`) y `TIPO` (que mostraba el valor fijo `MAT`). Al tratarse de una consola exclusiva de órdenes de materiales donde nunca se procesa Mano de Obra (`MO`), dichas columnas resultan redundantes.
   * *Corrección Léxica Poka-Yoke (`lblAnioPrevisto`):* Corrige el defecto de codificación heredado que mostraba `"AÃ±O. PREVISTO"` hacia el texto limpio `"AÑO. PREVISTO"`.
 * **`btnAccionPreAprobar` (Botón de Fila en Columna 1):**
   * *Función Operativa:* Icono circular con check. Al pulsarse, no muta directamente la base de datos, sino que emite evento hacia el modal de advertencia (`HU-FIJ-218`).
@@ -163,7 +162,7 @@ Escenario: Consulta exitosa de órdenes de materiales pendientes con filtros dep
   Entonces preselecciona el año actual "2026" en "cboFase"
   Y excluye de la interfaz los filtros obsoletos "Con Item Plan", "Estado" y "Área"
   Cuando el gestor selecciona un subproyecto en "cboSubProyecto" y hace clic en "btnBuscar"
-  Entonces despliega la grilla "tblBandejaPreAprob" con 15 columnas operativas
+  Entonces despliega la grilla "tblBandejaPreAprob" con 14 columnas operativas TO BE (sin las columnas redundantes "MONTO MO" ni "TIPO")
   Y la columna 1 presenta el botón circular con check de pre-aprobación
   Y la columna "AÑO. PREVISTO" se muestra sin errores de codificación léxica.
 

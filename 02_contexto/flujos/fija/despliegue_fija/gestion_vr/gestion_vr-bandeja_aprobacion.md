@@ -114,7 +114,8 @@ Condición de Visibilidad = (PEP 2 Asociada) AND (Grafo Asociado) AND (Estado PO
 2. **Condición 2: Grafo SAP Asociado:** La orden debe contar con un código de Grafo técnico asignado (`po.grafo IS NOT NULL AND po.grafo != ''`). Garantiza la correspondencia con la estructura de red del proyecto.
 3. **Condición 3: Estado "Pre-aprobado" (`Pre`):** La PO debe encontrarse en estado operativo `Pre-aprobado` (`estado_po = 'Pre'` / código `2`).
 
-> **Regla Poka-Yoke de Filtrado:** Si un registro no cumple cualquiera de estas 3 condiciones, el motor de consultas lo excluye automáticamente del dataset resultante, impidiendo asignaciones huérfanas o sin respaldo financiero en SAP.
+> **Regla Poka-Yoke de Filtrado:** Si un registro no cumple cualquiera de estas 3 condiciones, el motor de consultas lo excluye automáticamente del dataset resultante, impidiendo asignaciones huérfanas o sin respaldo financiero en SAP.  
+> **Variabilidad del Estado del ItemPlan:** A diferencia de la PO (cuyo estado en esta bandeja debe ser mandatoriamente **`Pre-aprobado`** sí o sí), el estado operativo del **ItemPlan** asociado **puede variar** según la fase de la obra (`En Licencia`, `En Aprobación`, `Pre Registro`, etc.), mostrándose directamente en la columna `ESTADO PLAN` de la grilla.
 
 ---
 

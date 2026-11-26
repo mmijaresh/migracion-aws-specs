@@ -111,7 +111,7 @@ Auditar la carga y dimensionamiento de materiales de las órdenes de trabajo (PT
 ### 2.2 Condición de Entrada e Ingesta de Registros
 La bandeja procesa y lista exclusivamente aquellos registros que satisfagan de manera copulativa los siguientes criterios de consulta en base de datos:
 
-1. **Estado de la Orden de Trabajo (PTR / PO):** La orden debe encontrarse estrictamente en estado operativo **"Pre-aprobado"** (`estado_po = 2`). Las órdenes en estado "Registrado" (`estado_po = 1`) deben pasar previamente por la fase de pre-aprobación y no son elegibles para aprobación directa ni asignación de Vale de Reserva.
+1. **Estado de la Orden de Trabajo (PTR / PO):** La orden debe encontrarse obligatoriamente en estado operativo **"Pre-aprobado"** (`estado_po = 2`) como condición indispensable de entrada a la bandeja.
 2. **Estado del ItemPlan Asociado:** El ItemPlan matriz debe pertenecer a un proyecto/subproyecto tipificado como OPEX y encontrarse en estado operativo **"En Aprobación"** (`idEstadoPlan = 3`).
 3. **Tipología de Área:** Aplica a órdenes de materiales (`flg_tipo_area = 1` / `MAT`) vinculadas a la ejecución de infraestructura de red fija.
 
@@ -397,7 +397,7 @@ A partir de la descomposición nuclear del flujo `FL-FIJ-RT-LIQUIOPEX`, se forma
 ### 7.2 Reglas de Negocio Aplicables (Catálogo Oficial)
 * **`RN-GLO-001` (Inmutabilidad de Identificadores y Secuencia de Estados):** Los códigos correlativos de ItemPlan y PTR/PO son inmutables. La transición de estado hacia "En Obra" solo procede si la obra se encuentra formalmente en estado "En Aprobación".
 * **`RN-GLO-002` (Autenticación y Autorización RBAC / JWT):** Solo los usuarios con sesión activa, claim institucional TDP y permiso específico asignado (`fija:opex:approve`) pueden ejecutar la aprobación y asignación de VR. Las contratas carecen de atribuciones de escritura sobre este módulo.
-* **`RN-FIJ-001` (Validación de Itemplan y Estado Operativo Pre-Aprobado):** Toda aprobación exige la verificación previa de existencia y estado activo de la obra en el repositorio de Red Fija. La orden de trabajo (PTR/PO) de materiales debe encontrarse obligatoriamente en estado operativo "Pre-aprobado" (`estado_po = 2`) para ser elegible de asignación de Vale de Reserva; las órdenes en estado "Registrado" (`1`) no son elegibles de aprobación directa.
+* **`RN-FIJ-001` (Validación de Itemplan y Estado Operativo):** Toda aprobación exige la verificación previa de que el ItemPlan se encuentre en estado operativo "En Aprobación" (`idEstadoPlan = 3`) y que la orden de trabajo (PTR/PO) de materiales se encuentre obligatoriamente en estado operativo "Pre-aprobado" (`estado_po = 2`) para ser elegible de asignación de Vale de Reserva.
 * **`RN-FIJ-005` (Verificación y Reserva Presupuestal OPEX):** La aprobación debita automáticamente el costo total de la orden contra la bolsa financiera asignada a la cuenta de gasto operativo correspondiente.
 * **`RN-FIJ-023` (Formato Estricto de Vale de Reserva de 7 Dígitos):** El código de Vale de Reserva (VR) debe estar conformado obligatoriamente por una secuencia numérica de exactamente 7 dígitos (`^[0-9]{7}$`). Cualquier intento de registro con longitud menor, mayor o que incluya caracteres alfanuméricos debe ser rechazado de forma bloqueante.
 * **`RN-FIJ-025` (Trazabilidad y Auditoría Transaccional):** Toda asignación de Vale de Reserva genera un registro de auditoría en `log_planobra_po` con estampado de tiempo, usuario y controlador, garantizando no repudio.
