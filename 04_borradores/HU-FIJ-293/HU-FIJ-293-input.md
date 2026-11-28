@@ -13,6 +13,8 @@ applicable_business_rules:
   - "RN-GLO-001"
   - "RN-GLO-002"
   - "RN-FIJ-001"
+  - "RN-FIJ-080"
+  - "RN-FIJ-081"
   - "RN-FIJ-VR-010"
   - "RN-FIJ-VR-012"
 legacy_reference:
@@ -42,8 +44,8 @@ priority: "High"
 * **Sistema Origen:** Plan Obra 2.0 / HubLean (✅ Entregado)
 * **Módulo Funcional:** Gestión VR / Bandeja Cancelación PO (`/cancelPO`) (✅ Entregado)
 * **Rol de Usuario (Como):** Gestor de Integratel (TDP) (Perfiles oficiales autorizados: `TERRITORIO_PEX_GESTOR`, `TERRITORIO_PEX_CERTIFICADOR`, `TERRITORIO_PEX_HFC_OPERACIONES`, `DESPLIEGUE_SOPORTE`, `TI_SOPORTE`, `ADMINISTRADOR`) (✅ Entregado)
-* **Acción / Necesidad (Quiero):** Acceder a la consola `/cancelPO`, filtrar por Subproyecto, EECC, Fase (con preselección automática del año en curso 2026) y Zonal, y visualizar la grilla interactiva de 15 columnas con todas las órdenes de materiales que fueron puestas en estado `Pre-cancelado` desde el Detalle del ItemPlan, examinando el Motivo, la Observación técnica detallada, el Usuario Solicitante, la Fecha de Registro (alta original de la PO) y el Valor Material acumulado, (✅ Entregado)
-* **Valor / Beneficio (Para):** Auditar, fiscalizar y justificar técnicamente la procedencia de la anulación de materiales antes de autorizar su cancelación definitiva, garantizando la correcta evaluación del impacto económico y antigüedad de la orden sin intervención de contratistas. (✅ Entregado)
+* **Acción / Necesidad (Quiero):** Acceder a la consola `/cancelPO`, filtrar por Subproyecto, EECC, Fase (con preselección automática del año en curso 2026) y Zonal, y visualizar la grilla interactiva de 13 columnas operativas TO-BE (depurando formalmente las columnas redundantes TIPO y ESTADO conforme a `RN-FIJ-080`) con todas las órdenes de materiales que fueron puestas en estado `Pre-cancelado` desde el Detalle del ItemPlan, examinando el Motivo, la Observación técnica detallada, el Usuario Solicitante, la Fecha de Registro (alta original de la PO) y el Valor Material acumulado, (✅ Entregado)
+* **Valor / Beneficio (Para):** Auditar, fiscalizar y justificar técnicamente la procedencia de la anulación de materiales antes de autorizar su cancelación definitiva, garantizando una interfaz limpia y libre de columnas redundantes, y asegurando la correcta evaluación del impacto económico y antigüedad de la orden sin intervención de contratistas. (✅ Entregado)
 
 ### 1.1 Perfilamiento, Seguridad y Permisos Requeridos (OAuth2 / ABAC)
 
@@ -65,7 +67,7 @@ priority: "High"
 
 ## 2. Contexto Operativo y Alcance
 
-* **Contexto de Negocio:** Cuando en el Detalle del ItemPlan se solicita anular una PO de materiales, dicha orden no transiciona directamente al estado "CANCELADO" para evitar desabastecimientos indebidos o fugas presupuestales. El sistema conmuta la PO al estado intermedio `Pre-cancelado` (`RN-FIJ-VR-010`) y la encola en esta bandeja para que un Gestor TDP evalúe los fundamentos técnicos y decida su anulación definitiva.
+* **Contexto de Negocio:** Cuando en el Detalle del ItemPlan se solicita anular una PO de materiales, dicha orden no transiciona directamente al estado "CANCELADO" para evitar desabastecimientos indebidos o fugas presupuestales. El sistema conmuta la PO al estado intermedio `Pre-cancelado` (`RN-FIJ-VR-010` / `RN-FIJ-081`) y la encola en esta bandeja para que un Gestor TDP evalúe los fundamentos técnicos y decida su anulación definitiva.
 * **Paso previo en la operación:** Un gestor o supervisor solicitó la anulación de la PO de materiales en la Consola Detalle de Obra (`HU-FIJ-028`), ingresando obligatoriamente el Motivo y la Observación técnica.
 * **Paso posterior en la operación:** El gestor audita los datos de la fila y acciona el botón de la columna ACCIÓN para ejecutar la aprobación definitiva de la cancelación (`HU-FIJ-294`).
 * **Premisas de Estado y Filtro de Entrada:**
@@ -73,6 +75,16 @@ priority: "High"
   * La orden debe encontrarse en estado operativo `Pre-cancelado`.
   * La orden debe registrar obligatoriamente motivo, observación y usuario de pre-cancelación.
 * 🚫 **Fuera de Alcance:** La solicitud inicial de pre-cancelación desde el Detalle del ItemPlan (cubierta en `HU-FIJ-028`), la ejecución transaccional de la cancelación definitiva (cubierta en `HU-FIJ-294`) y las órdenes de mano de obra (`MO`).
+
+### 2.1 Evidencias Visuales y Capturas del Sistema
+
+![Filtros y Grilla Principal](assets/Filtros y Grilla principal.png)
+
+* **Análisis de Evidencia Visual (`Filtros y Grilla principal.png`):**
+  * La captura de pantalla del sistema legacy (AS-IS) exhibe en la parte superior el panel de filtros multicriterio (`Sub Proyecto`, `EECC`, `Fase` preseleccionada en `2026`, `Zonal`) y el botón principal `Buscar`.
+  * La barra utilitaria de la grilla presenta el selector de paginación (`15 Registros` por defecto), botones de acción rápida (`Imprimir`, `Pantalla completa`, `Excel`, `CSV`) y el buscador dinámico en tiempo real (`Buscar:`).
+  * La grilla legacy contiene 15 columnas: `ACCIÓN`, `PO`, `ITEMPLAN`, `MOTIVO`, `OBSERVACIÓN`, `USU.PRECAN.`, `FECHA DE REGISTRO`, `SUB PROY`, `ZONAL`, `EECC`, `FASE`, `ÁREA`, `TIPO`, `VALOR MAT.`, `ESTADO`.
+  * **Hallazgo Operativo Clave (`RN-FIJ-080`):** En todos los registros listados, la columna `TIPO` muestra invariablemente `MAT` y la columna `ESTADO` muestra invariablemente `Pre-cancelado`. Esto ratifica que al estar encoladas únicamente órdenes de materiales en estado pre-cancelado, ambas columnas carecen de valor diferencial. Por lo tanto, en el diseño TO-BE se suprimen formalmente, reduciendo la grilla a 13 columnas operativas.
 
 ---
 
@@ -91,9 +103,9 @@ priority: "High"
 | `cboPaginacion` | Selector Desplegable | Sí | Cambia tamaño de página, dispara onChange | Opciones: 15 (defecto), 30, 45, Todo | ✅ Entregado |
 | `btnPrint` | Botón de Acción | No | Genera vista de impresión, dispara onClick | Abre diálogo de impresión del navegador optimizado para auditoría | ✅ Entregado |
 | `btnFullScreen` | Botón de Acción | No | Alterna pantalla completa, dispara onClick | Maximiza la tabla ocultando paneles superiores | ✅ Entregado |
-| `btnExportExcel` | Botón de Acción | No | Exporta grilla a Excel, dispara onClick | Genera y descarga archivo `.xlsx` con las 15 columnas | ✅ Entregado |
-| `btnExportCsv` | Botón de Acción | No | Exporta grilla a CSV, dispara onClick | Genera y descarga archivo `.csv` delimitado por comas | ✅ Entregado |
-| `tblBandejaCancelacionPo` | Grilla DataTable | Sí | Despliega órdenes pre-canceladas, ordenamiento reactivo | Tabla interactiva de 15 columnas con sticky header y scroll horizontal | ✅ Entregado |
+| `btnExportExcel` | Botón de Acción | No | Exporta grilla a Excel, dispara onClick | Genera y descarga archivo `.xlsx` con las 13 columnas operativas TO-BE | ✅ Entregado |
+| `btnExportCsv` | Botón de Acción | No | Exporta grilla a CSV, dispara onClick | Genera y descarga archivo `.csv` delimitado por comas con las 13 columnas operativas TO-BE | ✅ Entregado |
+| `tblBandejaCancelacionPo` | Grilla DataTable | Sí | Despliega órdenes pre-canceladas, ordenamiento reactivo | Tabla interactiva de 13 columnas operativas TO-BE (15 en AS-IS) con sticky header y scroll horizontal | ✅ Entregado |
 | `btnAccionCancelar` | Botón de Fila (Icono Circular Rojo con "X") | Sí | Abre modal de confirmación de cancelación, dispara onClick | Columna 1 (ACCIÓN): Captura `codigo_po` y emite evento hacia `HU-FIJ-294` | ✅ Entregado |
 | `lblPo` | Etiqueta / Texto | Sí | Muestra código de PO (ej. `2026-101360387`) | Columna 2: Identificador correlativo de la orden | ✅ Entregado |
 | `lblItemPlan` | Etiqueta / Texto | Sí | Muestra código de obra (13 car.) | Columna 3: Código unívoco del proyecto en PlanObra | ✅ Entregado |
@@ -106,9 +118,10 @@ priority: "High"
 | `lblEecc` | Etiqueta / Texto | Sí | Contratista asignada | Columna 10: Razón social de la EECC | ✅ Entregado |
 | `lblFase` | Etiqueta / Numérico | Sí | Año operativo de la fase | Columna 11: Solo lectura (ej. `2026`) | ✅ Entregado |
 | `lblArea` | Etiqueta / Texto | Sí | Código de especialidad | Columna 12: `MAT_FO`, `MAT_COAX`, etc. | ✅ Entregado |
-| `lblTipo` | Etiqueta / Texto | Sí | Tipo de recurso | Columna 13: Fijo `MAT` (Materiales) | ✅ Entregado |
-| `lblValorMat` | Etiqueta / Moneda | Sí | Importe valorizado acumulado | Columna 14: Formato moneda (`S/ #,##0.00`) | ✅ Entregado |
-| `bdgEstado` | Badge de Estado | Sí | Estado operativo actual | Columna 15: Badge `Pre-cancelado` (amarillo/naranja) | ✅ Entregado |
+| `lblValorMat` | Etiqueta / Moneda | Sí | Importe valorizado acumulado | Columna 13: Formato moneda (`S/ #,##0.00`) | ✅ Entregado |
+
+> [!NOTE]
+> **Depuración de Columnas Redundantes TO-BE (`RN-FIJ-080`):** En el sistema legacy (AS-IS) existían las columnas `lblTipo` (`TIPO = 'MAT'`) y `bdgEstado` (`ESTADO = 'Pre-cancelado'`). Ambas quedan suprimidas en el diseño objetivo TO-BE debido a que el 100% de las órdenes listadas en este módulo pertenecen a materiales y se encuentran en estado pre-cancelado por condición de encolamiento (`RN-FIJ-VR-010`). Omitir estas dos columnas reduce el ancho total de la grilla de 15 a 13 columnas operativas, optimizando la legibilidad y rendimiento sin perder información de negocio.
 
 ---
 
@@ -119,6 +132,8 @@ priority: "High"
 | `RN-GLO-001` | Auditoría Transaccional Obligatoria | Los códigos de PO, ItemPlan y montos son inmutables durante la consulta. | Integridad |
 | `RN-GLO-002` | Autenticación y Perfil Activo | Acceso exclusivo a usuarios con Permiso DB 149. Bloqueo total a EECC. | Seguridad / SoD |
 | `RN-FIJ-001` | Inmutabilidad de Estados Liquidados | Las órdenes pre-canceladas pertenecen a obras en curso; no liquidadas. | Consistencia |
+| `RN-FIJ-080` | Depuración de Columnas Redundantes TIPO y ESTADO en Bandeja Cancelación PO | En la grilla principal y reportes exportables de cancelPO se eliminan las columnas TIPO (MAT) y ESTADO (Pre-cancelado), reduciendo la grilla a 13 columnas operativas al ser valores 100% invariantes. | Optimización UI / Racionalización |
+| `RN-FIJ-081` | Encolamiento Exclusivo de PO de Materiales en Pre-cancelado | Toda solicitud de anulación de PO de materiales emitida desde el Detalle del ItemPlan transiciona a Pre-cancelado y se encola en cancelPO con motivo y observación obligatorios para aprobación TDP. | Regla de Negocio / Máquina de Estados |
 | `RN-FIJ-VR-010` | Encolamiento de PO Materiales en Pre-cancelado | Solo se visualizan órdenes de materiales (`TIPO = 'MAT'`) en estado `Pre-cancelado`. | Filtro / Negocio |
 | `RN-FIJ-VR-012` | Definición Semántica de Fecha de Registro | La columna `FECHA DE REGISTRO` refleja la fecha de alta original de la PO en su log histórico. | Auditoría / Semántica |
 
@@ -145,9 +160,10 @@ priority: "High"
   * *Función Operativa:* Permite delimitar la búsqueda por Subproyecto, EECC, Fase y Zonal.
   * *Comportamiento Reactivo:* En la carga inicial, `cboFase` se inicializa automáticamente con el año actual (`2026`).
 * **`txtBuscarRegistros` (Buscador Rápido Dinámico):**
-  * *Función Operativa:* Filtra en memoria cliente en tiempo real sobre cualquiera de las 15 columnas con `debounceTime(300)`.
-* **`tblBandejaCancelacionPo` (Grilla Principal de 15 Columnas):**
-  * *Función Operativa:* Despliega la totalidad de atributos de auditoría de las órdenes pre-canceladas.
+  * *Función Operativa:* Filtra en memoria cliente en tiempo real sobre cualquiera de las 13 columnas operativas TO-BE con `debounceTime(300)`.
+* **`tblBandejaCancelacionPo` (Grilla Principal Optimizada de 13 Columnas TO-BE):**
+  * *Función Operativa:* Despliega la totalidad de atributos de auditoría de las órdenes pre-canceladas en 13 columnas operativas: (1) `ACCIÓN`, (2) `PO`, (3) `ITEMPLAN`, (4) `MOTIVO`, (5) `OBSERVACIÓN`, (6) `USU. PRECAN.`, (7) `FECHA DE REGISTRO`, (8) `SUB PROY`, (9) `ZONAL`, (10) `EECC`, (11) `FASE`, (12) `ÁREA`, (13) `VALOR MAT.`.
+  * *Depuración de Columnas Redundantes (`RN-FIJ-080`):* Se eliminan formalmente las columnas `TIPO` (siempre fija en `MAT`) y `ESTADO` (siempre fija en `Pre-cancelado`) presentes en el AS-IS, dado que no aportan discriminación funcional en una bandeja donde el universo total de datos cumple idéntica condición.
   * *Distinción Semántica de Fecha (`lblFechaRegistro`):* Refleja con precisión la fecha en que la PO fue creada originalmente en su historial (`RN-FIJ-VR-012`), permitiendo evaluar la antigüedad real de la orden frente a la fecha de la solicitud de pre-cancelación.
 * **`btnAccionCancelar` (Botón Interactivo de Fila):**
   * *Función Operativa:* Icono circular rojo con "X". Al pulsarse, no cancela directamente, sino que captura el `codigo_po` y dispara la apertura del modal de confirmación (`HU-FIJ-294`).
@@ -162,14 +178,21 @@ priority: "High"
 
 ```gherkin
 @HU-FIJ-293 @smoke @happy_path
-Escenario: Consulta exitosa de órdenes pre-canceladas con fase actual 2026 preseleccionada
+Escenario: Consulta exitosa de órdenes pre-canceladas con fase actual 2026 preseleccionada y 13 columnas operativas
   Dado que un Gestor de Integratel con Permiso DB 149 y scope "fija:po:cancel:read" accede a "/cancelPO"
   Cuando la página finaliza su inicialización
   Entonces el selector "cboFase" preselecciona de forma automática el año en curso "2026"
   Y cuando el gestor presiona el botón "btnBuscar"
-  Entonces el sistema despliega la grilla "tblBandejaCancelacionPo" con 15 columnas operativas
+  Entonces el sistema despliega la grilla "tblBandejaCancelacionPo" con 13 columnas operativas TO-BE
   Y la tabla incluye exclusivamente órdenes de materiales en estado "Pre-cancelado"
   Y presenta la paginación configurada en 15 registros por defecto.
+
+@HU-FIJ-293 @ui_optimization @depuracion_columnas
+Escenario: Depuración formal de columnas redundantes TIPO y ESTADO en la grilla TO-BE
+  Dado que el gestor visualiza los resultados de búsqueda en la grilla "tblBandejaCancelacionPo"
+  Cuando inspecciona la cabecera de la tabla
+  Entonces constata que la grilla consta de 13 columnas operativas: ACCIÓN, PO, ITEMPLAN, MOTIVO, OBSERVACIÓN, USU. PRECAN., FECHA DE REGISTRO, SUB PROY, ZONAL, EECC, FASE, ÁREA y VALOR MAT.
+  Y constata que las columnas "TIPO" y "ESTADO" han sido omitidas de la interfaz conforme a la regla "RN-FIJ-080".
 
 @HU-FIJ-293 @filtering @multicriterio
 Escenario: Filtrado por Subproyecto y búsqueda reactiva dinámica
@@ -193,4 +216,4 @@ Escenario: Bloqueo perimetral a usuarios de Empresas Colaboradoras (EECC)
   Entonces el API Gateway detecta la ausencia del scope "fija:po:cancel:read"
   Y retorna código HTTP 403 Forbidden
   Y el frontend despliega el mensaje de seguridad "MSG-FIJ-602" bloqueando la consola.
-```\n
+```

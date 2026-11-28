@@ -5,7 +5,7 @@ domain: "fija"
 subdomain: "despliegue_fija"
 bounded_context: "gestion_vr"
 application: "Plan Obra 2.0 / HubLean"
-version: "2.0.0"
+version: "2.1.0"
 status: "IN_REVIEW"
 jira_metadata:
   parent_epic: "HL-133"
@@ -33,6 +33,8 @@ applicable_business_rules:
   - "RN-FIJ-053"
   - "RN-FIJ-054"
   - "RN-FIJ-055"
+  - "RN-FIJ-080"
+  - "RN-FIJ-081"
   - "RN-FIJ-VR-010"
   - "RN-FIJ-VR-011"
   - "RN-FIJ-VR-012"
@@ -155,7 +157,10 @@ La consola cuenta con un panel superior de filtrado estructurado:
   * **Excel (`.xlsx`):** Descarga el archivo de hoja de cálculo con la totalidad de registros coincidentes.
   * **CSV (`.csv`):** Exporta los datos en formato delimitado por comas para conciliaciones analíticas.
 
-### 4.2 Catálogo de Columnas de la Tabla Principal (15 Columnas)
+### 4.2 Catálogo de Columnas de la Tabla Principal (13 Columnas TO-BE / 15 Columnas AS-IS)
+
+> [!NOTE]
+> **Depuración de Columnas Redundantes TO-BE (`RN-FIJ-080`):** En el sistema legacy (AS-IS) existían 15 columnas en la grilla. Para el modelo objetivo (TO-BE), se eliminan formalmente las columnas **`TIPO`** (fija siempre en `MAT`) y **`ESTADO`** (fija siempre en `Pre-cancelado`), ya que el 100% de los registros que ingresan y se listan en esta bandeja pertenecen indefectiblemente al recurso materiales y se encuentran en estado pre-cancelado por condición de encolamiento (`RN-FIJ-VR-010`). Mostrar columnas con valores estáticos e invariantes carece de sentido operativo y genera ruido visual innecesario en la pantalla.
 
 | # | Nombre de Columna | Tipo de Dato | Origen / Formato | Propósito y Comportamiento Operativo |
 |---:|---|---|---|---|
@@ -171,9 +176,7 @@ La consola cuenta con un panel superior de filtrado estructurado:
 | 10 | **EECC** | Texto | `empresacolab.nombre` | Razón social de la Empresa Colaboradora ejecutora. |
 | 11 | **FASE** | Numérico | `fase.fase` | Año operativo de la fase del despliegue (ej. `2026`). |
 | 12 | **AREA** | Texto | `area.codigo` | Código de área técnica de materiales (ej. `MAT_FO`, `MAT_COAX`, `MAT_FUENTE`). |
-| 13 | **TIPO** | Texto | `tipo_po` | Tipificación del recurso asociado a la orden (`MAT`). |
-| 14 | **VALOR MAT** | Moneda | `S/ #,##0.00` | Importe económico acumulado de los materiales valorizados en la PO. |
-| 15 | **ESTADO** | Etiqueta | `Pre-cancelado` | Estado operativo actual de la orden en la bandeja. |
+| 13 | **VALOR MAT** | Moneda | `S/ #,##0.00` | Importe económico acumulado de los materiales valorizados en la PO. |
 
 ---
 
@@ -191,9 +194,9 @@ La consola cuenta con un panel superior de filtrado estructurado:
 1. El Gestor TDP localiza la orden en la grilla y pulsa el botón interactivo de la columna **ACCIÓN** (ícono circular con "X").
 2. El sistema despliega una ventana modal de advertencia destacada:
    - **Título:** `"¿Está seguro de realizar esta acción?"`
-   - **Subtítulo:** `"Al aceptar, se cancelará la PO."`
+   - **Subtítulo:** `"Al aceptar, se cancelará la PO."` (en el asset AS-IS: `"Al aceptar, se cancelará el PO."`).
    - **Controles:**
-     * Botón `"Cancelar"`: Aborta la operación, cierra la ventana modal y no altera los datos de la orden.
+     * Botón `"Cerrar"`: Aborta la operación, cierra la ventana modal y no altera los datos de la orden.
      * Botón `"Aceptar"`: Dispara la solicitud transaccional hacia el backend para procesar la baja definitiva.
 
 ### 5.3 Paso 2: Diálogo Modal de Éxito y Transición de Estado (AS IS vs. TO BE)
@@ -202,9 +205,10 @@ Al accionar el botón *"Aceptar"*, el microservicio procesa la cancelación ató
 
 - **Comportamiento Actual (AS IS):**
   * Despliega un diálogo modal genérico con ícono de verificación:
-    - Mensaje: `"Success / Se actualizó, correctamente!"`
+    - Título: `"Success"`
+    - Mensaje: `"Se actualiz&oacute; correctamente!!"` (con entidad HTML sin escapar y doble exclamación informal).
     - Control: Botón `"OK"`.
-  * *Observación de Calidad:* No especifica el identificador de la PO ni el ItemPlan intervenido.
+  * *Observación de Calidad:* No especifica el identificador de la PO ni el ItemPlan intervenido, y exhibe defectos de codificación de caracteres en el mensaje.
 - **Estandarización Objetivo (TO BE - `RN-FIJ-VR-014`):**
   * Se estandariza el diálogo modal o notificación Toast para incluir la traza completa de la operación:
     - Mensaje: `"Operación Exitosa: Se aprobó la cancelación de la PO [CÓDIGO_PO] (ItemPlan: [CÓDIGO_ITEMPLAN]) correctamente."`
@@ -250,7 +254,7 @@ flowchart TD
         I -- "No" --> J["🔴 Acceso Denegado / Bloqueo"]
         I -- "Sí" --> K["📋 Cargar Filtros (Subproyecto, EECC, Fase=2026, Zonal)"]
         K --> L["🔍 Gestor Aplica Criterios y Clic en Buscar"]
-        L --> M["📊 Renderizar Grilla (15 Columnas, 15 Filas/Pág, Exportadores)"]
+        L --> M["📊 Renderizar Grilla (13 Columnas TO-BE, 15 Filas/Pág, Exportadores)"]
     end
 
     subgraph G3 ["3. Auditoría e Inspección de la Orden"]
@@ -309,10 +313,10 @@ sequenceDiagram
     UI_Can->>Ctrl: GET /api/v1/fija/po/bandeja-cancelacion (filtros, fase=2026)
     Ctrl->>Svc: consultarPosPrecanceladas(filtros)
     Svc->>DB: SELECT * FROM vista_po_cancelacion WHERE estado = 'Pre-cancelado' ...
-    DB-->>Svc: Dataset de órdenes pre-canceladas (15 columnas)
+    DB-->>Svc: Dataset de órdenes pre-canceladas (13 columnas TO-BE)
     Svc-->>Ctrl: DTO de órdenes formateado
     Ctrl-->>UI_Can: 200 OK con registros de órdenes
-    UI_Can->>Gestor: Renderiza grilla con 15 columnas y botones utilitarios
+    UI_Can->>Gestor: Renderiza grilla con 13 columnas y botones utilitarios
 
     Note over Gestor,UI_Can: 3. Aprobación de la Cancelación Definitiva
     Gestor->>UI_Can: Clic en botón ACCIÓN (Ícono circular rojo con X)
@@ -344,7 +348,7 @@ A partir de la descomposición nuclear del flujo `FL-FIJ-RT-CANCELPO` conforme a
 
 | ID Historia | Capacidad Operativa Atómica | Alcance y Responsabilidad Funcional | Tipo de Flujo | Estado |
 |:---:|---|---|---|:---:|
-| **`HU-FIJ-293`** | **Consulta y Filtrado Multicriterio en Bandeja Cancelación PO** | Acceso exclusivo para Gestores de Integratel TDP con Permiso DB 149 (`fija:po:cancel:read`), panel superior de 4 filtros con fase actual `2026` por defecto, grilla interactiva de 15 columnas con distinción semántica de `FECHA DE REGISTRO` como alta original de la PO (`RN-FIJ-VR-012`), buscador rápido en tiempo real, selector de paginación y exportadores utilitarios a Excel y CSV. | Frontend / Operativo | `Draft` |
+| **`HU-FIJ-293`** | **Consulta y Filtrado Multicriterio en Bandeja Cancelación PO** | Acceso exclusivo para Gestores de Integratel TDP con Permiso DB 149 (`fija:po:cancel:read`), panel superior de 4 filtros con fase actual `2026` por defecto, grilla interactiva de 13 columnas operativas TO-BE (depurando formalmente TIPO y ESTADO por RN-FIJ-080) con distinción semántica de `FECHA DE REGISTRO` como alta original de la PO (`RN-FIJ-VR-012`), buscador rápido en tiempo real, selector de paginación y exportadores utilitarios a Excel y CSV. | Frontend / Operativo | `Draft` |
 | **`HU-FIJ-294`** | **Aprobación Transaccional de Cancelación Definitiva con Asiento en LOG PO** | Acción sobre la fila (`btnAccionCancelar`): despliegue de modal de advertencia, confirmación unidireccional sin rechazo (`RN-FIJ-VR-011`), mutación atómica a `CANCELADO`, liberación presupuestal y de reservas (`RN-FIJ-054`), asiento inmutable en la bitácora `LOG PO` del Detalle del ItemPlan (`RN-FIJ-VR-013`), feedback formal TO BE con código explícito de la PO (`RN-FIJ-VR-014` / `MSG-FIJ-606`) y remoción reactiva de la fila en grilla. | Frontend / Transaccional | `Draft` |
 
 ---
@@ -354,7 +358,7 @@ A partir de la descomposición nuclear del flujo `FL-FIJ-RT-CANCELPO` conforme a
 | Componente UI | Identificador Funcional | Origen de Datos / Dependencia | Propósito y Comportamiento en Pantalla |
 |---|---|---|---|
 | **Contenedor Principal** | `#contTabla` | Renderizado reactivo Angular | Aloja y actualiza la estructura de la grilla de órdenes pre-canceladas. |
-| **Grilla Principal** | `#data-table` | Endpoint `/bandeja-cancelacion` | Despliega las 15 columnas de datos con ordenamiento dinámico por cabecera. |
+| **Grilla Principal** | `#data-table` | Endpoint `/bandeja-cancelacion` | Despliega las 13 columnas operativas TO-BE con ordenamiento dinámico por cabecera (excluyendo TIPO y ESTADO según RN-FIJ-080). |
 | **Buscador Rápido** | `#inputSearch` | Evento input en cliente | Filtra en tiempo real los registros visibles sin recargar la página. |
 | **Selector Paginación** | `#selectPagination` | Configuración de grilla | Alterna entre 15, 30, 45 filas o vista total de datos. |
 | **Filtro Subproyecto** | `#selectSubProy` | Catálogo `subproyecto` | Menú desplegable con autocompletado para delimitar por subproyecto. |
@@ -378,7 +382,7 @@ A partir de la descomposición nuclear del flujo `FL-FIJ-RT-CANCELPO` conforme a
 | **`MSG-FIJ-602`** | Validación RBAC | Modal / Alerta | *"Acceso denegado: El usuario no cuenta con el permiso para la Bandeja de Cancelación PO."* | Usuario no dispone del Permiso DB 149. Bloquea el renderizado de la consola. |
 | **`MSG-FIJ-603`** | Consulta de Grilla | Informativo en Tabla | *"No se encontraron registros coincidentes con los filtros aplicados."* | La búsqueda no arrojó órdenes en estado `Pre-cancelado` bajo los filtros. |
 | **`MSG-FIJ-604`** | Procesar Cancelación | Modal / Advertencia | *"¿Está seguro de realizar esta acción? Al aceptar, se cancelará la PO."* | Diálogo de advertencia previo a la ejecución de la baja definitiva. |
-| **`MSG-FIJ-605`** | Confirmación Exitosa | Modal Éxito AS IS | *"Success / Se actualizó, correctamente!"* | Mensaje genérico de éxito sin código de orden en la operativa actual. |
+| **`MSG-FIJ-605`** | Confirmación Exitosa | Modal Éxito AS IS | *"Success / Se actualiz&oacute; correctamente!!"* | Mensaje genérico de éxito sin código de orden y con defecto de codificación HTML en la operativa actual. |
 | **`MSG-FIJ-606`** | Confirmación Exitosa | Modal Éxito TO BE | *"Operación Exitosa: Se aprobó la cancelación de la PO [CÓDIGO_PO] (ItemPlan: [CÓDIGO_ITEMPLAN]) correctamente."* | Mensaje formal unificado con traza unívoca para el modelo objetivo. |
 | **`MSG-FIJ-607`** | Transacción BD | Toast / Error Crítico | *"Error transaccional al cancelar la orden en base de datos. Se cancelaron los cambios."* | Falla de consistencia en el backend. Ejecuta rollback y no altera la PO. |
 | **`MSG-FIJ-608`** | Validación Estado PO | Modal / Bloqueo | *"La orden no se encuentra en estado Pre-cancelado habilitado para confirmación."* | Concurrencia operativa donde la PO cambió de estado antes de pulsar Aceptar. |
@@ -399,6 +403,8 @@ A partir de la descomposición nuclear del flujo `FL-FIJ-RT-CANCELPO` conforme a
 | **`RN-FIJ-053`** | Justificación Obligatoria de Cancelación | Toda solicitud de anulación de PO de materiales debe contener mandatoriamente un motivo formal tipificado y un texto de observación técnica explicativa. |
 | **`RN-FIJ-054`** | Liberación de Compromiso Financiero | La cancelación definitiva de una PO de materiales debe desvincular inmediatamente los montos comprometidos de la cuenta del proyecto y liberar las reservas asociadas. |
 | **`RN-FIJ-055`** | Registro de Trazabilidad y Contexto | La bitácora histórica de la orden debe almacenar de manera permanente el identificador del gestor que autorizó la baja definitiva. |
+| **`RN-FIJ-080`** | Depuración de Columnas Redundantes TIPO y ESTADO en Bandeja Cancelación PO | En la grilla principal y reportes exportables de cancelPO, se eliminan las columnas TIPO (MAT) y ESTADO (Pre-cancelado), reduciendo la grilla a 13 columnas operativas al ser valores 100% invariantes y redundantes. |
+| **`RN-FIJ-081`** | Encolamiento Exclusivo de PO de Materiales en Pre-cancelado | Toda solicitud de anulación de una PO de materiales emitida desde el Detalle del ItemPlan transiciona automáticamente a Pre-cancelado y se encola en cancelPO con motivo y observación obligatorios para aprobación TDP. |
 | **`RN-FIJ-VR-010`** | Encolamiento de PO Materiales en Pre-cancelado | A diferencia de otras tipologías de órdenes, las POs de materiales solicitadas para anulación desde el Detalle del ItemPlan transicionan automáticamente a `Pre-cancelado` y se encolan en esta bandeja. |
 | **`RN-FIJ-VR-011`** | Flujo Unidireccional sin Rechazo ni Reversión | La bandeja opera con alcance unidireccional exclusivo: solo admite la aprobación de la cancelación de la PO. No existe botón ni mecanismo de rechazo o reactivación en la interfaz. |
 | **`RN-FIJ-VR-012`** | Definición Semántica de Fecha de Registro | La columna `FECHA DE REGISTRO` corresponde estrictamente a la fecha y hora de creación/alta original de la PO en su log histórico, no a la fecha del ItemPlan ni a la fecha de la pre-cancelación. |
@@ -414,7 +420,7 @@ A partir de la descomposición nuclear del flujo `FL-FIJ-RT-CANCELPO` conforme a
 - **Cuando** la consola finaliza su renderizado inicial,
 - **Entonces** el sistema preselecciona automáticamente la Fase actual (ej. `2026`) en el filtro superior,
 - **Y cuando** el gestor selecciona un subproyecto específico y pulsa *"Buscar"*,
-- **Entonces** la grilla presenta únicamente órdenes de materiales en estado `Pre-cancelado` asociadas a dichos criterios, desplegando las 15 columnas oficiales y el selector de paginación en `15 Registros`.
+- **Entonces** la grilla presenta únicamente órdenes de materiales en estado `Pre-cancelado` asociadas a dichos criterios, desplegando las 13 columnas operativas oficiales TO-BE (omitiendo TIPO y ESTADO por RN-FIJ-080) y el selector de paginación en `15 Registros`.
 
 ### Escenario 2: Aprobación exitosa de cancelación de PO de materiales con notificación estandarizada
 - **Dado que** el Gestor TDP localiza en la grilla una PO de materiales en estado `Pre-cancelado` (ej. `2026-101360387`),
@@ -441,7 +447,7 @@ A partir de la descomposición nuclear del flujo `FL-FIJ-RT-CANCELPO` conforme a
 ### Escenario 6: Exportación de datos de órdenes pre-canceladas a Excel y CSV
 - **Dado que** el Gestor TDP obtiene un conjunto de órdenes pre-canceladas en la grilla,
 - **Cuando** hace clic en el botón utilitario *"Excel (.xlsx)"* o *"CSV (.csv)"*,
-- **Entonces** el sistema genera y descarga de forma inmediata el archivo que consolida la totalidad de las 15 columnas visibles para auditoría presupuestal y conciliación de almacenes.
+- **Entonces** el sistema genera y descarga de forma inmediata el archivo que consolida la totalidad de las 13 columnas operativas visibles TO-BE para auditoría presupuestal y conciliación de almacenes.
 
 ---
 
@@ -450,4 +456,5 @@ A partir de la descomposición nuclear del flujo `FL-FIJ-RT-CANCELPO` conforme a
 | Versión | Fecha | Autor / Equipo | Naturaleza del Cambio y Justificación |
 |:---:|:---:|:---:|---|
 | **1.0.0** | 2026-10-15 | Equipo de Arquitectura | Borrador inicial del flujo base sobre la ruta `/cancelPO`. |
-| **2.0.0** | 2026-11-19 | Equipo de Arquitectura y Especificaciones Funcionales | Reestructuración integral y normalización a estándar oficial TO BE: (1) Formalización del rol exclusivo del Gestor de Integratel (TDP) y exclusión de acceso a la EECC; (2) Detalle de la condición de entrada desde el Detalle del ItemPlan exigiendo motivo y observación obligatorios; (3) Especificación del encolamiento diferenciado de órdenes de materiales en estado `Pre-cancelado` (RN-FIJ-VR-010); (4) Definición del flujo unidireccional estricto (solo aprobación de cancelación, sin rechazo ni reversión - RN-FIJ-VR-011); (5) Aclaración semántica de la columna `FECHA DE REGISTRO` como fecha de alta original de la PO en su log histórico (RN-FIJ-VR-012); (6) Detalle exhaustivo de la grilla de 15 columnas con selector de paginación y exportadores; (7) Estandarización del modal de confirmación exitosa en el modelo TO BE integrando el código explícito de la PO (RN-FIJ-VR-014); (8) Documentación del impacto atómico en la pestaña `LOG PO` del Detalle del ItemPlan (RN-FIJ-VR-013) y diagramas Mermaid nativos (Flowchart y Sequence). |
+| **2.0.0** | 2026-11-19 | Equipo de Arquitectura y Especificaciones Funcionales | Reestructuración integral y normalización a estándar oficial TO BE: (1) Formalización del rol exclusivo del Gestor de Integratel (TDP) y exclusión de acceso a la EECC; (2) Detalle de la condición de entrada desde el Detalle del ItemPlan exigiendo motivo y observación obligatorios; (3) Especificación del encolamiento diferenciado de órdenes de materiales en estado `Pre-cancelado` (RN-FIJ-VR-010); (4) Definición del flujo unidireccional estricto (solo aprobación de cancelación, sin rechazo ni reversión - RN-FIJ-VR-011); (5) Aclaración semántica de la columna `FECHA DE REGISTRO` como fecha de alta original de la PO en su log histórico (RN-FIJ-VR-012); (6) Detalle exhaustivo de la grilla con selector de paginación y exportadores; (7) Estandarización del modal de confirmación exitosa en el modelo TO BE integrando el código explícito de la PO (RN-FIJ-VR-014); (8) Documentación del impacto atómico en la pestaña `LOG PO` del Detalle del ItemPlan (RN-FIJ-VR-013) y diagramas Mermaid nativos (Flowchart y Sequence). |
+| **2.1.0** | 2026-11-27 | Equipo de Arquitectura y Especificaciones Funcionales | Depuración y optimización de grilla principal cancelPO: Eliminación formal de las columnas redundantes TIPO (MAT) y ESTADO (Pre-cancelado) conforme a RN-FIJ-080, reduciendo la grilla operativa a 13 columnas; incorporación formal de RN-FIJ-080 y RN-FIJ-081. |

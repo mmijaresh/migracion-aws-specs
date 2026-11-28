@@ -508,6 +508,26 @@
 * **Tipo:** Control Presupuestal / Flujo Excepcional de Ampliación.
 * **Mensaje:** `MSG-FIJ-648`.
 
+### `RN-FIJ-078`: Obligatoriedad de Criterio de Filtrado en Bandeja Solicitud VR (getBandejaSolicitudVr)
+* **Descripción:** Para ejecutar la consulta sobre la bandeja de solicitudes VR (`getBandejaSolicitudVr`), es mandatorio que el usuario aplique al menos un (1) filtro de búsqueda (`Jefatura`, `EECC`, `Fase`, `Tipo de Solicitud`, `Estado de Atención` o `ItemPlan`). Si se presiona el botón CONSULTAR sin filtros seleccionados ni digitados, el sistema no ejecuta la consulta masiva y no retorna datos (la tabla permanece vacía con el indicador `No data available in table`). Esta medida es mandatoria debido a la alta volumetría histórica de la tabla de solicitudes y la pesadez computacional de los cálculos de tiempos de atención y estados RPA, evitando sobrecargas en la base de datos y bloqueando escaneos completos no indexados.
+* **Tipo:** Regla Bloqueante / Optimización de Rendimiento y Queries.
+* **Mensaje:** Comportamiento preventivo de grilla vacía (`No data available in table`) / `MSG-FIJ-VR-002`.
+
+### `RN-FIJ-079`: Restricción Exclusiva de Visibilidad y Ejecución para Edición de VR ROBOT (btnEditarVrRobot)
+* **Descripción:** En la columna `ACCIÓN` de la grilla principal de la Bandeja Solicitud VR (`getBandejaSolicitudVr`), la visualización y operación del botón inferior `btnEditarVrRobot` (herramienta para editar el Vale de Reserva del robot RPA) está estrictamente restringida en el sistema legacy (AS-IS) a dos (2) usuarios específicos autorizados en base de datos (`JROMERO` y `AROMANI`), independientemente del perfil general asignado. Para el resto de gestores con acceso a la bandeja, únicamente se renderiza el botón superior `btnGestionarMateriales`. Para la arquitectura destino Cloud (TO-BE), se documenta este hallazgo como restricción de negocio AS-IS y se recomienda sustituir la lista blanca nominal por un scope/permiso RBAC formal (`fija:vr:robot:update` o perfil de soporte técnico avanzado), quedando sujeta la decisión a la definición oficial del equipo de producto/negocio de Integratel.
+* **Tipo:** Seguridad y Autorización / Segregación de Privilegios Especiales.
+* **Mensaje:** Restricción condicional de renderizado UI (`*hasPermission` / Directiva de autorización).
+
+### `RN-FIJ-080`: Depuración de Columnas Redundantes TIPO y ESTADO en Bandeja Cancelación PO (cancelPO)
+* **Descripción:** En la grilla principal y reportes exportables de la Bandeja de Cancelación PO (`cancelPO`), las columnas `TIPO` (siempre fija en `MAT`) y `ESTADO` (siempre fija en `Pre-cancelado`) presentes en el sistema legacy (AS-IS) quedan expresamente eliminadas en el diseño objetivo (TO-BE), reduciendo la grilla de 15 a 13 columnas operativas. Dado que el 100% de las órdenes que ingresan a este módulo pertenecen al recurso materiales y se encuentran en estado pre-cancelado por condición de encolamiento, la visualización de ambas columnas resulta redundante, sobrecarga la interfaz y no aporta valor operativo.
+* **Tipo:** Optimización UI / Racionalización de Datos TO-BE.
+* **Mensaje:** Grilla limpia y optimizada sin columnas invariantes redundantes.
+
+### `RN-FIJ-081`: Encolamiento Exclusivo de PO de Materiales en Pre-cancelado para Aprobación TDP (cancelPO)
+* **Descripción:** A diferencia de las órdenes de Mano de Obra (MO) que pueden anularse directamente según su regla de flujo, toda solicitud de anulación de una PO de materiales emitida desde el Detalle del ItemPlan transiciona automáticamente al estado operativo intermedio `Pre-cancelado` y se encola en la Bandeja de Cancelación PO (`cancelPO`), exigiendo obligatoriamente motivo formal y observación técnica para su auditoría y aprobación definitiva por parte de un Gestor de Integratel (TDP).
+* **Tipo:** Regla de Negocio / Máquina de Estados y Gobernanza de Cancelación.
+* **Mensaje:** `MSG-FIJ-608`.
+
 
 
 
