@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-292: Modal de Captura, Validación de Máscara (7 Dígitos) y Actualización de VR ROBOT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 500px; height: 600px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.9); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; color: #334155; cursor: pointer; transition: all 0.15s ease; }
+    .zb:hover { background: #f1f5f9; color: #0f172a; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200">Funcional · Operativo / Exclusivo</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Dominio Fija · Gestión VR</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-292: Modal de Actualización de VR ROBOT</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-292-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">Módulo: HubLean → Gestión VR</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200">Flujo: FL-FIJ-RT-GETBANDEJASOLICITUDVR</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-800 border border-indigo-200">Épica Madre: HL-133</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-800 border border-purple-200">Autorización Especial: RN-FIJ-079</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">Estado: Generated</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">HU-FIJ-292 — Modal de Captura, Validación de Máscara (7 Dígitos) y Actualización de VR ROBOT</h2>
+      <p class="mt-2 text-slate-600 text-sm leading-relaxed max-w-4xl">
+        Acción especializada para alinear el código de Vale de Reserva utilizado por el robot RPA (<code>RPASAPUSER</code>): encabezado contextual tricompuesto (<code>Itemplan, PTR, CODIGO</code>), validación estricta de máscara de 7 dígitos numéricos (<code>RN-FIJ-VR-004</code>), doble confirmación (<code>SI</code> / <code>NO</code>) y actualización en caliente de la grilla principal sin recarga.
+      </p>
+    </div>
+
+    <!-- 1. Pilares Operativos -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-blue-600 rounded-full"></span>
+        <span>1. Controles Clave del Flujo de Actualización</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <div class="bg-purple-50 p-4 rounded-xl border border-purple-200">
+          <span class="text-purple-800 font-bold block mb-1">Acceso Exclusivo (RN-FIJ-079)</span>
+          <p class="text-slate-700 font-semibold">JROMERO / AROMANI (AS-IS) · RBAC (TO-BE)</p>
+          <p class="text-slate-600 mt-1">El disparador <code>btnEditarVrRobot</code> permanece oculto para usuarios estándar con Permiso 128 y bloqueado para contratas EECC.</p>
+        </div>
+        <div class="bg-blue-50 p-4 rounded-xl border border-blue-200">
+          <span class="text-blue-800 font-bold block mb-1">Máscara Estricta (RN-FIJ-VR-004)</span>
+          <p class="text-slate-700 font-semibold">Exactamente 7 Dígitos Numéricos</p>
+          <p class="text-slate-600 mt-1">Expresión <code>^[0-9]{7}$</code>. Rechaza vacíos, letras o longitudes distintas emitiendo <code>MSG-FIJ-VR-011</code>.</p>
+        </div>
+        <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-200">
+          <span class="text-emerald-800 font-bold block mb-1">Refresco en Caliente + Auditoría</span>
+          <p class="text-slate-700 font-semibold">Cierre Limpio Sin Recargar Página</p>
+          <p class="text-slate-600 mt-1">Tras confirmar <code>SI</code>, actualiza la celda <code>VR ROBOT</code> en tiempo real, registra traza inmutable (<code>RN-GLO-001</code>) y exhibe confirmación de éxito.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Catálogo de Controles y Mensajería -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-indigo-600 rounded-full"></span>
+        <span>2. Matriz de Controles UI y Mensajería Saneada (AS-IS vs. TO-BE)</span>
+      </h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+          <thead class="bg-slate-800 text-white">
+            <tr>
+              <th class="p-2.5">Identificador UI</th>
+              <th class="p-2.5">Tipo de Componente</th>
+              <th class="p-2.5">Comportamiento y Validación</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 text-slate-700">
+            <tr><td class="p-2.5 font-mono font-semibold">lblEncabezadoVrRobot</td><td class="p-2.5">Etiqueta de contexto</td><td class="p-2.5"><code>Itemplan: [ITEMPLAN], PTR: [PTR], CODIGO: [CODIGO]</code>.</td></tr>
+            <tr class="bg-blue-50/50"><td class="p-2.5 font-mono font-bold text-blue-900">txtVrRobot</td><td class="p-2.5">Input numérico</td><td class="p-2.5">Foco automático; máscara estricta <code>^[0-9]{7}$</code> (7 dígitos numéricos).</td></tr>
+            <tr><td class="p-2.5 font-mono font-semibold">btnAceptarVrRobot / btnCerrarVrRobot</td><td class="p-2.5">Botones modal principal</td><td class="p-2.5"><code>Aceptar</code> valida y abre confirmación; <code>Cerrar</code> descarta sin cambios.</td></tr>
+            <tr class="bg-amber-50/50"><td class="p-2.5 font-mono font-semibold text-amber-900">mdlConfirmacionVrRobot</td><td class="p-2.5">Diálogo de advertencia</td><td class="p-2.5">Opciones <code>SI</code> (ejecuta PUT) y <code>NO</code> (mantiene abierto el modal de edición).</td></tr>
+            <tr class="bg-emerald-50/50"><td class="p-2.5 font-mono font-semibold text-emerald-900">mdlExitoVrRobot</td><td class="p-2.5">Diálogo de éxito</td><td class="p-2.5">Confirma persistencia con botón <code>OK</code> y refresca la grilla en caliente.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+          <thead class="bg-slate-100 text-slate-700">
+            <tr>
+              <th class="p-3 border-b border-slate-200">Código</th>
+              <th class="p-3 border-b border-slate-200">Texto Literal AS-IS</th>
+              <th class="p-3 border-b border-slate-200">Texto Oficial Saneado TO-BE</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 text-slate-700">
+            <tr><td class="p-3 font-mono font-bold text-rose-900">MSG-FIJ-VR-011</td><td class="p-3 italic text-slate-500">Validación de cliente</td><td class="p-3 font-semibold">"El código de VR ROBOT debe contener exactamente 7 dígitos numéricos."</td></tr>
+            <tr><td class="p-3 font-mono font-bold text-amber-900">MSG-FIJ-VR-012</td><td class="p-3 italic text-slate-500">"Esta seguro de actualizar el vr de robot?? Asegurese de validar la informacion."</td><td class="p-3 font-semibold">"¿Está seguro de actualizar el VR de robot? Asegúrese de validar la información."</td></tr>
+            <tr><td class="p-3 font-mono font-bold text-emerald-900">MSG-FIJ-VR-013</td><td class="p-3 italic text-slate-500">"Se actualizo codigo de robot correctamente" / "correcto"</td><td class="p-3 font-semibold">"Se actualizó el código de robot correctamente. El Vale de Reserva del Robot para la Solicitud [CODIGO_SOLICITUD] ha sido actualizado a [VR_ROBOT]."</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. Diagrama de Flujo con Pan & Zoom -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+          <span class="w-2.5 h-2.5 bg-blue-600 rounded-full"></span>
+          <span>3. Diagrama de Flujo de Interacción Funcional (Mermaid Interactivo)</span>
+        </h3>
+        <span class="text-xs text-slate-500 font-medium">Use scroll para zoom y arrastre para desplazar</span>
+      </div>
+      
+      <div class="dv" id="v1">
+        <div class="zt">
+          <button class="zb" onclick="zm(1, 0.15)" title="Acercar">+</button>
+          <button class="zb" onclick="zm(1, -0.15)" title="Alejar">-</button>
+          <button class="zb" onclick="rz(1)" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="c1">
+          <div class="mermaid">
+flowchart TD
+    Start(["🟢 Usuario Especial pulsa btnEditarVrRobot (HU-FIJ-290)"]) --> OpenModal["Abrir mdlEditarVrRobot<br/>Encabezado: Itemplan, PTR, CODIGO + Campo txtVrRobot"]
+    OpenModal --> UserAction{"Acción en Modal"}
+    
+    UserAction -- Clic en 'Cerrar' --> CloseClean["Cerrar modal sin cambios"]
+    CloseClean --> EndFlow(["🟢 Retorno a Bandeja Solicitud VR"])
+    
+    UserAction -- Digita código y pulsa 'Aceptar' --> ValidateMask{"¿Cumple exactamente 7 dígitos<br/>numéricos? (RN-FIJ-VR-004)"}
+    
+    ValidateMask -- No --> ShowError["🔴 Mostrar MSG-FIJ-VR-011<br/>Bloquear avance a confirmación"]
+    ShowError --> OpenModal
+    
+    ValidateMask -- Sí --> OpenConfirm["Desplegar mdlConfirmacionVrRobot<br/>MSG-FIJ-VR-012: ¿Está seguro de actualizar el VR de robot?"]
+    OpenConfirm --> ConfirmChoice{"Respuesta del Gestor"}
+    
+    ConfirmChoice -- Clic en 'NO' --> OpenModal
+    
+    ConfirmChoice -- Clic en 'SI' --> PersistVr["Persistir nuevo VR ROBOT y registrar auditoría (RN-GLO-001)"]
+    PersistVr --> UpdateGrid["Cerrar mdlEditarVrRobot<br/>Actualizar columna VR ROBOT en caliente en la grilla"]
+    UpdateGrid --> ShowSuccess["Desplegar mdlExitoVrRobot (MSG-FIJ-VR-013)<br/>Botón 'OK'"]
+    ShowSuccess --> EndFlow
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Evidencias Visuales Locales -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-indigo-600 rounded-full"></span>
+        <span>4. Evidencias Visuales de Referencia (Assets Locales)</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="space-y-2 border border-slate-200 rounded-xl p-3 bg-slate-50">
+          <span class="text-xs font-bold text-slate-700 block">Figura 1: Modal Editar VR ROBOT</span>
+          <img src="assets/Edit%20VR%20Robot.png" alt="Modal Editar VR Robot" class="w-full rounded-lg border border-slate-200 shadow-sm">
+          <p class="text-[11px] text-slate-600">Encabezado tricompuesto (Itemplan, PTR, CODIGO), campo VR ROBOT y botones Aceptar/Cerrar.</p>
+        </div>
+        <div class="space-y-2 border border-slate-200 rounded-xl p-3 bg-slate-50">
+          <span class="text-xs font-bold text-slate-700 block">Figura 2: Diálogo de Confirmación (SI / NO)</span>
+          <img src="assets/Mensaje%20de%20validación.png" alt="Mensaje de validación VR Robot" class="w-full rounded-lg border border-slate-200 shadow-sm">
+          <p class="text-[11px] text-slate-600">SweetAlert de advertencia solicitando validación previa antes de persistir el código.</p>
+        </div>
+        <div class="space-y-2 border border-slate-200 rounded-xl p-3 bg-slate-50">
+          <span class="text-xs font-bold text-slate-700 block">Figura 3: Éxito y Actualización en Caliente</span>
+          <img src="assets/Mensaje%20de%20confirmación.png" alt="Mensaje de confirmación VR Robot" class="w-full rounded-lg border border-slate-200 shadow-sm">
+          <p class="text-[11px] text-slate-600">SweetAlert de éxito tras persistencia, con modal cerrado y grilla actualizada al fondo.</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <footer class="mt-12 py-6 border-t border-slate-200 text-center text-xs text-slate-500 no-print">
+    HU-FIJ-292 · Especificación Funcional · Actualización VR ROBOT · AWS Docs-as-Code Framework
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+
+    const z = { 1: { s: 1, x: 0, y: 0, d: false, lx: 0, ly: 0 } };
+
+    function up(id) {
+      const c = document.getElementById('c' + id);
+      if (c) c.style.transform = `translate(${z[id].x}px, ${z[id].y}px) scale(${z[id].s})`;
+    }
+
+    function zm(id, d) {
+      z[id].s = Math.max(0.4, Math.min(3, z[id].s + d));
+      up(id);
+    }
+
+    function rz(id) {
+      z[id].s = 1; z[id].x = 0; z[id].y = 0;
+      up(id);
+    }
+
+    document.querySelectorAll('.dv').forEach(v => {
+      const id = v.id.replace('v', '');
+      v.addEventListener('wheel', e => {
+        e.preventDefault();
+        zm(id, e.deltaY < 0 ? 0.1 : -0.1);
+      }, { passive: false });
+
+      v.addEventListener('mousedown', e => {
+        if (e.target.closest('.zt')) return;
+        z[id].d = true;
+        z[id].lx = e.clientX - z[id].x;
+        z[id].ly = e.clientY - z[id].y;
+      });
+
+      window.addEventListener('mousemove', e => {
+        if (!z[id].d) return;
+        z[id].x = e.clientX - z[id].lx;
+        z[id].y = e.clientY - z[id].ly;
+        up(id);
+      });
+
+      window.addEventListener('mouseup', () => { z[id].d = false; });
+    });
+  </script>
+</body>
+</html>

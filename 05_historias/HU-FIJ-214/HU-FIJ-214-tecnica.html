@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-214 (Técnica): Aprobación Transaccional de PO CAPEX y Orquestación SIOM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 520px; height: 640px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(30,41,59,0.9); padding: 6px; border-radius: 10px; border: 1px solid #475569; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #1e293b; border: 1px solid #475569; border-radius: 8px; color: #e2e8f0; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #334155; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Técnica · Backend / ACID</span>
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Spring Boot 3 · Aurora PostgreSQL</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-FIJ-214: Aprobación Transaccional CAPEX</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-214-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-blue-500/50 text-xs font-medium rounded-lg text-blue-300 bg-blue-950/60 hover:bg-blue-900/60 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges Técnicos -->
+    <div class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-700 text-slate-200">Microservicio: fija-gestion-vr-service</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">Transacción ACID Multi-Entidad</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-900/60 text-blue-300 border border-blue-700/50">PostgreSQL Aurora</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Scope: fija:capex:approve</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-rose-900/60 text-rose-300 border border-rose-700/50">SoD: SOD-FIJ-001 (Anti-Contratas)</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-900/60 text-amber-300 border border-amber-700/50">Kafka: fija.vr.capex_aprobado</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Especificación Técnica: Aprobación Transaccional de PO CAPEX, Asignación de VR, Pase a En Obra y Orquestación SIOM</h2>
+      <p class="mt-2 text-slate-300 leading-relaxed text-sm sm:text-base">
+        Arquitectura transaccional en Spring Boot 3 (Java 21) bajo nivel de aislamiento READ COMMITTED para mutación atómica de PO a estado "Aprobado", transición de ItemPlan a "En Obra", orquestación hacia SIOM y publicación de eventos en AWS MSK.
+      </p>
+    </div>
+
+    <!-- Sección 1: Contrato OpenAPI 3.0 -->
+    <div class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-bold text-white flex items-center gap-2">
+          <span class="w-2.5 h-6 bg-purple-500 rounded-full inline-block"></span>
+          1. Contrato REST / OpenAPI 3.0 (Aprobación Transaccional)
+        </h3>
+        <span class="px-2 py-0.5 rounded text-xs font-mono bg-purple-950 text-purple-300 border border-purple-700">POST</span>
+      </div>
+
+      <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 font-mono text-xs text-slate-300 space-y-2">
+        <div class="text-emerald-400 font-bold">POST /api/v1/fija/capex/ordenes/{codigoPo}/asignar-vr</div>
+        <div class="text-slate-500">Authorization: Bearer &lt;JWT_TOKEN&gt;</div>
+        <div class="text-slate-500">Content-Type: application/json</div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+        <div>
+          <h4 class="text-xs uppercase font-bold text-slate-400 mb-2">Request Body (JSON)</h4>
+          <pre class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs text-indigo-300 overflow-x-auto"><code>{
+  "itemplan": "2026-030300015",
+  "codigoVr": "0101013"
+}</code></pre>
+        </div>
+        <div>
+          <h4 class="text-xs uppercase font-bold text-slate-400 mb-2">Response 200 OK (JSON)</h4>
+          <pre class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs text-emerald-300 overflow-x-auto"><code>{
+  "transaccionId": "tx-capex-7719283-2026",
+  "codigoPo": "2026-881600267",
+  "itemplan": "2026-030300015",
+  "estadoPo": "Aprobado",
+  "idEstadoPo": 3,
+  "estadoPlan": "En Obra",
+  "idEstadoPlan": 4,
+  "valeReserva": "0101013",
+  "osSiom": "OS-2026-991823",
+  "notificacionSisego": "ENVIADA",
+  "mensaje": "Operación exitosa: Vale de Reserva asignado y PO aprobada correctamente.",
+  "timestamp": "2026-11-30T17:00:00Z"
+}</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 2: Diagrama de Secuencia E2E -->
+    <div class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-bold text-white flex items-center gap-2">
+          <span class="w-2.5 h-6 bg-cyan-500 rounded-full inline-block"></span>
+          2. Diagrama de Secuencia E2E (Mermaid Nativo)
+        </h3>
+        <span class="text-xs text-slate-400">Arrastre para mover · Use controles para zoom</span>
+      </div>
+
+      <div class="dv" id="d1">
+        <div class="zt">
+          <button class="zb" onclick="zi('d1')">+</button>
+          <button class="zb" onclick="zo('d1')">-</button>
+          <button class="zb" onclick="zr('d1')">⟲</button>
+        </div>
+        <div class="dc" id="c_d1">
+          <pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Gestor as Gestor TDP (Browser)
+    participant UI as Angular 18 (Bandeja /liqui)
+    participant GW as AWS API Gateway
+    participant BE as Spring Boot (fija-gestion-vr)
+    participant DB as Aurora PostgreSQL
+    participant SIOM as API SIOM Externa
+    participant KFK as AWS MSK (Kafka)
+
+    Note over Gestor,UI: 1. Disparo de confirmación definitiva (HU-FIJ-213)
+    Gestor->>UI: Clic en "Si, Asignar VR" (btnConfirmarAsignacionVr)
+    UI->>UI: Deshabilita botón y despliega spnProcesandoAprobacion
+    UI->>GW: POST /api/v1/fija/capex/ordenes/{codigoPo}/asignar-vr
+    GW->>GW: Valida token JWT y scope fija:capex:approve
+    GW->>BE: Forward petición transaccional
+
+    Note over BE,DB: 2. Transacción ACID Multientidad
+    BE->>DB: BEGIN TRANSACTION (READ COMMITTED)
+    BE->>DB: SELECT COUNT(1) FROM planobra_po WHERE vale_reserva = :vr
+    alt VR ya registrado en otra orden
+        DB-->>BE: Existe colisión (count > 0)
+        BE->>DB: ROLLBACK
+        BE-->>GW: 409 Conflict (MSG-FIJ-611)
+        GW-->>UI: 409 Conflict
+        UI->>UI: Oculta spinner y despliega Toast de error MSG-FIJ-611
+    else VR libre y disponible
+        DB-->>BE: 0 colisiones
+        BE->>DB: UPDATE planobra_po SET estado_po = 3, vale_reserva = :vr
+        BE->>DB: UPDATE planobra SET idEstadoPlan = 4 WHERE itemplan = :itemplan
+        BE->>DB: INSERT INTO log_planobra_po (controlador = 'BANDEJA APROB')
+        BE->>SIOM: PUT /api/v1/siom/ordenes-servicio (despacho OS)
+        SIOM-->>BE: 200 OK (OS-2026-991823)
+        BE->>KFK: Send fija.vr.capex_aprobado
+        BE->>DB: COMMIT TRANSACTION
+        BE-->>GW: 200 OK (AsignarVrCapexResponse)
+        GW-->>UI: 200 OK
+        
+        Note over UI,Gestor: 3. Cierre Limpio y Actualización Reactiva de UI
+        UI->>UI: Cierra automáticamente y definitivamente modales
+        UI->>UI: Remueve reactivamente la fila de la grilla /liqui
+        UI-->>Gestor: Despliega Toast verde de éxito MSG-FIJ-618
+    end
+          </pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 3: DTOs y Transaccionalidad -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl space-y-4">
+        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+          <span class="w-2.5 h-5 bg-amber-500 rounded-full inline-block"></span>
+          3. DTO Java 21 (Record)
+        </h3>
+        <pre class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs text-amber-300 font-mono overflow-x-auto"><code>public record AsignarVrCapexRequest(
+    @NotBlank String itemplan,
+    @NotBlank
+    @Pattern(regexp = "^[0-9]{7}$", 
+             message = "MSG-FIJ-602")
+    String codigoVr
+) {}</code></pre>
+      </div>
+
+      <div class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl space-y-4">
+        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+          <span class="w-2.5 h-5 bg-emerald-500 rounded-full inline-block"></span>
+          4. Evento Kafka (AWS MSK)
+        </h3>
+        <pre class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs text-emerald-300 font-mono overflow-x-auto"><code>{
+  "topic": "fija.vr.capex_aprobado",
+  "transaccionId": "tx-capex-7719283-2026",
+  "codigoPo": "2026-881600267",
+  "itemplan": "2026-030300015",
+  "valeReserva": "0101013",
+  "usuario": "JESTUDILLO",
+  "timestamp": "2026-11-30T17:00:00Z"
+}</code></pre>
+      </div>
+    </div>
+
+    <!-- Sección 4: Gobernanza Técnica y Matriz SoD -->
+    <div class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl space-y-4">
+      <h3 class="text-xl font-bold text-white flex items-center gap-2">
+        <span class="w-2.5 h-6 bg-rose-500 rounded-full inline-block"></span>
+        5. Seguridad, ABAC y Segregación SoD
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 space-y-1">
+          <span class="font-bold text-indigo-400">Scope OAuth2 Requerido</span>
+          <p class="font-mono text-slate-300">fija:capex:approve</p>
+          <p class="text-slate-500">Evaluado en API Gateway y Spring Security @PreAuthorize.</p>
+        </div>
+        <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 space-y-1">
+          <span class="font-bold text-rose-400">Regla SoD SOD-FIJ-001</span>
+          <p class="font-mono text-slate-300">Bloqueo a Contratistas EECC</p>
+          <p class="text-slate-500">HTTP 403 Forbidden para usuarios con perfil contrata.</p>
+        </div>
+        <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 space-y-1">
+          <span class="font-bold text-teal-400">Auditoría Inmutable</span>
+          <p class="font-mono text-slate-300">log_planobra_po</p>
+          <p class="text-slate-500">Controlador 'BANDEJA APROB' registrado en base de datos.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark' });
+    let z = { d1: 1 }, tr = { d1: { x: 0, y: 0 } }, dr = { d1: false }, s = { d1: { x: 0, y: 0 } };
+    function uz(id) {
+      document.getElementById('c_' + id).style.transform = `translate(${tr[id].x}px, ${tr[id].y}px) scale(${z[id]})`;
+    }
+    function zi(id) { z[id] = Math.min(z[id] + 0.15, 3.0); uz(id); }
+    function zo(id) { z[id] = Math.max(z[id] - 0.15, 0.4); uz(id); }
+    function zr(id) { z[id] = 1; tr[id] = { x: 0, y: 0 }; uz(id); }
+    ['d1'].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zt')) return;
+        dr[id] = true;
+        s[id] = { x: e.clientX - tr[id].x, y: e.clientY - tr[id].y };
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!dr[id]) return;
+        tr[id] = { x: e.clientX - s[id].x, y: e.clientY - s[id].y };
+        uz(id);
+      });
+      window.addEventListener('mouseup', () => { dr[id] = false; });
+      el.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const d = e.deltaY > 0 ? -0.1 : 0.1;
+        z[id] = Math.max(0.4, Math.min(3.0, z[id] + d));
+        uz(id);
+      }, { passive: false });
+    });
+  </script>
+</body>
+</html>

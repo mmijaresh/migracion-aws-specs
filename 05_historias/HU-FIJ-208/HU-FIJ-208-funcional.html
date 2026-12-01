@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-208 (Funcional): Descarga y Auditoría de Evidencias de Materiales en Excel con Centro Logístico PR02</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 480px; height: 600px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Funcional · Fija</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Gestión VR</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-208: Descarga y Auditoría de Materiales en Excel</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-208-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-208</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Estado: Generated</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Permiso DB: 296</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Scope: fija:materiales:audit</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Descarga y Auditoría de Evidencias de Materiales en Excel con Centro Logístico PR02</h1>
+      <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Extracción asíncrona y descarga estructurada en Excel con 12 columnas oficiales bajo la pestaña <strong>"ValeDatos"</strong>, centro logístico fijo <strong>PR02</strong> y cálculo formulado de importes totales para la auditoría técnica y financiera previa a la asignación de VR.</p>
+    </div>
+
+    <!-- Declaración Como / Quiero / Para -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-emerald-600 block uppercase text-xs mb-1">Como</span>
+        <p class="font-semibold text-slate-800 text-sm">Gestor de Integratel (TDP)</p>
+        <span class="text-xs text-slate-500 mt-2 block">Perfiles autorizados con scope fija:materiales:audit</span>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-emerald-600 block uppercase text-xs mb-1">Quiero</span>
+        <p class="font-semibold text-slate-800 text-sm">Descargar el archivo Excel estructurado en 12 columnas bajo la pestaña "ValeDatos" con Centro PR02</p>
+        <span class="text-xs text-slate-500 mt-2 block">Pulsando el botón inferior de la columna ACCIÓN</span>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-emerald-600 block uppercase text-xs mb-1">Para</span>
+        <p class="font-semibold text-slate-800 text-sm">Auditar exhaustivamente códigos SAP, cantidades, almacén y costos totales antes de asignar Vale de Reserva</p>
+        <span class="text-xs text-slate-500 mt-2 block">Garantizando consistencia financiera y física de la orden</span>
+      </div>
+    </div>
+
+    <!-- Matriz de Controles UI -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-900">1. Controles de Interfaz y Disparadores</h2>
+        <span class="text-xs font-medium text-slate-500">Estándar Java/.NET</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+              <th class="p-3 font-semibold">Identificador</th>
+              <th class="p-3 font-semibold">Elemento UI</th>
+              <th class="p-3 font-semibold">Función Operativa</th>
+              <th class="p-3 font-semibold">Comportamiento y Validación</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="p-3 font-mono font-semibold text-emerald-700">btnDescargarMateriales</td>
+              <td class="p-3">Botón en Fila</td>
+              <td class="p-3">Dispara descarga de materiales Excel</td>
+              <td class="p-3 text-slate-600">Ubicado en la celda inferior de la columna ACCIÓN. Muestra micro-spinner y despacha la petición al microservicio sin recargar la página.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-emerald-700">spnDescarga</td>
+              <td class="p-3">Micro-Spinner</td>
+              <td class="p-3">Indicador visual de procesamiento</td>
+              <td class="p-3 text-slate-600">Reemplaza temporalmente el ícono del botón durante la generación del blob binario.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-emerald-700">tstErrorDescarga</td>
+              <td class="p-3">Notificación Toast</td>
+              <td class="p-3">Informa fallos operativos en exportación</td>
+              <td class="p-3 text-slate-600">Presenta el mensaje oficial <code>MSG-FIJ-608</code> si ocurre una contingencia de backend.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-emerald-700">wbValeDatos</td>
+              <td class="p-3">Hoja de Cálculo</td>
+              <td class="p-3">Archivo Excel generado (.xlsx / .xls)</td>
+              <td class="p-3 text-slate-600">Estructurado con pestaña obligatoria <code>ValeDatos</code> y las 12 columnas normalizadas.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Detalle de las 12 Columnas Oficiales del Reporte Excel -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-900">2. Estructura Oficial del Reporte Excel (12 Columnas - Pestaña "ValeDatos")</h2>
+        <span class="px-2.5 py-0.5 rounded text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">Centro Fijo PR02</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+              <th class="p-2.5 font-bold text-center">#</th>
+              <th class="p-2.5 font-bold">Columna Oficial</th>
+              <th class="p-2.5 font-bold">Tipo Dato</th>
+              <th class="p-2.5 font-bold">Descripción Operativa y Regla de Negocio</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="p-2.5 text-center font-mono">1</td>
+              <td class="p-2.5 font-semibold text-slate-900">ITEMPLAN</td>
+              <td class="p-2.5">Alfanumérico (13 car.)</td>
+              <td class="p-2.5 text-slate-600">Código identificador único del expediente de obra auditado (ej. <code>26-1351322590</code>).</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 text-center font-mono">2</td>
+              <td class="p-2.5 font-semibold text-slate-900">ESTADOPLAN</td>
+              <td class="p-2.5">Texto Estado</td>
+              <td class="p-2.5 text-slate-600">Estado operativo del ItemPlan matriz al momento de consulta (ej. en AS-IS: <code>En Obra</code>).</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 text-center font-mono">3</td>
+              <td class="p-2.5 font-semibold text-slate-900">CODIGO PO</td>
+              <td class="p-2.5">Alfanumérico</td>
+              <td class="p-2.5 text-slate-600">Código identificador de la orden PTR/PO de materiales (ej. <code>2026-030300015</code>).</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 text-center font-mono">4</td>
+              <td class="p-2.5 font-semibold text-slate-900">ESTADO PO</td>
+              <td class="p-2.5">Texto Estado</td>
+              <td class="p-2.5 text-slate-600">Estado operativo de la orden (en bandeja OPEX figura en <code>Pre-aprobado</code>).</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 text-center font-mono">5</td>
+              <td class="p-2.5 font-semibold text-slate-900">CODIGO MATERIAL</td>
+              <td class="p-2.5">Alfanumérico SAP</td>
+              <td class="p-2.5 text-slate-600">Código de catálogo homologado en SAP ERP (ej. <code>10407900138</code>).</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 text-center font-mono">6</td>
+              <td class="p-2.5 font-semibold text-slate-900">MATERIAL</td>
+              <td class="p-2.5">Texto Descripción</td>
+              <td class="p-2.5 text-slate-600">Denominación y especificación técnica oficial (ej. <code>CABLE F.OPT.MONOMODO KP 32 FIBRAS NOMCT</code>).</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 text-center font-mono">7</td>
+              <td class="p-2.5 font-semibold text-slate-900">EECC</td>
+              <td class="p-2.5">Texto Razón Social</td>
+              <td class="p-2.5 text-slate-600">Empresa Colaboradora adjudicada para la ejecución (ej. <code>TECHTRONIC</code>).</td>
+            </tr>
+            <tr class="bg-emerald-50/50">
+              <td class="p-2.5 text-center font-bold text-emerald-800">8</td>
+              <td class="p-2.5 font-bold text-emerald-900">CENTRO</td>
+              <td class="p-2.5 font-bold text-emerald-800">Texto Constante</td>
+              <td class="p-2.5 font-medium text-emerald-900"><strong>Valor Invariante Mandatorio:</strong> Centro logístico de planta fija fijado estrictamente en <code>PR02</code>.</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 text-center font-mono">9</td>
+              <td class="p-2.5 font-semibold text-slate-900">ALMACEN</td>
+              <td class="p-2.5">Alfanumérico (4 car.)</td>
+              <td class="p-2.5 text-slate-600">Código de almacén asignado según el Catálogo Maestro cruzando Jefatura y EECC (ej. <code>BF12</code>).</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 text-center font-mono">10</td>
+              <td class="p-2.5 font-semibold text-slate-900">COSTO MAT</td>
+              <td class="p-2.5">Numérico Moneda</td>
+              <td class="p-2.5 text-slate-600">Precio unitario oficial vigente asignado al material en Soles (ej. <code>1,76</code>).</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 text-center font-mono">11</td>
+              <td class="p-2.5 font-semibold text-slate-900">CANT. INGRESADA</td>
+              <td class="p-2.5">Numérico Entero/Decimal</td>
+              <td class="p-2.5 text-slate-600">Cantidad física solicitada y cargada en la orden de trabajo (ej. <code>700</code>).</td>
+            </tr>
+            <tr class="bg-blue-50/50">
+              <td class="p-2.5 text-center font-bold text-blue-800">12</td>
+              <td class="p-2.5 font-bold text-blue-900">TOTAL</td>
+              <td class="p-2.5 font-bold text-blue-800">Numérico Calculado</td>
+              <td class="p-2.5 font-medium text-blue-900"><strong>Cálculo Formulado:</strong> Multiplicación de <code>COSTO MAT * CANT. INGRESADA</code> (ej. <code>1232</code>).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Reglas de Negocio Oficiales -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-900">3. Reglas de Negocio y Seguridad SoD</h2>
+        <span class="text-xs font-medium text-slate-500">SSOT Glosario Fija</span>
+      </div>
+      <div class="space-y-3">
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+          <div class="flex items-center space-x-2 mb-1">
+            <span class="font-bold text-xs font-mono bg-blue-100 text-blue-700 px-2 py-0.5 rounded">RN-GLO-001</span>
+            <span class="font-bold text-xs text-slate-800">Inmutabilidad de Identificadores y Cantidades</span>
+          </div>
+          <p class="text-xs text-slate-600">Los datos exportados (ItemPlan, PTR/PO, código SAP, almacén y cantidades) son réplicas inmutables de los registros en la base de datos central.</p>
+        </div>
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+          <div class="flex items-center space-x-2 mb-1">
+            <span class="font-bold text-xs font-mono bg-red-100 text-red-700 px-2 py-0.5 rounded">RN-GLO-002</span>
+            <span class="font-bold text-xs text-slate-800">Autenticación y Autorización RBAC / JWT (SoD)</span>
+          </div>
+          <p class="text-xs text-slate-600">Requiere scope <code>fija:materiales:audit</code>. Bloqueo perimetral estricto (HTTP 403) a contratas (<code>SOD-FIJ-001</code>).</p>
+        </div>
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+          <div class="flex items-center space-x-2 mb-1">
+            <span class="font-bold text-xs font-mono bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded">RN-FIJ-001</span>
+            <span class="font-bold text-xs text-slate-800">Validación de Itemplan y Estado Operativo</span>
+          </div>
+          <p class="text-xs text-slate-600">La exportación solo procede sobre órdenes de materiales válidas asociadas a proyectos de planta fija activos.</p>
+        </div>
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+          <div class="flex items-center space-x-2 mb-1">
+            <span class="font-bold text-xs font-mono bg-purple-100 text-purple-700 px-2 py-0.5 rounded">RN-FIJ-025</span>
+            <span class="font-bold text-xs text-slate-800">Trazabilidad y Auditoría Transaccional</span>
+          </div>
+          <p class="text-xs text-slate-600">Cada evento de descarga genera una traza en el clúster de observabilidad técnica para control de auditoría.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Flujo Operativo en Mermaid -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-900">4. Flujo Operativo Funcional</h2>
+        <span class="text-xs text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 no-print">💡 Arrastra para mover o usa la rueda para zoom</span>
+      </div>
+      <div class="dv" id="flow-viewport">
+        <div class="zt">
+          <button class="zb" onclick="zoomIn()" title="Acercar">+</button>
+          <button class="zb" onclick="zoomOut()" title="Alejar">-</button>
+          <button class="zb" onclick="resetZoom()" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="flow-content">
+          <pre class="mermaid">
+flowchart TD
+    subgraph S1 ["1. Disparo de Auditoría desde la Grilla"]
+        A(["🟢 Inicio: Gestor TDP visualiza grilla /liquiOpex"]) --> B["Identificar fila de orden PTR/PO a auditar"]
+        B --> C["👉 Clic en Botón Inferior de ACCIÓN: btnDescargarMateriales"]
+        C --> D["Activar micro-spinner reactivo en el botón"]
+    end
+
+    subgraph S2 ["2. Validación y Generación Asíncrona"]
+        D --> E{"¿Sesión activa y Scope fija:materiales:audit?"}
+        E -- "No / Token Caducado" --> F["🔴 MSG-FIJ-601: Sesión Expirada"]
+        E -- "Sí" --> G["Backend consulta partidas, Centro PR02 y Almacén Jefatura x EECC"]
+        G --> H{"¿Generación de Excel exitosa?"}
+        H -- "Falla / Timeout" --> I["⚠️ Notificación Toast: MSG-FIJ-608"]
+        I --> J["Restaurar ícono del botón sin recargar grilla"]
+    end
+
+    subgraph S3 ["3. Entrega de Hoja de Cálculo"]
+        H -- "Éxito" --> K["Retornar stream binario de archivo Excel (.xlsx)"]
+        K --> L["📥 Navegador descarga archivo ValeDatos_[TIMESTAMP].xlsx"]
+        L --> M["Gestor abre reporte con pestaña ValeDatos y 12 columnas"]
+        M --> N["Auditar códigos SAP, metrados, Almacén y Costo Total"]
+    end
+
+    N --> O(["🔵 Fin: Auditoría Conforme para Asignación de VR (HU-FIJ-209)"])
+    J --> A
+    F --> P(["🔴 Fin: Acceso Interrumpido"])
+          </pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Evidencias Visuales del Sistema -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-900">5. Evidencias Visuales del Sistema (AS-IS vs TO-BE)</h2>
+        <span class="text-xs font-medium text-slate-500">Capturas Reales de Producción</span>
+      </div>
+
+      <div class="space-y-4">
+        <h3 class="text-sm font-bold text-slate-800">5.1 Ubicación del Botón de Descarga en Grilla Principal</h3>
+        <div class="rounded-xl border border-slate-200 overflow-hidden bg-slate-50">
+          <img src="assets/Bandeja de Aprobación OPEX.png" alt="Bandeja de Aprobación OPEX" class="w-full object-cover">
+        </div>
+        <p class="text-xs text-slate-600">En la columna ACCIÓN, el botón inferior con ícono de evidencias dispara la llamada de exportación.</p>
+      </div>
+
+      <div class="space-y-4">
+        <h3 class="text-sm font-bold text-slate-800">5.2 Estructura del Archivo Excel Descargado (Pestaña "ValeDatos")</h3>
+        <div class="rounded-xl border border-slate-200 overflow-hidden bg-slate-50">
+          <img src="assets/Reporte Excel.png" alt="Reporte Excel de Materiales" class="w-full object-cover">
+        </div>
+        <div class="p-4 bg-slate-50 rounded-xl text-xs space-y-2 text-slate-600">
+          <p><strong>Auditoría de Datos en Reporte Real (Fila 2):</strong></p>
+          <ul class="list-disc list-inside space-y-1">
+            <li><code>ITEMPLAN</code>: <strong>26-1351322590</strong> | <code>ESTADOPLAN</code>: <strong>En Obra</strong></li>
+            <li><code>CODIGO PO</code>: <strong>2026-030300015</strong> | <code>ESTADO PO</code>: <strong>Registrado</strong></li>
+            <li><code>CODIGO MATERIAL</code>: <strong>10407900138</strong> (SAP) | <code>MATERIAL</code>: <strong>CABLE F.OPT.MONOMODO KP 32 FIBRAS NOMCT</strong></li>
+            <li><code>EECC</code>: <strong>TECHTRONIC</strong> | <code>CENTRO</code>: <strong>PR02</strong> | <code>ALMACEN</code>: <strong>BF12</strong></li>
+            <li><code>COSTO MAT</code>: <strong>1,76</strong> | <code>CANT. INGRESADA</code>: <strong>700</strong> | <code>TOTAL</code>: <strong>1232</strong> ($1.76 \times 700 = 1232$).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Criterios de Aceptación BDD -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-900">6. Criterios de Aceptación BDD (Gherkin)</h2>
+        <span class="text-xs font-mono text-slate-500">INVEST Standards</span>
+      </div>
+      <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto"><code>@HU-FIJ-208 @smoke @happy_path
+Escenario: Descarga exitosa del reporte de materiales en formato Excel con estructura oficial de 12 columnas
+  Dado que el Gestor TDP visualiza una orden PTR en la grilla "/liquiOpex"
+  Cuando hace clic en el botón inferior "btnDescargarMateriales" de la columna ACCIÓN correspondiente a la orden
+  Entonces el sistema procesa la exportación y descarga automáticamente el archivo de hoja de cálculo
+  Y el archivo contiene exactamente las 12 columnas oficiales en la pestaña "ValeDatos":
+    | ITEMPLAN | ESTADOPLAN | CODIGO PO | ESTADO PO | CODIGO MATERIAL | MATERIAL | EECC | CENTRO | ALMACEN | COSTO MAT | CANT. INGRESADA | TOTAL |
+  Y la columna CENTRO refleja el valor constante "PR02"
+  Y la columna TOTAL refleja el cálculo formulado de COSTO MAT multiplicado por CANT. INGRESADA.
+
+@HU-FIJ-208 @negative @error_backend
+Escenario: Manejo de error por falla en la generación del archivo Excel
+  Dado que el servicio backend experimenta una interrupción transitoria o timeout
+  Cuando el gestor presiona "btnDescargarMateriales"
+  Entonces el sistema intercepta la excepción HTTP
+  Y despliega la notificación Toast con el mensaje oficial "MSG-FIJ-608"
+  Y la grilla principal permanece inalterada y operable.
+
+@HU-FIJ-208 @security @sod
+Escenario: Intento de invocación no autorizada desde rol sin scope
+  Dado que una petición HTTP al endpoint de exportación no incluye el scope "fija:materiales:audit"
+  Cuando el API Gateway evalúa el token JWT
+  Entonces rechaza la petición con código HTTP 403 Forbidden
+  Y bloquea la descarga del stream binario.</code></pre>
+    </div>
+
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+
+    let scale = 1, posX = 0, posY = 0, isDragging = false, startX, startY;
+    const content = document.getElementById('flow-content');
+    const viewport = document.getElementById('flow-viewport');
+
+    function updateTransform() {
+      content.style.transform = `translate(${posX}px, ${posY}px) scale(${scale})`;
+    }
+
+    function zoomIn() { scale = Math.min(scale * 1.2, 3); updateTransform(); }
+    function zoomOut() { scale = Math.max(scale / 1.2, 0.4); updateTransform(); }
+    function resetZoom() { scale = 1; posX = 0; posY = 0; updateTransform(); }
+
+    viewport.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.zt')) return;
+      isDragging = true;
+      startX = e.clientX - posX;
+      startY = e.clientY - posY;
+      viewport.style.cursor = 'grabbing';
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      posX = e.clientX - startX;
+      posY = e.clientY - startY;
+      updateTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+      viewport.style.cursor = 'grab';
+    });
+
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const delta = e.deltaY > 0 ? 0.9 : 1.1;
+      scale = Math.min(Math.max(scale * delta, 0.4), 3);
+      updateTransform();
+    }, { passive: false });
+  </script>
+</body>
+</html>

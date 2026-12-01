@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-213 (Funcional): Modal de Captura y Validación de Vale de Reserva y Confirmación TO BE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 480px; height: 600px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Funcional · Fija</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Gestión VR · CAPEX</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-213: Modal de Captura y Validación de VR</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-213-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-213</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Estado: Generated</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Permiso DB: 11</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Flujo: FL-FIJ-RT-LIQUI</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Máscara: 7 Dígitos Numéricos</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-teal-100 text-teal-700">Corrección TO BE: Si, Asignar VR</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Modal de Captura y Validación de Máscara de Vale de Reserva (7 Dígitos Numéricos) y Confirmación TO BE</h2>
+      <p class="mt-2 text-slate-600 leading-relaxed text-sm sm:text-base">
+        Apertura modal guiada de 2 pasos para la captura y validación reactiva de exactamente 7 dígitos del Vale de Reserva emitido por SAP ERP, erradicando la desalineación terminológica hacia 'grafo' del sistema anterior e implementando la confirmación TO BE oficial.
+      </p>
+    </div>
+
+    <!-- Sección 1: Declaración de la Historia -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+        <span class="w-2.5 h-6 bg-emerald-500 rounded-full inline-block"></span>
+        1. Declaración de la Historia de Usuario
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+          <p class="text-xs uppercase font-bold text-slate-400 mb-1">Como</p>
+          <p class="text-sm font-semibold text-slate-800">Gestor de Integratel (TDP)</p>
+          <p class="text-xs text-slate-500 mt-1">Con atribuciones de aprobación en la Bandeja de Aprobación CAPEX (/liqui).</p>
+        </div>
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+          <p class="text-xs uppercase font-bold text-slate-400 mb-1">Quiero</p>
+          <p class="text-sm font-semibold text-slate-800">Accionar el botón superior de aprobación (círculo con check)</p>
+          <p class="text-xs text-slate-500 mt-1">Ingresar el código en el modal de 7 dígitos y pasar al diálogo confirmatorio "¿Está seguro de asignar el vale de reserva?".</p>
+        </div>
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+          <p class="text-xs uppercase font-bold text-slate-400 mb-1">Para</p>
+          <p class="text-sm font-semibold text-slate-800">Garantizar la validez del formato de reserva</p>
+          <p class="text-xs text-slate-500 mt-1">Erradicar la ambigüedad legacy de 'grafo' y preparar los parámetros para la transacción ACID de aprobación.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 2: Contexto Operativo y Alcance -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+        <span class="w-2.5 h-6 bg-indigo-500 rounded-full inline-block"></span>
+        2. Contexto Operativo y Alcance de Negocio
+      </h3>
+      <div class="space-y-3 text-sm text-slate-600 leading-relaxed">
+        <p>
+          En la ejecución de proyectos de inversión de capital (CAPEX), la orden de materiales requiere la asignación obligatoria del identificador numérico de Vale de Reserva (VR) provisto por SAP ERP para debitar las existencias de almacén logístico nacional.
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
+          <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-100 space-y-2">
+            <h4 class="font-bold text-emerald-900 text-sm">Dentro del Alcance (HU-FIJ-213)</h4>
+            <ul class="text-xs space-y-1.5 text-emerald-800 list-disc list-inside">
+              <li>Interacción con botón superior de aprobación en columna ACCIÓN (<code class="bg-white px-1 py-0.5 rounded">btnAsignarVr</code>, círculo con check).</li>
+              <li>Despliegue del modal Paso 1: "Ingrese vale de reserva" (<code class="bg-white px-1 py-0.5 rounded">mdlIngresoVr</code>).</li>
+              <li>Máscara numérica reactiva estricta de 7 dígitos numéricos (<code class="bg-white px-1 py-0.5 rounded">^[0-9]{7}$</code>).</li>
+              <li>Alerta bloqueante <code class="bg-white px-1 py-0.5 rounded">MSG-FIJ-602</code> si la longitud es inferior a 7 dígitos.</li>
+              <li>Despliegue del modal Paso 2: Diálogo confirmatorio corregido TO BE (<code class="bg-white px-1 py-0.5 rounded">mdlConfirmacionVr</code>).</li>
+              <li>Texto corregido: <em>"¿Está seguro de asignar el vale de reserva?"</em> (<code class="bg-white px-1 py-0.5 rounded">MSG-FIJ-CNF-601</code>).</li>
+              <li>Botón confirmatorio corregido: <strong>"Si, Asignar VR"</strong> (eliminando <em>"Si, asignar grafo!"</em>).</li>
+              <li>Retorno al Paso 1 mediante "Cancelar" preservando el valor ingresado.</li>
+              <li>Cancelación y descarte total en Paso 1 mediante "CANCELAR" o tecla ESC.</li>
+            </ul>
+          </div>
+          <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+            <h4 class="font-bold text-slate-800 text-sm">Fuera del Alcance (Otras Historias)</h4>
+            <ul class="text-xs space-y-1.5 text-slate-600 list-disc list-inside">
+              <li>Consulta y filtros de la bandeja <code class="bg-white px-1 py-0.5 rounded">/liqui</code> (cubierta en <code class="bg-white px-1 py-0.5 rounded">HU-FIJ-211</code>).</li>
+              <li>Exportación y auditoría de materiales en Excel SAP de 16 col. (cubierta en <code class="bg-white px-1 py-0.5 rounded">HU-FIJ-212</code>).</li>
+              <li>Transacción ACID de persistencia, validación de colisiones de VR, transición de PO a "Aprobado", transición de ItemPlan a "En Obra", despacho a SIOM y notificación a SISEGO (gobernada en <code class="bg-white px-1 py-0.5 rounded">HU-FIJ-214</code>).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 3: Gobernanza y Roles -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+        <span class="w-2.5 h-6 bg-purple-500 rounded-full inline-block"></span>
+        3. Gobernanza, Perfilamiento SoD y Matriz de Roles
+      </h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm text-slate-600">
+          <thead class="bg-slate-100 text-slate-700 uppercase font-semibold">
+            <tr>
+              <th class="p-3 rounded-l-lg">ID Perfil</th>
+              <th class="p-3">Nombre Oficial Rol RBAC</th>
+              <th class="p-3">Familia Funcional</th>
+              <th class="p-3">Responsabilidad</th>
+              <th class="p-3 rounded-r-lg">Scopes JWT Target</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr><td class="p-3 font-mono font-bold text-indigo-600">145</td><td class="p-3 font-semibold text-slate-800">TERRITORIO_INGENIERIA_GESTOR</td><td class="p-3">Territorio e Ingeniería PEX</td><td class="p-3">Operador Principal (Gestor TDP)</td><td class="p-3 font-mono text-xs">fija:capex:approve, fija:vr:assign</td></tr>
+            <tr><td class="p-3 font-mono font-bold text-indigo-600">124</td><td class="p-3 font-semibold text-slate-800">TERRITORIO_PEX_GESTOR</td><td class="p-3">Territorio e Ingeniería PEX</td><td class="p-3">Gestor Territorial PEX</td><td class="p-3 font-mono text-xs">fija:capex:approve, fija:vr:assign</td></tr>
+            <tr><td class="p-3 font-mono font-bold text-indigo-600">150</td><td class="p-3 font-semibold text-slate-800">TERRITORIO_PEX_CERTIFICADOR</td><td class="p-3">Territorio e Ingeniería PEX</td><td class="p-3">Certificador PEX</td><td class="p-3 font-mono text-xs">fija:capex:approve, fija:vr:assign</td></tr>
+            <tr><td class="p-3 font-mono font-bold text-indigo-600">151</td><td class="p-3 font-semibold text-slate-800">TERRITORIO_PEX_HFC_OPERACIONES</td><td class="p-3">Territorio e Ingeniería PEX</td><td class="p-3">Operaciones HFC/FTTH</td><td class="p-3 font-mono text-xs">fija:capex:approve, fija:vr:assign</td></tr>
+            <tr><td class="p-3 font-mono font-bold text-indigo-600">126</td><td class="p-3 font-semibold text-slate-800">TERRITORIO_INGENIERIA_SOPORTE</td><td class="p-3">Territorio e Ingeniería PEX</td><td class="p-3">Soporte Especializado Zonal</td><td class="p-3 font-mono text-xs">fija:capex:approve, fija:vr:assign</td></tr>
+            <tr><td class="p-3 font-mono font-bold text-indigo-600">106</td><td class="p-3 font-semibold text-slate-800">DESPLIEGUE_SOPORTE</td><td class="p-3">Despliegue Red Fija y Móvil</td><td class="p-3">Soporte Transversal Despliegue</td><td class="p-3 font-mono text-xs">fija:capex:approve, fija:support:manage</td></tr>
+            <tr><td class="p-3 font-mono font-bold text-indigo-600">149</td><td class="p-3 font-semibold text-slate-800">TI_SOPORTE</td><td class="p-3">Soporte, Auditoría y SoD</td><td class="p-3">Super-Usuario Operativo TI</td><td class="p-3 font-mono text-xs">fija:admin:soporte, fija:capex:approve</td></tr>
+            <tr><td class="p-3 font-mono font-bold text-indigo-600">4</td><td class="p-3 font-semibold text-slate-800">ADMINISTRADOR</td><td class="p-3">Administración y Seguridad</td><td class="p-3">Gobierno Global y Auditoría</td><td class="p-3 font-mono text-xs">fija:admin:global, fija:system:audit</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 flex items-center gap-2">
+        <span class="font-bold">Segregación SoD (SOD-FIJ-001):</span> Bloqueo perimetral estricto a Empresas Colaboradoras (EECC / Contratistas). El botón y los endpoints no están expuestos a contratas.
+      </div>
+    </div>
+
+    <!-- Sección 4: Diagrama de Proceso Interactivo (Mermaid) -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+          <span class="w-2.5 h-6 bg-teal-500 rounded-full inline-block"></span>
+          4. Diagrama de Navegación e Interacción Operativa
+        </h3>
+        <span class="text-xs text-slate-400">Arrastre para mover · Use controles para zoom</span>
+      </div>
+
+      <div class="dv" id="d1">
+        <div class="zt">
+          <button class="zb" onclick="zi('d1')">+</button>
+          <button class="zb" onclick="zo('d1')">-</button>
+          <button class="zb" onclick="zr('d1')">⟲</button>
+        </div>
+        <div class="dc" id="c_d1">
+          <pre class="mermaid">
+flowchart TD
+    subgraph S1 ["1. Disparo desde Grilla CAPEX (/liqui)"]
+        A(["🟢 Inicio: Grilla /liqui"]) --> B["Gestor localiza orden PO en estado 'Pre-aprobado'"]
+        B --> C{"¿Gestor posee Permiso DB 11 y Scope fija:vr:assign?"}
+        C -- "No" --> D["🔴 Bloqueo SoD: HTTP 403 Forbidden"]
+        C -- "Sí" --> E["Clic en botón superior ACCIÓN (btnAsignarVr)"]
+    end
+
+    subgraph S2 ["2. Paso 1: Captura y Validación de Máscara"]
+        E --> F["Apertura modal mdlIngresoVr: 'Ingrese vale de reserva'"]
+        F --> G["Gestor digita código en txtCodigoVr (máx. 7 dígitos)"]
+        G --> H["Gestor hace clic en 'CONTINUAR' (btnContinuarVr)"]
+        H --> I{"¿Cumple patrón estricto ^[0-9]{7}$?"}
+        I -- "No" --> J["Muestra alerta MSG-FIJ-602: 'El vale de reserva debe tener 7 dígitos.'"]
+        J --> G
+        I -- "Sí" --> K["Cierra Paso 1 y abre Paso 2"]
+    end
+
+    subgraph S3 ["3. Paso 2: Diálogo Confirmatorio TO BE"]
+        K --> L["Despliega mdlConfirmacionVr: '¿Está seguro de asignar el vale de reserva?'"]
+        L --> M{"¿Decisión del Gestor?"}
+        M -- "Cancelar" --> N["btnCancelarConfirmacionVr: Retorna a Paso 1 conservando valor digitado"]
+        N --> G
+        M -- "Si, Asignar VR" --> O["btnConfirmarAsignacionVr: Entrega control a HU-FIJ-214"]
+    end
+
+    subgraph S4 ["4. Cancelación y Descarte Limpio"]
+        F --> P["Gestor presiona 'CANCELAR' (btnCancelarVr) o tecla ESC"]
+        P --> Q["Limpia formulario reactivo y cierra modal"]
+        Q --> R(["🟢 Retorno a grilla /liqui sin alteración de estado"])
+    end
+          </pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 5: Matriz de Controles UI -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+        <span class="w-2.5 h-6 bg-amber-500 rounded-full inline-block"></span>
+        5. Descripción del Requerimiento y Matriz de Controles UI
+      </h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm text-slate-600">
+          <thead class="bg-slate-100 text-slate-700 uppercase font-semibold">
+            <tr>
+              <th class="p-3 rounded-l-lg">Control UI</th>
+              <th class="p-3">Tipo</th>
+              <th class="p-3">Oblig.</th>
+              <th class="p-3">Evento</th>
+              <th class="p-3 rounded-r-lg">Comportamiento y Validación Reactiva (Angular 18+)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="p-3 font-mono font-bold text-purple-600">btnAsignarVr</td>
+              <td class="p-3">Botón de Fila (Círculo con Check)</td>
+              <td class="p-3 text-emerald-600 font-bold">Sí</td>
+              <td class="p-3 font-mono text-xs">onClick</td>
+              <td class="p-3 text-xs">Habilitado si la PO está en "Pre-aprobado". Abre modal <code class="bg-slate-100 px-1 py-0.5 rounded">mdlIngresoVr</code>.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-bold text-purple-600">mdlIngresoVr</td>
+              <td class="p-3">Modal Paso 1</td>
+              <td class="p-3 text-emerald-600 font-bold">Sí</td>
+              <td class="p-3 font-mono text-xs">Lifecycle</td>
+              <td class="p-3 text-xs">Contenedor con título "Ingrese vale de reserva" y backdrop estático.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-bold text-purple-600">txtCodigoVr</td>
+              <td class="p-3">Input Numérico</td>
+              <td class="p-3 text-emerald-600 font-bold">Sí</td>
+              <td class="p-3 font-mono text-xs">onInput / onPaste</td>
+              <td class="p-3 text-xs">Máscara reactiva <code class="bg-slate-100 px-1 py-0.5 rounded">^[0-9]{7}$</code>, placeholder "ejm: 0000000", max length 7.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-bold text-purple-600">btnContinuarVr</td>
+              <td class="p-3">Botón Acción Principal</td>
+              <td class="p-3 text-emerald-600 font-bold">Sí</td>
+              <td class="p-3 font-mono text-xs">onClick</td>
+              <td class="p-3 text-xs">Valida longitud == 7. Si es inválido emite <code class="bg-slate-100 px-1 py-0.5 rounded">MSG-FIJ-602</code>. Si es válido abre Paso 2.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-bold text-purple-600">btnCancelarVr</td>
+              <td class="p-3">Botón Acción Secundario</td>
+              <td class="p-3 text-emerald-600 font-bold">Sí</td>
+              <td class="p-3 font-mono text-xs">onClick / ESC</td>
+              <td class="p-3 text-xs">Descarta captura, limpia formulario y retorna a grilla sin alterar estado.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-bold text-purple-600">mdlConfirmacionVr</td>
+              <td class="p-3">Modal Paso 2</td>
+              <td class="p-3 text-emerald-600 font-bold">Sí</td>
+              <td class="p-3 font-mono text-xs">Lifecycle</td>
+              <td class="p-3 text-xs">Diálogo confirmatorio TO BE: "¿Está seguro de asignar el vale de reserva?".</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-bold text-purple-600">btnConfirmarAsignacionVr</td>
+              <td class="p-3">Botón Confirmación</td>
+              <td class="p-3 text-emerald-600 font-bold">Sí</td>
+              <td class="p-3 font-mono text-xs">onClick</td>
+              <td class="p-3 text-xs">Rótulo corregido TO BE: <strong>"Si, Asignar VR"</strong>. Pasa control transaccional a <code class="bg-slate-100 px-1 py-0.5 rounded">HU-FIJ-214</code>.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-bold text-purple-600">btnCancelarConfirmacionVr</td>
+              <td class="p-3">Botón Cancelación Paso 2</td>
+              <td class="p-3 text-emerald-600 font-bold">Sí</td>
+              <td class="p-3 font-mono text-xs">onClick</td>
+              <td class="p-3 text-xs">Cierra diálogo confirmatorio y reabre Paso 1 conservando valor digitado para rectificar.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Sección 6 y 7: Reglas y Mensajería -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+          <span class="w-2.5 h-5 bg-rose-500 rounded-full inline-block"></span>
+          6. Reglas de Negocio Oficiales (SSOT)
+        </h3>
+        <div class="space-y-3 text-xs">
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+            <span class="font-bold text-rose-700">RN-GLO-001 (Inmutabilidad):</span>
+            <p class="text-slate-600 mt-1">El código de Vale de Reserva asignado y confirmado constituye un identificador inmutable vinculado unívocamente a la orden PO.</p>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+            <span class="font-bold text-rose-700">RN-GLO-002 (Seguridad RBAC):</span>
+            <p class="text-slate-600 mt-1">Exclusivo para operadores humanos autorizados de Integratel. Scope <code class="bg-white px-1 py-0.5 rounded">fija:vr:assign</code>. Bloqueo a contratas SOD-FIJ-001.</p>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+            <span class="font-bold text-rose-700">RN-FIJ-023 (Formato y Longitud):</span>
+            <p class="text-slate-600 mt-1">Exactamente 7 dígitos numéricos (<code class="bg-white px-1 py-0.5 rounded">^[0-9]{7}$</code>). Prohibido alfanuméricos o longitudes distintas.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+          <span class="w-2.5 h-5 bg-amber-500 rounded-full inline-block"></span>
+          7. Catálogo Oficial de Mensajes
+        </h3>
+        <div class="space-y-3 text-xs">
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+            <span class="font-bold text-amber-700">MSG-FIJ-601 [Seguridad]:</span>
+            <p class="text-slate-700 font-medium mt-1">"Su sesión ha expirado, ingrese nuevamente."</p>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+            <span class="font-bold text-amber-700">MSG-FIJ-602 [Advertencia Formato]:</span>
+            <p class="text-slate-700 font-medium mt-1">"El vale de reserva debe tener 7 dígitos."</p>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+            <span class="font-bold text-emerald-700">MSG-FIJ-CNF-601 [Confirmación TO BE]:</span>
+            <p class="text-slate-700 font-medium mt-1">"¿Está seguro de asignar el vale de reserva?"</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 8: Criterios BDD -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+        <span class="w-2.5 h-6 bg-cyan-500 rounded-full inline-block"></span>
+        8. Criterios de Aceptación y Escenarios BDD (Gherkin)
+      </h3>
+      <div class="space-y-3 text-xs sm:text-sm">
+        <div class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-xs leading-relaxed overflow-x-auto">
+          <span class="text-emerald-400">@HU-FIJ-213 @smoke @happy_path</span><br>
+          <span class="text-cyan-300 font-bold">Escenario:</span> Captura conforme de Vale de Reserva de 7 dígitos y despliegue de confirmación TO BE<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Dado</span> que el Gestor de Integratel visualiza una orden en estado "Pre-Aprobado" en la grilla "/liqui"<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Cuando</span> hace clic en el botón superior "btnAsignarVr" (ícono de círculo con check dentro) de la columna ACCIÓN<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Entonces</span> se despliega el modal "mdlIngresoVr" con título "Ingrese vale de reserva"<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Y</span> el gestor digita el código numérico "0101013" y presiona "btnContinuarVr"<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Entonces</span> el sistema valida que la cadena cumple exactamente con la máscara de 7 dígitos numéricos<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Y</span> oculta el modal del Paso 1<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Y</span> despliega el diálogo confirmatorio "mdlConfirmacionVr" con la pregunta "¿Está seguro de asignar el vale de reserva?"<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Y</span> presenta el botón de confirmación rotulado "Si, Asignar VR".<br><br>
+          <span class="text-emerald-400">@HU-FIJ-213 @negative @validacion_formato</span><br>
+          <span class="text-cyan-300 font-bold">Escenario:</span> Bloqueo de avance por código con longitud menor a 7 dígitos o caracteres inválidos<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Dado</span> que el gestor se encuentra en el modal "mdlIngresoVr"<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Cuando</span> ingresa "12345" (5 dígitos) o intenta ingresar caracteres alfabéticos<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Y</span> hace clic en el botón "btnContinuarVr"<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Entonces</span> el sistema intercepta el evento e impide la apertura del diálogo confirmatorio<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Y</span> resalta el campo "txtCodigoVr" en estado de advertencia<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Y</span> presenta el mensaje oficial "MSG-FIJ-602": "El vale de reserva debe tener 7 dígitos."<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Y</span> mantiene el modal activo permitiendo la edición inmediata del valor.<br><br>
+          <span class="text-emerald-400">@HU-FIJ-213 @alternative @retorno_paso1</span><br>
+          <span class="text-cyan-300 font-bold">Escenario:</span> Retorno al Paso 1 desde el diálogo confirmatorio para rectificación<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Dado</span> que el gestor se encuentra en el diálogo confirmatorio del Paso 2<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Cuando</span> hace clic en el botón "btnCancelarConfirmacionVr" ("Cancelar")<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Entonces</span> el sistema cierra el diálogo confirmatorio<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Y</span> reabre el modal "mdlIngresoVr" del Paso 1 conservando el valor previamente ingresado<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Y</span> permite al gestor modificar el código sin tener que reiniciar todo el flujo desde la grilla.
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 9: Evidencias Visuales -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+        <span class="w-2.5 h-6 bg-blue-500 rounded-full inline-block"></span>
+        9. Evidencias Visuales y Referencias de Pantalla
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="space-y-2">
+          <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Botón de Aprobación (Check en Círculo)</h4>
+          <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm bg-slate-50 p-2">
+            <img src="assets/Boton%20de%20aprobación.png" alt="Botón de Aprobación" class="w-full h-auto rounded-lg hover:scale-105 transition duration-200">
+          </div>
+          <p class="text-xs text-slate-500">Botón superior de columna ACCIÓN en la grilla /liqui, habilitado para POs en estado Pre-aprobado.</p>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Modal Paso 1: Ingreso de VR</h4>
+          <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm bg-slate-50 p-2">
+            <img src="assets/Mensaje%20de%20validación.png" alt="Modal Paso 1" class="w-full h-auto rounded-lg hover:scale-105 transition duration-200">
+          </div>
+          <p class="text-xs text-slate-500">Ventana modal "Ingrese vale de reserva" con máscara reactiva de 7 dígitos y validación de formato.</p>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Modal Paso 2: Diálogo Confirmatorio TO BE</h4>
+          <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm bg-slate-50 p-2">
+            <img src="assets/Mensaje%20de%20confirmación.png" alt="Modal Paso 2" class="w-full h-auto rounded-lg hover:scale-105 transition duration-200">
+          </div>
+          <p class="text-xs text-slate-500">Corrección TO BE: "¿Está seguro de asignar el vale de reserva?" y botón "Si, Asignar VR".</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+    let z = { d1: 1 }, tr = { d1: { x: 0, y: 0 } }, dr = { d1: false }, s = { d1: { x: 0, y: 0 } };
+    function uz(id) {
+      document.getElementById('c_' + id).style.transform = `translate(${tr[id].x}px, ${tr[id].y}px) scale(${z[id]})`;
+    }
+    function zi(id) { z[id] = Math.min(z[id] + 0.15, 3.0); uz(id); }
+    function zo(id) { z[id] = Math.max(z[id] - 0.15, 0.4); uz(id); }
+    function zr(id) { z[id] = 1; tr[id] = { x: 0, y: 0 }; uz(id); }
+    ['d1'].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zt')) return;
+        dr[id] = true;
+        s[id] = { x: e.clientX - tr[id].x, y: e.clientY - tr[id].y };
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!dr[id]) return;
+        tr[id] = { x: e.clientX - s[id].x, y: e.clientY - s[id].y };
+        uz(id);
+      });
+      window.addEventListener('mouseup', () => { dr[id] = false; });
+      el.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const d = e.deltaY > 0 ? -0.1 : 0.1;
+        z[id] = Math.max(0.4, Math.min(3.0, z[id] + d));
+        uz(id);
+      }, { passive: false });
+    });
+  </script>
+</body>
+</html>

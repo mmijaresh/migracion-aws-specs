@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-221 (Técnica): Evaluación Transaccional de Solicitud VR, Excesos y S3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 520px; height: 640px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(30,41,59,0.9); padding: 6px; border-radius: 10px; border: 1px solid #475569; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #1e293b; border: 1px solid #475569; border-radius: 8px; color: #e2e8f0; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #334155; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-900/60 text-blue-300 border border-blue-700/50">Técnica · Backend Transaccional & S3</span>
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Spring Boot 3 · Aurora PostgreSQL · Amazon S3</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-FIJ-221: Evaluación Transaccional y Cierre TO BE</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-221-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-blue-500/50 text-xs font-medium rounded-lg text-blue-300 bg-blue-950/60 hover:bg-blue-900/60 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges Técnicos -->
+    <div class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-700 text-slate-200">Microservicio: ms-fija-gestion-vr</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-900/60 text-blue-300 border border-blue-700/50">Spring Boot 3.3.x (Java 21 LTS)</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-rose-900/60 text-rose-300 border border-rose-700/50">Amazon S3 (Evidencias Excel &le; 40 MB)</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Aurora PostgreSQL 16 Serverless v2</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">Scope: fija:exceso:request</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-900/60 text-indigo-300 border border-indigo-700/50">Permiso BD: 125</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-900/50 text-amber-300 border border-amber-700/50">Estado: Generated</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">HU-FIJ-221 — Especificación Técnica: Evaluación Transaccional de Solicitud VR, Gestión de Exceso con Evidencia S3 y Cierre Estandarizado TO BE</h2>
+      <p class="mt-2 text-slate-400 text-sm leading-relaxed max-w-4xl">
+        Diseño de arquitectura target para la evaluación transaccional de tope presupuestal en Spring Boot 3.3.x, control de colisiones concurrentes (RN-FIJ-076), transferencia multipart de evidencias Excel hacia Amazon S3 (&le; 40 MB), persistencia relacional en Amazon Aurora PostgreSQL 16 y reseteo integral de interfaz en Angular 18+.
+      </p>
+    </div>
+
+    <!-- 1. Arquitectura y Stack Tecnológico -->
+    <section class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl space-y-4">
+      <h3 class="text-xl font-bold text-white flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-blue-400 rounded-full"></span>
+        <span>1. Arquitectura de Solución y Stack Tecnológico Target</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-700/70">
+          <span class="text-blue-400 font-semibold block mb-1">Capa Frontend SPA</span>
+          <p class="text-slate-300 font-medium">Angular 18+ (MatDialog & Reactive)</p>
+          <p class="text-slate-400 mt-1">Gestión modal bloqueante, validación reactiva de archivos Excel (&le; 40 MB) y reseteo total post-cierre.</p>
+        </div>
+        <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-700/70">
+          <span class="text-rose-400 font-semibold block mb-1">Almacenamiento de Objetos</span>
+          <p class="text-slate-300 font-medium">Amazon S3 (Bucket Evidencias)</p>
+          <p class="text-slate-400 mt-1">Bucket con SSE-S3/KMS para sustentos de sobrecosto con prefijo <code>excesos-vr/{anio}/{mes}/</code>.</p>
+        </div>
+        <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-700/70">
+          <span class="text-purple-400 font-semibold block mb-1">Persistencia y Transacciones</span>
+          <p class="text-slate-300 font-medium">Amazon Aurora PostgreSQL 16</p>
+          <p class="text-slate-400 mt-1">Transacciones serializables en <code>solicitud_vale_reserva</code> y control ACID de excesos con bloqueo preventivo.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Seguridad y Matriz SoD / ABAC -->
+    <section class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl space-y-4">
+      <h3 class="text-xl font-bold text-white flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-purple-400 rounded-full"></span>
+        <span>2. Seguridad, Autenticación y Matriz SoD / ABAC (RN-GLO-002)</span>
+      </h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border border-slate-700 rounded-lg">
+          <thead class="bg-slate-900/80 text-slate-300">
+            <tr>
+              <th class="p-3 border-b border-slate-700">Perfil / Rol</th>
+              <th class="p-3 border-b border-slate-700">Scope JWT Requerido</th>
+              <th class="p-3 border-b border-slate-700">Permiso BD</th>
+              <th class="p-3 border-b border-slate-700">Control ABAC y Responsabilidad Técnica</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-700/70 text-slate-300">
+            <tr class="hover:bg-slate-700/30">
+              <td class="p-3 font-semibold text-white">TERRITORIO_INGENIERIA_CONTRATAS</td>
+              <td class="p-3 font-mono text-emerald-400">fija:vr:request:create, fija:exceso:request</td>
+              <td class="p-3 font-mono">125</td>
+              <td class="p-3">Operador EECC: Filtrado estricto por <code>custom:eecc_id == po.id_empresa_colab</code>. Carga evidencias de exceso y confirma solicitud.</td>
+            </tr>
+            <tr class="hover:bg-slate-700/30">
+              <td class="p-3 font-semibold text-white">TERRITORIO_INGENIERIA_GESTOR</td>
+              <td class="p-3 font-mono text-emerald-400">fija:vr:request:create</td>
+              <td class="p-3 font-mono">125</td>
+              <td class="p-3">Supervisión TDP: Recepción para aprobación downstream de solicitudes de exceso y vales de reserva en bandejas oficiales.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. Contratos de API REST (OpenAPI 3.0) -->
+    <section class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl space-y-4">
+      <h3 class="text-xl font-bold text-white flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-emerald-400 rounded-full"></span>
+        <span>3. Contratos de API REST (OpenAPI 3.0)</span>
+      </h3>
+      <div class="space-y-4 text-xs font-mono">
+        <div class="p-4 bg-slate-900/80 rounded-xl border border-slate-700 space-y-2">
+          <div class="flex items-center space-x-2">
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-900 text-emerald-300">POST</span>
+            <span class="text-slate-200">/api/v1/fija/gestion-vr/solicitudes/evaluar</span>
+          </div>
+          <p class="text-slate-400 font-sans text-xs">Evalúa concurrencia y tope presupuestal. Retorna ESCENARIO_A, ESCENARIO_B o ESCENARIO_C.</p>
+        </div>
+        <div class="p-4 bg-slate-900/80 rounded-xl border border-slate-700 space-y-2">
+          <div class="flex items-center space-x-2">
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-900 text-emerald-300">POST</span>
+            <span class="text-slate-200">/api/v1/fija/gestion-vr/solicitudes</span>
+          </div>
+          <p class="text-slate-400 font-sans text-xs">Registro estándar sin sobrecosto (Escenario C). Retorna código correlativo generado (ej. 201936029).</p>
+        </div>
+        <div class="p-4 bg-slate-900/80 rounded-xl border border-slate-700 space-y-2">
+          <div class="flex items-center space-x-2">
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-900 text-purple-300">POST</span>
+            <span class="text-slate-200">/api/v1/fija/gestion-vr/solicitudes-exceso (multipart/form-data)</span>
+          </div>
+          <p class="text-slate-400 font-sans text-xs">Transacciona exceso presupuestal (Escenario B): sube Excel a Amazon S3 (&le; 40 MB) y registra solicitud.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Diagrama de Secuencia E2E (Mermaid) con Pan & Zoom -->
+    <section class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <h3 class="text-xl font-bold text-white flex items-center space-x-2">
+          <span class="w-2.5 h-2.5 bg-blue-400 rounded-full"></span>
+          <span>4. Diagrama de Secuencia E2E (Mermaid Interactivo)</span>
+        </h3>
+        <span class="text-xs text-slate-400 font-medium">Use scroll para zoom y arrastre para desplazar</span>
+      </div>
+      
+      <div class="dv" id="v1">
+        <div class="zt">
+          <button class="zb" onclick="zm(1, 0.15)" title="Acercar">+</button>
+          <button class="zb" onclick="zm(1, -0.15)" title="Alejar">-</button>
+          <button class="zb" onclick="rz(1)" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="c1">
+          <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Contrata as Operador EECC (Navegador)
+    participant Angular as SPA Angular 18+ (MatDialog)
+    participant APIGW as AWS API Gateway (WAF + JWT)
+    participant Backend as Microservicio Fija (Spring Boot 3.3)
+    participant S3 as Amazon S3 Bucket (Evidencias)
+    participant Aurora as Amazon Aurora PostgreSQL
+
+    Note over Contrata, Aurora: 1. Disparo de Evaluación al pulsar "Aceptar" al pie de la grilla
+    Contrata->>Angular: Clic en botón "Aceptar"
+    Angular->>APIGW: POST /api/v1/fija/gestion-vr/solicitudes/evaluar
+    APIGW->>Backend: Validar JWT y delegar petición
+    Backend->>Aurora: SELECT COUNT(*) FROM solicitud_exceso_obra WHERE codigo_po = ? AND estado = 'PENDIENTE_APROBACION'
+    Aurora-->>Backend: Conteo de solicitudes pendientes
+
+    alt Escenario A: Exceso Pendiente de Aprobación (RN-FIJ-076)
+        Backend-->>Angular: 200 OK (ESCENARIO_A_EXCESO_PENDIENTE / MSG-FIJ-647)
+        Angular-->>Contrata: Despliega mdlMensajeInformativo ("Mensaje Informativo")
+        Contrata->>Angular: Clic en botón "OK"
+        Angular-->>Contrata: Cierra diálogo y preserva grilla intacta
+    else Escenario B: Nuevo Monto > Cotizado (RN-FIJ-077)
+        Backend->>Aurora: SELECT monto_cotizado FROM planobra_po WHERE codigo_po = ?
+        Aurora-->>Backend: Monto Cotizado: S/. 4,153.24
+        Backend-->>Angular: 200 OK (ESCENARIO_B_EXCESO_PRESUPUESTAL / Desglose Financiero)
+        Angular-->>Contrata: Despliega mdlExcesoPresupuestal con desglose económico
+        Contrata->>Angular: Selecciona Excel (<= 40 MB) + digita justificación + Clic en "¡Sí, generar solicitud!"
+        Angular->>APIGW: POST /api/v1/fija/gestion-vr/solicitudes-exceso (multipart/form-data)
+        APIGW->>Backend: Streaming de archivo y metadatos
+        Backend->>S3: PutObject (s3://.../excesos-vr/2026/11/PTR_timestamp.xlsx)
+        S3-->>Backend: 200 OK (ETag generado)
+        Backend->>Aurora: INSERT INTO solicitud_exceso_obra & solicitud_vale_reserva
+        Aurora-->>Backend: Commit Exitoso (Código Solicitud: 201936030)
+        Backend-->>Angular: 201 Created (Código 201936030)
+        Angular-->>Contrata: Despliega mdlCodigoSolicitud ("Código de Solicitud: 201936030")
+        Contrata->>Angular: Clic en "Aceptar"
+        Angular->>Angular: Ejecuta resetForm() integral TO BE
+        Angular-->>Contrata: Pantalla en estado inicial limpio
+    else Escenario C: Dentro del Presupuesto Cotizado (Happy Path)
+        Backend-->>Angular: 200 OK (ESCENARIO_C_ESTANDAR / MSG-FIJ-649)
+        Angular-->>Contrata: Despliega mdlConfirmacionEstandar (Cabecera roja #ff0000)
+        Contrata->>Angular: Clic en botón azul marino "Aceptar"
+        Angular->>APIGW: POST /api/v1/fija/gestion-vr/solicitudes
+        APIGW->>Backend: Despachar guardado estándar
+        Backend->>Aurora: INSERT INTO solicitud_vale_reserva & detalle (TX Serializable)
+        Aurora-->>Backend: Commit Exitoso (Código Solicitud: 201936029)
+        Backend-->>Angular: 201 Created (Código 201936029)
+        Angular-->>Contrata: Despliega mdlCodigoSolicitud ("Código de Solicitud: 201936029")
+        Contrata->>Angular: Clic en "Aceptar"
+        Angular->>Angular: Ejecuta resetForm() integral TO BE
+        Angular-->>Contrata: Pantalla en estado inicial limpio
+    end
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Esquema Relacional de Base de Datos -->
+    <section class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl space-y-4">
+      <h3 class="text-xl font-bold text-white flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-indigo-400 rounded-full"></span>
+        <span>5. Modelo de Datos Relacional (PostgreSQL 16)</span>
+      </h3>
+      <div class="overflow-x-auto text-xs font-mono">
+        <pre class="bg-slate-900/90 p-4 rounded-xl border border-slate-700 text-slate-300"><code>-- 1. Cabecera Transaccional de Solicitud de Vale de Reserva
+CREATE TABLE IF NOT EXISTS fija_gestion_vr.solicitud_vale_reserva (
+    id_solicitud_vr         BIGSERIAL PRIMARY KEY,
+    codigo_solicitud        VARCHAR(20) NOT NULL UNIQUE,
+    codigo_po               VARCHAR(30) NOT NULL,
+    itemplan                VARCHAR(30) NOT NULL,
+    vale_reserva            VARCHAR(10) NOT NULL,
+    id_empresa_colab        INTEGER NOT NULL,
+    id_jefatura             INTEGER NOT NULL,
+    centro                  VARCHAR(10) NOT NULL DEFAULT 'PR02',
+    almacen                 VARCHAR(10) NOT NULL,
+    estado_solicitud        VARCHAR(30) NOT NULL DEFAULT 'PENDIENTE_VALIDACION',
+    monto_total             NUMERIC(14, 2) NOT NULL DEFAULT 0.00,
+    es_exceso               BOOLEAN NOT NULL DEFAULT FALSE,
+    id_solicitud_exceso     BIGINT,
+    usuario_registro        VARCHAR(50) NOT NULL,
+    created_at              TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    updated_at              TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
+);
+
+-- 2. Tabla de Solicitudes de Ampliación de Costo (Exceso)
+CREATE TABLE IF NOT EXISTS fija_gestion_vr.solicitud_exceso_obra (
+    id_solicitud_exceso     BIGSERIAL PRIMARY KEY,
+    codigo_solicitud        VARCHAR(20) NOT NULL UNIQUE,
+    codigo_po               VARCHAR(30) NOT NULL,
+    itemplan                VARCHAR(30) NOT NULL,
+    monto_cotizado_material NUMERIC(14, 2) NOT NULL,
+    monto_consumido         NUMERIC(14, 2) NOT NULL DEFAULT 0.00,
+    nuevo_monto_total       NUMERIC(14, 2) NOT NULL,
+    monto_exceso            NUMERIC(14, 2) NOT NULL,
+    comentario_justificacion TEXT NOT NULL,
+    s3_bucket               VARCHAR(100) NOT NULL,
+    s3_key_evidencia        VARCHAR(300) NOT NULL,
+    nombre_archivo_original VARCHAR(250) NOT NULL,
+    tamano_bytes            BIGINT NOT NULL,
+    estado                  VARCHAR(30) NOT NULL DEFAULT 'PENDIENTE_APROBACION',
+    usuario_registro        VARCHAR(50) NOT NULL,
+    created_at              TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    CONSTRAINT chk_monto_exceso_positivo CHECK (monto_exceso > 0)
+);</code></pre>
+      </div>
+    </section>
+
+  </div>
+
+  <footer class="mt-12 py-6 border-t border-slate-800 text-center text-xs text-slate-500 no-print">
+    HU-FIJ-221 · Especificación Técnica · Arquitectura Cloud Target · AWS Docs-as-Code Framework
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });
+
+    const z = { 1: { s: 1, x: 0, y: 0, d: false, lx: 0, ly: 0 } };
+
+    function up(id) {
+      const c = document.getElementById('c' + id);
+      if (c) c.style.transform = `translate(${z[id].x}px, ${z[id].y}px) scale(${z[id].s})`;
+    }
+
+    function zm(id, d) {
+      z[id].s = Math.max(0.4, Math.min(3, z[id].s + d));
+      up(id);
+    }
+
+    function rz(id) {
+      z[id].s = 1; z[id].x = 0; z[id].y = 0;
+      up(id);
+    }
+
+    document.querySelectorAll('.dv').forEach(v => {
+      const id = v.id.replace('v', '');
+      v.addEventListener('wheel', e => {
+        e.preventDefault();
+        zm(id, e.deltaY < 0 ? 0.1 : -0.1);
+      }, { passive: false });
+
+      v.addEventListener('mousedown', e => {
+        if (e.target.closest('.zt')) return;
+        z[id].d = true;
+        z[id].lx = e.clientX - z[id].x;
+        z[id].ly = e.clientY - z[id].y;
+      });
+
+      window.addEventListener('mousemove', e => {
+        if (!z[id].d) return;
+        z[id].x = e.clientX - z[id].lx;
+        z[id].y = e.clientY - z[id].ly;
+        up(id);
+      });
+
+      window.addEventListener('mouseup', () => { z[id].d = false; });
+    });
+  </script>
+</body>
+</html>

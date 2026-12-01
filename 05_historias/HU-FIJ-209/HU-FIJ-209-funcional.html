@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-209 (Funcional): Modal de Captura y Validación de Vale de Reserva (7 Dígitos)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 480px; height: 600px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Funcional · Fija</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Gestión VR</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-209: Modal de Captura y Validación de Vale de Reserva (7 Dígitos)</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-209-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-209</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Estado: Generated</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Permiso DB: 296</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Flujo: FL-FIJ-RT-LIQUIOPEX</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Pattern: 2-Step Modal Validation</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Modal de Captura y Validación de Formato de Vale de Reserva (7 Dígitos Numéricos)</h2>
+      <p class="mt-2 text-slate-600 leading-relaxed text-sm sm:text-base">
+        Especificación funcional detallada del patrón de interacción en dos pasos seguros para el ingreso asistido y confirmación homologada TO BE de Vales de Reserva en proyectos OPEX de Red Fija.
+      </p>
+    </div>
+
+    <!-- 1. Declaración de Historia de Usuario -->
+    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-2xl p-6 shadow-sm">
+      <h3 class="text-sm font-bold text-blue-900 uppercase tracking-wider mb-4 flex items-center gap-2">
+        <span>📋 Declaración de Historia de Usuario</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white p-4 rounded-xl border border-blue-100 shadow-xs">
+          <p class="text-xs font-bold text-blue-600 uppercase">Como</p>
+          <p class="mt-1 text-sm font-medium text-slate-800">Gestor de Integratel (TDP) con permiso DB 296 en la Bandeja de Aprobación OPEX (<code>/liquiOpex</code>),</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-blue-100 shadow-xs">
+          <p class="text-xs font-bold text-indigo-600 uppercase">Quiero</p>
+          <p class="mt-1 text-sm font-medium text-slate-800">Hacer clic en el botón superior de la columna ACCIÓN para desplegar el modal interactivo, ingresar un Vale de Reserva de exactamente 7 dígitos numéricos y validar el diálogo confirmatorio TO BE,</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-blue-100 shadow-xs">
+          <p class="text-xs font-bold text-emerald-600 uppercase">Para</p>
+          <p class="mt-1 text-sm font-medium text-slate-800">Prevenir errores de digitación en órdenes OPEX, eliminar terminologías anacrónicas ("grafo") y asegurar que solo códigos homologados lleguen a la persistencia transaccional.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Alcance Operativo -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+        <h4 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+          <span class="text-emerald-500">✓</span> Alcance de la Microhistoria (Dentro)
+        </h4>
+        <ul class="text-sm text-slate-600 space-y-2 list-disc list-inside">
+          <li>Apertura del diálogo modal <code>mdlIngresoVR</code> al pulsar <code>btnAbrirAsignarVR</code> en una orden en estado <code>Pre-aprobado</code>.</li>
+          <li>Foco automático y texto de ayuda (placeholder: <code>"ejm: 0000000"</code>) en el control <code>txtValeReserva</code>.</li>
+          <li>Bloqueo reactivo inmediato ante pulsación de caracteres alfabéticos, espacios o caracteres especiales.</li>
+          <li>Validación estricta de formato y longitud exacta de 7 caracteres numéricos (<code>^[0-9]{7}$</code>, <code>RN-FIJ-023</code>).</li>
+          <li>Emisión de advertencia visual <code>MSG-FIJ-602</code> con resaltado de borde en rojo si no cumple la longitud.</li>
+          <li>Despliegue del diálogo confirmatorio <code>mdlConfirmacionVR</code> con texto corregido TO BE: <em>"¿Está seguro de asignar el vale de reserva?"</em>.</li>
+          <li>Botón confirmatorio homologado <strong>"Si, Asignar VR"</strong> (erradica AS-IS "Si, Asignar Grafo").</li>
+          <li>Retorno con preservación de texto digitado al pulsar <strong>"Cancelar"</strong> en el diálogo confirmatorio.</li>
+          <li>Cancelación total y reseteo al pulsar <strong>"CANCELAR"</strong> en el modal de captura.</li>
+        </ul>
+      </div>
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+        <h4 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+          <span class="text-rose-500">✗</span> Fuera de Alcance
+        </h4>
+        <ul class="text-sm text-slate-600 space-y-2 list-disc list-inside">
+          <li>Consulta, paginación y búsqueda multicriterio en la grilla principal (cubierto en <code>HU-FIJ-207</code>).</li>
+          <li>Generación y descarga de la planilla de auditoría de materiales en Excel (cubierto en <code>HU-FIJ-208</code>).</li>
+          <li>Persistencia transaccional de base de datos, pase a <code>Aprobado</code> / <code>En Obra</code>, débito en <code>cuenta_opex_pex</code> y auditoría en <code>log_planobra_po</code> (cubierto en <code>HU-FIJ-210</code>).</li>
+          <li>Edición o reasignación de órdenes que no estén en estado <code>Pre-aprobado</code>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 3. Gobernanza y Matriz SoD -->
+    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+        <span>🛡️ Gobernanza, Perfilamiento RBAC y Segregación SoD</span>
+      </h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm text-slate-600">
+          <thead class="bg-slate-100 text-slate-800 font-semibold uppercase text-xs">
+            <tr>
+              <th class="py-3 px-4">ID</th>
+              <th class="py-3 px-4">Perfil Oficial (SSOT)</th>
+              <th class="py-3 px-4">Familia / Dominio</th>
+              <th class="py-3 px-4">Rol Operativo</th>
+              <th class="py-3 px-4">Scopes JWT Target</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-900">145</td>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">TERRITORIO_INGENIERIA_GESTOR</td>
+              <td class="py-2.5 px-4">Territorio e Ingeniería PEX</td>
+              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-medium">Operador Principal</span></td>
+              <td class="py-2.5 px-4 font-mono text-xs">fija:opex:approve, fija:vr:assign</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-900">124</td>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">TERRITORIO_PEX_GESTOR</td>
+              <td class="py-2.5 px-4">Territorio e Ingeniería PEX</td>
+              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-medium">Gestor Territorial</span></td>
+              <td class="py-2.5 px-4 font-mono text-xs">fija:opex:approve, fija:vr:assign</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-900">150</td>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">TERRITORIO_PEX_CERTIFICADOR</td>
+              <td class="py-2.5 px-4">Territorio e Ingeniería PEX</td>
+              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-medium">Certificador PEX</span></td>
+              <td class="py-2.5 px-4 font-mono text-xs">fija:opex:approve, fija:vr:assign</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-900">151</td>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">TERRITORIO_PEX_HFC_OPERACIONES</td>
+              <td class="py-2.5 px-4">Territorio e Ingeniería PEX</td>
+              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-medium">Operaciones HFC</span></td>
+              <td class="py-2.5 px-4 font-mono text-xs">fija:opex:approve, fija:vr:assign</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-900">126</td>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">TERRITORIO_INGENIERIA_SOPORTE</td>
+              <td class="py-2.5 px-4">Territorio e Ingeniería PEX</td>
+              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">Soporte Zonal</span></td>
+              <td class="py-2.5 px-4 font-mono text-xs">fija:opex:approve, fija:vr:assign</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-900">106</td>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">DESPLIEGUE_SOPORTE</td>
+              <td class="py-2.5 px-4">Despliegue Red Fija y Móvil</td>
+              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">Soporte Despliegue</span></td>
+              <td class="py-2.5 px-4 font-mono text-xs">fija:opex:approve, fija:vr:assign</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-900">149</td>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">TI_SOPORTE</td>
+              <td class="py-2.5 px-4">Soporte, Auditoría y SoD</td>
+              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-medium">Super-Usuario TI</span></td>
+              <td class="py-2.5 px-4 font-mono text-xs">fija:admin:soporte, fija:opex:approve, fija:vr:assign</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="p-4 bg-amber-50 rounded-xl border border-amber-200 text-xs sm:text-sm text-amber-900 leading-relaxed">
+        <strong>Regla SoD (SOD-FIJ-001):</strong> Acceso estrictamente bloqueado para empresas colaboradoras (EECC). La contrata es la ejecutora y no puede auto-aprobarse órdenes ni emitirse vales de reserva de forma autónoma.
+      </div>
+    </div>
+
+    <!-- 4. Diagrama de Navegación Operativa (Mermaid con Pan & Zoom) -->
+    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <span>🗺️ Flujo de Navegación Operativa (Patrón 2 Pasos Seguros)</span>
+          </h3>
+          <p class="text-xs text-slate-500 mt-0.5">Usa los controles o la rueda del ratón y arrastre para explorar el diagrama interactivo.</p>
+        </div>
+      </div>
+
+      <div class="dv" id="flow-viewport">
+        <div class="zt">
+          <button class="zb" onclick="zoomIn()" title="Acercar">+</button>
+          <button class="zb" onclick="zoomOut()" title="Alejar">−</button>
+          <button class="zb" onclick="resetZoom()" title="Restablecer">↺</button>
+        </div>
+        <div class="dc" id="flow-content">
+          <pre class="mermaid">
+flowchart TD
+    subgraph S1 ["1. Disparo desde Grilla Principal (/liquiOpex)"]
+        A(["🟢 Inicio: Grilla liquiOpex"]) --> B["Gestor localiza orden en estado 'Pre-aprobado'"]
+        B --> C{"¿Gestor posee Permiso 296?"}
+        C -- "No" --> D["🔴 Botón btnAbrirAsignarVR oculto o deshabilitado"]
+        C -- "Sí" --> E["Clic en botón superior ACCIÓN (btnAbrirAsignarVR)"]
+    end
+
+    subgraph S2 ["2. Paso 1: Modal de Captura de Vale de Reserva"]
+        E --> F["Desplegar modal mdlIngresoVR ('Ingrese vale de reserva')"]
+        F --> G["Foco automático en txtValeReserva (Placeholder: 'ejm: 0000000')"]
+        G --> H["Gestor digita caracteres en txtValeReserva"]
+        H --> I{"¿Carácter es numérico [0-9]?"}
+        I -- "No" --> J["Interceptor bloquea pulsación (Solo números permitidos)"]
+        I -- "Sí" --> K["Aceptar dígito (Máximo 7 caracteres)"]
+        K --> L{"¿Clic en btnCancelarVR?"}
+        L -- "Sí" --> M["Cerrar modal, limpiar formulario y retornar a grilla"]
+        L -- "No" --> N["Clic en btnContinuarVR"]
+        N --> O{"¿Longitud exacta == 7 dígitos?"}
+        O -- "No" --> P["Resaltar borde rojo + Mostrar MSG-FIJ-602 ('El vale de reserva debe tener 7 dígitos.')"]
+        P --> G
+    end
+
+    subgraph S3 ["3. Paso 2: Diálogo Confirmatorio TO BE"]
+        O -- "Sí" --> Q["Ocultar mdlIngresoVR y desplegar mdlConfirmacionVR"]
+        Q --> R["Visualizar texto: '¿Está seguro de asignar el vale de reserva?' (MSG-FIJ-CNF-001)"]
+        R --> S{"¿Decisión del Gestor?"}
+        S -- "Clic en btnDescartarConfirmacion ('Cancelar')" --> T["Cerrar mdlConfirmacionVR y reabrir mdlIngresoVR con valor preservado"]
+        T --> G
+        S -- "Clic en btnConfirmarVR ('Si, Asignar VR')" --> U(["🏁 Cierre HU-FIJ-209: Disparar Transacción Backend HU-FIJ-210"])
+    end
+          </pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Matriz de Controles UI -->
+    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+        <span>🎛️ Matriz de Comportamiento de Interfaz y Controles UI</span>
+      </h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm text-slate-600">
+          <thead class="bg-slate-100 text-slate-800 font-semibold uppercase text-xs">
+            <tr>
+              <th class="py-3 px-4">Identificador Control</th>
+              <th class="py-3 px-4">Tipo</th>
+              <th class="py-3 px-4 text-center">¿Obligatorio?</th>
+              <th class="py-3 px-4">Función Operativa y Evento</th>
+              <th class="py-3 px-4">Comportamiento y Validación Reactiva</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-blue-700">btnAbrirAsignarVR</td>
+              <td class="py-2.5 px-4">Botón Fila</td>
+              <td class="py-2.5 px-4 text-center font-bold text-emerald-600">Sí</td>
+              <td class="py-2.5 px-4">Dispara <code>onClick</code> en celda de acción superior (icono check verde).</td>
+              <td class="py-2.5 px-4">Captura identificadores de la fila y despliega <code>mdlIngresoVR</code>.</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-blue-700">mdlIngresoVR</td>
+              <td class="py-2.5 px-4">Modal</td>
+              <td class="py-2.5 px-4 text-center font-bold text-emerald-600">Sí</td>
+              <td class="py-2.5 px-4">Contenedor primario de captura con backdrop estático.</td>
+              <td class="py-2.5 px-4">Título "Ingrese vale de reserva". Previene cierre accidental al hacer clic fuera.</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-blue-700">txtValeReserva</td>
+              <td class="py-2.5 px-4">Input Text</td>
+              <td class="py-2.5 px-4 text-center font-bold text-emerald-600">Sí</td>
+              <td class="py-2.5 px-4">Captura VR. Eventos <code>onKeyPress</code>, <code>onInput</code>, <code>onBlur</code>.</td>
+              <td class="py-2.5 px-4">Máscara reactiva <code>^[0-9]{7}$</code>. Máximo 7 car. Intercepta teclas no numéricas.</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-blue-700">btnContinuarVR</td>
+              <td class="py-2.5 px-4">Botón Acción</td>
+              <td class="py-2.5 px-4 text-center font-bold text-emerald-600">Sí</td>
+              <td class="py-2.5 px-4">Valida formato y avanza. Dispara <code>onClick</code>.</td>
+              <td class="py-2.5 px-4">Abre <code>mdlConfirmacionVR</code> si es válido (7 dígitos). Si no, activa <code>lblAlertaFormatoVR</code>.</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-blue-700">btnCancelarVR</td>
+              <td class="py-2.5 px-4">Botón Acción</td>
+              <td class="py-2.5 px-4 text-center font-bold text-slate-400">No</td>
+              <td class="py-2.5 px-4">Descarta la operación. Dispara <code>onClick</code>.</td>
+              <td class="py-2.5 px-4">Cierra <code>mdlIngresoVR</code>, limpia el input y retorna a la grilla sin cambios.</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-rose-700">lblAlertaFormatoVR</td>
+              <td class="py-2.5 px-4">Etiqueta</td>
+              <td class="py-2.5 px-4 text-center font-bold text-slate-400">No</td>
+              <td class="py-2.5 px-4">Notificación reactiva de validación en color rojo.</td>
+              <td class="py-2.5 px-4">Muestra <code>MSG-FIJ-602</code>: <em>"El vale de reserva debe tener 7 dígitos."</em></td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-blue-700">mdlConfirmacionVR</td>
+              <td class="py-2.5 px-4">Modal Alerta</td>
+              <td class="py-2.5 px-4 text-center font-bold text-emerald-600">Sí</td>
+              <td class="py-2.5 px-4">Paso 2 de confirmación visual asistida TO BE.</td>
+              <td class="py-2.5 px-4">Muestra pregunta: <em>"¿Está seguro de asignar el vale de reserva?"</em> (Poka-Yoke vs grafo).</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-emerald-700">btnConfirmarVR</td>
+              <td class="py-2.5 px-4">Botón Aprobación</td>
+              <td class="py-2.5 px-4 text-center font-bold text-emerald-600">Sí</td>
+              <td class="py-2.5 px-4">Rotulado como <strong>"Si, Asignar VR"</strong>. Dispara <code>onClick</code>.</td>
+              <td class="py-2.5 px-4">Transfiere el control a <code>HU-FIJ-210</code> para ejecución transaccional backend.</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-700">btnDescartarConfirmacion</td>
+              <td class="py-2.5 px-4">Botón Cancelar</td>
+              <td class="py-2.5 px-4 text-center font-bold text-slate-400">No</td>
+              <td class="py-2.5 px-4">Rotulado como <strong>"Cancelar"</strong>. Dispara <code>onClick</code>.</td>
+              <td class="py-2.5 px-4">Cierra diálogo confirmatorio y restaura <code>mdlIngresoVR</code> preservando el valor digitado.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 6. Reglas de Negocio y Mensajes -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-3">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <span>📜 Reglas de Negocio Oficiales (SSOT)</span>
+        </h3>
+        <div class="space-y-3 text-xs sm:text-sm">
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+            <span class="font-bold text-blue-700 font-mono">RN-GLO-001</span>
+            <p class="font-semibold text-slate-800 mt-0.5">Inmutabilidad de Identificadores</p>
+            <p class="text-slate-600 mt-1">El código de Vale de Reserva capturado queda asociado unívocamente a la orden y no puede reasignarse a otra PTR.</p>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+            <span class="font-bold text-blue-700 font-mono">RN-GLO-002</span>
+            <p class="font-semibold text-slate-800 mt-0.5">Autenticación y Autorización RBAC</p>
+            <p class="text-slate-600 mt-1">La captura del VR solo procede bajo credenciales activas del Gestor TDP portador de Permiso DB 296.</p>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+            <span class="font-bold text-blue-700 font-mono">RN-FIJ-023</span>
+            <p class="font-semibold text-slate-800 mt-0.5">Formato Estricto de Vale de Reserva (7 Dígitos)</p>
+            <p class="text-slate-600 mt-1">El código debe cumplir estrictamente con la expresión regular <code>^[0-9]{7}$</code>. Se prohíben caracteres alfabéticos, espacios o longitudes distintas a 7.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-3">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <span>💬 Catálogo Oficial de Mensajes</span>
+        </h3>
+        <div class="space-y-3 text-xs sm:text-sm">
+          <div class="p-3 bg-rose-50 rounded-xl border border-rose-200">
+            <span class="font-bold text-rose-700 font-mono">MSG-FIJ-601</span>
+            <p class="font-semibold text-slate-800 mt-0.5">"Su sesión ha expirado, ingrese nuevamente."</p>
+            <p class="text-slate-600 mt-1">Token de autenticación expirado al interactuar con el diálogo modal.</p>
+          </div>
+          <div class="p-3 bg-amber-50 rounded-xl border border-amber-200">
+            <span class="font-bold text-amber-700 font-mono">MSG-FIJ-602</span>
+            <p class="font-semibold text-slate-800 mt-0.5">"El vale de reserva debe tener 7 dígitos."</p>
+            <p class="text-slate-600 mt-1">Longitud incorrecta en el input numérico al intentar avanzar con CONTINUAR.</p>
+          </div>
+          <div class="p-3 bg-blue-50 rounded-xl border border-blue-200">
+            <span class="font-bold text-blue-700 font-mono">MSG-FIJ-CNF-001</span>
+            <p class="font-semibold text-slate-800 mt-0.5">"¿Está seguro de asignar el vale de reserva?"</p>
+            <p class="text-slate-600 mt-1">Diálogo confirmatorio oficial TO BE (Poka-Yoke erradicando "grafo").</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. Evidencias Visuales -->
+    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+        <span>🖼️ Evidencias Visuales del Módulo</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
+          <img src="assets/Bandeja%20de%20Aprobación%20OPEX.png" alt="Bandeja de Aprobación OPEX" class="w-full h-48 object-cover">
+          <div class="p-3 text-xs text-slate-600">
+            <strong>Bandeja OPEX:</strong> Botón superior de acción para apertura modal de VR.
+          </div>
+        </div>
+        <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
+          <img src="assets/Modal%20Aprobación.png" alt="Modal de Captura y Alerta" class="w-full h-48 object-cover">
+          <div class="p-3 text-xs text-slate-600">
+            <strong>Modal y Confirmación:</strong> Captura con "ejm: 0000000" y corrección Poka-Yoke de confirmación.
+          </div>
+        </div>
+        <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
+          <img src="assets/Mensaje%20de%20Validación.png" alt="Mensaje de Validación" class="w-full h-48 object-cover">
+          <div class="p-3 text-xs text-slate-600">
+            <strong>Validación Reactiva:</strong> Mensaje de alerta por formato o longitud no conforme (7 dígitos).
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. Criterios de Aceptación BDD -->
+    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+        <span>🥒 Criterios de Aceptación BDD Gherkin</span>
+      </h3>
+      <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs sm:text-sm overflow-x-auto"><code># language: es
+@HU-FIJ-209 @gestion_vr @modal_vr @despliegue_fija
+Característica: Modal de Captura y Validación de Formato de Vale de Reserva en Proyectos OPEX
+
+  @smoke @happy_path
+  Escenario: Apertura de modal e ingreso conforme de Vale de Reserva de 7 dígitos
+    Dado que el Gestor localiza una orden en estado "Pre-aprobado" en "/liquiOpex"
+    Cuando hace clic en el botón superior "btnAbrirAsignarVR"
+    Entonces el sistema despliega el modal "mdlIngresoVR" con el título "Ingrese vale de reserva"
+    Y cuando el gestor ingresa "6543210" en "txtValeReserva" y presiona "btnContinuarVR"
+    Entonces el sistema valida el formato de 7 dígitos (RN-FIJ-023)
+    Y despliega el diálogo confirmatorio "mdlConfirmacionVR" con la pregunta "¿Está seguro de asignar el vale de reserva?"
+    Y muestra el botón de confirmación "Si, Asignar VR".
+
+  @negative @validation_length
+  Escenario: Bloqueo por ingreso de Vale de Reserva con menos de 7 dígitos
+    Dado que el gestor tiene abierto el modal "mdlIngresoVR"
+    Cuando ingresa "12345" (5 dígitos) en "txtValeReserva" y pulsa "btnContinuarVR"
+    Entonces el sistema bloquea el paso de confirmación
+    Y muestra el mensaje de advertencia "MSG-FIJ-602": "El vale de reserva debe tener 7 dígitos."
+    Y mantiene el modal abierto permitiendo la corrección del dato.
+
+  @negative @validation_non_numeric
+  Escenario: Bloqueo de ingreso de caracteres alfanuméricos
+    Dado que el gestor interactúa con el campo "txtValeReserva"
+    Cuando intenta tipear caracteres alfabéticos como "VR12345"
+    Entonces el interceptor reactivo bloquea el ingreso de caracteres no numéricos.
+
+  @alternative @cancel_step1
+  Escenario: Cancelación de la captura en el primer paso
+    Dado que el gestor abrió el modal "mdlIngresoVR"
+    Cuando hace clic en el botón "btnCancelarVR"
+    Entonces el sistema cierra la ventana modal descartando el texto digitado y retornando a la grilla sin cambios.
+
+  @alternative @cancel_step2
+  Escenario: Descarte en el diálogo confirmatorio (Paso 2)
+    Dado que el gestor visualiza el diálogo confirmatorio "mdlConfirmacionVR"
+    Cuando presiona el botón "Cancelar" ("btnDescartarConfirmacion")
+    Entonces el sistema retorna al modal de captura "mdlIngresoVR" preservando el código digitado para su rectificación.</code></pre>
+    </div>
+
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+
+    let scale = 1, posX = 0, posY = 0, isDragging = false, startX, startY;
+    const content = document.getElementById('flow-content');
+    const viewport = document.getElementById('flow-viewport');
+
+    function updateTransform() {
+      content.style.transform = `translate(${posX}px, ${posY}px) scale(${scale})`;
+    }
+
+    function zoomIn() { scale = Math.min(scale * 1.2, 3); updateTransform(); }
+    function zoomOut() { scale = Math.max(scale / 1.2, 0.4); updateTransform(); }
+    function resetZoom() { scale = 1; posX = 0; posY = 0; updateTransform(); }
+
+    viewport.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.zt')) return;
+      isDragging = true;
+      startX = e.clientX - posX;
+      startY = e.clientY - posY;
+      viewport.style.cursor = 'grabbing';
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      posX = e.clientX - startX;
+      posY = e.clientY - startY;
+      updateTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+      viewport.style.cursor = 'grab';
+    });
+
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const delta = e.deltaY > 0 ? 0.9 : 1.1;
+      scale = Math.min(Math.max(scale * delta, 0.4), 3);
+      updateTransform();
+    }, { passive: false });
+  </script>
+</body>
+</html>

@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-214 (Funcional): Aprobación Transaccional de PO CAPEX y Orquestación SIOM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 480px; height: 600px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Funcional · Fija</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Gestión VR · CAPEX</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-214: Aprobación Transaccional CAPEX</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-214-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-214</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Estado: Generated</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Permiso DB: 11</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Flujo: FL-FIJ-RT-LIQUI</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Transición: Pre-aprobado → Aprobado</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-teal-100 text-teal-700">Obra: En Obra (4)</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-rose-100 text-rose-700">Satélites: SIOM / SISEGO</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Aprobación Transaccional de PO CAPEX, Asignación de VR, Pase a En Obra y Orquestación SIOM</h2>
+      <p class="mt-2 text-slate-600 leading-relaxed text-sm sm:text-base">
+        Transacción atómica ACID para la confirmación de la asignación del Vale de Reserva de 7 dígitos, actualización de la PO a estado "Aprobado", transición del ItemPlan a "En Obra", sincronización PEP-Grafo, despacho de Orden de Servicio a SIOM, cierre limpio de UI y auditoría en consola de obra.
+      </p>
+    </div>
+
+    <!-- Sección 1: Declaración de la Historia -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+        <span class="w-2.5 h-6 bg-emerald-500 rounded-full inline-block"></span>
+        1. Declaración de la Historia de Usuario
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+          <p class="text-xs uppercase font-bold text-slate-400 mb-1">Como</p>
+          <p class="text-sm font-semibold text-slate-800">Gestor de Integratel (TDP) / Robot RPA</p>
+          <p class="text-xs text-slate-500 mt-1">Con atribuciones de aprobación en la Bandeja de Aprobación CAPEX (/liqui).</p>
+        </div>
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+          <p class="text-xs uppercase font-bold text-slate-400 mb-1">Quiero</p>
+          <p class="text-sm font-semibold text-slate-800">Confirmar la asignación del VR validado</p>
+          <p class="text-xs text-slate-500 mt-1">Ejecutando la transacción atómica que actualiza la PO, transiciona el ItemPlan a "En Obra" y despacha a SIOM.</p>
+        </div>
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+          <p class="text-xs uppercase font-bold text-slate-400 mb-1">Para</p>
+          <p class="text-sm font-semibold text-slate-800">Cerrar limpiamente la certificación CAPEX</p>
+          <p class="text-xs text-slate-500 mt-1">Garantizar pase a ejecución física, remover reactivamente la fila y auditar en Detalle Itemplan y Detalle de PO.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 2: Contexto Operativo y Alcance -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+        <span class="w-2.5 h-6 bg-indigo-500 rounded-full inline-block"></span>
+        2. Contexto Operativo y Alcance de Negocio
+      </h3>
+      <div class="space-y-3 text-sm text-slate-600 leading-relaxed">
+        <p>
+          La confirmación de la asignación del Vale de Reserva transforma el requerimiento presupuestado en una orden legalmente aprobada para retiro de existencias en almacén nacional PR02.
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
+          <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-100 space-y-2">
+            <h4 class="font-bold text-emerald-900 text-sm">Dentro del Alcance (HU-FIJ-214)</h4>
+            <ul class="text-xs space-y-1.5 text-emerald-800 list-disc list-inside">
+              <li>Recepción de confirmación desde el diálogo TO BE (<code class="bg-white px-1 py-0.5 rounded">btnConfirmarAsignacionVr</code> / "Si, Asignar VR").</li>
+              <li>Validación de no duplicidad de VR (<code class="bg-white px-1 py-0.5 rounded">RN-GLO-001</code>).</li>
+              <li>Actualización atómica de la PO a estado "Aprobado" (código 3).</li>
+              <li>Transición del ItemPlan a "En Obra" (código 4).</li>
+              <li>Sincronización de enlaces PEP 2 y Grafo SAP (<code class="bg-white px-1 py-0.5 rounded">RN-FIJ-005</code>).</li>
+              <li>Despacho automático de Orden de Servicio hacia SIOM (<code class="bg-white px-1 py-0.5 rounded">RN-FIJ-024</code>) y notificación SISEGO.</li>
+              <li>Asiento de bitácora inmutable en <code class="bg-white px-1 py-0.5 rounded">log_planobra_po</code> con controlador 'BANDEJA APROB'.</li>
+              <li>Publicación de evento Kafka <code class="bg-white px-1 py-0.5 rounded">fija.vr.capex_aprobado</code>.</li>
+              <li>Cierre limpio y definitivo de modales en UI, eliminando reaperturas erróneas.</li>
+              <li>Remoción reactiva de la fila en grilla y Toast de éxito (<code class="bg-white px-1 py-0.5 rounded">MSG-FIJ-618</code>).</li>
+              <li>Visualización post-aprobación en Detalle Itemplan (tarjeta en verde esmeralda <code class="bg-white px-1 py-0.5 rounded">#009688</code>) y Detalle de PO (columna VALE DE RESERVA).</li>
+            </ul>
+          </div>
+          <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+            <h4 class="font-bold text-slate-800 text-sm">Fuera del Alcance (Otras Historias)</h4>
+            <ul class="text-xs space-y-1.5 text-slate-600 list-disc list-inside">
+              <li>Captura de VR y validación de máscara de 7 dígitos (cubierta en <code class="bg-white px-1 py-0.5 rounded">HU-FIJ-213</code>).</li>
+              <li>Descarga y auditoría de materiales en Excel SAP de 16 col. (cubierta en <code class="bg-white px-1 py-0.5 rounded">HU-FIJ-212</code>).</li>
+              <li>Liquidación técnica y económica final de obra.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 3: Gobernanza y Roles -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+        <span class="w-2.5 h-6 bg-purple-500 rounded-full inline-block"></span>
+        3. Gobernanza, Perfilamiento SoD y Matriz de Roles
+      </h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm text-slate-600">
+          <thead class="bg-slate-100 text-slate-700 uppercase font-semibold">
+            <tr>
+              <th class="p-3 rounded-l-lg">ID Perfil</th>
+              <th class="p-3">Nombre Oficial Rol RBAC</th>
+              <th class="p-3">Familia Funcional</th>
+              <th class="p-3">Responsabilidad</th>
+              <th class="p-3 rounded-r-lg">Scopes JWT Target</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr><td class="p-3 font-mono font-bold text-indigo-600">145</td><td class="p-3 font-semibold text-slate-800">TERRITORIO_INGENIERIA_GESTOR</td><td class="p-3">Territorio e Ingeniería PEX</td><td class="p-3">Operador Principal (Gestor TDP)</td><td class="p-3 font-mono text-xs">fija:capex:approve, fija:vr:assign</td></tr>
+            <tr><td class="p-3 font-mono font-bold text-indigo-600">124</td><td class="p-3 font-semibold text-slate-800">TERRITORIO_PEX_GESTOR</td><td class="p-3">Territorio e Ingeniería PEX</td><td class="p-3">Gestor Territorial PEX</td><td class="p-3 font-mono text-xs">fija:capex:approve, fija:vr:assign</td></tr>
+            <tr><td class="p-3 font-mono font-bold text-indigo-600">150</td><td class="p-3 font-semibold text-slate-800">TERRITORIO_PEX_CERTIFICADOR</td><td class="p-3">Territorio e Ingeniería PEX</td><td class="p-3">Certificador PEX</td><td class="p-3 font-mono text-xs">fija:capex:approve, fija:vr:assign</td></tr>
+            <tr><td class="p-3 font-mono font-bold text-indigo-600">151</td><td class="p-3 font-semibold text-slate-800">TERRITORIO_PEX_HFC_OPERACIONES</td><td class="p-3">Territorio e Ingeniería PEX</td><td class="p-3">Operaciones HFC/FTTH</td><td class="p-3 font-mono text-xs">fija:capex:approve, fija:vr:assign</td></tr>
+            <tr><td class="p-3 font-mono font-bold text-indigo-600">126</td><td class="p-3 font-semibold text-slate-800">TERRITORIO_INGENIERIA_SOPORTE</td><td class="p-3">Territorio e Ingeniería PEX</td><td class="p-3">Soporte Especializado Zonal</td><td class="p-3 font-mono text-xs">fija:capex:approve, fija:vr:assign</td></tr>
+            <tr><td class="p-3 font-mono font-bold text-indigo-600">106</td><td class="p-3 font-semibold text-slate-800">DESPLIEGUE_SOPORTE</td><td class="p-3">Despliegue Red Fija y Móvil</td><td class="p-3">Soporte Transversal Despliegue</td><td class="p-3 font-mono text-xs">fija:capex:approve, fija:support:manage</td></tr>
+            <tr><td class="p-3 font-mono font-bold text-indigo-600">149</td><td class="p-3 font-semibold text-slate-800">TI_SOPORTE</td><td class="p-3">Soporte, Auditoría y SoD</td><td class="p-3">Super-Usuario Operativo TI</td><td class="p-3 font-mono text-xs">fija:admin:soporte, fija:capex:approve</td></tr>
+            <tr><td class="p-3 font-mono font-bold text-indigo-600">4</td><td class="p-3 font-semibold text-slate-800">ADMINISTRADOR</td><td class="p-3">Administración y Seguridad</td><td class="p-3">Gobierno Global y Auditoría</td><td class="p-3 font-mono text-xs">fija:admin:global, fija:system:audit</td></tr>
+            <tr><td class="p-3 font-mono font-bold text-indigo-600">RPA</td><td class="p-3 font-semibold text-slate-800">RPASAPUSER</td><td class="p-3">Sistema Automatizado Robot</td><td class="p-3">Procesamiento Batch Desatendido (M2M)</td><td class="p-3 font-mono text-xs">fija:capex:approve, fija:system:rpa</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 flex items-center gap-2">
+        <span class="font-bold">Segregación SoD (SOD-FIJ-001):</span> Bloqueo total e inviolable para perfiles de contratas (EECC). No tienen autorización para aprobar órdenes ni afectar inventarios en SAP.
+      </div>
+    </div>
+
+    <!-- Sección 4: Diagrama de Proceso Interactivo (Mermaid) -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+          <span class="w-2.5 h-6 bg-teal-500 rounded-full inline-block"></span>
+          4. Diagrama de Navegación e Interacción Operativa
+        </h3>
+        <span class="text-xs text-slate-400">Arrastre para mover · Use controles para zoom</span>
+      </div>
+
+      <div class="dv" id="d1">
+        <div class="zt">
+          <button class="zb" onclick="zi('d1')">+</button>
+          <button class="zb" onclick="zo('d1')">-</button>
+          <button class="zb" onclick="zr('d1')">⟲</button>
+        </div>
+        <div class="dc" id="c_d1">
+          <pre class="mermaid">
+flowchart TD
+    subgraph S1 ["1. Disparo Confirmatorio desde Diálogo TO BE (HU-FIJ-213)"]
+        A(["🟢 Inicio: Gestor presiona 'Si, Asignar VR'"]) --> B["Activa spinner bloqueante spnProcesandoAprobacion"]
+        B --> C["Invoca transacción POST /api/v1/fija/capex/ordenes/{codigoPo}/asignar-vr"]
+    end
+
+    subgraph S2 ["2. Orquestación Transaccional en Backend"]
+        C --> D{"¿Token JWT válido y Scope fija:capex:approve?"}
+        D -- "No" --> E["🔴 403 Forbidden: Bloqueo de seguridad SOD-FIJ-001"]
+        D -- "Sí" --> F{"¿Código VR ya registrado previamente?"}
+        F -- "Sí" --> G["🔴 409 Conflict: Toast MSG-FIJ-611 'VR ya registrado'"]
+        F -- "No" --> H["Transacción Atómica: PO -> Aprobado (3) + VR 7 dígitos"]
+        H --> I["ItemPlan matriz -> En Obra (4)"]
+        I --> J["Sincronización de enlaces PEP 2 y Grafo SAP"]
+        J --> K["Despacho Orden de Servicio SIOM y notificación SISEGO"]
+        K --> L["Registro inmutable en bitácora log_planobra_po ('BANDEJA APROB')"]
+        L --> M["Publicación evento Kafka: fija.vr.capex_aprobado"]
+    end
+
+    subgraph S3 ["3. Cierre Limpio y Actualización Reactiva de UI"]
+        M --> N["Backend responde 200 OK"]
+        N --> O["Cierra automáticamente y definitivamente todos los modales"]
+        O --> P["Remueve reactivamente la fila aprobada de la grilla /liqui"]
+        P --> Q["Despliega Toast verde de éxito definitivo MSG-FIJ-618"]
+        Q --> R(["🟢 Orden lista para auditoría en Detalle Itemplan"])
+    end
+          </pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 5: Matriz de Controles UI y Corroboración con Assets -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+        <span class="w-2.5 h-6 bg-amber-500 rounded-full inline-block"></span>
+        5. Descripción del Requerimiento y Matriz de Controles UI
+      </h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm text-slate-600">
+          <thead class="bg-slate-100 text-slate-700 uppercase font-semibold">
+            <tr>
+              <th class="p-3 rounded-l-lg">Control UI</th>
+              <th class="p-3">Ubicación / Vista</th>
+              <th class="p-3">Tipo</th>
+              <th class="p-3">Evento</th>
+              <th class="p-3 rounded-r-lg">Comportamiento y Validación Reactiva (Angular 18+)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="p-3 font-mono font-bold text-purple-600">btnConfirmarAsignacionVr</td>
+              <td class="p-3 text-xs">Modal Paso 2 (<code class="bg-slate-100 px-1 py-0.5 rounded">mdlConfirmacionVr</code>)</td>
+              <td class="p-3 text-xs">Botón Confirmación</td>
+              <td class="p-3 font-mono text-xs">onClick</td>
+              <td class="p-3 text-xs">Deshabilita botón, activa spinner bloqueante e invoca al backend.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-bold text-purple-600">cardPoMatAprobada</td>
+              <td class="p-3 text-xs">Consola Detalle Itemplan</td>
+              <td class="p-3 text-xs">Tarjeta / Badge de Orden</td>
+              <td class="p-3 font-mono text-xs">Render / Estado</td>
+              <td class="p-3 text-xs">Muta a estado <strong>`Aprobado`</strong> con color de fondo <strong>verde esmeralda (`#009688`)</strong> (<code class="bg-slate-100 px-1 py-0.5 rounded">assets/PO_MAT aprobada.png</code>).</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-bold text-purple-600">cardPoMoPendiente</td>
+              <td class="p-3 text-xs">Consola Detalle Itemplan</td>
+              <td class="p-3 text-xs">Tarjeta / Badge de Orden</td>
+              <td class="p-3 font-mono text-xs">Render / Estado</td>
+              <td class="p-3 text-xs">Permanece en fondo salmón claro (<code class="bg-slate-100 px-1 py-0.5 rounded">#ff7875</code>) si aún no ha sido aprobada.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-bold text-purple-600">tabPresupuestoPo</td>
+              <td class="p-3 text-xs">Modal Detalle de PO</td>
+              <td class="p-3 text-xs">Tab Interactiva</td>
+              <td class="p-3 font-mono text-xs">onClick</td>
+              <td class="p-3 text-xs">Despliega la sección SAP con imputaciones PEP1, PEP2, GRAFO y VALE DE RESERVA.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-bold text-purple-600">colValeReserva</td>
+              <td class="p-3 text-xs">Grilla Presupuesto SAP</td>
+              <td class="p-3 text-xs">Columna de Tabla</td>
+              <td class="p-3 font-mono text-xs">Render</td>
+              <td class="p-3 text-xs font-semibold text-emerald-700">Exhibe formalmente el número de VR de 7 dígitos (<code class="bg-slate-100 px-1 py-0.5 rounded">assets/VR adjunto a la PO.png</code>).</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-bold text-purple-600">tstNotificacionExito</td>
+              <td class="p-3 text-xs">Global / Viewport</td>
+              <td class="p-3 text-xs">Toast Notificación</td>
+              <td class="p-3 font-mono text-xs">OnResponse 200</td>
+              <td class="p-3 text-xs">Despliega <code class="bg-slate-100 px-1 py-0.5 rounded">MSG-FIJ-618</code> durante 4 segundos tras el cierre definitivo de modales.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Sección 6 y 7: Reglas y Mensajería -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+          <span class="w-2.5 h-5 bg-rose-500 rounded-full inline-block"></span>
+          6. Reglas de Negocio Oficiales (SSOT)
+        </h3>
+        <div class="space-y-3 text-xs">
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+            <span class="font-bold text-rose-700">RN-GLO-001 (Inmutabilidad):</span>
+            <p class="text-slate-600 mt-1">El código de Vale de Reserva, número de PO e Itemplan vinculados son inmutables durante y después de la aprobación.</p>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+            <span class="font-bold text-rose-700">RN-FIJ-005 (Respaldo Presupuestal):</span>
+            <p class="text-slate-600 mt-1">Garantiza asignación sobre elementos PEP 2 y Grafo SAP válidos.</p>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+            <span class="font-bold text-rose-700">RN-FIJ-024 (Integración Automática SIOM):</span>
+            <p class="text-slate-600 mt-1">Genera y despacha la Orden de Servicio hacia la API SIOM si no existe previamente, persistiendo la traza en bitácoras satélites.</p>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+            <span class="font-bold text-rose-700">RN-FIJ-025 (Trazabilidad y Auditoría PO):</span>
+            <p class="text-slate-600 mt-1">Inserción inmutable en bitácora histórica identificando el controlador 'BANDEJA APROB', usuario de sesión y marca temporal.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+          <span class="w-2.5 h-5 bg-amber-500 rounded-full inline-block"></span>
+          7. Catálogo Oficial de Mensajes
+        </h3>
+        <div class="space-y-3 text-xs">
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+            <span class="font-bold text-emerald-700">MSG-FIJ-618 [Éxito Definitivo]:</span>
+            <p class="text-slate-700 font-medium mt-1">"Operación exitosa: Vale de Reserva asignado y PO aprobada correctamente."</p>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+            <span class="font-bold text-rose-700">MSG-FIJ-611 [Conflicto VR Duplicado]:</span>
+            <p class="text-slate-700 font-medium mt-1">"El vale de Reserva ya se encuentra registrado."</p>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+            <span class="font-bold text-amber-700">MSG-FIJ-615 [Advertencia SIOM]:</span>
+            <p class="text-slate-700 font-medium mt-1">"No se puede generar OS SIOM, la EECC no pertenece al mdf asignado."</p>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+            <span class="font-bold text-red-700">MSG-FIJ-ERR-010 [Error Transaccional]:</span>
+            <p class="text-slate-700 font-medium mt-1">"Error al asociar Vale de Reserva. La transacción no se completó."</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 8: Criterios BDD -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+        <span class="w-2.5 h-6 bg-cyan-500 rounded-full inline-block"></span>
+        8. Criterios de Aceptación y Escenarios BDD (Gherkin)
+      </h3>
+      <div class="space-y-3 text-xs sm:text-sm">
+        <div class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-xs leading-relaxed overflow-x-auto">
+          <span class="text-emerald-400">@HU-FIJ-214 @smoke @happy_path</span><br>
+          <span class="text-cyan-300 font-bold">Escenario:</span> Aprobación transaccional exitosa de orden CAPEX con cierre limpio y remoción de fila<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Dado</span> que el Gestor de Integratel ha confirmado la asignación del VR "0101013" para la orden "2026-881600267"<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Cuando</span> el sistema ejecuta la transacción de aprobación en el backend<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Entonces</span> verifica la unicidad y disponibilidad del código de Vale de Reserva<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Y</span> actualiza la orden "2026-881600267" al estado "Aprobado" (código 3) asociando el VR "0101013"<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Y</span> actualiza el ItemPlan matriz al estado "En Obra" (código 4)<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Y</span> sincroniza las tablas relacionales de PEP 2 y Grafo<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Y</span> orquesta el despacho de la Orden de Servicio a la API SIOM registrando la traza<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Y</span> asienta el registro inmutable de auditoría en la bitácora con controlador "BANDEJA APROB"<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Y</span> emite el evento de dominio a Kafka "fija.vr.capex_aprobado"<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Y</span> en el frontend cierra automáticamente y de forma definitiva todos los modales abiertos<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Y</span> presenta la notificación Toast de éxito "MSG-FIJ-618"<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Y</span> remueve reactivamente la fila aprobada de la grilla "/liqui" sin recargar la página.<br><br>
+          <span class="text-emerald-400">@HU-FIJ-214 @e2e @visualizacion_post_aprobacion</span><br>
+          <span class="text-cyan-300 font-bold">Escenario:</span> Verificación de cambio de estado, color y visualización de Vale de Reserva en Detalle Itemplan y Detalle de PO<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Dado</span> que la PO de materiales "2026-881600267" de la estación "FO" fue aprobada transaccionalmente con el Vale de Reserva "1232131"<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Cuando</span> el usuario consulta el ItemPlan en la vista "Detalle Itemplan"<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Entonces</span> la tarjeta de la orden de materiales "MAT_FO" se visualiza en estado "Aprobado"<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Y</span> el fondo de la tarjeta muta al color verde esmeralda distintivo de aprobación (#009688)<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Y</span> al hacer clic sobre la orden y acceder a la pestaña "PRESUPUESTO" en el modal de detalle<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Entonces</span> la grilla presupuestal SAP presenta la fila correspondiente con PEP1 "P-0055-26-0048-00112", PEP2 "P-0055-26-0048-00112-001" y Grafo "400000764464"<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Y</span> en la columna "VALE DE RESERVA" se visualiza formalmente el código de 7 dígitos "1232131"<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Y</span> en la columna "MONTO" se exhibe el importe total asignado "231.990".
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 9: Evidencias Visuales Corroboradas -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+        <span class="w-2.5 h-6 bg-blue-500 rounded-full inline-block"></span>
+        9. Evidencias Visuales y Referencias de Pantalla
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="space-y-2">
+          <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Consola Detalle Itemplan: Orden MAT_FO en Verde Esmeralda</h4>
+          <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm bg-slate-50 p-2">
+            <img src="assets/PO_MAT%20aprobada.png" alt="PO MAT Aprobada" class="w-full h-auto rounded-lg hover:scale-105 transition duration-200">
+          </div>
+          <p class="text-xs text-slate-500">En la consola de control de obra, la orden MAT_FO conmuta a estado "Aprobado" y adopta fondo verde esmeralda (#009688), contrastando con MO_FO en color salmón (#ff7875).</p>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Modal Detalle de PO: Columna VALE DE RESERVA en Pestaña PRESUPUESTO</h4>
+          <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm bg-slate-50 p-2">
+            <img src="assets/VR%20adjunto%20a%20la%20PO.png" alt="VR Adjunto a la PO" class="w-full h-auto rounded-lg hover:scale-105 transition duration-200">
+          </div>
+          <p class="text-xs text-slate-500">En la pestaña PRESUPUESTO de la orden, la columna VALE DE RESERVA exhibe formalmente el número de 7 dígitos numéricos (ej. 1232131) vinculado a PEP1, PEP2 y Grafo.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+    let z = { d1: 1 }, tr = { d1: { x: 0, y: 0 } }, dr = { d1: false }, s = { d1: { x: 0, y: 0 } };
+    function uz(id) {
+      document.getElementById('c_' + id).style.transform = `translate(${tr[id].x}px, ${tr[id].y}px) scale(${z[id]})`;
+    }
+    function zi(id) { z[id] = Math.min(z[id] + 0.15, 3.0); uz(id); }
+    function zo(id) { z[id] = Math.max(z[id] - 0.15, 0.4); uz(id); }
+    function zr(id) { z[id] = 1; tr[id] = { x: 0, y: 0 }; uz(id); }
+    ['d1'].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zt')) return;
+        dr[id] = true;
+        s[id] = { x: e.clientX - tr[id].x, y: e.clientY - tr[id].y };
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!dr[id]) return;
+        tr[id] = { x: e.clientX - s[id].x, y: e.clientY - s[id].y };
+        uz(id);
+      });
+      window.addEventListener('mouseup', () => { dr[id] = false; });
+      el.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const d = e.deltaY > 0 ? -0.1 : 0.1;
+        z[id] = Math.max(0.4, Math.min(3.0, z[id] + d));
+        uz(id);
+      }, { passive: false });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-218: Pre-Aprobación Transaccional y Reasignación SAP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 520px; height: 640px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.9); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; color: #334155; cursor: pointer; transition: all 0.15s ease; }
+    .zb:hover { background: #f1f5f9; color: #0f172a; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">Funcional · Transaccional / ACID</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Dominio Fija · Gestión VR</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-218: Pre-Aprobación Transaccional y Reasignación SAP</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-218-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges Funcionales -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">Módulo: HubLean → Gestión VR</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200">Flujo: FL-FIJ-RT-PREAPROB</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-800 border border-indigo-200">Épica Madre: HL-133</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">Permiso DB: 12 (Bandeja Pre Aprob)</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">Estado: Generated</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">HU-FIJ-218 — Pre-Aprobación Transaccional, Reasignación Automática de PEP 2/Grafo y Habilitación Downstream</h2>
+      <p class="mt-2 text-slate-600 text-sm leading-relaxed max-w-4xl">
+        Procesamiento transaccional atómico y flujo interactivo en dos fases (modal de advertencia y confirmación de éxito) para elevar la orden de trabajo de materiales a estado "PRE-APROBADO", reasignar estructura financiera en SAP (Elemento PEP 2 y Grafo) e imputar en la bitácora de auditoría, satisfaciendo la triple condición para su habilitación inmediata en la Bandeja de Aprobación CAPEX.
+      </p>
+    </div>
+
+    <!-- 1. Los Tres Efectos Clave de la Pre-Aprobación -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-emerald-600 rounded-full"></span>
+        <span>1. Los Tres Efectos Operativos y Financieros de la Pre-Aprobación</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <div class="bg-blue-50 p-4 rounded-xl border border-blue-200">
+          <span class="text-blue-800 font-bold block mb-1">1. Mutación de Estado</span>
+          <p class="text-slate-700 font-medium">Transición a "PRE-APROBADO"</p>
+          <p class="text-slate-600 mt-1">La orden pasa de <code>Pendiente</code> a <code>PRE-APROBADO</code>, saliendo de la bandeja de entrada y quedando formalmente certificada por el Gestor TDP.</p>
+        </div>
+        <div class="bg-purple-50 p-4 rounded-xl border border-purple-200">
+          <span class="text-purple-800 font-bold block mb-1">2. Reasignación Automática SAP</span>
+          <p class="text-slate-700 font-medium">Elemento PEP 2 + Grafo SAP</p>
+          <p class="text-slate-600 mt-1">El motor de grafos reasigna la estructura contable de segundo nivel y programa la reserva presupuestal del gasto de materiales.</p>
+        </div>
+        <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-200">
+          <span class="text-emerald-800 font-bold block mb-1">3. Habilitación Downstream</span>
+          <p class="text-slate-700 font-medium">Bandeja CAPEX (/liqui)</p>
+          <p class="text-slate-600 mt-1">Cumple simultáneamente la triple condición de visibilidad (PEP 2, Grafo, Pre-Aprobado) para que el gestor le asigne el Vale de Reserva de 7 dígitos.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Matriz SoD de Gobernanza -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-purple-600 rounded-full"></span>
+        <span>2. Gobernanza de Seguridad y Matriz SoD (RN-GLO-002)</span>
+      </h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+          <thead class="bg-slate-100 text-slate-700">
+            <tr>
+              <th class="p-3 border-b border-slate-200">Perfil / Rol Funcional</th>
+              <th class="p-3 border-b border-slate-200">ID Perfil</th>
+              <th class="p-3 border-b border-slate-200">Permiso DB</th>
+              <th class="p-3 border-b border-slate-200">Facultad Transaccional en Pre-Aprobación</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 text-slate-700">
+            <tr class="bg-emerald-50/50">
+              <td class="p-3 font-semibold text-emerald-950">TERRITORIO_INGENIERIA_GESTOR</td>
+              <td class="p-3 font-mono">145</td>
+              <td class="p-3 font-mono">12</td>
+              <td class="p-3 text-emerald-800">Operador Principal: Confirmación y ejecución de la pre-aprobación formal.</td>
+            </tr>
+            <tr class="bg-emerald-50/50">
+              <td class="p-3 font-semibold text-emerald-950">TERRITORIO_INGENIERIA_SOPORTE / DESPLIEGUE_SOPORTE</td>
+              <td class="p-3 font-mono">126 / 106</td>
+              <td class="p-3 font-mono">12</td>
+              <td class="p-3 text-emerald-800">Soporte Operativo: Desbloqueo y pre-aprobación de órdenes con quiebre zonal.</td>
+            </tr>
+            <tr class="bg-emerald-50/50">
+              <td class="p-3 font-semibold text-emerald-950">GESTOR DE OBRA / CAP / ADMINISTRADOR / TI_SOPORTE</td>
+              <td class="p-3 font-mono">92 / 45 / 4 / 149</td>
+              <td class="p-3 font-mono">12</td>
+              <td class="p-3 text-emerald-800">Supervisión, verificación presupuestal y soporte ante inconsistencias SAP.</td>
+            </tr>
+            <tr class="bg-rose-50/70">
+              <td class="p-3 font-semibold text-rose-950">JEFE DE OBRA EECC / TECNICO EECC / CONSULTOR COTIZACIONES</td>
+              <td class="p-3 font-mono">91 / 37 / 35</td>
+              <td class="p-3 font-mono text-rose-700">Sin permiso</td>
+              <td class="p-3 text-rose-800 font-medium">BLOQUEO TOTAL SoD (SOD-FIJ-001): Denegación HTTP 403 Forbidden y mensaje MSG-FIJ-632.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. Flujo en Dos Fases de Modales Interactivos -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-blue-600 rounded-full"></span>
+        <span>3. Interacción UI en Dos Fases (Advertencia SweetAlert y Éxito)</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+        <div class="bg-amber-50 p-4 rounded-xl border border-amber-200">
+          <span class="text-amber-900 font-bold block mb-2">Fase 1: Modal de Advertencia (mdlConfirmacionPreAprob)</span>
+          <p class="text-slate-700"><strong>Título:</strong> "Esta seguro de actualizar el estado a Preaprobado?"</p>
+          <p class="text-slate-700 mt-1"><strong>Subtítulo:</strong> "Asegurese de validar la informacion seleccionada!"</p>
+          <div class="flex gap-2 mt-3">
+            <span class="px-2 py-1 bg-white border border-slate-300 text-slate-700 rounded font-semibold">Cancel</span>
+            <span class="px-2 py-1 bg-blue-900 text-white rounded font-semibold">Si, actualizar estado!</span>
+          </div>
+        </div>
+        <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-200">
+          <span class="text-emerald-900 font-bold block mb-2">Fase 2: Modal de Confirmación de Éxito (mdlExitoPreAprob)</span>
+          <p class="text-slate-700"><strong>Icono:</strong> Check verde circular</p>
+          <p class="text-slate-700 mt-1"><strong>Mensaje Oficial:</strong> "Operacion Exitosa."</p>
+          <div class="mt-3">
+            <span class="px-3 py-1 bg-blue-600 text-white rounded font-semibold">OK</span>
+          </div>
+          <p class="text-slate-500 text-[11px] mt-2">Al pulsar "OK", se cierra el diálogo y la fila se remueve reactivamente de la grilla.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Diagrama de Flujo Interactivo con Pan & Zoom -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-emerald-600 rounded-full"></span>
+        <span>4. Flujo de Interacción Funcional (Mermaid Interactivo)</span>
+      </h3>
+      <p class="text-slate-600 text-xs">Utiliza los botones de control para acercar (+), alejar (−) o restablecer (⟲) el diagrama de flujo.</p>
+
+      <div class="dv" id="v1">
+        <div class="zt">
+          <button class="zb" onclick="zm(1, 0.2)" title="Acercar">+</button>
+          <button class="zb" onclick="zm(1, -0.2)" title="Alejar">−</button>
+          <button class="zb" onclick="rz(1)" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="c1">
+          <pre class="mermaid">
+flowchart TD
+    Start(["🟢 Usuario en /preAprob"]) --> ClickPreAprob["Clic en botón circular con check de la PO"]
+    ClickPreAprob --> CheckPermiso{"¿Cuenta con Permiso DB ID 12?<br/>(RN-GLO-002 / SoD)"}
+    
+    CheckPermiso -- No (EECC o No Autorizado) --> BlockSecurity["🔴 MSG-FIJ-632: Acceso Denegado<br/>Bloqueo transaccional perimetral"]
+    
+    CheckPermiso -- Sí --> OpenModalWarning["Desplegar Modal de Advertencia (mdlConfirmacionPreAprob)<br/>- Título: 'Esta seguro de actualizar el estado a Preaprobado?'<br/>- Subtítulo: 'Asegurese de validar la informacion seleccionada!'"]
+    
+    OpenModalWarning --> UserDecision{"Decisión del Gestor TDP"}
+    
+    UserDecision -- Clic en 'Cancel' o Tecla ESC --> CloseNoChange["Cerrar diálogo modal<br/>Sin cambios en datos ni bitácora"]
+    CloseNoChange --> ReturnGrid(["🟢 Retorno a grilla /preAprob"])
+    
+    UserDecision -- Clic en 'Si, actualizar estado!' --> StartTx["Activar spinner y bloquear controles<br/>Invocar transacción en backend"]
+    
+    StartTx --> ProcessBackend{"Procesamiento Backend Atómico"}
+    
+    ProcessBackend -- Falla en Grafo / SAP --> RollbackTx["Ejecutar reversión total (Rollback)<br/>Preservar estado original"]
+    RollbackTx --> ShowError["🔴 Notificación flotante: MSG-FIJ-634<br/>'Error al asociar Grafo'"]
+    ShowError --> ReturnGrid
+    
+    ProcessBackend -- Éxito Total --> CommitTx["1. Mutar estado de PO a 'PRE-APROBADO'<br/>2. Reasignar Elemento PEP 2 y Grafo SAP<br/>3. Reservar presupuesto de materiales<br/>4. Estampar asiento inmutable en historial de estados"]
+    
+    CommitTx --> OpenModalSuccess["Desplegar Modal de Éxito (mdlExitoPreAprob)<br/>- Icono: Check verde<br/>- Mensaje: 'Operacion Exitosa.'<br/>- Botón: 'OK'"]
+    
+    OpenModalSuccess --> ClickOk["Gestor presiona botón 'OK'"]
+    ClickOk --> CloseSuccessModal["Cerrar diálogo emergente"]
+    CloseSuccessModal --> RemoveRow["Remover reactivamente la fila de /preAprob"]
+    RemoveRow --> EnableDownstream["Habilitar orden en Bandeja CAPEX (/liqui)<br/>Triple condición de visibilidad cumplida"]
+    EnableDownstream --> EndFlow(["🟢 Orden Lista para Asignación de Vale de Reserva"])
+          </pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Evidencias Visuales de Referencia -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-amber-600 rounded-full"></span>
+        <span>5. Evidencias Visuales de Referencia (Assets Locales)</span>
+      </h3>
+      
+      <div class="space-y-4">
+        <h4 class="text-sm font-bold text-slate-800">5.1 Modal de Advertencia y Confirmación Previa (Paso 1)</h4>
+        <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-100 p-2 text-center">
+          <img src="assets/Mensaje%20de%20validación.png" alt="Modal de Advertencia SweetAlert" class="max-w-full h-auto mx-auto rounded shadow-sm">
+        </div>
+        <p class="text-xs text-slate-500 italic">Figura 1: Diálogo emergente de advertencia con título "¿Esta seguro de actualizar el estado a Preaprobado?", subtítulo "Asegurese de validar la informacion seleccionada!" y botones "Si, actualizar estado!" y "Cancel".</p>
+      </div>
+
+      <div class="space-y-4 pt-4 border-t border-slate-200">
+        <h4 class="text-sm font-bold text-slate-800">5.2 Modal de Confirmación de Éxito (Paso 2)</h4>
+        <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-100 p-2 text-center">
+          <img src="assets/Mensaje%20de%20confirmación.png" alt="Modal de Éxito SweetAlert" class="max-w-full h-auto mx-auto rounded shadow-sm">
+        </div>
+        <p class="text-xs text-slate-500 italic">Figura 2: Diálogo modal de confirmación con check verde, mensaje literal "Operacion Exitosa." y botón único "OK".</p>
+      </div>
+
+      <div class="space-y-4 pt-4 border-t border-slate-200">
+        <h4 class="text-sm font-bold text-slate-800">5.3 Historial de Estados de la PO (Trazabilidad y Auditoría)</h4>
+        <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-100 p-2 text-center">
+          <img src="assets/Cambio%20de%20estado%20PO.png" alt="Historial de Auditoría de la PO" class="max-w-full h-auto mx-auto rounded shadow-sm">
+        </div>
+        <p class="text-xs text-slate-500 italic">Figura 3: Asiento formal en el historial de estados de la PO reflejando el estado "PRE-APROBADO", marca temporal exacta y usuario en sesión responsable (ej. "HUBLEAN SOPORTE").</p>
+      </div>
+    </section>
+
+  </div>
+
+  <footer class="mt-12 py-6 border-t border-slate-200 text-center text-xs text-slate-500 no-print">
+    HU-FIJ-218 · Especificación Funcional Oficial · Telefónica del Perú / Integratel · Sistema HubLean
+  </footer>
+
+  <!-- Script Mermaid y Pan & Zoom -->
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose',
+      fontFamily: 'Inter, sans-serif'
+    });
+
+    const zs = {};
+    function ini(id) {
+      if (!zs[id]) {
+        zs[id] = { sc: 1, x: 0, y: 0, drg: false, sx: 0, sy: 0 };
+        const v = document.getElementById('v' + id);
+        const c = document.getElementById('c' + id);
+        if (!v || !c) return;
+
+        v.addEventListener('mousedown', (e) => {
+          if (e.target.closest('.zt')) return;
+          zs[id].drg = true;
+          zs[id].sx = e.clientX - zs[id].x;
+          zs[id].sy = e.clientY - zs[id].y;
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (!zs[id].drg) return;
+          zs[id].x = e.clientX - zs[id].sx;
+          zs[id].y = e.clientY - zs[id].sy;
+          upd(id);
+        });
+
+        window.addEventListener('mouseup', () => {
+          zs[id].drg = false;
+        });
+      }
+    }
+
+    function upd(id) {
+      const c = document.getElementById('c' + id);
+      if (c && zs[id]) {
+        c.style.transform = `translate(${zs[id].x}px, ${zs[id].y}px) scale(${zs[id].sc})`;
+      }
+    }
+
+    function zm(id, d) {
+      ini(id);
+      zs[id].sc = Math.min(Math.max(0.3, zs[id].sc + d), 3.0);
+      upd(id);
+    }
+
+    function rz(id) {
+      ini(id);
+      zs[id].sc = 1;
+      zs[id].x = 0;
+      zs[id].y = 0;
+      upd(id);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => ini(1));
+  </script>
+</body>
+</html>

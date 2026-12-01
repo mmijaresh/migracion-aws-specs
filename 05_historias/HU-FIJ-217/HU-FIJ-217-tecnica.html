@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-217 (Técnica): Consulta y Filtrado en Bandeja de Pre-Aprobación</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 520px; height: 640px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(30,41,59,0.9); padding: 6px; border-radius: 10px; border: 1px solid #475569; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #1e293b; border: 1px solid #475569; border-radius: 8px; color: #e2e8f0; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #334155; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Técnica · Backend / Read-Only</span>
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Spring Boot 3 · Aurora PostgreSQL</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-FIJ-217: Consulta Bandeja Pre-Aprobación (/preAprob)</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-217-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-blue-500/50 text-xs font-medium rounded-lg text-blue-300 bg-blue-950/60 hover:bg-blue-900/60 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges Técnicos -->
+    <div class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-700 text-slate-200">Microservicio: fija-gestion-vr-service</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">JPA Specifications Dinámicas</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-900/60 text-blue-300 border border-blue-700/50">PostgreSQL Aurora Read Replica</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Scope: fija:preaprob:execute</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-900/60 text-indigo-300 border border-indigo-700/50">Permiso BD: 12</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-900/50 text-amber-300 border border-amber-700/50">Estado: Generated</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">HU-FIJ-217 — Especificación Técnica: Consulta y Filtrado Multicriterio en Bandeja de Pre-Aprobación de Materiales (`preAprob`)</h2>
+      <p class="mt-2 text-slate-400 text-sm leading-relaxed max-w-4xl">
+        Diseño de arquitectura target para la consulta y paginación multicriterio de órdenes de trabajo de materiales pendientes de pre-aprobación, aplicando filtros compuestos dinámicos, segregación SoD perimetral con bloqueo a contratas, y enrutamiento read-only a réplicas de lectura de Amazon Aurora.
+      </p>
+    </div>
+
+    <!-- 1. Arquitectura y Stack Tecnológico -->
+    <section class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl space-y-4">
+      <h3 class="text-xl font-bold text-white flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-blue-400 rounded-full"></span>
+        <span>1. Arquitectura de Solución y Stack Tecnológico Target</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-700/70">
+          <span class="text-blue-400 font-semibold block mb-1">Capa de Exposición</span>
+          <p class="text-slate-300 font-medium">AWS API Gateway + WAF v2</p>
+          <p class="text-slate-400 mt-1">Validación de firmas JWT, control perimetral SoD y ruteo HTTPS TLS 1.3.</p>
+        </div>
+        <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-700/70">
+          <span class="text-emerald-400 font-semibold block mb-1">Microservicio Backend</span>
+          <p class="text-slate-300 font-medium">Spring Boot 3.3.x (Java 21 LTS)</p>
+          <p class="text-slate-400 mt-1">Virtual Threads (Loom), JPA Specifications y proyecciones inmutables en DTOs Records.</p>
+        </div>
+        <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-700/70">
+          <span class="text-purple-400 font-semibold block mb-1">Almacenamiento Persistente</span>
+          <p class="text-slate-300 font-medium">Amazon Aurora PostgreSQL 16</p>
+          <p class="text-slate-400 mt-1">Conexión a réplicas de lectura (Reader Endpoint) mediante <code>@Transactional(readOnly = true)</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Seguridad y Matriz SoD -->
+    <section class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl space-y-4">
+      <h3 class="text-xl font-bold text-white flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-purple-400 rounded-full"></span>
+        <span>2. Seguridad, Autenticación y Matriz SoD (RN-GLO-002)</span>
+      </h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border border-slate-700 rounded-lg">
+          <thead class="bg-slate-900/80 text-slate-300">
+            <tr>
+              <th class="p-3 border-b border-slate-700">Rol de Usuario</th>
+              <th class="p-3 border-b border-slate-700">Scope Requerido</th>
+              <th class="p-3 border-b border-slate-700">Permiso BD (ID)</th>
+              <th class="p-3 border-b border-slate-700">Comportamiento de Aislamiento</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-700/60 text-slate-300">
+            <tr>
+              <td class="p-3 font-semibold text-white">TERRITORIO_INGENIERIA_GESTOR</td>
+              <td class="p-3 font-mono text-purple-300">fija:preaprob:execute</td>
+              <td class="p-3 font-mono text-emerald-400">12</td>
+              <td class="p-3">Operador Principal: Acceso total para consulta, auditoría y pre-aprobación formal.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-semibold text-white">Soporte (Zonal / Despliegue / TI)</td>
+              <td class="p-3 font-mono text-purple-300">fija:preaprob:execute</td>
+              <td class="p-3 font-mono text-emerald-400">12</td>
+              <td class="p-3">Acceso técnico para asistencia operativa y monitoreo de órdenes sin grafo asignado.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-semibold text-rose-300">Empresas Colaboradoras (EECC)</td>
+              <td class="p-3 font-mono text-rose-400">Sin scope / SoD</td>
+              <td class="p-3 font-mono text-rose-400">Sin permiso</td>
+              <td class="p-3 text-rose-300">BLOQUEO PERIMETRAL SoD (SOD-FIJ-001): El API Gateway retorna HTTP 403 Forbidden y mensaje MSG-FIJ-632.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. Contrato OpenAPI 3.0 -->
+    <section class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-bold text-white flex items-center space-x-2">
+          <span class="w-2.5 h-2.5 bg-emerald-400 rounded-full"></span>
+          <span>3. Contrato REST OpenAPI 3.0</span>
+        </h3>
+        <span class="px-2.5 py-1 rounded bg-emerald-950 border border-emerald-600/60 font-mono text-xs text-emerald-300 font-bold">GET</span>
+      </div>
+      <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 text-xs font-mono text-slate-300">
+        /api/v1/fija/gestion-vr/pre-aprob/ordenes?<span class="text-amber-400">fase=2026&amp;idSubProyecto=105&amp;idEmpresaColab=2&amp;page=0&amp;size=15</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <h4 class="text-xs font-bold text-slate-400 uppercase mb-2">Parámetros de Consulta & Headers</h4>
+          <div class="bg-slate-900 p-4 rounded-xl border border-slate-700 text-xs font-mono space-y-1.5">
+            <div><span class="text-slate-400">Query:</span> <span class="text-amber-300">fase</span> (int, defecto: 2026)</div>
+            <div><span class="text-slate-400">Query:</span> <span class="text-amber-300">idSubProyecto</span> (int, opcional)</div>
+            <div><span class="text-slate-400">Query:</span> <span class="text-amber-300">idEmpresaColab</span> (int, opcional)</div>
+            <div><span class="text-slate-400">Query:</span> <span class="text-amber-300">idZonal</span> (int, opcional)</div>
+            <div><span class="text-slate-400">Query:</span> <span class="text-amber-300">mesPrevisto</span> (string: ENE..DIC)</div>
+            <div><span class="text-slate-400">Query:</span> <span class="text-amber-300">page, size</span> (int, defecto: 0, 15)</div>
+            <div><span class="text-slate-400">Header:</span> <span class="text-purple-300">Authorization</span>: Bearer &lt;JWT&gt;</div>
+            <div><span class="text-slate-400">Header:</span> <span class="text-blue-300">X-Correlation-Id</span>: UUID</div>
+          </div>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold text-slate-400 uppercase mb-2">Ejemplo Response HTTP 200 OK</h4>
+          <pre class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs text-emerald-300 overflow-x-auto max-h-48"><code>{
+  "content": [
+    {
+      "po": "2020-011301193",
+      "itemplan": "19-0111100492",
+      "montoMat": 1675.51,
+      "subProy": "PARTICIONES SATURACION",
+      "zonal": "LIMA OESTE",
+      "eecc": "COBRA",
+      "fase": 2026,
+      "fecSol": "2020-02-10T12:05:43Z",
+      "tpoEsp": "838:59",
+      "mesPrevisto": "ENE",
+      "anioPrevisto": 2026,
+      "area": "MAT_COAX",
+      "estado": "Pendiente"
+    }
+  ],
+  "totalElements": 48,
+  "totalPages": 4,
+  "size": 15,
+  "number": 0
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Modelo de Datos DDL PostgreSQL -->
+    <section class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl space-y-4">
+      <h3 class="text-xl font-bold text-white flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-blue-400 rounded-full"></span>
+        <span>4. Modelo de Datos y DDL (PostgreSQL Aurora)</span>
+      </h3>
+      <pre class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs text-blue-300 overflow-x-auto max-h-60 font-mono"><code>CREATE TABLE IF NOT EXISTS fija.planobra_po (
+    id_po               BIGSERIAL PRIMARY KEY,
+    codigo_po           VARCHAR(25) NOT NULL UNIQUE,
+    itemplan            VARCHAR(20) NOT NULL,
+    id_subproyecto      INTEGER NOT NULL,
+    id_empresa_colab    INTEGER NOT NULL,
+    id_zonal            INTEGER NOT NULL,
+    fase                INTEGER NOT NULL DEFAULT 2026,
+    monto_material      NUMERIC(14, 2) NOT NULL DEFAULT 0.00,
+    area_material       VARCHAR(20) NOT NULL,
+    tipo_recurso        VARCHAR(10) NOT NULL DEFAULT 'MAT',
+    estado_po           VARCHAR(20) NOT NULL DEFAULT 'Pendiente',
+    mes_previsto        VARCHAR(10),
+    anio_previsto       INTEGER,
+    fecha_solicitud     TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    tiempo_espera_horas NUMERIC(8, 2),
+    usuario_registro    VARCHAR(50) NOT NULL,
+    CONSTRAINT chk_po_tipo_recurso CHECK (tipo_recurso = 'MAT')
+);
+
+CREATE INDEX idx_po_preaprob_filtros 
+    ON fija.planobra_po (fase, estado_po, tipo_recurso, id_subproyecto, id_empresa_colab, id_zonal);
+CREATE INDEX idx_po_itemplan ON fija.planobra_po (itemplan);</code></pre>
+    </section>
+
+    <!-- 5. Diagrama de Secuencia E2E -->
+    <section class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl space-y-4">
+      <h3 class="text-xl font-bold text-white flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-purple-400 rounded-full"></span>
+        <span>5. Diagrama de Secuencia Técnico E2E</span>
+      </h3>
+      <p class="text-slate-400 text-xs">Flujo interactivo con validación perimetral SoD, ejecución dinámica de JPA Specifications y renderizado en Angular.</p>
+      
+      <!-- Visor con Pan & Zoom -->
+      <div class="dv" id="v1">
+        <div class="zt">
+          <button class="zb" onclick="zm(1, 0.2)" title="Acercar">+</button>
+          <button class="zb" onclick="zm(1, -0.2)" title="Alejar">−</button>
+          <button class="zb" onclick="rz(1)" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="c1">
+          <pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Gestor as Gestor TDP (Territorio e Ingeniería)
+    participant UI as Angular SPA (/preAprob)
+    participant APIGW as AWS API Gateway / WAF
+    participant SecFilter as SoDSecurityFilter
+    participant Controller as PreAprobBandejaController
+    participant Service as ConsultaPreAprobacionService
+    participant SpecBuilder as PreAprobSpecificationBuilder
+    participant Repo as PlanObraPoRepository
+    participant DB as Amazon Aurora PostgreSQL (Read Replica)
+
+    Gestor->>UI: Accede a /preAprob
+    UI->>UI: Preselecciona Fase = 2026 en cboFase
+    Gestor->>UI: Selecciona filtros y presiona 'Buscar'
+    UI->>UI: Activa spinner spnCargaGrilla
+    
+    UI->>APIGW: GET /api/v1/fija/gestion-vr/pre-aprob/ordenes?fase=2026&idSubProyecto=105
+    APIGW->>APIGW: Valida WAF v2, Rate Limits y Signature JWT
+    APIGW->>SecFilter: Forward con Claims (roles, segmento)
+
+    alt Intento de Acceso de Contratista EECC (SOD-FIJ-001)
+        SecFilter-->>APIGW: HTTP 403 Forbidden (MSG-FIJ-632)
+        APIGW-->>UI: HTTP 403 Forbidden
+        UI-->>Gestor: Despliega alerta de acceso denegado SoD
+    end
+
+    SecFilter->>Controller: Forward Petición Autorizada (Permiso 12)
+    Controller->>Service: getOrdenesPreAprobacion(filtroDto, pageable)
+    Service->>SpecBuilder: buildSpecification(filtroDto)
+    SpecBuilder-->>Service: Specification<PlanObraPoEntity>
+    
+    Service->>Repo: findAll(specification, pageable)
+    Repo->>DB: SELECT po.* FROM fija.planobra_po po ... WHERE tipo_recurso = 'MAT' AND fase = 2026 AND estado_po = 'Pendiente'
+    DB-->>Repo: Page<PlanObraPoEntity>
+    
+    Service->>Service: Mapear a PagedOrdenesPreAprobResponse Record
+    Service-->>Controller: PagedOrdenesPreAprobResponse
+    Controller-->>APIGW: HTTP 200 OK + JSON Payload
+    APIGW-->>UI: HTTP 200 OK + JSON Payload
+    
+    UI->>UI: Renderiza tblBandejaPreAprob (14 Columnas TO BE)
+    UI->>UI: Oculta spinner spnCargaGrilla
+    UI-->>Gestor: Visualiza grilla interactiva con botón circular de pre-aprobación
+          </pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. DTOs Java 21 Records & TypeScript -->
+    <section class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl space-y-4">
+      <h3 class="text-xl font-bold text-white flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-amber-400 rounded-full"></span>
+        <span>6. Contratos de Datos (Java 21 Records & TypeScript Interfaces)</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <h4 class="text-xs font-bold text-slate-400 uppercase mb-2">Backend: Java 21 Inmutable Record</h4>
+          <pre class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs text-amber-300 overflow-x-auto max-h-56 font-mono"><code>public record OrdenPreAprobItemDto(
+    String po,
+    String itemplan,
+    BigDecimal montoMat,
+    String subProy,
+    String zonal,
+    String eecc,
+    Integer fase,
+    LocalDateTime fecSol,
+    String tpoEsp,
+    String mesPrevisto,
+    Integer anioPrevisto,
+    String area,
+    String estado
+) {}</code></pre>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold text-slate-400 uppercase mb-2">Frontend: TypeScript Interface</h4>
+          <pre class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs text-sky-300 overflow-x-auto max-h-56 font-mono"><code>export interface OrdenPreAprobItem {
+  po: string;
+  itemplan: string;
+  montoMat: number;
+  subProy: string;
+  zonal: string;
+  eecc: string;
+  fase: number;
+  fecSol: string;
+  tpoEsp: string | null;
+  mesPrevisto: string;
+  anioPrevisto: number;
+  area: string;
+  estado: string;
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Manejo de Errores RFC 7807 -->
+    <section class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl space-y-4">
+      <h3 class="text-xl font-bold text-white flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-rose-400 rounded-full"></span>
+        <span>7. Manejo de Errores RFC 7807 (Problem Details)</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+        <div class="bg-slate-900 p-3 rounded-lg border border-slate-700">
+          <span class="text-rose-400 font-bold block mb-1">403 Forbidden · MSG-FIJ-632</span>
+          <p class="text-slate-300">Bloqueo perimetral SoD: Usuario contrata EECC o carente de Permiso DB 12.</p>
+        </div>
+        <div class="bg-slate-900 p-3 rounded-lg border border-slate-700">
+          <span class="text-amber-400 font-bold block mb-1">401 Unauthorized · MSG-FIJ-631</span>
+          <p class="text-slate-300">Sesión caducada o token JWT expirado durante la navegación.</p>
+        </div>
+        <div class="bg-slate-900 p-3 rounded-lg border border-slate-700">
+          <span class="text-purple-400 font-bold block mb-1">400 Bad Request · MSG-FIJ-601</span>
+          <p class="text-slate-300">Parámetros de consulta malformados o tipos de datos no válidos.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Componente Frontend Angular 18+ -->
+    <section class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl space-y-4">
+      <h3 class="text-xl font-bold text-white flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-teal-400 rounded-full"></span>
+        <span>8. Componente Frontend Angular 18+ Standalone</span>
+      </h3>
+      <pre class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs text-teal-300 overflow-x-auto max-h-56 font-mono"><code>@Component({
+  selector: 'app-bandeja-pre-aprob',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule],
+  templateUrl: './bandeja-pre-aprob.component.html'
+})
+export class BandejaPreAprobComponent implements OnInit {
+  private readonly fb = inject(FormBuilder);
+  private readonly service = inject(PreAprobService);
+
+  public filtroForm!: FormGroup;
+  public readonly ordenes = signal&lt;OrdenPreAprobItem[]&gt;([]);
+  public readonly isLoading = signal&lt;boolean&gt;(false);
+
+  ngOnInit(): void {
+    this.filtroForm = this.fb.group({
+      idSubProyecto: [null], idEmpresaColab: [null],
+      fase: [2026], idZonal: [null], page: [0], size: [15]
+    });
+    this.consultar();
+  }
+}</code></pre>
+    </section>
+
+  </div>
+
+  <footer class="mt-12 py-6 border-t border-slate-800 text-center text-xs text-slate-500 no-print">
+    HU-FIJ-217 · Especificación Técnica Oficial · Arquitectura Cloud AWS · Spring Boot 3 + Angular 18+ · Generado para HubLean
+  </footer>
+
+  <!-- Script Mermaid y Pan & Zoom -->
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      securityLevel: 'loose',
+      fontFamily: 'Inter, sans-serif',
+      sequence: {
+        diagramMarginX: 20,
+        diagramMarginY: 20,
+        actorMargin: 40,
+        width: 140,
+        height: 45,
+        boxMargin: 10
+      }
+    });
+
+    const zs = {};
+    function ini(id) {
+      if (!zs[id]) {
+        zs[id] = { sc: 1, x: 0, y: 0, drg: false, sx: 0, sy: 0 };
+        const v = document.getElementById('v' + id);
+        const c = document.getElementById('c' + id);
+        if (!v || !c) return;
+
+        v.addEventListener('mousedown', (e) => {
+          if (e.target.closest('.zt')) return;
+          zs[id].drg = true;
+          zs[id].sx = e.clientX - zs[id].x;
+          zs[id].sy = e.clientY - zs[id].y;
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (!zs[id].drg) return;
+          zs[id].x = e.clientX - zs[id].sx;
+          zs[id].y = e.clientY - zs[id].sy;
+          upd(id);
+        });
+
+        window.addEventListener('mouseup', () => {
+          zs[id].drg = false;
+        });
+      }
+    }
+
+    function upd(id) {
+      const c = document.getElementById('c' + id);
+      if (c && zs[id]) {
+        c.style.transform = `translate(${zs[id].x}px, ${zs[id].y}px) scale(${zs[id].sc})`;
+      }
+    }
+
+    function zm(id, d) {
+      ini(id);
+      zs[id].sc = Math.min(Math.max(0.3, zs[id].sc + d), 3.0);
+      upd(id);
+    }
+
+    function rz(id) {
+      ini(id);
+      zs[id].sc = 1;
+      zs[id].x = 0;
+      zs[id].y = 0;
+      upd(id);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => ini(1));
+  </script>
+</body>
+</html>

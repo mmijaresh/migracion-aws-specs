@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-217: Consulta y Filtrado en Bandeja de Pre-Aprobación de Materiales</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 520px; height: 640px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.9); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; color: #334155; cursor: pointer; transition: all 0.15s ease; }
+    .zb:hover { background: #f1f5f9; color: #0f172a; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200">Funcional · Frontend / Read-Only</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Dominio Fija · Gestión VR</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-217: Bandeja de Pre-Aprobación (/preAprob)</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-217-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges Funcionales -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">Módulo: HubLean → Gestión VR</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200">Flujo: FL-FIJ-RT-PREAPROB</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-800 border border-indigo-200">Épica Madre: HL-133</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">Permiso DB: 12 (Bandeja Pre Aprob)</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">Estado: Generated</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">HU-FIJ-217 — Consulta y Filtrado Multicriterio en Bandeja de Pre-Aprobación de Materiales (`preAprob`)</h2>
+      <p class="mt-2 text-slate-600 text-sm leading-relaxed max-w-4xl">
+        Consola especializada de consulta, auditoría y filtrado multicriterio de órdenes de trabajo (PTR/PO) de materiales que requieren ser elevadas formalmente a estado "PRE-APROBADO" para disparar la reasignación automática de Elemento PEP 2 y Grafo SAP, habilitando su ingreso transparente a la Bandeja de Aprobación CAPEX.
+      </p>
+    </div>
+
+    <!-- 1. Depuración del Modelo Objetivo TO BE vs AS IS -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-blue-600 rounded-full"></span>
+        <span>1. Depuración Arquitectural y Funcional: Modelo AS IS vs. TO BE</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+        <div class="bg-rose-50 p-4 rounded-xl border border-rose-200">
+          <span class="text-rose-800 font-bold block mb-2">❌ Elementos Depurados y Eliminados (AS IS)</span>
+          <ul class="space-y-1.5 text-rose-900 list-disc list-inside">
+            <li><strong>Filtro CON ITEM PLAN:</strong> Eliminado por redundancia; el 100% de órdenes en esta bandeja cuenta con Itemplan formal.</li>
+            <li><strong>Filtro ESTADO:</strong> Eliminado; la bandeja es una antecámara especializada que solo procesa órdenes pendientes.</li>
+            <li><strong>Filtro ÁREA:</strong> Eliminado; la bandeja opera exclusivamente sobre materiales (<code>MAT</code>), nunca Mano de Obra (<code>MO</code>).</li>
+            <li><strong>Columna MONTO MO:</strong> Retirada de la grilla; mostraba un guion inútil (<code>"-"</code>) al no procesar Mano de Obra.</li>
+            <li><strong>Columna TIPO:</strong> Retirada; mostraba un valor fijo redundante (<code>"MAT"</code>).</li>
+          </ul>
+        </div>
+        <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-200">
+          <span class="text-emerald-800 font-bold block mb-2">✅ Modelo Objetivo Optimizado (TO BE)</span>
+          <ul class="space-y-1.5 text-emerald-900 list-disc list-inside">
+            <li><strong>6 Selectores Superiores:</strong> Subproyecto, EECC, Fase (preseleccionada a 2026), Zonal, Mes y Año.</li>
+            <li><strong>Grilla de 14 Columnas Limpias:</strong> Centrada exclusivamente en el importe acumulado de materiales (<code>MONTO MAT</code>) y trazabilidad técnica.</li>
+            <li><strong>Corrección Poka-Yoke:</strong> Cabecera corregida de <code>"AÃ±O. PREVISTO"</code> hacia el texto limpio <strong><code>"AÑO. PREVISTO"</code></strong>.</li>
+            <li><strong>Acción Rápida en Columna 1:</strong> Botón circular con check que emite el evento hacia el modal de pre-aprobación en <code>HU-FIJ-218</code>.</li>
+            <li><strong>Buscador Reactivo:</strong> Filtrado instantáneo en caliente sobre todas las columnas visibles.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Matriz SoD de Gobernanza y Actores -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-purple-600 rounded-full"></span>
+        <span>2. Gobernanza de Seguridad y Matriz de Segregación SoD (RN-GLO-002)</span>
+      </h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+          <thead class="bg-slate-100 text-slate-700">
+            <tr>
+              <th class="p-3 border-b border-slate-200">Perfil / Rol Funcional</th>
+              <th class="p-3 border-b border-slate-200">ID Perfil</th>
+              <th class="p-3 border-b border-slate-200">Permiso DB</th>
+              <th class="p-3 border-b border-slate-200">Comportamiento en la Bandeja preAprob</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 text-slate-700">
+            <tr class="bg-emerald-50/50">
+              <td class="p-3 font-semibold text-emerald-950">TERRITORIO_INGENIERIA_GESTOR</td>
+              <td class="p-3 font-mono">145</td>
+              <td class="p-3 font-mono">12</td>
+              <td class="p-3 text-emerald-800">Operador Principal: Consulta, auditoría de órdenes y disparo de pre-aprobación.</td>
+            </tr>
+            <tr class="bg-emerald-50/50">
+              <td class="p-3 font-semibold text-emerald-950">TERRITORIO_INGENIERIA_SOPORTE / DESPLIEGUE_SOPORTE</td>
+              <td class="p-3 font-mono">126 / 106</td>
+              <td class="p-3 font-mono">12</td>
+              <td class="p-3 text-emerald-800">Soporte Técnico: Asistencia zonal y monitoreo de órdenes sin grafo asignado.</td>
+            </tr>
+            <tr class="bg-emerald-50/50">
+              <td class="p-3 font-semibold text-emerald-950">GESTOR DE OBRA / CAP / ADMINISTRADOR / TI_SOPORTE</td>
+              <td class="p-3 font-mono">92 / 45 / 4 / 149</td>
+              <td class="p-3 font-mono">12</td>
+              <td class="p-3 text-emerald-800">Supervisión, auditoría presupuestal y soporte a replicaciones técnicas.</td>
+            </tr>
+            <tr class="bg-rose-50/70">
+              <td class="p-3 font-semibold text-rose-950">JEFE DE OBRA EECC / TECNICO EECC / CONSULTOR COTIZACIONES</td>
+              <td class="p-3 font-mono">91 / 37 / 35</td>
+              <td class="p-3 font-mono text-rose-700">Sin permiso</td>
+              <td class="p-3 text-rose-800 font-medium">BLOQUEO TOTAL SoD (SOD-FIJ-001): Denegación HTTP 403 Forbidden y mensaje MSG-FIJ-632.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. Estructura de Grilla de 14 Columnas TO BE -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-indigo-600 rounded-full"></span>
+        <span>3. Especificación de las 14 Columnas Oficiales (tblBandejaPreAprob)</span>
+      </h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+          <thead class="bg-slate-100 text-slate-700">
+            <tr>
+              <th class="p-2 border-b border-slate-200 text-center">N°</th>
+              <th class="p-2 border-b border-slate-200">Cabecera</th>
+              <th class="p-2 border-b border-slate-200">Control UI</th>
+              <th class="p-2 border-b border-slate-200">Ejemplo de Dato</th>
+              <th class="p-2 border-b border-slate-200">Descripción Funcional</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 text-slate-700">
+            <tr><td class="p-2 text-center font-bold">1</td><td class="p-2 font-semibold">ACCIÓN</td><td class="p-2 font-mono text-indigo-700">btnAccionPreAprobar</td><td class="p-2">🔘 (Check)</td><td class="p-2">Botón de pre-aprobación formal. Emite evento a HU-FIJ-218.</td></tr>
+            <tr><td class="p-2 text-center font-bold">2</td><td class="p-2 font-semibold">PO</td><td class="p-2 font-mono text-slate-600">lblPo</td><td class="p-2 font-mono">2020-011301193</td><td class="p-2">Código de la Petición de Trabajo de materiales. Inmutable.</td></tr>
+            <tr><td class="p-2 text-center font-bold">3</td><td class="p-2 font-semibold">ITEM PLAN</td><td class="p-2 font-mono text-slate-600">lblItemPlan</td><td class="p-2 font-mono">19-0111100492</td><td class="p-2">Código unívoco del proyecto en PlanObra (13 caracteres).</td></tr>
+            <tr><td class="p-2 text-center font-bold">4</td><td class="p-2 font-semibold">MONTO MAT</td><td class="p-2 font-mono text-emerald-700">lblMontoMat</td><td class="p-2 font-mono font-bold text-emerald-800">S/ 1,675.51</td><td class="p-2">Importe económico valorizado acumulado de materiales.</td></tr>
+            <tr><td class="p-2 text-center font-bold">5</td><td class="p-2 font-semibold">SUB PROY</td><td class="p-2 font-mono text-slate-600">lblSubProy</td><td class="p-2">PARTICIONES SATURACION</td><td class="p-2">Subproyecto técnico específico de Planta Fija.</td></tr>
+            <tr><td class="p-2 text-center font-bold">6</td><td class="p-2 font-semibold">ZONAL</td><td class="p-2 font-mono text-slate-600">lblZonal</td><td class="p-2">LIMA OESTE</td><td class="p-2">Demarcación territorial técnica asignada.</td></tr>
+            <tr><td class="p-2 text-center font-bold">7</td><td class="p-2 font-semibold">EECC</td><td class="p-2 font-mono text-slate-600">lblEecc</td><td class="p-2 font-semibold">COBRA</td><td class="p-2">Empresa Colaboradora contratista responsable.</td></tr>
+            <tr><td class="p-2 text-center font-bold">8</td><td class="p-2 font-semibold">FASE</td><td class="p-2 font-mono text-slate-600">lblFase</td><td class="p-2">2026</td><td class="p-2">Año presupuestal y operativo de la obra.</td></tr>
+            <tr><td class="p-2 text-center font-bold">9</td><td class="p-2 font-semibold">FEC SOL.</td><td class="p-2 font-mono text-slate-600">lblFecSol</td><td class="p-2">2020-02-10 12:05:43</td><td class="p-2">Marca temporal oficial de registro de la orden.</td></tr>
+            <tr><td class="p-2 text-center font-bold">10</td><td class="p-2 font-semibold">TPO. ESP</td><td class="p-2 font-mono text-slate-600">lblTpoEsp</td><td class="p-2">838:59</td><td class="p-2">Horas transcurridas de espera en bandeja desde su solicitud.</td></tr>
+            <tr><td class="p-2 text-center font-bold">11</td><td class="p-2 font-semibold">MES. PREVISTO</td><td class="p-2 font-mono text-slate-600">lblMesPrevisto</td><td class="p-2">ENE</td><td class="p-2">Mes programado para el consumo físico de los materiales.</td></tr>
+            <tr><td class="p-2 text-center font-bold">12</td><td class="p-2 font-semibold">AÑO. PREVISTO</td><td class="p-2 font-mono text-blue-700">lblAnioPrevisto</td><td class="p-2">2026</td><td class="p-2 font-medium text-blue-900">Cabecera corregida Poka-Yoke (sin caracteres corruptos).</td></tr>
+            <tr><td class="p-2 text-center font-bold">13</td><td class="p-2 font-semibold">AREA</td><td class="p-2 font-mono text-slate-600">lblArea</td><td class="p-2">MAT_COAX</td><td class="p-2">Especialidad técnica de materiales de la orden.</td></tr>
+            <tr><td class="p-2 text-center font-bold">14</td><td class="p-2 font-semibold">ESTADO</td><td class="p-2 font-mono text-amber-700">bdgEstado</td><td class="p-2"><span class="px-2 py-0.5 rounded text-xs bg-amber-100 text-amber-800 font-semibold">Pendiente</span></td><td class="p-2">Estado operativo de la orden en la bandeja.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. Diagrama de Flujo Interactivo con Pan & Zoom -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-emerald-600 rounded-full"></span>
+        <span>4. Flujo de Interacción Funcional (Mermaid Interactivo)</span>
+      </h3>
+      <p class="text-slate-600 text-xs">Utiliza los botones de control para acercar (+), alejar (−) o restablecer (⟲) el diagrama de flujo.</p>
+
+      <div class="dv" id="v1">
+        <div class="zt">
+          <button class="zb" onclick="zm(1, 0.2)" title="Acercar">+</button>
+          <button class="zb" onclick="zm(1, -0.2)" title="Alejar">−</button>
+          <button class="zb" onclick="rz(1)" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="c1">
+          <pre class="mermaid">
+flowchart TD
+    Start(["🟢 Gestor TDP navega a /preAprob"]) --> CheckRole{"¿Cuenta con Permiso DB ID 12?<br/>(RN-GLO-002 / SoD)"}
+    
+    CheckRole -- No (EECC o Sin Permiso) --> BlockAccess["🔴 MSG-FIJ-632: Acceso Denegado<br/>Bloqueo y registro de seguridad"]
+    
+    CheckRole -- Sí --> InitConsole["Inicializar Consola /preAprob"]
+    InitConsole --> SetDefaultFase["Preseleccionar Fase = 2026 en cboFase"]
+    SetDefaultFase --> RenderFilters["Renderizar 6 Selectores TO BE:<br/>Subproyecto, EECC, Fase, Zonal, Mes, Año"]
+    
+    RenderFilters --> UserAction{"Acción del Gestor TDP"}
+    
+    UserAction -- Configura Filtros y Clic 'Buscar' --> ExecQuery["Ejecutar Consulta Multicriterio"]
+    ExecQuery --> CheckResults{"¿Existen Órdenes Pendientes?"}
+    
+    CheckResults -- No --> ShowEmpty["Mostrar mensaje MSG-FIJ-INF-001<br/>Grilla vacía con feedback amigable"]
+    CheckResults -- Sí --> RenderTable["Desplegar tblBandejaPreAprob (14 Columnas TO BE)<br/>- 0 Columnas MO o TIPO redundantes<br/>- Cabecera limpia: 'AÑO. PREVISTO'"]
+    
+    UserAction -- Escribe en buscador rápido --> FastSearch["Filtrar instantáneamente en memoria de cliente"]
+    FastSearch --> RenderTable
+    
+    UserAction -- Exportar a Excel --> GenExcel["Generar y descargar archivo .xlsx"]
+    
+    RenderTable --> ClickRowAction["Clic en botón circular de pre-aprobación (Columna 1)"]
+    ClickRowAction --> TriggerNext["Emitir evento con PO e ItemPlan hacia HU-FIJ-218"]
+    TriggerNext --> EndFlow(["🟢 Apertura de Modal de Confirmación HU-FIJ-218"])
+          </pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Evidencias Visuales de Referencia -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-amber-600 rounded-full"></span>
+        <span>5. Evidencias Visuales de Referencia (Assets Locales)</span>
+      </h3>
+      
+      <div class="space-y-4">
+        <h4 class="text-sm font-bold text-slate-800">5.1 Panel Superior de Filtros Multicriterio</h4>
+        <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-100 p-2 text-center">
+          <img src="assets/Filtros.png" alt="Panel de Filtros Superiores" class="max-w-full h-auto mx-auto rounded shadow-sm">
+        </div>
+        <p class="text-xs text-slate-500 italic">Figura 1: Panel de filtros superiores de la bandeja preAprob con selectores multicriterio, paginación, buscador y exportación.</p>
+      </div>
+
+      <div class="space-y-4 pt-4 border-t border-slate-200">
+        <h4 class="text-sm font-bold text-slate-800">5.2 Grilla Principal de Órdenes Pendientes de Pre-Aprobación</h4>
+        <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-100 p-2 text-center">
+          <img src="assets/Grilla%20Principal.png" alt="Grilla Principal de Bandeja Pre-Aprobación" class="max-w-full h-auto mx-auto rounded shadow-sm">
+        </div>
+        <p class="text-xs text-slate-500 italic">Figura 2: Grilla interactiva de órdenes de materiales. Se aprecia la primera columna de acción con el botón circular de check para pre-aprobación formal hacia HU-FIJ-218.</p>
+      </div>
+    </section>
+
+  </div>
+
+  <footer class="mt-12 py-6 border-t border-slate-200 text-center text-xs text-slate-500 no-print">
+    HU-FIJ-217 · Especificación Funcional Oficial · Telefónica del Perú / Integratel · Sistema HubLean
+  </footer>
+
+  <!-- Script Mermaid y Pan & Zoom -->
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose',
+      fontFamily: 'Inter, sans-serif'
+    });
+
+    const zs = {};
+    function ini(id) {
+      if (!zs[id]) {
+        zs[id] = { sc: 1, x: 0, y: 0, drg: false, sx: 0, sy: 0 };
+        const v = document.getElementById('v' + id);
+        const c = document.getElementById('c' + id);
+        if (!v || !c) return;
+
+        v.addEventListener('mousedown', (e) => {
+          if (e.target.closest('.zt')) return;
+          zs[id].drg = true;
+          zs[id].sx = e.clientX - zs[id].x;
+          zs[id].sy = e.clientY - zs[id].y;
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (!zs[id].drg) return;
+          zs[id].x = e.clientX - zs[id].sx;
+          zs[id].y = e.clientY - zs[id].sy;
+          upd(id);
+        });
+
+        window.addEventListener('mouseup', () => {
+          zs[id].drg = false;
+        });
+      }
+    }
+
+    function upd(id) {
+      const c = document.getElementById('c' + id);
+      if (c && zs[id]) {
+        c.style.transform = `translate(${zs[id].x}px, ${zs[id].y}px) scale(${zs[id].sc})`;
+      }
+    }
+
+    function zm(id, d) {
+      ini(id);
+      zs[id].sc = Math.min(Math.max(0.3, zs[id].sc + d), 3.0);
+      upd(id);
+    }
+
+    function rz(id) {
+      ini(id);
+      zs[id].sc = 1;
+      zs[id].x = 0;
+      zs[id].y = 0;
+      upd(id);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => ini(1));
+  </script>
+</body>
+</html>
