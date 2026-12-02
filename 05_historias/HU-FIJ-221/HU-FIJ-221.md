@@ -17,14 +17,14 @@ applicable_business_rules:
   - "RN-FIJ-001"
   - "RN-FIJ-076"
   - "RN-FIJ-077"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
 technical_stack:
   frontend: "Angular 18+ (Standalone Components / MatDialog / Reactive Forms / Tailwind CSS)"
   backend: "Spring Boot 3.3.x (Java 21 LTS / Virtual Threads / JPA)"
   database: "Amazon Aurora PostgreSQL 16 (Serverless v2)"
   object_storage: "Amazon S3 (Evidencias Excel <= 40 MB)"
-last_updated: "2026-11-30"
+last_updated: "2026-12-02"
 ---
 
 # HU-FIJ-221 — Evaluación Transaccional de Solicitud VR, Gestión de Exceso con Evidencia S3 y Cierre Estandarizado TO BE

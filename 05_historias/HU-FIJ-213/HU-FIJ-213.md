@@ -15,14 +15,14 @@ applicable_business_rules:
   - "RN-GLO-001"
   - "RN-GLO-002"
   - "RN-FIJ-023"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
 technical_stack:
   frontend: "Angular 18+ (Reactive Forms / Directives / Material Design)"
   backend: "Genesis / Spring Boot 3 (Java 21+ / Bean Validation 3.0)"
   database: "PostgreSQL 15+ (Amazon Aurora Serverless v2)"
   event_broker: "Apache Kafka (AWS MSK)"
-last_updated: "2026-11-30"
+last_updated: "2026-12-02"
 ---
 
 # HU-FIJ-213 — Modal de Captura y Validación de Máscara de Vale de Reserva (7 Dígitos Numéricos) y Confirmación TO BE

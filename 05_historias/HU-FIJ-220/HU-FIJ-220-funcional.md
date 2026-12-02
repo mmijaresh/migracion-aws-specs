@@ -17,9 +17,9 @@ applicable_business_rules:
   - "RN-FIJ-001"
   - "RN-FIJ-058"
   - "RN-FIJ-VR-CALC"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "Medium"
-last_updated: "2026-11-30"
+last_updated: "2026-12-02"
 ---
 
 # HU-FIJ-220 — Especificación Funcional: Gestión de Grilla de Materiales de Obra, Incorporación de Kit Material y Cálculo Reactivo Multi-Operación
@@ -27,7 +27,7 @@ last_updated: "2026-11-30"
 > **Módulo:** HubLean → Gestión VR → Solicitud VR (`/getSolicitudVR`)  
 > **Flujo Origen:** `FL-FIJ-RT-GETSOLICITUDVR`  
 > **Épica Relacionada:** `HL-133` (Mantenimiento y Control de Proyectos - Gestión VR)  
-> **Estado:** Generated  
+> **Estado:** Validado Funcional  
 > **Última Actualización:** 2026-11-30  
 
 ---

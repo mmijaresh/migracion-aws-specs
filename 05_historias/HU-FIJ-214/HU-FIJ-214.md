@@ -19,14 +19,14 @@ applicable_business_rules:
   - "RN-FIJ-023"
   - "RN-FIJ-024"
   - "RN-FIJ-025"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
 technical_stack:
   frontend: "Angular 18+ (Reactive Forms / RxJS / Material Design)"
   backend: "Genesis / Spring Boot 3 (Java 21+ / Spring Data JPA / RestClient)"
   database: "PostgreSQL 15+ (Amazon Aurora Serverless v2)"
   event_broker: "Apache Kafka (AWS MSK)"
-last_updated: "2026-11-30"
+last_updated: "2026-12-02"
 ---
 
 # HU-FIJ-214 — Aprobación Transaccional de PO CAPEX, Asignación de VR, Pase a En Obra y Orquestación SIOM
@@ -78,7 +78,7 @@ flowchart TD
 | :--- | :---: | :--- | :--- |
 | `RN-GLO-001` | Integridad | **Inmutabilidad de Identificadores:** El código de Vale de Reserva, número de PO e Itemplan vinculados son inmutables durante y después de la aprobación. | N/A |
 | `RN-GLO-002` | Seguridad | **Autenticación y Autorización RBAC / JWT:** Exclusivo para operadores humanos autorizados de Integratel y robot RPA. Scope `fija:capex:approve`. Bloqueo a contratas (`SOD-FIJ-001`). | `MSG-FIJ-601` |
-| `RN-FIJ-001` | Bloqueante | **Validación de Itemplan y Estado Operativo:** La aprobación solo procede sobre órdenes de materiales válidas en estado "Pre-aprobado" (`estado_po = 2`). | N/A |
+| `RN-FIJ-001` | Bloqueante | **Validación de Itemplan y Estado Operativo:** La aprobación solo procede sobre órdenes de materiales válidas en estado "Pre-aprobado" (`estado_po = 2`) pertenecientes a un ItemPlan en cualquier estado operativo no posterior a `"En Obra"` (el estado `"En Aprobación"` no es obligatorio; no confundir estado de PTR/PO con estado de ItemPlan). | N/A |
 | `RN-FIJ-005` | Financiero | **Respaldo Presupuestal y Enlaces PEP 2 / Grafo:** La orden debe contar con elementos PEP 2 y Grafo SAP válidos para orquestar la imputación presupuestal. | N/A |
 | `RN-FIJ-023` | Formato | **Formato y Longitud de Vale de Reserva:** El código de VR asignado debe cumplir con la máscara de exactamente 7 dígitos numéricos (`^[0-9]{7}$`). | `MSG-FIJ-602` |
 | `RN-FIJ-024` | Integración Satélite | **Integración Automática a SIOM:** Genera y despacha la Orden de Servicio hacia la API SIOM si no existe previamente, persistiendo la traza en bitácoras satélites. | `MSG-FIJ-615` |

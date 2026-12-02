@@ -23,7 +23,7 @@ legacy_reference:
 target_architecture:
   frontend: "Angular 18+ (Reactive Forms)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
-status: "Draft"
+status: "Validado_Funcional"
 priority: "High"
 ---
 
@@ -130,7 +130,7 @@ La especificación funcional de los modales y el impacto en auditoría se encuen
 |---|---|---|:---:|
 | `RN-GLO-001` | Inmutabilidad de Identificadores | No alteración de claves maestras (`id_ptr`, `itemplan`, códigos SAP) durante la pre-aprobación. | Integridad |
 | `RN-GLO-002` | Segregación SoD | Exclusivo para operadores humanos autorizados de Integratel (TDP). Bloqueo perimetral a contratas colaboradoras. | Seguridad |
-| `RN-FIJ-001` | Validación de Itemplan y Estado Operativo | La orden de trabajo (PO) debe encontrarse en estado susceptible de pre-aprobación. Órdenes ya liquidadas, canceladas o aprobadas son excluidas. | Bloqueante Funcional |
+| `RN-FIJ-001` | Validación de Itemplan y Estado Operativo | La orden de trabajo (PO) debe encontrarse en estado susceptible de pre-aprobación y el ItemPlan matriz puede encontrarse en cualquier estado operativo no posterior a "En Obra" (no es obligatorio que esté en "En Aprobación"; al pasar a "Pre-Liquidado" el sistema valida automáticamente que no existan solicitudes de VR ni materiales pendientes). | Bloqueante Funcional |
 | `RN-FIJ-005` | Verificación Presupuestal de Materiales | Reserva e imputación financiera previa al pase a CAPEX mediante `loadPresupuestoMatOnePtr`. | Financiero |
 | `RN-FIJ-025` | Auditoría y Trazabilidad Transaccional PO | Inserción inmutable en bitácora (`log_planobra_po`) registrando `id_ptr`, `itemplan`, estado `PRE-APROBADO` (`2`), timestamp y usuario en sesión. | Auditoría / No Repudio |
 | `RN-FIJ-057` | Control de Imputación Presupuestal por Elemento PEP y Grafo | Reasignación automática obligatoria de Elemento PEP 2 y Grafo SAP para completar la estructura técnica de la orden. | Integración ERP / SAP |

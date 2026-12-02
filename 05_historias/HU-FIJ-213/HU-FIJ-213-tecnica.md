@@ -13,9 +13,9 @@ applicable_business_rules:
   - "RN-GLO-001"
   - "RN-GLO-002"
   - "RN-FIJ-023"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
-last_updated: "2026-11-30"
+last_updated: "2026-12-02"
 ---
 
 # HU-FIJ-213 — Especificación Técnica: Modal de Captura y Validación de Máscara de Vale de Reserva (7 Dígitos Numéricos) y Confirmación TO BE
@@ -24,7 +24,7 @@ last_updated: "2026-11-30"
 > **Flujo Origen:** `FL-FIJ-RT-LIQUI`  
 > **Épica Relacionada:** `HL-133` (Mantenimiento y Control de Proyectos - Gestión VR)  
 > **Target Cloud:** Spring Boot 3 (Java 21 LTS) · Angular 18+ · Amazon Aurora PostgreSQL · AWS MSK (Kafka)  
-> **Estado:** Generated  
+> **Estado:** Validado Funcional  
 > **Última Actualización:** 2026-11-30  
 
 ---

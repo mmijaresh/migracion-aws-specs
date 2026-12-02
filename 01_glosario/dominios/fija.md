@@ -72,9 +72,9 @@ Toda Orden de Trabajo / Petición de Obra (PO / PTR), tanto para órdenes de **M
 7. **`Pre-cancelado`:** Estado transitorio de quiebre o solicitud de anulación donde se sustenta el motivo de baja antes de su cancelación definitiva.
 8. **`Cancelado`:** Estado terminal de anulación definitiva de la orden de trabajo.
 
-> **Distinción Crítica (PO vs. ItemPlan en Bandejas de Aprobación):**  
-> * **Estado de la PO:** En las bandejas de aprobación de Vale de Reserva, la PO debe encontrarse **estrictamente en estado `Pre-aprobado` (SÍ O SÍ)** (`estado_po = 2`). No existen órdenes en otros estados en dicha grilla.
-> * **Estado del ItemPlan:** A diferencia de la PO, el estado operativo del **ItemPlan** asociado **puede variar** libremente según la etapa de la obra (`En Licencia`, `En Aprobación`, `Pre Registro`, etc.), reflejándose en la columna `ESTADO PLAN` de la grilla. En el dominio Fija, **no existe ningún estado de ItemPlan denominado "Pre-Aprobado"** (este estado pertenece de forma exclusiva al ciclo de vida de la PO); el estado correspondiente de la obra es **`En Aprobación`**.
+> **Distinción Crítica (PO vs. ItemPlan en Bandejas de Pre-Aprobación y Aprobación VR):**  
+> * **Estado de la PO / PTR:** En las bandejas de aprobación de Vale de Reserva (`/liqui`, `/liquiOpex`), la **PO/PTR** debe encontrarse **estrictamente en estado `Pre-aprobado` (SÍ O SÍ)** (`estado_po = 2`). En la bandeja de pre-aprobación (`/preAprob`), la **PO/PTR** pasa al estado `Pre-aprobado`.
+> * **Estado del ItemPlan:** A diferencia de la PO/PTR, para aprobar un VR o pasar una PTR/PO a `Pre-aprobado`, el **ItemPlan NO requiere encontrarse obligatoriamente en estado `En Aprobación`**. El ItemPlan puede encontrarse en **cualquier estado operativo que no sea posterior a `En Obra`** (ej. `Pre Registro`, `Diseño`, `En Licencia`, `En Aprobación`, `En Obra`), reflejándose en la columna `ESTADO PLAN`. Al pasar el ItemPlan a **`Pre-Liquidado`** (o estados posteriores), el sistema valida automáticamente que no existan solicitudes de VR ni materiales pendientes de aprobación. En el dominio Fija, **no existe ningún estado de ItemPlan denominado "Pre-Aprobado"** (este estado pertenece exclusivamente al ciclo de vida de la PTR/PO).
 
 ### 2.4 Catálogos Maestros de Subproyectos y Proyectos Fija
 * **Catálogo de 28 Estaciones Operativas:**  

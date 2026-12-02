@@ -19,9 +19,9 @@ applicable_business_rules:
   - "RN-FIJ-023"
   - "RN-FIJ-074"
   - "RN-FIJ-075"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "Medium"
-last_updated: "2026-11-30"
+last_updated: "2026-12-02"
 ---
 
 # HU-FIJ-219 — Especificación Funcional: Consulta de ItemPlan, Filtrado de PTRs Aprobadas con VR y Autocompletado Logístico con Bloqueo Preventivo
@@ -29,7 +29,7 @@ last_updated: "2026-11-30"
 > **Módulo:** HubLean → Gestión VR → Solicitud VR (`/getSolicitudVR`)  
 > **Flujo Origen:** `FL-FIJ-RT-GETSOLICITUDVR`  
 > **Épica Relacionada:** `HL-133` (Mantenimiento y Control de Proyectos - Gestión VR)  
-> **Estado:** Generated  
+> **Estado:** Validado Funcional  
 > **Última Actualización:** 2026-11-30  
 
 ---

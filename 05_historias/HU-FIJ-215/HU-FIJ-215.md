@@ -20,13 +20,13 @@ applicable_business_rules:
   - "RN-FIJ-028"
   - "RN-FIJ-035"
   - "RN-FIJ-073"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
 technical_stack:
   frontend: "Angular 18+ (Reactive Forms / Signals / Material Design)"
   backend: "Genesis / Spring Boot 3 (Java 21+ / Spring Data JPA)"
   database: "PostgreSQL 15+ (Amazon Aurora Serverless v2)"
-last_updated: "2026-11-30"
+last_updated: "2026-12-02"
 ---
 
 # HU-FIJ-215 — Consulta y Filtrado Multicriterio en Bandeja de Atención de Solicitudes VR

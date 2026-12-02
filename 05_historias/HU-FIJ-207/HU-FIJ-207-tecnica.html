@@ -49,7 +49,7 @@
         <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-900/60 text-blue-300 border border-blue-700/50">Apache Kafka MSK</span>
         <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">OAuth2 Scope: fija:opex:approve</span>
         <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-900/60 text-amber-300 border border-amber-700/50">Legacy Permiso: 296</span>
-        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-900/60 text-blue-300 border border-blue-700/50">Estado: Generated</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">Estado: Validado Funcional</span>
       </div>
       <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Especificación Técnica: Consulta y Filtrado Multicriterio en Bandeja de Aprobación OPEX</h1>
       <p class="mt-2 text-slate-400 text-sm sm:text-base leading-relaxed">Arquitectura cloud target para consulta reactiva y paginada de órdenes OPEX pendientes, con filtrado multi-tenant zonal, control de acceso SoD para contratas e índices optimizados en Aurora PostgreSQL.</p>
@@ -189,8 +189,7 @@ CREATE INDEX IF NOT EXISTS idx_planobra_po_opex_filtro
     WHERE estado_po = 2 AND flg_tipo_area = 1;
 
 CREATE INDEX IF NOT EXISTS idx_planobra_estado_plan 
-    ON planobra (idEstadoPlan, itemplan)
-    WHERE idEstadoPlan = 3;
+    ON planobra (idEstadoPlan, itemplan);
 
 -- Consulta oficial del servicio con proyección a DTO
 SELECT 
@@ -214,6 +213,7 @@ SELECT
     co.area_funcional AS areaFuncional
 FROM planobra_po po
 INNER JOIN planobra p ON p.itemplan = po.itemplan
+INNER JOIN estadoplan ep ON ep.idEstadoPlan = p.idEstadoPlan
 INNER JOIN subproyecto sp ON sp.idSubProyecto = p.idSubProyecto
 INNER JOIN proyecto pr ON pr.idProyecto = sp.idProyecto
 INNER JOIN empresacolab ec ON ec.idEmpresaColab = p.idEmpresaColab
@@ -221,7 +221,7 @@ INNER JOIN estacion es ON es.idEstacion = po.idEstacion
 INNER JOIN fase f ON f.idFase = p.idFase
 LEFT JOIN cuenta_opex_pex co ON co.ceco = p.ceco AND co.idSubProyecto = p.idSubProyecto
 WHERE po.estado_po = 2
-  AND p.idEstadoPlan = 3
+  AND ep.orden_flujo &lt;= (SELECT orden_flujo FROM estadoplan WHERE estadoPlanDesc = 'En Obra')
   AND po.flg_tipo_area = 1
 ORDER BY p.itemplan DESC;</code></pre>
     </div>
@@ -256,7 +256,7 @@ sequenceDiagram
     GW->>Svc: Enruta petición autorizada
     
     Svc->>Svc: Evalúa scope 'fija:opex:approve' y aplica regla SoD (SOD-FIJ-001)
-    Svc->>DB: Ejecuta consulta SQL con filtros po.estado_po = 2 AND p.idEstadoPlan = 3
+    Svc->>DB: Ejecuta consulta SQL con filtros po.estado_po = 2 AND estado ItemPlan <= En Obra
     DB-->>Svc: Retorna dataset con 14 atributos por orden
     
     Svc->>MSK: Publica evento de auditoría telecom.fija.gestion_vr.trazabilidad.v1

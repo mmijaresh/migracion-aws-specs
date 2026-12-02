@@ -11,6 +11,7 @@
 
 ### `RN-FIJ-001`: Validación de Ítem Plan y Estado Operativo
 * **Descripción:** El `Itemplan` debe existir en el sistema y encontrarse en el estado requerido para la acción (ej: `CREADO`, `COTIZADO`, `EN OBRA`, `PRE-LIQUIDADO`).
+  * **Precisión para Aprobación de VR y Pre-Aprobación de PTR/PO:** No confundir el estado de la **PTR/PO** con el estado del **ItemPlan**. Para pasar una PTR/PO a estado `"Pre-aprobado"` o aprobar su Vale de Reserva (VR), el **ItemPlan** puede encontrarse en **cualquier estado operativo que no sea posterior a `"En Obra"`** (el estado `"En Aprobación"` **no** es obligatorio). El límite operativo es `"En Obra"` debido a que al transicionar a `"Pre-Liquidado"` el sistema valida automáticamente que no existan solicitudes de VR ni materiales pendientes de aprobación.
 * **Tipo:** Bloqueante funcional.
 * **Mensaje:** `MSG-FIJ-001`.
 

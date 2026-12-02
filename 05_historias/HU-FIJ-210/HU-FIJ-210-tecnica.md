@@ -7,9 +7,9 @@ bounded_context: "gestion_vr"
 parent_flow: "FL-FIJ-RT-LIQUIOPEX"
 flow_origin_path: "../../02_contexto/flujos/fija/despliegue_fija/gestion_vr/gestion_vr-bandeja_aprobacion_opex.md"
 parent_epic: "HL-133"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
-last_updated: "2026-11-30"
+last_updated: "2026-12-02"
 ---
 
 # HU-FIJ-210 — Especificación Técnica: Aprobación Transaccional de PO OPEX, Débito Presupuestal y Pase de ItemPlan a En Obra
@@ -320,13 +320,15 @@ SET estado_po = 3,
 WHERE codigo_po = :codigoPo
   AND estado_po = 2;
 
--- 3. Transición del ItemPlan: estado 3 (En Aprobación) -> 4 (En Obra)
-UPDATE planobra
+-- 3. Transición del ItemPlan a estado 4 (En Obra) si se encontraba en un estado previo (el estado En Aprobación no es obligatorio; se rechazan estados posteriores a En Obra)
+UPDATE planobra p
 SET idEstadoPlan = 4,
     fecha_modificacion = NOW(),
     usuario_modificacion = :usuarioGestor
-WHERE itemplan = :itemplan
-  AND idEstadoPlan = 3;
+FROM estadoplan ep
+WHERE p.itemplan = :itemplan
+  AND ep.idEstadoPlan = p.idEstadoPlan
+  AND ep.orden_flujo < (SELECT orden_flujo FROM estadoplan WHERE estadoPlanDesc = 'En Obra');
 
 -- 4. Débito presupuestal en cuenta OPEX
 UPDATE cuenta_opex_pex
@@ -410,12 +412,12 @@ public class AprobacionOpexServiceImpl implements AprobacionOpexService {
             throw new StateConflictException("La orden no se encuentra en estado Pre-aprobado");
         }
 
-        // 2. Verificación de ItemPlan
+        // 2. Verificación de ItemPlan (admisible en cualquier estado no posterior a En Obra; "En Aprobación" no es obligatorio)
         PlanObra itemplan = planObraRepository.findByItemplanForUpdate(po.getItemplan())
                 .orElseThrow(() -> new EntityNotFoundException("ItemPlan no encontrado: " + po.getItemplan()));
 
-        if (itemplan.getIdEstadoPlan() != 3) { // 3 = En Aprobación
-            throw new StateConflictException("El ItemPlan debe encontrarse en estado En Aprobación");
+        if (planObraRepository.isEstadoPosteriorAEnObra(itemplan.getIdEstadoPlan())) {
+            throw new StateConflictException("El ItemPlan no puede encontrarse en un estado posterior a En Obra (Pre-Liquidado o superior)");
         }
 
         // 3. Mutación de la orden de trabajo (RN-GLO-001, RN-FIJ-023)
@@ -425,11 +427,13 @@ public class AprobacionOpexServiceImpl implements AprobacionOpexService {
         po.setUsuarioAprobacion(username);
         poRepository.save(po);
 
-        // 4. Mutación del ItemPlan a En Obra (idEstadoPlan = 4)
-        itemplan.setIdEstadoPlan(4); // 4 = En Obra
-        itemplan.setFechaModificacion(Instant.now());
-        itemplan.setUsuarioModificacion(username);
-        planObraRepository.save(itemplan);
+        // 4. Mutación del ItemPlan a En Obra (idEstadoPlan = 4) solo si estaba en un estado previo
+        if (itemplan.getIdEstadoPlan() != 4) {
+            itemplan.setIdEstadoPlan(4); // 4 = En Obra
+            itemplan.setFechaModificacion(Instant.now());
+            itemplan.setUsuarioModificacion(username);
+            planObraRepository.save(itemplan);
+        }
 
         // 5. Débito presupuestal en cuenta OPEX (RN-FIJ-005)
         BigDecimal costoTotal = po.getCostoTotal() != null ? po.getCostoTotal() : BigDecimal.ZERO;
@@ -509,7 +513,7 @@ sequenceDiagram
     GW->>MS: Valida JWT y Scope fija:opex:approve
     MS->>DB: BEGIN TRANSACTION (READ COMMITTED)
     MS->>DB: SELECT FOR UPDATE sobre planobra_po y planobra
-    alt Orden != 2 (Pre-aprobado) o ItemPlan != 3 (En Aprobación)
+    alt Orden != 2 (Pre-aprobado) o ItemPlan posterior a En Obra
         DB-->>MS: Estados no concuerdan
         MS->>DB: ROLLBACK
         MS-->>GW: 409 Conflict (ProblemDetail)
@@ -517,7 +521,7 @@ sequenceDiagram
         UI-->>Gestor: Toast Alerta: Orden modificada por otro usuario
     else Estados Validados Conformes
         MS->>DB: UPDATE planobra_po SET estado_po = 3, vale_reserva = :vr
-        MS->>DB: UPDATE planobra SET idEstadoPlan = 4 (En Obra)
+        MS->>DB: UPDATE planobra SET idEstadoPlan = 4 (si era estado previo a En Obra)
         MS->>DB: UPDATE cuenta_opex_pex (Debitar costo total)
         MS->>DB: INSERT INTO log_planobra_po (Auditoría BANDEJA APROB OPEX)
         MS->>DB: COMMIT TRANSACTION
@@ -639,7 +643,7 @@ class AprobacionOpexTransaccionalTest {
 | **Endpoint REST** | `POST /api/v1/fija/gestion-vr/opex/po/{codigoPo}/asignar-vr` | `C_gestion_vr.php::asignarGrafo` |
 | **Garantía ACID** | Spring `@Transactional(isolation = READ_COMMITTED)` | Atomicidad de 4 operaciones |
 | **Estado PO** | `estado_po`: 2 (`Pre-aprobado`) $\rightarrow$ 3 (`Aprobado`) | Regla `RN-GLO-001` |
-| **Estado ItemPlan** | `idEstadoPlan`: 3 (`En Aprobación`) $\rightarrow$ 4 (`En Obra`) | Habilitación de obra en campo |
+| **Estado ItemPlan** | `idEstadoPlan`: cualquier estado no posterior a `En Obra` $\rightarrow$ 4 (`En Obra`) si era previo | Habilitación de obra en campo (`En Aprobación` no obligatorio) |
 | **Débito Presupuestal** | Descuento automático en `cuenta_opex_pex` | Regla `RN-FIJ-005` |
 | **Bitácora Histórica** | Inserción en `log_planobra_po` (origen `'BANDEJA APROB OPEX'`) | Regla `RN-FIJ-025` |
 | **Publicación Kafka** | Tópico `fija.gestion-vr.po-aprobada.v1` | Sincronización satelital |

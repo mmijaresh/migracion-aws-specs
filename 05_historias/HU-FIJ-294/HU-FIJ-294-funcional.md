@@ -22,9 +22,9 @@ applicable_business_rules:
   - "RN-FIJ-VR-011"
   - "RN-FIJ-VR-013"
   - "RN-FIJ-VR-014"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
-last_updated: "2026-11-30"
+last_updated: "2026-12-02"
 ---
 
 # HU-FIJ-294 — Especificación Funcional: Aprobación Transaccional de Cancelación Definitiva de PO de Materiales con Asiento en LOG PO y Notificación TO BE
@@ -32,7 +32,7 @@ last_updated: "2026-11-30"
 > **Módulo:** HubLean → Gestión VR → Bandeja Cancelación PO (`/cancelPO`)  
 > **Flujo Origen:** `FL-FIJ-RT-CANCELPO`  
 > **Épica Relacionada:** `HL-133` (Mantenimiento y Control de Proyectos - Gestión VR)  
-> **Estado:** Generated  
+> **Estado:** Validado Funcional  
 > **Última Actualización:** 2026-11-30  
 
 ---

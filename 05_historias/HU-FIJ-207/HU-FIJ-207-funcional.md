@@ -7,9 +7,9 @@ bounded_context: "gestion_vr"
 parent_flow: "FL-FIJ-RT-LIQUIOPEX"
 flow_origin_path: "../../02_contexto/flujos/fija/despliegue_fija/gestion_vr/gestion_vr-bandeja_aprobacion_opex.md"
 parent_epic: "HL-133"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
-last_updated: "2026-11-30"
+last_updated: "2026-12-02"
 ---
 
 # HU-FIJ-207 — Especificación Funcional: Consulta y Filtrado Multicriterio en Bandeja de Aprobación OPEX (`liquiOpex`)
@@ -18,7 +18,7 @@ last_updated: "2026-11-30"
 > **Módulo:** HubLean → Gestión VR → Bandeja de Aprobación OPEX (`/liquiOpex`)  
 > **Flujo Origen:** `FL-FIJ-RT-LIQUIOPEX`  
 > **Épica Relacionada:** `HL-133` (Mantenimiento y Control de Proyectos - Gestión VR)  
-> **Estado:** Generated  
+> **Estado:** Validado Funcional  
 > **Última Actualización:** 2026-11-30  
 
 ---
@@ -26,7 +26,7 @@ last_updated: "2026-11-30"
 ## 1. Declaración de la Historia de Usuario
 
 * **Como:** Gestor de Integratel (TDP) con atribuciones asignadas para la administración de proyectos OPEX,
-* **Quiero:** Visualizar de manera centralizada la grilla interactiva de 14 columnas (iniciando con la columna normalizada "ACCIÓN" que contiene los accesos operativos para asignación de Vale de Reserva y descarga de detalle de materiales en Excel) con todas las órdenes de trabajo (PTR/PO) de materiales pertenecientes a proyectos OPEX en estado estrictamente "Pre-aprobado" vinculadas a ItemPlans en estado "En Aprobación", aplicando filtros en tiempo real mediante el buscador dinámico, configurando el volumen de paginación y utilizando controles utilitarios de impresión y exportación,
+* **Quiero:** Visualizar de manera centralizada la grilla interactiva de 14 columnas (iniciando con la columna normalizada "ACCIÓN" que contiene los accesos operativos para asignación de Vale de Reserva y descarga de detalle de materiales en Excel) con todas las órdenes de trabajo (PTR/PO) de materiales pertenecientes a proyectos OPEX en estado estrictamente "Pre-aprobado" vinculadas a ItemPlans en cualquier estado operativo no posterior a "En Obra", aplicando filtros en tiempo real mediante el buscador dinámico, configurando el volumen de paginación y utilizando controles utilitarios de impresión y exportación,
 * **Para:** Priorizar, auditar y fiscalizar de forma inmediata las órdenes de materiales que requieren aprobación financiera y técnica antes de su ejecución física en campo, evitando cuellos de botella en la asignación de recursos operativos.
 
 ---
@@ -98,7 +98,7 @@ Conforme al estándar del proceso homologado en producción, la grilla `tblAprob
 ## 5. Reglas de Negocio Oficiales y Validación Algorítmica
 
 ### `RN-GLO-001`: Inmutabilidad de Identificadores y Secuencia de Estados
-* **Condición Lógica:** La consulta recupera exclusivamente órdenes vinculadas a ItemPlans en estado operativo "En Aprobación". Los identificadores de ItemPlan, PTR/PO y montos económicos son inmutables durante la consulta.
+* **Condición Lógica:** La consulta recupera órdenes vinculadas a ItemPlans cuyo estado operativo no sea posterior a "En Obra". Los identificadores de ItemPlan, PTR/PO y montos económicos son inmutables durante la consulta.
 * **Tipo:** Bloqueante / Integridad de Datos.
 
 ### `RN-GLO-002`: Autenticación y Autorización RBAC / JWT
@@ -107,9 +107,9 @@ Conforme al estándar del proceso homologado en producción, la grilla `tblAprob
 * **Tipo:** Seguridad / Segregación de Funciones.
 
 ### `RN-FIJ-001`: Validación de Itemplan y Estado Operativo
-* **Condición Lógica:** Toda orden listada debe satisfacer simultáneamente dos premisas operativas obligatorias:
-  1. El ItemPlan matriz debe encontrarse en estado operativo "En Aprobación".
-  2. La orden de trabajo (PTR/PO) de materiales debe encontrarse estrictamente en estado "Pre-aprobado".
+* **Condición Lógica:** Toda orden listada debe satisfacer simultáneamente dos premisas operativas (sin confundir el estado de la PTR/PO con el estado del ItemPlan):
+  1. La orden de trabajo (PTR/PO) de materiales debe encontrarse estrictamente en estado "Pre-aprobado".
+  2. El ItemPlan matriz puede encontrarse en cualquier estado operativo que no sea posterior a "En Obra" (ej. "Pre Registro", "Diseño", "En Licencia", "En Aprobación" o "En Obra"). El estado "En Aprobación" NO es obligatorio para el ItemPlan; el límite natural se aplica al pasar el ItemPlan a "Pre-Liquidado", donde el sistema valida automáticamente que no existan solicitudes de VR ni materiales pendientes de aprobación.
 * **Tipo:** Bloqueante / Ciclo de Vida.
 
 ### `RN-FIJ-005`: Verificación y Reserva Presupuestal OPEX
@@ -136,7 +136,7 @@ flowchart TD
     subgraph S1 ["1. Control de Acceso y Autorización"]
         A(["🟢 Inicio: Usuario accede a /liquiOpex"]) --> B{"¿Sesión activa y Permiso DB 296 (Gestor TDP)?"}
         B -- "No / Perfil Contrata" --> C["🔴 Bloqueo SoD: MSG-FIJ-607 Acceso Denegado"]
-        B -- "Sí" --> D["Consultar órdenes OPEX en estado Pre-aprobado e ItemPlan en En Aprobación"]
+        B -- "Sí" --> D["Consultar órdenes OPEX en estado Pre-aprobado e ItemPlan en estado no posterior a En Obra"]
     end
 
     subgraph S2 ["2. Renderizado de Grilla y Controles"]
@@ -200,7 +200,7 @@ Escenario: Carga y renderizado exitoso de la grilla de aprobación OPEX con cabe
   Entonces el sistema renderiza la grilla "tblAprobacionOpex" con exactamente 14 columnas
   Y la primera columna se titula formalmente como "ACCIÓN" (sustituyendo la cabecera vacía del AS IS)
   Y cada fila presenta los dos botones operativos interactivos "btnAprobarVr" y "btnDescargarEvidencia"
-  Y presenta las órdenes en estado estrictamente "Pre-aprobado" pertenecientes a ItemPlans en "En Aprobación"
+  Y presenta las órdenes en estado estrictamente "Pre-aprobado" pertenecientes a ItemPlans en cualquier estado operativo no posterior a "En Obra"
   Y el selector "cboPaginacion" se inicializa en "15 Registros".
 
 @HU-FIJ-207 @happy_path @search

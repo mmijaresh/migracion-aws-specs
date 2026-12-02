@@ -18,9 +18,9 @@ applicable_business_rules:
   - "RN-FIJ-005"
   - "RN-FIJ-025"
   - "RN-FIJ-057"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
-last_updated: "2026-11-30"
+last_updated: "2026-12-02"
 ---
 
 # HU-FIJ-218 — Especificación Funcional: Pre-Aprobación Transaccional, Reasignación Automática de PEP 2/Grafo y Habilitación Downstream
@@ -28,7 +28,7 @@ last_updated: "2026-11-30"
 > **Módulo:** HubLean → Gestión VR → Bandeja de Pre-Aprobación (`/preAprob`)  
 > **Flujo Origen:** `FL-FIJ-RT-PREAPROB`  
 > **Épica Relacionada:** `HL-133` (Mantenimiento y Control de Proyectos - Gestión VR)  
-> **Estado:** Generated  
+> **Estado:** Validado Funcional  
 > **Última Actualización:** 2026-11-30  
 
 ---
@@ -178,7 +178,7 @@ Conforme a `RN-GLO-002` y la regla de segregación `SOD-FIJ-001`:
 | :--- | :--- | :--- |
 | `RN-GLO-001` | Inmutabilidad de Identificadores y Claves Maestras | Los códigos identificadores de la orden de compra (`PO`), `ItemPlan` y datos de cabecera son estrictamente inmutables durante toda la transacción de pre-aprobación. |
 | `RN-GLO-002` | Segregación de Funciones (SoD) | La pre-aprobación de materiales es una atribución exclusiva de colaboradores autorizados de Telefónica (Permiso ID `12`). Las empresas contratistas tienen bloqueo perimetral total (`SOD-FIJ-001`). |
-| `RN-FIJ-001` | Validación de Itemplan y Estado Operativo | La orden debe pertenecer a un Itemplan válido y encontrarse en estado susceptible de pre-aprobación. Órdenes ya liquidadas, canceladas o aprobadas son excluidas. |
+| `RN-FIJ-001` | Validación de Itemplan y Estado Operativo | La orden PTR/PO debe encontrarse en estado susceptible de pre-aprobación (órdenes ya liquidadas, canceladas o aprobadas son excluidas) y pertenecer a un ItemPlan en **cualquier estado operativo que no sea posterior a `"En Obra"`** (el estado `"En Aprobación"` no es obligatorio; al pasar a `"Pre-Liquidado"` el sistema valida automáticamente que no existan solicitudes de VR ni materiales pendientes de aprobación). No confundir el estado de la PTR/PO con el estado del ItemPlan. |
 | `RN-FIJ-005` | Verificación Presupuestal de Materiales | La pre-aprobación ejecuta la reserva formal del importe de materiales en la bolsa presupuestal asignada al proyecto. |
 | `RN-FIJ-025` | Auditoría y Trazabilidad Transaccional PO | Es mandatorio asentar un registro inmutable en la bitácora de la orden, almacenando identificador, estado `"PRE-APROBADO"`, marca temporal y usuario en sesión. |
 | `RN-FIJ-057` | Control de Imputación Presupuestal por PEP 2 y Grafo | La pre-aprobación dispara obligatoriamente la reasignación de Elemento PEP 2 y Grafo SAP para completar la estructura técnica requerida por el ERP central. |

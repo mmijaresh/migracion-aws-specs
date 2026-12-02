@@ -7,9 +7,9 @@ bounded_context: "gestion_vr"
 parent_flow: "FL-FIJ-RT-LIQUIOPEX"
 flow_origin_path: "../../02_contexto/flujos/fija/despliegue_fija/gestion_vr/gestion_vr-bandeja_aprobacion_opex.md"
 parent_epic: "HL-133"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
-last_updated: "2026-11-30"
+last_updated: "2026-12-02"
 ---
 
 # HU-FIJ-208 — Especificación Funcional: Descarga y Auditoría de Evidencias de Materiales en Excel con Centro Logístico PR02
@@ -18,7 +18,7 @@ last_updated: "2026-11-30"
 > **Módulo:** HubLean → Gestión VR → Bandeja de Aprobación OPEX (`/liquiOpex`)  
 > **Flujo Origen:** `FL-FIJ-RT-LIQUIOPEX`  
 > **Épica Relacionada:** `HL-133` (Mantenimiento y Control de Proyectos - Gestión VR)  
-> **Estado:** Generated  
+> **Estado:** Validado Funcional  
 > **Última Actualización:** 2026-11-30  
 
 ---

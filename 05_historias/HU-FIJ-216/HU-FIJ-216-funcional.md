@@ -14,9 +14,9 @@ applicable_business_rules:
   - "RN-GLO-002"
   - "RN-FIJ-026"
   - "RN-FIJ-027"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
-last_updated: "2026-11-30"
+last_updated: "2026-12-02"
 ---
 
 # HU-FIJ-216 — Especificación Funcional: Modal de Consulta y Auditoría Granular de Materiales por Solicitud de VR
@@ -25,7 +25,7 @@ last_updated: "2026-11-30"
 > **Módulo:** HubLean → Gestión VR → Bandeja Atención Solicitud VR (`/getBandejaAtencionSolicitud`)  
 > **Flujo Origen:** `FL-FIJ-RT-GETBANDEJAATENCIONSOLICITUD`  
 > **Épica Relacionada:** `HL-133` (Mantenimiento y Control de Proyectos - Gestión VR)  
-> **Estado:** Generated  
+> **Estado:** Validado Funcional  
 > **Última Actualización:** 2026-11-30  
 
 ---

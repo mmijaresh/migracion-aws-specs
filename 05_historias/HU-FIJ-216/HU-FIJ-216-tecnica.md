@@ -14,9 +14,9 @@ applicable_business_rules:
   - "RN-GLO-002"
   - "RN-FIJ-026"
   - "RN-FIJ-027"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
-last_updated: "2026-11-30"
+last_updated: "2026-12-02"
 ---
 
 # HU-FIJ-216 — Especificación Técnica: Consulta de Materiales por Solicitud de Vale de Reserva (Modal de Detalle)
@@ -25,7 +25,7 @@ last_updated: "2026-11-30"
 > **Flujo Origen:** `FL-FIJ-RT-GETBANDEJAATENCIONSOLICITUD`  
 > **Épica Relacionada:** `HL-133` (Mantenimiento y Control de Proyectos - Gestión VR)  
 > **Target Cloud:** Spring Boot 3.3+ (Java 21 LTS) · Angular 18+ · Amazon Aurora PostgreSQL · AWS API Gateway  
-> **Estado:** Generated  
+> **Estado:** Validado Funcional  
 > **Última Actualización:** 2026-11-30  
 
 ---

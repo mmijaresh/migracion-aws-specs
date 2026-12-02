@@ -111,8 +111,8 @@ Auditar la carga y dimensionamiento de materiales de las órdenes de trabajo (PT
 ### 2.2 Condición de Entrada e Ingesta de Registros
 La bandeja procesa y lista exclusivamente aquellos registros que satisfagan de manera copulativa los siguientes criterios de consulta en base de datos:
 
-1. **Estado de la Orden de Trabajo (PTR / PO):** La orden debe encontrarse obligatoriamente en estado operativo **"Pre-aprobado"** (`estado_po = 2`) como condición indispensable de entrada a la bandeja.
-2. **Estado del ItemPlan Asociado:** El ItemPlan matriz debe pertenecer a un proyecto/subproyecto tipificado como OPEX y encontrarse en estado operativo **"En Aprobación"** (`idEstadoPlan = 3`).
+1. **Estado de la Orden de Trabajo (PTR / PO):** La orden debe encontrarse obligatoriamente en estado operativo **"Pre-aprobado"** (`estado_po = 2`) como condición indispensable de entrada a la bandeja (NO confundir con el estado del ItemPlan).
+2. **Estado del ItemPlan Asociado:** El ItemPlan matriz debe pertenecer a un proyecto/subproyecto tipificado como OPEX y encontrarse en **cualquier estado operativo que no sea posterior a `"En Obra"`** (ej. `"Pre Registro"`, `"Diseño"`, `"En Licencia"`, `"En Aprobación"`, `"En Obra"`). **El estado `"En Aprobación"` NO es obligatorio para el ItemPlan**; el límite natural ocurre al pasar el ItemPlan a **`"Pre-Liquidado"`** (o posterior), donde el sistema valida automáticamente que no existan solicitudes de VR ni materiales pendientes de aprobación.
 3. **Tipología de Área:** Aplica a órdenes de materiales (`flg_tipo_area = 1` / `MAT`) vinculadas a la ejecución de infraestructura de red fija.
 
 ### 2.3 Matriz de Hallazgos y Directivas de Normalización (AS IS vs TO BE)
@@ -124,7 +124,7 @@ A partir de la auditoría funcional en entornos de prueba reales, se establecen 
 | **Etiqueta en Diálogo de Confirmación** | Muestra erróneamente la palabra **"grafo"**: *"¿Está seguro de asignar al grafo?"* y botón *"Si, Asignar Grafo"*. | Corrección integral de etiqueta a **"vale de reserva"**: *"¿Está seguro de asignar el vale de reserva?"* y botón *"Si, Asignar VR"*. | Poka-Yoke terminológico: en proyectos OPEX se gestiona Vale de Reserva de materiales y no grafos de inversión CAPEX. |
 | **Cabecera de Primera Columna de Grilla** | En el sistema AS IS la cabecera se mostraba vacía (sin texto o rótulo identificador). | En el modelo TO BE la columna se titula formalmente como **"ACCIÓN"**, alojando los dos botones operativos: aprobación (ingreso de VR) y descarga de evidencias de materiales en Excel. | Mejora de usabilidad, accesibilidad y estandarización de interfaz de usuario. |
 | **Centro Logístico por Defecto en Materiales** | Asignación implícita en scripts de exportación. | Parámetro formalizado y constante con el valor fijo **`PR02`** en la extracción de materiales. | Estandarización de aprovisionamiento logístico para contratas de red fija. |
-| **Transición de Estado del ItemPlan** | Disparada mediante lógica acoplada en base de datos. | Transición atómica y trazable: de **"En Aprobación"** a **"En Obra"** con evento de auditoría en `log_planobra_po`. | Habilitación formal de cuadrillas en campo y trazabilidad contractual. |
+| **Transición de Estado del ItemPlan** | Disparada mediante lógica acoplada en base de datos. | Si el ItemPlan se encuentra en un estado previo a **"En Obra"** (no es obligatorio que sea **"En Aprobación"**), transiciona atómicamente a **"En Obra"** con auditoría en `log_planobra_po`; si ya se encuentra en **"En Obra"**, permanece en dicho estado. | Habilitación formal de cuadrillas en campo sin exigir un estado previo único de ItemPlan. |
 
 ---
 
@@ -222,7 +222,7 @@ El proceso de aprobación transaccional y asignación del Vale de Reserva se eje
 ┌────────────────────────────────────────────────────────┐
 │ PASO 3: Transición Atómica y Cierre                    │
 │ 1. PTR / PO: "Pre-aprobado" -> "Aprobado" (+ VR 7d)    │
-│ 2. ItemPlan OPEX: "En Aprobación" -> "En Obra"         │
+│ 2. ItemPlan OPEX (no posterior a En Obra) -> "En Obra" │
 │ 3. Débito en cuenta OPEX + Auditoría log_planobra_po   │
 │ 4. Mensaje Toast de éxito + Remoción de fila en grilla │
 └────────────────────────────────────────────────────────┘
@@ -254,7 +254,7 @@ Al pulsar `"Si, Asignar VR"`, el backend ejecuta una transacción atómica bajo 
    * La orden cambia formalmente de `"Pre-aprobado"` (`estado_po = 2`) al estado definitivo **`"Aprobado"`** (`estado_po = 3`).
    * Se almacena y persiste el código de Vale de Reserva de 7 dígitos en el campo `vale_reserva` de la orden de trabajo.
 2. **Mutación de Estado del ItemPlan OPEX:**
-   * El ItemPlan vinculado transiciona de forma inmediata del estado `"En Aprobación"` (`idEstadoPlan = 3`) al estado operativo **`"En Obra"`** (`idEstadoPlan = 4`), autorizando y habilitando el despliegue físico de las contratas en campo.
+   * Si el ItemPlan vinculado se encontraba en un estado previo a `"En Obra"` (ej. `"En Licencia"`, `"En Aprobación"`), transiciona al estado operativo **`"En Obra"`** (`idEstadoPlan = 4`); si ya se encontraba en **`"En Obra"`**, mantiene su estado vigente. Se valida únicamente que el ItemPlan **no se encuentre en un estado posterior a `"En Obra"`** (ej. `"Pre-Liquidado"` o posterior).
 3. **Débito Presupuestal OPEX:**
    * Se debita el importe de `costo_total` de la orden sobre el saldo disponible de la bolsa presupuestal `cuenta_opex_pex`.
 4. **Registro Inmutable de Auditoría:**
@@ -275,7 +275,7 @@ flowchart TD
     subgraph sub_carga ["1. Carga y Filtros en Tiempo Real (liquiOpex)"]
         A(["🟢 Inicio: Carga de Bandeja liquiOpex"]) --> chk_auth{"¿Usuario es Gestor TDP con Permiso DB 296?"}
         chk_auth -- "No" --> err_sod["🔴 Bloqueo SoD: Acceso Denegado (EECC o Perfil no Autorizado)"]
-        chk_auth -- "Sí" --> load_records["Cargar registros: PO estrictamente en 'Pre-aprobado' e ItemPlan en 'En Aprobación'"]
+        chk_auth -- "Sí" --> load_records["Cargar registros: PO estrictamente en 'Pre-aprobado' e ItemPlan en estado no posterior a 'En Obra'"]
         load_records --> render_grid["Renderizar Grilla de 14 Columnas con Controles Superiores"]
         render_grid --> usr_search["🔍 Uso de Buscador Rápido / Paginador (15, 30, 45, Todo) / Exportar"]
         usr_search --> render_grid
@@ -336,7 +336,7 @@ sequenceDiagram
     UI->>Gateway: 2. GET /api/v1/opex/aprobaciones/pendientes (JWT Token)
     Gateway->>Gateway: 3. Validar Rol Gestor TDP y Scope fija:opex:approve
     Gateway->>Backend: 4. Reenviar petición autorizada
-    Backend->>DB: 5. SELECT órdenes (estado_po = 2 AND idEstadoPlan = 3)
+    Backend->>DB: 5. SELECT órdenes (estado_po = 2 AND estado ItemPlan no posterior a EN OBRA)
     DB-->>Backend: 6. Retorna conjunto de órdenes OPEX con presupuesto
     Backend-->>UI: 7. Retorna JSON con 14 atributos por registro
     UI-->>Gestor: 8. Renderiza Grilla de 14 columnas y controles superiores
@@ -391,13 +391,13 @@ A partir de la descomposición nuclear del flujo `FL-FIJ-RT-LIQUIOPEX`, se forma
 | Entidad | Estado Inicial | Evento / Acción Disparadora | Estado Final | Efecto de Negocio y Sistema |
 |---|---|---|---|---|
 | **Orden de Trabajo (`planobra_po`)** | `"Pre-aprobado"` (`2`) | Asignación confirmada de Vale de Reserva de 7 dígitos | **`"Aprobado"` (`3`)** | La orden queda formalmente autorizada y provista de su código VR para despacho de materiales. |
-| **Expediente de Obra (`planobra`)** | `"En Aprobación"` (`3`) | Aprobación de la orden de materiales OPEX | **`"En Obra"` (`4`)** | El ItemPlan habilita la intervención física en campo y generación de cuadrillas por la contrata. |
+| **Expediente de Obra (`planobra`)** | Cualquier estado no posterior a `"En Obra"` (ej. `"En Licencia"`, `"En Aprobación"`, `"En Obra"`) | Aprobación de la orden de materiales OPEX | **`"En Obra"` (`4`)** (si estaba en estado previo; o se mantiene en `"En Obra"`) | El ItemPlan habilita o continúa la intervención física en campo. Nunca procede si el ItemPlan está en `"Pre-Liquidado"` o posterior. |
 | **Cuenta Presupuestal (`cuenta_opex_pex`)** | Saldo disponible inicial | Deducción por costo acumulado de la orden | Saldo deducido | Se reserva y debita el presupuesto operativo vinculado a la combinación CECO / Cuenta / Área Funcional. |
 
 ### 7.2 Reglas de Negocio Aplicables (Catálogo Oficial)
-* **`RN-GLO-001` (Inmutabilidad de Identificadores y Secuencia de Estados):** Los códigos correlativos de ItemPlan y PTR/PO son inmutables. La transición de estado hacia "En Obra" solo procede si la obra se encuentra formalmente en estado "En Aprobación".
+* **`RN-GLO-001` (Inmutabilidad de Identificadores y Secuencia de Estados):** Los códigos correlativos de ItemPlan y PTR/PO son inmutables. La aprobación de la orden respeta la secuencia de estados de la PTR/PO (`Pre-aprobado` a `Aprobado`) y solo procede sobre ItemPlans cuyo estado no sea posterior a `"En Obra"`.
 * **`RN-GLO-002` (Autenticación y Autorización RBAC / JWT):** Solo los usuarios con sesión activa, claim institucional TDP y permiso específico asignado (`fija:opex:approve`) pueden ejecutar la aprobación y asignación de VR. Las contratas carecen de atribuciones de escritura sobre este módulo.
-* **`RN-FIJ-001` (Validación de Itemplan y Estado Operativo):** Toda aprobación exige la verificación previa de que el ItemPlan se encuentre en estado operativo "En Aprobación" (`idEstadoPlan = 3`) y que la orden de trabajo (PTR/PO) de materiales se encuentre obligatoriamente en estado operativo "Pre-aprobado" (`estado_po = 2`) para ser elegible de asignación de Vale de Reserva.
+* **`RN-FIJ-001` (Validación de Itemplan y Estado Operativo):** Toda aprobación exige que la **orden de trabajo (PTR/PO)** de materiales se encuentre obligatoriamente en estado operativo `"Pre-aprobado"` (`estado_po = 2`) y que el **ItemPlan** matriz se encuentre en **cualquier estado operativo no posterior a `"En Obra"`** (no es obligatorio que el ItemPlan esté en `"En Aprobación"`, dado que recién al pasar a `"Pre-Liquidado"` el sistema valida automáticamente que no existan solicitudes de VR ni materiales pendientes de aprobación).
 * **`RN-FIJ-005` (Verificación y Reserva Presupuestal OPEX):** La aprobación debita automáticamente el costo total de la orden contra la bolsa financiera asignada a la cuenta de gasto operativo correspondiente.
 * **`RN-FIJ-023` (Formato Estricto de Vale de Reserva de 7 Dígitos):** El código de Vale de Reserva (VR) debe estar conformado obligatoriamente por una secuencia numérica de exactamente 7 dígitos (`^[0-9]{7}$`). Cualquier intento de registro con longitud menor, mayor o que incluya caracteres alfanuméricos debe ser rechazado de forma bloqueante.
 * **`RN-FIJ-025` (Trazabilidad y Auditoría Transaccional):** Toda asignación de Vale de Reserva genera un registro de auditoría en `log_planobra_po` con estampado de tiempo, usuario y controlador, garantizando no repudio.
@@ -425,7 +425,7 @@ A partir de la descomposición nuclear del flujo `FL-FIJ-RT-LIQUIOPEX`, se forma
 Escenario: Aprobación formal de PTR OPEX con asignación de Vale de Reserva de 7 dígitos
   Dado que el Gestor de Integratel (TDP) se encuentra autenticado en la consola "/liquiOpex"
   Y visualiza en la grilla una orden PTR "PTR-2026-00891" vinculada al ItemPlan "26-00012345678"
-  Y la orden se encuentra en estado "Pre-aprobado" y el ItemPlan en estado "En Aprobación"
+  Y la orden se encuentra en estado "Pre-aprobado" y el ItemPlan en un estado operativo no posterior a "En Obra" (ej. "En Aprobación" o "En Obra")
   Cuando hace clic en el botón superior de la columna ACCIÓN correspondiente a la orden
   Y se despliega el modal "Ingrese vale de reserva"
   Y el gestor ingresa el código numérico "7654321" y presiona el botón "CONTINUAR"

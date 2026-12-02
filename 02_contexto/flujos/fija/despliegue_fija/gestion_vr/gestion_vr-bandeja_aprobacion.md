@@ -115,7 +115,7 @@ Condición de Visibilidad = (PEP 2 Asociada) AND (Grafo Asociado) AND (Estado PO
 3. **Condición 3: Estado "Pre-aprobado" (`Pre`):** La PO debe encontrarse en estado operativo `Pre-aprobado` (`estado_po = 'Pre'` / código `2`).
 
 > **Regla Poka-Yoke de Filtrado:** Si un registro no cumple cualquiera de estas 3 condiciones, el motor de consultas lo excluye automáticamente del dataset resultante, impidiendo asignaciones huérfanas o sin respaldo financiero en SAP.  
-> **Variabilidad del Estado del ItemPlan:** A diferencia de la PO (cuyo estado en esta bandeja debe ser mandatoriamente **`Pre-aprobado`** sí o sí), el estado operativo del **ItemPlan** asociado **puede variar** según la fase de la obra (`En Licencia`, `En Aprobación`, `Pre Registro`, etc.), mostrándose directamente en la columna `ESTADO PLAN` de la grilla.
+> **Variabilidad del Estado del ItemPlan (NO confundir con estado de PTR/PO):** A diferencia de la PO (cuyo estado en esta bandeja debe ser mandatoriamente **`Pre-aprobado`** sí o sí), el **ItemPlan** asociado **NO está obligado a encontrarse en estado `En Aprobación`**; puede encontrarse en **cualquier estado operativo que no sea posterior a `En Obra`** (`Pre Registro`, `Diseño`, `En Licencia`, `En Aprobación`, `En Obra`), ya que el estado **`Pre-Liquidado`** valida automáticamente que no existan solicitudes de VR ni materiales pendientes de aprobación. Su estado vigente se refleja en la columna `ESTADO PLAN`.
 
 ---
 
@@ -169,7 +169,7 @@ La tabla principal cuenta con herramientas de productividad integradas:
 | **1** | **`ACCIÓN`** | Botones Interactivos | Dos controles tácticos | En el sistema AS IS la cabecera se mostraba vacía (sin texto o rótulo identificador); en el TO BE se titula formalmente como **"ACCIÓN"**. **Botón Superior:** Asignación de Vale de Reserva (VR) / Aprobación (abre modal de captura de VR). **Botón Inferior:** Descarga de evidencias de materiales cargados (genera archivo Excel en layout SAP). |
 | **2** | **`PTR`** | Alfanumérico | Código correlativo | Identificador unívoco de la Petición de Trabajo / PO de materiales. |
 | **3** | **`ITEMPLAN`** | Alfanumérico | 13 caracteres | Código unívoco del proyecto / obra asociada en PlanObra. |
-| **4** | **`ESTADO PLAN`** | Texto | Estado oficial | Estado operativo actual del ItemPlan (ej. `Cerrado`, `En Obra`, `En Licencia`, `En Aprobación`, `Cancelado`). |
+| **4** | **`ESTADO PLAN`** | Texto | Estado oficial | Estado operativo vigente del ItemPlan (cualquier estado no posterior a `En Obra`: ej. `Pre Registro`, `Diseño`, `En Licencia`, `En Aprobación`, `En Obra`). |
 | **5** | **`PEP 2`** | Alfanumérico | Código PEP SAP | Elemento PEP de segundo nivel asignado (o indicador `"SIN CONFIGURACIÓN"` cuando está pendiente de mapeo). |
 | **6** | **`GRAFO`** | Alfanumérico | Código numérico SAP | Código de grafo técnico SAP asociado a la orden. |
 | **7** | **`SUB PROYECTO`** | Alfanumérico | Nombre técnico | Subproyecto específico al que pertenece la obra. |

@@ -20,7 +20,7 @@ legacy_reference:
 target_architecture:
   frontend: "Angular 18+ (Reactive Forms)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
-status: "Draft"
+status: "Validado_Funcional"
 priority: "High"
 ---
 
@@ -70,7 +70,7 @@ priority: "High"
 * **Paso posterior en la operación:** Al presionar "Si, Asignar VR", se dispara la transacción atómica de aprobación y sincronización (`HU-FIJ-214`).
 * **Premisas de Estado:**
   * **Estado de la PO:** La orden PO debe encontrarse **estrictamente en estado "Pre-aprobado"** (`estado_po = 2`), siendo esta la condición indispensable para figurar en la bandeja de aprobación. En esta bandeja no se listan órdenes en otros estados.
-  * **Estado del ItemPlan:** A diferencia de la PO, el estado del ItemPlan asociado **puede variar** libremente según la etapa operativa de la obra (`En Licencia`, `En Aprobación`, `Pre Registro`, etc.), tal como se visualiza en la columna `ESTADO PLAN` de la grilla principal.
+  * **Estado del ItemPlan (NO confundir con estado de PTR/PO):** A diferencia de la PO (obligatoriamente `"Pre-aprobado"`), el estado del ItemPlan asociado **no está obligado a ser `"En Aprobación"`**; puede corresponder a **cualquier estado operativo que no sea posterior a `"En Obra"`** (`Pre Registro`, `Diseño`, `En Licencia`, `En Aprobación`, `En Obra`), ya que el estado `"Pre-Liquidado"` valida automáticamente que no existan solicitudes de VR ni materiales pendientes de aprobación.
   * **Ciclo de Vida Oficial de la PO (Mano de Obra y Materiales):** Toda PO (MO y MAT) transiciona por los 8 estados oficiales del dominio: `Registrado`, `Pre-aprobado`, `Aprobado`, `Liquidado`, `Validado`, `Certificado`, `Pre-cancelado` y `Cancelado`.
   * **Formato del Vale de Reserva:** El código de VR ingresado debe cumplir estrictamente con la expresión regular `^[0-9]{7}$`.
 * 🚫 **Fuera de Alcance:** La persistencia final en base de datos, actualización de estados de obra, débito, despacho a SIOM y registro en bitácora (cubiertos en `HU-FIJ-214`).

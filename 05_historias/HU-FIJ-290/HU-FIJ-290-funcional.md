@@ -22,9 +22,9 @@ applicable_business_rules:
   - "RN-FIJ-035"
   - "RN-FIJ-078"
   - "RN-FIJ-079"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
-last_updated: "2026-11-30"
+last_updated: "2026-12-02"
 ---
 
 # HU-FIJ-290 — Especificación Funcional: Consulta y Filtrado Multicriterio en Bandeja Solicitud VR con Contador y Diagnóstico RPA
@@ -32,7 +32,7 @@ last_updated: "2026-11-30"
 > **Módulo:** HubLean → Gestión VR → Bandeja Solicitud VR (`/getBandejaSolicitudVr`)  
 > **Flujo Origen:** `FL-FIJ-RT-GETBANDEJASOLICITUDVR`  
 > **Épica Relacionada:** `HL-133` (Mantenimiento y Control de Proyectos - Gestión VR)  
-> **Estado:** Generated  
+> **Estado:** Validado Funcional  
 > **Última Actualización:** 2026-11-30  
 
 ---

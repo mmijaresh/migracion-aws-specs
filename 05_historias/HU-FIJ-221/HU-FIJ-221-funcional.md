@@ -17,9 +17,9 @@ applicable_business_rules:
   - "RN-FIJ-001"
   - "RN-FIJ-076"
   - "RN-FIJ-077"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
-last_updated: "2026-11-30"
+last_updated: "2026-12-02"
 ---
 
 # HU-FIJ-221 — Especificación Funcional: Evaluación Transaccional de Solicitud VR, Gestión de Exceso con Evidencia S3 y Cierre Estandarizado TO BE
@@ -27,7 +27,7 @@ last_updated: "2026-11-30"
 > **Módulo:** HubLean → Gestión VR → Solicitud VR (`/getSolicitudVR`)  
 > **Flujo Origen:** `FL-FIJ-RT-GETSOLICITUDVR`  
 > **Épica Relacionada:** `HL-133` (Mantenimiento y Control de Proyectos - Gestión VR)  
-> **Estado:** Generated  
+> **Estado:** Validado Funcional  
 > **Última Actualización:** 2026-11-30  
 
 ---

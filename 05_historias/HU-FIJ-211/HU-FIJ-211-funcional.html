@@ -46,7 +46,7 @@
       <div class="flex flex-wrap gap-2 mb-3">
         <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-211</span>
         <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
-        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Estado: Generated</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
         <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Permiso DB: 11</span>
         <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Flujo: FL-FIJ-RT-LIQUI</span>
         <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Triple Condición de Visibilidad</span>
@@ -88,7 +88,7 @@
         <ul class="text-sm text-slate-600 space-y-2 list-disc list-inside">
           <li>Control de acceso estricto con Permiso DB 11 y scope <code>fija:capex:approve</code>.</li>
           <li>Filtro obligatorio por <strong>Triple Condición de Visibilidad</strong> (PEP 2 válida, Grafo asociado y estado PO en <code>Pre-aprobado</code>).</li>
-          <li>Visualización del estado del ItemPlan en la columna <code>ESTADO PLAN</code> (el cual varía libremente según la etapa de la obra).</li>
+          <li>Visualización del estado del ItemPlan en la columna <code>ESTADO PLAN</code> (cualquier estado operativo no posterior a <code>En Obra</code>; <code>En Aprobación</code> no es obligatorio, ya que <code>Pre-Liquidado</code> valida automáticamente que no existan VR ni materiales pendientes).</li>
           <li>Panel de filtros superiores TO BE: Subproyecto, EECC, Fase, Zonal, Mes Previsto y Año con botón disparador <code>btnBuscar</code>.</li>
           <li>Depuración de filtros obsoletos del AS IS: eliminación de <code>CON ITEM PLAN</code>, <code>ESTADO</code> y <code>ÁREA</code>.</li>
           <li>Grilla principal de <strong>24 columnas TO BE</strong> con cabecera formalizada como <strong>`"ACCIÓN"`</strong>.</li>

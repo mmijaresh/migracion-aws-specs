@@ -13,9 +13,9 @@ applicable_business_rules:
   - "RN-GLO-001"
   - "RN-GLO-002"
   - "RN-FIJ-023"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
-last_updated: "2026-11-30"
+last_updated: "2026-12-02"
 ---
 
 # HU-FIJ-213 — Especificación Funcional: Modal de Captura y Validación de Máscara de Vale de Reserva (7 Dígitos Numéricos) y Confirmación TO BE
@@ -24,7 +24,7 @@ last_updated: "2026-11-30"
 > **Módulo:** HubLean → Gestión VR → Bandeja de Aprobación CAPEX (`/liqui`)  
 > **Flujo Origen:** `FL-FIJ-RT-LIQUI`  
 > **Épica Relacionada:** `HL-133` (Mantenimiento y Control de Proyectos - Gestión VR)  
-> **Estado:** Generated  
+> **Estado:** Validado Funcional  
 > **Última Actualización:** 2026-11-30  
 
 ---
@@ -45,7 +45,7 @@ Para asegurar la calidad de datos y mitigar errores operativos de digitación hu
 
 ### 2.1 Premisas Operativas de Estado y Ciclo de Vida
 * **Estado Requerido de la PO:** La orden PO debe encontrarse **estrictamente en estado "Pre-aprobado"** (`estado_po = 2`), siendo esta la condición indispensable para figurar en la bandeja de aprobación CAPEX (`/liqui`). En esta bandeja no se listan órdenes en otros estados.
-* **Estado del ItemPlan:** A diferencia de la PO, el estado del ItemPlan asociado **puede variar** libremente según la etapa operativa de la obra (`En Licencia`, `En Aprobación`, `Pre Registro`, etc.), tal como se visualiza en la columna `ESTADO PLAN` de la grilla principal.
+* **Estado del ItemPlan:** A diferencia de la PO (que debe estar estrictamente en `"Pre-aprobado"`), el estado del ItemPlan asociado puede encontrarse en **cualquier estado operativo que no sea posterior a `"En Obra"`** (ej. `Pre Registro`, `Diseño`, `En Licencia`, `En Aprobación`, `En Obra`), tal como se visualiza en la columna `ESTADO PLAN` de la grilla principal. El estado `"En Aprobación"` no es obligatorio; el límite es `"En Obra"` porque al pasar a `"Pre-Liquidado"` el sistema valida automáticamente que no existan solicitudes de VR ni materiales pendientes de aprobación.
 * **Ciclo de Vida Oficial de la PO (Mano de Obra y Materiales):** Toda PO (MO y MAT) transiciona por los 8 estados oficiales del dominio: `Registrado`, `Pre-aprobado`, `Aprobado`, `Liquidado`, `Validado`, `Certificado`, `Pre-cancelado` y `Cancelado`.
 * **Formato Estricto de Vale de Reserva:** El código de VR debe cumplir unívocamente con la máscara numérica de exactamente 7 dígitos (`^[0-9]{7}$`).
 

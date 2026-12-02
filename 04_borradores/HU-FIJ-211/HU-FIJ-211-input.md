@@ -21,7 +21,7 @@ legacy_reference:
 target_architecture:
   frontend: "Angular 18+ (Reactive Forms)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
-status: "Draft"
+status: "Validado_Funcional"
 priority: "High"
 ---
 
@@ -73,7 +73,7 @@ priority: "High"
   * 1) **PEP 2 Asociada:** `po.pep2 IS NOT NULL AND po.pep2 != ''` y no igual a `'SIN CONFIGURACIÓN'`.
   * 2) **Grafo Asociado:** `po.grafo IS NOT NULL AND po.grafo != ''`.
   * 3) **Estado Operativo de la PO:** La PO debe encontrarse **estrictamente en estado `Pre-aprobado` (`2`)**. Toda orden listada cumple mandatoriamente esta condición.
-  * **Variabilidad del Estado del ItemPlan:** A diferencia de la PO, el estado del ItemPlan asociado **puede variar** libremente según la fase de la obra (`En Licencia`, `En Aprobación`, `Pre Registro`, etc.), visible en la columna `ESTADO PLAN` de la grilla.
+  * **Variabilidad del Estado del ItemPlan (NO confundir con estado de PTR/PO):** A diferencia de la PO (obligatoriamente `Pre-aprobado`), el estado del ItemPlan asociado puede corresponder a **cualquier estado operativo que no sea posterior a `"En Obra"`** (`Pre Registro`, `Diseño`, `En Licencia`, `En Aprobación`, `En Obra`), visible en la columna `ESTADO PLAN` (al pasar a `"Pre-Liquidado"`, el sistema valida automáticamente que no existan VR ni materiales pendientes de aprobación).
   * *Poka-Yoke de Exclusión:* Si la PO carece de cualquiera de estas 3 condiciones, el motor de consultas la excluye automáticamente del dataset.
 * 🚫 **Fuera de Alcance:** La descarga del archivo Excel de materiales con layout SAP (cubierta en `HU-FIJ-212`), el modal de ingreso y validación del código VR (cubierto en `HU-FIJ-213`), la aprobación transaccional y orquestación externa a SIOM/SISEGO (cubierta en `HU-FIJ-214`), y las órdenes de mano de obra (MO) que operan en consolas independientes.
 
@@ -103,7 +103,7 @@ priority: "High"
 | `btnDescargarEvidencia` | Botón de Acción / Ícono en Fila | Sí | Botón inferior de la columna ACCIÓN: Dispara la descarga del reporte y detalle de materiales de la PTR/PO en Excel. Dispara `onClick` | Ejecuta la extracción asíncrona y descarga de archivo `.xlsx` estructurado en 16 columnas con layout logístico SAP y Centro fijo `PR02` (`HU-FIJ-212`) | ✅ Entregado |
 | `lblPtr` | Etiqueta / Texto | Sí | Muestra código de PO/PTR | Columna 2 de la tabla: Código unívoco de la orden (solo lectura) | ✅ Entregado |
 | `lblItemPlan` | Etiqueta / Texto | Sí | Muestra código de obra (13 car.) | Columna 3 de la tabla: Formato `XX-XXXXXXXXXX` | ✅ Entregado |
-| `bdgEstadoPlan` | Badge Informativo | Sí | Estado del ItemPlan asociado | Columna 4 de la tabla: `Cerrado`, `En Obra`, `En Licencia`, `En Aprobación`, `Cancelado` | ✅ Entregado |
+| `bdgEstadoPlan` | Badge Informativo | Sí | Estado del ItemPlan asociado | Columna 4 de la tabla: cualquier estado no posterior a `En Obra` (`Pre Registro`, `Diseño`, `En Licencia`, `En Aprobación`, `En Obra`) | ✅ Entregado |
 | `lblPep2` | Etiqueta / Texto | Sí | Muestra código Elemento PEP 2 | Columna 5 de la tabla: Código financiero SAP garantizado | ✅ Entregado |
 | `lblGrafo` | Etiqueta / Texto | Sí | Muestra código Grafo SAP | Columna 6 de la tabla: Identificador de estructura de red SAP | ✅ Entregado |
 | `lblSubProyecto` | Etiqueta / Texto | Sí | Muestra subproyecto de la obra | Columna 7 de la tabla: Solo lectura | ✅ Entregado |

@@ -22,14 +22,14 @@ applicable_business_rules:
   - "RN-FIJ-VR-011"
   - "RN-FIJ-VR-013"
   - "RN-FIJ-VR-014"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
 technical_stack:
   frontend: "Angular 18+ (Standalone Components / MatDialog / Signals / Toast TO-BE)"
   backend: "Spring Boot 3.3.x (Java 21 LTS / JPA Pessimistic Lock / Transactional Outbox)"
   database: "Amazon Aurora PostgreSQL 16 (Serverless v2 Writer)"
   messaging: "Amazon MSK (Kafka) — Liberación Reservas SAP"
-last_updated: "2026-11-30"
+last_updated: "2026-12-02"
 ---
 
 # HU-FIJ-294 — Aprobación Transaccional de Cancelación Definitiva de PO de Materiales con Asiento en LOG PO y Notificación TO BE

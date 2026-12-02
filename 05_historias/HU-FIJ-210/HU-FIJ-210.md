@@ -18,14 +18,14 @@ applicable_business_rules:
   - "RN-FIJ-005"
   - "RN-FIJ-023"
   - "RN-FIJ-025"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
 technical_stack:
   frontend: "Angular 18+ (Reactive Forms)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
   database: "PostgreSQL 15+ (Amazon Aurora Serverless v2)"
   event_broker: "Apache Kafka (AWS MSK)"
-last_updated: "2026-11-30"
+last_updated: "2026-12-02"
 ---
 
 # HU-FIJ-210 — Aprobación Transaccional de PO OPEX, Débito Presupuestal y Pase de ItemPlan a En Obra
@@ -56,9 +56,9 @@ last_updated: "2026-11-30"
 
 | Código Regla | Categoría | Condición de Negocio y Validación Algorítmica | Mensaje Asociado |
 | :--- | :---: | :--- | :--- |
-| `RN-GLO-001` | Transición Atómica | **Inmutabilidad y Secuencia de Estados:** Conmutación atómica: (1) `estado_po` de `"Pre-aprobado"` (`2`) a `"Aprobado"` (`3`), y (2) `idEstadoPlan` de `"En Aprobación"` (`3`) a `"En Obra"` (`4`). | `MSG-FIJ-600` |
+| `RN-GLO-001` | Transición Atómica | **Inmutabilidad y Secuencia de Estados:** Conmutación atómica: (1) `estado_po` de `"Pre-aprobado"` (`2`) a `"Aprobado"` (`3`), y (2) `idEstadoPlan` a `"En Obra"` (`4`) si el ItemPlan estaba en un estado previo (si ya estaba en `"En Obra"`, lo mantiene). No confundir estado de PTR/PO con estado de ItemPlan. | `MSG-FIJ-600` |
 | `RN-GLO-002` | Seguridad | **Autenticación y Autorización RBAC / JWT:** Exige sesión activa con scope `fija:opex:approve` y perfilamiento autorizado (Permiso DB 296). Bloqueo total para contratas EECC (`SOD-FIJ-001`). | `MSG-FIJ-601` |
-| `RN-FIJ-001` | Bloqueante | **Validación Concurrente de Estados:** Verifica que la orden continúe en estado `Pre-aprobado` y el ItemPlan en `En Aprobación` al momento del bloqueo pesimista en base de datos. | `MSG-FIJ-409` |
+| `RN-FIJ-001` | Bloqueante | **Validación Concurrente de Estados:** Verifica que la orden PTR/PO continúe en estado `Pre-aprobado` y el ItemPlan en cualquier estado operativo no posterior a `En Obra` (`En Aprobación` no es obligatorio; `Pre-Liquidado` valida automáticamente ausencia de VR/materiales pendientes) al momento del bloqueo pesimista en base de datos. | `MSG-FIJ-409` |
 | `RN-FIJ-005` | Financiero | **Débito Presupuestal OPEX:** Descuenta de forma automática el importe acumulado de la orden (`costo_total`) sobre el saldo disponible de la bolsa presupuestal `cuenta_opex_pex`. | N/A |
 | `RN-FIJ-023` | Integridad | **Formato Estricto de Vale de Reserva (7 Dígitos):** Persiste el código numérico de 7 dígitos en la columna `vale_reserva` de la orden de trabajo. | `MSG-FIJ-602` |
 | `RN-FIJ-025` | Auditoría | **Trazabilidad Transaccional Inmutable:** Inserta un registro en `log_planobra_po` con identificador de orden, usuario gestor, estampa de tiempo y origen `'BANDEJA APROB OPEX'`. | N/A |
@@ -96,7 +96,7 @@ Característica: Aprobación Transaccional de PO OPEX, Débito Presupuestal y Pa
   @smoke @happy_path
   Escenario: Aprobación atómica exitosa de orden OPEX y pase a En Obra
     Dado que el Gestor TDP confirmó el diálogo con Vale de Reserva "7654321" para la orden "2026-030300015"
-    Y la orden está en estado "Pre-aprobado" y el ItemPlan "26-1351322590" en "En Aprobación"
+    Y la orden está en estado "Pre-aprobado" y el ItemPlan "26-1351322590" en cualquier estado operativo no posterior a "En Obra"
     Cuando hace clic en el botón "Si, Asignar VR" ("btnConfirmarVR")
     Entonces el backend ejecuta una transacción atómica actualizando la orden a "Aprobado" y persistiendo el VR
     Y actualiza el ItemPlan al estado "En Obra"
@@ -137,11 +137,11 @@ flowchart TD
     subgraph S2 ["2. Orquestación Transaccional Atómica (Backend ACID)"]
         D --> E{"¿Token JWT válido y Scope fija:opex:approve?"}
         E -- "No" --> F["🔴 401/403: Desplegar MSG-FIJ-601 (Sesión expirada o no autorizada)"]
-        E -- "Sí" --> G{"¿PO en 'Pre-aprobado' e ItemPlan en 'En Aprobación'?"}
+        E -- "Sí" --> G{"¿PO en 'Pre-aprobado' e ItemPlan no posterior a 'En Obra'?"}
         G -- "No" --> H["🔴 409 Conflict: Error de concurrencia de estado"]
         G -- "Sí" --> I["Iniciar Transacción ACID en Base de Datos"]
         I --> J["1. Actualizar PO: estado = 'Aprobado' y persistir VR de 7 dígitos"]
-        J --> K["2. Actualizar ItemPlan: estado = 'En Obra'"]
+        J --> K["2. Si ItemPlan es previo a 'En Obra', actualizar a 'En Obra'"]
         K --> L["3. Debitar costo total de orden en cuenta presupuestal OPEX"]
         L --> M["4. Registrar bitácora inmutable en log_planobra_po"]
         M --> N{"¿Operaciones exitosas?"}
@@ -167,3 +167,4 @@ flowchart TD
 | Versión | Fecha | Autor / Rol | Naturaleza del Cambio |
 |:---:|:---:|---|---|
 | `1.0.0` | 2026-11-30 | Antigravity AI (Docs-as-Code) | Generación inicial oficial del entregable unificado HU-FIJ-210 con frontmatter YAML oficial, especificación funcional y técnica desacoplada. |
+| `1.0.1` | 2026-12-02 | Antigravity AI (Docs-as-Code) | Corrección quirúrgica de regla de estado del ItemPlan: admisible en cualquier estado operativo no posterior a `"En Obra"` (`"En Aprobación"` no es obligatorio). |

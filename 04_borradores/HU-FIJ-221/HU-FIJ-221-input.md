@@ -24,7 +24,7 @@ target_architecture:
   backend: "Genesis / Spring Boot 3 (Java 21+)"
   database: "Amazon Aurora PostgreSQL"
   object_storage: "Amazon S3 (Evidencias Excel - Máx. 40 MB)"
-status: "Draft"
+status: "Validado_Funcional"
 priority: "High"
 ---
 

@@ -17,13 +17,13 @@ applicable_business_rules:
   - "RN-FIJ-001"
   - "RN-FIJ-058"
   - "RN-FIJ-VR-CALC"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "Medium"
 technical_stack:
   frontend: "Angular 18+ (Standalone Components / Signals / Computed / Tailwind CSS)"
   backend: "Spring Boot 3.3.x (Java 21 LTS / Virtual Threads / JPA)"
   database: "Amazon Aurora PostgreSQL 16 (Serverless v2)"
-last_updated: "2026-11-30"
+last_updated: "2026-12-02"
 ---
 
 # HU-FIJ-220 — Gestión de Grilla de Materiales de Obra, Incorporación de Kit Material y Cálculo Reactivo Multi-Operación

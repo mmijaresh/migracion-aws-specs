@@ -372,6 +372,7 @@ A partir de la descomposición nuclear del flujo `FL-FIJ-RT-PREAPROB` conforme a
 ### 7.1 Reglas de Negocio Aplicables
 * **`RN-GLO-001` (Inmutabilidad de Identificadores):** Los códigos correlativos de PO y de ItemPlan son inmutables durante todo el ciclo de vida de la pre-aprobación.
 * **`RN-GLO-002` (Autorización RBAC y Segregación SoD):** Solo usuarios con sesión activa y Permiso DB `12` pueden operar el módulo. Contratistas bloqueadas perimetralmente (`SOD-FIJ-001`).
+* **`RN-FIJ-001` (Validación de Itemplan y Estado Operativo — NO confundir con estado de PTR/PO):** Para pasar una PTR/PO al estado `"Pre-aprobado"` (`estado_po = 2`), el **ItemPlan** matriz **NO está obligado a encontrarse en estado `"En Aprobación"`**; puede estar en **cualquier estado operativo que no sea posterior a `"En Obra"`** (ej. `"Pre Registro"`, `"Diseño"`, `"En Licencia"`, `"En Aprobación"`, `"En Obra"`), ya que al pasar el ItemPlan a **`"Pre-Liquidado"`** el sistema valida automáticamente que no existan solicitudes de VR ni materiales pendientes de aprobación.
 * **`RN-FIJ-005` (Verificación y Reserva Presupuestal):** La pre-aprobación exige verificar e imputar disponibilidad presupuestal antes de remitir la orden a la aprobación definitiva.
 * **`RN-FIJ-023` (Máscara de Vale de Reserva):** Prepara la orden para recibir el código de VR de exactamente 7 dígitos numéricos en la fase posterior.
 * **`RN-FIJ-029` (Precondición de Orden de Compra):** Las órdenes elegibles deben contar con Solicitud de OC atendida (`ATENDIDO`) y sin paralizaciones técnicas bloqueantes.

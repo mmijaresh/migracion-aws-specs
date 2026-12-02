@@ -18,14 +18,14 @@ applicable_business_rules:
   - "RN-FIJ-VR-004"
   - "RN-FIJ-VR-005"
   - "RN-FIJ-079"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "Medium"
 technical_stack:
   frontend: "Angular 18+ (Standalone Components / MatDialog / Reactive Forms / Tailwind CSS)"
   backend: "Spring Boot 3.3.x (Java 21 LTS / Bean Validation / Transactional Outbox)"
   database: "Amazon Aurora PostgreSQL 16 (Serverless v2)"
   messaging: "Amazon MSK (Kafka) — Sincronización RPASAPUSER"
-last_updated: "2026-11-30"
+last_updated: "2026-12-02"
 ---
 
 # HU-FIJ-292 — Modal de Captura, Validación de Máscara (7 Dígitos) y Actualización de VR ROBOT

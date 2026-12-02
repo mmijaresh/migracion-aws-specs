@@ -17,9 +17,9 @@ applicable_business_rules:
   - "RN-FIJ-023"
   - "RN-FIJ-024"
   - "RN-FIJ-025"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
-last_updated: "2026-11-30"
+last_updated: "2026-12-02"
 ---
 
 # HU-FIJ-214 — Especificación Técnica: Aprobación Transaccional de PO CAPEX, Asignación de VR, Pase a En Obra y Orquestación SIOM
@@ -28,7 +28,7 @@ last_updated: "2026-11-30"
 > **Flujo Origen:** `FL-FIJ-RT-LIQUI`  
 > **Épica Relacionada:** `HL-133` (Mantenimiento y Control de Proyectos - Gestión VR)  
 > **Target Cloud:** Spring Boot 3 (Java 21 LTS) · Angular 18+ · Amazon Aurora PostgreSQL · AWS MSK (Kafka) · API SIOM  
-> **Estado:** Generated  
+> **Estado:** Validado Funcional  
 > **Última Actualización:** 2026-11-30  
 
 ---
@@ -286,11 +286,16 @@ public class AprobacionCapexService {
         po.setValeReserva(req.codigoVr());
         poRepository.save(po);
 
-        // 4. Transicionar ItemPlan matriz a En Obra (ID: 4)
+        // 4. Validar que el ItemPlan no sea posterior a En Obra y transicionar a En Obra (ID: 4) si estaba en estado previo
         var plan = planObraRepository.findByItemplanForUpdate(req.itemplan())
                 .orElseThrow(() -> new UnprocessableException("ItemPlan no encontrado: " + req.itemplan()));
-        plan.setIdEstadoPlan(4);
-        planObraRepository.save(plan);
+        if (planObraRepository.isEstadoPosteriorAEnObra(plan.getIdEstadoPlan())) {
+            throw new UnprocessableException("El ItemPlan no puede encontrarse en un estado posterior a En Obra (Pre-Liquidado o superior).");
+        }
+        if (plan.getIdEstadoPlan() != 4) {
+            plan.setIdEstadoPlan(4);
+            planObraRepository.save(plan);
+        }
 
         // 5. Orquestación Satélite SIOM y SISEGO (RN-FIJ-024)
         String osSiom = siomClient.generarOrdenServicioSiom(req.itemplan(), codigoPo);
@@ -355,7 +360,7 @@ sequenceDiagram
     else VR libre y disponible
         DB-->>BE: 0 colisiones
         BE->>DB: UPDATE planobra_po SET estado_po = 3, vale_reserva = :vr
-        BE->>DB: UPDATE planobra SET idEstadoPlan = 4 WHERE itemplan = :itemplan
+        BE->>DB: UPDATE planobra SET idEstadoPlan = 4 WHERE itemplan = :itemplan (si era previo a En Obra)
         BE->>DB: INSERT INTO log_planobra_po (controlador = 'BANDEJA APROB')
         BE->>SIOM: PUT /api/v1/siom/ordenes-servicio (despacho OS)
         SIOM-->>BE: 200 OK (OS-2026-991823)

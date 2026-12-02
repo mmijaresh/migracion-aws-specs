@@ -7,9 +7,9 @@ bounded_context: "gestion_vr"
 parent_flow: "FL-FIJ-RT-LIQUI"
 flow_origin_path: "../../02_contexto/flujos/fija/despliegue_fija/gestion_vr/gestion_vr-bandeja_aprobacion.md"
 parent_epic: "HL-133"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
-last_updated: "2026-11-30"
+last_updated: "2026-12-02"
 ---
 
 # HU-FIJ-211 — Especificación Técnica: Consulta y Filtrado Multicriterio en Bandeja de Aprobación CAPEX con Triple Condición de Visibilidad

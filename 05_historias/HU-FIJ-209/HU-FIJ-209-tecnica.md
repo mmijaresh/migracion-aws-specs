@@ -7,9 +7,9 @@ bounded_context: "gestion_vr"
 parent_flow: "FL-FIJ-RT-LIQUIOPEX"
 flow_origin_path: "../../02_contexto/flujos/fija/despliegue_fija/gestion_vr/gestion_vr-bandeja_aprobacion_opex.md"
 parent_epic: "HL-133"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
-last_updated: "2026-11-30"
+last_updated: "2026-12-02"
 ---
 
 # HU-FIJ-209 — Especificación Técnica: Modal de Captura y Validación de Formato de Vale de Reserva (7 Dígitos Numéricos)

@@ -49,7 +49,7 @@
         <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-900/60 text-blue-300 border border-blue-700/50">Aurora PostgreSQL</span>
         <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Scope: fija:opex:approve</span>
         <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-900/60 text-amber-300 border border-amber-700/50">Kafka: po-aprobada.v1</span>
-        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-900/60 text-blue-300 border border-blue-700/50">Estado: Generated</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">Estado: Validado Funcional</span>
       </div>
       <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Especificación Técnica: Aprobación Transaccional de PO OPEX, Débito Presupuestal y Pase de ItemPlan a En Obra</h1>
       <p class="mt-2 text-slate-400 text-sm sm:text-base leading-relaxed">
@@ -110,7 +110,7 @@ sequenceDiagram
     GW->>MS: Valida JWT y Scope fija:opex:approve
     MS->>DB: BEGIN TRANSACTION (READ COMMITTED)
     MS->>DB: SELECT FOR UPDATE sobre planobra_po y planobra
-    alt Orden != 2 (Pre-aprobado) o ItemPlan != 3 (En Aprobación)
+    alt Orden != 2 (Pre-aprobado) o ItemPlan posterior a En Obra
         DB-->>MS: Estados no concuerdan
         MS->>DB: ROLLBACK
         MS-->>GW: 409 Conflict (ProblemDetail)
@@ -118,7 +118,7 @@ sequenceDiagram
         UI-->>Gestor: Toast Alerta: Orden modificada por otro usuario
     else Estados Validados Conformes
         MS->>DB: UPDATE planobra_po SET estado_po = 3, vale_reserva = :vr
-        MS->>DB: UPDATE planobra SET idEstadoPlan = 4 (En Obra)
+        MS->>DB: UPDATE planobra SET idEstadoPlan = 4 (si era estado previo a En Obra)
         MS->>DB: UPDATE cuenta_opex_pex (Debitar costo total)
         MS->>DB: INSERT INTO log_planobra_po (Auditoría BANDEJA APROB OPEX)
         MS->>DB: COMMIT TRANSACTION
@@ -183,11 +183,11 @@ public class AprobacionOpexServiceImpl implements AprobacionOpexService {
             throw new StateConflictException("La orden no se encuentra en estado Pre-aprobado");
         }
 
-        // 2. Verificación de ItemPlan == 3 (En Aprobación)
+        // 2. Verificación de ItemPlan (admisible en cualquier estado no posterior a En Obra; "En Aprobación" no es obligatorio)
         PlanObra itemplan = planObraRepository.findByItemplanForUpdate(po.getItemplan())
-                .orElseThrow(() -> new EntityNotFoundException("ItemPlan no encontrado: " + po.getItemplan()));
-        if (itemplan.getIdEstadoPlan() != 3) {
-            throw new StateConflictException("El ItemPlan debe encontrarse en estado En Aprobación");
+                .orElseThrow(() -&gt; new EntityNotFoundException("ItemPlan no encontrado: " + po.getItemplan()));
+        if (planObraRepository.isEstadoPosteriorAEnObra(itemplan.getIdEstadoPlan())) {
+            throw new StateConflictException("El ItemPlan no puede encontrarse en un estado posterior a En Obra");
         }
 
         // 3. Mutación de la orden de trabajo a Aprobado (3) + Vale de Reserva
@@ -197,11 +197,13 @@ public class AprobacionOpexServiceImpl implements AprobacionOpexService {
         po.setUsuarioAprobacion(username);
         poRepository.save(po);
 
-        // 4. Transición de ItemPlan a En Obra (4)
-        itemplan.setIdEstadoPlan(4);
-        itemplan.setFechaModificacion(Instant.now());
-        itemplan.setUsuarioModificacion(username);
-        planObraRepository.save(itemplan);
+        // 4. Transición de ItemPlan a En Obra (4) solo si estaba en un estado previo
+        if (itemplan.getIdEstadoPlan() != 4) {
+            itemplan.setIdEstadoPlan(4);
+            itemplan.setFechaModificacion(Instant.now());
+            itemplan.setUsuarioModificacion(username);
+            planObraRepository.save(itemplan);
+        }
 
         // 5. Débito presupuestal en cuenta OPEX
         BigDecimal costoTotal = po.getCostoTotal() != null ? po.getCostoTotal() : BigDecimal.ZERO;

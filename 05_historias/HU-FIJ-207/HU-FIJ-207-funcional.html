@@ -46,7 +46,7 @@
       <div class="flex flex-wrap gap-2 mb-3">
         <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-207</span>
         <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
-        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Estado: Generated</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
         <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Permiso DB: 296</span>
         <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Scope: fija:opex:approve</span>
       </div>
@@ -64,7 +64,7 @@
       <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
         <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Quiero</span>
         <p class="font-semibold text-slate-800 text-sm">Visualizar la grilla de 14 columnas con cabecera ACCIÓN, filtrado reactivo en tiempo real y selector de paginación</p>
-        <span class="text-xs text-slate-500 mt-2 block">Filtrando órdenes Pre-aprobadas con ItemPlans en En Aprobación</span>
+        <span class="text-xs text-slate-500 mt-2 block">Filtrando órdenes Pre-aprobadas con ItemPlans en cualquier estado no posterior a En Obra</span>
       </div>
       <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
         <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Para</span>
@@ -255,7 +255,7 @@
             <span class="font-bold text-xs font-mono bg-blue-100 text-blue-700 px-2 py-0.5 rounded">RN-GLO-001</span>
             <span class="font-bold text-xs text-slate-800">Inmutabilidad de Identificadores y Secuencia de Estados</span>
           </div>
-          <p class="text-xs text-slate-600">La consulta recupera exclusivamente órdenes asociadas a ItemPlans en estado "En Aprobación". Los códigos correlativos y montos son inmutables durante la consulta.</p>
+          <p class="text-xs text-slate-600">La consulta recupera órdenes PTR/PO en estado "Pre-aprobado" asociadas a ItemPlans en cualquier estado operativo no posterior a "En Obra" (el estado "En Aprobación" no es obligatorio; "Pre-Liquidado" valida automáticamente que no existan solicitudes de VR ni materiales pendientes). Los códigos correlativos y montos son inmutables durante la consulta.</p>
         </div>
         <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
           <div class="flex items-center space-x-2 mb-1">
@@ -269,7 +269,7 @@
             <span class="font-bold text-xs font-mono bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded">RN-FIJ-001</span>
             <span class="font-bold text-xs text-slate-800">Validación de Itemplan y Estado Operativo</span>
           </div>
-          <p class="text-xs text-slate-600">Condición copulativa: ItemPlan en estado "En Aprobación" y orden PTR/PO estrictamente en estado "Pre-aprobado".</p>
+          <p class="text-xs text-slate-600">Condición copulativa: orden PTR/PO estrictamente en estado "Pre-aprobado" e ItemPlan en cualquier estado operativo no posterior a "En Obra" (el estado "En Aprobación" no es obligatorio; "Pre-Liquidado" impide mantener VR o materiales pendientes).</p>
         </div>
         <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
           <div class="flex items-center space-x-2 mb-1">
@@ -299,7 +299,7 @@ flowchart TD
     subgraph S1 ["1. Control de Acceso y Autorización"]
         A(["🟢 Inicio: Usuario accede a /liquiOpex"]) --> B{"¿Sesión activa y Permiso DB 296?"}
         B -- "No / Perfil Contrata" --> C["🔴 Bloqueo SoD: MSG-FIJ-607 Acceso Denegado"]
-        B -- "Sí" --> D["Consultar órdenes OPEX en Pre-aprobado e ItemPlan en En Aprobación"]
+        B -- "Sí" --> D["Consultar órdenes OPEX en Pre-aprobado e ItemPlan no posterior a En Obra"]
     end
 
     subgraph S2 ["2. Renderizado de Grilla y Controles"]
@@ -362,7 +362,7 @@ Escenario: Carga y renderizado exitoso de la grilla de aprobación OPEX con cabe
   Entonces el sistema renderiza la grilla "tblAprobacionOpex" con exactamente 14 columnas
   Y la primera columna se titula formalmente como "ACCIÓN" (sustituyendo la cabecera vacía del AS IS)
   Y cada fila presenta los dos botones operativos interactivos "btnAprobarVr" y "btnDescargarEvidencia"
-  Y presenta las órdenes en estado estrictamente "Pre-aprobado" pertenecientes a ItemPlans en "En Aprobación"
+  Y presenta las órdenes en estado estrictamente "Pre-aprobado" pertenecientes a ItemPlans en cualquier estado no posterior a "En Obra"
   Y el selector "cboPaginacion" se inicializa en "15 Registros".
 
 @HU-FIJ-207 @happy_path @search

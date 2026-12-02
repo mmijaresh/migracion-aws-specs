@@ -22,13 +22,13 @@ applicable_business_rules:
   - "RN-FIJ-035"
   - "RN-FIJ-078"
   - "RN-FIJ-079"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
 technical_stack:
   frontend: "Angular 18+ (Standalone Components / Signals / Reactive Forms / Tailwind CSS)"
   backend: "Spring Boot 3.3.x (Java 21 LTS / Virtual Threads / JPA Specifications)"
   database: "Amazon Aurora PostgreSQL 16 (Serverless v2 Reader)"
-last_updated: "2026-11-30"
+last_updated: "2026-12-02"
 ---
 
 # HU-FIJ-290 — Consulta y Filtrado Multicriterio en Bandeja Solicitud VR con Contador y Diagnóstico RPA

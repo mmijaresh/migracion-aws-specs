@@ -16,14 +16,14 @@ applicable_business_rules:
   - "RN-GLO-002"
   - "RN-FIJ-001"
   - "RN-FIJ-005"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
 technical_stack:
   frontend: "Angular 18+ (Reactive Forms / Signals)"
   backend: "Genesis / Spring Boot 3 (Java 21+ / JPA Specifications)"
   database: "PostgreSQL 15+ (Amazon Aurora Serverless v2)"
   event_broker: "Apache Kafka (AWS MSK)"
-last_updated: "2026-11-30"
+last_updated: "2026-12-02"
 ---
 
 # HU-FIJ-211 — Consulta y Filtrado Multicriterio en Bandeja de Aprobación CAPEX con Triple Condición de Visibilidad
@@ -56,7 +56,7 @@ last_updated: "2026-11-30"
 | :--- | :---: | :--- | :--- |
 | `RN-GLO-001` | Integridad | **Inmutabilidad de Identificadores:** Los códigos de ItemPlan, PTR/PO, PEP 2 y Grafo son de estricta solo lectura en la grilla y no pueden ser alterados. | N/A |
 | `RN-GLO-002` | Seguridad | **Segregación SoD:** Acceso exclusivo a usuarios con Permiso DB 11 y scope `fija:capex:approve`. Bloqueo perimetral estricto a contratas EECC (`SOD-FIJ-001`). | `MSG-FIJ-617` |
-| `RN-FIJ-001` | Consistencia | **Integridad de Expediente:** Toda PO listada pertenece a un ItemPlan formalmente registrado en PlanObra. | N/A |
+| `RN-FIJ-001` | Consistencia | **Integridad de Expediente:** Toda PO listada pertenece a un ItemPlan formalmente registrado en PlanObra en cualquier estado operativo no posterior a `En Obra` (`En Aprobación` no es obligatorio; `Pre-Liquidado` valida automáticamente ausencia de VR o materiales pendientes). | N/A |
 | `RN-FIJ-005` | Filtro / Negocio | **Triple Condición Obligatoria de Visibilidad:** Solo se listan órdenes que cumplan simultáneamente: (1) PEP 2 válida y distinta de `"SIN CONFIGURACIÓN"`, (2) Grafo SAP asignado, y (3) `estado_po` igual a `Pre-aprobado` (`Pre` / `2`). | N/A |
 
 ---

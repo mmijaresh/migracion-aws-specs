@@ -23,7 +23,7 @@ legacy_reference:
 target_architecture:
   frontend: "Angular 18+ (Reactive Forms)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
-status: "Draft"
+status: "Validado_Funcional"
 priority: "High"
 ---
 
@@ -69,9 +69,9 @@ priority: "High"
 * **Contexto de Negocio:** La aprobación de una orden de materiales en proyectos OPEX es el hito que autoriza el gasto operativo y habilita la fase constructiva. Esta operación debe ocurrir bajo una única transacción de base de datos (ACID) para impedir que la orden quede aprobada sin descontar presupuesto o que la obra pase a "En Obra" sin un VR válido persistido.
 * **Paso previo en la operación:** El gestor capturó y validó el formato de 7 dígitos del Vale de Reserva en el modal (`HU-FIJ-209`).
 * **Paso posterior en la operación:** La obra transiciona a "En Obra", habilitando a la contrata para registrar cuadrillas, solicitar materiales y avanzar en la ejecución física.
-* **Premisas de Estado:**
-  * La PTR debe encontrarse obligatoriamente en estado `Pre-aprobado` (`estado_po = 2`).
-  * El ItemPlan debe encontrarse en estado `En Aprobación` (`idEstadoPlan = 3`).
+* **Premisas de Estado (NO confundir estado de PTR/PO con estado de ItemPlan):**
+  * La PTR/PO debe encontrarse obligatoriamente en estado `Pre-aprobado` (`estado_po = 2`).
+  * El ItemPlan puede encontrarse en **cualquier estado operativo que no sea posterior a `"En Obra"`** (no es obligatorio que esté en `"En Aprobación"`, ya que `"Pre-Liquidado"` valida automáticamente que no existan solicitudes de VR ni materiales pendientes de aprobación).
 * 🚫 **Fuera de Alcance:** La liquidación o certificación de obra, la generación de órdenes de compra (OC) y la gestión de vales de reserva en proyectos CAPEX.
 
 ---
@@ -91,9 +91,9 @@ priority: "High"
 
 | Código Regla | Nombre de la Regla | Condición Lógica / Validación Algorítmica | Tipo de Control |
 |---|---|---|:---:|
-| `RN-GLO-001` | Inmutabilidad de Identificadores y Secuencia de Estados | La transacción conmuta de forma atómica: (1) `estado_po` de `"Pre-aprobado"` (`2`) a `"Aprobado"` (`3`), y (2) `idEstadoPlan` de `"En Aprobación"` (`3`) a `"En Obra"` (`4`). | Transición Atómica |
+| `RN-GLO-001` | Inmutabilidad de Identificadores y Secuencia de Estados | La transacción conmuta de forma atómica: (1) `estado_po` de `"Pre-aprobado"` (`2`) a `"Aprobado"` (`3`), y (2) si el ItemPlan se encuentra en un estado previo a `"En Obra"`, lo promueve a `"En Obra"` (`4`); si ya estaba en `"En Obra"`, lo mantiene. | Transición Atómica |
 | `RN-GLO-002` | Autenticación y Autorización RBAC / JWT | La confirmación exige sesión activa con el scope `fija:opex:approve`. | Bloqueante |
-| `RN-FIJ-001` | Validación de Itemplan y Estado Operativo | Valida que la obra continúe en estado "En Aprobación" (`idEstadoPlan = 3`) y que la PTR se encuentre estrictamente en estado "Pre-aprobado" (`estado_po = 2`) al momento de la concurrencia. | Bloqueante |
+| `RN-FIJ-001` | Validación de Itemplan y Estado Operativo | Valida que la PTR/PO se encuentre estrictamente en estado "Pre-aprobado" (`estado_po = 2`) y que el ItemPlan se encuentre en cualquier estado operativo no posterior a "En Obra" (bloqueando solo estados "Pre-Liquidado" o posteriores; "En Aprobación" no es obligatorio). | Bloqueante |
 | `RN-FIJ-005` | Verificación y Reserva Presupuestal OPEX | Debita automáticamente el monto acumulado de la PTR (`costo_total`) sobre el saldo de la bolsa presupuestal `cuenta_opex_pex`. | Financiero |
 | `RN-FIJ-023` | Formato Estricto de Vale de Reserva de 7 Dígitos | Persiste el código numérico de 7 dígitos en el campo `vale_reserva` de la orden de trabajo. | Integridad |
 | `RN-FIJ-025` | Trazabilidad y Auditoría Transaccional | Inserta un registro inmutable en `log_planobra_po` con identificador de orden, usuario gestor, estampa de tiempo y origen `'BANDEJA APROB OPEX'`. | Auditoría |
@@ -133,7 +133,7 @@ priority: "High"
 @HU-FIJ-210 @smoke @happy_path
 Escenario: Aprobación atómica de orden OPEX, débito y pase a En Obra
   Dado que el Gestor TDP confirmó el diálogo modal con un Vale de Reserva válido "7654321" para la orden "PTR-2026-00891"
-  Y la orden pertenece al ItemPlan "26-00012345678" en estado "En Aprobación"
+  Y la orden pertenece al ItemPlan "26-00012345678" en un estado operativo no posterior a "En Obra" (ej. "En Aprobación" o "En Obra")
   Cuando presiona el botón "Si, Asignar VR" ("btnConfirmarVR")
   Entonces el backend ejecuta la transacción ACID actualizando la PTR a estado "Aprobado" y asignando el VR "7654321"
   Y actualiza simultáneamente el ItemPlan "26-00012345678" al estado "En Obra"

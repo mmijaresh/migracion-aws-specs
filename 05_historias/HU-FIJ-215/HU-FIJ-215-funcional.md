@@ -18,9 +18,9 @@ applicable_business_rules:
   - "RN-FIJ-028"
   - "RN-FIJ-035"
   - "RN-FIJ-073"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
-last_updated: "2026-11-30"
+last_updated: "2026-12-02"
 ---
 
 # HU-FIJ-215 — Especificación Funcional: Consulta y Filtrado Multicriterio en Bandeja de Atención de Solicitudes VR
@@ -29,7 +29,7 @@ last_updated: "2026-11-30"
 > **Módulo:** HubLean → Gestión VR → Bandeja Atención Solicitud VR (`/getBandejaAtencionSolicitud`)  
 > **Flujo Origen:** `FL-FIJ-RT-GETBANDEJAATENCIONSOLICITUD`  
 > **Épica Relacionada:** `HL-133` (Mantenimiento y Control de Proyectos - Gestión VR)  
-> **Estado:** Generated  
+> **Estado:** Validado Funcional  
 > **Última Actualización:** 2026-11-30  
 
 ---

@@ -14,9 +14,9 @@ applicable_business_rules:
   - "RN-GLO-002"
   - "RN-FIJ-001"
   - "RN-FIJ-005"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
-last_updated: "2026-11-30"
+last_updated: "2026-12-02"
 ---
 
 # HU-FIJ-211 — Especificación Funcional: Consulta y Filtrado Multicriterio en Bandeja de Aprobación CAPEX con Triple Condición de Visibilidad
@@ -25,7 +25,7 @@ last_updated: "2026-11-30"
 > **Módulo:** HubLean → Gestión VR → Bandeja de Aprobación CAPEX (`/liqui`)  
 > **Flujo Origen:** `FL-FIJ-RT-LIQUI`  
 > **Épica Relacionada:** `HL-133` (Mantenimiento y Control de Proyectos - Gestión VR)  
-> **Estado:** Generated  
+> **Estado:** Validado Funcional  
 > **Última Actualización:** 2026-11-30  
 
 ---
@@ -52,7 +52,7 @@ Esta microhistoria (`HU-FIJ-211`) gobierna el ciclo completo de consulta, visual
     1. `PEP 2`: Debe contar con Elemento PEP nivel 2 asignado y distinto de `"SIN CONFIGURACIÓN"`.
     2. `Grafo`: Debe contar con código de Grafo técnico SAP asociado.
     3. `Estado PO`: La orden debe encontrarse **estrictamente en estado `Pre-aprobado` (`Pre` / `2`)**.
-  * **Variabilidad de Estado del ItemPlan:** Visualización transparente del estado operativo del ItemPlan vinculado en la columna `ESTADO PLAN` (el cual varía libremente según la etapa de la obra: `En Licencia`, `En Aprobación`, `Cerrado`, etc.).
+  * **Variabilidad de Estado del ItemPlan:** Visualización transparente del estado operativo del ItemPlan vinculado en la columna `ESTADO PLAN`, el cual puede encontrarse en **cualquier estado operativo que no sea posterior a `En Obra`** (ej. `Pre Registro`, `Diseño`, `En Licencia`, `En Aprobación`, `En Obra`). El estado `En Aprobación` no es obligatorio, ya que al pasar el ItemPlan a `Pre-Liquidado` el sistema valida automáticamente que no existan solicitudes de VR ni materiales pendientes de aprobación.
   * Panel de filtros superiores de cabecera depurado TO BE: Subproyecto (`cboSubProyecto`), EECC (`cboEecc`), Fase (`cboFase`), Zonal (`cboZonal`), Mes Previsto (`cboMesPrevisto`), Año (`cboAnio`) y botón disparador `btnBuscar`.
   * Grilla principal de **24 columnas TO BE** con normalización de la cabecera de la columna 1 como **`"ACCIÓN"`** (en el AS IS se encontraba vacía).
   * Alojamientos en celda de acción dual: botón superior `btnAprobarVr` (para apertura del modal de captura de VR, `HU-FIJ-213`) y botón inferior `btnDescargarEvidencia` (para descarga de Excel de materiales en layout SAP, `HU-FIJ-212`).
@@ -147,7 +147,7 @@ Nomenclatura formal estandarizada Java/.NET (`cbo`, `txt`, `btn`, `tbl`, `lbl`, 
 | **1** | **`ACCIÓN`** | `colAccion` / `pnlAccion` | Celda Dual | **Normalización TO BE:** Cabecera titulada como "ACCIÓN" (en AS IS estaba vacía). Contiene `btnAprobarVr` superior (captura VR, `HU-FIJ-213`) y `btnDescargarEvidencia` inferior (descarga Excel materiales, `HU-FIJ-212`). |
 | **2** | **`PTR`** | `lblPtr` | Texto | Código unívoco de la orden de trabajo (PO de materiales). |
 | **3** | **`ITEMPLAN`** | `lblItemPlan` | Texto | Código de obra de 13 caracteres en formato `XX-XXXXXXXXXX`. |
-| **4** | **`ESTADO PLAN`** | `bdgEstadoPlan` | Badge | Estado operativo actual del ItemPlan (`En Licencia`, `En Aprobación`, `Cerrado`, etc.). |
+| **4** | **`ESTADO PLAN`** | `bdgEstadoPlan` | Badge | Estado operativo actual del ItemPlan (cualquier estado no posterior a `En Obra`: `Pre Registro`, `Diseño`, `En Licencia`, `En Aprobación`, `En Obra`). |
 | **5** | **`PEP 2`** | `lblPep2` | Texto | Elemento PEP de nivel 2 imputado (garantizado no nulo). |
 | **6** | **`GRAFO`** | `lblGrafo` | Texto | Código técnico de Grafo SAP asignado. |
 | **7** | **`SUB PROYECTO`** | `lblSubProyecto` | Texto | Subproyecto específico al que pertenece la obra. |
@@ -179,7 +179,7 @@ Nomenclatura formal estandarizada Java/.NET (`cbo`, `txt`, `btn`, `tbl`, `lbl`, 
 |---|---|---|:---:|
 | `RN-GLO-001` | Inmutabilidad de Identificadores | Los códigos de ItemPlan, PTR/PO, PEP 2 y Grafo son de estricta solo lectura en la grilla y no pueden ser alterados. | Integridad |
 | `RN-GLO-002` | Segregación SoD | Acceso exclusivo a usuarios con Permiso DB 11 y scope `fija:capex:approve`. Bloqueo perimetral a contratas EECC. | Seguridad / Bloqueante |
-| `RN-FIJ-001` | Integridad de Expediente | Toda PO listada pertenece a un ItemPlan formalmente registrado en PlanObra. | Consistencia |
+| `RN-FIJ-001` | Integridad de Expediente | Toda PO listada pertenece a un ItemPlan formalmente registrado en PlanObra en cualquier estado operativo no posterior a `En Obra` (`En Aprobación` no es obligatorio; `Pre-Liquidado` valida automáticamente ausencia de VR o materiales pendientes). | Consistencia |
 | `RN-FIJ-005` | Triple Condición de Visibilidad | Solo se listan órdenes con PEP 2 != null, Grafo != null y estado_po = 'Pre' (`2`). | Filtro / Negocio |
 
 ---

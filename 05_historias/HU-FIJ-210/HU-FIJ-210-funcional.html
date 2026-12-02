@@ -46,7 +46,7 @@
       <div class="flex flex-wrap gap-2 mb-3">
         <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-210</span>
         <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
-        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Estado: Generated</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
         <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Permiso DB: 296</span>
         <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Flujo: FL-FIJ-RT-LIQUIOPEX</span>
         <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Transacción ACID (4 Mutaciones)</span>
@@ -87,9 +87,9 @@
         <ul class="text-sm text-slate-600 space-y-2 list-disc list-inside">
           <li>Disparo de la mutación transaccional al pulsar <strong>"Si, Asignar VR"</strong> (<code>btnConfirmarVR</code>).</li>
           <li>Deshabilitación del botón y despliegue del spinner reactivo (<code>spnCargaTransaccion</code>) para evitar peticiones duplicadas.</li>
-          <li>Verificación concurrente de estados: orden en <code>Pre-aprobado</code> e ItemPlan en <code>En Aprobación</code>.</li>
+          <li>Verificación concurrente de estados: orden PTR/PO en <code>Pre-aprobado</code> e ItemPlan en cualquier estado operativo no posterior a <code>En Obra</code> (<code>En Aprobación</code> no es obligatorio).</li>
           <li>Mutación de estado de la orden a <strong><code>Aprobado</code></strong> y persistencia inmutable del Vale de Reserva de 7 dígitos.</li>
-          <li>Transición de estado del ItemPlan a <strong><code>En Obra</code></strong>, habilitando cuadrillas de la EECC.</li>
+          <li>Transición de estado del ItemPlan a <strong><code>En Obra</code></strong> si estaba en un estado previo (si ya estaba en <code>En Obra</code>, lo mantiene), habilitando cuadrillas de la EECC.</li>
           <li>Débito presupuestal automático del importe total sobre la bolsa <code>cuenta_opex_pex</code>.</li>
           <li>Inserción de registro histórico inmutable en <code>log_planobra_po</code> con origen <code>'BANDEJA APROB OPEX'</code>.</li>
           <li>Cierre automático de ventanas modales y feedback con toast de éxito (<code>MSG-FIJ-600</code>).</li>
@@ -212,11 +212,11 @@ flowchart TD
     subgraph S2 ["2. Orquestación Transaccional Atómica (Backend ACID)"]
         D --> E{"¿Token JWT válido y Scope fija:opex:approve?"}
         E -- "No" --> F["🔴 401/403: Desplegar MSG-FIJ-601 (Sesión expirada o no autorizada)"]
-        E -- "Sí" --> G{"¿PO en 'Pre-aprobado' e ItemPlan en 'En Aprobación'?"}
+        E -- "Sí" --> G{"¿PO en 'Pre-aprobado' e ItemPlan no posterior a 'En Obra'?"}
         G -- "No" --> H["🔴 409 Conflict: Error de concurrencia de estado"]
         G -- "Sí" --> I["Iniciar Transacción ACID en Base de Datos"]
         I --> J["1. Actualizar PO: estado = 'Aprobado' y persistir VR de 7 dígitos"]
-        J --> K["2. Actualizar ItemPlan: estado = 'En Obra'"]
+        J --> K["2. Si ItemPlan es previo a 'En Obra', actualizar a 'En Obra'"]
         K --> L["3. Debitar costo total de orden en cuenta presupuestal OPEX"]
         L --> M["4. Registrar bitácora inmutable en log_planobra_po"]
         M --> N{"¿Operaciones exitosas?"}
@@ -303,12 +303,12 @@ flowchart TD
           <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
             <span class="font-bold text-blue-700 font-mono">RN-GLO-001</span>
             <p class="font-semibold text-slate-800 mt-0.5">Transición Atómica de Estados</p>
-            <p class="text-slate-600 mt-1">Conmutación atómica: PO de "Pre-aprobado" (2) a "Aprobado" (3), e ItemPlan de "En Aprobación" (3) a "En Obra" (4).</p>
+            <p class="text-slate-600 mt-1">Conmutación atómica: PO de "Pre-aprobado" (2) a "Aprobado" (3), e ItemPlan a "En Obra" (4) si estaba en un estado previo (si ya estaba en "En Obra", lo mantiene). No confundir estado de PO con estado de ItemPlan.</p>
           </div>
           <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
             <span class="font-bold text-blue-700 font-mono">RN-FIJ-001</span>
             <p class="font-semibold text-slate-800 mt-0.5">Validación Concurrente de Estados</p>
-            <p class="text-slate-600 mt-1">Verificación bajo control de concurrencia de que la orden y el ItemPlan no hayan sido alterados previamente.</p>
+            <p class="text-slate-600 mt-1">Verificación bajo control de concurrencia de que la PTR/PO siga en "Pre-aprobado" y el ItemPlan en cualquier estado operativo no posterior a "En Obra" ("En Aprobación" no es obligatorio; "Pre-Liquidado" impide VR pendientes).</p>
           </div>
           <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
             <span class="font-bold text-blue-700 font-mono">RN-FIJ-005</span>
@@ -380,7 +380,7 @@ Característica: Aprobación Transaccional de PO OPEX, Débito Presupuestal y Pa
   @smoke @happy_path
   Escenario: Aprobación atómica exitosa de orden OPEX y pase a En Obra
     Dado que el Gestor TDP confirmó el diálogo con Vale de Reserva "7654321" para la orden "2026-030300015"
-    Y la orden está en estado "Pre-aprobado" y el ItemPlan "26-1351322590" en "En Aprobación"
+    Y la orden está en estado "Pre-aprobado" y el ItemPlan "26-1351322590" en cualquier estado operativo no posterior a "En Obra"
     Cuando hace clic en el botón "Si, Asignar VR" ("btnConfirmarVR")
     Entonces el backend ejecuta una transacción atómica actualizando la orden a "Aprobado" y persistiendo el VR
     Y actualiza el ItemPlan al estado "En Obra"

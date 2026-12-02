@@ -19,14 +19,14 @@ applicable_business_rules:
   - "RN-FIJ-VR-003"
   - "RN-FIJ-VR-005"
   - "RN-FIJ-079"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
 technical_stack:
   frontend: "Angular 18+ (Standalone Components / MatDialog / Signals / Tailwind CSS)"
   backend: "Spring Boot 3.3.x (Java 21 LTS / JPA Pessimistic Lock / Transactional Outbox)"
   database: "Amazon Aurora PostgreSQL 16 (Serverless v2)"
   messaging: "Amazon MSK (Kafka) — Integración RPASAPUSER"
-last_updated: "2026-11-30"
+last_updated: "2026-12-02"
 ---
 
 # HU-FIJ-291 — Modal de Atención de Materiales, Despacho RPA, Validación Exclusiva y Rechazo con Sustento

@@ -18,9 +18,9 @@ applicable_business_rules:
   - "RN-FIJ-VR-004"
   - "RN-FIJ-VR-005"
   - "RN-FIJ-079"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "Medium"
-last_updated: "2026-11-30"
+last_updated: "2026-12-02"
 ---
 
 # HU-FIJ-292 — Especificación Funcional: Modal de Captura, Validación de Máscara (7 Dígitos) y Actualización de VR ROBOT
@@ -28,7 +28,7 @@ last_updated: "2026-11-30"
 > **Módulo:** HubLean → Gestión VR → Bandeja Solicitud VR (`/getBandejaSolicitudVr`)  
 > **Flujo Origen:** `FL-FIJ-RT-GETBANDEJASOLICITUDVR`  
 > **Épica Relacionada:** `HL-133` (Mantenimiento y Control de Proyectos - Gestión VR)  
-> **Estado:** Generated  
+> **Estado:** Validado Funcional  
 > **Última Actualización:** 2026-11-30  
 
 ---

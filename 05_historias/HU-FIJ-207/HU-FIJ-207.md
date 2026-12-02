@@ -16,7 +16,7 @@ applicable_business_rules:
   - "RN-GLO-002"
   - "RN-FIJ-001"
   - "RN-FIJ-005"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
 technical_stack:
   frontend: "Angular 18+ (Reactive Forms / Signals / Angular Material)"
@@ -24,7 +24,7 @@ technical_stack:
   database: "PostgreSQL 15+ (Amazon Aurora Serverless v2)"
   event_broker: "Apache Kafka (AWS MSK)"
   object_storage: "AWS S3"
-last_updated: "2026-11-30"
+last_updated: "2026-12-02"
 ---
 
 # HU-FIJ-207 — Consulta y Filtrado Multicriterio en Bandeja de Aprobación OPEX (`liquiOpex`)
@@ -46,7 +46,7 @@ last_updated: "2026-11-30"
 
 ### Declaración de la Historia de Usuario
 * **Como:** Gestor de Integratel (TDP) con permiso asignado para la gestión de proyectos OPEX,
-* **Quiero:** Visualizar de manera centralizada la grilla interactiva de 14 columnas (iniciando con la columna normalizada "ACCIÓN" que contiene los accesos operativos para asignación de Vale de Reserva y descarga de evidencias de materiales en Excel) con todas las órdenes de trabajo (PTR/PO) de materiales pertenecientes a proyectos OPEX en estado estrictamente "Pre-aprobado" vinculadas a ItemPlans en estado "En Aprobación", aplicando filtros en tiempo real mediante el buscador dinámico, configurando el volumen de paginación y utilizando controles utilitarios de impresión y exportación,
+* **Quiero:** Visualizar de manera centralizada la grilla interactiva de 14 columnas (iniciando con la columna normalizada "ACCIÓN" que contiene los accesos operativos para asignación de Vale de Reserva y descarga de evidencias de materiales en Excel) con todas las órdenes de trabajo (PTR/PO) de materiales pertenecientes a proyectos OPEX en estado estrictamente "Pre-aprobado" vinculadas a ItemPlans en cualquier estado operativo no posterior a "En Obra", aplicando filtros en tiempo real mediante el buscador dinámico, configurando el volumen de paginación y utilizando controles utilitarios de impresión y exportación,
 * **Para:** Priorizar, auditar y fiscalizar de forma inmediata las órdenes de materiales que requieren aprobación financiera y técnica antes de su ejecución física en campo, evitando cuellos de botella en la asignación de recursos operativos.
 
 ---
@@ -55,9 +55,9 @@ last_updated: "2026-11-30"
 
 | Código Regla | Categoría | Condición de Negocio y Validación Algorítmica | Mensaje Asociado |
 | :--- | :---: | :--- | :--- |
-| `RN-GLO-001` | Bloqueante | **Inmutabilidad de Identificadores y Secuencia de Estados:** Los códigos de ItemPlan y PTR/PO son inmutables durante la consulta. La bandeja solo recupera órdenes vinculadas a ItemPlans en estado "En Aprobación". | `MSG-FIJ-601` |
+| `RN-GLO-001` | Bloqueante | **Inmutabilidad de Identificadores y Secuencia de Estados:** Los códigos de ItemPlan y PTR/PO son inmutables durante la consulta. La bandeja recupera órdenes vinculadas a ItemPlans en cualquier estado operativo no posterior a "En Obra". | `MSG-FIJ-601` |
 | `RN-GLO-002` | Seguridad | **Autenticación y Autorización RBAC / JWT:** Acceso restringido exclusivamente a usuarios autenticados con rol TDP y scope `fija:opex:approve`. Bloqueo perimetral estricto (HTTP 403) para Empresas Colaboradoras (`SOD-FIJ-001`). | `MSG-FIJ-607` |
-| `RN-FIJ-001` | Bloqueante | **Validación de Itemplan y Estado Operativo:** El ItemPlan debe encontrarse en estado operativo "En Aprobación" y su orden PTR/PO asociada estrictamente en estado "Pre-aprobado" para ser elegible en la grilla. | N/A |
+| `RN-FIJ-001` | Bloqueante | **Validación de Itemplan y Estado Operativo:** La orden PTR/PO asociada debe encontrarse estrictamente en estado "Pre-aprobado" y el ItemPlan matriz en cualquier estado operativo no posterior a "En Obra" (no es obligatorio que el ItemPlan esté en "En Aprobación"; al pasar a "Pre-Liquidado" el sistema valida que no existan VR ni materiales pendientes). | N/A |
 | `RN-FIJ-005` | Visualización | **Verificación y Reserva Presupuestal OPEX:** Solo se listan órdenes del tipo materiales (`MAT`) imputadas a bolsas financieras de gasto operativo (CECO, Cuenta Contable y Área Funcional). | N/A |
 
 ### Mensajería Oficial Vinculada
@@ -99,7 +99,7 @@ Accept: application/json
 * **Condición de Filtrado SQL:**
   ```sql
   WHERE po.estado_po = 2 
-    AND p.idEstadoPlan = 3 
+    AND p.idEstadoPlan NOT IN (/* Estados posteriores a En Obra: Pre-Liquidado, Terminado, Cerrado, Cancelado */)
     AND po.flg_tipo_area = 1
   ```
 
@@ -115,7 +115,7 @@ Escenario: Carga y renderizado exitoso de la grilla de aprobación OPEX con cabe
   Entonces el sistema renderiza la grilla "tblAprobacionOpex" con exactamente 14 columnas
   Y la primera columna se titula formalmente como "ACCIÓN" (sustituyendo la cabecera vacía del AS IS)
   Y cada fila presenta los dos botones operativos interactivos "btnAprobarVr" y "btnDescargarEvidencia"
-  Y presenta las órdenes en estado estrictamente "Pre-aprobado" pertenecientes a ItemPlans en "En Aprobación"
+  Y presenta las órdenes en estado estrictamente "Pre-aprobado" pertenecientes a ItemPlans en cualquier estado operativo no posterior a "En Obra"
   Y el selector "cboPaginacion" se inicializa en "15 Registros".
 
 @HU-FIJ-207 @happy_path @search

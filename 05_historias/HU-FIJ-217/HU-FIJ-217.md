@@ -16,13 +16,13 @@ applicable_business_rules:
   - "RN-GLO-002"
   - "RN-FIJ-005"
   - "RN-FIJ-029"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
 technical_stack:
   frontend: "Angular 18+ (Standalone Components / Signals / Reactive Forms / Tailwind CSS)"
   backend: "Spring Boot 3.3.x (Java 21 LTS / Spring Data JPA Specifications / Records)"
   database: "Amazon Aurora PostgreSQL 16 (Serverless v2 Read Replicas)"
-last_updated: "2026-11-30"
+last_updated: "2026-12-02"
 ---
 
 # HU-FIJ-217 — Consulta y Filtrado Multicriterio en Bandeja de Pre-Aprobación de Materiales (preAprob)

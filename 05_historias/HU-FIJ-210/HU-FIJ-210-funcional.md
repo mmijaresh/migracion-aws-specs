@@ -16,9 +16,9 @@ applicable_business_rules:
   - "RN-FIJ-005"
   - "RN-FIJ-023"
   - "RN-FIJ-025"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
-last_updated: "2026-11-30"
+last_updated: "2026-12-02"
 ---
 
 # HU-FIJ-210 — Especificación Funcional: Aprobación Transaccional de PO OPEX, Débito Presupuestal y Pase de ItemPlan a En Obra
@@ -27,7 +27,7 @@ last_updated: "2026-11-30"
 > **Módulo:** HubLean → Gestión VR → Bandeja de Aprobación OPEX (`/liquiOpex`)  
 > **Flujo Origen:** `FL-FIJ-RT-LIQUIOPEX`  
 > **Épica Relacionada:** `HL-133` (Mantenimiento y Control de Proyectos - Gestión VR)  
-> **Estado:** Generated  
+> **Estado:** Validado Funcional  
 > **Última Actualización:** 2026-11-30  
 
 ---
@@ -51,9 +51,9 @@ Por tanto, la presente historia (`HU-FIJ-210`) materializa la **unidad de trabaj
 * **Dentro del Alcance:**
   * Disparo de la mutación transaccional al pulsar el botón homologado **"Si, Asignar VR"** (`btnConfirmarVR`) en el modal de confirmación (`HU-FIJ-209`).
   * Deshabilitación inmediata del control y despliegue de spinner de bloqueo reactivo (`spnCargaTransaccion`) para mitigar peticiones duplicadas.
-  * Verificación de premisas operativas concurrentes: la orden debe encontrarse en estado `Pre-aprobado` (`estado_po = 2`) y el ItemPlan en estado `En Aprobación` (`idEstadoPlan = 3`).
+  * Verificación de premisas operativas concurrentes: la orden PTR/PO debe encontrarse estrictamente en estado `Pre-aprobado` (`estado_po = 2`) y el ItemPlan en cualquier estado operativo que no sea posterior a `En Obra` (el estado `En Aprobación` no es obligatorio; al transicionar a `Pre-Liquidado` el sistema valida automáticamente que no existan solicitudes de VR ni materiales pendientes).
   * Mutación de estado de la PTR/PO a **`Aprobado`** (`estado_po = 3`) y persistencia inmutable del Vale de Reserva de 7 dígitos (`RN-FIJ-023`).
-  * Transición de estado del ItemPlan vinculado al estado operativo **`En Obra`** (`idEstadoPlan = 4`).
+  * Transición de estado del ItemPlan vinculado al estado operativo **`En Obra`** (`idEstadoPlan = 4`) cuando se encontraba en un estado previo; si ya estaba en **`En Obra`**, permanece en dicho estado sin rechazar la operación.
   * Débito automático del importe acumulado de la orden (`costo_total`) sobre el saldo disponible de la bolsa presupuestal (`RN-FIJ-005`).
   * Registro de auditoría histórica en la bitácora transaccional con usuario, marca temporal y origen `'BANDEJA APROB OPEX'` (`RN-FIJ-025`).
   * Despliegue de notificación Toast de éxito (`MSG-FIJ-600`) durante 5 segundos y cierre automático de todas las ventanas modales abiertas.
@@ -104,11 +104,11 @@ flowchart TD
     subgraph S2 ["2. Orquestación Transaccional Atómica (Backend ACID)"]
         D --> E{"¿Token JWT válido y Scope fija:opex:approve?"}
         E -- "No" --> F["🔴 401/403: Desplegar MSG-FIJ-601 (Sesión expirada o no autorizada)"]
-        E -- "Sí" --> G{"¿PO en 'Pre-aprobado' e ItemPlan en 'En Aprobación'?"}
+        E -- "Sí" --> G{"¿PO en 'Pre-aprobado' e ItemPlan no posterior a 'En Obra'?"}
         G -- "No" --> H["🔴 409 Conflict: Error de concurrencia de estado"]
         G -- "Sí" --> I["Iniciar Transacción ACID en Base de Datos"]
         I --> J["1. Actualizar PO: estado = 'Aprobado' y persistir VR de 7 dígitos"]
-        J --> K["2. Actualizar ItemPlan: estado = 'En Obra'"]
+        J --> K["2. Si ItemPlan es previo a 'En Obra', actualizar a 'En Obra'"]
         K --> L["3. Debitar costo total de orden en cuenta presupuestal OPEX"]
         L --> M["4. Registrar bitácora inmutable en log_planobra_po"]
         M --> N{"¿Operaciones exitosas?"}
@@ -145,9 +145,9 @@ Nomenclatura formal estandarizada Java/.NET (`btn`, `spn`, `tst`, `tbl`).
 
 | Código Regla | Nombre de la Regla | Condición Lógica / Validación Algorítmica | Tipo de Control |
 |---|---|---|:---:|
-| `RN-GLO-001` | Inmutabilidad de Identificadores y Secuencia de Estados | La transacción conmuta de forma atómica: (1) `estado_po` de `"Pre-aprobado"` (`2`) a `"Aprobado"` (`3`), y (2) `idEstadoPlan` de `"En Aprobación"` (`3`) a `"En Obra"` (`4`). | Transición Atómica |
+| `RN-GLO-001` | Inmutabilidad de Identificadores y Secuencia de Estados | La transacción conmuta de forma atómica: (1) `estado_po` de `"Pre-aprobado"` (`2`) a `"Aprobado"` (`3`), y (2) `idEstadoPlan` a `"En Obra"` (`4`) si se encontraba en un estado previo (si ya estaba en `"En Obra"`, lo mantiene). No confundir el estado de la PTR/PO con el estado del ItemPlan. | Transición Atómica |
 | `RN-GLO-002` | Autenticación y Autorización RBAC / JWT | La confirmación exige sesión activa con el scope `fija:opex:approve` y perfilamiento autorizado (Permiso DB 296). | Bloqueante |
-| `RN-FIJ-001` | Validación de Itemplan y Estado Operativo | Valida bajo bloqueo optimista o pesimista que la obra permanezca en "En Aprobación" y la orden en "Pre-aprobado" al momento exacto de persistir. | Bloqueante |
+| `RN-FIJ-001` | Validación de Itemplan y Estado Operativo | Valida bajo bloqueo optimista o pesimista que la orden PTR/PO permanezca en `"Pre-aprobado"` y que el ItemPlan se encuentre en cualquier estado operativo no posterior a `"En Obra"` (el estado `"En Aprobación"` no es obligatorio; `"Pre-Liquidado"` valida automáticamente ausencia de VR o materiales pendientes). | Bloqueante |
 | `RN-FIJ-005` | Verificación y Reserva Presupuestal OPEX | Debita automáticamente el importe total de la orden (`costo_total`) sobre el saldo disponible de la bolsa presupuestal `cuenta_opex_pex`. | Financiero |
 | `RN-FIJ-023` | Formato Estricto de Vale de Reserva de 7 Dígitos | Persiste de forma inmutable el código de 7 caracteres numéricos en la columna `vale_reserva` de la orden de trabajo. | Integridad |
 | `RN-FIJ-025` | Trazabilidad y Auditoría Transaccional | Inserta un registro inmutable en `log_planobra_po` con identificador de orden, usuario gestor, estampa de tiempo y origen `'BANDEJA APROB OPEX'`. | Auditoría |
@@ -177,7 +177,7 @@ Característica: Aprobación Transaccional de PO OPEX, Débito Presupuestal y Pa
   Antecedentes:
     Dado que el Gestor TDP completó la captura válida del Vale de Reserva "7654321" en el modal de dos pasos
     Y visualiza el diálogo confirmatorio con la orden "2026-030300015"
-    Y la orden se encuentra en estado "Pre-aprobado" y pertenece al ItemPlan "26-1351322590" en estado "En Aprobación"
+    Y la orden se encuentra en estado "Pre-aprobado" y pertenece al ItemPlan "26-1351322590" en un estado operativo no posterior a "En Obra" (ej. "Diseño", "En Licencia", "En Aprobación" o "En Obra")
 
   @smoke @happy_path
   Escenario: Aprobación atómica exitosa de orden OPEX y pase a En Obra
@@ -197,7 +197,7 @@ Característica: Aprobación Transaccional de PO OPEX, Débito Presupuestal y Pa
     Cuando el gestor pulsa "Si, Asignar VR"
     Entonces el backend aborta la transacción y ejecuta rollback integral
     Y no muta el estado de la orden (permanece en "Pre-aprobado")
-    Y no muta el estado del ItemPlan (permanece en "En Aprobación")
+    Y no muta el estado del ItemPlan (permanece en su estado original previo a la operación)
     Y no se debita saldo presupuestal
     Y el frontend muestra la notificación Toast de error "MSG-FIJ-604": "Error al asociar Vale de Reserva. La transacción no se completó."
     Y reactiva el botón de confirmación permitiendo un nuevo intento.
@@ -241,3 +241,4 @@ Despliegue de toasts y alertas ante respuestas favorables o fallas de validació
 | Versión | Fecha | Autor / Rol | Naturaleza del Cambio |
 |:---:|:---:|---|---|
 | `1.0.0` | 2026-11-30 | Antigravity AI (Analista Docs-as-Code) | Generación inicial oficial de la especificación funcional basada en `HU-FIJ-210-input.md` y flujo `FL-FIJ-RT-LIQUIOPEX`. Especificación de las 4 mutaciones atómicas (PO, ItemPlan, Débito, Log). |
+| `1.0.1` | 2026-12-02 | Antigravity AI (Analista Docs-as-Code) | Corrección quirúrgica de `RN-GLO-001`/`RN-FIJ-001`: el ItemPlan puede encontrarse en cualquier estado operativo no posterior a `"En Obra"` (`"En Aprobación"` no es obligatorio; `"Pre-Liquidado"` valida automáticamente ausencia de VR/materiales pendientes). |

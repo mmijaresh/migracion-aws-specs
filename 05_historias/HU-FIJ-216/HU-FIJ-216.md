@@ -16,13 +16,13 @@ applicable_business_rules:
   - "RN-GLO-002"
   - "RN-FIJ-026"
   - "RN-FIJ-027"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
 technical_stack:
   frontend: "Angular 18+ (Standalone Components / Signals / Tailwind CSS)"
   backend: "Spring Boot 3.3.x (Java 21 LTS / Spring Data JPA Records)"
   database: "Amazon Aurora PostgreSQL 16 (Serverless v2)"
-last_updated: "2026-11-30"
+last_updated: "2026-12-02"
 ---
 
 # HU-FIJ-216 — Consulta de Materiales por Solicitud de Vale de Reserva (Modal de Detalle)

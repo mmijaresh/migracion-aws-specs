@@ -7,9 +7,9 @@ bounded_context: "gestion_vr"
 parent_flow: "FL-FIJ-RT-LIQUIOPEX"
 flow_origin_path: "../../02_contexto/flujos/fija/despliegue_fija/gestion_vr/gestion_vr-bandeja_aprobacion_opex.md"
 parent_epic: "HL-133"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
-last_updated: "2026-11-30"
+last_updated: "2026-12-02"
 ---
 
 # HU-FIJ-207 — Especificación Técnica: Consulta y Filtrado Multicriterio en Bandeja de Aprobación OPEX (`liquiOpex`)
@@ -217,8 +217,7 @@ CREATE INDEX IF NOT EXISTS idx_planobra_po_opex_filtro
     WHERE estado_po = 2 AND flg_tipo_area = 1;
 
 CREATE INDEX IF NOT EXISTS idx_planobra_estado_plan 
-    ON planobra (idEstadoPlan, itemplan)
-    WHERE idEstadoPlan = 3;
+    ON planobra (idEstadoPlan, itemplan);
 
 CREATE INDEX IF NOT EXISTS idx_cuenta_opex_pex_ceco 
     ON cuenta_opex_pex (ceco, idSubProyecto);
@@ -247,6 +246,7 @@ SELECT
     co.area_funcional AS areaFuncional
 FROM planobra_po po
 INNER JOIN planobra p ON p.itemplan = po.itemplan
+INNER JOIN estadoplan ep ON ep.idEstadoPlan = p.idEstadoPlan
 INNER JOIN subproyecto sp ON sp.idSubProyecto = p.idSubProyecto
 INNER JOIN proyecto pr ON pr.idProyecto = sp.idProyecto
 INNER JOIN empresacolab ec ON ec.idEmpresaColab = p.idEmpresaColab
@@ -254,7 +254,7 @@ INNER JOIN estacion es ON es.idEstacion = po.idEstacion
 INNER JOIN fase f ON f.idFase = p.idFase
 LEFT JOIN cuenta_opex_pex co ON co.ceco = p.ceco AND co.idSubProyecto = p.idSubProyecto
 WHERE po.estado_po = 2
-  AND p.idEstadoPlan = 3
+  AND ep.orden_flujo <= (SELECT orden_flujo FROM estadoplan WHERE estadoPlanDesc = 'En Obra') -- ItemPlan en cualquier estado no posterior a En Obra (excluye Pre-Liquidado y posteriores)
   AND po.flg_tipo_area = 1
   AND (:jefatura IS NULL OR p.idZonal IN (SELECT idZonal FROM jefatura_zonal WHERE jefatura = :jefatura))
   AND (:search IS NULL OR (
@@ -287,7 +287,7 @@ sequenceDiagram
     GW->>Svc: Enruta petición autorizada
     
     Svc->>Svc: Evalúa scope 'fija:opex:approve' y aplica regla SoD (SOD-FIJ-001)
-    Svc->>DB: Ejecuta consulta SQL con filtros po.estado_po = 2 AND p.idEstadoPlan = 3
+    Svc->>DB: Ejecuta consulta SQL con filtros po.estado_po = 2 AND estado ItemPlan <= En Obra
     DB-->>Svc: Retorna dataset con 14 atributos por orden
     
     Svc->>MSK: Publica evento de auditoría telecom.fija.gestion_vr.trazabilidad.v1

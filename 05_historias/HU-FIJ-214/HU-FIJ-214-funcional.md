@@ -17,9 +17,9 @@ applicable_business_rules:
   - "RN-FIJ-023"
   - "RN-FIJ-024"
   - "RN-FIJ-025"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
-last_updated: "2026-11-30"
+last_updated: "2026-12-02"
 ---
 
 # HU-FIJ-214 — Especificación Funcional: Aprobación Transaccional de PO CAPEX, Asignación de VR, Pase a En Obra y Orquestación SIOM
@@ -28,7 +28,7 @@ last_updated: "2026-11-30"
 > **Módulo:** HubLean → Gestión VR → Bandeja de Aprobación CAPEX (`/liqui`)  
 > **Flujo Origen:** `FL-FIJ-RT-LIQUI`  
 > **Épica Relacionada:** `HL-133` (Mantenimiento y Control de Proyectos - Gestión VR)  
-> **Estado:** Generated  
+> **Estado:** Validado Funcional  
 > **Última Actualización:** 2026-11-30  
 
 ---
@@ -48,7 +48,7 @@ La confirmación de la asignación del Vale de Reserva (VR) es el hito decisivo 
 ### 2.1 Premisas Operativas de Estado y Ciclo de Vida
 * **Estado de Entrada de la PO:** La orden PO debe encontrarse **estrictamente en estado "Pre-aprobado"** (`estado_po = 2`).
 * **Estado de Salida de la PO:** La orden PO transiciona de forma irreversible a estado **"Aprobado"** (`estado_po = 3`), quedando estampado de forma inmutable el código de Vale de Reserva de 7 dígitos numéricos (`RN-FIJ-023`).
-* **Estado del ItemPlan Matriz:** Tras la aprobación de la orden de materiales, el proyecto de planta fija transiciona a **"En Obra"** (`idEstadoPlan = 4`) (o a "Diseño Parcial" `10` si el subproyecto mantiene fases de ingeniería abiertas), habilitando a la Empresa Colaboradora para el replanteo y retiro de materiales.
+* **Estado del ItemPlan Matriz:** El ItemPlan puede encontrarse en **cualquier estado operativo que no sea posterior a `"En Obra"`** (el estado `"En Aprobación"` no es obligatorio; al pasar a `"Pre-Liquidado"` el sistema valida automáticamente que no existan solicitudes de VR ni materiales pendientes). Tras la aprobación de la orden de materiales, si se encontraba en un estado previo transiciona a **"En Obra"** (`idEstadoPlan = 4`) (o a "Diseño Parcial" `10` si el subproyecto mantiene fases de ingeniería abiertas); si ya estaba en `"En Obra"`, se mantiene en dicho estado sin rechazar la operación.
 * **Ciclo de Vida Oficial de la PO (Mano de Obra y Materiales):** Toda PO transiciona por los 8 estados oficiales del dominio: `Registrado`, `Pre-aprobado`, `Aprobado`, `Liquidado`, `Validado`, `Certificado`, `Pre-cancelado` y `Cancelado`.
 
 ### 2.2 Alcance de la Microhistoria `HU-FIJ-214`:
@@ -161,7 +161,7 @@ flowchart TD
 | :--- | :---: | :--- | :--- |
 | `RN-GLO-001` | Integridad | **Inmutabilidad de Identificadores:** El código de Vale de Reserva, número de PO e Itemplan vinculados son inmutables durante y después de la aprobación. | N/A |
 | `RN-GLO-002` | Seguridad | **Autenticación y Autorización RBAC / JWT:** Exclusivo para operadores humanos autorizados de Integratel y robot RPA. Scope `fija:capex:approve`. Bloqueo a contratas (`SOD-FIJ-001`). | `MSG-FIJ-601` |
-| `RN-FIJ-001` | Bloqueante | **Validación de Itemplan y Estado Operativo:** La aprobación solo procede sobre órdenes de materiales válidas en estado "Pre-aprobado" (`estado_po = 2`). | N/A |
+| `RN-FIJ-001` | Bloqueante | **Validación de Itemplan y Estado Operativo:** La aprobación solo procede sobre órdenes de materiales válidas en estado "Pre-aprobado" (`estado_po = 2`) pertenecientes a un ItemPlan en cualquier estado operativo no posterior a `"En Obra"` (el estado `"En Aprobación"` no es obligatorio; no confundir estado de PTR/PO con estado de ItemPlan). | N/A |
 | `RN-FIJ-005` | Financiero | **Respaldo Presupuestal y Enlaces PEP 2 / Grafo:** La orden debe contar con elementos PEP 2 y Grafo SAP válidos para orquestar la imputación presupuestal. | N/A |
 | `RN-FIJ-023` | Formato | **Formato y Longitud de Vale de Reserva:** El código de VR asignado debe cumplir con la máscara de exactamente 7 dígitos numéricos (`^[0-9]{7}$`). | `MSG-FIJ-602` |
 | `RN-FIJ-024` | Integración Satélite | **Integración Automática a SIOM:** Genera y despacha la Orden de Servicio hacia la API SIOM si no existe previamente, persistiendo la traza en bitácoras satélites. | `MSG-FIJ-615` |

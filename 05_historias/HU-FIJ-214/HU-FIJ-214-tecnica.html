@@ -148,7 +148,7 @@ sequenceDiagram
     else VR libre y disponible
         DB-->>BE: 0 colisiones
         BE->>DB: UPDATE planobra_po SET estado_po = 3, vale_reserva = :vr
-        BE->>DB: UPDATE planobra SET idEstadoPlan = 4 WHERE itemplan = :itemplan
+        BE->>DB: UPDATE planobra SET idEstadoPlan = 4 WHERE itemplan = :itemplan (si era previo a En Obra)
         BE->>DB: INSERT INTO log_planobra_po (controlador = 'BANDEJA APROB')
         BE->>SIOM: PUT /api/v1/siom/ordenes-servicio (despacho OS)
         SIOM-->>BE: 200 OK (OS-2026-991823)

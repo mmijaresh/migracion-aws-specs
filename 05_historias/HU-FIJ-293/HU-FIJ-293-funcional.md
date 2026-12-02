@@ -19,9 +19,9 @@ applicable_business_rules:
   - "RN-FIJ-081"
   - "RN-FIJ-VR-010"
   - "RN-FIJ-VR-012"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
-last_updated: "2026-11-30"
+last_updated: "2026-12-02"
 ---
 
 # HU-FIJ-293 — Especificación Funcional: Consulta y Filtrado Multicriterio en Bandeja Cancelación PO de Materiales
@@ -29,7 +29,7 @@ last_updated: "2026-11-30"
 > **Módulo:** HubLean → Gestión VR → Bandeja Cancelación PO (`/cancelPO`)  
 > **Flujo Origen:** `FL-FIJ-RT-CANCELPO`  
 > **Épica Relacionada:** `HL-133` (Mantenimiento y Control de Proyectos - Gestión VR)  
-> **Estado:** Generated  
+> **Estado:** Validado Funcional  
 > **Última Actualización:** 2026-11-30  
 
 ---
