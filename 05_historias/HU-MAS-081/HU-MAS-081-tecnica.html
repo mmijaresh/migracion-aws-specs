@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-081 - Especificación Técnica SDD (Visor Interactivo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 480px; height: 560px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .diagram-content { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem }
+    .zoom-toolbar { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(30,41,59,0.9); padding:6px; border-radius:10px; border:1px solid #475569; }
+    .zoom-btn { width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-weight:700; background:#1e293b; color:#f1f5f9; border:1px solid #475569; border-radius:8px; cursor:pointer; transition: all 0.2s; }
+    .zoom-btn:hover { background: #334155; color: #38bdf8; }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/30">Generado</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-500/20 text-purple-300 border border-purple-500/30">Especificación Técnica (SDD)</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-MAS-081: Alta Asignación OPEX Proveedor</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-MAS-081-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-emerald-500/40 text-xs font-medium rounded-lg text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 transition shadow-sm">📄 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Side Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-slate-800/80 backdrop-blur p-5 rounded-2xl border border-slate-700/80 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Técnico (SDD)</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#tec-1" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">1. Stack y Arquitectura</a>
+            <a href="#tec-2" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">2. DDL PostgreSQL Aurora</a>
+            <a href="#tec-3" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">3. Contratos OpenAPI 3.0</a>
+            <a href="#tec-4" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">4. Dominio Spring Boot 3</a>
+            <a href="#tec-5" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">5. Secuencia E2E Mermaid</a>
+            <a href="#tec-6" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">6. Seguridad y RBAC</a>
+            <a href="#tec-7" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">7. Observabilidad</a>
+            <a href="#tec-8" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">8. Pruebas Automatizadas</a>
+            <a href="#tec-9" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">9. Problem Details RFC 7807</a>
+            <a href="#tec-10" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">10. Despliegue CI/CD</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Technical Content -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Technical Overview Banner -->
+        <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 sm:p-8 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-700/80 pb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Microservicio ms-obras-mas-despliegue :8084</span>
+              <h2 class="text-2xl font-black text-white mt-1">HU-MAS-081: Registro Unitario Interactivo de Asignación Cuádrupla Promotor-Línea-Proveedor</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 bg-blue-500/20 text-blue-300 border border-blue-500/40 rounded-full text-xs font-semibold">POST /linea-opex-proveedor</span>
+              <span class="px-3 py-1 bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-full text-xs font-semibold">PostgreSQL Aurora</span>
+            </div>
+          </div>
+          <p class="text-slate-300 text-sm leading-relaxed">
+            Arquitectura de persistencia transaccional para el módulo legacy <code class="text-purple-300">/saveLineaOpexProveedor</code>. Gestiona la inserción unitaria de la cuádrupla contractual en la tabla <code class="text-cyan-300">presupuesto.lineaopex_proveedor</code> con validación estricta de no duplicidad, carga en cascada y Virtual Threads.
+          </p>
+        </div>
+
+        <!-- 1. Stack Tecnológico -->
+        <section id="tec-1" class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 sm:p-8 space-y-6">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> 1. Stack Tecnológico y Arquitectura
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="p-4 bg-slate-900/60 border border-slate-700/60 rounded-xl">
+              <span class="text-xs text-slate-400 uppercase font-semibold">Backend Runtime</span>
+              <div class="text-base font-bold text-white mt-1">Java 21 LTS</div>
+              <p class="text-xs text-slate-400 mt-1">Spring Boot 3.3.x + Virtual Threads (Loom)</p>
+            </div>
+            <div class="p-4 bg-slate-900/60 border border-slate-700/60 rounded-xl">
+              <span class="text-xs text-slate-400 uppercase font-semibold">Base de Datos</span>
+              <div class="text-base font-bold text-white mt-1">Aurora PostgreSQL 16</div>
+              <p class="text-xs text-slate-400 mt-1">Instancia Writer con aislamiento READ_COMMITTED</p>
+            </div>
+            <div class="p-4 bg-slate-900/60 border border-slate-700/60 rounded-xl">
+              <span class="text-xs text-slate-400 uppercase font-semibold">Frontend SPA</span>
+              <div class="text-base font-bold text-white mt-1">Angular 18+</div>
+              <p class="text-xs text-slate-400 mt-1">Reactive Forms + Diálogos Modales en cascada</p>
+            </div>
+            <div class="p-4 bg-slate-900/60 border border-slate-700/60 rounded-xl">
+              <span class="text-xs text-slate-400 uppercase font-semibold">Seguridad</span>
+              <div class="text-base font-bold text-white mt-1">OAuth2 JWT</div>
+              <p class="text-xs text-slate-400 mt-1">Scope <code class="text-xs text-amber-300">linea_opex_proveedor:create</code></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. DDL PostgreSQL Aurora -->
+        <section id="tec-2" class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 sm:p-8 space-y-4">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> 2. Esquema DDL (Amazon Aurora PostgreSQL 16)
+          </h3>
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 overflow-x-auto text-xs text-emerald-400">
+            <pre><code>CREATE TABLE IF NOT EXISTS presupuesto.lineaopex_proveedor (
+    id_lineaopex_proveedor  BIGSERIAL PRIMARY KEY,
+    id_promotor             INTEGER NOT NULL,
+    id_lineaopex_origen     INTEGER NOT NULL,
+    id_proveedor            INTEGER NOT NULL,
+    lineaopex_proveedor     VARCHAR(100) NOT NULL,
+    estado                  SMALLINT NOT NULL DEFAULT 1,
+    usuario_registro        VARCHAR(100) NOT NULL,
+    fecha_registro          TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    usuario_modificacion    VARCHAR(100),
+    fecha_modificacion      TIMESTAMPTZ,
+
+    CONSTRAINT chk_lineaopex_prov_estado CHECK (estado IN (0, 1)),
+    CONSTRAINT uq_lineaopex_prov_cuadrupla 
+        UNIQUE (id_promotor, id_lineaopex_origen, id_proveedor, lineaopex_proveedor)
+);
+
+CREATE INDEX IF NOT EXISTS idx_lineaopex_prov_unicidad_val 
+    ON presupuesto.lineaopex_proveedor (id_promotor, id_lineaopex_origen, id_proveedor, lineaopex_proveedor);</code></pre>
+          </div>
+        </section>
+
+        <!-- 3. Contratos OpenAPI 3.0 -->
+        <section id="tec-3" class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 sm:p-8 space-y-4">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> 3. Contrato OpenAPI 3.0 (REST Specification)
+          </h3>
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 overflow-x-auto text-xs text-cyan-300">
+            <pre><code>paths:
+  /api/v1/mas-despliegue/presupuesto/linea-opex-proveedor:
+    post:
+      summary: Registra de manera unitaria una asignación cuádrupla OPEX
+      security:
+        - OAuth2Bearer: [mas_despliegue:presupuesto:linea_opex_proveedor:create]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [idPromotor, idLineaopexOrigen, idProveedor, lineaopexProveedor]
+              properties:
+                idPromotor: { type: integer, example: 1 }
+                idLineaopexOrigen: { type: integer, example: 5 }
+                idProveedor: { type: integer, example: 12 }
+                lineaopexProveedor: { type: string, example: COB-FTTH-01 }
+      responses:
+        '201':
+          description: Asignación creada exitosamente con estado ACTIVO
+        '409':
+          description: Conflicto, la asignación cuádrupla ya existe
+
+  /api/v1/mas-despliegue/presupuesto/linea-opex-proveedor/combo-sublineas:
+    get:
+      summary: Carga en cascada de sub-líneas OPEX autorizadas por Empresa Colaboradora
+      security:
+        - OAuth2Bearer: [mas_despliegue:presupuesto:linea_opex_proveedor:read]</code></pre>
+          </div>
+        </section>
+
+        <!-- 4. Dominio Spring Boot 3 -->
+        <section id="tec-4" class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 sm:p-8 space-y-4">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> 4. Dominio Spring Boot 3 & Record DTO
+          </h3>
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 overflow-x-auto text-xs text-amber-300">
+            <pre><code>public record CrearLineaOpexProveedorRequest(
+    @NotNull(message = "MSG-MAS-PRV-010: Debe seleccionar un Promotor.")
+    Integer idPromotor,
+
+    @NotNull(message = "MSG-MAS-PRV-011: Debe seleccionar una Línea OPEX de Origen.")
+    Integer idLineaopexOrigen,
+
+    @NotNull(message = "MSG-MAS-PRV-012: Debe seleccionar un Proveedor (Empresa Colaboradora).")
+    Integer idProveedor,
+
+    @NotBlank(message = "MSG-MAS-PRV-013: Debe seleccionar una Línea OPEX de Proveedor.")
+    @Size(max = 100)
+    String lineaopexProveedor
+) {}</code></pre>
+          </div>
+        </section>
+
+        <!-- 5. Secuencia E2E Mermaid con Zoom / Pan -->
+        <section id="tec-5" class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 sm:p-8 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> 5. Diagrama de Secuencia E2E (Mermaid Interactivo)
+            </h3>
+            <span class="text-xs text-slate-400">Arrastre para mover • Rueda de ratón para zoom</span>
+          </div>
+          
+          <div class="diagram-viewport" id="viewport-secuencia">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn('secuencia')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('secuencia')" title="Alejar">−</button>
+              <button class="zoom-btn" onclick="resetZoom('secuencia')" title="Restablecer">↺</button>
+            </div>
+            <div class="diagram-content" id="content-secuencia">
+              <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Operador as Analista GETEC / Finanzas
+    participant SPA as Angular 18+ (mdlAddLineaOpexProv)
+    participant GW as AWS ALB / Gateway (TLS 1.3)
+    participant CTRL as LineaOpexProveedorCommandController
+    participant SVC as LineaOpexProveedorCommandService
+    participant BD as Aurora PostgreSQL 16 (Primary)
+
+    Operador->>SPA: Selecciona Empresa Colaboradora (idProveedor=12)
+    SPA->>GW: GET /combo-sublineas?idProveedor=12 (Bearer JWT)
+    GW-->>SPA: Retorna array de sub-líneas autorizadas
+    SPA-->>Operador: Habilita selector de sub-línea
+    Operador->>SPA: Completa formulario y pulsa "Guardar"
+    Operador->>SPA: Confirma diálogo MSG-MAS-CNF-081
+    
+    SPA->>GW: POST /linea-opex-proveedor (payload cuádruple)
+    GW->>GW: Valida token y scope linea_opex_proveedor:create
+    GW->>CTRL: Enruta petición autenticada
+    CTRL->>SVC: registrarAsignacion(request, usuario)
+    SVC->>BD: Valida unicidad de la tupla
+    BD-->>SVC: No existe conflicto
+    SVC->>BD: INSERT INTO lineaopex_proveedor (...) VALUES (...)
+    BD-->>SVC: Entidad persistida con ID y estado ACTIVO
+    SVC-->>CTRL: LineaOpexProveedorCreadoDTO
+    CTRL-->>GW: HTTP 201 Created
+    GW-->>SPA: HTTP 201 Created
+    SPA-->>Operador: Cierra modal, emite toast MSG-MAS-SUC-081 y recarga grilla
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Seguridad y RBAC -->
+        <section id="tec-6" class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 sm:p-8 space-y-4">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> 6. Matriz de Roles y Scopes OAuth2
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-700 bg-slate-900/40 text-slate-300">
+                  <th class="py-2.5 px-4">Rol de Negocio</th>
+                  <th class="py-2.5 px-4">Scope Asignado</th>
+                  <th class="py-2.5 px-4">Acción Permitida</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800 text-slate-300">
+                <tr>
+                  <td class="py-2.5 px-4 font-semibold text-white">ROLE_ANALISTA_GETEC</td>
+                  <td class="py-2.5 px-4 font-mono text-cyan-300">mas_despliegue:presupuesto:linea_opex_proveedor:create</td>
+                  <td class="py-2.5 px-4">Alta unitaria de asignación cuádrupla</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-4 font-semibold text-white">ROLE_SUPERVISOR_FINANZAS</td>
+                  <td class="py-2.5 px-4 font-mono text-cyan-300">mas_despliegue:presupuesto:linea_opex_proveedor:create</td>
+                  <td class="py-2.5 px-4">Aprobación y registro formal ejecutivo</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-4 font-semibold text-white">ROLE_ADMINISTRADOR</td>
+                  <td class="py-2.5 px-4 font-mono text-cyan-300">mas_despliegue:presupuesto:linea_opex_proveedor:create</td>
+                  <td class="py-2.5 px-4">Acceso integral y soporte transversal</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 7 a 10: Bloques Técnicos Complementarios -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- 7. Observabilidad -->
+          <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 space-y-3">
+            <h4 class="text-sm font-bold text-white uppercase tracking-wider text-cyan-400">7. Observabilidad & Métricas</h4>
+            <ul class="text-xs text-slate-300 space-y-2">
+              <li>• <strong>Histograma Micrometer:</strong> <code class="text-amber-300">presupuesto_linea_opex_prov_create_duration</code> (SLA p95 &lt; 250ms).</li>
+              <li>• <strong>Contador:</strong> <code class="text-amber-300">presupuesto_linea_opex_prov_create_total</code> (tags: operacion, resultado).</li>
+              <li>• <strong>Logs:</strong> JSON estructurado con TraceID y SpanID para CloudWatch.</li>
+            </ul>
+          </div>
+
+          <!-- 8. Pruebas Automatizadas -->
+          <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 space-y-3">
+            <h4 class="text-sm font-bold text-white uppercase tracking-wider text-cyan-400">8. Pruebas & Calidad</h4>
+            <ul class="text-xs text-slate-300 space-y-2">
+              <li>• <strong>Unitarias:</strong> JUnit 5 + Mockito para <code class="text-slate-200">LineaOpexProveedorCommandService</code>.</li>
+              <li>• <strong>Integración:</strong> Testcontainers PostgreSQL 16 con tests MockMvc.</li>
+              <li>• <strong>Validaciones:</strong> Test de rechazo de duplicidad (HTTP 409 Conflict).</li>
+            </ul>
+          </div>
+
+          <!-- 9. Problem Details RFC 7807 -->
+          <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 space-y-3">
+            <h4 class="text-sm font-bold text-white uppercase tracking-wider text-cyan-400">9. Manejo de Errores RFC 7807</h4>
+            <p class="text-xs text-slate-300">
+              Respuestas estandarizadas:
+            </p>
+            <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800 text-xs font-mono text-rose-300">
+              HTTP 409: MSG-MAS-PRV-009 (La asignación ingresada ya existe para este proveedor y línea)
+            </div>
+          </div>
+
+          <!-- 10. Despliegue CI/CD -->
+          <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 space-y-3">
+            <h4 class="text-sm font-bold text-white uppercase tracking-wider text-cyan-400">10. CI/CD & Rollout</h4>
+            <ul class="text-xs text-slate-300 space-y-2">
+              <li>• <strong>Flyway:</strong> Script de migración idempotente para tabla `lineaopex_proveedor`.</li>
+              <li>• <strong>AWS ECS:</strong> Rolling update con healthcheck activo.</li>
+              <li>• <strong>Rollback:</strong> Despliegue canario y reversión inmediata ante errores HTTP 5xx &gt; 1%.</li>
+            </ul>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="mt-12 py-6 border-t border-slate-800 text-center text-xs text-slate-500">
+    Framework Docs-as-Code GESOSIS — Subdominio Presupuesto +Despliegue — Microservicio ms-obras-mas-despliegue
+  </footer>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      securityLevel: 'loose',
+      sequence: { showSequenceNumbers: true }
+    });
+
+    // Zoom and Pan Handlers
+    const zoomState = {
+      secuencia: { scale: 1, panX: 0, panY: 0, isDragging: false, startX: 0, startY: 0 }
+    };
+
+    function updateTransform(id) {
+      const state = zoomState[id];
+      const el = document.getElementById('content-' + id);
+      if (el) {
+        el.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.scale})`;
+      }
+    }
+
+    function zoomIn(id) {
+      if (zoomState[id].scale < 2.5) {
+        zoomState[id].scale += 0.15;
+        updateTransform(id);
+      }
+    }
+
+    function zoomOut(id) {
+      if (zoomState[id].scale > 0.5) {
+        zoomState[id].scale -= 0.15;
+        updateTransform(id);
+      }
+    }
+
+    function resetZoom(id) {
+      zoomState[id].scale = 1;
+      zoomState[id].panX = 0;
+      zoomState[id].panY = 0;
+      updateTransform(id);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const vp = document.getElementById('viewport-secuencia');
+      const st = zoomState.secuencia;
+
+      vp.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        st.isDragging = true;
+        st.startX = e.clientX - st.panX;
+        st.startY = e.clientY - st.panY;
+        vp.style.cursor = 'grabbing';
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!st.isDragging) return;
+        st.panX = e.clientX - st.startX;
+        st.panY = e.clientY - st.startY;
+        updateTransform('secuencia');
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (st.isDragging) {
+          st.isDragging = false;
+          vp.style.cursor = 'grab';
+        }
+      });
+
+      vp.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        if (e.deltaY < 0) zoomIn('secuencia');
+        else zoomOut('secuencia');
+      }, { passive: false });
+    });
+  </script>
+</body>
+</html>
+

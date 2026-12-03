@@ -24,7 +24,7 @@ legacy_reference:
 target_architecture:
   frontend: "Angular 18+ (File Uploader / Adendas Preview Grid)"
   backend: "Genesis / Spring Boot 3 (Java 21+ / Apache POI Streaming)"
-status: "Draft"
+status: Validado_Funcional
 priority: "High"
 ---
 
@@ -32,7 +32,7 @@ priority: "High"
 
 > **Identificador:** `HU-MAS-056`  
 > **Flujo Origen:** `FLUJO-MAS-ADM-SOL-MAS-CAPEX`  
-> **Estado:** Borrador Funcional Nuclear  
+> **Estado:** Validado Funcional  
 > **Leyenda de Auditoría:** ✅ **[Dato Entregado]** | ⚠️ **[FALTA AGREGAR / POR DEFINIR]**
 
 ---

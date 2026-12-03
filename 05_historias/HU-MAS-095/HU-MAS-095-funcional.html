@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-095 - Especificación Funcional (Visor Interactivo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 480px; height: 520px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .diagram-content { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .zoom-toolbar { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(30,41,59,0.9); padding:6px; border-radius:10px; border:1px solid #475569; }
+    .zoom-btn { width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-weight:700; background:#1e293b; color:#f1f5f9; border:1px solid #475569; border-radius:8px; cursor:pointer; transition: all 0.2s; }
+    .zoom-btn:hover { background: #334155; color: #38bdf8; }
+    .card-disabled { opacity: 0.55; filter: grayscale(0.5); }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Validado Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Especificación Funcional</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-MAS-095: Consola Hub y Enrutador de OC IP Grupal</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-MAS-095-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-500/40 text-xs font-medium rounded-lg text-purple-300 bg-purple-500/10 hover:bg-purple-500/20 transition shadow-sm">⚙️ Ver Especificación Técnica (SDD)</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Side Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-slate-800/80 backdrop-blur p-5 rounded-2xl border border-slate-700/80 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">1. Propósito de Negocio</a>
+            <a href="#sec-2" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">2. Actores y Alcance</a>
+            <a href="#sec-3" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">3. Flujo Paso a Paso</a>
+            <a href="#sec-4" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">4. Simulador Interactivo</a>
+            <a href="#sec-5" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">5. Matriz de Controles UI</a>
+            <a href="#sec-6" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">6. Reglas de Negocio</a>
+            <a href="#sec-7" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">7. Mensajería Oficial</a>
+            <a href="#sec-8" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">8. Criterios de Aceptación</a>
+          </nav>
+          <div class="pt-4 border-t border-slate-700 text-xs text-slate-400 space-y-1">
+            <p><strong>Dominio:</strong> Más Despliegue</p>
+            <p><strong>Módulo:</strong> Hub de OC Grupal</p>
+            <p><strong>Puntos de Historia:</strong> 6.00 SP (18h)</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-10">
+        
+        <!-- Metadata Header Banner -->
+        <section class="bg-gradient-to-br from-slate-800 to-slate-800/60 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-md">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+            <span class="px-3 py-1 bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 rounded-full text-xs font-semibold tracking-wide">HU-MAS-095 • Épica HL-134</span>
+            <span class="text-xs text-slate-400">Microservicio: <code>ms-obras-mas-despliegue</code> (8084)</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-3">Consola Hub y Enrutador de Navegación de Orden de Compra IP Grupal (Bolsa de Compras / Itemplan Grupal)</h2>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Consola centralizadora protegida por el permiso padre DB <code class="text-cyan-300">451</code> que articula y enruta de forma interactiva y segura hacia los 3 submódulos operacionales de Órdenes de Compra en modalidad Grupal (<code class="text-blue-300">Bandeja Regular</code>, <code class="text-amber-300">Bandeja de Quiebres</code> y <code class="text-purple-300">Atención Masiva Batch SAP</code>), evaluando dinámicamente los privilegios RBAC asignados a cada usuario.
+          </p>
+        </section>
+
+        <!-- Section 1: Business Purpose -->
+        <section id="sec-1" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">1.</span> Propósito y Valor de Negocio
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <h4 class="font-semibold text-cyan-300 mb-1">Como:</h4>
+              <p class="text-slate-300">Gestor Móvil Telefónica, Analista GETEC (Finanzas) o Supervisor de Finanzas.</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <h4 class="font-semibold text-emerald-300 mb-1">Quiero:</h4>
+              <p class="text-slate-300">Acceder a una consola centralizadora que orqueste la navegación hacia los tres submódulos de compras grupales.</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <h4 class="font-semibold text-purple-300 mb-1">Para:</h4>
+              <p class="text-slate-300">Garantizar una experiencia de usuario fluida, estandarizada y gobernada por roles sin dispersión de enlaces.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Actors & Scope -->
+        <section id="sec-2" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">2.</span> Actores y Alcance Operativo
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <h4 class="text-base font-semibold text-white mb-2">Actores y Permisos Mapeados</h4>
+              <ul class="space-y-2 text-slate-300">
+                <li class="flex items-start gap-2">
+                  <span class="text-cyan-400">👤</span>
+                  <div><strong>Gestor Móvil Telefónica:</strong> Monitorea solicitudes y tramita cargas batch. Accede a Bandeja Regular y Atención Masiva.</div>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-amber-400">👤</span>
+                  <div><strong>Analista GETEC:</strong> Audita presupuestos y dictamina liberación de contingencias. Acceso pleno a los 3 submódulos.</div>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-purple-400">🛡️</span>
+                  <div><strong>Permiso Macro DB 451:</strong> Scope <code>mas_despliegue:solicitud_oc_grupal:hub:read</code> requerido para abrir el Hub.</div>
+                </li>
+              </ul>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <h4 class="text-base font-semibold text-white mb-2">Alcance de la Consola</h4>
+              <ul class="space-y-2 text-slate-300">
+                <li class="flex items-start gap-2">
+                  <span class="text-emerald-400">✔</span>
+                  <div><strong>Incluido:</strong> Guardia de ruta RBAC, renderizado de tarjetas interactivas, validación dinámica de scopes hijos y redirección contextual.</div>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-rose-400">✖</span>
+                  <div><strong>Excluido:</strong> Ejecución de filtros de grilla o lógica batch (responsabilidad de cada consola hija).</div>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Step-by-Step Flow -->
+        <section id="sec-3" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">3.</span> Diagrama y Flujo Paso a Paso
+          </h3>
+          <p class="text-sm text-slate-300">
+            El siguiente diagrama describe el flujo de autenticación, evaluación de guardias y enrutamiento modular del Hub:
+          </p>
+
+          <div class="diagram-viewport" id="viewport-flujo">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn('flujo')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('flujo')" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoom('flujo')" title="Restablecer">↺</button>
+            </div>
+            <div class="diagram-content" id="content-flujo">
+              <div class="mermaid">
+flowchart TD
+    Inicio(["🟢 Inicio: Usuario selecciona 'Orden De Compra IP Grupal'"]) --> ValidaSesion{"¿Sesión Activa?"}
+    ValidaSesion -- "No" --> MsgSesion["Notifica Expiración de Sesión (MSG-MAS-OCG-001)"]
+    MsgSesion --> RedirLogin["Redirige a Pantalla de Login"]
+    
+    ValidaSesion -- "Sí" --> ValidaPermisoPadre{"¿Posee Permiso Padre DB 451?<br>(hub:read)"}
+    ValidaPermisoPadre -- "No" --> MsgDenegado["Notifica Acceso Denegado (MSG-MAS-OCG-017)"]
+    MsgDenegado --> RedirInicio["Redirige a Página de Inicio"]
+    
+    ValidaPermisoPadre -- "Sí" --> CargaHub["1. Carga Dashboard Hub (pnlHubOcGrupal)"]
+    CargaHub --> EvalPrivilegios["2. Evalúa Privilegios RBAC por Tarjeta Operativa"]
+    
+    EvalPrivilegios --> CardRegular["Tarjeta 1: Bandeja de Orden de Compra Grupal<br>(Permiso DB 452)"]
+    EvalPrivilegios --> CardQuiebres["Tarjeta 2: Bandeja de Quiebres Presupuestales<br>(Permiso DB 453)"]
+    EvalPrivilegios --> CardMasiva["Tarjeta 3: Atención Masiva de Solicitudes<br>(Permiso DB 451/452)"]
+    
+    CardRegular --> ClickRegular{"¿Usuario pulsa 'Acceder'?"}
+    ClickRegular -- "Sí" --> NavRegular["Enruta a /bandeja-oc-grupal (HU-MAS-088)"]
+    
+    CardQuiebres --> ValidaPrivQuiebre{"¿Posee Permiso DB 453?"}
+    ValidaPrivQuiebre -- "No" --> CardQuiebreDisabled["Tarjeta atenuada con badge 'Solo Finanzas'<br>Botón de acceso deshabilitado"]
+    ValidaPrivQuiebre -- "Sí" --> NavQuiebres["Enruta a /bandeja-quiebres-oc-grupal (HU-MAS-092)"]
+    
+    CardMasiva --> ClickMasiva{"¿Usuario pulsa 'Acceder'?"}
+    ClickMasiva -- "Sí" --> NavMasiva["Enruta a /atencion-masiva-oc-grupal (HU-MAS-085)"]
+    
+    NavRegular --> Fin(["🔴 Fin: Usuario en Consola Especializada"])
+    NavQuiebres --> Fin
+    NavMasiva --> Fin
+
+    classDef proceso fill:#1e293b,stroke:#38bdf8,stroke-width:1.5px,color:#f8fafc;
+    classDef decision fill:#0f172a,stroke:#f59e0b,stroke-width:1.5px,color:#f8fafc;
+    classDef inicioFin fill:#064e3b,stroke:#10b981,stroke-width:2px,color:#ecfdf5;
+    classDef error fill:#4c0519,stroke:#f43f5e,stroke-width:1.5px,color:#ffe4e6;
+
+    class CargaHub,EvalPrivilegios,CardRegular,CardQuiebres,CardMasiva,CardQuiebreDisabled,NavRegular,NavQuiebres,NavMasiva proceso;
+    class ValidaSesion,ValidaPermisoPadre,ClickRegular,ValidaPrivQuiebre,ClickMasiva decision;
+    class Inicio,Fin inicioFin;
+    class MsgSesion,RedirLogin,MsgDenegado,RedirInicio error;
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4: Interactive Simulator -->
+        <section id="sec-4" class="space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <h3 class="text-xl font-bold text-white flex items-center gap-2">
+              <span class="text-cyan-400">4.</span> Simulador Interactivo del Hub y Guardias de Navegación
+            </h3>
+            <span class="text-xs text-slate-400">Simulación reactiva de roles OAuth2 / ABAC</span>
+          </div>
+          <p class="text-sm text-slate-300">
+            Cambie el <strong>Perfil de Usuario Activo</strong> para verificar cómo las directivas de seguridad adaptan dinámicamente el estado de las tarjetas y sus botones de navegación:
+          </p>
+
+          <!-- Toast Container -->
+          <div id="sim-toast-container" class="fixed top-20 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+          <!-- Simulator Wrapper -->
+          <div class="bg-slate-800/90 rounded-2xl border border-slate-700 p-6 space-y-6">
+            
+            <!-- Role Selector Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-4 bg-slate-900/90 p-4 rounded-xl border border-slate-800">
+              <div class="space-y-1">
+                <label for="sim-role-select" class="text-xs font-semibold text-slate-400 uppercase tracking-wide">
+                  Seleccionar Perfil Simulado:
+                </label>
+                <select id="sim-role-select" onchange="cambiarPerfilSimulado()" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500 font-medium">
+                  <option value="admin">Administrador Central (Acceso Total a 3 Submódulos)</option>
+                  <option value="getec" selected>Analista GETEC - Finanzas (Acceso Pleno a 3 Submódulos)</option>
+                  <option value="gestor">Gestor Móvil Telefónica (Bandeja Regular + Atención Masiva • Sin Quiebres)</option>
+                  <option value="sin_permiso">Usuario Sin Permiso Macro (Bloqueo Padre DB 451)</option>
+                </select>
+              </div>
+
+              <div class="text-xs text-slate-300 space-y-0.5">
+                <div>Permiso Padre DB: <span id="sim-badge-padre" class="font-mono text-emerald-400 font-bold">451 (ACTIVO)</span></div>
+                <div>Scope Evaluado: <code id="sim-code-scope" class="text-cyan-300 text-[11px]">mas_despliegue:solicitud_oc_grupal:hub:read</code></div>
+              </div>
+            </div>
+
+            <!-- Hub Dashboard Component Simulator -->
+            <div id="sim-hub-content" class="space-y-6">
+              
+              <div class="border-b border-slate-700/60 pb-3">
+                <h4 id="lblTituloHub" class="text-lg font-bold text-white flex items-center gap-2">
+                  <span class="text-cyan-400">📦</span> Hub de Orden De Compra IP Grupal (Bolsa de Compras)
+                </h4>
+                <p id="lblDescripcionHub" class="text-xs text-slate-400 mt-1">
+                  Punto de entrada unificado para la administración, supervisión, liquidación y contingencias de solicitudes de bolsa en Más Despliegue.
+                </p>
+              </div>
+
+              <!-- 3 Operational Cards Grid -->
+              <div id="pnlHubOcGrupal" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                
+                <!-- Card 1: Bandeja Regular -->
+                <div id="crdBandejaRegular" class="bg-slate-900/90 border-t-4 border-t-blue-500 border border-slate-700/80 rounded-2xl p-5 flex flex-col justify-between hover:shadow-xl transition duration-200">
+                  <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                      <span class="text-2xl">📋</span>
+                      <span id="bdgPermisoRegular" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                        Acceso Habilitado
+                      </span>
+                    </div>
+                    <div>
+                      <h5 id="lblTituloBandejaRegular" class="font-bold text-white text-sm">Bandeja de Orden de Compra Grupal</h5>
+                      <span class="text-[10px] text-slate-400 font-mono">Permiso DB: 452 • HU-MAS-088</span>
+                    </div>
+                    <p id="lblDescBandejaRegular" class="text-xs text-slate-300 leading-relaxed">
+                      Monitoreo multicriterio de solicitudes regulares, auditoría de desglose de obras hijas en modal y desvío a quiebres.
+                    </p>
+                  </div>
+                  <div class="pt-5 mt-4 border-t border-slate-800">
+                    <button id="btnAccederBandejaRegular" onclick="simularNavegacion('/mas-despliegue/administrativo/bandeja-oc-grupal', 'Bandeja Regular de OC Grupal (HU-MAS-088)')" class="w-full py-2 px-3 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-lg text-xs flex items-center justify-center gap-2 transition shadow-sm">
+                      <span>Ingresar a la Consola</span>
+                      <span>→</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Card 2: Bandeja de Quiebres -->
+                <div id="crdBandejaQuiebres" class="bg-slate-900/90 border-t-4 border-t-amber-500 border border-slate-700/80 rounded-2xl p-5 flex flex-col justify-between hover:shadow-xl transition duration-200">
+                  <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                      <span class="text-2xl">⚠️</span>
+                      <span id="bdgPermisoQuiebres" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                        Acceso Habilitado
+                      </span>
+                    </div>
+                    <div>
+                      <h5 id="lblTituloBandejaQuiebres" class="font-bold text-white text-sm">Bandeja de Quiebres Presupuestales</h5>
+                      <span class="text-[10px] text-slate-400 font-mono">Permiso DB: 453 • HU-MAS-092</span>
+                    </div>
+                    <p id="lblDescBandejaQuiebres" class="text-xs text-slate-300 leading-relaxed">
+                      Evaluación técnica de bolsas retenidas por déficit de fondos y dictamen de liberación transaccional por GETEC.
+                    </p>
+                  </div>
+                  <div class="pt-5 mt-4 border-t border-slate-800">
+                    <button id="btnAccederBandejaQuiebres" onclick="simularNavegacion('/mas-despliegue/administrativo/bandeja-quiebres-oc-grupal', 'Bandeja de Quiebres Presupuestales (HU-MAS-092)')" class="w-full py-2 px-3 bg-amber-600 hover:bg-amber-500 text-white font-semibold rounded-lg text-xs flex items-center justify-center gap-2 transition shadow-sm">
+                      <span>Ingresar a la Consola</span>
+                      <span>→</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Card 3: Atención Masiva Batch -->
+                <div id="crdAtencionMasiva" class="bg-slate-900/90 border-t-4 border-t-purple-500 border border-slate-700/80 rounded-2xl p-5 flex flex-col justify-between hover:shadow-xl transition duration-200">
+                  <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                      <span class="text-2xl">⚡</span>
+                      <span id="bdgPermisoAtencionMasiva" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                        Acceso Habilitado
+                      </span>
+                    </div>
+                    <div>
+                      <h5 id="lblTituloAtencionMasiva" class="font-bold text-white text-sm">Atención Masiva de Solicitudes (Batch SAP)</h5>
+                      <span class="text-[10px] text-slate-400 font-mono">Permiso DB: 451/452 • HU-MAS-085</span>
+                    </div>
+                    <p id="lblDescAtencionMasiva" class="text-xs text-slate-300 leading-relaxed">
+                      Carga de archivos Excel para creación, edición o anulación de OC y orquestación Fast-Track hacia EN OBRA.
+                    </p>
+                  </div>
+                  <div class="pt-5 mt-4 border-t border-slate-800">
+                    <button id="btnAccederAtencionMasiva" onclick="simularNavegacion('/mas-despliegue/administrativo/atencion-masiva-oc-grupal', 'Atención Masiva Batch SAP (HU-MAS-085)')" class="w-full py-2 px-3 bg-purple-600 hover:bg-purple-500 text-white font-semibold rounded-lg text-xs flex items-center justify-center gap-2 transition shadow-sm">
+                      <span>Ingresar a la Consola</span>
+                      <span>→</span>
+                    </button>
+                  </div>
+                </div>
+
+              </div>
+
+            </div>
+
+            <!-- Blocked Screen (When DB 451 is Missing) -->
+            <div id="sim-hub-blocked" class="hidden p-10 text-center bg-slate-900/90 rounded-2xl border border-rose-500/40 space-y-4">
+              <div class="w-16 h-16 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center text-3xl mx-auto font-bold">🚫</div>
+              <div class="space-y-1">
+                <h4 class="text-lg font-bold text-white">Acceso Denegado al Módulo</h4>
+                <p class="text-rose-300 font-mono text-xs">MSG-MAS-OCG-017: "Acceso denegado: no cuenta con privilegios para acceder al Hub de Orden De Compra IP Grupal."</p>
+              </div>
+              <p class="text-xs text-slate-400 max-w-md mx-auto">
+                El usuario carece del permiso estructural DB <strong>451</strong> y del scope OAuth2 <code>mas_despliegue:solicitud_oc_grupal:hub:read</code>. La guardia de enrutamiento interceptó la petición y redirige a la página principal.
+              </p>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- Section 5: UI Controls Matrix -->
+        <section id="sec-5" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">5.</span> Matriz de Controles e Interfaz de Usuario
+          </h3>
+          <div class="overflow-x-auto rounded-xl border border-slate-700">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-800 text-slate-300 uppercase font-semibold">
+                <tr>
+                  <th class="px-4 py-3">Control UI</th>
+                  <th class="px-4 py-3">Tipo</th>
+                  <th class="px-4 py-3">Propósito Funcional</th>
+                  <th class="px-4 py-3">Eventos y Validaciones</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800 bg-slate-900/60">
+                <tr>
+                  <td class="px-4 py-2.5 font-mono text-cyan-300 font-semibold">pnlHubOcGrupal</td>
+                  <td class="px-4 py-2.5">Panel Dashboard</td>
+                  <td class="px-4 py-2.5">Contenedor maestro del Hub de navegación.</td>
+                  <td class="px-4 py-2.5">Responsive CSS Grid; valida permiso padre DB 451.</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-mono text-cyan-300 font-semibold">crdBandejaRegular</td>
+                  <td class="px-4 py-2.5">Tarjeta de Módulo</td>
+                  <td class="px-4 py-2.5">Representa la Bandeja Regular de solicitudes de bolsa.</td>
+                  <td class="px-4 py-2.5">Evalúa permiso DB 452 (scope <code>...:bandeja:read</code>).</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-mono text-cyan-300 font-semibold">crdBandejaQuiebres</td>
+                  <td class="px-4 py-2.5">Tarjeta de Módulo</td>
+                  <td class="px-4 py-2.5">Representa la Bandeja de Quiebres Presupuestales.</td>
+                  <td class="px-4 py-2.5">Evalúa permiso DB 453 (scope <code>...:quiebre:read</code>); se atenúa si no es Finanzas.</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-mono text-cyan-300 font-semibold">crdAtencionMasiva</td>
+                  <td class="px-4 py-2.5">Tarjeta de Módulo</td>
+                  <td class="px-4 py-2.5">Representa la Atención Masiva Batch SAP.</td>
+                  <td class="px-4 py-2.5">Evalúa permiso DB 451/452 (scope <code>...:atencion_masiva:write</code>).</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-mono text-cyan-300 font-semibold">btnAccederBandeja...</td>
+                  <td class="px-4 py-2.5">Botones de Acción</td>
+                  <td class="px-4 py-2.5">Disparan transición inmediata vía Angular Router.</td>
+                  <td class="px-4 py-2.5">Deshabilitados si el usuario carece del privilegio específico.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 6: Business Rules -->
+        <section id="sec-6" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">6.</span> Reglas de Negocio Oficiales
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700 space-y-1.5">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">RN-GLO-002</span>
+              <h4 class="font-bold text-white text-sm">Autenticación y Permiso Padre DB 451</h4>
+              <p class="text-slate-300 leading-relaxed">
+                El acceso a la consola Hub requiere sesión activa y la posesión obligatoria del scope <code class="text-cyan-300">mas_despliegue:solicitud_oc_grupal:hub:read</code> (equivalente al permiso macro DB 451).
+              </p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700 space-y-1.5">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">RN-MAS-024</span>
+              <h4 class="font-bold text-white text-sm">Segregación de Circuitos Operativos</h4>
+              <p class="text-slate-300 leading-relaxed">
+                El Hub separa rigurosamente el circuito regular, la atención de quiebres presupuestales y la liquidación batch masiva, evitando colisiones transaccionales entre perfiles operativos y financieros.
+              </p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700 space-y-1.5">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30">RN-MAS-011</span>
+              <h4 class="font-bold text-white text-sm">Gobernanza Jerárquica de Bolsa</h4>
+              <p class="text-slate-300 leading-relaxed">
+                Todos los submódulos orquestados comparten la misma estructura canónica de datos: un contenedor presupuestario único (Itemplan Bolsa) que agrupa múltiples obras secundarias.
+              </p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700 space-y-1.5">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">RN-MAS-021</span>
+              <h4 class="font-bold text-white text-sm">Fast-Track hacia EN OBRA</h4>
+              <p class="text-slate-300 leading-relaxed">
+                El Hub provee acceso directo al submódulo batch que promueve automáticamente las obras hijas de estado en aprobación a EN OBRA al liquidarse la orden de compra en SAP.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 7: Official Messaging -->
+        <section id="sec-7" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">7.</span> Catálogo de Mensajes del Sistema
+          </h3>
+          <div class="overflow-x-auto rounded-xl border border-slate-700">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-800 text-slate-300 uppercase font-semibold">
+                <tr>
+                  <th class="px-4 py-3">Código</th>
+                  <th class="px-4 py-3">Tipo</th>
+                  <th class="px-4 py-3">Texto Oficial</th>
+                  <th class="px-4 py-3">Condición de Activación</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800 bg-slate-900/60">
+                <tr>
+                  <td class="px-4 py-2.5 font-mono text-rose-400 font-bold">MSG-MAS-OCG-017</td>
+                  <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded text-[10px] bg-rose-500/20 text-rose-300">Bloqueo</span></td>
+                  <td class="px-4 py-2.5 text-white">"Acceso denegado: no cuenta con privilegios para acceder al Hub de Orden De Compra IP Grupal."</td>
+                  <td class="px-4 py-2.5 text-slate-400">Usuario sin permiso macro DB 451 intenta ingresar al Hub.</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-mono text-amber-400 font-bold">MSG-MAS-OCG-003</td>
+                  <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded text-[10px] bg-amber-500/20 text-amber-300">Advertencia</span></td>
+                  <td class="px-4 py-2.5 text-white">"Acceso denegado: no cuenta con privilegios para la Bandeja de Quiebres de OC Grupal."</td>
+                  <td class="px-4 py-2.5 text-slate-400">Usuario operativo sin rol GETEC intenta ingresar a quiebres.</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-mono text-amber-400 font-bold">MSG-MAS-OCG-002</td>
+                  <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded text-[10px] bg-amber-500/20 text-amber-300">Advertencia</span></td>
+                  <td class="px-4 py-2.5 text-white">"Acceso denegado: no cuenta con privilegios para la Bandeja de Orden de Compra Grupal."</td>
+                  <td class="px-4 py-2.5 text-slate-400">Usuario sin permiso DB 452 intenta ingresar a la Bandeja Regular.</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-mono text-rose-400 font-bold">MSG-MAS-OCG-001</td>
+                  <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded text-[10px] bg-rose-500/20 text-rose-300">Bloqueo</span></td>
+                  <td class="px-4 py-2.5 text-white">"Su sesión ha expirado, ingrese nuevamente."</td>
+                  <td class="px-4 py-2.5 text-slate-400">Expiración del token JWT durante la navegación.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 8: Acceptance Criteria -->
+        <section id="sec-8" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">8.</span> Criterios de Aceptación (Gherkin BDD)
+          </h3>
+          <div class="space-y-4 text-xs">
+            
+            <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-700 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-white text-sm">Escenario 1: Acceso completo con rol Analista GETEC / Finanzas</span>
+                <span class="px-2 py-0.5 rounded text-[10px] bg-emerald-500/20 text-emerald-300 font-mono">Happy Path</span>
+              </div>
+              <pre class="bg-slate-950 p-3 rounded-lg text-slate-300 leading-relaxed font-mono">
+<strong>DADO</strong> que el usuario cuenta con rol "ROLE_ANALISTA_GETEC" y scope "mas_despliegue:solicitud_oc_grupal:hub:read"
+<strong>CUANDO</strong> navega hacia la ruta "/mas-despliegue/administrativo/oc-grupal-hub"
+<strong>ENTONCES</strong> el sistema renderiza el Dashboard Hub "pnlHubOcGrupal"
+<strong>Y</strong> despliega habilitadas las 3 tarjetas operativas con el badge "Acceso Habilitado"
+<strong>Y</strong> los 3 botones de navegación permanecen completamente interactivos.</pre>
+            </div>
+
+            <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-700 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-white text-sm">Escenario 2: Acceso con permisos parciales (Gestor de Obra sin Quiebres)</span>
+                <span class="px-2 py-0.5 rounded text-[10px] bg-amber-500/20 text-amber-300 font-mono">Partial Flow</span>
+              </div>
+              <pre class="bg-slate-950 p-3 rounded-lg text-slate-300 leading-relaxed font-mono">
+<strong>DADO</strong> que un Gestor Móvil posee el scope de Hub pero carece del scope de Quiebres
+<strong>CUANDO</strong> ingresa al Dashboard Hub
+<strong>ENTONCES</strong> las tarjetas de Bandeja Regular y Atención Masiva se muestran habilitadas
+<strong>Y</strong> la tarjeta de "Bandeja de Quiebres Presupuestales" se renderiza atenuada con el badge "Solo Finanzas"
+<strong>Y</strong> el botón "btnAccederBandejaQuiebres" permanece deshabilitado impidiendo el acceso.</pre>
+            </div>
+
+            <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-700 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-white text-sm">Escenario 3: Bloqueo de acceso por carecer de permiso macro</span>
+                <span class="px-2 py-0.5 rounded text-[10px] bg-rose-500/20 text-rose-300 font-mono">Security Guard</span>
+              </div>
+              <pre class="bg-slate-950 p-3 rounded-lg text-slate-300 leading-relaxed font-mono">
+<strong>DADO</strong> que un usuario autenticado no posee el permiso macro DB 451
+<strong>CUANDO</strong> intenta acceder directamente a la URL del Hub
+<strong>ENTONCES</strong> la guardia de seguridad intercepta la petición
+<strong>Y</strong> deniega el acceso desplegando el mensaje oficial MSG-MAS-OCG-017
+<strong>Y</strong> redirige al usuario a la pantalla principal del sistema.</pre>
+            </div>
+
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      themeVariables: {
+        darkMode: true,
+        background: '#0f172a',
+        primaryColor: '#1e293b',
+        primaryTextColor: '#f8fafc',
+        primaryBorderColor: '#38bdf8',
+        lineColor: '#94a3b8'
+      }
+    });
+
+    // Zoom and Pan Engine
+    const zoomState = {
+      flujo: { scale: 1, panning: false, pointX: 0, pointY: 0, startX: 0, startY: 0 }
+    };
+
+    function updateTransform(id) {
+      const state = zoomState[id];
+      const el = document.getElementById(`content-${id}`);
+      if (el) {
+        el.style.transform = `translate(${state.pointX}px, ${state.pointY}px) scale(${state.scale})`;
+      }
+    }
+
+    function zoomIn(id) {
+      zoomState[id].scale = Math.min(zoomState[id].scale * 1.2, 3);
+      updateTransform(id);
+    }
+
+    function zoomOut(id) {
+      zoomState[id].scale = Math.max(zoomState[id].scale / 1.2, 0.4);
+      updateTransform(id);
+    }
+
+    function resetZoom(id) {
+      zoomState[id].scale = 1;
+      zoomState[id].pointX = 0;
+      zoomState[id].pointY = 0;
+      updateTransform(id);
+    }
+
+    function setupDrag(id) {
+      const viewport = document.getElementById(`viewport-${id}`);
+      const state = zoomState[id];
+      if (!viewport) return;
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        e.preventDefault();
+        state.panning = true;
+        state.startX = e.clientX - state.pointX;
+        state.startY = e.clientY - state.pointY;
+        viewport.style.cursor = 'grabbing';
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!state.panning) return;
+        state.pointX = e.clientX - state.startX;
+        state.pointY = e.clientY - state.startY;
+        updateTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        state.panning = false;
+        viewport.style.cursor = 'grab';
+      });
+    }
+
+    // Simulador de Perfiles y Guardias RBAC
+    function cambiarPerfilSimulado() {
+      const perfil = document.getElementById('sim-role-select').value;
+      const hubContent = document.getElementById('sim-hub-content');
+      const hubBlocked = document.getElementById('sim-hub-blocked');
+      const badgePadre = document.getElementById('sim-badge-padre');
+      const codeScope = document.getElementById('sim-code-scope');
+
+      const crdQuiebres = document.getElementById('crdBandejaQuiebres');
+      const bdgQuiebres = document.getElementById('bdgPermisoQuiebres');
+      const btnQuiebres = document.getElementById('btnAccederBandejaQuiebres');
+
+      if (perfil === 'sin_permiso') {
+        hubContent.classList.add('hidden');
+        hubBlocked.classList.remove('hidden');
+        badgePadre.textContent = "451 (DENEGADO)";
+        badgePadre.className = "font-mono text-rose-400 font-bold";
+        codeScope.textContent = "Sin Scope Padre";
+        mostrarToast("MSG-MAS-OCG-017: Acceso denegado: no cuenta con privilegios para acceder al Hub.", "error");
+        return;
+      }
+
+      hubContent.classList.remove('hidden');
+      hubBlocked.classList.add('hidden');
+      badgePadre.textContent = "451 (ACTIVO)";
+      badgePadre.className = "font-mono text-emerald-400 font-bold";
+      codeScope.textContent = "mas_despliegue:solicitud_oc_grupal:hub:read";
+
+      if (perfil === 'gestor') {
+        // Gestor Móvil no tiene acceso a quiebres
+        crdQuiebres.classList.add('card-disabled');
+        bdgQuiebres.textContent = "Solo Finanzas";
+        bdgQuiebres.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-700 text-slate-400 border border-slate-600";
+        btnQuiebres.disabled = true;
+        btnQuiebres.className = "w-full py-2 px-3 bg-slate-800 text-slate-500 font-semibold rounded-lg text-xs cursor-not-allowed";
+        btnQuiebres.innerHTML = "<span>Acceso Restringido</span>";
+        mostrarToast("Perfil Gestor Móvil cargado: Consola de Quiebres atenuada.", "info");
+      } else {
+        // Admin o GETEC tienen acceso pleno
+        crdQuiebres.classList.remove('card-disabled');
+        bdgQuiebres.textContent = "Acceso Habilitado";
+        bdgQuiebres.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
+        btnQuiebres.disabled = false;
+        btnQuiebres.className = "w-full py-2 px-3 bg-amber-600 hover:bg-amber-500 text-white font-semibold rounded-lg text-xs flex items-center justify-center gap-2 transition shadow-sm";
+        btnQuiebres.innerHTML = "<span>Ingresar a la Consola</span> <span>→</span>";
+        mostrarToast(`Perfil ${perfil === 'admin' ? 'Administrador' : 'Analista GETEC'} activo: Acceso pleno a 3 consolas.`, "success");
+      }
+    }
+
+    function simularNavegacion(ruta, nombre) {
+      mostrarToast(`Navegando exitosamente hacia: ${nombre} (${ruta})`, "success");
+    }
+
+    function mostrarToast(mensaje, tipo = 'success') {
+      const container = document.getElementById('sim-toast-container');
+      const toast = document.createElement('div');
+      
+      let borderBg = 'bg-slate-900 border-emerald-500/50 text-emerald-200';
+      let icono = '✅';
+
+      if (tipo === 'error') {
+        borderBg = 'bg-slate-900 border-rose-500/50 text-rose-200';
+        icono = '❌';
+      } else if (tipo === 'info') {
+        borderBg = 'bg-slate-900 border-cyan-500/50 text-cyan-200';
+        icono = 'ℹ️';
+      }
+
+      toast.className = `p-4 rounded-xl border shadow-xl flex items-center gap-3 text-xs font-semibold pointer-events-auto transition duration-300 ${borderBg}`;
+      toast.innerHTML = `
+        <span class="text-base">${icono}</span>
+        <div>${mensaje}</div>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-10px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setupDrag('flujo');
+      cambiarPerfilSimulado();
+    });
+  </script>
+</body>
+</html>

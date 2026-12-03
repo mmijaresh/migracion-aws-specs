@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-089 - Especificación Funcional (Visor Interactivo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 480px; height: 540px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .diagram-content { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem }
+    .zoom-toolbar { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(30,41,59,0.9); padding:6px; border-radius:10px; border:1px solid #475569; }
+    .zoom-btn { width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-weight:700; background:#1e293b; color:#f1f5f9; border:1px solid #475569; border-radius:8px; cursor:pointer; transition: all 0.2s; }
+    .zoom-btn:hover { background: #334155; color: #38bdf8; }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Validado Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Especificación Funcional</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-MAS-089: Desglose de Obras Hijas en Bolsa</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-MAS-089-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-500/40 text-xs font-medium rounded-lg text-purple-300 bg-purple-500/10 hover:bg-purple-500/20 transition shadow-sm">⚙️ Ver Especificación Técnica (SDD)</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Side Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-slate-800/80 backdrop-blur p-5 rounded-2xl border border-slate-700/80 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">1. Propósito de Negocio</a>
+            <a href="#sec-2" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">2. Actores y Alcance</a>
+            <a href="#sec-3" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">3. Flujo Paso a Paso</a>
+            <a href="#sec-4" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">4. Simulador Interactivo</a>
+            <a href="#sec-5" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">5. Matriz de Controles UI</a>
+            <a href="#sec-6" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">6. Reglas de Negocio</a>
+            <a href="#sec-7" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">7. Mensajería Oficial</a>
+            <a href="#sec-8" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">8. Criterios de Aceptación</a>
+          </nav>
+          <div class="pt-4 border-t border-slate-700 text-xs text-slate-400 space-y-1">
+            <p><strong>Dominio:</strong> Más Despliegue</p>
+            <p><strong>Módulo:</strong> Auditoría de Hijos</p>
+            <p><strong>Puntos de Historia:</strong> 8.00 SP (22h)</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-10">
+        
+        <!-- Metadata Header Banner -->
+        <section class="bg-gradient-to-br from-slate-800 to-slate-800/60 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-md">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+            <span class="px-3 py-1 bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-full text-xs font-semibold tracking-wide">HU-MAS-089 • Épica HL-134</span>
+            <span class="text-xs text-slate-400">Microservicio: <code>ms-obras-mas-despliegue</code> (8084)</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-3">Auditoría Jerárquica y Desglose Financiero de Obras Hijas en Solicitudes de Bolsa</h2>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Componente modal interactivo para la auditoría pormenorizada de obras secundarias agrupadas bajo una bolsa de compra. Permite inspeccionar la imputación presupuestaria (PEP 2 en CAPEX o CECO/Cuenta en OPEX según <code class="text-cyan-300">RN-MAS-010</code>), resaltando obras canceladas con alerta visual y excluyéndolas automáticamente del acumulador total del pie de tabla.
+          </p>
+        </section>
+
+        <!-- Section 1: Business Purpose -->
+        <section id="sec-1" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">1.</span> Propósito y Valor de Negocio
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <h4 class="font-semibold text-cyan-300 mb-1">Como:</h4>
+              <p class="text-slate-300">Gestor Móvil Telefónica, Gestor Integratel o Analista GETEC (Finanzas).</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <h4 class="font-semibold text-emerald-300 mb-1">Quiero:</h4>
+              <p class="text-slate-300">Auditar en un diálogo modal el desglose fino de obras hijas y costos individuales de una bolsa.</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <h4 class="font-semibold text-purple-300 mb-1">Para:</h4>
+              <p class="text-slate-300">Verificar la consistencia del techo financiero y asegurar que obras canceladas no distorsionen la compra en SAP.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Actors & Scope -->
+        <section id="sec-2" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">2.</span> Actores, Alcance y Límites de Operación
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="bg-slate-800/50 p-5 rounded-xl border border-slate-700 space-y-3">
+              <h4 class="font-bold text-emerald-400 flex items-center gap-2">✅ Dentro del Alcance</h4>
+              <ul class="list-disc list-inside space-y-1.5 text-slate-300">
+                <li>Apertura modal <code class="text-amber-300">mdlDetalleHijosBolsa</code> desde la bandeja principal (<code class="text-cyan-300">HU-MAS-088</code>).</li>
+                <li>Despliegue condicional de columnas contables según régimen (PEP 2 en CAPEX / CECO y Cuenta en OPEX).</li>
+                <li>Resaltado con fondo rojizo para obras en estado <strong>CANCELADO</strong> (<code class="text-rose-400">idEstadoPlan == 6</code>).</li>
+                <li>Acumulador reactivo en pie de tabla que excluye automáticamente las obras canceladas.</li>
+                <li>Validación del identificador de Itemplan contenedor.</li>
+              </ul>
+            </div>
+            <div class="bg-slate-800/50 p-5 rounded-xl border border-slate-700 space-y-3">
+              <h4 class="font-bold text-rose-400 flex items-center gap-2">🚫 Fuera del Alcance</h4>
+              <ul class="list-disc list-inside space-y-1.5 text-slate-300">
+                <li>Edición o modificación de montos cotizados desde la ventana modal.</li>
+                <li>Adición o retiro de obras de la bolsa desde este componente.</li>
+                <li>Atención o liquidación transaccional de órdenes de compra.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Step-by-Step Flow with Zoom/Pan -->
+        <section id="sec-3" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">3.</span> Flujo de Navegación e Interacción Paso a Paso
+          </h3>
+          <p class="text-sm text-slate-300">
+            Diagrama del proceso de apertura, carga de hijos, tratamiento de cancelados y cálculo de totales:
+          </p>
+          <div class="diagram-viewport" id="viewport-flow">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn('content-flow')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('content-flow')" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoom('content-flow')" title="Restablecer">↺</button>
+            </div>
+            <div class="diagram-content" id="content-flow">
+              <div class="mermaid">
+flowchart TD
+    Inicio(["🟢 Inicio: Operador pulsa 'btnAccionVerHijos' en bandeja"]) --> ValidarItemplan{"¿Código de Itemplan es válido?"}
+    
+    ValidarItemplan -- No --> NotificarInvalido["Desplegar alerta 'MSG-MAS-OCG-006' y abortar apertura"]
+    NotificarInvalido --> FinError(["🔴 Fin: Consulta cancelada"])
+    
+    ValidarItemplan -- Sí --> AbrirModal["Desplegar diálogo modal 'mdlDetalleHijosBolsa'"]
+    AbrirModal --> ActivarSpinner["Mostrar spinner de carga 'spnCargandoHijos'"]
+    ActivarSpinner --> ConsultarBackend["Solicitar obras hijas subordinadas al servidor"]
+    
+    ConsultarBackend --> EvaluarRespuesta{"¿Respuesta exitosa del servidor?"}
+    
+    EvaluarRespuesta -- Falla / Error --> NotificarFallo["Mostrar alerta 'MSG-MAS-OCG-010' en pantalla"]
+    NotificarFallo --> CerrarModalFallo["Cerrar diálogo modal"]
+    CerrarModalFallo --> FinError
+    
+    EvaluarRespuesta -- Éxito --> EvaluarRegimen{"Evaluar Régimen de la Bolsa (RN-MAS-010)"}
+    
+    EvaluarRegimen -- CAPEX --> ConfigurarCapex["Mostrar columna PEP 2 y ocultar columnas OPEX"]
+    EvaluarRegimen -- OPEX --> ConfigurarOpex["Mostrar columnas CECO, Cuenta, Área Funcional y Línea OPEX"]
+    
+    ConfigurarCapex --> RenderizarObras["Poblar grilla 'tblDetalleHijos'"]
+    ConfigurarOpex --> RenderizarObras
+    
+    RenderizarObras --> EvaluarObrasCanceladas{"¿Existen obras en estado CANCELADO?"}
+    
+    EvaluarObrasCanceladas -- Sí --> ResaltarFilaCancelada["Aplicar fondo rojizo de advertencia y etiqueta CANCELADO"]
+    ResaltarFilaCancelada --> ExcluirDeSumatoria["Excluir costo de la obra cancelada del acumulador"]
+    
+    EvaluarObrasCanceladas -- No --> SumarObrasActivas["Sumar costos de todas las obras activas"]
+    
+    ExcluirDeSumatoria --> MostrarPieTabla["Renderizar total consolidado en pie de tabla (tfoot)"]
+    SumarObrasActivas --> MostrarPieTabla
+    
+    MostrarPieTabla --> AccionOperador{"¿Operador interactúa con el modal?"}
+    
+    AccionOperador -- Audita Partidas --> RevisarDetalle["Operador verifica correlativos, códigos y costos"]
+    RevisarDetalle --> AccionOperador
+    
+    AccionOperador -- Cierra Modal --> ClickCerrar["Operador pulsa 'btnCerrarModalHijos' o tecla Escape"]
+    ClickCerrar --> CerrarModal["Cerrar diálogo modal y retornar foco a la bandeja"]
+    CerrarModal --> FinExito(["🟢 Fin: Auditoría concluida exitosamente"])
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4: Interactive Simulator -->
+        <section id="sec-4" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">4.</span> Simulador Interactivo del Modal de Obras Hijas
+          </h3>
+          <p class="text-sm text-slate-300">
+            Pruebe cómo el modal adapta las columnas según el régimen financiero y observe la exclusión automática de cancelados en el acumulador total:
+          </p>
+
+          <div class="bg-slate-800/80 p-6 rounded-2xl border border-slate-700 shadow-inner space-y-6">
+            <!-- Controls -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Régimen de la Bolsa:</label>
+                <select id="simRegimenBolsa" onchange="renderizarModalSimulado()" class="w-full bg-slate-900 border border-slate-700 text-sm rounded-lg p-2 text-slate-200 focus:outline-none focus:border-cyan-500">
+                  <option value="CAPEX">CAPEX (Inversión - Muestra PEP 2)</option>
+                  <option value="OPEX">OPEX (Gasto - Muestra CECO/Cuenta/Línea)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Presencia de Obras Canceladas:</label>
+                <select id="simCanceladas" onchange="renderizarModalSimulado()" class="w-full bg-slate-900 border border-slate-700 text-sm rounded-lg p-2 text-slate-200 focus:outline-none focus:border-cyan-500">
+                  <option value="SIN_CANCELADOS">Todas las obras activas (Sin canceladas)</option>
+                  <option value="CON_CANCELADOS">Incluir 1 obra cancelada (S/ 5,000.00)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Itemplan Contenedor:</label>
+                <div class="p-2 bg-slate-900 border border-slate-700 rounded-lg text-xs font-mono text-cyan-300">
+                  24-0010000001 (Bolsa Móvil)
+                </div>
+              </div>
+            </div>
+
+            <!-- Modal Frame Simulation (mdlDetalleHijosBolsa) -->
+            <div class="bg-slate-900 border border-slate-700 rounded-2xl p-5 shadow-2xl space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-2">
+                  <span class="p-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 text-xs">👁️</span>
+                  <h4 id="lblTituloModalHijos" class="text-sm font-bold text-white">Detalle de Obras Hijas - Bolsa 24-0010000001 (3 obras)</h4>
+                </div>
+                <span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-mono">Modo Solo Lectura</span>
+              </div>
+
+              <!-- Table -->
+              <div class="overflow-x-auto text-xs">
+                <table class="w-full text-left text-slate-300">
+                  <thead class="bg-slate-800 text-slate-400 font-semibold uppercase text-[10px]">
+                    <tr id="simTableHeader">
+                      <!-- Populated by JS -->
+                    </tr>
+                  </thead>
+                  <tbody id="tblDetalleHijosBody" class="divide-y divide-slate-800 font-mono text-xs">
+                    <!-- Populated by JS -->
+                  </tbody>
+                  <tfoot class="bg-amber-500/20 text-amber-200 font-bold border-t-2 border-amber-500/40 text-xs">
+                    <tr>
+                      <td id="lblTotalColspan" colspan="3" class="p-3 text-right uppercase">Total Consolidado Mano de Obra:</td>
+                      <td id="lblMontoTotalConsolidadoFooter" class="p-3 text-right font-mono text-sm text-amber-300">S/ 48,500.000</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+
+              <!-- Footnote -->
+              <div id="simNotaCancelado" class="hidden p-2.5 rounded-lg border border-rose-500/30 bg-rose-950/20 text-rose-300 text-[11px] flex items-center gap-2">
+                <span>⚠️</span> Nota de Auditoría: Se detectó 1 obra cancelada (resaltada en rojizo). Su importe fue excluido automáticamente del total acumulado.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 5: UI Controls Matrix -->
+        <section id="sec-5" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">5.</span> Matriz de Componentes de Interfaz y Controles de Pantalla
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm text-slate-300 border border-slate-700 rounded-xl overflow-hidden">
+              <thead class="bg-slate-800 text-slate-200 text-xs uppercase tracking-wider">
+                <tr>
+                  <th class="p-3 border-b border-slate-700">Control UI</th>
+                  <th class="p-3 border-b border-slate-700">Tipo de Elemento</th>
+                  <th class="p-3 border-b border-slate-700 text-center">¿Obligatorio?</th>
+                  <th class="p-3 border-b border-slate-700">Función Operativa y Evento</th>
+                  <th class="p-3 border-b border-slate-700">Comportamiento Reactivo</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800 text-xs">
+                <tr>
+                  <td class="p-3 font-mono text-cyan-300">mdlDetalleHijosBolsa</td>
+                  <td class="p-3">Diálogo Modal</td>
+                  <td class="p-3 text-center font-bold text-emerald-400">Sí</td>
+                  <td class="p-3">Contenedor de desglose jerárquico.</td>
+                  <td class="p-3">Backdrop estático con cierre vía Escape o botón cancelar.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-mono text-cyan-300">tblDetalleHijos</td>
+                  <td class="p-3">Grilla de Datos</td>
+                  <td class="p-3 text-center font-bold text-emerald-400">Sí</td>
+                  <td class="p-3">Despliega fila por fila las obras secundarias.</td>
+                  <td class="p-3">Scroll vertical con formato condicional para cancelados.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-mono text-cyan-300">lblMontoTotalConsolidadoFooter</td>
+                  <td class="p-3">Etiqueta en Pie de Tabla</td>
+                  <td class="p-3 text-center font-bold text-emerald-400">Sí</td>
+                  <td class="p-3">Acumula el costo total de mano de obra.</td>
+                  <td class="p-3">Fondo amarillo destacado. Excluye automáticamente obras canceladas.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-mono text-cyan-300">pnlAdvertenciaObrasCanceladas</td>
+                  <td class="p-3">Resaltado de Fila</td>
+                  <td class="p-3 text-center text-slate-500">No</td>
+                  <td class="p-3">Alerta visual ante presencia de obras canceladas.</td>
+                  <td class="p-3">Fondo rojizo claro (<code>#ffcece</code>) con tooltip explicativo.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 6: Business Rules -->
+        <section id="sec-6" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">6.</span> Reglas de Negocio Oficiales (SSOT)
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-slate-800/60 rounded-xl border border-slate-700">
+              <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-mono font-bold">RN-MAS-010</span>
+              <h4 class="font-bold text-slate-200 mt-2 mb-1">Imputación Presupuestaria Condicional OPEX vs CAPEX</h4>
+              <p class="text-slate-400">El modal expone PEP 2 en CAPEX, o CECO, Cuenta, Área Funcional y Línea OPEX en régimen de gasto corriente.</p>
+            </div>
+            <div class="p-4 bg-slate-800/60 rounded-xl border border-slate-700">
+              <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-mono font-bold">RN-MAS-011</span>
+              <h4 class="font-bold text-slate-200 mt-2 mb-1">Asociación Jerárquica Condicional a Itemplan Grupal</h4>
+              <p class="text-slate-400">Todas las obras desplegadas pertenecen estrictamente a la relación subordinada al Itemplan Bolsa consultado.</p>
+            </div>
+            <div class="p-4 bg-slate-800/60 rounded-xl border border-slate-700">
+              <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-mono font-bold">RN-MAS-013</span>
+              <h4 class="font-bold text-slate-200 mt-2 mb-1">Agrupación y Reglas de Presupuesto en OC Bolsa</h4>
+              <p class="text-slate-400">La sumatoria consolidada del pie de tabla concuerda con el techo financiero de la orden de compra global.</p>
+            </div>
+            <div class="p-4 bg-slate-800/60 rounded-xl border border-slate-700">
+              <span class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 font-mono font-bold">RN-GLO-001</span>
+              <h4 class="font-bold text-slate-200 mt-2 mb-1">Auditoría Inmutable del Sistema</h4>
+              <p class="text-slate-400">Los datos expuestos reflejan los timestamps y costos registrados sin alteración.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 7: Official Messaging -->
+        <section id="sec-7" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">7.</span> Mensajería Oficial del Sistema
+          </h3>
+          <div class="space-y-2 text-xs">
+            <div class="p-3 bg-rose-950/30 border border-rose-500/30 rounded-xl flex items-center justify-between">
+              <div>
+                <span class="font-mono font-bold text-rose-400">MSG-MAS-OCG-006</span>
+                <p class="text-slate-200 font-medium">"Itemplan Grupal inválido."</p>
+              </div>
+              <span class="text-slate-400 text-right">Validación de Parámetro de Entrada</span>
+            </div>
+            <div class="p-3 bg-amber-950/30 border border-amber-500/30 rounded-xl flex items-center justify-between">
+              <div>
+                <span class="font-mono font-bold text-amber-400">MSG-MAS-OCG-010</span>
+                <p class="text-slate-200 font-medium">"Hubo un error al traer la información del Ip Grupal."</p>
+              </div>
+              <span class="text-slate-400 text-right">Alerta ante Fallo de Consulta</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 8: Acceptance Criteria BDD -->
+        <section id="sec-8" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">8.</span> Criterios de Aceptación (Escenarios BDD Gherkin)
+          </h3>
+          <div class="space-y-4 text-xs font-mono">
+            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-slate-300 space-y-1">
+              <span class="text-cyan-400 font-bold">@HU-MAS-089 @smoke @happy_path @modal</span>
+              <p class="text-emerald-400 font-bold">Escenario: Despliegue exitoso del detalle de obras hijas de una bolsa activa</p>
+              <p class="text-slate-400">Dado que el gestor visualiza la solicitud de bolsa para el Itemplan "24-0010000001" en la grilla</p>
+              <p class="text-slate-400">Cuando pulsa el botón "Ver Hijos" (.btn-ver)</p>
+              <p class="text-slate-400">Entonces se abre el diálogo modal "mdlDetalleHijosBolsa" y consulta al backend</p>
+              <p class="text-slate-400">Y despliega la tabla con todas las obras vinculadas y el total consolidado en el pie</p>
+            </div>
+            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-slate-300 space-y-1">
+              <span class="text-cyan-400 font-bold">@HU-MAS-089 @happy_path @canceled_subworks</span>
+              <p class="text-emerald-400 font-bold">Escenario: Exclusión de obras hijas canceladas en el cálculo del total</p>
+              <p class="text-slate-400">Dado que la bolsa contiene 1 obra en estado CANCELADO de 5,000.00 PEN y 2 activas de 48,500.00 PEN</p>
+              <p class="text-slate-400">Cuando el sistema renderiza el modal</p>
+              <p class="text-slate-400">Entonces la fila cancelada se resalta con fondo rojizo</p>
+              <p class="text-slate-400">Y el pie de tabla calcula exactamente "48,500.00 PEN", excluyendo la obra cancelada</p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });
+
+    // Zoom & Pan Engine
+    const zoomStates = {};
+    function initZoom(contentId) {
+      if (!zoomStates[contentId]) {
+        zoomStates[contentId] = { scale: 1, translateX: 0, translateY: 0, isDragging: false, startX: 0, startY: 0 };
+        const content = document.getElementById(contentId);
+        const viewport = content.parentElement;
+
+        viewport.addEventListener('mousedown', (e) => {
+          zoomStates[contentId].isDragging = true;
+          zoomStates[contentId].startX = e.clientX - zoomStates[contentId].translateX;
+          zoomStates[contentId].startY = e.clientY - zoomStates[contentId].translateY;
+          viewport.style.cursor = 'grabbing';
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (!zoomStates[contentId].isDragging) return;
+          zoomStates[contentId].translateX = e.clientX - zoomStates[contentId].startX;
+          zoomStates[contentId].translateY = e.clientY - zoomStates[contentId].startY;
+          updateTransform(contentId);
+        });
+
+        window.addEventListener('mouseup', () => {
+          zoomStates[contentId].isDragging = false;
+          viewport.style.cursor = 'grab';
+        });
+
+        viewport.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          const delta = e.deltaY > 0 ? -0.1 : 0.1;
+          zoomStates[contentId].scale = Math.min(Math.max(0.4, zoomStates[contentId].scale + delta), 2.5);
+          updateTransform(contentId);
+        });
+      }
+    }
+
+    function updateTransform(contentId) {
+      const state = zoomStates[contentId];
+      const content = document.getElementById(contentId);
+      content.style.transform = `translate(${state.translateX}px, ${state.translateY}px) scale(${state.scale})`;
+    }
+
+    function zoomIn(contentId) {
+      initZoom(contentId);
+      zoomStates[contentId].scale = Math.min(2.5, zoomStates[contentId].scale + 0.15);
+      updateTransform(contentId);
+    }
+
+    function zoomOut(contentId) {
+      initZoom(contentId);
+      zoomStates[contentId].scale = Math.max(0.4, zoomStates[contentId].scale - 0.15);
+      updateTransform(contentId);
+    }
+
+    function resetZoom(contentId) {
+      initZoom(contentId);
+      zoomStates[contentId].scale = 1;
+      zoomStates[contentId].translateX = 0;
+      zoomStates[contentId].translateY = 0;
+      updateTransform(contentId);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initZoom('content-flow');
+      renderizarModalSimulado();
+    });
+
+    // Mock Data for Modal
+    function renderizarModalSimulado() {
+      const regimen = document.getElementById('simRegimenBolsa').value;
+      const canceladas = document.getElementById('simCanceladas').value === 'CON_CANCELADOS';
+      const header = document.getElementById('simTableHeader');
+      const body = document.getElementById('tblDetalleHijosBody');
+      const footerMonto = document.getElementById('lblMontoTotalConsolidadoFooter');
+      const footerColspan = document.getElementById('lblTotalColspan');
+      const notaCancelado = document.getElementById('simNotaCancelado');
+
+      let colsHtml = `
+        <th class="p-2.5">#</th>
+        <th class="p-2.5">Itemplan Hijo</th>
+        <th class="p-2.5 text-center">Estado</th>
+      `;
+
+      if (regimen === 'CAPEX') {
+        colsHtml += `<th class="p-2.5">PEP 2 Imputado</th>`;
+        footerColspan.colSpan = 3;
+      } else {
+        colsHtml += `
+          <th class="p-2.5">CECO</th>
+          <th class="p-2.5">Cuenta</th>
+          <th class="p-2.5">Área Funcional</th>
+          <th class="p-2.5">Línea OPEX</th>
+        `;
+        footerColspan.colSpan = 6;
+      }
+
+      colsHtml += `<th class="p-2.5 text-right">Monto Mano de Obra</th>`;
+      header.innerHTML = colsHtml;
+
+      // Rows
+      let rows = [
+        { num: 1, itemplan: '24-0100000101', estado: 'EN APROBACIÓN', pep: 'PEP2-001', ceco: '9812', cta: '6510', af: 'AF-100', linea: 'INSTALACIONES MÓVIL', monto: 28500.0, cancelado: false },
+        { num: 2, itemplan: '24-0100000102', estado: 'EN APROBACIÓN', pep: 'PEP2-001', ceco: '9812', cta: '6510', af: 'AF-100', linea: 'INSTALACIONES MÓVIL', monto: 20000.0, cancelado: false }
+      ];
+
+      if (canceladas) {
+        rows.push({
+          num: 3,
+          itemplan: '24-0100000103',
+          estado: 'CANCELADO',
+          pep: 'PEP2-001',
+          ceco: '9812',
+          cta: '6510',
+          af: 'AF-100',
+          linea: 'INSTALACIONES MÓVIL',
+          monto: 5000.0,
+          cancelado: true
+        });
+        notaCancelado.classList.remove('hidden');
+      } else {
+        notaCancelado.classList.add('hidden');
+      }
+
+      let totalActivo = 0.0;
+      let bodyHtml = '';
+
+      rows.forEach(r => {
+        if (!r.cancelado) {
+          totalActivo += r.monto;
+        }
+
+        const trClass = r.cancelado 
+          ? 'bg-rose-950/30 text-rose-300 font-semibold border-l-4 border-rose-500' 
+          : 'hover:bg-slate-800/40';
+
+        const badgeEstado = r.cancelado
+          ? '<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 font-bold">CANCELADO</span>'
+          : '<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-semibold">EN APROBACIÓN</span>';
+
+        let rowCols = `
+          <td class="p-2.5">${r.num}</td>
+          <td class="p-2.5 text-cyan-300 font-bold">${r.itemplan}</td>
+          <td class="p-2.5 text-center">${badgeEstado}</td>
+        `;
+
+        if (regimen === 'CAPEX') {
+          rowCols += `<td class="p-2.5 font-mono text-slate-300">${r.pep}</td>`;
+        } else {
+          rowCols += `
+            <td class="p-2.5">${r.ceco}</td>
+            <td class="p-2.5">${r.cta}</td>
+            <td class="p-2.5">${r.af}</td>
+            <td class="p-2.5 text-slate-300">${r.linea}</td>
+          `;
+        }
+
+        rowCols += `
+          <td class="p-2.5 text-right font-bold ${r.cancelado ? 'line-through text-rose-400' : 'text-slate-100'}">
+            S/ ${r.monto.toLocaleString('es-PE', { minimumFractionDigits: 3, maximumFractionDigits: 3 })}
+          </td>
+        `;
+
+        bodyHtml += `<tr class="${trClass}">${rowCols}</tr>`;
+      });
+
+      body.innerHTML = bodyHtml;
+      footerMonto.textContent = `S/ ${totalActivo.toLocaleString('es-PE', { minimumFractionDigits: 3, maximumFractionDigits: 3 })}`;
+    }
+  </script>
+</body>
+</html>
+

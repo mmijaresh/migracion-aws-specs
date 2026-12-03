@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-057 - Carga y Procesamiento Masivo de Solicitudes de Anulación de OC CAPEX vía Excel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; height: 500px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; display:flex; align-items:center; justify-content:center; }
+    .zt { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1 }
+    .zb { width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+<!-- Top Navigation -->
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">HU-MAS-057</span>
+      <h1 class="text-base font-bold text-slate-900 truncate">Carga y Procesamiento Masivo de Solicitudes de Anulación de OC CAPEX vía Excel</h1>
+    </div>
+    <div class="flex items-center space-x-2">
+      <a href="HU-MAS-057-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+      <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+  <!-- Resumen de Usuario -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Como</span>
+      <p class="font-semibold text-slate-700">Gestor Móvil Telefónica / Gestor Integratel</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Quiero</span>
+      <p class="font-semibold text-slate-700">Cargar una plantilla Excel con Itemplans y motivos justificados de baja, auditar en previsualización la no certificación y confirmar el lote</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Para</span>
+      <p class="font-semibold text-slate-700">Desestimar órdenes de compra sobre obras canceladas y liberar saldo presupuestal en los elementos PEP de SAP</p>
+    </div>
+  </div>
+
+  <!-- Diagrama Interactivo de Flujo -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Flujo Funcional de Diagnóstico y Anulación Masiva de OC</h2>
+        <p class="text-xs text-slate-500">Lectura del archivo Excel, validación de motivo obligatorio (&ge; 10 caracteres), verificación de OC activa, exclusión de obras certificadas y cálculo de presupuesto liberable</p>
+      </div>
+      <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md font-mono">Mermaid Nativo</span>
+    </div>
+
+    <div class="dv" id="diagramView">
+      <div class="zt">
+        <button class="zb" onclick="zoom(0.1)" title="Acercar">+</button>
+        <button class="zb" onclick="zoom(-0.1)" title="Alejar">-</button>
+        <button class="zb" onclick="resetZoom()" title="Restablecer">↺</button>
+      </div>
+      <div class="dc" id="diagramContainer">
+        <pre class="mermaid">
+flowchart TD
+    Inicio(["🟢 Inicio: Acceso a Consola de Anulación Masiva"]) --> DescargarPlantilla["Descargar Plantilla Oficial Excel (.xlsx)<br>Columnas: Itemplan | Motivo de Anulación"]
+    DescargarPlantilla --> AdjuntarArchivo["Gestor adjunta archivo diligenciado"]
+    AdjuntarArchivo --> ClicValidar["Clic en 'Validar Archivo'"]
+
+    ClicValidar --> ValidaEstructura{"¿Archivo .xlsx legible<br>y cabeceras correctas?"}
+    ValidaEstructura -- No --> MuestraErrorEstructura["Mostrar MSG-MAS-GMC-005 (Formato no conforme)"]
+    MuestraErrorEstructura --> AdjuntarArchivo
+
+    ValidaEstructura -- Sí --> DiagnosticaFilas["Motor de Diagnóstico analiza filas en memoria"]
+
+    subgraph Diagnostico ["Diagnóstico de Reglas de Negocio"]
+        ValidaMotivo{"¿Motivo diligenciado<br>y >= 10 caracteres?"} -- No --> RechazaMotivo["NO APTO: Motivo insuficiente (MSG-MAS-ERR-057)"]
+        ValidaMotivo -- Sí --> ValidaOC{"¿Itemplan tiene OC activa previa?"}
+        ValidaOC -- No --> RechazaSinOC["NO APTO: Sin OC previa para anular (MSG-MAS-ERR-059)"]
+        ValidaOC -- Sí --> ValidaCertificado{"¿Estado de obra es CERTIFICADO?"}
+        ValidaCertificado -- Sí --> RechazaCert["NO APTO: Obra ya certificada (MSG-MAS-ERR-058)"]
+        ValidaCertificado -- No --> ValidaPendiente{"¿Tiene solicitud previa en PENDIENTE?"}
+        ValidaPendiente -- Sí --> RechazaPend["NO APTO: Solicitud previa en trámite (MSG-MAS-ERR-060)"]
+        ValidaPendiente -- No --> MarcaApto["🟢 APTO: Computar Monto Liberable en PEP"]
+    end
+
+    DiagnosticaFilas --> MuestraGrilla["Presentar Grilla de Diagnóstico y Métricas:<br>Aptos vs No Aptos | Total Presupuesto a Liberar S/"]
+    MuestraGrilla --> Confirmacion{"¿Confirmar procesamiento de Anulaciones?"}
+    Confirmacion -- Sí --> Persistencia["Generar Solicitudes tipo_solicitud=4 en estado PENDIENTE"]
+    Persistencia --> Fin(["🟢 Fin: Solicitudes Encoladas en Bandeja SAP"])
+        </pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reglas de Negocio -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Reglas de Negocio Aplicables</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <span class="font-bold text-blue-700 block mb-1">RN-GLO-001: Integridad del Ciclo de Vida</span>
+        <p class="text-slate-600">Se bloquea estrictamente la anulación de obras que se encuentren en estado <strong>CERTIFICADO</strong> o que no dispongan de una Orden de Compra formal emitida previamente.</p>
+      </div>
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <span class="font-bold text-blue-700 block mb-1">Sustento Obligatorio del Motivo</span>
+        <p class="text-slate-600">Cada fila debe detallar el motivo de cancelación técnica o administrativa con una longitud mínima de <strong>10 caracteres</strong> alfanuméricos para su debida auditoría interna.</p>
+      </div>
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <span class="font-bold text-blue-700 block mb-1">RN-MAS-010: Unicidad de Solicitudes Pendientes</span>
+        <p class="text-slate-600">No se permite registrar una solicitud de anulación si la obra ya posee otra solicitud de compra (creación, edición, anulación o certificación) en estado <strong>PENDIENTE</strong>.</p>
+      </div>
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <span class="font-bold text-blue-700 block mb-1">RN-MAS-024: Tipificación de Anulación en Solicitudes</span>
+        <p class="text-slate-600">Las solicitudes confirmadas se insertan en la tabla transaccional con <code>tipo_solicitud = 4</code> (Anulación) y <code>estado = 1</code> (PENDIENTE) vinculando el código corporativo <code>5000045046</code>.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Simulación de la Interfaz UI/UX -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Simulación de Interfaz: Consola de Anulación Masiva</h2>
+        <p class="text-xs text-slate-500">Previsualización de diagnósticos, justificación de baja y cómputo de fondos a liberar en SAP PEP</p>
+      </div>
+      <button class="px-3 py-1.5 bg-blue-50 text-blue-700 border border-blue-200 rounded-lg text-xs font-semibold hover:bg-blue-100 transition">📥 Descargar Plantilla Oficial (.xlsx)</button>
+    </div>
+
+    <!-- Dropzone UI -->
+    <div class="border-2 border-dashed border-slate-300 rounded-2xl p-6 text-center bg-slate-50/50 hover:bg-slate-50 transition">
+      <div class="mx-auto w-12 h-12 rounded-full bg-rose-100 flex items-center justify-center text-rose-600 mb-2 font-bold text-xl">📄</div>
+      <p class="text-xs font-semibold text-slate-700">Arrastre aquí el archivo Excel diligenciado o haga clic para examinar</p>
+      <p class="text-[11px] text-slate-400 mt-1">Formato admitido: .xlsx (hasta 10 MB). Columnas requeridas: Itemplan, Motivo de Anulación</p>
+      <div class="mt-4 flex justify-center gap-2">
+        <span class="inline-flex items-center px-3 py-1 bg-white border border-slate-300 rounded-md text-xs font-medium text-slate-700 shadow-sm">Anulaciones_Lote_Noviembre.xlsx (32.1 KB)</span>
+        <button class="px-3 py-1 bg-blue-600 text-white rounded-md text-xs font-semibold hover:bg-blue-700 shadow-sm">Validar Archivo</button>
+      </div>
+    </div>
+
+    <!-- Métricas -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
+        <span class="text-slate-400 block text-[10px] uppercase font-bold">Total Obras</span>
+        <span class="text-base font-extrabold text-slate-800">4</span>
+      </div>
+      <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200 text-center">
+        <span class="text-emerald-600 block text-[10px] uppercase font-bold">Aptas para Anulación</span>
+        <span class="text-base font-extrabold text-emerald-700">2</span>
+      </div>
+      <div class="bg-rose-50 p-3 rounded-xl border border-rose-200 text-center">
+        <span class="text-rose-600 block text-[10px] uppercase font-bold">Rechazadas</span>
+        <span class="text-base font-extrabold text-rose-700">2</span>
+      </div>
+      <div class="bg-blue-50 p-3 rounded-xl border border-blue-200 text-center">
+        <span class="text-blue-600 block text-[10px] uppercase font-bold">Presupuesto a Liberar (S/)</span>
+        <span class="text-base font-extrabold text-blue-700">S/ 43,500.00</span>
+      </div>
+    </div>
+
+    <!-- Grilla Previsualización -->
+    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+      <table class="w-full text-[11px] text-left text-slate-600">
+        <thead class="bg-slate-100 text-slate-700 uppercase font-semibold text-[10px]">
+          <tr>
+            <th class="p-2.5"># Fila</th>
+            <th class="p-2.5">Itemplan</th>
+            <th class="p-2.5">Subproyecto</th>
+            <th class="p-2.5">Orden Compra</th>
+            <th class="p-2.5">Monto OC (S/)</th>
+            <th class="p-2.5">Motivo Anulación</th>
+            <th class="p-2.5">Estado Plan</th>
+            <th class="p-2.5">Diagnóstico</th>
+            <th class="p-2.5">Estado</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200 font-mono">
+          <tr class="hover:bg-slate-50">
+            <td class="p-2.5">2</td>
+            <td class="p-2.5 font-bold text-blue-600">24-0010020031</td>
+            <td class="p-2.5 font-sans">DESPLIEGUE 5G LIMA</td>
+            <td class="p-2.5">4500129840</td>
+            <td class="p-2.5 text-blue-700 font-bold">25,000.00</td>
+            <td class="p-2.5 font-sans text-slate-700">Cancelación por denegatoria municipal definitiva de licencias</td>
+            <td class="p-2.5"><span class="px-1.5 py-0.5 bg-amber-50 text-amber-700 rounded text-[10px]">EN OBRA</span></td>
+            <td class="p-2.5 font-sans text-slate-500">Conforme para descompromiso presupuestal</td>
+            <td class="p-2.5"><span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded font-semibold text-[10px]">APTO</span></td>
+          </tr>
+          <tr class="hover:bg-slate-50">
+            <td class="p-2.5">3</td>
+            <td class="p-2.5 font-bold text-blue-600">24-0010020032</td>
+            <td class="p-2.5 font-sans">COBERTURA RURAL</td>
+            <td class="p-2.5">4500129841</td>
+            <td class="p-2.5 text-blue-700 font-bold">18,500.00</td>
+            <td class="p-2.5 font-sans text-slate-700">Replanteo técnico absorbido por nodo vecino adyacente</td>
+            <td class="p-2.5"><span class="px-1.5 py-0.5 bg-indigo-50 text-indigo-700 rounded text-[10px]">PRE-LIQUIDADO</span></td>
+            <td class="p-2.5 font-sans text-slate-500">Conforme para descompromiso presupuestal</td>
+            <td class="p-2.5"><span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded font-semibold text-[10px]">APTO</span></td>
+          </tr>
+          <tr class="hover:bg-slate-50">
+            <td class="p-2.5">4</td>
+            <td class="p-2.5 font-bold text-blue-600">24-0010020033</td>
+            <td class="p-2.5 font-sans">MODERNIZACIÓN 4G</td>
+            <td class="p-2.5">4500129842</td>
+            <td class="p-2.5 text-slate-400">12,000.00</td>
+            <td class="p-2.5 font-sans text-rose-600 font-medium">Baja</td>
+            <td class="p-2.5"><span class="px-1.5 py-0.5 bg-amber-50 text-amber-700 rounded text-[10px]">EN OBRA</span></td>
+            <td class="p-2.5 font-sans text-rose-600 font-medium">MSG-MAS-ERR-057: Motivo insuficiente (mínimo 10 caracteres)</td>
+            <td class="p-2.5"><span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded font-semibold text-[10px]">NO APTO</span></td>
+          </tr>
+          <tr class="hover:bg-slate-50">
+            <td class="p-2.5">5</td>
+            <td class="p-2.5 font-bold text-blue-600">24-0010020034</td>
+            <td class="p-2.5 font-sans">TRANSMISIÓN METRO</td>
+            <td class="p-2.5">4500129843</td>
+            <td class="p-2.5 text-slate-400">30,000.00</td>
+            <td class="p-2.5 font-sans text-slate-700">Cancelación por caducidad de contrato de alquiler de torre</td>
+            <td class="p-2.5"><span class="px-1.5 py-0.5 bg-emerald-50 text-emerald-700 rounded text-[10px]">CERTIFICADO</span></td>
+            <td class="p-2.5 font-sans text-rose-600 font-medium">MSG-MAS-ERR-058: Obra en estado CERTIFICADO no admite anulación directa</td>
+            <td class="p-2.5"><span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded font-semibold text-[10px]">NO APTO</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Botonera Acciones -->
+    <div class="flex items-center justify-between pt-2">
+      <button class="px-3 py-1.5 border border-slate-300 text-slate-700 rounded-lg text-xs font-medium hover:bg-slate-50 transition">Descargar Reporte (.xlsx)</button>
+      <div class="flex items-center space-x-2">
+        <button class="px-3 py-1.5 border border-slate-300 text-slate-600 rounded-lg text-xs font-medium hover:bg-slate-50 transition">Descartar Lote</button>
+        <button class="px-4 py-1.5 bg-rose-600 text-white rounded-lg text-xs font-semibold hover:bg-rose-700 shadow-sm transition">Confirmar Anulaciones (2 Aptas - S/ 43,500.00)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Escenarios BDD Cucumber -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Escenarios de Aceptación BDD (Gherkin)</h2>
+    <div class="space-y-3 text-xs">
+      <div class="p-4 bg-slate-900 text-slate-100 rounded-xl font-mono overflow-x-auto">
+        <span class="text-emerald-400 font-bold">Escenario: Carga y generación masiva exitosa de solicitudes de Anulación de OC CAPEX (Camino Feliz)</span>
+        <pre class="mt-2 text-[11px] text-slate-300">
+<span class="text-rose-400">Dado</span> que el gestor con rol "ROLE_GESTOR_MOVIL" está autenticado con permisos de compras CAPEX
+<span class="text-rose-400">Y</span> dispone de un archivo Excel con 2 obras con OC activa y motivos válidos (>= 10 caracteres)
+<span class="text-blue-400">Cuando</span> presiona el botón "btnProcesarArchivoAnulacion"
+<span class="text-emerald-400">Entonces</span> el sistema valida el lote y despliega las 2 filas con badge "APTO" y un monto liberable de S/ 43,500.00
+<span class="text-emerald-400">Y</span> al confirmar el modal genera 2 solicitudes de anulación en estado "PENDIENTE" emitiendo "MSG-MAS-SUC-057"
+        </pre>
+      </div>
+
+      <div class="p-4 bg-slate-900 text-slate-100 rounded-xl font-mono overflow-x-auto">
+        <span class="text-amber-400 font-bold">Escenario: Bloqueo de anulación para obra en estado CERTIFICADO</span>
+        <pre class="mt-2 text-[11px] text-slate-300">
+<span class="text-rose-400">Dado</span> que una fila del archivo corresponde a un Itemplan que ya transicionó a estado "CERTIFICADO"
+<span class="text-blue-400">Cuando</span> el sistema valida el estado según la regla "RN-GLO-001"
+<span class="text-rose-400">Entonces</span> marca la fila con badge "NO APTO" y diagnóstico "Obra ya certificada: no admite anulación masiva"
+<span class="text-rose-400">Y</span> muestra la alerta oficial "MSG-MAS-ERR-058"
+        </pre>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+
+  let scale = 1;
+  let p = false;
+  let startX, startY;
+  let tX = 0, tY = 0;
+  const c = document.getElementById('diagramContainer');
+  const v = document.getElementById('diagramView');
+
+  function update() {
+    c.style.transform = `translate(${tX}px, ${tY}px) scale(${scale})`;
+  }
+
+  function zoom(delta) {
+    scale = Math.min(Math.max(0.4, scale + delta), 2.5);
+    update();
+  }
+
+  function resetZoom() {
+    scale = 1;
+    tX = 0;
+    tY = 0;
+    update();
+  }
+
+  v.addEventListener('mousedown', (e) => {
+    if (e.target.closest('.zt')) return;
+    p = true;
+    startX = e.clientX - tX;
+    startY = e.clientY - tY;
+    v.style.cursor = 'grabbing';
+  });
+
+  window.addEventListener('mouseup', () => {
+    p = false;
+    v.style.cursor = 'grab';
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!p) return;
+    tX = e.clientX - startX;
+    tY = e.clientY - startY;
+    update();
+  });
+</script>
+
+</body>
+</html>
+

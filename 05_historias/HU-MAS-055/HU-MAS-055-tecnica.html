@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-055 (Técnica): Creación Masiva de Solicitudes OC CAPEX</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 540px; height: 680px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: center; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 5px; background: rgba(255,255,255,.95); padding: 5px; border-radius: 8px; border: 1px solid #cbd5e1; }
+    .zb { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 6px; color: #334155; cursor: pointer; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+  <div class="max-w-6xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+      <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Técnica (SDD)</span>
+      <h1 class="text-base font-bold text-slate-900">HU-MAS-055: ms-obras-mas-despliegue – Creación Masiva de Solicitudes OC CAPEX</h1>
+    </div>
+    <div class="flex gap-2">
+      <a href="HU-MAS-055-funcional.html" class="px-3 py-1.5 border border-indigo-300 text-xs font-medium rounded-lg text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition shadow-sm">📋 Ver Funcional</a>
+      <button onclick="window.print()" class="px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+
+  <!-- Resumen de Arquitectura -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Microservicio</span>
+      <p class="font-bold text-indigo-600 text-sm">ms-obras-mas-despliegue</p>
+      <p class="text-slate-500">Puerto 8084 • Spring Boot 3.3</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Bounded Context</span>
+      <p class="font-bold text-slate-800 text-sm">administrativo</p>
+      <p class="text-slate-500">Subdominio: Certificación y Compras</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Scope OAuth2</span>
+      <p class="font-bold text-purple-600 text-sm truncate">mas_despliegue:solicitud_oc_capex:creacion_masiva:write</p>
+      <p class="text-slate-500">Roles: Gestor Móvil / Integratel</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Motor Batch & DB</span>
+      <p class="font-bold text-emerald-600 text-sm">Apache POI + Aurora</p>
+      <p class="text-slate-500">JdbcTemplate Batch & DDL</p>
+    </div>
+  </div>
+
+  <!-- Contratos REST y DDL -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Contratos OpenAPI 3.0 & Transacción Batch en Aurora PostgreSQL</h2>
+    <div class="bg-slate-900 text-slate-200 font-mono text-xs p-5 rounded-xl overflow-x-auto space-y-4">
+      <div>
+        <span class="text-indigo-400 font-bold block mb-1"># 1. Endpoint REST: Validación Batch de Itemplans (Previsualización)</span>
+        <pre class="text-slate-300">POST /api/v1/mas-despliegue/solicitudes-oc-capex/creacion-masiva/validar
+Authorization: Bearer &lt;JWT&gt; (Scope: mas_despliegue:solicitud_oc_capex:creacion_masiva:write)
+Content-Type: multipart/form-data
+Body: file=[creacion_oc_lote_marzo.xlsx]
+
+→ 200 OK:
+{
+  "totalRegistros": 15,
+  "totalAptos": 15,
+  "totalRechazados": 0,
+  "montoTotalApto": 45850.00,
+  "items": [
+    {
+      "itemplan": "26-0001234567",
+      "proyectoDesc": "DESPLIEGUE MOVIL 2026",
+      "subproyectoDesc": "FTTH_LIMA_SUR",
+      "costoMo": 3050.00,
+      "pep1": "P-2026-01-9988",
+      "pep2": "P-2026-01-9988-01",
+      "estadoPlan": "PDT. OC",
+      "esApto": true,
+      "diagnostico": "Apto para generación de OC"
+    }
+  ]
+}</pre>
+      </div>
+
+      <div class="border-t border-slate-700 pt-4">
+        <span class="text-indigo-400 font-bold block mb-1"># 2. Endpoint REST: Confirmación Transaccional de Generación Masiva</span>
+        <pre class="text-slate-300">POST /api/v1/mas-despliegue/solicitudes-oc-capex/creacion-masiva/confirmar
+Authorization: Bearer &lt;JWT&gt;
+Content-Type: application/json
+
+Payload:
+{
+  "itemplans": ["26-0001234567", "26-0001234568"]
+}
+
+→ 201 Created:
+{
+  "codigoMensaje": "MSG-MAS-SUC-055",
+  "mensaje": "Se generaron exitosamente 15 solicitudes de creación de OC en estado PENDIENTE.",
+  "totalGenerados": 15,
+  "timestamp": "2026-11-11T16:12:00Z"
+}</pre>
+      </div>
+
+      <div class="border-t border-slate-700 pt-4">
+        <span class="text-indigo-400 font-bold block mb-1"># Persistencia en Base de Datos (solicitud_orden_compra & vinculación)</span>
+        <pre class="text-slate-300">BEGIN;
+-- Inserción de cabecera de solicitud de compra con producto estándar CAPEX 5000045046
+INSERT INTO solicitud_orden_compra (
+    tipo_solicitud, estado, config_id_producto, fecha_registro, usuario_registro
+) VALUES (1, 1, '5000045046', CURRENT_TIMESTAMP, :username);
+
+-- Vinculación unívoca del Itemplan con la solicitud generada
+INSERT INTO itemplan_x_solicitud_oc (itemplan, id_solicitud_oc) 
+VALUES (:itemplan, :idSolicitudOc);
+
+-- Registro en tabla de auditoría inmutable
+INSERT INTO auditoria_solicitud_oc (
+    accion, id_solicitud_oc, itemplan, usuario, fecha, detalle
+) VALUES ('CREACION_MASIVA_OC', :idSolicitudOc, :itemplan, :username, CURRENT_TIMESTAMP, 'Generación masiva de solicitud inicial de compra');
+COMMIT;</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Diagrama de Secuencia E2E Interactivo -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Diagrama de Secuencia E2E: Validación Batch y Creación Masiva</h2>
+        <p class="text-xs text-slate-500">Arrastre con el mouse para desplazarse y use los controles (+ / - / ↺) para zoom.</p>
+      </div>
+      <span class="text-xs font-mono text-purple-600 bg-purple-50 px-2 py-1 rounded border border-purple-200">ms-obras-mas-despliegue</span>
+    </div>
+    <div class="dv" id="v1">
+      <div class="zt">
+        <button class="zb" onclick="zi('c1')">+</button>
+        <button class="zb" onclick="zo('c1')">-</button>
+        <button class="zb" onclick="rz('c1')">↺</button>
+      </div>
+      <div class="dc" id="c1">
+        <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Gestor as Gestor Móvil / Integratel
+    participant UI as Angular 18 (CreacionMasivaOcComponent)
+    participant APIGW as AWS API Gateway (Cognito)
+    participant Ctrl as SolicitudOcCreacionMasivaController
+    participant Parser as ExcelStreamingParserService (POI)
+    participant Service as SolicitudOcCreacionService
+    participant DB as Aurora PostgreSQL (Writer)
+
+    Gestor->>UI: Adjunta archivo Excel y pulsa "Procesar Archivo"
+    UI->>APIGW: POST /creacion-masiva/validar (FormData: file)
+    APIGW->>APIGW: Valida Bearer JWT y Scope creacion_masiva:write
+    APIGW->>Ctrl: Despacha MultipartFile
+    Ctrl->>Parser: parseAndValidate(file)
+    Parser->>DB: SELECT estadoPlan, costoMo, saldoPep FROM Itemplans
+    DB-->>Parser: Dataset de auditoría
+    Parser-->>Ctrl: PrevisualizacionBatchDto
+    Ctrl-->>APIGW: HTTP 200 OK
+    APIGW-->>UI: Despliega grilla y resumen consolidado
+    Gestor->>UI: Pulsa "Generar Solicitudes de OC"
+    UI->>UI: Modal de confirmación (MSG-MAS-CNF-055)
+    Gestor->>UI: Acepta confirmación
+    UI->>APIGW: POST /creacion-masiva/confirmar (JSON Itemplans Aptos)
+    APIGW->>Ctrl: Despacha lista confirmada
+    Ctrl->>Service: confirmarGeneracion(itemplans, username)
+    activate Service
+    Service->>DB: BEGIN TRANSACTION (READ_COMMITTED)
+    Service->>DB: batchUpdate INSERT INTO solicitud_orden_compra (tipo=1, estado=1, prod=5000045046)
+    Service->>DB: batchUpdate INSERT INTO itemplan_x_solicitud_oc
+    Service->>DB: INSERT INTO auditoria_solicitud_oc
+    Service->>DB: COMMIT TRANSACTION
+    deactivate Service
+    Service-->>Ctrl: GeneracionMasivaResponseDto (MSG-MAS-SUC-055)
+    Ctrl-->>APIGW: HTTP 201 Created
+    APIGW-->>UI: Confirmación exitosa JSON
+    UI->>UI: Limpia cargador y resetea grilla
+    UI->>Gestor: Notificación Toast verde oficial
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Pan/Zoom Script -->
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+  const sc = {};
+  function zi(id) {
+    sc[id] = (sc[id] || 1) * 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function zo(id) {
+    sc[id] = (sc[id] || 1) / 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function rz(id) {
+    sc[id] = 1;
+    document.getElementById(id).style.transform = `scale(1)`;
+  }
+</script>
+
+</body>
+</html>
+

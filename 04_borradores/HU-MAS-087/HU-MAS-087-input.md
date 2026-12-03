@@ -24,7 +24,7 @@ legacy_reference:
 target_architecture:
   frontend: "Angular 18+ (Progress Stepper / Fast-Track Audit Badge in Child Work Orders)"
   backend: "Genesis / Spring Boot 3 (Domain Service / Batch Pipeline / Kafka Events)"
-status: "Draft"
+status: Validado_Funcional
 priority: "High"
 ---
 

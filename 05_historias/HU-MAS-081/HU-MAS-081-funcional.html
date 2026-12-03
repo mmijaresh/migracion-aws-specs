@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-081 - Especificación Funcional (Visor Interactivo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 440px; height: 500px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .diagram-content { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem }
+    .zoom-toolbar { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(30,41,59,0.9); padding:6px; border-radius:10px; border:1px solid #475569; }
+    .zoom-btn { width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-weight:700; background:#1e293b; color:#f1f5f9; border:1px solid #475569; border-radius:8px; cursor:pointer; transition: all 0.2s; }
+    .zoom-btn:hover { background: #334155; color: #38bdf8; }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Validado Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Especificación Funcional</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-MAS-081: Registro Asignación OPEX Proveedor</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-MAS-081-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-500/40 text-xs font-medium rounded-lg text-purple-300 bg-purple-500/10 hover:bg-purple-500/20 transition shadow-sm">⚙️ Ver Especificación Técnica (SDD)</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Side Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-slate-800/80 backdrop-blur p-5 rounded-2xl border border-slate-700/80 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">1. Propósito de Negocio</a>
+            <a href="#sec-2" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">2. Actores y Roles</a>
+            <a href="#sec-3" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">3. Precondiciones</a>
+            <a href="#sec-4" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">4. Matriz de Controles</a>
+            <a href="#sec-simulador" class="block px-3 py-2 text-emerald-400 hover:text-emerald-300 hover:bg-emerald-950/40 rounded-lg transition font-semibold">⚡ Simulador Interactivo Modal</a>
+            <a href="#sec-5" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">5. Reglas de Negocio</a>
+            <a href="#sec-6" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">6. Mensajería Oficial</a>
+            <a href="#sec-7" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">7. Flujo Operativo</a>
+            <a href="#sec-8" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">8. Criterios BDD</a>
+            <a href="#sec-9" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">9. Errores y Excepciones</a>
+            <a href="#sec-10" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">10. Accesibilidad</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Banner Overview -->
+        <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 sm:p-8 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-700/80 pb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Dominio: Más Despliegue • Presupuesto OPEX</span>
+              <h2 class="text-2xl font-black text-white mt-1">HU-MAS-081: Registro Unitario Interactivo de Asignación Cuádrupla Promotor-Línea-Proveedor</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 rounded-full text-xs font-semibold">8.00 Story Points</span>
+              <span class="px-3 py-1 bg-blue-500/20 text-blue-300 border border-blue-500/40 rounded-full text-xs font-semibold">Prioridad Media</span>
+            </div>
+          </div>
+          <p class="text-slate-300 text-sm leading-relaxed">
+            Formulario modal interactivo para el alta unitaria de la relación cuádrupla entre <code class="text-cyan-300">Promotor</code>, <code class="text-cyan-300">Línea OPEX Origen</code>, <code class="text-cyan-300">Empresa Colaboradora</code> y <code class="text-amber-300">Línea OPEX Proveedor</code> (acción legacy <code class="text-purple-300">/saveLineaOpexProveedor</code>), con carga reactiva en cascada de sub-líneas y validación estricta de no duplicidad.
+          </p>
+        </div>
+
+        <!-- 1. Propósito de Negocio -->
+        <section id="sec-1" class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 sm:p-8 space-y-4">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> 1. Propósito y Objetivos de Negocio
+          </h3>
+          <p class="text-slate-300 text-sm leading-relaxed">
+            Garantizar que toda Empresa Colaboradora autorizada para prestar servicios operativos en Más Despliegue cuente con una sub-línea OPEX formalmente vinculada a una partida matriz de inversión. Esto asegura que las solicitudes de compra se imputen con precisión y cuenten con respaldo contractual formal.
+          </p>
+        </section>
+
+        <!-- SIMULADOR INTERACTIVO MODAL EN VIVO -->
+        <section id="sec-simulador" class="bg-gradient-to-br from-slate-800 to-slate-900 border-2 border-emerald-500/40 rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-700/80 pb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">⚡ Simulador Interactivo Modal en Vivo</span>
+              <h3 class="text-xl font-bold text-white mt-1">Formulario de Alta Cuádrupla con Cascada Reactiva</h3>
+            </div>
+            <button onclick="abrirModalAlta()" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold rounded-xl transition flex items-center gap-2 shadow-lg shadow-cyan-600/30">
+              <span>+</span> Abrir Diálogo de Alta (HU-MAS-081)
+            </button>
+          </div>
+
+          <!-- Resumen de registros simulados -->
+          <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-800 space-y-2">
+            <span class="text-xs font-semibold text-slate-300 uppercase">Últimas Asignaciones Registradas en Sesión:</span>
+            <ul id="sim-lista-registros" class="divide-y divide-slate-800 text-xs font-mono text-slate-400">
+              <li class="py-2 flex items-center justify-between">
+                <span>TELEFÓNICA • FTTH LIMA • COBRA PERÚ • <strong class="text-cyan-300">COB-FTTH-01</strong></span>
+                <span class="px-2 py-0.5 rounded text-[10px] bg-emerald-500/20 text-emerald-300">ACTIVO</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Toast Feedback -->
+          <div id="sim-toast" class="hidden bg-emerald-500/20 border border-emerald-500/50 rounded-xl p-4 text-emerald-300 text-xs flex items-center justify-between">
+            <span id="sim-toast-msg"></span>
+            <button onclick="document.getElementById('sim-toast').classList.add('hidden')" class="text-emerald-400 font-bold hover:text-white">✕</button>
+          </div>
+        </section>
+
+        <!-- DIÁLOGO MODAL SIMULADO -->
+        <div id="sim-modal-alta" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+          <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl space-y-4">
+            <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+              <h4 class="text-sm font-bold text-white flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> Registrar Asignación Línea OPEX Proveedor
+              </h4>
+              <button onclick="cerrarModalAlta()" class="text-slate-400 hover:text-white text-sm">✕</button>
+            </div>
+            
+            <div class="p-5 space-y-4 text-xs">
+              <!-- Selector 1: Promotor -->
+              <div>
+                <label class="block text-slate-300 font-semibold mb-1">1. Promotor Institucional (*):</label>
+                <select id="sim-modal-promotor" onchange="validarFormularioAlta()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white outline-none focus:border-cyan-400">
+                  <option value="">-- Seleccione Promotor --</option>
+                  <option value="TELEFONICA DEL PERU">TELEFÓNICA DEL PERÚ</option>
+                  <option value="PANGEACO">PANGEACO</option>
+                </select>
+              </div>
+
+              <!-- Selector 2: Línea OPEX Origen -->
+              <div>
+                <label class="block text-slate-300 font-semibold mb-1">2. Línea OPEX de Origen (*):</label>
+                <select id="sim-modal-origen" onchange="validarFormularioAlta()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white outline-none focus:border-cyan-400">
+                  <option value="">-- Seleccione Línea Origen --</option>
+                  <option value="MANTENIMIENTO FTTH LIMA">MANTENIMIENTO FTTH LIMA</option>
+                  <option value="PLANTA EXTERNA NORTE">PLANTA EXTERNA NORTE</option>
+                  <option value="EMERGENCIAS Y AVERIAS SUR">EMERGENCIAS Y AVERIAS SUR</option>
+                </select>
+              </div>
+
+              <!-- Selector 3: Empresa Colaboradora (Dispara cascada) -->
+              <div>
+                <label class="block text-slate-300 font-semibold mb-1">3. Empresa Colaboradora (*):</label>
+                <select id="sim-modal-proveedor" onchange="onProveedorChangeMock()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white outline-none focus:border-cyan-400">
+                  <option value="">-- Seleccione Contratista --</option>
+                  <option value="COBRA PERU S.A.">COBRA PERÚ S.A.</option>
+                  <option value="EZENTIS PERU S.A.C.">EZENTIS PERÚ S.A.C.</option>
+                  <option value="LITEYCA DEL PERU">LITEYCA DEL PERÚ</option>
+                </select>
+              </div>
+
+              <!-- Selector 4: Línea OPEX Proveedor (Cascada) -->
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="block text-slate-300 font-semibold">4. Línea OPEX Proveedor (Sub-Línea) (*):</label>
+                  <span id="sim-spinner-cascada" class="hidden text-xs text-cyan-400">Cargando sub-líneas...</span>
+                </div>
+                <select id="sim-modal-lineaprov" disabled onchange="validarFormularioAlta()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white font-mono outline-none focus:border-cyan-400 disabled:bg-slate-900 disabled:text-slate-500 disabled:cursor-not-allowed">
+                  <option value="">-- Primero elija una Contrata --</option>
+                </select>
+              </div>
+
+              <div id="sim-modal-error" class="hidden p-3 bg-rose-500/20 border border-rose-500/40 rounded-lg text-rose-300 text-[11px]">
+                <!-- Error msg -->
+              </div>
+            </div>
+
+            <div class="p-4 bg-slate-950 border-t border-slate-800 flex items-center justify-end gap-2">
+              <button onclick="cerrarModalAlta()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-lg transition">
+                Cancelar
+              </button>
+              <button id="sim-btn-guardar" disabled onclick="confirmarGuardadoModal()" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed text-white text-xs font-bold rounded-lg transition">
+                Guardar Asignación
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Matriz de Controles -->
+        <section id="sec-4" class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 sm:p-8 space-y-4">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> 4. Matriz de Componentes y Controles UI
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-700 bg-slate-900/40 text-slate-300">
+                  <th class="py-2.5 px-3">Control UI</th>
+                  <th class="py-2.5 px-3">Tipo Elemento</th>
+                  <th class="py-2.5 px-3">Obligatorio</th>
+                  <th class="py-2.5 px-3">Función Operativa</th>
+                  <th class="py-2.5 px-3">Comportamiento</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800 text-slate-300">
+                <tr>
+                  <td class="py-2.5 px-3 font-mono text-cyan-300">mdlAddLineaOpexProv</td>
+                  <td class="py-2.5 px-3">Diálogo Modal</td>
+                  <td class="py-2.5 px-3"><span class="text-emerald-400 font-bold">Sí</span></td>
+                  <td class="py-2.5 px-3">Ventana modal de registro unitario</td>
+                  <td class="py-2.5 px-3">Backdrop estático, cierre con Escape</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-mono text-cyan-300">cboModalPromotor</td>
+                  <td class="py-2.5 px-3">Dropdown Select</td>
+                  <td class="py-2.5 px-3"><span class="text-emerald-400 font-bold">Sí</span></td>
+                  <td class="py-2.5 px-3">Selección de Promotor institucional</td>
+                  <td class="py-2.5 px-3">Catálogo activo de promotores</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-mono text-cyan-300">cboModalLineaOrigen</td>
+                  <td class="py-2.5 px-3">Dropdown Select</td>
+                  <td class="py-2.5 px-3"><span class="text-emerald-400 font-bold">Sí</span></td>
+                  <td class="py-2.5 px-3">Selección de Línea OPEX Origen</td>
+                  <td class="py-2.5 px-3">Partidas matrices de gasto corriente</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-mono text-cyan-300">cboModalProveedor</td>
+                  <td class="py-2.5 px-3">Dropdown Select</td>
+                  <td class="py-2.5 px-3"><span class="text-emerald-400 font-bold">Sí</span></td>
+                  <td class="py-2.5 px-3">Selección de Empresa Colaboradora</td>
+                  <td class="py-2.5 px-3">Dispara carga en cascada de sub-líneas</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-mono text-cyan-300">cboModalLineaProv</td>
+                  <td class="py-2.5 px-3">Dropdown Select</td>
+                  <td class="py-2.5 px-3"><span class="text-emerald-400 font-bold">Sí</span></td>
+                  <td class="py-2.5 px-3">Sub-línea autorizada a la contrata</td>
+                  <td class="py-2.5 px-3">Inicialmente inhabilitado hasta elegir contrata</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-mono text-cyan-300">btnGuardarAsignacion</td>
+                  <td class="py-2.5 px-3">Botón Acción</td>
+                  <td class="py-2.5 px-3"><span class="text-emerald-400 font-bold">Sí</span></td>
+                  <td class="py-2.5 px-3">Confirma y persiste asignación</td>
+                  <td class="py-2.5 px-3">Habilitado solo con formulario válido</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 5. Reglas de Negocio -->
+        <section id="sec-5" class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 sm:p-8 space-y-4">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> 5. Reglas de Negocio Oficiales (SSOT)
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-slate-900/60 border border-slate-700/60 rounded-xl space-y-1">
+              <span class="font-bold text-cyan-300">RN-MAS-010: Exclusividad OPEX</span>
+              <p class="text-slate-300">Aplica exclusivamente a presupuestos operativos corrientes. No admite imputaciones de capital CAPEX.</p>
+            </div>
+            <div class="p-4 bg-slate-900/60 border border-slate-700/60 rounded-xl space-y-1">
+              <span class="font-bold text-cyan-300">RN-MAS-022: Contrato Marco Vigente</span>
+              <p class="text-slate-300">La Empresa Colaboradora debe encontrarse homologada y activa en el maestro de contratistas.</p>
+            </div>
+            <div class="p-4 bg-slate-900/60 border border-slate-700/60 rounded-xl space-y-1">
+              <span class="font-bold text-cyan-300">RN-GLO-001: Auditoría Inmutable</span>
+              <p class="text-slate-300">Registra automáticamente el usuario y timestamp del servidor en la entidad de persistencia.</p>
+            </div>
+            <div class="p-4 bg-slate-900/60 border border-slate-700/60 rounded-xl space-y-1">
+              <span class="font-bold text-cyan-300">RN-GLO-002: Autorización RBAC/JWT</span>
+              <p class="text-slate-300">Requiere scope activo <code class="text-amber-300">mas_despliegue:presupuesto:linea_opex_proveedor:create</code>.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. Flujo Operativo Mermaid con Zoom/Pan -->
+        <section id="sec-7" class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 sm:p-8 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> 7. Diagrama de Flujo Operativo (Mermaid Interactivo)
+            </h3>
+            <span class="text-xs text-slate-400">Arrastre para mover • Rueda de ratón para zoom</span>
+          </div>
+          
+          <div class="diagram-viewport" id="viewport-flujo">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn('flujo')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('flujo')" title="Alejar">−</button>
+              <button class="zoom-btn" onclick="resetZoom('flujo')" title="Restablecer">↺</button>
+            </div>
+            <div class="diagram-content" id="content-flujo">
+              <div class="mermaid">
+flowchart TD
+    Inicio(["🟢 Inicio: Click en Registrar Asignación"]) --> Modal["Abre mdlAddLineaOpexProv"]
+    Modal --> CargaCatalogos["Carga Promotores, Líneas Origen y Contratas"]
+    CargaCatalogos --> SeleccionaProveedor["Operador selecciona Empresa Colaboradora"]
+    SeleccionaProveedor --> PeticionCascada["GET /combo-sublineas?idProveedor=..."]
+    PeticionCascada --> HabilitaSublinea["Habilita cboModalLineaProv con opciones"]
+    HabilitaSublinea --> CompletaCampos["Selecciona Promotor, Origen y Sub-línea"]
+    CompletaCampos --> Validar{"¿4 campos seleccionados?"}
+    Validar -- No --> Esperar["Botón Guardar inhabilitado"]
+    Validar -- Sí --> Confirmar["Abre diálogo confirmatorio MSG-MAS-CNF-081"]
+    Confirmar --> Enviar["POST /api/v1/.../linea-opex-proveedor"]
+    Enviar --> Duplicado{"¿Tupla Duplicada?"}
+    Duplicado -- Sí --> ErrorConflicto["Muestra MSG-MAS-PRV-009"]
+    Duplicado -- No --> Persistir["Persiste en base de datos con estado ACTIVO"]
+    Persistir --> Notificar["Emite MSG-MAS-SUC-081, cierra modal y recarga grilla"]
+    Notificar --> Fin(["🔴 Fin"])
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. Criterios BDD -->
+        <section id="sec-8" class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 sm:p-8 space-y-4">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> 8. Criterios de Aceptación (BDD Gherkin)
+          </h3>
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 overflow-x-auto text-xs text-cyan-300 font-mono">
+            <pre><code>@HU-MAS-081 @smoke @happy_path @create
+Escenario: Registro unitario exitoso de asignación de Línea OPEX Proveedor
+  Dado que el operador con rol "ROLE_ANALISTA_GETEC" abrió el modal "mdlAddLineaOpexProv"
+  Cuando selecciona el promotor "TELEFÓNICA DEL PERÚ" en "cboModalPromotor"
+  Y selecciona la línea origen "LINEA OPEX MÓVIL 2026" en "cboModalLineaOrigen"
+  Y selecciona la contrata "COBRA PERÚ S.A." en "cboModalProveedor"
+  Y reactivamente se cargan y selecciona la sub-línea "INSTALACIONES PLANTA INTERNA" en "cboModalLineaProv"
+  Y presiona el botón "btnGuardarAsignacion"
+  Y confirma la acción en el diálogo "dlgConfirmarAltaAsignacion"
+  Entonces el sistema valida la no existencia previa de la tupla
+  Y persiste el nuevo registro en la entidad "lineaopex_proveedor" con estado "ACTIVO"
+  Y cierra el diálogo modal
+  Y muestra la notificación toast de éxito "MSG-MAS-SUC-081"
+  Y la consola principal refresca la grilla mostrando la nueva asignación registrada</code></pre>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="mt-12 py-6 border-t border-slate-800 text-center text-xs text-slate-500">
+    Framework Docs-as-Code GESOSIS — Subdominio Presupuesto +Despliegue — Microservicio ms-obras-mas-despliegue
+  </footer>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      securityLevel: 'loose'
+    });
+
+    // Zoom and Pan Handlers
+    const zoomState = {
+      flujo: { scale: 1, panX: 0, panY: 0, isDragging: false, startX: 0, startY: 0 }
+    };
+
+    function updateTransform(id) {
+      const state = zoomState[id];
+      const el = document.getElementById('content-' + id);
+      if (el) {
+        el.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.scale})`;
+      }
+    }
+
+    function zoomIn(id) {
+      if (zoomState[id].scale < 2.5) {
+        zoomState[id].scale += 0.15;
+        updateTransform(id);
+      }
+    }
+
+    function zoomOut(id) {
+      if (zoomState[id].scale > 0.5) {
+        zoomState[id].scale -= 0.15;
+        updateTransform(id);
+      }
+    }
+
+    function resetZoom(id) {
+      zoomState[id].scale = 1;
+      zoomState[id].panX = 0;
+      zoomState[id].panY = 0;
+      updateTransform(id);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const vp = document.getElementById('viewport-flujo');
+      const st = zoomState.flujo;
+
+      vp.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        st.isDragging = true;
+        st.startX = e.clientX - st.panX;
+        st.startY = e.clientY - st.panY;
+        vp.style.cursor = 'grabbing';
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!st.isDragging) return;
+        st.panX = e.clientX - st.startX;
+        st.panY = e.clientY - st.startY;
+        updateTransform('flujo');
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (st.isDragging) {
+          st.isDragging = false;
+          vp.style.cursor = 'grab';
+        }
+      });
+
+      vp.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        if (e.deltaY < 0) zoomIn('flujo');
+        else zoomOut('flujo');
+      }, { passive: false });
+    });
+
+    // --- Simulador Interactivo Modal de Alta Cuádrupla ---
+    const sublineasPorContrata = {
+      'COBRA PERU S.A.': ['COB-FTTH-01 (Instalaciones)', 'COB-AVE-04 (Averías)', 'COB-OBRA-08 (Obras Civiles)'],
+      'EZENTIS PERU S.A.C.': ['EZE-EXT-02 (Planta Externa)', 'EZE-TRP-05 (Transporte)', 'EZE-LTE-09 (Móvil)'],
+      'LITEYCA DEL PERU': ['LIT-PAN-03 (Compartición)', 'LIT-FIBRA-07 (Empalmes)']
+    };
+
+    function abrirModalAlta() {
+      document.getElementById('sim-modal-promotor').value = '';
+      document.getElementById('sim-modal-origen').value = '';
+      document.getElementById('sim-modal-proveedor').value = '';
+      
+      const sub = document.getElementById('sim-modal-lineaprov');
+      sub.innerHTML = '<option value="">-- Primero elija una Contrata --</option>';
+      sub.setAttribute('disabled', 'true');
+      
+      document.getElementById('sim-btn-guardar').setAttribute('disabled', 'true');
+      document.getElementById('sim-modal-error').classList.add('hidden');
+      document.getElementById('sim-modal-alta').classList.remove('hidden');
+    }
+
+    function cerrarModalAlta() {
+      document.getElementById('sim-modal-alta').classList.add('hidden');
+    }
+
+    function onProveedorChangeMock() {
+      const prov = document.getElementById('sim-modal-proveedor').value;
+      const sub = document.getElementById('sim-modal-lineaprov');
+      const spinner = document.getElementById('sim-spinner-cascada');
+
+      if (!prov) {
+        sub.innerHTML = '<option value="">-- Primero elija una Contrata --</option>';
+        sub.setAttribute('disabled', 'true');
+        validarFormularioAlta();
+        return;
+      }
+
+      spinner.classList.remove('hidden');
+      sub.setAttribute('disabled', 'true');
+
+      setTimeout(() => {
+        spinner.classList.add('hidden');
+        sub.innerHTML = '<option value="">-- Seleccione Sub-Línea Autorizada --</option>';
+        const opciones = sublineasPorContrata[prov] || [];
+        opciones.forEach(opt => {
+          const el = document.createElement('option');
+          el.value = opt.split(' ')[0];
+          el.innerText = opt;
+          sub.appendChild(el);
+        });
+        sub.removeAttribute('disabled');
+        validarFormularioAlta();
+      }, 300);
+    }
+
+    function validarFormularioAlta() {
+      const prom = document.getElementById('sim-modal-promotor').value;
+      const orig = document.getElementById('sim-modal-origen').value;
+      const prov = document.getElementById('sim-modal-proveedor').value;
+      const sub = document.getElementById('sim-modal-lineaprov').value;
+      const btn = document.getElementById('sim-btn-guardar');
+
+      if (prom && orig && prov && sub) {
+        btn.removeAttribute('disabled');
+      } else {
+        btn.setAttribute('disabled', 'true');
+      }
+    }
+
+    function confirmarGuardadoModal() {
+      const prom = document.getElementById('sim-modal-promotor').value;
+      const orig = document.getElementById('sim-modal-origen').value;
+      const prov = document.getElementById('sim-modal-proveedor').value;
+      const sub = document.getElementById('sim-modal-lineaprov').value;
+      const errBox = document.getElementById('sim-modal-error');
+
+      // Validación mock de duplicidad
+      if (prom === 'TELEFONICA DEL PERU' && prov === 'COBRA PERU S.A.' && sub === 'COB-FTTH-01') {
+        errBox.innerText = 'MSG-MAS-PRV-009: La asignación ingresada ya existe para este proveedor y línea.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      const confirmar = confirm(`MSG-MAS-CNF-081: ¿Está seguro de registrar la asignación de Línea OPEX?\n\nPromotor: ${prom}\nOrigen: ${orig}\nProveedor: ${prov}\nLínea Prov: ${sub}`);
+      if (!confirmar) return;
+
+      cerrarModalAlta();
+
+      // Agregar a la lista de registros en sesión
+      const ul = document.getElementById('sim-lista-registros');
+      const li = document.createElement('li');
+      li.className = 'py-2 flex items-center justify-between';
+      li.innerHTML = `
+        <span>${prom} • ${orig} • ${prov} • <strong class="text-cyan-300">${sub}</strong></span>
+        <span class="px-2 py-0.5 rounded text-[10px] bg-emerald-500/20 text-emerald-300">ACTIVO</span>
+      `;
+      ul.prepend(li);
+
+      const toast = document.getElementById('sim-toast');
+      const toastMsg = document.getElementById('sim-toast-msg');
+      toastMsg.innerHTML = `<strong>MSG-MAS-SUC-081:</strong> Asignación de Línea OPEX Proveedor <code>${sub}</code> registrada exitosamente.`;
+      toast.classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
+

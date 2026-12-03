@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-041 (Técnica): Cancelación Atómica y Desvinculación de Solicitud de OC en Quiebre CAPEX</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 540px; height: 680px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: center; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 5px; background: rgba(255,255,255,.95); padding: 5px; border-radius: 8px; border: 1px solid #cbd5e1; }
+    .zb { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 6px; color: #334155; cursor: pointer; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+  <div class="max-w-6xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+      <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Técnica (SDD)</span>
+      <h1 class="text-base font-bold text-slate-900">HU-MAS-041: ms-obras-mas-despliegue – Cancelación Solicitud Quiebre</h1>
+    </div>
+    <div class="flex gap-2">
+      <a href="HU-MAS-041-funcional.html" class="px-3 py-1.5 border border-indigo-300 text-xs font-medium rounded-lg text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition shadow-sm">📋 Ver Funcional</a>
+      <button onclick="window.print()" class="px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+
+  <!-- Resumen de Arquitectura -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Microservicio</span>
+      <p class="font-bold text-indigo-600 text-sm">ms-obras-mas-despliegue</p>
+      <p class="text-slate-500">Puerto 8084 • Spring Boot 3.3</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Bounded Context</span>
+      <p class="font-bold text-slate-800 text-sm">atencion_orden_compra</p>
+      <p class="text-slate-500">Dominio: mas_despliegue</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Scope OAuth2</span>
+      <p class="font-bold text-purple-600 text-sm truncate">mas_despliegue:quiebres_capex:cancelar_solicitud</p>
+      <p class="text-slate-500">Rol: ROLE_ADMIN_FINANCIERO_QUIEBRES</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Transaccionalidad ACID</span>
+      <p class="font-bold text-emerald-600 text-sm">Aurora PostgreSQL 15+</p>
+      <p class="text-slate-500">Baja Atómica & Limpieza de Quiebre</p>
+    </div>
+  </div>
+
+  <!-- Contratos REST y DDL -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Contrato OpenAPI 3.0 & Transacción Atómica en Aurora PostgreSQL</h2>
+    <div class="bg-slate-900 text-slate-200 font-mono text-xs p-5 rounded-xl overflow-x-auto space-y-4">
+      <div>
+        <span class="text-indigo-400 font-bold block mb-1"># Endpoint REST Transaccional (ms-obras-mas-despliegue)</span>
+        <pre class="text-slate-300">POST /api/v1/mas-despliegue/capex/quiebres/cancelar-solicitud
+Authorization: Bearer &lt;JWT&gt; (Scope: mas_despliegue:quiebres_capex:cancelar_solicitud)
+Content-Type: application/json
+X-Correlation-Id: e4a7192b-7f12-4d22-9a8c-a3b2c1f0d552
+
+Payload:
+{
+  "codigoSolicitud": "2026-05-00112",
+  "itemplan": "26-0008877665",
+  "motivoCancelacion": "Duplicidad operativa por sustitución de PEP en adenda comercial"
+}
+
+→ 200 OK:
+{
+  "codigoSolicitud": "2026-05-00112",
+  "itemplan": "26-0008877665",
+  "estadoSolicitud": "CANCELADO",
+  "idEstadoSolicitud": 3,
+  "flgPresupuestoOcLimpio": true,
+  "timestamp": "2026-11-11T15:05:00Z",
+  "mensaje": "La solicitud 2026-05-00112 ha sido cancelada exitosamente y la obra 26-0008877665 fue liberada de la contingencia."
+}
+→ 403 Forbidden: MSG-MAS-QBR-009 ("Acción no autorizada: requiere privilegios de supervisión financiera.")
+→ 404 Not Found: MSG-MAS-QBR-008 ("No se encontró el código de solicitud o Itemplan.")</pre>
+      </div>
+
+      <div class="border-t border-slate-700 pt-4">
+        <span class="text-indigo-400 font-bold block mb-1"># Transacción Atómica en Base de Datos (RN-MAS-024 / RN-MAS-028 / RN-GLO-001)</span>
+        <pre class="text-slate-300">BEGIN;
+-- 1. Actualizar la solicitud al estado CANCELADO (estado = 3)
+UPDATE orden_compra_solicitud
+   SET estado = 3,
+       descripcion_cancelacion = COALESCE(:motivoCancelacion, 'CANCELADO DESDE BANDEJA DE QUIEBRES'),
+       fecha_cancelacion = CURRENT_TIMESTAMP,
+       usuario_cancelacion = :usuarioAuditoria
+ WHERE codigo_solicitud = :codigoSolicitud
+   AND estado IN (1, 2);
+
+-- 2. Limpiar la bandera de quiebre en planobra (RN-MAS-024)
+UPDATE planobra
+   SET flg_presupuesto_oc = NULL,
+       fecha_modificacion = CURRENT_TIMESTAMP,
+       usuario_modificacion = :usuarioAuditoria
+ WHERE itemplan = :itemplan;
+
+-- 3. Registrar auditoría inmutable de la transición (RN-MAS-028)
+INSERT INTO log_tramas_orden_compra (
+    itemplan, codigo_solicitud, tipo_trama, resultado,
+    usuario_registro, fecha_registro, detalle
+) VALUES (
+    :itemplan, :codigoSolicitud, 'LIBERADO POR CANCELAR SOLICITUD', 'EXITO',
+    :usuarioAuditoria, CURRENT_TIMESTAMP, :motivoCancelacion
+);
+COMMIT;</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Diagrama de Secuencia E2E Interactivo -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Diagrama de Secuencia E2E: Cancelación Atómica y Desvinculación de Quiebre</h2>
+        <p class="text-xs text-slate-500">Arrastre con el mouse para desplazarse y use los controles (+ / - / ↺) para zoom.</p>
+      </div>
+      <span class="text-xs font-mono text-purple-600 bg-purple-50 px-2 py-1 rounded border border-purple-200">ms-obras-mas-despliegue</span>
+    </div>
+    <div class="dv" id="v1">
+      <div class="zt">
+        <button class="zb" onclick="zi('c1')">+</button>
+        <button class="zb" onclick="zo('c1')">-</button>
+        <button class="zb" onclick="rz('c1')">↺</button>
+      </div>
+      <div class="dc" id="c1">
+        <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Supervisor as Supervisor Finanzas (ROLE_ADMIN_FINANCIERO_QUIEBRES)
+    participant UI as Angular 18+ (mdlConfirmarCancelacionSolicitud)
+    participant GW as AWS API Gateway / Cognito
+    participant MS as ms-obras-mas-despliegue
+    participant DB as Amazon Aurora PostgreSQL
+
+    Supervisor->>UI: Clic en Cancelar Solicitud (icnAccionCancelarSol)
+    UI->>UI: Desplegar modal mdlConfirmarCancelacionSolicitud
+    Supervisor->>UI: Opcional: ingresa justificación y pulsa Confirmar
+    UI->>UI: Activar spnCancelandoSolicitud
+    UI->>GW: POST /quiebres/cancelar-solicitud (JSON + JWT)
+    GW->>GW: Validar JWT & Scope: mas_despliegue:quiebres_capex:cancelar_solicitud
+    GW->>MS: Reenviar solicitud con claims supervisor verificados
+    activate MS
+    Note over MS: Iniciar @Transactional(Isolation.READ_COMMITTED)
+    MS->>DB: SELECT ... FOR UPDATE (orden_compra_solicitud & planobra)
+    MS->>DB: UPDATE orden_compra_solicitud SET estado = 3 WHERE codigo_solicitud = ?
+    MS->>DB: UPDATE planobra SET flg_presupuesto_oc = NULL WHERE itemplan = ?
+    MS->>DB: INSERT INTO log_tramas_orden_compra (LIBERADO POR CANCELAR SOLICITUD)
+    DB-->>MS: Commit Transaccional Exitoso
+    deactivate MS
+    MS-->>GW: 200 OK (CancelarSolicitudQuiebreResponse)
+    GW-->>UI: 200 OK JSON
+    UI->>UI: Cerrar modal y remover fila de la grilla
+    UI->>Supervisor: Notificación Toast MSG-MAS-SUC-041
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Pan/Zoom Script -->
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+  const sc = {};
+  function zi(id) {
+    sc[id] = (sc[id] || 1) * 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function zo(id) {
+    sc[id] = (sc[id] || 1) / 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function rz(id) {
+    sc[id] = 1;
+    document.getElementById(id).style.transform = `scale(1)`;
+  }
+</script>
+
+</body>
+</html>
+

@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-086 - Especificación Técnica SDD (Visor Interactivo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 480px; height: 560px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .diagram-content { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem }
+    .zoom-toolbar { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(30,41,59,0.9); padding:6px; border-radius:10px; border:1px solid #475569; }
+    .zoom-btn { width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-weight:700; background:#1e293b; color:#f1f5f9; border:1px solid #475569; border-radius:8px; cursor:pointer; transition: all 0.2s; }
+    .zoom-btn:hover { background: #334155; color: #38bdf8; }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/30">Generado</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-500/20 text-purple-300 border border-purple-500/30">Especificación Técnica (SDD)</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-MAS-086: Liquidación Batch SDD</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-MAS-086-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-emerald-500/40 text-xs font-medium rounded-lg text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 transition shadow-sm">📄 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Side Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-slate-800/80 backdrop-blur p-5 rounded-2xl border border-slate-700/80 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Técnico (SDD)</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#tec-1" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">1. Stack y Arquitectura</a>
+            <a href="#tec-2" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">2. Contrato OpenAPI 3.0</a>
+            <a href="#tec-3" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">3. Secuencia E2E (Mermaid)</a>
+            <a href="#tec-4" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">4. DTOs Java 21 Records</a>
+            <a href="#tec-5" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">5. Servicio Transaccional</a>
+            <a href="#tec-6" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">6. Persistencia y SQL</a>
+            <a href="#tec-7" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">7. Matriz CoE</a>
+          </nav>
+          <div class="pt-4 border-t border-slate-700 text-xs text-slate-400 space-y-1">
+            <p><strong>Microservicio:</strong> <code>ms-obras-mas-despliegue</code></p>
+            <p><strong>Puerto:</strong> 8084</p>
+            <p><strong>Contexto:</strong> <code>certificacion_compras</code></p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-10">
+        
+        <!-- Metadata Header Banner -->
+        <section class="bg-gradient-to-br from-slate-800 to-slate-800/60 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-md">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+            <span class="px-3 py-1 bg-purple-500/20 text-purple-300 border border-purple-500/30 rounded-full text-xs font-semibold tracking-wide">HU-MAS-086 • SDD Técnico</span>
+            <span class="text-xs text-slate-400">Spring Boot 3.3 • Java 21 • Aurora PostgreSQL • ACID @Transactional</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-3">Diseño Técnico de Liquidación Batch y Conciliación SAP</h2>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Arquitectura de persistencia atómica en <code class="text-cyan-300">ms-obras-mas-despliegue</code>. Asienta las solicitudes validadas a estado <code class="text-emerald-400">ATENDIDO</code>, imputa Cesta, OC y Costo SAP, conmuta los contenedores macro de bolsa bajo aislamiento <code class="text-amber-300">READ_COMMITTED</code> y genera auditoría delta estricta (<code class="text-cyan-300">RN-GLO-001</code>) con garantía de reversión total (rollback) ante colisiones concurrentes.
+          </p>
+        </section>
+
+        <!-- Section 1: Tech Stack -->
+        <section id="tec-1" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">1.</span> Stack Tecnológico y Componentes de Arquitectura
+          </h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs font-mono">
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <span class="text-slate-400 block text-[10px] uppercase font-semibold mb-1">Capa Backend</span>
+              <span class="text-emerald-400 font-bold text-sm">Java 21 LTS</span>
+              <p class="text-slate-400 font-sans mt-1">Spring Boot 3.3.x + Virtual Threads</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <span class="text-slate-400 block text-[10px] uppercase font-semibold mb-1">Transaccionalidad</span>
+              <span class="text-cyan-400 font-bold text-sm">ACID Batch</span>
+              <p class="text-slate-400 font-sans mt-1">@Transactional / READ_COMMITTED</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <span class="text-slate-400 block text-[10px] uppercase font-semibold mb-1">Base de Datos</span>
+              <span class="text-amber-400 font-bold text-sm">Aurora PostgreSQL</span>
+              <p class="text-slate-400 font-sans mt-1">Dual Schema: compras y obras</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <span class="text-slate-400 block text-[10px] uppercase font-semibold mb-1">Seguridad</span>
+              <span class="text-purple-400 font-bold text-sm">OAuth2 / JWT</span>
+              <p class="text-slate-400 font-sans mt-1">Scope :atencion_masiva:write</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: OpenAPI Contract -->
+        <section id="tec-2" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">2.</span> Contrato de API (OpenAPI 3.0)
+          </h3>
+          <div class="bg-slate-800/70 p-4 rounded-xl border border-slate-700 space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-mono font-bold text-xs rounded">POST</span>
+              <code class="text-white text-xs sm:text-sm font-semibold">/api/v1/mas-despliegue/solicitudes-oc-grupal/atencion-masiva/confirmar</code>
+            </div>
+            <p class="text-xs text-slate-300">
+              Endpoint para la persistencia transaccional definitiva de las solicitudes de bolsa y actualización sincrónica de contenedores macro.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div class="p-3 bg-slate-900 rounded-lg border border-slate-800">
+                <span class="text-cyan-400 font-bold block mb-1">Request Payload (JSON):</span>
+                <pre class="text-slate-300 overflow-x-auto"><code>{
+  "tipoSolicitud": 1,
+  "solicitudes": [
+    {
+      "idSolicitud": 10452,
+      "codigoSolicitud": "20240010000001",
+      "itemplanBolsa": "24-0010000001",
+      "ordenCompra": "OC-4500987123",
+      "cesta": "CST-2024-9981",
+      "costoSap": 48500.00
+    }
+  ]
+}</code></pre>
+              </div>
+              <div class="p-3 bg-slate-900 rounded-lg border border-slate-800">
+                <span class="text-emerald-400 font-bold block mb-1">Response (200 OK):</span>
+                <pre class="text-slate-300 overflow-x-auto"><code>{
+  "totalAtendidos": 15,
+  "codigoMensaje": "MSG-MAS-OCG-027",
+  "mensaje": "Todos los registros fueron procesados correctamente",
+  "fechaHoraProceso": "2026-11-11T19:15:30Z",
+  "requiereFastTrack": true
+}</code></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Sequence Diagram with Zoom/Pan -->
+        <section id="tec-3" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">3.</span> Diagrama de Secuencia E2E (Mermaid Nativo)
+          </h3>
+          <p class="text-sm text-slate-300">
+            Flujo transaccional integral desde la confirmación en el diálogo hasta el commit atómico y la conmutación de contenedores macro:
+          </p>
+          <div class="diagram-viewport" id="viewport-seq">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn('content-seq')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('content-seq')" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoom('content-seq')" title="Restablecer">↺</button>
+            </div>
+            <div class="diagram-content" id="content-seq">
+              <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Operador as Analista GETEC (Finanzas)
+    participant UI as Angular 18 (pnlAtencionMasivaGrupal)
+    participant Modal as Angular Material (dlgConfirmarAtencionMasiva)
+    participant GW as AWS API Gateway / Kong
+    participant Auth as Spring Security (OAuth2 / JWT)
+    participant Ctrl as AtencionMasivaOcGrupalController
+    participant Svc as AtencionMasivaOcGrupalService
+    participant RepoSol as SolicitudOcBolsaRepository
+    participant RepoBolsa as PlanobraBolsaRepository
+    participant Audit as AuditoriaDeltaService
+    participant DB as Aurora PostgreSQL (Dual Schema)
+
+    Note over Operador, DB: 1. Confirmación de Usuario y Disparo de Transacción Batch
+    Operador->>UI: Pulsa 'btnAtenderMasivoPrincipal'
+    UI->>Modal: Abre diálogo modal con resumen (totalValidos, tipoSolicitud)
+    Modal-->>Operador: Muestra MSG-MAS-CNF-086 e impacto operativo
+    Operador->>Modal: Pulsa 'btnConfirmarAtencionBatch'
+    Modal->>UI: Notifica confirmación
+    UI->>UI: Activa spinner de bloqueo 'spnGuardandoLiquidacionBatch'
+
+    UI->>GW: POST /api/v1/mas-despliegue/solicitudes-oc-grupal/atencion-masiva/confirmar<br>(JSON: ConfirmarAtencionMasivaRequest)
+    GW->>Auth: Verifica token JWT y evalúa Scope
+    Auth-->>Ctrl: Autorizado (SecurityContext: sub="usr_calvarado", roles=[ROLE_ANALISTA_GETEC])
+
+    Note over Ctrl, DB: 2. Inicio de Transacción ACID (@Transactional)
+    Ctrl->>Svc: confirmarAtencionMasiva(request, authUser)
+    
+    rect rgb(20, 30, 45)
+        Note over Svc, DB: Verificación de Integridad y Unicidad Concurrente (RN-MAS-024)
+        Svc->>RepoSol: validarUnicidadOrdenesCompra(listaOCs)
+        RepoSol->>DB: SELECT orden_compra FROM obras.planobra_bolsa WHERE orden_compra IN (:ocs)
+        DB-->>RepoSol: Resultados de colisión (si existen)
+        
+        alt Colisión de OC detectada
+            Svc-->>Ctrl: Lanza ConcurrenciaException("OC ya registrada")
+            Ctrl-->>GW: HTTP 409 Conflict (MSG-MAS-ERR-086)
+            GW-->>UI: Despliega alerta de reversión
+        end
+    end
+
+    loop Para cada Solicitud en el Lote (Batch Update)
+        Svc->>RepoSol: updateEstadoAtendido(id, oc, cesta, costoSap, authUser)
+        RepoSol->>DB: UPDATE certificacion_compras.solicitud_oc_bolsa<br>SET estado=2, fecha_atencion=NOW(), usuario_atencion_id=:authUser,<br>orden_compra=:oc, cesta=:cesta, costo_sap=:costoSap<br>WHERE id=:id AND estado=1
+        
+        Svc->>Audit: registrarLogSolicitud(id, tipoMovimiento=2, estadoPrevio=1, estadoNuevo=2)
+        Audit->>DB: INSERT INTO certificacion_compras.log_solicitud_oc_bolsa (...)
+    end
+
+    loop Para cada Contenedor Macro de Bolsa (Sincronización Jerárquica RN-MAS-011)
+        alt tipoSolicitud == 1 (Creación de OC)
+            Svc->>RepoBolsa: sincronizarCreacionOc(itemplanBolsa, oc, cesta, costoSap)
+            RepoBolsa->>DB: UPDATE obras.planobra_bolsa<br>SET orden_compra=:oc, cesta=:cesta, costo_sap=:costoSap, estado='EN OBRA'<br>WHERE itemplan=:itemplanBolsa
+        else tipoSolicitud == 2 (Edición de OC)
+            Svc->>RepoBolsa: sincronizarEdicionOc(itemplanBolsa, costoSap)
+            RepoBolsa->>DB: UPDATE obras.planobra_bolsa<br>SET costo_sap=:costoSap, estado='TERMINADO'<br>WHERE itemplan=:itemplanBolsa
+        else tipoSolicitud == 4 (Anulación de OC)
+            Svc->>RepoBolsa: sincronizarAnulacionOc(itemplanBolsa)
+            RepoBolsa->>DB: UPDATE obras.planobra_bolsa<br>SET orden_compra=NULL, estado='ANULADO'<br>WHERE itemplan=:itemplanBolsa
+        end
+        
+        Svc->>Audit: registrarLogPlanobraBolsa(itemplanBolsa, authUser, detalleDelta)
+        Audit->>DB: INSERT INTO obras.log_planobra_bolsa_auditoria (...)
+    end
+
+    Note over Svc, DB: 3. Commit Transaccional y Emisión de Métricas
+    DB-->>Svc: Commit completado exitosamente
+    Svc->>Svc: Registra métrica Micrometer ("oc_grupal.atencion_masiva.completada")
+    Svc-->>Ctrl: ConfirmarAtencionMasivaResponse(totalAtendidos, codigoMensaje="MSG-MAS-OCG-027")
+    Ctrl-->>GW: HTTP 200 OK (JSON Response)
+    GW-->>UI: Recibe confirmación de liquidación
+    
+    UI->>UI: Desactiva spinner, limpia grilla y muestra Toast verde
+    alt tipoSolicitud == 1
+        UI->>UI: Redirige a orquestador Fast-Track (HU-MAS-087)
+    else
+        UI->>UI: Retorna foco a consola principal
+    end
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4: Data Models DTO -->
+        <section id="tec-4" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">4.</span> Modelos de Datos DTO (Java 21 Records con Validación)
+          </h3>
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs font-mono text-slate-300 overflow-x-auto">
+            <span class="text-slate-500">// ConfirmarAtencionMasivaRequest.java</span><br>
+            <span class="text-purple-400">public record</span> <span class="text-yellow-300">ConfirmarAtencionMasivaRequest</span>(<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-emerald-400">@NotNull</span>(message = <span class="text-green-300">"El tipo de solicitud es mandatorio"</span>)<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-cyan-300">Integer</span> tipoSolicitud,<br>
+            <br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-emerald-400">@NotEmpty</span>(message = <span class="text-green-300">"La lista de solicitudes no puede estar vacía"</span>)<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-emerald-400">@Valid</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-cyan-300">List</span>&lt;<span class="text-yellow-300">SolicitudLiquidacionItemDto</span>&gt; solicitudes<br>
+            ) {}
+          </div>
+        </section>
+
+        <!-- Section 5: Transactional Service Implementation -->
+        <section id="tec-5" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">5.</span> Implementación del Servicio Transaccional (@Transactional)
+          </h3>
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs font-mono text-slate-300 overflow-x-auto">
+            <span class="text-purple-400">@Service</span><br>
+            <span class="text-purple-400">public class</span> <span class="text-yellow-300">AtencionMasivaOcGrupalServiceImpl</span> <span class="text-purple-400">implements</span> <span class="text-yellow-300">AtencionMasivaOcGrupalService</span> {<br>
+            <br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-purple-400">@Override</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-emerald-400">@Transactional</span>(<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;rollbackFor = <span class="text-cyan-300">Exception</span>.<span class="text-purple-400">class</span>,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;isolation = <span class="text-cyan-300">Isolation</span>.READ_COMMITTED,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;timeout = <span class="text-orange-300">30</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;)<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-purple-400">public</span> <span class="text-yellow-300">ConfirmarAtencionMasivaResponse</span> confirmarAtencionMasiva(<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="text-yellow-300">ConfirmarAtencionMasivaRequest</span> request, <span class="text-cyan-300">String</span> authUser) {<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="text-slate-500">// 1. Verificación de unicidad concurrente de OC</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="text-slate-500">// 2. Actualización de solicitudes a ATENDIDO (estado = 2)</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="text-slate-500">// 3. Conmutación sincrónica de planobra_bolsa según modalidad</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="text-slate-500">// 4. Registro de auditoría delta (RN-GLO-001)</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="text-purple-400">return new</span> <span class="text-yellow-300">ConfirmarAtencionMasivaResponse</span>(items.size(), <span class="text-green-300">"MSG-MAS-OCG-027"</span>, ...);<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+            }
+          </div>
+        </section>
+
+        <!-- Section 6: Persistence & SQL -->
+        <section id="tec-6" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">6.</span> Persistencia y Mutaciones SQL (Dual Schema PostgreSQL)
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
+            <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 space-y-2">
+              <span class="text-cyan-400 font-bold block">certificacion_compras.solicitud_oc_bolsa</span>
+              <pre class="text-slate-300 overflow-x-auto"><code>UPDATE certificacion_compras.solicitud_oc_bolsa
+SET estado = 2,
+    fecha_atencion = NOW(),
+    usuario_atencion_id = :authUser,
+    orden_compra = :ordenCompra,
+    cesta = :cesta,
+    costo_sap = :costoSap
+WHERE id = :idSolicitud
+  AND estado = 1;</code></pre>
+            </div>
+            <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 space-y-2">
+              <span class="text-amber-400 font-bold block">obras.planobra_bolsa</span>
+              <pre class="text-slate-300 overflow-x-auto"><code>-- Creación de OC
+UPDATE obras.planobra_bolsa
+SET orden_compra = :ordenCompra,
+    cesta = :cesta,
+    costo_sap = :costoSap,
+    estado_bolsa = 'EN OBRA'
+WHERE itemplan = :itemplanBolsa;</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 7: CoE Governance Matrix -->
+        <section id="tec-7" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">7.</span> Matriz de Cumplimiento de Lineamientos CoE
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-300 border border-slate-700 rounded-xl overflow-hidden">
+              <thead class="bg-slate-800 text-slate-200 uppercase tracking-wider">
+                <tr>
+                  <th class="p-3 border-b border-slate-700">Dominio CoE</th>
+                  <th class="p-3 border-b border-slate-700">Lineamiento Oficial</th>
+                  <th class="p-3 border-b border-slate-700">Evidencia Técnica en HU-MAS-086</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800">
+                <tr>
+                  <td class="p-3 font-semibold text-cyan-300">Gobierno API</td>
+                  <td class="p-3">RESTful Contracts & DTO Inmutability</td>
+                  <td class="p-3">Contrato canónico OpenAPI 3.0 con records Java 21 y Bean Validation.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold text-purple-300">Seguridad & DevSecOps</td>
+                  <td class="p-3">OAuth2 Scopes & ABAC</td>
+                  <td class="p-3">Scope <code>mas_despliegue:solicitud_oc_grupal:atencion_masiva:write</code> y roles RBAC.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold text-emerald-300">Arquitectura & Resiliencia</td>
+                  <td class="p-3">Transaccionalidad ACID y Rollback Total</td>
+                  <td class="p-3">Aislamiento <code>READ_COMMITTED</code> y rollback ante colisiones concurrentes de OC.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold text-amber-300">Observabilidad</td>
+                  <td class="p-3">Telemetría y Métricas Micrometer</td>
+                  <td class="p-3">Métrica <code>mas_despliegue.oc_grupal.atencion_masiva.completada</code> y Timer de latencia.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });
+
+    // Zoom & Pan Engine
+    const zoomStates = {};
+    function initZoom(contentId) {
+      if (!zoomStates[contentId]) {
+        zoomStates[contentId] = { scale: 1, translateX: 0, translateY: 0, isDragging: false, startX: 0, startY: 0 };
+        const content = document.getElementById(contentId);
+        const viewport = content.parentElement;
+
+        viewport.addEventListener('mousedown', (e) => {
+          zoomStates[contentId].isDragging = true;
+          zoomStates[contentId].startX = e.clientX - zoomStates[contentId].translateX;
+          zoomStates[contentId].startY = e.clientY - zoomStates[contentId].translateY;
+          viewport.style.cursor = 'grabbing';
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (!zoomStates[contentId].isDragging) return;
+          zoomStates[contentId].translateX = e.clientX - zoomStates[contentId].startX;
+          zoomStates[contentId].translateY = e.clientY - zoomStates[contentId].startY;
+          updateTransform(contentId);
+        });
+
+        window.addEventListener('mouseup', () => {
+          zoomStates[contentId].isDragging = false;
+          viewport.style.cursor = 'grab';
+        });
+
+        viewport.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          const delta = e.deltaY > 0 ? -0.1 : 0.1;
+          zoomStates[contentId].scale = Math.min(Math.max(0.4, zoomStates[contentId].scale + delta), 2.5);
+          updateTransform(contentId);
+        });
+      }
+    }
+
+    function updateTransform(contentId) {
+      const state = zoomStates[contentId];
+      const content = document.getElementById(contentId);
+      content.style.transform = `translate(${state.translateX}px, ${state.translateY}px) scale(${state.scale})`;
+    }
+
+    function zoomIn(contentId) {
+      initZoom(contentId);
+      zoomStates[contentId].scale = Math.min(2.5, zoomStates[contentId].scale + 0.15);
+      updateTransform(contentId);
+    }
+
+    function zoomOut(contentId) {
+      initZoom(contentId);
+      zoomStates[contentId].scale = Math.max(0.4, zoomStates[contentId].scale - 0.15);
+      updateTransform(contentId);
+    }
+
+    function resetZoom(contentId) {
+      initZoom(contentId);
+      zoomStates[contentId].scale = 1;
+      zoomStates[contentId].translateX = 0;
+      zoomStates[contentId].translateY = 0;
+      updateTransform(contentId);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initZoom('content-seq');
+    });
+  </script>
+</body>
+</html>
+

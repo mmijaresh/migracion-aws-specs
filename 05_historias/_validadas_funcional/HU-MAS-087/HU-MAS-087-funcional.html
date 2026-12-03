@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-087 - Especificación Funcional (Visor Interactivo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 480px; height: 540px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .diagram-content { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem }
+    .zoom-toolbar { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(30,41,59,0.9); padding:6px; border-radius:10px; border:1px solid #475569; }
+    .zoom-btn { width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-weight:700; background:#1e293b; color:#f1f5f9; border:1px solid #475569; border-radius:8px; cursor:pointer; transition: all 0.2s; }
+    .zoom-btn:hover { background: #334155; color: #38bdf8; }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Validado Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Especificación Funcional</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-MAS-087: Motor Fast-Track de Obras Hijas</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-MAS-087-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-500/40 text-xs font-medium rounded-lg text-purple-300 bg-purple-500/10 hover:bg-purple-500/20 transition shadow-sm">⚙️ Ver Especificación Técnica (SDD)</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Side Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-slate-800/80 backdrop-blur p-5 rounded-2xl border border-slate-700/80 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">1. Propósito de Negocio</a>
+            <a href="#sec-2" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">2. Actores y Alcance</a>
+            <a href="#sec-3" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">3. Flujo Paso a Paso</a>
+            <a href="#sec-4" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">4. Simulador Interactivo</a>
+            <a href="#sec-5" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">5. Matriz de Controles UI</a>
+            <a href="#sec-6" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">6. Reglas de Negocio</a>
+            <a href="#sec-7" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">7. Mensajería Oficial</a>
+            <a href="#sec-8" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">8. Criterios de Aceptación</a>
+          </nav>
+          <div class="pt-4 border-t border-slate-700 text-xs text-slate-400 space-y-1">
+            <p><strong>Dominio:</strong> Más Despliegue</p>
+            <p><strong>Módulo:</strong> Despacho Fast-Track</p>
+            <p><strong>Puntos de Historia:</strong> 6.00 SP (34h)</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-10">
+        
+        <!-- Metadata Header Banner -->
+        <section class="bg-gradient-to-br from-slate-800 to-slate-800/60 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-md">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+            <span class="px-3 py-1 bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-full text-xs font-semibold tracking-wide">HU-MAS-087 • Épica HL-134</span>
+            <span class="text-xs text-slate-400">Microservicio: <code>ms-obras-mas-despliegue</code> (8084)</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-3">Motor de Herencia Presupuestal y Despacho Automático Fast-Track de Obras Hijas</h2>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Motor de orquestación y herencia contractual que promueve masivamente a las obras hijas en estado <code class="text-amber-400">EN APROBACIÓN</code> directamente al estado <code class="text-emerald-400">EN OBRA</code> tras la liquidación de la bolsa de compra (<code class="text-cyan-300">RN-MAS-021</code>). Asigna automáticamente Orden de Compra, Cesta e imputación financiera (CAPEX PEP 2 u OPEX con derivación de ID Producto según <code class="text-cyan-300">RN-MAS-010</code>), eliminando la fase intermedia de espera <code class="text-slate-400">PDT. OC</code>.
+          </p>
+        </section>
+
+        <!-- Section 1: Business Purpose -->
+        <section id="sec-1" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">1.</span> Propósito y Valor de Negocio
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <h4 class="font-semibold text-cyan-300 mb-1">Como:</h4>
+              <p class="text-slate-300">Sistema Orquestador HubLean, Analista GETEC o Gestor Integratel de Más Despliegue.</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <h4 class="font-semibold text-emerald-300 mb-1">Quiero:</h4>
+              <p class="text-slate-300">Promover de forma masiva e instantánea a las obras hijas cotizadas hacia el estado EN OBRA.</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <h4 class="font-semibold text-purple-300 mb-1">Para:</h4>
+              <p class="text-slate-300">Erradicar la tramitación individual de solicitudes de compra y habilitar a las contratas de inmediato en campo.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Actors & Scope -->
+        <section id="sec-2" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">2.</span> Actores, Alcance y Límites de Operación
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="bg-slate-800/50 p-5 rounded-xl border border-slate-700 space-y-3">
+              <h4 class="font-bold text-emerald-400 flex items-center gap-2">✅ Dentro del Alcance</h4>
+              <ul class="list-disc list-inside space-y-1.5 text-slate-300">
+                <li>Bypass automático del estado <code class="text-slate-400">PDT. OC</code> para obras hijas cotizadas (<code class="text-cyan-300">RN-MAS-021</code>).</li>
+                <li>Herencia sincrónica de la Orden de Compra y Cesta de la bolsa contenedora.</li>
+                <li>Generación del código secuencial de solicitud hijo en estado <strong>ATENDIDO</strong>.</li>
+                <li>Imputación presupuestal condicional: PEP 2 en CAPEX, o CECO/Cuenta/Línea e ID Producto derivado en OPEX TDP.</li>
+                <li>Panel de auditoría <code class="text-amber-300">pnlResultadoFastTrack</code> con resumen cuantitativo y exportación Excel.</li>
+              </ul>
+            </div>
+            <div class="bg-slate-800/50 p-5 rounded-xl border border-slate-700 space-y-3">
+              <h4 class="font-bold text-rose-400 flex items-center gap-2">🚫 Fuera del Alcance</h4>
+              <ul class="list-disc list-inside space-y-1.5 text-slate-300">
+                <li>Bolsas en modalidad Edición de OC o Anulación de OC (Fast-Track aplica exclusivamente a Creación de OC).</li>
+                <li>Obras hijas que no cuenten con cotización previa de Mano de Obra aprobada.</li>
+                <li>Obras ejecutadas bajo modalidad unitaria independiente fuera de bolsas grupales.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Step-by-Step Flow with Zoom/Pan -->
+        <section id="sec-3" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">3.</span> Flujo de Navegación e Interacción Paso a Paso
+          </h3>
+          <p class="text-sm text-slate-300">
+            Diagrama del motor de orquestación Fast-Track, bifurcación de financiamiento y bypass de compras:
+          </p>
+          <div class="diagram-viewport" id="viewport-flow">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn('content-flow')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('content-flow')" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoom('content-flow')" title="Restablecer">↺</button>
+            </div>
+            <div class="diagram-content" id="content-flow">
+              <div class="mermaid">
+flowchart TD
+    Inicio(["🟢 Inicio: Liquidación Exitosa de Creación OC (HU-MAS-086)"]) --> VerificarModalidad{"¿Modalidad Creación OC?"}
+    
+    VerificarModalidad -- No --> FinOmitido(["🔴 Fin: Fast-Track no aplica para Edición ni Anulación"])
+    
+    VerificarModalidad -- Sí --> RecuperarHijos["Recuperar obras hijas de la bolsa contenedora"]
+    RecuperarHijos --> FiltrarEstado{"¿Obra hija en estado 'EN APROBACIÓN'?"}
+    
+    FiltrarEstado -- No --> OmitirObra["Omitir obra: Mantiene estado actual"]
+    OmitirObra --> SiguienteObra{"¿Quedan obras hijas pendientes?"}
+    
+    FiltrarEstado -- Sí --> EvaluarPresupuesto{"Evaluar Naturaleza Presupuestal"}
+    
+    EvaluarPresupuesto -- CAPEX --> ImputarCapex["Asignar elemento PEP 2 de la bolsa"]
+    
+    EvaluarPresupuesto -- OPEX --> EvaluarContrato{"¿Contrato Marco es TDP?"}
+    EvaluarContrato -- No --> ImputarOpexStandard["Asignar CECO, Cuenta, Área Funcional y Línea OPEX"]
+    
+    EvaluarContrato -- Sí --> BuscarProducto{"Consultar Cuenta x Producto"}
+    BuscarProducto -- No Existe --> DispararErrorProducto["Interrumpir obra hija: Alerta 'MSG-MAS-OCG-026'"]
+    DispararErrorProducto --> RevertirObraHija["Revertir mutación de obra específica"]
+    RevertirObraHija --> SiguienteObra
+    
+    BuscarProducto -- Existe --> DerivarProducto["Asignar CECO, Cuenta, Línea OPEX e ID Producto"]
+    
+    ImputarCapex --> AsignarDatosBolsa["Heredar Orden de Compra y Cesta de la Bolsa"]
+    ImputarOpexStandard --> AsignarDatosBolsa
+    DerivarProducto --> AsignarDatosBolsa
+    
+    AsignarDatosBolsa --> GenerarSolicitudHijo["Generar solicitud correlativa hijo en estado 'ATENDIDO'"]
+    GenerarSolicitudHijo --> PromoverEstado["Promover obra hija directamente a 'EN OBRA' (Bypass PDT. OC)"]
+    PromoverEstado --> RegistrarAuditoria["Persistir trazabilidad inmutable (RN-GLO-001)"]
+    
+    RegistrarAuditoria --> SiguienteObra
+    
+    SiguienteObra -- Sí --> FiltrarEstado
+    SiguienteObra -- No --> ConsolidarResultados["Consolidar total de obras hijas promovidas"]
+    
+    ConsolidarResultados --> DesplegarPanel["Desplegar en pantalla panel 'pnlResultadoFastTrack'"]
+    DesplegarPanel --> MostrarNotificacion["Emitir notificación de éxito 'MSG-MAS-SUC-087'"]
+    MostrarNotificacion --> OpcionesGestor{"¿Gestor requiere exportar bitácora?"}
+    
+    OpcionesGestor -- Sí --> ClickExportar["Gestor pulsa 'btnExportarReporteFastTrack'"]
+    ClickExportar --> DescargarExcel["Descargar informe consolidado en Excel"]
+    DescargarExcel --> FinExito(["🟢 Fin: Obras hijas en campo listas para ejecución"])
+    
+    OpcionesGestor -- No --> FinExito
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4: Interactive Simulator -->
+        <section id="sec-4" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">4.</span> Simulador Interactivo de Despacho Fast-Track (RN-MAS-021)
+          </h3>
+          <p class="text-sm text-slate-300">
+            Experimente la conmutación de estados, el bypass de <code class="text-slate-400">PDT. OC</code> y la derivación contable para obras hijas:
+          </p>
+
+          <div class="bg-slate-800/80 p-6 rounded-2xl border border-slate-700 shadow-inner space-y-6">
+            <!-- Controls -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Naturaleza Presupuestal:</label>
+                <select id="simTipoPresupuesto" onchange="ejecutarSimulador()" class="w-full bg-slate-900 border border-slate-700 text-sm rounded-lg p-2 text-slate-200 focus:outline-none focus:border-cyan-500">
+                  <option value="CAPEX">CAPEX (Inversión / PEP 2)</option>
+                  <option value="OPEX_TDP">OPEX con Contrato TDP (Deriva ID Producto)</option>
+                  <option value="OPEX_ERR">OPEX TDP con Cuenta sin ID Producto (Simula Error)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Volumen de Obras Hijas:</label>
+                <select id="simVolumen" onchange="ejecutarSimulador()" class="w-full bg-slate-900 border border-slate-700 text-sm rounded-lg p-2 text-slate-200 focus:outline-none focus:border-cyan-500">
+                  <option value="5">5 obras hijas en EN APROBACIÓN</option>
+                  <option value="12">12 obras hijas en EN APROBACIÓN</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Datos de Bolsa Heredados:</label>
+                <div class="p-2 bg-slate-900 border border-slate-700 rounded-lg text-xs font-mono text-cyan-300 truncate">
+                  OC: 4500987123 | CST: 2024-9981
+                </div>
+              </div>
+            </div>
+
+            <!-- Dashboard Result Panel Simulation (pnlResultadoFastTrack) -->
+            <div id="pnlResultadoFastTrack" class="bg-slate-900/90 p-5 rounded-xl border border-slate-700 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                  <span class="p-2 rounded-lg bg-emerald-500/20 text-emerald-300 text-sm">⚡</span>
+                  <div>
+                    <h4 class="text-sm font-bold text-white">Resultado de Ejecución Fast-Track (RN-MAS-021)</h4>
+                    <span id="lblTotalHijosPromovidos" class="text-xs font-semibold text-emerald-400">5 obras hijas promovidas exitosamente al estado EN OBRA</span>
+                  </div>
+                </div>
+                <button onclick="simularDescargaExcel()" class="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+                  <span>📥 Descargar Bitácora Excel</span>
+                </button>
+              </div>
+
+              <!-- Data Table -->
+              <div class="overflow-x-auto text-xs">
+                <table class="w-full text-left text-slate-300">
+                  <thead class="bg-slate-800 text-slate-400 font-semibold uppercase text-[10px]">
+                    <tr>
+                      <th class="p-2.5">#</th>
+                      <th class="p-2.5">Itemplan Hijo</th>
+                      <th class="p-2.5 text-center">Estado Anterior</th>
+                      <th class="p-2.5 text-center">Nuevo Estado</th>
+                      <th class="p-2.5">OC Heredada</th>
+                      <th class="p-2.5">Financiamiento Imputado</th>
+                      <th class="p-2.5">ID Producto</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tblDetalleHijosPromovidosBody" class="divide-y divide-slate-800 font-mono text-xs">
+                    <!-- Populated by JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Toast Notification Area -->
+            <div id="simToastArea" class="p-3.5 rounded-xl border text-xs"></div>
+          </div>
+        </section>
+
+        <!-- Section 5: UI Controls Matrix -->
+        <section id="sec-5" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">5.</span> Matriz de Componentes de Interfaz y Controles de Pantalla
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm text-slate-300 border border-slate-700 rounded-xl overflow-hidden">
+              <thead class="bg-slate-800 text-slate-200 text-xs uppercase tracking-wider">
+                <tr>
+                  <th class="p-3 border-b border-slate-700">Control UI</th>
+                  <th class="p-3 border-b border-slate-700">Tipo de Elemento</th>
+                  <th class="p-3 border-b border-slate-700 text-center">¿Obligatorio?</th>
+                  <th class="p-3 border-b border-slate-700">Función Operativa y Evento</th>
+                  <th class="p-3 border-b border-slate-700">Comportamiento Reactivo</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800 text-xs">
+                <tr>
+                  <td class="p-3 font-mono text-cyan-300">pnlResultadoFastTrack</td>
+                  <td class="p-3">Panel Contenedor</td>
+                  <td class="p-3 text-center font-bold text-emerald-400">Sí</td>
+                  <td class="p-3">Agrupa el informe analítico de la ejecución Fast-Track.</td>
+                  <td class="p-3">Se visualiza automáticamente tras el commit exitoso de la bolsa.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-mono text-cyan-300">lblTotalHijosPromovidos</td>
+                  <td class="p-3">Etiqueta Numérica / Chip</td>
+                  <td class="p-3 text-center font-bold text-emerald-400">Sí</td>
+                  <td class="p-3">Informa la cantidad total de obras promovidas a EN OBRA.</td>
+                  <td class="p-3">Chip visual en verde esmeralda con el recuento total.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-mono text-cyan-300">tblDetalleHijosPromovidos</td>
+                  <td class="p-3">Grilla de Auditoría</td>
+                  <td class="p-3 text-center font-bold text-emerald-400">Sí</td>
+                  <td class="p-3">Presenta el desglose individual de cada obra hija despachada.</td>
+                  <td class="p-3">Grilla paginada con 6 columnas de trazabilidad contractual.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-mono text-cyan-300">lblEstadoHijoNuevo</td>
+                  <td class="p-3">Badge de Estado</td>
+                  <td class="p-3 text-center font-bold text-emerald-400">Sí</td>
+                  <td class="p-3">Muestra el nuevo estado operativo alcanzado.</td>
+                  <td class="p-3">Fija invariable el estado verde <code>EN OBRA</code> (Bypass PDT. OC).</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-mono text-cyan-300">btnExportarReporteFastTrack</td>
+                  <td class="p-3">Botón de Descarga</td>
+                  <td class="p-3 text-center text-slate-500">No</td>
+                  <td class="p-3">Descarga en Excel la bitácora de obras despachadas. Dispara <code>onClick</code>.</td>
+                  <td class="p-3">Genera el archivo <code>.xlsx</code> con la auditoría de ejecución.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 6: Business Rules -->
+        <section id="sec-6" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">6.</span> Reglas de Negocio Oficiales (SSOT)
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-slate-800/60 rounded-xl border border-slate-700">
+              <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold">RN-MAS-021</span>
+              <h4 class="font-bold text-slate-200 mt-2 mb-1">Fast-Track y Bypass de Solicitud de OC</h4>
+              <p class="text-slate-400">Las obras hijas en estado EN APROBACIÓN heredan directamente la OC y Cesta de la bolsa y pasan a EN OBRA, omitiendo por completo el estado PDT. OC.</p>
+            </div>
+            <div class="p-4 bg-slate-800/60 rounded-xl border border-slate-700">
+              <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-mono font-bold">RN-MAS-010</span>
+              <h4 class="font-bold text-slate-200 mt-2 mb-1">Imputación Presupuestaria Condicional OPEX vs CAPEX</h4>
+              <p class="text-slate-400">Si es CAPEX imputa PEP 2. Si es OPEX TDP imputa CECO, Cuenta, Área Funcional y deriva obligatoriamente el ID Producto desde <code>cuenta_x_producto</code>.</p>
+            </div>
+            <div class="p-4 bg-slate-800/60 rounded-xl border border-slate-700">
+              <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-mono font-bold">RN-MAS-011</span>
+              <h4 class="font-bold text-slate-200 mt-2 mb-1">Asociación Jerárquica Condicional a Itemplan Grupal</h4>
+              <p class="text-slate-400">Todas las obras promovidas deben encontrarse estrictamente subordinadas en la relación maestro-detalle al Itemplan Bolsa atendido.</p>
+            </div>
+            <div class="p-4 bg-slate-800/60 rounded-xl border border-slate-700">
+              <span class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 font-mono font-bold">RN-GLO-001</span>
+              <h4 class="font-bold text-slate-200 mt-2 mb-1">Auditoría Inmutable del Sistema</h4>
+              <p class="text-slate-400">Cada promoción de obra hija persiste fecha, usuario y genera el registro en <code>solicitud_orden_compra</code> con estado ATENDIDO (2).</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 7: Official Messaging -->
+        <section id="sec-7" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">7.</span> Mensajería Oficial del Sistema
+          </h3>
+          <div class="space-y-2 text-xs">
+            <div class="p-3 bg-emerald-950/30 border border-emerald-500/30 rounded-xl flex items-center justify-between">
+              <div>
+                <span class="font-mono font-bold text-emerald-400">MSG-MAS-SUC-087</span>
+                <p class="text-slate-200 font-medium">"Mecanismo Fast-Track ejecutado: {count} obras hijas fueron promovidas exitosamente al estado EN OBRA con su OC heredada."</p>
+              </div>
+              <span class="text-slate-400 text-right">Éxito en Despacho Masivo</span>
+            </div>
+            <div class="p-3 bg-rose-950/30 border border-rose-500/30 rounded-xl flex items-center justify-between">
+              <div>
+                <span class="font-mono font-bold text-rose-400">MSG-MAS-OCG-026</span>
+                <p class="text-slate-200 font-medium">"No se encontró el id producto asociado a la cuenta."</p>
+              </div>
+              <span class="text-slate-400 text-right">Bloqueo por Cuenta sin Producto</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 8: Acceptance Criteria BDD -->
+        <section id="sec-8" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">8.</span> Criterios de Aceptación (Escenarios BDD Gherkin)
+          </h3>
+          <div class="space-y-4 text-xs font-mono">
+            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-slate-300 space-y-1">
+              <span class="text-cyan-400 font-bold">@HU-MAS-087 @smoke @happy_path @fast_track</span>
+              <p class="text-emerald-400 font-bold">Escenario: Ejecución automática exitosa del mecanismo Fast-Track para obras hijas</p>
+              <p class="text-slate-400">Dado que una solicitud de bolsa de Creación fue atendida exitosamente con OC "4500987123" y Cesta "2024-9981"</p>
+              <p class="text-slate-400">Y la bolsa contiene 12 obras hijas en estado "EN APROBACIÓN"</p>
+              <p class="text-slate-400">Cuando el motor Fast-Track procesa la bolsa mediante "RN-MAS-021"</p>
+              <p class="text-slate-400">Entonces el sistema genera para cada una un nuevo código correlativo de solicitud hijo</p>
+              <p class="text-slate-400">Y actualiza el maestro de cada hijo transicionándolo directamente al estado "EN OBRA"</p>
+              <p class="text-slate-400">Y asigna a cada hijo la OC y Cesta heredadas</p>
+              <p class="text-slate-400">Y despliega en pantalla el panel "pnlResultadoFastTrack" informando el éxito del despacho</p>
+            </div>
+            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-slate-300 space-y-1">
+              <span class="text-cyan-400 font-bold">@HU-MAS-087 @negative @missing_id_producto</span>
+              <p class="text-rose-400 font-bold">Escenario: Detección de cuenta contable sin ID Producto asociado en contrato TDP</p>
+              <p class="text-slate-400">Dado que una obra hija opera bajo OPEX con contrato marco TDP</p>
+              <p class="text-slate-400">Pero la cuenta contable asignada no posee registro en "cuenta_x_producto"</p>
+              <p class="text-slate-400">Cuando el sistema intenta derivar el producto contable</p>
+              <p class="text-slate-400">Entonces el motor interrumpe el procesamiento de esa obra</p>
+              <p class="text-slate-400">Y emite la excepción con el mensaje "MSG-MAS-OCG-026"</p>
+              <p class="text-slate-400">Y revierte la transición de dicha obra para evitar inconsistencias contables</p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });
+
+    // Zoom & Pan Engine
+    const zoomStates = {};
+    function initZoom(contentId) {
+      if (!zoomStates[contentId]) {
+        zoomStates[contentId] = { scale: 1, translateX: 0, translateY: 0, isDragging: false, startX: 0, startY: 0 };
+        const content = document.getElementById(contentId);
+        const viewport = content.parentElement;
+
+        viewport.addEventListener('mousedown', (e) => {
+          zoomStates[contentId].isDragging = true;
+          zoomStates[contentId].startX = e.clientX - zoomStates[contentId].translateX;
+          zoomStates[contentId].startY = e.clientY - zoomStates[contentId].translateY;
+          viewport.style.cursor = 'grabbing';
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (!zoomStates[contentId].isDragging) return;
+          zoomStates[contentId].translateX = e.clientX - zoomStates[contentId].startX;
+          zoomStates[contentId].translateY = e.clientY - zoomStates[contentId].startY;
+          updateTransform(contentId);
+        });
+
+        window.addEventListener('mouseup', () => {
+          zoomStates[contentId].isDragging = false;
+          viewport.style.cursor = 'grab';
+        });
+
+        viewport.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          const delta = e.deltaY > 0 ? -0.1 : 0.1;
+          zoomStates[contentId].scale = Math.min(Math.max(0.4, zoomStates[contentId].scale + delta), 2.5);
+          updateTransform(contentId);
+        });
+      }
+    }
+
+    function updateTransform(contentId) {
+      const state = zoomStates[contentId];
+      const content = document.getElementById(contentId);
+      content.style.transform = `translate(${state.translateX}px, ${state.translateY}px) scale(${state.scale})`;
+    }
+
+    function zoomIn(contentId) {
+      initZoom(contentId);
+      zoomStates[contentId].scale = Math.min(2.5, zoomStates[contentId].scale + 0.15);
+      updateTransform(contentId);
+    }
+
+    function zoomOut(contentId) {
+      initZoom(contentId);
+      zoomStates[contentId].scale = Math.max(0.4, zoomStates[contentId].scale - 0.15);
+      updateTransform(contentId);
+    }
+
+    function resetZoom(contentId) {
+      initZoom(contentId);
+      zoomStates[contentId].scale = 1;
+      zoomStates[contentId].translateX = 0;
+      zoomStates[contentId].translateY = 0;
+      updateTransform(contentId);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initZoom('content-flow');
+      ejecutarSimulador();
+    });
+
+    // Interactive Simulator Logic
+    function ejecutarSimulador() {
+      const tipo = document.getElementById('simTipoPresupuesto').value;
+      const volumen = parseInt(document.getElementById('simVolumen').value);
+      const tableBody = document.getElementById('tblDetalleHijosPromovidosBody');
+      const lblTotal = document.getElementById('lblTotalHijosPromovidos');
+      const toastArea = document.getElementById('simToastArea');
+
+      let rowsHtml = '';
+      let promovidos = 0;
+
+      if (tipo === 'OPEX_ERR') {
+        promovidos = volumen - 1;
+        lblTotal.textContent = `${promovidos} de ${volumen} obras hijas promovidas (1 observada por cuenta sin producto)`;
+        toastArea.className = 'p-3.5 rounded-xl border border-rose-500/30 bg-rose-950/40 text-rose-300 space-y-1';
+        toastArea.innerHTML = `
+          <div class="flex items-center gap-2 font-bold text-sm">
+            <span>⚠️</span> Alerta Contable Detectada
+          </div>
+          <p class="font-mono">MSG-MAS-OCG-026: "No se encontró el id producto asociado a la cuenta."</p>
+          <p class="text-slate-300">La obra 24-010000010${volumen} fue revertida para evitar inconsistencias contables. Las ${promovidos} obras restantes fueron despachadas.</p>
+        `;
+      } else {
+        promovidos = volumen;
+        lblTotal.textContent = `${promovidos} obras hijas promovidas exitosamente al estado EN OBRA`;
+        toastArea.className = 'p-3.5 rounded-xl border border-emerald-500/30 bg-emerald-950/40 text-emerald-300 space-y-1';
+        toastArea.innerHTML = `
+          <div class="flex items-center gap-2 font-bold text-sm">
+            <span>✅</span> Mecanismo Fast-Track Exitoso
+          </div>
+          <p class="font-mono">MSG-MAS-SUC-087: "Mecanismo Fast-Track ejecutado: ${promovidos} obras hijas fueron promovidas exitosamente al estado EN OBRA con su OC heredada."</p>
+          <p class="text-slate-300">Se omitió la fase intermedia PDT. OC en cumplimiento estricto de la regla <code>RN-MAS-021</code>.</p>
+        `;
+      }
+
+      for (let i = 1; i <= volumen; i++) {
+        const itemplan = `24-010000010${i}`;
+        const esError = (tipo === 'OPEX_ERR' && i === volumen);
+
+        let financiamiento = 'CAPEX (PEP2-001)';
+        let idProd = '-';
+        let estadoNuevo = '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold">EN OBRA (3)</span>';
+
+        if (tipo === 'OPEX_TDP') {
+          financiamiento = 'OPEX (CECO: 9812 / Cta: 6510)';
+          idProd = '<span class="text-cyan-300 font-bold">PRD-8821</span>';
+        } else if (tipo === 'OPEX_ERR') {
+          if (esError) {
+            financiamiento = 'OPEX (Cta sin producto)';
+            idProd = '<span class="text-rose-400 font-bold">ERROR</span>';
+            estadoNuevo = '<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-semibold">EN APROBACIÓN (2)</span>';
+          } else {
+            financiamiento = 'OPEX (CECO: 9812 / Cta: 6510)';
+            idProd = '<span class="text-cyan-300 font-bold">PRD-8821</span>';
+          }
+        }
+
+        rowsHtml += `
+          <tr class="${esError ? 'bg-rose-950/20 text-rose-300' : 'hover:bg-slate-800/40'}">
+            <td class="p-2.5 font-bold">${i}</td>
+            <td class="p-2.5 text-cyan-300 font-bold">${itemplan}</td>
+            <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-semibold">EN APROBACIÓN (2)</span></td>
+            <td class="p-2.5 text-center">${estadoNuevo}</td>
+            <td class="p-2.5 text-slate-200">OC-4500987123</td>
+            <td class="p-2.5">${financiamiento}</td>
+            <td class="p-2.5 text-center">${idProd}</td>
+          </tr>
+        `;
+      }
+
+      tableBody.innerHTML = rowsHtml;
+    }
+
+    function simularDescargaExcel() {
+      alert("Simulación: Descargando bitacora_fast_track_obras_hijas.xlsx...");
+    }
+  </script>
+</body>
+</html>
+
