@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-208 (Técnica): Descarga y Auditoría de Evidencias de Materiales en Excel con Centro Logístico PR02</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 520px; height: 640px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(30,41,59,0.9); padding: 6px; border-radius: 10px; border: 1px solid #475569; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #1e293b; border: 1px solid #475569; border-radius: 8px; color: #e2e8f0; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #334155; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Técnica · Backend / Streaming</span>
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Apache POI · Java 21</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-FIJ-208: Exportación de Materiales Excel</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-208-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-blue-500/50 text-xs font-medium rounded-lg text-blue-300 bg-blue-950/60 hover:bg-blue-900/60 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges Técnicos -->
+    <div class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-700 text-slate-200">Microservicio: ms-fija-gestion-vr</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">Apache POI SXSSFWorkbook</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-900/60 text-blue-300 border border-blue-700/50">PostgreSQL Aurora</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Scope: fija:materiales:audit</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">Estado: Validado Funcional</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Especificación Técnica: Descarga y Auditoría de Evidencias de Materiales en Excel con Centro Logístico PR02</h1>
+      <p class="mt-2 text-slate-400 text-sm sm:text-base leading-relaxed">Generación reactiva en streaming binario con Apache POI bajo el libro "ValeDatos", centro fijado en PR02 y cálculo formulado de costos totales.</p>
+    </div>
+
+    <!-- Contrato REST OpenAPI 3.0 -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-6">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-white">1. Contrato REST OpenAPI 3.0</h2>
+        <span class="px-2.5 py-0.5 rounded text-xs font-bold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">GET /api/v1/fija/gestion-vr/opex/po/{codigoPo}/materiales/exportar</span>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Parámetros de Ruta (Path Variables)</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-900/60 border-b border-slate-700 text-slate-300">
+                  <th class="p-2.5 font-bold">Parámetro</th>
+                  <th class="p-2.5 font-bold">Tipo</th>
+                  <th class="p-2.5 font-bold">Requerido</th>
+                  <th class="p-2.5 font-bold">Descripción</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-700/50 text-slate-400">
+                <tr>
+                  <td class="p-2.5 font-mono text-purple-300">codigoPo</td>
+                  <td class="p-2.5">String</td>
+                  <td class="p-2.5 text-emerald-400 font-bold">Sí</td>
+                  <td class="p-2.5">Código identificador correlativo de la orden PTR/PO de materiales (ej. <code>2026-030300015</code>).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Cabeceras de Respuesta HTTP (200 OK)</h3>
+          <pre class="bg-slate-950 p-4 rounded-xl text-xs overflow-x-auto text-emerald-300 border border-slate-800"><code>Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+Content-Disposition: attachment; filename="ValeDatos_2026-030300015.xlsx"
+Cache-Control: no-cache, no-store, must-revalidate</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- DTOs Java 21 Record -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-white">2. Modelos DTO Inmutables (Java 21 Records)</h2>
+        <span class="text-xs font-mono text-purple-400">Spring Boot 3</span>
+      </div>
+      <pre class="bg-slate-950 p-4 rounded-xl text-xs overflow-x-auto text-purple-300 border border-slate-800"><code>package com.telefonica.fija.gestionvr.dto;
+
+import java.math.BigDecimal;
+
+public record MaterialOpexDetalleDTO(
+    String itemplan,
+    String estadoPlan,
+    String codigoPo,
+    String estadoPo,
+    String codigoMaterial,
+    String material,
+    String eecc,
+    String centro,       // Invariablemente "PR02"
+    String almacen,      // Resuelto por cruce Jefatura x EECC (ej. "BF12")
+    BigDecimal costoMat,
+    BigDecimal cantIngresada,
+    BigDecimal total     // Calculado: costoMat * cantIngresada
+) {}</code></pre>
+    </div>
+
+    <!-- Lógica de Generación Apache POI -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-white">3. Generador en Streaming (Apache POI SXSSFWorkbook)</h2>
+        <span class="text-xs font-mono text-emerald-400">Buffer 100 filas</span>
+      </div>
+      <pre class="bg-slate-950 p-4 rounded-xl text-xs overflow-x-auto text-blue-300 border border-slate-800"><code>// SXSSFWorkbook con buffer de 100 filas en memoria para optimizar Heap
+try (SXSSFWorkbook workbook = new SXSSFWorkbook(100);
+     ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+
+    SXSSFSheet sheet = workbook.createSheet("ValeDatos");
+    // Renderizado de cabeceras oficiales (12 columnas)
+    Row headerRow = sheet.createRow(0);
+    for (int i = 0; i < CABECERAS.length; i++) {
+        Cell cell = headerRow.createCell(i);
+        cell.setCellValue(CABECERAS[i]);
+    }
+    // Llenado de filas en stream
+    ...
+    workbook.write(out);
+    workbook.dispose(); // Purga archivos temporales en disco
+    return out.toByteArray();
+}</code></pre>
+    </div>
+
+    <!-- Diagrama de Secuencia E2E -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-white">4. Diagrama de Secuencia E2E (Mermaid Nativo)</h2>
+        <span class="text-xs text-blue-400 bg-blue-900/40 px-2 py-0.5 rounded border border-blue-700/50 no-print">💡 Arrastra para mover o usa la rueda para zoom</span>
+      </div>
+      <div class="dv" id="seq-viewport">
+        <div class="zt">
+          <button class="zb" onclick="zoomIn()" title="Acercar">+</button>
+          <button class="zb" onclick="zoomOut()" title="Alejar">-</button>
+          <button class="zb" onclick="resetZoom()" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="seq-content">
+          <pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Gestor as Gestor Integratel (TDP)
+    participant UI as Angular SPA (/liquiOpex)
+    participant GW as AWS API Gateway
+    participant Svc as Core ms-fija-gestion-vr
+    participant DB as Aurora PostgreSQL
+    participant MSK as Apache Kafka (MSK)
+
+    Gestor->>UI: Clic en botón inferior ACCIÓN (btnDescargarMateriales)
+    UI->>UI: Activa micro-spinner en el botón
+    UI->>GW: GET /api/v1/fija/gestion-vr/opex/po/{codigoPo}/materiales/exportar
+    Note over UI,GW: Cabecera Authorization: Bearer <JWT>
+    GW->>GW: Valida firma JWT y evalúa scope 'fija:materiales:audit'
+    GW->>Svc: Enruta petición autorizada
+    
+    Svc->>Svc: Aplica regla SoD (SOD-FIJ-001: Bloqueo a contratas)
+    Svc->>DB: Consulta partidas, Centro PR02 y Almacén Jefatura x EECC
+    DB-->>Svc: Retorna List<MaterialOpexDetalleDTO>
+    
+    Svc->>Svc: Genera SXSSFWorkbook pestaña "ValeDatos" con 12 columnas
+    Svc->>MSK: Publica evento telecom.fija.gestion_vr.trazabilidad.v1
+    Svc-->>GW: 200 OK con binary stream y Content-Disposition
+    GW-->>UI: Blob binario (.xlsx)
+    
+    UI->>UI: Dispara descarga automática mediante window.URL.createObjectURL
+    UI->>UI: Restaura ícono del botón
+    UI-->>Gestor: Archivo descargado en el navegador (ValeDatos_[TIMESTAMP].xlsx)
+          </pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Eventos Kafka y Observabilidad -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-slate-800/80 p-6 rounded-2xl border border-slate-700 shadow-xl space-y-3">
+        <h2 class="text-base font-bold text-white border-b border-slate-700 pb-2">5. Eventos Kafka de Trazabilidad</h2>
+        <p class="text-xs text-slate-400">Tópico: <code class="text-purple-300">telecom.fija.gestion_vr.trazabilidad.v1</code></p>
+        <pre class="bg-slate-950 p-3 rounded-xl text-xs overflow-x-auto text-purple-300 border border-slate-800"><code>{
+  "eventId": "b2c3d4e5-f6a7-8901-bcde-2345678901fa",
+  "eventType": "com.telefonica.fija.gestionvr.descarga_materiales_opex",
+  "timestamp": "2026-11-30T12:00:00Z",
+  "userId": "JROMERO",
+  "codigoPo": "2026-030300015",
+  "centroLogistico": "PR02",
+  "montoTotalExportado": 1232.00
+}</code></pre>
+      </div>
+
+      <div class="bg-slate-800/80 p-6 rounded-2xl border border-slate-700 shadow-xl space-y-3">
+        <h2 class="text-base font-bold text-white border-b border-slate-700 pb-2">6. Observabilidad y Métricas</h2>
+        <ul class="text-xs space-y-2 text-slate-400">
+          <li><strong>Endpoint Health:</strong> <code class="text-emerald-300">/actuator/health</code> (DB ping, disk space temporal POI).</li>
+          <li><strong>Métrica Latencia:</strong> <code class="text-blue-300">gestion_vr.opex.export_materiales.duration</code>.</li>
+          <li><strong>Métrica Volumen:</strong> <code class="text-purple-300">gestion_vr.opex.export_materiales.bytes</code>.</li>
+          <li><strong>Métrica Excepciones:</strong> <code class="text-red-300">gestion_vr.opex.export_materiales.error_count</code>.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark' });
+
+    let scale = 1, posX = 0, posY = 0, isDragging = false, startX, startY;
+    const content = document.getElementById('seq-content');
+    const viewport = document.getElementById('seq-viewport');
+
+    function updateTransform() {
+      content.style.transform = `translate(${posX}px, ${posY}px) scale(${scale})`;
+    }
+
+    function zoomIn() { scale = Math.min(scale * 1.2, 3); updateTransform(); }
+    function zoomOut() { scale = Math.max(scale / 1.2, 0.4); updateTransform(); }
+    function resetZoom() { scale = 1; posX = 0; posY = 0; updateTransform(); }
+
+    viewport.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.zt')) return;
+      isDragging = true;
+      startX = e.clientX - posX;
+      startY = e.clientY - posY;
+      viewport.style.cursor = 'grabbing';
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      posX = e.clientX - startX;
+      posY = e.clientY - startY;
+      updateTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+      viewport.style.cursor = 'grab';
+    });
+
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const delta = e.deltaY > 0 ? 0.9 : 1.1;
+      scale = Math.min(Math.max(scale * delta, 0.4), 3);
+      updateTransform();
+    }, { passive: false });
+  </script>
+</body>
+</html>

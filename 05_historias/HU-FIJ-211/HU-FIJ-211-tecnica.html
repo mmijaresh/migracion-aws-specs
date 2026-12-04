@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-211 (Técnica): Bandeja de Aprobación CAPEX con Triple Condición</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 520px; height: 640px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(30,41,59,0.9); padding: 6px; border-radius: 10px; border: 1px solid #475569; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #1e293b; border: 1px solid #475569; border-radius: 8px; color: #e2e8f0; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #334155; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Técnica · Backend / Filtrado</span>
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Spring Boot 3 · JPA Specs</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-FIJ-211: Consulta y Filtrado CAPEX (Triple Condición)</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-211-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-blue-500/50 text-xs font-medium rounded-lg text-blue-300 bg-blue-950/60 hover:bg-blue-900/60 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges Técnicos -->
+    <div class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-700 text-slate-200">Microservicio: ms-fija-gestion-vr</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-900/60 text-indigo-300 border border-indigo-700/50">Spring Data JPA Specs</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">Aurora PostgreSQL Partial Index</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Scope: fija:capex:approve</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">Estado: Validado Funcional</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Especificación Técnica: Consulta y Filtrado Multicriterio en Bandeja de Aprobación CAPEX con Triple Condición de Visibilidad</h1>
+      <p class="mt-2 text-slate-400 text-sm sm:text-base leading-relaxed">
+        Motor de consulta optimizado con índices compuestos parciales sobre órdenes CAPEX pre-aprobadas, especificaciones dinámicas JPA, paginación configurable y soporte para diagnóstico de robot RPA.
+      </p>
+    </div>
+
+    <!-- 1. Bloques de Arquitectura -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-slate-800/80 p-5 rounded-xl border border-slate-700 shadow-lg">
+        <h3 class="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-2">Triple Condición</h3>
+        <p class="text-sm font-semibold text-white">Filtro Invariante en SQL</p>
+        <p class="text-xs text-slate-400 mt-1">Exclusión automática de órdenes sin PEP 2, sin Grafo o con estado distinto de <code>Pre-aprobado</code> (código 2).</p>
+      </div>
+      <div class="bg-slate-800/80 p-5 rounded-xl border border-slate-700 shadow-lg">
+        <h3 class="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-2">Optimización Aurora</h3>
+        <p class="text-sm font-semibold text-white">Índice B-Tree Parcial</p>
+        <p class="text-xs text-slate-400 mt-1"><code>idx_po_capex_triple_condicion</code> cubre los filtros principales y reduce drásticamente el escaneo secuencial.</p>
+      </div>
+      <div class="bg-slate-800/80 p-5 rounded-xl border border-slate-700 shadow-lg">
+        <h3 class="text-xs font-bold text-purple-400 uppercase tracking-wider mb-2">Seguridad SoD</h3>
+        <p class="text-sm font-semibold text-white">OAuth2 / Spring Security</p>
+        <p class="text-xs text-slate-400 mt-1">Evaluación de permisos DB 11, scope <code>fija:capex:approve</code> y bloqueo perimetral a contratas (<code>SOD-FIJ-001</code>).</p>
+      </div>
+    </div>
+
+    <!-- 2. Diagrama de Secuencia E2E (Mermaid Interactivo con Pan & Zoom) -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white flex items-center gap-2">
+            <span>⚡ Diagrama de Secuencia E2E: Consulta y Carga de Grilla CAPEX</span>
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">Explora el flujo usando los controles de zoom o arrastrando con el ratón.</p>
+        </div>
+      </div>
+
+      <div class="dv" id="seq-viewport">
+        <div class="zt">
+          <button class="zb" onclick="zoomIn()" title="Acercar">+</button>
+          <button class="zb" onclick="zoomOut()" title="Alejar">−</button>
+          <button class="zb" onclick="resetZoom()" title="Restablecer">↺</button>
+        </div>
+        <div class="dc" id="seq-content">
+          <pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Gestor as Gestor TDP (Auditor)
+    participant UI as Angular SPA (/liqui)
+    participant GW as AWS API Gateway
+    participant MS as ms-fija-gestion-vr (Spring Boot 3)
+    participant DB as Aurora PostgreSQL (Serverless v2)
+
+    Gestor->>UI: Ingresa a consola /liqui y selecciona filtros
+    UI->>GW: GET /api/v1/fija/gestion-vr/capex/ordenes?subProyecto=... (JWT Bearer)
+    GW->>MS: Valida JWT, Scope fija:capex:approve y RBAC
+    MS->>DB: SELECT ... WHERE flg_tipo_area = 1 AND estado_po = 2 AND pep2 IS NOT NULL AND grafo IS NOT NULL
+    DB-->>MS: Retorna Page<OrdenCapex> (con trazas de RPASAPUSER)
+    MS-->>GW: 200 OK (PageOrdenCapexResponse)
+    GW-->>UI: 200 OK
+    UI->>UI: Renderiza grilla tblAprobacionCapex (24 columnas)
+    UI->>UI: Columna 1 titulada como "ACCIÓN" (btnAprobarVr y btnDescargarEvidencia)
+    UI-->>Gestor: Despliega registros elegibles para auditoría
+          </pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Contrato OpenAPI 3.0 -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-white">2. Contrato OpenAPI 3.0</h2>
+        <span class="px-2.5 py-0.5 rounded text-xs font-bold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">GET /api/v1/fija/gestion-vr/capex/ordenes</span>
+      </div>
+      <div class="space-y-4 text-xs">
+        <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-700">
+          <p class="text-slate-400 mb-2">Query Parameters:</p>
+          <pre class="bg-slate-950 p-3 rounded-lg text-emerald-400 overflow-x-auto"><code>subProyecto: string (opcional)
+eeccId: integer (opcional)
+fase: integer (opcional)
+zonalId: integer (opcional)
+mesPrevisto: string [ENE..DIC] (opcional)
+anio: integer (opcional)
+search: string (opcional, filtro reactivo)
+page: integer (defecto: 0)
+size: integer (defecto: 15)</code></pre>
+        </div>
+        <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-700">
+          <p class="text-slate-400 mb-2">Response 200 OK (application/json):</p>
+          <pre class="bg-slate-950 p-3 rounded-lg text-emerald-400 overflow-x-auto"><code>{
+  "content": [
+    {
+      "ptr": "2026-030300015",
+      "itemplan": "26-1351322590",
+      "estadoPlan": "En Aprobación",
+      "pep2": "P-000123-01-01",
+      "grafo": "10004589",
+      "subProyecto": "FTTH BARRANCA",
+      "zonal": "LIMA NORTE",
+      "eecc": "COBRA",
+      "fase": 2026,
+      "per": "PLAN_2026_Q4",
+      "fecSol": "2026-10-15T09:30:00Z",
+      "tipoEsp": "FO",
+      "mesPrevisto": "OCT",
+      "anioPrevisto": 2026,
+      "area": "MAT_FO",
+      "tipo": "MAT",
+      "valorMat": 4520.50,
+      "estado": "Pre",
+      "priorizado": true,
+      "nuevoModelo": false,
+      "conLicencia": true,
+      "fEnvioRobot": "2026-10-15T11:00:00Z",
+      "ultimoMsgRobot": "No se encontró el elemento. Descripción: Material sin stock"
+    }
+  ],
+  "totalElements": 142,
+  "totalPages": 10,
+  "size": 15,
+  "number": 0
+}</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Lógica de Consulta JPA y DDL -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <h2 class="text-lg font-bold text-white flex items-center gap-2">
+        <span>💻 DDL PostgreSQL y Filtro de Triple Condición</span>
+      </h2>
+      <pre class="bg-slate-950 text-slate-300 p-4 rounded-xl text-xs overflow-x-auto border border-slate-800"><code>-- Índice B-Tree parcial para resolución ultra-rápida de la triple condición
+CREATE INDEX idx_po_capex_triple_condicion ON planobra_po (
+    flg_tipo_area,
+    estado_po,
+    id_empresa_colab,
+    fecha_registro DESC
+)
+INCLUDE (pep2, grafo, itemplan, costo_total)
+WHERE flg_tipo_area = 1 
+  AND estado_po = 2 
+  AND pep2 IS NOT NULL 
+  AND pep2 != '' 
+  AND pep2 != 'SIN CONFIGURACIÓN' 
+  AND grafo IS NOT NULL 
+  AND grafo != '';</code></pre>
+    </div>
+
+    <!-- 5. DTOs y Manejo de Errores -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-slate-800/80 p-6 rounded-2xl border border-slate-700 shadow-xl space-y-3">
+        <h3 class="text-sm font-bold text-white uppercase tracking-wider">DTOs Java 21 Record</h3>
+        <pre class="bg-slate-950 text-slate-300 p-3 rounded-xl text-xs overflow-x-auto border border-slate-800"><code>public record OrdenCapexFilterRequest(
+    String subProyecto,
+    Integer eeccId,
+    Integer fase,
+    Integer zonalId,
+    String mesPrevisto,
+    Integer anio,
+    String search
+) {}</code></pre>
+      </div>
+
+      <div class="bg-slate-800/80 p-6 rounded-2xl border border-slate-700 shadow-xl space-y-3">
+        <h3 class="text-sm font-bold text-white uppercase tracking-wider">Métricas Micrometer</h3>
+        <pre class="bg-slate-950 text-slate-300 p-3 rounded-xl text-xs overflow-x-auto border border-slate-800"><code>Counter consultaCounter = Counter.builder("fija.gestion_vr.capex.consultas")
+    .tag("modulo", "liqui")
+    .register(registry);
+
+Timer queryTimer = Timer.builder("fija.gestion_vr.capex.duracion")
+    .register(registry);</code></pre>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark' });
+
+    let scale = 1, posX = 0, posY = 0, isDragging = false, startX, startY;
+    const content = document.getElementById('seq-content');
+    const viewport = document.getElementById('seq-viewport');
+
+    function updateTransform() {
+      content.style.transform = `translate(${posX}px, ${posY}px) scale(${scale})`;
+    }
+
+    function zoomIn() { scale = Math.min(scale * 1.2, 3); updateTransform(); }
+    function zoomOut() { scale = Math.max(scale / 1.2, 0.4); updateTransform(); }
+    function resetZoom() { scale = 1; posX = 0; posY = 0; updateTransform(); }
+
+    viewport.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.zt')) return;
+      isDragging = true;
+      startX = e.clientX - posX;
+      startY = e.clientY - posY;
+      viewport.style.cursor = 'grabbing';
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      posX = e.clientX - startX;
+      posY = e.clientY - startY;
+      updateTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+      viewport.style.cursor = 'grab';
+    });
+
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const delta = e.deltaY > 0 ? 0.9 : 1.1;
+      scale = Math.min(Math.max(scale * delta, 0.4), 3);
+      updateTransform();
+    }, { passive: false });
+  </script>
+</body>
+</html>

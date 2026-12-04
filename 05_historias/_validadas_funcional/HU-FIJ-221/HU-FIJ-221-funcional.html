@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-221: Evaluación Transaccional de Solicitud VR, Gestión de Exceso y Cierre TO BE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 520px; height: 640px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.9); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; color: #334155; cursor: pointer; transition: all 0.15s ease; }
+    .zb:hover { background: #f1f5f9; color: #0f172a; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200">Funcional · Transaccional / Cierre</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Dominio Fija · Gestión VR</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-221: Evaluación Transaccional y Exceso</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-221-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges Funcionales -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">Módulo: HubLean → Gestión VR</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200">Flujo: FL-FIJ-RT-GETSOLICITUDVR</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-800 border border-indigo-200">Épica Madre: HL-133</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">Permiso DB: 125 (getSolicitudVR)</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">HU-FIJ-221 — Evaluación Transaccional de Solicitud VR, Gestión de Exceso con Evidencia S3 y Cierre Estandarizado TO BE</h2>
+      <p class="mt-2 text-slate-600 text-sm leading-relaxed max-w-4xl">
+        Hito de cierre operativo y financiero de la Solicitud de Vale de Reserva: evaluación presupuestal transaccional al presionar "Aceptar", derivación hacia 3 escenarios excluyentes con textos normalizados y saneados ortográficamente (Bloqueo por exceso pendiente, Ampliación de costo con evidencia Excel de hasta 40 MB en S3 y Confirmación estándar con franja roja), culminando en la entrega del código correlativo unívoco y el reseteo automático de la interfaz TO BE.
+      </p>
+    </div>
+
+    <!-- 1. Los Tres Escenarios Operativos Excluyentes -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-blue-600 rounded-full"></span>
+        <span>1. Los Tres Escenarios Operativos Excluyentes al Pulsar "Aceptar"</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <div class="bg-amber-50 p-4 rounded-xl border border-amber-200 flex flex-col justify-between">
+          <div>
+            <span class="text-amber-800 font-bold block mb-1">Escenario A: Bloqueo Informativo</span>
+            <p class="text-slate-700 font-semibold">Exceso Pendiente de Aprobación</p>
+            <p class="text-slate-600 mt-1">Si la PTR ya cuenta con una solicitud de ampliación de costo en trámite, se bloquea el registro con <code>MSG-FIJ-647</code> impidiendo concurrencias.</p>
+          </div>
+          <span class="mt-3 inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-amber-200 text-amber-900 w-fit">RN-FIJ-076</span>
+        </div>
+        <div class="bg-rose-50 p-4 rounded-xl border border-rose-200 flex flex-col justify-between">
+          <div>
+            <span class="text-rose-800 font-bold block mb-1">Escenario B: Modal de Exceso</span>
+            <p class="text-slate-700 font-semibold">Supera Presupuesto Cotizado</p>
+            <p class="text-slate-600 mt-1">Despliega desglose financiero comparativo, exigiendo evidencia técnica en Excel (&le; 40 MB en Amazon S3) y justificación en comentario.</p>
+          </div>
+          <span class="mt-3 inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-rose-200 text-rose-900 w-fit">RN-FIJ-077</span>
+        </div>
+        <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-200 flex flex-col justify-between">
+          <div>
+            <span class="text-emerald-800 font-bold block mb-1">Escenario C: Confirmación Estándar</span>
+            <p class="text-slate-700 font-semibold">Dentro del Presupuesto Cotizado</p>
+            <p class="text-slate-600 mt-1">Modal con cabecera en rojo sólido (<code>#ff0000</code>). Al aceptar, persiste la solicitud, exhibe el código generado y resetea la pantalla.</p>
+          </div>
+          <span class="mt-3 inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-200 text-emerald-900 w-fit">Cierre TO BE</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Matriz SoD de Gobernanza -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-purple-600 rounded-full"></span>
+        <span>2. Gobernanza de Seguridad y Matriz SoD / ABAC (RN-GLO-002)</span>
+      </h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+          <thead class="bg-slate-100 text-slate-700">
+            <tr>
+              <th class="p-3 border-b border-slate-200">Perfil / Rol Funcional</th>
+              <th class="p-3 border-b border-slate-200">ID Perfil</th>
+              <th class="p-3 border-b border-slate-200">Permiso DB</th>
+              <th class="p-3 border-b border-slate-200">Facultad Operativa en Evaluación Transaccional</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 text-slate-700">
+            <tr class="hover:bg-slate-50">
+              <td class="p-3 font-semibold text-slate-900">TERRITORIO_INGENIERIA_CONTRATAS</td>
+              <td class="p-3 font-mono">127</td>
+              <td class="p-3 font-mono">125</td>
+              <td class="p-3">Operador Principal (EECC): Dispara evaluación con "Aceptar", sustenta excesos con archivo Excel y comentario, o confirma guardado estándar.</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="p-3 font-semibold text-slate-900">TERRITORIO_INGENIERIA_GESTOR</td>
+              <td class="p-3 font-mono">145</td>
+              <td class="p-3 font-mono">125</td>
+              <td class="p-3">Supervisión TDP: Auditoría de cotizaciones de obra y recepción de solicitudes de exceso para aprobación en bandeja downstream.</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="p-3 font-semibold text-slate-900">DESPLIEGUE_SOPORTE</td>
+              <td class="p-3 font-mono">106</td>
+              <td class="p-3 font-mono">125</td>
+              <td class="p-3">Soporte Operativo: Diagnóstico de excepciones y validación de consistencia de bolsas presupuestales en Aurora.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. Especificación de Controles UI por Escenario -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-indigo-600 rounded-full"></span>
+        <span>3. Especificación de Controles y Diálogos Modales TO BE</span>
+      </h3>
+      
+      <!-- Escenario A -->
+      <div class="space-y-2">
+        <h4 class="text-xs font-bold text-amber-900 uppercase tracking-wider bg-amber-50 px-3 py-1.5 rounded-lg border border-amber-200 w-fit">
+          Escenario A: Modal Informativo de Bloqueo (<code class="font-mono">mdlMensajeInformativo</code>)
+        </h4>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+            <thead class="bg-slate-800 text-white">
+              <tr>
+                <th class="p-2.5">Control UI</th>
+                <th class="p-2.5">Identificador</th>
+                <th class="p-2.5">Tipo Componente</th>
+                <th class="p-2.5">Texto Oficial TO BE</th>
+                <th class="p-2.5">Comportamiento Operativo</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 text-slate-700">
+              <tr class="hover:bg-slate-50">
+                <td class="p-2.5 font-bold">Título Modal</td>
+                <td class="p-2.5 font-mono text-slate-600">lblTituloInformativo</td>
+                <td class="p-2.5">Encabezado</td>
+                <td class="p-2.5 font-semibold">"Mensaje Informativo"</td>
+                <td class="p-2.5">Modal SweetAlert con icono central naranja de admiración (<code>!</code>).</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-2.5 font-bold">Mensaje de Bloqueo</td>
+                <td class="p-2.5 font-mono text-slate-600">lblMensajeInformativo</td>
+                <td class="p-2.5">Texto descriptivo</td>
+                <td class="p-2.5 text-amber-900 font-medium">"No se pueden aplicar los cambios debido a que cuenta con una solicitud de exceso pendiente de aprobación."</td>
+                <td class="p-2.5">Notificación <code>MSG-FIJ-647</code> que corrige la falta ortográfica AS IS ("debido ah").</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-2.5 font-bold">Botón OK</td>
+                <td class="p-2.5 font-mono text-slate-600">btnOkInformativo</td>
+                <td class="p-2.5">Botón primario</td>
+                <td class="p-2.5 font-bold text-blue-700">"OK" (#3085d6)</td>
+                <td class="p-2.5">Cierra el modal y mantiene la grilla activa sin alterar la base de datos.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Escenario B -->
+      <div class="space-y-2">
+        <h4 class="text-xs font-bold text-rose-900 uppercase tracking-wider bg-rose-50 px-3 py-1.5 rounded-lg border border-rose-200 w-fit">
+          Escenario B: Modal de Exceso Presupuestal (<code class="font-mono">mdlExcesoPresupuestal</code>)
+        </h4>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+            <thead class="bg-slate-800 text-white">
+              <tr>
+                <th class="p-2.5">Control UI</th>
+                <th class="p-2.5">Identificador</th>
+                <th class="p-2.5">Tipo Componente</th>
+                <th class="p-2.5">Texto / Formato Oficial TO BE</th>
+                <th class="p-2.5">Comportamiento y Reglas</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 text-slate-700">
+              <tr class="hover:bg-slate-50">
+                <td class="p-2.5 font-bold">Título Modal</td>
+                <td class="p-2.5 font-mono text-slate-600">lblTituloExceso</td>
+                <td class="p-2.5">Encabezado</td>
+                <td class="p-2.5 font-semibold">"No se puede procesar la solicitud"</td>
+                <td class="p-2.5">Encabezado formal normalizado TO BE.</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-2.5 font-bold">Desglose Financiero</td>
+                <td class="p-2.5 font-mono text-slate-600">lblDesgloseExceso</td>
+                <td class="p-2.5">Texto estructurado</td>
+                <td class="p-2.5 font-mono text-[11px]">Monto Cotizado, Consumido, Nueva Solicitud y Exceso</td>
+                <td class="p-2.5">Exhibe la comparativa económica y la pregunta: "¿Desea generar una solicitud de ampliación de costo de obra por: S/. [Monto]?"</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-2.5 font-bold">Subir Evidencia Excel</td>
+                <td class="p-2.5 font-mono text-slate-600">fupEvidenciaExcel</td>
+                <td class="p-2.5">Selector FileUpload</td>
+                <td class="p-2.5 font-bold text-rose-700">"SUBIR EVIDENCIA EXCESO"</td>
+                <td class="p-2.5">Archivos permitidos: <code>.xlsx</code>, <code>.xls</code>. Tamaño máximo: <strong>40 MB</strong> (RN-FIJ-077). Almacenado en Amazon S3.</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-2.5 font-bold">Justificación Técnica</td>
+                <td class="p-2.5 font-mono text-slate-600">txtComentarioExceso</td>
+                <td class="p-2.5">TextArea</td>
+                <td class="p-2.5 font-sans">Placeholder: "Ingresar comentario..."</td>
+                <td class="p-2.5">Área con fondo amarillo tenue. Obligatorio para habilitar el envío.</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-2.5 font-bold">Botón Confirmar</td>
+                <td class="p-2.5 font-mono text-slate-600">btnGenerarSolicitudExceso</td>
+                <td class="p-2.5">Botón primario</td>
+                <td class="p-2.5 font-bold text-blue-900">"¡Sí, generar solicitud!"</td>
+                <td class="p-2.5">Valida adjunto y comentario, transaccionando hacia S3 y persistiendo la solicitud de exceso.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Escenario C -->
+      <div class="space-y-2">
+        <h4 class="text-xs font-bold text-emerald-900 uppercase tracking-wider bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200 w-fit">
+          Escenario C: Modal Confirmación Estándar sin Exceso (<code class="font-mono">mdlConfirmacionEstandar</code>)
+        </h4>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+            <thead class="bg-slate-800 text-white">
+              <tr>
+                <th class="p-2.5">Control UI</th>
+                <th class="p-2.5">Identificador</th>
+                <th class="p-2.5">Tipo Componente</th>
+                <th class="p-2.5">Texto Oficial TO BE</th>
+                <th class="p-2.5">Comportamiento</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 text-slate-700">
+              <tr class="hover:bg-slate-50">
+                <td class="p-2.5 font-bold">Franja de Cabecera</td>
+                <td class="p-2.5 font-mono text-slate-600">pnlHeaderRojo</td>
+                <td class="p-2.5">Banner visual</td>
+                <td class="p-2.5 font-bold text-red-600">Rojo Sólido (#ff0000)</td>
+                <td class="p-2.5">Franja distintiva superior que destaca la importancia de la confirmación.</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-2.5 font-bold">Título Encabezado</td>
+                <td class="p-2.5 font-mono text-slate-600">lblTituloConfirmacion</td>
+                <td class="p-2.5">Texto blanco</td>
+                <td class="p-2.5 font-semibold">"¿Está seguro de realizar esta acción?"</td>
+                <td class="p-2.5">Pregunta de advertencia estándar en caja mixta normalizada.</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-2.5 font-bold">Subtítulo Aclaratorio</td>
+                <td class="p-2.5 font-mono text-slate-600">lblSubtituloConfirmacion</td>
+                <td class="p-2.5">Texto cuerpo</td>
+                <td class="p-2.5">"Al aceptar, se registrará el formulario."</td>
+                <td class="p-2.5">Notificación del impacto de persistencia transaccional.</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="p-2.5 font-bold">Botón Aceptar</td>
+                <td class="p-2.5 font-mono text-slate-600">btnAceptarConfirmacion</td>
+                <td class="p-2.5">Botón primario</td>
+                <td class="p-2.5 font-bold text-blue-900">"Aceptar" (#004f71)</td>
+                <td class="p-2.5">Confirma el guardado estándar en base de datos y transiciona al modal de código correlativo.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Reglas de Negocio Oficiales -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-emerald-600 rounded-full"></span>
+        <span>4. Reglas de Negocio Oficiales y Gobernanza Presupuestal</span>
+      </h3>
+      <div class="space-y-3 text-xs">
+        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+          <span class="font-bold text-slate-900">RN-GLO-001 — Inmutabilidad de Identificadores y Montos:</span>
+          <span class="text-slate-600 ml-1">Los códigos de ItemPlan, PTR y los montos cotizados originales son inmutables durante toda la evaluación transaccional.</span>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+          <span class="font-bold text-slate-900">RN-GLO-002 — Segregación SoD / RBAC:</span>
+          <span class="text-slate-600 ml-1">La EECC genera la solicitud pero no puede auto-aprobarla ni en la bandeja de VR ni en la de excesos.</span>
+        </div>
+        <div class="p-3 bg-amber-50 rounded-lg border border-amber-200">
+          <span class="font-bold text-amber-900">RN-FIJ-076 — Bloqueo Transaccional por Solicitud de Exceso Pendiente:</span>
+          <span class="text-amber-800 ml-1">Si la PTR cuenta con una Solicitud de Exceso previa no validada, se bloquea el registro con MSG-FIJ-647.</span>
+        </div>
+        <div class="p-3 bg-rose-50 rounded-lg border border-rose-200">
+          <span class="font-bold text-rose-900">RN-FIJ-077 — Generación de Solicitud de Exceso con Sustento Excel (40 MB) y Justificación:</span>
+          <span class="text-rose-800 ml-1">Toda solicitud cuyo nuevo monto supere la cotización exige generar una Solicitud de Ampliación de Costo con archivo Excel obligatorio (&le; 40 MB en Amazon S3) y justificación en comentario.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Catálogo Oficial de Mensajes: AS IS vs TO BE -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-amber-600 rounded-full"></span>
+        <span>5. Catálogo Oficial de Mensajes (SSOT Saneada: AS IS vs. TO BE)</span>
+      </h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+          <thead class="bg-slate-100 text-slate-700">
+            <tr>
+              <th class="p-3 border-b border-slate-200">Código</th>
+              <th class="p-3 border-b border-slate-200">Tipo</th>
+              <th class="p-3 border-b border-slate-200">Texto AS IS (Heredado con Erratas)</th>
+              <th class="p-3 border-b border-slate-200">Texto Oficial TO BE (Normativo RAE)</th>
+              <th class="p-3 border-b border-slate-200">Justificación de Saneamiento</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 text-slate-700">
+            <tr class="hover:bg-slate-50">
+              <td class="p-3 font-mono font-bold text-amber-900">MSG-FIJ-647</td>
+              <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">Bloqueo</span></td>
+              <td class="p-3 text-slate-500 italic">"No se pueden aplicar los cambios, debido ah que cuenta con una Solicitud de Exceso Pendiente de Aprobacion."</td>
+              <td class="p-3 font-semibold text-slate-900">"No se pueden aplicar los cambios debido a que cuenta con una solicitud de exceso pendiente de aprobación."</td>
+              <td class="p-3 text-slate-600">Sanea "debido ah", suprime coma innecesaria y normaliza tildes.</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="p-3 font-mono font-bold text-rose-900">MSG-FIJ-648</td>
+              <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800">Advertencia</span></td>
+              <td class="p-3 text-slate-500 italic">"No se pudo procesar la Solicitud / No se puede registrar la po de Material debido ah que excedeen S/.[Monto]..."</td>
+              <td class="p-3 font-semibold text-slate-900">"No se puede procesar la solicitud: No se puede registrar la PO de Material debido a que excede en S/. [Monto Exceso] el monto cotizado de material: S/. [Monto Cotizado]..."</td>
+              <td class="p-3 text-slate-600">Normaliza "PO", sanea agramaticalidad "ah que excedeen" y agrega signos ¿.</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="p-3 font-mono font-bold text-blue-900">MSG-FIJ-649</td>
+              <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800">Confirmación</span></td>
+              <td class="p-3 text-slate-500 italic">"¿ESTÁ SEGURO DE REALIZAR ESTA ACCIÓN? Al aceptar, se registrará el formulario"</td>
+              <td class="p-3 font-semibold text-slate-900">"¿Está seguro de realizar esta acción? Al aceptar, se registrará el formulario."</td>
+              <td class="p-3 text-slate-600">Normalización de mayúsculas y puntuación final.</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="p-3 font-mono font-bold text-emerald-900">MSG-FIJ-650</td>
+              <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">Éxito</span></td>
+              <td class="p-3 text-slate-500 italic">Múltiples ventanas redundantes con "Registro realizado, correcto / correcto"</td>
+              <td class="p-3 font-semibold text-slate-900">"Operación Exitosa: Se registró la solicitud correctamente. Código de Solicitud: [NRO_SOLICITUD]"</td>
+              <td class="p-3 text-slate-600">Consolidación en diálogo único con entrega de código y reseteo integral.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6. Diagrama de Flujo con Pan & Zoom -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+          <span class="w-2.5 h-2.5 bg-blue-600 rounded-full"></span>
+          <span>6. Diagrama de Flujo de Interacción Funcional (Mermaid Interactivo)</span>
+        </h3>
+        <span class="text-xs text-slate-500 font-medium">Use scroll para zoom y arrastre para desplazar</span>
+      </div>
+      
+      <div class="dv" id="v1">
+        <div class="zt">
+          <button class="zb" onclick="zm(1, 0.15)" title="Acercar">+</button>
+          <button class="zb" onclick="zm(1, -0.15)" title="Alejar">-</button>
+          <button class="zb" onclick="rz(1)" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="c1">
+          <div class="mermaid">
+flowchart TD
+    Start(["🟢 Grilla Configurada (HU-FIJ-220)"]) --> ClickAceptar["Contrata presiona botón 'Aceptar' al pie de la grilla"]
+    ClickAceptar --> EvalBackend["Evaluación Transaccional en Backend"]
+    
+    EvalBackend --> CheckExcesoPrevio{"¿Tiene Solicitud de Exceso<br/>pendiente de aprobación?<br/>(RN-FIJ-076)"}
+    
+    CheckExcesoPrevio -- Sí --> ModalBloqueo["Desplegar mdlMensajeInformativo (Escenario A)<br/>MSG-FIJ-647: No se pueden aplicar los cambios..."]
+    ModalBloqueo --> ClickOkBloqueo["Usuario presiona 'OK'"]
+    ClickOkBloqueo --> RetornoGrilla["Cerrar modal y mantener grilla activa sin persistir"]
+    
+    CheckExcesoPrevio -- No --> CheckPresupuesto{"¿Nuevo Monto Materiales ><br/>Monto Cotizado Inicial?<br/>(RN-FIJ-077)"}
+    
+    CheckPresupuesto -- Sí (Supera Presupuesto) --> ModalExceso["Desplegar mdlExcesoPresupuestal (Escenario B)<br/>Mostrar desglose económico y cálculo de exceso"]
+    ModalExceso --> UserDecisionExceso{"Acción en Modal Exceso"}
+    
+    UserDecisionExceso -- Clic en 'Cancelar' --> RetornoGrilla
+    
+    UserDecisionExceso -- Clic en '¡Sí, generar solicitud!' --> ValidateInputs{"¿Adjuntó Excel (.xlsx/.xls <= 40 MB)<br/>y comentario técnico?"}
+    ValidateInputs -- No --> ErrorValidacion["🔴 Alerta reactiva: Archivo y comentario obligatorios"]
+    ErrorValidacion --> ModalExceso
+    
+    ValidateInputs -- Sí --> UploadS3["Subir evidencia a Amazon S3<br/>Registrar Solicitud de Exceso en base de datos"]
+    UploadS3 --> ShowCodigoB["Desplegar modal unificado con Código de Solicitud"]
+    
+    CheckPresupuesto -- No (Dentro de Presupuesto) --> ModalEstandar["Desplegar mdlConfirmacionEstandar (Escenario C)<br/>Cabecera roja: ¿Está seguro de realizar esta acción?"]
+    ModalEstandar --> UserDecisionEstandar{"Acción en Confirmación"}
+    
+    UserDecisionEstandar -- Clic en 'Cerrar' --> RetornoGrilla
+    
+    UserDecisionEstandar -- Clic en 'Aceptar' --> PersistEstandar["Persistir solicitud en solicitud_vale_reserva<br/>Generar código correlativo oficial"]
+    PersistEstandar --> ShowCodigoC["Desplegar modal unificado con Código de Solicitud"]
+    
+    ShowCodigoB --> ResetForm["Usuario presiona 'Aceptar'<br/>Ejecutar resetForm() integral TO BE"]
+    ShowCodigoC --> ResetForm
+    ResetForm --> EndFlow(["🟢 Formulario en Estado Inicial Vacío"])
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Evidencias Visuales de Referencia (Assets Locales) -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-indigo-600 rounded-full"></span>
+        <span>7. Evidencias Visuales del Sistema Legacy y Pruebas Operativas</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="space-y-2 border border-slate-200 rounded-xl p-3 bg-slate-50">
+          <span class="text-xs font-bold text-slate-700 block">Figura 1: Escenario A - Exceso Pendiente</span>
+          <img src="assets/Mensaje%20solicitud%20de%20exceso%20pendiente.png" alt="Mensaje solicitud de exceso pendiente" class="w-full rounded-lg border border-slate-200 object-cover shadow-sm hover:scale-[1.02] transition-transform">
+          <p class="text-[11px] text-slate-600">Modal informativo bloqueante cuando la PTR ya posee un trámite previo de ampliación de costo.</p>
+        </div>
+        <div class="space-y-2 border border-slate-200 rounded-xl p-3 bg-slate-50">
+          <span class="text-xs font-bold text-slate-700 block">Figura 2: Escenario B - Generación de Exceso</span>
+          <img src="assets/Mensaje%20de%20generación%20de%20exceso.png" alt="Mensaje de generación de exceso" class="w-full rounded-lg border border-slate-200 object-cover shadow-sm hover:scale-[1.02] transition-transform">
+          <p class="text-[11px] text-slate-600">Desglose financiero comparativo, selector de evidencia Excel (&le; 40 MB) y campo de justificación.</p>
+        </div>
+        <div class="space-y-2 border border-slate-200 rounded-xl p-3 bg-slate-50">
+          <span class="text-xs font-bold text-slate-700 block">Figura 3: Confirmación Intermedia Exceso AS IS</span>
+          <img src="assets/Mensaje%20de%20confirmación%20generación%20de%20exceso.png" alt="Confirmación exceso" class="w-full rounded-lg border border-slate-200 object-cover shadow-sm hover:scale-[1.02] transition-transform">
+          <p class="text-[11px] text-slate-600">Ventana emergente intermedia con check verde tras confirmar la solicitud de exceso.</p>
+        </div>
+        <div class="space-y-2 border border-slate-200 rounded-xl p-3 bg-slate-50">
+          <span class="text-xs font-bold text-slate-700 block">Figura 4: Escenario C - Confirmación Estándar</span>
+          <img src="assets/Mensaje%20de%20validación.png" alt="Mensaje de validación" class="w-full rounded-lg border border-slate-200 object-cover shadow-sm hover:scale-[1.02] transition-transform">
+          <p class="text-[11px] text-slate-600">Modal con cabecera en rojo sólido (#ff0000) solicitando confirmación de registro estándar.</p>
+        </div>
+        <div class="space-y-2 border border-slate-200 rounded-xl p-3 bg-slate-50">
+          <span class="text-xs font-bold text-slate-700 block">Figura 5: Confirmación Estándar AS IS</span>
+          <img src="assets/Mensaje%20de%20confirmación.png" alt="Confirmación estándar" class="w-full rounded-lg border border-slate-200 object-cover shadow-sm hover:scale-[1.02] transition-transform">
+          <p class="text-[11px] text-slate-600">Modal intermedio legacy con texto redundante "Registro realizado, correcto / correcto".</p>
+        </div>
+        <div class="space-y-2 border border-slate-200 rounded-xl p-3 bg-slate-50">
+          <span class="text-xs font-bold text-slate-700 block">Figura 6: Código de Solicitud Generado</span>
+          <img src="assets/Mensaje%20Codigo%20de%20solicitud.png" alt="Código de solicitud" class="w-full rounded-lg border border-slate-200 object-cover shadow-sm hover:scale-[1.02] transition-transform">
+          <p class="text-[11px] text-slate-600">Modal final que entrega el código correlativo de la solicitud previo al reseteo automático.</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <footer class="mt-12 py-6 border-t border-slate-200 text-center text-xs text-slate-500 no-print">
+    HU-FIJ-221 · Especificación Funcional · Sistema de Gestión de Obras Planta Fija · AWS Docs-as-Code Framework
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+
+    const z = { 1: { s: 1, x: 0, y: 0, d: false, lx: 0, ly: 0 } };
+
+    function up(id) {
+      const c = document.getElementById('c' + id);
+      if (c) c.style.transform = `translate(${z[id].x}px, ${z[id].y}px) scale(${z[id].s})`;
+    }
+
+    function zm(id, d) {
+      z[id].s = Math.max(0.4, Math.min(3, z[id].s + d));
+      up(id);
+    }
+
+    function rz(id) {
+      z[id].s = 1; z[id].x = 0; z[id].y = 0;
+      up(id);
+    }
+
+    document.querySelectorAll('.dv').forEach(v => {
+      const id = v.id.replace('v', '');
+      v.addEventListener('wheel', e => {
+        e.preventDefault();
+        zm(id, e.deltaY < 0 ? 0.1 : -0.1);
+      }, { passive: false });
+
+      v.addEventListener('mousedown', e => {
+        if (e.target.closest('.zt')) return;
+        z[id].d = true;
+        z[id].lx = e.clientX - z[id].x;
+        z[id].ly = e.clientY - z[id].y;
+      });
+
+      window.addEventListener('mousemove', e => {
+        if (!z[id].d) return;
+        z[id].x = e.clientX - z[id].lx;
+        z[id].y = e.clientY - z[id].ly;
+        up(id);
+      });
+
+      window.addEventListener('mouseup', () => { z[id].d = false; });
+    });
+  </script>
+</body>
+</html>

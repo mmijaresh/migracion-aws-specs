@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-290: Consulta y Filtrado Multicriterio en Bandeja Solicitud VR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 520px; height: 640px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.9); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; color: #334155; cursor: pointer; transition: all 0.15s ease; }
+    .zb:hover { background: #f1f5f9; color: #0f172a; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200">Funcional · Frontend / Operativo</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Dominio Fija · Gestión VR</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-290: Bandeja Solicitud VR (/getBandejaSolicitudVr)</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-290-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges Funcionales -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">Módulo: HubLean → Gestión VR</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200">Flujo: FL-FIJ-RT-GETBANDEJASOLICITUDVR</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-800 border border-indigo-200">Épica Madre: HL-133</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">Permiso DB: 128 (getBandejaSolicitudVr)</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">HU-FIJ-290 — Consulta y Filtrado Multicriterio en Bandeja Solicitud VR con Contador y Diagnóstico RPA</h2>
+      <p class="mt-2 text-slate-600 text-sm leading-relaxed max-w-4xl">
+        Consola central de supervisión de Integratel (TDP) para solicitudes de cambio de materiales sobre órdenes con Vale de Reserva: control preventivo de al menos un criterio de filtrado obligatorio (<code>RN-FIJ-078</code>), grilla interactiva de 21 columnas con diagnóstico RPA (<code>RPA 100%</code> / <code>CHECK RPA PENDIENTE</code>), contador dinámico de atención (<code>HH:MM:SS</code>) y renderizado condicional de acciones según autorización especial (<code>RN-FIJ-079</code>).
+      </p>
+    </div>
+
+    <!-- 1. Pilares Operativos Clave -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-blue-600 rounded-full"></span>
+        <span>1. Pilares Operativos y Reglas de Control Preventivo</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <div class="bg-blue-50 p-4 rounded-xl border border-blue-200">
+          <span class="text-blue-800 font-bold block mb-1">Filtro Obligatorio (RN-FIJ-078)</span>
+          <p class="text-slate-700 font-semibold">Protección Anti-Barridos Masivos</p>
+          <p class="text-slate-600 mt-1">Al ingresar o presionar <code>CONSULTAR</code> sin al menos 1 criterio seleccionado, el sistema bloquea la consulta y mantiene la grilla en <code>No data available in table</code>.</p>
+        </div>
+        <div class="bg-purple-50 p-4 rounded-xl border border-purple-200">
+          <span class="text-purple-800 font-bold block mb-1">Acciones Condicionales (RN-FIJ-079)</span>
+          <p class="text-slate-700 font-semibold">1 Botón Estándar vs. 2 Botones Especiales</p>
+          <p class="text-slate-600 mt-1">Gestores estándar ven solo <code>btnGestionarMateriales</code> (HU-FIJ-291). Usuarios autorizados (<code>JROMERO</code> / <code>AROMANI</code> en AS-IS o scope RBAC TO-BE) ven además <code>btnEditarVrRobot</code> (HU-FIJ-292).</p>
+        </div>
+        <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-200">
+          <span class="text-emerald-800 font-bold block mb-1">Diagnóstico RPA y SLA</span>
+          <p class="text-slate-700 font-semibold">Grilla de 21 Columnas + Contador</p>
+          <p class="text-slate-600 mt-1">Monitoreo en caliente de <code>ESTADO RPA</code>, contador <code>HH:MM:SS</code>, estados consolidados al 100% y trazabilidad de <code>RPASAPUSER</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Gobernanza SoD y Decisión Pendiente -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-purple-600 rounded-full"></span>
+        <span>2. Gobernanza de Seguridad, Perfiles Autorizados y Punto de Decisión</span>
+      </h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+          <thead class="bg-slate-100 text-slate-700">
+            <tr>
+              <th class="p-3 border-b border-slate-200">Familia / Actor</th>
+              <th class="p-3 border-b border-slate-200">Perfiles Activos (Permiso 128)</th>
+              <th class="p-3 border-b border-slate-200">Facultad Operativa</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 text-slate-700">
+            <tr class="hover:bg-slate-50">
+              <td class="p-3 font-semibold text-slate-900">Despliegue Red Fija y Móvil</td>
+              <td class="p-3 font-mono text-[11px]">104, 105, 108, 110</td>
+              <td class="p-3">Consulta multicriterio, auditoría de estado RPA y apertura de modal de materiales.</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="p-3 font-semibold text-slate-900">Territorio e Ingeniería PEX</td>
+              <td class="p-3 font-mono text-[11px]">131, 129, 145, 126, 132, 124, 150, 151</td>
+              <td class="p-3">Supervisión territorial de contratas, control de tiempos y derivación a atención manual/RPA.</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="p-3 font-semibold text-slate-900">O&amp;M, Soporte y Administración</td>
+              <td class="p-3 font-mono text-[11px]">115 (O&amp;M), 106 (DESPLIEGUE_SOPORTE), 149 (TI_SOPORTE), 4 (ADMIN)</td>
+              <td class="p-3">Soporte técnico avanzado, auditoría global y gestión operativa de excepciones.</td>
+            </tr>
+            <tr class="bg-rose-50/70">
+              <td class="p-3 font-semibold text-rose-900">Contratas Colaboradoras (EECC)</td>
+              <td class="p-3 font-mono text-[11px] text-rose-700">BLOQUEADO (SoD / RN-FIJ-026)</td>
+              <td class="p-3 text-rose-800">Sin acceso a la bandeja. Emite <code>MSG-FIJ-VR-001</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="p-4 bg-amber-50 border border-amber-200 rounded-xl text-xs space-y-1">
+        <p class="font-bold text-amber-900">⚠️ Definición de Negocio Pendiente (Integratel / TDP) — Regla RN-FIJ-079</p>
+        <p class="text-amber-800">En la línea base AS-IS, el botón <code>btnEditarVrRobot</code> está restringido nominalmente a los usuarios <strong>JROMERO</strong> y <strong>AROMANI</strong>. Se requiere confirmación de negocio para el TO-BE entre: <strong>Opción A</strong> (mantener lista parametrizada de usuarios nominales) u <strong>Opción B Recomendada</strong> (migrar a permiso/scope RBAC <code>fija:vr:robot:update</code> asignable por perfil).</p>
+      </div>
+    </section>
+
+    <!-- 3. Panel de Filtros y Grilla de 21 Columnas -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-indigo-600 rounded-full"></span>
+        <span>3. Especificación de Filtros y Estructura de Grilla (21 Columnas)</span>
+      </h3>
+
+      <h4 class="text-sm font-bold text-slate-800">3.1 Panel de Filtros y Controles (<code class="text-indigo-600 font-mono">pnlFiltrosSolicitudVr</code>)</h4>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+          <thead class="bg-slate-800 text-white">
+            <tr>
+              <th class="p-2.5">Identificador UI</th>
+              <th class="p-2.5">Tipo de Elemento</th>
+              <th class="p-2.5">Opciones / Formato</th>
+              <th class="p-2.5">Comportamiento Funcional</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 text-slate-700">
+            <tr class="hover:bg-slate-50"><td class="p-2.5 font-mono font-semibold">cboJefatura</td><td class="p-2.5">Selector predictivo</td><td class="p-2.5">Jefaturas SAP (Arequipa, Lima, Trujillo...)</td><td class="p-2.5">Filtra por demarcación territorial.</td></tr>
+            <tr class="hover:bg-slate-50"><td class="p-2.5 font-mono font-semibold">cboEecc</td><td class="p-2.5">Selector predictivo</td><td class="p-2.5">Contratas activas (COBRA, DOMINION, LARI...)</td><td class="p-2.5">Filtra por Empresa Colaboradora.</td></tr>
+            <tr class="hover:bg-slate-50"><td class="p-2.5 font-mono font-semibold">cboFase</td><td class="p-2.5">Selector desplegable</td><td class="p-2.5">Años operativos (2021 a 2026+)</td><td class="p-2.5">Filtra por año de fase del despliegue.</td></tr>
+            <tr class="hover:bg-slate-50"><td class="p-2.5 font-mono font-semibold">cboTipoSolicitud</td><td class="p-2.5">Selector desplegable</td><td class="p-2.5">Adicionar, Devolucion, Modificar</td><td class="p-2.5">Filtra solicitudes que contengan el movimiento.</td></tr>
+            <tr class="hover:bg-slate-50"><td class="p-2.5 font-mono font-semibold">cboEstadoAtencion</td><td class="p-2.5">Selector desplegable</td><td class="p-2.5">Atencion Parcial / Pendiente / Rechazada / Total</td><td class="p-2.5">Filtra por estado consolidado de atención.</td></tr>
+            <tr class="hover:bg-slate-50"><td class="p-2.5 font-mono font-semibold">txtItemPlan</td><td class="p-2.5">Campo de texto</td><td class="p-2.5">13 caracteres alfanuméricos (ej. 26-7987999620)</td><td class="p-2.5">Búsqueda puntual de obra. Soporta tecla Enter.</td></tr>
+            <tr class="bg-blue-50/60"><td class="p-2.5 font-mono font-bold text-blue-900">btnConsultar</td><td class="p-2.5 font-semibold">Botón Principal</td><td class="p-2.5">Etiqueta "CONSULTAR"</td><td class="p-2.5">Exige al menos 1 filtro con valor (RN-FIJ-078).</td></tr>
+            <tr class="hover:bg-slate-50"><td class="p-2.5 font-mono font-semibold">txtBuscarRegistros</td><td class="p-2.5">Búsqueda rápida</td><td class="p-2.5">Debounce 300ms</td><td class="p-2.5">Filtra en caliente sobre las 21 columnas cargadas.</td></tr>
+            <tr class="hover:bg-slate-50"><td class="p-2.5 font-mono font-semibold">cboPaginacion</td><td class="p-2.5">Selector filas</td><td class="p-2.5">10, 15 (defecto), 25, 50, 100</td><td class="p-2.5">Configura cantidad de filas por página.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4 class="text-sm font-bold text-slate-800 pt-2">3.2 Columnas de la Grilla Principal (<code class="text-indigo-600 font-mono">tblBandejaSolicitudVr</code>)</h4>
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 text-xs">
+        <div class="p-2 bg-purple-50 border border-purple-200 rounded-lg"><span class="font-bold text-purple-900">1. ACCIÓN</span><p class="text-[11px] text-slate-600">1 o 2 botones (RN-FIJ-079)</p></div>
+        <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg"><span class="font-bold">2. PTR</span><p class="text-[11px] text-slate-600">Orden de trabajo</p></div>
+        <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg"><span class="font-bold">3. ITEMPLAN</span><p class="text-[11px] text-slate-600">Código obra 13 car.</p></div>
+        <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg"><span class="font-bold">4. CODIGO</span><p class="text-[11px] text-slate-600">Correlativo solicitud</p></div>
+        <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg"><span class="font-bold">5. VR</span><p class="text-[11px] text-slate-600">Vale Reserva 7 dígitos</p></div>
+        <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg"><span class="font-bold">6. VR ROBOT</span><p class="text-[11px] text-slate-600">VR asignado RPA (7d)</p></div>
+        <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg"><span class="font-bold">7. JEFATURA</span><p class="text-[11px] text-slate-600">Demarcación territorial</p></div>
+        <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg"><span class="font-bold">8. EECC</span><p class="text-[11px] text-slate-600">Contratista ejecutora</p></div>
+        <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg"><span class="font-bold">9. FASE</span><p class="text-[11px] text-slate-600">Año operativo</p></div>
+        <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg"><span class="font-bold">10. TIPO SOLICITUD</span><p class="text-[11px] text-slate-600">Concatenados por coma</p></div>
+        <div class="p-2 bg-emerald-50 border border-emerald-200 rounded-lg"><span class="font-bold text-emerald-900">11. ESTADO RPA</span><p class="text-[11px] text-slate-600">RPA 100% / PENDIENTE</p></div>
+        <div class="p-2 bg-blue-50 border border-blue-200 rounded-lg"><span class="font-bold text-blue-900">12. TIEMPO ATENCIÓN</span><p class="text-[11px] text-slate-600">Contador HH:MM:SS</p></div>
+        <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg"><span class="font-bold">13. USUARIO VALIDACIÓN</span><p class="text-[11px] text-slate-600">Gestor / RPASAPUSER</p></div>
+        <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg"><span class="font-bold">14. FECHA REGISTRO</span><p class="text-[11px] text-slate-600">YYYY-MM-DD HH:MM:SS</p></div>
+        <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg"><span class="font-bold">15. FECHA ATENCIÓN</span><p class="text-[11px] text-slate-600">YYYY-MM-DD HH:MM:SS</p></div>
+        <div class="p-2 bg-amber-50 border border-amber-200 rounded-lg"><span class="font-bold text-amber-900">16. ESTADO</span><p class="text-[11px] text-slate-600">Estado consolidado</p></div>
+        <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg"><span class="font-bold">17. PEP1</span><p class="text-[11px] text-slate-600">Elemento PEP nivel 1</p></div>
+        <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg"><span class="font-bold">18. PEP2</span><p class="text-[11px] text-slate-600">Elemento PEP nivel 2</p></div>
+        <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg"><span class="font-bold">19. GRAFO</span><p class="text-[11px] text-slate-600">Grafo operaciones SAP</p></div>
+        <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg"><span class="font-bold">20. PROYECTO</span><p class="text-[11px] text-slate-600">Proyecto macro</p></div>
+        <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg"><span class="font-bold">21. SUBPROYECTO</span><p class="text-[11px] text-slate-600">Subproyecto técnico</p></div>
+      </div>
+    </section>
+
+    <!-- 4. Catálogo Oficial de Mensajes -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-amber-600 rounded-full"></span>
+        <span>4. Catálogo Oficial de Mensajes</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div class="p-3 bg-rose-50 border border-rose-200 rounded-xl">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-mono font-bold text-rose-900">MSG-FIJ-VR-001</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-200 text-rose-900">Seguridad / SoD</span>
+          </div>
+          <p class="font-semibold text-slate-900">"Acceso denegado: El usuario no cuenta con el permiso para la Bandeja Solicitud VR."</p>
+        </div>
+        <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-mono font-bold text-amber-900">MSG-FIJ-VR-002</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-200 text-amber-900">Sin Resultados</span>
+          </div>
+          <p class="font-semibold text-slate-900">"No se encontraron solicitudes de Vale de Reserva coincidentes con los filtros seleccionados."</p>
+        </div>
+        <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-mono font-bold text-emerald-900">MSG-FIJ-VR-015</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-200 text-emerald-900">Cierre 100%</span>
+          </div>
+          <p class="font-semibold text-slate-900">"Solicitud [CODIGO_SOLICITUD] completada al 100%. Nuevo estado de atención: [ESTADO_CONSOLIDADO]."</p>
+        </div>
+        <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-mono font-bold text-slate-900">RN-FIJ-078</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-200 text-slate-800">Estado Preventivo</span>
+          </div>
+          <p class="font-semibold text-slate-900">"No data available in table"</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Diagrama de Flujo con Pan & Zoom -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+          <span class="w-2.5 h-2.5 bg-blue-600 rounded-full"></span>
+          <span>5. Diagrama de Flujo de Interacción Funcional (Mermaid Interactivo)</span>
+        </h3>
+        <span class="text-xs text-slate-500 font-medium">Use scroll para zoom y arrastre para desplazar</span>
+      </div>
+      
+      <div class="dv" id="v1">
+        <div class="zt">
+          <button class="zb" onclick="zm(1, 0.15)" title="Acercar">+</button>
+          <button class="zb" onclick="zm(1, -0.15)" title="Alejar">-</button>
+          <button class="zb" onclick="rz(1)" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="c1">
+          <div class="mermaid">
+flowchart TD
+    Start(["🟢 Usuario accede a /getBandejaSolicitudVr"]) --> CheckAccess{"¿Posee Permiso 128 y<br/>no es perfil EECC?<br/>(RN-GLO-002 / RN-FIJ-026)"}
+    
+    CheckAccess -- No --> DenyAccess["🔴 Bloqueo de acceso<br/>MSG-FIJ-VR-001: Acceso denegado"]
+    DenyAccess --> EndBlocked(["🔴 Fin de Sesión Denegada"])
+    
+    CheckAccess -- Sí --> LoadFilters["Renderizar pnlFiltrosSolicitudVr (6 filtros vacíos)<br/>Grilla inicial vacía: No data available in table"]
+    LoadFilters --> ClickConsultar["Gestor presiona botón 'CONSULTAR'"]
+    
+    ClickConsultar --> CheckMinFilter{"¿Aplicó al menos un (1) filtro?<br/>(RN-FIJ-078)"}
+    CheckMinFilter -- No --> KeepEmpty["Bloquear petición al servidor<br/>Mantener grilla vacía (No data available in table)"]
+    KeepEmpty --> LoadFilters
+    
+    CheckMinFilter -- Sí --> QuerySolicitudes["Ejecutar consulta filtrada de solicitudes VR"]
+    QuerySolicitudes --> HasResults{"¿Existen coincidencias?"}
+    
+    HasResults -- No --> ShowNoResults["Desplegar MSG-FIJ-VR-002<br/>Grilla sin filas"]
+    ShowNoResults --> LoadFilters
+    
+    HasResults -- Sí --> CheckSpecialUser{"¿Usuario con autorización especial<br/>VR ROBOT? (RN-FIJ-079)"}
+    
+    CheckSpecialUser -- No (Usuario Estándar) --> RenderOneBtn["Renderizar grilla de 21 columnas<br/>Columna ACCIÓN: solo btnGestionarMateriales"]
+    CheckSpecialUser -- Sí (JROMERO / AROMANI o Permiso RBAC) --> RenderTwoBtns["Renderizar grilla de 21 columnas<br/>Columna ACCIÓN: btnGestionarMateriales + btnEditarVrRobot"]
+    
+    RenderOneBtn --> ActionSelect{"Acción elegida por el Gestor"}
+    RenderTwoBtns --> ActionSelect
+    
+    ActionSelect -- Filtrar en memoria / Paginar --> LocalFilter["Aplicar txtBuscarRegistros o cboPaginacion"]
+    LocalFilter --> ActionSelect
+    
+    ActionSelect -- Clic en btnGestionarMateriales --> OpenModal291["Abrir Modal de Atención de Materiales<br/>(Transición hacia HU-FIJ-291)"]
+    ActionSelect -- Clic en btnEditarVrRobot --> OpenModal292["Abrir Modal de Actualización VR ROBOT<br/>(Transición hacia HU-FIJ-292)"]
+    
+    OpenModal291 --> EndFlow(["🟢 Fin de Interacción en Bandeja"])
+    OpenModal292 --> EndFlow
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Evidencias Visuales Locales -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-indigo-600 rounded-full"></span>
+        <span>6. Evidencias Visuales de Referencia (Assets Locales)</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="space-y-2 border border-slate-200 rounded-xl p-3 bg-slate-50">
+          <span class="text-xs font-bold text-slate-700 block">Figura 1: Filtros y Grilla Vacía (RN-FIJ-078)</span>
+          <img src="assets/Filtros.png" alt="Filtros y grilla inicial vacía" class="w-full rounded-lg border border-slate-200 object-cover shadow-sm hover:scale-[1.02] transition-transform">
+          <p class="text-[11px] text-slate-600">Cabecera de 6 filtros y tabla vacía ("No data available in table") al ingresar o consultar sin criterios.</p>
+        </div>
+        <div class="space-y-2 border border-slate-200 rounded-xl p-3 bg-slate-50">
+          <span class="text-xs font-bold text-slate-700 block">Figura 2: Grilla Usuario Estándar</span>
+          <img src="assets/Grilla%20principal.png" alt="Grilla principal usuario estándar" class="w-full rounded-lg border border-slate-200 object-cover shadow-sm hover:scale-[1.02] transition-transform">
+          <p class="text-[11px] text-slate-600">Columna ACCIÓN exhibe un único botón táctico (<code>btnGestionarMateriales</code>) para gestores estándar.</p>
+        </div>
+        <div class="space-y-2 border border-slate-200 rounded-xl p-3 bg-slate-50">
+          <span class="text-xs font-bold text-slate-700 block">Figura 3: Grilla Usuario Especial (RN-FIJ-079)</span>
+          <img src="assets/Grilla%20principal%20-%20usuario%20especial.png" alt="Grilla principal usuario especial" class="w-full rounded-lg border border-slate-200 object-cover shadow-sm hover:scale-[1.02] transition-transform">
+          <p class="text-[11px] text-slate-600">Columna ACCIÓN exhibe los dos botones tácticos (<code>btnGestionarMateriales</code> + <code>btnEditarVrRobot</code>).</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <footer class="mt-12 py-6 border-t border-slate-200 text-center text-xs text-slate-500 no-print">
+    HU-FIJ-290 · Especificación Funcional · Bandeja Solicitud VR · AWS Docs-as-Code Framework
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+
+    const z = { 1: { s: 1, x: 0, y: 0, d: false, lx: 0, ly: 0 } };
+
+    function up(id) {
+      const c = document.getElementById('c' + id);
+      if (c) c.style.transform = `translate(${z[id].x}px, ${z[id].y}px) scale(${z[id].s})`;
+    }
+
+    function zm(id, d) {
+      z[id].s = Math.max(0.4, Math.min(3, z[id].s + d));
+      up(id);
+    }
+
+    function rz(id) {
+      z[id].s = 1; z[id].x = 0; z[id].y = 0;
+      up(id);
+    }
+
+    document.querySelectorAll('.dv').forEach(v => {
+      const id = v.id.replace('v', '');
+      v.addEventListener('wheel', e => {
+        e.preventDefault();
+        zm(id, e.deltaY < 0 ? 0.1 : -0.1);
+      }, { passive: false });
+
+      v.addEventListener('mousedown', e => {
+        if (e.target.closest('.zt')) return;
+        z[id].d = true;
+        z[id].lx = e.clientX - z[id].x;
+        z[id].ly = e.clientY - z[id].y;
+      });
+
+      window.addEventListener('mousemove', e => {
+        if (!z[id].d) return;
+        z[id].x = e.clientX - z[id].lx;
+        z[id].y = e.clientY - z[id].ly;
+        up(id);
+      });
+
+      window.addEventListener('mouseup', () => { z[id].d = false; });
+    });
+  </script>
+</body>
+</html>

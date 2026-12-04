@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-292 (Técnica): Actualización Idempotente de VR ROBOT (7 Dígitos)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 500px; height: 600px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(30,41,59,0.9); padding: 6px; border-radius: 10px; border: 1px solid #475569; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #1e293b; border: 1px solid #475569; border-radius: 8px; color: #e2e8f0; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #334155; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-900/60 text-blue-300 border border-blue-700/50">Técnica · REST PUT Idempotente</span>
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Spring Boot 3 · Regex 7d · Amazon MSK</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-FIJ-292: Actualización VR ROBOT</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-292-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-blue-500/50 text-xs font-medium rounded-lg text-blue-300 bg-blue-950/60 hover:bg-blue-900/60 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título -->
+    <div class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-700 text-slate-200">Microservicio: ms-fija-gestion-vr</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Scope: fija:vr:robot:update</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-900/60 text-blue-300 border border-blue-700/50">Validación: ^[0-9]{7}$</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">Auditoría Inmutable + Outbox MSK</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">Estado: Validado Funcional</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">HU-FIJ-292 — Especificación Técnica: Modal de Captura, Validación de Máscara (7 Dígitos) y Actualización de VR ROBOT</h2>
+      <p class="mt-2 text-slate-400 text-sm leading-relaxed max-w-4xl">
+        Contrato <code>PUT</code> idempotente protegido por scope <code>fija:vr:robot:update</code>, validación estricta en doble capa (Angular Reactive Forms + Jakarta Bean Validation + Check Constraint PostgreSQL), auditoría inmutable de valores previo y nuevo, publicación Outbox hacia Amazon MSK para <code>RPASAPUSER</code> y refresco reactivo en caliente.
+      </p>
+    </div>
+
+    <!-- 1. Pilares Técnicos -->
+    <section class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl space-y-4">
+      <h3 class="text-xl font-bold text-white flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-blue-400 rounded-full"></span>
+        <span>1. Controles de Seguridad, Validación e Integridad</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-700/70">
+          <span class="text-purple-400 font-semibold block mb-1">Autorización (RN-FIJ-079)</span>
+          <p class="text-slate-300 font-medium">@PreAuthorize + Feature Flag</p>
+          <p class="text-slate-400 mt-1">Exige <code>SCOPE_fija:vr:robot:update</code> y bloquea EECC; soporta transición configurable desde <code>JROMERO</code>/<code>AROMANI</code>.</p>
+        </div>
+        <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-700/70">
+          <span class="text-blue-400 font-semibold block mb-1">Validación Triple Capa</span>
+          <p class="text-slate-300 font-medium">UI + Bean Validation + DB Check</p>
+          <p class="text-slate-400 mt-1">Patrón <code>^[0-9]{7}$</code> garantizado desde la tecla en Angular hasta el <code>CHECK</code> de PostgreSQL 16.</p>
+        </div>
+        <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-700/70">
+          <span class="text-emerald-400 font-semibold block mb-1">Sincronización RPA y UI</span>
+          <p class="text-slate-300 font-medium">Outbox MSK + Signals Sin Recarga</p>
+          <p class="text-slate-400 mt-1">Evento <code>fija.gestion-vr.vr-robot.actualizado</code> para <code>RPASAPUSER</code> y actualización directa de la celda en <code>HU-FIJ-290</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Endpoint REST -->
+    <section class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl space-y-4">
+      <h3 class="text-xl font-bold text-white flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-emerald-400 rounded-full"></span>
+        <span>2. Contrato REST OpenAPI 3.0</span>
+      </h3>
+      <div class="p-4 bg-slate-900/80 rounded-xl border border-slate-700 space-y-2 text-xs font-mono">
+        <div class="flex items-center space-x-2">
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-900 text-amber-300">PUT</span>
+          <span class="text-slate-200">/api/v1/fija/gestion-vr/solicitudes/{codigo}/vr-robot</span>
+          <span class="text-[10px] text-purple-300 ml-auto">SCOPE_fija:vr:robot:update</span>
+        </div>
+        <p class="text-slate-400 font-sans text-xs">Payload: <code>{ "vr_robot": "6124350" }</code> → Retorna <code>200 OK</code> con valor previo, valor nuevo, usuario y <code>MSG-FIJ-VR-013</code>.</p>
+      </div>
+    </section>
+
+    <!-- 3. Diagrama de Secuencia E2E -->
+    <section class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <h3 class="text-xl font-bold text-white flex items-center space-x-2">
+          <span class="w-2.5 h-2.5 bg-blue-400 rounded-full"></span>
+          <span>3. Diagrama de Secuencia E2E (Mermaid Interactivo)</span>
+        </h3>
+        <span class="text-xs text-slate-400 font-medium">Use scroll para zoom y arrastre para desplazar</span>
+      </div>
+      
+      <div class="dv" id="v1">
+        <div class="zt">
+          <button class="zb" onclick="zm(1, 0.15)" title="Acercar">+</button>
+          <button class="zb" onclick="zm(1, -0.15)" title="Alejar">-</button>
+          <button class="zb" onclick="rz(1)" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="c1">
+          <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Gestor as Usuario Especial (RN-FIJ-079)
+    participant Angular as SPA Angular 18+ (MatDialog)
+    participant APIGW as AWS API Gateway (WAF + JWT)
+    participant Backend as Microservicio Fija (Spring Boot 3.3)
+    participant Aurora as Amazon Aurora PostgreSQL 16
+    participant Kafka as Amazon MSK / RPA
+
+    Gestor->>Angular: Clic en btnEditarVrRobot (fila solicitud 201935466)
+    Angular-->>Gestor: Abre mdlEditarVrRobot (Itemplan, PTR, CODIGO + input txtVrRobot)
+    Gestor->>Angular: Digita valor en txtVrRobot y pulsa "Aceptar"
+
+    alt Formato != ^[0-9]{7}$ (RN-FIJ-VR-004)
+        Angular-->>Gestor: Muestra MSG-FIJ-VR-011 y bloquea avance
+    else Formato Válido (ej. 6124350)
+        Angular-->>Gestor: Despliega mdlConfirmacionVrRobot (MSG-FIJ-VR-012: SI / NO)
+        alt Clic en "NO"
+            Gestor->>Angular: Cancela confirmación
+            Angular-->>Gestor: Cierra diálogo y conserva mdlEditarVrRobot abierto
+        else Clic en "SI"
+            Gestor->>Angular: Confirma actualización
+            Angular->>APIGW: PUT /api/v1/fija/gestion-vr/solicitudes/201935466/vr-robot
+            APIGW->>Backend: Validar JWT + SCOPE_fija:vr:robot:update (No EECC)
+            Backend->>Backend: Validar @Pattern("^[0-9]{7}$")
+            Backend->>Aurora: TX: UPDATE solicitud_vale_reserva SET vale_reserva_robot='6124350' + INSERT auditoria + INSERT outbox
+            Aurora-->>Backend: Commit ACID
+            Backend->>Kafka: Relay publica fija.gestion-vr.vr-robot.actualizado (RPASAPUSER)
+            Backend-->>Angular: 200 OK (MSG-FIJ-VR-013 + vr_robot_actual)
+            Angular->>Angular: Cierra mdlEditarVrRobot y actualiza celda VR ROBOT en memoria
+            Angular-->>Gestor: Despliega mdlExitoVrRobot ("OK") sobre grilla actualizada
+        end
+    end
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. DDL PostgreSQL 16 -->
+    <section class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl space-y-4">
+      <h3 class="text-xl font-bold text-white flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-indigo-400 rounded-full"></span>
+        <span>4. Constraint de Integridad en Base de Datos (PostgreSQL 16)</span>
+      </h3>
+      <div class="overflow-x-auto text-xs font-mono">
+        <pre class="bg-slate-900/90 p-4 rounded-xl border border-slate-700 text-slate-300"><code>ALTER TABLE fija_gestion_vr.solicitud_vale_reserva
+    ADD COLUMN IF NOT EXISTS vale_reserva_robot VARCHAR(7),
+    ADD CONSTRAINT chk_vr_robot_7_digitos CHECK (
+        vale_reserva_robot IS NULL OR vale_reserva_robot ~ '^[0-9]{7}$'
+    );</code></pre>
+      </div>
+    </section>
+
+  </div>
+
+  <footer class="mt-12 py-6 border-t border-slate-800 text-center text-xs text-slate-500 no-print">
+    HU-FIJ-292 · Especificación Técnica · Actualización VR ROBOT · AWS Docs-as-Code Framework
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });
+
+    const z = { 1: { s: 1, x: 0, y: 0, d: false, lx: 0, ly: 0 } };
+
+    function up(id) {
+      const c = document.getElementById('c' + id);
+      if (c) c.style.transform = `translate(${z[id].x}px, ${z[id].y}px) scale(${z[id].s})`;
+    }
+
+    function zm(id, d) {
+      z[id].s = Math.max(0.4, Math.min(3, z[id].s + d));
+      up(id);
+    }
+
+    function rz(id) {
+      z[id].s = 1; z[id].x = 0; z[id].y = 0;
+      up(id);
+    }
+
+    document.querySelectorAll('.dv').forEach(v => {
+      const id = v.id.replace('v', '');
+      v.addEventListener('wheel', e => {
+        e.preventDefault();
+        zm(id, e.deltaY < 0 ? 0.1 : -0.1);
+      }, { passive: false });
+
+      v.addEventListener('mousedown', e => {
+        if (e.target.closest('.zt')) return;
+        z[id].d = true;
+        z[id].lx = e.clientX - z[id].x;
+        z[id].ly = e.clientY - z[id].y;
+      });
+
+      window.addEventListener('mousemove', e => {
+        if (!z[id].d) return;
+        z[id].x = e.clientX - z[id].lx;
+        z[id].y = e.clientY - z[id].ly;
+        up(id);
+      });
+
+      window.addEventListener('mouseup', () => { z[id].d = false; });
+    });
+  </script>
+</body>
+</html>

@@ -1,359 +1,522 @@
 ---
-id: FL-FIJ-RT-GETSOLICITUDVR
-route: getSolicitudVR
-permission_db_id: 125
-module_id: 2
-name: Solicitud de Gestión VR (Vales de Reserva)
-domain: fija
-application: Plan Obra 2.0 / HubLean
-version: 1.0.0
-status: IN_REVIEW
+flow_id: "FL-FIJ-RT-GETSOLICITUDVR"
+name: "Flujo Oficial de Proceso: Solicitud VR / Solicitud Gestión VR (getSolicitudVR)"
+domain: "fija"
+subdomain: "despliegue_fija"
+bounded_context: "gestion_vr"
+application: "Plan Obra 2.0 / HubLean"
+version: "2.0.0"
+status: "IN_REVIEW"
 jira_metadata:
-  epic_key: "HL-133"
-  epic_name: "Despliegue Fija - Gestion Vr"
-  priority: "Major"
-  labels: ["fija", "gestion_vr", "backend", "frontend"]
+  parent_epic: "HL-133"
+  child_stories:
+    - "HU-FIJ-219"
+    - "HU-FIJ-220"
+    - "HU-FIJ-221"
+  antecessor_stories:
+    - "HU-FIJ-208"
+    - "HU-FIJ-212"
+  successor_stories:
+    - "HU-FIJ-215"
+    - "HU-FIJ-290"
 legacy_trace:
-  route: "/getSolicitudVR"
-  controller: "C_solicitud_Vr"
-  method: "getSolicitudVR"
+  route: "getSolicitudVR"
   permission_db_id: 125
-  tables_read: ["planobra", "solicitud_vale_reserva"]
-  views: ["v_solicitud_Vr"]
-controller_target: cf_liquidacion/C_solicitud_Vr
-controller_file: C_solicitud_Vr.php
-primary_view: vf_liquidacion/v_solicitud_Vr
-child_stories:
-  - "HU-FIJ-219"
-  - "HU-FIJ-220"
-  - "HU-FIJ-221"
-participants:
-  - Gestor de Obra / Supervisor EECC
-  - Validador Logístico VR
-  - HubLean Core Engine (Spring Boot 3 / API Gateway)
-  - Repositorio Aurora PostgreSQL / MySQL PlanObra
+  parent_permission_id: 229
+  controller: "controllers/cf_liquidacion/C_solicitud_Vr.php"
+  view: "views/vf_liquidacion/v_solicitud_Vr.php"
+  comment: "Registro de solicitud de modificación/adición/devolución de materiales para Vale de Reserva"
+target_architecture:
+  frontend: "Angular 18+ (LTS)"
+  backend: "Genesis / Spring Boot 3 (Java 21+)"
+  database: "Amazon Aurora PostgreSQL"
+  object_storage: "Amazon S3 (Evidencias Excel de Exceso - Máx. 40 MB)"
+applicable_business_rules:
+  - "RN-GLO-001"
+  - "RN-GLO-002"
+  - "RN-FIJ-005"
+  - "RN-FIJ-023"
+  - "RN-FIJ-032"
+  - "RN-FIJ-033"
+  - "RN-FIJ-035"
+  - "RN-FIJ-037"
 ---
 
-# Flujo Oficial de Proceso: Solicitud de Gestión VR (Vales de Reserva)
+# Flujo Oficial de Proceso: Solicitud VR / Solicitud Gestión VR (`getSolicitudVR`)
 
-> **Código de Flujo:** `FL-FIJ-RT-GETSOLICITUDVR`  
-> **Ruta Canónica de Entrada:** `/getSolicitudVR`  
-> **Controlador PHP Legacy:** `controllers/cf_liquidacion/C_solicitud_Vr.php`  
-> **Vista Principal:** `views/vf_liquidacion/v_solicitud_Vr.php`  
-> **Script JS Asociado:** `solicitud_Vr.js` *(Cargado en vista)*  
-> **Permiso DB Vinculado:** `125` (`ID_PERMISO_HIJO_SOLICITUD_VR`, Padre: `229 - Gestion VR`)  
-> **Dominio Arquitectónico:** Fija (`fija`)  
-> **Certeza Empírica:** 100% verificado contra código fuente físico, traza RAG `trace_getSolicitudVR.md` y base de datos operacional.
+> **Identificador del Flujo:** `FL-FIJ-RT-GETSOLICITUDVR`  
+> **Propósito Operativo:** Consola operativa que permite a la Empresa Colaboradora (EECC) registrar solicitudes de **Adición**, **Modificación** o **Devolución** de materiales sobre órdenes de trabajo (PTR/PO) en estado "Aprobado" que ya cuentan con un Vale de Reserva (VR) de 7 dígitos asignado, integrando control presupuestal con derivación a solicitud de exceso y validaciones diferenciadas de bloqueo.  
+> **Ruta Canónica de Entrada:** `getSolicitudVR` (Permiso DB: `125` - Solicitud Gestión VR, Permiso Padre: `229` - Gestión VR)  
+> **Dominio:** Fija | **Subdominio:** Despliegue Fija (`despliegue_fija`) | **Bounded Context:** `gestion_vr`  
+> **Glosarios y Catálogos Relacionados:** [Catálogo Maestro de Almacenes](../../../../../01_glosario/insumos/fija/fija_catalogo_almacenes.md) | [Catálogo Maestro de Perfiles y Permisos](../../../../../01_glosario/insumos/fija/fija_catalogo_permisos_y_perfiles.md) | [Bandeja de Aprobación CAPEX](gestion_vr-bandeja_aprobacion.md) | [Bandeja de Atención de Solicitudes](gestion_vr-bandeja_atencion_solicitud.md) | [Glosario Dominio Fija](../../../../../01_glosario/dominios/fija.md) | [Reglas de Negocio Fija](../../../../../01_glosario/reglas_negocio/fija.md)
 
 ---
 
-## 1. Identificación y Control de Accesos
+## 1. Identificación, Gobernanza RACI y Matriz de Perfiles (SoD)
 
-### 1.1 Resumen Ejecutivo y Propósito
-El módulo de **Solicitud de Gestión VR (Vales de Reserva)** establece la especificación operacional para la creación, ajuste de metrados y emisión formal de solicitudes de materiales complementarios o devoluciones sobre proyectos de red fija. Los gestores de obra y contratistas (EECC) introducen el código de Itemplan, seleccionan la Orden de Trabajo (PTR/PO) asociada y evalúan el kit de materiales autorizado por estación. El sistema valida la no coexistencia de solicitudes pendientes de validación, verifica el estado del expediente técnico y permite dos modalidades de ingreso: manual por grilla dinámica o carga masiva estructurada mediante archivo de texto tabulado (Bloc de Notas / Excel SAP), registrando las transacciones en `solicitud_vale_reserva` con código unívoco correlativo.
+### 1.1 Rol Responsable Principal del Módulo
+La operación del módulo **Solicitud VR (`getSolicitudVR`)** recae de forma principal sobre la **Empresa Colaboradora (EECC)**:
+* **Responsabilidad Operativa:** Gestionar las solicitudes de **Adición**, **Modificación** o **Devolución** de materiales asociados a una PTR/PO en ejecución que ya cuenta con un Vale de Reserva (VR) atendido, incluyendo la carga de sustento documental cuando las modificaciones generan un exceso presupuestal.
+* **Ámbito de Datos:** La EECC opera estrictamente sobre los ItemPlans y órdenes asignadas a su razón social.
 
-### 1.2 Actores y Matriz de Roles (RBAC)
-| Actor / Rol | Ámbito de Intervención | Responsabilidades y Permisos |
+---
+
+### 1.2 Matriz Oficial de Perfiles Activos con Acceso a `getSolicitudVR` (Permiso DB 125 - SSOT)
+Conforme a la auditoría del Catálogo Maestro SSOT [`01_glosario/insumos/fija/fija_catalogo_permisos_y_perfiles.md`](../../../../../01_glosario/insumos/fija/fija_catalogo_permisos_y_perfiles.md), el permiso `ID: 125` (`Solicitud Gestión VR` / ruta `getSolicitudVR`) se gobierna bajo los siguientes **perfiles activos en producción**:
+
+| ID Perfil | Nombre Oficial del Perfil / Rol RBAC | Familia / Dominio Funcional | Rol RACI | Alcance Operativo en `getSolicitudVR` | Scopes JWT Target (Spring Boot 3) |
+|:---:|:---|:---|:---:|---|---|
+| `127` | **`TERRITORIO_INGENIERIA_CONTRATAS`** | Territorio e Ingeniería PEX (EECC) | **R / A (Operador Principal)** | Empresa Colaboradora (EECC). Consulta ItemPlans asignados, ajusta materiales (Adición/Devolución/Modificación) y emite solicitudes VR o de exceso. | `fija:vr:request:create`, `fija:materiales:read`, `fija:exceso:request` |
+| `145` | **`TERRITORIO_INGENIERIA_GESTOR`** | Territorio e Ingeniería PEX (TDP) | **C / I (Supervisión TDP)** | Gestor de Integratel (TDP). Consulta, acompañamiento operativo y posterior evaluación de excesos en bandeja correspondiente. | `fija:vr:request:read`, `fija:vr:request:create`, `fija:materiales:read` |
+| `124` | **`TERRITORIO_PEX_GESTOR`** | Territorio e Ingeniería PEX (TDP) | **C / I (Gestor Territorial)** | Supervisión territorial de requerimientos de materiales sobre obras PEX en ejecución. | `fija:vr:request:read`, `fija:vr:request:create` |
+| `126` | **`TERRITORIO_INGENIERIA_SOPORTE`** | Territorio e Ingeniería PEX (TDP) | **S (Soporte Especializado)** | Soporte técnico zonal para incidencias de kits de materiales o bloqueos de PTR. | `fija:vr:request:read`, `fija:support:manage` |
+| `132` | **`TERRITORIO_INGENIERIA_JEFE`** | Territorio e Ingeniería PEX (TDP) | **I (Jefatura)** | Monitoreo de desviaciones de materiales y ampliaciones de costo en su ámbito territorial. | `fija:vr:request:read` |
+| `106` | **`DESPLIEGUE_SOPORTE`** | Despliegue Red Fija y Móvil | **S (Soporte Despliegue)** | Soporte transversal ante quiebres de catálogo de almacenes o kits de estación. | `fija:vr:request:read`, `fija:support:manage` |
+| `149` | **`TI_SOPORTE`** | Soporte, Auditoría y SoD | **S (Soporte TI)** | Soporte técnico nivel 2 para diagnóstico de persistencia y trazabilidad de solicitudes. | `fija:admin:soporte`, `fija:vr:request:read` |
+
+---
+
+### 1.3 Segregación de Funciones (SoD) entre Emisión y Aprobación
+El diseño del circuito de materiales separa estrictamente la emisión de la aprobación:
+* **Emisión (`getSolicitudVR`):** Ejecutada por la **EECC** (`TERRITORIO_INGENIERIA_CONTRATAS`).
+* **Validación de Solicitud VR Estándar:** Ejecutada exclusivamente por personal de Integratel (TDP) / Logística en la `"Bandeja Solicitud Vale Reserva"` ([`gestion_vr-bandeja_atencion_solicitud.md`](gestion_vr-bandeja_atencion_solicitud.md)).
+* **Aprobación de Solicitud de Exceso Presupuestal:** Ejecutada exclusivamente por el **Gestor de Integratel (TDP)** en la `"Bandeja de Excesos"`. La EECC nunca puede auto-aprobar sus solicitudes de VR ni sus solicitudes de ampliación de costo.
+
+---
+
+## 2. Objetivo, Condición de Ingreso y Validaciones de Bloqueo Diferenciadas
+
+### 2.1 Objetivo del Módulo
+Permitir a la Empresa Colaboradora (EECC) emitir solicitudes formales de **Adición**, **Modificación** o **Devolución** de materiales sobre una PTR/PO de materiales perteneciente a un ItemPlan en ejecución.
+
+### 2.2 Condición de Entrada Obligatoria (Regla de Visibilidad de PTR)
+Para que una PTR/PO pueda ser seleccionada y operada en este módulo debe cumplir de manera obligatoria dos requisitos simultáneos:
+1. **Estado "Aprobado":** La PTR/PO de materiales debe encontrarse formalmente en estado `"Aprobado"` (`estado_po = 3`).
+2. **Vale de Reserva (VR) Asignado:** La orden debe contar con un código de Vale de Reserva (VR) válido de **7 dígitos numéricos** previamente asignado (`RN-FIJ-023`).
+
+> **Comportamiento ante Incumplimiento:** Si el ItemPlan ingresado no posee PTRs en estado `"Aprobado"` (por ejemplo, si sus órdenes continúan en estado `"Pre Aprobado"` o `"Registrado"` sin VR asignado), el menú desplegable **PTR** no listará opciones operables.
+
+---
+
+### 2.3 Matriz Diferenciada de Bloqueos Independientes (Poka-Yoke de Concurrencia)
+El módulo aplica **dos mecanismos de bloqueo completamente independientes** que actúan en momentos distintos del flujo y dependen de bandejas aprobadoras diferentes:
+
+| Dimensión | Bloqueo 1: Solicitud VR Previa Pendiente | Bloqueo 2: Solicitud de Exceso Pendiente |
 |---|---|---|
-| **Gestor de Obra / Supervisor EECC** | Operador Principal | Ingresa el Itemplan, selecciona la PTR/PO, ajusta cantidades de materiales requeridos o sobrantes, o sube archivo masivo de suministros. |
-| **Validador Logístico VR** | Fiscalizador | Recibe las solicitudes generadas para su posterior auditoría en la bandeja de atención de solicitudes VR (`/getBandejaAtencionSolicitud`). |
-| **HubLean Core Engine** | Orquestador Backend | Controla la autenticación con Permiso DB `125`, valida bloqueos por solicitudes pendientes, calcula expedientes activos y comisiones por estación, y gestiona la persistencia atómica. |
-| **Repositorio Transaccional** | Capa de Persistencia | Almacena y procesa inserciones en batch en `solicitud_vale_reserva`, actualiza `kit_material` y muta `web_unificada_det`. |
+| **Momento de Evaluación** | Al ingresar el **ItemPlan** o seleccionar la **PTR** (antes de cargar la grilla). | Al pulsar el botón **"Aceptar"** tras configurar cambios en la grilla (Escenario A). |
+| **Causa del Bloqueo** | Existe una solicitud de modificación/adición/devolución de VR anterior aún sin validar/atender. | Existe una solicitud de ampliación de costo (exceso presupuestal) en trámite sin aprobación. |
+| **Mensaje Exacto en Pantalla** | `"TIENE SOLICITUD PENDIENTE DE VALIDACIÓN EN "BANDEJA SOLICITUD VALE RESERVA"."` | `"No se pueden aplicar los cambios debido al que cuenta con una Solicitud de Exceso Pendiente de Aprobacion."` |
+| **Título / Control del Modal** | Alerta modal con botón `"OK"`. | Modal `"Mensaje Informativo"` con botón `"OK"`. |
+| **Efecto Operativo** | Bloquea la carga de la grilla de materiales y detiene la consulta. | Bloquea el registro de los cambios de la grilla sin alterar la base de datos. |
+| **Bandeja que Desbloquea** | **`Bandeja Solicitud Vale Reserva`** (atención logística / TDP). | **`Bandeja de Excesos`** (aprobación del Gestor TDP). |
+| **Regla de Negocio** | No se permite registrar una nueva solicitud VR sobre la misma PTR hasta atender la previa (`RN-FIJ-032`). | La solicitud de exceso debe ser atendida/aprobada previamente por el Gestor TDP para poder generar la solicitud VR. |
 
 ---
 
-## 2. Precondiciones y Catálogos de Dominio
+## 3. Sección Superior de Consulta y Autocompletado
 
-### 2.1 Precondiciones Operativas y de Seguridad
-1. **Autenticación Válida:** Sesión activa en HubLean / Plan Obra con token JWT vigente y claims del dominio `FIJA`.
-2. **Permiso de Seguridad RBAC:** Asignación obligatoria del Permiso DB `125` (`ID_PERMISO_HIJO_SOLICITUD_VR`). Usuarios sin permiso son redirigidos a la pantalla de login.
-3. **Inexistencia de Solicitudes Pendientes:** El Itemplan ingresado no debe registrar solicitudes de Vale de Reserva en estado pendiente de validación (`flg_estado IS NULL` en `solicitud_vale_reserva`).
-4. **Estado de Estación No Liquidada:** La estación técnica asociada a la PTR no debe encontrarse al 100% de liquidación en `itemplanestacionavance` para permitir nuevas solicitudes de materiales.
-5. **Estado de Obra Elegible:** La obra vinculada debe encontrarse en estado operativo permisivo (estados operativos: En Obra [3], Pre Liquidado [4], Trunco [5], Cancelado [6], Terminado [9], Diseño Parcial [10] o Aprobado [11]).
+La cabecera operativa del formulario se compone de **7 campos** con carga automática contextual tras seleccionar la PTR:
 
-### 2.2 Catálogo Maestro de Estaciones Técnicas (SSOT Red Fija)
-La solicitud de materiales por Vale de Reserva impacta sobre el Catálogo Maestro de **28 Estaciones Técnicas** del dominio Fija:
-
-| ID Estación | Denominación Oficial | Ámbito Operativo / Tipo |
-|:---:|:---|:---|
-| 01 | `DISEÑO` | Ingeniería y expediente de diseño técnico |
-| 02 | `COAXIAL` | Red Coaxial HFC |
-| 03 | `OC COAXIAL` | Solicitud / Orden de Compra Coaxial |
-| 04 | `FUENTE` | Alimentación de energía en campo |
-| 05 | `FO` | Fibra Óptica (Tendido y empalmes) |
-| 06 | `OC FO` | Solicitud / Orden de Compra Fibra Óptica |
-| 07 | `ENERGIA` | Sistemas de fuerza y tableros de energía |
-| 08 | `MULTIPAR` | Red de Cobre / Pares de abonado |
-| 09 | `INST. TROBA` | Instalación de Trobadas HFC |
-| 10 | `INTEGRACION TROBA` | Integración y comisión de Trobas |
-| 11 | `PIN` | Planta Interna (Salas MDF / Core) |
-| 12 | `PART. OPTICA` | Partidas de empalme y medición óptica |
-| 13 | `UM` | Última Milla de cliente final |
-| 14 | `AT. CLIENTE` | Atención técnica y acometida |
-| 15 | `FO_ALIM` | Fibra Óptica Alimentadora |
-| 16 | `FO_DIST` | Fibra Óptica Distribuidora |
-| 17 | `ODF` | Distribuidor de Fibra Óptica (Optical Distribution Frame) |
-| 18 | `RETIRO_CABLE` | Desmontaje y retiro de infraestructura en desuso |
-| 19 | `RUTA FO` | Canalización y troncales de fibra óptica |
-| 20 | `LICENCIA` | Gestiones municipales y permisos viales |
-| 21 | `ADICIONALES_EXTRA` | Obras complementarias no estandarizadas |
-| 22 | `MANTENIMIENTO` | Mantenimiento preventivo y correctivo |
-| 23 | `RUTA COAX` | Canalización y tendido coaxial |
-| 24 | `TRANSPORTE` | Enlaces de alta capacidad / Backhaul |
-| 25 | `POSTE` | Izado y mantenimiento de posteado |
-| 26 | `INFRAESTRUCTURA` | Obras civiles, cámaras y canalizaciones |
-| 27 | `SIN TAPA` | Regularización de buzones sin tapa |
-| 28 | `TAPA DAÑADA` | Sustitución de tapas de buzón deterioradas |
-
-### 2.3 Catálogo de Componentes UI y Modales Físicos
-| Selector / Componente UI | Tipo de Control | Comportamiento y Origen de Datos |
-|---|---|---|
-| `#inputItemplan` | Input Text (maxlength 13) | Captura del código Itemplan. Al tipear (`onkeyup`), invoca la función JS `getComboPtr()`. |
-| `#contCmbPtr` | Dropdown Select2 (`onchange`) | Selector dinámico poblado con las PTRs asociadas al Itemplan. Ejecuta `getVr()`. |
-| `#contVr` | Input Text | Despliega el código del Vale de Reserva asociado a la PTR. |
-| `#contEmpresaColab` | Input Text (Disabled) | Muestra la EECC asignada a la orden de trabajo. |
-| `#contJefatura` | Input Text (Disabled) | Muestra la Jefatura zonal responsable. |
-| `#contCentro` | Input Text (Disabled) | Muestra el código de Centro logístico SAP. |
-| `#contAlmacen` | Input Text (Disabled) | Muestra el código de Almacén logístico SAP. |
-| `#cardKit` | Contenedor Tarjeta UI | Sección colapsable que aloja `#contTablaKit` con la grilla de materiales evaluados. |
-| `#data-table` | Grilla Dinámica DataTable | Tabla de materiales con cantidades vigentes, combos de tipo de solicitud y nuevos metrados. |
-| `#modalAlertaAceptacion` | Modal Diálogo Emergente | Ventana de confirmación previa al guardado formal del formulario (`#btnAceptarFormulario`). |
-| `#modalKitMaterial` | Modal Diálogo Emergente | Ventana emergente con el catálogo de materiales adicionales disponibles para agregar al kit. |
-| `#modalFormatoBloc` | Modal Diálogo Emergente | Ventana de auditoría previa para archivos de texto/tabulación cargados vía Dropzone. |
-| `#modalCodigoSolicitud` | Modal Diálogo Emergente | Despliega el código transaccional generado (`#codigo`) tras la persistencia exitosa. |
-
-#### Tipos de Solicitud de Material VR
-| ID Tipo Solicitud | Denominación del Tipo | Significado Operativo |
-|:---:|:---|:---|
-| `1` | `ADICIONAL` | Requerimiento de mayor cantidad de material para cubrir avance de obra. |
-| `2` | `DEVOLUCION` | Reintegro de material sobrante o no utilizado a almacén central. |
-| `4` | `REASIGNACION` | Transferencia o ajuste entre órdenes de trabajo autorizadas. |
+| N° | Campo de Cabecera | Modo de Interacción | Fuente de Datos y Regla de Autocompletado |
+|:---:|:---|:---|:---|
+| **1** | **`Itemplan`** | Texto editable | La EECC coloca el código identificador del ItemPlan. **No existe botón de búsqueda (`btnBuscarItemplan`)**: el sistema evalúa y busca automáticamente de forma reactiva si existen órdenes PTR/PO de materiales en estado "Aprobado" con Vale de Reserva asignado y valida que no existan solicitudes VR previas pendientes (`RN-FIJ-074`). |
+| **2** | **`PTR`** | Menú desplegable | Lista exclusivamente las PTR/PO de materiales en estado `"Aprobado"` asociadas al ItemPlan. Al seleccionar una PTR sin bloqueo VR pendiente, autocompleta los campos 3 a 7 y despliega la grilla inferior de materiales. |
+| **3** | **`VR`** | Solo lectura (bloqueado) | Se autocompleta con el código de **7 dígitos numéricos** del Vale de Reserva asignado a la PTR seleccionada (ej. `6013045`). |
+| **4** | **`EECC`** | Solo lectura (bloqueado) | Se autocompleta con la razón social de la Empresa Colaboradora asignada al ItemPlan (ej. `DOMINION`, `LARI`). |
+| **5** | **`Jefatura`** | Solo lectura (bloqueado) | Se autocompleta con la jefatura territorial del ItemPlan (ej. `AREQUIPA`, `HUANUCO`, `LIMA`). |
+| **6** | **`Centro`** | Solo lectura (bloqueado) | Se autocompleta de forma fija con el centro logístico corporativo de Planta Fija: **`PR02`**. |
+| **7** | **`Almacén`** | Solo lectura (bloqueado) | Se autocompleta determinísticamente cruzando la **EECC** y la **Jefatura** bajo el centro `PR02` conforme al [Catálogo Maestro de Almacenes](../../../../../01_glosario/insumos/fija/fija_catalogo_almacenes.md) (ej. `BD30`, `AJ25`, `BP24`). |
 
 ---
 
-## 3. Operativa Secuencial por Pestañas / Modalidades
+## 4. Sección Inferior: Grilla de "Materiales Para la obra"
 
-### 3.1 Operativa en Modalidad Registro Manual y Configuración de Kit
-1. **Paso 1 (Acceso e Inicialización de la Consola):** El usuario ingresa a `/getSolicitudVR`. El backend valida la sesión activa (`usernameSession`) y el Permiso DB `125`. Si no cuenta con autorización, es redirigido a `/login`.
-2. **Paso 2 (Ingreso de Itemplan y Búsqueda de PTRs):** El operador digita el Itemplan en `#inputItemplan`. El evento `onkeyup` ejecuta `getComboPtr()`, enviando una petición AJAX POST hacia `/getComboPtr`.
-3. **Paso 3 (Validación de No Concurrencia de Solicitudes):** El backend ejecuta `m_solicitud_Vr::getCountPendienteValidVr($itemplan)`. Si detecta solicitudes pendientes de validación, interrumpe el flujo y arroja `MSG-FIJ-641`. De ser conforme, consulta las órdenes en `m_utils::getPtrByItemplanPqt` (si es paquetizado) o `m_utils::getPtrByItemplan` y puebla el selector `#contCmbPtr` con las estaciones técnicas asociadas.
-4. **Paso 4 (Selección de PTR y Extracción de Datos SAP):** Al seleccionar una orden en `#contCmbPtr`, el evento `onchange` invoca `getVr()`. Se extraen automáticamente la Jefatura, EECC, Centro y Almacén SAP, desplegando el código VR en `#contVr`.
-5. **Paso 5 (Construcción Dinámica de Grilla de Materiales):** El método `tablakit` evalúa si el expediente técnico se encuentra activo (`getCounExpedienteItemplanByItem`) y si la estación cuenta con avance menor al 100%. Genera `#data-table` dentro de `#cardKit` mostrando las cantidades de obra (`cantidadIngreso`) y los inputs para captura de cantidades solicitadas (`inputCantidad_X`).
-6. **Paso 6 (Inclusión de Nuevos Materiales de Kit):** Si el operador requiere partidas no contempladas inicialmente en la PO, pulsa el botón *"Nuevo Material"*, abriendo `#modalKitMaterial`. La función `getKitMaterial()` consulta `m_solicitud_Vr::getKitMaterialSolicitud` y permite incorporar nuevos ítems al formulario.
-7. **Paso 7 (Confirmación y Persistencia Transaccional):** El operador presiona el botón Aceptar en el pie de página. Se despliega `#modalAlertaAceptacion`. Tras la confirmación, la función JS `insertSolicitudKit()` envía la petición POST a `/insertSolicitudKit`. El backend genera un código único correlativo (`getCodigoSolicitudVr()`), ejecuta la inserción en batch en `solicitud_vale_reserva`, abre `#modalCodigoSolicitud` mostrando el código generado y limpia el formulario.
-
-### 3.2 Operativa en Modalidad Carga Masiva por Archivo Estructurado (Bloc de Notas / Excel)
-1. **Paso 1 (Activación de Contenedor de Carga):** Al habilitarse la opción de subida masiva (`#subirExcel`), el usuario puede descargar la plantilla oficial (`formato_VR.xlsx`) o preparar un archivo tabulado `.txt`.
-2. **Paso 2 (Arrastre y Carga vía Dropzone):** El operador arrastra el archivo al componente `#dropzone1`.
-3. **Paso 3 (Inspección y Pre-Auditoría):** Al presionar *"Bloc Notas"*, se despliega `#modalFormatoBloc`, ejecutando la validación del formato en pantalla (verificando que no existan filas en blanco, columnas incorrectas o inconsistencias de tipos de solicitud mediante colores verde, rojo y amarillo).
-4. **Paso 4 (Procesamiento en Servidor):** El formulario envía el archivo mediante multipart/form-data hacia el endpoint `/insertSap`. El backend lee línea por línea el archivo tabulado:
-   - Valida que la columna tipo de solicitud sea 1, 2 o 4 (`MSG-FIJ-644`).
-   - Si es Devolución (tipo 2), valida que la PTR se encuentre en estados autorizados (`05`, `052`, `004`, `041`, `04`) arrojando `MSG-FIJ-645` si no cumple.
-5. **Paso 5 (Persistencia Batch):** Se genera el código correlativo de solicitud, se insertan los registros en `solicitud_vale_reserva` mediante `insert_batch`, se actualiza el Vale de Reserva en `web_unificada_det` y se retorna el código generado al operador.
+### 4.1 Controles de Cabecera, Pie de Grilla y Depuración TO BE
+* **Indicador Económico Dinámico:** Muestra en tiempo real en la parte superior de la grilla (bajo los títulos en magenta "Materiales" y "Para la obra") el costo total acumulado o delta calculado: `"total: [Importe]"` (ej. `total: 719.36`). Se recalcula automáticamente ante cada modificación de cantidad o incorporación de nuevo material.
+* **Botón `"nuevo material"`:** Ubicado en el margen superior izquierdo de la grilla (texto literal en minúsculas), permite abrir el catálogo maestro ("KIT MATERIAL") para incorporar materiales no presentes inicialmente en la PTR/PO.
+* **Botón Principal de Envío `"Aceptar"` (Depuración AS IS vs. TO BE):**
+  * **AS IS:** La interfaz mostraba un botón `"Aceptar"` duplicado en la cabecera superior y otro al pie de la grilla.
+  * **TO BE:** Se depura el botón redundante de la cabecera y se conserva únicamente el botón principal **`"Aceptar"`** ubicado al pie de la grilla, asegurando que el usuario confirme el envío solo tras revisar y configurar los movimientos de materiales.
 
 ---
 
-## 4. Diagramas del Proceso (Mermaid Nativo)
+### 4.2 Flujo del Botón "NUEVO MATERIAL" y Modal "KIT MATERIAL"
+1. Al pulsar **`"NUEVO MATERIAL"`**, el sistema despliega la ventana modal **`"KIT MATERIAL"`** cargando el catálogo completo de materiales disponibles para la obra/estación.
+2. **Estructura Tabular del Modal `"KIT MATERIAL"`:**
 
-### 4.1 Diagrama de Navegación Operativa (Flowchart con Subgrafos)
+| Columna | Tipo de Dato / Control | Descripción |
+|:---|:---|:---|
+| **`NRO`** | Numérico correlativo | Índice secuencial de la fila en el catálogo. |
+| **`CODIGO`** | Alfanumérico (SAP) | Código maestro SAP del material. |
+| **`MATERIAL`** | Texto descriptivo | Descripción técnica normalizada del material. |
+| **`SELECCIONAR`** | Casilla de verificación (`Checkbox`) | Permite marcar uno o múltiples materiales para incorporar a la solicitud. |
+
+3. **Controles del Modal:** Botón **`"Cerrar"`** (cancela y cierra la ventana) y botón **`"Aceptar"`** (confirma la incorporación).
+4. **Confirmación e Inserción en Grilla:** Al seleccionar materiales y pulsar `"Aceptar"`, el sistema despliega la alerta de confirmación **`"Se ingreso material para la solicitud"`** (con botón **`"OK"`**) e inserta los ítems seleccionados en la grilla principal con **`CANTIDAD PARA OBRA` inicializada en `0.00`**, listos para configurar su operación (ej. `Adicionar`).
+
+---
+
+### 4.3 Estructura de Columnas de la Grilla Principal de Materiales (8 Columnas)
+
+| N° | Columna de Grilla | Tipo de Dato / Control | Regla de Comportamiento y Negocio |
+|:---:|:---|:---|:---|
+| **1** | **`NRO`** | Numérico correlativo | Número de orden secuencial del material en la tabla. |
+| **2** | **`CODIGO`** | Alfanumérico (SAP) | Código identificador SAP del material. |
+| **3** | **`MATERIAL`** | Texto descriptivo | Descripción técnica del material. |
+| **4** | **`COSTO MATERIAL`** | Numérico Decimal | Precio unitario oficial vigente asignado al material. |
+| **5** | **`CANTIDAD PARA OBRA`** | Numérico Decimal | Cantidad inicial aprobada/asignada en la PO (o `0.00` para ítems agregados vía `"NUEVO MATERIAL"`). |
+| **6** | **`CANTIDAD SOBRANTE`** | Numérico Calculado | Cantidad final resultante calculada en tiempo real según el `TIPO` de movimiento y la `CANTIDAD` ingresada. |
+| **7** | **`TIPO`** | Menú desplegable por fila | Selector de operación de movimiento: `Seleccionar`, `Adicionar`, `Devolucion` o `Modificar`. |
+| **8** | **`CANTIDAD`** | Input numérico editable | Cantidad física digitada por la EECC para adicionar, devolver o establecer como nuevo valor. |
+
+---
+
+### 4.4 Reglas de Cálculo en Tiempo Real según `TIPO` de Movimiento
+
+| Opción en `TIPO` | Acción Operativa | Fórmula de Cálculo de `CANTIDAD SOBRANTE` | Validación de Negocio |
+|:---|:---|:---|:---|
+| **`Seleccionar`** | Sin movimiento | `CANTIDAD SOBRANTE = CANTIDAD PARA OBRA` | La fila no genera cambio ni se incluye en el delta de la solicitud. |
+| **`Adicionar`** | Incremento de material | `CANTIDAD SOBRANTE = CANTIDAD PARA OBRA + CANTIDAD` | Requiere `CANTIDAD > 0`. Impacta al alza en el `"Para la obra Total"`. |
+| **`Devolucion`** | Reintegro de material a almacén | `CANTIDAD SOBRANTE = CANTIDAD PARA OBRA - CANTIDAD` | Requiere `0 < CANTIDAD <= CANTIDAD PARA OBRA` (no admite saldo negativo). |
+| **`Modificar`** | Reemplazo directo de metrado | `CANTIDAD SOBRANTE = CANTIDAD` | Establece directamente el nuevo volumen final requerido del ítem. |
+
+---
+
+## 5. Reglas de Negocio y Escenarios al Pulsar "Aceptar" (AS IS vs. TO BE)
+
+Al presionar el botón principal **`"Aceptar"`** al pie de la grilla, el motor transaccional evalúa en cascada las validaciones de bloqueo y presupuesto derivando el flujo hacia uno de tres escenarios excluyentes:
+
+```
+[Clic en Botón "Aceptar" al pie de la grilla]
+        │
+        ▼
+┌─────────────────────────────────────────────────────────────┐
+│ VALIDACIÓN 1: ¿Tiene Solicitud de Exceso Pendiente?         │
+└─────────────────────────────────────────────────────────────┘
+        │
+        ├─► [SÍ] ──► ESCENARIO A: Bloqueo Independiente
+        │            • Modal "Mensaje Informativo" + Botón "OK"
+        │            • Requiere atención previa en Bandeja de Excesos
+        │
+        ▼ [NO]
+┌─────────────────────────────────────────────────────────────┐
+│ VALIDACIÓN 2: ¿Nuevo Total supera Monto Cotizado Inicial?   │
+└─────────────────────────────────────────────────────────────┘
+        │
+        ├─► [SÍ] ──► ESCENARIO B: Flujo con Exceso Presupuestal
+        │            • Modal "No se puede procesar la Solicitud!"
+        │            • Desglose financiero + Evidencia Excel (<=40MB)
+        │              + Comentario obligatorio
+        │            • Botón "Si, generar Solicitud" / "Cancel"
+        │            • TO BE: Modal unificado (Éxito + Código) + Reset
+        │
+        ▼ [NO]
+┌─────────────────────────────────────────────────────────────┐
+│ ESCENARIO C: Flujo Estándar sin Exceso                      │
+│ • Modal "¿ESTAS SEGURO DE REALIZAR ESTA ACCION?"            │
+│ • Botón "Aceptar" / "Cancelar"                              │
+│ • TO BE: Modal unificado (Éxito + Código) + Reset automático│
+└─────────────────────────────────────────────────────────────┘
+```
+
+### 5.1 Escenario A: Bloqueo Independiente por Solicitud de Exceso Pendiente
+* **Condición de Disparo:** La PTR/PO consultada ya posee una solicitud de ampliación de costo (exceso presupuestal) en estado pendiente de aprobación por el Gestor TDP. Este control es independiente del bloqueo de entrada de la `"Bandeja Solicitud Vale Reserva"`.
+* **Comportamiento del Sistema:** Bloquea el procesamiento de cambios y despliega el modal **`"Mensaje Informativo"`**:
+  * **Texto Exacto:** `"No se pueden aplicar los cambios debido al que cuenta con una Solicitud de Exceso Pendiente de Aprobacion."`
+  * **Control:** Botón **`"OK"`** (cierra la alerta sin persistir cambios).
+* **Regla de Negocio:** La solicitud de exceso pendiente debe ser previamente atendida/aprobada por el Gestor TDP en la bandeja de excesos para habilitar nuevamente la emisión de la solicitud VR.
+
+---
+
+### 5.2 Escenario B: Flujo con Exceso Presupuestal (Supera el Monto Cotizado Inicial)
+* **Condición de Disparo:** Las adiciones o modificaciones configuradas provocan que el nuevo monto total de materiales supere el monto cotizado inicial aprobado para la obra.
+* **Despliegue de Modal de Exceso (`"No se puede procesar la Solicitud!"`):** Presenta obligatoriamente el desglose económico completo:
+  * `"No se puede registrar la PO de Material debido a que excede en [Monto Exceso] el Monto Cotizado Material: S/. [Monto Inicial]"`
+  * `"Monto Consumido: S/. [Monto Consumido]"`
+  * `"Nueva Solicitud: S/. [Nuevo Total]"`
+  * `"¿Desea Generar una Solicitud de Ampliacion de Costo de Obra por: S/. [Monto Exceso]?"`
+* **Campos Obligatorios del Modal de Exceso:**
+  1. **`SUBIR EVIDENCIA EN EXCEL` (`Cargar archivo`):** Adjuntar obligatoriamente el archivo de sustento de partidas y materiales. **Tamaño máximo permitido por archivo: `40 MB`** (persistido en Amazon S3 en la arquitectura target).
+  2. **`Ingresar Comentario...`:** Campo de texto obligatorio con la justificación técnica del exceso presupuestal.
+* **Controles del Modal:** Botón de confirmación **`"Si, generar Solicitud"`** y botón de cancelación **`"Cancel"`**.
+* **Evolución AS IS vs. TO BE al Confirmar:**
+  * **Comportamiento AS IS:** Mostraba la alerta genérica `"Se realizó la Operación! Asegurese de validar la informacion"` (botón `"OK"`), pero **no limpiaba ni recargaba la pantalla**, dejando los datos cargados en el formulario y propiciando reenvíos accidentales.
+  * **Comportamiento Objetivo (TO BE):** Al confirmar la generación de la solicitud de exceso, el sistema emite el **modal unificado de cierre** con el mensaje estandarizado de confirmación exitosa y el **código de solicitud generado**; al pulsar aceptar, **recarga y limpia automáticamente el formulario completo** retornando a la vista inicial vacía.
+
+---
+
+### 5.3 Escenario C: Flujo Estándar sin Exceso (Dentro del Presupuesto Cotizado)
+* **Condición de Disparo:** Los movimientos de materiales (ej. devoluciones o modificaciones que no sobrepasan el monto cotizado inicial) cumplen el límite presupuestal vigente.
+* **Despliegue de Modal de Confirmación:**
+  * **Título:** `"¿ESTAS SEGURO DE REALIZAR ESTA ACCION?"`
+  * **Subtítulo:** `"Al aceptar, se registrará el formulario."`
+  * **Controles:** Botón **`"Cancelar"`** (aborta el envío y mantiene los datos en pantalla) y botón **`"Aceptar"`** (ejecuta la persistencia).
+* **Evolución AS IS vs. TO BE al Confirmar:**
+  * **Comportamiento AS IS:** Desplegaba un modal básico únicamente con el texto `"codigo [NRO_SOLICITUD]"` (ej. `202600007`) y botón `"Cerrar"`, carente de mensaje formal de éxito y sin limpieza garantizada en todos los escenarios.
+  * **Comportamiento Objetivo (TO BE):** Aplica la directiva de estandarización unificada detallada en la Sección 5.4.
+
+---
+
+### 5.4 Directiva Transversal TO BE: Estandarización de Mensajes y Reseteo Automático
+Con el fin de eliminar inconsistencias visuales y errores operativos de doble envío presentes en el legado, todos los cierres exitosos del módulo (tanto Escenario B con exceso como Escenario C estándar) deben cumplir obligatoriamente tres criterios en el modelo objetivo (TO BE):
+1. **Mensaje Estandarizado de Confirmación:** Presentar una confirmación explícita e inequívoca de éxito (ej. `"Operación Exitosa: Se registró la solicitud correctamente."`).
+2. **Código Único de Solicitud en el Mismo Modal:** Presentar en el mismo diálogo el código correlativo generado para seguimiento (ej. `"Código de Solicitud: [NRO_SOLICITUD]"`).
+3. **Reseteo y Limpieza Automática:** Al cerrar o pulsar `"OK"` / `"Aceptar"` en el modal de cierre, el frontend debe **limpiar y vaciar automáticamente** todos los campos de cabecera (`Itemplan`, `PTR`, `VR`, `EECC`, `Jefatura`, `Centro`, `Almacén`), reiniciar el indicador `"Para la obra Total"` y ocultar/vaciar la grilla de materiales, dejando la pantalla lista para una nueva consulta.
+
+---
+
+## 6. Diagramas de Proceso (Mermaid Nativo)
+
+### 6.1 Diagrama de Navegación y Flujo Operativo (Flowchart TD con Subgrafos)
 
 ```mermaid
 flowchart TD
-    subgraph sub_filtro ["1. Búsqueda y Validación de Itemplan y PTR"]
-        A(["🟢 Inicio: Acceso a /getSolicitudVR"]) --> val_rbac{"¿Cuenta con Permiso DB 125?"}
-        val_rbac -- "No" --> blk_auth["🔴 Bloqueo: Redirección a Login"]
-        val_rbac -- "Sí" --> load_view["📋 Renderizar Consola de Solicitud VR"]
-        load_view --> input_item["🔢 Ingreso de Itemplan (#inputItemplan)"]
-        input_item --> call_combo["📡 Petición AJAX POST /getComboPtr"]
-        call_combo --> check_pending{"¿Registra Solicitudes Pendientes de Validación?"}
-        check_pending -- "Sí" --> err_pending["⚠️ Alerta Bloqueante: Solicitud Pendiente en Bandeja (MSG-FIJ-641)"]
-        err_pending --> load_view
-        check_pending -- "No" --> populate_ptr["📋 Cargar Selector #contCmbPtr con PTRs y Estaciones"]
-        populate_ptr --> select_ptr["👉 Selección de PTR / Orden de Trabajo"]
-        select_ptr --> call_vr["📡 Petición AJAX POST /getVR"]
-        call_vr --> fill_sap["🏢 Poblar Jefatura, EECC, Centro, Almacén y Código VR"]
+    subgraph G1 ["1. Consulta de ItemPlan, Condición de Entrada y Bloqueo VR"]
+        A(["🟢 Inicio: EECC accede a /getSolicitudVR"]) --> rbac{"¿Cuenta con Permiso DB 125?"}
+        rbac -- "No" --> blk_auth["🔴 Bloqueo RBAC: Redirección a Login"]
+        rbac -- "Sí" --> input_ip["⌨️ Ingresar código de ItemPlan y presionar Enter"]
+        input_ip --> chk_vr_pend{"¿Tiene Solicitud VR previa pendiente de validación?"}
+        chk_vr_pend -- "Sí" --> blk_vr["⚠️ Alerta: TIENE SOLICITUD PENDIENTE DE VALIDACIÓN EN BANDEJA SOLICITUD VALE RESERVA"]
+        blk_vr --> input_ip
+        chk_vr_pend -- "No" --> load_ptr{"¿Existen PTRs en estado Aprobado con VR de 7 dígitos?"}
+        load_ptr -- "No" --> empty_ptr["🚫 Desplegable PTR vacío (No operable)"]
+        empty_ptr --> input_ip
+        load_ptr -- "Sí" --> sel_ptr["📋 Seleccionar PTR y autocompletar VR, EECC, Jefatura, PR02 y Almacén"]
     end
 
-    subgraph sub_modalidad ["2. Selección de Modalidad de Captura"]
-        fill_sap --> choose_mode{"¿Modalidad de Ingreso de Materiales?"}
-        
-        choose_mode -- "Registro Manual por Grilla" --> render_kit["📊 Desplegar Grilla Dinámica de Materiales (#cardKit)"]
-        render_kit --> opt_new_mat{"¿Requiere Materiales Adicionales de Kit?"}
-        opt_new_mat -- "Sí" --> open_kit_modal["🪟 Abrir Modal #modalKitMaterial (getKitMaterial)"]
-        open_kit_modal --> select_kit_items["✏️ Seleccionar Partidas e Inyectar a Grilla"]
-        select_kit_items --> fill_quantities["📝 Ingresar Cantidades Solicitadas y Tipos"]
-        opt_new_mat -- "No" --> fill_quantities
-        fill_quantities --> click_accept["⚡ Clic en Botón Aceptar Formulario"]
-        click_accept --> confirm_save["❓ Modal de Confirmación #modalAlertaAceptacion"]
-        confirm_save -- "Cancelar" --> render_kit
-        confirm_save -- "Confirmar" --> call_insert_kit["💾 Transmitir POST /insertSolicitudKit"]
-
-        choose_mode -- "Carga Masiva Archivo" --> drop_file["📂 Carga de Archivo Tabulado en #dropzone1"]
-        drop_file --> audit_bloc["👀 Inspección Previa en Modal #modalFormatoBloc"]
-        audit_bloc --> submit_sap["💾 Transmitir Archivo POST /insertSap"]
-        submit_sap --> val_file{"¿Formato y Estados Válidos?"}
-        val_file -- "Inválido" --> err_file["🔴 Error en Archivo (MSG-FIJ-644 / 645)"]
-        err_file --> drop_file
-        val_file -- "Válido" --> persist_batch["💾 Inserción Batch en solicitud_vale_reserva"]
+    subgraph G2 ["2. Gestión de Grilla de Materiales y Kit Material"]
+        sel_ptr --> show_grid["📊 Desplegar grilla Materiales Para la obra y Total dinámico"]
+        show_grid --> opt_new{"¿Requiere incorporar material nuevo?"}
+        opt_new -- "Sí" --> open_kit["📦 Abrir modal KIT MATERIAL y seleccionar ítems"]
+        open_kit --> add_kit["✅ Alerta: Se ingreso material para la solicitud (Cant. Obra = 0.00)"]
+        add_kit --> edit_rows["✏️ Configurar TIPO (Adicionar/Devolver/Modificar) y CANTIDAD"]
+        opt_new -- "No" --> edit_rows
+        edit_rows --> calc_live["🧮 Recalcular CANTIDAD SOBRANTE y Para la obra Total en tiempo real"]
+        calc_live --> click_accept["⚡ Clic en botón Aceptar al pie de la grilla"]
     end
 
-    call_insert_kit --> gen_code["🔢 Generar Código Correlativo de Solicitud (getCodigoSolicitudVr)"]
-    persist_batch --> gen_code
-    gen_code --> show_code_modal["🪟 Desplegar Modal #modalCodigoSolicitud con Código Generado"]
-    show_code_modal --> end_flow(["🔴 Fin: Solicitud de Material VR Registrada Satisfactoriamente"])
-    blk_auth --> end_flow
+    subgraph G3 ["3. Validación de Exceso y Ramificación de Escenarios"]
+        click_accept --> chk_exc_pend{"¿Tiene Solicitud de Exceso Pendiente?"}
+        chk_exc_pend -- "Sí (Escenario A)" --> blk_exc["🚫 Modal Mensaje Informativo: Cuenta con Solicitud de Exceso Pendiente"]
+        blk_exc --> show_grid
+        chk_exc_pend -- "No" --> chk_budget{"¿Nuevo Total supera el Monto Cotizado Inicial?"}
+
+        chk_budget -- "Sí (Escenario B)" --> modal_exc["⚠️ Modal: No se puede procesar la Solicitud! (Desglose financiero)"]
+        modal_exc --> fill_exc["📎 Adjuntar Evidencia Excel (Máx 40 MB) y Comentario obligatorio"]
+        fill_exc --> conf_exc{"¿Confirmar Si, generar Solicitud?"}
+        conf_exc -- "Cancel" --> show_grid
+        conf_exc -- "Si, generar Solicitud" --> save_exc["💾 Persistir Solicitud de Exceso y Evidencia S3"]
+
+        chk_budget -- "No (Escenario C)" --> modal_std["❓ Modal: ¿ESTAS SEGURO DE REALIZAR ESTA ACCION?"]
+        modal_std -- "Cancelar" --> show_grid
+        modal_std -- "Aceptar" --> save_std["💾 Persistir Solicitud VR en solicitud_vale_reserva"]
+    end
+
+    subgraph G4 ["4. Cierre Estandarizado y Reseteo Automático TO BE"]
+        save_exc --> modal_done["✨ Modal Unificado TO BE: Operación Exitosa + Código de Solicitud generado"]
+        save_std --> modal_done
+        modal_done --> reset_ui["🔄 Al cerrar: Limpiar y vaciar automáticamente cabecera y grilla"]
+        reset_ui --> end_ok(["🔴 Fin del Flujo: Consola lista para nueva consulta"])
+        blk_auth --> end_ok
+    end
 ```
 
-### 4.2 Diagrama de Secuencia E2E (Sequence Diagram Nativo Mermaid)
+---
+
+### 6.2 Diagrama de Secuencia E2E (Sequence Diagram Nativo Mermaid)
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Operador as Gestor de Obra / EECC
-    participant UI as Consola Web (/getSolicitudVR)
-    participant Ctrl as Controlador Backend (C_solicitud_Vr)
-    participant Model as Modelo Solicitud (m_solicitud_Vr)
-    participant Utils as Modelo Utilidades (m_utils)
-    participant DB as Repositorio BD (MySQL / Aurora)
+    actor EECC as Empresa Colaboradora (EECC)
+    participant UI as Consola Web (/getSolicitudVR - Angular 18)
+    participant GW as API Gateway / Auth (Spring Boot 3)
+    participant Svc as Servicio Solicitud VR
+    participant Cat as Catálogo Almacenes SSOT
+    participant DB as Repositorio BD (Aurora PostgreSQL)
+    participant S3 as Almacenamiento Evidencias (Amazon S3)
 
-    Operador->>UI: 1. Navega hacia /getSolicitudVR
-    UI->>Ctrl: 2. GET index()
-    Ctrl->>Ctrl: 3. Validar sesión activa y Permiso DB 125
-    Ctrl-->>UI: 4. Desplegar vista v_solicitud_Vr con inputs limpios
-
-    Operador->>UI: 5. Digita Itemplan en #inputItemplan
-    UI->>Ctrl: 6. POST /getComboPtr (itemplan)
-    Ctrl->>Model: 7. getCountPendienteValidVr(itemplan)
-    Model->>DB: 8. SELECT COUNT(1) WHERE flg_estado IS NULL
-    DB-->>Model: 9. Retornar conteo pendientes
-    alt Registra Solicitudes Pendientes
-        Ctrl-->>UI: Retornar error 'TIENE SOLICITUD PENDIENTE DE VALIDACIÓN' (MSG-FIJ-641)
-    else Sin Solicitudes Pendientes
-        Ctrl->>Utils: 10. getPtrByItemplan / getPtrByItemplanPqt
-        Utils->>DB: 11. Consultar PTRs y datos de almacén/centro SAP
-        DB-->>Utils: 12. Retornar dataset de órdenes
-        Ctrl-->>UI: 13. Retornar opciones de selector #contCmbPtr
+    EECC->>UI: 1. Ingresa código de ItemPlan y presiona Enter
+    UI->>GW: 2. GET /api/v1/fija/gestion-vr/itemplans/{itemplan}/ptrs-aprobadas
+    GW->>GW: 3. Validar Permiso DB 125 y Scope fija:vr:request:create
+    GW->>Svc: 4. Consultar PTRs y validar bloqueo de solicitud VR pendiente
+    Svc->>DB: 5. Verificar solicitudes VR pendientes (flg_estado IS NULL)
+    alt Existe Solicitud VR Pendiente
+        DB-->>Svc: Conteo > 0
+        Svc-->>UI: HTTP 409 Conflict (MSG-FIJ-641)
+        UI-->>EECC: Alerta: TIENE SOLICITUD PENDIENTE DE VALIDACIÓN EN BANDEJA SOLICITUD VALE RESERVA
+    else Sin Solicitud VR Pendiente
+        Svc->>DB: 6. Consultar PTRs en estado Aprobado (estado_po = 3) con VR de 7 dígitos
+        DB-->>Svc: 7. Retorna lista de PTRs elegibles
+        Svc-->>UI: 8. Poblar desplegable PTR
+        EECC->>UI: 9. Selecciona PTR del menú desplegable
+        UI->>GW: 10. GET /api/v1/fija/gestion-vr/ptrs/{codigo_po}/materiales
+        GW->>Svc: 11. Obtener cabecera logística y grilla de materiales
+        Svc->>Cat: 12. Resolver Almacén por cruce EECC x Jefatura bajo Centro PR02
+        Cat-->>Svc: 13. Retorna Centro PR02 y código de Almacén (ej. BD30)
+        Svc->>DB: 14. Consultar materiales aprobados y monto cotizado inicial
+        DB-->>Svc: 15. Retorna detalle de materiales
+        Svc-->>UI: 16. Autocompletar VR, EECC, Jefatura, PR02, Almacén y renderizar grilla
     end
 
-    Operador->>UI: 14. Selecciona PTR en el combo
-    UI->>Ctrl: 15. POST /getVR (ptr, itemplan, idEstacion)
-    Ctrl->>Utils: 16. getMaterialByPo(ptr, itemplan, idEstacion)
-    Utils->>DB: 17. Consultar detalle de partidas y kit
-    DB-->>Utils: 18. Retornar materiales
-    Ctrl->>Ctrl: 19. Generar tabla HTML de materiales (tablakit)
-    Ctrl-->>UI: 20. Desplegar #cardKit y grilla #data-table
+    opt Incorporar Nuevo Material
+        EECC->>UI: 17. Clic en botón NUEVO MATERIAL
+        UI->>Svc: 18. GET /api/v1/fija/gestion-vr/kit-materiales/{codigo_po}
+        Svc-->>UI: 19. Desplegar modal KIT MATERIAL
+        EECC->>UI: 20. Marca checkboxes y pulsa Aceptar
+        UI-->>EECC: 21. Mensaje "Se ingreso material para la solicitud" e inserta filas con Cant. Obra = 0.00
+    end
 
-    Operador->>UI: 21. Ajusta cantidades requeridas y pulsa Aceptar
-    UI->>UI: 22. Desplegar modal #modalAlertaAceptacion
-    Operador->>UI: 23. Confirma operación
-    UI->>Ctrl: 24. POST /insertSolicitudKit (arrayDataKitInsert)
-    Ctrl->>Model: 25. getCodigoSolicitudVr()
-    Model->>DB: 26. SELECT MAX(codigo)+1
-    DB-->>Model: 27. Retornar nuevo código correlativo
-    Ctrl->>Model: 28. insertSolicitudKit(arrayNew, arrayPlanObraPoCantFin, codigo)
-    Model->>DB: 29. INSERT BATCH en solicitud_vale_reserva
-    DB-->>Model: 30. Confirmación de inserción
-    Ctrl-->>UI: 31. Respuesta JSON (codigoSolicitud)
-    UI->>UI: 32. Desplegar modal #modalCodigoSolicitud y limpiar formulario
+    EECC->>UI: 22. Configura TIPO (Adicionar/Devolver/Modificar) y CANTIDAD
+    UI->>UI: 23. Recalcula CANTIDAD SOBRANTE y Para la obra Total en tiempo real
+    EECC->>UI: 24. Clic en botón Aceptar al pie de la grilla
+    UI->>GW: 25. POST /api/v1/fija/gestion-vr/solicitudes/validar
+    GW->>Svc: 26. Evaluar bloqueo por exceso pendiente y tope presupuestal
+    Svc->>DB: 27. Verificar existencia de solicitud de exceso pendiente
+
+    alt Escenario A: Existe Solicitud de Exceso Pendiente
+        DB-->>Svc: Exceso pendiente detectado
+        Svc-->>UI: HTTP 409 Conflict (MSG-FIJ-647)
+        UI-->>EECC: Modal Mensaje Informativo: Cuenta con Solicitud de Exceso Pendiente de Aprobacion
+    else Escenario B: Excede Monto Cotizado Inicial
+        Svc-->>UI: HTTP 200 { requiereExceso: true, desgloseFinanciero }
+        UI-->>EECC: Modal "No se puede procesar la Solicitud!" con desglose
+        EECC->>UI: 28. Adjunta Evidencia Excel (Máx 40 MB), ingresa Comentario y pulsa "Si, generar Solicitud"
+        UI->>GW: 29. POST /api/v1/fija/gestion-vr/solicitudes-exceso (multipart/form-data)
+        GW->>Svc: 30. Subir archivo a S3 y registrar solicitud de exceso
+        Svc->>S3: 31. PUT objeto evidencia Excel
+        Svc->>DB: 32. INSERT solicitud de exceso y generar código correlativo
+        Svc-->>UI: 33. HTTP 201 Created { mensajeEstandar, codigoSolicitud }
+        UI-->>EECC: 34. Modal Unificado TO BE (Éxito + Código) y limpieza total del formulario al cerrar
+    else Escenario C: Dentro del Presupuesto Cotizado
+        Svc-->>UI: HTTP 200 { requiereExceso: false }
+        UI-->>EECC: Modal "¿ESTAS SEGURO DE REALIZAR ESTA ACCION?"
+        EECC->>UI: 35. Pulsa botón Aceptar
+        UI->>GW: 36. POST /api/v1/fija/gestion-vr/solicitudes
+        GW->>Svc: 37. Generar correlativo y persistir batch en solicitud_vale_reserva
+        Svc->>DB: 38. INSERT BATCH solicitud_vale_reserva
+        Svc-->>UI: 39. HTTP 201 Created { mensajeEstandar, codigoSolicitud }
+        UI-->>EECC: 40. Modal Unificado TO BE (Éxito + Código) y limpieza total del formulario al cerrar
+    end
 ```
 
 ---
 
-## 5. Trazabilidad E2E y Contratos de Integración
+### 6.3 Desglose de Capacidades y Mapeo a Historias de Usuario (Jira Child Stories)
 
-### 5.1 Endpoints Backend Analizados y Especificación de Contratos
-| Ruta HTTP (`routes.php`) | Verbo | Método Controlador | Parámetros de Entrada | Formato de Salida | Propósito Operacional |
-|---|:---:|---|---|:---:|---|
-| `/getSolicitudVR` | `GET` | `index()` | Variables de sesión (`usernameSession`, `permisosArbol`) | `HTML` | Carga inicial de la consola, validación de Permiso DB 125 y renderizado de la interfaz. |
-| `/getComboPtr` | `POST` | `getComboPtr()` | `itemplan` | `JSON` | Valida solicitudes pendientes y retorna opciones HTML de PTRs con datos de Jefatura y Almacén. |
-| `/getVR` | `POST` | `getVr()` | `itemplan`, `ptr`, `idEstacion` | `JSON` | Extrae el código VR de la PTR y construye la tabla de materiales asociados a la estación. |
-| `/getKitMaterial` | `POST` | `getKitMaterial()` | `itemplan`, `po`, `idEstacion` | `JSON` | Obtiene los materiales del kit autorizados para la estación no contemplados en la PO inicial. |
-| `/insertSolicitudKit` | `POST` | `insertSolicitudKit()` | `arrayDataKitInsert` (JSON con PTR, material, cantidades, tipo) | `JSON` | Genera código correlativo e inserta las partidas de materiales solicitadas en base de datos. |
-| `/insertSap` | `POST` | `insertSap()` | `itemplan`, `ptr`, `idJefaturaSap`, `idEmpresaColab`, `valeReserva`, `ptr_estado`, `FILE:file` | `JSON` | Procesa la carga masiva por archivo tabulado, valida columnas y persiste la solicitud. |
+A partir de las capacidades operativas y compuertas lógicas definidas en el presente flujo (`FL-FIJ-RT-GETSOLICITUDVR`), se formalizan tres historias de usuario nucleares atómicas bajo estándar INVEST:
 
-### 5.2 Modelos SQL Invocados y Análisis de Persistencia
-- **`m_solicitud_Vr::getCountPendienteValidVr`:** Consulta de bloqueo en `solicitud_vale_reserva` verificando si existen registros activos con `flg_estado IS NULL`.
-- **`m_solicitud_Vr::getCodigoSolicitudVr`:** Genera un correlativo transaccional mediante `CONCAT(YEAR(NOW()), ...)` o incrementando el valor máximo registrado.
-- **`m_solicitud_Vr::insertSolicitudKit`:** Inserción en lote mediante `insert_batch` en `solicitud_vale_reserva` de las partidas seleccionadas.
-- **`m_solicitud_Vr::getKitMaterialSolicitud`:** Cruza `kit_material`, `material` y `planobra` para identificar partidas de kit aún no asociadas a la orden.
-- **Tablas de Lectura:** `estacion`, `itemplan_expediente`, `itemplanestacionavance`, `jefatura_sap`, `jefatura_sap_x_empresacolab`, `kit_material`, `material`, `pan_planobra_hijo`, `planobra`, `planobra_po`, `planobra_po_detalle`, `solicitud_vale_reserva`, `subproyecto`, `web_unificada`, `web_unificada_det`.
-- **Tablas de Escritura:** `solicitud_vale_reserva` (INSERT batch), `kit_material` (UPDATE), `web_unificada_det` (UPDATE).
+| ID Historia | Capacidad Funcional Nuclear | Tipo de Flujo | Complejidad | Actor Principal | Reglas Asociadas |
+|---|---|---|:---:|---|---|
+| **`HU-FIJ-219`** | Consulta de ItemPlan, Filtrado de PTRs Aprobadas con VR y Autocompletado Logístico con Bloqueo Preventivo | Frontend / Operativo | Media | Contratista EECC (`TERRITORIO_INGENIERIA_CONTRATAS`) | `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`, `RN-FIJ-023`, `RN-FIJ-074`, `RN-FIJ-075` |
+| **`HU-FIJ-220`** | Gestión de Grilla de Materiales de Obra, Incorporación de Kit Material y Cálculo Reactivo Multi-Operación | Frontend / Operativo | Media | Contratista EECC (`TERRITORIO_INGENIERIA_CONTRATAS`) | `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`, `RN-FIJ-058`, `RN-FIJ-VR-CALC` |
+| **`HU-FIJ-221`** | Evaluación Transaccional de Solicitud VR, Gestión de Exceso con Evidencia S3 y Cierre Estandarizado TO BE | Frontend / Transaccional | Alta | Contratista EECC (`TERRITORIO_INGENIERIA_CONTRATAS`) | `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`, `RN-FIJ-076`, `RN-FIJ-077` |
 
 ---
 
-## 6. Matriz de Excepciones y Mensajes de Negocio
+## 7. Reglas de Negocio Vinculadas y Catálogo Oficial de Mensajes (SSOT)
 
-La siguiente matriz documenta las validaciones, códigos de excepción y mensajes formales del sistema alineados a la Fuente Única de Verdad (SSOT):
-
-| Código Formal SSOT | Escenario de Disparo / Causa de Falla | Severidad | Comportamiento del Sistema y Mensaje al Usuario |
-|---|---|:---:|---|
-| `MSG-FIJ-641` | El Itemplan ingresado cuenta con solicitudes previas sin validar. | Bloqueante | Interrupción de búsqueda y alerta: *"TIENE SOLICITUD PENDIENTE DE VALIDACIÓN EN BANDEJA SOLICITUD VALE RESERVA"*. |
-| `MSG-FIJ-642` | La estación técnica asociada a la PTR se encuentra liquidada al 100%. | Advertencia | Bloqueo de adición de materiales: *"La estación no debe estar liquidada (100%), para generar una solicitud de vr"*. |
-| `MSG-FIJ-643` | Falla en generación de código correlativo de solicitud en base de datos. | Error | Notificación técnica: *"Error código vr comunicarse con el programador"*. |
-| `MSG-FIJ-644` | El archivo masivo contiene tipos de solicitud no reconocidos (distintos a 1, 2, 4). | Error | Cancelación de procesamiento: *"La columna tipo de solicitud no tiene el formato correcto"*. |
-| `MSG-FIJ-645` | Solicitud de Devolución (tipo 2) sobre PTR que no se encuentra en estado 05, 052 o 004. | Bloqueante | Notificación de regla de negocio: *"Error al subir el documento, la devolución solo se permite por ptr en estado 05, 052 o 004"*. |
-| `MSG-FIJ-646` | Registro exitoso de la solicitud manual o por carga masiva. | Informativa | Despliegue de modal emergente `#modalCodigoSolicitud` presentando el código formal de seguimiento generado. |
-
----
-
-## 7. Reglas de Negocio Aplicables
-
-| Identificador RN | Título de la Regla | Dominio | Descripción Normativa de Negocio |
-|---|---|:---:|---|
-| `RN-GLO-001` | Control de Sesión y Autenticación Centralizada | Transversal | El ingreso a la gestión de solicitudes exige sesión activa autenticada en el portal. |
-| `RN-GLO-002` | Autorización Basada en Roles (RBAC) | Transversal | El acceso a este módulo requiere estrictamente la asignación del Permiso DB `125` en el perfil del usuario. |
-| `RN-FIJ-032` | No Concurrencia de Solicitudes VR sin Atender | Fija | No se permite registrar una nueva solicitud de Vale de Reserva sobre un Itemplan que registre solicitudes previas pendientes de validación por logística. |
-| `RN-FIJ-033` | Restricción de Solicitud sobre Estaciones Liquidadas | Fija | No se admiten solicitudes de materiales sobre estaciones cuyo porcentaje de avance físico se encuentre al 100% en `itemplanestacionavance`. |
-| `RN-FIJ-034` | Validación de Estados de PTR para Devolución de Material | Fija | Las solicitudes de devolución de materiales (tipo 2) solo son elegibles sobre órdenes de trabajo en estados de liquidación autorizados (`05`, `052`, `004`, `041`, `04`). |
-| `RN-FIJ-035` | Generación de Código Correlativo Único de Solicitud | Fija | Toda solicitud confirmada debe generar un código correlativo único anual para auditoría transversal entre la bandeja de atención y los robots RPA. |
+### 7.1 Reglas de Negocio Aplicables
+* **`RN-GLO-001` (Inmutabilidad de Identificadores):** Los códigos de ItemPlan, PTR/PO y Vale de Reserva son inmutables durante la emisión de solicitudes de modificación, adición o devolución.
+* **`RN-GLO-002` (Autorización RBAC y Segregación SoD):** El acceso exige Permiso DB `125` (`getSolicitudVR`). La EECC emite la solicitud pero nunca puede aprobarla en las bandejas downstream.
+* **`RN-FIJ-077` (Generación de Solicitud de Exceso con Sustento Excel de 40 MB y Justificación):** Toda adición o modificación que supere el monto cotizado inicial de materiales exige obligatoriamente generar una Solicitud de Ampliación de Costo (Exceso) respaldada con evidencia Excel (máx. 40 MB) y comentario técnico.
+* **`RN-FIJ-023` (Precondición de Vale de Reserva de 7 Dígitos):** Solo son elegibles PTRs en estado `"Aprobado"` que ya cuenten con un código VR válido de 7 dígitos numéricos.
+* **`RN-FIJ-074` (No Concurrencia de Solicitudes VR Pendientes):** Bloquea nuevas solicitudes VR sobre una PTR mientras exista una solicitud previa sin validar en `"Bandeja Solicitud Vale Reserva"`.
+* **`RN-FIJ-076` (Bloqueo Transaccional por Solicitud de Exceso Pendiente):** Bloquea el registro de cambios de materiales mientras exista una solicitud de exceso pendiente de aprobación por el Gestor TDP.
+* **`RN-FIJ-035` (Código Correlativo Único y Cierre Estandarizado TO BE):** Todo registro exitoso genera un código correlativo único presentado en un modal unificado junto al mensaje estándar de éxito, disparando el reseteo automático del formulario al cerrar.
+* **`RN-FIJ-075` (Resolución Determinística de Centro y Almacén):** Centro logístico fijo `PR02` y almacén resuelto automáticamente por cruce Jefatura x EECC desde el [Catálogo Maestro de Almacenes](../../../../../01_glosario/insumos/fija/fija_catalogo_almacenes.md).
 
 ---
 
-## 8. Desacoplamiento INVEST en Microhistorias Atómicas
+### 7.2 Catálogo Oficial de Mensajes de Interfaz (SSOT Desduplicada)
 
-### 8.1 Catálogo de Capacidades Operativas del Módulo
-
-#### Capacidad 1: Búsqueda y Validación de Órdenes de Trabajo por Itemplan [HU-FIJ-219]
-* **Propósito Operativo:** Permitir la exploración de órdenes de trabajo asociadas a un Itemplan, validando la inexistencia de solicitudes pendientes y precargando los atributos logísticos SAP (Jefatura, Almacén, Centro, Vale de Reserva).
-* **Criterios de Entrada:** Código único de Itemplan ingresado en `#inputItemplan`.
-* **Lógica de Decisión:** Validar sesión RBAC 125. Consultar `m_solicitud_Vr::getCountPendienteValidVr`; si es mayor a cero, bloquear con alerta `MSG-FIJ-641`. Si es cero, resolver PTRs paquetizadas o estándar y desplegar en `#contCmbPtr` (`RN-FIJ-032`).
-* **Resultado y Efecto:** Poblado del combo de PTRs y precarga de los atributos logísticos SAP en los inputs informativos.
-* 📌 *Traza Legacy:* Endpoints GET `/getSolicitudVR` (`index()`) y POST `/getComboPtr` (`getComboPtr()`) en `C_solicitud_Vr.php`.
-
-#### Capacidad 2: Registro Manual y Ajuste de Materiales con Inclusión de Kit [HU-FIJ-220]
-* **Propósito Operativo:** Habilitar al gestor para ajustar cantidades requeridas o sobrantes de materiales en la grilla dinámica, incorporar nuevos suministros autorizados del kit e ingresar la solicitud formal.
-* **Criterios de Entrada:** Selección de PTR en `#contCmbPtr`, partidas ajustadas en `#data-table` o ítems seleccionados en `#modalKitMaterial`.
-* **Lógica de Decisión:** Invocar `getVr()` y `tablakit` para desplegar la grilla. Verificar avance de estación menor a 100% (`RN-FIJ-033`). Al pulsar Aceptar, validar confirmación en `#modalAlertaAceptacion`, invocar `insertSolicitudKit`, asignar correlativo unívoco (`getCodigoSolicitudVr()`) e insertar en batch en `solicitud_vale_reserva` (`RN-FIJ-035`).
-* **Resultado y Efecto:** Solicitud persistida, código generado desplegado en `#modalCodigoSolicitud` y limpieza de pantalla.
-* 📌 *Traza Legacy:* Endpoints POST `/getVR`, `/getKitMaterial` e `/insertSolicitudKit` en `C_solicitud_Vr.php`.
-
-#### Capacidad 3: Carga Masiva y Validación Estructurada de Materiales por Archivo [HU-FIJ-221]
-* **Propósito Operativo:** Permitir la carga de solicitudes masivas mediante archivos de texto tabulado o Excel SAP vía Dropzone con validación previa de columnas y estados.
-* **Criterios de Entrada:** Archivo cargado en `#dropzone1` y parámetros de cabecera (`itemplan`, `ptr`, `idJefaturaSap`, `idEmpresaColab`, `valeReserva`).
-* **Lógica de Decisión:** Validar que el archivo contenga columnas válidas (tipo de solicitud 1, 2, 4) (`MSG-FIJ-644`). Si es devolución (tipo 2), validar estado de PTR en 05, 052 o 004 (`MSG-FIJ-645`, `RN-FIJ-034`). Generar código correlativo y persistir mediante `insert_batch`.
-* **Resultado y Efecto:** Partidas de materiales registradas en bloque y código transaccional retornado al operador.
-* 📌 *Traza Legacy:* Endpoint POST `/insertSap` y método de previsualización `tablaBlocNotas` en `C_solicitud_Vr.php`.
-
-### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
-1. **Bandeja de Atención de Solicitudes VR (`/getBandejaAtencionSolicitud`):** Recibe las solicitudes en estado `PENDIENTE` para su evaluación por analistas de logística.
-2. **Robots RPA de Materiales:** Procesan las solicitudes validadas para despachar transacciones de reserva o devolución en SAP R/3.
-3. **Control de Liquidación de Obra:** Actualiza las cantidades finales autorizadas para contrastar con las valorizaciones de la contrata.
-
-### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
-
-* **Escenario 1: Validación y Carga de PTRs sin Solicitudes Pendientes (Happy Path)**
-  * **Dado que** el Gestor de Obra ingresa a `/getSolicitudVR` con Permiso DB 125,
-  * **Cuando** digita un Itemplan válido que no tiene solicitudes pendientes en base de datos,
-  * **Entonces** el sistema puebla el selector `#contCmbPtr` con las órdenes de trabajo disponibles y muestra la EECC y Jefatura correspondientes.
-
-* **Escenario 2: Bloqueo por Solicitud Previa sin Validar (Excepción)**
-  * **Dado que** el operador ingresa un Itemplan en `#inputItemplan`,
-  * **Cuando** el backend detecta registros activos con `flg_estado IS NULL`,
-  * **Entonces** el sistema interrumpe la carga emitiendo el mensaje `MSG-FIJ-641`: *"TIENE SOLICITUD PENDIENTE DE VALIDACIÓN EN BANDEJA SOLICITUD VALE RESERVA"*, bloqueando el registro concurrente.
-
-* **Escenario 3: Registro Exitoso de Solicitud Manual con Asignación de Código**
-  * **Dado que** el usuario ha ajustado las cantidades de materiales en la grilla y confirmado `#modalAlertaAceptacion`,
-  * **Cuando** se ejecuta la llamada a `/insertSolicitudKit`,
-  * **Entonces** el sistema genera un código transaccional unívoco, inserta las partidas en `solicitud_vale_reserva` y despliega la modal `#modalCodigoSolicitud` con el código para seguimiento.
+| Código Mensaje | Tipo | Texto AS IS (Heredado de Asset) | Texto Oficial TO BE (Redacción y Ortografía RAE) | Condición de Disparo |
+|:---:|:---:|:---|:---|:---|
+| **`MSG-FIJ-641`** | Bloqueo | `"TIENE SOLICITUD PENDIENTE DE VALIDACIÓN EN "BANDEJA SOLICITUD VALE RESERVA"."` | `"Tiene una solicitud pendiente de validación en la Bandeja Solicitud Vale Reserva."` | Al consultar un ItemPlan/PTR con una solicitud VR previa sin validar. |
+| **`MSG-FIJ-646`** | Éxito | `"Se ingreso material para la solicitud"` | `"Se ingresó el material para la solicitud."` | Al confirmar la adición de nuevos materiales desde el modal `"KIT MATERIAL"`. |
+| **`MSG-FIJ-647`** | Bloqueo | `"No se pueden aplicar los cambios, debido ah que cuenta con una Solicitud de Exceso Pendiente de Aprobacion."` | `"No se pueden aplicar los cambios debido a que cuenta con una solicitud de exceso pendiente de aprobación."` | Escenario A: Al pulsar `"Aceptar"` existiendo una solicitud de exceso pendiente de aprobación (saneada errata *"ah"*). |
+| **`MSG-FIJ-648`** | Advertencia | `"No se pudo procesar la Solicitud / No se puede registrar la po de Material debido ah que excedeen S/.[Monto]"` | `"No se puede registrar la PO de Material debido a que excede en S/. [Monto Exceso] el monto cotizado de material: S/. [Monto Inicial]. ¿Desea generar una solicitud de ampliación de costo de obra por: S/. [Monto Exceso]?"` | Escenario B: Al pulsar `"Aceptar"` cuando el nuevo total supera el presupuesto cotizado inicial. |
+| **`MSG-FIJ-649`** | Confirmación | `"¿ESTÁ SEGURO DE REALIZAR ESTA ACCIÓN? Al aceptar, se registrará el formulario"` | `"¿Está seguro de realizar esta acción? Al aceptar, se registrará el formulario."` | Escenario C: Confirmación previa al guardado estándar sin exceso presupuestal. |
+| **`MSG-FIJ-650`** | Éxito | N/A (Evolución de confirmación múltiple) | `"Operación Exitosa: Se registró la solicitud correctamente. Código de Solicitud: [NRO_SOLICITUD]"` | Cierre unificado TO BE para Escenarios B y C, seguido de limpieza automática del formulario. |
 
 ---
+
+## 8. Criterios de Aceptación para Historias de Usuario (INVEST - Formato Gherkin)
+
+### Escenario 1: Consulta de PTR Aprobada con VR de 7 Dígitos y Autocompletado Logístico
+```gherkin
+@consulta @autocompletado @condicion_entrada
+Escenario: Carga exitosa de PTR aprobada con VR y resolución determinística de almacén
+  Dado que un usuario de la Empresa Colaboradora (EECC) accede a "/getSolicitudVR" con Permiso DB 125
+  Cuando coloca un código de ItemPlan sin solicitudes VR pendientes (sin requerir botón de búsqueda)
+  Entonces el menú desplegable "PTR" lista únicamente las PTR/PO de materiales en estado "Aprobado" con VR de 7 dígitos asignado
+  Cuando selecciona una PTR válida del desplegable
+  Entonces el sistema autocompleta los campos de solo lectura "VR" (7 dígitos), "EECC", "Jefatura", "Centro" ("PR02") y "Almacén" según el Catálogo Maestro
+  Y despliega la grilla inferior "Materiales Para la obra" junto con el indicador dinámico "Para la obra Total".
+```
+
+### Escenario 2: Bloqueo en Consulta por Solicitud VR Previa Pendiente
+```gherkin
+@bloqueo @solicitud_vr_pendiente
+Escenario: Impedimento de carga al existir una solicitud VR pendiente en Bandeja Solicitud Vale Reserva
+  Dado que un ItemPlan/PTR posee una solicitud VR previa sin validar en "Bandeja Solicitud Vale Reserva"
+  Cuando la EECC ingresa el ItemPlan y presiona Enter o selecciona la PTR
+  Entonces el sistema bloquea la carga de la grilla de materiales
+  Y despliega la alerta modal exacta: 'TIENE SOLICITUD PENDIENTE DE VALIDACIÓN EN "BANDEJA SOLICITUD VALE RESERVA".' con botón "OK".
+```
+
+### Escenario 3: Incorporación de Kit Material y Cálculo Dinámico de Operaciones
+```gherkin
+@grilla @kit_material @calculos
+Escenario: Adición de nuevo material y cálculo en tiempo real de Cantidad Sobrante
+  Dado que la EECC visualiza la grilla "Materiales Para la obra"
+  Cuando pulsa "NUEVO MATERIAL", selecciona un ítem en el modal "KIT MATERIAL" y pulsa "Aceptar"
+  Entonces se muestra el mensaje "Se ingreso material para la solicitud" y el ítem se agrega con CANTIDAD PARA OBRA igual a 0.00
+  Cuando selecciona en la columna TIPO las operaciones "Adicionar", "Devolver" o "Modificar" e ingresa una CANTIDAD válida
+  Entonces la columna CANTIDAD SOBRANTE y el indicador superior "Para la obra Total" se recalculan en tiempo real conforme a las fórmulas oficiales.
+```
+
+### Escenario 4: Bloqueo Independiente por Solicitud de Exceso Pendiente (Escenario A)
+```gherkin
+@bloqueo @exceso_pendiente @escenario_a
+Escenario: Bloqueo al confirmar cambios cuando existe una solicitud de exceso en trámite
+  Dado que la PTR consultada no tiene solicitud VR pendiente pero sí registra una Solicitud de Exceso Pendiente de Aprobación
+  Cuando la EECC configura ajustes en la grilla y presiona el botón "Aceptar" al pie de la tabla
+  Entonces el sistema impide el registro y despliega el modal "Mensaje Informativo"
+  Y presenta el mensaje exacto: "No se pueden aplicar los cambios debido al que cuenta con una Solicitud de Exceso Pendiente de Aprobacion." con botón "OK".
+```
+
+### Escenario 5: Flujo con Exceso Presupuestal, Evidencia Obligatoria y Reseteo TO BE (Escenario B)
+```gherkin
+@exceso_presupuestal @evidencia_40mb @escenario_b @tobe
+Escenario: Generación de solicitud de ampliación de costo con sustento Excel y limpieza automática
+  Dado que las adiciones de materiales superan el monto cotizado inicial de la obra y no existen excesos pendientes
+  Cuando la EECC presiona el botón "Aceptar" al pie de la grilla
+  Entonces se despliega el modal "No se puede procesar la Solicitud!" con el desglose financiero exacto (Exceso, Monto Cotizado, Monto Consumido y Nueva Solicitud)
+  Cuando la EECC adjunta la evidencia obligatoria en Excel (<= 40 MB), ingresa el comentario técnico obligatorio y pulsa "Si, generar Solicitud"
+  Entonces el sistema registra la solicitud de exceso
+  Y despliega el modal unificado TO BE mostrando el mensaje estándar de éxito y el código de solicitud generado
+  Y al cerrar el modal limpia y vacía automáticamente todos los campos y la grilla retornando a la vista inicial.
+```
+
+### Escenario 6: Flujo Estándar sin Exceso con Modal Unificado y Reseteo TO BE (Escenario C)
+```gherkin
+@estandar @devolucion @escenario_c @tobe
+Escenario: Registro de solicitud dentro del presupuesto con confirmación unificada y limpieza automática
+  Dado que la EECC registra una devolución o modificación que no excede el monto cotizado inicial
+  Cuando presiona el botón "Aceptar" al pie de la grilla
+  Entonces se despliega el modal "¿ESTAS SEGURO DE REALIZAR ESTA ACCION?" con subtítulo "Al aceptar, se registrará el formulario."
+  Cuando pulsa "Aceptar"
+  Entonces el sistema persiste la solicitud VR y genera el código correlativo único
+  Y despliega el modal unificado TO BE con el mensaje estándar de confirmación exitosa y el código de solicitud generado en la misma ventana
+  Y al cerrar dicho modal refresca y vacía automáticamente toda la pantalla para una nueva consulta.
+```
+
+---
+
+## 9. Historial de Control de Cambios y Versionado
+
+| Versión | Fecha | Autor / Equipo | Naturaleza del Cambio y Justificación |
+|:---:|:---:|:---:|---|
+| **1.0.0** | 2026-11-05 | Equipo de Arquitectura | Borrador inicial del flujo heredado sobre ruta `/getSolicitudVR`. |
+| **2.0.0** | 2026-11-17 | Equipo de Arquitectura & Antigravity | Reestructuración integral y normalización a estándar oficial TO BE: (1) Delimitación del rol responsable Empresa Colaboradora (EECC) y matriz RBAC DB 125 con segregación SoD; (2) Formalización de condición de entrada obligatoria (PTR en estado Aprobado con VR de 7 dígitos); (3) Diferenciación explícita entre bloqueo por solicitud VR pendiente en Bandeja Solicitud Vale Reserva y bloqueo independiente por solicitud de exceso pendiente; (4) Especificación de los 7 campos de cabecera con autocompletado de Centro PR02 y Almacén desde el Catálogo Maestro; (5) Detalle de grilla de 8 columnas, modal KIT MATERIAL, fórmulas de Adicionar/Devolver/Modificar y depuración del botón Aceptar redundante en cabecera; (6) Especificación completa de Escenarios A, B (exceso con evidencia Excel máx. 40 MB y comentario obligatorio) y C; (7) Estandarización unificada de mensajes de éxito con código de solicitud generado y reseteo automático del formulario en el TO BE. |
