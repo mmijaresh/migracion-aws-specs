@@ -2,7 +2,7 @@
 
 > **Propósito:** Manual de referencia ordenado y didáctico para todo el equipo de desarrollo sobre **cómo diseñar, codificar, probar, asegurar y entregar** funcionalidades sobre los 3 componentes corporativos (**Microservicio Hexagonal**, **MFE Remote Angular** y **App Shell Angular**), traduciendo correctamente las **Historias de Usuario** y cumpliendo los lineamientos oficiales del CoE (`Integración`, `FrontEnd`, `Gobierno de API`, `CoE Seguridad`, `CoE Observabilidad` y `CoE Devops`).
 >
-> **Guía previa recomendada:** Si aún no tienes los 3 componentes corriendo en tu PC con Docker, sigue primero la [Guía Práctica de Levantamiento Local](GUIA_LEVANTAMIENTO_LOCAL_GENESIS.md).
+> **Guías complementarias:** Si aún no tienes los componentes corriendo en tu PC con Docker y PostgreSQL 16 local, sigue primero la [Guía Práctica de Levantamiento Local](GUIA_LEVANTAMIENTO_LOCAL_GENESIS.md). Para la topología completa en AWS (Escala v1.2, dominios, Cognito, RDS y Liquibase), consulta la [Guía Arquitectónica GESOSIS sobre AWS](ARQUITECTURA_REFERENCIA_GESOSIS_GENESIS_AWS.md).
 
 ---
 
@@ -35,7 +35,7 @@ Antes de escribir una sola línea de código, consulta las fuentes del repositor
 
 - **Respeta la Frontera Funcional vs. Técnica:** las reglas de negocio y escenarios BDD definen *qué* debe ocurrir en el negocio; la especificación técnica define *cómo* se implementa (endpoints, tablas, DTOs, eventos).
 - **Prohibido inventar contratos:** los endpoints, códigos `RN-XXX` / `MSG-XXX`, nombres de campos y estados deben coincidir exactamente con la especificación técnica aprobada. Si detectas una inconsistencia, repórtala antes de implementar.
-- **Aislamiento de Dominios (DDD):** cada historia pertenece a un único `domain` (Bounded Context). Si tu historia declara `shared_dependencies` hacia otro dominio (por ejemplo `usuarios`/RBAC), consume su contrato definido sin acoplarte a sus tablas internas.
+- **Aislamiento de Dominios (DDD) y repositorios:** cada historia pertenece a un único `domain` (Bounded Context) y se implementa en su propio microservicio (`ms-genesis-<dominio>`) y MFE (`ng-genesis-mf-<dominio>`): `security`, `sites`, `pangea`, `ticketera`, `fija` o `despliegue`. **No crear repositorios monolíticos `ms-genesis-gesosis` ni `ng-genesis-mf-gesosis`**; únicamente la App Shell (`ng-genesis-gesosis-shell`) es única para toda la plataforma. Si tu historia declara `shared_dependencies` hacia otro dominio (por ejemplo `security`/RBAC), consume su contrato definido sin acoplarte a sus tablas internas.
 - **Modelo Jerárquico y Estado:** se programan las **Historias Hijas** (`HU-[DOM]-XXX`), no la Épica completa en un solo bloque. Prioriza historias que ya hayan pasado el Quality Gate funcional (`status: Validado_Funcional` en `05_historias/_validadas_funcional/`).
 
 ---
@@ -47,9 +47,9 @@ Antes de escribir una sola línea de código, consulta las fuentes del repositor
 ### 3.1. Principio API First y Diseño de URIs
 
 1. **API First obligatorio:** el contrato OpenAPI debe quedar definido **antes** de codificar el microservicio. En Genesis 4.0.0 se retiró `genesis-spring-openapi-starter` justamente para reforzar este enfoque.
-2. **URIs con sustantivos en plural (nunca verbos):**
-   - Correcto: `GET /gesosis/v1/orders`, `GET /gesosis/v1/orders/{id}`, `POST /gesosis/v1/customers/{id}/orders`
-   - Incorrecto: `POST /gesosis/v1/order/create`, `GET /gesosis/v1/orders/2026/desc`
+2. **URIs con sustantivos en plural (nunca verbos) y prefijo de dominio:**
+   - Correcto: `GET /fija/v1/orders`, `GET /fija/v1/orders/{id}`, `POST /fija/v1/customers/{id}/orders`
+   - Incorrecto: `POST /fija/v1/order/create`, `GET /fija/v1/orders/2026/desc`
 3. **Profundidad máxima:** no superar 2 niveles de recurso (`/recurso/{id}/subrecurso/{id}`).
 4. **Query parameters:** usarlos únicamente para filtros, ordenamiento, paginación y selección de campos (`?fields=id,name`).
 5. **Formato JSON y fechas:** atributos estrictamente en `camelCase` y fechas en **ISO-8601 UTC** (`YYYY-MM-DDTHH:mm:ssZ`).
@@ -76,7 +76,7 @@ Toda llamada HTTP entre Frontend y Backend debe incluir y propagar estos 4 encab
 
 ---
 
-## 4. Componente 1: Microservicio Backend Hexagonal (`ms-genesis-<modulo>`)
+## 4. Componente 1: Microservicio Backend Hexagonal (`ms-genesis-<dominio>`)
 
 *Fuentes: [Genesis Framework 4.0.0](../02_contexto/lineamientos_coe/Integraci%C3%B3n/13_Contenido.md) · [Microservicio Hexagonal](../02_contexto/lineamientos_coe/Integraci%C3%B3n/17_Microservicio%20hexagonal.md) · [Target Spring Boot AWS](../02_contexto/target-springboot-aws-to-be.md)*
 
@@ -96,7 +96,7 @@ flowchart LR
     CTRL --> UC["application<br/>UseCase (Puerto) + UseCaseImpl (@Service)"]
     UC --> DOM["domain<br/>Modelos X.of() + Excepciones + Repository (Puerto)"]
     DOM --> ADAP["adapter/out/persistence<br/>PersistenceAdapter (@Repository) + Entity + JPA"]
-    ADAP --> DB[("Aurora PostgreSQL / H2")]
+    ADAP --> DB[("RDS PostgreSQL Multi-AZ / H2 test")]
 ```
 
 ### 4.3. Responsabilidades por Capa (Qué SÍ y Qué NO Hacer)
@@ -132,13 +132,13 @@ No borres el CRUD `Product` al inicio: úsalo como molde (y revisa el `AGENTS.md
 - **ArchUnit (`HexagonalArchitectureTest`):** lee el bytecode; si el `UseCase` importa un DTO o el `Controller` llama a JPA o falta `@Valid`, **rompe el build**.
 - **Estilo (Checkstyle):** Google Java Style, línea $\le 120$ caracteres, sin star-imports (`import java.util.*`), Javadoc obligatorio en métodos `public` (excepto `@Override` y `@Test`).
 - **SpotBugs y JaCoCo:** SpotBugs está activo (0 errores permitidos) y **JaCoCo exige cobertura $\ge 90\%$**. El hook `.githooks/pre-push` (instalado automáticamente al correr Maven) ejecuta `mvn clean verify` y bloquea el `git push` si algo falla.
-- **Base de Datos (Aurora PostgreSQL + Liquibase):**
-  - Tablas en `snake_case` plural y columnas de auditoría (`fecha_creacion`, `usuario_creacion`, `fecha_modificacion`, `estado_registro`).
-  - Los cambios de esquema/datos se versionan como *changesets* en un repositorio de **Liquibase** (ver [Pipelines de Base de Datos con Liquibase](../02_contexto/lineamientos_coe/CoE%20Devops/A09_Pipelines%20de%20Base%20de%20Datos%20con%20Liquibase.md)), donde los scripts `.sql` pasan por el validador automático de seguridad (*Query Safety Validator*).
+- **Base de Datos (RDS PostgreSQL Multi-AZ + Liquibase):**
+  - Tablas en `snake_case` plural y columnas de auditoría (`fecha_creacion`, `usuario_creacion`, `fecha_modificacion`, `estado_registro`). En local se usa PostgreSQL 16 Docker (`postgres-local`) con H2 únicamente en `<scope>test</scope>`, `ddl-auto: none` y HikariCP.
+  - Los cambios de esquema/datos se versionan como scripts **`.sql`** en repositorios de **Liquibase** con nomenclatura `db-[team]-[bd]-[motor]` (ej. `db-gesosis-security-postgresql`, ver [Pipelines de Base de Datos con Liquibase](../02_contexto/lineamientos_coe/CoE%20Devops/A09_Pipelines%20de%20Base%20de%20Datos%20con%20Liquibase.md)), donde pasan por el validador automático de seguridad (*Query Safety Validator*).
 
 ---
 
-## 5. Componente 2: Microfrontend Remoto Angular (`ng-genesis-mf-<modulo>`)
+## 5. Componente 2: Microfrontend Remoto Angular (`ng-genesis-mf-<dominio>`)
 
 *Fuentes: [Lineamiento de Arquitectura: MicroFrontends Corporativos](../02_contexto/lineamientos_coe/FrontEnd/13_Lineamiento%20de%20Arquitectura%20MicroFrontends%20Corporativos.md) · [Arquetipo Angular Hexagonal](../02_contexto/lineamientos_coe/FrontEnd/03_Arquetipo%20Angular%20Hexagonal.md) · [Buenas Prácticas Pruebas Unitarias](../02_contexto/lineamientos_coe/FrontEnd/08_BUENAS%20PRACTICAS%20PRUEBAS%20UNITARIAS.md)*
 
@@ -208,7 +208,7 @@ Expone tus rutas (`./Routes`) o widgets (`./SummaryFragment`) y mantén alineada
 
 ---
 
-## 6. Componente 3: App Shell Angular (`ng-genesis-<modulo>-shell`)
+## 6. Componente 3: App Shell Angular (`ng-genesis-gesosis-shell` — Host Único)
 
 *Fuente: [Lineamiento de Arquitectura: MicroFrontends Corporativos](../02_contexto/lineamientos_coe/FrontEnd/13_Lineamiento%20de%20Arquitectura%20MicroFrontends%20Corporativos.md)*
 
@@ -345,6 +345,7 @@ Antes de solicitar revisión al LT, verifica estos puntos:
 
 | Área | Documento Oficial |
 |---|---|
+| **Arquitectura AWS GESOSIS** | [Guía Arquitectónica GESOSIS sobre AWS (Escala v1.2)](ARQUITECTURA_REFERENCIA_GESOSIS_GENESIS_AWS.md) |
 | **Levantamiento Local** | [Guía Práctica de Levantamiento Local](GUIA_LEVANTAMIENTO_LOCAL_GENESIS.md) |
 | **Genesis 4.0.0** | [Baseline y Cambios Genesis 4.0.0](../02_contexto/lineamientos_coe/Integraci%C3%B3n/13_Contenido.md) · [Índice Sesiones Genesis](../02_contexto/lineamientos_coe/INDICE_GENESIS_REUNIONES_COE.md) |
 | **Backend Hexagonal** | [Microservicio Hexagonal](../02_contexto/lineamientos_coe/Integraci%C3%B3n/17_Microservicio%20hexagonal.md) · [Seguridad en Java](../02_contexto/lineamientos_coe/Integraci%C3%B3n/29_Seguridad%20en%20Java.md) |
