@@ -13,9 +13,9 @@ applicable_business_rules:
   - RN-PAN-005
   - RN-GLO-001
   - RN-GLO-002
-status: Generated
+status: Validado_Funcional
 priority: Medium
-last_updated: 2026-12-06
+last_updated: 2026-12-07
 ---
 
 # HU-PAN-003 -- Especificación Funcional: Trazabilidad Histórica de Transición de Estados de Obra Madre
@@ -23,7 +23,7 @@ last_updated: 2026-12-06
 > **Audiencia:** Product Owners, Analistas Funcionales, UX/UI y Analistas de QA.  
 > **Dominio / Bounded Context:** `pangeaco` (Gestión de Obra Madre — Modo estricto Solo Lectura)  
 > **Épica Madre:** `HL-PAN-001` Consulta y Trazabilidad Histórica de Obras Madre (Itemplan Madre)  
-> **Estado:** `Generated` | **Última Actualización:** `2026-12-06`
+> **Estado:** `Validado_Funcional` | **Última Actualización:** `2026-12-07`
 
 ---
 
@@ -35,7 +35,7 @@ last_updated: 2026-12-06
 * **Sistema Origen (Legacy):** PangeaCo (Plan de Obras / HubLean)
 * **Módulo Funcional:** Gestión de Obra Madre / Consulta de Obra Madre
 * **Prioridad:** Media
-* **Estado:** `Generated`
+* **Estado:** `Validado_Funcional`
 * **Prerrequisito Obligatorio:** `HU-PAN-001` (Bandeja Principal de Consulta de Obras Madre)
 * **Flujo Oficial Asociado:** [consulta_obra_madre.md](../../02_contexto/flujos/pangeaco/consulta_obra_madre.md) (`FLUJO-PAN-001`)
 

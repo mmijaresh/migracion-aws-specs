@@ -19,7 +19,7 @@ applicable_business_rules:
   - RN-PAN-021
   - RN-GLO-001
   - RN-GLO-002
-status: Generated
+status: Validado_Funcional
 priority: High
 last_updated: 2026-12-07
 technical_stack:
@@ -36,7 +36,7 @@ technical_stack:
 > **Dominio / Bounded Context:** `pangeaco` (Gestión Administrativa — Modo estricto Solo Lectura)  
 > **Flujo de Proceso Oficial:** [consulta_solicitudes_oc_madre.md](../../02_contexto/flujos/pangeaco/consulta_solicitudes_oc_madre.md) (`FLUJO-PAN-004`)  
 > **Microservicio Target:** `ms-pangeaco-query`  
-> **Estado:** `Generated` | **Última Actualización:** `2026-12-07`
+> **Estado:** `Validado_Funcional` | **Última Actualización:** `2026-12-07`
 
 ---
 

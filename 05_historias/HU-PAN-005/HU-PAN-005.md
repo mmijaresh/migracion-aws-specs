@@ -15,9 +15,9 @@ applicable_business_rules:
   - RN-PAN-010
   - RN-GLO-002
   - RN-GLO-004
-status: Generated
+status: Validado_Funcional
 priority: Medium
-last_updated: 2026-12-06
+last_updated: 2026-12-07
 technical_stack:
   frontend: Angular 17+
   backend: Spring Boot 3.3.x (Java 21 LTS)
@@ -32,7 +32,7 @@ technical_stack:
 > **Dominio / Bounded Context:** `pangeaco` (Modo estricto Solo Lectura / Auditoría Financiera)  
 > **Flujo de Proceso Oficial:** [consulta_obra_madre.md](../../02_contexto/flujos/pangeaco/consulta_obra_madre.md) (`FLUJO-PAN-001`)  
 > **Microservicio Target:** `ms-pangeaco-query`  
-> **Estado:** `Generated` | **Última Actualización:** `2026-12-06`
+> **Estado:** `Validado_Funcional` | **Última Actualización:** `2026-12-07`
 
 ---
 

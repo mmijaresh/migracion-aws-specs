@@ -21,7 +21,7 @@ applicable_business_rules:
   - RN-PAN-012
   - RN-GLO-001
   - RN-GLO-002
-status: Generated
+status: Validado_Funcional
 priority: High
 last_updated: 2026-12-07
 ---
@@ -31,7 +31,7 @@ last_updated: 2026-12-07
 > **Audiencia:** Product Owners, Analistas Funcionales, UX/UI y Analistas de QA.  
 > **Dominio / Bounded Context:** `pangeaco` (Gestión de Obra Madre / Aprobación de Acta — Modo estricto Solo Lectura)  
 > **Épica Madre:** `HL-PAN-005` Consulta Histórica de Bandeja de Aprobación de Actas y Circuito de Firma Digital de Obra Madre  
-> **Estado:** `Generated` | **Última Actualización:** `2026-12-07`
+> **Estado:** `Validado_Funcional` | **Última Actualización:** `2026-12-07`
 
 ---
 
@@ -43,7 +43,7 @@ last_updated: 2026-12-07
 * **Sistema Origen (Legacy):** PangeaCo (Plan de Obras / HubLean)
 * **Módulo Funcional:** Aprobación Acta / Bandeja Aprobación Acta (`APROBACIÓN DE ACTA - ITEM MADRE`)
 * **Prioridad:** Alta
-* **Estado:** `Generated`
+* **Estado:** `Validado_Funcional`
 * **Prerrequisitos Obligatorios:** `HU-PAN-001` (Bandeja Obras Madre), `HU-PAN-002` (Modal Obras Hijas), `HU-PAN-004` (Log Aprobación de Acta), `HU-PAN-006` (Descarga de Acta Oficial) y `HU-USR-001` (Autenticación)
 * **Flujo Oficial Asociado:** [consulta_aprobacion_acta.md](../../02_contexto/flujos/pangeaco/consulta_aprobacion_acta.md) (`FLUJO-PAN-005`)
 

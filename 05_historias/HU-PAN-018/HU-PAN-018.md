@@ -21,7 +21,7 @@ applicable_business_rules:
   - RN-PAN-012
   - RN-GLO-001
   - RN-GLO-002
-status: Generated
+status: Validado_Funcional
 priority: High
 last_updated: 2026-12-07
 technical_stack:
@@ -38,7 +38,7 @@ technical_stack:
 > **Dominio / Bounded Context:** `pangeaco` (Gestión de Obra Madre / Aprobación de Acta — Modo estricto Solo Lectura)  
 > **Flujo de Proceso Oficial:** [consulta_aprobacion_acta.md](../../02_contexto/flujos/pangeaco/consulta_aprobacion_acta.md) (`FLUJO-PAN-005`)  
 > **Microservicio Target:** `ms-pangeaco-query`  
-> **Estado:** `Generated` | **Última Actualización:** `2026-12-07`
+> **Estado:** `Validado_Funcional` | **Última Actualización:** `2026-12-07`
 
 ---
 

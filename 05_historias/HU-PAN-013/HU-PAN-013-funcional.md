@@ -15,7 +15,7 @@ applicable_business_rules:
   - RN-PAN-007
   - RN-PAN-019
   - RN-GLO-002
-status: Generated
+status: Validado_Funcional
 priority: High
 last_updated: 2026-12-07
 ---
@@ -25,7 +25,7 @@ last_updated: 2026-12-07
 > **Audiencia:** Product Owners, Analistas Funcionales, UX/UI y Analistas de QA.  
 > **Dominio / Bounded Context:** `pangeaco` (Gestión de Obra — Modo estricto Solo Lectura)  
 > **Épica Madre:** `HL-PAN-003` Consulta Histórica de Bandeja de Validación Técnica de Obras, Niveles de Revisión y Partidas Efectivas  
-> **Estado:** `Generated` | **Última Actualización:** `2026-12-07`
+> **Estado:** `Validado_Funcional` | **Última Actualización:** `2026-12-07`
 
 ---
 
@@ -37,7 +37,7 @@ last_updated: 2026-12-07
 * **Sistema Origen (Legacy):** PangeaCo (Plan de Obras / HubLean)
 * **Módulo Funcional:** Gestión de Obra / Bandeja Validación de Obras
 * **Prioridad:** Alta
-* **Estado:** `Generated`
+* **Estado:** `Validado_Funcional`
 * **Prerrequisito Obligatorio:** `HU-PAN-007` (Bandeja Paginada Server-Side de Itemplans Hijos y Filtros Multicriterio)
 * **Flujo Oficial Asociado:** [consulta_validacion_obras.md](../../02_contexto/flujos/pangeaco/consulta_validacion_obras.md) (`FLUJO-PAN-003`)
 

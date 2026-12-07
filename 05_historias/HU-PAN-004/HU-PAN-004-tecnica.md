@@ -16,9 +16,9 @@ applicable_business_rules:
   - RN-GLO-002
   - RN-GLO-005
   - RN-GLO-007
-status: Generated
+status: Validado_Funcional
 priority: High
-last_updated: 2026-12-06
+last_updated: 2026-12-07
 ---
 
 # HU-PAN-004 -- Especificación Técnica (SDD): Auditoría y Trazabilidad de Aprobación Multinivel de Actas de Obra
@@ -26,7 +26,7 @@ last_updated: 2026-12-06
 > **Audiencia:** Desarrolladores Backend (Java 21 / Spring Boot 3.3.x), Desarrolladores Frontend (Angular 17+), Arquitectos Cloud, DevOps y QA Automation.  
 > **Microservicio Responsable:** `ms-pangeaco-query` (Modo estricto Solo Lectura)  
 > **Nube Destino:** Amazon Web Services (AWS)  
-> **Estado:** `Generated` | **Última Actualización:** `2026-12-06`
+> **Estado:** `Validado_Funcional` | **Última Actualización:** `2026-12-07`
 
 ---
 

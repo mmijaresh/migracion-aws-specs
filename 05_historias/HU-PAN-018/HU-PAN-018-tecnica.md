@@ -22,7 +22,7 @@ applicable_business_rules:
   - RN-PAN-012
   - RN-GLO-001
   - RN-GLO-002
-status: Generated
+status: Validado_Funcional
 priority: High
 last_updated: 2026-12-07
 ---
@@ -32,7 +32,7 @@ last_updated: 2026-12-07
 > **Audiencia:** Desarrolladores Backend (Java 21 / Spring Boot 3.3.x), Desarrolladores Frontend (Angular 17+), Arquitectos Cloud, DevOps y QA Automation.  
 > **Microservicio Responsable:** `ms-pangeaco-query` (Modo estricto Solo Lectura)  
 > **Nube Destino:** Amazon Web Services (AWS)  
-> **Estado:** `Generated` | **Última Actualización:** `2026-12-07`
+> **Estado:** `Validado_Funcional` | **Última Actualización:** `2026-12-07`
 
 ---
 

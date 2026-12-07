@@ -19,7 +19,7 @@ applicable_business_rules:
   - RN-PAN-021
   - RN-GLO-001
   - RN-GLO-002
-status: Generated
+status: Validado_Funcional
 priority: High
 last_updated: 2026-12-07
 ---
@@ -29,7 +29,7 @@ last_updated: 2026-12-07
 > **Audiencia:** Product Owners, Analistas Funcionales, UX/UI y Analistas de QA.  
 > **Dominio / Bounded Context:** `pangeaco` (Gestión Administrativa — Modo estricto Solo Lectura)  
 > **Épica Madre:** `HL-PAN-004` Consulta Histórica Administrativa de Solicitudes de Órdenes de Compra (OPEX y CAPEX) de Obra Madre  
-> **Estado:** `Generated` | **Última Actualización:** `2026-12-07`
+> **Estado:** `Validado_Funcional` | **Última Actualización:** `2026-12-07`
 
 ---
 
@@ -41,7 +41,7 @@ last_updated: 2026-12-07
 * **Sistema Origen (Legacy):** PangeaCo (Plan de Obras / HubLean)
 * **Módulo Funcional:** Gestión Administrativa / Orden de Compra / Solicitud OC Item Madre (OPEX)
 * **Prioridad:** Alta
-* **Estado:** `Generated`
+* **Estado:** `Validado_Funcional`
 * **Prerrequisitos Obligatorios:** `HU-PAN-001` (Bandeja Principal de Obras Madre), `HU-PAN-005` (Historial de Solicitudes OC) y `HU-USR-001` (Autenticación)
 * **Flujo Oficial Asociado:** [consulta_solicitudes_oc_madre.md](../../02_contexto/flujos/pangeaco/consulta_solicitudes_oc_madre.md) (`FLUJO-PAN-004`)
 
