@@ -20,7 +20,7 @@ applicable_business_rules:
   - RN-PAN-011
   - RN-PAN-012
   - RN-GLO-001
-status: Draft
+status: Validado_Funcional
 priority: High
 ---
 

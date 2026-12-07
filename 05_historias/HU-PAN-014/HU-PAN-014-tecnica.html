@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-PAN-014 — Especificación Técnica (SDD): Detalle de Partidas y Observaciones</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: { colors: { brand: { 50: '#f5f3ff', 100: '#ede9fe', 200: '#ddd6fe', 600: '#7c3aed', 700: '#6d28d9' } } } }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .mermaid-container { position: relative; width: 100%; height: 460px; background: #f8fafc; border:1px solid #e2e8f0; border-radius:1rem; overflow:hidden }
+    .zoom-controls { position:absolute; top:12px; right:12px; z-index:20; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:4px; border-radius:8px; border:1px solid #cbd5e1 }
+    .zoom-btn { width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-weight:bold; background:white; border:1px solid #e2e8f0; border-radius:6px; cursor:pointer }
+    @media print { .no-print{display:none!important} .mermaid-container{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+      <div class="flex items-center space-x-3 min-w-0">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Especificación Técnica (SDD)</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-PAN-014: ms-pangeaco-query — Partidas Efectivas y Observaciones</h1>
+      </div>
+      <div class="flex items-center space-x-2 shrink-0">
+        <a href="HU-PAN-014-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-blue-300 text-xs font-medium rounded-lg text-blue-700 bg-blue-50 hover:bg-blue-100 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Técnico</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">1. Alcance y Arquitectura</a>
+            <a href="#sec-5" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">5. Endpoints y Payloads JSON</a>
+            <a href="#sec-9" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">9. Modelo BD &amp; ERD</a>
+            <a href="#sec-10" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">10. Diagrama de Secuencia</a>
+            <a href="#sec-11" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">11. Quality Gates y CoE</a>
+          </nav>
+        </div>
+      </aside>
+
+      <main class="lg:col-span-9 space-y-8">
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-800">Spring Boot 3.3 • Aurora PG 16</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Read-Only • BigDecimal HALF_UP</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">HU-PAN-014 — SDD: Detalle General de Partidas Efectivas/No Efectivas y Observaciones</h1>
+          <p class="mt-2 text-slate-600 text-sm">Subrecursos RESTful Read-Only en <code>ms-pangeaco-query</code> sobre Aurora Read Replica para desglose de partidas <code>MO</code> vigentes (<code>RN-PAN-004</code>, <code>RN-PAN-006</code>, <code>RN-PAN-020</code>) y lectura inmutable de observaciones técnicas de bandeja.</p>
+        </div>
+
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Alcance General y Precisión Financiera</h2>
+          </div>
+          <div id="alcance" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200"><strong class="block text-slate-900 mb-1">Desglose Partidas MO (RN-PAN-004 / RN-PAN-020)</strong>Filtra POs vigentes (<code>tipo_area = 'MO'</code> excluyendo <code>CANCELADO</code>/<code>ANULADO</code>), aplica <code>COALESCE(editada, base, 0.00)</code> para cantidad efectiva y calcula <code>montoTotal</code> en <code>BigDecimal</code>.</div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200"><strong class="block text-slate-900 mb-1">Observación Inmutable + Multitenancy (RN-GLO-002)</strong>Valida pertenencia EECC antes de consultar <code>itemplan_validacion_observacion</code> y retorna <code>MSG-PAN-022</code> si está vacío, sin endpoints de escritura.</div>
+          </div>
+        </section>
+
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Endpoints, Payloads y Ejemplos</h2>
+          </div>
+          <div id="endpoints" class="space-y-2">
+            <div class="p-2.5 bg-slate-900 text-slate-100 rounded-lg text-xs font-mono"><span class="px-2 py-0.5 bg-blue-600 rounded font-bold mr-2">GET</span>/api/v1/pangeaco/validaciones-obra/{itemplan}/detalle-partidas?search=...&amp;page=0&amp;size=20</div>
+            <div class="p-2.5 bg-slate-900 text-slate-100 rounded-lg text-xs font-mono"><span class="px-2 py-0.5 bg-blue-600 rounded font-bold mr-2">GET</span>/api/v1/pangeaco/validaciones-obra/{itemplan}/observacion</div>
+            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto mt-3"><code>{
+  "itemplan": "22-2130726983",
+  "moneda": "PEN",
+  "items": [
+    {
+      "nro": 1,
+      "itemplan": "22-2130726983",
+      "codigoPo": "2022-211300233",
+      "codigoPartida": "PQT-INTEGRAL-12",
+      "descripcionPartida": "CABLEADO DE EDIFICIOS TIMBRADO",
+      "baremo": 1.00,
+      "precio": 115.00,
+      "cantidadFinal": 15.00,
+      "cantidadEjecutadaEfectiva": 15.00,
+      "cantidadEjecutadaNoEfectiva": 0.00,
+      "montoTotal": 1725.00
+    }
+  ],
+  "montoTotalGeneral": 2939.43,
+  "metadata": { "noticeCode": null, "noticeMessage": null }
+}</code></pre>
+          </div>
+        </section>
+
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">9</span>
+              <h2 class="text-xl font-bold text-slate-900">9. Modelo de Datos y Persistencia (ERD)</h2>
+            </div>
+            <span class="text-xs text-brand-600 bg-brand-50 px-2 py-0.5 rounded border border-brand-200 no-print">💡 Pan &amp; Zoom disponible</span>
+          </div>
+          <div class="mermaid-container" id="erd-container">
+            <div class="zoom-controls">
+              <button class="zoom-btn" onclick="zoomIn('erd-svg')">+</button>
+              <button class="zoom-btn" onclick="zoomOut('erd-svg')">-</button>
+              <button class="zoom-btn" onclick="resetZoom('erd-svg')">⟲</button>
+            </div>
+            <pre class="mermaid text-xs" id="erd-svg">
+erDiagram
+    ITEMPLAN ||--o{ ORDEN_PEDIDO : "contiene_pos"
+    ESTADO_PO ||--o{ ORDEN_PEDIDO : "excluye_canceladas"
+    ORDEN_PEDIDO ||--o{ ORDEN_PEDIDO_DETALLE_MO : "detalla_partidas_mo"
+    ITEMPLAN ||--o{ ITEMPLAN_VALIDACION_OBSERVACION : "registra_obs"
+    ORDEN_PEDIDO_DETALLE_MO {
+        bigint id_detalle_mo PK
+        varchar codigo_po FK
+        varchar codigo_partida
+        numeric baremo
+        numeric precio
+        numeric cantidad_final
+        numeric cantidad_efectiva_base
+        numeric cantidad_efectiva_editada
+        numeric cantidad_no_efectiva
+    }
+    ITEMPLAN_VALIDACION_OBSERVACION {
+        bigint id_observacion PK
+        varchar itemplan FK
+        text descripcion_observacion
+        timestamptz fecha_registro
+        varchar usuario_registro
+    }
+            </pre>
+          </div>
+        </section>
+
+        <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">10</span>
+              <h2 class="text-xl font-bold text-slate-900">10. Diagrama de Secuencia E2E</h2>
+            </div>
+            <span class="text-xs text-brand-600 bg-brand-50 px-2 py-0.5 rounded border border-brand-200 no-print">💡 Secuencia E2E Nativa</span>
+          </div>
+          <div class="overflow-x-auto bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <pre class="mermaid text-xs">
+sequenceDiagram
+    autonumber
+    actor Usuario as Usuario (Validador / EECC / Auditor)
+    participant UI as Angular 17+ (Modales Validación)
+    participant GW as AWS API Gateway
+    participant Svc as DetallePartidas / ObservacionSvc
+    participant DB as Aurora PG (Read Replica)
+
+    Usuario->>UI: Pulsa Ver Detalle de Partidas (22-2130726983)
+    UI->>GW: GET /api/v1/pangeaco/validaciones-obra/22-2130726983/detalle-partidas
+    GW->>Svc: JWT validado (pangeaco:validaciones:read)
+    Svc->>DB: Valida EECC y SELECT partidas MO de POs vigentes
+    DB-->>Svc: Lista de partidas (o vacío MSG-PAN-021)
+    Svc-->>UI: HTTP 200 OK (BigDecimal HALF_UP)
+
+    Usuario->>UI: Pulsa Ver Observación (22-2130726983)
+    UI->>GW: GET /api/v1/pangeaco/validaciones-obra/22-2130726983/observacion
+    GW->>Svc: Revalida EECC y consulta itemplan_validacion_observacion
+    DB-->>Svc: Observación vigente (o vacío MSG-PAN-022)
+    Svc-->>UI: HTTP 200 OK (solo lectura)
+            </pre>
+          </div>
+        </section>
+
+        <section id="sec-11" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-3 text-xs">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">11</span>
+            <h2 class="text-xl font-bold text-slate-900">11. Quality Gates y Lineamientos CoE</h2>
+          </div>
+          <ul class="list-disc pl-5 space-y-1 text-slate-700">
+            <li><strong>CoE Seguridad:</strong> Validación multitenant EECC (<code>RN-GLO-002</code>), rol Aurora exclusivo <code>SELECT</code>, escape seguro en UI y cero endpoints mutativos.</li>
+            <li><strong>Gobierno de API:</strong> Subrecursos RESTful <code>/detalle-partidas</code> y <code>/observacion</code> con JSON <code>camelCase</code> e ISO-8601 UTC.</li>
+            <li><strong>CoE Observabilidad:</strong> <code>X-Correlation-Id</code> y logs estructurados <code>{Servicio}: code--&gt; {code}:message-&gt;{message}</code>.</li>
+          </ul>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">HU-Factory (Docs-as-Code) — Visor Técnico HU-PAN-014</footer>
+
+  <script>
+    const panZoomInstances = {};
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+    window.addEventListener('load', () => { setTimeout(() => { const svgElements = document.querySelectorAll('.mermaid-container svg'); svgElements.forEach((svg) => { const id = svg.id || 'svg-' + Math.random().toString(36).substr(2,9); svg.id = id; try { panZoomInstances[id] = svgPanZoom(svg, { zoomEnabled: true, controlIconsEnabled: false, fit: true, center: true, minZoom: 0.2, maxZoom: 10 }); } catch(e){console.warn(e);} }); }, 600); });
+    function getTarget(id) { const el = document.getElementById(id); return el ? el.querySelector('svg') : null; }
+    function zoomIn(id){ const s = getTarget(id); if (s && panZoomInstances[s.id]) panZoomInstances[s.id].zoomIn(); }
+    function zoomOut(id){ const s = getTarget(id); if (s && panZoomInstances[s.id]) panZoomInstances[s.id].zoomOut(); }
+    function resetZoom(id){ const s = getTarget(id); if (s && panZoomInstances[s.id]) { panZoomInstances[s.id].resetZoom(); panZoomInstances[s.id].center(); } }
+  </script>
+</body>
+</html>
