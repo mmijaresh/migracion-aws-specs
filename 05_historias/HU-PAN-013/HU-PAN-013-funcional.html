@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-PAN-013 — Especificación Funcional: Bandeja de Validación de Obras, Niveles y Quiebres</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: { colors: { brand: { 50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 600: '#2563eb', 700: '#1d4ed8' } } } }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 460px; height: 520px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .diagram-content { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1rem }
+    .zoom-toolbar { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1 }
+    .zoom-btn { width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+      <div class="flex items-center space-x-3 min-w-0">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-brand-100 text-brand-700">Especificación Funcional</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-PAN-013: Bandeja de Validación de Obras, Estado por Niveles y Alertas de Quiebre</h1>
+      </div>
+      <div class="flex items-center space-x-2 shrink-0">
+        <a href="HU-PAN-013-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">1. Declaración y Actores</a>
+            <a href="#sec-2" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">2. Matriz de Campos y Acciones</a>
+            <a href="#sec-3" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">3. Reglas RN y Mensajes</a>
+            <a href="#sec-4" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">4. Flujo Operativo</a>
+            <a href="#sec-7" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">7. Criterios BDD (Gherkin)</a>
+            <a href="#sec-8" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">8. Evidencia Visual As-Is</a>
+          </nav>
+          <div class="pt-4 border-t border-slate-100 text-xs text-slate-500 space-y-1">
+            <p><strong>Dominio:</strong> PangeaCo (Solo Lectura)</p>
+            <p><strong>Épica:</strong> HL-PAN-003</p>
+            <p><strong>Flujo:</strong> FLUJO-PAN-003</p>
+            <p><strong>Estado Obras:</strong> Pre-Liquidado</p>
+          </div>
+        </div>
+      </aside>
+
+      <main class="lg:col-span-9 space-y-8">
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">Dominio: pangeaco</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Solo Lectura + Descarga Cloud</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">HU-PAN-013 — Bandeja de Consulta de Validación de Obras, Estado por Niveles y Alertas de Quiebre</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Consola de auditoría histórica en solo lectura para obras hijas en estado <strong>Pre-Liquidado</strong>, exponiendo trazabilidad hacia Obra Madre, nivel de validación técnica, monto <code>Total</code> consolidado excluyendo POs canceladas, alertas de quiebre histórico, descargas directas de pruebas/actas y enlaces a los modales de auditoría (<code>HU-PAN-010</code>, <code>HU-PAN-012</code>, <code>HU-PAN-014</code>).</p>
+        </div>
+
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Declaración de la Historia</h2>
+          </div>
+          <div id="declaration" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200"><h3 class="font-bold text-brand-700 mb-1">Como:</h3><p>Validador Técnico / Gestor Pangea, Empresa Colaboradora (EECC) o Auditor Técnico / Jefatura de Obra.</p></div>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200"><h3 class="font-bold text-brand-700 mb-1">Quiero:</h3><p>Consultar la bandeja paginada de obras en <code>Pre-Liquidado</code> con estado por niveles, monto <code>Total</code> consolidado vigente, alertas de quiebre, descargas directas de pruebas/actas y acceso a modales de auditoría.</p></div>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200"><h3 class="font-bold text-brand-700 mb-1">Para:</h3><p>Centralizar la supervisión y fiscalización técnica en una consola inmutable, garantizando la consistencia de costos y cero mutaciones accidentales.</p></div>
+          </div>
+        </section>
+
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Matriz de Columnas y Acciones en Pantalla</h2>
+          </div>
+          <div id="matriz-campos" class="space-y-4">
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-xs border border-slate-200 rounded-lg overflow-hidden">
+                <thead class="bg-slate-100 text-slate-700">
+                  <tr><th class="px-3 py-2 text-left">Control / Columna</th><th class="px-3 py-2 text-left">Tipo</th><th class="px-3 py-2 text-left">Comportamiento Funcional</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 bg-white">
+                  <tr><td class="px-3 py-2 font-medium">Buscador, Paginador y Exportación</td><td class="px-3 py-2">Controles de grilla</td><td class="px-3 py-2">Búsqueda libre en tiempo real, selector de tamaño (10/25/50/100), paginación numérica y exportación <code>Excel</code>, <code>CSV</code> y <code>PDF</code>.</td></tr>
+                  <tr><td class="px-3 py-2 font-medium">Columna <code>Acción</code> (Condicionales)</td><td class="px-3 py-2">Alerta y descargas</td><td class="px-3 py-2">Alerta de Quiebre Histórico (motivo, usuario, fecha — <code>RN-PAN-007</code>), Descargar Evidencia de Pruebas y Descargar Acta de Obra (<code>MSG-PAN-020</code> si no disponible).</td></tr>
+                  <tr><td class="px-3 py-2 font-medium">Columna <code>Acción</code> (Modales)</td><td class="px-3 py-2">Navegación modal</td><td class="px-3 py-2">Accesos directos en solo lectura a Bitácora (<code>HU-PAN-012</code>), Evidencia de Campo (<code>HU-PAN-010</code>), Detalle de Partidas y Observación (<code>HU-PAN-014</code>).</td></tr>
+                  <tr><td class="px-3 py-2 font-medium">Identificación Madre / Hija</td><td class="px-3 py-2">Columnas tabulares</td><td class="px-3 py-2"><code>Itemplan</code> (13 caracteres), <code>Item plan Madre</code>, <code>Nombre Plan</code>, <code>IPM Nombre</code> (<code>-</code> si sin madre), <code>Subproyecto</code> y <code>EECC</code>.</td></tr>
+                  <tr><td class="px-3 py-2 font-medium"><code>Estado Obra</code> y <code>Estado Nivel</code></td><td class="px-3 py-2">Estado / Nivel</td><td class="px-3 py-2"><code>Pre-Liquidado</code> y nivel alcanzado: <code>PENDIENTE</code>, <code>VALIDADO NIVEL 1</code>, <code>VALIDADO NIVEL 2</code> o <code>RECHAZADO</code>.</td></tr>
+                  <tr><td class="px-3 py-2 font-medium"><code>Total</code> (Consolidado S/.)</td><td class="px-3 py-2">Métrica monetaria</td><td class="px-3 py-2">Sumatoria de órdenes de pedido vigentes <code>MAT + MO</code> excluyendo estrictamente POs canceladas o anuladas (<code>RN-PAN-006</code>).</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-900">
+              <strong>🚫 Fuera de Alcance:</strong> "Validar Itemplan", "Rechazar Itemplan" con retorno a <code>En Obra</code>, "Cargar Acta", formulario editable de observaciones ("Aceptar"), cargador/dropzone de archivos, validación individual de evidencias, "Editar Cotización" y contenido interno de los modales de <code>HU-PAN-014</code>.
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Reglas de Negocio (RN) y Mensajes Oficiales</h2>
+          </div>
+          <div id="rules" class="space-y-4 text-xs">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-brand-700">RN-PAN-001 (Jerarquía Madre/Hija):</strong> Expone el código y nombre de la Obra Madre rectora junto a cada Itemplan Hijo.</div>
+              <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-brand-700">RN-PAN-005 (Solo Lectura):</strong> Consulta, inspección de quiebres y descargas 100% idempotentes sin mutaciones en BD.</div>
+              <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-brand-700">RN-PAN-006 (Total sin POs Canceladas):</strong> Suma montos finales vigentes <code>MAT + MO</code> excluyendo órdenes canceladas/anuladas.</div>
+              <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-brand-700">RN-PAN-007 (Estado Nivel y Quiebre):</strong> Clasifica los 4 niveles y expone motivo, usuario y fecha de quiebre activo.</div>
+              <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-brand-700">RN-PAN-019 (Bandeja de Validación):</strong> Consolida grilla Read-Only en <code>Pre-Liquidado</code>, descargas cloud y enlaces transversales.</div>
+              <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-brand-700">RN-GLO-002 (Segregación EECC):</strong> Usuarios EECC solo visualizan, exportan y descargan obras asignadas a su contrata.</div>
+            </div>
+            <div class="p-4 bg-blue-50 border border-blue-200 rounded-xl space-y-1 text-blue-900">
+              <p><strong>MSG-PAN-019:</strong> <em>"No se registran obras en proceso de validación técnica en el repositorio histórico."</em></p>
+              <p><strong>MSG-PAN-020:</strong> <em>"El archivo de prueba técnica o acta de obra solicitado no se encuentra disponible temporalmente en el repositorio de almacenamiento cloud."</em></p>
+              <p><strong>MSG-PAN-004:</strong> <em>"El archivo de evidencia solicitado no se encuentra disponible temporalmente en el repositorio de almacenamiento cloud."</em></p>
+              <p><strong>MSG-PAN-005:</strong> <em>"Ha excedido el tiempo de espera en la consulta. Por favor seleccione un rango de fechas o proyecto más acotado."</em></p>
+              <p><strong>MSG-ERR-001:</strong> <em>"No cuenta con los permisos necesarios para consultar el detalle de esta obra."</em></p>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">4</span>
+              <h2 class="text-xl font-bold text-slate-900">4. Flujo Operativo Funcional</h2>
+            </div>
+            <span class="text-xs text-brand-600 bg-brand-50 px-2 py-0.5 rounded border border-brand-200 no-print">💡 Arrastra para mover o usa la rueda del mouse para zoom</span>
+          </div>
+          <div class="diagram-viewport" id="flow-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram(1.2)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram(0.8)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetDiagram()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="flow-content">
+              <div class="mermaid" id="flow-mermaid">
+flowchart TD
+    subgraph S1 ["1. Bandeja Validación de Obras"]
+        start_node(["🟢 Inicio: Bandeja Validación"])
+        load_grid["Cargar obras Pre-Liquidado con filtro EECC y Total vigente (RN-PAN-006)"]
+        has_rows{"¿Existen registros?"}
+        empty_msg["Mostrar estado vacío MSG-PAN-019"]
+        pick_act{"¿Qué acción ejecuta?"}
+    end
+    subgraph S2 ["2. Auditoría, Descargas y Exportación"]
+        act_quiebre["Inspeccionar alerta de quiebre (motivo, usuario, fecha)"]
+        act_dl["Descargar Pruebas / Acta desde Cloud (MSG-PAN-020 si ausente)"]
+        act_mod["Abrir Bitácora (HU-PAN-012), Evidencia (HU-PAN-010) o Partidas/Obs (HU-PAN-014)"]
+        act_exp["Exportar grilla en Excel, CSV o PDF"]
+        end_node(["🔴 Fin: Auditoría Completada"])
+    end
+    start_node --> load_grid --> has_rows
+    has_rows -- "No" --> empty_msg --> end_node
+    has_rows -- "Sí" --> pick_act
+    pick_act -- "Quiebre" --> act_quiebre --> end_node
+    pick_act -- "Pruebas/Acta" --> act_dl --> end_node
+    pick_act -- "Modales" --> act_mod --> end_node
+    pick_act -- "Exportar" --> act_exp --> end_node
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">7</span>
+            <h2 class="text-xl font-bold text-slate-900">7. Criterios de Aceptación (Gherkin BDD)</h2>
+          </div>
+          <div id="gherkin"><pre class="bg-slate-900 text-slate-100 p-4 rounded-xl overflow-x-auto text-xs leading-relaxed"><code>@HU-PAN-013 @smoke @happy_path
+Scenario: Visualización paginada de la Bandeja de Validación en solo lectura
+  Given el Validador Técnico accede a "Gestión de Obra > Bandeja Validación de Obras"
+  When carga el listado de obras en "Pre-Liquidado"
+  Then visualiza las 10 columnas oficiales con Total vigente sin POs canceladas (RN-PAN-006)
+  And confirma la ausencia de botones legacy de validar, rechazar, cargar acta o editar observaciones
+
+@HU-PAN-013 @happy_path @quiebre
+Scenario: Inspección de alerta de quiebre histórico
+  Given una obra listada registra quiebre histórico activo
+  When el usuario interactúa con el indicador de alerta en "Acción"
+  Then visualiza motivo de rechazo, usuario responsable y fecha del incidente (RN-PAN-007)
+
+@HU-PAN-013 @negative @storage
+Scenario: Archivo de pruebas o acta ausente en almacenamiento cloud retorna MSG-PAN-020
+  Given una obra posee referencia de acta pero el archivo no existe en almacenamiento cloud
+  When el usuario pulsa "Descargar Acta de Obra"
+  Then visualiza la advertencia oficial "MSG-PAN-020" sin recargar la bandeja
+
+@HU-PAN-013 @negative @security
+Scenario: Aislamiento multitenant por EECC en bandeja y descargas
+  Given el usuario pertenece a "HF TELECOM"
+  When consulta la bandeja o intenta descargar el acta de una obra de "COMFICA"
+  Then solo visualiza obras de "HF TELECOM" y el acceso ajeno es bloqueado con "MSG-ERR-001"</code></pre></div>
+        </section>
+
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Evidencia Visual As-Is</h2>
+          </div>
+          <figure class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
+            <img src="assets/listado_bandeja_validacion_gestion_obra_pangeaco.png" alt="Bandeja de Validación de Obras As-Is" class="w-full object-contain">
+            <figcaption class="p-3 text-xs text-slate-600"><strong>Ref. 01:</strong> Bandeja de Validación de Obras As-Is (`Gestión de Obra > Bandeja Validación de Obras`) mostrando las 10 columnas, exportación (`PDF`, `Excel`, `CSV`), buscador y paginación.</figcaption>
+          </figure>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">HU-Factory (Docs-as-Code) — Visor Funcional HU-PAN-013</footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+    let scale = 1, translateX = 0, translateY = 0, isDragging = false, startX = 0, startY = 0;
+    const viewport = document.getElementById('flow-viewport');
+    const content = document.getElementById('flow-content');
+    function updateTransform(){ content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
+    function zoomDiagram(factor){ scale = Math.min(Math.max(scale * factor, 0.3), 3.5); updateTransform(); }
+    function resetDiagram(){ scale = 1; translateX = 0; translateY = 0; updateTransform(); }
+    viewport.addEventListener('wheel', (e)=>{ e.preventDefault(); const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9; zoomDiagram(zoomFactor); }, { passive:false });
+    viewport.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zoom-toolbar')) return; isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDragging) return; translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform(); });
+    window.addEventListener('mouseup', ()=>{ isDragging = false; });
+  </script>
+</body>
+</html>

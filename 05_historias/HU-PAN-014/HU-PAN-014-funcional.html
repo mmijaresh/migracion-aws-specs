@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-PAN-014 — Especificación Funcional: Detalle General de Partidas y Observaciones de Validación</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: { colors: { brand: { 50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 600: '#2563eb', 700: '#1d4ed8' } } } }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 460px; height: 520px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .diagram-content { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1rem }
+    .zoom-toolbar { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1 }
+    .zoom-btn { width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+      <div class="flex items-center space-x-3 min-w-0">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-brand-100 text-brand-700">Especificación Funcional</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-PAN-014: Detalle General de Partidas Efectivas/No Efectivas y Observaciones</h1>
+      </div>
+      <div class="flex items-center space-x-2 shrink-0">
+        <a href="HU-PAN-014-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">1. Declaración y Actores</a>
+            <a href="#sec-2" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">2. Matriz de Modales y Campos</a>
+            <a href="#sec-3" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">3. Reglas RN y Mensajes</a>
+            <a href="#sec-4" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">4. Flujo Operativo</a>
+            <a href="#sec-7" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">7. Criterios BDD (Gherkin)</a>
+            <a href="#sec-8" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">8. Evidencia Visual As-Is</a>
+          </nav>
+          <div class="pt-4 border-t border-slate-100 text-xs text-slate-500 space-y-1">
+            <p><strong>Dominio:</strong> PangeaCo (Solo Lectura)</p>
+            <p><strong>Épica:</strong> HL-PAN-003</p>
+            <p><strong>Flujo:</strong> FLUJO-PAN-003</p>
+            <p><strong>Modales:</strong> Detalle General y Observación</p>
+          </div>
+        </div>
+      </aside>
+
+      <main class="lg:col-span-9 space-y-8">
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">Dominio: pangeaco</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Solo Lectura + Auditoría de Partidas</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">HU-PAN-014 — Consulta de Detalle General de Partidas Efectivas/No Efectivas y Observaciones de Validación</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Dos modales especializados de solo lectura invocados desde la Bandeja de Validación (<code>HU-PAN-013</code>): el desglose consolidado de partidas de Mano de Obra vigentes con cantidades efectivas y no efectivas (<code>Detalle General</code>) y la lectura inmutable de las anotaciones técnicas de bandeja (<code>OBSERVACIÓN</code>).</p>
+        </div>
+
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Declaración de la Historia</h2>
+          </div>
+          <div id="declaration" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200"><h3 class="font-bold text-brand-700 mb-1">Como:</h3><p>Validador Técnico / Gestor Pangea, Empresa Colaboradora (EECC) o Auditor Técnico / Jefatura de Obra.</p></div>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200"><h3 class="font-bold text-brand-700 mb-1">Quiero:</h3><p>Consultar desde la bandeja los modales de solo lectura <code>Detalle General</code> (11 columnas con cantidades efectivas y no efectivas) y <code>OBSERVACIÓN</code>.</p></div>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200"><h3 class="font-bold text-brand-700 mb-1">Para:</h3><p>Conciliar cubicaciones efectivas frente a planificadas y revisar observaciones de validación sin permitir ediciones ni escrituras accidentales.</p></div>
+          </div>
+        </section>
+
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Matriz de Modales y Campos</h2>
+          </div>
+          <div id="matriz-campos" class="space-y-4">
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-xs border border-slate-200 rounded-lg overflow-hidden">
+                <thead class="bg-slate-100 text-slate-700">
+                  <tr><th class="px-3 py-2 text-left">Modal / Componente</th><th class="px-3 py-2 text-left">Estructura</th><th class="px-3 py-2 text-left">Comportamiento Funcional</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 bg-white">
+                  <tr><td class="px-3 py-2 font-medium">Modal <code>Detalle General</code></td><td class="px-3 py-2">Tabla 11 cols + buscador + paginador</td><td class="px-3 py-2"><code>Nro</code>, <code>Itemplan</code>, <code>Código PO</code>, <code>Código Partida</code>, <code>Partida</code>, <code>Baremo</code>, <code>Precio</code>, <code>Cantidad</code>, <code>Cantidad Ejec. Efectiva</code> (prioriza ajustada sobre base), <code>Cantidad Ejec. No Efectiva</code> y <code>Total</code> (<code>Baremo * Precio * Cantidad</code>). Excluye POs canceladas (<code>RN-PAN-006</code>). Vacío: <code>MSG-PAN-021</code>.</td></tr>
+                  <tr><td class="px-3 py-2 font-medium">Modal <code>OBSERVACIÓN</code></td><td class="px-3 py-2">Cabecera con código + Textarea solo lectura</td><td class="px-3 py-2">Despliega el comentario técnico íntegro registrado en bandeja sin campos editables ni botón <code>Aceptar</code>. Vacío: <code>MSG-PAN-022</code>. Botón único <code>Cerrar</code>.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-900">
+              <strong>🚫 Fuera de Alcance:</strong> Botón "Aceptar" de guardado de observación, campo de texto editable, botón "Editar Cotización", edición de kits/partidas o cantidades, validación individual de partidas y controles de la bandeja principal (<code>HU-PAN-013</code>).
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Reglas de Negocio (RN) y Mensajes Oficiales</h2>
+          </div>
+          <div id="rules" class="space-y-4 text-xs">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-brand-700">RN-PAN-004 (Valorización MO):</strong> Calcula <code>Total = Baremo * Precio * Cantidad Final</code> redondeado a 2 decimales.</div>
+              <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-brand-700">RN-PAN-005 (Solo Lectura):</strong> Ambos modales son 100% idempotentes, sin mutaciones ni escrituras secundarias.</div>
+              <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-brand-700">RN-PAN-006 (Exclusión POs Canceladas):</strong> Incluye únicamente POs de Mano de Obra vigentes descartando anuladas/canceladas.</div>
+              <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-brand-700">RN-PAN-020 (Partidas Efectivas y Obs.):</strong> Prioriza cantidad efectiva ajustada sobre base y expone observación inmutable.</div>
+              <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 md:col-span-2"><strong class="text-brand-700">RN-GLO-002 (Segregación EECC):</strong> Usuarios EECC solo acceden al detalle y observaciones de obras asignadas a su contrata.</div>
+            </div>
+            <div class="p-4 bg-blue-50 border border-blue-200 rounded-xl space-y-1 text-blue-900">
+              <p><strong>MSG-PAN-021:</strong> <em>"La obra seleccionada no registra órdenes de pedido ni partidas de mano de obra en el repositorio histórico."</em></p>
+              <p><strong>MSG-PAN-022:</strong> <em>"La obra seleccionada no registra observaciones técnicas de validación en el repositorio histórico."</em></p>
+              <p><strong>MSG-PAN-005:</strong> <em>"Ha excedido el tiempo de espera en la consulta. Por favor seleccione un rango de fechas o proyecto más acotado."</em></p>
+              <p><strong>MSG-ERR-001:</strong> <em>"No cuenta con los permisos necesarios para consultar el detalle de esta obra."</em></p>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">4</span>
+              <h2 class="text-xl font-bold text-slate-900">4. Flujo Operativo Funcional</h2>
+            </div>
+            <span class="text-xs text-brand-600 bg-brand-50 px-2 py-0.5 rounded border border-brand-200 no-print">💡 Arrastra para mover o usa la rueda del mouse para zoom</span>
+          </div>
+          <div class="diagram-viewport" id="flow-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram(1.2)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram(0.8)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetDiagram()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="flow-content">
+              <div class="mermaid" id="flow-mermaid">
+flowchart TD
+    subgraph S1 ["1. Acceso desde Bandeja Validación (HU-PAN-013)"]
+        start_node(["🟢 Inicio: Fila seleccionada"])
+        pick{"¿Qué modal abre?"}
+    end
+    subgraph S2 ["2. Auditoría Read-Only (RN-PAN-020)"]
+        det_check{"¿Existen partidas MO vigentes?"}
+        det_empty["Mostrar aviso MSG-PAN-021"]
+        det_show["Mostrar tabla Detalle General (11 cols, RN-PAN-004)"]
+        obs_check{"¿Registra observación?"}
+        obs_empty["Mostrar aviso MSG-PAN-022"]
+        obs_show["Mostrar Observación en solo lectura"]
+        end_node(["🔴 Fin: Retornar a Bandeja"])
+    end
+    start_node --> pick
+    pick -- "Detalle Partidas" --> det_check
+    det_check -- "No" --> det_empty --> end_node
+    det_check -- "Sí" --> det_show --> end_node
+    pick -- "Observación" --> obs_check
+    obs_check -- "No" --> obs_empty --> end_node
+    obs_check -- "Sí" --> obs_show --> end_node
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">7</span>
+            <h2 class="text-xl font-bold text-slate-900">7. Criterios de Aceptación (Gherkin BDD)</h2>
+          </div>
+          <div id="gherkin"><pre class="bg-slate-900 text-slate-100 p-4 rounded-xl overflow-x-auto text-xs leading-relaxed"><code>@HU-PAN-014 @smoke @happy_path
+Scenario: Auditoría del modal Detalle General de Partidas Efectivas y No Efectivas
+  Given el usuario visualiza la obra "22-2130726983" en la Bandeja de Validación (HU-PAN-013)
+  When pulsa "Ver Detalle de Partidas"
+  Then visualiza las 11 columnas oficiales con Total = Baremo * Precio * Cantidad (RN-PAN-004)
+  And excluye POs canceladas (RN-PAN-006) y omite controles de edición (RN-PAN-005)
+
+@HU-PAN-014 @happy_path @observacion
+Scenario: Lectura de observación técnica en solo lectura
+  Given la obra "22-2130726983" cuenta con una observación histórica registrada
+  When pulsa "Ver Observación"
+  Then visualiza el modal "OBSERVACIÓN 22-2130726983" con el texto íntegro inmutable y sin botón "Aceptar"
+
+@HU-PAN-014 @negative @empty
+Scenario: Estados vacíos MSG-PAN-021 y MSG-PAN-022
+  Given una obra sin partidas vigentes de MO ni observaciones registradas
+  When el usuario abre "Detalle General" y luego "OBSERVACIÓN"
+  Then visualiza respectivamente "MSG-PAN-021" y "MSG-PAN-022"</code></pre></div>
+        </section>
+
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Evidencia Visual As-Is</h2>
+          </div>
+          <figure class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
+            <img src="assets/listado_bandeja_validacion_gestion_obra_pangeaco.png" alt="Bandeja de Validación y Disparadores de Modales As-Is" class="w-full object-contain">
+            <figcaption class="p-3 text-xs text-slate-600"><strong>Ref. 01:</strong> Bandeja de Validación de Obras As-Is con los disparadores de los modales "Detalle General" (partidas efectivas/no efectivas) y "OBSERVACIÓN" en la columna Acción.</figcaption>
+          </figure>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">HU-Factory (Docs-as-Code) — Visor Funcional HU-PAN-014</footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+    let scale = 1, translateX = 0, translateY = 0, isDragging = false, startX = 0, startY = 0;
+    const viewport = document.getElementById('flow-viewport');
+    const content = document.getElementById('flow-content');
+    function updateTransform(){ content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
+    function zoomDiagram(factor){ scale = Math.min(Math.max(scale * factor, 0.3), 3.5); updateTransform(); }
+    function resetDiagram(){ scale = 1; translateX = 0; translateY = 0; updateTransform(); }
+    viewport.addEventListener('wheel', (e)=>{ e.preventDefault(); const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9; zoomDiagram(zoomFactor); }, { passive:false });
+    viewport.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zoom-toolbar')) return; isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDragging) return; translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform(); });
+    window.addEventListener('mouseup', ()=>{ isDragging = false; });
+  </script>
+</body>
+</html>

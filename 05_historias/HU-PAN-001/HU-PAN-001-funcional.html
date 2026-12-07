@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-PAN-001 — Especificación Funcional: Bandeja Principal de Consulta de Obras Madre</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { 50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 600: '#2563eb', 700: '#1d4ed8' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 460px; height: 540px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .diagram-content { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1rem }
+    .zoom-toolbar { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1 }
+    .zoom-btn { width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+      <div class="flex items-center space-x-3 min-w-0">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-brand-100 text-brand-700">Especificación Funcional</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-PAN-001: Bandeja Principal de Consulta de Obras Madre</h1>
+      </div>
+      <div class="flex items-center space-x-2 shrink-0">
+        <a href="HU-PAN-001-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">1. Declaración de la Historia</a>
+            <a href="#sec-2" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">2. Matriz de Campos y Alcance</a>
+            <a href="#sec-3" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">3. Reglas de Negocio y Mensajes</a>
+            <a href="#sec-4" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">4. Flujo Operativo Funcional</a>
+            <a href="#sec-5" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">5. Estados Observables To-Be</a>
+            <a href="#sec-6" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">6. Escenarios Operativos</a>
+            <a href="#sec-7" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">7. Criterios BDD (Gherkin)</a>
+            <a href="#sec-8" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">8. Evidencias Visuales As-Is</a>
+            <a href="#sec-9" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">9. Dependencias y Quality Gates</a>
+          </nav>
+          <div class="pt-4 border-t border-slate-100 text-xs text-slate-500 space-y-1">
+            <p><strong>Dominio:</strong> PangeaCo (Solo Lectura)</p>
+            <p><strong>Épica:</strong> HL-PAN-001</p>
+            <p><strong>Actualizado:</strong> 2026-12-06</p>
+          </div>
+        </div>
+      </aside>
+
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Title Card -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">Dominio: pangeaco</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-800">Prioridad: Alta</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Modo: 100% Solo Lectura</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">HU-PAN-001 — Bandeja Principal de Consulta de Obras Madre y Filtros Multicriterio</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Consola tabular rectora de solo lectura para consultar, filtrar de forma combinada, exportar y auditar el universo histórico de Obras Madre (Itemplan Madre) de PangeaCo en la plataforma cloud, con paginación de 25 registros por página y segregación automática por Empresa Colaboradora.</p>
+        </div>
+
+        <!-- Section 1: Declaración -->
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Declaración de la Historia y Actores</h2>
+          </div>
+          <div id="declaration" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+              <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <h3 class="font-bold text-brand-700 mb-1">Como:</h3>
+                <p class="text-slate-700">Gestor de Obras Pangea (Administrador), Gestor de Empresa Colaboradora (EECC) o Auditor de Procesos / Auditoría Externa.</p>
+              </div>
+              <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <h3 class="font-bold text-brand-700 mb-1">Quiero:</h3>
+                <p class="text-slate-700">Visualizar una bandeja paginada de Obras Madre con búsqueda rápida, filtros multicriterio (código parcial, proyecto, subproyecto dependiente y estados múltiples), exportación multiformato y disparadores de auditoría en solo lectura.</p>
+              </div>
+              <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <h3 class="font-bold text-brand-700 mb-1">Para:</h3>
+                <p class="text-slate-700">Disponer de un punto unificado, performante y seguro para la auditoría técnica y financiera histórica, garantizando cero alteración de datos.</p>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-xs border border-slate-200 rounded-lg overflow-hidden">
+                <thead class="bg-slate-100 text-slate-700">
+                  <tr>
+                    <th class="px-3 py-2 text-left font-semibold">Actor / Perfil</th>
+                    <th class="px-3 py-2 text-left font-semibold">Alcance de Visibilidad</th>
+                    <th class="px-3 py-2 text-left font-semibold">Capacidades Autorizadas</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 bg-white">
+                  <tr><td class="px-3 py-2 font-medium">Gestor de Obras Pangea (Admin)</td><td class="px-3 py-2">Nacional (todas las contratas)</td><td class="px-3 py-2">Consulta, filtros, exportación y acceso a modales de auditoría (Solo Lectura).</td></tr>
+                  <tr><td class="px-3 py-2 font-medium">Gestor de EECC</td><td class="px-3 py-2">Exclusivo de su empresa colaboradora (<code>RN-GLO-002</code>)</td><td class="px-3 py-2">Consulta, filtros y exportación restringidos a las obras de su contrata.</td></tr>
+                  <tr><td class="px-3 py-2 font-medium">Auditor de Procesos / Externo</td><td class="px-3 py-2">Nacional (sin segregación territorial)</td><td class="px-3 py-2">Auditoría integral de estados, conciliación económica y actas sin facultades de mutación.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Matriz de Campos -->
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Descripción del Requerimiento y Matriz de Campos</h2>
+          </div>
+          <div id="matriz-campos" class="space-y-4">
+            <p class="text-sm text-slate-600">Al ingresar a <strong>Menú Principal &gt; Gestión de Obra Madre &gt; Consulta Itemplan Madre</strong>, la bandeja precarga el histórico completo ordenado cronológicamente con paginación en servidor configurada por defecto en <strong>25 registros por página</strong> (opciones: 10, 25, 50, 100).</p>
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-xs border border-slate-200 rounded-lg overflow-hidden">
+                <thead class="bg-slate-100 text-slate-700">
+                  <tr>
+                    <th class="px-3 py-2 text-left font-semibold">Campo / Control</th>
+                    <th class="px-3 py-2 text-left font-semibold">Tipo</th>
+                    <th class="px-3 py-2 text-center font-semibold">Oblig.</th>
+                    <th class="px-3 py-2 text-left font-semibold">Comportamiento Funcional</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 bg-white">
+                  <tr><td class="px-3 py-2 font-medium">Búsqueda Rápida</td><td class="px-3 py-2">Input texto libre</td><td class="px-3 py-2 text-center">No</td><td class="px-3 py-2">Filtra dinámicamente en tiempo real sin recargar la página.</td></tr>
+                  <tr><td class="px-3 py-2 font-medium">Botón Flotante "Filtrar"</td><td class="px-3 py-2">Botón interactivo</td><td class="px-3 py-2 text-center">No</td><td class="px-3 py-2">Abre la ventana modal de filtros multicriterio.</td></tr>
+                  <tr><td class="px-3 py-2 font-medium">Visibilidad de Columna</td><td class="px-3 py-2">Menú con casillas</td><td class="px-3 py-2 text-center">No</td><td class="px-3 py-2">Permite mostrar u ocultar columnas de la grilla dinámicamente.</td></tr>
+                  <tr><td class="px-3 py-2 font-medium">Exportar (PDF, Excel, CSV, Copiar, Imprimir)</td><td class="px-3 py-2">Barra de acciones</td><td class="px-3 py-2 text-center">No</td><td class="px-3 py-2">Genera archivos descargables, copia al portapapeles o imprime la tabla filtrada.</td></tr>
+                  <tr><td class="px-3 py-2 font-medium">Modal: Código Itemplan</td><td class="px-3 py-2">Autocompletado libre</td><td class="px-3 py-2 text-center">No</td><td class="px-3 py-2">Soporta búsqueda por coincidencia parcial sin máscara fija (ej. <code>M-EXT-24-12-001</code>).</td></tr>
+                  <tr><td class="px-3 py-2 font-medium">Modal: Proyecto / Subproyecto</td><td class="px-3 py-2">Selectores en cascada</td><td class="px-3 py-2 text-center">No</td><td class="px-3 py-2">Al elegir Proyecto se actualiza automáticamente Subproyecto; deshabilitado sin proyecto.</td></tr>
+                  <tr><td class="px-3 py-2 font-medium">Modal: Estado Plan</td><td class="px-3 py-2">Selección múltiple</td><td class="px-3 py-2 text-center">No</td><td class="px-3 py-2">Permite uno o varios estados (<code>REGISTRADO</code>, <code>LIQUIDADO</code>, <code>TERMINADO</code>, <code>EN CERTIFICACIÓN</code>, <code>CERTIFICADO</code>).</td></tr>
+                  <tr><td class="px-3 py-2 font-medium">Modal: Aceptar / Cerrar</td><td class="px-3 py-2">Botones de acción</td><td class="px-3 py-2 text-center">Sí / No</td><td class="px-3 py-2">Aceptar aplica criterios y refresca la grilla; Cerrar descarta sin recargar.</td></tr>
+                  <tr><td class="px-3 py-2 font-medium">Columna ACCIÓN</td><td class="px-3 py-2">Iconos de auditoría</td><td class="px-3 py-2 text-center">Solo lectura</td><td class="px-3 py-2">Dispara Log Estados (<code>HU-PAN-003</code>), Hijas (<code>HU-PAN-002</code>), Log OC (<code>HU-PAN-005</code>), Firmas Acta (<code>HU-PAN-004</code>) y Descargar Acta (<code>HU-PAN-006</code>, solo si existe acta).</td></tr>
+                  <tr><td class="px-3 py-2 font-medium">15 Columnas de Datos</td><td class="px-3 py-2">Solo lectura</td><td class="px-3 py-2 text-center">Solo lectura</td><td class="px-3 py-2"><code>ITEMPLAN MADRE</code>, <code>ITEMPLAN HIJOS</code>, <code>ORDEN COMPRA</code>, <code>ESTADO OC</code>, <code>NOMBRE</code>, <code>PROYECTO</code>, <code>SUB PROYECTO</code>, <code>TIPO PRESUPUESTO</code> (OPEX/CAPEX), <code>CANTIDAD</code>, <code>MONTO</code> (S/.), <code>SOLICITUD</code>, <code>PROVEEDOR</code>, <code>Nombre Cliente</code>, <code>FECHA DE RECEPCIÓN</code> y <code>FECHA REGISTRO</code>.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-900">
+              <strong class="block mb-1">🚫 Fuera de Alcance (Exclusiones de Solo Lectura):</strong>
+              Alta de Itemplan Madre, carga/registro de nuevas actas, validación de costos o generación de solicitudes OC, cancelación de Itemplan con archivos, edición de OC/partidas adicionales y el detalle interno de los modales subordinados (<code>HU-PAN-002</code> a <code>HU-PAN-006</code>).
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Reglas -->
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Reglas de Negocio (RN) y Mensajería Oficial</h2>
+          </div>
+          <div id="rules" class="space-y-4 text-sm">
+            <ul class="space-y-2 text-slate-700">
+              <li><code class="font-semibold text-brand-700">RN-PAN-001</code> <strong>(Jerarquía Itemplan Madre/Hija):</strong> Cada fila representa una Obra Madre y expone el conteo exacto de obras hijas y acceso de solo lectura a su desglose.</li>
+              <li><code class="font-semibold text-brand-700">RN-PAN-002</code> <strong>(Certificación Económica Centralizada):</strong> Monto, Orden de Compra, Estado OC y Solicitud consolidan el estado financiero integral sobre la Obra Madre rectora.</li>
+              <li><code class="font-semibold text-brand-700">RN-PAN-005</code> <strong>(Inmutabilidad Estricta Read-Only):</strong> Carga, búsqueda, filtrado, paginación y exportación son 100% de solo lectura e idempotentes.</li>
+              <li><code class="font-semibold text-brand-700">RN-GLO-001</code> <strong>(Transición Observable de Estados):</strong> Los estados históricos se exponen únicamente como etiquetas informativas sin permitir transiciones manuales.</li>
+              <li><code class="font-semibold text-brand-700">RN-GLO-002</code> <strong>(Segregación Multitenant EECC / RBAC):</strong> Los perfiles EECC solo visualizan obras de su contrata; Gestor Pangea, Administrador y Auditoría Externa tienen visibilidad nacional irrestricta.</li>
+            </ul>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div class="bg-slate-50 p-3 rounded-lg border border-slate-200"><strong><code>MSG-PAN-001</code> (Vacío):</strong> "No se encontraron obras con los criterios de búsqueda seleccionados. Por favor ajuste los filtros e intente nuevamente."</div>
+              <div class="bg-slate-50 p-3 rounded-lg border border-slate-200"><strong><code>MSG-PAN-005</code> (Timeout):</strong> "Ha excedido el tiempo de espera en la consulta. Por favor seleccione un rango de fechas o proyecto más acotado."</div>
+              <div class="bg-slate-50 p-3 rounded-lg border border-slate-200"><strong><code>MSG-PAN-028</code> (Latencia):</strong> "La búsqueda sin filtros puede demorar unos segundos adicionales al paginar grandes volúmenes de datos históricos."</div>
+              <div class="bg-rose-50 p-3 rounded-lg border border-rose-200 text-rose-900"><strong><code>MSG-ERR-001</code> (Seguridad):</strong> "Su sesión ha expirado o no posee los permisos requeridos para consultar esta bandeja. Por favor inicie sesión nuevamente."</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4: Flujo (Mermaid) -->
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">4</span>
+              <h2 class="text-xl font-bold text-slate-900">4. Flujo Operativo Funcional</h2>
+            </div>
+            <span class="text-xs text-brand-600 bg-brand-50 px-2 py-0.5 rounded border border-brand-200 no-print">💡 Arrastra para mover o usa la rueda del mouse para zoom</span>
+          </div>
+
+          <div class="diagram-viewport" id="flow-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram(1.2)" title="Acercar (Zoom In)">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram(0.8)" title="Alejar (Zoom Out)">-</button>
+              <button class="zoom-btn" onclick="resetDiagram()" title="Restablecer Posición">⟲</button>
+            </div>
+            <div class="diagram-content" id="flow-content">
+              <div class="mermaid" id="flow-mermaid">
+flowchart TD
+    subgraph S1 ["1. Acceso y Seguridad RBAC"]
+        start_node(["🟢 Inicio: Consulta Itemplan Madre"])
+        check_auth{"¿Sesión activa y permiso vigente?"}
+        err_auth["Notificar MSG-ERR-001 y bloquear"]
+        check_eecc{"¿Usuario pertenece a EECC?"}
+        apply_eecc["Restringir a su contrata (RN-GLO-002)"]
+        apply_global["Visibilidad nacional completa"]
+    end
+    subgraph S2 ["2. Consulta y Filtros Multicriterio"]
+        load_grid["Cargar grilla paginada (25 registros)"]
+        open_modal["Abrir modal de filtros"]
+        enter_criteria["Código parcial, Proyecto, Subproyecto y Estados"]
+        check_rows{"¿Existen coincidencias?"}
+        show_empty["Estado vacío: MSG-PAN-001"]
+        render_table["Renderizar 16 columnas + acciones solo lectura"]
+        end_node(["🔴 Fin: Auditoría / Exportación"])
+    end
+    start_node --> check_auth
+    check_auth -- "No" --> err_auth --> end_node
+    check_auth -- "Sí" --> check_eecc
+    check_eecc -- "Sí" --> apply_eecc --> load_grid
+    check_eecc -- "No" --> apply_global --> load_grid
+    load_grid --> check_rows
+    check_rows -- "No" --> show_empty --> open_modal
+    check_rows -- "Sí" --> render_table --> end_node
+    render_table -. "Aplicar filtros" .-> open_modal --> enter_criteria --> load_grid
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 5: Estados Observables -->
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Estados Observables To-Be</h2>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+            <div class="p-3 rounded-xl border border-slate-200 bg-slate-50"><strong class="block text-slate-800">REGISTRADO</strong>Obra aperturada; hijas en inicio. Sin acta emitida.</div>
+            <div class="p-3 rounded-xl border border-slate-200 bg-slate-50"><strong class="block text-slate-800">LIQUIDADO</strong>Hijas terminadas físicamente por la contrata.</div>
+            <div class="p-3 rounded-xl border border-slate-200 bg-slate-50"><strong class="block text-slate-800">TERMINADO</strong>Liquidación validada; montos consolidados.</div>
+            <div class="p-3 rounded-xl border border-slate-200 bg-slate-50"><strong class="block text-slate-800">EN CERTIFICACIÓN</strong>Acta en circuito de firmas multinivel.</div>
+            <div class="p-3 rounded-xl border border-slate-200 bg-slate-50"><strong class="block text-slate-800">CERTIFICADO</strong>Certificación completa con OC atendida.</div>
+          </div>
+        </section>
+
+        <!-- Section 6: Escenarios Operativos -->
+        <section id="sec-6" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">6</span>
+            <h2 class="text-xl font-bold text-slate-900">6. Escenarios Operativos y Casos de Borde</h2>
+          </div>
+          <ul class="list-disc pl-5 text-sm text-slate-700 space-y-1.5">
+            <li><strong>Precarga inicial:</strong> Muestra el universo histórico paginado a 25 registros por página en orden cronológico.</li>
+            <li><strong>Filtro en cascada:</strong> Al cambiar de Proyecto, se limpia el Subproyecto previo y se recargan las opciones dependientes.</li>
+            <li><strong>Cierre sin aplicar:</strong> Pulsar "Cerrar" en el modal descarta cambios sin recargar la grilla.</li>
+            <li><strong>Exportación consistente:</strong> PDF, Excel y CSV respetan exactamente los filtros vigentes y la segregación EECC.</li>
+          </ul>
+        </section>
+
+        <!-- Section 7: Gherkin -->
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">7</span>
+            <h2 class="text-xl font-bold text-slate-900">7. Criterios de Aceptación (Gherkin BDD)</h2>
+          </div>
+          <div id="gherkin"><pre class="bg-slate-900 text-slate-100 p-4 rounded-xl overflow-x-auto text-xs leading-relaxed"><code>@HU-PAN-001 @smoke @happy_path
+Scenario: Precarga inicial de la bandeja de Obras Madre en modo solo lectura
+  Given que el usuario ha iniciado sesión con perfil "Gestor de Obras Pangea"
+  When accede a "Menú Principal &gt; Gestión de Obra Madre &gt; Consulta Itemplan Madre"
+  Then el sistema muestra la bandeja tabular con paginación de 25 registros por página por defecto
+  And muestra las 16 columnas informativas en modo de solo lectura
+  And no despliega botones ni opciones para registrar, editar, cancelar obras ni cargar actas
+
+@HU-PAN-001 @happy_path @filters
+Scenario: Filtrado multicriterio con proyecto, subproyecto dependiente y estados múltiples
+  Given que el usuario visualiza la bandeja principal de Consulta Itemplan Madre
+  When presiona el botón "Filtrar" y selecciona el proyecto "PLAN 2024"
+  Then el selector "Subproyecto" se habilita con los subproyectos de "PLAN 2024"
+  When selecciona "CABLEADO DE EDIFICIOS (CV)" y estados "TERMINADO" y "CERTIFICADO" y pulsa "Aceptar"
+  Then la grilla muestra únicamente las Obras Madre coincidentes y actualiza el total filtrado
+
+@HU-PAN-001 @security @rbac
+Scenario: Segregación obligatoria de obras para usuario de Empresa Colaboradora (EECC)
+  Given que el usuario ha iniciado sesión con perfil "Gestor de EECC" de la contrata "EECC_NORTE"
+  When ingresa a la bandeja de Consulta Itemplan Madre
+  Then la grilla exhibe única y exclusivamente Obras Madre asignadas a "EECC_NORTE"
+
+@HU-PAN-001 @negative @validation
+Scenario: Visualización de estado vacío ante criterios sin resultados
+  Given que el usuario abre el modal de filtros multicriterio
+  When ingresa el código inexistente "M-EXT-00-00-999" y presiona "Aceptar"
+  Then el sistema muestra la grilla vacía con el mensaje oficial "MSG-PAN-001"</code></pre></div>
+        </section>
+
+        <!-- Section 8: Evidencias Visuales -->
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Evidencias Visuales As-Is</h2>
+          </div>
+          <figure class="space-y-2">
+            <img src="assets/listado_gestion_obra_madre_pangeaco.png" alt="Bandeja Principal de Consulta de Obras Madre As-Is" class="w-full rounded-xl border border-slate-200 shadow-sm">
+            <figcaption class="text-xs text-slate-500"><strong>Referencia 01 (As-Is):</strong> Consola tabular de Consulta Itemplan Madre con barra de exportación, búsqueda rápida, 16 columnas, disparadores de auditoría por fila y botón flotante de filtros.</figcaption>
+          </figure>
+        </section>
+
+        <!-- Section 9: Dependencias y Quality Gates -->
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">9</span>
+            <h2 class="text-xl font-bold text-slate-900">9. Dependencias y Quality Gates</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-700">
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1">
+              <h3 class="font-bold text-slate-900">Trazabilidad Relativa</h3>
+              <p>• Prerrequisito: <code>HU-USR-001</code> (Shared Kernel <code>usuarios</code>)</p>
+              <p>• Disparadores hacia: <code>HU-PAN-002</code>, <code>HU-PAN-003</code>, <code>HU-PAN-004</code>, <code>HU-PAN-005</code>, <code>HU-PAN-006</code></p>
+              <p>• Flujo Oficial: <a href="../../02_contexto/flujos/pangeaco/consulta_obra_madre.md" class="text-brand-700 underline">FLUJO-PAN-001</a></p>
+              <p>• Documento Unificado: <a href="HU-PAN-001.md" class="text-brand-700 underline">HU-PAN-001.md</a></p>
+            </div>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1">
+              <h3 class="font-bold text-slate-900">Quality Gates (DoR / DoD)</h3>
+              <p>✅ Reglas SSOT y mensajes oficiales catalogados.</p>
+              <p>✅ Paginación server-side (25) y exclusiones solo lectura cerradas.</p>
+              <p>⏳ Pendiente: Mockups Figma To-Be y ejecución QA BDD en Staging.</p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">HU-Factory (Docs-as-Code) — Visor Funcional • HU-PAN-001</footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+    let scale = 1, translateX = 0, translateY = 0, isDragging = false, startX = 0, startY = 0;
+    const viewport = document.getElementById('flow-viewport');
+    const content = document.getElementById('flow-content');
+    function updateTransform(){ content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
+    function zoomDiagram(factor){ scale = Math.min(Math.max(scale * factor, 0.3), 3.5); updateTransform(); }
+    function resetDiagram(){ scale = 1; translateX = 0; translateY = 0; updateTransform(); }
+    viewport.addEventListener('wheel', (e)=>{ e.preventDefault(); const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9; zoomDiagram(zoomFactor); }, { passive:false });
+    viewport.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zoom-toolbar')) return; isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDragging) return; translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform(); });
+    window.addEventListener('mouseup', ()=>{ isDragging = false; });
+  </script>
+</body>
+</html>
