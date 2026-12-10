@@ -96,7 +96,7 @@ flowchart LR
     CTRL --> UC["application<br/>UseCase (Puerto) + UseCaseImpl (@Service)"]
     UC --> DOM["domain<br/>Modelos X.of() + Excepciones + Repository (Puerto)"]
     DOM --> ADAP["adapter/out/persistence<br/>PersistenceAdapter (@Repository) + Entity + JPA"]
-    ADAP --> DB[("RDS PostgreSQL Multi-AZ / H2 test")]
+    ADAP --> DB[("Aurora PostgreSQL 16.13 / H2 test")]
 ```
 
 ### 4.3. Responsabilidades por Capa (Qué SÍ y Qué NO Hacer)
@@ -132,8 +132,8 @@ No borres el CRUD `Product` al inicio: úsalo como molde (y revisa el `AGENTS.md
 - **ArchUnit (`HexagonalArchitectureTest`):** lee el bytecode; si el `UseCase` importa un DTO o el `Controller` llama a JPA o falta `@Valid`, **rompe el build**.
 - **Estilo (Checkstyle):** Google Java Style, línea $\le 120$ caracteres, sin star-imports (`import java.util.*`), Javadoc obligatorio en métodos `public` (excepto `@Override` y `@Test`).
 - **SpotBugs y JaCoCo:** SpotBugs está activo (0 errores permitidos) y **JaCoCo exige cobertura $\ge 90\%$**. El hook `.githooks/pre-push` (instalado automáticamente al correr Maven) ejecuta `mvn clean verify` y bloquea el `git push` si algo falla.
-- **Base de Datos (RDS PostgreSQL Multi-AZ + Liquibase):**
-  - Tablas en `snake_case` plural y columnas de auditoría (`fecha_creacion`, `usuario_creacion`, `fecha_modificacion`, `estado_registro`). En local se usa PostgreSQL 16 Docker (`postgres-local`) con H2 únicamente en `<scope>test</scope>`, `ddl-auto: none` y HikariCP.
+- **Base de Datos (Aurora PostgreSQL 16.13 + Liquibase):**
+  - Tablas en `snake_case` plural y columnas de auditoría (`fecha_creacion`, `usuario_creacion`, `fecha_modificacion`, `estado_registro`). En local se usa PostgreSQL 16 Docker (`postgres-local`) con H2 únicamente en `<scope>test</scope>`, `ddl-auto: none` y HikariCP; en AWS se separa usuario de aplicación (**DML**) y usuario de migraciones (**DDL**) con **TLS obligatorio**.
   - Los cambios de esquema/datos se versionan como scripts **`.sql`** en repositorios de **Liquibase** con nomenclatura `db-[team]-[bd]-[motor]` (ej. `db-gesosis-security-postgresql`, ver [Pipelines de Base de Datos con Liquibase](../02_contexto/lineamientos_coe/CoE%20Devops/A09_Pipelines%20de%20Base%20de%20Datos%20con%20Liquibase.md)), donde pasan por el validador automático de seguridad (*Query Safety Validator*).
 
 ---

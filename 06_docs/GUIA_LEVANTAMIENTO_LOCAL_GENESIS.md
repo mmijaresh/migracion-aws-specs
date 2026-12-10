@@ -22,10 +22,12 @@ flowchart LR
     subgraph DKR ["Red Docker: genesis-net"]
         subgraph DEV ["Contenedor: genesis-dev"]
             MS["MS Hexagonal<br/>Java 25 / Spring Boot<br/>Puerto interno: 8080"]
-            SHELL["App Shell Angular<br/>Native Federation<br/>Puerto interno: 4200"]
-            MFE["MFE Remote Angular<br/>remoteEntry.json<br/>Puerto interno: 4201"]
+            CFG["Config Server<br/>cfg-gesosis-dev (main)<br/>Puerto interno: 8888"]
+            SHELL["App Shell Angular<br/>Proxy /security + UNICA<br/>Puerto interno: 4200"]
+            MFE["MFE Remote Angular<br/>mfe-security<br/>Puerto interno: 4201"]
         end
         PG[("Contenedor: postgres-local<br/>PostgreSQL 16<br/>Puerto interno: 5432")]
+        LIQ["Contenedor efímero<br/>liquibase/liquibase:4.31"]
     end
 
     IDE -. "Volumen /workspace" .-> DEV
@@ -34,8 +36,11 @@ flowchart LR
     BROWSER -- "4200 -> 4200" --> SHELL
     BROWSER -- "4201 -> 4201" --> MFE
     BROWSER -. "5432 -> 5432 (DBeaver)" .-> PG
-    SHELL -- "Carga federada" --> MFE
+    SHELL -- "Carga federada + proxy" --> MFE
+    SHELL -- "Proxy /security (4 headers UNICA)" --> MS
+    MS -. "Config (:8888)" .-> CFG
     MS -- "JDBC (genesis-net)" --> PG
+    LIQ -. "update (.sql)" .-> PG
 ```
 
 ### Mapa de Puertos Locales
@@ -43,9 +48,11 @@ flowchart LR
 | Componente | Carpeta / Contenedor | Puerto en tu Windows | URL / Conexión de prueba |
 |---|---|---:|---|
 | **MS Hexagonal** | `/workspace/ms-genesis-<dominio>` *(ej. `ms-genesis-security`)* | `18080` *(mapeado al `8080` interno)* | `http://localhost:18080/<dominio>/v1/products` |
-| **App Shell (Host único)** | `/workspace/ng-genesis-gesosis-shell` | `4200` | `http://localhost:4200` |
+| **App Shell (Host único)** | `/workspace/ng-genesis-gesosis-shell` | `4200` | `http://localhost:4200/mfe-security` |
 | **MFE Remote** | `/workspace/ng-genesis-mf-<dominio>` *(ej. `ng-genesis-mf-security`)* | `4201` | `http://localhost:4201/remoteEntry.json` |
+| **Config Server** | `/workspace/ms-genesis-config-server` + `cfg-gesosis-dev` | `8888` *(interno en `genesis-dev`)* | `http://localhost:8888/security/local` *(desde contenedor)* |
 | **PostgreSQL 16 Local** | Contenedor `postgres-local` | `5432` | `localhost:5432` (Windows/DBeaver) · `postgres-local:5432` (desde Docker) |
+| **Liquibase (Migraciones)** | `/workspace/db-gesosis-<dominio>-postgresql` | *(Efímero)* | Contenedor `liquibase/liquibase:4.31` en `genesis-net` |
 
 ---
 
@@ -373,7 +380,7 @@ Debe responder un arreglo JSON con los productos de ejemplo (`Laptop`, `Mouse`, 
 
 ## 9. Paso 7: Conectar el Microservicio a PostgreSQL 16 Local (y Dejarlo Listo para DEV)
 
-Por defecto el arquetipo arranca con **H2 en memoria**. Para trabajar en local con una base de datos real **PostgreSQL 16** (mismo motor que **Amazon RDS PostgreSQL Multi-AZ** en AWS según Escala v1.2) y cumplir los lineamientos del CoE sin modificar la lógica al pasar a DEV, sigue estos 5 pasos:
+Por defecto el arquetipo arranca con **H2 en memoria**. Para trabajar en local con una base de datos real **PostgreSQL 16** (mismo motor que **Amazon Aurora PostgreSQL 16.13** confirmado por Escala en AWS) y cumplir los lineamientos del CoE sin modificar la lógica al pasar a DEV, sigue estos 5 pasos:
 
 ### 9.1. Crear la red Docker y levantar `postgres-local` (Windows PowerShell)
 
@@ -509,15 +516,15 @@ docker exec -it postgres-local psql -U security_user -d security_db -c "\dt"
 
 Debes ver el JSON con los productos (`Laptop`, `Mouse`, `Teclado`) y la tabla `public | product` en `security_db`.
 
-### 9.5. Cómo pasa a DEV (AWS) cuando habiliten acceso a la BD
+### 9.5. Cómo pasa a DEV (AWS — Aurora PostgreSQL 16.13 confirmado por Escala)
 
-Con la configuración anterior **no necesitas cambiar tu código Java ni `pom.xml`** para subir a DEV. Cuando habiliten la base de datos **Amazon RDS PostgreSQL Multi-AZ** en DEV, solo se completa la integración de entorno:
+Con la configuración anterior **no necesitas cambiar tu código Java ni `pom.xml`** para subir a DEV. En AWS, Escala opera **3 clusters Amazon Aurora PostgreSQL 16.13** con **TLS obligatorio** (`core` Writer/Reader para `fija`/`despliegue`, `soporte` vía **RDS Proxy** para `sites`/`pangea`/`ticketera`, y `seguridad` accesible **únicamente vía RDS Proxy** para `security`):
 
 | Elemento | Qué hacer en DEV (AWS) | Regla CoE |
 |---|---|---|
-| **Esquema de BD** | Versionar los `.sql` (`CREATE TABLE`, índices, seeds) en el repositorio **Liquibase** (`db-gesosis-<dominio>-postgresql`). | Prohibido usar `ddl-auto` o `SQL_INIT_MODE=always` en DEV; los `.sql` en `src/scripts/<version>/` pasan por el *Query Safety Validator* del pipeline Liquibase (`A10/A12`). |
-| **Credenciales** | Registrar `url`, `username` y `password` de RDS DEV en **AWS Secrets Manager**. | Cero credenciales en Git ni en `application.yml`. |
-| **Config Server** | Crear el archivo `<dominio>.yml` (ej. `security.yml`, **sin sufijo `-dev`**) en la rama `main` del repo `cfg-gesosis-dev` usando sintaxis `{secret}<ruta>#<campo>`. | Genesis 4.0.0 resuelve secretos vía adaptador `aws-secrets-manager` (`Integración 47 v2.0`). |
+| **Esquema de BD** | Versionar los `.sql` (`CREATE TABLE`, índices, seeds) en el repositorio **Liquibase** (`db-gesosis-<dominio>-postgresql`) usando usuario **DDL** dedicado. | Prohibido usar `ddl-auto` o `SQL_INIT_MODE=always` en DEV; los `.sql` en `src/scripts/<version>/` pasan por el *Query Safety Validator* del pipeline Liquibase (`A10/A12`). |
+| **Credenciales** | Secretos de aplicación ya creados en **AWS Secrets Manager** (usuario **DML** separado por esquema + **TLS obligatorio** en URL JDBC). | Cero credenciales en Git ni en `application.yml`. |
+| **Config Server** | Crear el archivo `<dominio>.yml` (ej. `security.yml`, **sin sufijo `-dev`**) en la rama `main` del repo `cfg-gesosis-dev` usando sintaxis `{secret}<ruta>#<campo>`. | `ms-genesis-config-server` resuelve secretos vía adaptador `aws-secrets-manager` (`Integración 47 v2.0`). |
 | **Despliegue EKS** | Verificar `configServerEnabled=true`, `package=aws_ecr` (JDK 25) y `delivery=aws_eks` en `cfg/devops.properties`. | Subir por GitFlow 2.0 (`feature/...` $\rightarrow$ PR `develop` con `[TIOLIM-XYZ]- ...`). |
 
 Ejemplo de `security.yml` para el repositorio **`cfg-gesosis-dev`** (rama `main`):
@@ -532,7 +539,160 @@ spring:
 
 ---
 
-## 10. Uso Diario (Después de Reiniciar tu PC)
+## 10. Paso 8: Conectar el MFE (`mfe-security`) con el Microservicio sin CORS
+
+Para consumir `ms-genesis-security` desde `ng-genesis-mf-security` cargado dentro de la App Shell (`http://localhost:4200/mfe-security`) sin hacks de CORS en Java:
+
+### 10.1. Interceptor de los 4 headers `UNICA` y `HttpClient` en la Shell
+
+Cuando un MFE corre federado dentro de la Shell, usa el `HttpClient` del Host:
+
+1. Crea `ng-genesis-gesosis-shell/src/app/core/interceptors/unica-headers.interceptor.ts`:
+   ```ts
+   import { HttpInterceptorFn } from '@angular/common/http';
+
+   const SESSION_PID = generateUuid();
+
+   function generateUuid(): string {
+     if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+       return crypto.randomUUID();
+     }
+     return '550e8400-e29b-41d4-a716-446655440000';
+   }
+
+   export const unicaHeadersInterceptor: HttpInterceptorFn = (req, next) => {
+     return next(
+       req.clone({
+         setHeaders: {
+           'UNICA-ServiceId': generateUuid(),
+           'UNICA-PID': SESSION_PID,
+           'UNICA-Application': 'gesosis-web',
+           'UNICA-User': 'dev-local',
+         },
+       }),
+     );
+   };
+   ```
+2. Regístralo en `ng-genesis-gesosis-shell/src/app/app.config.ts`:
+   ```ts
+   provideHttpClient(withInterceptors([unicaHeadersInterceptor])),
+   ```
+
+### 10.2. Configurar `proxy.conf.json` en la Shell y el MFE
+
+Como Angular y Spring Boot corren dentro del mismo contenedor `genesis-dev`, crea `proxy.conf.json` en ambos repos Frontend apuntando `/security` hacia `http://127.0.0.1:8080` y regístralo en `serve-original.options.proxyConfig` dentro de `angular.json`:
+
+```json
+{
+  "/security": {
+    "target": "http://127.0.0.1:8080",
+    "secure": false,
+    "changeOrigin": true
+  }
+}
+```
+
+### 10.3. Renombrar `mfe-angular` $\rightarrow$ `mfe-security` (Multi-dominio sin colisión de rutas)
+
+- Cambia `name: 'mfe-angular'` $\rightarrow$ `name: 'mfe-security'` en `ng-genesis-mf-security/federation.config.js` y asegúrate de que `'./Routes'` apunte a `./src/app/mfe-angular/mfe-angular.routes.ts`.
+- Actualiza las referencias `mfe-angular` $\rightarrow$ `mfe-security` en `ng-genesis-gesosis-shell` (`public/config/federation.manifest.json`, `src/main.ts`, `src/app/app.routes.ts`, servicios, vistas y specs).
+- **¿Por qué `/mfe-security` y no `/security`?** Porque `/security` está reservado para el proxy de APIs (`/security/v1/...`); así recargar (`F5`) en `http://localhost:4200/mfe-security` nunca colisiona con el backend.
+- **Botones TDP y tests Vitest 4:** `<tdp-button>` recibe la etiqueta vía atributo `text="..."` (no texto interno), y las pruebas unitarias espejo en Vitest 4 usan `Injector.create` + `runInInjectionContext` sin `TestBed` (`pnpm run lint` y `pnpm test -- --run`).
+
+---
+
+## 11. Paso 9: Generar y Levantar `ms-genesis-config-server` (`:8888`) + `cfg-gesosis-dev`
+
+### 11.1. Generar el Config Server con `itp configserver`
+
+Dentro de `genesis-dev`:
+
+```bash
+cd /workspace
+itp configserver
+```
+
+Selecciona la organización **`Genesis`**. Genera la carpeta **`ms-genesis-config-server`** (con guion).
+
+### 11.2. Configurarlo para AWS Secrets Manager (`us-east-1`) y `aws_eks`
+
+1. En `ms-genesis-config-server/src/main/resources/application.yml` (conservando siempre `# pragma: allowlist secret` para `SecretsSearch`):
+   ```yaml
+   genesis:
+     configserver:
+       secrets:
+         enabled: ${GENESIS_CONFIGSERVER_SECRETS_ENABLED:true} # pragma: allowlist secret
+         provider: ${GENESIS_CONFIGSERVER_SECRETS_PROVIDER:aws-secrets-manager} # pragma: allowlist secret
+         fail-fast: false # pragma: allowlist secret
+         aws:
+           secrets-manager:
+             region: ${AWS_REGION:us-east-1} # pragma: allowlist secret
+   ```
+2. En `ms-genesis-config-server/cfg/devops.properties`: descomenta `*.stages.delivery.type=aws_eks` y comenta `*.stages.delivery.type=azure_aks` en `dev`, `cert` y `prod`.
+3. Compila y valida (si ya tienes `ms-genesis-security` corriendo en el contenedor, pasa `-DargLine="-Dserver.port=0"` para evitar choque de puerto en `ConfigserverApplicationTests`):
+   ```bash
+   cd /workspace/ms-genesis-config-server
+   mvn clean verify -DargLine="-Dserver.port=0"
+   ```
+
+### 11.3. Crear el repo local `cfg-gesosis-dev` (rama `main`) y arrancar en `:8888`
+
+```bash
+mkdir -p /workspace/cfg-gesosis-dev && cd /workspace/cfg-gesosis-dev
+git init -b main
+cat > security.yml << 'EOF'
+gesosis:
+  domain: security
+  environment: local-via-configserver
+EOF
+git add security.yml && git commit -m "chore(cfg): agregar security.yml base"
+
+cd /workspace/ms-genesis-config-server
+export GIT_URI="file:/workspace/cfg-gesosis-dev"
+export GIT_USERNAME=""
+export GIT_TOKEN=""
+export GENESIS_CONFIGSERVER_SECRETS_ENABLED="false"
+mvn spring-boot:run
+```
+
+**Verificación (PowerShell):**
+```powershell
+docker exec genesis-dev curl -s http://localhost:8888/actuator/health
+docker exec genesis-dev curl -s http://localhost:8888/security/local
+```
+Debe responder `{"status":"UP"}` y las propiedades de `cfg-gesosis-dev/security.yml`.
+
+---
+
+## 12. Paso 10: Crear y Probar el Repositorio Liquibase (`db-gesosis-security-postgresql`)
+
+Siguiendo [CoE Devops A10](../02_contexto/lineamientos_coe/CoE%20Devops/A10_Requisitos%20y%20estructura%20del%20repositorio.md), [A12](../02_contexto/lineamientos_coe/CoE%20Devops/A12_Agente%20IA%20-%20Validaci%C3%B3n%20de%20scripts.md) y [A13](../02_contexto/lineamientos_coe/CoE%20Devops/A13_Pipeline%20Ejecuci%C3%B3n%20PostgreSQL%20Azure%20%28Cloud%29.md):
+
+1. Estructura obligatoria en rama **`develop`**:
+   - `cfg/db.changelog-root.xml`: `<includeAll path="src/scripts/$VERSION" relativeToChangelogFile="false"/>` (**no modificar `$VERSION`**).
+   - `cfg/devops.properties`: `version=1.0`, `dev/cert/prod.flow=update,rollback` y `*.stages.*.type=liquibase`.
+   - `cfg/liquibase.properties`: credenciales con prefijo `secret:LIQUIBASE-GESOSIS-SECURITY-USERNAME/PASSWORD/URL` y `driver=org.postgresql.Driver`.
+   - `src/scripts/1.0/1_*.sql`, `2_*.sql`: primera línea `--liquibase formatted sql`, `--changeset autor:id tag:1.0`, `--rollback ...` en cada bloque y sin operaciones prohibidas por el *Query Safety Validator* (`DROP`/`TRUNCATE`, `DELETE/UPDATE` sin `WHERE`, `NOT NULL` sin `DEFAULT`, prefijos sensibles `pii_`/`sec_`/`passwords`).
+
+2. **Ejecutar contra `postgres-local` con contenedor efímero (PowerShell, dentro de tu carpeta `genesis-dev`):**
+   ```powershell
+   docker run --rm `
+     --network genesis-net `
+     --entrypoint sh `
+     -v "${PWD}\db-gesosis-security-postgresql:/liquibase/changelog:ro" `
+     liquibase/liquibase:4.31 `
+     -c 'sed "s/[$]VERSION/1.0/g" /liquibase/changelog/cfg/db.changelog-root.xml > /tmp/root.xml && liquibase --search-path=/liquibase/changelog,/tmp --changelog-file=root.xml --url=jdbc:postgresql://postgres-local:5432/security_db --username=security_user --password=localdevpass update'
+   ```
+   > **Importante:** Usa **comillas simples `'...'`** en `-c` para que PowerShell no expanda `$VERSION` como variable vacía.
+
+3. **Verificar tablas e historial en `security_db`:**
+   ```powershell
+   docker exec -it postgres-local psql -U security_user -d security_db -c "\dt" -c "SELECT id, author, filename FROM databasechangelog;"
+   ```
+
+---
+
+## 13. Uso Diario (Después de Reiniciar tu PC)
 
 No necesitas volver a ejecutar `docker build`, `docker run`, `npm install -g @itp/itp-cli` ni `pnpm install`. Solo haz esto:
 
@@ -571,9 +731,22 @@ No necesitas volver a ejecutar `docker build`, `docker run`, `npm install -g @it
    pnpm exec ng serve --port 4200
    ```
 
+4. **Pestaña 4 (Opcional — si deseas levantar el Config Server en `:8888`):**
+   ```powershell
+   docker exec -it genesis-dev bash
+   ```
+   ```bash
+   cd /workspace/ms-genesis-config-server
+   export GIT_URI="file:/workspace/cfg-gesosis-dev"
+   export GIT_USERNAME=""
+   export GIT_TOKEN=""
+   export GENESIS_CONFIGSERVER_SECRETS_ENABLED="false"
+   mvn spring-boot:run
+   ```
+
 ---
 
-## 11. Solución Rápida de Errores Comunes (Troubleshooting)
+## 14. Solución Rápida de Errores Comunes (Troubleshooting)
 
 | Error / Síntoma | Causa | Solución |
 |---|---|---|
@@ -583,24 +756,29 @@ No necesitas volver a ejecutar `docker build`, `docker run`, `npm install -g @it
 | `Could not find artifact com.tdp.genesis:genesis-spring-*:4.0.0` | `settings.xml` apunta solo a `wic-mvn-prod` o `genesis-mvn-prod-local`. | Agregar el `<server>` y `<repository>` de **`genesis-mvn-prod`** en `settings.xml` y correr `mvn clean verify -U`. |
 | `Unused declared dependencies found: org.postgresql:postgresql` | `maven-dependency-plugin` no detecta en compilación los drivers JDBC cargados por SPI en runtime. | Agregar `<ignoredUnusedDeclaredDependency>org.postgresql:postgresql:jar::</ignoredUnusedDeclaredDependency>` en `pom.xml` (Paso 7.2). |
 | `duplicate key value violates unique constraint` al reiniciar contra `postgres-local` | Se volvió a arrancar con `SQL_INIT_MODE="always"` sobre tablas que ya tienen datos. | Cambiar a `export SQL_INIT_MODE="never"` en los arranques posteriores al primero. |
-| `WARN ConfigServerConfigDataLoader: Connection refused (localhost:8888)` | No hay Config Server levantado en local y está configurado como `optional`. | Es esperado e inofensivo en local; confirmar que aparezca `Started GesosisApplication`. |
+| `WARN ConfigServerConfigDataLoader: Connection refused (localhost:8888)` | No hay Config Server levantado en local y está configurado como `optional`. | Es esperado e inofensivo en local (o desaparece si levantas `ms-genesis-config-server` en el Paso 9). |
+| `BindException: Address already in use` en `ConfigserverApplicationTests.main` | Otro microservicio o contexto ocupa el puerto al correr `mvn clean verify`. | Ejecutar `mvn clean verify -DargLine="-Dserver.port=0"` en local. |
 | `HTTP 503 Service Unavailable` durante `pnpm install` | Demasiadas conexiones paralelas hacia Artifactory. | Ejecutar con `npm_config_network_concurrency=4 npm_config_fetch_retries=5 pnpm install`. |
 | `401 Unauthorized` en `genesis-npm-dev/@tdp/...` | `.npmrc` solo tiene `_auth` para `genesis-npm-prod`. | Agregar las 3 líneas de `_auth` también para `genesis-npm-dev/` en `$env:USERPROFILE\.npmrc`. |
 | `Error: Unknown argument: host` en `ng serve` | El builder `native-federation` no acepta `--host` por CLI. | Configurar `"host": "0.0.0.0"` en `serve-original` de `angular.json` y correr `pnpm exec ng serve --port <puerto>`. |
 | `ERR_EMPTY_RESPONSE` al abrir `localhost:4201` o `4200` | Angular escuchó solo en `127.0.0.1` dentro de Docker. | Aplicar el ajuste de `"host": "0.0.0.0"` en `angular.json` (Paso 6) y reiniciar `ng serve`. |
-| `Servicio No Disponible [mfe-angular]` en la Shell | `federation.manifest.json` apunta al puerto `4203`. | Cambiar `4203` por `4201` en `public/config/federation.manifest.json` de la Shell y recargar (`Ctrl + Shift + R`). |
+| `Servicio No Disponible [mfe-security]` en la Shell | `federation.manifest.json` apunta al puerto `4203` o a un `name` distinto al de `federation.config.js`. | Confirmar `4201` y `mfe-security` en ambos archivos, reiniciar `ng serve` y recargar (`Ctrl + Shift + R`). |
+| La Shell sigue mostrando el contador de ejemplo en lugar del nuevo feature | `federation.config.js` del MFE expone `./Routes` apuntando directo a `counter.routes.ts`. | Apuntar `./Routes` a `./src/app/mfe-angular/mfe-angular.routes.ts` y reiniciar `ng serve` en el MFE. |
+| `<tdp-button>` aparece vacío o tildes salen como `?` tras pipe en PowerShell | `<tdp-button>` exige atributo `text="..."`; PowerShell 5.1 envía pipes en CP850/1252. | Usar `<tdp-button text="...">` y guardar archivos en UTF-8 (o escapes `\u00f3` si escribes por pipe). |
+| `sed: unterminated 's' command` al correr Liquibase en PowerShell | PowerShell expandió `$VERSION` dentro de comillas dobles `"-c ..."`. | Envolver el argumento `-c` en **comillas simples `'...'`** y usar `sed "s/[$]VERSION/1.0/g"`. |
 
 ---
 
-## 12. Validaciones Obligatorias Antes de Subir Cambios (PR a `develop`)
+## 15. Validaciones Obligatorias Antes de Subir Cambios (PR a `develop`)
 
 - **Backend:** ejecutar `mvn clean verify` (valida ArchUnit, SpotBugs, Checkstyle, `dependency:analyze-only` y cobertura JaCoCo $\ge 90\%$).
-- **Frontend:** ejecutar `pnpm run lint && pnpm test && pnpm run build` (mantener `pnpm-lock.yaml` actualizado y **nunca** subir `.npmrc`).
+- **Frontend:** ejecutar `pnpm run lint && pnpm test -- --run && pnpm run build` (mantener `pnpm-lock.yaml` actualizado y **nunca** subir `.npmrc`).
+- **Base de Datos (Liquibase):** validar formato `--liquibase formatted sql`, `tag:<version>`, `--rollback` y probar con `liquibase/liquibase:4.31` contra `postgres-local`.
 - **GitFlow 2.0:** trabajar en rama `feature/<descripcion>` creada desde `develop` y abrir PR con formato `[TIOLIM-XYZ]- [descripción]` (merge **SQUASH** por LT).
 
 ---
 
-## 13. Referencias Oficiales CoE
+## 16. Referencias Oficiales CoE
 
 - [Guía Arquitectónica GESOSIS: Genesis 4.0.0 sobre AWS (Escala v1.2)](ARQUITECTURA_REFERENCIA_GESOSIS_GENESIS_AWS.md)
 - [Guía de Desarrollo y Buenas Prácticas Genesis + CoE](GUIA_DESARROLLO_GENESIS_COE.md)
@@ -609,7 +787,10 @@ No necesitas volver a ejecutar `docker build`, `docker run`, `npm install -g @it
 - [Microservicio Hexagonal (Genesis 4.0.0)](../02_contexto/lineamientos_coe/Integraci%C3%B3n/17_Microservicio%20hexagonal.md)
 - [Lineamientos Técnicos de Integración (BD y HikariCP)](../02_contexto/lineamientos_coe/Integraci%C3%B3n/20_LINEAMIENTOS.md)
 - [Config Server y Secretos (AWS Secrets Manager / Key Vault)](../02_contexto/lineamientos_coe/Integraci%C3%B3n/47_Creaci%C3%B3n%20de%20Config%20Server%20y%20configuraci%C3%B3n%20con%20Azure%20Key%20Vault%20%26amp%3B%20BitBucket.md)
-- [Pipelines de Base de Datos con Liquibase](../02_contexto/lineamientos_coe/CoE%20Devops/A09_Pipelines%20de%20Base%20de%20Datos%20con%20Liquibase.md)
+- [Pipelines de Base de Datos con Liquibase (A09)](../02_contexto/lineamientos_coe/CoE%20Devops/A09_Pipelines%20de%20Base%20de%20Datos%20con%20Liquibase.md)
+- [Estructura del Repositorio Liquibase (A10)](../02_contexto/lineamientos_coe/CoE%20Devops/A10_Requisitos%20y%20estructura%20del%20repositorio.md)
+- [Agente IA — Query Safety Validator (A12)](../02_contexto/lineamientos_coe/CoE%20Devops/A12_Agente%20IA%20-%20Validaci%C3%B3n%20de%20scripts.md)
+- [Pipeline Ejecución PostgreSQL Liquibase (A13)](../02_contexto/lineamientos_coe/CoE%20Devops/A13_Pipeline%20Ejecuci%C3%B3n%20PostgreSQL%20Azure%20%28Cloud%29.md)
 - [Lineamiento de Arquitectura: MicroFrontends Corporativos](../02_contexto/lineamientos_coe/FrontEnd/13_Lineamiento%20de%20Arquitectura%20MicroFrontends%20Corporativos.md)
 - [Arquetipo Angular Hexagonal](../02_contexto/lineamientos_coe/FrontEnd/03_Arquetipo%20Angular%20Hexagonal.md)
 - [WorkFlow DevOps 2.0](../02_contexto/lineamientos_coe/CoE%20Devops/09_WorkFlow%20DevOps%202.0.md)

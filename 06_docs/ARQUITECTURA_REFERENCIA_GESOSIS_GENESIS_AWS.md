@@ -1,7 +1,7 @@
 # Guía Arquitectónica GESOSIS: Genesis 4.0.0 sobre AWS (Escala v1.2)
 
-> **Fecha:** 2026-12-07
-> **Versión del documento:** 1.1 (alineada a lineamientos CoE vigentes y proyectos actuales de GESOSIS)
+> **Fecha:** 2026-12-10
+> **Versión del documento:** 1.2 (actualizada con confirmaciones de Escala: Aurora PostgreSQL 16.13, RDS Proxy, Secrets Manager y entorno local E2E validado)
 > **Tipo:** guía arquitectónica de referencia que el equipo debe seguir. Complementa, sin reemplazarlas, la [Guía de Desarrollo Genesis + CoE](GUIA_DESARROLLO_GENESIS_COE.md) (cómo programar) y la [Guía de Levantamiento Local](GUIA_LEVANTAMIENTO_LOCAL_GENESIS.md) (cómo levantar Docker, PostgreSQL 16 local y los 3 proyectos base).
 > **Fuentes:** propuesta de infraestructura Escala v1.2 (documento rector), lineamientos CoE Genesis (`02_contexto/lineamientos_coe/`), arquetipos Genesis 4.0.0 (`cli-genesis-hexagonal` y MFE Angular), catálogo SSOT de dominios (`01_glosario/dominios/`) y el `package.json` del arquetipo MFE Angular 22.
 > **Destinatario:** desarrolladores del equipo y sus asistentes de IA. La sección 13 contiene reglas operativas explícitas para cualquier IA que trabaje con este documento.
@@ -37,12 +37,12 @@ Cuando dos fuentes digan cosas distintas, la IA y el equipo **DEBEN** aplicar es
 |---|---|
 | AKS | EKS 1.33 privado |
 | Azure Container Registry / Artifactory Docker | ECR (empaquetado `aws_ecr` del arquetipo) |
-| Azure Key Vault | AWS Secrets Manager (adaptador nativo `aws-secrets-manager` en Config Server Genesis 4.0.0; confirmación final con Escala en P-10) |
+| Azure Key Vault | AWS Secrets Manager (**confirmado por Escala**; adaptador nativo `aws-secrets-manager` en `ms-genesis-config-server` Genesis 4.0.0) |
 | Azure API Management (APIM) | Amazon API Gateway |
 | Azure Blob Storage / Static Web | S3 privado + CloudFront con OAC (separando comportamiento Shell SPA y MFE CORS, ver P-18) |
 | Entra ID como emisor de tokens | Amazon Cognito (federado con el Azure AD de Integratel) |
 | Azure Service Bus / Event Grid | Amazon EventBridge + Amazon SQS (con DLQ) |
-| Azure Database for PostgreSQL | Amazon RDS PostgreSQL Multi-AZ |
+| Azure Database for PostgreSQL | **Amazon Aurora PostgreSQL 16.13** (`core`, `soporte`, `seguridad`, TLS obligatorio) |
 | Azure Table Storage (tokens on-premise) | Amazon DynamoDB (soportado nativamente en `Integración 50`) |
 | Azure Monitor | Telemetría estructurada Genesis (sección 9) y CloudWatch/SNS para infraestructura |
 
@@ -57,9 +57,9 @@ Cuando dos fuentes digan cosas distintas, la IA y el equipo **DEBEN** aplicar es
 | D-3 | **Usuarios creados por Integratel en su Azure AD.** | GESOSIS no crea identidades. Cognito sincroniza los datos del usuario (validar caso de contratistas EECC/Torreros en P-15). |
 | D-4 | **Roles y permisos gestionados internamente por GESOSIS.** | No se usan grupos de Azure AD como roles. El equipo de GESOSIS administra la asignación tomando como base el catálogo SSOT de [`usuarios.md`](../01_glosario/dominios/usuarios.md). |
 | D-5 | **Baja automática.** | Si Integratel deshabilita al usuario en Azure AD, Cognito deja de autenticarlo y pierde el acceso a GESOSIS como máximo cuando vence su token vigente. |
-| D-6 | **Bases de datos: 3 instancias RDS PostgreSQL Multi-AZ** según Escala (sección 6). | Una base de datos (o esquema) y un usuario propios por módulo dentro de cada instancia. |
-| D-7 | **Secretos: probablemente AWS Secrets Manager. POR DEFINIR con Escala (P-10).** | Config Server Genesis 4.0.0 ya incluye el adaptador nativo `aws-secrets-manager` ([Integración 47](../02_contexto/lineamientos_coe/Integraci%C3%B3n/47_Creaci%C3%B3n%20de%20Config%20Server%20y%20configuraci%C3%B3n%20con%20Azure%20Key%20Vault%20%26amp%3B%20BitBucket.md)). Prohibido guardar credenciales en código, YAML versionado o imágenes. |
-| D-8 | **RDS Proxy: POR DEFINIR (P-11).** | No asumirlo en el diseño; dimensionar el pool HikariCP en cada microservicio. |
+| D-6 | **Bases de datos: 3 clusters Amazon Aurora PostgreSQL 16.13** confirmados por Escala (`core`, `soporte`, `seguridad`), puerto `5432` con **TLS obligatorio** (sección 6). | Un esquema y usuarios propios (DML app + DDL Liquibase) por módulo dentro de cada base. |
+| D-7 | **Secretos: AWS Secrets Manager CONFIRMADO por Escala.** | Secretos de aplicación creados en Secrets Manager; `ms-genesis-config-server` (Genesis 4.0.0) usa su adaptador nativo `aws-secrets-manager` ([Integración 47](../02_contexto/lineamientos_coe/Integraci%C3%B3n/47_Creaci%C3%B3n%20de%20Config%20Server%20y%20configuraci%C3%B3n%20con%20Azure%20Key%20Vault%20%26amp%3B%20BitBucket.md)). Prohibido guardar credenciales en código, YAML o imágenes. |
+| D-8 | **RDS Proxy CONFIRMADO por Escala en `soporte` y `seguridad`.** | `seguridad` es accesible **únicamente** vía RDS Proxy; `core` usa endpoints Writer/Reader directos (dimensionar HikariCP). Mecanismo de auth en Proxy a cerrar en P-10. |
 | D-9 | **Observabilidad: se aplican los lineamientos CoE Observabilidad 04 y 05 + telemetría Genesis.** | Ver sección 9 (logging JSON sin PII, clasificación de criticidad y CloudWatch/OTel). |
 | D-10 | **Ambientes: dev, QA (certificación) y producción**, montados por Escala. | Son los mismos servidores para Genesis; no hay otros. |
 | D-11 | **Imagen Docker: la base de Java la define Genesis.** | El arquetipo trae `cfg/Dockerfile` con `eclipse-temurin:25-jre-alpine`. Quién mantiene una imagen corporativa propia: POR DEFINIR (se asume Global R). |
@@ -80,7 +80,7 @@ Cuando dos fuentes digan cosas distintas, la IA y el equipo **DEBEN** aplicar es
 | Build backend | Maven Wrapper (`./mvnw`) | 3.9.9 | Arquetipo (Checkstyle, SpotBugs, ArchUnit, JaCoCo $\ge 90\%$, `dependency:analyze-only`) |
 | Serialización | Jackson | 3 (`tools.jackson`) | Arquetipo |
 | Persistencia local | PostgreSQL 16 (Docker `postgres-local`) + H2 (`scope: test`) | 16-alpine / BOM | Probado en [Guía de Levantamiento Local](GUIA_LEVANTAMIENTO_LOCAL_GENESIS.md) |
-| Persistencia en AWS | Amazon RDS PostgreSQL Multi-AZ + HikariCP | Versión la define Escala | Escala v1.2 + [Integración 20](../02_contexto/lineamientos_coe/Integraci%C3%B3n/20_LINEAMIENTOS.md) (`ddl-auto: none`) |
+| Persistencia en AWS | Amazon Aurora PostgreSQL (TLS + RDS Proxy en `soporte`/`seguridad`) + HikariCP | 16.13 | Confirmado por Escala + [Integración 20](../02_contexto/lineamientos_coe/Integraci%C3%B3n/20_LINEAMIENTOS.md) (`ddl-auto: none`) |
 | Migraciones de BD | Liquibase (scripts `.sql` + Query Safety Validator) | Pipeline CoE | [CoE Devops A09](../02_contexto/lineamientos_coe/CoE%20Devops/A09_Pipelines%20de%20Base%20de%20Datos%20con%20Liquibase.md) · [A10](../02_contexto/lineamientos_coe/CoE%20Devops/A10_Requisitos%20y%20estructura%20del%20repositorio.md) · [A12](../02_contexto/lineamientos_coe/CoE%20Devops/A12_Agente%20IA%20-%20Validaci%C3%B3n%20de%20scripts.md) |
 | Frontend | Angular + Native Federation (`esbuild`, ESM) | 22.2.6 | `package.json` (Standalone + Signals, sin `NgModule`) |
 | Gestor de paquetes | pnpm (`--frozen-lockfile`, `npm install` prohibido) | 12.14.0 (`packageManager`) | `package.json` |
@@ -132,9 +132,9 @@ flowchart TB
             NS6["ns security: roles y permisos GESOSIS"]
             CFGS["Config Server Genesis 4.0.0"]
         end
-        RDS1[("RDS1: bases Fija y Despliegue")]
-        RDS2[("RDS2: bases Sites Inventory, Pangea y Ticketera")]
-        RDS3[("RDS3: base Seguridad y Roles")]
+        RDS1[("Aurora core: Fija y Despliegue (Writer/Reader)")]
+        RDS2[("Aurora soporte (RDS Proxy): Sites, Pangea y Ticketera")]
+        RDS3[("Aurora seguridad (solo RDS Proxy): Seguridad y Roles")]
     end
 
     subgraph AWSSVC ["Servicios gestionados AWS"]
@@ -178,7 +178,7 @@ flowchart TB
 | Identidad | Azure AD | Fuente de verdad de usuarios (alta, baja, estado) | Integratel |
 | Autorización | Namespace `security` | Roles, permisos RBAC, scopes y perfiles internos de GESOSIS | Global R |
 | Cómputo | EKS privado (`ms-pool`) | Ejecuta los microservicios y Config Server; un namespace por dominio | Escala (clúster), Global R (despliegues) |
-| Datos | RDS1, RDS2, RDS3 | Persistencia PostgreSQL Multi-AZ por módulo | Escala (instancias), Global R (esquemas Liquibase) |
+| Datos | Aurora `core`, `soporte`, `seguridad` (16.13) | Persistencia Aurora PostgreSQL con TLS obligatorio (RDS Proxy en `soporte` y `seguridad`) | Escala (clusters/proxies), Global R (esquemas Liquibase) |
 | Integración | EventBridge + SQS | Comunicación asíncrona entre dominios y desacoplamiento de procesos pesados | Escala (infra), Global R (contratos) |
 | Integración | S3 landing y sustentos | Recepción de archivos SAP/RPA y almacenamiento de evidencias de obra vía *Presigned URLs* | Escala (infra), Global R (procesamiento) |
 
@@ -186,14 +186,14 @@ flowchart TB
 
 Los microservicios **DEBEN** desplegarse en el EKS privado, en el node pool `ms-pool`, en el namespace de su dominio. Los componentes de plataforma (agentes, controladores) van en `add-ons-pool`. Un microservicio **NO DEBE** desplegarse en el namespace de otro dominio.
 
-| Orden salida (Escala) | Namespace EKS | Dominio | Instancia RDS |
+| Orden salida (Escala) | Namespace EKS | Dominio | Cluster Aurora (Escala) |
 |:-:|---|---|---|
-| **1** | `security` | Seguridad, Usuarios y Roles GESOSIS | RDS3 |
-| **2** | `sites-inventory` | Sites / Cell Inventory (Desmontaje, Reubicación, B&S) | RDS2 |
-| **3** | `pangea` | PangeaCo | RDS2 |
-| **4** | `ticketera` | Ticketera | RDS2 |
-| **5** | `fija` | Red Fija (PE, PI, Rutas, Sisegos, Detalle Obra) | RDS1 |
-| **5** | `despliegue` | +Despliegue (Plan Obra 2.1, Subproyectos Móvil) | RDS1 |
+| **1** | `security` | Seguridad, Usuarios y Roles GESOSIS | `seguridad` *(solo RDS Proxy)* |
+| **2** | `sites-inventory` | Sites / Cell Inventory (Desmontaje, Reubicación, B&S) | `soporte` *(vía RDS Proxy)* |
+| **3** | `pangea` | PangeaCo | `soporte` *(vía RDS Proxy)* |
+| **4** | `ticketera` | Ticketera | `soporte` *(vía RDS Proxy)* |
+| **5** | `fija` | Red Fija (PE, PI, Rutas, Sisegos, Detalle Obra) | `core` *(Writer/Reader)* |
+| **5** | `despliegue` | +Despliegue (Plan Obra 2.1, Subproyectos Móvil) | `core` *(Writer/Reader)* |
 
 ### 4.4 Mapa de repositorios por dominio y estructura del workspace
 
@@ -204,7 +204,7 @@ Siguiendo la nomenclatura obligatoria de Bitbucket ([CoE Devops 11](../02_contex
 | **App Shell (Host)** | `ng-genesis-gesosis-shell` | **Único Host corporativo** de toda la plataforma (menú, sesión Cognito, consulta de permisos a `security` y federación de los 6 MFEs). |
 | **MFE Remote** | `ng-genesis-mf-<dominio>` | **1 MFE independiente por dominio:** `ng-genesis-mf-security`, `ng-genesis-mf-sites`, `ng-genesis-mf-pangea`, `ng-genesis-mf-ticketera`, `ng-genesis-mf-fija`, `ng-genesis-mf-despliegue`. |
 | **Microservicio Backend** | `ms-genesis-<dominio>` | **1 o más MS por dominio en su namespace EKS:** `ms-genesis-security`, `ms-genesis-sites`, `ms-genesis-pangea`, `ms-genesis-ticketera`, `ms-genesis-fija`, `ms-genesis-despliegue`. |
-| **Config Server** | `ms-genesis-configserver` + `cfg-gesosis-<env>` | `ms-genesis-configserver` (`itp configserver`) + `cfg-gesosis-dev`, `cfg-gesosis-cert`, `cfg-gesosis-prod` (rama `main`). |
+| **Config Server** | `ms-genesis-config-server` + `cfg-gesosis-<env>` | `ms-genesis-config-server` (`itp configserver`, puerto `8888`) + `cfg-gesosis-dev`, `cfg-gesosis-cert`, `cfg-gesosis-prod` (rama `main`). |
 | **Migraciones BD** | `db-gesosis-<dominio>-postgresql` | Repositorios Liquibase `.sql` (1 por BD/módulo o por RDS según P-8; pasa por *Query Safety Validator*). |
 
 > [!IMPORTANT]
@@ -236,7 +236,7 @@ flowchart LR
 
     subgraph CFG ["Configuración Transversal"]
         CFGREPO["cfg-gesosis-dev / cert / prod (rama main)"]
-        CFGMS["ms-genesis-configserver (aws-secrets-manager)"]
+        CFGMS["ms-genesis-config-server (aws-secrets-manager)"]
     end
 
     subgraph LIQUIBASE ["Migraciones Liquibase (CoE A10/A12 .sql)"]
@@ -245,10 +245,10 @@ flowchart LR
         DB_R1["db-gesosis-fija / despliegue-postgresql"]
     end
 
-    subgraph RDS ["Amazon RDS PostgreSQL Multi-AZ"]
-        RDS3[("RDS3: seguridad")]
-        RDS2[("RDS2: sites, pangea, ticketera")]
-        RDS1[("RDS1: fija, despliegue")]
+    subgraph RDS ["Amazon Aurora PostgreSQL 16.13 (TLS)"]
+        RDS3[("Aurora seguridad - solo RDS Proxy")]
+        RDS2[("Aurora soporte - vía RDS Proxy")]
+        RDS1[("Aurora core - Writer / Reader")]
     end
 
     SHELL -->|"federation.manifest.json"| MFE_SEC & MFE_SIT & MFE_PAN & MFE_TIC & MFE_FIJ & MFE_DES
@@ -293,19 +293,19 @@ genesis-dev/                             # Montado en /workspace (Docker genesis
 │   ├── src/app/shared/                  # Interceptor 4 headers UNICA + VaEventBus
 │   └── cfg/                             # devops.properties (aws_s3) + sonar.properties
 ├── ng-genesis-mf-despliegue/            # [MFE Orden 5] +Despliegue
-├── ms-genesis-security/                 # [MS Orden 1] ns: security -> RDS3
-├── ms-genesis-sites/                    # [MS Orden 2] ns: sites-inventory -> RDS2
-├── ms-genesis-pangea/                   # [MS Orden 3] ns: pangea -> RDS2
-├── ms-genesis-ticketera/                # [MS Orden 4] ns: ticketera -> RDS2
-├── ms-genesis-fija/                     # [MS Orden 5 :18080] Estructura estándar de todo MS (ns: fija -> RDS1)
+├── ms-genesis-security/                 # [MS Orden 1] ns: security -> Aurora seguridad (Proxy)
+├── ms-genesis-sites/                    # [MS Orden 2] ns: sites-inventory -> Aurora soporte (Proxy)
+├── ms-genesis-pangea/                   # [MS Orden 3] ns: pangea -> Aurora soporte (Proxy)
+├── ms-genesis-ticketera/                # [MS Orden 4] ns: ticketera -> Aurora soporte (Proxy)
+├── ms-genesis-fija/                     # [MS Orden 5 :18080] Estructura estándar de todo MS (ns: fija -> Aurora core)
 │   ├── cfg/                             # Dockerfile (Java 25), devops.properties, sonar.properties
 │   ├── src/main/java/com/tdp/ms/        # domain/ application/ infrastructure/adapter/{in,out}
 │   ├── src/main/resources/application.yml
 │   └── pom.xml                          # parent-spring 4.0.0 + PostgreSQL (runtime) + H2 (test)
-├── ms-genesis-despliegue/               # [MS Orden 5] ns: despliegue -> RDS1
-├── ms-genesis-configserver/             # [Plataforma] Config Server (aws-secrets-manager)
+├── ms-genesis-despliegue/               # [MS Orden 5] ns: despliegue -> Aurora core
+├── ms-genesis-config-server/            # [Plataforma :8888] Config Server (aws-secrets-manager)
 ├── cfg-gesosis-dev/                     # [Configuración] Rama main: security.yml, fija.yml...
-└── db-gesosis-<dominio>-postgresql/     # [Liquibase A10/A12] 1 repo por BD (o por RDS según P-8)
+└── db-gesosis-<dominio>-postgresql/     # [Liquibase A10/A12] Rama develop, scripts .sql + Query Safety Validator
     ├── cfg/                             # db.changelog-root.xml ($VERSION), devops.properties, liquibase.properties
     └── src/scripts/1.0/                 # Scripts .sql validados por Query Safety Validator IA
 ```
@@ -430,25 +430,27 @@ flowchart LR
 
 ## 6. Bases de datos, Config Server y persistencia
 
-### 6.1 Distribución en AWS
+### 6.1 Distribución confirmada en AWS (Escala — Aurora PostgreSQL 16.13)
 
-| Instancia | Clase (Escala) | Bases de datos (una por módulo) | Notas |
+| Cluster / Base (Escala) | Conectividad | Dominios y esquemas | Notas operativas |
 |---|---|---|---|
-| RDS1 | `db.r6g.large` | `fija`, `despliegue` | Carga transaccional principal. Nombres ilustrativos. |
-| RDS2 | `db.t4g.large` | `sites_inventory`, `pangea`, `ticketera` | RDS Proxy por definir (D-8 / P-11). |
-| RDS3 | `db.t4g.medium` | `seguridad` | Usuarios referenciados, roles, permisos, auditoría de accesos. |
+| **`core`** | Endpoints directos **Writer + Reader** (puerto `5432`, **TLS obligatorio**) | `ms-genesis-fija` (esquema `fija`), `ms-genesis-despliegue` (esquema `despliegue`) | Carga transaccional principal. En Fase 1 usan el endpoint **Writer**; el endpoint **Reader** se reserva para extractores y reportes pesados. |
+| **`soporte`** | **Vía RDS Proxy** (puerto `5432`, **TLS obligatorio**) | `ms-genesis-sites` (esquema `sites`), `ms-genesis-pangea` (esquema `pangea`), `ms-genesis-ticketera` (esquema `ticketera`) | Aislamiento estricto por esquema y usuario dentro de `soporte`. |
+| **`seguridad`** | **Únicamente vía RDS Proxy** (puerto `5432`, **TLS obligatorio**) | `ms-genesis-security` (esquema `seguridad`) | Usuarios referenciados, roles RBAC, permisos y auditoría. **Ningún otro MS se conecta directo a esta BD.** |
 
-Todas las instancias son **Amazon RDS PostgreSQL Multi-AZ**, cifradas con KMS (Escala v1.2).
+Todos los clusters ejecutan **Amazon Aurora PostgreSQL 16.13**, cifrados con KMS y con **TLS obligatorio** (confirmado por Escala).
 
 ### 6.2 Reglas de persistencia y conexión (local y AWS)
 
-1. Cada módulo **DEBE** tener su propia base de datos (o esquema) y su propio usuario con privilegios mínimos.
-2. Un microservicio **NO DEBE** leer ni escribir en la base de otro módulo, aunque compartan instancia RDS. La comunicación entre módulos ocurre solo por API o evento.
-3. Las credenciales **NO DEBEN** estar en código, en `application.yml` versionado ni en imágenes Docker. En `application.yml` solo se declaran placeholders (`${DB_URL}`, `${DB_USER}`, `${DB_PASSWORD}`) y **no** se fija `driver-class-name: org.h2.Driver` para que Spring Boot autodetecte H2 en tests y PostgreSQL en runtime.
-4. **Entorno local:** trabajar con **PostgreSQL 16 en Docker (`postgres-local`)** y dejar **H2 únicamente en `<scope>test</scope>`** para pruebas unitarias rápidas (`@DataJpaTest`). Al agregar `org.postgresql:postgresql` en `<scope>runtime</scope>`, declararlo en `<ignoredUnusedDeclaredDependencies>` de `maven-dependency-plugin` (detallado en el Paso 7 de la [Guía de Levantamiento Local](GUIA_LEVANTAMIENTO_LOCAL_GENESIS.md)).
+1. Cada módulo **DEBE** tener su propio esquema (`schema`) y **2 usuarios PostgreSQL separados** (principio de mínimo privilegio):
+   - **Usuario de aplicación (DML):** solo `SELECT`, `INSERT`, `UPDATE`, `DELETE` sobre su esquema (nunca permisos DDL).
+   - **Usuario de migraciones Liquibase (DDL):** exclusivo para el pipeline `db-gesosis-<dominio>-postgresql` (`CREATE/ALTER` + tablas `databasechangelog*`).
+2. Un microservicio **NO DEBE** leer ni escribir en el esquema de otro módulo, aunque compartan cluster (`core` o `soporte`). La comunicación entre módulos ocurre solo por API o evento.
+3. Las credenciales **NO DEBEN** estar en código, en `application.yml` versionado ni en imágenes Docker. En `application.yml` solo se declaran placeholders (`${DB_URL}`, `${DB_USER}`, `${DB_PASSWORD}`) y **no** se fija `driver-class-name: org.h2.Driver` para que Spring Boot autodetecte H2 en tests y PostgreSQL en runtime. En AWS las URLs JDBC incluyen TLS (`?sslmode=require` o `verify-full` según confirme Escala en P-10).
+4. **Entorno local:** trabajar con **PostgreSQL 16 en Docker (`postgres-local`)** con bases/usuarios separados por dominio (`security_db`/`security_user`, etc.) y dejar **H2 únicamente en `<scope>test</scope>`** para pruebas unitarias rápidas (`@DataJpaTest`). Al agregar `org.postgresql:postgresql` en `<scope>runtime</scope>`, declararlo en `<ignoredUnusedDeclaredDependencies>` de `maven-dependency-plugin` (detallado en la [Guía de Levantamiento Local](GUIA_LEVANTAMIENTO_LOCAL_GENESIS.md)).
 5. **Hibernate y SQL init:** `spring.jpa.hibernate.ddl-auto` **DEBE** ser siempre `none`, y `spring.sql.init.mode` **DEBE** tener valor por defecto `never` (`${SQL_INIT_MODE:never}`) para impedir que DEV/QA/PROD ejecuten `schema.sql`/`data.sql`.
-6. **Pool HikariCP y WebFlux bloqueante:** configurar límites de HikariCP (`maximum-pool-size`, `minimum-idle`, `connection-timeout`, `idle-timeout`, `max-lifetime`) según [Integración 20](../02_contexto/lineamientos_coe/Integraci%C3%B3n/20_LINEAMIENTOS.md) para no saturar RDS (especialmente sin RDS Proxy). Como JPA/Hibernate 7 es bloqueante sobre WebFlux (Netty), los adaptadores de alta concurrencia **DEBEN** aislar las consultas en `Schedulers.boundedElastic()` ([Integración 17](../02_contexto/lineamientos_coe/Integraci%C3%B3n/17_Microservicio%20hexagonal.md)).
-7. Todo cambio de estructura o catálogo se realiza mediante migraciones Liquibase versionadas (sección 7).
+6. **Pool HikariCP y WebFlux bloqueante:** configurar límites de HikariCP (`maximum-pool-size`, `minimum-idle`, `connection-timeout`, `idle-timeout`, `max-lifetime`) según [Integración 20](../02_contexto/lineamientos_coe/Integraci%C3%B3n/20_LINEAMIENTOS.md) para no saturar `core` (sin Proxy) ni los RDS Proxy de `soporte`/`seguridad`. Como JPA/Hibernate 7 es bloqueante sobre WebFlux (Netty), los adaptadores de alta concurrencia **DEBEN** aislar las consultas en `Schedulers.boundedElastic()` ([Integración 17](../02_contexto/lineamientos_coe/Integraci%C3%B3n/17_Microservicio%20hexagonal.md)).
+7. Todo cambio de estructura o catálogo se realiza mediante migraciones Liquibase versionadas (sección 7), validando previamente conectividad de red desde los agentes Jenkins hacia `core` (Writer) y los RDS Proxy de `soporte` y `seguridad`.
 
 ### 6.3 Config Server Genesis 4.0.0 y AWS Secrets Manager (`Integración 47 v2.0`)
 
@@ -762,7 +764,7 @@ flowchart LR
 
 ### 11.3 Estructura y reglas obligatorias de Frontend (`Shell` y `MFE`)
 
-- **Arquitectura:** Shell única (`ng-genesis-gesosis-shell`) + 1 MFE remoto por dominio (`ng-genesis-mf-<dominio>`) con **Native Federation** y arquitectura hexagonal por feature (`domain`, `application`, `infrastructure`, `presentation`), validada por ESLint (`no-restricted-imports`) ([FrontEnd 03](../02_contexto/lineamientos_coe/FrontEnd/03_Arquetipo%20Angular%20Hexagonal.md), [FrontEnd 13](../02_contexto/lineamientos_coe/FrontEnd/13_Lineamiento%20de%20Arquitectura%20MicroFrontends%20Corporativos.md)).
+- **Arquitectura:** Shell única (`ng-genesis-gesosis-shell`) + 1 MFE remoto por dominio (`ng-genesis-mf-<dominio>`, clave federada y ruta `/mfe-<dominio>` — ej. `mfe-security` en `/mfe-security` — para evitar colisión con los prefijos API `/<dominio>/v1/...`) con **Native Federation** y arquitectura hexagonal por feature (`domain`, `application`, `infrastructure`, `presentation`), validada por ESLint (`no-restricted-imports`) ([FrontEnd 03](../02_contexto/lineamientos_coe/FrontEnd/03_Arquetipo%20Angular%20Hexagonal.md), [FrontEnd 13](../02_contexto/lineamientos_coe/FrontEnd/13_Lineamiento%20de%20Arquitectura%20MicroFrontends%20Corporativos.md)).
 - **Design System obligatorio:** construir toda la UI exclusivamente con **`@tdp/st-design-components`** (`CUSTOM_ELEMENTS_SCHEMA`, eventos `tdpOnInput`, tokens CSS `--tdp-color-*`). **Prohibido** instalar Angular Material, PrimeNG o Bootstrap.
 - **Comunicación inter-MFE:** Shell $\rightarrow$ MFE por `props`/bindings; MFE $\rightarrow$ Shell por callbacks; MFE $\leftrightarrow$ MFE únicamente por **`VaEventBus` (`@tdp/va-core`)** o `CustomEvent` tipado. **Prohibido** usar `localStorage`, `sessionStorage` o `IndexedDB` como bus de eventos.
 - **Trazabilidad y sesión:** toda petición HTTP viaja con el interceptor de los **4 headers UNICA** ([FrontEnd 06](../02_contexto/lineamientos_coe/FrontEnd/06_TRAZABILIDAD%20EN%20LAS%20APLICACIONES.md)) + `Authorization: Bearer <JWT Cognito>`.
@@ -912,8 +914,8 @@ Al responder: cita la sección o el lineamiento que respalda cada afirmación e 
 | P-7 | ¿La shared library de Jenkins permite cambiar el `FROM` del `cfg/Dockerfile` por una imagen base GESOSIS? ¿Quién la mantiene? | Abierta | DevOps Genesis / Global R | Imagen corporativa |
 | P-8 | ¿Un repositorio Liquibase por módulo/BD (`db-gesosis-fija-postgresql`) o por instancia RDS? | Abierta | Global R / DevOps | Organización Liquibase A10 |
 | P-9 | ¿Cobertura mínima obligatoria del MFE en SonarQube: 80 % (referencia FrontEnd 13) o 90 % (arquetipo)? | Abierta | LT / CoE FrontEnd | Quality gate |
-| P-10 | ¿Se confirma AWS Secrets Manager + IRSA para Config Server Genesis 4.0.0 (`aws-secrets-manager`)? ¿Se usará autenticación IAM a RDS? | Abierta | Escala | D-7 y Config Server |
-| P-11 | ¿Se activará RDS Proxy en RDS1/RDS2? | Abierta | Escala | D-8 y dimensionamiento HikariCP |
+| P-10 | **AWS Secrets Manager confirmado por Escala.** Pendiente cerrar en sesión: mecanismo de auth en RDS Proxy (recomendado: Password Auth en Secrets Manager + TLS frente a IAM Auth), estructura JSON/ARNs de secretos, modo TLS (`require` vs `verify-full`) y conectividad de agentes Jenkins Liquibase. | En curso | Escala / Global R | D-7, Config Server y Liquibase |
+| P-11 | ¿Se activará RDS Proxy? **CERRADA:** confirmado por Escala — **RDS Proxy habilitado en `soporte` y `seguridad`** (`seguridad` solo accesible vía Proxy); `core` usa endpoints Writer/Reader directos. | **Cerrada** | Escala | D-8 y dimensionamiento HikariCP |
 | P-12 | ¿Qué políticas de Gobierno de API (cuotas, versionado, validación JWT, CORS, Security Headers) se configuran en API Gateway? | Abierta | Escala / Global R | Seguridad de APIs |
 | P-13 | ¿De qué registro npm salen `@tdp/*`? **CERRADA:** se requieren ambos en `.npmrc` (`genesis-npm-prod` para `@itp/itp-cli`/base y `genesis-npm-dev` para `@tdp/*`), validado en [Guía Local](GUIA_LEVANTAMIENTO_LOCAL_GENESIS.md). | **Cerrada** | Equipo GESOSIS | `.npmrc` local resuelto |
 | P-14 | ¿Qué puerto usa `federation.manifest.json` del Shell para el MFE? **CERRADA:** puerto `4201` (`http://localhost:4201/remoteEntry.json`) con `"host": "0.0.0.0"` en `angular.json`, validado en [Guía Local](GUIA_LEVANTAMIENTO_LOCAL_GENESIS.md). | **Cerrada** | Equipo GESOSIS | Levantamiento local resuelto |
@@ -927,7 +929,7 @@ Al responder: cita la sección o el lineamiento que respalda cada afirmación e 
 ## 15. Próximos pasos y alineación del repositorio de especificaciones
 
 1. Validar esta versión `1.1` con el LT y circularla al equipo.
-2. Cerrar con **Escala** las preguntas P-2, P-5, P-6, P-10, P-11, P-12, P-15 y P-18.
+2. Cerrar con **Escala** las preguntas P-2, P-5, P-6, P-10 (detalles de auth Proxy/TLS/Jenkins Liquibase), P-12, P-15 y P-18.
 3. Cerrar con **Arquitectura / DevOps Genesis** las preguntas P-1, P-7 y P-17.
 4. Cerrar con **Integratel / CoE Observabilidad** la criticidad de GESOSIS (P-16) y arrancar el diseño detallado de **`ms-genesis-security`** + **`ng-genesis-mf-security`** sobre [`01_glosario/dominios/usuarios.md`](../01_glosario/dominios/usuarios.md) (primer dominio en salir a producción según Escala).
 5. Aprobar o descartar el catálogo de eventos sugerido (sección 8).
@@ -937,7 +939,7 @@ Al responder: cita la sección o el lineamiento que respalda cada afirmación e 
 |---|---|
 | Java 21 LTS + Spring Boot 3.3.x | **Java 25** + **Spring Boot 4.1.1 WebFlux** (`parent-spring 4.0.0`) |
 | Angular 17+ | **Angular 22.2.6** + Native Federation + `pnpm 12.14.0` |
-| Amazon Aurora PostgreSQL 16.x | **Amazon RDS PostgreSQL Multi-AZ** (3 instancias: RDS1, RDS2, RDS3) |
+| Amazon Aurora PostgreSQL 16.x | **Amazon Aurora PostgreSQL 16.13** confirmado por Escala (3 clusters: `core`, `soporte` vía Proxy, `seguridad` solo vía Proxy, TLS obligatorio) |
 | Amazon MSK (Apache Kafka) | **Amazon EventBridge + Amazon SQS (DLQ)** |
 | Flyway 10.x | **Liquibase** (estándar CoE DevOps A09/A10/A12 `.sql`) |
 | Contenedor Eclipse Temurin 21 distroless | **`eclipse-temurin:25-jre-alpine`** (`cfg/Dockerfile` Genesis 4.0.0) |
